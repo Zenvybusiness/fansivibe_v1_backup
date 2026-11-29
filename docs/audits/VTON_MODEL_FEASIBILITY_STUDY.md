@@ -22,7 +22,7 @@ This feasibility study investigates six leading diffusion-based VTON candidates 
    - **CatVTON** (~899M parameters, SD 1.5 inpainting backbone) is the *only* candidate capable of executing on 6GB VRAM, but requires severe compromises: downscaling resolution to $512 \times 384$ or $768 \times 576$, sequential CPU offloading, VAE tiling, and zero concurrent GPU processes. Cold-to-warm latency is 20–35 seconds per single garment, with substantial thermal and OOM instability under user load.
 2. **Ollama Coexistence Conflict:**
    - Ollama's active vision model (**Qwen3-VL 4B**) consumes $\sim 3.0\text{ GB}$ VRAM when loaded.
-   - Concurrent execution of Ollama and any diffusion VTON model on 6GB VRAM is mathematically impossible ($3.0\text{ GB} + 4.5\text{–}6.0\text{ GB} > 6.0\text{ GB}$). Ollama must be evicted via `POST /api/generate` (`keep_alive: 0`) before any local VTON attempt.
+   - Concurrent execution of Ollama and any diffusion VTON model on 6GB VRAM is mathematically impossible ($3.0\text{ GB} + 4.5\text{–}6.0\text{ GB} > 6.0\text{ GB}$). Ollama must be unloaded (for example, via `POST /api/generate` with `keep_alive: 0`) before any local VTON attempt.
 3. **Commercial Licensing Roadblock:**
    - **Every major open-weights academic VTON model (CatVTON, IDM-VTON, StableVITON, OOTDiffusion) is licensed under CC BY-NC-SA 4.0 (Non-Commercial).** They are **NOT CLEARED** for a commercial product.
    - While **Leffa** publishes its repository under MIT, its checkpoints were pre-trained on VITON-HD and DressCode, academic datasets explicitly restricted to non-commercial research, creating severe dataset copyright contamination.
@@ -356,45 +356,13 @@ curl -s -X POST http://localhost:11434/api/generate -d '{"model": "qwen3-vl:4b-i
 ```
 Following this call, `curl http://localhost:11434/api/ps` confirmed `{"models":[]}`, and `nvidia-smi` confirmed GPU memory allocation dropped back to the baseline of **15 MiB**.
 
-### GPU Resource Coordination Lifecycle Design
+### GPU Resource Coordination
 
-For any future scenario where local GPU inference is executed, a centralized backend GPU scheduler must govern mutual exclusion between Ollama and VTON.
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant App as FastAPI TryOn Service
-    participant Sched as GPUScheduler (Async Mutex)
-    participant Ollama as Ollama Daemon (:11434)
-    participant NV as NVIDIA Driver (nvidia-smi)
-    participant VTON as VTON Worker Pipeline
-
-    App->>Sched: acquire_gpu(task="vton", required_vram_mb=5000)
-    Note over Sched: Lock GPU Mutex (Single-Task Policy)
-    Sched->>Ollama: POST /api/generate {"model": "qwen3-vl:4b-instruct", "keep_alive": 0}
-    Ollama-->>Sched: {"done": true, "done_reason": "unload"}
-    
-    loop Polling GPU Free Memory (Max 5s)
-        Sched->>NV: Query memory.used, memory.free
-        NV-->>Sched: memory.used <= 100 MiB
-    end
-
-    Sched-->>App: GPU Lock Granted
-    App->>VTON: Execute Preprocessing, UNet Denoising, VAE Decode
-    Note over VTON: VTON Pipeline executes exclusively in VRAM
-    VTON-->>App: VTON Synthesis Completed (WebP)
-    
-    App->>VTON: torch.cuda.empty_cache() & Release Components
-    App->>Sched: release_gpu()
-    Note over Sched: Release GPU Mutex
-    Note over Sched,Ollama: Ollama is NOT eagerly reloaded.<br/>Reload occurs lazily on next vision/chat request.
-```
-
-#### Scheduler Policies:
-1. **Single GPU-Intensive Task Policy:** Only one GPU-intensive workload (either an Ollama vision/reasoning query or a VTON generation) is permitted at any given instant.
-2. **Deterministic Eviction:** If Ollama is resident when a VTON request arrives, Ollama is evicted via `keep_alive: 0`.
-3. **Hardware Clearance Verification:** The scheduler polls GPU memory via `pynvml` or `nvidia-smi` until `memory.used` drops below 150 MiB before dispatching model weights to CUDA.
-4. **Lazy Ollama Restoration:** Ollama is **not** eagerly reloaded after VTON finishes. Eager reloading wastes GPU power and cycles if no subsequent text request arrives. Ollama reloads on-demand when the next user query arrives (loading Qwen3-VL 4B from NVMe to VRAM takes only ~1.2s).
+Local CatVTON inference is serialized in-process by a module-level lock in
+`CatVTONTryOnProvider`. There is no cross-process scheduler or automatic
+Ollama eviction; operators must ensure sufficient VRAM before enabling local
+CatVTON execution. Ollama reloads on demand when the next vision or chat
+request arrives.
 
 ---
 

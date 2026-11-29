@@ -12,7 +12,7 @@
 Inspected directly in repository code:
 
 - **Provider Port (`backend/app/domain/ports/tryon_provider.py`)**:
-  - `TryOnProvider` protocol (`render(...) -> bytes`), `MockTryOnProvider` (deterministic SVG with baked-in `"TEST DATA — NOT AI TRY-ON"` banner), `CatVTONTryOnProvider` (local research-only subprocess invoking `experiments/vton_catvton/.venv/bin/python cli.py` under Priority 2 `GPUResourceScheduler` lease with Ollama eviction), and `CommercialTryOnProvider` + `CommercialTryOnProviderConfig`.
+  - `TryOnProvider` protocol (`render(...) -> bytes`), `MockTryOnProvider` (deterministic SVG with baked-in `"TEST DATA — NOT AI TRY-ON"` banner), `CatVTONTryOnProvider` (local research-only subprocess invoking `experiments/vton_catvton/.venv/bin/python cli.py`, serialized in-process by a render lock), and `CommercialTryOnProvider` + `CommercialTryOnProviderConfig`.
 - **Job Lifecycle & Application Layer (`backend/app/application/tryon.py`)**:
   - `submit_job()`: validates consent (`tryon-v1`), `outfit_source` (`today`, `outfit`, `saved`, `wardrobe`), garment count (`1..8`), OW-1 wardrobe ownership via `wardrobe_repo.get_by_id(user_id, item_id)`, image size (`<= 20 MB`), dimensions (`64x64..4096x4096`), idempotency key + SHA-256 payload fingerprint, daily quota (`tryon_daily_quota_per_user`), and concurrent active job limit (`tryon_max_concurrent_jobs_per_user`).
   - `execute_tryon_inference()`: background worker moving `queued -> processing`, resolving person/garment bytes, invoking provider, checking cancellation before and after storage upload, saving result under `users/{user_id}/tryon/{job_id}/result.<ext>`, and updating DB result (`update_result`) with stale-worker protection.

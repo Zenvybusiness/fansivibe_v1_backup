@@ -584,52 +584,6 @@ def test_partial_save_failure_handling():
     assert total == 1
 
 
-def test_gpu_scheduler_lease_lifecycle_protection():
-    """Verify that inference acquires Priority 1 GPU lease and enforces body receipt before completion."""
-    from app.ai.manager.scheduler import get_gpu_scheduler
-    from app.ai.manager.types import WorkloadType
-
-    scheduler = get_gpu_scheduler()
-
-    lease_lifecycle_events = []
-
-    class MockLease:
-        def __init__(self):
-            self.completed = False
-            self.termination_registered = False
-
-        def register_termination_check(self, fn):
-            self.termination_registered = True
-            lease_lifecycle_events.append("termination_check_registered")
-
-        def mark_workload_completed(self):
-            self.completed = True
-            lease_lifecycle_events.append("workload_completed")
-
-    mock_lease = MockLease()
-
-    class MockLeaseContext:
-        def __enter__(self):
-            lease_lifecycle_events.append("lease_acquired")
-            return mock_lease
-
-        def __exit__(self, exc_type, exc_val, exc_tb):
-            lease_lifecycle_events.append("lease_released")
-
-    def mock_chat_fn(**kwargs):
-        lease_lifecycle_events.append("chat_executed")
-        return {"category": "tops", "color": "navy", "confidence": 0.95}
-
-    # Verify adapter uses chat_fn correctly
-    adapter = OllamaVisionGarmentAdapter(
-        host="http://test",
-        model="qwen3-vl:4b-instruct",
-        timeout_s=5.0,
-        chat_fn=mock_chat_fn,
-    )
-    profile = adapter.analyze(media_ref={"key": "k"}, user_id=uuid4(), image_bytes=b"dummy")
-    assert profile.category == "tops"
-    assert "chat_executed" in lease_lifecycle_events
 
 
 def _make_meaningful_garment_jpeg() -> bytes:

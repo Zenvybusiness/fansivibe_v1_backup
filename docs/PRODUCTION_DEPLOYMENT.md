@@ -48,23 +48,17 @@ LLM reply enrichment reads `FANSIVIBE_OLLAMA_HOST`, `FANSIVIBE_OLLAMA_MODEL`, an
 
 ---
 
-## 2. Ollama / Model Lifecycle Management — [REPO + INFRA]
+## 2. Ollama Availability & Keep-Alive — [REPO + INFRA]
 
-The model lifecycle is managed via `OllamaLifecycleManager` (`backend/app/ai/lifecycle.py`):
+Model availability is checked via `OllamaLifecycleManager` (`backend/app/ai/lifecycle.py`):
 
 1. **Startup Probe**:
    - On backend startup (`lifespan`), the backend issues a non-blocking `check_availability(timeout_s=2.0)` to Ollama `/api/tags`.
    - Verifies Ollama is listening and `qwen2.5vl:3b` exists in the local model library.
    - If Ollama is offline or the model is missing at startup, the service logs a structured warning and continues running. Core services (auth, database, wardrobe, knowledge reads) remain 100% available.
 
-2. **Model Warmup & Keep-Alive Pinning**:
-   - If the model is detected at startup, the manager triggers a background asynchronous warmup (`warmup()`).
-   - Issues a minimal ping with `keep_alive: "15m"` to load model weights into GPU VRAM / system memory.
-   - Eliminates cold-start latency spikes for user queries (cold start ~15s drops to warm latency ~1-2s).
-   - In production with dedicated GPU, set `FANSIVIBE_REASONING_KEEP_ALIVE=-1` to permanently pin model weights in VRAM.
-
-3. **Adapter Keep-Alive Transmission**:
-   - `OllamaFashionReasoner` forwards `keep_alive` in all chat payloads (`backend/app/ai/ollama_reasoner.py`), ensuring the model stays warm during active usage.
+2. **Adapter Keep-Alive Transmission**:
+   - `OllamaFashionReasoner` forwards `keep_alive` in all chat payloads (`backend/app/ai/ollama_reasoner.py`), ensuring the model stays loaded during active usage.
 
 ---
 

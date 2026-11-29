@@ -18,6 +18,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 import io
 import logging
+import threading
 import time
 from typing import Any, Callable, Protocol, runtime_checkable
 from uuid import uuid4
@@ -25,6 +26,7 @@ from xml.sax.saxutils import escape as _escape
 
 _MOCK_BANNER = "TEST DATA \u2014 NOT AI TRY-ON"
 logger = logging.getLogger("fansivibe.tryon.provider")
+_CATVTON_RENDER_LOCK = threading.Lock()
 
 
 # --- Provider Exception Hierarchy ---
@@ -334,11 +336,9 @@ class MockTryOnProvider:
 class CatVTONTryOnProvider:
     """Experimental local CatVTON virtual try-on provider (Phase 5B).
 
-    Integrates behind the TryOnProvider port:
-    1. Acquires a GPUResourceScheduler lease (Priority 2, WorkloadType.VTON_DIFFUSION).
-    2. Evicts Ollama models (keep_alive: 0) to free VRAM for CatVTON diffusion.
-    3. Executes local CatVTON inference holding the lease.
-    4. Marks lease complete and releases lock upon completion.
+    Executes local CatVTON inference behind the TryOnProvider port. A
+    process-local lock serializes diffusion runs so concurrent jobs cannot
+    contend for the same GPU.
     """
 
     provider_id = "catvton"
@@ -349,12 +349,10 @@ class CatVTONTryOnProvider:
         model_id: str = "catvton_mix",
         resolution: tuple[int, int] = (512, 384),
         timeout_s: float = 180.0,
-        scheduler: Any = None,
     ) -> None:
         self.model_id = model_id
         self.resolution = resolution
         self.timeout_s = timeout_s
-        self.scheduler = scheduler
 
     def render(
         self,
@@ -396,62 +394,10 @@ class CatVTONTryOnProvider:
             )
         ]
 
-        from app.ai.manager.scheduler import get_gpu_scheduler
-        from app.ai.manager.types import WorkloadType
-        from app.config.settings import get_settings
-
         logger = logging.getLogger("fansivibe.tryon.catvton_provider")
-        settings = get_settings()
 
-        subproc: subprocess.Popen | None = None
-
-        def _abort_fn() -> None:
-            nonlocal subproc
-            if subproc is not None and subproc.poll() is None:
-                logger.warning("Terminating CatVTON subprocess pid=%s due to lease abort", subproc.pid)
-                try:
-                    subproc.terminate()
-                    subproc.wait(timeout=2.0)
-                except Exception:
-                    try:
-                        subproc.kill()
-                    except Exception:
-                        pass
-
-        def _is_stopped_fn() -> bool:
-            nonlocal subproc
-            if subproc is None:
-                return True
-            return subproc.poll() is not None
-
-        scheduler = self.scheduler or get_gpu_scheduler()
-        logger.info(
-            "Acquiring Priority 2 lease for CatVTON diffusion (model=%s, timeout=%.1fs)...",
-            self.model_id,
-            self.timeout_s,
-        )
-
-        with scheduler.acquire_lease_sync(
-            model_id=self.model_id,
-            workload_type=WorkloadType.VTON_DIFFUSION,
-            priority=2,
-            timeout_s=self.timeout_s,
-            abort_fn=_abort_fn,
-            is_workload_stopped=_is_stopped_fn,
-        ) as lease:
-            # 1. Evict any Ollama resident model from VRAM
-            try:
-                from app.ai.manager.adapters.ollama_adapter import OllamaModelAdapter
-
-                ollama_adapter = OllamaModelAdapter(host=settings.reasoning_host)
-                loaded_models = ollama_adapter.list_loaded_models()
-                for lm in loaded_models:
-                    logger.info("Evicting Ollama model '%s' from VRAM before VTON...", lm.name)
-                    ollama_adapter.unload_model(lm.name, verification_timeout_s=5.0)
-            except Exception as e:
-                logger.warning("Ollama eviction check encountered non-fatal error: %s", e)
-
-            # 2. Execute inference via isolated CatVTON pipeline
+        with _CATVTON_RENDER_LOCK:
+            # Execute inference via isolated CatVTON pipeline
             from pathlib import Path
             base_dir = str(Path(__file__).resolve().parents[4])
             exp_venv_python = os.path.join(base_dir, "experiments/vton_catvton/.venv/bin/python")
@@ -509,7 +455,12 @@ class CatVTONTryOnProvider:
                         stderr=subprocess.PIPE,
                         text=True,
                     )
-                    stdout, stderr = subproc.communicate(timeout=max(10.0, self.timeout_s - 5.0))
+                    try:
+                        stdout, stderr = subproc.communicate(timeout=max(10.0, self.timeout_s - 5.0))
+                    except subprocess.TimeoutExpired:
+                        subproc.kill()
+                        subproc.communicate()
+                        raise RuntimeError("CatVTON diffusion timed out")
                     if subproc.returncode != 0:
                         logger.error("CatVTON subprocess exited with code %d: %s", subproc.returncode, stderr)
                         raise RuntimeError(f"CatVTON diffusion failed (exit code {subproc.returncode}): {stderr.strip()[-300:]}")
@@ -581,9 +532,7 @@ class CatVTONTryOnProvider:
                 provider_id=self.provider_id,
             )
 
-            # 3. Mark completed before lease release
-            lease.mark_workload_completed()
-            logger.info("CatVTON diffusion workload marked completed successfully.")
+            logger.info("CatVTON diffusion completed successfully.")
             return result_bytes
 
 

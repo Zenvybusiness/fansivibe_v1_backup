@@ -2,12 +2,11 @@
 
 Verifies:
 1. Job creation persists initial 'queued' status.
-2. Background worker execute_tryon_inference acquires Priority 2 GPU lease.
-3. Ollama model eviction is coordinated.
-4. Isolated CatVTON subprocess starts via experiments/vton_catvton/.venv/bin/python.
-5. Real diffusion inference executes on host NVIDIA RTX 3050 Laptop GPU (512x384).
-6. Output is persisted via ObjectStoragePort BEFORE job status transitions to 'completed'.
-7. Retrieval endpoint returns real generated image bytes.
+2. Background worker execute_tryon_inference executes CatVTON diffusion.
+3. Isolated CatVTON subprocess starts via experiments/vton_catvton/.venv/bin/python.
+4. Real diffusion inference executes on host NVIDIA RTX 3050 Laptop GPU (512x384).
+5. Output is persisted via ObjectStoragePort BEFORE job status transitions to 'completed'.
+6. Retrieval endpoint returns real generated image bytes.
 """
 
 from __future__ import annotations
@@ -23,8 +22,6 @@ import sqlalchemy as sa
 from sqlalchemy.orm import sessionmaker
 
 import app.application.tryon as tryon_app
-from app.ai.manager.scheduler import get_gpu_scheduler
-from app.ai.manager.types import WorkloadType
 from app.config.settings import get_settings
 from app.domain.ports.storage import ObjectStoragePort, StorageObjectMetadata
 from app.infrastructure.db.repositories import TryOnJobRepositorySQL, WardrobeItemRepositorySQL

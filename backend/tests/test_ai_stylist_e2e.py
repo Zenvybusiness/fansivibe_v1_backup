@@ -423,7 +423,6 @@ def test_10_ollama_unavailable_fallback(monkeypatch, api_client):
 
 def test_11_request_timeout_handling(monkeypatch, api_client):
     """When inference times out, engine handles it cleanly and returns canonical recommendation."""
-    from app.ai.manager.scheduler import get_gpu_scheduler
     client, _, _ = api_client
 
     orig_post = httpx.Client.post
@@ -434,20 +433,15 @@ def test_11_request_timeout_handling(monkeypatch, api_client):
 
     monkeypatch.setattr(httpx.Client, "post", selective_post)
 
-    try:
-        res = client.post(
-            "/v1/assistant/chat",
-            headers={"Authorization": "Bearer user-a-token"},
-            json={"messages": [{"role": "user", "content": "Suggest a wedding outfit"}]},
-        )
-        assert res.status_code == 200
-        data = res.json()
-        assert data["intent"] == "outfit"
-        assert len(data["cards"]) >= 1
-    finally:
-        scheduler = get_gpu_scheduler()
-        if scheduler.is_quarantined():
-            scheduler.operator_recover("test_suite", "Cleanup after timeout test", force=True)
+    res = client.post(
+        "/v1/assistant/chat",
+        headers={"Authorization": "Bearer user-a-token"},
+        json={"messages": [{"role": "user", "content": "Suggest a wedding outfit"}]},
+    )
+    assert res.status_code == 200
+    data = res.json()
+    assert data["intent"] == "outfit"
+    assert len(data["cards"]) >= 1
 
 
 # ---------------------------------------------------------------------------

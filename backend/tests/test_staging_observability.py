@@ -429,7 +429,7 @@ class TestFailureInjectionScenarios:
         assert res_health.json() == {"status": "ok"}
 
     def test_scenario_j_backend_restart_ollama_alive(self, client):
-        """Backend restarts while Ollama is running: warmup executes, model detected."""
+        """Backend restarts while Ollama is running: model is detected."""
         mock_lifecycle = MagicMock()
         mock_lifecycle.check_availability.return_value = ModelStatus(
             available=True, model_present=True, model_name="qwen2.5vl:3b", host="http://localhost:11434", latency_ms=1.5, error=None

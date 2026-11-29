@@ -23,7 +23,7 @@
 > **Status (updated 2026-10-04 — implemented, banner below is stale):**
 > AI providers ARE implemented — self-hosted Ollama only (no third-party
 > SaaS): vision appearance/garment adapters, fashion reasoner with
-> fail-closed admission, lifecycle probe/warmup, LLM text enrichment,
+> fail-closed admission, availability probe, LLM text enrichment,
 > per-capability timeouts, kill-switches. The NOW-vs-FUTURE table in §5.6
 > is outdated (most "FUTURE" rows are live); the boundary contract holds
 > (enrichment-only, validated structure, degrade-to-rules, AI outside DB

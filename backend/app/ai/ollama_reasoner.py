@@ -23,22 +23,12 @@ from __future__ import annotations
 import json
 import logging
 import os
-import threading
 import time
 from dataclasses import dataclass, field, replace
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 import httpx
 
-if TYPE_CHECKING:
-    from app.ai.manager.scheduler import GPUResourceScheduler
-
-from app.ai.manager.types import (
-    GPUSchedulerLease,
-    LeaseState,
-    WorkloadType,
-    WorkloadUncertainError,
-)
 from app.ai.reasoning_prompt import build_system_prompt, build_user_prompt
 from app.domain.services.conclusion_admission import MISSING_RECORD, apply_admission
 from app.domain.services.ffo_ref_selector import select_refs
@@ -53,7 +43,6 @@ from app.domain.services.ffo_reasoning import (
 logger = logging.getLogger("fansivibe.ai.reasoning")
 
 _CHAT_PATH = "/api/chat"
-_thread_local = threading.local()
 
 
 class ReasoningExecutionError(Exception):
@@ -158,11 +147,9 @@ class OllamaFashionReasoner:
         self,
         config: ReasoningConfig | None = None,
         http_client: httpx.Client | None = None,
-        scheduler: GPUResourceScheduler | None = None,
     ) -> None:
         self._config = config or ReasoningConfig.from_env()
         self._client = http_client
-        self._scheduler = scheduler
 
     def describe(self) -> dict:
         """Model configuration for evaluation metadata (no secrets)."""
@@ -210,17 +197,10 @@ class OllamaFashionReasoner:
     def _attempt(
         self,
         reasoning_input: FashionReasoningInput,
-        lease: GPUSchedulerLease | None = None,
     ) -> dict:
-        request_submitted = False
-        if lease is not None:
-            lease.register_termination_check(lambda: not request_submitted)
-
         try:
-            request_submitted = True
             response = self._post(self._payload(reasoning_input))
         except (httpx.ConnectError, httpx.ConnectTimeout) as exc:
-            request_submitted = False
             raise _RetryableTransport(
                 "unavailable",
                 f"ollama connection failed before request submission: {exc}",
@@ -267,9 +247,6 @@ class OllamaFashionReasoner:
                 f"ollama response body interrupted: {exc}",
                 uncertain_termination=True,
             ) from exc
-
-        if lease is not None:
-            lease.mark_workload_completed()
 
         try:
             body = response.json()
@@ -409,57 +386,20 @@ class OllamaFashionReasoner:
         return replace(output, conclusions=tuple(conclusions))
 
     def reason(self, reasoning_input: FashionReasoningInput) -> FashionReasoningOutput:
-        """Execute one reasoning call; typed errors, max 1+max_retries attempts.
-
-        Under scheduler coordination (when scheduler is configured), acquires
-        exactly one Priority 1 GPU lease for the duration of inference.
-        """
-        if getattr(_thread_local, "in_reasoning_lease", False):
-            raise RuntimeError("Nested or duplicate GPU lease acquisition is not permitted")
-
-        if self._scheduler is not None:
-            attempts = 1 + max(0, self._config.max_retries)
-            per_attempt_timeout = self._config.connect_timeout_s + self._config.timeout_s
-            total_execution_timeout = per_attempt_timeout * attempts
-            acq_timeout = self._config.timeout_s
-
-            _thread_local.in_reasoning_lease = True
-            try:
-                cm = self._scheduler.acquire_lease_sync(
-                    model_id=self._config.model,
-                    workload_type=WorkloadType.REASONING_VISION,
-                    priority=1,
-                    timeout_s=total_execution_timeout,
-                    acquisition_timeout_s=acq_timeout,
-                )
-                with cm as lease:
-                    return self._execute_reasoning(reasoning_input, lease=lease)
-            except ReasoningExecutionError as exc:
-                if cm.lease is not None and cm.lease.state == LeaseState.QUARANTINED:
-                    raise WorkloadUncertainError(
-                        f"Reasoning inference failed with uncertain workload termination: {exc}",
-                        lease_id=cm.lease.lease_id,
-                    ) from exc
-                raise
-            finally:
-                _thread_local.in_reasoning_lease = False
-        else:
-            return self._execute_reasoning(reasoning_input, lease=None)
+        """Execute one reasoning call; typed errors, max 1+max_retries attempts."""
+        return self._execute_reasoning(reasoning_input)
 
     def _execute_reasoning(
         self,
         reasoning_input: FashionReasoningInput,
-        lease: GPUSchedulerLease | None = None,
     ) -> FashionReasoningOutput:
         started = time.perf_counter()
         attempts = 1 + max(0, self._config.max_retries)
         last_error: Exception | None = None
 
         for attempt in range(1, attempts + 1):
-            if lease is not None:
-                lease._workload_completed = False
             try:
-                parsed = self._attempt(reasoning_input, lease=lease)
+                parsed = self._attempt(reasoning_input)
                 try:
                     output = validate_output(parsed, input=reasoning_input)
                 except ReasoningContractError as exc:

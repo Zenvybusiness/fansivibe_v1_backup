@@ -398,7 +398,7 @@ class TestConcurrencyLimiter:
 
 
 class TestOllamaLifecycleManagerUnit:
-    """Validate Ollama lifecycle manager probe and warmup (Phase 3AL)."""
+    """Validate Ollama availability probe (Phase 3AL)."""
 
     def test_check_availability_finds_model(self):
         from unittest.mock import MagicMock
@@ -443,21 +443,4 @@ class TestOllamaLifecycleManagerUnit:
         assert status.available is True
         assert status.model_present is False
         assert "not found" in (status.error or "")
-
-    def test_warmup_success(self):
-        from unittest.mock import MagicMock
-        from app.ai.lifecycle import OllamaLifecycleManager
-
-        mock_client = MagicMock()
-        mock_resp = MagicMock()
-        mock_resp.status_code = 200
-        mock_client.post.return_value = mock_resp
-
-        mgr = OllamaLifecycleManager(
-            host="http://test-ollama:11434",
-            model="qwen2.5vl:3b",
-            keep_alive="15m",
-            client=mock_client,
-        )
-        assert mgr.warmup(timeout_s=1.0) is True
 
