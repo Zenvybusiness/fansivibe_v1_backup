@@ -31,7 +31,6 @@ run's MediaRef ``analyzer`` field by the use case.
 
 from __future__ import annotations
 
-from contextlib import nullcontext
 import os
 from typing import Callable, Optional
 from uuid import UUID
@@ -358,72 +357,40 @@ def _deduplicate_candidates(candidates: list[dict]) -> list[dict]:
     return deduped
 
 
-def _acquire_gpu_lease_context(model_id: str, timeout_s: float):
-    """Acquire Priority 1 GPU lease context manager, or nullcontext if scheduler unavailable."""
-    try:
-        from app.ai.manager.scheduler import get_gpu_scheduler
-        from app.ai.manager.types import WorkloadType
-        scheduler = get_gpu_scheduler()
-        return scheduler.acquire_lease_sync(
-            model_id=model_id,
-            workload_type=WorkloadType.REASONING_VISION,
-            priority=1,
-            timeout_s=timeout_s + 5.0,
-            acquisition_timeout_s=3.0,
-        )
-    except Exception:
-        return nullcontext(None)
-
-
 def _garment_chat(
     *, host: str, model: str, timeout_s: float, image_b64: str, prompt: str
 ) -> dict:
-    """POST the image to Ollama chat under two-tier GPU scheduler lease coordination."""
-    cm = _acquire_gpu_lease_context(model, timeout_s)
-    with cm as lease:
-        request_submitted = False
-        if lease is not None:
-            lease.register_termination_check(lambda: not request_submitted)
-        try:
-            request_submitted = True
-            with httpx.Client(timeout=timeout_s) as client:
-                response = client.post(
-                    f"{host}/api/chat",
-                    json={
-                        "model": model,
-                        "stream": False,
-                        "format": "json",
-                        "options": {"temperature": 0},
-                        "messages": [
-                            {
-                                "role": "user",
-                                "content": prompt,
-                                "images": [image_b64],
-                            }
-                        ],
-                    },
-                )
-                response.raise_for_status()
-                # Invariant: receiving HTTP 200 headers alone must NOT mark inference as completed.
-                # The lease must remain active until the complete response body has been received.
-                _ = response.content
-                if lease is not None:
-                    lease.mark_workload_completed()
-                payload = response.json()
-        except GarmentAnalysisError:
-            raise
-        except (httpx.ConnectError, httpx.ConnectTimeout) as exc:
-            request_submitted = False
-            raise GarmentAnalysisError("analyzer_unavailable") from exc
-        except httpx.TimeoutException as exc:
-            raise GarmentAnalysisError("analyzer_timeout") from exc
-        except httpx.HTTPError as exc:
-            # HTTP response already received and httpx.Client closed; no GPU work remains in flight.
-            request_submitted = False
-            raise GarmentAnalysisError("analyzer_unavailable") from exc
-        except Exception as exc:
-            request_submitted = False
-            raise GarmentAnalysisError("analyzer_unavailable") from exc
+    """POST the image to Ollama chat and return the decoded JSON body."""
+    try:
+        with httpx.Client(timeout=timeout_s) as client:
+            response = client.post(
+                f"{host}/api/chat",
+                json={
+                    "model": model,
+                    "stream": False,
+                    "format": "json",
+                    "options": {"temperature": 0},
+                    "messages": [
+                        {
+                            "role": "user",
+                            "content": prompt,
+                            "images": [image_b64],
+                        }
+                    ],
+                },
+            )
+            response.raise_for_status()
+            payload = response.json()
+    except GarmentAnalysisError:
+        raise
+    except (httpx.ConnectError, httpx.ConnectTimeout) as exc:
+        raise GarmentAnalysisError("analyzer_unavailable") from exc
+    except httpx.TimeoutException as exc:
+        raise GarmentAnalysisError("analyzer_timeout") from exc
+    except httpx.HTTPError as exc:
+        raise GarmentAnalysisError("analyzer_unavailable") from exc
+    except Exception as exc:
+        raise GarmentAnalysisError("analyzer_unavailable") from exc
 
     if not isinstance(payload, dict):
         raise GarmentAnalysisError("invalid_analyzer_response")

@@ -32,6 +32,7 @@ class ProfileView(BaseModel):
     flags: dict[str, Any]
     version: int
     memorySummary: Optional[dict[str, Any]] = None
+    facialProfile: Optional[dict[str, Any]] = None
 
 
 class UpdatePreferencesRequest(BaseModel):

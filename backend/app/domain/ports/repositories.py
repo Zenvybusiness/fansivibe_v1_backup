@@ -466,6 +466,7 @@ class UserStateRepository(Protocol):
         confidence: Optional[float] = None,
         confirmed_by_user: bool = False,
         source: Optional[str] = None,
+        facial_profile: Optional[dict[str, Any]] = None,
         expected_version: Optional[int] = None,
         max_retries: int = 0,
     ) -> bool: ...

@@ -4,6 +4,8 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:fansivibe/app/router/route_names.dart';
+import 'package:fansivibe/features/learning/data/models.dart';
+import 'package:fansivibe/features/learning/domain/learning_service.dart';
 import 'package:fansivibe/features/outfit_scan/data/outfit_scan_client.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 import 'package:fansivibe/shared/theme/fansivibe_typography.dart';
@@ -19,11 +21,7 @@ import 'package:fansivibe/shared/utils/guest_mode.dart';
 /// nothing is persisted server-side, and no result is fabricated: whatever
 /// the backend returns verbatim travels to [RouteNames.yourAnalysis].
 class AiAnalysisScreen extends StatefulWidget {
-  const AiAnalysisScreen({
-    super.key,
-    this.imageBytes,
-    this.outfitClient,
-  });
+  const AiAnalysisScreen({super.key, this.imageBytes, this.outfitClient});
 
   /// Captured photo bytes (in-memory route extra, never persisted).
   final Uint8List? imageBytes;
@@ -115,6 +113,20 @@ class _AiAnalysisScreenState extends State<AiAnalysisScreen>
         feature: EphemeralFeature.outfit,
         snapshot: snapshot,
       );
+      final appearance = snapshot['appearance'];
+      if (appearance is Map) {
+        final faceShape = appearance['faceShape'] as String?;
+        if (faceShape != null && faceShape.trim().isNotEmpty) {
+          LearningService.instance.setFace(
+            FaceProfile(
+              faceShape: faceShape.trim().toLowerCase(),
+              skinTone: appearance['skinTone'] as String?,
+              bodyType: appearance['bodyType'] as String?,
+              styleType: appearance['styleType'] as String?,
+            ),
+          );
+        }
+      }
     }
     context.pushNamed(
       RouteNames.yourAnalysis,

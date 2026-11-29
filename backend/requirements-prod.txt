@@ -24,3 +24,5 @@ jsonschema==4.26.0
 boto3==1.43.123
 # Stage 2 P0-4 Phase 3: Isolated image transcoding and canonicalization pipeline.
 Pillow==10.4.0
+# Shared Facial Intelligence: CPU MediaPipe Face Landmarker runtime.
+mediapipe==0.10.21

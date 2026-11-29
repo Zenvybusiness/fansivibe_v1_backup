@@ -276,3 +276,178 @@ class UserProfile {
   @override
   int get hashCode => Object.hash(displayName, styleProfile, version);
 }
+
+/// Evidence metadata for one of the 8 shared facial-analysis subjects.
+@immutable
+class FacialSubjectEvidence {
+  final dynamic value;
+  final String status;
+  final String source;
+  final double? confidence;
+  final String evidenceQuality;
+  final bool confirmedByUser;
+  final List<String> limitations;
+  final bool experimental;
+
+  const FacialSubjectEvidence({
+    this.value,
+    this.status = 'unknown',
+    this.source = 'unknown',
+    this.confidence,
+    this.evidenceQuality = 'unknown',
+    this.confirmedByUser = false,
+    this.limitations = const [],
+    this.experimental = false,
+  });
+
+  bool get isUsable =>
+      (status == 'confirmed' ||
+          status == 'estimated' ||
+          status == 'inferred') &&
+      value != null &&
+      value.toString().isNotEmpty;
+
+  factory FacialSubjectEvidence.fromJson(Map<String, dynamic> json) {
+    final rawLims = json['limitations'];
+    return FacialSubjectEvidence(
+      value: json['value'],
+      status: json['status'] as String? ?? 'unknown',
+      source: json['source'] as String? ?? 'unknown',
+      confidence: (json['confidence'] as num?)?.toDouble(),
+      evidenceQuality: json['evidence_quality'] as String? ?? 'unknown',
+      confirmedByUser: json['confirmed_by_user'] as bool? ?? false,
+      limitations: rawLims is List
+          ? rawLims.map((e) => e.toString()).toList()
+          : const [],
+      experimental: json['experimental'] as bool? ?? false,
+    );
+  }
+}
+
+/// Shared 8-subject facial profile returned by `/v1/users/me/facial-profile`.
+@immutable
+class SharedFacialProfile {
+  final String schemaVersion;
+  final String? updatedAt;
+  final Map<String, String> journeyCompletions;
+  final Map<String, FacialSubjectEvidence> subjects;
+
+  const SharedFacialProfile({
+    this.schemaVersion = 'facial-profile-v1',
+    this.updatedAt,
+    this.journeyCompletions = const {},
+    this.subjects = const {},
+  });
+
+  FacialSubjectEvidence? subject(String key) => subjects[key];
+
+  String? get canonicalFaceShape {
+    final ev = subjects['face_shape'];
+    if (ev != null && ev.isUsable && ev.value is String) {
+      return (ev.value as String).trim().toLowerCase();
+    }
+    return null;
+  }
+
+  factory SharedFacialProfile.fromJson(Map<String, dynamic> json) {
+    final rawSubjects = json['subjects'];
+    final parsedSubjects = <String, FacialSubjectEvidence>{};
+    if (rawSubjects is Map) {
+      for (final entry in rawSubjects.entries) {
+        if (entry.value is Map) {
+          parsedSubjects[entry.key.toString()] = FacialSubjectEvidence.fromJson(
+            Map<String, dynamic>.from(entry.value as Map),
+          );
+        }
+      }
+    }
+    final rawCompletions =
+        json['journeyCompletions'] ?? json['journey_completions'];
+    final parsedCompletions = <String, String>{};
+    if (rawCompletions is Map) {
+      for (final entry in rawCompletions.entries) {
+        if (entry.value != null) {
+          parsedCompletions[entry.key.toString()] = entry.value.toString();
+        }
+      }
+    }
+    return SharedFacialProfile(
+      schemaVersion: json['schemaVersion'] as String? ?? 'facial-profile-v1',
+      updatedAt: json['updatedAt'] as String?,
+      journeyCompletions: parsedCompletions,
+      subjects: parsedSubjects,
+    );
+  }
+}
+
+/// Journey-specific reuse/skip assessment for the shared facial profile.
+@immutable
+class FacialProfileAssessment {
+  final String journey;
+  final bool canReuseFacialProfile;
+  final bool needsFacialScan;
+  final bool needsJourneyAnalysis;
+  final bool journeyCompleted;
+  final String recommendedAction;
+  final String? faceShape;
+  final List<String> requiredSubjects;
+  final List<String> availableSubjects;
+  final List<String> missingSubjects;
+  final List<String> outdatedSubjects;
+  final List<String> insufficientSubjects;
+
+  const FacialProfileAssessment({
+    required this.journey,
+    required this.canReuseFacialProfile,
+    required this.needsFacialScan,
+    required this.needsJourneyAnalysis,
+    required this.journeyCompleted,
+    required this.recommendedAction,
+    this.faceShape,
+    this.requiredSubjects = const [],
+    this.availableSubjects = const [],
+    this.missingSubjects = const [],
+    this.outdatedSubjects = const [],
+    this.insufficientSubjects = const [],
+  });
+
+  factory FacialProfileAssessment.fromJson(Map<String, dynamic> json) {
+    List<String> strList(String key) =>
+        (json[key] as List?)?.map((e) => e.toString()).toList() ?? const [];
+
+    return FacialProfileAssessment(
+      journey: json['journey'] as String? ?? 'initial',
+      canReuseFacialProfile: json['canReuseFacialProfile'] as bool? ?? false,
+      needsFacialScan: json['needsFacialScan'] as bool? ?? true,
+      needsJourneyAnalysis: json['needsJourneyAnalysis'] as bool? ?? true,
+      journeyCompleted: json['journeyCompleted'] as bool? ?? false,
+      recommendedAction:
+          json['recommendedAction'] as String? ?? 'run_initial_scan',
+      faceShape: json['faceShape'] as String?,
+      requiredSubjects: strList('requiredSubjects'),
+      availableSubjects: strList('availableSubjects'),
+      missingSubjects: strList('missingSubjects'),
+      outdatedSubjects: strList('outdatedSubjects'),
+      insufficientSubjects: strList('insufficientSubjects'),
+    );
+  }
+}
+
+@immutable
+class FacialProfileState {
+  final SharedFacialProfile profile;
+  final FacialProfileAssessment assessment;
+
+  const FacialProfileState({required this.profile, required this.assessment});
+
+  factory FacialProfileState.fromJson(Map<String, dynamic> json) {
+    return FacialProfileState(
+      profile: SharedFacialProfile.fromJson(
+        Map<String, dynamic>.from(json['facialProfile'] as Map? ?? const {}),
+      ),
+      assessment: FacialProfileAssessment.fromJson(
+        Map<String, dynamic>.from(json['assessment'] as Map? ?? const {}),
+      ),
+    );
+  }
+}

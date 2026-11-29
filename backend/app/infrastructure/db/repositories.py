@@ -280,6 +280,7 @@ class UserStateRepositorySQL:
         confidence: Optional[float] = None,
         confirmed_by_user: bool = False,
         source: Optional[str] = None,
+        facial_profile: Optional[dict[str, Any]] = None,
         expected_version: Optional[int] = None,
         max_retries: int = 0,
     ) -> bool:
@@ -316,7 +317,9 @@ class UserStateRepositorySQL:
             and str(source_run_id).strip() != ""
         )
 
-        if not target_attrs and not has_source_run_id:
+        has_facial_profile = isinstance(facial_profile, dict) and bool(facial_profile)
+
+        if not target_attrs and not has_source_run_id and not has_facial_profile:
             return True
 
         current_expected_version = expected_version
@@ -347,7 +350,7 @@ class UserStateRepositorySQL:
             except Exception:
                 pass
 
-        if not current_candidate_fields and not has_source_run_id:
+        if not current_candidate_fields and not has_source_run_id and not has_facial_profile:
             return True
 
         while True:
@@ -357,6 +360,8 @@ class UserStateRepositorySQL:
                 patch[k] = val
             if has_source_run_id:
                 patch["source_run_id"] = str(source_run_id)
+            if has_facial_profile:
+                patch["facial_profile"] = dict(facial_profile)
 
             # 3. Build field-level provenance patch
             now_iso = datetime.now(timezone.utc).isoformat()

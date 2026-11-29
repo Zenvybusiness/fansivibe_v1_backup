@@ -15,6 +15,7 @@ from uuid import UUID, uuid4
 
 from app.api.errors import ApiError, ai_failure, conflict, not_found, validation
 from app.application.enrichment import enrich_hairstyle_result
+from app.application.facial_profile import FacialProfileService
 from app.application.garment_extraction import (
     GarmentImageValidationError,
     detect_magic_mime,
@@ -127,7 +128,14 @@ class CreateHairstyleRun:
         self, *, user_id: UUID, idempotency_key: Optional[str] = None
     ) -> UUID:
         profile = self._user_state.get_style_profile(user_id=user_id)
-        if not profile or not profile.get("face_shape"):
+        facial_service = FacialProfileService(user_state=self._user_state)
+        shared_profile = facial_service.profile_from_style_dict(profile)
+        assessment = facial_service.assess(shared_profile, journey="hairstyle")
+        resolved_face = (
+            (profile.get("face_shape") if isinstance(profile, dict) else None)
+            or shared_profile.canonical_face_shape()
+        )
+        if not resolved_face:
             raise insufficient_user_data("face")
 
         if idempotency_key is not None:
@@ -159,10 +167,10 @@ class CreateHairstyleRun:
             raise
 
         appearance = AppearanceProfile(
-            faceShape=str(profile["face_shape"]),
-            skinTone=str(profile.get("skin_tone") or ""),
-            bodyType=str(profile.get("body_type") or ""),
-            styleType=str(profile.get("style_type") or ""),
+            faceShape=str(resolved_face),
+            skinTone=str((profile or {}).get("skin_tone") or ""),
+            bodyType=str((profile or {}).get("body_type") or ""),
+            styleType=str((profile or {}).get("style_type") or ""),
             sourceRunId=str(run_id),
         )
 
@@ -184,11 +192,26 @@ class CreateHairstyleRun:
             )
             return run_id
 
+        snapshot = result.to_snapshot()
+        try:
+            updated_fp = facial_service.mark_journey_completed(
+                user_id=user_id,
+                journey="hairstyle",
+                source_run_id=str(run_id),
+            )
+            snapshot["facialProfile"] = updated_fp.to_wire_dict()
+            snapshot["facialProfileAssessment"] = facial_service.assess(
+                updated_fp, journey="hairstyle"
+            ).to_dict()
+        except Exception:
+            snapshot["facialProfile"] = shared_profile.to_wire_dict()
+            snapshot["facialProfileAssessment"] = assessment.to_dict()
+
         completed = self._runs.complete(
             run_id=run_id,
             user_id=user_id,
             status="completed",
-            result=result.to_snapshot(),
+            result=snapshot,
         )
         if not completed:
             raise ApiError(
@@ -442,6 +465,35 @@ class CreateOutfitRun:
         snapshot: dict = (
             hairstyle_result.to_snapshot() if hairstyle_result is not None else {}
         )
+        if appearance_profile is not None:
+            try:
+                facial_service = FacialProfileService(user_state=self._user_state)
+                if self._user_state is not None:
+                    fp, fp_assessment = facial_service.analyze_and_persist(
+                        user_id=user_id,
+                        journey="initial",
+                        image_bytes=content,
+                        appearance_profile=appearance_profile,
+                        source_run_id=str(run_id),
+                        appearance_source=getattr(
+                            self._appearance_port, "adapter_id", "unknown"
+                        ),
+                        mark_journey_complete=True,
+                    )
+                else:
+                    fp = facial_service.analyze_ephemeral(
+                        image_bytes=content,
+                        appearance_profile=appearance_profile,
+                        source_run_id=str(run_id),
+                        appearance_source=getattr(
+                            self._appearance_port, "adapter_id", "unknown"
+                        ),
+                    )
+                    fp_assessment = facial_service.assess(fp, journey="initial")
+                snapshot["facialProfile"] = fp.to_wire_dict()
+                snapshot["facialProfileAssessment"] = fp_assessment.to_dict()
+            except Exception:
+                pass
         if garment_profile is not None:
             snapshot["garment"] = garment_profile.to_snapshot()
         else:
@@ -635,11 +687,41 @@ class CreateHairstyleImageRun:
             return run_id
 
         # Step 4: Complete the run with the structured result
+        snapshot = result.to_snapshot()
+        try:
+            facial_service = FacialProfileService(user_state=self._user_state)
+            if self._user_state is not None:
+                fp, fp_assessment = facial_service.analyze_and_persist(
+                    user_id=user_id,
+                    journey="hairstyle",
+                    image_bytes=content,
+                    appearance_profile=appearance_profile,
+                    source_run_id=str(run_id),
+                    appearance_source=getattr(
+                        self._appearance_port, "adapter_id", "unknown"
+                    ),
+                    mark_journey_complete=True,
+                )
+            else:
+                fp = facial_service.analyze_ephemeral(
+                    image_bytes=content,
+                    appearance_profile=appearance_profile,
+                    source_run_id=str(run_id),
+                    appearance_source=getattr(
+                        self._appearance_port, "adapter_id", "unknown"
+                    ),
+                )
+                fp_assessment = facial_service.assess(fp, journey="hairstyle")
+            snapshot["facialProfile"] = fp.to_wire_dict()
+            snapshot["facialProfileAssessment"] = fp_assessment.to_dict()
+        except Exception:
+            pass
+
         completed = self._runs.complete(
             run_id=run_id,
             user_id=user_id,
             status="completed",
-            result=result.to_snapshot(),
+            result=snapshot,
         )
         if not completed:
             raise ApiError(
@@ -781,7 +863,15 @@ class CreateGroomingRun:
         manual_style = str(inputs.get("style_type") or inputs.get("styleType") or "").strip()
 
         profile = self._user_state.get_style_profile(user_id=user_id) or {}
-        server_face = str(profile.get("face_shape") or "").strip()
+        facial_service = FacialProfileService(user_state=self._user_state)
+        shared_profile = facial_service.profile_from_style_dict(profile)
+        requested_journey = str(inputs.get("journey") or "").strip().lower()
+        if requested_journey not in {"beard", "grooming"}:
+            requested_journey = "beard" if (manual_beard or manual_density or manual_color) else "grooming"
+
+        server_face = str(
+            profile.get("face_shape") or shared_profile.canonical_face_shape() or ""
+        ).strip()
         server_skin = str(profile.get("skin_tone") or "").strip()
         server_body = str(profile.get("body_type") or "").strip()
         server_style = str(profile.get("style_type") or "").strip()
@@ -869,11 +959,28 @@ class CreateGroomingRun:
             )
             return run_id
 
+        snapshot = result.to_snapshot()
+        try:
+            updated_fp = facial_service.mark_journey_completed(
+                user_id=user_id,
+                journey=requested_journey,
+                source_run_id=str(run_id),
+            )
+            snapshot["facialProfile"] = updated_fp.to_wire_dict()
+            snapshot["facialProfileAssessment"] = facial_service.assess(
+                updated_fp, journey=requested_journey
+            ).to_dict()
+        except Exception:
+            snapshot["facialProfile"] = shared_profile.to_wire_dict()
+            snapshot["facialProfileAssessment"] = facial_service.assess(
+                shared_profile, journey=requested_journey
+            ).to_dict()
+
         completed = self._runs.complete(
             run_id=run_id,
             user_id=user_id,
             status="completed",
-            result=result.to_snapshot(),
+            result=snapshot,
         )
         if not completed:
             raise ApiError(
@@ -1231,7 +1338,20 @@ class EphemeralHairstyleAnalysis:
             result = self._enrich(result)
         except Exception:
             raise ai_failure()
-        return result.to_snapshot()
+        snapshot = result.to_snapshot()
+        try:
+            fp = FacialProfileService().analyze_ephemeral(
+                image_bytes=content,
+                appearance_profile=appearance_profile,
+                source_run_id=ephemeral_id,
+                appearance_source=getattr(
+                    self._appearance_port, "adapter_id", "unknown"
+                ),
+            )
+            snapshot["facialProfile"] = fp.to_wire_dict()
+        except Exception:
+            pass
+        return snapshot
 
 
 class EphemeralOutfitAnalysis:
@@ -1326,6 +1446,19 @@ class EphemeralOutfitAnalysis:
         snapshot = (
             hairstyle_result.to_snapshot() if hairstyle_result is not None else {}
         )
+        if appearance_profile is not None:
+            try:
+                fp = FacialProfileService().analyze_ephemeral(
+                    image_bytes=content,
+                    appearance_profile=appearance_profile,
+                    source_run_id=ephemeral_id,
+                    appearance_source=getattr(
+                        self._appearance_port, "adapter_id", "unknown"
+                    ),
+                )
+                snapshot["facialProfile"] = fp.to_wire_dict()
+            except Exception:
+                pass
         if garment_profile is not None:
             snapshot["garment"] = garment_profile.to_snapshot()
         else:
@@ -1392,7 +1525,20 @@ class EphemeralGroomingAnalysis:
             raise ai_failure()
         except Exception:
             raise ai_failure()
-        return result.to_snapshot()
+        snapshot = result.to_snapshot()
+        try:
+            fp = FacialProfileService().analyze_ephemeral(
+                image_bytes=content,
+                appearance_profile=appearance_profile,
+                source_run_id=ephemeral_id,
+                appearance_source=getattr(
+                    self._appearance_port, "adapter_id", "unknown"
+                ),
+            )
+            snapshot["facialProfile"] = fp.to_wire_dict()
+        except Exception:
+            pass
+        return snapshot
 
 
 class EphemeralGarmentAnalysis:

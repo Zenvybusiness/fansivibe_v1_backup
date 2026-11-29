@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:fansivibe/core/config/app_config.dart';
@@ -138,5 +139,28 @@ void main() {
         );
       }
     });
+
+    test(
+      'Android physical-device LAN override preserves LAN URL in debug and rejects HTTP in production',
+      () {
+        const lanUrl = 'http://192.168.1.69:8000';
+        expect(
+          AppConfig.resolveApiBaseUrl(
+            baseUrl: lanUrl,
+            platform: TargetPlatform.android,
+            isWeb: false,
+          ),
+          lanUrl,
+        );
+        expect(
+          () => AppConfig.validateOrThrow(baseUrl: lanUrl, production: false),
+          returnsNormally,
+        );
+        expect(
+          () => AppConfig.validateOrThrow(baseUrl: lanUrl, production: true),
+          throwsA(isA<StateError>()),
+        );
+      },
+    );
   });
 }

@@ -104,29 +104,14 @@ def get_trend_repository(db: Session = Depends(get_db)) -> TrendRepository:
     return TrendRepositorySQL(db)
 
 
-def get_gpu_scheduler():
-    """Dependency provider for GPUResourceScheduler (Sub-Batch 3.1).
+def get_fashion_reasoner():
+    """Dependency provider for the fashion reasoning service (Phase 3AJ).
 
-    Returns the process-local thread-safe singleton GPU scheduler.
-    Tests override this via app.dependency_overrides[get_gpu_scheduler].
-    """
-    from app.ai.manager.scheduler import get_gpu_scheduler as _get_gpu_scheduler
-
-    return _get_gpu_scheduler()
-
-
-def get_fashion_reasoner(
-    scheduler: Any = Depends(get_gpu_scheduler),
-):
-    """Dependency provider for the fashion reasoning service (Phase 3AJ / Phase 2 Batch 3.2).
-
-    Instantiates the OllamaFashionReasoner adapter configured from Settings
-    and the shared GPUResourceScheduler singleton, allowing tests and mocks
-    to override via FastAPI's `app.dependency_overrides`.
+    Instantiates the OllamaFashionReasoner adapter configured from Settings,
+    allowing tests and mocks to override via FastAPI's `app.dependency_overrides`.
     """
     from app.ai.ollama_reasoner import OllamaFashionReasoner, ReasoningConfig
     from app.config.settings import get_settings
-    from fastapi.params import Depends as DependsType
 
     settings = get_settings()
     config = ReasoningConfig.from_env(
@@ -137,15 +122,14 @@ def get_fashion_reasoner(
         max_retries=settings.reasoning_max_retries,
         keep_alive=settings.reasoning_keep_alive,
     )
-    sched = get_gpu_scheduler() if isinstance(scheduler, DependsType) else scheduler
-    return OllamaFashionReasoner(config=config, scheduler=sched)
+    return OllamaFashionReasoner(config=config)
 
 
-def get_lifecycle_manager():
-    """Dependency provider for the Ollama lifecycle manager (Phase 3AL)."""
-    from app.ai.lifecycle import OllamaLifecycleManager
+def get_ollama_probe():
+    """Dependency provider for the Ollama availability probe (readiness)."""
+    from app.ai.ollama_probe import OllamaProbe
 
-    return OllamaLifecycleManager()
+    return OllamaProbe()
 
 
 def get_optional_user_id(

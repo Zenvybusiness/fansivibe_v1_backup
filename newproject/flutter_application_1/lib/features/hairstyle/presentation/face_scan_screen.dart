@@ -8,6 +8,9 @@ import 'package:image_picker/image_picker.dart';
 import 'package:fansivibe/app/router/route_names.dart';
 import 'package:fansivibe/features/hairstyle/presentation/widgets/hairstyle_widgets.dart';
 import 'package:fansivibe/features/hairstyle/data/hairstyle_mock_data.dart';
+import 'package:fansivibe/features/learning/domain/learning_service.dart';
+import 'package:fansivibe/features/profile/data/user_profile_models.dart';
+import 'package:fansivibe/features/profile/data/user_profile_repository.dart';
 import 'package:fansivibe/shared/components/fansi_button.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 import 'package:fansivibe/shared/theme/fansivibe_radius.dart';
@@ -41,6 +44,7 @@ class FaceScanScreen extends StatefulWidget {
     this.pickImage = _defaultPickImage,
     this.takePhoto,
     this.analytics,
+    this.fetchFacialProfile,
   });
 
   /// Injectable gallery picker (defaults to [ImagePicker]); tests supply
@@ -53,6 +57,9 @@ class FaceScanScreen extends StatefulWidget {
 
   /// Injectable analytics; defaults to the shared instance.
   final AnalyticsService? analytics;
+
+  /// Optional override for fetching the shared facial profile assessment.
+  final Future<FacialProfileState?> Function()? fetchFacialProfile;
 
   static Future<XFile?> _defaultPickImage(ImageSource source) {
     // Gallery-only: camera capture goes through the live preview below.
@@ -69,7 +76,14 @@ class FaceScanScreen extends StatefulWidget {
   State<FaceScanScreen> createState() => _FaceScanScreenState();
 }
 
-enum _CameraUiState { initial, loading, ready, permissionDenied, unavailable, error }
+enum _CameraUiState {
+  initial,
+  loading,
+  ready,
+  permissionDenied,
+  unavailable,
+  error,
+}
 
 class _FaceScanScreenState extends State<FaceScanScreen>
     with WidgetsBindingObserver {
@@ -99,6 +113,7 @@ class _FaceScanScreenState extends State<FaceScanScreen>
   int _stepIndex = 0;
   final Map<FaceScanAngle, AngleCapture> _captures = {};
   bool _consent = false;
+  FacialProfileState? _facialProfileState;
 
   bool get _isTestMode {
     final bindingType = WidgetsBinding.instance.runtimeType.toString();
@@ -109,19 +124,35 @@ class _FaceScanScreenState extends State<FaceScanScreen>
   AngleCapture? get _currentCapture => _captures[_currentAngle];
 
   bool get _allCaptured => FaceScanAngle.values.every(_captures.containsKey);
-  bool get _canAnalyze =>
-      _allCaptured && _consent;
+  bool get _canAnalyze => _allCaptured && _consent;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     CameraLifecycleCoordinator.register(_disposeCamera);
+    _loadFacialProfileAssessment();
     if (!_isTestMode) {
       SchedulerBinding.instance.addPostFrameCallback((_) async {
         await _initCamera();
       });
     }
+  }
+
+  Future<void> _loadFacialProfileAssessment() async {
+    if (isGuestUser) return;
+    if (_isTestMode && widget.fetchFacialProfile == null) return;
+    try {
+      final state = await (widget.fetchFacialProfile != null
+          ? widget.fetchFacialProfile!()
+          : UserProfileRepositoryImpl().fetchFacialProfile(
+              journey: 'hairstyle',
+            ));
+      if (!mounted || state == null) return;
+      setState(() {
+        _facialProfileState = state;
+      });
+    } catch (_) {}
   }
 
   bool _isDisposed = false;
@@ -198,8 +229,7 @@ class _FaceScanScreenState extends State<FaceScanScreen>
         return;
       }
       _availableCameras = cameras;
-      if (_selectedCameraIndex < 0 ||
-          _selectedCameraIndex >= cameras.length) {
+      if (_selectedCameraIndex < 0 || _selectedCameraIndex >= cameras.length) {
         // Front camera first by default for face scan, unless back camera selected.
         final frontIndex = cameras.indexWhere(
           (c) => c.lensDirection == CameraLensDirection.front,
@@ -366,9 +396,7 @@ class _FaceScanScreenState extends State<FaceScanScreen>
       if (bytes.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text(
-              'That image is empty. Please choose a valid photo.',
-            ),
+            content: Text('That image is empty. Please choose a valid photo.'),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -533,6 +561,8 @@ class _FaceScanScreenState extends State<FaceScanScreen>
 
                         _buildPendingResultBanner(context),
 
+                        _buildSavedFacialProfileBanner(context),
+
                         _buildStepHeader(),
                         const SizedBox(height: 16),
 
@@ -561,6 +591,102 @@ class _FaceScanScreenState extends State<FaceScanScreen>
             );
           },
         ),
+      ),
+    );
+  }
+
+  /// Reusable shared facial profile banner: lets authenticated users with
+  /// a valid, non-outdated facial profile continue directly to hairstyle
+  /// analysis without repeating the 3-angle capture, while distinguishing
+  /// complete 8-subject geometry from face-shape-only profiles.
+  Widget _buildSavedFacialProfileBanner(BuildContext context) {
+    if (isGuestUser) return const SizedBox.shrink();
+    final fpState = _facialProfileState;
+    if (fpState != null) {
+      final assessment = fpState.assessment;
+      if (!assessment.canReuseFacialProfile || assessment.needsFacialScan) {
+        return const SizedBox.shrink();
+      }
+    }
+    final savedShape =
+        (fpState?.profile.canonicalFaceShape ??
+                LearningService.instance.face?.faceShape)
+            ?.trim();
+    if (savedShape == null ||
+        savedShape.isEmpty ||
+        savedShape.toLowerCase() == 'unknown') {
+      return const SizedBox.shrink();
+    }
+    const requiredForHairstyle = [
+      'face_shape',
+      'face_proportions',
+      'face_width_length',
+      'facial_landmarks',
+    ];
+    final hasCompleteGeometry =
+        fpState != null &&
+        requiredForHairstyle.every((key) {
+          final subj = fpState.profile.subject(key);
+          return subj != null &&
+              subj.isUsable &&
+              !fpState.assessment.outdatedSubjects.contains(key);
+        });
+    final bannerCopy = hasCompleteGeometry
+        ? 'Your facial profile is ready. Reuse it for hairstyle analysis or capture new photos below.'
+        : 'Saved face shape ($savedShape). Full facial geometry is incomplete — you can still run hairstyle analysis or capture new photos below.';
+    final theme = Theme.of(context);
+    return Container(
+      key: const Key('saved_facial_profile_banner'),
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: FansivibeColors.surface,
+        borderRadius: FansivibeRadius.baseBorder,
+        border: Border.all(
+          color: FansivibeColors.accentGold.withValues(alpha: 0.35),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.face_retouching_natural_rounded,
+                size: 18,
+                color: FansivibeColors.accentGold,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Saved Facial Profile ($savedShape)',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: FansivibeColors.textPrimary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            bannerCopy,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: FansivibeColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 10),
+          FansiButton.secondary(
+            label: 'Use Saved Facial Profile',
+            icon: Icons.check_circle_outline_rounded,
+            onPressed: () async {
+              await _disposeCamera();
+              if (!context.mounted) return;
+              context.pushNamed(RouteNames.hairstyleProcessing);
+            },
+          ),
+        ],
       ),
     );
   }
@@ -675,9 +801,7 @@ class _FaceScanScreenState extends State<FaceScanScreen>
               const SizedBox(width: 12),
               Expanded(
                 child: FansiButton.primary(
-                  label: _stepIndex < _angles.length - 1
-                      ? 'Continue'
-                      : 'Done',
+                  label: _stepIndex < _angles.length - 1 ? 'Continue' : 'Done',
                   icon: Icons.check_rounded,
                   onPressed: _stepIndex < _angles.length - 1
                       ? _confirmStep
@@ -693,8 +817,8 @@ class _FaceScanScreenState extends State<FaceScanScreen>
       return const FacePreviewPlaceholder();
     }
     return switch (_cameraState) {
-      _CameraUiState.ready when _controller != null &&
-          _controller!.value.isInitialized =>
+      _CameraUiState.ready
+          when _controller != null && _controller!.value.isInitialized =>
         ClipRRect(
           borderRadius: FansivibeRadius.baseBorder,
           child: AspectRatio(
@@ -910,10 +1034,7 @@ class _FaceScanScreenState extends State<FaceScanScreen>
   }
 
   Widget _buildSkipButton() {
-    return FansiButton.tertiary(
-      label: 'Skip for now',
-      onPressed: _skip,
-    );
+    return FansiButton.tertiary(label: 'Skip for now', onPressed: _skip);
   }
 
   Widget _buildCheckRow() {
@@ -988,8 +1109,7 @@ class _StepDot extends StatelessWidget {
     final color = switch (state) {
       _StepState.done => FansivibeColors.success,
       _StepState.current => FansivibeColors.primary,
-      _StepState.todo =>
-        FansivibeColors.textSecondary.withValues(alpha: 0.4),
+      _StepState.todo => FansivibeColors.textSecondary.withValues(alpha: 0.4),
     };
     return Row(
       mainAxisSize: MainAxisSize.min,

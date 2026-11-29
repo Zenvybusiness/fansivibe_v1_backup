@@ -340,17 +340,17 @@ class TestDetailedReadinessEndpoint:
     def test_detailed_readiness_probe_success(self):
         from unittest.mock import MagicMock
         from fastapi.testclient import TestClient
-        from app.api.deps import get_lifecycle_manager
+        from app.api.deps import get_ollama_probe
         from app.infrastructure.db.session import get_db
-        from app.ai.lifecycle import ModelStatus
+        from app.ai.ollama_probe import ModelStatus
         from app.main import app
 
         mock_db = MagicMock()
         mock_db.execute.return_value = MagicMock()
 
-        mock_lifecycle = MagicMock()
-        mock_lifecycle.model = "qwen2.5vl:3b"
-        mock_lifecycle.check_availability.return_value = ModelStatus(
+        mock_probe = MagicMock()
+        mock_probe.model = "qwen2.5vl:3b"
+        mock_probe.check_availability.return_value = ModelStatus(
             available=True,
             model_present=True,
             model_name="qwen2.5vl:3b",
@@ -359,7 +359,7 @@ class TestDetailedReadinessEndpoint:
         )
 
         app.dependency_overrides[get_db] = lambda: mock_db
-        app.dependency_overrides[get_lifecycle_manager] = lambda: mock_lifecycle
+        app.dependency_overrides[get_ollama_probe] = lambda: mock_probe
         try:
             client = TestClient(app)
             response = client.get("/ready?detailed=true")
@@ -373,7 +373,7 @@ class TestDetailedReadinessEndpoint:
             assert data["checks"]["reasoning_model"] == "qwen2.5vl:3b"
         finally:
             app.dependency_overrides.pop(get_db, None)
-            app.dependency_overrides.pop(get_lifecycle_manager, None)
+            app.dependency_overrides.pop(get_ollama_probe, None)
 
 
 class TestConcurrencyLimiter:
@@ -397,12 +397,12 @@ class TestConcurrencyLimiter:
         limiter.release()
 
 
-class TestOllamaLifecycleManagerUnit:
-    """Validate Ollama lifecycle manager probe and warmup (Phase 3AL)."""
+class TestOllamaProbeUnit:
+    """Validate the Ollama availability probe (readiness)."""
 
     def test_check_availability_finds_model(self):
         from unittest.mock import MagicMock
-        from app.ai.lifecycle import OllamaLifecycleManager
+        from app.ai.ollama_probe import OllamaProbe
 
         mock_client = MagicMock()
         mock_resp = MagicMock()
@@ -412,19 +412,19 @@ class TestOllamaLifecycleManagerUnit:
         }
         mock_client.get.return_value = mock_resp
 
-        mgr = OllamaLifecycleManager(
+        probe = OllamaProbe(
             host="http://test-ollama:11434",
             model="qwen2.5vl:3b",
             client=mock_client,
         )
-        status = mgr.check_availability(timeout_s=1.0)
+        status = probe.check_availability(timeout_s=1.0)
         assert status.available is True
         assert status.model_present is True
         assert status.error is None
 
     def test_check_availability_model_missing(self):
         from unittest.mock import MagicMock
-        from app.ai.lifecycle import OllamaLifecycleManager
+        from app.ai.ollama_probe import OllamaProbe
 
         mock_client = MagicMock()
         mock_resp = MagicMock()
@@ -434,30 +434,13 @@ class TestOllamaLifecycleManagerUnit:
         }
         mock_client.get.return_value = mock_resp
 
-        mgr = OllamaLifecycleManager(
+        probe = OllamaProbe(
             host="http://test-ollama:11434",
             model="qwen2.5vl:3b",
             client=mock_client,
         )
-        status = mgr.check_availability(timeout_s=1.0)
+        status = probe.check_availability(timeout_s=1.0)
         assert status.available is True
         assert status.model_present is False
         assert "not found" in (status.error or "")
-
-    def test_warmup_success(self):
-        from unittest.mock import MagicMock
-        from app.ai.lifecycle import OllamaLifecycleManager
-
-        mock_client = MagicMock()
-        mock_resp = MagicMock()
-        mock_resp.status_code = 200
-        mock_client.post.return_value = mock_resp
-
-        mgr = OllamaLifecycleManager(
-            host="http://test-ollama:11434",
-            model="qwen2.5vl:3b",
-            keep_alive="15m",
-            client=mock_client,
-        )
-        assert mgr.warmup(timeout_s=1.0) is True
 

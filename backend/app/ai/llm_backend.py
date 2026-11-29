@@ -4,9 +4,6 @@ The backend runs on the server, serving Ollama models (such as `qwen3-vl:4b-inst
 When Ollama is unreachable, times out, or fails, the engine falls back cleanly
 to our deterministic rules text — the structured contract and wardrobe IDs
 are never lost or altered.
-
-Integrates with the two-tier GPU scheduler (Sub-Batch 3.2) for priority-1
-interactive inference leases.
 """
 
 from __future__ import annotations
@@ -14,7 +11,6 @@ from __future__ import annotations
 import logging
 import os
 import time
-from contextlib import nullcontext
 from dataclasses import dataclass
 from typing import Any, List, Optional
 
@@ -94,76 +90,27 @@ def is_available() -> bool:
         return False
 
 
-def _acquire_gpu_lease_context(model_id: str):
-    """Acquire Priority 1 GPU lease context manager, or nullcontext if scheduler unavailable."""
-    try:
-        from app.ai.manager.scheduler import get_gpu_scheduler
-        from app.ai.manager.types import WorkloadType
-        scheduler = get_gpu_scheduler()
-        return scheduler.acquire_lease_sync(
-            model_id=model_id,
-            workload_type=WorkloadType.REASONING_VISION,
-            priority=1,
-            timeout_s=_TIMEOUT + 5.0,
-            acquisition_timeout_s=3.0,
-        )
-    except Exception as exc:
-        logger.debug("Scheduler lease acquisition unavailable: %s", exc)
-        return nullcontext(None)
-
-
 def _execute_chat_inference(
     messages: list[dict],
     model: str,
     client: Optional[httpx.Client] = None,
 ) -> Optional[str]:
-    """Execute Ollama chat inference under two-tier GPU scheduler lease coordination.
+    """Execute Ollama chat inference and return the message content."""
+    payload = {
+        "model": model,
+        "stream": False,
+        "messages": messages,
+    }
+    if client is not None:
+        response = client.post(f"{_HOST}/api/chat", json=payload, timeout=_TIMEOUT)
+    else:
+        with httpx.Client(timeout=_TIMEOUT) as http_client:
+            response = http_client.post(f"{_HOST}/api/chat", json=payload)
 
-    Complete request lifecycle:
-    1. Acquire the Priority 1 GPU lease (synchronous context manager).
-    2. Register termination check and submit inference request to Ollama.
-    3. Receive HTTP response and check status code.
-    4. Read the complete response body (_ = response.content).
-    5. Mark workload completion ONLY AFTER complete body is read.
-    6. Complete parsing and extract content.
-    7. Safely release GPU lease via context manager __exit__.
-    """
-    cm = _acquire_gpu_lease_context(model)
-
-    with cm as lease:
-        request_submitted = False
-        if lease is not None:
-            lease.register_termination_check(lambda: not request_submitted)
-
-        try:
-            request_submitted = True
-            payload = {
-                "model": model,
-                "stream": False,
-                "messages": messages,
-            }
-            if client is not None:
-                response = client.post(f"{_HOST}/api/chat", json=payload, timeout=_TIMEOUT)
-            else:
-                with httpx.Client(timeout=_TIMEOUT) as http_client:
-                    response = http_client.post(f"{_HOST}/api/chat", json=payload)
-        except (httpx.ConnectError, httpx.ConnectTimeout):
-            request_submitted = False
-            raise
-
-        response.raise_for_status()
-
-        # Critical requirement: receiving HTTP 200 headers alone must NOT mark inference
-        # as completed. The lease must remain active until the complete response body has been received.
-        _ = response.content
-
-        # Mark workload completion ONLY after confirmed receipt of full response body
-        if lease is not None:
-            lease.mark_workload_completed()
-
-        body = response.json()
-        content = (body.get("message") or {}).get("content", "")
-        return content.strip() if isinstance(content, str) and content.strip() else None
+    response.raise_for_status()
+    body = response.json()
+    content = (body.get("message") or {}).get("content", "")
+    return content.strip() if isinstance(content, str) and content.strip() else None
 
 
 def _failure_reason(exc: Exception) -> str:
