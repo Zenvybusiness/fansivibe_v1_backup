@@ -14,17 +14,25 @@ import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 import 'package:fansivibe/shared/utils/guest_mode.dart';
 
 class GroomingInputScreen extends StatefulWidget {
-  const GroomingInputScreen({super.key, this.fetchFacialProfile});
+  const GroomingInputScreen({
+    super.key,
+    this.journey = 'beard',
+    this.fetchFacialProfile,
+  });
+
+  final String journey;
 
   /// Optional override for fetching the shared facial profile assessment
-  /// (`GET /v1/users/me/facial-profile?journey=beard`).
-  final Future<FacialProfileState?> Function()? fetchFacialProfile;
+  /// (`GET /v1/users/me/facial-profile?journey=<journey>`).
+  final Future<FacialProfileState?> Function(String journey)?
+  fetchFacialProfile;
 
   @override
   State<GroomingInputScreen> createState() => _GroomingInputScreenState();
 }
 
 class _GroomingInputScreenState extends State<GroomingInputScreen> {
+  late String _journey;
   String? _selectedFaceShape;
   String? _selectedBeardStyle;
   String? _selectedDensity;
@@ -41,6 +49,7 @@ class _GroomingInputScreenState extends State<GroomingInputScreen> {
   @override
   void initState() {
     super.initState();
+    _journey = widget.journey;
     final savedShape = LearningService.instance.face?.faceShape
         ?.trim()
         .toLowerCase();
@@ -53,20 +62,20 @@ class _GroomingInputScreenState extends State<GroomingInputScreen> {
         _reusedSavedFaceShape = true;
       }
     }
-    _loadFacialProfileAssessment();
+    _loadFacialProfileAssessment(_journey);
   }
 
   /// Fetches the journey-specific shared facial profile assessment so this
   /// screen reuses the same canonical face shape and reports honestly when
   /// the saved evidence is missing or outdated.
-  Future<void> _loadFacialProfileAssessment() async {
+  Future<void> _loadFacialProfileAssessment(String journey) async {
     if (isGuestUser) return;
     if (_isTestMode && widget.fetchFacialProfile == null) return;
     try {
       final state = await (widget.fetchFacialProfile != null
-          ? widget.fetchFacialProfile!()
-          : UserProfileRepositoryImpl().fetchFacialProfile(journey: 'beard'));
-      if (!mounted || state == null) return;
+          ? widget.fetchFacialProfile!(journey)
+          : UserProfileRepositoryImpl().fetchFacialProfile(journey: journey));
+      if (!mounted || state == null || _journey != journey) return;
       final shape = state.profile.canonicalFaceShape?.trim().toLowerCase();
       final matchesOption =
           shape != null &&
@@ -84,19 +93,30 @@ class _GroomingInputScreenState extends State<GroomingInputScreen> {
     } catch (_) {}
   }
 
+  bool get _showFacialProfileBanner {
+    final assessment = _facialProfileState?.assessment;
+    if (assessment == null || !_reusedSavedFaceShape) return false;
+    return _selectedFaceShape != null &&
+        (assessment.canReuseFacialProfile || assessment.needsFacialScan);
+  }
+
   void _analyze() {
     // Guests run the synchronous ephemeral analysis (D-01) over the
     // request profile collected below — the same processing navigation
     // as the authenticated path. Account gating happens only at Save.
     // Every field is user-chosen: never invent defaults (no silent 'oval').
-    if (_selectedFaceShape == null ||
-        _selectedBeardStyle == null ||
-        _selectedDensity == null ||
-        _selectedColor == null) {
+    final missingBeardInputs =
+        _journey == 'beard' &&
+        (_selectedBeardStyle == null ||
+            _selectedDensity == null ||
+            _selectedColor == null);
+    if (_selectedFaceShape == null || missingBeardInputs) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Select your face shape, beard style, density and color to continue.',
+            missingBeardInputs
+                ? 'Select your face shape, beard style, density and color to continue.'
+                : 'Select your face shape to continue.',
           ),
           behavior: SnackBarBehavior.floating,
         ),
@@ -104,17 +124,15 @@ class _GroomingInputScreenState extends State<GroomingInputScreen> {
       return;
     }
     final faceShape = _selectedFaceShape!;
-    final beardStyle = _selectedBeardStyle!;
-    final density = _selectedDensity!;
-    final color = _selectedColor!;
 
     context.pushNamed(
       RouteNames.groomingProcessing,
       extra: <String, String>{
+        'journey': _journey,
         'faceShape': faceShape,
-        'beardStyle': beardStyle,
-        'beardDensity': density,
-        'beardColor': color,
+        'beardStyle': _selectedBeardStyle ?? '',
+        'beardDensity': _selectedDensity ?? '',
+        'beardColor': _selectedColor ?? '',
       },
     );
   }
@@ -201,7 +219,7 @@ class _GroomingInputScreenState extends State<GroomingInputScreen> {
 
                         _buildPendingResultBanner(context),
 
-                        if (_reusedSavedFaceShape && _selectedFaceShape != null)
+                        if (_showFacialProfileBanner)
                           Container(
                             key: const Key(
                               'grooming_reused_facial_profile_banner',
@@ -248,6 +266,22 @@ class _GroomingInputScreenState extends State<GroomingInputScreen> {
                         ),
 
                         const SizedBox(height: 28),
+
+                        GroomingOptionSection(
+                          title: 'Journey',
+                          subtitle: 'Which suggestion are you looking for?',
+                          options: GroomingOption.journeyOptions,
+                          selectedId: _journey,
+                          onSelected: (id) {
+                            setState(() {
+                              _journey = id;
+                              _facialProfileState = null;
+                            });
+                            _loadFacialProfileAssessment(id);
+                          },
+                        ),
+
+                        const SizedBox(height: 24),
 
                         GroomingOptionSection(
                           title: 'Face Shape',

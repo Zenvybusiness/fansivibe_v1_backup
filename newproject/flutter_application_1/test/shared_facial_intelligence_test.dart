@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fansivibe/features/grooming/presentation/grooming_input_screen.dart';
+import 'package:fansivibe/features/grooming/presentation/widgets/grooming_widgets.dart';
 import 'package:fansivibe/features/hairstyle/presentation/face_scan_screen.dart';
 import 'package:fansivibe/features/learning/data/models.dart';
 import 'package:fansivibe/features/learning/domain/learning_service.dart';
@@ -13,6 +14,41 @@ import 'package:fansivibe/features/profile/data/user_profile_client.dart';
 import 'package:fansivibe/features/profile/data/user_profile_models.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/utils/local_storage.dart';
+
+FacialProfileState _facialState({
+  required String journey,
+  bool canReuse = true,
+  bool needsScan = false,
+  String? faceShape = 'oval',
+  bool confirmed = false,
+}) {
+  final subjects = <String, dynamic>{};
+  if (faceShape != null) {
+    subjects['face_shape'] = {
+      'value': faceShape,
+      'status': confirmed ? 'confirmed' : 'estimated',
+      if (confirmed) 'confirmed_by_user': true,
+    };
+  }
+  return FacialProfileState.fromJson({
+    'facialProfile': {
+      'schemaVersion': 'facial-profile-v1',
+      'subjects': subjects,
+    },
+    'assessment': {
+      'journey': journey,
+      'canReuseFacialProfile': canReuse,
+      'needsFacialScan': needsScan,
+      'needsJourneyAnalysis': true,
+      'journeyCompleted': false,
+      'requiredSubjects': ['face_shape'],
+      'recommendedAction': needsScan
+          ? 'rescan_outdated'
+          : 'run_journey_analysis',
+      if (faceShape != null) 'faceShape': faceShape,
+    },
+  });
+}
 
 void main() {
   setUp(() async {
@@ -110,6 +146,33 @@ void main() {
         );
         final res401 = await client401.getFacialProfile(journey: 'beard');
         expect(res401, isNull);
+
+        final clientGrooming = UserProfileClient(
+          client: MockClient((request) async {
+            expect(request.url.queryParameters['journey'], 'grooming');
+            return http.Response(
+              jsonEncode({
+                'facialProfile': {
+                  'schemaVersion': 'facial-profile-v1',
+                  'subjects': {
+                    'face_shape': {'value': 'oval', 'status': 'estimated'},
+                  },
+                },
+                'assessment': {
+                  'journey': 'grooming',
+                  'canReuseFacialProfile': true,
+                  'needsFacialScan': false,
+                  'recommendedAction': 'run_journey_analysis',
+                },
+              }),
+              200,
+            );
+          }),
+        );
+        final resGrooming = await clientGrooming.getFacialProfile(
+          journey: 'grooming',
+        );
+        expect(resGrooming?.assessment.journey, 'grooming');
       },
     );
   });
@@ -200,13 +263,42 @@ void main() {
     );
 
     testWidgets(
-      'GroomingInputScreen pre-populates face shape from saved facial profile',
+      'GroomingInputScreen pre-populates from local profile without claiming backend reuse',
       (tester) async {
         LearningService.instance.setFace(const FaceProfile(faceShape: 'oval'));
 
         await tester.pumpWidget(const MaterialApp(home: GroomingInputScreen()));
         await tester.pump();
 
+        expect(
+          find.byKey(const Key('grooming_reused_facial_profile_banner')),
+          findsNothing,
+        );
+        expect(find.widgetWithText(GroomingOptionChip, 'Oval'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'GroomingInputScreen requests beard assessment by default and reuses shared profile',
+      (tester) async {
+        await AuthSession.saveSession('test-token');
+        LearningService.instance.setFace(const FaceProfile());
+        final requested = <String>[];
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: GroomingInputScreen(
+              fetchFacialProfile: (journey) async {
+                requested.add(journey);
+                return _facialState(journey: journey);
+              },
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+
+        expect(requested, ['beard']);
         expect(
           find.byKey(const Key('grooming_reused_facial_profile_banner')),
           findsOneWidget,
@@ -219,7 +311,39 @@ void main() {
     );
 
     testWidgets(
-      'GroomingInputScreen requests journey assessment and reuses shared profile',
+      'GroomingInputScreen requests grooming assessment when Grooming is selected',
+      (tester) async {
+        await AuthSession.saveSession('test-token');
+        LearningService.instance.setFace(const FaceProfile());
+        final requested = <String>[];
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: GroomingInputScreen(
+              fetchFacialProfile: (journey) async {
+                requested.add(journey);
+                return _facialState(journey: journey);
+              },
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+
+        await tester.tap(find.widgetWithText(GroomingOptionChip, 'Grooming'));
+        await tester.pump();
+        await tester.pump();
+
+        expect(requested, ['beard', 'grooming']);
+        expect(
+          find.textContaining('Reusing your saved facial profile (oval)'),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
+      'GroomingInputScreen hides reuse banner when required face shape is missing',
       (tester) async {
         await AuthSession.saveSession('test-token');
         LearningService.instance.setFace(const FaceProfile());
@@ -227,25 +351,12 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: GroomingInputScreen(
-              fetchFacialProfile: () async => FacialProfileState.fromJson({
-                'facialProfile': {
-                  'schemaVersion': 'facial-profile-v1',
-                  'subjects': {
-                    'face_shape': {'value': 'oval', 'status': 'estimated'},
-                  },
-                },
-                'assessment': {
-                  'journey': 'beard',
-                  'canReuseFacialProfile': true,
-                  'needsFacialScan': false,
-                  'needsJourneyAnalysis': true,
-                  'journeyCompleted': false,
-                  'requiredSubjects': ['face_shape'],
-                  'availableSubjects': ['face_shape'],
-                  'recommendedAction': 'run_journey_analysis',
-                  'faceShape': 'oval',
-                },
-              }),
+              fetchFacialProfile: (journey) async => _facialState(
+                journey: journey,
+                faceShape: null,
+                canReuse: false,
+                needsScan: true,
+              ),
             ),
           ),
         );
@@ -254,11 +365,11 @@ void main() {
 
         expect(
           find.byKey(const Key('grooming_reused_facial_profile_banner')),
-          findsOneWidget,
+          findsNothing,
         );
         expect(
-          find.textContaining('Reusing your saved facial profile (oval)'),
-          findsOneWidget,
+          find.textContaining('Reusing your saved facial profile'),
+          findsNothing,
         );
       },
     );
@@ -272,26 +383,11 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: GroomingInputScreen(
-              fetchFacialProfile: () async => FacialProfileState.fromJson({
-                'facialProfile': {
-                  'schemaVersion': 'facial-profile-v1',
-                  'subjects': {
-                    'face_shape': {'value': 'oval', 'status': 'estimated'},
-                  },
-                },
-                'assessment': {
-                  'journey': 'beard',
-                  'canReuseFacialProfile': false,
-                  'needsFacialScan': true,
-                  'needsJourneyAnalysis': true,
-                  'journeyCompleted': false,
-                  'requiredSubjects': ['face_shape'],
-                  'availableSubjects': <String>[],
-                  'outdatedSubjects': ['face_shape'],
-                  'recommendedAction': 'rescan_outdated',
-                  'faceShape': 'oval',
-                },
-              }),
+              fetchFacialProfile: (journey) async => _facialState(
+                journey: journey,
+                canReuse: false,
+                needsScan: true,
+              ),
             ),
           ),
         );
@@ -309,5 +405,29 @@ void main() {
         );
       },
     );
+
+    testWidgets('GroomingInputScreen preserves a user-confirmed face shape', (
+      tester,
+    ) async {
+      await AuthSession.saveSession('test-token');
+      LearningService.instance.setFace(const FaceProfile());
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: GroomingInputScreen(
+            fetchFacialProfile: (journey) async =>
+                _facialState(journey: journey, confirmed: true),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      expect(
+        find.textContaining('Reusing your saved facial profile (oval)'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('needs a fresh face scan'), findsNothing);
+    });
   });
 }

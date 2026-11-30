@@ -9,6 +9,7 @@ class _FakeGroomingClient extends GroomingClient {
   String? submitResult;
   GroomingRun? pollResult;
   int submitCalls = 0;
+  String? recordedJourney;
 
   @override
   Future<String?> submitGroomingAnalysis({
@@ -17,8 +18,10 @@ class _FakeGroomingClient extends GroomingClient {
     String? beardDensity,
     String? beardColor,
     String? idempotencyKey,
+    String? journey,
   }) async {
     submitCalls++;
+    recordedJourney = journey;
     return submitResult;
   }
 
@@ -140,6 +143,19 @@ void main() {
 
         expect(client.submitCalls, 1);
         expect(result, GroomingAnalysisResult.mock);
+      });
+
+      test('forwards the explicit grooming journey to the client', () async {
+        final client = _FakeGroomingClient()..submitResult = null;
+        final learning = _FakeLearningRepository(
+          faceProfile: const FaceProfile(faceShape: 'Oval'),
+        );
+        final service = GroomingService(client: client, learning: learning);
+        addTearDown(service.dispose);
+
+        await service.runAnalysis(journey: 'grooming');
+
+        expect(client.recordedJourney, 'grooming');
       });
     },
   );

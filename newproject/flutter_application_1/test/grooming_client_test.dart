@@ -7,29 +7,50 @@ import 'package:fansivibe/features/grooming/data/grooming_client.dart';
 
 void main() {
   group('GroomingClient.submitGroomingAnalysis wire contract', () {
-    test('posts empty JSON to /v1/analysis/grooming (no face_profile_ref)', () async {
+    test(
+      'posts empty JSON to /v1/analysis/grooming (no face_profile_ref)',
+      () async {
+        final client = GroomingClient(
+          client: MockClient((request) async {
+            expect(request.method, 'POST');
+            expect(request.url.path, '/v1/analysis/grooming');
+            expect(request.headers['Authorization'], 'Bearer dev');
+            expect(
+              request.headers['Content-Type'],
+              contains('application/json'),
+            );
+            // Phase 28: obsolete face_profile_ref removed — profile-only pass
+            // sends empty JSON; backend resolves style_profile by user_id.
+            final body = jsonDecode(request.body) as Map<String, dynamic>;
+            expect(body.containsKey('face_profile_ref'), isFalse);
+            expect(body.containsKey('faceProfileRef'), isFalse);
+            expect(body, isEmpty);
+            return http.Response('{"run_id": "run-123"}', 202);
+          }),
+        );
+
+        final runId = await client.submitGroomingAnalysis();
+
+        expect(runId, 'run-123');
+      },
+    );
+
+    test('sends the explicit journey when requested', () async {
       final client = GroomingClient(
         client: MockClient((request) async {
-          expect(request.method, 'POST');
-          expect(request.url.path, '/v1/analysis/grooming');
-          expect(request.headers['Authorization'], 'Bearer dev');
-          expect(
-            request.headers['Content-Type'],
-            contains('application/json'),
-          );
-          // Phase 28: obsolete face_profile_ref removed — profile-only pass
-          // sends empty JSON; backend resolves style_profile by user_id.
           final body = jsonDecode(request.body) as Map<String, dynamic>;
-          expect(body.containsKey('face_profile_ref'), isFalse);
-          expect(body.containsKey('faceProfileRef'), isFalse);
-          expect(body, isEmpty);
-          return http.Response('{"run_id": "run-123"}', 202);
+          expect(body['journey'], 'grooming');
+          expect(body.containsKey('beard_style'), isFalse);
+          return http.Response('{"run_id": "run-grooming"}', 202);
         }),
       );
 
-      final runId = await client.submitGroomingAnalysis();
+      final runId = await client.submitGroomingAnalysis(
+        faceShape: 'oval',
+        journey: 'grooming',
+      );
 
-      expect(runId, 'run-123');
+      expect(runId, 'run-grooming');
     });
 
     test('returns null when the backend rejects', () async {

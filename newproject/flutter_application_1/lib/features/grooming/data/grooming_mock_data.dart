@@ -15,6 +15,21 @@ class GroomingOption {
   final IconData icon;
   final String description;
 
+  static const List<GroomingOption> journeyOptions = [
+    GroomingOption(
+      id: 'beard',
+      label: 'Beard',
+      icon: Icons.face_retouching_natural_outlined,
+      description: 'Beard and glasses suggestions',
+    ),
+    GroomingOption(
+      id: 'grooming',
+      label: 'Grooming',
+      icon: Icons.spa_outlined,
+      description: 'General grooming suggestions',
+    ),
+  ];
+
   static const List<GroomingOption> faceShapeOptions = [
     GroomingOption(
       id: 'oval',
@@ -189,8 +204,6 @@ class GroomingProcessingStage {
     ),
   ];
 }
-
-
 
 class GroomingAnalysisResult {
   const GroomingAnalysisResult({

@@ -447,6 +447,7 @@ final List<RouteBase> appRoutes = [
                         beardStyle: data['beardStyle']!,
                         beardDensity: data['beardDensity'] ?? '',
                         beardColor: data['beardColor'] ?? '',
+                        journey: data['journey'] ?? 'beard',
                       );
                     },
                     routes: [

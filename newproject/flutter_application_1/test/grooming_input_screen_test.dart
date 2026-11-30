@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:fansivibe/app/router/route_names.dart';
 import 'package:fansivibe/features/grooming/presentation/grooming_input_screen.dart';
 import 'package:fansivibe/features/grooming/presentation/widgets/grooming_widgets.dart';
 
@@ -18,11 +20,12 @@ void main() {
       expect(find.text('Grooming Profile'), findsOneWidget);
     });
 
-    testWidgets('renders all four option sections', (
+    testWidgets('renders journey and grooming option sections', (
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(MaterialApp(home: const GroomingInputScreen()));
 
+      expect(find.text('Journey'), findsOneWidget);
       expect(find.text('Face Shape'), findsOneWidget);
       expect(find.text('Beard Style'), findsOneWidget);
       expect(find.text('Beard Density'), findsOneWidget);
@@ -53,7 +56,7 @@ void main() {
     ) async {
       await tester.pumpWidget(MaterialApp(home: const GroomingInputScreen()));
 
-      expect(find.byType(GroomingOptionChip), findsNWidgets(21));
+      expect(find.byType(GroomingOptionChip), findsNWidgets(23));
     });
 
     testWidgets('analyze without selections asks to choose, never defaults', (
@@ -74,6 +77,95 @@ void main() {
       );
       // Still on the input screen — no silent 'oval' navigation happened.
       expect(find.text('Grooming Profile'), findsOneWidget);
+    });
+
+    testWidgets('beard journey still requires beard inputs', (
+      WidgetTester tester,
+    ) async {
+      final router = GoRouter(
+        initialLocation: '/input',
+        routes: [
+          GoRoute(
+            path: '/input',
+            name: RouteNames.grooming,
+            builder: (context, state) => const GroomingInputScreen(),
+          ),
+          GoRoute(
+            path: '/processing',
+            name: RouteNames.groomingProcessing,
+            builder: (context, state) =>
+                const Scaffold(body: Text('Processing Screen')),
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.pumpAndSettle();
+
+      final ovalChip = find.widgetWithText(GroomingOptionChip, 'Oval');
+      await tester.ensureVisible(ovalChip);
+      await tester.tap(ovalChip);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Analyze Style'));
+      await tester.tap(find.text('Analyze Style'));
+      await tester.pump();
+
+      expect(
+        find.text(
+          'Select your face shape, beard style, density and color to continue.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Processing Screen'), findsNothing);
+    });
+
+    testWidgets('grooming journey needs only face shape', (
+      WidgetTester tester,
+    ) async {
+      Map<String, String>? capturedArgs;
+      final router = GoRouter(
+        initialLocation: '/input',
+        routes: [
+          GoRoute(
+            path: '/input',
+            name: RouteNames.grooming,
+            builder: (context, state) => const GroomingInputScreen(),
+          ),
+          GoRoute(
+            path: '/processing',
+            name: RouteNames.groomingProcessing,
+            builder: (context, state) {
+              final extra = state.extra;
+              if (extra is Map) {
+                capturedArgs = extra.map(
+                  (k, v) => MapEntry(k.toString(), v?.toString() ?? ''),
+                );
+              }
+              return const Scaffold(body: Text('Processing Screen'));
+            },
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.pumpAndSettle();
+
+      final groomingChip = find.widgetWithText(GroomingOptionChip, 'Grooming');
+      await tester.ensureVisible(groomingChip);
+      await tester.tap(groomingChip);
+      await tester.pumpAndSettle();
+      final ovalChip = find.widgetWithText(GroomingOptionChip, 'Oval');
+      await tester.ensureVisible(ovalChip);
+      await tester.tap(ovalChip);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Analyze Style'));
+      await tester.tap(find.text('Analyze Style'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Processing Screen'), findsOneWidget);
+      expect(capturedArgs?['journey'], 'grooming');
+      expect(capturedArgs?['faceShape'], 'oval');
+      expect(capturedArgs?['beardStyle'], '');
     });
   });
 }

@@ -32,6 +32,7 @@ class _RecordingGroomingClient extends GroomingClient {
     String? beardDensity,
     String? beardColor,
     String? idempotencyKey,
+    String? journey,
   }) async {
     submitCalls++;
     recordedFaceShape = faceShape;

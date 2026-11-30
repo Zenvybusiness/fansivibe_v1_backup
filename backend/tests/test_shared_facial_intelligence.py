@@ -552,6 +552,133 @@ def test_hairstyle_journey_requires_geometry_and_freshness():
     assert a_complete.face_shape == "square"
 
 
+@pytest.mark.parametrize("journey", ["beard", "grooming"])
+def test_beard_and_grooming_require_only_face_shape(journey: str):
+    service = FacialProfileService(max_age_days=30)
+    fresh_ts = datetime.now(timezone.utc).isoformat()
+    old_ts = (datetime.now(timezone.utc) - timedelta(days=45)).isoformat()
+
+    face_only = SharedFacialProfile(
+        face_shape=FacialAttributeEvidence(
+            value="square",
+            status="estimated",
+            source="ollama-vision-v1",
+            analysis_timestamp=fresh_ts,
+        )
+    )
+    ready = service.assess(face_only, journey=journey)
+    assert ready.required_subjects == ("face_shape",)
+    assert ready.can_reuse_facial_profile is True
+    assert ready.needs_facial_scan is False
+    assert ready.needs_journey_analysis is True
+    assert ready.journey_completed is False
+    assert ready.face_shape == "square"
+    assert {
+        "face_proportions",
+        "face_width_length",
+        "facial_landmarks",
+    }.issubset(ready.missing_subjects)
+
+    missing = SharedFacialProfile(
+        face_shape=FacialAttributeEvidence(status="insufficient_evidence")
+    )
+    blocked = service.assess(missing, journey=journey)
+    assert blocked.can_reuse_facial_profile is False
+    assert blocked.needs_facial_scan is True
+    assert blocked.recommended_action == "complete_missing"
+    assert "face_shape" in blocked.insufficient_subjects
+
+    stale = SharedFacialProfile(
+        face_shape=FacialAttributeEvidence(
+            value="square",
+            status="estimated",
+            source="ollama-vision-v1",
+            analysis_timestamp=old_ts,
+        ),
+        face_proportions=FacialAttributeEvidence(
+            value={"upper": 0.33},
+            status="estimated",
+            source="mediapipe-face-landmarker-v1",
+            analysis_timestamp=fresh_ts,
+        ),
+    )
+    outdated = service.assess(stale, journey=journey)
+    assert outdated.outdated_subjects == ("face_shape",)
+    assert "face_proportions" not in outdated.outdated_subjects
+    assert outdated.can_reuse_facial_profile is False
+    assert outdated.needs_facial_scan is True
+    assert outdated.recommended_action == "rescan_outdated"
+
+    confirmed = SharedFacialProfile(
+        face_shape=FacialAttributeEvidence(
+            value="square",
+            status="confirmed",
+            source="user",
+            confirmed_by_user=True,
+            analysis_timestamp=old_ts,
+        )
+    )
+    preserved = service.assess(confirmed, journey=journey)
+    assert preserved.can_reuse_facial_profile is True
+    assert preserved.needs_facial_scan is False
+    assert preserved.face_shape == "square"
+    assert "face_shape" not in preserved.outdated_subjects
+
+
+@pytest.mark.parametrize("journey", ["beard", "grooming"])
+def test_beard_and_grooming_preserve_confirmed_shape_and_independent_completions(
+    journey: str,
+):
+    repo = _InMemoryUserStateRepo()
+    service = FacialProfileService(
+        user_state=repo,
+        mediapipe_adapter=MediaPipeFaceLandmarkerAdapter(enabled=False),
+        max_age_days=30,
+    )
+    uid = uuid4()
+    now_ts = datetime.now(timezone.utc).isoformat()
+    repo.update_style_profile(
+        user_id=uid,
+        face_shape="square",
+        confidence=1.0,
+        confirmed_by_user=True,
+        source="user",
+        facial_profile=SharedFacialProfile(
+            face_shape=FacialAttributeEvidence(
+                value="square",
+                status="confirmed",
+                source="user",
+                confirmed_by_user=True,
+                confidence=1.0,
+                analysis_timestamp=now_ts,
+            ),
+            journey_completions={"initial": now_ts},
+        ).to_dict(),
+    )
+
+    _, assessment = service.analyze_and_persist(
+        user_id=uid,
+        journey=journey,
+        appearance_profile=AppearanceProfile(faceShape="round"),
+        appearance_confidence=0.9,
+    )
+    assert assessment.required_subjects == ("face_shape",)
+    assert assessment.can_reuse_facial_profile is True
+    assert assessment.needs_facial_scan is False
+    assert assessment.journey_completed is True
+
+    stored = service.get_profile(user_id=uid)
+    assert stored.canonical_face_shape() == "square"
+    assert stored.face_shape.confirmed_by_user is True
+    assert set(stored.journey_completions) == {"initial", journey}
+
+    other = "grooming" if journey == "beard" else "beard"
+    other_assessment = service.assess(stored, journey=other)
+    assert other_assessment.journey_completed is False
+    assert other_assessment.needs_journey_analysis is True
+    assert other_assessment.can_reuse_facial_profile is True
+
+
 def test_confirmed_attribute_is_protected_against_ai_overwrite():
     repo = _InMemoryUserStateRepo()
     service = FacialProfileService(
@@ -636,6 +763,15 @@ def test_four_journeys_share_one_facial_profile():
     assert rec4 is not None and rec4.status == "completed"
     assert "grooming" in rec4.result["facialProfile"]["journeyCompletions"]
 
+    for run_id, journey in ((r3, "beard"), (r4, "grooming")):
+        assessment = runs.get_for_user(user_id=uid, run_id=run_id).result[
+            "facialProfileAssessment"
+        ]
+        assert assessment["journey"] == journey
+        assert assessment["requiredSubjects"] == ["face_shape"]
+        assert assessment["canReuseFacialProfile"] is True
+        assert assessment["needsFacialScan"] is False
+
     # Ephemeral guest path returns facialProfile without touching DB
     eph_hair = EphemeralHairstyleAnalysis(knowledge=knowledge, appearance_port=appearance_port)
     eph_snap = eph_hair(image=SimpleNamespace(content_type="image/png", size=128, file=BytesIO(_png_bytes())))
@@ -686,6 +822,16 @@ def test_users_facial_profile_endpoint_compatibility():
         assert "face_proportions" in body_hair["assessment"]["missingSubjects"]
         assert "face_width_length" in body_hair["assessment"]["missingSubjects"]
         assert "facial_landmarks" in body_hair["assessment"]["missingSubjects"]
+
+        # Beard/Grooming need only face_shape; missing geometry must not block.
+        for journey in ("beard", "grooming"):
+            resp = client.get(f"/v1/users/me/facial-profile?journey={journey}")
+            assert resp.status_code == 200
+            body = resp.json()
+            assert body["assessment"]["requiredSubjects"] == ["face_shape"]
+            assert body["assessment"]["canReuseFacialProfile"] is True
+            assert body["assessment"]["needsFacialScan"] is False
+            assert body["assessment"]["faceShape"] == "oval"
     finally:
         users_router.UserStateRepositorySQL = orig_repo_cls
         app.dependency_overrides.clear()

@@ -16,10 +16,12 @@ class GroomingProcessingScreen extends StatefulWidget {
     required this.beardStyle,
     required this.beardDensity,
     required this.beardColor,
+    this.journey = 'beard',
     this.service,
     super.key,
   });
 
+  final String journey;
   final String faceShape;
   final String beardStyle;
   final String beardDensity;
@@ -98,6 +100,7 @@ class _GroomingProcessingScreenState extends State<GroomingProcessingScreen> {
       beardStyle: widget.beardStyle,
       beardDensity: widget.beardDensity,
       beardColor: widget.beardColor,
+      journey: widget.journey,
     );
     if (!mounted) return;
     if (_service.analysisError != null || _service.isMockResult) {

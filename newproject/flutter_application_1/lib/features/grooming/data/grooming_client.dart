@@ -57,6 +57,7 @@ class GroomingClient {
     String? beardDensity,
     String? beardColor,
     String? idempotencyKey,
+    String? journey,
   }) async {
     _lastSubmitError = null;
     final effectiveKey =
@@ -74,6 +75,9 @@ class GroomingClient {
     }
     if (beardColor != null && beardColor.isNotEmpty) {
       bodyMap['beard_color'] = beardColor;
+    }
+    if (journey != null && journey.isNotEmpty) {
+      bodyMap['journey'] = journey;
     }
 
     try {

@@ -79,6 +79,7 @@ class GroomingService extends ChangeNotifier {
     String? beardDensity,
     String? beardColor,
     String? idempotencyKey,
+    String? journey,
   }) async {
     final effectiveKey =
         idempotencyKey ??
@@ -120,6 +121,7 @@ class GroomingService extends ChangeNotifier {
         beardDensity: beardDensity,
         beardColor: beardColor,
         idempotencyKey: effectiveKey,
+        journey: journey,
       );
       if (runId == null) {
         _usedMockResult = true;

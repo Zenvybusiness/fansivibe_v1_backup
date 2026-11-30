@@ -30,6 +30,7 @@ class _FakeGroomingClient extends GroomingClient {
     String? beardDensity,
     String? beardColor,
     String? idempotencyKey,
+    String? journey,
   }) async => submitResult;
 
   @override
