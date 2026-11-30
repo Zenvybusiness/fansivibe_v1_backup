@@ -26,7 +26,10 @@ from xml.sax.saxutils import escape as _escape
 
 _MOCK_BANNER = "TEST DATA \u2014 NOT AI TRY-ON"
 logger = logging.getLogger("fansivibe.tryon.provider")
-_CATVTON_RENDER_LOCK = threading.Lock()
+
+# Serializes local CatVTON diffusion runs in this process so two try-on jobs
+# cannot load SD 1.5 into the same GPU concurrently.
+_CATVTON_GPU_LOCK = threading.Lock()
 
 
 # --- Provider Exception Hierarchy ---
@@ -336,9 +339,9 @@ class MockTryOnProvider:
 class CatVTONTryOnProvider:
     """Experimental local CatVTON virtual try-on provider (Phase 5B).
 
-    Executes local CatVTON inference behind the TryOnProvider port. A
-    process-local lock serializes diffusion runs so concurrent jobs cannot
-    contend for the same GPU.
+    Executes local CatVTON inference in an isolated subprocess. A process-level
+    lock prevents two try-on jobs from loading diffusion weights into the same
+    GPU concurrently.
     """
 
     provider_id = "catvton"
@@ -396,7 +399,9 @@ class CatVTONTryOnProvider:
 
         logger = logging.getLogger("fansivibe.tryon.catvton_provider")
 
-        with _CATVTON_RENDER_LOCK:
+        # shortcut: local CatVTON is dev-only (blocked in production) and shares
+        # the host GPU with Ollama; this lock only serializes CatVTON runs.
+        with _CATVTON_GPU_LOCK:
             # Execute inference via isolated CatVTON pipeline
             from pathlib import Path
             base_dir = str(Path(__file__).resolve().parents[4])
@@ -524,7 +529,7 @@ class CatVTONTryOnProvider:
             except Exception:
                 pass
 
-            # Validate generated output image before marking completed
+            # Validate generated output image before returning
             validate_raster_image_bytes(
                 result_bytes or b"",
                 "CatVTON result image",

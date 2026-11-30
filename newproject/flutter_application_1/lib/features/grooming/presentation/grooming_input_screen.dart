@@ -6,12 +6,19 @@ import 'package:fansivibe/features/grooming/data/grooming_mock_data.dart'
 import 'package:fansivibe/features/grooming/data/grooming_models.dart'
     show GroomingAnalysisResult;
 import 'package:fansivibe/features/grooming/presentation/widgets/grooming_widgets.dart';
+import 'package:fansivibe/features/learning/domain/learning_service.dart';
+import 'package:fansivibe/features/profile/data/user_profile_models.dart';
+import 'package:fansivibe/features/profile/data/user_profile_repository.dart';
 import 'package:fansivibe/shared/components/fansi_button.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 import 'package:fansivibe/shared/utils/guest_mode.dart';
 
 class GroomingInputScreen extends StatefulWidget {
-  const GroomingInputScreen({super.key});
+  const GroomingInputScreen({super.key, this.fetchFacialProfile});
+
+  /// Optional override for fetching the shared facial profile assessment
+  /// (`GET /v1/users/me/facial-profile?journey=beard`).
+  final Future<FacialProfileState?> Function()? fetchFacialProfile;
 
   @override
   State<GroomingInputScreen> createState() => _GroomingInputScreenState();
@@ -23,9 +30,58 @@ class _GroomingInputScreenState extends State<GroomingInputScreen> {
   String? _selectedDensity;
   String? _selectedColor;
 
+  bool _reusedSavedFaceShape = false;
+  FacialProfileState? _facialProfileState;
+
+  bool get _isTestMode {
+    final bindingType = WidgetsBinding.instance.runtimeType.toString();
+    return bindingType.contains('TestWidgetsFlutterBinding');
+  }
+
   @override
   void initState() {
     super.initState();
+    final savedShape = LearningService.instance.face?.faceShape
+        ?.trim()
+        .toLowerCase();
+    if (savedShape != null && savedShape.isNotEmpty) {
+      final matchesOption = GroomingOption.faceShapeOptions.any(
+        (opt) => opt.id.toLowerCase() == savedShape,
+      );
+      if (matchesOption) {
+        _selectedFaceShape = savedShape;
+        _reusedSavedFaceShape = true;
+      }
+    }
+    _loadFacialProfileAssessment();
+  }
+
+  /// Fetches the journey-specific shared facial profile assessment so this
+  /// screen reuses the same canonical face shape and reports honestly when
+  /// the saved evidence is missing or outdated.
+  Future<void> _loadFacialProfileAssessment() async {
+    if (isGuestUser) return;
+    if (_isTestMode && widget.fetchFacialProfile == null) return;
+    try {
+      final state = await (widget.fetchFacialProfile != null
+          ? widget.fetchFacialProfile!()
+          : UserProfileRepositoryImpl().fetchFacialProfile(journey: 'beard'));
+      if (!mounted || state == null) return;
+      final shape = state.profile.canonicalFaceShape?.trim().toLowerCase();
+      final matchesOption =
+          shape != null &&
+          shape.isNotEmpty &&
+          GroomingOption.faceShapeOptions.any(
+            (opt) => opt.id.toLowerCase() == shape,
+          );
+      setState(() {
+        _facialProfileState = state;
+        if (matchesOption) {
+          _selectedFaceShape = shape;
+          _reusedSavedFaceShape = true;
+        }
+      });
+    } catch (_) {}
   }
 
   void _analyze() {
@@ -144,6 +200,36 @@ class _GroomingInputScreenState extends State<GroomingInputScreen> {
                         const SizedBox(height: 8),
 
                         _buildPendingResultBanner(context),
+
+                        if (_reusedSavedFaceShape && _selectedFaceShape != null)
+                          Container(
+                            key: const Key(
+                              'grooming_reused_facial_profile_banner',
+                            ),
+                            width: double.infinity,
+                            margin: const EdgeInsets.only(bottom: 12),
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: FansivibeColors.surface,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: FansivibeColors.accentGold.withValues(
+                                  alpha: 0.35,
+                                ),
+                              ),
+                            ),
+                            child: Text(
+                              (_facialProfileState
+                                          ?.assessment
+                                          .needsFacialScan ??
+                                      false)
+                                  ? 'Your saved facial profile needs a fresh face scan for the most accurate grooming suggestions. You can still choose your preferences below.'
+                                  : 'Reusing your saved facial profile ($_selectedFaceShape). Choose your beard and grooming preferences below.',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: FansivibeColors.textSecondary,
+                              ),
+                            ),
+                          ),
 
                         Text(
                           'Grooming Profile',

@@ -95,7 +95,7 @@ def _execute_chat_inference(
     model: str,
     client: Optional[httpx.Client] = None,
 ) -> Optional[str]:
-    """Execute Ollama chat inference."""
+    """Execute Ollama chat inference and return the message content."""
     payload = {
         "model": model,
         "stream": False,

@@ -168,6 +168,7 @@ def test_get_profile_returns_valid_profile(db):
         "flags",
         "version",
         "memorySummary",
+        "facialProfile",
     }
 
 

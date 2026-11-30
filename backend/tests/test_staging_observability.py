@@ -22,9 +22,9 @@ from unittest.mock import MagicMock, patch
 import pytest
 from fastapi.testclient import TestClient
 
-from app.ai.lifecycle import ModelStatus
+from app.ai.ollama_probe import ModelStatus
 from app.ai.ollama_reasoner import ReasoningExecutionError
-from app.api.deps import get_fashion_reasoner, get_lifecycle_manager
+from app.api.deps import get_fashion_reasoner, get_ollama_probe
 from app.api.errors import ApiError
 from app.api.rate_limit import (
     ConcurrencyLimiter,
@@ -289,12 +289,12 @@ class TestFailureInjectionScenarios:
         mock_db.execute.return_value = MagicMock()
         app.dependency_overrides[get_db] = lambda: mock_db
 
-        mock_lifecycle = MagicMock()
-        mock_lifecycle.check_availability.return_value = ModelStatus(
+        mock_probe = MagicMock()
+        mock_probe.check_availability.return_value = ModelStatus(
             available=False, model_present=False, model_name="qwen2.5vl:3b", host="http://localhost:11434", latency_ms=1.0, error="Connection refused"
         )
-        mock_lifecycle.model = "qwen2.5vl:3b"
-        app.dependency_overrides[get_lifecycle_manager] = lambda: mock_lifecycle
+        mock_probe.model = "qwen2.5vl:3b"
+        app.dependency_overrides[get_ollama_probe] = lambda: mock_probe
 
         failing_reasoner = DummyReasoner(exc_to_raise=ReasoningExecutionError("unavailable", "Connection refused"))
         app.dependency_overrides[get_fashion_reasoner] = lambda: failing_reasoner
@@ -311,7 +311,7 @@ class TestFailureInjectionScenarios:
             assert res_query.json()["error"]["details"]["category"] == "unavailable"
         finally:
             app.dependency_overrides.pop(get_db, None)
-            app.dependency_overrides.pop(get_lifecycle_manager, None)
+            app.dependency_overrides.pop(get_ollama_probe, None)
             app.dependency_overrides.pop(get_fashion_reasoner, None)
 
     def test_scenario_c_ollama_model_missing(self, client):
@@ -320,12 +320,12 @@ class TestFailureInjectionScenarios:
         mock_db.execute.return_value = MagicMock()
         app.dependency_overrides[get_db] = lambda: mock_db
 
-        mock_lifecycle = MagicMock()
-        mock_lifecycle.check_availability.return_value = ModelStatus(
+        mock_probe = MagicMock()
+        mock_probe.check_availability.return_value = ModelStatus(
             available=True, model_present=False, model_name="qwen2.5vl:3b", host="http://localhost:11434", latency_ms=1.0, error=None
         )
-        mock_lifecycle.model = "qwen2.5vl:3b"
-        app.dependency_overrides[get_lifecycle_manager] = lambda: mock_lifecycle
+        mock_probe.model = "qwen2.5vl:3b"
+        app.dependency_overrides[get_ollama_probe] = lambda: mock_probe
         try:
             res_ready = client.get("/ready?detailed=true")
             assert res_ready.status_code == 200
@@ -333,7 +333,7 @@ class TestFailureInjectionScenarios:
             assert res_ready.json()["checks"]["reasoning"] == "model_missing"
         finally:
             app.dependency_overrides.pop(get_db, None)
-            app.dependency_overrides.pop(get_lifecycle_manager, None)
+            app.dependency_overrides.pop(get_ollama_probe, None)
 
     def test_scenario_d_reasoning_disabled(self, client, monkeypatch):
         """FANSIVIBE_DISABLE_REASONING=true -> /v1/reasoning returns 503, /ready reports disabled."""
@@ -429,13 +429,13 @@ class TestFailureInjectionScenarios:
         assert res_health.json() == {"status": "ok"}
 
     def test_scenario_j_backend_restart_ollama_alive(self, client):
-        """Backend restarts while Ollama is running: model is detected."""
-        mock_lifecycle = MagicMock()
-        mock_lifecycle.check_availability.return_value = ModelStatus(
+        """Backend restarts while Ollama is running: model detected by readiness probe."""
+        mock_probe = MagicMock()
+        mock_probe.check_availability.return_value = ModelStatus(
             available=True, model_present=True, model_name="qwen2.5vl:3b", host="http://localhost:11434", latency_ms=1.5, error=None
         )
-        mock_lifecycle.model = "qwen2.5vl:3b"
-        app.dependency_overrides[get_lifecycle_manager] = lambda: mock_lifecycle
+        mock_probe.model = "qwen2.5vl:3b"
+        app.dependency_overrides[get_ollama_probe] = lambda: mock_probe
 
         mock_db = MagicMock()
         mock_db.execute.return_value = MagicMock()
@@ -448,7 +448,7 @@ class TestFailureInjectionScenarios:
             assert res_ready.json()["checks"]["reasoning"] == "ok"
             assert res_ready.json()["checks"]["reasoning_model"] == "qwen2.5vl:3b"
         finally:
-            app.dependency_overrides.pop(get_lifecycle_manager, None)
+            app.dependency_overrides.pop(get_ollama_probe, None)
             app.dependency_overrides.pop(get_db, None)
 
 

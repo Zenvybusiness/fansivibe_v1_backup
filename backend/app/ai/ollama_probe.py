@@ -1,6 +1,8 @@
-"""Ollama availability probe (Phase 3AL).
+"""Ollama model availability probe used by readiness checks.
 
-Checks model availability and tag presence for readiness reporting.
+Read-only: queries ``/api/tags`` to confirm the reasoning host is reachable
+and the configured model is present. Performs no warmup, pinning, eviction,
+or state transitions.
 """
 
 from __future__ import annotations
@@ -14,7 +16,7 @@ import httpx
 
 from app.config.settings import get_settings
 
-logger = logging.getLogger("fansivibe.ai.lifecycle")
+logger = logging.getLogger("fansivibe.ai.ollama_probe")
 
 
 @dataclass(frozen=True)
@@ -33,8 +35,8 @@ class ModelStatus:
         return asdict(self)
 
 
-class OllamaLifecycleManager:
-    """Probes Ollama model availability for readiness checks."""
+class OllamaProbe:
+    """Probe Ollama for host reachability and model presence."""
 
     def __init__(
         self,

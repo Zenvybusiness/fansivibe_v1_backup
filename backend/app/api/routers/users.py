@@ -12,7 +12,7 @@ from __future__ import annotations
 from typing import Any
 from uuid import UUID
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
@@ -20,6 +20,7 @@ from app.api.deps import get_current_user_id, get_storage_adapter
 from app.api.rate_limit import auth_rate_limit
 from app.api.schemas.users import ProfileView, StyleProfile, UpdatePreferencesRequest
 from app.application.auth import EraseAccount
+from app.application.facial_profile import FacialProfileService
 from app.application.users import (
     GetProfile,
     PREFERENCE_KEYS,
@@ -87,6 +88,14 @@ def _record_to_schema(record: UserProfileRecord, *, saved_looks_count: int = 0, 
         "appearanceConfidence": _completeness(style_profile),
     }
 
+    facial_profile_wire: dict[str, Any] | None = None
+    if isinstance(style_profile.get("facial_profile"), dict):
+        from app.domain.facial_profile import SharedFacialProfile
+
+        facial_profile_wire = SharedFacialProfile.from_dict(
+            style_profile["facial_profile"]
+        ).to_wire_dict()
+
     return ProfileView(
         displayName=record.display_name,
         styleProfile=_to_style_profile(record.style_profile),
@@ -95,6 +104,7 @@ def _record_to_schema(record: UserProfileRecord, *, saved_looks_count: int = 0, 
         flags=record.flags,
         version=record.version,
         memorySummary=memory_summary,
+        facialProfile=facial_profile_wire,
     )
 
 
@@ -105,6 +115,28 @@ def _preferred_occasions_from_db(preferences: dict[str, Any]) -> list[str]:
     if isinstance(raw, list):
         return [str(item) for item in raw]
     return [str(raw)]
+
+
+@router.get(
+    "/me/facial-profile",
+    response_model=dict,
+    responses={401: {"model": dict}, 404: {"model": dict}},
+)
+def get_my_facial_profile(
+    journey: str = Query(default="initial"),
+    user_id: UUID = Depends(get_current_user_id),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """Return the authenticated user's shared facial profile and journey reuse assessment."""
+    repo = UserStateRepositorySQL(db)
+    GetProfile(user_state=repo)(user_id=user_id)
+    service = FacialProfileService(user_state=repo)
+    profile = service.get_profile(user_id=user_id)
+    assessment = service.assess(profile, journey=journey)
+    return {
+        "facialProfile": profile.to_wire_dict(),
+        "assessment": assessment.to_dict(),
+    }
 
 
 @router.get(

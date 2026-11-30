@@ -152,4 +152,36 @@ class UserProfileClient {
       return false;
     }
   }
+
+  /// Fetches the shared facial profile and journey reuse assessment from
+  /// `GET /v1/users/me/facial-profile?journey=<journey>`.
+  Future<FacialProfileState?> getFacialProfile({
+    String journey = 'initial',
+  }) async {
+    try {
+      final uri = Uri.parse(
+        '$baseUrl/v1/users/me/facial-profile',
+      ).replace(queryParameters: {'journey': journey});
+      final response = await _client
+          .get(
+            uri,
+            headers: {
+              'Authorization': 'Bearer $_devToken',
+              'Accept': 'application/json',
+            },
+          )
+          .timeout(_timeout);
+      AuthSession.noteStatus(response.statusCode);
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        return FacialProfileState.fromJson(decoded);
+      }
+      return null;
+    } catch (error) {
+      debugPrint(
+        'User profile backend unreachable during getFacialProfile: $error',
+      );
+      return null;
+    }
+  }
 }

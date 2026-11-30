@@ -23,11 +23,11 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.ai import engine
-from app.ai.lifecycle import OllamaLifecycleManager
+from app.ai.ollama_probe import OllamaProbe
 from app.api import errors
 from app.api.deps import (
     get_current_user_id,
-    get_lifecycle_manager,
+    get_ollama_probe,
     get_weather_provider,
 )
 from app.api.errors import ApiError, database_failure
@@ -82,7 +82,7 @@ settings = get_settings()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Application lifespan: probe model availability on startup."""
+    """Application lifespan: validate configuration, recover interrupted jobs."""
     configure_pillow_limits()
     current_settings = get_settings()
     validate_production_startup(current_settings)
@@ -111,11 +111,11 @@ async def lifespan(app: FastAPI):
 
     if not current_settings.disable_reasoning:
         try:
-            lifecycle_provider = app.dependency_overrides.get(
-                get_lifecycle_manager, OllamaLifecycleManager
+            probe_provider = app.dependency_overrides.get(
+                get_ollama_probe, OllamaProbe
             )
-            lifecycle = lifecycle_provider()
-            status = lifecycle.check_availability(timeout_s=2.0)
+            probe = probe_provider()
+            status = probe.check_availability(timeout_s=2.0)
             if status.available and status.model_present:
                 logger.info(
                     "Ollama model '%s' available.",
@@ -128,6 +128,7 @@ async def lifespan(app: FastAPI):
                 )
         except Exception as exc:
             logger.warning("Ollama startup probe failed: %s", exc)
+
     yield
 
 
@@ -280,7 +281,7 @@ def _check_corpus() -> bool:
 def ready(
     detailed: bool = False,
     db: Session = Depends(get_db),
-    lifecycle: OllamaLifecycleManager = Depends(get_lifecycle_manager),
+    probe: OllamaProbe = Depends(get_ollama_probe),
 ) -> dict:
     """Readiness probe: validates dependencies before routing traffic.
 
@@ -316,7 +317,7 @@ def ready(
         ai_ok = True
         reasoning_status = "disabled"
     else:
-        ai_status = lifecycle.check_availability(timeout_s=1.5)
+        ai_status = probe.check_availability(timeout_s=1.5)
         ai_ok = ai_status.available and ai_status.model_present
         reasoning_status = (
             "ok"
@@ -342,7 +343,7 @@ def ready(
             "database": "ok" if db_ok else "disconnected",
             "ffo_corpus": "ok" if corpus_ok else "error",
             "reasoning": reasoning_status,
-            "reasoning_model": lifecycle.model,
+            "reasoning_model": probe.model,
         },
     }
     return JSONResponse(status_code=status_code, content=payload)

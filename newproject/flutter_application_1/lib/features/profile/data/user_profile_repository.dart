@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import 'package:fansivibe/features/learning/data/models.dart';
 import 'package:fansivibe/features/learning/domain/learning_service.dart';
 import 'package:fansivibe/features/profile/data/user_profile_client.dart';
 import 'package:fansivibe/features/profile/data/user_profile_models.dart';
@@ -511,5 +512,30 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
       settings: localSettings,
       version: 1,
     );
+  }
+
+  Future<FacialProfileState?> fetchFacialProfile({
+    String journey = 'initial',
+  }) async {
+    if (!AuthSession.isAuthenticated || isGuestUser) return null;
+    final state = await _client.getFacialProfile(journey: journey);
+    if (state == null) return null;
+    final faceShape = state.profile.canonicalFaceShape;
+    if (faceShape != null && faceShape.isNotEmpty) {
+      final current = LearningService.instance.face;
+      LearningService.instance.setFace(
+        current == null
+            ? FaceProfile(faceShape: faceShape)
+            : FaceProfile(
+                faceShape: faceShape,
+                skinTone: current.skinTone,
+                bodyType: current.bodyType,
+                hairType: current.hairType,
+                hairDensity: current.hairDensity,
+                styleType: current.styleType,
+              ),
+      );
+    }
+    return state;
   }
 }

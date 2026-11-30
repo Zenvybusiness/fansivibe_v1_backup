@@ -108,8 +108,7 @@ def get_fashion_reasoner():
     """Dependency provider for the fashion reasoning service (Phase 3AJ).
 
     Instantiates the OllamaFashionReasoner adapter configured from Settings,
-    allowing tests and mocks to override via FastAPI's
-    `app.dependency_overrides`.
+    allowing tests and mocks to override via FastAPI's `app.dependency_overrides`.
     """
     from app.ai.ollama_reasoner import OllamaFashionReasoner, ReasoningConfig
     from app.config.settings import get_settings
@@ -126,11 +125,11 @@ def get_fashion_reasoner():
     return OllamaFashionReasoner(config=config)
 
 
-def get_lifecycle_manager():
-    """Dependency provider for the Ollama lifecycle manager (Phase 3AL)."""
-    from app.ai.lifecycle import OllamaLifecycleManager
+def get_ollama_probe():
+    """Dependency provider for the Ollama availability probe (readiness)."""
+    from app.ai.ollama_probe import OllamaProbe
 
-    return OllamaLifecycleManager()
+    return OllamaProbe()
 
 
 def get_optional_user_id(

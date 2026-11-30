@@ -584,8 +584,6 @@ def test_partial_save_failure_handling():
     assert total == 1
 
 
-
-
 def _make_meaningful_garment_jpeg() -> bytes:
     """Create a valid 600x800 studio-style garment JPEG fixture for live vision inference."""
     from PIL import Image, ImageDraw

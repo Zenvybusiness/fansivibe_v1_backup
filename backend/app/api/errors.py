@@ -156,6 +156,11 @@ def internal_error() -> ApiError:
     )
 
 
+# ---------------------------------------------------------------------------
+# Request helpers
+# ---------------------------------------------------------------------------
+
+
 def _request_id(request: Request) -> str:
     """Resolve and cache correlation ID for the lifetime of this request."""
     state = getattr(request, "state", None)

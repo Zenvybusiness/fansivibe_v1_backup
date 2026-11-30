@@ -86,6 +86,20 @@ class Settings(BaseSettings):
         default=False, alias="FANSIVIBE_DISABLE_VISION"
     )
 
+    # MediaPipe Face Landmarker configuration (Shared Facial Intelligence)
+    mediapipe_enabled: bool = Field(
+        default=True, alias="FANSIVIBE_MEDIAPIPE_ENABLED"
+    )
+    mediapipe_model_asset_path: str = Field(
+        default="", alias="FANSIVIBE_MEDIAPIPE_MODEL_PATH"
+    )
+    mediapipe_model_version: str = Field(
+        default="face_landmarker_v2_0.10.21", alias="FANSIVIBE_MEDIAPIPE_MODEL_VERSION"
+    )
+    facial_profile_max_age_days: int = Field(
+        default=180, alias="FANSIVIBE_FACIAL_PROFILE_MAX_AGE_DAYS"
+    )
+
     # AI Fashion Reasoning / Ollama configuration (Phase 3AL)
     reasoning_host: str = Field(
         default="http://localhost:11434", alias="FANSIVIBE_OLLAMA_HOST"

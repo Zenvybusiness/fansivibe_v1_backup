@@ -360,7 +360,7 @@ def _deduplicate_candidates(candidates: list[dict]) -> list[dict]:
 def _garment_chat(
     *, host: str, model: str, timeout_s: float, image_b64: str, prompt: str
 ) -> dict:
-    """POST the image to Ollama chat."""
+    """POST the image to Ollama chat and return the decoded JSON body."""
     try:
         with httpx.Client(timeout=timeout_s) as client:
             response = client.post(

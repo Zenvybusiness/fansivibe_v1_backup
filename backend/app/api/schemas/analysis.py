@@ -117,6 +117,7 @@ class CreateGroomingRunRequest(BaseModel):
     bodyType: Optional[str] = None
     style_type: Optional[str] = None
     styleType: Optional[str] = None
+    journey: Optional[str] = None
 
     @property
     def resolved_face_shape(self) -> str:
