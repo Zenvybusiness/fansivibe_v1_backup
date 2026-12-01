@@ -399,8 +399,28 @@ class CreateOutfitRun:
         # - "not_applicable": no appearance profile to persist (e.g. branch failed or missing)
         # - "unknown": outcome cannot be reliably established (e.g. user_state repo missing)
         profile_persistence: str = "unknown"
+        history_enabled = getattr(self._user_state, "records_attribute_history", False) is True
+        recorded_facial_result = None
         if hairstyle_result is not None and appearance_profile is not None:
-            if self._user_state is not None:
+            if history_enabled:
+                try:
+                    recorded_facial_result = FacialProfileService(
+                        user_state=self._user_state
+                    ).analyze_and_persist(
+                        user_id=user_id, journey="initial", image_bytes=content,
+                        appearance_profile=appearance_profile, source_run_id=str(run_id),
+                        appearance_source=getattr(self._appearance_port, "adapter_id", "unknown"),
+                        include_scalar_observations=True,
+                    )
+                    profile_persistence = "saved"
+                except Exception:
+                    profile_persistence = "not_saved"
+            elif self._user_state is not None:
+                provenance = {}
+                if appearance_profile.face_shape_evidence is not None:
+                    provenance["face_shape_evidence"] = appearance_profile.face_shape_evidence
+                elif isinstance(self._appearance_port, DevelopmentAppearanceAnalysisAdapter):
+                    provenance["source"] = self._appearance_port.adapter_id
                 try:
                     persisted = self._user_state.update_style_profile(
                         user_id=user_id,
@@ -410,6 +430,7 @@ class CreateOutfitRun:
                         style_type=appearance_profile.styleType,
                         source_run_id=str(run_id),
                         max_retries=3,
+                        **provenance,
                     )
                     profile_persistence = (
                         "saved"
@@ -465,7 +486,11 @@ class CreateOutfitRun:
         snapshot: dict = (
             hairstyle_result.to_snapshot() if hairstyle_result is not None else {}
         )
-        if appearance_profile is not None:
+        if recorded_facial_result is not None:
+            fp, fp_assessment = recorded_facial_result
+            snapshot["facialProfile"] = fp.to_wire_dict()
+            snapshot["facialProfileAssessment"] = fp_assessment.to_dict()
+        elif appearance_profile is not None and not history_enabled:
             try:
                 facial_service = FacialProfileService(user_state=self._user_state)
                 if self._user_state is not None:
@@ -688,6 +713,8 @@ class CreateHairstyleImageRun:
 
         # Step 4: Complete the run with the structured result
         snapshot = result.to_snapshot()
+        has_shared_face = False
+        history_enabled = getattr(self._user_state, "records_attribute_history", False) is True
         try:
             facial_service = FacialProfileService(user_state=self._user_state)
             if self._user_state is not None:
@@ -701,7 +728,9 @@ class CreateHairstyleImageRun:
                         self._appearance_port, "adapter_id", "unknown"
                     ),
                     mark_journey_complete=True,
+                    include_scalar_observations=history_enabled,
                 )
+                has_shared_face = fp.face_shape.is_usable()
             else:
                 fp = facial_service.analyze_ephemeral(
                     image_bytes=content,
@@ -715,7 +744,16 @@ class CreateHairstyleImageRun:
             snapshot["facialProfile"] = fp.to_wire_dict()
             snapshot["facialProfileAssessment"] = fp_assessment.to_dict()
         except Exception:
-            pass
+            if history_enabled:
+                self._runs.fail(
+                    run_id=run_id,
+                    user_id=user_id,
+                    error={
+                        "code": "DATABASE_FAILURE",
+                        "message": "Something went wrong while saving your data. Please try again.",
+                    },
+                )
+                return run_id
 
         completed = self._runs.complete(
             run_id=run_id,
@@ -733,14 +771,19 @@ class CreateHairstyleImageRun:
         # Step 5: TRX-6 — Update user_state.style_profile with image-derived attributes
         # This makes the appearance profile reusable context for future runs
         # (hairstyle, grooming) without needing re-capture.
-        if self._user_state is not None:
+        if self._user_state is not None and not history_enabled:
             self._user_state.update_style_profile(
                 user_id=user_id,
-                face_shape=appearance_profile.faceShape,
+                face_shape=None if has_shared_face else appearance_profile.faceShape,
                 skin_tone=appearance_profile.skinTone,
                 body_type=appearance_profile.bodyType,
                 style_type=appearance_profile.styleType,
                 source_run_id=str(run_id),
+                **(
+                    {"face_shape_evidence": appearance_profile.face_shape_evidence}
+                    if appearance_profile.face_shape_evidence is not None and not has_shared_face
+                    else {}
+                ),
             )
 
         # Step 6 (STEP 11.13): the run's learning signal, typed verbatim and

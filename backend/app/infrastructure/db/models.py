@@ -39,6 +39,7 @@ from sqlalchemy import (
     DateTime,
     Float,
     ForeignKey,
+    ForeignKeyConstraint,
     Index,
     Integer,
     Numeric,
@@ -53,6 +54,12 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
+from app.domain.attribute_history import (
+    AttributeEventKind, AttributeHistoryEvidence, AttributeOutcome, AttributeReason,
+    EvidenceLimitation,
+)
+from app.domain.facial_profile import ATTRIBUTE_STATUSES, EVIDENCE_QUALITIES
+from app.domain.style_scalars import STYLE_PROFILE_DB_KEYS
 from app.infrastructure.db.session import Base
 
 
@@ -187,6 +194,7 @@ class AnalysisRuns(Base):
             name="ck_analysis_runs_status",
         ),
         UniqueConstraint("user_id", "idempotency_key", name="uq_analysis_runs_idempotency"),
+        UniqueConstraint("user_id", "id", name="uq_analysis_runs_owner_id"),
         Index("ix_analysis_runs_user_id_created_at", "user_id", "created_at"),
         Index(
             "ix_analysis_runs_user_id_run_type_created_at",
@@ -217,6 +225,128 @@ class AnalysisRuns(Base):
     idempotency_key: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
     completed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+def _history_sql_values(values) -> str:
+    return ", ".join(f"'{value}'" for value in values)
+
+
+_HISTORY_EVIDENCE_FIELDS = AttributeHistoryEvidence.model_fields
+_HISTORY_EVIDENCE_TYPES = {
+    "confidence": "number",
+    "confirmed_by_user": "boolean",
+    "limitations": "array",
+}
+_HISTORY_EVIDENCE_CHECK = " AND ".join((
+    "jsonb_typeof(evidence) = 'object'",
+    f"evidence - ARRAY[{_history_sql_values(_HISTORY_EVIDENCE_FIELDS)}] = '{{}}'::jsonb",
+    *(f"COALESCE(jsonb_typeof(evidence->'{key}'), 'null') IN "
+      f"('null', '{_HISTORY_EVIDENCE_TYPES.get(key, 'string')}')"
+      for key in _HISTORY_EVIDENCE_FIELDS),
+    *(f"(evidence->>'{key}' IS NULL OR evidence->>'{key}' ~ "
+      "'^[A-Za-z0-9][A-Za-z0-9_.:+-]{0,79}$')"
+      for key in ("source", "model_version", "algorithm_version")),
+    *(f"(evidence->>'{key}' IS NULL OR evidence->>'{key}' IN "
+      f"({_history_sql_values(sorted(values))}))"
+      for key, values in (("status", ATTRIBUTE_STATUSES), ("evidence_quality", EVIDENCE_QUALITIES))),
+    *(f"(evidence->>'{key}' IS NULL OR (evidence->>'{key}' ~ "
+      "'^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,6})?(Z|[+-][0-9]{2}:[0-9]{2})$' "
+      f"AND pg_input_is_valid(evidence->>'{key}', 'timestamp with time zone')))"
+      for key in ("observed_at", "analysis_timestamp", "confirmed_at")),
+    "(evidence->>'confirmed_at' IS NULL OR evidence->'confirmed_by_user' IS NOT DISTINCT FROM 'true'::jsonb)",
+    "COALESCE(jsonb_typeof(evidence->'limitations'), 'array') = 'array'",
+    """(evidence->>'confidence' IS NULL OR
+        (evidence->'confidence' >= '0'::jsonb AND evidence->'confidence' <= '1'::jsonb))""",
+    f"""(evidence->>'limitations' IS NULL OR evidence->'limitations' <@
+        to_jsonb(ARRAY[{_history_sql_values(EvidenceLimitation)}]))""",
+))
+
+
+class UserAttributeHistory(Base):
+    """Staged scalar reconciliation records, owned by an account."""
+
+    __tablename__ = "user_attribute_history"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ("user_id", "source_run_id"), ("analysis_runs.user_id", "analysis_runs.id"),
+            name="fk_user_attribute_history_owner_run", ondelete="SET NULL (source_run_id)",
+        ),
+        UniqueConstraint(
+            "user_id", "operation_key", "event_ordinal", name="uq_user_attribute_history_operation",
+        ),
+        CheckConstraint(
+            f"attribute_key IN ({_history_sql_values(STYLE_PROFILE_DB_KEYS)})",
+            name="ck_user_attribute_history_attribute",
+        ),
+        CheckConstraint(
+            f"event_kind IN ({_history_sql_values(AttributeEventKind)})",
+            name="ck_user_attribute_history_kind",
+        ),
+        CheckConstraint(
+            f"outcome IN ({_history_sql_values(AttributeOutcome)})",
+            name="ck_user_attribute_history_outcome",
+        ),
+        CheckConstraint(
+            f"reason_code IN ({_history_sql_values(AttributeReason)})",
+            name="ck_user_attribute_history_reason",
+        ),
+        CheckConstraint("event_ordinal >= 0", name="ck_user_attribute_history_ordinal"),
+        CheckConstraint(
+            "profile_version_before >= 0 AND profile_version_after >= profile_version_before",
+            name="ck_user_attribute_history_versions",
+        ),
+        CheckConstraint(
+            """(event_kind = 'clear' AND candidate_value IS NULL AND (
+                 outcome = 'rejected' OR (previous_value IS NOT NULL AND accepted_value IS NULL)
+               )) OR (event_kind <> 'clear' AND (
+                 outcome = 'rejected' OR (
+                   candidate_value IS NOT NULL AND accepted_value IS NOT DISTINCT FROM candidate_value
+                 )
+               ))""",
+            name="ck_user_attribute_history_event_values",
+        ),
+        CheckConstraint(
+            """(outcome = 'rejected' AND accepted_value IS NOT DISTINCT FROM previous_value
+                 AND profile_version_after = profile_version_before)
+               OR (outcome = 'accepted' AND (
+                 accepted_value IS NOT DISTINCT FROM previous_value
+                 OR profile_version_after > profile_version_before
+               ))""",
+            name="ck_user_attribute_history_reconciliation",
+        ),
+        CheckConstraint(
+            f"evidence IS NULL OR ({_HISTORY_EVIDENCE_CHECK})",
+            name="ck_user_attribute_history_evidence",
+        ),
+        Index("ix_user_attribute_history_timeline", "user_id", "attribute_key", "recorded_at", "id"),
+        Index(
+            "ix_user_attribute_history_owner_run", "user_id", "source_run_id",
+            postgresql_where=text("source_run_id IS NOT NULL"),
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(
+        Uuid, primary_key=True, server_default=text("gen_random_uuid()")
+    )
+    user_id: Mapped[UUID] = mapped_column(
+        Uuid, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    attribute_key: Mapped[str] = mapped_column(Text, nullable=False)
+    event_kind: Mapped[str] = mapped_column(Text, nullable=False)
+    outcome: Mapped[str] = mapped_column(Text, nullable=False)
+    reason_code: Mapped[str | None] = mapped_column(Text)
+    previous_value: Mapped[str | None] = mapped_column(Text)
+    candidate_value: Mapped[str | None] = mapped_column(Text)
+    accepted_value: Mapped[str | None] = mapped_column(Text)
+    evidence: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
+    source_run_id: Mapped[UUID | None] = mapped_column(Uuid)
+    profile_version_before: Mapped[int] = mapped_column(Integer, nullable=False)
+    profile_version_after: Mapped[int] = mapped_column(Integer, nullable=False)
+    operation_key: Mapped[UUID] = mapped_column(Uuid, nullable=False)
+    event_ordinal: Mapped[int] = mapped_column(Integer, nullable=False)
+    recorded_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
 
 
 class SavedLooks(Base):

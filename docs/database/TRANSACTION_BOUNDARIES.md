@@ -162,15 +162,21 @@ History tables (`learning_signals`, `style_score_records`, `activity_days`,
 | **Failure behavior** | The guarded completion fails or rolls back as a unit → the run stays `pending` (or the whole insert fails → run absent). No run can ever appear `completed` without a result, and no result can be written to a `completed` run (write-once, PR-6). Retry is safe because of the status guard. |
 | **Consistency requirement** | `CHECK (status IN ('pending','completed','failed'))` (BC-8); `result` is NULL until `completed` (BC-49); `engine_version` recorded for reproducibility (PR-6); the run is scoped to its user (BC-26) and never mutated afterward (`HISTORY_AND_VERSIONING.md` §7). |
 
-### TRX-6 — Updating current profile from an analysis
+### TRX-6 — Updating the current profile
 
 | Attribute | Detail |
 | --- | --- |
-| **Operation** | A completed analysis is accepted → the current projection is replaced and the acceptance traced. |
-| **Tables involved** | `user_state` (one row: `style_profile` replaced whole, `version` incremented, new `source_run_id`); `learning_signals` (`analysis_updated`/`style_updated` signal); optionally a `saved_looks.source_run_id` link. |
-| **Required atomicity** | **True transaction** when the trace signal is included: the `UPDATE user_state` (optimistic concurrency via `version`, BC-15) and the `INSERT learning_signals` commit together, so an accepted analysis is never applied without its trace. The `user_state` update alone is tier 1. |
-| **Failure behavior** | Version mismatch (concurrent edit) → the guarded `UPDATE` affects 0 rows → **rollback**, app refreshes and user re-applies; trace insert failure → rollback (projection not updated). The old analysis run is never touched (BC-41, §7). |
-| **Consistency requirement** | `style_profile.source_run_id` names an existing completed run (provenance, §7); the projection is current state, the run is history — never the same row (PR-7); "latest wins" applies to the projection only, never the history (§7). |
+| **Operation** | Apply accepted scalar evidence, a facial observation, or a journey completion to the owner's current projection. Inference and reprocessing happen before the write lock. |
+| **Tables involved** | The owner row in `user_state`. Run completion (TRX-5) and existing learning writes remain separate application transactions. |
+| **Atomicity** | Analysis writes lock the current owner row with `SELECT … FOR UPDATE` and reconcile against that row. The version-qualified UPDATE merges values, field provenance, and any reconciled facial snapshot together. PATCH retains its single guarded JSONB UPDATE, which serializes with the same row lock. |
+| **Failure behavior** | An absent row, an exhausted version precondition, or a failed write cannot apply part of the patch. Stale scalar intents may reconcile once on the locked row when the caller permits a retry. Stale full facial replacements are rejected. |
+| **Consistency** | User-supplied and confirmed values remain protected. Journey-only writes merge completion metadata into the latest snapshot. They preserve the profile-level run reference and do not write scalar evidence. A correction or clear removes superseded nested face-shape evidence. Existing analysis flows can record a source run ID before that run completes. |
+
+In the isolated test environment, the opt-in history writer appends required
+accepted scalar events before committing the profile transaction. It records
+the locked pre-write version and the actual resulting version. Missing history
+schema or a failed history insert rolls back the profile change. Run completion
+and learning transactions remain separate.
 
 ### TRX-7 — Creating an event recommendation (event-driven look)
 

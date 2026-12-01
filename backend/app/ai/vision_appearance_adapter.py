@@ -39,11 +39,13 @@ from __future__ import annotations
 
 import base64
 import os
+from datetime import datetime, timezone
 from typing import Callable, Optional
 from uuid import UUID
 
 import httpx
 
+from app.domain.facial_profile import FacialAttributeEvidence
 from app.domain.ports.appearance_analysis import AppearanceAnalysisPort
 from app.domain.value_objects import AppearanceProfile
 
@@ -235,6 +237,15 @@ class OllamaVisionAppearanceAdapter(AppearanceAnalysisPort):
             bodyType="",
             styleType="",
             sourceRunId="",
+            face_shape_evidence=FacialAttributeEvidence(
+                value=face_shape,
+                status="estimated",
+                source=self.adapter_id,
+                analysis_timestamp=datetime.now(timezone.utc).isoformat(),
+                confidence=confidence,
+                model_version=self._model,
+                limitations=("Model-reported confidence is uncalibrated.",),
+            ),
         )
 
     def validate_result(self, result: dict) -> bool:

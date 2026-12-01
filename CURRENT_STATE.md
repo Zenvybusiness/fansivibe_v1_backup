@@ -1,22 +1,149 @@
 # Fansivibe Current State
 
-## TASK GROOMING JOURNEY SELECTOR + JOURNEY-AWARE SUBMISSION (executed 2026-11-30, STATUS: COMPLETED; FRONTEND PRODUCTION/TEST CHANGE ONLY; ZERO COMMITS/PUSHES/DB WRITES/DEPENDENCY INSTALLS/PAID API CALLS)
-- **Requirement trace**: backend already treats `beard` and `grooming` as distinct journeys (`JOURNEY_REQUIRED_SUBJECTS` needs only `face_shape` for both) and accepts `POST /v1/analysis/grooming` with `journey`; the Flutter app had one "Beard / Glasses" entry and always submitted `beard`. No backend production change was justified.
-- **Implementation**: `GroomingInputScreen` now shows a Journey selector (`GroomingOption.journeyOptions`: `beard` / `grooming`), fetches the shared facial-profile assessment for the selected journey, ignores stale async results, and shows the saved-profile banner only when the assessment actually applies. Beard style/density/color remain required only for `beard`; `grooming` requires face shape only. Guest/ephemeral analysis and account-gating-at-Save behavior are unchanged.
-- **Journey propagation**: selected journey is passed through route extras, `GroomingProcessingScreen`, `GroomingService.submitGroomingAnalysis`, and `GroomingClient.submitGroomingAnalysis` as `journey` in the request body; router defaults deep links to `beard` for backward compatibility. Client omits empty journey values so existing callers keep the prior wire shape.
-- **Skills used**: `ponytail` (full mode; smallest safe diff), `dart-add-unit-test`, `flutter-add-widget-test`, `dart-run-static-analysis`.
-- **Files changed by this task**: `newproject/flutter_application_1/lib/app/router/app_router.dart`, `lib/features/grooming/data/grooming_client.dart`, `lib/features/grooming/data/grooming_mock_data.dart`, `lib/features/grooming/data/grooming_service.dart`, `lib/features/grooming/presentation/grooming_input_screen.dart`, `lib/features/grooming/presentation/grooming_processing_screen.dart`, and focused tests `authenticated_grooming_repair_test.dart`, `data_consistency_regression_test.dart`, `grooming_client_test.dart`, `grooming_input_screen_test.dart`, `grooming_processing_screen_test.dart`, `grooming_service_test.dart`, `shared_facial_intelligence_test.dart`, plus this state entry.
-- **Validation**: `flutter analyze --no-pub` → `No issues found! (ran in 184.3s)`; `dart format --output=none --set-exit-if-changed` on touched Dart files → `0 changed`; focused 12-file Flutter suite (`shared_facial_intelligence_test.dart`, `grooming_client_test.dart`, `grooming_input_screen_test.dart`, `grooming_processing_screen_test.dart`, `grooming_result_screen_test.dart`, `grooming_details_screen_test.dart`, `authenticated_grooming_repair_test.dart`, `data_consistency_regression_test.dart`, `c10_analysis_idempotency_test.dart`, `ephemeral_guest_analysis_test.dart`, `guest_auth_conversion_test.dart`, `user_profile_repository_test.dart`) → `146 passed`; `grooming_service_test.dart` → `4 passed`; `git diff --check` → exit `0`.
-- **Live verification not run**: `GET http://100.105.35.91:8000/v1/health/ready` timed out, so no live Flutter Web click-through or backend regression run was attempted; no backend code changed. Real-device, real-auth Save, and live Ollama/MediaPipe behavior remain unverified in this task.
+## M2C.3A.1 explicit scalar confirmation and correction (2026-12-02)
 
-## TASK JOURNEY-SPECIFIC FACIAL SUBJECTS — BEARD & GROOMING VERIFICATION (executed 2026-11-30, STATUS: COMPLETED; NO PRODUCTION CODE CHANGE; ZERO COMMITS/PUSHES/DB WRITES)
-- **Requirement trace**: Beard and Grooming both run `CreateGroomingRun` → `recommend_grooming` (`backend/app/application/analysis.py:843-991`, `backend/app/domain/services/grooming_rules.py:40-45,54,112-114,179-209`). The engine consumes only `face_shape` for scoring; `skin_tone`/`body_type`/`style_type` affect completeness/confidence only; `beard_density`/`beard_color` are parsed but never reach the engine; jawline/cheekbones/landmarks/proportions are not consumed. There is no separate beard engine and no eyewear attribute.
-- **Decision**: `JOURNEY_REQUIRED_SUBJECTS["beard"]` and `["grooming"]` are correctly `("face_shape",)` (`backend/app/application/facial_profile.py:40-50`) — deliberately NOT Hairstyle's 4-subject geometry list. Adding geometry would create false scan blockers without improving recommendations. No production fix was needed or applied; the observed gap was missing regression coverage, not incorrect behavior.
-- **Regression coverage added** (`backend/tests/test_shared_facial_intelligence.py`): parametrized tests for both journeys asserting exact required subjects, `canReuseFacialProfile`/`needsFacialScan` for fresh, missing/insufficient, and outdated face_shape; unrelated missing geometry does not block; user-confirmed shape survives stale evidence and a conflicting run; completion of one journey does not complete the other. Existing four-journey and endpoint tests now assert the beard/grooming `facialProfileAssessment` and `requiredSubjects` over the real use case and `GET /v1/users/me/facial-profile?journey=beard|grooming`.
-- **Skills used**: `ponytail` (full mode; no fix where none was justified), `dart-add-unit-test`, `flutter-add-widget-test`, `dart-run-static-analysis` (reviewed; no Dart/Flutter files changed).
-- **Files changed**: `backend/tests/test_shared_facial_intelligence.py` only, plus this state entry.
-- **Validation**: `python -m pytest -q tests/test_shared_facial_intelligence.py` → `21 passed in 15.15s` (baseline `17 passed`); broader focused backend suite (`test_grooming_api.py`, `test_grooming_engine.py`, `test_analysis_use_case.py`, `test_users_api.py`, `test_shared_facial_intelligence.py`) → `114 passed, 22 skipped in 75.46s`; `python -m compileall -q app tests` → clean; `git diff --check` → clean.
-- **Remaining issues**: Flutter tests still hand-build beard assessment JSON and no Flutter screen requests `journey: 'grooming'` (single 'Beard / Glasses' screen submits beard); backend parity is now covered. No live Ollama/MediaPipe, real device, or full-suite run was performed.
+- Authenticated `POST /v1/users/me/attribute-actions` verifies the expected
+  scalar value and profile version under the owner row lock, then returns
+  the existing `ProfileView`. It supports all six canonical scalars.
+- Confirmation preserves original observation evidence and records a separate
+  verification time. A repeat with current preconditions is a no-op after
+  explicit confirmation. Correction records a user replacement without
+  confirmation or superseded AI metadata. Ordinary PATCH remains a submission.
+- Face shape synchronizes scalar, active provenance, and the shared subject.
+  Unrelated subjects, geometry age, and journey readiness rules are preserved.
+  Existing analysis reconciliation protects user authority.
+- Test-gated events share the profile transaction. PostgreSQL verified both
+  orderings of the confirmation/analysis and correction/analysis races, stale
+  actions, rollback and retry, owner isolation, and account erasure.
+- Backend 392 passed, including 103 PostgreSQL-backed cases. Flutter 312 passed
+  and analyzer clean. Python compilation and diff checks passed. The isolated
+  PostgreSQL 18.6 database was restored to and verified at Alembic 0041.
+- Flutter source, migration 0042, and production history settings were outside
+  this milestone. Historical confirmation ambiguity, history activation and
+  retention, and Flutter action controls remain for owner review.
+
+## M2C.2C.2 attribute history writer integration (2026-12-02)
+
+- `FANSIVIBE_ATTRIBUTE_HISTORY_ENABLED` defaults to false and is valid
+  only with `FANSIVIBE_ENV=test`. Disabled writers never access history.
+  Production and rejected-candidate recording remain disabled.
+- Enabled authenticated PATCH, Initial Scan, image Hairstyle and facial
+  reprocessing stage accepted scalar history before the profile commit.
+  One locked scan write records the selected face shape once and uses
+  verified run identity. Reuse, journey completion and Save emit no history.
+- Verified required history failures roll back profile writes, including
+  real missing-schema verification at 0041. Verified replay, new same-value
+  runs, concurrent manual protection, owner isolation and account erasure.
+- Backend: 377 passed, including 88 PostgreSQL-backed cases. Flutter:
+  312 passed and analyzer clean. Compilation and diff checks passed.
+  Disposable PostgreSQL 18.6 was restored to 0041. Migration 0042 unchanged.
+- Run completion, learning and Flutter are unchanged. Retention,
+  ordinary-clear visibility, and production activation require owner review.
+
+## M2C.2C.1 scalar event generation and replay (2026-12-02)
+
+- Added deterministic event drafting from explicit reconciled scalar decisions.
+  All six registry ordinals are stable, and equivalent face-shape decisions
+  collapse to one event. No production caller drafts or appends history.
+- PostgreSQL reproduced the original pruned-run replay collision. A verified
+  analysis operation now requires a live same-owner run. Pruned replays are
+  ineligible and cannot restore the link or weaken content comparison.
+- On approved disposable PostgreSQL 18.6, verified one caller-owned
+  profile/history transaction, rollback and retry, competing writer
+  reconciliation, owner isolation, and strict collision detection.
+- Backend: 366 passed, including 77 PostgreSQL-backed cases. Flutter:
+  312 passed and analyzer clean. Compilation and diff checks passed.
+  Isolated database restored to 0041. Checkout migration 0042 unchanged.
+- Production activation, retention, rejected-observation policy, and any
+  history API remain deferred.
+
+## M2C.2B scalar history database foundation (2026-12-02)
+
+- Added migration 0042, typed scalar event/evidence records, and an
+  owner-scoped repository that stages inserts without committing or
+  updating UserState. No production writer invokes it.
+- Same-owner run linkage is enforced by PostgreSQL. Run deletion clears
+  the link and preserves evidence. Account deletion cascades. Duplicate
+  operations return the existing event or raise on a content collision.
+- Verified the approved 0041 -> 0042 -> 0041 -> 0042 cycle on isolated
+  PostgreSQL 18.6 with unchanged seeded UserState/provenance and analysis
+  rows. No history was backfilled. Restored 0041 after all backend checks
+  and verified removal of the new table and supporting constraint.
+- Backend: 350 passed, including 71 PostgreSQL-backed cases. Flutter:
+  312 passed and analyzer clean, with no Flutter source changes.
+  Python compilation and git diff --check passed.
+- Production recording, retention, ordinary-clear visibility and any
+  history API remain deferred for owner review.
+
+## M2C.2A atomic profile writes (2026-12-02)
+
+- Reproduced three races against disposable PostgreSQL before changing
+  production code: analysis overwrote a concurrent manual correction,
+  stale facial evidence lost a sibling, and journey completion restored a
+  cleared nested face shape while dropping another completion.
+- Analysis and shared facial writes now reconcile against the latest
+  owner row under a short PostgreSQL lock. Inference runs before the lock.
+  Journey-only writes merge completion metadata. Stale facial replacements
+  are rejected, and value, provenance, and nested evidence stay consistent.
+- Final backend regression: 301 passed, including 55 database-backed
+  cases and eight new concurrency/persistence cases, on disposable
+  PostgreSQL 18.6 at Alembic 0041. Flutter: 312 passed and analyzer clean
+  without source changes. Python compilation and diff checks passed.
+- Run completion and learning commits remain separate. No migration,
+  history table, public API change, or deployment. Ready for owner review.
+
+## M2B scalar evidence API and Flutter Profile (2026-12-01)
+
+- ProfileView now exposes optional, owner-scoped attributeEvidence for the
+  six canonical scalar wire keys. The typed projection preserves accepted
+  values, excludes raw evidence, and leaves unrecorded metadata unknown.
+  GET is non-mutating, and PATCH returns refreshed evidence.
+- Flutter parses evidence in the existing profile client and repository.
+  Evidence stays in the authenticated in-memory profile and is excluded
+  from local preferences and LearningService. Profile's existing Style DNA
+  section can disclose recorded sources, confidence, and limitations.
+- Backend: 284 passed, including 46 PostgreSQL-backed cases on disposable
+  PostgreSQL 18.6 at Alembic 0041. Flutter: 312 passed, formatting and
+  flutter analyze --no-pub clean. Python compilation and git diff check passed.
+- Existing API fields, facial evidence, versioning, and sparse edits remain.
+  No schema, migration, scoring, or learning changes. Historical confirmation
+  ambiguity, durable history, freshness policy, and live concurrent writes
+  remain deferred. No live inference, browser, or physical-device test ran.
+
+## M2A scalar provenance (2026-12-01)
+
+- Legacy scalar values remain readable with unknown confidence, observation
+  time, and field-level run ID. Read-time hydration does not persist evidence.
+- PATCH records submitted scalar values as user-supplied. Explicit confirmation
+  remains a separate internal operation and does not imply measured certainty.
+- Vision face estimates retain recorded confidence, source, run, analysis
+  time, model, and limitations. Known evidence and authoritative user values
+  retain their merge protections. Corrections and clears remove superseded
+  face evidence through the existing atomic JSONB write.
+- Focused backend verification covers the M1 suite, appearance analysis, and a
+  real provenance write/read/clear round trip on disposable PostgreSQL 18.6 at
+  revision 0041. No public API, schema, migration, or Flutter changes.
+- Historical user records lack a distinct confirmation event marker. They
+  were preserved. Live simultaneous writes to the whole facial snapshot,
+  evidence history, and evidence presentation remain outside M2A.
+
+## M1 registry and PostgreSQL remediation (2026-12-01)
+
+- The six scalar style-profile fields now share one registry for input
+  keys, response keys, and validation. The appearance summary still uses
+  face shape, skin tone, body type, and style type.
+- A zero-row guarded PATCH update now checks for the caller's UserState.
+  Identical stored values retain the version. Changed values increment it
+  once. A missing UserState still yields 404.
+- Added registry, completeness, and mocked SQL branch tests, plus a
+  PostgreSQL API integration test that records SQL row counts and rolls
+  back its test data. The integration test requires
+  `FANSIVIBE_TEST_DATABASE_URL` to point to an isolated PostgreSQL database
+  with the current schema. The variable is unset here.
+- Focused backend run: 72 passed, 17 skipped for missing isolated PostgreSQL,
+  and five HTTP tests deselected after the existing TestClient run stalled.
+  The outside-sandbox rerun request was declined. No Flutter changes or
+  tests. No applicable repository skill for this backend-only work.
 
 ## TASK GIT RECOVERY / CONFLICT RESOLUTION (executed 2026-11-30, STATUS: RESOLVED AND VALIDATED; NO FORCE PUSH/RESET/CLEAN/DB MIGRATION/DEPLOY)
 - **Root cause**: local commit `21a7750` ("remove") and remote commit `16310e0` independently removed the GPU scheduler from base `44dc46f`; both edited the same 11 files, so `git pull origin main` stopped in a true merge with 11 unmerged paths.

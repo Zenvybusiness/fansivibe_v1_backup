@@ -343,16 +343,48 @@ Authorization on user-data endpoints is **owner-only (OW-1)** with
 ```
 {
   "displayName": "Alex",
-  "styleProfile": { /* faceShape?, skinTone?, bodyType?, styleType?, sourceRunId? */ },
+  "styleProfile": { /* faceShape?, skinTone?, bodyType?, hairType?, hairDensity?, styleType?, sourceRunId? */ },
   "preferences":  { /* sparse vocab-id lists */ },
   "settings":     { /* sparse, controlled keys */ },
   "flags":        { /* derived flags */ },
-  "version":      3
+  "version":      3,
+  "attributeEvidence": {
+    "faceShape": {
+      "value": "oval",
+      "source": "ollama-vision-v1",
+      "status": "estimated",
+      "confidence": 0.82,
+      "source_run_id": "face-run",
+      "observed_at": "2026-12-01T08:00:00+00:00",
+      "analysis_timestamp": "2026-12-01T08:00:00+00:00",
+      "confirmed_by_user": false,
+      "confirmed_at": null,
+      "model_version": "model-1",
+      "algorithm_version": null,
+      "evidence_quality": "limited",
+      "limitations": ["Limited lighting"]
+    }
+  }
 }
 ```
 
+- `attributeEvidence` is an optional, read-only addition to `ProfileView`.
+  Its keys are the six scalar wire names from `styleProfile`. Each entry
+  describes the accepted value. Cleared and absent values have no entry.
+  A legacy value has source `legacy` and unknown confidence, timestamps,
+  and field-level run ID. A user submission records source `user` without
+  creating a confirmation event. Available confidence is in `[0, 1]` and
+  describes the reported evidence. Unknown metadata is null. An empty list
+  means no limitations were recorded.
+- PATCH returns the same view with any revised evidence. Evidence fields are
+  server-owned. The scalar collection excludes raw measurements, landmarks,
+  transformation matrices, provider payloads, images, and storage keys.
+  It follows the same owner-only privacy rules as `styleProfile`.
 - **Authentication requirements:** **auth** (Bearer). Authorization: **owner**
   — the response is always the caller's own identity (OW-1).
+- The appearance summary measures completeness across face shape, skin tone,
+  body type, and style type. Hair type and density are optional for this
+  summary. The scalar PATCH fields share one validation and response mapping.
 - **Validation:** none beyond token resolution. If the token is valid but the
   account no longer exists (deleted elsewhere), the server returns `404` and
   the client must sign out locally.
@@ -367,6 +399,94 @@ Authorization on user-data endpoints is **owner-only (OW-1)** with
     shared storage, never in logs (ER-4, MS10.3).
   - No existence leak: this endpoint never exposes another user's identity;
     the 404 path only ever refers to the caller's own (now-absent) account.
+
+---
+
+#### Explicit scalar confirmation and correction
+
+`POST /v1/users/me/attribute-actions` requires an authenticated owner. Read
+`expectedValue` from the current `styleProfile` entry and `expectedVersion`
+from that same `ProfileView`. Both are required. The value is compared
+exactly to storage so legacy spelling stays intact on confirmation.
+
+`attribute` accepts `faceShape`, `skinTone`, `bodyType`, `hairType`,
+`hairDensity`, and `styleType`, or their existing snake_case aliases.
+Send `replacementValue` only for `correct`. The registry normalizes the
+replacement and rejects an empty, unsupported, or unchanged value.
+
+```json
+{"attribute":"skinTone","action":"confirm","expectedValue":"w01","expectedVersion":3}
+```
+
+```json
+{"attribute":"skinTone","action":"correct","expectedValue":"w01","expectedVersion":4,"replacementValue":"w02"}
+```
+
+A successful action returns HTTP 200 with the same full, bare `ProfileView`
+as GET and PATCH. For the first request above, an example response is:
+
+```json
+{
+  "displayName": "Alex",
+  "styleProfile": {
+    "faceShape": null, "skinTone": "w01", "bodyType": null, "hairType": null,
+    "hairDensity": null, "styleType": null, "sourceRunId": null
+  },
+  "preferences": {},
+  "settings": {},
+  "flags": {},
+  "version": 4,
+  "memorySummary": {
+    "appearanceVerified": false, "savedLooksCount": 0,
+    "preferredOccasions": [], "appearanceConfidence": 0.25
+  },
+  "facialProfile": null,
+  "attributeEvidence": {
+    "skinTone": {
+      "value": "w01", "source": "scan", "status": "confirmed", "confidence": 0.72,
+      "source_run_id": null, "observed_at": "2020-01-01T00:00:00+00:00",
+      "analysis_timestamp": "2020-01-01T00:00:00+00:00", "confirmed_by_user": true,
+      "confirmed_at": "2026-12-02T09:00:00+00:00", "model_version": "scan-v1",
+      "algorithm_version": null, "evidence_quality": null, "limitations": []
+    }
+  }
+}
+```
+
+This example illustrates the scalar evidence. The existing `facialProfile`
+projection can also include synchronized face evidence.
+After the correction, `version` is 5 and `skinTone` is `w02`. Its
+evidence entry is:
+
+```json
+{
+  "value": "w02", "source": "user", "status": "unknown", "confidence": null,
+  "source_run_id": null, "observed_at": "2026-12-02T09:01:00+00:00",
+  "analysis_timestamp": null, "confirmed_by_user": false, "confirmed_at": null,
+  "model_version": null, "algorithm_version": null, "evidence_quality": null,
+  "limitations": []
+}
+```
+
+Confirmation preserves the observation and its confidence while recording
+the user's verification time. Correction records a user-supplied replacement
+and its submission time. A correction expresses that the previous value was
+incorrect and leaves explicit confirmation available as a separate action.
+Neither action updates geometry or journey freshness. Ordinary PATCH remains
+a submission. Historical confirmation flags and timestamps are preserved
+until the user explicitly acts on the value.
+
+The endpoint returns `401 AUTHENTICATION_ERROR` for missing or invalid auth,
+`404 NOT_FOUND` for an absent owner profile or attribute, `409 CONFLICT`
+with kind `stale_profile` or `stale_attribute` for mismatched preconditions,
+and `422 VALIDATION_ERROR` for invalid input. A repeat confirmation with the
+current value and version returns the unchanged profile after a prior
+explicit confirmation. After a 409, refresh the profile and ask the user to
+review the current value before sending another action.
+
+The server owns the operation ID and all evidence metadata. Test-gated
+history uses the existing `confirmation` or `correction` event kind and
+registry ordinal. The action returns current profile evidence only.
 
 ---
 

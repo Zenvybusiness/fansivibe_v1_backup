@@ -9,9 +9,9 @@ mapped from the stored snake_case projection.
 
 from __future__ import annotations
 
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class StyleProfile(BaseModel):
@@ -24,6 +24,42 @@ class StyleProfile(BaseModel):
     sourceRunId: Optional[str] = None
 
 
+class AttributeActionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    attribute: str
+    action: Literal["confirm", "correct"]
+    expectedValue: str = Field(min_length=1)
+    expectedVersion: int = Field(ge=0)
+    replacementValue: str | None = None
+
+    @model_validator(mode="after")
+    def validate_replacement(self) -> "AttributeActionRequest":
+        if self.action == "confirm" and "replacementValue" in self.model_fields_set:
+            raise ValueError("confirmation must omit replacementValue")
+        if self.action == "correct" and self.replacementValue is None:
+            raise ValueError("correction requires replacementValue")
+        return self
+
+
+class AttributeEvidenceView(BaseModel):
+    """Public allowlist for evidence attached to one accepted scalar."""
+
+    value: str
+    source: str
+    status: Optional[str] = None
+    confidence: Optional[float] = None
+    source_run_id: Optional[str] = None
+    observed_at: Optional[str] = None
+    analysis_timestamp: Optional[str] = None
+    confirmed_by_user: bool = False
+    confirmed_at: Optional[str] = None
+    model_version: Optional[str] = None
+    algorithm_version: Optional[str] = None
+    evidence_quality: Optional[str] = None
+    limitations: list[str] = Field(default_factory=list)
+
+
 class ProfileView(BaseModel):
     displayName: str
     styleProfile: StyleProfile
@@ -33,6 +69,7 @@ class ProfileView(BaseModel):
     version: int
     memorySummary: Optional[dict[str, Any]] = None
     facialProfile: Optional[dict[str, Any]] = None
+    attributeEvidence: Optional[dict[str, AttributeEvidenceView]] = None
 
 
 class UpdatePreferencesRequest(BaseModel):

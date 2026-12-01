@@ -7,10 +7,15 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import date, datetime, time
-from typing import TYPE_CHECKING, Any, Optional, Protocol, Sequence, runtime_checkable
+from typing import TYPE_CHECKING, Callable, Any, Literal, Optional, Protocol, Sequence, runtime_checkable
 from uuid import UUID
 
 if TYPE_CHECKING:
+    from app.domain.attribute_history import (
+        AttributeEventKind, AttributeHistoryEvent, AttributeHistoryEvidence,
+        AttributeHistoryOperation, AttributeHistoryRecord,
+    )
+    from app.domain.facial_profile import FacialAttributeEvidence
     from app.domain.services.media_attention import (
         ContributingRecordAssignment,
         MediaAttentionEvidence,
@@ -445,7 +450,77 @@ class AnalysisRunRepository(Protocol):
     def fail(self, *, run_id: UUID, user_id: UUID, error: Optional[dict]) -> bool: ...
 
 
+def scalar_attribute_provenance(
+    style_profile: Optional[dict[str, Any]], attribute: str
+) -> Optional[dict[str, Any]]:
+    """Read active metadata or describe a legacy value with unknown evidence."""
+    if not isinstance(style_profile, dict):
+        return None
+    value = style_profile.get(attribute)
+    if value is None or value == "":
+        return None
+    recorded = style_profile.get(f"_provenance_{attribute}")
+    if isinstance(recorded, dict) and recorded.get("value") == value:
+        return dict(recorded)
+    return {
+        "value": value,
+        "source": "legacy",
+        "source_run_id": None,
+        "confidence": None,
+        "observed_at": None,
+        "confirmed_by_user": False,
+        "confirmed_at": None,
+    }
+
+
+def scalar_observation_rejection(
+    style_profile: dict[str, Any], attribute: str, confidence: float | None
+) -> Literal["user_protected", "lower_confidence"] | None:
+    """Explain the existing scalar analysis protection decision."""
+    if attribute == "face_shape":
+        from app.domain.facial_profile import SharedFacialProfile
+
+        face = SharedFacialProfile.from_dict(style_profile.get("facial_profile")).face_shape
+        if face.confirmed_by_user and face.is_usable():
+            return "user_protected"
+    previous = scalar_attribute_provenance(style_profile, attribute)
+    if previous is None:
+        return None
+    if previous.get("confirmed_by_user") is True or previous.get("source") == "user":
+        return "user_protected"
+    recorded = previous.get("confidence")
+    if isinstance(recorded, (int, float)) and (confidence is None or confidence < recorded):
+        return "lower_confidence"
+    return None
+
+
+class AttributeHistoryRepository(Protocol):
+    def verified_analysis_operation(
+        self, *, user_id: UUID, run_id: UUID
+    ) -> AttributeHistoryOperation: ...
+
+    def append(
+        self, *, user_id: UUID, event: AttributeHistoryEvent
+    ) -> tuple[AttributeHistoryRecord, bool]:
+        """Stage a record, returning (record, created); raise on conflicting replay."""
+        ...
+
+    def list_for_attribute(
+        self, *, user_id: UUID, attribute_key: str, limit: int = 100
+    ) -> list[AttributeHistoryRecord]: ...
+
+
 class UserStateRepository(Protocol):
+    def apply_attribute_action(
+        self,
+        *,
+        user_id: UUID,
+        attribute: str,
+        operation: AttributeHistoryOperation,
+        kind: AttributeEventKind,
+        prepare: Callable[[int, dict], tuple[dict, AttributeHistoryEvidence] | None],
+    ) -> UserProfileRecord | None: ...
+
     def get_style_profile(self, *, user_id: UUID) -> Optional[dict]: ...
 
     def get_profile(self, *, user_id: UUID) -> Optional[UserProfileRecord]: ...
@@ -467,9 +542,21 @@ class UserStateRepository(Protocol):
         confirmed_by_user: bool = False,
         source: Optional[str] = None,
         facial_profile: Optional[dict[str, Any]] = None,
+        face_shape_evidence: Optional[FacialAttributeEvidence] = None,
         expected_version: Optional[int] = None,
         max_retries: int = 0,
     ) -> bool: ...
+
+    def reconcile_facial_profile(
+        self,
+        *,
+        user_id: UUID,
+        reconcile: Callable[[dict], tuple[str | None, dict] | None],
+        source_run_id: str | None = None,
+        scalar_observations: dict[str, str] | None = None,
+        observation_source: str | None = None,
+        reprocessing_operation: AttributeHistoryOperation | None = None,
+    ) -> dict | None: ...
 
     def get_attribute_provenance(
         self, style_profile: dict[str, Any], attribute: str

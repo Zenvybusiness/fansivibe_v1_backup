@@ -10,6 +10,7 @@ from __future__ import annotations
 from typing import Any, Optional, Sequence
 from uuid import UUID
 
+from app.domain.facial_profile import FacialAttributeEvidence
 from app.domain.ports.repositories import (
     UserProfileRecord,
     UserStateRepository,
@@ -127,6 +128,8 @@ class EphemeralUserStateRepository:
         confidence: Optional[float] = None,
         confirmed_by_user: bool = False,
         source: Optional[str] = None,
+        facial_profile: Optional[dict[str, Any]] = None,
+        face_shape_evidence: Optional[FacialAttributeEvidence] = None,
         expected_version: Optional[int] = None,
         max_retries: int = 0,
     ) -> bool:

@@ -7,12 +7,31 @@ routers (BA-7).
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import datetime, timezone
-from typing import Any, Optional
-from uuid import UUID
+from typing import Any, Literal, Optional
+from uuid import UUID, uuid4
 
-from app.api.errors import not_found, validation
-from app.domain.ports.repositories import UserProfileRecord, UserStateRepository
+from app.api.errors import conflict, not_found, validation
+from app.domain.attribute_history import (
+    AttributeEventKind,
+    AttributeHistoryEvidence,
+    AttributeHistoryOperation,
+    history_evidence_from_facial,
+)
+from app.domain.facial_profile import FacialAttributeEvidence
+from app.domain.ports.repositories import (
+    UserProfileRecord,
+    UserStateRepository,
+    scalar_attribute_provenance,
+)
+from app.domain.style_scalars import (
+    STYLE_PROFILE_ALIASES,
+    STYLE_PROFILE_DB_KEYS,
+    STYLE_PROFILE_KEYS,
+    _STYLE_SCALARS,
+    _StyleScalar,
+)
 
 
 class GetProfile:
@@ -40,15 +59,7 @@ class _Unset:
 UNSET = _Unset()
 _UNSET = UNSET
 
-STYLE_PROFILE_KEYS = {
-    "faceShape": "face_shape",
-    "skinTone": "skin_tone",
-    "bodyType": "body_type",
-    "hairType": "hair_type",
-    "hairDensity": "hair_density",
-    "styleType": "style_type",
-}
-STYLE_PROFILE_ALIASES = {snake: snake for snake in STYLE_PROFILE_KEYS.values()}
+
 PREFERENCE_KEYS = {
     "preferredOccasions": "preferred_occasions",
     "appearanceGoals": "appearance_goals",
@@ -58,36 +69,27 @@ PREFERENCE_KEYS = {
 }
 PREFERENCE_ALIASES = {snake: snake for snake in PREFERENCE_KEYS.values()}
 
-_CHOICES = {
-    "face_shape": {"oval", "round", "square", "heart", "diamond", "rectangular"},
-    "skin_tone": {f"{prefix}{index:02d}" for prefix in ("w", "c") for index in range(6)},
-    "body_type": {"slim", "average", "curvy", "plus"},
-    "hair_type": {"straight", "wavy", "curly", "coily"},
-    "hair_density": {"sparse", "medium", "dense"},
-    "maintenance_preference": {"low", "medium", "high"},
-}
-_ALIASES = {
-    "face_shape": {"rectangle": "rectangular"},
-    "skin_tone": {},
-    "body_type": {},
-    "hair_type": {},
-    "hair_density": {},
-    "maintenance_preference": {},
-}
+_MAINTENANCE_CHOICES = frozenset({"low", "medium", "high"})
 _TEXT_LIMITS = {"appearance_goals": 500, "dislikes": 500}
 
 
-def _choice(field: str, value: Any, errors: list[dict[str, str]]) -> Any:
+def _choice(
+    field: str,
+    value: Any,
+    errors: list[dict[str, str]],
+    *,
+    choices: frozenset[str],
+    aliases: dict[str, str] | None = None,
+) -> Any:
     if value is None:
         return None
     if not isinstance(value, str):
         errors.append({"field": field, "error": "must be a supported value"})
         return None
-    normalized = _ALIASES[field].get(
-        value.strip().lower().replace(" ", "_").replace("-", "_"),
-        value.strip().lower().replace(" ", "_").replace("-", "_"),
-    )
-    if normalized not in _CHOICES[field]:
+    normalized = value.strip().lower().replace(" ", "_").replace("-", "_")
+    if aliases:
+        normalized = aliases.get(normalized, normalized)
+    if normalized not in choices:
         errors.append({"field": field, "error": "must be a supported value"})
         return None
     return normalized
@@ -118,6 +120,142 @@ def _budget(value: Any, errors: list[dict[str, str]]) -> Any:
         errors.append({"field": "maxBudget", "error": "must be between 0 and 1000000"})
         return None
     return float(value)
+
+
+def _normalize_style_scalar(
+    field: str, value: Any, errors: list[dict[str, str]], wire: str
+) -> str | None:
+    scalar = _STYLE_SCALARS[field]
+    if scalar.choices is not None:
+        return _choice(field, value, errors, choices=scalar.choices, aliases=scalar.aliases)
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        errors.append({"field": wire, "error": "must be a string"})
+        return None
+    return value.strip() or None
+
+
+def _explicit_face_profile(
+    raw: Any, evidence: dict[str, Any]
+) -> dict[str, Any]:
+    # Older profiles store their subjects directly at the root.
+    profile = dict(raw) if isinstance(raw, dict) else {"subjects": {}}
+    subjects = profile.get("subjects")
+    if isinstance(subjects, dict):
+        return {**profile, "subjects": {**subjects, "face_shape": evidence}}
+    return {**profile, "face_shape": evidence}
+
+
+def _existing_observation(provenance: dict[str, Any]) -> FacialAttributeEvidence:
+    observation = dict(provenance)
+    confidence = observation.get("confidence")
+    if type(confidence) not in (int, float) or not 0 <= confidence <= 1:
+        observation["confidence"] = None
+    if observation.get("analysis_timestamp") is None and (
+        observation.get("status") == "estimated"
+        or (observation.get("status") == "inferred" and observation.get("algorithm_version"))
+    ):
+        observation["analysis_timestamp"] = observation.get("observed_at")
+    return FacialAttributeEvidence.from_dict(observation)
+
+
+def _observed_time(value: Any) -> datetime | None:
+    if not isinstance(value, str):
+        return None
+    try:
+        parsed = datetime.fromisoformat(value)
+    except ValueError:
+        return None
+    return parsed if parsed.utcoffset() is not None else None
+
+
+class ApplyAttributeAction:
+    """Verify or replace an accepted scalar at a locked profile version."""
+
+    def __init__(self, *, user_state: UserStateRepository) -> None:
+        self._user_state = user_state
+
+    def __call__(
+        self,
+        *,
+        user_id: UUID,
+        attribute: str,
+        action: Literal["confirm", "correct"],
+        expected_value: str,
+        expected_version: int,
+        replacement_value: str | None,
+    ) -> UserProfileRecord:
+        field = STYLE_PROFILE_KEYS.get(attribute) or STYLE_PROFILE_ALIASES.get(attribute)
+        if field is None:
+            raise validation([{"field": "attribute", "error": "must be a canonical scalar"}])
+        confirming = action == "confirm"
+        errors: list[dict[str, str]] = []
+        replacement = _normalize_style_scalar(field, replacement_value, errors, "replacementValue")
+        if not confirming and replacement is None:
+            raise validation(errors or [{"field": "replacementValue", "error": "must be nonempty"}])
+        kind = AttributeEventKind.CONFIRMATION if confirming else AttributeEventKind.CORRECTION
+        operation = AttributeHistoryOperation(key=uuid4())
+
+        def prepare(version: int, style: dict) -> tuple[dict, AttributeHistoryEvidence] | None:
+            if version != expected_version:
+                raise conflict("stale_profile")
+            provenance = scalar_attribute_provenance(style, field)
+            if provenance is None:
+                raise not_found()
+            current = provenance["value"]
+            if current != expected_value:
+                raise conflict("stale_attribute")
+            stamp = datetime.now(timezone.utc)
+            if confirming:
+                if _normalize_style_scalar(field, current, errors, "expectedValue") is None:
+                    raise validation(errors or [{"field": "expectedValue", "error": "must be a supported value"}])
+                if provenance.get("confirmation_method") == "explicit" and provenance.get("confirmed_by_user") is True:
+                    return None
+                accepted = current
+                observation = _existing_observation(provenance)
+                provenance.update(
+                    confirmed_by_user=True, confirmed_at=stamp.isoformat(),
+                    confirmation_method="explicit",
+                )
+                evidence = replace(observation, status="confirmed", confirmed_by_user=True)
+            else:
+                if replacement == current:
+                    raise validation([{"field": "replacementValue", "error": "must change the accepted value"}])
+                accepted = replacement
+                provenance = {
+                    "value": accepted, "source": "user", "status": "unknown",
+                    "observed_at": stamp.isoformat(), "confirmed_by_user": False,
+                    "entry_method": "explicit_correction",
+                }
+                evidence = FacialAttributeEvidence(value=accepted, source="user")
+
+            patch = {field: accepted, f"_provenance_{field}": provenance}
+            if field == "face_shape":
+                raw = style.get("facial_profile")
+                facial_evidence = evidence.to_dict()
+                if confirming and isinstance(raw, dict):
+                    subjects = raw.get("subjects")
+                    old = (subjects if isinstance(subjects, dict) else raw).get("face_shape")
+                    if isinstance(old, dict) and all(
+                        old.get(key) == provenance.get(key) for key in ("value", "source", "source_run_id")
+                    ):
+                        # Preserve matching supporting evidence and original timestamps.
+                        facial_evidence = {**old, "status": "confirmed", "confirmed_by_user": True}
+                patch["facial_profile"] = _explicit_face_profile(raw, facial_evidence)
+
+            history = history_evidence_from_facial(evidence)
+            return patch, history.model_copy(update={
+                "observed_at": _observed_time(provenance.get("observed_at")),
+                "confirmed_at": stamp if confirming else None,
+            })
+
+        record = self._user_state.apply_attribute_action(
+            user_id=user_id, attribute=field, operation=operation, kind=kind, prepare=prepare,
+        )
+        if record is None:
+            raise not_found()
+        return record
 
 
 class UpdatePreferences:
@@ -154,19 +292,10 @@ class UpdatePreferences:
         clear_settings = False
 
         def apply_style(field: str, value: Any, wire: str) -> None:
-            if field == "style_type":
-                if value is None:
-                    style_clear.add(field)
-                elif not isinstance(value, str):
-                    errors.append({"field": wire, "error": "must be a string"})
-                else:
-                    clean = value.strip()
-                    if clean:
-                        style_patch[field] = clean
-                    else:
-                        style_clear.add(field)
+            previous_errors = len(errors)
+            cleaned = _normalize_style_scalar(field, value, errors, wire)
+            if _STYLE_SCALARS[field].choices is None and len(errors) != previous_errors:
                 return
-            cleaned = _choice(field, value, errors)
             if cleaned is None:
                 style_clear.add(field)
             else:
@@ -218,7 +347,12 @@ class UpdatePreferences:
                 preferences_patch["dislikes"] = cleaned
 
         if maintenance_preference is not UNSET:
-            cleaned = _choice("maintenance_preference", maintenance_preference, errors)
+            cleaned = _choice(
+                "maintenance_preference",
+                maintenance_preference,
+                errors,
+                choices=_MAINTENANCE_CHOICES,
+            )
             if cleaned is None:
                 preferences_clear.add("maintenance_preference")
             else:
@@ -339,10 +473,10 @@ class UpdatePreferences:
                 "value": value,
                 "source": "user",
                 "source_run_id": None,
-                "confidence": 1.0,
+                "confidence": None,
                 "observed_at": now_iso,
-                "confirmed_by_user": True,
-                "confirmed_at": now_iso,
+                "confirmed_by_user": False,
+                "confirmed_at": None,
             }
         for field in preferences_clear:
             preferences_patch.pop(field, None)
@@ -381,24 +515,12 @@ class UpdatePreferences:
         preferences_patch: dict[str, Any],
         settings_patch: dict[str, Any],
     ) -> None:
-        style_fields = {
-            "face_shape",
-            "skin_tone",
-            "body_type",
-            "hair_type",
-            "hair_density",
-            "style_type",
-        }
-        for field in style_fields:
-            value = style_patch.get(field)
-            if value is None or field != "style_type":
-                continue
+        value = style_patch.get("style_type")
+        if value is not None:
             self._user_state.update_style_profile(
                 user_id=user_id,
                 style_type=value,
-                confirmed_by_user=True,
                 source="user",
-                confidence=1.0,
             )
         if preferences_patch:
             self._user_state.update_preferences(

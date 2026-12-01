@@ -1,15 +1,21 @@
 import 'package:flutter/foundation.dart';
 
-/// Field-level provenance metadata matching Batch 1A architecture.
+/// Server-supplied evidence for an accepted scalar profile value.
 @immutable
 class UserAttributeProvenance {
-  final dynamic value;
+  final String value;
   final String source;
+  final String? evidenceQuality;
+  final String? algorithmVersion;
+  final String? modelVersion;
+  final String? analysisTimestamp;
+  final String? status;
   final String? sourceRunId;
   final double? confidence;
   final String? observedAt;
   final bool confirmedByUser;
   final String? confirmedAt;
+  final List<String> limitations;
 
   const UserAttributeProvenance({
     required this.value,
@@ -19,23 +25,52 @@ class UserAttributeProvenance {
     this.observedAt,
     this.confirmedByUser = false,
     this.confirmedAt,
+    this.status,
+    this.analysisTimestamp,
+    this.modelVersion,
+    this.algorithmVersion,
+    this.evidenceQuality,
+    this.limitations = const [],
   });
 
   factory UserAttributeProvenance.fromJson(Map<String, dynamic> json) {
+    String? text(String key) {
+      final value = json[key];
+      return value is String && value.trim().isNotEmpty ? value : null;
+    }
+
+    final confidence = json['confidence'];
+    final limitations = json['limitations'];
     return UserAttributeProvenance(
-      value: json['value'],
-      source: json['source'] as String? ?? 'unknown',
-      sourceRunId: json['source_run_id'] as String?,
-      confidence: (json['confidence'] as num?)?.toDouble(),
-      observedAt: json['observed_at'] as String?,
-      confirmedByUser: json['confirmed_by_user'] as bool? ?? false,
-      confirmedAt: json['confirmed_at'] as String?,
+      value: json['value'] as String,
+      source: text('source') ?? 'unknown',
+      sourceRunId: text('source_run_id'),
+      confidence: confidence is num && confidence >= 0 && confidence <= 1
+          ? confidence.toDouble()
+          : null,
+      observedAt: text('observed_at'),
+      confirmedByUser: json['confirmed_by_user'] == true,
+      confirmedAt: text('confirmed_at'),
+      status: text('status'),
+      analysisTimestamp: text('analysis_timestamp'),
+      modelVersion: text('model_version'),
+      algorithmVersion: text('algorithm_version'),
+      evidenceQuality: text('evidence_quality'),
+      limitations: limitations is List
+          ? List.unmodifiable(limitations.whereType<String>())
+          : const [],
     );
   }
 
   Map<String, dynamic> toJson() => {
     'value': value,
     'source': source,
+    if (status != null) 'status': status,
+    if (analysisTimestamp != null) 'analysis_timestamp': analysisTimestamp,
+    if (modelVersion != null) 'model_version': modelVersion,
+    if (algorithmVersion != null) 'algorithm_version': algorithmVersion,
+    if (evidenceQuality != null) 'evidence_quality': evidenceQuality,
+    if (limitations.isNotEmpty) 'limitations': limitations,
     if (sourceRunId != null) 'source_run_id': sourceRunId,
     if (confidence != null) 'confidence': confidence,
     if (observedAt != null) 'observed_at': observedAt,
@@ -127,6 +162,16 @@ class UserStyleProfile {
     return UserStyleProfile.fromJson(merged);
   }
 
+  String? scalarValue(String key) => switch (key) {
+    'faceShape' => faceShape,
+    'skinTone' => skinTone,
+    'bodyType' => bodyType,
+    'hairType' => hairType,
+    'hairDensity' => hairDensity,
+    'styleType' => styleType,
+    _ => null,
+  };
+
   /// Whether all 4 primary style biometrics/archetypes are populated.
   bool get isAssessed =>
       faceShape != null &&
@@ -175,6 +220,7 @@ class UserProfile {
   final Map<String, dynamic> flags;
   final int version;
   final Map<String, dynamic>? memorySummary;
+  final Map<String, UserAttributeProvenance> attributeEvidence;
 
   const UserProfile({
     required this.displayName,
@@ -184,23 +230,33 @@ class UserProfile {
     this.flags = const {},
     required this.version,
     this.memorySummary,
+    this.attributeEvidence = const {},
   });
 
   factory UserProfile.fromJson(Map<String, dynamic> json) {
+    final rawStyle = json['styleProfile'] ?? json['style_profile'];
+    final style = rawStyle is Map
+        ? UserStyleProfile.fromJson(Map<String, dynamic>.from(rawStyle))
+        : const UserStyleProfile();
+    final rawEvidence = json['attributeEvidence'];
+    final evidence = <String, UserAttributeProvenance>{};
+    if (rawEvidence is Map) {
+      for (final entry in rawEvidence.entries) {
+        final key = entry.key;
+        final item = entry.value;
+        if (key is! String || item is! Map<String, dynamic>) continue;
+        final value = style.scalarValue(key);
+        if (value == null || value.isEmpty || item['value'] != value) continue;
+        evidence[key] = UserAttributeProvenance.fromJson(item);
+      }
+    }
     return UserProfile(
       displayName:
           json['displayName'] as String? ??
           json['display_name'] as String? ??
           '',
-      styleProfile: json['styleProfile'] != null
-          ? UserStyleProfile.fromJson(
-              Map<String, dynamic>.from(json['styleProfile'] as Map),
-            )
-          : json['style_profile'] != null
-          ? UserStyleProfile.fromJson(
-              Map<String, dynamic>.from(json['style_profile'] as Map),
-            )
-          : const UserStyleProfile(),
+      styleProfile: style,
+      attributeEvidence: Map.unmodifiable(evidence),
       preferences: Map<String, dynamic>.from(
         json['preferences'] as Map? ?? const {},
       ),
@@ -222,6 +278,10 @@ class UserProfile {
     'settings': settings,
     'flags': flags,
     'version': version,
+    if (attributeEvidence.isNotEmpty)
+      'attributeEvidence': attributeEvidence.map(
+        (key, item) => MapEntry(key, item.toJson()),
+      ),
     if (memorySummary != null) 'memorySummary': memorySummary,
   };
 
@@ -233,10 +293,18 @@ class UserProfile {
     Map<String, dynamic>? flags,
     int? version,
     Map<String, dynamic>? memorySummary,
+    Map<String, UserAttributeProvenance>? attributeEvidence,
   }) {
+    final nextStyle = styleProfile ?? this.styleProfile;
+    final evidence = attributeEvidence ?? this.attributeEvidence;
     return UserProfile(
       displayName: displayName ?? this.displayName,
-      styleProfile: styleProfile ?? this.styleProfile,
+      styleProfile: nextStyle,
+      attributeEvidence: Map.unmodifiable({
+        for (final entry in evidence.entries)
+          if (nextStyle.scalarValue(entry.key) == entry.value.value)
+            entry.key: entry.value,
+      }),
       preferences: preferences ?? this.preferences,
       settings: settings ?? this.settings,
       flags: flags ?? this.flags,

@@ -36,6 +36,7 @@ class UserProfileClient {
   /// Returns [UserProfile] on 200, or `null` when the backend is unreachable,
   /// token is expired/invalid (401), or profile does not exist (404).
   Future<UserProfile?> getProfile() async {
+    final authVersion = AuthSession.authVersion.value;
     try {
       final uri = Uri.parse('$baseUrl/v1/users/me');
       final response = await _client
@@ -48,6 +49,7 @@ class UserProfileClient {
           )
           .timeout(_timeout);
 
+      if (authVersion != AuthSession.authVersion.value) return null;
       AuthSession.noteStatus(response.statusCode);
 
       if (response.statusCode == 200) {
@@ -75,6 +77,7 @@ class UserProfileClient {
     Map<String, dynamic>? preferences,
     Map<String, dynamic>? settings,
   }) async {
+    final authVersion = AuthSession.authVersion.value;
     try {
       final uri = Uri.parse('$baseUrl/v1/users/me');
       final Map<String, dynamic> body = {};
@@ -106,6 +109,7 @@ class UserProfileClient {
           )
           .timeout(_timeout);
 
+      if (authVersion != AuthSession.authVersion.value) return null;
       AuthSession.noteStatus(response.statusCode);
 
       if (response.statusCode == 200) {

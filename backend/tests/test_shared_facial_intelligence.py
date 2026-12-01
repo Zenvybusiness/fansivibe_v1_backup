@@ -778,6 +778,27 @@ def test_four_journeys_share_one_facial_profile():
     assert eph_snap["facialProfile"]["subjects"]["face_shape"]["value"] == "diamond"
 
 
+def test_journey_completion_does_not_persist_legacy_scalar_evidence():
+    from app.application.facial_profile import FacialProfileService
+
+    uid = uuid4()
+    repo = _InMemoryUserStateRepo()
+    repo.profiles[uid] = {"face_shape": "oval", "source_run_id": "unrelated-run"}
+    service = FacialProfileService(user_state=repo)
+    face = service.get_profile(user_id=uid).face_shape
+    assert face.value == "oval"
+    assert face.status == "unknown"
+    assert face.source_run_id is None
+    assert face.analysis_timestamp is None
+    assert face.confidence is None
+    assert face.confirmed_by_user is False
+    service.mark_journey_completed(user_id=uid, journey="beard")
+    stored = repo.profiles[uid]
+    assert stored["face_shape"] == "oval"
+    assert "_provenance_face_shape" not in stored
+    assert stored["facial_profile"]["subjects"]["face_shape"]["value"] is None
+
+
 def test_users_facial_profile_endpoint_compatibility():
     from app.api.deps import get_current_user_id
     from app.infrastructure.db.session import get_db

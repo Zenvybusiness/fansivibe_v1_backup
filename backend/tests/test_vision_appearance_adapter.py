@@ -353,13 +353,16 @@ class FakeRuns:
 class FakeUserState:
     def __init__(self) -> None:
         self._profile = None
+        self.face_shape_evidence = None
 
     def get_style_profile(self, *, user_id: UUID):
         return self._profile
 
     def update_style_profile(
-        self, *, user_id, face_shape, skin_tone, body_type, style_type, source_run_id
+        self, *, user_id, face_shape, skin_tone, body_type, style_type, source_run_id,
+        face_shape_evidence=None,
     ) -> None:
+        self.face_shape_evidence = face_shape_evidence
         self._profile = {
             "face_shape": face_shape,
             "skin_tone": skin_tone,
@@ -430,6 +433,10 @@ def test_production_adapter_end_to_end_through_use_case():
     assert record.input_media["contentHash"] != "development-hash"
     profile = user_state.get_style_profile(user_id=USER)
     assert profile is not None and profile["face_shape"] == "oval"
+    assert user_state.face_shape_evidence.confidence == 0.9
+    assert user_state.face_shape_evidence.confirmed_by_user is False
+    assert user_state.face_shape_evidence.capture_timestamp is None
+    assert user_state.face_shape_evidence.analysis_timestamp is not None
     assert any(c["label"] == "analysis_updated" for c in learning_signal.calls)
 
 

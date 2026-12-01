@@ -6,17 +6,28 @@ All reads are owner-scoped (`user_id`) — OW-1. `complete` uses the server-side
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import date, datetime, time, timedelta, timezone
 import hashlib
-from typing import Any, Optional
-from uuid import UUID
+import json
+from typing import Any, Callable, Optional
+from uuid import UUID, uuid4
 
-from sqlalchemy import Boolean, Float, and_, cast, delete, func, or_, select, text, update
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy import Boolean, Float, Text, and_, cast, delete, func, or_, select, text, update
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import Session
 
+from app.config.settings import get_settings
+from app.domain.attribute_history import (
+    AttributeHistoryCollision, AttributeHistoryEvent, AttributeHistoryOperation,
+    AttributeHistoryRecord, AttributeHistoryRunUnavailable,
+    AttributeEventKind, AttributeHistoryEvidence, AttributeOutcome, ScalarHistoryDecision,
+    build_attribute_history_events, history_evidence_from_facial,
+)
+from app.domain.style_scalars import STYLE_PROFILE_DB_KEYS
+from app.domain.facial_profile import FacialAttributeEvidence, SharedFacialProfile
 from app.domain.ports.repositories import (
     REFUNDED_TRYON_ERROR_CODES,
     AnalysisRunRecord,
@@ -44,6 +55,8 @@ from app.domain.ports.repositories import (
     WearGroupRecord,
     WearSummary,
     WeeklySnapshotRecord,
+    scalar_attribute_provenance,
+    scalar_observation_rejection,
 )
 from app.domain.services.media_attention import (
     ContributingRecordAssignment,
@@ -80,6 +93,7 @@ from app.infrastructure.db.models import (
     TryOnJobModel,
     UserEvent,
     UserSession,
+    UserAttributeHistory,
     UserState,
     Users,
     WardrobeItems,
@@ -258,15 +272,223 @@ class AnalysisRunRepositorySQL:
         )
 
 
+class AttributeHistoryRepositorySQL:
+    """Insert-only history. The caller owns commit and rollback."""
+
+    def __init__(self, session: Session) -> None:
+        self._session = session
+
+    def verified_analysis_operation(
+        self, *, user_id: UUID, run_id: UUID
+    ) -> AttributeHistoryOperation:
+        # Hold the referenced row stable until the caller commits or rolls back.
+        owner_run = self._session.scalar(
+            select(AnalysisRuns.id)
+            .where(AnalysisRuns.user_id == user_id, AnalysisRuns.id == run_id)
+            .with_for_update(read=True, key_share=True)
+        )
+        if owner_run is None:
+            raise AttributeHistoryRunUnavailable("analysis run unavailable for this owner")
+        return AttributeHistoryOperation(key=owner_run, source_run_id=owner_run)
+
+    def append(
+        self, *, user_id: UUID, event: AttributeHistoryEvent
+    ) -> tuple[AttributeHistoryRecord, bool]:
+        table = UserAttributeHistory.__table__
+        values = event.model_dump(exclude={"evidence"})
+        values["evidence"] = (
+            event.evidence.model_dump(mode="json", exclude_none=True)
+            if event.evidence is not None else None
+        )
+        stmt = (
+            pg_insert(table).values(user_id=user_id, **values)
+            .on_conflict_do_nothing(constraint="uq_user_attribute_history_operation")
+            .returning(*table.c)
+        )
+        inserted = self._session.execute(stmt).mappings().one_or_none()
+        if inserted is not None:
+            return self._record(inserted), True
+
+        # A separate statement sees the committed winner of a concurrent
+        # insertion at PostgreSQL READ COMMITTED.
+        existing = self._session.execute(
+            select(table).where(
+                table.c.user_id == user_id,
+                table.c.operation_key == event.operation_key,
+                table.c.event_ordinal == event.event_ordinal,
+            )
+        ).mappings().one()
+        differences = {key for key, value in values.items() if existing[key] != value}
+        if differences == {"source_run_id"} and existing["source_run_id"] is None:
+            if event.source_run_id is not None:
+                self.verified_analysis_operation(user_id=user_id, run_id=event.source_run_id)
+        if differences:
+            raise AttributeHistoryCollision("operation and ordinal already contain different history")
+        return self._record(existing), False
+
+    def list_for_attribute(
+        self, *, user_id: UUID, attribute_key: str, limit: int = 100
+    ) -> list[AttributeHistoryRecord]:
+        if attribute_key not in STYLE_PROFILE_DB_KEYS:
+            raise ValueError("unsupported scalar attribute")
+        if not 1 <= limit <= 100:
+            raise ValueError("history limit must be between 1 and 100")
+        table = UserAttributeHistory.__table__
+        rows = self._session.execute(
+            select(table).where(
+                table.c.user_id == user_id, table.c.attribute_key == attribute_key,
+            ).order_by(table.c.recorded_at.desc(), table.c.id.desc()).limit(limit)
+        ).mappings()
+        return [self._record(row) for row in rows]
+
+    @staticmethod
+    def _record(row) -> AttributeHistoryRecord:
+        return AttributeHistoryRecord.model_validate_json(json.dumps(dict(row), default=str))
+
+
 class UserStateRepositorySQL:
     def __init__(self, session: Session) -> None:
         self._session = session
+
+    @property
+    def records_attribute_history(self) -> bool:
+        return get_settings().attribute_history_enabled
+
+    def _require_unused_history_operation(self, user_id: UUID, operation: AttributeHistoryOperation) -> None:
+        # Analysis API replays return the prior run before this write boundary.
+        # An attempted second application must not adjudicate against newer state.
+        exists = self._session.scalar(select(
+            select(UserAttributeHistory.id).where(
+                UserAttributeHistory.user_id == user_id,
+                UserAttributeHistory.operation_key == operation.key,
+            ).exists()
+        ))
+        if exists:
+            raise AttributeHistoryCollision("history operation already applied")
+
+    def _append_accepted_history(
+        self, user_id: UUID, operation: AttributeHistoryOperation, kind: AttributeEventKind,
+        before: tuple[int, dict], candidates: dict[str, str | None],
+        evidence: dict[str, AttributeHistoryEvidence],
+    ) -> None:
+        version, previous = before
+        after_version, updated = self._lock_style_profile(user_id)
+        decisions = [
+            ScalarHistoryDecision(
+                attribute_key=key,
+                event_kind=AttributeEventKind.CLEAR if candidate is None else kind,
+                outcome=AttributeOutcome.ACCEPTED,
+                previous_value=previous.get(key),
+                candidate_value=candidate,
+                accepted_value=updated.get(key),
+                profile_version_before=version,
+                profile_version_after=after_version,
+                evidence=evidence.get(key),
+            )
+            for key, candidate in candidates.items()
+        ]
+        history = AttributeHistoryRepositorySQL(self._session)
+        for event in build_attribute_history_events(operation, decisions):
+            history.append(user_id=user_id, event=event)
 
     def get_style_profile(self, *, user_id: UUID) -> Optional[dict]:
         row = self._session.execute(
             select(UserState.style_profile).where(UserState.user_id == user_id)
         ).scalar_one_or_none()
         return row or None
+
+    def _lock_style_profile(self, user_id: UUID):
+        return self._session.execute(
+            select(UserState.version, UserState.style_profile)
+            .where(UserState.user_id == user_id)
+            .with_for_update()
+        ).one_or_none()
+
+    def apply_attribute_action(
+        self,
+        *,
+        user_id: UUID,
+        attribute: str,
+        operation: AttributeHistoryOperation,
+        kind: AttributeEventKind,
+        prepare: Callable[[int, dict], tuple[dict, AttributeHistoryEvidence] | None],
+    ) -> UserProfileRecord | None:
+        try:
+            before = self._lock_style_profile(user_id)
+            if before is None:
+                self._session.rollback()
+                return None
+            version, style = before
+            change = prepare(version, style)
+            if change is not None:
+                patch, evidence = change
+                record_history = self.records_attribute_history
+                if record_history:
+                    self._require_unused_history_operation(user_id, operation)
+                result = self._session.execute(
+                    update(UserState)
+                    .where(UserState.user_id == user_id, UserState.version == version)
+                    .values(
+                        style_profile=UserState.style_profile.op("||")(cast(patch, JSONB)),
+                        version=UserState.version + 1,
+                        updated_at=func.now(),
+                    )
+                )
+                if result.rowcount != 1:
+                    raise RuntimeError("locked profile update did not affect one owner row")
+                if record_history:
+                    self._append_accepted_history(
+                        user_id, operation, kind, before,
+                        {attribute: patch[attribute]}, {attribute: evidence},
+                    )
+            record = self.get_profile(user_id=user_id)
+            self._session.commit()
+            return record
+        except Exception:
+            self._session.rollback()
+            raise
+
+    def reconcile_facial_profile(
+        self,
+        *,
+        user_id: UUID,
+        reconcile: Callable[[dict], tuple[str | None, dict] | None],
+        source_run_id: str | None = None,
+        scalar_observations: dict[str, str] | None = None,
+        observation_source: str | None = None,
+        reprocessing_operation: AttributeHistoryOperation | None = None,
+    ) -> dict | None:
+        """Apply a prepared facial operation to the latest owner row."""
+        with self._session.begin_nested() as boundary:
+            row = self._lock_style_profile(user_id)
+            if row is None:
+                boundary.rollback()
+                return None
+            version, style = row
+            if self.records_attribute_history and source_run_id is not None:
+                operation = AttributeHistoryRepositorySQL(self._session).verified_analysis_operation(
+                    user_id=user_id, run_id=UUID(source_run_id)
+                )
+                self._require_unused_history_operation(user_id, operation)
+            update_values = reconcile(style)
+            if update_values is None:
+                boundary.rollback()
+                return style
+            face_shape, facial_profile = update_values
+            if not self.update_style_profile(
+                user_id=user_id,
+                face_shape=face_shape,
+                facial_profile=facial_profile,
+                source_run_id=source_run_id,
+                expected_version=version,
+                source=observation_source,
+                _history_operation=reprocessing_operation,
+                _history_kind=AttributeEventKind.REPROCESSING if reprocessing_operation else None,
+                **(scalar_observations or {}),
+            ):
+                boundary.rollback()
+                return None
+        return self.get_style_profile(user_id=user_id)
 
     def update_style_profile(
         self,
@@ -281,14 +503,19 @@ class UserStateRepositorySQL:
         confirmed_by_user: bool = False,
         source: Optional[str] = None,
         facial_profile: Optional[dict[str, Any]] = None,
+        face_shape_evidence: Optional[FacialAttributeEvidence] = None,
         expected_version: Optional[int] = None,
         max_retries: int = 0,
+        _history_operation: AttributeHistoryOperation | None = None,
+        _history_kind: AttributeEventKind | None = None,
     ) -> bool:
-        """Merge non-empty appearance attributes into user_state.style_profile (C-09)
-        with atomic optimistic concurrency control (CAS) via `user_state.version`.
+        """Merge non-empty appearance fields against the latest locked owner row.
 
-        - Atomic CAS: compares `expected_version` in the database update condition when provided,
-          and atomically increments `version = version + 1`.
+        Keep explicit version preconditions. Scalar retries can reconcile on
+        a fresh base, but a stale facial replacement is never replayed.
+
+        - Atomic update: uses the locked version in the SQL predicate and
+          increments `version = version + 1`.
         - Provenance: creates field-level provenance under top-level `_provenance_{attr}` keys
           capturing source, run ID, confidence, timestamps, and confirmation status.
         - Backward compatibility: preserves legacy scalar fields at the root of `style_profile`
@@ -322,147 +549,263 @@ class UserStateRepositorySQL:
         if not target_attrs and not has_source_run_id and not has_facial_profile:
             return True
 
+        if face_shape_evidence is None and has_facial_profile and "face_shape" in target_attrs:
+            face_shape_evidence = SharedFacialProfile.from_dict(facial_profile).face_shape
+        if (
+            face_shape_evidence is not None
+            and (
+                not face_shape_evidence.is_usable()
+                or face_shape_evidence.value != target_attrs.get("face_shape")
+            )
+        ):
+            face_shape_evidence = None
+
+        authoritative = confirmed_by_user or source == "user"
+
+        def eligible_fields(profile: dict[str, Any]) -> dict[str, str]:
+            fields = {}
+            for key, value in target_attrs.items():
+                incoming_confidence = (
+                    face_shape_evidence.confidence
+                    if key == "face_shape" and face_shape_evidence is not None
+                    else confidence
+                )
+                if scalar_observation_rejection(profile, key, incoming_confidence) is None:
+                    fields[key] = value
+            return fields
+
         current_expected_version = expected_version
         current_candidate_fields = dict(target_attrs)
         attempts = 0
 
-        # Protect user-confirmed values against lower-confidence/unconfirmed writes
-        # (Skip only for _RecordingSession which tests pure SQL update compilation)
-        if not confirmed_by_user and type(self._session).__name__ != "_RecordingSession":
-            try:
-                res = self._session.execute(
+        locked_style = None
+        operation = None
+        history_kind = _history_kind or AttributeEventKind.OBSERVATION
+        if authoritative:
+            history_kind = (
+                AttributeEventKind.CONFIRMATION if confirmed_by_user else AttributeEventKind.SUBMISSION
+            )
+        # A savepoint releases the lock on a no-op or error without committing
+        # the caller's transaction. Successful writes keep their existing commit.
+        boundary = self._session.begin_nested() if isinstance(self._session, Session) else None
+        try:
+            # Recording sessions exercise the generated UPDATE without a stored row.
+            if boundary is not None:
+                row = self._lock_style_profile(user_id)
+                if row is None:
+                    return False
+                version, locked_style = row
+                if (
+                    has_facial_profile and expected_version is None
+                    and isinstance(locked_style.get("facial_profile"), dict)
+                ):
+                    # Existing shared evidence must be updated against a known base.
+                    return False
+                if expected_version is not None and expected_version != version:
+                    # A replacement snapshot cannot be safely replayed on another base.
+                    if max_retries <= 0 or has_facial_profile:
+                        return False
+                current_expected_version = version
+                if not authoritative:
+                    current_candidate_fields = eligible_fields(locked_style)
+            elif target_attrs and not authoritative and type(self._session).__name__ != "_RecordingSession":
+                result = self._session.execute(
                     select(UserState.style_profile).where(UserState.user_id == user_id)
                 )
-                if res is not None and hasattr(res, "scalar_one_or_none"):
-                    row = res.scalar_one_or_none()
-                    if row and isinstance(row, dict):
-                        for k in list(current_candidate_fields.keys()):
-                            prov = row.get(f"_provenance_{k}")
-                            if isinstance(prov, dict):
-                                if prov.get("confirmed_by_user") is True:
-                                    current_candidate_fields.pop(k, None)
-                                elif (
-                                    confidence is not None
-                                    and prov.get("confidence") is not None
-                                    and confidence < prov.get("confidence")
-                                ):
-                                    current_candidate_fields.pop(k, None)
-            except Exception:
-                pass
+                if result is not None and hasattr(result, "scalar_one_or_none"):
+                    current_candidate_fields = eligible_fields(result.scalar_one_or_none() or {})
 
-        if not current_candidate_fields and not has_source_run_id and not has_facial_profile:
-            return True
+            if self.records_attribute_history and target_attrs:
+                if boundary is None:
+                    raise RuntimeError("history recording requires a locked database session")
+                if has_source_run_id:
+                    operation = AttributeHistoryRepositorySQL(self._session).verified_analysis_operation(
+                        user_id=user_id, run_id=UUID(str(source_run_id))
+                    )
+                elif _history_operation is not None:
+                    operation = _history_operation
+                elif authoritative:
+                    operation = AttributeHistoryOperation(key=uuid4())
+                else:
+                    raise ValueError("analysis history requires a verified run")
+                self._require_unused_history_operation(user_id, operation)
 
-        while True:
-            # 2. Build scalar patch
-            patch: dict[str, Any] = {}
-            for k, val in current_candidate_fields.items():
-                patch[k] = val
-            if has_source_run_id:
-                patch["source_run_id"] = str(source_run_id)
-            if has_facial_profile:
-                patch["facial_profile"] = dict(facial_profile)
-
-            # 3. Build field-level provenance patch
-            now_iso = datetime.now(timezone.utc).isoformat()
-            for k, val in current_candidate_fields.items():
-                patch[f"_provenance_{k}"] = {
-                    "value": val,
-                    "source": source or ("user" if confirmed_by_user else "vision"),
-                    "source_run_id": str(source_run_id) if has_source_run_id else None,
-                    "confidence": float(confidence) if confidence is not None else (1.0 if confirmed_by_user else None),
-                    "observed_at": now_iso,
-                    "confirmed_by_user": confirmed_by_user,
-                    "confirmed_at": now_iso if confirmed_by_user else None,
-                }
-
-            # 4. Formulate atomic CAS update
-            conditions = [UserState.user_id == user_id]
-            if current_expected_version is not None:
-                conditions.append(UserState.version == current_expected_version)
-
-            stmt = (
-                update(UserState)
-                .where(*conditions)
-                .values(
-                    style_profile=func.coalesce(
-                        UserState.style_profile, cast({}, JSONB)
-                    ).op("||")(cast(patch, JSONB)),
-                    version=UserState.version + 1,
-                    updated_at=func.now(),
-                )
-            )
-
-            result = self._session.execute(stmt)
-            rowcount = getattr(result, "rowcount", 1) if result is not None else 1
-
-            if rowcount > 0:
-                self._session.commit()
+            if not current_candidate_fields and not has_source_run_id and not has_facial_profile:
                 return True
 
-            # If rowcount == 0, expected_version did not match (or user_id row absent)
-            attempts += 1
-            if attempts > max_retries:
-                # Bounded retries exhausted or max_retries == 0
-                return False
+            while True:
+                # 2. Build scalar patch
+                patch: dict[str, Any] = {}
+                for k, val in current_candidate_fields.items():
+                    patch[k] = val
+                if has_source_run_id:
+                    patch["source_run_id"] = str(source_run_id)
+                if has_facial_profile:
+                    patch["facial_profile"] = self._compatible_facial_profile(
+                        facial_profile,
+                        locked_style=locked_style,
+                        proposed_scalar=target_attrs.get("face_shape"),
+                        accepted_scalar=current_candidate_fields.get("face_shape"),
+                        confirmed_by_user=confirmed_by_user,
+                    )
 
-            # Reload latest state and reapply ONLY intended field changes
-            fresh_row = None
-            try:
-                fresh_row = self._session.execute(
-                    select(UserState.version, UserState.style_profile).where(UserState.user_id == user_id)
-                ).one_or_none()
-            except Exception:
-                fresh_row = None
+                # 3. Build field-level provenance patch
+                now_iso = datetime.now(timezone.utc).isoformat()
+                for k, val in current_candidate_fields.items():
+                    evidence = face_shape_evidence if k == "face_shape" else None
+                    provenance = {
+                        "value": val,
+                        "source": evidence.source if evidence else (
+                            source or ("user" if confirmed_by_user else "vision")
+                        ),
+                        "source_run_id": (
+                            evidence.source_run_id or (
+                                str(source_run_id) if has_source_run_id else None
+                            )
+                            if evidence else str(source_run_id) if has_source_run_id else None
+                        ),
+                        "confidence": evidence.confidence if evidence else confidence,
+                        "observed_at": evidence.analysis_timestamp if evidence else now_iso,
+                        "confirmed_by_user": confirmed_by_user,
+                        "confirmed_at": now_iso if confirmed_by_user else None,
+                    }
+                    if evidence:
+                        provenance["status"] = evidence.status
+                        if evidence.model_version is not None:
+                            provenance["model_version"] = evidence.model_version
+                        if evidence.algorithm_version is not None:
+                            provenance["algorithm_version"] = evidence.algorithm_version
+                        if evidence.limitations:
+                            provenance["limitations"] = list(evidence.limitations)
+                    elif source == "development-hash":
+                        provenance["status"] = "inferred"
+                    patch[f"_provenance_{k}"] = provenance
 
-            if fresh_row is None:
-                return False
+                # 4. Formulate atomic CAS update
+                conditions = [UserState.user_id == user_id]
+                if current_expected_version is not None:
+                    conditions.append(UserState.version == current_expected_version)
 
-            fresh_version, fresh_profile = fresh_row[0], (fresh_row[1] or {})
-            current_expected_version = fresh_version
+                merged_style = func.coalesce(
+                    UserState.style_profile, cast({}, JSONB)
+                ).op("||")(cast(patch, JSONB))
+                if (
+                    "face_shape" in current_candidate_fields and not has_facial_profile
+                    and (authoritative or (
+                        locked_style is not None
+                        and current_candidate_fields["face_shape"] != locked_style.get("face_shape")
+                    ))
+                ):
+                    merged_style = self._without_facial_shape(merged_style)
+                stmt = (
+                    update(UserState)
+                    .where(*conditions)
+                    .values(
+                        style_profile=merged_style,
+                        version=UserState.version + 1,
+                        updated_at=func.now(),
+                    )
+                )
 
-            # Re-evaluate protection of confirmed user values on fresh state
-            if not confirmed_by_user:
-                current_candidate_fields = dict(target_attrs)
-                for k in list(current_candidate_fields.keys()):
-                    prov = fresh_profile.get(f"_provenance_{k}")
-                    if isinstance(prov, dict):
-                        if prov.get("confirmed_by_user") is True:
-                            current_candidate_fields.pop(k, None)
-                        elif (
-                            confidence is not None
-                            and prov.get("confidence") is not None
-                            and confidence < prov.get("confidence")
-                        ):
-                            current_candidate_fields.pop(k, None)
-                if not current_candidate_fields and not has_source_run_id:
+                result = self._session.execute(stmt)
+                rowcount = getattr(result, "rowcount", 1) if result is not None else 1
+
+                if rowcount > 0:
+                    if operation is not None and current_candidate_fields:
+                        typed_evidence = {}
+                        for key, value in current_candidate_fields.items():
+                            if key == "face_shape" and face_shape_evidence is not None:
+                                typed_evidence[key] = history_evidence_from_facial(face_shape_evidence)
+                            elif authoritative:
+                                stamp = datetime.fromisoformat(now_iso)
+                                typed_evidence[key] = AttributeHistoryEvidence(
+                                    source="user", observed_at=stamp, confirmed_by_user=confirmed_by_user,
+                                    confirmed_at=stamp if confirmed_by_user else None,
+                                )
+                            else:
+                                typed_evidence[key] = history_evidence_from_facial(FacialAttributeEvidence(
+                                    value=value, source=source or "vision", confidence=confidence,
+                                    status="inferred" if source == "development-hash" else "estimated",
+                                ))
+                        self._append_accepted_history(
+                            user_id, operation, history_kind, (version, locked_style),
+                            current_candidate_fields, typed_evidence,
+                        )
+                    self._session.commit()
                     return True
+
+                # If rowcount == 0, expected_version did not match (or user_id row absent)
+                attempts += 1
+                if boundary is not None or attempts > max_retries or has_facial_profile:
+                    # Bounded retries exhausted or max_retries == 0
+                    return False
+
+                # Reload latest state and reapply ONLY intended field changes
+                fresh_row = None
+                try:
+                    fresh_row = self._session.execute(
+                        select(UserState.version, UserState.style_profile).where(UserState.user_id == user_id)
+                    ).one_or_none()
+                except Exception:
+                    fresh_row = None
+
+                if fresh_row is None:
+                    return False
+
+                fresh_version, fresh_profile = fresh_row[0], (fresh_row[1] or {})
+                current_expected_version = fresh_version
+
+                if not authoritative:
+                    current_candidate_fields = eligible_fields(fresh_profile)
+                    if not current_candidate_fields and not has_source_run_id and not has_facial_profile:
+                        return True
+        finally:
+            if boundary is not None and boundary.is_active:
+                boundary.rollback()
+
+    @staticmethod
+    def _compatible_facial_profile(
+        facial_profile: dict,
+        *,
+        locked_style: dict | None,
+        proposed_scalar: str | None,
+        accepted_scalar: str | None,
+        confirmed_by_user: bool,
+    ) -> dict:
+        result = dict(facial_profile)
+        if locked_style is None:
+            return result
+        proposed = SharedFacialProfile.from_dict(facial_profile).face_shape
+        previous = SharedFacialProfile.from_dict(locked_style.get("facial_profile")).face_shape
+        if accepted_scalar is not None and proposed.value != accepted_scalar:
+            active = FacialAttributeEvidence()
+        elif accepted_scalar is not None and confirmed_by_user:
+            active = replace(proposed, confirmed_by_user=True, status="confirmed")
+        elif accepted_scalar is None and (proposed_scalar is not None or proposed.is_usable()):
+            active = previous
+        else:
+            return result
+        if active != proposed:
+            subjects = result.get("subjects")
+            if isinstance(subjects, dict):
+                result["subjects"] = {**subjects, "face_shape": active.to_dict()}
+            else:
+                result["face_shape"] = active.to_dict()
+        return result
 
     def get_attribute_provenance(
         self, style_profile: dict[str, Any], attribute: str
     ) -> Optional[dict[str, Any]]:
-        """Retrieve field-level provenance metadata for an attribute.
+        return scalar_attribute_provenance(style_profile, attribute)
 
-        If explicit `_provenance_{attribute}` exists, returns it.
-        If only legacy scalar exists, returns synthesized legacy provenance.
-        If attribute not present, returns None.
-        """
-        if not style_profile or not isinstance(style_profile, dict):
-            return None
-        prov_key = f"_provenance_{attribute}"
-        if prov_key in style_profile and isinstance(style_profile[prov_key], dict):
-            return dict(style_profile[prov_key])
-        if attribute in style_profile and style_profile[attribute] is not None:
-            return {
-                "value": style_profile[attribute],
-                "source": "legacy",
-                "source_run_id": style_profile.get("source_run_id"),
-                "confidence": 1.0,
-                "observed_at": None,
-                "confirmed_by_user": False,
-                "confirmed_at": None,
-            }
-        return None
+    @staticmethod
+    def _without_facial_shape(style_expr):
+        # SharedFacialProfile can also read older flat subject dictionaries.
+        return style_expr.op("#-")(
+            cast(["facial_profile", "subjects", "face_shape"], ARRAY(Text))
+        ).op("#-")(
+            cast(["facial_profile", "face_shape"], ARRAY(Text))
+        )
 
     def get_profile(self, *, user_id: UUID) -> Optional[UserProfileRecord]:
         row = self._session.execute(
@@ -568,7 +911,11 @@ class UserStateRepositorySQL:
             base_style.op("||")(cast(style_values, JSONB)) if style_values else base_style
         )
         for key in (key for key, value in style_patch.items() if value is None):
-            style_expr = style_expr.op("#-")(cast([key], JSONB))
+            style_expr = style_expr.op("#-")(cast([key], ARRAY(Text)))
+
+        if "face_shape" in style_patch:
+            # A correction or clear supersedes the old face-shape subject only.
+            style_expr = self._without_facial_shape(style_expr)
 
         preferences_expr = (
             base_preferences.op("||")(cast(preference_values, JSONB))
@@ -576,7 +923,7 @@ class UserStateRepositorySQL:
             else base_preferences
         )
         for key in (key for key, value in preferences_patch.items() if value is None):
-            preferences_expr = preferences_expr.op("#-")(cast([key], JSONB))
+            preferences_expr = preferences_expr.op("#-")(cast([key], ARRAY(Text)))
 
         if clear_settings or settings_patch:
             settings_expr = cast({}, JSONB) if clear_settings else (
@@ -606,11 +953,34 @@ class UserStateRepositorySQL:
                 updated_at=func.now(),
             )
         )
+        candidates = {
+            key: value for key, value in style_patch.items() if key in STYLE_PROFILE_DB_KEYS
+        } if self.records_attribute_history else {}
+        operation = AttributeHistoryOperation(key=uuid4()) if candidates else None
         try:
+            before = self._lock_style_profile(user_id) if operation else None
             result = self._session.execute(stmt)
             rowcount = getattr(result, "rowcount", 1) if result is not None else 1
+            if rowcount == 0:
+                # The changed guard also excludes existing rows with identical values.
+                owner_row = select(UserState.user_id).where(UserState.user_id == user_id)
+                row_exists = self._session.scalar(select(owner_row.exists()))
+            else:
+                row_exists = rowcount > 0
+            if rowcount > 0 and operation is not None and before is not None:
+                evidence = {}
+                for key, value in candidates.items():
+                    if value is not None:
+                        observed = style_patch.get(f"_provenance_{key}", {}).get("observed_at")
+                        evidence[key] = AttributeHistoryEvidence(
+                            source="user", confirmed_by_user=False,
+                            observed_at=datetime.fromisoformat(observed) if observed else None,
+                        )
+                self._append_accepted_history(
+                    user_id, operation, AttributeEventKind.SUBMISSION, before, candidates, evidence
+                )
             self._session.commit()
-            return rowcount > 0
+            return bool(row_exists)
         except Exception:
             rollback = getattr(self._session, "rollback", None)
             if callable(rollback):

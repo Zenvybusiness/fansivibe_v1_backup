@@ -38,6 +38,10 @@ class Settings(BaseSettings):
 
     database_url: str = Field(default=_DEFAULT_DATABASE_URL)
 
+    attribute_history_enabled: bool = Field(
+        default=False, alias="FANSIVIBE_ATTRIBUTE_HISTORY_ENABLED"
+    )
+
     # Database connection pool configuration (P2-9)
     db_pool_size: int = Field(default=5, alias="DATABASE_POOL_SIZE")
     db_max_overflow: int = Field(default=10, alias="DATABASE_MAX_OVERFLOW")
@@ -720,6 +724,8 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _validate_production_invariants(self) -> typing.Self:
+        if self.attribute_history_enabled and self.environment != "test":
+            raise ValueError("Attribute history recording is currently restricted to test environments.")
         if self.tryon_provider not in ("mock", "off", "catvton", "commercial", "genlook"):
             raise ValueError(
                 "FANSIVIBE_TRYON_PROVIDER must be 'mock', 'off', 'catvton', 'commercial', or 'genlook'."

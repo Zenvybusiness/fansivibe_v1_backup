@@ -12,6 +12,8 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Optional
 
+from app.domain.facial_profile import FacialAttributeEvidence
+
 
 @dataclass(frozen=True)
 class HairstyleRecommendation:
@@ -76,6 +78,7 @@ class AppearanceProfile:
     bodyType: str = ""
     styleType: str = ""
     sourceRunId: str = ""
+    face_shape_evidence: Optional[FacialAttributeEvidence] = None
 
 
 @dataclass(frozen=True)

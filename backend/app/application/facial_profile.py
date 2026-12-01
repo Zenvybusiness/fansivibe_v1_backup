@@ -15,11 +15,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
-from typing import Any, Optional
-from uuid import UUID
+from typing import Any, Callable, Optional
+from uuid import UUID, uuid4
 
 from app.ai.mediapipe_face_adapter import MediaPipeFaceLandmarkerAdapter
 from app.ai.vision_appearance_adapter import AppearanceAnalysisError
+from app.domain.attribute_history import AttributeHistoryOperation
 from app.domain.facial_interpretation import FacialInterpretationEngine
 from app.domain.facial_profile import (
     CANONICAL_FACE_SHAPES,
@@ -27,7 +28,7 @@ from app.domain.facial_profile import (
     FacialAttributeEvidence,
     SharedFacialProfile,
 )
-from app.domain.ports.repositories import UserStateRepository
+from app.domain.ports.repositories import UserStateRepository, scalar_attribute_provenance
 from app.domain.value_objects import AppearanceProfile
 
 SUPPORTED_JOURNEYS: frozenset[str] = frozenset(
@@ -131,7 +132,7 @@ class FacialProfileService:
         )
 
     def profile_from_style_dict(
-        self, style_profile: Optional[dict[str, Any]]
+        self, style_profile: Optional[dict[str, Any]], *, hydrate_scalar: bool = True
     ) -> SharedFacialProfile:
         """Reconstruct ``SharedFacialProfile`` from ``user_state.style_profile``."""
         if not style_profile or not isinstance(style_profile, dict):
@@ -144,54 +145,43 @@ class FacialProfileService:
             else SharedFacialProfile()
         )
 
-        # Hydrate face_shape from legacy scalar + _provenance_face_shape when
-        # facial_profile.face_shape is not yet populated.
-        legacy_face = style_profile.get("face_shape")
-        if (
-            not profile.face_shape.is_usable()
-            and isinstance(legacy_face, str)
-            and legacy_face.strip().lower() in CANONICAL_FACE_SHAPES
+        if not hydrate_scalar:
+            return profile
+
+        scalar = scalar_attribute_provenance(style_profile, "face_shape")
+        authoritative = scalar and (
+            scalar.get("source") == "user" or scalar.get("confirmed_by_user") is True
+        )
+        if profile.face_shape.confirmed_by_user and (
+            not authoritative or profile.face_shape.value == scalar["value"]
         ):
-            prov = style_profile.get("_provenance_face_shape")
-            if isinstance(prov, dict):
-                ev = FacialAttributeEvidence(
-                    value=legacy_face.strip().lower(),
-                    status="confirmed"
-                    if prov.get("confirmed_by_user") is True
-                    else "estimated",
-                    source=str(prov.get("source") or "legacy"),
-                    source_run_id=(
-                        str(prov["source_run_id"])
-                        if prov.get("source_run_id") is not None
-                        else None
+            return profile
+        if not authoritative and (
+            profile.face_shape.is_usable() or profile.face_shape.status == "insufficient_evidence"
+        ):
+            return profile
+        value = scalar.get("value") if scalar else None
+        if isinstance(value, str) and value.strip().lower() in CANONICAL_FACE_SHAPES:
+            source = scalar.get("source") or "unknown"
+            confirmed = scalar.get("confirmed_by_user") is True
+            status = "unknown"
+            if confirmed:
+                status = "confirmed"
+            elif source not in {"legacy", "unknown", "user"}:
+                status = scalar.get("status") or "estimated"
+            profile = replace(
+                profile,
+                face_shape=FacialAttributeEvidence.from_dict({
+                    **scalar,
+                    "value": value.strip().lower(),
+                    "source": source,
+                    "status": status,
+                    "analysis_timestamp": scalar.get("analysis_timestamp") or (
+                        scalar.get("observed_at") if source not in {"legacy", "unknown", "user"} else None
                     ),
-                    analysis_timestamp=(
-                        str(prov["observed_at"])
-                        if prov.get("observed_at") is not None
-                        else None
-                    ),
-                    confidence=(
-                        float(prov["confidence"])
-                        if isinstance(prov.get("confidence"), (int, float))
-                        and not isinstance(prov.get("confidence"), bool)
-                        else None
-                    ),
-                    evidence_quality="moderate",
-                    confirmed_by_user=bool(prov.get("confirmed_by_user", False)),
-                )
-            else:
-                ev = FacialAttributeEvidence(
-                    value=legacy_face.strip().lower(),
-                    status="estimated",
-                    source="legacy",
-                    source_run_id=(
-                        str(style_profile["source_run_id"])
-                        if style_profile.get("source_run_id") is not None
-                        else None
-                    ),
-                    evidence_quality="moderate",
-                )
-            profile = replace(profile, face_shape=ev)
+                    "confirmed_by_user": confirmed,
+                }),
+            )
 
         return profile
 
@@ -316,7 +306,9 @@ class FacialProfileService:
             cur = existing.subject(key)
             new = incoming.subject(key)
 
-            if cur.confirmed_by_user and cur.is_usable():
+            if (cur.confirmed_by_user and cur.is_usable()) or (
+                key == "face_shape" and cur.source == "user" and cur.value is not None
+            ):
                 merged_subjects[key] = cur
                 continue
 
@@ -330,8 +322,7 @@ class FacialProfileService:
                     continue
                 if (
                     cur.confidence is not None
-                    and new.confidence is not None
-                    and new.confidence < cur.confidence
+                    and (new.confidence is None or new.confidence < cur.confidence)
                     and not new.confirmed_by_user
                 ):
                     merged_subjects[key] = cur
@@ -370,16 +361,18 @@ class FacialProfileService:
             not in CANONICAL_FACE_SHAPES
         ):
             return SharedFacialProfile(updated_at=now_iso)
-        ev = FacialAttributeEvidence(
-            value=appearance_profile.faceShape.strip().lower(),
-            status="estimated",
-            source=source,
-            source_run_id=source_run_id,
-            capture_timestamp=now_iso,
-            analysis_timestamp=now_iso,
-            confidence=confidence if confidence is not None else 0.7,
-            evidence_quality="moderate",
-            confirmed_by_user=False,
+        recorded = appearance_profile.face_shape_evidence
+        ev = (
+            replace(recorded, source_run_id=source_run_id or recorded.source_run_id)
+            if recorded is not None
+            else FacialAttributeEvidence(
+                value=appearance_profile.faceShape.strip().lower(),
+                status="inferred" if source == "development-hash" else "estimated",
+                source=source,
+                source_run_id=source_run_id,
+                analysis_timestamp=now_iso,
+                confidence=confidence,
+            )
         )
         return SharedFacialProfile(face_shape=ev, updated_at=now_iso)
 
@@ -423,8 +416,13 @@ class FacialProfileService:
         """Re-run the FacialInterpretationEngine on stored raw measurements
         without overwriting user-confirmed attributes.
         """
+        operation = (
+            AttributeHistoryOperation(key=uuid4())
+            if getattr(self._user_state, "records_attribute_history", False) is True else None
+        )
         now = datetime.now(timezone.utc)
-        existing = self.get_profile(user_id=user_id)
+        style = (self._user_state.get_style_profile(user_id=user_id) or {}) if self._user_state else {}
+        existing = self.profile_from_style_dict(style)
         if not existing.raw_measurements_snapshot:
             return existing, self.assess(existing, journey=journey, now=now)
 
@@ -432,18 +430,23 @@ class FacialProfileService:
             existing.raw_measurements_snapshot,
             reprocess_timestamp=now.isoformat(),
         ).profile
-        merged = self.merge_profiles(existing, reinterpreted, now=now)
-        if self._user_state is not None:
-            self._user_state.update_style_profile(
-                user_id=user_id,
-                face_shape=merged.canonical_face_shape(),
-                confidence=merged.face_shape.confidence,
-                source=merged.face_shape.source
-                if merged.face_shape.is_usable()
-                else None,
-                facial_profile=merged.to_dict(),
-                max_retries=2,
-            )
+        def reconcile(latest: dict) -> tuple[str | None, dict] | None:
+            current = self.profile_from_style_dict(latest)
+            if (
+                current.raw_measurements_snapshot != existing.raw_measurements_snapshot
+                or current.face_shape != existing.face_shape
+                or latest.get("face_shape") != style.get("face_shape")
+            ):
+                return None
+            merged = self.merge_profiles(current, reinterpreted, now=now)
+            if latest.get("face_shape") is None and current.face_shape.value is None:
+                # Reinterpreting old measurements is not a new capture after a clear.
+                merged = replace(merged, face_shape=current.face_shape)
+            return self._facial_update(latest, current, merged)
+
+        merged = self._reconcile_facial_profile(
+            user_id=user_id, reconcile=reconcile, reprocessing_operation=operation,
+        )
         return merged, self.assess(merged, journey=journey, now=now)
 
     def analyze_ephemeral(
@@ -484,54 +487,102 @@ class FacialProfileService:
         appearance_source: str = "ollama-vision-v1",
         appearance_confidence: Optional[float] = None,
         mark_journey_complete: bool = True,
+        include_scalar_observations: bool = False,
     ) -> tuple[SharedFacialProfile, FacialProfileAssessment]:
         """Merge new facial evidence with existing shared profile and persist
         atomically to ``user_state.style_profile``.
         """
         now = datetime.now(timezone.utc)
         now_iso = now.isoformat()
-        existing = self.get_profile(user_id=user_id)
-
-        merged = existing
+        candidates = []
         if appearance_profile is not None:
-            app_fp = self._profile_from_appearance(
+            candidates.append(self._profile_from_appearance(
                 appearance_profile=appearance_profile,
                 source_run_id=source_run_id,
                 source=appearance_source,
                 confidence=appearance_confidence,
                 now_iso=now_iso,
-            )
-            merged = self.merge_profiles(merged, app_fp, now=now)
-
+            ))
         if image_bytes:
-            mp_profile, _ = self.run_mediapipe_safe(
+            measured, _ = self.run_mediapipe_safe(
                 image_bytes=image_bytes,
                 user_id=user_id,
                 source_run_id=source_run_id,
             )
-            if mp_profile is not None:
-                merged = self.merge_profiles(merged, mp_profile, now=now)
+            if measured is not None:
+                candidates.append(measured)
 
-        if mark_journey_complete and journey in SUPPORTED_JOURNEYS:
-            completions = dict(merged.journey_completions)
-            completions[journey] = now_iso
-            merged = replace(merged, journey_completions=completions, updated_at=now_iso)
+        def reconcile(style: dict) -> tuple[str | None, dict]:
+            existing = self.profile_from_style_dict(style)
+            merged = existing
+            for candidate in candidates:
+                merged = self.merge_profiles(merged, candidate, now=now)
+            if mark_journey_complete and journey in SUPPORTED_JOURNEYS:
+                completed_at = datetime.now(timezone.utc).isoformat()
+                completions = {**merged.journey_completions, journey: completed_at}
+                merged = replace(merged, journey_completions=completions, updated_at=completed_at)
+            return self._facial_update(style, existing, merged)
 
+        scalar_observations = None
+        if include_scalar_observations and appearance_profile is not None:
+            scalar_observations = {
+                "skin_tone": appearance_profile.skinTone,
+                "body_type": appearance_profile.bodyType,
+                "style_type": appearance_profile.styleType,
+            }
+        merged = self._reconcile_facial_profile(
+            user_id=user_id, reconcile=reconcile, source_run_id=source_run_id,
+            scalar_observations=scalar_observations,
+            observation_source=appearance_source if include_scalar_observations else None,
+        )
+        return merged, self.assess(merged, journey=journey, now=now)
+
+    def _facial_update(
+        self, style: dict, existing: SharedFacialProfile, merged: SharedFacialProfile
+    ) -> tuple[str | None, dict]:
+        if merged.face_shape is existing.face_shape:
+            stored = self.profile_from_style_dict(style, hydrate_scalar=False)
+            return None, replace(merged, face_shape=stored.face_shape).to_dict()
+        return merged.canonical_face_shape(), merged.to_dict()
+
+    def _reconcile_facial_profile(
+        self,
+        *,
+        user_id: UUID,
+        reconcile: Callable[[dict], tuple[str | None, dict] | None],
+        source_run_id: Optional[str] = None,
+        scalar_observations: dict[str, str] | None = None,
+        observation_source: str | None = None,
+        reprocessing_operation: AttributeHistoryOperation | None = None,
+    ) -> SharedFacialProfile:
+        persist = getattr(self._user_state, "reconcile_facial_profile", None)
+        if persist is not None:
+            extra = {}
+            if scalar_observations is not None:
+                extra.update(scalar_observations=scalar_observations, observation_source=observation_source)
+            if reprocessing_operation is not None:
+                extra["reprocessing_operation"] = reprocessing_operation
+            style = persist(user_id=user_id, reconcile=reconcile, source_run_id=source_run_id, **extra)
+            if style is None:
+                raise RuntimeError("Unable to persist the owner's facial profile")
+            return self.profile_from_style_dict(style)
+
+        # Stateless use and in-memory adapters do not share a writable database row.
+        style = (self._user_state.get_style_profile(user_id=user_id) or {}) if self._user_state else {}
+        update = reconcile(style)
+        if update is None:
+            return self.profile_from_style_dict(style)
+        face_shape, facial = update
         if self._user_state is not None:
-            self._user_state.update_style_profile(
-                user_id=user_id,
-                face_shape=merged.canonical_face_shape(),
-                source_run_id=source_run_id,
-                confidence=merged.face_shape.confidence,
-                source=merged.face_shape.source
-                if merged.face_shape.is_usable()
-                else None,
-                facial_profile=merged.to_dict(),
-                max_retries=2,
+            saved = self._user_state.update_style_profile(
+                user_id=user_id, face_shape=face_shape, facial_profile=facial,
+                source_run_id=source_run_id, max_retries=2,
             )
-
-        assessment = self.assess(merged, journey=journey, now=now)
-        return merged, assessment
+            if saved is False:
+                raise RuntimeError("Unable to persist the owner's facial profile")
+        if face_shape is not None:
+            style = {**style, "face_shape": face_shape}
+        return self.profile_from_style_dict({**style, "facial_profile": facial})
 
     def mark_journey_completed(
         self,
@@ -540,21 +591,18 @@ class FacialProfileService:
         journey: str,
         source_run_id: Optional[str] = None,
     ) -> SharedFacialProfile:
-        """Record completion of a journey without modifying facial attributes."""
-        now_iso = datetime.now(timezone.utc).isoformat()
-        existing = self.get_profile(user_id=user_id)
-        completions = dict(existing.journey_completions)
-        if journey in SUPPORTED_JOURNEYS:
-            completions[journey] = now_iso
-        updated = replace(
-            existing, journey_completions=completions, updated_at=now_iso
-        )
-        if self._user_state is not None:
-            self._user_state.update_style_profile(
-                user_id=user_id,
-                source_run_id=source_run_id,
-                facial_profile=updated.to_dict(),
-                max_retries=2,
-            )
-        return updated
+        """Record only the requested completion in the latest facial profile."""
+        def reconcile(style: dict) -> tuple[str | None, dict] | None:
+            if journey not in SUPPORTED_JOURNEYS:
+                return None
+            current = style.get("facial_profile")
+            facial = dict(current) if isinstance(current, dict) else SharedFacialProfile().to_dict()
+            previous = facial.get("journey_completions") or facial.get("journeyCompletions")
+            completions = dict(previous) if isinstance(previous, dict) else {}
+            timestamp = datetime.now(timezone.utc).isoformat()
+            completions[journey] = timestamp
+            facial["journey_completions"] = completions
+            facial["updated_at"] = timestamp
+            return None, facial
 
+        return self._reconcile_facial_profile(user_id=user_id, reconcile=reconcile)

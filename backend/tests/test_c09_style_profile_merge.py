@@ -766,10 +766,107 @@ def test_get_attribute_provenance_explicit_and_legacy_compatibility():
     assert prov_skin is not None
     assert prov_skin["value"] == "warm_medium"
     assert prov_skin["source"] == "legacy"
-    assert prov_skin["source_run_id"] == "legacy-run-1"
-    assert prov_skin["confidence"] == 1.0
+    assert prov_skin["source_run_id"] is None
+    assert prov_skin["confidence"] is None
+    assert prov_skin["observed_at"] is None
+    assert prov_skin["confirmed_at"] is None
     assert prov_skin["confirmed_by_user"] is False
 
     # Non-existent attribute
     assert repo.get_attribute_provenance(profile, "body_type") is None
     assert repo.get_attribute_provenance({}, "face_shape") is None
+    assert repo.get_attribute_provenance(
+        {"_provenance_face_shape": profile["_provenance_face_shape"]}, "face_shape"
+    ) is None
+    assert repo.get_attribute_provenance(
+        {**profile, "face_shape": "round"}, "face_shape"
+    ) == {**prov_skin, "value": "round"}
+
+
+def test_scalar_provenance_round_trip_and_clear_postgresql(db):
+    from app.application.users import UpdatePreferences
+    from app.domain.facial_profile import FacialAttributeEvidence, SharedFacialProfile
+    from app.infrastructure.db.models import Users, UserState
+
+    with db() as session:
+        owner = Users(auth_provider="dev", auth_subject=f"m2a-{uuid4()}", display_name="Owner")
+        other = Users(auth_provider="dev", auth_subject=f"m2a-{uuid4()}", display_name="Other")
+        session.add_all([owner, other])
+        session.flush()
+        session.add_all([UserState(user_id=owner.id), UserState(user_id=other.id)])
+        session.commit()
+        owner_id, other_id = owner.id, other.id
+        evidence = FacialAttributeEvidence(
+            value="oval",
+            status="estimated",
+            source="ollama-vision-v1",
+            source_run_id="analysis-run",
+            analysis_timestamp="2026-12-01T10:00:00+00:00",
+            confidence=0.82,
+            model_version="test-model",
+            limitations=("Model-reported confidence is uncalibrated.",),
+        )
+        shared = SharedFacialProfile(
+            face_shape=evidence,
+            forehead=FacialAttributeEvidence(value="medium", status="inferred"),
+        )
+        repo = UserStateRepositorySQL(session)
+        assert repo.update_style_profile(
+            user_id=owner_id, face_shape="oval", skin_tone="w01",
+            source_run_id="analysis-run", facial_profile=shared.to_dict(),
+        )
+        assert repo.update_style_profile(
+            user_id=owner_id, face_shape="round", source="vision"
+        )
+
+    with db() as session:
+        repo = UserStateRepositorySQL(session)
+        before = repo.get_profile(user_id=owner_id)
+        skin = repo.get_attribute_provenance(before.style_profile, "skin_tone")
+        assert skin["confidence"] is None
+        face = repo.get_attribute_provenance(before.style_profile, "face_shape")
+        assert face == {
+            "value": "oval", "source": "ollama-vision-v1",
+            "source_run_id": "analysis-run", "confidence": 0.82,
+            "observed_at": "2026-12-01T10:00:00+00:00",
+            "confirmed_by_user": False, "confirmed_at": None, "status": "estimated",
+            "model_version": "test-model",
+            "limitations": ["Model-reported confidence is uncalibrated."],
+        }
+        update = UpdatePreferences(user_state=repo)
+        prefs = update(user_id=owner_id, preferred_occasions=["casual"])
+        assert prefs.style_profile == before.style_profile
+        corrected = update(user_id=owner_id, style_profile={"faceShape": "square"})
+        assert corrected.version == prefs.version + 1
+        assert corrected.style_profile["face_shape"] == "square"
+        assert "face_shape" not in corrected.style_profile["facial_profile"]["subjects"]
+        manual = repo.get_attribute_provenance(corrected.style_profile, "face_shape")
+        assert manual == {
+            "value": "square", "source": "user", "source_run_id": None,
+            "confidence": None, "observed_at": manual["observed_at"],
+            "confirmed_by_user": False, "confirmed_at": None,
+        }
+        assert manual["observed_at"] is not None
+        assert repo.update_style_profile(user_id=owner_id, face_shape="oval", confidence=0.99)
+        assert repo.get_style_profile(user_id=owner_id)["face_shape"] == "square"
+        assert repo.update_style_profile(
+            user_id=owner_id, face_shape="heart", source="user", confirmed_by_user=True,
+        )
+        confirmed = repo.get_attribute_provenance(repo.get_style_profile(user_id=owner_id), "face_shape")
+        assert confirmed["confirmed_by_user"] is True
+        assert confirmed["confidence"] is None
+        assert confirmed["confirmed_at"] is not None
+        assert repo.update_style_profile(user_id=owner_id, face_shape="oval", confidence=1)
+        protected = repo.get_style_profile(user_id=owner_id)
+        assert protected["face_shape"] == "heart"
+        assert repo.get_attribute_provenance(protected, "face_shape") == confirmed
+        cleared = update(user_id=owner_id, style_profile={"faceShape": None})
+        assert "face_shape" not in cleared.style_profile
+        assert "_provenance_face_shape" not in cleared.style_profile
+        assert repo.get_attribute_provenance(cleared.style_profile, "face_shape") is None
+        assert (
+            cleared.style_profile["facial_profile"]["subjects"]["forehead"]
+            == shared.forehead.to_dict()
+        )
+        assert repo.get_attribute_provenance(cleared.style_profile, "skin_tone") == skin
+        assert repo.get_profile(user_id=other_id).style_profile == {}

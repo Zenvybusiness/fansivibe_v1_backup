@@ -169,7 +169,20 @@ def test_get_profile_returns_valid_profile(db):
         "version",
         "memorySummary",
         "facialProfile",
+        "attributeEvidence",
     }
+    assert set(body["attributeEvidence"]) == {
+        "faceShape", "skinTone", "bodyType", "hairType", "hairDensity", "styleType"
+    }
+    for wire, evidence in body["attributeEvidence"].items():
+        assert evidence["value"] == body["styleProfile"][wire]
+        assert evidence["source"] == "legacy"
+        assert evidence["status"] == "unknown"
+        assert evidence["confidence"] is None
+        assert evidence["source_run_id"] is None
+        assert evidence["observed_at"] is None
+        assert evidence["analysis_timestamp"] is None
+        assert evidence["confirmed_by_user"] is False
 
 
 # --- user ownership (OW-1, 404-not-403) --------------------------------------
@@ -184,6 +197,7 @@ def test_get_profile_is_owner_scoped(db):
     resp = client.get("/v1/users/me", headers=HEADERS)
     assert resp.status_code == 200
     body = resp.json()
+    assert body["attributeEvidence"]["faceShape"]["value"] == "Oval"
     assert body["displayName"] == "Dev User"
     assert body["styleProfile"] == {
         "faceShape": "Oval",
@@ -194,3 +208,108 @@ def test_get_profile_is_owner_scoped(db):
         "styleType": None,
         "sourceRunId": None,
     }
+
+
+def test_attribute_evidence_read_patch_and_clear(db):
+    from app.domain.facial_profile import FacialAttributeEvidence, SharedFacialProfile
+
+    timestamp = "2026-12-01T08:00:00+00:00"
+    face = FacialAttributeEvidence(
+        value="oval", status="estimated", source="ollama-vision-v1",
+        source_run_id="face-run", analysis_timestamp=timestamp, confidence=0.82,
+        model_version="model-1", evidence_quality="limited",
+        raw_measurements={"private": 1},
+    )
+    shared = SharedFacialProfile(
+        face_shape=face,
+        forehead=FacialAttributeEvidence(value="medium", status="inferred"),
+        raw_measurements_snapshot={"private": 2},
+    )
+    style = {
+        "face_shape": "oval",
+        "_provenance_face_shape": {
+            "value": "oval", "source": face.source, "status": "estimated",
+            "source_run_id": "face-run", "observed_at": timestamp,
+            "confidence": 0.82, "model_version": "model-1",
+            "algorithm_version": "algorithm-1", "limitations": ["Limited lighting"],
+            "raw_measurements": {"private": 3}, "provider_payload": {"private": 4},
+            "facial_landmarks": [1], "transformation_matrix": [2],
+        },
+        "skin_tone": "w02",
+        "_provenance_skin_tone": {
+            "value": "w02", "source": "user", "confirmed_by_user": True,
+            "confirmed_at": timestamp,
+        },
+        "body_type": "slim",
+        "_provenance_body_type": {"value": "average", "confidence": 1},
+        "_provenance_hair_density": {"value": "dense", "confidence": 1},
+        "style_type": "minimalist",
+        "_provenance_style_type": {
+            "value": "minimalist", "status": "inferred", "source": "development-hash",
+            "observed_at": timestamp,
+        },
+        "facial_profile": shared.to_dict(),
+    }
+    owner = _seed_state(db, style_profile=style)
+    _make_other_user()
+    response = client.get("/v1/users/me", headers=HEADERS)
+    assert response.status_code == 200
+    body = response.json()
+    evidence = body["attributeEvidence"]
+    assert evidence["faceShape"] == {
+        "value": "oval", "source": "ollama-vision-v1", "status": "estimated",
+        "source_run_id": "face-run", "observed_at": timestamp,
+        "analysis_timestamp": timestamp, "confidence": 0.82,
+        "model_version": "model-1", "algorithm_version": "algorithm-1",
+        "limitations": ["Limited lighting"], "evidence_quality": "limited",
+        "confirmed_by_user": False, "confirmed_at": None,
+    }
+    assert evidence["skinTone"]["status"] == "confirmed"
+    assert evidence["skinTone"]["confirmed_at"] == timestamp
+    assert evidence["skinTone"]["confidence"] is None
+    assert evidence["bodyType"]["source"] == "legacy"
+    assert evidence["bodyType"]["confidence"] is None
+    assert "hairDensity" not in evidence
+    assert evidence["styleType"]["status"] == "inferred"
+    assert evidence["styleType"]["source"] == "development-hash"
+    assert evidence["styleType"]["observed_at"] == timestamp
+    assert evidence["styleType"]["analysis_timestamp"] is None
+    assert body["facialProfile"]["subjects"]["forehead"]["value"] == "medium"
+    with db() as session:
+        stored = session.get(UserState, owner)
+        assert stored.style_profile == style
+        assert stored.version == body["version"]
+
+    correction = client.patch(
+        "/v1/users/me", headers=HEADERS, json={
+            "styleProfile": {
+                "faceShape": "square",
+                "_provenance_face_shape": {"confidence": 1, "confirmed_by_user": True},
+            },
+            "attributeEvidence": {"faceShape": {"model_version": "fabricated"}},
+        },
+    )
+    assert correction.status_code == 200
+    corrected = correction.json()
+    manual = corrected["attributeEvidence"]["faceShape"]
+    assert manual["value"] == corrected["styleProfile"]["faceShape"] == "square"
+    assert manual["source"] == "user"
+    assert manual["confidence"] is None
+    assert manual["confirmed_by_user"] is False
+    assert manual["confirmed_at"] is None
+    assert manual["model_version"] is None
+    assert manual["analysis_timestamp"] is None
+    assert manual["observed_at"] is not None
+    assert corrected["attributeEvidence"]["skinTone"] == evidence["skinTone"]
+    assert corrected["version"] == body["version"] + 1
+
+    cleared = client.patch(
+        "/v1/users/me", headers=HEADERS, json={"styleProfile": {"faceShape": None}},
+    )
+    assert cleared.status_code == 200
+    result = cleared.json()
+    assert result["styleProfile"]["faceShape"] is None
+    assert "faceShape" not in result["attributeEvidence"]
+    assert result["facialProfile"]["subjects"]["face_shape"]["value"] is None
+    assert result["facialProfile"]["subjects"]["forehead"]["value"] == "medium"
+    assert result["version"] == body["version"] + 2

@@ -728,6 +728,66 @@ void main() {
         expect(find.text('Inverted Triangle'), findsOneWidget);
         expect(find.text('Avant-Garde'), findsOneWidget);
         expect(find.text('ASSESSED'), findsOneWidget);
+        expect(find.text('About your Style DNA'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'Style DNA shows recorded evidence without guessing confidence',
+      (WidgetTester tester) async {
+        final fakeRepo = _FakeUserProfileRepository(
+          profile: const UserProfile(
+            displayName: 'Owner',
+            styleProfile: UserStyleProfile(
+              faceShape: 'oval',
+              skinTone: 'w02',
+              bodyType: 'slim',
+              hairType: 'curly',
+            ),
+            attributeEvidence: {
+              'faceShape': UserAttributeProvenance(
+                value: 'oval',
+                source: 'ollama-vision-v1',
+                status: 'estimated',
+                confidence: 0.82,
+              ),
+              'skinTone': UserAttributeProvenance(value: 'w02', source: 'user'),
+              'bodyType': UserAttributeProvenance(
+                value: 'slim',
+                source: 'user',
+                confirmedByUser: true,
+              ),
+              'hairType': UserAttributeProvenance(
+                value: 'curly',
+                source: 'legacy',
+              ),
+            },
+            version: 2,
+          ),
+        );
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: ThemeData.dark(),
+            home: ProfileScreen(
+              userProfileRepository: fakeRepo,
+              summaryRepository: _TestSummaryRepo(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final disclosure = find.text('About your Style DNA');
+        await tester.ensureVisible(disclosure);
+        await tester.tap(disclosure);
+        await tester.pumpAndSettle();
+
+        expect(find.text('Estimated from your scan'), findsOneWidget);
+        expect(find.text('Entered by you'), findsOneWidget);
+        expect(find.text('Confirmed by you'), findsOneWidget);
+        expect(find.text('Source not recorded'), findsOneWidget);
+        expect(find.text('Reported confidence 82%'), findsOneWidget);
+        expect(find.textContaining('Reported confidence'), findsOneWidget);
+        expect(find.textContaining('Hair density ·'), findsNothing);
+        expect(find.text('DISCOVER MY STYLE DNA'), findsOneWidget);
       },
     );
 

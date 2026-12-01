@@ -74,12 +74,40 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
     : _client = client ?? UserProfileClient();
 
   final UserProfileClient _client;
-  UserProfile? _cachedProfile;
-  final Map<String, dynamic> _pendingEdits = {};
+  UserProfile? _sessionProfile;
+  int? _profileAuthVersion;
+
+  UserProfile? get _cachedProfile {
+    if (_profileAuthVersion != AuthSession.authVersion.value) {
+      _sessionProfile = null;
+    }
+    return _sessionProfile;
+  }
+
+  set _cachedProfile(UserProfile? profile) {
+    _sessionProfile = profile;
+    _profileAuthVersion = AuthSession.authVersion.value;
+  }
+
+  final Map<String, dynamic> _sessionEdits = {};
+  int? _editsAuthVersion;
+
+  Map<String, dynamic> get _pendingEdits {
+    final version = AuthSession.authVersion.value;
+    if (_editsAuthVersion != version) {
+      _sessionEdits.clear();
+      _editsAuthVersion = version;
+    }
+    return _sessionEdits;
+  }
+
   int _requestGeneration = 0;
 
   @override
-  UserProfile? get cachedProfile => _cachedProfile;
+  UserProfile? get cachedProfile {
+    final profile = _cachedProfile;
+    return AuthSession.isAuthenticated && !isGuestUser ? profile : null;
+  }
 
   @override
   Map<String, dynamic> get pendingEdits => Map.unmodifiable(_pendingEdits);
@@ -98,7 +126,7 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
   void clearCache() {
     _cachedProfile = null;
     _pendingEdits.clear();
-    _requestGeneration = 0;
+    _requestGeneration++;
   }
 
   @override
@@ -117,9 +145,13 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
     // Increment generation ID to prevent stale asynchronous responses from
     // overwriting newer state.
     final generation = ++_requestGeneration;
+    final authVersion = AuthSession.authVersion.value;
 
     try {
       final remoteProfile = await _client.getProfile();
+      if (authVersion != AuthSession.authVersion.value || isGuestUser) {
+        return null;
+      }
 
       // Stale response protection: if another request was initiated, discard this response.
       if (generation != _requestGeneration) {
@@ -147,6 +179,10 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
       }
     } catch (e) {
       debugPrint('UserProfileRepository: fetchProfile error: $e');
+    }
+
+    if (authVersion != AuthSession.authVersion.value || isGuestUser) {
+      return null;
     }
 
     // 3. Fallback on network failure: return cached profile or LocalStorage cache.
@@ -197,6 +233,21 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
     return profile.copyWith(displayName: name, styleProfile: style);
   }
 
+  UserProfile? _acceptUpdate(UserProfile? updated, int authVersion) {
+    if (updated == null ||
+        authVersion != AuthSession.authVersion.value ||
+        isGuestUser) {
+      return null;
+    }
+    final cached = _cachedProfile;
+    if (cached != null && updated.version < cached.version) {
+      return _applyPendingEdits(cached);
+    }
+    _cachedProfile = updated;
+    _syncToLocalStorage(updated);
+    return _applyPendingEdits(updated);
+  }
+
   @override
   Future<UserProfile?> updateStyleType(String styleType) async {
     final cleanStyle = styleType.trim();
@@ -222,13 +273,10 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
       );
     }
 
+    final authVersion = AuthSession.authVersion.value;
     try {
       final updated = await _client.updateProfile(styleType: cleanStyle);
-      if (updated != null) {
-        _cachedProfile = updated;
-        _syncToLocalStorage(updated);
-        return updated;
-      }
+      return _acceptUpdate(updated, authVersion);
     } catch (e) {
       debugPrint('UserProfileRepositoryImpl: updateStyleType error: $e');
     }
@@ -260,13 +308,10 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
       );
     }
 
+    final authVersion = AuthSession.authVersion.value;
     try {
       final updated = await _client.updateProfile(settings: settingsPatch);
-      if (updated != null) {
-        _cachedProfile = updated;
-        _syncToLocalStorage(updated);
-        return updated;
-      }
+      return _acceptUpdate(updated, authVersion);
     } catch (e) {
       debugPrint('UserProfileRepositoryImpl: updateSettings error: $e');
     }
@@ -288,16 +333,16 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
       return null;
     }
 
+    final authVersion = AuthSession.authVersion.value;
     try {
       final updated = await _client.updateProfile(
         preferredOccasions: occasions,
       );
-      if (updated != null) {
-        _cachedProfile = updated;
-        _syncToLocalStorage(updated);
+      final accepted = _acceptUpdate(updated, authVersion);
+      if (accepted != null && identical(updated, _cachedProfile)) {
         LearningService.instance.replacePreferredOccasions(occasions);
-        return updated;
       }
+      return accepted;
     } catch (e) {
       debugPrint(
         'UserProfileRepositoryImpl: updatePreferredOccasions error: $e',
@@ -334,13 +379,10 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
       return null;
     }
 
+    final authVersion = AuthSession.authVersion.value;
     try {
       final updated = await _client.updateProfile(styleProfile: clean);
-      if (updated != null) {
-        _cachedProfile = updated;
-        _syncToLocalStorage(updated);
-        return updated;
-      }
+      return _acceptUpdate(updated, authVersion);
     } catch (e) {
       debugPrint('UserProfileRepositoryImpl: updateStyleAttributes error: $e');
     }
@@ -373,13 +415,10 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
       return null;
     }
 
+    final authVersion = AuthSession.authVersion.value;
     try {
       final updated = await _client.updateProfile(preferences: clean);
-      if (updated != null) {
-        _cachedProfile = updated;
-        _syncToLocalStorage(updated);
-        return updated;
-      }
+      return _acceptUpdate(updated, authVersion);
     } catch (e) {
       debugPrint('UserProfileRepositoryImpl: updatePreferenceFields error: $e');
     }

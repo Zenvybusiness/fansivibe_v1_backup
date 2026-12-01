@@ -131,6 +131,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   /// `GET /v1/users/me` with local cache fallback and retry capability.
   Future<void> _loadProfile({bool refresh = false}) async {
     if (!AuthSession.isAuthenticated || isGuestUser) return;
+    final authVersion = AuthSession.authVersion.value;
     if (mounted) {
       setState(() {
         _loadingProfile = true;
@@ -141,6 +142,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final profile = await _userProfileRepository.fetchProfile(
         forceRefresh: refresh,
       );
+      if (authVersion != AuthSession.authVersion.value || isGuestUser) return;
       if (mounted) {
         setState(() {
           _authoritativeProfile = profile;
@@ -150,6 +152,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         });
       }
     } catch (_) {
+      if (authVersion != AuthSession.authVersion.value || isGuestUser) return;
       if (mounted) {
         setState(() {
           _loadingProfile = false;
@@ -177,6 +180,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
     if (AuthSession.isAuthenticated) {
       setState(() {
+        _authoritativeProfile = null;
         _summaryFuture = _summaryRepository.getSummary();
       });
       _loadProfile();
@@ -1692,6 +1696,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   // --- 6. STYLE DNA SECTION ---
   Widget _buildStyleDnaSection(BuildContext context) {
+    final evidence = AuthSession.isAuthenticated && !isGuestUser
+        ? _authoritativeProfile?.attributeEvidence
+        : null;
     final isAssessed = _hasCompletedStyleDna;
 
     final skinToneValue = _skinTone;
@@ -1832,7 +1839,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       label: 'SKIN TONE',
                       value: skinToneValue ?? 'Not analyzed yet',
                       subtext: skinToneValue != null
-                          ? 'Analyzed palette'
+                          ? 'Saved to your profile'
                           : 'Requires daylight scan',
                     ),
                   ),
@@ -1842,7 +1849,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       label: 'FACE SHAPE',
                       value: faceShapeValue ?? 'Not analyzed yet',
                       subtext: faceShapeValue != null
-                          ? 'Grounded biometric'
+                          ? 'Saved to your profile'
                           : 'Frontal biometric scan',
                     ),
                   ),
@@ -1859,7 +1866,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       label: 'BODY TYPE',
                       value: bodyTypeValue ?? 'Pending setup',
                       subtext: bodyTypeValue != null
-                          ? 'Proportions recorded'
+                          ? 'Saved to your profile'
                           : 'Self-proportions',
                     ),
                   ),
@@ -1869,12 +1876,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       label: 'STYLE TYPE',
                       value: styleTypeValue ?? 'In progress',
                       subtext: styleTypeValue != null
-                          ? 'Aesthetic active'
+                          ? 'Saved to your profile'
                           : 'Aesthetic baseline',
                     ),
                   ),
                 ],
               ),
+
+              if (evidence != null && evidence.isNotEmpty)
+                _buildStyleDnaEvidence(context, evidence),
 
               const SizedBox(height: 16),
 
@@ -1922,6 +1932,66 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
       ],
     );
+  }
+
+  Widget _buildStyleDnaEvidence(
+    BuildContext context,
+    Map<String, UserAttributeProvenance> evidence,
+  ) {
+    const labels = {
+      'faceShape': 'Face shape',
+      'skinTone': 'Skin tone',
+      'bodyType': 'Body type',
+      'hairType': 'Hair type',
+      'hairDensity': 'Hair density',
+      'styleType': 'Style type',
+    };
+    final textStyle = Theme.of(
+      context,
+    ).textTheme.bodySmall?.copyWith(color: FansivibeColors.textSecondary);
+
+    return ExpansionTile(
+      tilePadding: EdgeInsets.zero,
+      title: const Text('About your Style DNA'),
+      expandedCrossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final entry in labels.entries)
+          if (evidence[entry.key] case final item?)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('${entry.value} · ${item.value}'),
+                  Text(_evidenceSourceLabel(item), style: textStyle),
+                  if (item.confidence case final confidence?)
+                    Text(
+                      'Reported confidence ${(confidence * 100).round()}%',
+                      style: textStyle,
+                    ),
+                  for (final limitation in item.limitations)
+                    Text(limitation, style: textStyle),
+                ],
+              ),
+            ),
+      ],
+    );
+  }
+
+  String _evidenceSourceLabel(UserAttributeProvenance item) {
+    if (item.confirmedByUser) return 'Confirmed by you';
+    if (item.source == 'user') return 'Entered by you';
+    if (item.status == 'insufficient_evidence') return 'Insufficient evidence';
+    if (item.status == 'inferred') return 'Inferred from available information';
+    if (item.source == 'ollama-vision-v1' ||
+        item.source == 'mediapipe-face-landmarker-v1') {
+      return 'Estimated from your scan';
+    }
+    if (item.status == 'estimated') return 'Estimated';
+    if (item.source == 'legacy' || item.source == 'unknown') {
+      return 'Source not recorded';
+    }
+    return 'Source details unavailable';
   }
 
   Widget _buildDnaGridCell({

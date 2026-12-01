@@ -138,6 +138,8 @@ class DevelopmentAppearanceAnalysisAdapter(AppearanceAnalysisPort):
     - Clearly flag itself as development-only infrastructure
     """
 
+    adapter_id = "development-hash"
+
     def _generate_appearance_profile(self, media_ref: dict, user_id: UUID) -> AppearanceProfile:
         """Generate an AppearanceProfile from a media reference using deterministic hashing.
 

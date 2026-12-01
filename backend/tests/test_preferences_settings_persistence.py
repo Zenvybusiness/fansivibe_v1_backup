@@ -114,7 +114,7 @@ class MemoryUserStateRepo:
             row["style_profile"]["_provenance_style_type"] = {
                 "value": style_type,
                 "source": source or ("user" if confirmed_by_user else "vision"),
-                "confidence": confidence or 1.0,
+                "confidence": confidence,
                 "confirmed_by_user": confirmed_by_user,
             }
         row["version"] += 1
@@ -137,7 +137,10 @@ def test_update_style_type_persists_archetype_and_provenance():
     assert record.style_profile["style_type"] == "Minimalist"
     assert record.style_profile["face_shape"] == "oval"  # Unrelated biometrics preserved
     assert record.style_profile["skin_tone"] == "Warm Medium"
-    assert record.style_profile["_provenance_style_type"]["confirmed_by_user"] is True
+    provenance = record.style_profile["_provenance_style_type"]
+    assert provenance["confirmed_by_user"] is False
+    assert provenance["source"] == "user"
+    assert provenance["confidence"] is None
     assert record.version == 2
 
 

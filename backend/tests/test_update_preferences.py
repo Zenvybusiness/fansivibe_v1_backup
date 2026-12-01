@@ -527,3 +527,197 @@ def test_patch_requires_auth_db(db):
     )
     assert resp.status_code == 401
     assert resp.json()["error"]["code"] == "AUTHENTICATION_ERROR"
+
+
+def test_style_scalar_registry_matches_patch_and_response_contract():
+    from app.api.schemas.users import StyleProfile
+    from app.application.users import (
+        STYLE_PROFILE_ALIASES,
+        STYLE_PROFILE_DB_KEYS,
+        STYLE_PROFILE_KEYS,
+        _STYLE_SCALARS,
+    )
+
+    expected = {
+        "faceShape": "face_shape",
+        "skinTone": "skin_tone",
+        "bodyType": "body_type",
+        "hairType": "hair_type",
+        "hairDensity": "hair_density",
+        "styleType": "style_type",
+    }
+    assert STYLE_PROFILE_KEYS == expected
+    assert STYLE_PROFILE_DB_KEYS == {db: wire for wire, db in expected.items()}
+    assert STYLE_PROFILE_ALIASES == {db: db for db in expected.values()}
+    assert set(StyleProfile.model_fields) == {*expected, "sourceRunId"}
+    assert {db for db, scalar in _STYLE_SCALARS.items() if scalar.choices is None} == {
+        "style_type"
+    }
+
+
+def test_style_scalar_requires_explicit_validation_configuration():
+    from app.application.users import _StyleScalar
+
+    with pytest.raises(TypeError, match="choices"):
+        _StyleScalar("unconfigured")
+    with pytest.raises(ValueError, match="requires supported values"):
+        _StyleScalar("unconfigured", frozenset())
+    with pytest.raises(ValueError, match="alias without a supported value"):
+        _StyleScalar("unconfigured", frozenset({"valid"}), {"alias": "invalid"})
+
+
+def test_appearance_summary_uses_four_field_completeness():
+    from app.api.routers.users import _record_to_schema
+
+    state = FakeUserState()
+    state.seed(
+        A,
+        style_profile={
+            "face_shape": "oval",
+            "skin_tone": "w01",
+            "body_type": "average",
+            "style_type": "Classic",
+        },
+    )
+    profile = _record_to_schema(state.get_profile(user_id=A))
+    assert profile.memorySummary["appearanceVerified"] is True
+    assert profile.memorySummary["appearanceConfidence"] == 1.0
+
+
+@pytest.mark.parametrize(
+    ("rowcount", "exists", "expected"),
+    [(0, True, True), (0, False, False), (1, None, True)],
+)
+def test_update_profile_distinguishes_noop_from_missing_row(rowcount, exists, expected):
+    from unittest.mock import MagicMock
+
+    from sqlalchemy.orm import Session
+
+    from app.infrastructure.db.repositories import UserStateRepositorySQL
+
+    session = MagicMock(spec=Session)
+    session.execute.return_value.rowcount = rowcount
+    session.scalar.return_value = exists
+    assert UserStateRepositorySQL(session).update_profile(
+        user_id=A, preferences={"preferred_occasions": ["business"]}
+    ) is expected
+    if rowcount == 0:
+        (query,), _ = session.scalar.call_args
+        assert "WHERE user_state.user_id = " in str(query)
+        assert A in query.compile().params.values()
+        assert "SELECT EXISTS" in str(query)
+    else:
+        session.scalar.assert_not_called()
+    session.commit.assert_called_once()
+
+
+def test_patch_noop_version_and_missing_state_postgresql(monkeypatch):
+    """Use the configured, already-migrated test DB with rollback-only data."""
+    from fastapi.testclient import TestClient
+    from sqlalchemy import create_engine, event
+    from sqlalchemy.engine import make_url
+    from sqlalchemy.orm import Session
+
+    from app.api.deps import get_current_user_id
+    from app.config.settings import _DEFAULT_DATABASE_URL
+    from app.infrastructure.db.models import Users, UserState
+    from app.infrastructure.db.session import get_db
+    from app.main import app
+    from tests.conftest import TEST_DATABASE_URL
+
+    if not TEST_DATABASE_URL:
+        pytest.skip(
+            "FANSIVIBE_TEST_DATABASE_URL is unset. An isolated PostgreSQL test "
+            "database with the current schema is required."
+        )
+    url = make_url(TEST_DATABASE_URL)
+    if (
+        url.get_backend_name() != "postgresql"
+        or not url.database
+        or url.database == make_url(_DEFAULT_DATABASE_URL).database
+    ):
+        pytest.fail("FANSIVIBE_TEST_DATABASE_URL must identify isolated PostgreSQL.")
+
+    engine = create_engine(url)
+    try:
+        with engine.connect() as connection:
+            # Closing this outer transaction rolls back API commits to savepoints.
+            connection.begin()
+
+            def test_session():
+                return Session(
+                    bind=connection, join_transaction_mode="create_savepoint"
+                )
+
+            with test_session() as session:
+                user = Users(
+                    auth_provider="dev",
+                    auth_subject=f"m1-{uuid4()}",
+                    display_name="M1",
+                )
+                session.add(user)
+                session.flush()
+                user_id = user.id
+                session.add(
+                    UserState(
+                        user_id=user_id,
+                        preferences={"preferred_occasions": ["business"]},
+                    )
+                )
+                session.commit()
+                original_version = session.get(UserState, user_id).version
+
+            def get_test_db():
+                with test_session() as session:
+                    yield session
+
+            monkeypatch.setitem(app.dependency_overrides, get_db, get_test_db)
+            monkeypatch.setitem(
+                app.dependency_overrides, get_current_user_id, lambda: user_id
+            )
+            client = TestClient(app)
+            update_counts = []
+            existence_checks = []
+
+            @event.listens_for(connection, "after_cursor_execute")
+            def record_sql(conn, cursor, statement, parameters, context, executemany):
+                if statement.startswith("UPDATE user_state "):
+                    update_counts.append(cursor.rowcount)
+                if (
+                    statement.startswith("SELECT EXISTS")
+                    and "FROM user_state" in statement
+                ):
+                    existence_checks.append(statement)
+
+            def patch(occasion):
+                return client.patch(
+                    "/v1/users/me", json={"preferredOccasions": [occasion]}
+                )
+
+            unchanged = patch("business")
+            assert unchanged.status_code == 200
+            assert unchanged.json()["version"] == original_version
+            assert update_counts == [0]
+            assert len(existence_checks) == 1
+            with test_session() as session:
+                assert session.get(UserState, user_id).version == original_version
+
+            changed = patch("weekend")
+            assert changed.status_code == 200
+            assert changed.json()["version"] == original_version + 1
+            assert update_counts == [0, 1]
+            assert len(existence_checks) == 1
+            with test_session() as session:
+                state = session.get(UserState, user_id)
+                assert state.version == original_version + 1
+                assert state.preferences == {"preferred_occasions": ["weekend"]}
+                session.delete(state)
+                session.commit()
+
+            missing = patch("weekend")
+            assert missing.status_code == 404
+            assert missing.json()["error"]["code"] == "NOT_FOUND"
+            assert update_counts == [0, 1, 0]
+            assert len(existence_checks) == 2
+    finally:
+        engine.dispose()
