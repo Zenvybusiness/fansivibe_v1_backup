@@ -1,5 +1,37 @@
 # Fansivibe — API Contract: Profile, Preferences & Onboarding
 
+## E5A — Explicit style preferences
+
+Owner ProfileView exposes the optional object `preferences.stylePreferences` with six collections: `preferredAesthetics`, `dislikedAesthetics`, `preferredColors`, `dislikedColors`, `preferredMaterials` and `excludedMaterials`. Absent groups are omitted; an explicit clear is stored as an empty list. Preferred, disliked and excluded are distinct: an empty list means "nothing selected", never "dislike everything". Values are canonical identifiers, never free text. Colors and materials reuse the existing FFO `color` and `material` schemas; aesthetics reuse published aesthetic terms and the shared vibe identifiers already used by recommendation scoring.
+
+ProfileView also exposes `stylePreferenceOptions`, a top-level map from each of the six field names to `{canonicalId: humanLabel}`. The client renders these labels and submits the canonical IDs, so no client-side taxonomy is required.
+
+`PATCH /v1/users/me` accepts one sparse `stylePreferences` object with `expectedVersion`:
+
+```json
+{
+  "expectedVersion": 7,
+  "stylePreferences": {
+    "preferredColors": ["black", "navy"],
+    "excludedMaterials": ["suede"]
+  }
+}
+```
+
+Omitted groups keep their stored values. `[]` or `null` clears only the named group. Arrays are trimmed, lower-cased, deduplicated and sorted before storage; each patch field is bounded to 64 submitted items. Unknown fields, non-string or unsupported identifiers return 422. A value held in both sides of a pair (`preferred`/`disliked` or `preferred`/`excluded`) is rejected atomically with 422, but one update may move a value by clearing one side and setting the other. Stale `expectedVersion` returns 409 with the existing stale-profile conflict. An identical normalized update preserves version and row timestamp.
+
+The write is owner-scoped and atomic with the existing guarded UserState write, stored under `preferences.explicit_style_preferences`. It preserves the style profile, legacy dislikes note, occasions, maintenance, budget, appearance goals, structured goals, fits, weather/settings and appearance evidence. There is no inference, fabricated confidence, provenance history or attribute-history activation: every value is user-selected. Other preference writes retain their prior version behavior. No migration, parallel table or second User Model is introduced.
+
+## E5B — Consumer consumption of explicit style preferences
+
+The six E5A groups are consumed through one shared read view, `ExplicitStylePreferences` in `app/domain/style_preferences.py`. It distinguishes three states per group: unknown (the key is absent), explicitly cleared (an empty tuple), and selected values (a tuple of canonical IDs). Consumers must not fall back to legacy or inferred values for a cleared group.
+
+Authenticated consumers read the owner's authoritative `UserState`; guest requests never query user repositories and keep request/local-session values only. The AI Stylist server path resolves the six groups from `UserState.preferences` into `ProfilePreferences` (`preferredAesthetics`, `dislikedAesthetics`, `preferredColors`, `dislikedColors`, `preferredMaterials`, `excludedMaterials`) and overrides client-supplied preference values for authenticated turns. The prompt names each group from the server-side catalog labels; unknown values are omitted rather than echoed.
+
+Discovery/Home personalization (`GET /v1/discovery/for-you`) already scores preferred colors, materials and aesthetics through its existing metadata-grounded terms, so E5A selections now feed those terms. Disliked and excluded groups are carried in the applied context but are **not** scored and are **not** hard filters: a product matching a disliked color or excluded material can still be returned. Enforcement policy for those groups remains unapproved.
+
+Other consumers do not read explicit style preferences. Outfit/Today scoring keeps its existing occasion, palette, fit, ownership, feedback and weather inputs; Hairstyle, Beard, General Grooming, Skin/Body and facial geometry never read clothing color, material or aesthetic preferences; Style Journey reads its own records. Precedence and the field-level matrix are recorded in `docs/backend/DECISION_ENGINE_ARCHITECTURE.md`.
+
 ## E4 — Structured appearance goals
 
 Owner ProfileView, including the auth-embedded profile, exposes optional `structuredGoals` (empty list when unset) and `structuredGoalSubjects` (category-to-allowed-subject vocabulary). The category determines permitted optional subject keys. Categories are `personal_style`, `hair`, `beard`, `skin_appearance`, `clothing_fit`, `wardrobe`, `occasion` and `other`. Subject keys reuse supported profile concepts and do not read, infer or change the subject's value.
@@ -605,6 +637,7 @@ same owner-only path.
 | --- | --- | --- |
 | **Style Vibe** | `styleProfile.styleType` (via P-2, not here) | persisted; `StyleVibe` value object |
 | **Occasion Focus** | `preferences.preferredOccasions` (this endpoint) | persisted; vocab occasion codes |
+| **Style identity (E5A)** | `preferences.stylePreferences` (via PATCH `stylePreferences`) | persisted; canonical color/material/aesthetic IDs |
 | **Color Palette** | *(none)* | display-only; derived from analysis (§3.2) |
 | **Fit Preference** | *(none)* | display-only mock; no field today |
 
@@ -987,7 +1020,7 @@ Every row requires approval before expansion. Existing detailed appearance propo
 | Independent skin | Manual shade codes exist. Undertone, complexion and visible characteristics lack a separate contract or extraction. | User-authored vocabulary first. Any image proposal needs calibrated evidence, explicit consent and no sensitive inference. POL-13, APP-08. |
 | Detailed body | Manual body category and separate fit metadata exist. Measurement/size conversion and extraction are unsupported. | Approve optional measurement units, size provenance and privacy rules. No precise measurement from uncalibrated photos. POL-14, APP-08. |
 | Structured goals | E4 adds explicit owner-authored multiple goals and status. The legacy note remains independent. | POL-15 remains open for history, automatic learning, precedence and Decision Engine consumption. |
-| Detailed preferences and style identity | Archetype, occasions and existing preference inputs work. No approved richer persistent taxonomy or collector. | Approve optional explicit categories, aliases, provenance and catalog compatibility. Keep request context separate. POL-19. |
+| Detailed preferences and style identity | E5A adds optional explicit preferred/disliked/excluded aesthetics, colors and materials using existing vocabularies, with versioned sparse PATCH and a ProfileView options map. E5B wires preferred aesthetics, colors and materials into existing Discovery/Home scoring and all six groups into the authenticated AI Stylist context; disliked and excluded groups remain context-only. Aliases, free-form values, provenance, negative-group enforcement and additional categories remain unapproved. | Keep the implemented canonical IDs and user-selected semantics. Approve aliases, richer provenance, negative-group enforcement and additional categories separately. POL-19 remains partial. |
 | Lifestyle and practical constraints | Existing maintenance, budget and fit/context inputs work. Routine, occupation and richer constraints lack approved contracts. | Approve user-authored fields, units and conflict policy. No appearance-based inference. POL-07–09/16–18. |
 | Situational context | Existing event, request and coarse weather context work. Richer location/time and comparison policies unapproved. | Prefer request lifetime. Require purpose, consent, validation and retention approval before collecting richer data. POL-18. |
 | Learning and update policy | Owner-scoped samples and explicit preference writes remain separate. No approved general inference/promotion lifecycle. | Approve signals, freshness, conflict rules, reset and deletion before any promotion. Owner review must preserve explicit values and clears. POL-20. |

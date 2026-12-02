@@ -3,6 +3,7 @@ import 'current_appearance_editor.dart';
 import 'skin_body_editor.dart';
 import 'structured_goals_editor.dart';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:fansivibe/features/assistant/data/assistant_client.dart';
 import 'package:fansivibe/features/assistant/data/models.dart';
@@ -77,6 +78,47 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
   bool _syncing = false;
   bool _isError = false;
   bool _openingAppearance = false;
+  bool _versionConflict = false;
+  Map<String, Map<String, String>> _stylePreferenceOptions = {};
+  Map<String, List<String>> _stylePreferences = {};
+  Map<String, List<String>> _savedStylePreferences = {};
+  String? _stylePreferenceNotice;
+
+  static const List<String> _stylePreferenceFields = [
+    'preferredAesthetics',
+    'dislikedAesthetics',
+    'preferredColors',
+    'dislikedColors',
+    'preferredMaterials',
+    'excludedMaterials',
+  ];
+
+  static const Map<String, String> _stylePreferenceOpposites = {
+    'preferredAesthetics': 'dislikedAesthetics',
+    'dislikedAesthetics': 'preferredAesthetics',
+    'preferredColors': 'dislikedColors',
+    'dislikedColors': 'preferredColors',
+    'preferredMaterials': 'excludedMaterials',
+    'excludedMaterials': 'preferredMaterials',
+  };
+
+  static const Map<String, String> _stylePreferenceLabels = {
+    'preferredAesthetics': 'Preferred aesthetics',
+    'dislikedAesthetics': 'Disliked aesthetics',
+    'preferredColors': 'Preferred colors',
+    'dislikedColors': 'Disliked colors',
+    'preferredMaterials': 'Preferred materials',
+    'excludedMaterials': 'Excluded materials',
+  };
+
+  static const Map<String, String> _stylePreferenceHints = {
+    'preferredAesthetics': 'Styles you want to see more of.',
+    'dislikedAesthetics': 'Styles you avoid, without making them off-limits.',
+    'preferredColors': 'Colors you enjoy wearing.',
+    'dislikedColors': 'Colors you would rather avoid.',
+    'preferredMaterials': 'Materials you prefer.',
+    'excludedMaterials': 'Materials that are off-limits for you.',
+  };
 
   static const List<String> _allOccasions = [
     'Casual',
@@ -115,6 +157,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
       _syncing = false;
       _openingAppearance = false;
       _isError = false;
+      _versionConflict = false;
       _statusMessage = null;
       _selectedArchetype = _initialArchetype(profile);
       _selectedOccasion = _initialOccasion(profile);
@@ -151,7 +194,8 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
           revision != _detailsRevision ||
           _syncing ||
           _budgetController.text != _savedBudgetText ||
-          _detailChanges().isNotEmpty) {
+          _detailChanges().isNotEmpty ||
+          _stylePreferenceChanges().isNotEmpty) {
         return;
       }
       setState(() {
@@ -246,9 +290,80 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     _dislikesController.text = (prefs['dislikes'] ?? '').toString();
     final budget = prefs['maxBudget'] ?? prefs['max_budget'];
     _budgetController.text = budget is num ? budget.toString() : '';
+    _stylePreferenceOptions = {
+      for (final entry in (profile?.stylePreferenceOptions ?? const {}).entries)
+        entry.key: Map<String, String>.from(entry.value),
+    };
+    final rawStylePreferences = prefs['stylePreferences'];
+    _stylePreferences = {
+      for (final field in _stylePreferenceFields)
+        field: rawStylePreferences is Map && rawStylePreferences[field] is List
+            ? (rawStylePreferences[field] as List).whereType<String>().toList(
+                growable: true,
+              )
+            : <String>[],
+    };
+    _savedStylePreferences = _cloneStylePreferences();
+    _stylePreferenceNotice = null;
     _savedBudgetText = _budgetController.text;
     _savedDetails = _detailValues();
     _detailsFormKey = GlobalKey<FormState>();
+  }
+
+  Map<String, List<String>> _cloneStylePreferences() => {
+    for (final entry in _stylePreferences.entries)
+      entry.key: List<String>.from(entry.value),
+  };
+
+  Map<String, List<String>> _stylePreferenceChanges() => {
+    for (final field in _stylePreferenceFields)
+      if (!listEquals(
+        _stylePreferences[field] ?? const <String>[],
+        _savedStylePreferences[field] ?? const <String>[],
+      ))
+        field: List<String>.from(_stylePreferences[field] ?? const []),
+  };
+
+  void _toggleStylePreference(String field, String value) {
+    if (_syncing) return;
+    setState(() {
+      final selected = _stylePreferences.putIfAbsent(field, () => <String>[]);
+      final opposite = _stylePreferenceOpposites[field];
+      if (selected.contains(value)) {
+        selected.remove(value);
+        _stylePreferenceNotice = null;
+      } else {
+        selected.add(value);
+        final moved =
+            opposite != null &&
+            (_stylePreferences[opposite]?.remove(value) ?? false);
+        _stylePreferenceNotice = moved
+            ? 'Moved ${value.replaceAll('_', ' ')} to '
+                  '${_stylePreferenceLabels[field]!.toLowerCase()}.'
+            : null;
+      }
+    });
+  }
+
+  void _clearStylePreferenceGroup(String field) {
+    if (_syncing) return;
+    setState(() {
+      _stylePreferences[field] = <String>[];
+      _stylePreferenceNotice = null;
+    });
+  }
+
+  void _refreshAfterConflict() {
+    setState(() {
+      _stylePreferences = {
+        for (final entry in _savedStylePreferences.entries)
+          entry.key: List<String>.from(entry.value),
+      };
+      _versionConflict = false;
+      _isError = false;
+      _statusMessage = null;
+    });
+    _reloadProfile();
   }
 
   Map<String, dynamic> _detailValues() {
@@ -277,7 +392,8 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
       return;
     }
     final changes = _detailChanges();
-    if (changes.isEmpty) return;
+    final stylePreferenceChanges = _stylePreferenceChanges();
+    if (changes.isEmpty && stylePreferenceChanges.isEmpty) return;
     _detailsRevision++;
     final stylePatch = <String, dynamic>{};
     final preferencePatch = <String, dynamic>{};
@@ -297,9 +413,12 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     setState(() {
       _syncing = true;
       _isError = false;
+      _versionConflict = false;
       _statusMessage = 'Saving profile details…';
     });
     var failed = false;
+    var versionConflict = false;
+    UserProfile? latest;
     try {
       if (stylePatch.isNotEmpty) {
         final updated = await _userProfileRepo.updateStyleAttributes(
@@ -309,14 +428,42 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
         failed = updated == null;
         if (!failed) _savedDetails.addAll(stylePatch);
       }
+      if (!failed && stylePreferenceChanges.isNotEmpty) {
+        final cached = _userProfileRepo.cachedProfile;
+        final styleRepo = _userProfileRepo is StylePreferenceRepository
+            ? _userProfileRepo as StylePreferenceRepository
+            : null;
+        if (guest ||
+            cached == null ||
+            !cached.hasServerVersion ||
+            styleRepo == null) {
+          failed = true;
+        } else {
+          final result = await styleRepo.updateStylePreferences(
+            expectedVersion: cached.version,
+            preferences: stylePreferenceChanges,
+          );
+          if (!mounted || authVersion != AuthSession.authVersion.value) return;
+          if (result.status == 409) {
+            failed = true;
+            versionConflict = true;
+          } else if (result.profile == null) {
+            failed = true;
+          } else {
+            latest = result.profile;
+            _savedStylePreferences = _cloneStylePreferences();
+          }
+        }
+      }
       if (!failed && preferencePatch.isNotEmpty) {
         final updated = await _userProfileRepo.updatePreferenceFields(
           preferencePatch,
         );
         if (!mounted || authVersion != AuthSession.authVersion.value) return;
         failed = updated == null;
-        if (!failed) _hydrateDetails(updated);
+        if (!failed) latest = updated;
       }
+      if (!failed && latest != null) _hydrateDetails(latest);
     } catch (_) {
       failed = true;
     }
@@ -324,8 +471,11 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     setState(() {
       _syncing = false;
       _isError = failed;
+      _versionConflict = versionConflict;
       _statusMessage = failed
-          ? 'Sync failed — could not update profile details.'
+          ? versionConflict
+                ? 'Preferences changed elsewhere. Refresh and try again.'
+                : 'Sync failed — could not update profile details.'
           : guest
           ? 'Saved: profile details (this device only)'
           : 'Synced: profile details';
@@ -390,6 +540,71 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
         border: OutlineInputBorder(borderRadius: FansivibeRadius.baseBorder),
       ),
       dropdownColor: FansivibeColors.surface,
+    );
+  }
+
+  Widget _stylePreferenceGroup(String field) {
+    final theme = Theme.of(context);
+    final options = _stylePreferenceOptions[field] ?? const <String, String>{};
+    final selected = _stylePreferences[field] ?? const <String>[];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                _stylePreferenceLabels[field]!,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: FansivibeColors.textPrimary,
+                ),
+              ),
+            ),
+            if (selected.isNotEmpty)
+              TextButton(
+                key: ValueKey('stylePreferenceClear_$field'),
+                onPressed: _syncing
+                    ? null
+                    : () => _clearStylePreferenceGroup(field),
+                child: const Text('Clear'),
+              ),
+          ],
+        ),
+        Text(
+          _stylePreferenceHints[field]!,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: FansivibeColors.textSecondary,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final entry in options.entries)
+              FilterChip(
+                key: ValueKey('stylePreference_${field}_${entry.key}'),
+                label: Text(entry.value),
+                selected: selected.contains(entry.key),
+                onSelected: _syncing
+                    ? null
+                    : (_) => _toggleStylePreference(field, entry.key),
+              ),
+          ],
+        ),
+        if (selected.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              'None selected',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: FansivibeColors.textSecondary,
+              ),
+            ),
+          ),
+        const SizedBox(height: 12),
+      ],
     );
   }
 
@@ -696,6 +911,60 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                             ],
                           ),
                         ),
+                        if (_stylePreferenceOptions.isNotEmpty &&
+                            _userProfileRepo is StylePreferenceRepository) ...[
+                          const SizedBox(height: 24),
+                          Text(
+                            'Style identity',
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: FansivibeColors.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Choose what you love, what you avoid, and what is off-limits. Every selection is optional.',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: FansivibeColors.textSecondary,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          FansivibeCard(
+                            child: Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  for (
+                                    int i = 0;
+                                    i < _stylePreferenceFields.length;
+                                    i++
+                                  ) ...[
+                                    _stylePreferenceGroup(
+                                      _stylePreferenceFields[i],
+                                    ),
+                                    if (i < _stylePreferenceFields.length - 1)
+                                      Divider(
+                                        height: 1,
+                                        color: FansivibeColors.accentGold
+                                            .withValues(alpha: 0.1),
+                                      ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ),
+                          if (_stylePreferenceNotice != null)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: Text(
+                                _stylePreferenceNotice!,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: FansivibeColors.textSecondary,
+                                ),
+                              ),
+                            ),
+                        ],
                         const SizedBox(height: 24),
                         Text(
                           'Appearance & Preferences',
@@ -928,6 +1197,16 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                                     : FansivibeColors.successContainer,
                                 fontWeight: FontWeight.w500,
                               ),
+                            ),
+                          ),
+                        if (_versionConflict)
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: TextButton(
+                              onPressed: _syncing
+                                  ? null
+                                  : _refreshAfterConflict,
+                              child: const Text('Refresh profile'),
                             ),
                           ),
                         const SizedBox(height: 32),

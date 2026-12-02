@@ -36,6 +36,12 @@ class ProfilePreferences(BaseModel):
     dislikes: Optional[str] = None
     maintenancePreference: Optional[str] = None
     maxBudget: Optional[float] = None
+    preferredAesthetics: Optional[List[str]] = None
+    dislikedAesthetics: Optional[List[str]] = None
+    preferredColors: Optional[List[str]] = None
+    dislikedColors: Optional[List[str]] = None
+    preferredMaterials: Optional[List[str]] = None
+    excludedMaterials: Optional[List[str]] = None
 
 
 class UserContext(BaseModel):

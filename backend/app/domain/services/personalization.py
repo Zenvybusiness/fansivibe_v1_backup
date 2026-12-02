@@ -25,6 +25,7 @@ from app.domain.services.analysis_rules import (
     _is_neutral_color,
 )
 from app.domain.services.ffo_bridge import ProductFfoBridgeResult
+from app.domain.style_preferences import ExplicitStylePreferences
 
 
 @dataclass(frozen=True)
@@ -36,11 +37,14 @@ class PersonalizationPreferences:
     preferred_brands: tuple[str, ...] = ()
     excluded_brands: tuple[str, ...] = ()
     preferred_colors: tuple[str, ...] = ()
+    disliked_colors: tuple[str, ...] = ()
     preferred_materials: tuple[str, ...] = ()
+    excluded_materials: tuple[str, ...] = ()
     preferred_fits: tuple[str, ...] = ()
     preferred_silhouettes: tuple[str, ...] = ()
     preferred_occasions: tuple[str, ...] = ()
     preferred_aesthetics: tuple[str, ...] = ()
+    disliked_aesthetics: tuple[str, ...] = ()
     max_price: Optional[float] = None
     min_price: Optional[float] = None
     currency: Optional[str] = None
@@ -187,6 +191,19 @@ def normalize_preferences(
     if not isinstance(raw_preferences, Mapping):
         return PersonalizationPreferences()
 
+    explicit = ExplicitStylePreferences.from_preferences(raw_preferences)
+
+    def explicit_or_legacy(
+        explicit_values: tuple[str, ...] | None,
+        canonical_key: str,
+        alternate_key: str,
+    ) -> tuple[str, ...]:
+        # A present E5A group wins even when empty: an explicit clear must
+        # not fall back to a legacy representation of the same preference.
+        if explicit_values is not None:
+            return explicit_values
+        return _extract_string_sequence(raw_preferences, canonical_key, alternate_key)
+
     return PersonalizationPreferences(
         preferred_categories=_extract_string_sequence(
             raw_preferences, "preferred_categories", "preferredCategories"
@@ -200,12 +217,14 @@ def normalize_preferences(
         excluded_brands=_extract_string_sequence(
             raw_preferences, "excluded_brands", "excludedBrands"
         ),
-        preferred_colors=_extract_string_sequence(
-            raw_preferences, "preferred_colors", "preferredColors"
+        preferred_colors=explicit_or_legacy(
+            explicit.preferred_colors, "preferred_colors", "preferredColors"
         ),
-        preferred_materials=_extract_string_sequence(
-            raw_preferences, "preferred_materials", "preferredMaterials"
+        disliked_colors=explicit.disliked_colors or (),
+        preferred_materials=explicit_or_legacy(
+            explicit.preferred_materials, "preferred_materials", "preferredMaterials"
         ),
+        excluded_materials=explicit.excluded_materials or (),
         preferred_fits=_extract_string_sequence(
             raw_preferences, "preferred_fits", "preferredFits"
         ),
@@ -215,9 +234,10 @@ def normalize_preferences(
         preferred_occasions=_extract_string_sequence(
             raw_preferences, "preferred_occasions", "preferredOccasions"
         ),
-        preferred_aesthetics=_extract_string_sequence(
-            raw_preferences, "preferred_aesthetics", "preferredAesthetics"
+        preferred_aesthetics=explicit_or_legacy(
+            explicit.preferred_aesthetics, "preferred_aesthetics", "preferredAesthetics"
         ),
+        disliked_aesthetics=explicit.disliked_aesthetics or (),
         max_price=_extract_float(
             raw_preferences, "max_price", "maxPrice"
         ),

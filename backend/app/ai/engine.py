@@ -40,6 +40,7 @@ from app.domain.services.analysis_rules import (
     select_outfit_alternatives,
 )
 from app.domain.value_objects import WeatherContext
+from app.domain.style_preferences import catalog
 
 _OUTFIT_CLARIFICATION = [
     ClarificationOption(label="Casual", value="casual"),
@@ -78,7 +79,28 @@ def _context_summary(user: UserContext | None) -> str:
         ]
         preference_line = (
             "Profile preferences: " + ", ".join(b for b in bits if b) + "."
+            if any(bits)
+            else ""
         )
+        labels = catalog()
+        style_bits = []
+        for field, label in (
+            ("preferredAesthetics", "Preferred aesthetics"),
+            ("dislikedAesthetics", "Disliked aesthetics"),
+            ("preferredColors", "Preferred colors"),
+            ("dislikedColors", "Disliked colors"),
+            ("preferredMaterials", "Preferred materials"),
+            ("excludedMaterials", "Excluded materials"),
+        ):
+            values = getattr(preferences, field) or []
+            options = labels.get(field, {})
+            named = [options[value] for value in values if value in options]
+            if named:
+                style_bits.append(f"{label}: {', '.join(named)}.")
+        if style_bits:
+            preference_line = " ".join(
+                part for part in (preference_line, *style_bits) if part
+            )
     wardrobe_line = (
         "Wardrobe: " + ", ".join(i.name for i in user.wardrobe[:12]) + "."
         if user.wardrobe

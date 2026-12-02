@@ -135,10 +135,20 @@ class PersonalizeForYou:
             if (explicit_prefs and explicit_prefs.preferred_colors)
             else stored.preferred_colors
         )
+        merged_disliked_colors = (
+            explicit_prefs.disliked_colors
+            if (explicit_prefs and explicit_prefs.disliked_colors)
+            else stored.disliked_colors
+        )
         merged_materials = (
             explicit_prefs.preferred_materials
             if (explicit_prefs and explicit_prefs.preferred_materials)
             else stored.preferred_materials
+        )
+        merged_excluded_materials = (
+            explicit_prefs.excluded_materials
+            if (explicit_prefs and explicit_prefs.excluded_materials)
+            else stored.excluded_materials
         )
         merged_fits = (
             explicit_prefs.preferred_fits
@@ -154,6 +164,11 @@ class PersonalizeForYou:
             explicit_prefs.preferred_aesthetics
             if (explicit_prefs and explicit_prefs.preferred_aesthetics)
             else stored.preferred_aesthetics
+        )
+        merged_disliked_aesthetics = (
+            explicit_prefs.disliked_aesthetics
+            if (explicit_prefs and explicit_prefs.disliked_aesthetics)
+            else stored.disliked_aesthetics
         )
         merged_max_price = (
             explicit_prefs.max_price
@@ -177,11 +192,14 @@ class PersonalizeForYou:
             preferred_brands=merged_brands,
             excluded_brands=merged_excluded_brands,
             preferred_colors=merged_colors,
+            disliked_colors=merged_disliked_colors,
             preferred_materials=merged_materials,
+            excluded_materials=merged_excluded_materials,
             preferred_fits=merged_fits,
             preferred_silhouettes=merged_silhouettes,
             preferred_occasions=merged_occasions,
             preferred_aesthetics=merged_aesthetics,
+            disliked_aesthetics=merged_disliked_aesthetics,
             max_price=merged_max_price,
             min_price=merged_min_price,
             currency=merged_currency,

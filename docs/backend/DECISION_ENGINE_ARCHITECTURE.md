@@ -485,3 +485,29 @@ This is an implementation snapshot for owner review. `UserState.style_profile` o
 | Saved looks, feedback and learning signals | Owner-scoped saved records and feedback events. Local learning signals remain separate from explicit preferences. | Saved looks supply existing soft preferences. Outfit feedback can influence existing scoring. A hydration read creates no style-selection signal. | Approve any promotion into profile preferences, evaluation windows, decay and reset policy before adding learning. |
 
 Input role matters. Wardrobe availability and the explicit Discovery INR cap are current filters. Face shape and supported style/occasion or catalog preferences can supply compatibility weights. Core geometry gates Hairstyle reuse. Goals, maintenance and profile budget are context. No attribute is promoted into a new decision role by this handoff.
+
+## E5B — Explicit style preference consumers
+
+One read view, `ExplicitStylePreferences` (`backend/app/domain/style_preferences.py`), projects the six stored groups into consumers. Each group is unknown (key absent), explicitly cleared (empty tuple), or a tuple of canonical IDs. A cleared group never falls back to a legacy alias, saved look, feedback or wardrobe-derived value.
+
+| Consumer | preferredAesthetics | dislikedAesthetics | preferredColors | dislikedColors | preferredMaterials | excludedMaterials |
+|---|---|---|---|---|---|---|
+| Discovery/Home `/v1/discovery/for-you` | Existing aesthetic scoring term | Context only, no term | Existing color scoring term | Context only, no term | Existing material scoring term | Context only, no term |
+| AI Stylist authenticated | Prompt context (labelled) | Prompt context | Prompt context | Prompt context | Prompt context | Prompt context |
+| Profile / Preferences | Read/write (E5A) | Read/write | Read/write | Read/write | Read/write | Read/write |
+| Outfit / Today | Not read | Not read | Not read | Not read | Not read | Not read |
+| Hairstyle, Beard, Grooming, Skin/Body | Not applicable | Not applicable | Not applicable | Not applicable | Not applicable | Not applicable |
+| Style Journey | Not read | Not read | Not read | Not read | Not read | Not read |
+
+Precedence and invariants:
+
+1. A present explicit group wins over the legacy same-field representation, including when it is empty. Clearing does not restore legacy values.
+2. Request-level Discovery preferences keep their existing precedence over stored profile values for the fields they already supported. E5A adds no new request override.
+3. Authenticated consumers use owner-scoped authoritative state. Guest contexts never query repositories and carry request/local-session values only.
+4. Inferred signals (saved looks, feedback, learning, wardrobe ownership) are never promoted into explicit style preferences.
+5. Contradictions (one value preferred and disliked/excluded) are rejected at write time; no read-time reconciliation is invented.
+6. Absent groups stay neutral: they add no score, no reason and no penalty.
+
+**Missing enforcement policy:** `dislikedAesthetics`, `dislikedColors` and `excludedMaterials` are context only. Discovery neither penalizes nor filters matching products, and no outfit, appearance or Journey path consumes them. Hard exclusion or negative scoring requires a separate approved decision with metadata coverage; E5B does not claim enforcement.
+
+**Non-applicability:** clothing color, material and aesthetic preferences are not inputs to facial geometry, Hairstyle, Beard or General Grooming. Those paths keep their existing appearance evidence, suitability and catalog rules.

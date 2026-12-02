@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fansivibe/features/learning/domain/learning_service.dart';
@@ -16,6 +17,16 @@ class _FakeSummaryRepo implements LearningSummaryRepository {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() async {
+    // Measure the same bundled typography as the application, rather than Ahem.
+    await (FontLoader(
+      'Inter',
+    )..addFont(rootBundle.load('assets/fonts/Inter-Variable.ttf'))).load();
+    await (FontLoader(
+      'Noto Serif',
+    )..addFont(rootBundle.load('assets/fonts/NotoSerif-Variable.ttf'))).load();
+  });
   group('Profile "On this device" Card Layout & Width Tests', () {
     setUp(() async {
       SharedPreferences.setMockInitialValues({});
@@ -49,7 +60,11 @@ void main() {
             ),
           ),
         );
-        await tester.pumpAndSettle();
+        await tester.pumpAndSettle(
+          const Duration(milliseconds: 100),
+          EnginePhase.sendSemanticsUpdate,
+          const Duration(seconds: 3),
+        );
 
         final onDeviceFinder = find.ancestor(
           of: find.text('On this device'),
@@ -69,10 +84,12 @@ void main() {
         expect(onDeviceSize.width, equals(expectedWidth));
         expect(onDeviceTopLeft.dx, equals(expectedLeft));
 
-        final styleProgressFinder = find.ancestor(
-          of: find.text('30-DAY OVERVIEW'),
-          matching: find.byType(Container),
-        ).first;
+        final styleProgressFinder = find
+            .ancestor(
+              of: find.text('CURRENT STATE'),
+              matching: find.byType(Container),
+            )
+            .first;
         final styleProgressSize = tester.getSize(styleProgressFinder);
         final styleProgressTopLeft = tester.getTopLeft(styleProgressFinder);
 
@@ -87,19 +104,6 @@ void main() {
     testWidgets(
       'matches width and horizontal alignment of surrounding cards on mobile (390x844)',
       (WidgetTester tester) async {
-        final cardOverflows = <String>[];
-        final previousOnError = FlutterError.onError;
-        FlutterError.onError = (FlutterErrorDetails details) {
-          final msg = details.exceptionAsString();
-          if (msg.contains('On this device') || msg.contains('FansivibeCard')) {
-            cardOverflows.add(msg);
-          }
-          // Pre-existing Ahem test-font text expansion on unrelated components is ignored
-        };
-        addTearDown(() {
-          FlutterError.onError = previousOnError;
-        });
-
         tester.view.physicalSize = const Size(390, 844);
         tester.view.devicePixelRatio = 1.0;
         addTearDown(() {
@@ -116,7 +120,11 @@ void main() {
             ),
           ),
         );
-        await tester.pumpAndSettle();
+        await tester.pumpAndSettle(
+          const Duration(milliseconds: 100),
+          EnginePhase.sendSemanticsUpdate,
+          const Duration(seconds: 3),
+        );
 
         expect(find.text('On this device'), findsOneWidget);
 
@@ -131,10 +139,12 @@ void main() {
         final onDeviceTopLeft = tester.getTopLeft(onDeviceFinder);
 
         // Locate "Style Progress" card (surrounding card right above it)
-        final styleProgressFinder = find.ancestor(
-          of: find.text('30-DAY OVERVIEW'),
-          matching: find.byType(Container),
-        ).first;
+        final styleProgressFinder = find
+            .ancestor(
+              of: find.text('CURRENT STATE'),
+              matching: find.byType(Container),
+            )
+            .first;
         final styleProgressSize = tester.getSize(styleProgressFinder);
         final styleProgressTopLeft = tester.getTopLeft(styleProgressFinder);
 
@@ -150,7 +160,7 @@ void main() {
         expect(onDeviceTopLeft.dx, equals(styleProgressTopLeft.dx));
 
         // Zero overflow in the On this device card
-        expect(cardOverflows, isEmpty);
+        expect(tester.takeException(), isNull);
 
         // Content remains readable
         expect(find.text('Sign in to sync & back up'), findsOneWidget);
@@ -160,18 +170,6 @@ void main() {
     testWidgets(
       'matches width and horizontal alignment on narrow 360 viewport without overflow',
       (WidgetTester tester) async {
-        final cardOverflows = <String>[];
-        final previousOnError = FlutterError.onError;
-        FlutterError.onError = (FlutterErrorDetails details) {
-          final msg = details.exceptionAsString();
-          if (msg.contains('On this device') || msg.contains('FansivibeCard')) {
-            cardOverflows.add(msg);
-          }
-        };
-        addTearDown(() {
-          FlutterError.onError = previousOnError;
-        });
-
         tester.view.physicalSize = const Size(360, 640);
         tester.view.devicePixelRatio = 1.0;
         addTearDown(() {
@@ -188,7 +186,11 @@ void main() {
             ),
           ),
         );
-        await tester.pumpAndSettle();
+        await tester.pumpAndSettle(
+          const Duration(milliseconds: 100),
+          EnginePhase.sendSemanticsUpdate,
+          const Duration(seconds: 3),
+        );
 
         final onDeviceFinder = find.ancestor(
           of: find.text('On this device'),
@@ -201,15 +203,17 @@ void main() {
         expect(onDeviceSize.width, equals(320.0));
         expect(onDeviceTopLeft.dx, equals(20.0));
 
-        final styleProgressFinder = find.ancestor(
-          of: find.text('30-DAY OVERVIEW'),
-          matching: find.byType(Container),
-        ).first;
+        final styleProgressFinder = find
+            .ancestor(
+              of: find.text('CURRENT STATE'),
+              matching: find.byType(Container),
+            )
+            .first;
         final styleProgressSize = tester.getSize(styleProgressFinder);
         expect(onDeviceSize.width, equals(styleProgressSize.width));
 
         // Zero overflow in the On this device card
-        expect(cardOverflows, isEmpty);
+        expect(tester.takeException(), isNull);
       },
     );
   });

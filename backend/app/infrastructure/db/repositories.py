@@ -27,7 +27,7 @@ from app.domain.attribute_history import (
     build_attribute_history_events, history_evidence_from_facial,
 )
 from app.domain.style_scalars import STYLE_PROFILE_DB_KEYS
-from app.api.errors import conflict
+from app.api.errors import conflict, not_found
 from app.domain.current_hair_beard import prepare_manual_patch
 from app.domain.facial_profile import FacialAttributeEvidence, SharedFacialProfile
 from app.domain.ports.repositories import (
@@ -919,7 +919,8 @@ class UserStateRepositorySQL:
         accepted_evidence: Optional[dict] = None,
         review_confirmed_beard_clear: bool | None = None,
     ) -> bool:
-        if current_appearance or expected_version is not None:
+        ordinary_scalars = STYLE_PROFILE_DB_KEYS.keys() & (style_profile or {}).keys()
+        if ordinary_scalars or current_appearance or expected_version is not None:
             try:
                 row = self._lock_style_profile(user_id)
                 if row is None:
@@ -928,10 +929,16 @@ class UserStateRepositorySQL:
                 version, current = row
                 if expected_version is not None and version != expected_version:
                     raise conflict("stale_profile")
+                current = current or {}
+                ordinary_patch = dict(style_profile or {})
+                for key in ordinary_scalars:
+                    if ordinary_patch[key] is not None and ordinary_patch[key] == current.get(key):
+                        ordinary_patch.pop(key)
+                        ordinary_patch.pop(f"_provenance_{key}", None)
                 style_profile = {
-                    **(style_profile or {}),
+                    **ordinary_patch,
                     **prepare_manual_patch(
-                        current or {}, current_appearance or {},
+                        current, current_appearance or {},
                         accepted_evidence=accepted_evidence,
                         review_confirmed_beard_clear=review_confirmed_beard_clear,
                     ),
@@ -1084,6 +1091,14 @@ class SavedLookRepositorySQL:
         idempotency_key: str,
         source_run_id: Optional[UUID],
     ) -> SavedLookRecord:
+        if source_run_id is not None:
+            owned_run = self._session.scalar(
+                select(AnalysisRuns.id)
+                .where(AnalysisRuns.id == source_run_id, AnalysisRuns.user_id == user_id)
+                .with_for_update(read=True, key_share=True)
+            )
+            if owned_run is None:
+                raise not_found()
         row = SavedLooks(
             user_id=user_id,
             look_id=look_id,

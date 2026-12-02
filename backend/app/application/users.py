@@ -23,6 +23,7 @@ from app.domain.facial_profile import FacialAttributeEvidence
 from app.domain.current_hair_beard import CHOICES, DB_TO_WIRE, FIELDS
 from app.domain import skin_body_profile as skin_body
 from app.domain.structured_goals import apply_goal_edit
+from app.domain.style_preferences import STORAGE_KEY, merge_preferences
 from app.domain.ports.repositories import (
     UserProfileRecord,
     UserStateRepository,
@@ -328,6 +329,7 @@ class UpdatePreferences:
         clothing_sizes: Any = UNSET,
         preferred_fits: Any = UNSET,
         structured_goal_edit: dict | None = None,
+        style_preferences: dict | None = None,
     ) -> UserProfileRecord:
         errors: list[dict[str, str]] = []
         style_patch: dict[str, Any] = {}
@@ -543,14 +545,20 @@ class UpdatePreferences:
         contextual = clothing_sizes is not UNSET or preferred_fits is not UNSET
         if (current_appearance or contextual or structured_goal_edit is not None) and expected_version is None:
             errors.append({"field": "expectedVersion", "error": "required for this profile update"})
+        if style_preferences is not None and expected_version is None:
+            errors.append({"field": "expectedVersion", "error": "required for style preferences"})
         if errors:
             raise validation(errors)
-        if contextual or structured_goal_edit is not None:
+        if contextual or structured_goal_edit is not None or style_preferences is not None:
             record = self._user_state.get_profile(user_id=user_id)
             if record is None:
                 raise not_found()
             if record.version != expected_version:
                 raise conflict("stale_profile")
+            if style_preferences:
+                preferences_patch[STORAGE_KEY] = merge_preferences(
+                    record.preferences.get(STORAGE_KEY), style_preferences,
+                )
             if contextual:
                 preferences_patch.update(_contextual_clothing_patch(
                     record.preferences, clothing_sizes=clothing_sizes, preferred_fits=preferred_fits,
@@ -600,8 +608,8 @@ class UpdatePreferences:
             if not updated:
                 raise not_found()
         else:
-            if structured_goal_edit is not None:
-                raise RuntimeError("Structured goal writes require a versioned profile repository")
+            if structured_goal_edit is not None or style_preferences is not None:
+                raise RuntimeError("Structured writes require a versioned profile repository")
             self._legacy_write(
                 user_id=user_id,
                 style_patch=style_patch,

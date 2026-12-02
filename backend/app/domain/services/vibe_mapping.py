@@ -123,6 +123,11 @@ _VIBE_ALIASES: dict[str, str] = {
 }
 
 
+def vibe_labels() -> dict[str, str]:
+    """Display labels keyed by the supported canonical vibe identifiers."""
+    return {key: definition.display_label for key, definition in _VIBE_DEFINITIONS.items()}
+
+
 def resolve_vibe_attributes(raw_vibe: Optional[str]) -> Optional[VibeAttributes]:
     """Resolve a raw vibe/styleType string to its canonical [VibeAttributes].
 

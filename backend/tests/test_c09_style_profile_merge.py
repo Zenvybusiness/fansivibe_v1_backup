@@ -343,13 +343,17 @@ def test_f_all_empty_incoming_profile_does_not_destroy_existing_attributes():
 # --- Reader Compatibility Tests (G) -------------------------------------------
 
 def test_g_readers_receive_same_style_profile_wire_shape():
-    """G. Existing C-09 readers still receive the exact same StyleProfile wire shape."""
+    """G. Existing C-09 readers still receive the approved additive StyleProfile wire shape."""
     merged_profile = {
         "face_shape": "round",
         "skin_tone": "medium",
         "body_type": "pear",
         "style_type": "casual",
         "source_run_id": "run-xyz",
+        "hair_texture": "fine",
+        "height_cm": 175,
+        "beard_present": False,
+        "_provenance_face_shape": {"internal": True},
         "unrelated_key": "survived",  # should be ignored by wire mapping
     }
 
@@ -364,7 +368,7 @@ def test_g_readers_receive_same_style_profile_wire_shape():
 
     # Verify JSON serialization keys match camelCase contract §6.2
     wire_dict = wire.model_dump(by_alias=True)
-    assert wire_dict == {
+    expected = {
         "faceShape": "round",
         "skinTone": "medium",
         "bodyType": "pear",
@@ -372,7 +376,26 @@ def test_g_readers_receive_same_style_profile_wire_shape():
         "hairDensity": None,
         "styleType": "casual",
         "sourceRunId": "run-xyz",
+        "hairTexture": "fine",
+        "hairLengthCategory": None,
+        "hairColor": None,
+        "hairlineBoundaryShape": None,
+        "currentHairstyleId": None,
+        "beardPresent": False,
+        "currentBeardStyleId": None,
+        "beardDensity": None,
+        "beardColor": None,
+        "beardLengthCategory": None,
+        "skinUndertone": None,
+        "bodyShape": None,
+        "heightCm": 175.0,
+        "shoulderWidthCm": None,
+        "chestCircumferenceCm": None,
+        "waistCircumferenceCm": None,
+        "hipCircumferenceCm": None,
     }
+
+    assert wire_dict == expected
 
     # Reader 2: _completeness calculation
     assert _completeness(merged_profile) == 1.0
@@ -394,8 +417,7 @@ def test_g_readers_receive_same_style_profile_wire_shape():
     from app.api.routers.users import _record_to_schema
     view = _record_to_schema(record)
     assert isinstance(view, ProfileView)
-    assert view.styleProfile.faceShape == "round"
-    assert view.styleProfile.skinTone == "medium"
+    assert view.styleProfile.model_dump(by_alias=True) == expected
     assert view.memorySummary is not None
     assert view.memorySummary["appearanceVerified"] is True
     assert view.memorySummary["appearanceConfidence"] == 1.0

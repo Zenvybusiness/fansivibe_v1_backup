@@ -16,6 +16,8 @@ from fastapi import APIRouter, Depends, Query
 from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
+from app.domain.style_preferences import STORAGE_KEY
+
 from app.api.deps import get_current_user_id, get_storage_adapter
 from app.api.rate_limit import auth_rate_limit
 from app.api.schemas.users import (
@@ -100,14 +102,18 @@ def _to_style_profile(style: dict[str, Any]) -> StyleProfile:
 
 def _to_preferences(preferences: dict[str, Any]) -> dict[str, Any]:
     """Map stored snake_case keys to the contract's camelCase wire keys."""
-    return {
+    public = {
         next(
             (wire for wire, db in _WIRE_TO_DB_PREFERENCES.items() if db == key),
             key,
         ): value
         for key, value in preferences.items()
-        if key not in {"settings", "structured_goals"}
+        if key not in {"settings", "structured_goals", STORAGE_KEY}
     }
+
+    if STORAGE_KEY in preferences:
+        public["stylePreferences"] = preferences[STORAGE_KEY]
+    return public
 
 
 def _attribute_evidence(
@@ -341,6 +347,10 @@ def update_me(
     )
     provided = request.model_fields_set
     kwargs: dict[str, Any] = {}
+    if "stylePreferences" in provided:
+        if request.stylePreferences is None:
+            raise validation([{"field": "stylePreferences", "error": "Submit a preference object"}])
+        kwargs["style_preferences"] = request.stylePreferences.model_dump(exclude_unset=True)
     if "structuredGoalEdit" in provided:
         if request.structuredGoalEdit is None:
             raise validation([{"field": "structuredGoalEdit", "error": "submit one explicit goal operation separately"}])

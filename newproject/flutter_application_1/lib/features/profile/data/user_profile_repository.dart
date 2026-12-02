@@ -68,6 +68,14 @@ abstract class UserProfileRepository {
   Future<bool> deleteAccount() async => false;
 }
 
+/// Versioned structured style-preference writes with an authoritative profile read.
+abstract interface class StylePreferenceRepository {
+  Future<({int status, UserProfile? profile})> updateStylePreferences({
+    required int expectedVersion,
+    required Map<String, List<String>> preferences,
+  });
+}
+
 /// Versioned goal operations with an authoritative profile read.
 abstract interface class StructuredGoalRepository {
   Future<UserProfile?> fetchStructuredGoalProfile();
@@ -79,7 +87,10 @@ abstract interface class StructuredGoalRepository {
 
 /// Backend-authoritative implementation of [UserProfileRepository].
 class UserProfileRepositoryImpl
-    implements UserProfileRepository, StructuredGoalRepository {
+    implements
+        UserProfileRepository,
+        StructuredGoalRepository,
+        StylePreferenceRepository {
   UserProfileRepositoryImpl({UserProfileClient? client})
     : _client = client ?? UserProfileClient();
 
@@ -357,6 +368,35 @@ class UserProfileRepositoryImpl
     }
     if (edit['action'] != 'edit' && updated.version <= expectedVersion) {
       return (status: 0, profile: null);
+    }
+    return (
+      status: response.status,
+      profile: _acceptUpdate(updated, authVersion),
+    );
+  }
+
+  @override
+  Future<({int status, UserProfile? profile})> updateStylePreferences({
+    required int expectedVersion,
+    required Map<String, List<String>> preferences,
+  }) async {
+    if (!AuthSession.isAuthenticated || isGuestUser || preferences.isEmpty) {
+      return (status: 0, profile: null);
+    }
+    final authVersion = AuthSession.authVersion.value;
+    final response = await _client.updateStylePreferences(
+      expectedVersion: expectedVersion,
+      preferences: preferences,
+    );
+    final updated = response.profile;
+    if (updated == null || authVersion != AuthSession.authVersion.value) {
+      return (status: response.status, profile: null);
+    }
+    final minimumVersion = _cachedProfile?.version ?? expectedVersion;
+    if (!updated.hasServerVersion ||
+        updated.version < minimumVersion ||
+        updated.version < expectedVersion) {
+      return (status: 409, profile: null);
     }
     return (
       status: response.status,

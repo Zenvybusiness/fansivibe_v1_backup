@@ -163,6 +163,14 @@ class UserProfileClient {
     'structuredGoalEdit': edit,
   }, requireGoals: true);
 
+  Future<({int status, UserProfile? profile})> updateStylePreferences({
+    required int expectedVersion,
+    required Map<String, List<String>> preferences,
+  }) => _patchProfile({
+    'expectedVersion': expectedVersion,
+    'stylePreferences': preferences,
+  });
+
   Future<({int status, UserProfile? profile})> _patchProfile(
     Map<String, dynamic> body, {
     bool requireGoals = false,

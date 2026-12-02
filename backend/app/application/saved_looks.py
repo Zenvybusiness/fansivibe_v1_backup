@@ -22,7 +22,7 @@ import json
 from typing import Any, Optional, Sequence
 from uuid import UUID
 
-from app.api.errors import ApiError, conflict, not_found
+from app.api.errors import ApiError, conflict, not_found, validation
 from app.api.schemas.saved_looks import HydratedGarmentItem
 from app.application.learning import mark_styled_today
 from app.domain.ports.external import KnowledgeSource
@@ -49,13 +49,18 @@ _VALIDATED_CONTEXTS = ("outfit", "daily")
 def _source_run_id_from_snapshot(snapshot: dict) -> Optional[UUID]:
     """Provenance link: the producing run named inside the result snapshot."""
     appearance = snapshot.get("appearance") or {}
+    if not isinstance(appearance, dict):
+        return None
     value = appearance.get("sourceRunId")
     if not value:
         return None
     try:
         return UUID(str(value))
     except (ValueError, TypeError):
-        return None
+        raise validation([{
+            "field": "snapshot.appearance.sourceRunId",
+            "error": "must be a UUID",
+        }])
 
 
 def _invalid_selected_item_ids(details: str) -> ApiError:
@@ -207,6 +212,9 @@ class SaveRecommendation:
                 # so replays never touch activity history.
                 mark_styled_today(activity_days=self._activity_days, user_id=user_id)
             self._saved_looks.commit()
+        except ApiError:
+            self._saved_looks.rollback()
+            raise
         except Exception:
             self._saved_looks.rollback()
             raise ApiError(

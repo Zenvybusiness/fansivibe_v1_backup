@@ -303,6 +303,7 @@ class UserProfile {
   final SharedFacialProfile? facialProfile;
   final Map<String, UserAttributeProvenance> attributeEvidence;
   final Map<String, Map<String, String>> currentAppearanceOptions;
+  final Map<String, Map<String, String>> stylePreferenceOptions;
   final Map<String, dynamic> bodyProportions;
   final List<StructuredGoal> structuredGoals;
   final Map<String, List<String>> structuredGoalSubjects;
@@ -320,6 +321,7 @@ class UserProfile {
     this.facialProfile,
     this.attributeEvidence = const {},
     this.currentAppearanceOptions = const {},
+    this.stylePreferenceOptions = const {},
     this.bodyProportions = const {},
     this.structuredGoals = const [],
     this.structuredGoalSubjects = const {},
@@ -383,6 +385,17 @@ class UserProfile {
                     option.key: option.value as String,
               },
       },
+      stylePreferenceOptions: {
+        if (json['stylePreferenceOptions']
+            case final Map<String, dynamic> fields)
+          for (final field in fields.entries)
+            if (field.value case final Map<String, dynamic> options)
+              field.key: {
+                for (final option in options.entries)
+                  if (option.value is String)
+                    option.key: option.value as String,
+              },
+      },
       preferences: Map<String, dynamic>.from(
         json['preferences'] as Map? ?? const {},
       ),
@@ -408,6 +421,8 @@ class UserProfile {
     'version': version,
     if (currentAppearanceOptions.isNotEmpty)
       'currentAppearanceOptions': currentAppearanceOptions,
+    if (stylePreferenceOptions.isNotEmpty)
+      'stylePreferenceOptions': stylePreferenceOptions,
     if (bodyProportions.isNotEmpty) 'bodyProportions': bodyProportions,
     if (structuredGoals.isNotEmpty)
       'structuredGoals': structuredGoals.map((goal) => goal.toJson()).toList(),
@@ -451,6 +466,7 @@ class UserProfile {
       memorySummary: memorySummary ?? this.memorySummary,
       facialProfile: facialProfile,
       currentAppearanceOptions: currentAppearanceOptions,
+      stylePreferenceOptions: stylePreferenceOptions,
       bodyProportions: bodyProportions,
       structuredGoals: structuredGoals,
       structuredGoalSubjects: structuredGoalSubjects,

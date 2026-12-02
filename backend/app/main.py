@@ -12,7 +12,7 @@ import inspect
 import logging
 from pathlib import Path
 import uuid
-from typing import Optional
+from typing import List, Optional
 from uuid import UUID
 
 from fastapi import Depends, FastAPI, Header, Request
@@ -59,6 +59,7 @@ from app.domain.ports.repositories import (
     WardrobeItemRepository,
 )
 from app.domain.services.analysis_rules import resolve_preferred_item_ids
+from app.domain.style_preferences import ExplicitStylePreferences
 from app.domain.value_objects import WeatherContext
 from app.infrastructure.db.repositories import (
     SavedLookRepositorySQL,
@@ -420,11 +421,22 @@ def _resolve_assistant_profile_preferences(
         if record is not None and isinstance(record.preferences, dict)
         else {}
     )
+    explicit = ExplicitStylePreferences.from_preferences(prefs)
+
+    def wire(values: tuple[str, ...] | None) -> Optional[List[str]]:
+        return list(values) if values is not None else None
+
     resolved = ProfilePreferences(
         appearanceGoals=prefs.get("appearance_goals"),
         dislikes=prefs.get("dislikes"),
         maintenancePreference=prefs.get("maintenance_preference"),
         maxBudget=prefs.get("max_budget"),
+        preferredAesthetics=wire(explicit.preferred_aesthetics),
+        dislikedAesthetics=wire(explicit.disliked_aesthetics),
+        preferredColors=wire(explicit.preferred_colors),
+        dislikedColors=wire(explicit.disliked_colors),
+        preferredMaterials=wire(explicit.preferred_materials),
+        excludedMaterials=wire(explicit.excluded_materials),
     )
     return resolved if resolved.model_dump(exclude_none=True) else None
 
