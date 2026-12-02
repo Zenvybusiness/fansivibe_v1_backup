@@ -511,3 +511,18 @@ Precedence and invariants:
 **Missing enforcement policy:** `dislikedAesthetics`, `dislikedColors` and `excludedMaterials` are context only. Discovery neither penalizes nor filters matching products, and no outfit, appearance or Journey path consumes them. Hard exclusion or negative scoring requires a separate approved decision with metadata coverage; E5B does not claim enforcement.
 
 **Non-applicability:** clothing color, material and aesthetic preferences are not inputs to facial geometry, Hairstyle, Beard or General Grooming. Those paths keep their existing appearance evidence, suitability and catalog rules.
+
+## E6A — Structured lifestyle and everyday requirements (stored only)
+
+E6A introduces owner-authored lifestyle descriptors under `UserState.preferences.lifestyle` (`dailyRoutine`, `workEnvironment`, `regularActivities`, `comfortRequirements`, `dressRequirements`, `lifestyleNote`) and `ProfileView.lifestyleOptions` (`backend/app/domain/lifestyle.py`).
+
+| Consumer | Status in E6A |
+|---|---|
+| Profile / Preferences | Read/write (owner-scoped, version-guarded sparse PATCH) |
+| Discovery/Home `/v1/discovery/for-you` | Not read (no scoring, filtering or context projection in E6A) |
+| AI Stylist authenticated | Not read (prompt context unchanged in E6A) |
+| Outfit / Today | Not read |
+| Hairstyle, Beard, Grooming, Skin/Body | Not read |
+| Style Journey | Not read |
+
+E6A does not infer lifestyle from calendar, location, weather, wardrobe or saved looks, and does not translate lifestyle descriptors into FFO, occasion, fit or material categories. Consumer wiring remains deferred until E6B/E6C are separately authorized.

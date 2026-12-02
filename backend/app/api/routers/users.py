@@ -351,6 +351,10 @@ def update_me(
         if request.stylePreferences is None:
             raise validation([{"field": "stylePreferences", "error": "Submit a preference object"}])
         kwargs["style_preferences"] = request.stylePreferences.model_dump(exclude_unset=True)
+    if "lifestyle" in provided:
+        if request.lifestyle is None:
+            raise validation([{"field": "lifestyle", "error": "Submit a lifestyle object"}])
+        kwargs["lifestyle"] = request.lifestyle.model_dump(exclude_unset=True)
     if "structuredGoalEdit" in provided:
         if request.structuredGoalEdit is None:
             raise validation([{"field": "structuredGoalEdit", "error": "submit one explicit goal operation separately"}])

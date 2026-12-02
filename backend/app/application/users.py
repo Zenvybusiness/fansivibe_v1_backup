@@ -24,6 +24,7 @@ from app.domain.current_hair_beard import CHOICES, DB_TO_WIRE, FIELDS
 from app.domain import skin_body_profile as skin_body
 from app.domain.structured_goals import apply_goal_edit
 from app.domain.style_preferences import STORAGE_KEY, merge_preferences
+from app.domain.lifestyle import STORAGE_KEY as LIFESTYLE_KEY, merge_lifestyle
 from app.domain.ports.repositories import (
     UserProfileRecord,
     UserStateRepository,
@@ -330,6 +331,7 @@ class UpdatePreferences:
         preferred_fits: Any = UNSET,
         structured_goal_edit: dict | None = None,
         style_preferences: dict | None = None,
+        lifestyle: dict | None = None,
     ) -> UserProfileRecord:
         errors: list[dict[str, str]] = []
         style_patch: dict[str, Any] = {}
@@ -547,9 +549,16 @@ class UpdatePreferences:
             errors.append({"field": "expectedVersion", "error": "required for this profile update"})
         if style_preferences is not None and expected_version is None:
             errors.append({"field": "expectedVersion", "error": "required for style preferences"})
+        if lifestyle is not None and expected_version is None:
+            errors.append({"field": "expectedVersion", "error": "required for lifestyle"})
         if errors:
             raise validation(errors)
-        if contextual or structured_goal_edit is not None or style_preferences is not None:
+        if (
+            contextual
+            or structured_goal_edit is not None
+            or style_preferences is not None
+            or lifestyle is not None
+        ):
             record = self._user_state.get_profile(user_id=user_id)
             if record is None:
                 raise not_found()
@@ -559,6 +568,11 @@ class UpdatePreferences:
                 preferences_patch[STORAGE_KEY] = merge_preferences(
                     record.preferences.get(STORAGE_KEY), style_preferences,
                 )
+            if lifestyle is not None:
+                current_lifestyle = record.preferences.get(LIFESTYLE_KEY)
+                merged_lifestyle = merge_lifestyle(current_lifestyle, lifestyle)
+                if merged_lifestyle or current_lifestyle is not None:
+                    preferences_patch[LIFESTYLE_KEY] = merged_lifestyle
             if contextual:
                 preferences_patch.update(_contextual_clothing_patch(
                     record.preferences, clothing_sizes=clothing_sizes, preferred_fits=preferred_fits,
@@ -608,7 +622,11 @@ class UpdatePreferences:
             if not updated:
                 raise not_found()
         else:
-            if structured_goal_edit is not None or style_preferences is not None:
+            if (
+                structured_goal_edit is not None
+                or style_preferences is not None
+                or lifestyle is not None
+            ):
                 raise RuntimeError("Structured writes require a versioned profile repository")
             self._legacy_write(
                 user_id=user_id,

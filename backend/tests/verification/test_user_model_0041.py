@@ -710,3 +710,124 @@ def test_explicit_style_preferences_reach_consumers_from_postgresql(db, create_o
     _, cleared = consumed(a_id)
     assert cleared.preferred_colors == ()
     assert cleared.preferred_aesthetics == ("minimalist",)
+
+
+def test_lifestyle_lifecycle_in_postgresql(db, create_owner):
+    """Owner-authored lifestyle survives writes, clears, restarts and races."""
+    a_id, a = create_owner(preferences={"dislikes": "loud prints", "max_budget": 250})
+    b_id, b = create_owner()
+    with backend() as client:
+        initial = checked(client.get(PROFILE, headers=a))
+        assert set(initial["lifestyleOptions"]) == {
+            "dailyRoutine", "workEnvironment", "regularActivities",
+            "comfortRequirements", "dressRequirements",
+        }
+        assert initial["lifestyleOptions"]["dailyRoutine"]["mixed"] == "Mixed"
+        assert "lifestyle" not in initial["preferences"]
+
+        added = checked(patch(client, a, initial["version"], lifestyle={
+            "dailyRoutine": "Mixed",
+            "workEnvironment": ["Office", "office", "REMOTE"],
+            "regularActivities": ["walking", "Commuting"],
+            "comfortRequirements": ["warmth"],
+            "dressRequirements": ["smart_casual"],
+            "lifestyleNote": "  Long days on my feet  ",
+        }))
+        assert added["version"] == initial["version"] + 1
+        assert added["preferences"]["lifestyle"] == {
+            "dailyRoutine": "mixed",
+            "workEnvironment": ["office", "remote"],
+            "regularActivities": ["commuting", "walking"],
+            "comfortRequirements": ["warmth"],
+            "dressRequirements": ["smart_casual"],
+            "lifestyleNote": "Long days on my feet",
+        }
+        assert added["preferences"]["dislikes"] == "loud prints"
+        assert added["preferences"]["maxBudget"] == 250
+
+        checked(patch(client, a, added["version"], lifestyle={
+            "dailyRoutine": "sometimes",
+        }), 422)
+        checked(patch(client, a, added["version"], lifestyle={
+            "workEnvironment": ["moon_base"],
+        }), 422)
+        checked(patch(client, a, added["version"], lifestyle={
+            "unknownField": [],
+        }), 422)
+        checked(patch(client, a, added["version"], lifestyle={
+            "dailyRoutine": ["mixed"],
+        }), 422)
+        checked(client.patch(PROFILE, headers=a, json={
+            "lifestyle": {"dailyRoutine": "mixed"},
+        }), 422)
+        assert checked(client.get(PROFILE, headers=a)) == added
+
+        checked(patch(client, a, initial["version"], lifestyle={
+            "dailyRoutine": "mixed",
+        }), 409)
+
+        sparse = checked(patch(client, a, added["version"], lifestyle={
+            "regularActivities": ["travel"],
+        }))
+        assert sparse["preferences"]["lifestyle"]["regularActivities"] == ["travel"]
+        assert sparse["preferences"]["lifestyle"]["dailyRoutine"] == "mixed"
+        assert sparse["preferences"]["lifestyle"]["lifestyleNote"] == "Long days on my feet"
+
+        same = patch(client, a, sparse["version"], lifestyle={
+            "dailyRoutine": "Mixed",
+            "workEnvironment": ["REMOTE", "office"],
+        })
+        assert checked(same) == sparse
+
+        cleared = checked(patch(client, a, sparse["version"], lifestyle={
+            "dailyRoutine": None,
+            "workEnvironment": [],
+            "lifestyleNote": "   ",
+        }))
+        assert "dailyRoutine" not in cleared["preferences"]["lifestyle"]
+        assert cleared["preferences"]["lifestyle"]["workEnvironment"] == []
+        assert "lifestyleNote" not in cleared["preferences"]["lifestyle"]
+        assert cleared["preferences"]["lifestyle"]["regularActivities"] == ["travel"]
+        assert cleared["preferences"]["lifestyle"]["comfortRequirements"] == ["warmth"]
+
+        foreign = checked(client.get(PROFILE, headers=b))
+        assert "lifestyle" not in foreign["preferences"]
+        checked(patch(client, b, foreign["version"], lifestyle={
+            "dailyRoutine": "mostly_seated",
+        }))
+        assert checked(client.get(PROFILE, headers=a)) == cleared
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            requests = [
+                pool.submit(patch, client, a, cleared["version"], lifestyle={
+                    "comfortRequirements": ["breathable_clothing"],
+                }),
+                pool.submit(patch, client, a, cleared["version"], lifestyle={
+                    "dressRequirements": ["casual"],
+                }),
+            ]
+            statuses = sorted(request.result(timeout=10).status_code for request in requests)
+        assert statuses == [200, 409]
+        raced = checked(client.get(PROFILE, headers=a))
+        assert raced["version"] == cleared["version"] + 1
+        winner = raced["preferences"]["lifestyle"]
+        base_lifestyle = cleared["preferences"]["lifestyle"]
+        assert [
+            key for key in ("comfortRequirements", "dressRequirements")
+            if winner.get(key) != base_lifestyle.get(key)
+        ] in (["comfortRequirements"], ["dressRequirements"])
+        retried = checked(patch(client, a, raced["version"], lifestyle={
+            "comfortRequirements": ["breathable_clothing"],
+            "dressRequirements": ["casual"],
+        }))
+        assert retried["preferences"]["lifestyle"]["comfortRequirements"] == [
+            "breathable_clothing"
+        ]
+        assert retried["preferences"]["lifestyle"]["dressRequirements"] == ["casual"]
+        assert retried["preferences"]["dislikes"] == "loud prints"
+        assert retried["preferences"]["maxBudget"] == 250
+    with backend() as restarted:
+        assert checked(restarted.get(PROFILE, headers=a)) == retried
+        assert checked(restarted.get(PROFILE, headers=b))["preferences"]["lifestyle"] == {
+            "dailyRoutine": "mostly_seated",
+        }

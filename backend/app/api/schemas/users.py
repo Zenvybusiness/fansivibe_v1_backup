@@ -17,6 +17,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from app.domain.structured_goals import SUBJECTS
 from app.domain.style_preferences import catalog
+from app.domain.lifestyle import catalog as lifestyle_catalog
 
 
 class GoalFields(BaseModel):
@@ -171,6 +172,7 @@ class ProfileView(BaseModel):
     currentAppearanceOptions: dict[str, dict[str, str]] = Field(default_factory=dict)
     bodyProportions: dict[str, Any] = Field(default_factory=dict)
     stylePreferenceOptions: dict[str, dict[str, str]] = Field(default_factory=catalog)
+    lifestyleOptions: dict[str, dict[str, str]] = Field(default_factory=lifestyle_catalog)
     structuredGoals: list[GoalView] = Field(default_factory=list)
     structuredGoalSubjects: dict[str, tuple[str, ...]] = Field(default_factory=lambda: SUBJECTS)
 
@@ -210,6 +212,17 @@ class StylePreferencePatch(BaseModel):
     excludedMaterials: list[str] | None = Field(default=None, max_length=64)
 
 
+class LifestylePatch(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    dailyRoutine: str | None = None
+    workEnvironment: list[str] | None = Field(default=None, max_length=64)
+    regularActivities: list[str] | None = Field(default=None, max_length=64)
+    comfortRequirements: list[str] | None = Field(default=None, max_length=64)
+    dressRequirements: list[str] | None = Field(default=None, max_length=64)
+    lifestyleNote: str | None = None
+
+
 class UpdatePreferencesRequest(BaseModel):
     """Body for `PATCH /v1/users/me` — supports partial updates of
     preferred occasions, style archetype/type, and application settings.
@@ -225,6 +238,7 @@ class UpdatePreferencesRequest(BaseModel):
     preferredFits: dict[str, str | None] | None = None
     structuredGoalEdit: GoalEdit | None = None
     stylePreferences: StylePreferencePatch | None = None
+    lifestyle: LifestylePatch | None = None
     appearanceGoals: Optional[str] = Field(default=None, max_length=500, strict=True)
     dislikes: Optional[str] = Field(default=None, max_length=500)
     maintenancePreference: Optional[str] = Field(default=None, max_length=40)

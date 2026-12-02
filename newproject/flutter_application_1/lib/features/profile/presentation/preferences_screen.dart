@@ -83,6 +83,14 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
   Map<String, List<String>> _stylePreferences = {};
   Map<String, List<String>> _savedStylePreferences = {};
   String? _stylePreferenceNotice;
+  Map<String, Map<String, String>> _lifestyleOptions = {};
+  String? _lifestyleRoutine;
+  Map<String, List<String>> _lifestyle = {};
+  Map<String, List<String>> _savedLifestyle = {};
+  String? _savedLifestyleRoutine;
+  String _savedLifestyleNote = '';
+  final TextEditingController _lifestyleNoteController =
+      TextEditingController();
 
   static const List<String> _stylePreferenceFields = [
     'preferredAesthetics',
@@ -118,6 +126,27 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     'dislikedColors': 'Colors you would rather avoid.',
     'preferredMaterials': 'Materials you prefer.',
     'excludedMaterials': 'Materials that are off-limits for you.',
+  };
+
+  static const List<String> _lifestyleCollectionFields = [
+    'workEnvironment',
+    'regularActivities',
+    'comfortRequirements',
+    'dressRequirements',
+  ];
+
+  static const Map<String, String> _lifestyleLabels = {
+    'workEnvironment': 'Work environment',
+    'regularActivities': 'Regular activities',
+    'comfortRequirements': 'Comfort requirements',
+    'dressRequirements': 'Everyday dress requirements',
+  };
+
+  static const Map<String, String> _lifestyleHints = {
+    'workEnvironment': 'Where you usually spend your working time.',
+    'regularActivities': 'Activities you do regularly, not just today.',
+    'comfortRequirements': 'Practical needs you want clothing to meet.',
+    'dressRequirements': 'Recurring requirements, not a specific event dress code.',
   };
 
   static const List<String> _allOccasions = [
@@ -195,7 +224,8 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
           _syncing ||
           _budgetController.text != _savedBudgetText ||
           _detailChanges().isNotEmpty ||
-          _stylePreferenceChanges().isNotEmpty) {
+          _stylePreferenceChanges().isNotEmpty ||
+          _lifestyleChanges().isNotEmpty) {
         return;
       }
       setState(() {
@@ -213,6 +243,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     _goalsController.dispose();
     _dislikesController.dispose();
     _budgetController.dispose();
+    _lifestyleNoteController.dispose();
     super.dispose();
   }
 
@@ -305,6 +336,29 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     };
     _savedStylePreferences = _cloneStylePreferences();
     _stylePreferenceNotice = null;
+    _lifestyleOptions = {
+      for (final entry in (profile?.lifestyleOptions ?? const {}).entries)
+        entry.key: Map<String, String>.from(entry.value),
+    };
+    final rawLifestyle = prefs['lifestyle'];
+    final lifestyle = rawLifestyle is Map
+        ? Map<String, dynamic>.from(rawLifestyle)
+        : const <String, dynamic>{};
+    final routine = lifestyle['dailyRoutine'];
+    _lifestyleRoutine = routine is String && routine.isNotEmpty ? routine : null;
+    _lifestyle = {
+      for (final field in _lifestyleCollectionFields)
+        field: lifestyle[field] is List
+            ? (lifestyle[field] as List).whereType<String>().toList(
+                growable: true,
+              )
+            : <String>[],
+    };
+    _lifestyleNoteController.text =
+        (lifestyle['lifestyleNote'] ?? '').toString();
+    _savedLifestyle = _cloneLifestyle();
+    _savedLifestyleRoutine = _lifestyleRoutine;
+    _savedLifestyleNote = _lifestyleNoteController.text.trim();
     _savedBudgetText = _budgetController.text;
     _savedDetails = _detailValues();
     _detailsFormKey = GlobalKey<FormState>();
@@ -323,6 +377,47 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
       ))
         field: List<String>.from(_stylePreferences[field] ?? const []),
   };
+
+  Map<String, List<String>> _cloneLifestyle() => {
+    for (final entry in _lifestyle.entries)
+      entry.key: List<String>.from(entry.value),
+  };
+
+  Map<String, dynamic> _lifestyleChanges() {
+    final changes = <String, dynamic>{};
+    if (_lifestyleRoutine != _savedLifestyleRoutine) {
+      changes['dailyRoutine'] = _lifestyleRoutine;
+    }
+    for (final field in _lifestyleCollectionFields) {
+      final current = _lifestyle[field] ?? const <String>[];
+      final saved = _savedLifestyle[field] ?? const <String>[];
+      if (!listEquals(current, saved)) {
+        changes[field] = List<String>.from(current);
+      }
+    }
+    final note = _lifestyleNoteController.text.trim();
+    if (note != _savedLifestyleNote) {
+      changes['lifestyleNote'] = note.isEmpty ? null : note;
+    }
+    return changes;
+  }
+
+  void _toggleLifestyle(String field, String value) {
+    if (_syncing) return;
+    setState(() {
+      final selected = _lifestyle.putIfAbsent(field, () => <String>[]);
+      if (selected.contains(value)) {
+        selected.remove(value);
+      } else {
+        selected.add(value);
+      }
+    });
+  }
+
+  void _clearLifestyleGroup(String field) {
+    if (_syncing) return;
+    setState(() => _lifestyle[field] = <String>[]);
+  }
 
   void _toggleStylePreference(String field, String value) {
     if (_syncing) return;
@@ -359,6 +454,9 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
         for (final entry in _savedStylePreferences.entries)
           entry.key: List<String>.from(entry.value),
       };
+      _lifestyle = _cloneLifestyle();
+      _lifestyleRoutine = _savedLifestyleRoutine;
+      _lifestyleNoteController.text = _savedLifestyleNote;
       _versionConflict = false;
       _isError = false;
       _statusMessage = null;
@@ -393,7 +491,12 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     }
     final changes = _detailChanges();
     final stylePreferenceChanges = _stylePreferenceChanges();
-    if (changes.isEmpty && stylePreferenceChanges.isEmpty) return;
+    final lifestyleChanges = _lifestyleChanges();
+    if (changes.isEmpty &&
+        stylePreferenceChanges.isEmpty &&
+        lifestyleChanges.isEmpty) {
+      return;
+    }
     _detailsRevision++;
     final stylePatch = <String, dynamic>{};
     final preferencePatch = <String, dynamic>{};
@@ -452,6 +555,35 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
           } else {
             latest = result.profile;
             _savedStylePreferences = _cloneStylePreferences();
+          }
+        }
+      }
+      if (!failed && lifestyleChanges.isNotEmpty) {
+        final cached = _userProfileRepo.cachedProfile;
+        final lifestyleRepo = _userProfileRepo is LifestyleRepository
+            ? _userProfileRepo as LifestyleRepository
+            : null;
+        if (guest ||
+            cached == null ||
+            !cached.hasServerVersion ||
+            lifestyleRepo == null) {
+          failed = true;
+        } else {
+          final result = await lifestyleRepo.updateLifestyle(
+            expectedVersion: cached.version,
+            lifestyle: lifestyleChanges,
+          );
+          if (!mounted || authVersion != AuthSession.authVersion.value) return;
+          if (result.status == 409) {
+            failed = true;
+            versionConflict = true;
+          } else if (result.profile == null) {
+            failed = true;
+          } else {
+            latest = result.profile;
+            _savedLifestyle = _cloneLifestyle();
+            _savedLifestyleRoutine = _lifestyleRoutine;
+            _savedLifestyleNote = _lifestyleNoteController.text.trim();
           }
         }
       }
@@ -519,10 +651,11 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     required String? value,
     required Map<String, String?> options,
     required ValueChanged<String?> onChanged,
+    String keyPrefix = 'profileDetail',
   }) {
     final items = _optionsWithCurrent(options, value);
     return DropdownButtonFormField<String?>(
-      key: ValueKey('profileDetail_${label.replaceAll(' ', '')}'),
+      key: ValueKey('${keyPrefix}_${label.replaceAll(' ', '')}'),
       initialValue: value,
       isExpanded: true,
       items: [
@@ -590,6 +723,71 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                 onSelected: _syncing
                     ? null
                     : (_) => _toggleStylePreference(field, entry.key),
+              ),
+          ],
+        ),
+        if (selected.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              'None selected',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: FansivibeColors.textSecondary,
+              ),
+            ),
+          ),
+        const SizedBox(height: 12),
+      ],
+    );
+  }
+
+  Widget _lifestyleChipGroup(String field) {
+    final theme = Theme.of(context);
+    final options = _lifestyleOptions[field] ?? const <String, String>{};
+    final selected = _lifestyle[field] ?? const <String>[];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                _lifestyleLabels[field]!,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: FansivibeColors.textPrimary,
+                ),
+              ),
+            ),
+            if (selected.isNotEmpty)
+              TextButton(
+                key: ValueKey('lifestyleClear_$field'),
+                onPressed: _syncing
+                    ? null
+                    : () => _clearLifestyleGroup(field),
+                child: const Text('Clear'),
+              ),
+          ],
+        ),
+        Text(
+          _lifestyleHints[field]!,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: FansivibeColors.textSecondary,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final entry in options.entries)
+              FilterChip(
+                key: ValueKey('lifestyle_${field}_${entry.key}'),
+                label: Text(entry.value),
+                selected: selected.contains(entry.key),
+                onSelected: _syncing
+                    ? null
+                    : (_) => _toggleLifestyle(field, entry.key),
               ),
           ],
         ),
@@ -964,6 +1162,83 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                                 ),
                               ),
                             ),
+                        ],
+                        if (_lifestyleOptions.isNotEmpty &&
+                            _userProfileRepo is LifestyleRepository) ...[
+                          const SizedBox(height: 24),
+                          Text(
+                            'Lifestyle & everyday requirements',
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: FansivibeColors.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Optional practical details your stylist can use. They describe your usual circumstances, not a specific day.',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: FansivibeColors.textSecondary,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          FansivibeCard(
+                            child: Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  _detailDropdown(
+                                    keyPrefix: 'lifestyle',
+                                    label: 'Daily routine',
+                                    value: _lifestyleRoutine,
+                                    options: {
+                                      'Not set': null,
+                                      for (final entry
+                                          in (_lifestyleOptions['dailyRoutine'] ??
+                                                  const <String, String>{})
+                                              .entries)
+                                        entry.value: entry.key,
+                                    },
+                                    onChanged: (value) => setState(
+                                      () => _lifestyleRoutine = value,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 16),
+                                  for (
+                                    int i = 0;
+                                    i < _lifestyleCollectionFields.length;
+                                    i++
+                                  ) ...[
+                                    _lifestyleChipGroup(
+                                      _lifestyleCollectionFields[i],
+                                    ),
+                                    if (i < _lifestyleCollectionFields.length - 1)
+                                      Divider(
+                                        height: 1,
+                                        color: FansivibeColors.accentGold
+                                            .withValues(alpha: 0.1),
+                                      ),
+                                  ],
+                                  TextFormField(
+                                    key: const ValueKey('lifestyleNote'),
+                                    controller: _lifestyleNoteController,
+                                    readOnly: _syncing,
+                                    maxLines: 2,
+                                    validator: (value) =>
+                                        (value?.trim().runes.length ?? 0) > 500
+                                        ? 'Enter up to 500 characters.'
+                                        : null,
+                                    decoration: const InputDecoration(
+                                      labelText: 'Lifestyle note (optional)',
+                                      hintText:
+                                          'Anything else your stylist should know?',
+                                      border: OutlineInputBorder(),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
                         ],
                         const SizedBox(height: 24),
                         Text(

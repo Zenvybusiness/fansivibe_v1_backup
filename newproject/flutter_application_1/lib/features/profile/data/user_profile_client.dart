@@ -171,6 +171,14 @@ class UserProfileClient {
     'stylePreferences': preferences,
   });
 
+  Future<({int status, UserProfile? profile})> updateLifestyle({
+    required int expectedVersion,
+    required Map<String, dynamic> lifestyle,
+  }) => _patchProfile({
+    'expectedVersion': expectedVersion,
+    'lifestyle': lifestyle,
+  });
+
   Future<({int status, UserProfile? profile})> _patchProfile(
     Map<String, dynamic> body, {
     bool requireGoals = false,

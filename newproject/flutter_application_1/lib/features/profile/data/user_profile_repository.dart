@@ -85,12 +85,21 @@ abstract interface class StructuredGoalRepository {
   });
 }
 
+/// Versioned lifestyle writes with an authoritative profile read.
+abstract interface class LifestyleRepository {
+  Future<({int status, UserProfile? profile})> updateLifestyle({
+    required int expectedVersion,
+    required Map<String, dynamic> lifestyle,
+  });
+}
+
 /// Backend-authoritative implementation of [UserProfileRepository].
 class UserProfileRepositoryImpl
     implements
         UserProfileRepository,
         StructuredGoalRepository,
-        StylePreferenceRepository {
+        StylePreferenceRepository,
+        LifestyleRepository {
   UserProfileRepositoryImpl({UserProfileClient? client})
     : _client = client ?? UserProfileClient();
 
@@ -387,6 +396,35 @@ class UserProfileRepositoryImpl
     final response = await _client.updateStylePreferences(
       expectedVersion: expectedVersion,
       preferences: preferences,
+    );
+    final updated = response.profile;
+    if (updated == null || authVersion != AuthSession.authVersion.value) {
+      return (status: response.status, profile: null);
+    }
+    final minimumVersion = _cachedProfile?.version ?? expectedVersion;
+    if (!updated.hasServerVersion ||
+        updated.version < minimumVersion ||
+        updated.version < expectedVersion) {
+      return (status: 409, profile: null);
+    }
+    return (
+      status: response.status,
+      profile: _acceptUpdate(updated, authVersion),
+    );
+  }
+
+  @override
+  Future<({int status, UserProfile? profile})> updateLifestyle({
+    required int expectedVersion,
+    required Map<String, dynamic> lifestyle,
+  }) async {
+    if (!AuthSession.isAuthenticated || isGuestUser || lifestyle.isEmpty) {
+      return (status: 0, profile: null);
+    }
+    final authVersion = AuthSession.authVersion.value;
+    final response = await _client.updateLifestyle(
+      expectedVersion: expectedVersion,
+      lifestyle: lifestyle,
     );
     final updated = response.profile;
     if (updated == null || authVersion != AuthSession.authVersion.value) {

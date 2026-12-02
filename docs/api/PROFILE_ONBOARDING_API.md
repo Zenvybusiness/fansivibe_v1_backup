@@ -1,5 +1,35 @@
 # Fansivibe — API Contract: Profile, Preferences & Onboarding
 
+## E6A — Structured lifestyle and everyday requirements
+
+Owner `ProfileView` exposes optional `preferences.lifestyle` (projected from `UserState.preferences.lifestyle`, omitted when unset) and top-level `lifestyleOptions`, a map from each choice field to `{canonicalId: humanLabel}`. These are owner-authored everyday descriptors and do not replace or translate into the FFO, occasion, fit or material taxonomies.
+
+Fields under `preferences.lifestyle`:
+
+- `dailyRoutine` (single canonical ID): `mostly_seated`, `mostly_standing`, `mixed`, `physically_active`, `variable`, `other`
+- `workEnvironment` (canonical ID list): `office`, `remote`, `outdoor`, `customer_facing`, `industrial`, `education`, `variable`, `other`
+- `regularActivities` (canonical ID list): `commuting`, `walking`, `exercise`, `outdoor_activities`, `social_events`, `travel`, `other`
+- `comfortRequirements` (canonical ID list): `freedom_of_movement`, `breathable_clothing`, `lightweight_clothing`, `warmth`, `soft_fabrics`, `non_restrictive_fit`, `other`
+- `dressRequirements` (canonical ID list): `casual`, `smart_casual`, `business_casual`, `business_formal`, `uniform_required`, `protective_clothing_required`, `modest_coverage`, `other`
+- `lifestyleNote` (optional trimmed string, max 500 characters; blank or `null` clears)
+
+`PATCH /v1/users/me` accepts one sparse `lifestyle` object with required `expectedVersion`:
+
+```json
+{
+  "expectedVersion": 4,
+  "lifestyle": {
+    "dailyRoutine": "mixed",
+    "workEnvironment": ["office", "remote"],
+    "lifestyleNote": "Long days on my feet"
+  }
+}
+```
+
+Omitted fields keep their stored values. `null` clears a field: `dailyRoutine` and `lifestyleNote` remove their key when cleared, while collection fields store `[]` so an explicit clear stays distinguishable from an unset field. Collection values are trimmed, lower-cased (spaces/hyphens normalized to underscores), deduplicated and sorted. Unknown fields, wrong types, oversized notes (> 500 chars) and unsupported identifiers return `422` atomically without writing. Stale `expectedVersion` returns `409` with the existing stale-profile conflict. Identical normalized updates preserve `version` and row timestamp.
+
+The write is owner-scoped and atomic with the existing guarded `UserState` write, preserving style profile, `stylePreferences`, occasions, maintenance, budget, goals, fits, settings and appearance evidence. No migration, parallel table, inference, attribute-history activation or consumer scoring is introduced in E6A.
+
 ## E5A — Explicit style preferences
 
 Owner ProfileView exposes the optional object `preferences.stylePreferences` with six collections: `preferredAesthetics`, `dislikedAesthetics`, `preferredColors`, `dislikedColors`, `preferredMaterials` and `excludedMaterials`. Absent groups are omitted; an explicit clear is stored as an empty list. Preferred, disliked and excluded are distinct: an empty list means "nothing selected", never "dislike everything". Values are canonical identifiers, never free text. Colors and materials reuse the existing FFO `color` and `material` schemas; aesthetics reuse published aesthetic terms and the shared vibe identifiers already used by recommendation scoring.
