@@ -11,16 +11,14 @@ import 'package:fansivibe/shared/auth/auth_session.dart';
 
 /// Response payload from an analysis run query.
 class OutfitAnalysisRunResult {
-  const OutfitAnalysisRunResult({
-    required this.statusCode,
-    this.data,
-  });
+  const OutfitAnalysisRunResult({required this.statusCode, this.data});
 
   final int statusCode;
   final Map<String, dynamic>? data;
 
   bool get isCompleted => data?['status'] == 'completed';
   bool get isFailed => data?['status'] == 'failed';
+
   /// Human-readable failure detail, or null.
   ///
   /// Map-safe: backend `failed` runs carry a structured error
@@ -118,27 +116,17 @@ class OutfitScanClient {
       return null;
     }
     final effectiveKey =
-        idempotencyKey ?? (_activeIdempotencyKey ??= newOutfitScanIdempotencyKey());
+        idempotencyKey ??
+        (_activeIdempotencyKey ??= newOutfitScanIdempotencyKey());
     try {
-      final uri = _endpoint('/v1/analysis/outfit');
-      final request = http.MultipartRequest('POST', uri)
-        ..headers['Authorization'] = 'Bearer $devToken'
-        ..headers['Idempotency-Key'] = effectiveKey;
-
-      final contentType = _contentTypeForFilename(filename);
-
-      request.files.add(
-        http.MultipartFile.fromBytes(
-          'image',
-          bytes,
-          filename: filename,
-          contentType: MediaType.parse(contentType),
-        ),
+      final response = await _sendImage(
+        path: '/v1/analysis/outfit',
+        token: devToken,
+        key: effectiveKey,
+        bytes: bytes,
+        filename: filename,
+        timeout: _timeout,
       );
-
-      final streamed = await _client.send(request).timeout(_timeout);
-      final response =
-          await http.Response.fromStream(streamed).timeout(_timeout);
 
       AuthSession.noteStatus(response.statusCode);
       if (response.statusCode == 202) {
@@ -155,26 +143,80 @@ class OutfitScanClient {
     return null;
   }
 
+  Future<String?> submitBodyAppearanceBytes(
+    Uint8List bytes, {
+    required String filename,
+    required String idempotencyKey,
+  }) async {
+    final token = AuthSession.token;
+    final account = AuthSession.authVersion.value;
+    if (token == null || token.isEmpty || bytes.isEmpty) return null;
+    try {
+      final response = await _sendImage(
+        path: '/v1/analysis/body-appearance',
+        token: token,
+        key: idempotencyKey,
+        bytes: bytes,
+        filename: filename,
+        timeout: const Duration(seconds: 75),
+      );
+      if (account != AuthSession.authVersion.value ||
+          token != AuthSession.token) {
+        return null;
+      }
+      AuthSession.noteStatus(response.statusCode);
+      if (response.statusCode == 202) {
+        final result = jsonDecode(response.body);
+        if (result is Map<String, dynamic>) return result['run_id'] as String?;
+      }
+    } catch (_) {
+      // The caller can retry the same upload key after transport failure.
+    }
+    return null;
+  }
+
+  Future<http.Response> _sendImage({
+    required String path,
+    required String token,
+    required String key,
+    required Uint8List bytes,
+    required String filename,
+    required Duration timeout,
+  }) async {
+    final request = http.MultipartRequest('POST', _endpoint(path))
+      ..headers['Authorization'] = 'Bearer $token'
+      ..headers['Idempotency-Key'] = key
+      ..files.add(
+        http.MultipartFile.fromBytes(
+          'image',
+          bytes,
+          filename: filename,
+          contentType: MediaType.parse(_contentTypeForFilename(filename)),
+        ),
+      );
+    final streamed = await _client.send(request).timeout(timeout);
+    return http.Response.fromStream(streamed).timeout(timeout);
+  }
+
   /// Polls the analysis run status (`GET /v1/analysis/runs/{run_id}`).
   ///
   /// Returns an [OutfitAnalysisRunResult] with the status code and decoded data.
   Future<OutfitAnalysisRunResult> getAnalysisRun(String runId) async {
+    final account = AuthSession.authVersion.value;
+    final token = devToken;
     try {
       final uri = _endpoint('/v1/analysis/runs/$runId');
       final response = await _client
-          .get(
-            uri,
-            headers: {'Authorization': 'Bearer $devToken'},
-          )
+          .get(uri, headers: {'Authorization': 'Bearer $token'})
           .timeout(_timeout);
 
+      if (account != AuthSession.authVersion.value) {
+        return const OutfitAnalysisRunResult(statusCode: 0);
+      }
       AuthSession.noteStatus(response.statusCode);
       if (response.statusCode == 200) {
         final decoded = jsonDecode(response.body) as Map<String, dynamic>?;
-        return OutfitAnalysisRunResult(
-          statusCode: 200,
-          data: decoded,
-        );
+        return OutfitAnalysisRunResult(statusCode: 200, data: decoded);
       }
       return OutfitAnalysisRunResult(statusCode: response.statusCode);
     } catch (error) {
@@ -225,8 +267,9 @@ class OutfitScanClient {
       );
 
       final streamed = await _client.send(request).timeout(_timeout);
-      final response =
-          await http.Response.fromStream(streamed).timeout(_timeout);
+      final response = await http.Response.fromStream(
+        streamed,
+      ).timeout(_timeout);
 
       AuthSession.noteStatus(response.statusCode);
       if (response.statusCode == 200) {
@@ -236,10 +279,7 @@ class OutfitScanClient {
       debugPrint(
         'Outfit ephemeral responded ${response.statusCode}: ${response.body}',
       );
-      return (
-        snapshot: null,
-        failureReason: _ephemeralFailureReason(response),
-      );
+      return (snapshot: null, failureReason: _ephemeralFailureReason(response));
     } catch (error) {
       debugPrint('Outfit ephemeral unreachable: $error');
       return (snapshot: null, failureReason: 'unreachable');

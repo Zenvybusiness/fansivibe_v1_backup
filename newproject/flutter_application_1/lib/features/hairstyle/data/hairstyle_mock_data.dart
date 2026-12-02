@@ -119,6 +119,8 @@ class HairstyleAnalysisResult {
     required this.alternatives,
     this.confidence,
     this.needsMoreData = false,
+    this.reviewRunId,
+    this.hairBeardObservations,
   });
 
   final String faceShape;
@@ -132,8 +134,13 @@ class HairstyleAnalysisResult {
 
   /// True when input profile attributes are sparse/unmeasured.
   final bool needsMoreData;
+  final String? reviewRunId;
+  final Object? hairBeardObservations;
 
-  factory HairstyleAnalysisResult.fromRunResult(Map<String, dynamic> result) {
+  factory HairstyleAnalysisResult.fromRunResult(
+    Map<String, dynamic> result, {
+    String? reviewRunId,
+  }) {
     final appearance =
         result['appearance'] as Map<String, dynamic>? ?? const {};
     final recommendations =
@@ -156,6 +163,8 @@ class HairstyleAnalysisResult {
           .toList(),
       confidence: confidence,
       needsMoreData: needsMoreData,
+      reviewRunId: reviewRunId,
+      hairBeardObservations: result['hairBeardObservations'],
     );
   }
 

@@ -27,7 +27,7 @@ from typing import Any, Mapping, Optional
 
 from app.domain.facial_profile import FacialAttributeEvidence, SharedFacialProfile
 
-ALGORITHM_VERSION = "facial-interpretation-v1.0.0"
+ALGORITHM_VERSION = "facial-interpretation-v1.0.1"
 DEFAULT_INTERPRETER_SOURCE = "mediapipe-face-landmarker-v1"
 EXPECTED_LANDMARK_COUNT = 478
 
@@ -55,7 +55,8 @@ def _finite_float(val: Any) -> Optional[float]:
 def _normalized_ratio(value: Optional[float], reference: Optional[float]) -> Optional[float]:
     if value is None or reference is None or reference <= 0.0:
         return None
-    return round(value / reference, 4)
+    ratio = value / reference
+    return round(ratio, 4) if math.isfinite(ratio) else None
 
 
 @dataclass(frozen=True)
@@ -122,6 +123,10 @@ class InterpretationConfig:
             validation_source="provisional_image_space_proxy",
         )
     )
+
+
+class InvalidFacialSnapshot(ValueError):
+    """Stored facial measurements cannot be safely reinterpreted."""
 
 
 @dataclass(frozen=True)
@@ -198,10 +203,22 @@ class RawMediaPipeOutput:
     @classmethod
     def from_snapshot(cls, data: Mapping[str, Any]) -> "RawMediaPipeOutput":
         """Reconstruct ``RawMediaPipeOutput`` from a persisted snapshot."""
-        raw_devs = data.get("symmetry_pair_deviations") or ()
-        devs = tuple(
-            float(d) for d in raw_devs if _finite_float(d) is not None
-        )
+        yaw = _finite_float(data.get("yaw_deg"))
+        pitch = _finite_float(data.get("pitch_deg"))
+        roll = _finite_float(data.get("roll_deg"))
+        orthogonality_error = _finite_float(data.get("orthogonality_error"))
+        if (
+            yaw is None or pitch is None or roll is None
+            or orthogonality_error is None or orthogonality_error < 0
+        ):
+            raise InvalidFacialSnapshot("Snapshot is missing valid pose measurements")
+        raw_devs = data.get("symmetry_pair_deviations")
+        devs = ()
+        if isinstance(raw_devs, (list, tuple)) and all(
+            (deviation := _finite_float(value)) is not None and deviation >= 0
+            for value in raw_devs
+        ):
+            devs = tuple(float(value) for value in raw_devs)
         return cls(
             landmark_count=int(data.get("landmark_count", 0)),
             expected_landmark_count=int(
@@ -218,13 +235,16 @@ class RawMediaPipeOutput:
             middle_third_px=float(data.get("middle_third_px", 0.0)),
             lower_third_px=float(data.get("lower_third_px", 0.0)),
             symmetry_pair_deviations=devs,
-            yaw_deg=float(data.get("yaw_deg", 0.0)),
-            pitch_deg=float(data.get("pitch_deg", 0.0)),
-            roll_deg=float(data.get("roll_deg", 0.0)),
-            orthogonality_error=float(data.get("orthogonality_error", 0.0)),
+            yaw_deg=yaw,
+            pitch_deg=pitch,
+            roll_deg=roll,
+            orthogonality_error=orthogonality_error,
             determinant=float(data.get("determinant", 1.0)),
-            yaw_sign_calibrated=bool(data.get("yaw_sign_calibrated", True)),
-            yaw_left_is_negative=bool(data.get("yaw_left_is_negative", True)),
+            yaw_sign_calibrated=(
+                data.get("yaw_sign_calibrated") is True
+                and isinstance(data.get("yaw_left_is_negative"), bool)
+            ),
+            yaw_left_is_negative=data.get("yaw_left_is_negative") is True,
             coordinate_convention=str(
                 data.get("coordinate_convention", "mediapipe_image_right_handed_v1")
             ),
@@ -458,7 +478,7 @@ class FacialInterpretationEngine:
     ) -> FacialInterpretationResult:
         """Interpret raw MediaPipe measurements into a ``SharedFacialProfile``."""
         ts = reprocess_timestamp or raw.analysis_timestamp or _now_iso()
-        cap_ts = raw.capture_timestamp or ts
+        cap_ts = raw.capture_timestamp
         snapshot = raw.to_snapshot()
 
         pose = self.evaluate_pose(raw)
@@ -471,20 +491,18 @@ class FacialInterpretationEngine:
         jw = _finite_positive(raw.jaw_width_px)
         ufw = _finite_positive(raw.upper_face_width_px)
 
-        thirds_total = (
-            (raw.upper_third_px or 0.0)
-            + (raw.middle_third_px or 0.0)
-            + (raw.lower_third_px or 0.0)
-        )
-        thirds_val = (
-            {
-                "upper": round(raw.upper_third_px / thirds_total, 4),
-                "middle": round(raw.middle_third_px / thirds_total, 4),
-                "lower": round(raw.lower_third_px / thirds_total, 4),
-            }
-            if thirds_total > 0
-            else None
-        )
+        upper = _finite_positive(raw.upper_third_px)
+        middle = _finite_positive(raw.middle_third_px)
+        lower = _finite_positive(raw.lower_third_px)
+        thirds_val = None
+        if upper is not None and middle is not None and lower is not None:
+            thirds_total = upper + middle + lower
+            if math.isfinite(thirds_total):
+                thirds_val = {
+                    "upper": round(upper / thirds_total, 4),
+                    "middle": round(middle / thirds_total, 4),
+                    "lower": round(lower / thirds_total, 4),
+                }
 
         wh_ratio = _normalized_ratio(fw, fh)
         jaw_to_face = _normalized_ratio(jw, fw)
@@ -493,6 +511,7 @@ class FacialInterpretationEngine:
         cheek_to_face = _normalized_ratio(cw, fw)
         cheek_norm_h = _normalized_ratio(cw, fh)
         upper_norm_h = _normalized_ratio(ufw, fh)
+        upper_to_face = _normalized_ratio(ufw, fw)
 
         frontal_usable = (
             pose.suitability == "frontal_suitable" and image_quality != "too_low"
@@ -558,7 +577,7 @@ class FacialInterpretationEngine:
                 value={
                     "classification": prop_label,
                     "thirds": thirds_val,
-                    "upper_to_face_width_ratio": upper_norm_h,
+                    "upper_to_face_width_ratio": upper_to_face,
                     "jaw_to_cheek_ratio": jaw_to_cheek,
                 },
                 status="estimated",
@@ -582,7 +601,7 @@ class FacialInterpretationEngine:
                 raw_measurements={
                     "thirds": thirds_val,
                     "width_to_height_ratio": wh_ratio,
-                    "upper_to_face_width_ratio": upper_norm_h,
+                    "upper_to_face_width_ratio": upper_to_face,
                     "jaw_to_cheek_ratio": jaw_to_cheek,
                 },
                 experimental=True,
@@ -839,7 +858,7 @@ class FacialInterpretationEngine:
         lm_conf = (
             round(max(0.50, min(0.90, 0.85 - raw.orthogonality_error * 3.0)), 3)
             if image_quality != "too_low"
-            else 0.35
+            else None
         )
         landmarks_ev = FacialAttributeEvidence(
             value={
@@ -858,7 +877,7 @@ class FacialInterpretationEngine:
                 "transformation_matrix_valid": raw.orthogonality_error
                 <= self._cfg.max_orthogonality_error,
             },
-            status="estimated",
+            status="estimated" if lm_conf is not None else "insufficient_evidence",
             source=raw.adapter_id,
             source_run_id=raw.source_run_id,
             capture_timestamp=cap_ts,

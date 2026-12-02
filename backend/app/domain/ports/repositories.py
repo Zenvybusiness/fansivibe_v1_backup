@@ -509,8 +509,27 @@ class AttributeHistoryRepository(Protocol):
         self, *, user_id: UUID, attribute_key: str, limit: int = 100
     ) -> list[AttributeHistoryRecord]: ...
 
+    def list_for_owner(
+        self,
+        *,
+        user_id: UUID,
+        attribute_key: str | None = None,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> list[AttributeHistoryRecord]:
+        """Owner-scoped, newest-first, bounded read across all attributes."""
+        ...
+
 
 class UserStateRepository(Protocol):
+    def update_profile(
+        self, *, user_id: UUID, style_profile: Optional[dict] = None,
+        preferences: Optional[dict] = None, settings: Optional[dict] = None,
+        current_appearance: Optional[dict] = None, expected_version: int | None = None,
+        accepted_evidence: Optional[dict] = None,
+        review_confirmed_beard_clear: bool | None = None,
+    ) -> bool: ...
+
     def apply_attribute_action(
         self,
         *,

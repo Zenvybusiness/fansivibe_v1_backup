@@ -1,5 +1,180 @@
 # REAL Appearance Scan Data Contract
 
+## E3C — Owner review of skin and body observations
+
+E3B/E3B.1 extraction remains run-scoped. Authenticated Preferences → Skin and body details → Analyze body appearance offers an optional review of the three available estimates. Each observation can be accepted unchanged, left unaccepted, or corrected with the existing canonical selectors. Nothing is written until the owner saves a selection.
+
+`PATCH /v1/users/me` takes a standalone `skinBodyReview {runId, selections}` with the required `expectedVersion`, submitted separately from other preference fields. `selections` holds one to three of `skinTone`, `bodyType` and `bodyShape`. Omit an unselected observation. Null accepts the stored estimate; a different canonical value corrects it manually. Eligibility reuses the E2C owner-scoped policy: completed `outfit` or `hairstyle` run, a `skinBodyObservations` mapping present, `analysisKind` absent or `bodyAppearance`, per-field `source_run_id` match, `ollama-vision-v1` source, `skin-body-vision-v1` contract, `estimated` status, a non-empty model version, a well-formed analysis timestamp and a twenty-four hour window measured from capture time when present, otherwise analysis time. Missing and other-owner runs return 404, unsupported/absent/malformed selections return 422, and stale profiles or expired observations return 409.
+
+The version check, active evidence update and write share the existing locked UserState update with `review_confirmed_beard_clear=False`, so the six-scalar attestation and attribute history registry are not expanded. An accepted unchanged value keeps the original image provenance with a separate `accepted_at` and unknown confidence. A correction replaces active evidence with user provenance and no `accepted_at`. Unselected observations, explicit clears, measurements, ratios, clothing sizes, preferred fit, goals and `facial_profile` remain untouched. `skinTone` acceptance is contract-ready but never enabled by an invented reference: the canonical `w00`–`w05`/`c00`–`c05` codes are only offered when a run actually produced one, and `FANSIVIBE_VISION_SKIN_REFERENCE` still defaults to abstention. Guest snapshots have no acceptance path. Recommendation use and extraction scope retain the E3B boundaries.
+
+`currentAppearanceOptions` now also exposes `skinTone` and `bodyType` from the E3C review registry, alongside the existing six scalars. Analysis history labels body runs as "Body appearance" in the list row, semantics label, icon and detail header; `analysisKind` lives in `result`, which the PR-5 summary projection omits, so the already-projected `engine_version == body-appearance-v1` marker is the compatible list discriminator.
+
+### E3C external acceptance
+
+Use the EXT-13 revision-pinned `0041` harness with history disabled and `python -m alembic current` recorded before and after. From `backend`, run the deterministic preflight `python -m pytest -q -p no:cacheprovider tests/test_skin_body_review.py tests/test_current_hair_beard.py tests/test_vision_appearance_adapter.py` with the test DB unset. Seed two owners, a fresh completed deterministic owner body-appearance run carrying `skinBodyObservations`, accepted measurements, clothing sizes, fit, a goal and a saved look.
+
+```powershell
+$profileUrl = "$fansivibeBase/v1/users/me"
+$profile = Invoke-RestMethod -Uri $profileUrl -Headers $ownerHeaders
+$review = @{
+    expectedVersion = $profile.version
+    skinBodyReview = @{
+        runId = $runId
+        selections = @{bodyType = $null; bodyShape = 'hourglass'}
+    }
+}
+$accepted = Invoke-RestMethod -Method Patch -Uri $profileUrl -Headers $ownerHeaders -ContentType 'application/json' -Body ($review | ConvertTo-Json -Depth 5)
+$reloaded = Invoke-RestMethod -Uri $profileUrl -Headers $ownerHeaders
+```
+
+Expect 200, durable accepted values with source-run evidence on `bodyType`, user provenance on corrected `bodyShape`, and unchanged measurements, sizes, fit and `facial_profile`. Repeat the PATCH with the old version for 409 and with owner B's authentication for 404. Send an unsupported field, an absent observation, an unrelated `analysisKind` and an extra `confirmBeardClear`-style key for 422. Replay with an expired fixture for 409. Restart and verify the active fields, evidence and raw run observation independently. EXT-06/08 repeat partial acceptance, correction, cancel, failed-save reload, stale-version reload and account switching in the Flutter body workflow. Verify guest Hairstyle and Initial Save retain their existing behaviour. No live provider is needed.
+
+## E3B.1 — Optional full-body capture
+
+Authenticated Preferences → Edit skin and body details → Analyze body appearance opens optional gallery selection, local preview, replacement and submission. Guidance asks for a clearly framed full body, adequate lighting, neutral standing pose where practical, level perspective and ordinary clothing with a visible silhouette. No exposed skin or readable face is required.
+
+`POST /v1/analysis/body-appearance` validates JPEG, PNG or WebP using the existing bounded format/dimension checks and normalization. The server selects the dedicated body-only prompt on the existing Ollama adapter. One normalized image call evaluates the existing independent `bodyType` and `bodyShape` codes. It abstains without a single unambiguous subject, usable lighting and sufficient field-specific framing, visibility, silhouette, pose and perspective. These suitability declarations come from the provider. Decode checks establish image integrity and bounds. Live evaluation must establish actual capture suitability and classification quality.
+
+The owner run uses existing `analysis_runs` persistence with seeded `outfit` run type, engine `body-appearance-v1`, and result `analysisKind: bodyAppearance`. The separate marker avoids a new run-type migration and distinguishes it from the outfit recommendation workflow. No raw photo is persisted. Existing media metadata and retention boundaries apply. The workflow has no UserState, learning or ranking write. Closing the dialog stops local handling. An already submitted run can finish under the same owner. No guest submit or transfer is added.
+
+### Skin-tone reference decision
+
+The existing approved artifacts define the twelve code labels and manual selectors. They supply no approved visual reference for classification. The adapter accepts an owner-approved JSON map from canonical codes to reviewed visual reference descriptions in `FANSIVIBE_VISION_SKIN_REFERENCE`. Keep the setting empty until the owner approves reference sources and rights, code-to-reference correspondence, allowed lighting and color controls, and acceptance criteria. Assign each approved reference set an identifier and revision, record it with the model, prompt/contract version and fixture manifest, and carry it in observation provenance before a production release. Re-evaluate after any reference, model or capture-protocol change. Use consented diverse examples and matched unsuitable controls to measure code agreement, abstention and repeatability. This path does not establish independent undertone. The dedicated body workflow excludes skin tone even when a reference is configured.
+
+### E3B.1 external acceptance
+
+Use revision 0041 with `FANSIVIBE_ATTRIBUTE_HISTORY_ENABLED=false` and record `python -m alembic current` before and after. From `backend` first run `python -m pytest -q -p no:cacheprovider tests/test_vision_appearance_adapter.py tests/test_ephemeral_analysis.py tests/test_current_hair_beard.py tests/test_hairstyle_image_router.py` with the test DB unset. EXT-07 then uses the existing authorized local `qwen3-vl:4b-instruct` configuration and consented fixtures. No skin reference is needed.
+
+```powershell
+# Set $fansivibeBase, $ownerToken, $secondOwnerToken, $fixture and a unique $attemptKey.
+curl.exe -sS -H "Authorization: Bearer $ownerToken" -H "Idempotency-Key: $attemptKey" -F "image=@$fixture;type=image/jpeg" "$fansivibeBase/v1/analysis/body-appearance"
+# Set $runId to the returned run_id and poll until completed or failed.
+curl.exe -sS -H "Authorization: Bearer $ownerToken" "$fansivibeBase/v1/analysis/runs/$runId"
+curl.exe -sS -H "Authorization: Bearer $secondOwnerToken" "$fansivibeBase/v1/analysis/runs/$runId"
+curl.exe -sS -H "Authorization: Bearer $ownerToken" "$fansivibeBase/v1/users/me"
+```
+
+Test diverse silhouettes and ordinary clothing under good light, then matched examples with loose clothing, poor light, head/feet cropping, face-only framing, multiple people, atypical pose and perspective distortion. Require abstention on unsuitable captures, including face-only and ambiguous subjects. Report field-specific reference agreement, abstention and repeatability over at least three submissions per fixture. Record model build and the fixture protocol. E3B.1 local tests validate routing and evidence with simulated outputs.
+
+For EXT-13, seed manual values and clears, measurements, ratios, sizes, and fit. Submit with a deterministic provider, restart and check persistent owner results, second-owner 404 and unchanged ProfileView. Repeating a key with identical bytes returns the original run. EXT-06/08 exercise browser gallery selection, replacement, cancel, failure/retry, partial/empty results, late response after account switch and return to manual editing. Verify guest initial and Hairstyle paths retain face-only behavior.
+
+## E3B — Skin and body image observations
+
+| Field | Manual authority | Provider integration and reachable workflow |
+|---|---|---|
+| `skinTone` | Existing M1 shade code and explicit lifecycle | Initial Scan and image Hairstyle can request a reference match in their existing appearance call when an approved visual reference is configured. The repository supplies code labels only. With no configured reference, the adapter abstains. The code carries no independent undertone finding. |
+| `bodyType` | Existing M1 category | Requires explicit full-body mode. E3B.1 connects the existing four categories to the dedicated body capture. |
+| `bodyShape` | E3A descriptive silhouette | Requires explicit full-body mode. E3B.1 connects the existing five silhouettes, assessed independently of body type. |
+
+The existing Ollama adapter accepts a server-approved JSON code-to-reference map via `FANSIVIBE_VISION_SKIN_REFERENCE`. A code must be in the canonical registry and in the configured map. This is an integration seam for approved visual reference descriptions. Release requires independent validation of the mapping and lighting protocol. Skin estimates require visible unobstructed skin and usable lighting. Full-body estimates need uncropped, clear silhouette, a neutral pose and undistorted perspective. Clothing, occlusion, pose and perspective can require abstention. Provider declarations remain unverified. The existing face gate still applies. No extra provider request is made per existing image.
+
+The additive `skinBodyObservations` snapshot member uses the E2B evidence projection with model, source-run identifier, `skin-body-vision-v1`, analysis time, limitations and unknown confidence. Current uploads supply no trusted capture timestamp. Authenticated results are owner-run scoped and guest results ephemeral. Estimates stay outside the legacy scalar `appearance` values and their reconciliation. Legacy adapters retain the established scalar behavior. ProfileView, E3A measurements and ratios, preferences, saves and ranking receive no new estimate inputs. Flutter's existing result maps tolerate the additive member. E3C acceptance is recorded in the E3C entry above.
+
+Independent undertone, exact height, measurements, derived proportions, clothing sizes, preferred fit, weight, BMI, ethnicity, medical characteristics, health and attractiveness are excluded from extraction. Complexion, visible skin characteristics, posture and additional anatomy remain unresolved.
+
+### E3B external acceptance
+
+Use the existing EXT-07 configured local provider `qwen3-vl:4b-instruct` and revision 0041, history disabled, for EXT-13 persistence. Record the model build and use the existing Ollama host and timeout settings. From `backend`, run the deterministic preflight `python -m pytest -q -p no:cacheprovider tests/test_vision_appearance_adapter.py tests/test_ephemeral_analysis.py tests/test_current_hair_beard.py tests/test_hairstyle_image_router.py` with the test DB unset. Record the external database revision before and after using `python -m alembic current`. Run the existing live transport smoke `python -m pytest -q tests/test_image_analysis_e2e.py::test_live_ollama_vision_model_verification` separately.
+
+Run the existing E2B authenticated and ephemeral curl commands with consented face JPEGs. With default configuration expect `skinBodyObservations` to be absent. Repeat on the authorized verification backend with `FANSIVIBE_VISION_SKIN_REFERENCE` set to approved JSON reference descriptions and expect only referenced, canonical skin codes where skin and lighting meet the agreed protocol. Require abstention on body fields even when a full-body image is submitted through a face-mode endpoint. For adapter-only full-body verification set `$env:FANSIVIBE_E3B_FIXTURE` to a consented image path and, from `backend` in the external environment, run:
+
+```powershell
+python -c "import os; from pathlib import Path; from uuid import uuid4; from app.ai.vision_appearance_adapter import OllamaVisionAppearanceAdapter; p = OllamaVisionAppearanceAdapter().analyze(media_ref={}, user_id=uuid4(), image_bytes=Path(os.environ['FANSIVIBE_E3B_FIXTURE']).read_bytes(), capture_scope='full_body'); print(p.skin_body_observations.to_wire('external-fixture') if p.skin_body_observations else {})"
+```
+
+Test diverse skin tones and self-described silhouettes with agreed reference labels, clear neutral-light captures and matched samples with filters, makeup, shadows, occlusion, cropping, loose clothing, distorting pose or perspective. Record per-field reference agreement, false emission on unsuitable captures, abstention rates and label repeatability over at least three repetitions per image. Record unknown confidence separately. When using production provider calls, split face-gate failures from field abstentions.
+
+For EXT-13, persist a deterministic E3B estimate in an authenticated run, restart and verify the owner still sees it and a second owner gets 404. Seed accepted tone/type, silhouette, measurements, ratios, clothing sizes and fit, then clear tone while a conflicting image run is in flight. Verify the accepted profile and explicit clear remain unchanged. Guests receive no owner rows. EXT-06/08 repeat current Flutter result hydration, guest Save and editor reads without estimate promotion.
+
+## E3A — Self-reported skin and body information
+
+| Wire field | Authoritative key | Self-report instructions and validation |
+|---|---|---|
+| `skinUndertone` | `skin_undertone` | Choose `warm`, `cool` or `neutral` from descriptive guidance. Independent of the existing skin tone codes. |
+| `bodyShape` | `body_shape` | Choose a descriptive silhouette: `rectangle`, `triangle`, `inverted_triangle`, `hourglass` or `oval`. Independent of body type and measurements. |
+| `heightCm` | `height_cm` | Standing height without shoes. |
+| `shoulderWidthCm` | `shoulder_width_cm` | Measure between the outer shoulder points. |
+| `chestCircumferenceCm` | `chest_circumference_cm` | Measure around the fullest chest area. |
+| `waistCircumferenceCm` | `waist_circumference_cm` | Measure around the natural waist. |
+| `hipCircumferenceCm` | `hip_circumference_cm` | Measure around the fullest hip area. |
+
+The five measurements require a finite positive JSON number in centimetres. Each physical field is optional, independently nullable and stored in owner `UserState.style_profile` with `_provenance_<key>`. Manual evidence has user source, observation time, unknown confidence and no attestation flag. Measurements also record `self_reported_cm`. Identical normalized writes preserve time and version. Null removes active data and evidence. Flutter collection is in Preferences → Edit skin and body details. The same ProfileView returns the accepted values and evidence.
+
+`bodyProportions` computes waist-to-hip circumference, chest-to-waist circumference and shoulder-width-to-height from valid manual inputs. These dimensionless values are read-only projections with input field references and method `manual_cm_ratio_v1`. Clearing either input removes the ratio. Clothing sizes and category fits are separate preference records. They use the existing garment categories and FFO fit vocabulary. The new preferences have no recommendation consumers.
+
+E3B needs a typed, abstaining adapter contract with approved evidence, capture/source metadata and consented quality validation for each eligible field. Undertone needs lighting and color-reference validation. Silhouette classification needs an approved capture protocol and repeatability across pose, framing, clothing and occlusion. Start with run-scoped observations and preserve manual authority, clears and owner isolation. Any promotion requires an explicit policy. Uncalibrated images cannot supply precise height or measurements or seed these ratios. Complexion, visible skin characteristics, posture and additional anatomical contracts remain unresolved. No image extraction was added in E3A.
+
+## E2C — Owner-controlled acceptance
+
+E2B extraction remains run-scoped. The authenticated image Hairstyle and Initial Scan results offer optional review of the nine E2B fields. The editor compares the image estimate against the current accepted profile and exposes canonical corrections. The versioned review PATCH resolves evidence from the owner's fresh completed run and writes only explicitly selected fields into the existing UserState storage.
+
+An accepted estimate retains its image source, run, model and timing with a separate `accepted_at` timestamp and unknown confidence. A different selected value takes manual provenance and replaces active image evidence. The retained run remains the source for the original observation. Explicitly chosen beard absence needs acknowledgement before removing current beard details. Guest snapshots have no acceptance path. See the profile API contract for freshness, validation and external acceptance checks. Recommendation use and extraction scope retain the E2B boundaries.
+
+## E2B — Image hair and beard observations
+
+| Attribute | Manual input | Ollama observation when the feature is clearly visible |
+|---|---|---|
+| `hairType` | Existing M1 | Canonical curl pattern |
+| `hairDensity` | Existing M1 | Apparent density, independently of length |
+| `hairLengthCategory` | E2A | Descriptive visible length |
+| `hairColor` | E2A | Visible color under usable lighting |
+| `hairlineBoundaryShape` | E2A | Visible contour |
+| `beardPresent` | E2A | Strict boolean. False requires a clear, bare beard area |
+| `beardDensity` | E2A | Apparent density |
+| `beardColor` | E2A | Visible color |
+| `beardLengthCategory` | E2A | Descriptive visible length |
+| `hairTexture`, `currentHairstyleId`, `currentBeardStyleId` | E2A | Unsupported. Strand thickness and reliable catalog matching need separate evidence |
+
+The existing Ollama appearance chat requests the observations in the same image call as face shape. `hair_beard` is optional. Each candidate requires the canonical field value and `visibility: "clear"`. Omitted, obscured, cropped, poorly lit, ambiguous, malformed and unsupported fields abstain. A validated false beard presence with validated beard details drops the beard group. Existing face analysis failure handling is preserved. The provider's visibility claim and classifications require external evaluation.
+
+All nine fields share the same lifecycle. Authenticated Initial Scan and image Hairstyle place estimates in `analysis_runs.result.hairBeardObservations`. Their guest endpoints return the same shape ephemerally. The typed projection includes the field value, estimated status, adapter, model, contract version, analysis time, source run identifier, limitations and nullable capture time. The upload contract supplies no trusted capture timestamp. Evidence quality remains unknown and confidence is null. Raw model output and images are excluded. Beard and Grooming currently submit profile or request inputs and perform no image inference.
+
+Accepted values retain the existing UserState lifecycle. The image path writes no hair or beard value into UserState, including on conflict, absence or stale completion. E2C adds separate explicit owner review for eligible runs. Profile hydration and the E2A editor continue to consume accepted values. There is no automatic promotion or recommendation use.
+
+Coverage, growth patterns, exact measurements, image strand thickness and unsupported current-style catalog matching remain gaps. Local transport and pathway coverage is in `test_vision_appearance_adapter.py` and `test_ephemeral_analysis.py`. External quality is pending EXT-07 and durable owner-run persistence is pending EXT-12.
+
+### E2B external acceptance
+
+For EXT-07, use a disposable authorized backend with `FANSIVIBE_VISION_MODEL=qwen3-vl:4b-instruct`, configured local `FANSIVIBE_VISION_HOST`, `FANSIVIBE_VISION_TIMEOUT_S=60.0`, and vision enabled. Record the model build, settings and fixture references. From `backend` run `python -m pytest -q -p no:cacheprovider tests/test_vision_appearance_adapter.py tests/test_ephemeral_analysis.py` for deterministic checks and `python -m pytest -q tests/test_image_analysis_e2e.py::test_live_ollama_vision_model_verification` for the existing live provider smoke. The smoke checks transport and existing face behavior. Evaluate E2B fields by submitting the additional consented fixture set below.
+
+```powershell
+# Set $fansivibeBase, $ownerToken, $secondOwnerToken and $fixture in the external runner.
+curl.exe -sS -F "image=@$fixture;type=image/jpeg" "$fansivibeBase/v1/analysis/hairstyle/ephemeral"
+curl.exe -sS -F "image=@$fixture;type=image/jpeg" "$fansivibeBase/v1/analysis/outfit/ephemeral"
+curl.exe -sS -H "Authorization: Bearer $ownerToken" -F "image=@$fixture;type=image/jpeg" "$fansivibeBase/v1/analysis/hairstyle"
+curl.exe -sS -H "Authorization: Bearer $ownerToken" -F "image=@$fixture;type=image/jpeg" "$fansivibeBase/v1/analysis/outfit"
+# Set $runId to each returned run_id in turn, and poll until terminal.
+curl.exe -sS -H "Authorization: Bearer $ownerToken" "$fansivibeBase/v1/analysis/runs/$runId"
+curl.exe -sS -H "Authorization: Bearer $secondOwnerToken" "$fansivibeBase/v1/analysis/runs/$runId"
+curl.exe -sS -H "Authorization: Bearer $ownerToken" "$fansivibeBase/v1/users/me"
+```
+
+Use consented single-subject photos with reference labels for each visible field, including clear bare face, clear stubble and longer beard, several curl patterns and lengths, color variation, and visible hairline contours. Pair each with a suitable obscured or difficult counterpart such as headwear, out-of-frame hair, low light, partial hairline and covered beard area. Include no-face and multiple-face fixtures for the existing face gates. Compare each emitted canonical value with reference labels, record disagreements and abstentions per field, and repeat each image at least three times to report label and abstention repeatability. Require abstention on unobservable fields, particularly beard presence with an obscured beard area. Retain unknown confidence and report accuracy separately from coverage. Do not infer accuracy from the provider confidence field.
+
+For EXT-12, use revision 0041 with history disabled and verify the revision via `python -m alembic current` before and after. Use the E2A versioned PATCH fixture to seed conflicting manual values, an explicit no-beard report or accepted beard details, and an explicitly cleared field. Delay a deterministic image result until after the clear. Verify both owner image runs persist their separate estimates across restart. The second owner sees 404, the profile retains accepted values and clears, and guest requests produce no owner rows. Verify no evidence is promoted by Save. For EXT-06/08, repeat through the Flutter client and browser, checking that existing analysis results hydrate, accepted editor values survive reload/account switching, and profile-only Beard and Grooming flows remain unchanged.
+
+## E2A — Approved manual current hair and beard
+
+| Profile wire field | Storage key | Accepted self-report |
+|---|---|---|
+| `hairTexture` | `hair_texture` | Strand thickness: `fine`, `medium`, `coarse`. Hair type still describes curl pattern. |
+| `hairLengthCategory` | `hair_length_category` | Descriptive current length: `very_short`, `short`, `medium`, `long`, `very_long`. |
+| `hairColor` | `hair_color` | Visible color: `black`, `dark_brown`, `brown`, `light_brown`, `blonde`, `red`, `gray`, `white`, `multicolor`, `other`. |
+| `hairlineBoundaryShape` | `hairline_boundary_shape` | Visible contour: `straight`, `rounded`, `m_shaped`, `other`. Shared hairline field. |
+| `currentHairstyleId` | `current_hairstyle_id` | Active hairstyle catalog code. Leave unset if no catalog cut describes the current cut. |
+| `beardPresent` | `beard_present` | Boolean. False is explicit absence. Null clears to unknown. |
+| `currentBeardStyleId` | `current_beard_style_id` | Active code in the existing beard look catalog. Separate from the run-local desired style. |
+| `beardDensity` | `beard_density` | Current visible density: `sparse`, `medium`, `dense`. |
+| `beardColor` | `beard_color` | Same visible color vocabulary as `hairColor`. |
+| `beardLengthCategory` | `beard_length_category` | Descriptive current length: `stubble`, `short`, `medium`, `long`. |
+
+All ten fields have optional manual selectors in Preferences → Edit current hair and beard. They use the owner-scoped `UserState.style_profile` JSONB object with per-field `_provenance_<field>` metadata. PATCH omission preserves state. Null removes the value and its evidence. A changed manual entry gets user provenance, submission time, unknown confidence and no explicit confirmation. Identical submissions preserve both time and version. A version-guarded false beard update atomically clears conflicting current beard details and their evidence. Flutter asks before removing set details. The owner API and auth-embedded profile expose accepted values and evidence, with no provider diagnostics or images.
+
+The catalog covers a limited set of recommendation looks. It may omit a user's current cut or beard style. The selector offers an unset option. Saved looks and desired styles remain separate. The ten fields have no current recommendation or image-extraction consumers. Hair and beard coverage, growth patterns and exact centimetre measurements remain pending collection contracts. Visible color carries no natural/dyed classification. Hairline contour carries no health interpretation.
+
+E2B requires an adapter result with optional typed observations, canonical per-field validation, explicit abstention, independent capture and source-run metadata, and evidence-based confidence only where supported. A reconciliation path must protect user values and reviewed clears against stale results and enforce beard consistency without promoting desired styles, guest observations or saved looks. Validate partial and malformed output with deterministic fixtures before running a separate consented live extraction quality check under EXT-07. E2A introduces no extraction writes. Local acceptance uses `tests/test_current_hair_beard.py` and `test/current_appearance_editor_test.dart`. External persistence and client acceptance are tracked in EXT-12, EXT-06 and EXT-08.
+
 **Repository:** fansivibe_v1_backup
 **Stage:** STEP 10 — Data design only
 **Date:** 2026-08-15
@@ -844,3 +1019,103 @@ Now let me create the Implementation Plan document.
 <function=todowrite>
 <parameter=todos>
 [{"content": "Read and understand all source documentation files", "priority": "high", "status": "completed"}, {"content": "Step 1-11: Design Appearance Domain Data, Database, Analysis Run, Media, API, Result, Decision Engine Integration, Versioning, Error, Security, Test Contracts", "priority": "high", "status": "completed"}, {"content": "Create APPEARANCE_SCAN_DATA_CONTRACT.md", "priority": "high", "status": "completed"}, {"content": "Create APPEARANCE_SCAN_API_CONTRACT.md", "priority": "high", "status": "completed"}, {"content": "Create APPEARANCE_SCAN_IMPLEMENTATION_PLAN.md", "priority": "high", "status": "in_progress"}, {"content": "Final review and validation", "priority": "medium", "status": "pending"}]
+## M4A implementation addendum — personal baseline and shared facial subjects
+
+The established account identity stays in the account model. The existing optional `faceShape` is editable through the M2 scalar lifecycle. No separate M4A registry of personal baseline fields was found. The other M1 scalars retain their existing collection and validation paths. Detailed hair, beard, skin and body work belongs to later milestones.
+
+| Subject | Existing producer and interpretation | Current use |
+|---|---|---|
+| `face_shape` | Manual scalar input and Ollama face-shape estimate. Uses the six M1 labels and the `rectangle` alias. MediaPipe geometry alone cannot classify it. | Initial, Hairstyle, Beard and Grooming reuse. Existing recommendation rules use the accepted shape. |
+| `face_proportions` | MediaPipe image-space estimate. Vertical thirds are dimensionless positive fractions. Width and jaw ratios use their named reference widths. | Required for Hairstyle reuse. No recommendation scoring input. |
+| `face_width_length` | MediaPipe face width divided by face height, expressed as a dimensionless ratio with an experimental interpretation. | Required for Hairstyle reuse. No scoring input. |
+| `forehead` | True hairline and forehead height are unavailable from the adapter. The internal upper-face width proxy does not establish a forehead observation. | Insufficient evidence. No scoring input. |
+| `jawline_chin` | Experimental MediaPipe jaw-to-face width and lower-third ratios. | Collected subject. No scoring input. |
+| `cheekbones` | Experimental MediaPipe cheek-region-to-face width ratio. Anatomical cheekbone width is unsupported. | Collected subject. No scoring input. |
+| `facial_landmarks` | MediaPipe capture quality and pose interpretation. Unusable image quality yields insufficient evidence and unknown confidence. | Required for Hairstyle reuse. Public pose suitability is available. Raw landmark and matrix data are internal. |
+| `facial_symmetry` | Experimental image-space midline deviation proxy with stricter pose requirements. | Collected subject. No scoring input. |
+
+`UserState.style_profile.facial_profile` stores independent subject evidence and the internal reprocessing snapshot. Existing owner and version guards, manual face-shape protection, partial merge behavior, and scalar clearing still apply. Capture time takes precedence over interpretation time for freshness when present. Confirmed face shape does not establish geometry. Geometry confidence is evidence-derived and experimental. Missing or malformed confidence stays unknown. The interpreter version `facial-interpretation-v1.0.1` corrects the upper-face width ratio. Wire reads omit that ratio for `v1.0.0` history until reprocessing or a new observation supplies a corrected value.
+
+`GET /v1/users/me`, `GET /v1/users/me/facial-profile`, and facial analysis results expose the interpreted values and their applicable source, timestamps, quality, confidence, limitations, versions and confirmation status. Previously stored run and saved-look responses use the same projection. Internal numerical snapshots, raw measurements and evidence diagnostic strings stay outside these responses. Flutter continues to read the existing subject and assessment structures. Guest analysis produces an ephemeral projection. Reuse and journey completion do not create observations.
+
+## M4B implementation addendum — hair and beard inputs
+
+| Attribute | Collection and validation | Evidence, storage and retrieval | Existing decision use |
+|---|---|---|---|
+| `hairType` / `hair_type` | Optional manual Profile/Preferences entry. M1 permits `straight`, `wavy`, `curly`, and `coily`. | `UserState.style_profile`, ProfileView, and M2 evidence. Existing confirmation, correction, and clear apply. Current scan adapters supply no hair type. | No Hairstyle, Beard, or Grooming engine input. |
+| `hairDensity` / `hair_density` | Optional manual Profile/Preferences entry. M1 permits `sparse`, `medium`, and `dense`. | Same scalar lifecycle and storage as hair type. Current scan adapters supply no density or visible-coverage measurement. | No eligibility, completeness, or ranking input. |
+| `beardStyle` / `beard_style` | Beard journey choice. Whitespace is trimmed and known aliases resolve through the existing grooming catalog. Blank or unknown strings yield no explicit style preference. | A desired style for the request. Guest sends it without authentication or persistence. Authenticated runs and saved looks contain results, with no authoritative beard attribute write. | Existing preferred-look ranking weight for Beard. Explicit Grooming ignores the Beard request inputs. |
+| `beardDensity` / `beard_density` | Beard UI offers `sparse`, `medium`, `dense`. Authenticated API accepts the existing optional string aliases. | Journey context, with no observation confidence or profile persistence. The UI can show the selection on the result. | Contributes to legacy authenticated Beard request eligibility. No engine completeness or ranking effect. |
+| `beardColor` / `beard_color` | Beard UI offers its existing color choices. Authenticated API accepts the existing optional string aliases. | Journey context, with no observation confidence or profile persistence. The UI can show the selection on the result. | Contributes to legacy authenticated Beard request eligibility. No engine completeness or ranking effect. |
+| `faceShape` | Existing M1 scalar or transient manual request. Authenticated analysis retains accepted server precedence. | Existing face evidence in the owner profile. Guest manual face data is ephemeral and attributed to the user, with unknown confidence and no confirmation. | Existing face-shape scoring and journey reuse. |
+
+Hair texture as a separate field, length, color, hairline, growth pattern and current hairstyle have no approved detailed contract or supported extraction. The same applies to durable beard presence, style, density, color, length, coverage and growth pattern. Before implementing them, approve canonical definitions, sources, evidence, ownership and retention, including the distinction between current appearance and a desired look. Missing beard input represents unknown information. Current adapters provide no supported live hair or beard extraction case.
+
+## M4C implementation addendum — skin and body
+
+| Field | Approved collection and validation | Evidence, storage and lifecycle | Consumption and verification |
+|---|---|---|---|
+| `skinTone` / `skin_tone` | Optional manual shade code from `w00`–`w05` or `c00`–`c05`. New scan adapter values are trimmed, lowercased and checked against the same registry. Invalid or missing observations remain empty in the run. | Existing `UserState.style_profile`, field provenance, ProfileView and explicit confirm/correct/clear. No undertone inference. | Profile and Home Style DNA display, AI Stylist context, and appearance completeness. Deterministic local coverage. EXT-13 covers durability and real HTTP. |
+| `bodyType` / `body_type` | Optional manual category: `slim`, `average`, `curvy`, `plus`. New adapter observations use the same registry. The categorical field is independent of body measurements and clothing size. | Same authoritative store, independent evidence and existing update lifecycle. Unknown confidence remains unknown. | Same display, prompt context and completeness use. Neither scalar is a deterministic ranking or filtering signal in the existing Outfit, Discovery, Hairstyle or Grooming rules. EXT-13 is pending. |
+| Wardrobe fit and requested fit | Existing per-item fit observations and separate request/preference fields. | Item metadata or preference context. No body measurement or size conversion. | Existing fit filtering/scoring where supported. |
+
+The production vision prompt requests face shape only. MediaPipe supplies facial geometry. Development hash output and mocked observations test data flow and cannot establish extraction accuracy. The existing stored profile, transient manual journey inputs and saved recommendation snapshots keep their separate meanings. Home projects the scalars into Style DNA. Discovery product matching does not use them. Stylist uses accepted server values when present and retains the existing transient request fallback for missing attributes. Hairstyle and Grooming use skin tone and body type for completeness, not their ranking rules.
+
+Independent undertone, complexion and visible skin characteristics, anatomical body shape, proportions, height, measurements, sizes and posture lack approved personal attribute contracts. Additional collection requires a decision on definitions, units where applicable, sources, validation, evidence, and lifecycle. No medical or sensitive classification is introduced.
+
+## M4D shared appearance integration and proposed expansion
+
+The six optional M1 scalars are the persistent appearance contract. `faceShape`, `skinTone`, `bodyType`, `hairType`, and `hairDensity` describe the current profile. `styleType` is an archetype preference. New image scans normalize face shape, skin tone and body type, including the existing rectangle alias and warm/cool shade codes. Scan adapters cannot supply an archetype. Profile-only reuse, authenticated Save and journey completion create no new appearance evidence. Beard style is a desired, run-local choice. Density and color are transient Beard inputs. Guest results and saved recommendation snapshots are separate from current owner state.
+
+Initial Scan and Hairstyle clients keep scan-result archetypes out of device-local face memory. Archetype editing and hydration continue through the existing preference and profile paths.
+
+The eight facial subjects retain separate evidence in `UserState.style_profile.facial_profile`. Only face shape connects to a canonical scalar. Hairstyle reuse also requires usable, fresh proportions, width-to-length and landmark evidence. Forehead remains insufficient and anatomical cheekbone measurement is unsupported. Existing wire projection exposes interpreted values and evidence metadata while withholding the internal reprocessing snapshot. Historical run and saved-look reads apply the same boundary. M4A–M4C delivered the existing slice with expansion pending. M4D closes local integration of that slice. It does not establish extraction quality or broader attribute coverage.
+
+### Current consumption
+
+| Feature | Actual appearance use |
+|---|---|
+| Profile and Preferences | Display and editing of the scalar profile and applicable evidence. No ranking. |
+| Home | Style DNA projection uses face, skin, body and archetype. Existing Vibe context can affect outfit fit/palette handling. |
+| Discovery For You | `styleType` can match catalog aesthetics. Skin/body and detailed geometry are unused by ranking. |
+| AI Stylist | Scalar appearance is prompt context. The Hairstyle and Grooming tools reuse their existing rules. |
+| Wardrobe and Outfit | Item fit and fit preferences are separate inputs. Skin/body and detailed geometry have no deterministic filtering role. |
+| Hairstyle | Shape affects ranking. Skin/body/archetype contribute to completeness. Core facial geometry gates reuse. Hair type/density do not drive ranking. |
+| Beard and Grooming | Shape affects ranking and reuse. Skin/body/archetype contribute to completeness. Beard desired style uses the existing preferred-look weight. Density/color do not drive ranking. |
+
+### Proposed expansion matrix for owner review
+
+The rows below are proposals. Every expansion or new use requires owner approval. Existing proxy collection is identified where applicable. Image feasibility means what the current adapters support, with untested proposals and calibrated measurement work explicitly identified. Proposed persistence is optional and owner-scoped, with source and timestamp, an unknown state, correction, clear, and deletion. Collect only the minimum useful data. Keep desired outcomes in preference or journey context. Additional evidence and privacy conditions appear by row. Proposed decision uses require separate Decision Engine validation. No scientific thresholds are proposed.
+
+| Proposed field and purpose | Contract, manual source and validation | Image capability and evidence dependency | Proposed lifecycle and use | Privacy and approval dependency |
+|---|---|---|---|---|
+| Additional baseline context for profile reuse | No approved additional field list. Explicit opt-in after field selection and vocabulary review. | No inference proposed. User-supplied provenance. | Optional owner field only if an approved workflow needs it. | POL-10. Avoid duplicating account identity or collecting sensitive classifications. |
+| Face proportions and width-to-length for hairstyle suitability | Existing experimental dimensionless ratios. No manual estimation proposed. | MediaPipe proxies exist. Validate repeatability, pose and resolution effects. | Retain independent subject evidence. Candidate reuse/ranking input after validation. | APP-03/04. Keep raw capture data private. |
+| Forehead and hairline for fringe choices | No true measurement contract. Optional descriptive self-report might be feasible after vocabulary approval. | Hairline is unobserved by current adapter. Needs consented reference data and occlusion handling. | Separate subject evidence. Potential fringe compatibility. | APP-01/04 and POL-11. Avoid diagnostic or hair-loss inference. |
+| Jawline and chin for style compatibility | Existing dimensionless jaw proxy. Manual description requires agreed terms. | MediaPipe proxy exists. Anatomical claims require separate evidence. | Keep estimated proxy and source. Potential style compatibility. | APP-03/04. Minimize retained geometry. |
+| Cheekbone width for style compatibility | Existing cheek-region ratio only. No manual anatomical entry proposed. | Anatomical measurement unsupported. Needs validated references and units if approved. | Preserve proxy evidence. Assess relevance before ranking. | APP-02/03/04. Keep raw geometry private. |
+| Landmark quality and symmetry for capture suitability | Existing pose/quality and approximate symmetry. No manual entry proposed. | MediaPipe proxy exists. Validate reliability and pose sensitivity. | Keep as capture-quality evidence unless a separate relevance decision approves use. | APP-03/04. Avoid exposing raw landmarks or appearance judgments. |
+| Hair texture for styling compatibility | Separate meaning from existing hair type needs approval. Manual category is feasible. | No supported extraction. Require reference labels and uncertainty. | Optional hair field with independent evidence. Potential styling compatibility. | POL-11 and APP-05/07. Avoid sensitive inference. |
+| Hair length for feasible cuts | Manual category or measurement only after reference points and units are approved. | Unsupported. Image estimate is unverified. | Time-varying optional field. Potential cut eligibility. | POL-11 and APP-05/07. Keep images private. |
+| Hair color for color coordination | Manual color category feasible after palette and dyed/natural semantics are approved. | Unsupported. Needs lighting/color validation. | Optional current color distinct from desired color. Potential palette context. | POL-11 and APP-05/07. Avoid inference beyond visible color. |
+| Hair density or visible coverage for styling | Existing manual density scalar. Separate visible coverage definition and validation pending. | Unsupported. Needs pose, lighting and occlusion evidence. | Preserve manual density. A validated coverage field would be independent. | POL-11 and APP-05/07. Avoid medical or hair-loss claims. |
+| Hair growth pattern for styling | Manual description feasible after vocabulary approval. | Unsupported and feasibility unverified. | Optional time-varying field. Potential styling feasibility. | POL-11 and APP-05/07. Minimize scalp-image retention. |
+| Current hairstyle for change planning | Manual catalog selection or description after current/desired distinction is approved. | Unsupported. Requires validated classification labels. | Current field separate from a desired look or saved result. | POL-11 and APP-05/07. Avoid treating a chosen recommendation as observed. |
+| Beard presence and current style for grooming options | Manual explicit presence and style feasible after vocabulary approval. Unknown must stay distinct from no beard. | Unsupported. Needs validation across partial visibility and grooming styles. | Optional current state separate from a desired Beard selection. | POL-12 and APP-06/07. Keep temporary selections separate. |
+| Beard density and coverage for styling feasibility | Manual descriptions feasible after distinct density/coverage meanings and vocabulary are approved. | Unsupported. Requires lighting, pose and occlusion evidence. | Independent optional fields. Potential feasibility checks. | POL-12 and APP-06/07. Avoid medical or ancestry inference. |
+| Beard color for coordination | Manual category feasible after vocabulary approval. | Unsupported. Needs color and lighting validation. | Optional current color separate from desired color. Potential palette context. | POL-12 and APP-06/07. Minimize image retention. |
+| Beard length and growth pattern for grooming | Manual entry feasible after reference points, units and terminology are approved. | Unsupported. Precise measurements need validated calibration. | Optional time-varying fields. Potential grooming eligibility. | POL-12 and APP-06/07. Avoid diagnostic claims. |
+| Independent undertone for palette context | No approved independent vocabulary. Self-report feasible after scope and validation approval. | Unsupported. Shade code is insufficient evidence. Needs calibrated lighting reference if explored. | Separate optional attribute, with known source. Potential palette context. | POL-13 and APP-08. Avoid ethnicity inference. |
+| Complexion and visible skin characteristics for styling context | No approved definitions. Manual input only for an explicitly approved, nonmedical workflow. | Unsupported. Requires validated evidence and consent. | Avoid persistence without demonstrated benefit. | POL-13 and APP-08. High privacy sensitivity. No health inference. |
+| Body shape and proportions for fit guidance | Existing body type is categorical. Separate units and labels require approval. Manual input may be feasible. | Unsupported. Uncalibrated images cannot establish precise dimensions. | Independent optional fields. Potential fit guidance. | POL-14 and APP-08. Avoid weight or health inference. |
+| Height and shoulder, waist and hip dimensions for fit | Manual measurement feasible after units, landmarks, validation, and update rules are approved. | Unsupported. Require validated calibration before any image estimate. | Independent optional measurements. Potential sizing context. | POL-14 and APP-08. Sensitive data, collection by explicit consent. |
+| Clothing size for shopping | Manual brand/region/category size feasible after schema approval. | No supported extraction or body conversion. | Optional size context separate from dimensions. Potential catalog filtering. | POL-14. Requires catalog unit and brand mappings. |
+| Fit preference for outfit selection | Existing request/item fit concepts. New durable profile field requires an approved preference contract. | No extraction proposed for a preference. User-provided provenance. | Optional preference, separate from measurements. Existing fit rules could consume it after approval. | POL-14. Keep preferences owner-controlled. |
+| Posture for fit or capture guidance | No approved personal posture field. Manual reporting only if a nonmedical use is approved. | Unsupported. Needs evidence and purpose review. | Prefer transient guidance if approved. | POL-14 and APP-08. No health inference or persistent diagnostic labels. |
+
+### Remaining work and priority
+
+1. **A — Implemented, externally unverified.** Run EXT-11 through EXT-13 on an authorized, revision-pinned `0041` setup, then the corresponding EXT-06 HTTP and EXT-08 browser checks. Supported provider quality remains under EXT-07.
+2. **C — Unapproved contracts.** Review purpose, privacy, definitions and evidence requirements before collecting or modeling any new attribute.
+3. **B — Missing extraction.** Develop and evaluate only owner-approved capabilities. Unsupported hair, beard, skin and body observations, true forehead/hairline and anatomical cheekbone measurements require new capability work, separate from external verification.
+4. **D — Missing decision consumption.** Validate relevance and define decision rules only after the required input contracts and evidence are ready. Hair type/density, skin/body, detailed geometry, and beard density/color remain outside deterministic ranking.

@@ -116,9 +116,6 @@ class _FaceProcessingScreenState extends State<FaceProcessingScreen> {
           faceShape: multi.faceShape,
           skinTone: multi.skinTone,
           bodyType: null,
-          styleType: multi.styleDna.isNotEmpty
-              ? multi.styleDna.split('•').first
-              : '',
         ),
       );
       _navigateToResult(multi);
@@ -150,7 +147,6 @@ class _FaceProcessingScreenState extends State<FaceProcessingScreen> {
           faceShape: result.faceShape,
           skinTone: result.skinTone,
           bodyType: null,
-          styleType: result.styleDna.isNotEmpty ? result.styleDna.split('•').first : '',
         ),
       );
       _navigateToResult(result);
@@ -192,9 +188,6 @@ class _FaceProcessingScreenState extends State<FaceProcessingScreen> {
         faceShape: result.faceShape,
         skinTone: result.skinTone,
         bodyType: null,
-        styleType: result.styleDna.isNotEmpty
-            ? result.styleDna.split('•').first
-            : '',
       ),
     );
     final snapshot = _service.lastEphemeralSnapshot;

@@ -9,12 +9,105 @@ mapped from the stored snake_case projection.
 
 from __future__ import annotations
 
-from typing import Any, Literal, Optional
+from datetime import date
+import re
+from typing import Annotated, Any, Literal, Optional
+from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from app.domain.structured_goals import SUBJECTS
+
+
+class GoalFields(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    category: str | None = None
+    targetSubject: str | None = None
+    desiredOutcome: str | None = Field(default=None, min_length=1, max_length=500)
+    priority: Literal["low", "medium", "high"] | None = None
+    targetDate: str | None = None
+    successCriteria: str | None = Field(default=None, max_length=500)
+    status: Literal["planned", "in_progress", "completed", "paused"] | None = None
+
+    @field_validator("desiredOutcome", "successCriteria", mode="before")
+    @classmethod
+    def trim_text(cls, value):
+        return value.strip() if isinstance(value, str) else value
+
+    @field_validator("targetDate")
+    @classmethod
+    def validate_date(cls, value):
+        if value is not None:
+            if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
+                raise ValueError("must use YYYY-MM-DD")
+            date.fromisoformat(value)
+        return value
+
+    @model_validator(mode="after")
+    def check_required_values(self):
+        for field in ("category", "desiredOutcome", "status"):
+            if field in self.model_fields_set and getattr(self, field) is None:
+                raise ValueError(f"{field} cannot be cleared")
+        if self.category is not None and self.category not in SUBJECTS:
+            raise ValueError("unsupported goal category")
+        if self.successCriteria == "":
+            self.successCriteria = None
+        return self
+
+
+class NewGoalFields(GoalFields):
+    category: str
+    desiredOutcome: str = Field(min_length=1, max_length=500)
+    status: Literal["planned", "in_progress", "completed", "paused"] = "planned"
+
+
+class GoalView(NewGoalFields):
+    goalId: UUID
+    createdAt: str
+    updatedAt: str
+    source: Literal["user"]
+
+
+class CreateGoal(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    action: Literal["create"]
+    fields: NewGoalFields
+
+
+class EditGoal(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    action: Literal["edit"]
+    goalId: UUID
+    fields: GoalFields
+
+
+class RemoveGoal(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    action: Literal["remove"]
+    goalId: UUID
+
+
+GoalEdit = Annotated[CreateGoal | EditGoal | RemoveGoal, Field(discriminator="action")]
 
 
 class StyleProfile(BaseModel):
+    skinUndertone: str | None = None
+    bodyShape: str | None = None
+    heightCm: float | None = None
+    shoulderWidthCm: float | None = None
+    chestCircumferenceCm: float | None = None
+    waistCircumferenceCm: float | None = None
+    hipCircumferenceCm: float | None = None
+    hairTexture: str | None = None
+    hairLengthCategory: str | None = None
+    hairColor: str | None = None
+    hairlineBoundaryShape: str | None = None
+    currentHairstyleId: str | None = None
+    beardPresent: bool | None = None
+    currentBeardStyleId: str | None = None
+    beardDensity: str | None = None
+    beardColor: str | None = None
+    beardLengthCategory: str | None = None
     faceShape: Optional[str] = None
     skinTone: Optional[str] = None
     bodyType: Optional[str] = None
@@ -45,7 +138,7 @@ class AttributeActionRequest(BaseModel):
 class AttributeEvidenceView(BaseModel):
     """Public allowlist for evidence attached to one accepted scalar."""
 
-    value: str
+    value: str | bool | float
     source: str
     status: Optional[str] = None
     confidence: Optional[float] = None
@@ -54,10 +147,14 @@ class AttributeEvidenceView(BaseModel):
     analysis_timestamp: Optional[str] = None
     confirmed_by_user: bool = False
     confirmed_at: Optional[str] = None
+    confirmation_method: Optional[str] = None
     model_version: Optional[str] = None
     algorithm_version: Optional[str] = None
     evidence_quality: Optional[str] = None
     limitations: list[str] = Field(default_factory=list)
+    accepted_at: Optional[str] = None
+    capture_timestamp: Optional[str] = None
+    measurement_method: Optional[str] = None
 
 
 class ProfileView(BaseModel):
@@ -70,6 +167,34 @@ class ProfileView(BaseModel):
     memorySummary: Optional[dict[str, Any]] = None
     facialProfile: Optional[dict[str, Any]] = None
     attributeEvidence: Optional[dict[str, AttributeEvidenceView]] = None
+    currentAppearanceOptions: dict[str, dict[str, str]] = Field(default_factory=dict)
+    bodyProportions: dict[str, Any] = Field(default_factory=dict)
+    structuredGoals: list[GoalView] = Field(default_factory=list)
+    structuredGoalSubjects: dict[str, tuple[str, ...]] = Field(default_factory=lambda: SUBJECTS)
+
+
+class HairBeardReview(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    runId: UUID
+    selections: dict[str, str | bool | None] = Field(min_length=1, max_length=9)
+    confirmBeardClear: bool = Field(default=False, strict=True)
+
+
+class SkinBodyReview(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    runId: UUID
+    selections: dict[str, str | None] = Field(min_length=1, max_length=3)
+
+
+class ClothingSizeEdit(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    category: str
+    sizeSystem: str
+    sizeLabel: str | None = Field(max_length=40)
+    brand: str | None = Field(default=None, max_length=100)
 
 
 class UpdatePreferencesRequest(BaseModel):
@@ -80,8 +205,31 @@ class UpdatePreferencesRequest(BaseModel):
     preferredOccasions: Optional[list[str]] = None
     styleType: Optional[str] = None
     styleProfile: Optional[dict[str, Any]] = None
-    appearanceGoals: Optional[str] = Field(default=None, max_length=500)
+    expectedVersion: int | None = Field(default=None, strict=True, ge=0)
+    hairBeardReview: HairBeardReview | None = None
+    skinBodyReview: SkinBodyReview | None = None
+    clothingSizes: list[ClothingSizeEdit] | None = None
+    preferredFits: dict[str, str | None] | None = None
+    structuredGoalEdit: GoalEdit | None = None
+    appearanceGoals: Optional[str] = Field(default=None, max_length=500, strict=True)
     dislikes: Optional[str] = Field(default=None, max_length=500)
     maintenancePreference: Optional[str] = Field(default=None, max_length=40)
-    maxBudget: Optional[float] = Field(default=None, ge=0, le=1_000_000)
+    maxBudget: Optional[float] = Field(
+        default=None, strict=True, allow_inf_nan=False, ge=0, le=1_000_000
+    )
     settings: Optional[dict[str, Any]] = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def require_explicit_goal_operation(cls, value: Any) -> Any:
+        if isinstance(value, dict):
+            if "structuredGoals" in value:
+                raise ValueError("structuredGoals is read-only; use structuredGoalEdit")
+            if "structuredGoalEdit" in value and set(value) - {"structuredGoalEdit", "expectedVersion"}:
+                raise ValueError("submit one explicit goal operation separately")
+        return value
+
+    @field_validator("appearanceGoals", mode="before")
+    @classmethod
+    def trim_appearance_goals(cls, value: Any) -> Any:
+        return value.strip() if isinstance(value, str) else value

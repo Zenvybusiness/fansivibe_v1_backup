@@ -226,21 +226,49 @@ class LocalStorage {
   }
 
   static String? get weatherCity {
+    final savedSettings = settings;
+    if (savedSettings.containsKey('weather_location')) {
+      return cityFromWeatherSettings(savedSettings);
+    }
     final direct = _prefs?.getString('weather_city')?.trim();
     if (direct != null && direct.isNotEmpty) return direct;
-    final loc =
-        settings['weather_location'] ??
-        settings['weatherLocation'] ??
-        settings['location'];
+    return cityFromWeatherSettings(savedSettings);
+  }
+
+  static String? cityFromWeatherSettings(Map<String, dynamic> settings) {
+    final hasCanonicalLocation = settings.containsKey('weather_location');
+    final loc = hasCanonicalLocation
+        ? settings['weather_location']
+        : settings['weatherLocation'] ?? settings['location'];
     if (loc is Map) {
       final city = loc['city'] ?? loc['cityName'] ?? loc['name'];
       if (city != null && city.toString().trim().isNotEmpty) {
         return city.toString().trim();
       }
     }
+    if (hasCanonicalLocation && loc is! Map) return null;
     final flat = settings['weatherCity'];
     if (flat is String && flat.trim().isNotEmpty) return flat.trim();
     return null;
+  }
+
+  static void clearWeatherContext() {
+    weatherCity = null;
+    settings = Map<String, dynamic>.from(settings)
+      ..removeWhere(
+        (key, _) => const {
+          'weather_location',
+          'weatherLocation',
+          'location',
+          'weatherCity',
+          'city',
+          'latitude',
+          'longitude',
+          'lat',
+          'lon',
+          'timezone',
+        }.contains(key),
+      );
   }
 
   static set weatherCity(String? value) {

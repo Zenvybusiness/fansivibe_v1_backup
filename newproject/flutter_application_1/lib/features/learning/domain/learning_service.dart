@@ -345,6 +345,13 @@ class LearningService extends ChangeNotifier implements LearningRepository {
     });
   }
 
+  void clearAuthenticatedProfileMirrors() {
+    _preferenceGeneration++;
+    _mutate(() {
+      _model = UserModel(wardrobe: _model.wardrobe);
+    });
+  }
+
   @override
   void updateItem(String itemId, WardrobeEntry item) {
     _mutate(
@@ -376,6 +383,13 @@ class LearningService extends ChangeNotifier implements LearningRepository {
       signalType: 'style_updated',
       signalLabel: styleType,
     );
+  }
+
+  /// Mirrors an accepted profile value without recording a new selection.
+  void syncStyleType(String? styleType) {
+    final value = styleType ?? '';
+    if ((_model.styleType ?? '') == value) return;
+    _mutate(() => _model = _model.copyWith(styleType: value));
   }
 
   @override

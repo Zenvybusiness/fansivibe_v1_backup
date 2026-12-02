@@ -19,7 +19,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 import app.api.routers.analysis as analysis_router
-from app.ai.vision_appearance_adapter import AppearanceAnalysisError
+from app.ai.vision_appearance_adapter import AppearanceAnalysisError, OllamaVisionAppearanceAdapter
 from app.ai.vision_garment_adapter import GarmentAnalysisError
 from app.application.analysis import (
     EphemeralGarmentAnalysis,
@@ -163,8 +163,64 @@ def test_hairstyle_ephemeral_returns_snapshot_without_bearer(monkeypatch):
     assert body["recommendations"]["top"]["id"]
     assert "run_id" not in body
     assert "user_id" not in body
-    # Transient correlation id: a UUID that names no persisted run.
+    # Transient correlation id names no persisted run.
     uuid.UUID(body["appearance"]["sourceRunId"])
+
+
+@pytest.mark.parametrize("endpoint", [EPH_HAIR, EPH_OUTFIT])
+def test_hair_beard_observations_are_ephemeral(monkeypatch, endpoint):
+    client = _client(monkeypatch)
+    calls = []
+
+    def chat(**request):
+        calls.append(request)
+        return {
+            "face_shape": "oval", "confidence": 0.9,
+            "hair_beard": {"beard_present": {"value": False, "visibility": "clear"}},
+        }
+
+    monkeypatch.setattr(analysis_router, "OllamaVisionAppearanceAdapter", lambda: (
+        OllamaVisionAppearanceAdapter(chat_fn=chat)
+    ))
+    response = _post_image(client, endpoint)
+    assert response.status_code == 200
+    result = response.json()
+    evidence = result["hairBeardObservations"]["beardPresent"]
+    assert evidence["value"] is False
+    assert evidence["source_run_id"] == result["appearance"]["sourceRunId"]
+    assert evidence["confidence"] is None
+    assert len(calls) == 1
+
+
+@pytest.mark.parametrize("endpoint", [EPH_HAIR, EPH_OUTFIT])
+def test_skin_body_observations_are_ephemeral_and_face_scoped(monkeypatch, endpoint):
+    client = _client(monkeypatch)
+    monkeypatch.setattr(analysis_router, "OllamaVisionAppearanceAdapter", lambda: (
+        OllamaVisionAppearanceAdapter(
+            skin_reference={"c02": "Synthetic shade fixture"},
+            chat_fn=lambda **_: {
+                "face_shape": "oval", "confidence": 0.9,
+                "skin_body": {
+                    "skin_tone": {
+                        "value": "c02", "visibility": "clear",
+                        "lighting": "usable", "surface": "unobstructed",
+                    },
+                    "body_type": {
+                        "value": "slim", "visibility": "clear", "framing": "full_body",
+                        "silhouette": "clear", "pose": "neutral", "perspective": "undistorted",
+                    },
+                },
+            },
+        )
+    ))
+    response = _post_image(client, endpoint)
+    assert response.status_code == 200
+    result = response.json()
+    batch = result["skinBodyObservations"]
+    assert set(batch) == {"skinTone"}
+    assert batch["skinTone"]["value"] == "c02"
+    assert batch["skinTone"]["source_run_id"] == result["appearance"]["sourceRunId"]
+    assert result["appearance"]["skinTone"] == ""
 
 
 def test_outfit_ephemeral_returns_snapshot_without_bearer(monkeypatch):
@@ -196,6 +252,56 @@ def test_grooming_ephemeral_returns_snapshot_for_request_profile(monkeypatch):
     assert body["recommendations"]["top"]["id"]
     assert "run_id" not in body
     uuid.UUID(body["appearance"]["sourceRunId"])
+
+
+@pytest.mark.parametrize("endpoint", [EPH_HAIR, EPH_OUTFIT])
+@pytest.mark.parametrize("skin,body,expected", [
+    (" W02 ", "athletic", ("w02", "")),
+    ("unsupported", " Curvy ", ("", "curvy")),
+])
+def test_new_scan_observations_use_m1_skin_and_body_values(monkeypatch, endpoint, skin, body, expected):
+    client = _client(monkeypatch)
+    monkeypatch.setattr(StubAppearancePort, "analyze", lambda self, **kwargs: AppearanceProfile(
+        faceShape=" Rectangle ", skinTone=skin, bodyType=body, styleType="invented archetype",
+    ))
+    response = _post_image(client, endpoint)
+    assert response.status_code == 200
+    appearance = response.json()["appearance"]
+    assert (appearance["skinTone"], appearance["bodyType"]) == expected
+    assert appearance["faceShape"] == "rectangular"
+    assert appearance["styleType"] == ""
+
+
+def test_grooming_ephemeral_attaches_facial_profile_from_request(monkeypatch):
+    resp = _client(monkeypatch).post(
+        EPH_GROOM, json={"face_shape": "Oval", "skin_tone": "medium"}
+    )
+    assert resp.status_code == 200
+    facial = resp.json()["facialProfile"]
+    face = facial["subjects"]["face_shape"]
+    assert face["value"] == "oval"
+    assert face["source"] == "user"
+    assert face["status"] == "unknown"
+    assert face["confirmed_by_user"] is False
+    assert face["confidence"] is None
+
+
+def test_ephemeral_beard_styles_use_existing_catalog_preference(monkeypatch):
+    from app.application import analysis
+
+    original = analysis.recommend_grooming
+    seen = []
+
+    def capture(knowledge, appearance, preferences):
+        seen.append(preferences.preferredLookIds)
+        return original(knowledge, appearance, preferences)
+
+    monkeypatch.setattr(analysis, "recommend_grooming", capture)
+    client = _client(monkeypatch)
+    for style in (" Goatee ", "", "unrecognized"):
+        response = client.post(EPH_GROOM, json={"face_shape": "oval", "beard_style": style})
+        assert response.status_code == 200
+    assert seen == [{"structured_goatee"}, set(), set()]
 
 
 def test_garment_ephemeral_returns_observation_without_bearer(monkeypatch):

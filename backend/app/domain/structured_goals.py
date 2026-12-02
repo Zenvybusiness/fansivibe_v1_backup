@@ -1,0 +1,55 @@
+"""Owner-authored goals stored with UserState preferences."""
+
+from datetime import datetime, timezone
+from uuid import uuid4
+
+from app.api.errors import not_found, validation
+
+MAX_GOALS = 20
+SUBJECTS = {
+    "personal_style": ("styleType",),
+    "hair": ("hairType", "hairDensity", "hairTexture", "hairLengthCategory", "hairColor",
+             "hairlineBoundaryShape", "currentHairstyleId"),
+    "beard": ("beardPresent", "currentBeardStyleId", "beardDensity", "beardColor", "beardLengthCategory"),
+    "skin_appearance": ("skinTone", "skinUndertone"),
+    "clothing_fit": ("clothingSizes", "preferredFits"),
+    "wardrobe": ("wardrobe",),
+    "occasion": ("preferredOccasions",),
+    "other": (),
+}
+
+
+def apply_goal_edit(goals: list[dict], edit: dict) -> list[dict]:
+    action = edit["action"]
+    if action == "create":
+        if len(goals) >= MAX_GOALS:
+            raise validation([{"field": "structuredGoalEdit", "error": "at most 20 goals are allowed"}])
+        now = datetime.now(timezone.utc).isoformat()
+        goal = {
+            **edit["fields"], "goalId": str(uuid4()), "createdAt": now,
+            "updatedAt": now, "source": "user",
+        }
+        _validate_subject(goal)
+        return [*goals, goal]
+
+    for index, original in enumerate(goals):
+        if original["goalId"] != edit["goalId"]:
+            continue
+        if action == "remove":
+            return [*goals[:index], *goals[index + 1:]]
+        updated = {**original, **edit["fields"]}
+        _validate_subject(updated)
+        if updated == original:
+            return goals
+        updated["updatedAt"] = datetime.now(timezone.utc).isoformat()
+        return [*goals[:index], updated, *goals[index + 1:]]
+    raise not_found()
+
+
+def _validate_subject(goal: dict) -> None:
+    subject = goal.get("targetSubject")
+    if subject is not None and subject not in SUBJECTS[goal["category"]]:
+        raise validation([{
+            "field": "structuredGoalEdit.fields.targetSubject",
+            "error": "unsupported subject for this category",
+        }])

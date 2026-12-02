@@ -274,8 +274,17 @@ final List<RouteBase> appRoutes = [
                         path: 'analysis',
                         name: RouteNames.scanAnalysis,
                         builder: (context, state) {
-                          final analysisResult =
-                              state.extra as Map<String, dynamic>?;
+                          final extra = state.extra;
+                          if (extra case (
+                            snapshot: final Map<String, dynamic> result,
+                            runId: final String? runId,
+                          )) {
+                            return OutfitAnalysisScreen(
+                              analysisResult: result,
+                              reviewRunId: runId,
+                            );
+                          }
+                          final analysisResult = extra as Map<String, dynamic>?;
                           return OutfitAnalysisScreen(
                             analysisResult: analysisResult,
                           );

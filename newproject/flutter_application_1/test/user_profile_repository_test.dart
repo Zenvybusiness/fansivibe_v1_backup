@@ -1,8 +1,13 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:fansivibe/features/learning/domain/learning_service.dart';
+import 'package:fansivibe/features/learning/data/models.dart';
 import 'package:fansivibe/features/profile/data/user_profile_client.dart';
 import 'package:fansivibe/features/profile/data/user_profile_repository.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
@@ -23,6 +28,168 @@ void main() {
       AuthSession.resetForTest();
       await AuthSession.clearSession();
     });
+
+    test(
+      'archetype hydration and clear update mirrors without learning a choice',
+      () async {
+        final learning = LearningService.instance;
+        learning.resetForTest();
+        final repo = UserProfileRepositoryImpl(
+          client: UserProfileClient(
+            client: MockClient((request) async {
+              final cleared = request.method == 'PATCH';
+              if (cleared) {
+                expect(jsonDecode(request.body), {
+                  'styleProfile': {'styleType': null},
+                });
+              }
+              return http.Response(
+                jsonEncode({
+                  'displayName': 'A',
+                  'styleProfile': <String, dynamic>{
+                    if (!cleared) 'styleType': 'Classic',
+                  },
+                  'preferences': {
+                    'appearanceGoals': 'Work outfits',
+                    'maxBudget': 0,
+                  },
+                  'version': cleared ? 2 : 1,
+                }),
+                200,
+              );
+            }),
+          ),
+        );
+        await repo.fetchProfile();
+        expect(LocalStorage.vibe, 'Classic');
+        expect(learning.styleType, 'Classic');
+        final cleared = await repo.updateStyleAttributes({'styleType': null});
+        expect(LocalStorage.vibe, isNull);
+        expect(learning.styleType, isEmpty);
+        expect(
+          learning.signals.where((signal) => signal.type == 'style_updated'),
+          isEmpty,
+        );
+        expect(cleared!.preferences, {
+          'appearanceGoals': 'Work outfits',
+          'maxBudget': 0,
+        });
+      },
+    );
+
+    test('budget PATCH keeps zero and an explicit clear on the wire', () async {
+      final bodies = <Map<String, dynamic>>[];
+      final repo = UserProfileRepositoryImpl(
+        client: UserProfileClient(
+          client: MockClient((request) async {
+            final body = jsonDecode(request.body) as Map<String, dynamic>;
+            bodies.add(body);
+            return http.Response(
+              jsonEncode({
+                'displayName': 'A',
+                'styleProfile': <String, dynamic>{},
+                'version': bodies.length,
+                'preferences': {
+                  if (body['maxBudget'] != null) 'maxBudget': body['maxBudget'],
+                },
+              }),
+              200,
+            );
+          }),
+        ),
+      );
+      expect(
+        (await repo.updatePreferenceFields({
+          'maxBudget': 0,
+        }))!.preferences['maxBudget'],
+        0,
+      );
+      expect(
+        (await repo.updatePreferenceFields({'maxBudget': null}))!.preferences,
+        isEmpty,
+      );
+      expect(bodies, [
+        {'maxBudget': 0},
+        {'maxBudget': null},
+      ]);
+      expect(LocalStorage.userProfile, isNot(contains('profilePreferences')));
+    });
+
+    test('a late budget response cannot repopulate another account', () async {
+      final response = Completer<http.Response>();
+      final repo = UserProfileRepositoryImpl(
+        client: UserProfileClient(client: MockClient((_) => response.future)),
+      );
+      LocalStorage.userProfile = {
+        'profilePreferences': {'maxBudget': 100},
+      };
+      final save = repo.updatePreferenceFields({'maxBudget': 250});
+      await AuthSession.saveSession('other-account');
+      response.complete(
+        http.Response(
+          '{"displayName":"A","styleProfile":{},"preferences":{"maxBudget":250},"version":3}',
+          200,
+        ),
+      );
+      expect(await save, isNull);
+      expect(repo.cachedProfile, isNull);
+      expect(LocalStorage.userProfile, isNot(contains('profilePreferences')));
+    });
+
+    test(
+      'account switch clears appearance, saved labels and learning mirrors',
+      () async {
+        final learning = LearningService.instance;
+        learning.setFace(
+          const FaceProfile(faceShape: 'oval', styleType: 'Classic'),
+        );
+        learning.addSavedLook('Private look');
+        LocalStorage.displayName = 'Previous owner';
+        LocalStorage.userProfile = {
+          'hairType': 'curly',
+          'sourceRunId': 'previous-run',
+          '_provenance_hair_type': {'source': 'user'},
+        };
+        await AuthSession.saveSession('next-owner');
+        expect(learning.face, isNull);
+        expect(learning.savedLooks, isEmpty);
+        expect(learning.signals, isEmpty);
+        expect(LocalStorage.userProfile, isEmpty);
+        expect(LocalStorage.displayName, isNull);
+      },
+    );
+
+    test(
+      'guest can edit and clear the last local preference without HTTP',
+      () async {
+        await AuthSession.clearSession();
+        final repo = UserProfileRepositoryImpl(
+          client: UserProfileClient(
+            client: MockClient(
+              (_) async => throw StateError('unexpected HTTP'),
+            ),
+          ),
+        );
+        expect(
+          (await repo.updatePreferenceFields({
+            'maxBudget': 120.50,
+          }))!.preferences['maxBudget'],
+          120.50,
+        );
+        expect(
+          await repo.updatePreferenceFields({'maxBudget': double.nan}),
+          isNull,
+        );
+        LocalStorage.userProfile = {
+          'profilePreferences': {'max_budget': 120.50},
+        };
+        expect(
+          (await repo.updatePreferenceFields({'maxBudget': null}))!.preferences,
+          isEmpty,
+        );
+        expect(LocalStorage.userProfile, isNot(contains('profilePreferences')));
+      },
+    );
 
     test('1. Authenticated API hydration loads backend profile authoritatively', () async {
       final mockClient = MockClient((request) async {

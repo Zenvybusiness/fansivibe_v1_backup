@@ -81,6 +81,9 @@ class Settings(BaseSettings):
     vision_timeout_s: float = Field(
         default=20.0, alias="FANSIVIBE_VISION_TIMEOUT_S"
     )
+    vision_skin_reference: dict[str, str] = Field(
+        default_factory=dict, alias="FANSIVIBE_VISION_SKIN_REFERENCE"
+    )
     # 21.2 (H5) — typed kill-switch for vision in production: when true,
     # scans fail closed with `analyzer_unavailable` (no network I/O, no
     # fake AI result). Accepts 1/true/yes/on (case-insensitive).

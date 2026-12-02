@@ -26,6 +26,9 @@ from app.api.schemas.users import (
     UpdatePreferencesRequest,
 )
 from app.application.auth import EraseAccount
+from app.api.errors import validation
+from app.application.hair_beard_review import apply_hair_beard_review
+from app.application.skin_body_review import apply_skin_body_review
 from app.application.facial_profile import FacialProfileService
 from app.application.users import (
     ApplyAttributeAction,
@@ -43,16 +46,47 @@ from app.domain.facial_profile import (
 )
 from app.domain.ports.repositories import UserProfileRecord, scalar_attribute_provenance
 from app.domain.ports.storage import ObjectStoragePort
-from app.infrastructure.db.repositories import AuthRepositorySQL, SavedLookRepositorySQL, UserStateRepositorySQL
+from app.domain.current_hair_beard import CHOICES, DB_TO_WIRE, FIELDS
+from app.domain.hair_beard_observations import REVIEW_FIELDS
+from app.domain.skin_body_observations import REVIEW_FIELDS as SKIN_BODY_REVIEW_FIELDS
+from app.domain import skin_body_profile as skin_body
+from app.infrastructure.db.repositories import AnalysisRunRepositorySQL, AuthRepositorySQL, SavedLookRepositorySQL, UserStateRepositorySQL
 from app.infrastructure.db.session import get_db
+from app.infrastructure.external.knowledge import CatalogKnowledgeSource
 
 router = APIRouter(prefix="/v1/users", tags=["users"])
 
 # Source-run metadata is read-only and separate from the scalar registry.
-_STYLE_PROFILE_RESPONSE_KEYS = {**STYLE_PROFILE_DB_KEYS, "source_run_id": "sourceRunId"}
+_BODY_DB_TO_WIRE = {db: wire for wire, db in skin_body.FIELDS.items()}
+_STYLE_PROFILE_RESPONSE_KEYS = {**STYLE_PROFILE_DB_KEYS, **DB_TO_WIRE, **_BODY_DB_TO_WIRE, "source_run_id": "sourceRunId"}
 # Hair type and density are optional for the appearance summary.
 _COMPLETENESS_KEYS = ("face_shape", "skin_tone", "body_type", "style_type")
 _WIRE_TO_DB_PREFERENCES = {wire: db for wire, db in PREFERENCE_KEYS.items()}
+_WIRE_TO_DB_PREFERENCES.update(clothingSizes="clothing_sizes", preferredFitsByCategory="preferred_fits_by_category")
+
+
+def _current_appearance_options() -> dict[str, dict[str, str]]:
+    catalog = CatalogKnowledgeSource()
+    return {
+        **{
+            field: {code: code.replace("_", " ").capitalize() for code in codes}
+            for field, codes in {
+                **CHOICES,
+                **skin_body.CHOICES,
+                "garmentCategories": skin_body.CATEGORIES,
+                "sizeSystems": skin_body.SIZE_SYSTEMS,
+                "alphaSizes": skin_body.ALPHA_SIZES,
+                "fitOptions": skin_body.FITS,
+                **{wire: REVIEW_FIELDS[wire][1] for wire in ("hairType", "hairDensity")},
+                **{
+                    wire: SKIN_BODY_REVIEW_FIELDS[wire][1]
+                    for wire in ("skinTone", "bodyType")
+                },
+            }.items()
+        },
+        "currentHairstyleId": {look.id: look.name for look in catalog.retrieve_hairstyle_looks()},
+        "currentBeardStyleId": {look.id: look.name for look in catalog.retrieve_grooming_looks()},
+    }
 
 
 def _to_style_profile(style: dict[str, Any]) -> StyleProfile:
@@ -72,7 +106,7 @@ def _to_preferences(preferences: dict[str, Any]) -> dict[str, Any]:
             key,
         ): value
         for key, value in preferences.items()
-        if key != "settings"
+        if key not in {"settings", "structured_goals"}
     }
 
 
@@ -80,9 +114,13 @@ def _attribute_evidence(
     style: dict[str, Any], facial: SharedFacialProfile | None
 ) -> dict[str, AttributeEvidenceView]:
     evidence = {}
-    for db_key, wire_key in STYLE_PROFILE_DB_KEYS.items():
+    for db_key, wire_key in {**STYLE_PROFILE_DB_KEYS, **DB_TO_WIRE, **_BODY_DB_TO_WIRE}.items():
         entry = scalar_attribute_provenance(style, db_key)
-        if entry is None or not isinstance(entry["value"], str):
+        expected_type = bool if wire_key == "beardPresent" else str
+        if entry is None or (
+            skin_body.positive_cm(entry["value"]) is None if db_key in skin_body.MEASUREMENTS
+            else not isinstance(entry["value"], expected_type)
+        ):
             continue
 
         def optional_text(key: str) -> str | None:
@@ -122,6 +160,7 @@ def _attribute_evidence(
 
         confidence = entry.get("confidence")
         limitations = entry.get("limitations")
+        confirmation_method = optional_text("confirmation_method")
         evidence[wire_key] = AttributeEvidenceView(
             value=entry["value"],
             source=source,
@@ -132,8 +171,14 @@ def _attribute_evidence(
             source_run_id=run_id,
             observed_at=observed_at,
             analysis_timestamp=analysis_at,
+            capture_timestamp=optional_text("capture_timestamp"),
+            accepted_at=optional_text("accepted_at"),
+            measurement_method=optional_text("measurement_method"),
             confirmed_by_user=confirmed,
             confirmed_at=optional_text("confirmed_at") if confirmed else None,
+            confirmation_method=(
+                confirmation_method if confirmation_method == "explicit" else None
+            ),
             model_version=optional_text("model_version"),
             algorithm_version=optional_text("algorithm_version"),
             evidence_quality=quality if quality in EVIDENCE_QUALITIES else None,
@@ -164,7 +209,10 @@ def _record_to_schema(record: UserProfileRecord, *, saved_looks_count: int = 0, 
     }
 
     raw_facial = style_profile.get("facial_profile")
-    facial = SharedFacialProfile.from_dict(raw_facial) if isinstance(raw_facial, dict) else None
+    facial = (
+        FacialProfileService.profile_from_style_dict(style_profile)
+        if isinstance(raw_facial, dict) else None
+    )
 
     return ProfileView(
         displayName=record.display_name,
@@ -176,6 +224,9 @@ def _record_to_schema(record: UserProfileRecord, *, saved_looks_count: int = 0, 
         memorySummary=memory_summary,
         facialProfile=facial.to_wire_dict() if facial is not None else None,
         attributeEvidence=_attribute_evidence(style_profile, facial),
+        currentAppearanceOptions=_current_appearance_options(),
+        bodyProportions=skin_body.body_proportions(style_profile),
+        structuredGoals=preferences.get("structured_goals") or [],
     )
 
 
@@ -258,9 +309,45 @@ def update_me(
 ) -> ProfileView:
     """Persist caller preferences (preferred occasions, style archetype, settings)
     and return the updated profile (same `ProfileView` contract as `GET /me`)."""
-    use_case = UpdatePreferences(user_state=UserStateRepositorySQL(db))
+    if request.hairBeardReview is not None:
+        if request.expectedVersion is None or request.model_fields_set - {"hairBeardReview", "expectedVersion"}:
+            raise validation([{
+                "field": "hairBeardReview",
+                "error": "Review requires expectedVersion and must be submitted separately",
+            }])
+        review = request.hairBeardReview
+        record = apply_hair_beard_review(
+            runs=AnalysisRunRepositorySQL(db), user_state=UserStateRepositorySQL(db),
+            user_id=user_id, run_id=review.runId, selections=review.selections,
+            expected_version=request.expectedVersion, confirm_beard_clear=review.confirmBeardClear,
+        )
+        return build_profile_view(db, record)
+    if request.skinBodyReview is not None:
+        if request.expectedVersion is None or request.model_fields_set - {"skinBodyReview", "expectedVersion"}:
+            raise validation([{
+                "field": "skinBodyReview",
+                "error": "Review requires expectedVersion and must be submitted separately",
+            }])
+        review = request.skinBodyReview
+        record = apply_skin_body_review(
+            runs=AnalysisRunRepositorySQL(db), user_state=UserStateRepositorySQL(db),
+            user_id=user_id, run_id=review.runId, selections=review.selections,
+            expected_version=request.expectedVersion,
+        )
+        return build_profile_view(db, record)
+    use_case = UpdatePreferences(
+        user_state=UserStateRepositorySQL(db),
+        current_style_choices=_current_appearance_options(),
+    )
     provided = request.model_fields_set
     kwargs: dict[str, Any] = {}
+    if "structuredGoalEdit" in provided:
+        if request.structuredGoalEdit is None:
+            raise validation([{"field": "structuredGoalEdit", "error": "submit one explicit goal operation separately"}])
+        goal = request.structuredGoalEdit
+        kwargs["structured_goal_edit"] = goal.model_dump(
+            mode="json", exclude_unset=goal.action == "edit",
+        )
     if "preferredOccasions" in provided:
         kwargs["preferred_occasions"] = request.preferredOccasions
     if "styleType" in provided:
@@ -268,10 +355,19 @@ def update_me(
     if "styleProfile" in provided and isinstance(request.styleProfile, dict):
         filtered = {}
         for key, value in request.styleProfile.items():
-            if key in STYLE_PROFILE_KEYS or key in STYLE_PROFILE_ALIASES:
+            if key in STYLE_PROFILE_KEYS or key in STYLE_PROFILE_ALIASES or key in FIELDS or key in DB_TO_WIRE or key in skin_body.FIELDS:
                 filtered[key] = value
         if filtered:
             kwargs["style_profile"] = filtered
+    if request.expectedVersion is not None:
+        kwargs["expected_version"] = request.expectedVersion
+    if "clothingSizes" in provided:
+        kwargs["clothing_sizes"] = (
+            [edit.model_dump() for edit in request.clothingSizes]
+            if request.clothingSizes is not None else None
+        )
+    if "preferredFits" in provided:
+        kwargs["preferred_fits"] = request.preferredFits
     if "appearanceGoals" in provided:
         kwargs["appearance_goals"] = request.appearanceGoals
     if "dislikes" in provided:

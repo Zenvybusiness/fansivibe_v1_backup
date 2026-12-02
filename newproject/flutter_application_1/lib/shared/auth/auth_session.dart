@@ -69,6 +69,9 @@ class AuthSession {
     // images and authenticated wardrobe mirrors while preserving genuine
     // device-local guest items (`local-*`).
     if (previousToken != accessToken) {
+      if (previousToken != null && previousToken.isNotEmpty) {
+        _clearPreferenceMirrors();
+      }
       WardrobeCacheManager.instance.clear();
       LocalStorage.activeTryOnJob = null;
     }
@@ -82,7 +85,9 @@ class AuthSession {
   /// observe the previous user's items or photos.
   static Future<void> clearSession() async {
     _expiryNotified = false;
+    final hadSession = isAuthenticated;
     await SecureTokenStorage.deleteToken();
+    if (hadSession) _clearPreferenceMirrors();
     LocalStorage.activeTryOnJob = null;
     WardrobeCacheManager.instance.clear();
     LearningService.instance.clearAuthenticatedWardrobeMirrors();
@@ -104,6 +109,7 @@ class AuthSession {
     if (!hadSession) return;
     if (_expiryNotified) return;
     _expiryNotified = true;
+    _clearPreferenceMirrors();
     // A dead session invalidates the session-derived identity with it —
     // otherwise an expired login leaves the same stale account behind
     // that explicit logout clears (see `AuthClient.logout`).
@@ -114,6 +120,29 @@ class AuthSession {
     LearningService.instance.clearAuthenticatedWardrobeMirrors();
     _bump();
     onSessionExpired?.call();
+  }
+
+  static void _clearPreferenceMirrors() {
+    LocalStorage.clearWeatherContext();
+    final profile = Map<String, dynamic>.from(LocalStorage.userProfile)
+      ..removeWhere(
+        (key, _) =>
+            key.startsWith('_provenance_') ||
+            const {
+              'profilePreferences',
+              'styleType',
+              'faceShape',
+              'skinTone',
+              'bodyType',
+              'hairType',
+              'hairDensity',
+              'sourceRunId',
+            }.contains(key),
+      );
+    LocalStorage.userProfile = profile;
+    LocalStorage.displayName = null;
+    LocalStorage.vibe = null;
+    LearningService.instance.clearAuthenticatedProfileMirrors();
   }
 
   /// Notes an HTTP status from any client: 401 routes through

@@ -41,6 +41,13 @@ void main() {
       createdAt: DateTime(2026, 11, 28, 10, 30),
       result: const {'summary': 'Classic taper'},
     ),
+    AnalysisRun(
+      runId: 'run-2',
+      runType: 'outfit',
+      engineVersion: 'body-appearance-v1',
+      status: 'completed',
+      createdAt: DateTime(2026, 11, 29, 9, 0),
+    ),
   ];
 
   setUp(() async {
@@ -115,5 +122,56 @@ void main() {
     expect(find.text('HAIRSTYLE'), findsOneWidget);
     expect(_richTextContaining('status: completed'), findsOneWidget);
     expect(_richTextContaining('summary: Classic taper'), findsOneWidget);
+  });
+
+  testWidgets('body appearance runs are labelled as body appearance', (
+    tester,
+  ) async {
+    final router = GoRouter(
+      initialLocation: '/stylist',
+      routes: [
+        GoRoute(
+          path: '/stylist',
+          name: RouteNames.stylist,
+          builder: (_, __) => const StylistScreen(),
+        ),
+        GoRoute(
+          path: '/stylist/analysis-history',
+          name: RouteNames.analysisHistory,
+          builder: (_, __) =>
+              StylistHistoryScreen(service: _FakeHistoryService(runs)),
+          routes: [
+            GoRoute(
+              path: 'details',
+              name: RouteNames.analysisHistoryDetail,
+              builder: (_, state) =>
+                  Text('Detail route ${state.extra as String?}'),
+            ),
+          ],
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp.router(theme: FansivibeTheme.darkTheme, routerConfig: router),
+    );
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Analysis History'), 300);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Analysis History'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Body appearance'), findsOneWidget);
+    expect(find.text('Hairstyle analysis'), findsOneWidget);
+
+    final detail = StylistHistoryDetailScreen(
+      runId: 'run-2',
+      service: _FakeHistoryService(runs),
+    );
+    await tester.pumpWidget(
+      MaterialApp(theme: FansivibeTheme.darkTheme, home: detail),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('BODY APPEARANCE'), findsOneWidget);
   });
 }

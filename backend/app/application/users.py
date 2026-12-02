@@ -20,6 +20,9 @@ from app.domain.attribute_history import (
     history_evidence_from_facial,
 )
 from app.domain.facial_profile import FacialAttributeEvidence
+from app.domain.current_hair_beard import CHOICES, DB_TO_WIRE, FIELDS
+from app.domain import skin_body_profile as skin_body
+from app.domain.structured_goals import apply_goal_edit
 from app.domain.ports.repositories import (
     UserProfileRecord,
     UserStateRepository,
@@ -116,7 +119,7 @@ def _budget(value: Any, errors: list[dict[str, str]]) -> Any:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         errors.append({"field": "maxBudget", "error": "must be a number"})
         return None
-    if value < 0 or value > 1_000_000:
+    if not 0 <= value <= 1_000_000:
         errors.append({"field": "maxBudget", "error": "must be between 0 and 1000000"})
         return None
     return float(value)
@@ -258,6 +261,41 @@ class ApplyAttributeAction:
         return record
 
 
+def _contextual_clothing_patch(
+    current: dict, *, clothing_sizes: Any, preferred_fits: Any,
+) -> dict:
+    patch = {}
+    if clothing_sizes is not UNSET:
+        sizes = {
+            skin_body.size_key(row): row
+            for row in current.get("clothing_sizes") or []
+        }
+        seen = set()
+        for edit in clothing_sizes or []:
+            row = skin_body.normalize_size(edit)
+            if row is None or (key := skin_body.size_key(row)) in seen:
+                raise validation([{"field": "clothingSizes", "error": "Invalid size or duplicate context"}])
+            seen.add(key)
+            if row["sizeLabel"] is None:
+                sizes.pop(key, None)
+            elif key not in sizes or sizes[key]["sizeLabel"] != row["sizeLabel"]:
+                sizes[key] = row
+        if clothing_sizes is None or seen:
+            patch["clothing_sizes"] = list(sizes.values()) if clothing_sizes is not None and sizes else None
+    if preferred_fits is not UNSET:
+        fits = dict(current.get("preferred_fits_by_category") or {})
+        for category, fit in (preferred_fits or {}).items():
+            if category not in skin_body.CATEGORIES or (fit is not None and fit not in skin_body.FITS):
+                raise validation([{"field": "preferredFits", "error": "Unsupported category or fit"}])
+            if fit is None:
+                fits.pop(category, None)
+            else:
+                fits[category] = fit
+        if preferred_fits is None or preferred_fits:
+            patch["preferred_fits_by_category"] = fits if preferred_fits is not None and fits else None
+    return patch
+
+
 class UpdatePreferences:
     """PATCH /v1/users/me — validate and persist sparse profile patches.
 
@@ -267,8 +305,12 @@ class UpdatePreferences:
     owner-scoped update.
     """
 
-    def __init__(self, *, user_state: UserStateRepository) -> None:
+    def __init__(
+        self, *, user_state: UserStateRepository,
+        current_style_choices: dict[str, dict[str, str]] | None = None,
+    ) -> None:
         self._user_state = user_state
+        self._current_style_choices = current_style_choices or {}
 
     def __call__(
         self,
@@ -282,9 +324,14 @@ class UpdatePreferences:
         maintenance_preference: Any = UNSET,
         max_budget: Any = UNSET,
         settings: Any = UNSET,
+        expected_version: int | None = None,
+        clothing_sizes: Any = UNSET,
+        preferred_fits: Any = UNSET,
+        structured_goal_edit: dict | None = None,
     ) -> UserProfileRecord:
         errors: list[dict[str, str]] = []
         style_patch: dict[str, Any] = {}
+        current_appearance: dict[str, Any] = {}
         style_clear: set[str] = set()
         preferences_patch: dict[str, Any] = {}
         preferences_clear: set[str] = set()
@@ -314,7 +361,13 @@ class UpdatePreferences:
                     }
                 )
             else:
-                preferences_patch["preferred_occasions"] = list(preferred_occasions)
+                occasions = [item.strip() for item in preferred_occasions]
+                if any(not item for item in occasions):
+                    errors.append(
+                        {"field": "preferredOccasions", "error": "must not contain blank selections"}
+                    )
+                else:
+                    preferences_patch["preferred_occasions"] = list(dict.fromkeys(occasions))
 
         if style_type is not UNSET:
             apply_style("style_type", style_type, "styleType")
@@ -326,6 +379,36 @@ class UpdatePreferences:
                 )
             else:
                 for wire, value in style_profile.items():
+                    if wire in skin_body.FIELDS:
+                        field = skin_body.FIELDS[wire]
+                        if value is None:
+                            current_appearance[field] = None
+                        elif field in skin_body.MEASUREMENTS:
+                            number = skin_body.positive_cm(value)
+                            if number is None:
+                                errors.append({"field": f"styleProfile.{wire}", "error": "must be a finite positive number in centimetres"})
+                            else:
+                                current_appearance[field] = number
+                        elif isinstance(value, str) and value in skin_body.CHOICES[wire]:
+                            current_appearance[field] = value
+                        else:
+                            errors.append({"field": f"styleProfile.{wire}", "error": "unsupported value"})
+                        continue
+                    canonical = DB_TO_WIRE.get(wire, wire)
+                    if canonical in FIELDS:
+                        field = FIELDS[canonical]
+                        choices = CHOICES.get(canonical, self._current_style_choices.get(canonical, {}))
+                        valid = value is None or (
+                            type(value) is bool if canonical == "beardPresent"
+                            else isinstance(value, str) and value in choices
+                        )
+                        if not valid or (
+                            field in current_appearance and current_appearance[field] != value
+                        ):
+                            errors.append({"field": f"styleProfile.{canonical}", "error": "invalid or conflicting value"})
+                        else:
+                            current_appearance[field] = value
+                        continue
                     if wire == "sourceRunId" or wire == "source_run_id":
                         continue
                     field = STYLE_PROFILE_KEYS.get(wire) or STYLE_PROFILE_ALIASES.get(wire)
@@ -457,8 +540,25 @@ class UpdatePreferences:
                                     sanitized_loc[key] = round(float(coord), 2)
                             settings_patch[loc_key] = sanitized_loc
 
+        contextual = clothing_sizes is not UNSET or preferred_fits is not UNSET
+        if (current_appearance or contextual or structured_goal_edit is not None) and expected_version is None:
+            errors.append({"field": "expectedVersion", "error": "required for this profile update"})
         if errors:
             raise validation(errors)
+        if contextual or structured_goal_edit is not None:
+            record = self._user_state.get_profile(user_id=user_id)
+            if record is None:
+                raise not_found()
+            if record.version != expected_version:
+                raise conflict("stale_profile")
+            if contextual:
+                preferences_patch.update(_contextual_clothing_patch(
+                    record.preferences, clothing_sizes=clothing_sizes, preferred_fits=preferred_fits,
+                ))
+            if structured_goal_edit is not None:
+                preferences_patch["structured_goals"] = apply_goal_edit(
+                    record.preferences.get("structured_goals") or [], structured_goal_edit,
+                )
 
         now_iso = datetime.now(timezone.utc).isoformat()
         for field in list(style_clear):
@@ -486,15 +586,22 @@ class UpdatePreferences:
 
         atomic_update = getattr(self._user_state, "update_profile", None)
         if callable(atomic_update):
+            appearance_args = {
+                "current_appearance": current_appearance,
+                "expected_version": expected_version,
+            } if current_appearance or expected_version is not None else {}
             updated = atomic_update(
                 user_id=user_id,
                 style_profile=style_patch,
                 preferences=preferences_patch,
                 settings=settings_patch,
+                **appearance_args,
             )
             if not updated:
                 raise not_found()
         else:
+            if structured_goal_edit is not None:
+                raise RuntimeError("Structured goal writes require a versioned profile repository")
             self._legacy_write(
                 user_id=user_id,
                 style_patch=style_patch,

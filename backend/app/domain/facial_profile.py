@@ -14,7 +14,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+from math import isfinite
 from typing import Any, Optional
+
+from app.domain.style_scalars import _STYLE_SCALARS
 
 FACIAL_SUBJECT_KEYS: tuple[str, ...] = (
     "face_shape",
@@ -38,9 +41,8 @@ ATTRIBUTE_STATUSES: frozenset[str] = frozenset(
     }
 )
 
-CANONICAL_FACE_SHAPES: frozenset[str] = frozenset(
-    {"oval", "round", "square", "heart", "diamond", "rectangular"}
-)
+_FACE_SHAPE = _STYLE_SCALARS["face_shape"]
+CANONICAL_FACE_SHAPES = _FACE_SHAPE.choices or frozenset()
 
 EVIDENCE_QUALITIES: frozenset[str] = frozenset(
     {"high", "moderate", "limited", "poor", "unknown"}
@@ -57,6 +59,60 @@ def _clean_status(raw: Any, default: str = "unknown") -> str:
         if norm in ATTRIBUTE_STATUSES:
             return norm
     return default
+
+
+def normalize_facial_shape(value: Any) -> str | None:
+    if not isinstance(value, str):
+        return None
+    label = value.strip().lower()
+    label = _FACE_SHAPE.aliases.get(label, label)
+    return label if label in CANONICAL_FACE_SHAPES else None
+
+
+def _confidence(value: Any) -> float | None:
+    if isinstance(value, (int, float)) and not isinstance(value, bool) and 0 <= value <= 1:
+        return float(value)
+    return None
+
+
+_PUBLIC_VALUE_FIELDS = {
+    "face_proportions": ("classification", "upper_to_face_width_ratio", "jaw_to_cheek_ratio"),
+    "face_width_length": ("interpretation", "width_to_height_ratio", "capture_suitability"),
+    "jawline_chin": ("interpretation", "jaw_to_face_width_ratio", "lower_face_ratio"),
+    "cheekbones": ("interpretation", "cheek_to_face_width_ratio"),
+    "facial_landmarks": ("image_quality",),
+    "facial_symmetry": ("interpretation", "approximate", "midline_deviation_proxy", "pose_normalized"),
+}
+
+
+def _public_fields(value: Any, keys: tuple[str, ...]) -> dict[str, Any]:
+    if not isinstance(value, dict):
+        return {}
+    return {
+        key: item
+        for key in keys if key in value
+        for item in (value[key],)
+        if item is None or isinstance(item, (str, bool, int))
+        or (isinstance(item, float) and isfinite(item))
+    }
+
+
+def _public_subject_value(key: str, value: Any) -> Any:
+    if key == "face_shape":
+        return normalize_facial_shape(value)
+    if not isinstance(value, dict):
+        # Historical subject records can contain a label instead of an object.
+        return value if isinstance(value, str) else None
+    projected = _public_fields(value, _PUBLIC_VALUE_FIELDS.get(key, ()))
+    if key == "face_proportions":
+        thirds = _public_fields(value.get("thirds"), ("upper", "middle", "lower"))
+        if thirds:
+            projected["thirds"] = thirds
+    elif key == "facial_landmarks":
+        pose = _public_fields(value.get("head_pose"), ("direction", "suitability", "recommended_action"))
+        if pose:
+            projected["head_pose"] = pose
+    return projected or None
 
 
 @dataclass(frozen=True)
@@ -109,10 +165,6 @@ class FacialAttributeEvidence:
     def from_dict(cls, data: Any) -> "FacialAttributeEvidence":
         if not isinstance(data, dict):
             return cls()
-        raw_conf = data.get("confidence")
-        conf: Optional[float] = None
-        if isinstance(raw_conf, (int, float)) and not isinstance(raw_conf, bool):
-            conf = max(0.0, min(1.0, float(raw_conf)))
         raw_lims = data.get("limitations")
         lims: tuple[str, ...] = ()
         if isinstance(raw_lims, (list, tuple)):
@@ -145,7 +197,7 @@ class FacialAttributeEvidence:
                 if data.get("analysis_timestamp") is not None
                 else None
             ),
-            confidence=conf,
+            confidence=_confidence(data.get("confidence")),
             evidence_quality=eq,
             model_version=(
                 str(data["model_version"])
@@ -157,7 +209,7 @@ class FacialAttributeEvidence:
                 if data.get("algorithm_version") is not None
                 else None
             ),
-            confirmed_by_user=bool(data.get("confirmed_by_user", False)),
+            confirmed_by_user=data.get("confirmed_by_user") is True,
             summary=(
                 str(data["summary"])
                 if data.get("summary") is not None
@@ -214,12 +266,7 @@ class SharedFacialProfile:
         return {key: getattr(self, key) for key in FACIAL_SUBJECT_KEYS}
 
     def canonical_face_shape(self) -> Optional[str]:
-        val = self.face_shape.value
-        if isinstance(val, str):
-            norm = val.strip().lower()
-            if norm in CANONICAL_FACE_SHAPES and self.face_shape.is_usable():
-                return norm
-        return None
+        return normalize_facial_shape(self.face_shape.value) if self.face_shape.is_usable() else None
 
     def to_dict(self) -> dict[str, Any]:
         payload: dict[str, Any] = {
@@ -235,18 +282,28 @@ class SharedFacialProfile:
         return payload
 
     def to_wire_dict(self) -> dict[str, Any]:
-        """CamelCase-friendly wire representation preserving subject structure."""
-        payload: dict[str, Any] = {
+        """Project interpreted subjects without internal capture diagnostics."""
+        subjects = {}
+        for key, evidence in self.subjects_dict().items():
+            subject = evidence.to_dict()
+            for field_name in ("raw_measurements", "evidence", "summary"):
+                subject.pop(field_name, None)
+            subject["value"] = _public_subject_value(key, evidence.value)
+            if (
+                key == "face_proportions"
+                and evidence.algorithm_version == "facial-interpretation-v1.0.0"
+                and isinstance(subject["value"], dict)
+            ):
+                # The original interpreter divided this field by face height.
+                subject["value"].pop("upper_to_face_width_ratio", None)
+            subject["confidence"] = _confidence(evidence.confidence)
+            subjects[key] = subject
+        return {
             "schemaVersion": self.schema_version,
             "updatedAt": self.updated_at,
             "journeyCompletions": dict(self.journey_completions),
-            "subjects": {
-                key: getattr(self, key).to_dict() for key in FACIAL_SUBJECT_KEYS
-            },
+            "subjects": subjects,
         }
-        if self.raw_measurements_snapshot is not None:
-            payload["rawMeasurementsSnapshot"] = dict(self.raw_measurements_snapshot)
-        return payload
 
     @classmethod
     def from_dict(cls, data: Any) -> "SharedFacialProfile":
@@ -285,3 +342,11 @@ class SharedFacialProfile:
             journey_completions=completions,
             raw_measurements_snapshot=snapshot,
         )
+
+
+def project_facial_result(snapshot: dict[str, Any] | None) -> dict[str, Any] | None:
+    """Redact facial diagnostics on reads of previously stored result snapshots."""
+    facial = snapshot.get("facialProfile") if isinstance(snapshot, dict) else None
+    if isinstance(facial, dict):
+        return {**snapshot, "facialProfile": SharedFacialProfile.from_dict(facial).to_wire_dict()}
+    return snapshot

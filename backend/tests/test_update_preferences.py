@@ -219,6 +219,68 @@ def test_null_preferred_occasions_clears():
     assert record.preferences == {"preferred_occasions": []}
 
 
+def test_occasions_trim_and_deduplicate_without_rewriting_legacy_labels():
+    state = AtomicFakeUserState()
+    state.seed(A)
+    record = _use_case(state)(
+        user_id=A, preferred_occasions=[" formal ", "Smart Casual", "formal"]
+    )
+    assert record.preferences == {"preferred_occasions": ["formal", "Smart Casual"]}
+
+
+@pytest.mark.parametrize("bad", [True, "500", float("nan"), float("inf"), -1, 1_000_001])
+def test_budget_rejected_at_request_and_use_case_boundaries(bad):
+    from pydantic import ValidationError
+    from app.api.schemas.users import UpdatePreferencesRequest
+
+    with pytest.raises(ValidationError):
+        UpdatePreferencesRequest(maxBudget=bad)
+    state = AtomicFakeUserState()
+    state.seed(A)
+    with pytest.raises(ApiError):
+        _use_case(state)(user_id=A, max_budget=bad)
+    assert not state.calls
+
+
+@pytest.mark.parametrize("budget", [0, 120.25, 1_000_000])
+def test_budget_patch_preserves_appearance_evidence_and_projects_wire_value(budget):
+    from app.api.routers.users import _record_to_schema
+    from app.api.schemas.users import UpdatePreferencesRequest
+
+    style = {"face_shape": "oval", "_provenance_face_shape": {"source": "user"}}
+    state = AtomicFakeUserState()
+    state.seed(A, style_profile=style, preferences={"dislikes": "prints"})
+    request = UpdatePreferencesRequest(maxBudget=budget)
+    record = _use_case(state)(user_id=A, max_budget=request.maxBudget)
+    assert record.style_profile == style
+    assert _record_to_schema(record).preferences == {"dislikes": "prints", "maxBudget": budget}
+
+
+def test_goal_validation_and_sparse_lifecycle():
+    from pydantic import ValidationError
+    from app.api.schemas.users import UpdatePreferencesRequest
+
+    state = AtomicFakeUserState()
+    style = {"face_shape": "oval", "_provenance_face_shape": {"source": "user"}}
+    state.seed(A, style_profile=style, preferences={"max_budget": 120, "dislikes": "prints"})
+    state.seed(B, preferences={"appearance_goals": "Other owner's goal"})
+    for invalid in (123, [], "x" * 501):
+        with pytest.raises(ValidationError):
+            UpdatePreferencesRequest(appearanceGoals=invalid)
+    assert not state.calls
+    value = "x" * 500
+    for raw in (f"  {value}  ", " " * 501, None):
+        request = UpdatePreferencesRequest(appearanceGoals=raw)
+        saved = _use_case(state)(user_id=A, appearance_goals=request.appearanceGoals)
+        assert saved.style_profile == style
+        expected = {"max_budget": 120, "dislikes": "prints"}
+        if raw and raw.strip():
+            expected["appearance_goals"] = value
+            assert _use_case(state)(user_id=A).preferences == expected
+        assert saved.preferences == expected
+    assert state.get_profile(user_id=B).preferences == {"appearance_goals": "Other owner's goal"}
+
+
 def test_sparse_patch_preserves_omitted_values_and_normalizes_alias():
     state = AtomicFakeUserState()
     state.seed(
@@ -531,6 +593,8 @@ def test_patch_requires_auth_db(db):
 
 def test_style_scalar_registry_matches_patch_and_response_contract():
     from app.api.schemas.users import StyleProfile
+    from app.domain.current_hair_beard import FIELDS
+    from app.domain.skin_body_profile import FIELDS as SKIN_BODY_FIELDS
     from app.application.users import (
         STYLE_PROFILE_ALIASES,
         STYLE_PROFILE_DB_KEYS,
@@ -549,7 +613,8 @@ def test_style_scalar_registry_matches_patch_and_response_contract():
     assert STYLE_PROFILE_KEYS == expected
     assert STYLE_PROFILE_DB_KEYS == {db: wire for wire, db in expected.items()}
     assert STYLE_PROFILE_ALIASES == {db: db for db in expected.values()}
-    assert set(StyleProfile.model_fields) == {*expected, "sourceRunId"}
+    assert set(StyleProfile.model_fields) == {*expected, *FIELDS, *SKIN_BODY_FIELDS, "sourceRunId"}
+    assert not (set(STYLE_PROFILE_DB_KEYS) & set(FIELDS.values()))
     assert {db for db, scalar in _STYLE_SCALARS.items() if scalar.choices is None} == {
         "style_type"
     }
@@ -707,9 +772,18 @@ def test_patch_noop_version_and_missing_state_postgresql(monkeypatch):
             assert changed.json()["version"] == original_version + 1
             assert update_counts == [0, 1]
             assert len(existence_checks) == 1
+            budget = client.patch("/v1/users/me", json={"maxBudget": 120.25})
+            assert budget.status_code == 200
+            assert budget.json()["preferences"]["maxBudget"] == 120.25
+            assert budget.json()["version"] == original_version + 2
+            repeated = client.patch("/v1/users/me", json={"maxBudget": 120.25})
+            assert repeated.json()["version"] == original_version + 2
+            cleared = client.patch("/v1/users/me", json={"maxBudget": None})
+            assert cleared.json()["preferences"] == {"preferredOccasions": ["weekend"]}
+            assert cleared.json()["version"] == original_version + 3
             with test_session() as session:
                 state = session.get(UserState, user_id)
-                assert state.version == original_version + 1
+                assert state.version == original_version + 3
                 assert state.preferences == {"preferred_occasions": ["weekend"]}
                 session.delete(state)
                 session.commit()
@@ -717,7 +791,7 @@ def test_patch_noop_version_and_missing_state_postgresql(monkeypatch):
             missing = patch("weekend")
             assert missing.status_code == 404
             assert missing.json()["error"]["code"] == "NOT_FOUND"
-            assert update_counts == [0, 1, 0]
-            assert len(existence_checks) == 2
+            assert update_counts == [0, 1, 1, 0, 1, 0]
+            assert len(existence_checks) == 3
     finally:
         engine.dispose()

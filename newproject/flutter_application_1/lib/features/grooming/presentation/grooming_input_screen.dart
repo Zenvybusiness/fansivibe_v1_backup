@@ -130,9 +130,9 @@ class _GroomingInputScreenState extends State<GroomingInputScreen> {
       extra: <String, String>{
         'journey': _journey,
         'faceShape': faceShape,
-        'beardStyle': _selectedBeardStyle ?? '',
-        'beardDensity': _selectedDensity ?? '',
-        'beardColor': _selectedColor ?? '',
+        'beardStyle': _journey == 'beard' ? _selectedBeardStyle ?? '' : '',
+        'beardDensity': _journey == 'beard' ? _selectedDensity ?? '' : '',
+        'beardColor': _journey == 'beard' ? _selectedColor ?? '' : '',
       },
     );
   }

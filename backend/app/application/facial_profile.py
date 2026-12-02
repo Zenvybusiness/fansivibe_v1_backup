@@ -21,9 +21,12 @@ from uuid import UUID, uuid4
 from app.ai.mediapipe_face_adapter import MediaPipeFaceLandmarkerAdapter
 from app.ai.vision_appearance_adapter import AppearanceAnalysisError
 from app.domain.attribute_history import AttributeHistoryOperation
-from app.domain.facial_interpretation import FacialInterpretationEngine
+from app.domain.facial_interpretation import (
+    FacialInterpretationEngine,
+    InvalidFacialSnapshot,
+)
 from app.domain.facial_profile import (
-    CANONICAL_FACE_SHAPES,
+    normalize_facial_shape,
     FACIAL_SUBJECT_KEYS,
     FacialAttributeEvidence,
     SharedFacialProfile,
@@ -131,8 +134,9 @@ class FacialProfileService:
             else settings.facial_profile_max_age_days
         )
 
+    @staticmethod
     def profile_from_style_dict(
-        self, style_profile: Optional[dict[str, Any]], *, hydrate_scalar: bool = True
+        style_profile: Optional[dict[str, Any]], *, hydrate_scalar: bool = True
     ) -> SharedFacialProfile:
         """Reconstruct ``SharedFacialProfile`` from ``user_state.style_profile``."""
         if not style_profile or not isinstance(style_profile, dict):
@@ -152,16 +156,17 @@ class FacialProfileService:
         authoritative = scalar and (
             scalar.get("source") == "user" or scalar.get("confirmed_by_user") is True
         )
-        if profile.face_shape.confirmed_by_user and (
-            not authoritative or profile.face_shape.value == scalar["value"]
+        facial_shape = profile.canonical_face_shape()
+        if profile.face_shape.confirmed_by_user and facial_shape is not None and (
+            not authoritative or facial_shape == normalize_facial_shape(scalar["value"])
         ):
             return profile
         if not authoritative and (
-            profile.face_shape.is_usable() or profile.face_shape.status == "insufficient_evidence"
+            facial_shape is not None or profile.face_shape.status == "insufficient_evidence"
         ):
             return profile
-        value = scalar.get("value") if scalar else None
-        if isinstance(value, str) and value.strip().lower() in CANONICAL_FACE_SHAPES:
+        value = normalize_facial_shape(scalar.get("value")) if scalar else None
+        if value is not None:
             source = scalar.get("source") or "unknown"
             confirmed = scalar.get("confirmed_by_user") is True
             status = "unknown"
@@ -173,7 +178,7 @@ class FacialProfileService:
                 profile,
                 face_shape=FacialAttributeEvidence.from_dict({
                     **scalar,
-                    "value": value.strip().lower(),
+                    "value": value,
                     "source": source,
                     "status": status,
                     "analysis_timestamp": scalar.get("analysis_timestamp") or (
@@ -201,7 +206,7 @@ class FacialProfileService:
             return True
         if self._max_age_days <= 0:
             return False
-        ts = _parse_iso(ev.analysis_timestamp) or _parse_iso(ev.capture_timestamp)
+        ts = _parse_iso(ev.capture_timestamp) or _parse_iso(ev.analysis_timestamp)
         if ts is None:
             return False
         return (now - ts) > timedelta(days=self._max_age_days)
@@ -230,7 +235,7 @@ class FacialProfileService:
             ev = profile.subject(key)
             if self._is_outdated(ev, now=ref_now) and ev.value is not None:
                 outdated.append(key)
-            elif ev.is_usable():
+            elif ev.is_usable() and (key != "face_shape" or profile.canonical_face_shape() is not None):
                 available.append(key)
             elif ev.status == "insufficient_evidence":
                 insufficient.append(key)
@@ -354,19 +359,17 @@ class FacialProfileService:
         confidence: Optional[float],
         now_iso: str,
     ) -> SharedFacialProfile:
-        if (
-            appearance_profile is None
-            or not appearance_profile.faceShape
-            or appearance_profile.faceShape.strip().lower()
-            not in CANONICAL_FACE_SHAPES
-        ):
+        if appearance_profile is None:
+            return SharedFacialProfile(updated_at=now_iso)
+        shape = normalize_facial_shape(appearance_profile.faceShape)
+        if shape is None:
             return SharedFacialProfile(updated_at=now_iso)
         recorded = appearance_profile.face_shape_evidence
         ev = (
-            replace(recorded, source_run_id=source_run_id or recorded.source_run_id)
+            replace(recorded, value=shape, source_run_id=source_run_id or recorded.source_run_id)
             if recorded is not None
             else FacialAttributeEvidence(
-                value=appearance_profile.faceShape.strip().lower(),
+                value=shape,
                 status="inferred" if source == "development-hash" else "estimated",
                 source=source,
                 source_run_id=source_run_id,
@@ -426,10 +429,13 @@ class FacialProfileService:
         if not existing.raw_measurements_snapshot:
             return existing, self.assess(existing, journey=journey, now=now)
 
-        reinterpreted = self._interpreter.reprocess(
-            existing.raw_measurements_snapshot,
-            reprocess_timestamp=now.isoformat(),
-        ).profile
+        try:
+            reinterpreted = self._interpreter.reprocess(
+                existing.raw_measurements_snapshot,
+                reprocess_timestamp=now.isoformat(),
+            ).profile
+        except InvalidFacialSnapshot:
+            return existing, self.assess(existing, journey=journey, now=now)
         def reconcile(latest: dict) -> tuple[str | None, dict] | None:
             current = self.profile_from_style_dict(latest)
             if (

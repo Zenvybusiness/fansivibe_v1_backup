@@ -1,5 +1,7 @@
 # Fansivibe — API Contract: Authentication & Account Identity
 
+The auth-embedded ProfileView and authenticated `GET` and `PATCH /v1/users/me` share the E2A projection. See `PROFILE_ONBOARDING_API.md` for current hair and beard values, selector options, versioned sparse writes, evidence and clearing.
+
 > **STEP 6 — API CONTRACT DESIGN.** Defines the **field-level API contract for
 > authentication and account identity** — the operations that create, prove,
 > read, and destroy a Fansivibe account. It is the focused companion to
@@ -375,7 +377,12 @@ Authorization on user-data endpoints is **owner-only (OW-1)** with
   and field-level run ID. A user submission records source `user` without
   creating a confirmation event. Available confidence is in `[0, 1]` and
   describes the reported evidence. Unknown metadata is null. An empty list
-  means no limitations were recorded.
+  means no limitations were recorded. `confirmation_method` is optional and
+  server-owned: `"explicit"` means the current accepted value was explicitly
+  confirmed by the owner through the attribute action endpoint. Omitted or null
+  means the method is unknown; historical confirmation flags/timestamps alone
+  are not treated as explicit confirmation intent. Clients must ignore unknown
+  future metadata fields and must not send confirmation metadata.
 - PATCH returns the same view with any revised evidence. Evidence fields are
   server-owned. The scalar collection excludes raw measurements, landmarks,
   transformation matrices, provider payloads, images, and storage keys.
@@ -401,6 +408,22 @@ Authorization on user-data endpoints is **owner-only (OW-1)** with
     the 404 path only ever refers to the caller's own (now-absent) account.
 
 ---
+
+#### Preference and budget fields
+
+`PATCH /v1/users/me` accepts sparse top-level fields. `GET /v1/users/me`, PATCH responses, and auth-embedded profiles return them under `preferences` with the wire names below. `UserState.preferences` holds the authoritative values.
+
+| Wire field | Stored key | Values and clearing |
+|---|---|---|
+| `preferredOccasions` | `preferred_occasions` | Optional list of nonblank strings. PATCH trims each entry and removes exact duplicates in input order. Existing legacy labels remain readable. `null` or `[]` stores an explicit empty list. Existing mapped UI actions use the established occasion codes. |
+| `appearanceGoals` | `appearance_goals` | Optional string, trimmed before checking the 500 Unicode code point limit. `null` or blank removes the key. Non-string input is invalid. |
+| `dislikes` | `dislikes` | Optional trimmed text up to 500 characters. `null` or blank removes the key. |
+| `maintenancePreference` | `maintenance_preference` | Optional `low`, `medium`, or `high`, case/whitespace normalized. `null` removes the key. |
+| `maxBudget` | `max_budget` | Optional finite JSON number from 0 through 1,000,000 inclusive. Fractions and zero are valid. `null` removes the key. |
+
+Omitted fields retain their previous values. Missing budget represents an unknown limit. Profile budget has no minimum, currency or conversion contract. Discovery Complete Looks has a separate INR `max_budget` request parameter, applied to catalog-item totals. It is independent of the saved profile limit. Authenticated AI Stylist reads the four profile detail fields from the owner row and uses provided values as prompt context. It honors an explicitly empty stored occasion list. Wearable/outfit rules and Home Today use existing occasion inputs. The profile budget does not impose a deterministic spending limit.
+
+Appearance goals are one user-authored note. Creating or replacing the note uses the existing preference PATCH. An identical normalized note is a no-op. Authentication scopes the write to the owner. Stylist uses the server's value for authenticated chat, including absence after clearing. Guest context can carry a device-local goal. Onboarding choices, chat turns, journey requests, and saved recommendations do not write persistent goals. See `PROFILE_ONBOARDING_API.md` for the structured goal proposal.
 
 #### Explicit scalar confirmation and correction
 
@@ -446,7 +469,8 @@ as GET and PATCH. For the first request above, an example response is:
       "value": "w01", "source": "scan", "status": "confirmed", "confidence": 0.72,
       "source_run_id": null, "observed_at": "2020-01-01T00:00:00+00:00",
       "analysis_timestamp": "2020-01-01T00:00:00+00:00", "confirmed_by_user": true,
-      "confirmed_at": "2026-12-02T09:00:00+00:00", "model_version": "scan-v1",
+      "confirmed_at": "2026-12-02T09:00:00+00:00", "confirmation_method": "explicit",
+      "model_version": "scan-v1",
       "algorithm_version": null, "evidence_quality": null, "limitations": []
     }
   }
@@ -469,12 +493,15 @@ evidence entry is:
 ```
 
 Confirmation preserves the observation and its confidence while recording
-the user's verification time. Correction records a user-supplied replacement
-and its submission time. A correction expresses that the previous value was
-incorrect and leaves explicit confirmation available as a separate action.
+the user's verification time and `confirmation_method="explicit"`. Correction
+records a user-supplied replacement and its submission time. A correction
+expresses that the previous value was incorrect, removes superseded confirmation
+metadata, and leaves explicit confirmation available as a separate action.
 Neither action updates geometry or journey freshness. Ordinary PATCH remains
-a submission. Historical confirmation flags and timestamps are preserved
-until the user explicitly acts on the value.
+a submission and must not fabricate explicit confirmation. Historical
+confirmation flags and timestamps may remain readable, but without
+`confirmation_method="explicit"` the confirmation method is unknown and clients
+must not present it as an explicit owner confirmation.
 
 The endpoint returns `401 AUTHENTICATION_ERROR` for missing or invalid auth,
 `404 NOT_FOUND` for an absent owner profile or attribute, `409 CONFLICT`

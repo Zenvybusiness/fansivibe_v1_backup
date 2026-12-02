@@ -21,6 +21,14 @@ class OutfitProcessingScreen extends StatefulWidget {
 }
 
 class _OutfitProcessingScreenState extends State<OutfitProcessingScreen> {
+  Object? _resultExtra(Map<String, dynamic>? envelope) {
+    final snapshot = envelope?['result'] as Map<String, dynamic>?;
+    if (snapshot == null) return envelope;
+    return snapshot['hairBeardObservations'] is Map
+        ? (snapshot: snapshot, runId: _runId)
+        : snapshot;
+  }
+
   static const _pollInterval = Duration(seconds: 3);
   static const _maxPollAttempts = 30;
 
@@ -100,11 +108,7 @@ class _OutfitProcessingScreenState extends State<OutfitProcessingScreen> {
           // The run envelope carries status metadata; the analysis UI
           // reads the `result` snapshot (appearance/confidence/
           // recommendations). Forward the snapshot, never the envelope.
-          final snapshot = data?['result'] as Map<String, dynamic>?;
-          context.pushNamed(
-            RouteNames.scanAnalysis,
-            extra: snapshot ?? data,
-          );
+          context.pushNamed(RouteNames.scanAnalysis, extra: _resultExtra(data));
           return;
         }
 
@@ -259,12 +263,9 @@ class _OutfitProcessingScreenState extends State<OutfitProcessingScreen> {
                             icon: Icons.check_circle_outline,
                             onPressed: () {
                               if (!mounted) return;
-                              final snapshot =
-                                  _runStatus?['result']
-                                      as Map<String, dynamic>?;
                               context.pushNamed(
                                 RouteNames.scanAnalysis,
-                                extra: snapshot ?? _runStatus,
+                                extra: _resultExtra(_runStatus),
                               );
                             },
                           ),

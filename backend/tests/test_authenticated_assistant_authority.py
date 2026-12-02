@@ -333,7 +333,10 @@ def test_4_profile_preferences_come_from_authoritative_user_state(test_setup):
             "body_type": "athletic",
             "style_type": "minimalist",
         },
-        preferences={"preferred_occasions": ["business", "formal"]},
+        preferences={
+            "preferred_occasions": ["business", "formal"], "max_budget": 0,
+            "appearance_goals": "Refine work outfits",
+        },
         settings={},
         flags={},
         version=1,
@@ -345,6 +348,9 @@ def test_4_profile_preferences_come_from_authoritative_user_state(test_setup):
             "wardrobe": [],
             "savedLooks": [],
             "preferredOccasions": ["casual"],
+            "profilePreferences": {
+                "maxBudget": 500, "dislikes": "client-only", "appearanceGoals": "Stale goal",
+            },
             "face": {
                 "faceShape": "round",
                 "skinTone": "fair",
@@ -370,6 +376,17 @@ def test_4_profile_preferences_come_from_authoritative_user_state(test_setup):
     assert effective_face.skinTone == "deep"
     assert effective_face.bodyType == "athletic"
     assert effective_face.styleType == "minimalist"
+    preferences = captured[0]["request"].user.profilePreferences
+    assert preferences.maxBudget == 0
+    assert preferences.appearanceGoals == "Refine work outfits"
+    assert preferences.dislikes is None
+
+    user_state_repo.profile.preferences.clear()
+    user_state_repo.profile.preferences["preferred_occasions"] = []
+    cleared = client.post("/v1/assistant/chat", json=body, headers={"Authorization": "Bearer valid-auth-token"})
+    assert cleared.status_code == 200
+    assert captured[-1]["request"].user.profilePreferences is None
+    assert captured[-1]["kwargs"]["preferred_occasions"] == []
 
 
 def test_5_user_identity_derived_from_validated_authentication(test_setup):
@@ -663,7 +680,7 @@ def test_14_transient_client_face_preserved_when_server_unmeasured(test_setup):
             "wardrobe": [],
             "savedLooks": [],
             "preferredOccasions": [],
-            "face": {"faceShape": "oval", "skinTone": "fair"},
+            "face": {"faceShape": "oval", "skinTone": "fair", "styleType": "Stale archetype"},
         },
     }
 
@@ -674,6 +691,7 @@ def test_14_transient_client_face_preserved_when_server_unmeasured(test_setup):
     assert effective_face is not None
     assert effective_face.faceShape == "oval"
     assert effective_face.skinTone == "fair"
+    assert effective_face.styleType is None
 
 
 def test_15_server_face_overrides_conflicting_client_face(test_setup):

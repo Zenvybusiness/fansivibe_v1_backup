@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -14,7 +17,10 @@ import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 import 'package:fansivibe/shared/utils/local_storage.dart';
 import 'package:fansivibe/shared/utils/user_session.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 
+import 'package:fansivibe/features/profile/data/user_profile_client.dart';
 import 'package:fansivibe/features/profile/data/user_profile_models.dart';
 import 'package:fansivibe/features/profile/data/user_profile_repository.dart';
 
@@ -728,7 +734,7 @@ void main() {
         expect(find.text('Inverted Triangle'), findsOneWidget);
         expect(find.text('Avant-Garde'), findsOneWidget);
         expect(find.text('ASSESSED'), findsOneWidget);
-        expect(find.text('About your Style DNA'), findsNothing);
+        expect(find.text('About your Style DNA'), findsOneWidget);
       },
     );
 
@@ -756,6 +762,7 @@ void main() {
                 value: 'slim',
                 source: 'user',
                 confirmedByUser: true,
+                confirmedAt: '2020-01-01T00:00:00Z',
               ),
               'hairType': UserAttributeProvenance(
                 value: 'curly',
@@ -781,8 +788,12 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Estimated from your scan'), findsOneWidget);
-        expect(find.text('Entered by you'), findsOneWidget);
-        expect(find.text('Confirmed by you'), findsOneWidget);
+        expect(find.text('Provided by you'), findsNWidgets(2));
+        expect(find.text('Confirmed by you'), findsNothing);
+        expect(
+          find.text('Confirmation recorded, method unknown'),
+          findsOneWidget,
+        );
         expect(find.text('Source not recorded'), findsOneWidget);
         expect(find.text('Reported confidence 82%'), findsOneWidget);
         expect(find.textContaining('Reported confidence'), findsOneWidget);
@@ -790,6 +801,191 @@ void main() {
         expect(find.text('DISCOVER MY STYLE DNA'), findsOneWidget);
       },
     );
+
+    testWidgets('Style DNA correction and confirmation wait for authority', (
+      tester,
+    ) async {
+      http.Response profile(
+        String value,
+        int version, {
+        bool confirmed = false,
+      }) {
+        return http.Response(
+          jsonEncode({
+            'displayName': 'Owner',
+            'styleProfile': {'faceShape': value},
+            'version': version,
+            'attributeEvidence': {
+              'faceShape': {
+                'value': value,
+                'source': version == 3 ? 'legacy' : 'user',
+                'confirmed_by_user': confirmed,
+                if (confirmed) 'confirmed_at': '2026-12-02T09:00:00Z',
+                if (confirmed) 'confirmation_method': 'explicit',
+              },
+            },
+          }),
+          200,
+        );
+      }
+
+      final correction = Completer<http.Response>();
+      final requests = <Map<String, dynamic>>[];
+      final repo = UserProfileRepositoryImpl(
+        client: UserProfileClient(
+          client: MockClient((request) async {
+            if (request.method == 'GET') return profile('Oval', 3);
+            requests.add(jsonDecode(request.body) as Map<String, dynamic>);
+            return requests.length == 1
+                ? correction.future
+                : profile('square', 5, confirmed: true);
+          }),
+        ),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData.dark(),
+          home: ProfileScreen(
+            userProfileRepository: repo,
+            summaryRepository: _TestSummaryRepo(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      Future<void> tapLabel(String label) async {
+        final target = find.text(label).last;
+        await tester.ensureVisible(target);
+        await tester.tap(target);
+        await tester.pump();
+      }
+
+      await tapLabel('About your Style DNA');
+      await tester.pumpAndSettle();
+      expect(find.text('Source not recorded'), findsOneWidget);
+      expect(find.text('Correct skin tone'), findsNothing);
+      await tapLabel('Correct face shape');
+      await tester.pumpAndSettle();
+      expect(find.text('Current value: Oval'), findsOneWidget);
+      expect(
+        tester
+            .widget<TextButton>(
+              find.widgetWithText(TextButton, 'Save correction'),
+            )
+            .onPressed,
+        isNull,
+      );
+      await tapLabel('Cancel');
+      await tester.pumpAndSettle();
+      expect(requests, isEmpty);
+
+      await tapLabel('Correct face shape');
+      await tester.pumpAndSettle();
+      final dropdown = find.byType(DropdownButton<String>);
+      await tester.tap(dropdown);
+      await tester.pumpAndSettle();
+      expect(
+        find.widgetWithText(DropdownMenuItem<String>, 'Oval'),
+        findsNothing,
+      );
+      await tapLabel('Square');
+      await tester.pumpAndSettle();
+      await tapLabel('Save correction');
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(requests.single['expectedValue'], 'Oval');
+      expect(requests.single['expectedVersion'], 3);
+      expect(requests.single['replacementValue'], 'square');
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      expect(find.text('Face shape · Oval'), findsOneWidget);
+      expect(
+        tester
+            .widget<TextButton>(
+              find.widgetWithText(TextButton, 'Confirm face shape'),
+            )
+            .onPressed,
+        isNull,
+      );
+      correction.complete(profile('square', 4));
+      await tester.pumpAndSettle();
+      expect(find.text('Face shape · Square'), findsOneWidget);
+      expect(find.text('Correction saved.'), findsOneWidget);
+      expect(find.text('Provided by you'), findsOneWidget);
+      expect(find.text('Confirmed by you'), findsNothing);
+
+      await tapLabel('Confirm face shape');
+      await tester.pumpAndSettle();
+      expect(requests.last, {
+        'attribute': 'faceShape',
+        'action': 'confirm',
+        'expectedValue': 'square',
+        'expectedVersion': 4,
+      });
+      expect(find.text('Confirmed by you'), findsOneWidget);
+      expect(find.text('Confirm face shape'), findsNothing);
+      expect(find.textContaining('Reported confidence'), findsNothing);
+    });
+
+    testWidgets('Style DNA reviews refreshed values and safely disposes', (
+      tester,
+    ) async {
+      final pending = Completer<http.Response>();
+      final posts = <Map<String, dynamic>>[];
+      final repo = UserProfileRepositoryImpl(
+        client: UserProfileClient(
+          client: MockClient((request) async {
+            if (request.method == 'POST') {
+              posts.add(jsonDecode(request.body) as Map<String, dynamic>);
+              return posts.length == 1
+                  ? http.Response('{"kind":"stale_profile"}', 409)
+                  : pending.future;
+            }
+            return http.Response(
+              jsonEncode({
+                'displayName': 'Owner',
+                'styleProfile': {
+                  'hairDensity': posts.isEmpty ? 'dense' : 'sparse',
+                },
+                'version': posts.isEmpty ? 3 : 4,
+              }),
+              200,
+            );
+          }),
+        ),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData.dark(),
+          home: ProfileScreen(
+            userProfileRepository: repo,
+            summaryRepository: _TestSummaryRepo(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final disclosure = find.text('About your Style DNA');
+      await tester.ensureVisible(disclosure);
+      await tester.tap(disclosure);
+      await tester.pumpAndSettle();
+      final confirm = find.text('Confirm hair density');
+      await tester.ensureVisible(confirm);
+      await tester.tap(confirm);
+      await tester.pumpAndSettle();
+      expect(posts, hasLength(1));
+      expect(posts.first['expectedValue'], 'dense');
+      expect(find.text('Hair density · Sparse'), findsOneWidget);
+      expect(find.textContaining('Your profile changed'), findsOneWidget);
+      expect(find.text('Value confirmed.'), findsNothing);
+
+      await tester.ensureVisible(confirm);
+      await tester.tap(confirm);
+      await tester.pump();
+      expect(posts, hasLength(2));
+      expect(posts.last['expectedValue'], 'sparse');
+      expect(posts.last['expectedVersion'], 4);
+      await tester.pumpWidget(const SizedBox.shrink());
+      pending.complete(http.Response('{"kind":"stale_attribute"}', 409));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets(
       '18. ProfileScreen shows retry banner on network failure and falls back to cache',

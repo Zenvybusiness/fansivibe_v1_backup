@@ -230,3 +230,109 @@ def history_evidence_from_facial(candidate: FacialAttributeEvidence) -> Attribut
         evidence_quality=candidate.evidence_quality if candidate.evidence_quality in EVIDENCE_QUALITIES else None,
         limitations=tuple(limitations),
     )
+
+class AttributeHistoryView(BaseModel):
+    """Allowlisted, owner-facing projection of one history record.
+
+    Excludes internal diagnostics (operation identity, ordinal, raw owner id)
+    and never carries provider payloads, images, landmarks or measurements.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
+
+    id: UUID
+    attribute_key: str
+    event_kind: AttributeEventKind
+    outcome: AttributeOutcome
+    reason_code: AttributeReason | None = None
+    previous_value: str | None
+    candidate_value: str | None
+    accepted_value: str | None
+    profile_version_before: int = Field(ge=0)
+    profile_version_after: int = Field(ge=0)
+    recorded_at: AwareDatetime
+    source_run_id: UUID | None = None
+    evidence: AttributeHistoryEvidence | None = None
+
+
+def project_attribute_history(
+    record: AttributeHistoryRecord, *, cleared_attribute_keys: Iterable[str] = ()
+) -> AttributeHistoryView | None:
+    """Project one record for owner-facing access, failing closed by default.
+
+    Rejected candidates are never exposed. A record for an attribute the owner
+    has currently cleared is withheld entirely until the cleared-attribute
+    visibility policy is approved. No field is fabricated.
+    """
+    if record.outcome == AttributeOutcome.REJECTED:
+        return None
+    if record.attribute_key in set(cleared_attribute_keys):
+        return None
+    return AttributeHistoryView(
+        id=record.id,
+        attribute_key=record.attribute_key,
+        event_kind=record.event_kind,
+        outcome=record.outcome,
+        reason_code=record.reason_code,
+        previous_value=record.previous_value,
+        candidate_value=record.candidate_value,
+        accepted_value=record.accepted_value,
+        profile_version_before=record.profile_version_before,
+        profile_version_after=record.profile_version_after,
+        recorded_at=record.recorded_at,
+        source_run_id=record.source_run_id,
+        evidence=record.evidence,
+    )
+
+
+def query_owner_history(
+    records: Iterable[AttributeHistoryRecord],
+    *,
+    user_id: UUID,
+    attribute_key: str | None = None,
+    limit: int = 50,
+    offset: int = 0,
+    cleared_attribute_keys: Iterable[str] = (),
+) -> list[AttributeHistoryView]:
+    """Owner-scoped, newest-first, bounded history read over in-memory records.
+
+    Enforces owner isolation even if handed a mixed iterable. Rejected and
+    currently-cleared records are withheld. Ordering is deterministic by
+    ``(recorded_at, id)`` descending. Reading never mutates the records.
+    """
+    if attribute_key is not None and attribute_key not in STYLE_PROFILE_DB_KEYS:
+        raise ValueError("unsupported scalar attribute")
+    if not 1 <= limit <= 100:
+        raise ValueError("history limit must be between 1 and 100")
+    if offset < 0:
+        raise ValueError("history offset must be nonnegative")
+    cleared = set(cleared_attribute_keys)
+    scoped = [
+        record
+        for record in records
+        if record.user_id == user_id
+        and (attribute_key is None or record.attribute_key == attribute_key)
+    ]
+    scoped.sort(key=lambda record: (record.recorded_at, record.id), reverse=True)
+    projected: list[AttributeHistoryView] = []
+    for record in scoped:
+        view = project_attribute_history(record, cleared_attribute_keys=cleared)
+        if view is not None:
+            projected.append(view)
+    return projected[offset : offset + limit]
+
+
+def retention_eligible(
+    record: AttributeHistoryRecord, *, now: datetime, duration_days: int | None
+) -> bool:
+    """Pure retention eligibility check. Disabled unless a policy is configured.
+
+    Never deletes anything and never touches the authoritative current profile.
+    ``duration_days`` of ``None`` (the default) means retention is disabled.
+    """
+    if duration_days is None or duration_days <= 0:
+        return False
+    if record.recorded_at.tzinfo is None:
+        return False
+    age = now - record.recorded_at
+    return age.total_seconds() >= duration_days * 86400

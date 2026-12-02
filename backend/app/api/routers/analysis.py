@@ -33,6 +33,7 @@ from app.api.schemas.analysis import (
     SaveExtractedGarmentsResponse,
 )
 from app.application.analysis import (
+    CreateBodyAppearanceRun,
     CreateGarmentRun,
     CreateGroomingRun,
     CreateHairstyleImageRun,
@@ -52,6 +53,7 @@ from app.application.garment_extraction import (
 )
 from app.ai.vision_appearance_adapter import OllamaVisionAppearanceAdapter
 from app.ai.vision_garment_adapter import OllamaVisionGarmentAdapter
+from app.domain.facial_profile import project_facial_result
 from app.domain.ports.appearance_analysis import AppearanceAnalysisPort
 from app.ai.appearance_adapter import DevelopmentAppearanceAnalysisAdapter
 from app.domain.ports.repositories import AnalysisRunRecord, LearningSignalRepository
@@ -85,7 +87,7 @@ def _run_record_to_schema(record: AnalysisRunRecord) -> AnalysisRun:
         engine_version=record.engine_version,
         knowledge_version=record.knowledge_version,
         input_media=record.input_media,
-        result=record.result,
+        result=project_facial_result(record.result),
         error=record.error,
     )
 
@@ -222,6 +224,22 @@ def create_grooming_run(
         idempotency_key=idempotency_key,
         manual_inputs=payload,
     )
+    return AsyncAccepted(run_id=run_id)
+
+
+@router.post("/body-appearance", response_model=AsyncAccepted, status_code=202)
+def create_body_appearance_run(
+    image: UploadFile = File(...),
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
+    user_id: UUID = Depends(get_current_user_id),
+    db: Session = Depends(get_db),
+) -> AsyncAccepted:
+    adapter = OllamaVisionAppearanceAdapter()
+    run_id = CreateBodyAppearanceRun(
+        runs=AnalysisRunRepositorySQL(db),
+        analyze_body=adapter.analyze_body,
+        adapter_id=adapter.adapter_id,
+    )(user_id=user_id, image=image, idempotency_key=idempotency_key)
     return AsyncAccepted(run_id=run_id)
 
 
@@ -538,6 +556,7 @@ def create_grooming_ephemeral(
         skin_tone=profile.skin_tone,
         body_type=profile.body_type,
         style_type=profile.style_type,
+        beard_style=profile.beard_style,
     )
 
 

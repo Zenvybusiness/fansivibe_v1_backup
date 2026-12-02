@@ -72,7 +72,9 @@ def _context_summary(user: UserContext | None) -> str:
             preferences.appearanceGoals,
             preferences.dislikes,
             preferences.maintenancePreference,
-            f"Budget limit {preferences.maxBudget:g}" if preferences.maxBudget else None,
+            f"Budget limit {preferences.maxBudget:g}"
+            if preferences.maxBudget is not None
+            else None,
         ]
         preference_line = (
             "Profile preferences: " + ", ".join(b for b in bits if b) + "."

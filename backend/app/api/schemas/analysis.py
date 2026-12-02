@@ -93,6 +93,7 @@ class EphemeralGroomingProfile(BaseModel):
     skin_tone: str = ""
     body_type: str = ""
     style_type: str = ""
+    beard_style: str = Field(default="", max_length=200)
 
 
 class CreateGroomingRunRequest(BaseModel):

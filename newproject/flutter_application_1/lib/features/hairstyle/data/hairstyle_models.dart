@@ -5,6 +5,7 @@ class AnalysisRun {
     required this.runId,
     required this.runType,
     required this.status,
+    this.engineVersion,
     this.createdAt,
     this.completedAt,
     this.result,
@@ -14,6 +15,7 @@ class AnalysisRun {
   final String runId;
   final String runType;
   final String status;
+  final String? engineVersion;
   final DateTime? createdAt;
   final DateTime? completedAt;
   final Map<String, dynamic>? result;
@@ -26,10 +28,15 @@ class AnalysisRun {
 
   bool get isFailed => status == 'failed';
 
+  bool get isBodyAppearance =>
+      engineVersion == 'body-appearance-v1' ||
+      result?['analysisKind'] == 'bodyAppearance';
+
   factory AnalysisRun.fromJson(Map<String, dynamic> json) => AnalysisRun(
     runId: json['run_id'] as String? ?? '',
     runType: json['run_type'] as String? ?? '',
     status: json['status'] as String? ?? 'pending',
+    engineVersion: json['engine_version'] as String?,
     createdAt: DateTime.tryParse(json['created_at'] as String? ?? ''),
     completedAt: DateTime.tryParse(json['completed_at'] as String? ?? ''),
     result: json['result'] as Map<String, dynamic>?,
@@ -124,7 +131,10 @@ class SavedLookPage {
 HairstyleAnalysisResult hairstyleResultFromRun(AnalysisRun run) {
   final result = run.result;
   if (result != null) {
-    return HairstyleAnalysisResult.fromRunResult(result);
+    return HairstyleAnalysisResult.fromRunResult(
+      result,
+      reviewRunId: run.runId,
+    );
   }
   return HairstyleAnalysisResult.mock;
 }

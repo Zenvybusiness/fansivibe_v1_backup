@@ -277,6 +277,13 @@ def test_owner_run_linkage_and_deletion(db):
         with pytest.raises(IntegrityError), session.begin_nested():
             repo.append(user_id=uuid4(), event=_event())
         other_record, _ = repo.append(user_id=other, event=_event())
+        skin, _ = repo.append(user_id=owner, event=_event(
+            attribute_key="skin_tone", candidate_value="w02", accepted_value="w02",
+        ))
+        ordered = sorted((linked, skin), key=lambda record: (record.recorded_at, record.id), reverse=True)
+        assert repo.list_for_owner(user_id=owner, limit=1) == ordered[:1]
+        assert repo.list_for_owner(user_id=owner, limit=1, offset=1) == ordered[1:]
+        assert repo.list_for_owner(user_id=owner, attribute_key="skin_tone") == [skin]
         session.execute(delete(AnalysisRuns).where(AnalysisRuns.id == run_id))
         unlinked, = repo.list_for_attribute(user_id=owner, attribute_key="face_shape")
         assert unlinked.id == linked.id
@@ -284,6 +291,8 @@ def test_owner_run_linkage_and_deletion(db):
         assert AuthRepositorySQL(session).delete_account(user_id=owner)
         assert repo.list_for_attribute(user_id=owner, attribute_key="face_shape") == []
         assert repo.list_for_attribute(user_id=other, attribute_key="face_shape") == [other_record]
+        assert repo.list_for_owner(user_id=owner) == []
+        assert repo.list_for_owner(user_id=other) == [other_record]
 
 
 def test_replay_and_conflicting_duplicate(db):

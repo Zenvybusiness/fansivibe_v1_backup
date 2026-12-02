@@ -155,6 +155,7 @@ class GroomingClient {
   Future<({Map<String, dynamic>? snapshot, String? failureReason})>
   submitGroomingEphemeral({
     required String faceShape,
+    String? beardStyle,
     String skinTone = '',
     String bodyType = '',
     String styleType = '',
@@ -166,6 +167,8 @@ class GroomingClient {
             headers: {'Content-Type': 'application/json; charset=UTF-8'},
             body: jsonEncode({
               'face_shape': faceShape,
+              if (beardStyle != null && beardStyle.trim().isNotEmpty)
+                'beard_style': beardStyle.trim(),
               'skin_tone': skinTone,
               'body_type': bodyType,
               'style_type': styleType,

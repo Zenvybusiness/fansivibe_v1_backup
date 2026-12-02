@@ -68,18 +68,37 @@ abstract class UserProfileRepository {
   Future<bool> deleteAccount() async => false;
 }
 
+/// Versioned goal operations with an authoritative profile read.
+abstract interface class StructuredGoalRepository {
+  Future<UserProfile?> fetchStructuredGoalProfile();
+  Future<({int status, UserProfile? profile})> updateStructuredGoal({
+    required int expectedVersion,
+    required Map<String, Object?> edit,
+  });
+}
+
 /// Backend-authoritative implementation of [UserProfileRepository].
-class UserProfileRepositoryImpl implements UserProfileRepository {
+class UserProfileRepositoryImpl
+    implements UserProfileRepository, StructuredGoalRepository {
   UserProfileRepositoryImpl({UserProfileClient? client})
     : _client = client ?? UserProfileClient();
 
   final UserProfileClient _client;
+  static const _preferenceFields = {
+    'appearanceGoals': 'appearance_goals',
+    'dislikes': 'dislikes',
+    'maintenancePreference': 'maintenance_preference',
+    'maxBudget': 'max_budget',
+  };
   UserProfile? _sessionProfile;
   int? _profileAuthVersion;
+  String? _profileToken;
 
   UserProfile? get _cachedProfile {
-    if (_profileAuthVersion != AuthSession.authVersion.value) {
+    if (_profileAuthVersion != AuthSession.authVersion.value ||
+        _profileToken != AuthSession.token) {
       _sessionProfile = null;
+      _requiresActionRefresh = false;
     }
     return _sessionProfile;
   }
@@ -87,6 +106,7 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
   set _cachedProfile(UserProfile? profile) {
     _sessionProfile = profile;
     _profileAuthVersion = AuthSession.authVersion.value;
+    _profileToken = AuthSession.token;
   }
 
   final Map<String, dynamic> _sessionEdits = {};
@@ -102,6 +122,93 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
   }
 
   int _requestGeneration = 0;
+  int? _actionAuthVersion;
+  int _cacheEpoch = 0;
+  bool _requiresActionRefresh = false;
+
+  bool wasExplicitlyConfirmed(UserAttributeProvenance evidence) =>
+      evidence.hasExplicitConfirmation;
+
+  bool canReviewAttributes(UserProfile reviewed) =>
+      reviewed.hasServerVersion &&
+      identical(reviewed, cachedProfile) &&
+      _pendingEdits.isEmpty &&
+      !_requiresActionRefresh &&
+      _actionAuthVersion != AuthSession.authVersion.value;
+
+  Future<ProfileAttributeActionResult> applyAttributeAction({
+    required ProfileAttribute attribute,
+    required UserProfile reviewed,
+    String? replacement,
+  }) async {
+    if (!AuthSession.isAuthenticated || isGuestUser) {
+      return ProfileAttributeActionResult.sessionEnded;
+    }
+    if (!canReviewAttributes(reviewed)) {
+      return ProfileAttributeActionResult.changed;
+    }
+    final current = reviewed.styleProfile.scalarValue(attribute.name);
+    if (current == null || current.trim().isEmpty) {
+      return ProfileAttributeActionResult.missing;
+    }
+    final normalized = replacement == null
+        ? null
+        : attribute.normalize(replacement);
+    if (normalized != null &&
+        (normalized.isEmpty || normalized == attribute.normalize(current))) {
+      return ProfileAttributeActionResult.invalid;
+    }
+    final authVersion = AuthSession.authVersion.value;
+    final token = AuthSession.token;
+    final cacheEpoch = _cacheEpoch;
+    bool sameSession() =>
+        authVersion == AuthSession.authVersion.value &&
+        token == AuthSession.token &&
+        !isGuestUser &&
+        cacheEpoch == _cacheEpoch;
+
+    _actionAuthVersion = authVersion;
+    try {
+      ProfileAttributeActionResult result;
+      try {
+        final updated = await _client.applyAttributeAction(
+          attribute: attribute,
+          reviewed: reviewed,
+          replacement: normalized,
+        );
+        if (!sameSession() || updated == null) {
+          return ProfileAttributeActionResult.sessionEnded;
+        }
+        _acceptUpdate(updated, authVersion);
+        if (!identical(updated, _cachedProfile)) {
+          return ProfileAttributeActionResult.changed;
+        }
+        return ProfileAttributeActionResult.saved;
+      } on ProfileAttributeActionException catch (error) {
+        result = switch (error.statusCode) {
+          401 => ProfileAttributeActionResult.sessionEnded,
+          404 => ProfileAttributeActionResult.missing,
+          409 => ProfileAttributeActionResult.changed,
+          422 => ProfileAttributeActionResult.invalid,
+          _ => ProfileAttributeActionResult.failed,
+        };
+      } on TimeoutException {
+        result = ProfileAttributeActionResult.timedOut;
+      } on Exception {
+        result = ProfileAttributeActionResult.failed;
+      } on TypeError {
+        result = ProfileAttributeActionResult.failed;
+      }
+      if (!sameSession()) return ProfileAttributeActionResult.sessionEnded;
+      if (result != ProfileAttributeActionResult.invalid) {
+        _requiresActionRefresh = true;
+        await fetchProfile(forceRefresh: true);
+      }
+      return sameSession() ? result : ProfileAttributeActionResult.sessionEnded;
+    } finally {
+      if (_actionAuthVersion == authVersion) _actionAuthVersion = null;
+    }
+  }
 
   @override
   UserProfile? get cachedProfile {
@@ -127,10 +234,22 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
     _cachedProfile = null;
     _pendingEdits.clear();
     _requestGeneration++;
+    _cacheEpoch++;
+    _requiresActionRefresh = false;
   }
 
   @override
-  Future<UserProfile?> fetchProfile({bool forceRefresh = false}) async {
+  Future<UserProfile?> fetchProfile({bool forceRefresh = false}) =>
+      _fetchProfile(forceRefresh: forceRefresh);
+
+  @override
+  Future<UserProfile?> fetchStructuredGoalProfile() =>
+      _fetchProfile(forceRefresh: true, authoritativeOnly: true);
+
+  Future<UserProfile?> _fetchProfile({
+    required bool forceRefresh,
+    bool authoritativeOnly = false,
+  }) async {
     // 1. Unauthenticated state or guest:
     // Guest appearance data must NOT become authenticated profile data (D10 / Batch 1B).
     if (!AuthSession.isAuthenticated || isGuestUser) {
@@ -146,10 +265,13 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
     // overwriting newer state.
     final generation = ++_requestGeneration;
     final authVersion = AuthSession.authVersion.value;
+    final token = AuthSession.token;
 
     try {
       final remoteProfile = await _client.getProfile();
-      if (authVersion != AuthSession.authVersion.value || isGuestUser) {
+      if (authVersion != AuthSession.authVersion.value ||
+          token != AuthSession.token ||
+          isGuestUser) {
         return null;
       }
 
@@ -158,22 +280,30 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
         debugPrint(
           'UserProfileRepository: Discarding stale response (gen $generation < $_requestGeneration)',
         );
-        return _cachedProfile != null
+        return !authoritativeOnly && _cachedProfile != null
             ? _applyPendingEdits(_cachedProfile!)
             : null;
       }
 
       if (remoteProfile != null) {
+        if (authoritativeOnly &&
+            (!remoteProfile.hasServerVersion ||
+                remoteProfile.structuredGoalSubjects.isEmpty)) {
+          return null;
+        }
         // Version protection: do not let an older profile version overwrite a newer one.
-        if (_cachedProfile != null &&
-            remoteProfile.version < _cachedProfile!.version) {
+        final cached = _cachedProfile;
+        if (cached != null &&
+            !cached.isLocalFallback &&
+            remoteProfile.version < cached.version) {
           debugPrint(
-            'UserProfileRepository: Discarding older version (${remoteProfile.version} < ${_cachedProfile!.version})',
+            'UserProfileRepository: Discarding older version (${remoteProfile.version} < ${cached.version})',
           );
-          return _applyPendingEdits(_cachedProfile!);
+          return authoritativeOnly ? null : _applyPendingEdits(cached);
         }
 
         _cachedProfile = remoteProfile;
+        _requiresActionRefresh = !remoteProfile.hasServerVersion;
         _syncToLocalStorage(remoteProfile);
         return _applyPendingEdits(remoteProfile);
       }
@@ -181,10 +311,13 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
       debugPrint('UserProfileRepository: fetchProfile error: $e');
     }
 
-    if (authVersion != AuthSession.authVersion.value || isGuestUser) {
+    if (authVersion != AuthSession.authVersion.value ||
+        token != AuthSession.token ||
+        isGuestUser) {
       return null;
     }
 
+    if (authoritativeOnly) return null;
     // 3. Fallback on network failure: return cached profile or LocalStorage cache.
     if (_cachedProfile != null) {
       return _applyPendingEdits(_cachedProfile!);
@@ -197,6 +330,38 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
     }
 
     return null;
+  }
+
+  @override
+  Future<({int status, UserProfile? profile})> updateStructuredGoal({
+    required int expectedVersion,
+    required Map<String, Object?> edit,
+  }) async {
+    if (!AuthSession.isAuthenticated || isGuestUser) {
+      return (status: 0, profile: null);
+    }
+    final authVersion = AuthSession.authVersion.value;
+    final response = await _client.updateStructuredGoal(
+      expectedVersion: expectedVersion,
+      edit: edit,
+    );
+    final updated = response.profile;
+    if (updated == null || authVersion != AuthSession.authVersion.value) {
+      return (status: response.status, profile: null);
+    }
+    final minimumVersion = _cachedProfile?.version ?? expectedVersion;
+    if (!updated.hasServerVersion ||
+        updated.version < minimumVersion ||
+        updated.version < expectedVersion) {
+      return (status: 409, profile: null);
+    }
+    if (edit['action'] != 'edit' && updated.version <= expectedVersion) {
+      return (status: 0, profile: null);
+    }
+    return (
+      status: response.status,
+      profile: _acceptUpdate(updated, authVersion),
+    );
   }
 
   @override
@@ -217,20 +382,20 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
     if (_pendingEdits.containsKey('displayName')) {
       name = _pendingEdits['displayName'] as String? ?? name;
     }
-    if (_pendingEdits.containsKey('faceShape')) {
-      style = style.copyWith(faceShape: _pendingEdits['faceShape'] as String?);
-    }
-    if (_pendingEdits.containsKey('skinTone')) {
-      style = style.copyWith(skinTone: _pendingEdits['skinTone'] as String?);
-    }
-    if (_pendingEdits.containsKey('bodyType')) {
-      style = style.copyWith(bodyType: _pendingEdits['bodyType'] as String?);
-    }
-    if (_pendingEdits.containsKey('styleType')) {
-      style = style.copyWith(styleType: _pendingEdits['styleType'] as String?);
-    }
+    style = style.applyPatch({
+      for (final attribute in ProfileAttribute.values)
+        if (_pendingEdits[attribute.name] case final String value)
+          attribute.name: value,
+    });
 
-    return profile.copyWith(displayName: name, styleProfile: style);
+    return profile.copyWith(
+      displayName: name,
+      styleProfile: style,
+      attributeEvidence: {
+        for (final entry in profile.attributeEvidence.entries)
+          if (!_pendingEdits.containsKey(entry.key)) entry.key: entry.value,
+      },
+    );
   }
 
   UserProfile? _acceptUpdate(UserProfile? updated, int authVersion) {
@@ -240,7 +405,9 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
       return null;
     }
     final cached = _cachedProfile;
-    if (cached != null && updated.version < cached.version) {
+    if (cached != null &&
+        !cached.isLocalFallback &&
+        updated.version < cached.version) {
       return _applyPendingEdits(cached);
     }
     _cachedProfile = updated;
@@ -361,27 +528,46 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
       'hairType',
       'hairDensity',
       'styleType',
+      ...UserStyleProfile.currentAppearanceFields,
     };
     final clean = {
       for (final entry in patch.entries)
         if (allowed.contains(entry.key)) entry.key: entry.value,
     };
-    if (clean.isEmpty) return _cachedProfile;
+    final contextual = {
+      for (final key in ['clothingSizes', 'preferredFits'])
+        if (patch.containsKey(key)) key: patch[key],
+    };
+    if (clean.isEmpty && contextual.isEmpty) return _cachedProfile;
 
+    final writesCurrentAppearance =
+        contextual.isNotEmpty ||
+        clean.keys.any(UserStyleProfile.currentAppearanceFields.contains);
     if (!AuthSession.isAuthenticated || isGuestUser) {
+      if (writesCurrentAppearance) return null;
       _applyLocalProfilePatch(stylePatch: clean);
-      if (_cachedProfile != null) {
-        _cachedProfile = _cachedProfile!.copyWith(
-          styleProfile: _cachedProfile!.styleProfile.applyPatch(clean),
-        );
-        return _cachedProfile;
-      }
-      return null;
+      return _readFromLocalStorage() ?? UserProfile.empty;
     }
 
     final authVersion = AuthSession.authVersion.value;
     try {
-      final updated = await _client.updateProfile(styleProfile: clean);
+      final expectedVersion = patch['expectedVersion'];
+      if (writesCurrentAppearance && expectedVersion is! int) return null;
+      final updated = await _client.updateProfile(
+        styleProfile: clean,
+        preferences: writesCurrentAppearance
+            ? {'expectedVersion': expectedVersion, ...contextual}
+            : null,
+      );
+      final cached = _cachedProfile;
+      if (writesCurrentAppearance &&
+          updated != null &&
+          (!updated.hasServerVersion ||
+              (cached != null &&
+                  cached.hasServerVersion &&
+                  updated.version < cached.version))) {
+        return null;
+      }
       return _acceptUpdate(updated, authVersion);
     } catch (e) {
       debugPrint('UserProfileRepositoryImpl: updateStyleAttributes error: $e');
@@ -389,30 +575,83 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
     return null;
   }
 
+  Future<UserProfile?> reviewHairBeard({
+    required String runId,
+    required int expectedVersion,
+    required Map<String, Object?> selections,
+    required bool confirmBeardClear,
+  }) async {
+    if (!AuthSession.isAuthenticated || isGuestUser || selections.isEmpty) {
+      return null;
+    }
+    final authVersion = AuthSession.authVersion.value;
+    final updated = await _client.updateProfile(
+      preferences: {
+        'expectedVersion': expectedVersion,
+        'hairBeardReview': {
+          'runId': runId,
+          'selections': selections,
+          'confirmBeardClear': confirmBeardClear,
+        },
+      },
+    );
+    final latestVersion = _cachedProfile?.version ?? expectedVersion;
+    if (updated == null ||
+        !updated.hasServerVersion ||
+        updated.version < latestVersion ||
+        updated.version < expectedVersion) {
+      return null;
+    }
+    return _acceptUpdate(updated, authVersion);
+  }
+
+  Future<UserProfile?> reviewSkinBody({
+    required String runId,
+    required int expectedVersion,
+    required Map<String, Object?> selections,
+  }) async {
+    if (!AuthSession.isAuthenticated || isGuestUser || selections.isEmpty) {
+      return null;
+    }
+    final authVersion = AuthSession.authVersion.value;
+    final updated = await _client.updateProfile(
+      preferences: {
+        'expectedVersion': expectedVersion,
+        'skinBodyReview': {'runId': runId, 'selections': selections},
+      },
+    );
+    final latestVersion = _cachedProfile?.version ?? expectedVersion;
+    if (updated == null ||
+        !updated.hasServerVersion ||
+        updated.version < latestVersion ||
+        updated.version < expectedVersion) {
+      return null;
+    }
+    return _acceptUpdate(updated, authVersion);
+  }
+
   @override
   Future<UserProfile?> updatePreferenceFields(
     Map<String, dynamic> patch,
   ) async {
     if (patch.isEmpty) return _cachedProfile;
-    final allowed = {
-      'appearanceGoals',
-      'dislikes',
-      'maintenancePreference',
-      'maxBudget',
-    };
     final clean = {
       for (final entry in patch.entries)
-        if (allowed.contains(entry.key)) entry.key: entry.value,
+        if (_preferenceFields.containsKey(entry.key)) entry.key: entry.value,
     };
     if (clean.isEmpty) return _cachedProfile;
 
+    final budget = clean['maxBudget'];
+    if (budget != null &&
+        (budget is! num ||
+            !budget.isFinite ||
+            budget < 0 ||
+            budget > 1000000)) {
+      return null;
+    }
     if (!AuthSession.isAuthenticated || isGuestUser) {
       _applyLocalProfilePatch(preferencePatch: clean);
-      if (_cachedProfile != null) {
-        _cachedProfile = _cachedProfile!.applyPreferencePatch(clean);
-        return _cachedProfile;
-      }
-      return null;
+      return _readFromLocalStorage() ?? UserProfile.empty;
     }
 
     final authVersion = AuthSession.authVersion.value;
@@ -442,14 +681,19 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
       }
     });
     preferencePatch?.forEach((key, value) {
+      preferences.remove(_preferenceFields[key]);
       if (value == null) {
         preferences.remove(key);
       } else {
         preferences[key] = value;
       }
     });
-    if (preferences.isNotEmpty) current['profilePreferences'] = preferences;
-    if (current.isNotEmpty) LocalStorage.userProfile = current;
+    if (preferences.isNotEmpty) {
+      current['profilePreferences'] = preferences;
+    } else {
+      current.remove('profilePreferences');
+    }
+    LocalStorage.userProfile = current;
   }
 
   void _syncToLocalStorage(UserProfile profile) {
@@ -476,9 +720,14 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
     if (style.styleType != null && style.styleType!.isNotEmpty) {
       currentMap['styleType'] = style.styleType;
       LocalStorage.vibe = style.styleType;
-      LearningService.instance.setStyleType(style.styleType!);
+      LearningService.instance.syncStyleType(style.styleType);
     } else {
-      currentMap.remove('styleType');
+      final mirroredStyle = currentMap.remove('styleType');
+      if (mirroredStyle != null) {
+        if (LocalStorage.vibe == mirroredStyle) LocalStorage.vibe = null;
+        final learning = LearningService.instance;
+        if (learning.styleType == mirroredStyle) learning.syncStyleType(null);
+      }
     }
     if (style.sourceRunId != null) {
       currentMap['sourceRunId'] = style.sourceRunId;
@@ -489,13 +738,11 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
     final storedPreferences = currentMap['profilePreferences'] is Map
         ? Map<String, dynamic>.from(currentMap['profilePreferences'] as Map)
         : <String, dynamic>{};
-    for (final key in const [
-      'appearanceGoals',
-      'dislikes',
-      'maintenancePreference',
-      'maxBudget',
-    ]) {
-      final value = profile.preferences[key];
+    for (final entry in _preferenceFields.entries) {
+      final key = entry.key;
+      final value =
+          profile.preferences[key] ?? profile.preferences[entry.value];
+      storedPreferences.remove(entry.value);
       if (value != null) {
         storedPreferences[key] = value;
       } else {
@@ -550,6 +797,7 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
       preferences: localPreferences,
       settings: localSettings,
       version: 1,
+      isLocalFallback: true,
     );
   }
 
@@ -557,8 +805,13 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
     String journey = 'initial',
   }) async {
     if (!AuthSession.isAuthenticated || isGuestUser) return null;
+    final authVersion = AuthSession.authVersion.value;
     final state = await _client.getFacialProfile(journey: journey);
-    if (state == null) return null;
+    if (state == null ||
+        authVersion != AuthSession.authVersion.value ||
+        isGuestUser) {
+      return null;
+    }
     final faceShape = state.profile.canonicalFaceShape;
     if (faceShape != null && faceShape.isNotEmpty) {
       final current = LearningService.instance.face;
@@ -577,4 +830,14 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
     }
     return state;
   }
+}
+
+enum ProfileAttributeActionResult {
+  saved,
+  changed,
+  missing,
+  invalid,
+  timedOut,
+  failed,
+  sessionEnded,
 }

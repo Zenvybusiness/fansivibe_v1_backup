@@ -1,20 +1,25 @@
 import 'package:flutter/foundation.dart';
+import 'structured_goal.dart';
 
 /// Server-supplied evidence for an accepted scalar profile value.
 @immutable
 class UserAttributeProvenance {
-  final String value;
+  final Object value;
   final String source;
   final String? evidenceQuality;
   final String? algorithmVersion;
   final String? modelVersion;
   final String? analysisTimestamp;
+  final String? acceptedAt;
+  final String? captureTimestamp;
+  final String? measurementMethod;
   final String? status;
   final String? sourceRunId;
   final double? confidence;
   final String? observedAt;
   final bool confirmedByUser;
   final String? confirmedAt;
+  final String? confirmationMethod;
   final List<String> limitations;
 
   const UserAttributeProvenance({
@@ -25,13 +30,20 @@ class UserAttributeProvenance {
     this.observedAt,
     this.confirmedByUser = false,
     this.confirmedAt,
+    this.confirmationMethod,
     this.status,
     this.analysisTimestamp,
+    this.acceptedAt,
+    this.captureTimestamp,
+    this.measurementMethod,
     this.modelVersion,
     this.algorithmVersion,
     this.evidenceQuality,
     this.limitations = const [],
   });
+
+  bool get hasExplicitConfirmation =>
+      confirmedByUser && confirmationMethod == 'explicit';
 
   factory UserAttributeProvenance.fromJson(Map<String, dynamic> json) {
     String? text(String key) {
@@ -41,8 +53,9 @@ class UserAttributeProvenance {
 
     final confidence = json['confidence'];
     final limitations = json['limitations'];
+    final confirmationMethod = text('confirmation_method');
     return UserAttributeProvenance(
-      value: json['value'] as String,
+      value: json['value'] as Object,
       source: text('source') ?? 'unknown',
       sourceRunId: text('source_run_id'),
       confidence: confidence is num && confidence >= 0 && confidence <= 1
@@ -51,8 +64,14 @@ class UserAttributeProvenance {
       observedAt: text('observed_at'),
       confirmedByUser: json['confirmed_by_user'] == true,
       confirmedAt: text('confirmed_at'),
+      confirmationMethod: confirmationMethod == 'explicit'
+          ? confirmationMethod
+          : null,
       status: text('status'),
       analysisTimestamp: text('analysis_timestamp'),
+      acceptedAt: text('accepted_at'),
+      captureTimestamp: text('capture_timestamp'),
+      measurementMethod: text('measurement_method'),
       modelVersion: text('model_version'),
       algorithmVersion: text('algorithm_version'),
       evidenceQuality: text('evidence_quality'),
@@ -67,6 +86,9 @@ class UserAttributeProvenance {
     'source': source,
     if (status != null) 'status': status,
     if (analysisTimestamp != null) 'analysis_timestamp': analysisTimestamp,
+    if (acceptedAt != null) 'accepted_at': acceptedAt,
+    if (captureTimestamp != null) 'capture_timestamp': captureTimestamp,
+    if (measurementMethod != null) 'measurement_method': measurementMethod,
     if (modelVersion != null) 'model_version': modelVersion,
     if (algorithmVersion != null) 'algorithm_version': algorithmVersion,
     if (evidenceQuality != null) 'evidence_quality': evidenceQuality,
@@ -76,12 +98,47 @@ class UserAttributeProvenance {
     if (observedAt != null) 'observed_at': observedAt,
     'confirmed_by_user': confirmedByUser,
     if (confirmedAt != null) 'confirmed_at': confirmedAt,
+    if (confirmationMethod != null) 'confirmation_method': confirmationMethod,
   };
 }
 
 /// Typed representation of the user's style profile (biometrics and archetype).
 @immutable
 class UserStyleProfile {
+  static const measurementFields = [
+    'heightCm',
+    'shoulderWidthCm',
+    'chestCircumferenceCm',
+    'waistCircumferenceCm',
+    'hipCircumferenceCm',
+  ];
+
+  static const currentAppearanceFields = [
+    'skinUndertone',
+    'bodyShape',
+    ...measurementFields,
+    'hairTexture',
+    'hairLengthCategory',
+    'hairColor',
+    'hairlineBoundaryShape',
+    'currentHairstyleId',
+    'beardPresent',
+    'currentBeardStyleId',
+    'beardDensity',
+    'beardColor',
+    'beardLengthCategory',
+  ];
+
+  Object? appearanceValue(String key) {
+    if (!currentAppearanceFields.contains(key)) return null;
+    final value = extra[key];
+    if (measurementFields.contains(key)) {
+      return value is num && value.isFinite && value > 0 ? value : null;
+    }
+    if (key == 'beardPresent') return value is bool ? value : null;
+    return value is String && value.isNotEmpty ? value : null;
+  }
+
   final String? faceShape;
   final String? skinTone;
   final String? bodyType;
@@ -195,7 +252,10 @@ class UserStyleProfile {
         other.hairType == hairType &&
         other.hairDensity == hairDensity &&
         other.styleType == styleType &&
-        other.sourceRunId == sourceRunId;
+        other.sourceRunId == sourceRunId &&
+        currentAppearanceFields.every(
+          (key) => other.appearanceValue(key) == appearanceValue(key),
+        );
   }
 
   @override
@@ -207,7 +267,25 @@ class UserStyleProfile {
     hairDensity,
     styleType,
     sourceRunId,
+    Object.hashAll(currentAppearanceFields.map(appearanceValue)),
   );
+}
+
+/// Scalar wire identifiers accepted by the profile action endpoint.
+enum ProfileAttribute {
+  faceShape,
+  skinTone,
+  bodyType,
+  hairType,
+  hairDensity,
+  styleType;
+
+  String normalize(String value) {
+    final trimmed = value.trim();
+    if (this == styleType) return trimmed;
+    final lower = trimmed.toLowerCase();
+    return this == faceShape && lower == 'rectangle' ? 'rectangular' : lower;
+  }
 }
 
 /// The authoritative User Profile model returned by `GET /v1/users/me`.
@@ -219,8 +297,15 @@ class UserProfile {
   final Map<String, dynamic> settings;
   final Map<String, dynamic> flags;
   final int version;
+  final bool hasServerVersion;
+  final bool isLocalFallback;
   final Map<String, dynamic>? memorySummary;
+  final SharedFacialProfile? facialProfile;
   final Map<String, UserAttributeProvenance> attributeEvidence;
+  final Map<String, Map<String, String>> currentAppearanceOptions;
+  final Map<String, dynamic> bodyProportions;
+  final List<StructuredGoal> structuredGoals;
+  final Map<String, List<String>> structuredGoalSubjects;
 
   const UserProfile({
     required this.displayName,
@@ -229,8 +314,15 @@ class UserProfile {
     this.settings = const {},
     this.flags = const {},
     required this.version,
+    this.hasServerVersion = false,
+    this.isLocalFallback = false,
     this.memorySummary,
+    this.facialProfile,
     this.attributeEvidence = const {},
+    this.currentAppearanceOptions = const {},
+    this.bodyProportions = const {},
+    this.structuredGoals = const [],
+    this.structuredGoalSubjects = const {},
   });
 
   factory UserProfile.fromJson(Map<String, dynamic> json) {
@@ -245,9 +337,17 @@ class UserProfile {
         final key = entry.key;
         final item = entry.value;
         if (key is! String || item is! Map<String, dynamic>) continue;
-        final value = style.scalarValue(key);
-        if (value == null || value.isEmpty || item['value'] != value) continue;
+        final value = style.scalarValue(key) ?? style.appearanceValue(key);
+        if (value == null || value == '' || item['value'] != value) continue;
         evidence[key] = UserAttributeProvenance.fromJson(item);
+      }
+    }
+    SharedFacialProfile? facialProfile;
+    if (json['facialProfile'] case final Map<String, dynamic> facial) {
+      try {
+        facialProfile = SharedFacialProfile.fromJson(facial);
+      } on TypeError {
+        // A malformed optional projection should not prevent profile hydration.
       }
     }
     return UserProfile(
@@ -257,12 +357,40 @@ class UserProfile {
           '',
       styleProfile: style,
       attributeEvidence: Map.unmodifiable(evidence),
+      structuredGoals: List.unmodifiable([
+        if (json['structuredGoals'] case final List<Object?> goals)
+          for (final raw in goals)
+            if (StructuredGoal.fromJson(raw) case final goal?) goal,
+      ]),
+      structuredGoalSubjects: {
+        if (json['structuredGoalSubjects']
+            case final Map<String, dynamic> subjects)
+          for (final entry in subjects.entries)
+            if (entry.value case final List<Object?> values)
+              entry.key: List.unmodifiable(values.whereType<String>()),
+      },
+      bodyProportions: json['bodyProportions'] is Map<String, dynamic>
+          ? Map.unmodifiable(json['bodyProportions'] as Map<String, dynamic>)
+          : const {},
+      currentAppearanceOptions: {
+        if (json['currentAppearanceOptions']
+            case final Map<String, dynamic> fields)
+          for (final field in fields.entries)
+            if (field.value case final Map<String, dynamic> options)
+              field.key: {
+                for (final option in options.entries)
+                  if (option.value is String)
+                    option.key: option.value as String,
+              },
+      },
       preferences: Map<String, dynamic>.from(
         json['preferences'] as Map? ?? const {},
       ),
       settings: Map<String, dynamic>.from(json['settings'] as Map? ?? const {}),
       flags: Map<String, dynamic>.from(json['flags'] as Map? ?? const {}),
-      version: json['version'] as int? ?? 1,
+      version: json['version'] is int ? json['version'] as int : 1,
+      hasServerVersion: json['version'] is int && (json['version'] as int) >= 0,
+      facialProfile: facialProfile,
       memorySummary: json['memorySummary'] != null
           ? Map<String, dynamic>.from(json['memorySummary'] as Map)
           : json['memory_summary'] != null
@@ -278,6 +406,13 @@ class UserProfile {
     'settings': settings,
     'flags': flags,
     'version': version,
+    if (currentAppearanceOptions.isNotEmpty)
+      'currentAppearanceOptions': currentAppearanceOptions,
+    if (bodyProportions.isNotEmpty) 'bodyProportions': bodyProportions,
+    if (structuredGoals.isNotEmpty)
+      'structuredGoals': structuredGoals.map((goal) => goal.toJson()).toList(),
+    if (structuredGoalSubjects.isNotEmpty)
+      'structuredGoalSubjects': structuredGoalSubjects,
     if (attributeEvidence.isNotEmpty)
       'attributeEvidence': attributeEvidence.map(
         (key, item) => MapEntry(key, item.toJson()),
@@ -302,14 +437,23 @@ class UserProfile {
       styleProfile: nextStyle,
       attributeEvidence: Map.unmodifiable({
         for (final entry in evidence.entries)
-          if (nextStyle.scalarValue(entry.key) == entry.value.value)
+          if ((nextStyle.scalarValue(entry.key) ??
+                  nextStyle.appearanceValue(entry.key)) ==
+              entry.value.value)
             entry.key: entry.value,
       }),
       preferences: preferences ?? this.preferences,
       settings: settings ?? this.settings,
       flags: flags ?? this.flags,
       version: version ?? this.version,
+      hasServerVersion: hasServerVersion,
+      isLocalFallback: isLocalFallback,
       memorySummary: memorySummary ?? this.memorySummary,
+      facialProfile: facialProfile,
+      currentAppearanceOptions: currentAppearanceOptions,
+      bodyProportions: bodyProportions,
+      structuredGoals: structuredGoals,
+      structuredGoalSubjects: structuredGoalSubjects,
     );
   }
 
@@ -353,6 +497,7 @@ class FacialSubjectEvidence {
   final String source;
   final double? confidence;
   final String evidenceQuality;
+  final String? analysisTimestamp;
   final bool confirmedByUser;
   final List<String> limitations;
   final bool experimental;
@@ -363,6 +508,7 @@ class FacialSubjectEvidence {
     this.source = 'unknown',
     this.confidence,
     this.evidenceQuality = 'unknown',
+    this.analysisTimestamp,
     this.confirmedByUser = false,
     this.limitations = const [],
     this.experimental = false,
@@ -383,6 +529,9 @@ class FacialSubjectEvidence {
       source: json['source'] as String? ?? 'unknown',
       confidence: (json['confidence'] as num?)?.toDouble(),
       evidenceQuality: json['evidence_quality'] as String? ?? 'unknown',
+      analysisTimestamp: json['analysis_timestamp'] is String
+          ? json['analysis_timestamp'] as String
+          : null,
       confirmedByUser: json['confirmed_by_user'] as bool? ?? false,
       limitations: rawLims is List
           ? rawLims.map((e) => e.toString()).toList()

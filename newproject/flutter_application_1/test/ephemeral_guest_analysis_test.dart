@@ -256,10 +256,14 @@ void main() {
           return http.Response(jsonEncode(_groomingSnapshot()), 200);
         }),
       );
-      final outcome = await client.submitGroomingEphemeral(faceShape: 'oval');
+      final outcome = await client.submitGroomingEphemeral(
+        faceShape: 'oval',
+        beardStyle: ' goatee ',
+      );
       expect(seenPath, '/v1/analysis/grooming/ephemeral');
       expect(seenAuth, isNull);
       expect(seenBody?['face_shape'], 'oval');
+      expect(seenBody?['beard_style'], 'goatee');
       expect(seenBody?.containsKey('user_id'), isFalse);
       expect(outcome.snapshot?['appearance']?['faceShape'], 'oval');
     });
@@ -405,6 +409,7 @@ void main() {
       expect(find.text('sign-in-marker'), findsNothing);
       final stashed = peekPendingEphemeralResult();
       expect(stashed?.feature, 'hairstyle');
+      expect(LearningService.instance.face?.styleType, isNull);
       expect(
         jsonEncode(stashed?.snapshot),
         isNot(contains('ephemeral-test-id')),

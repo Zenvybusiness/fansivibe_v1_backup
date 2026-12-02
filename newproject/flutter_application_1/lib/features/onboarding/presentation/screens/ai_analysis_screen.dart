@@ -122,7 +122,6 @@ class _AiAnalysisScreenState extends State<AiAnalysisScreen>
               faceShape: faceShape.trim().toLowerCase(),
               skinTone: appearance['skinTone'] as String?,
               bodyType: appearance['bodyType'] as String?,
-              styleType: appearance['styleType'] as String?,
             ),
           );
         }

@@ -27,6 +27,8 @@ from app.domain.attribute_history import (
     build_attribute_history_events, history_evidence_from_facial,
 )
 from app.domain.style_scalars import STYLE_PROFILE_DB_KEYS
+from app.api.errors import conflict
+from app.domain.current_hair_beard import prepare_manual_patch
 from app.domain.facial_profile import FacialAttributeEvidence, SharedFacialProfile
 from app.domain.ports.repositories import (
     REFUNDED_TRYON_ERROR_CODES,
@@ -338,6 +340,33 @@ class AttributeHistoryRepositorySQL:
             select(table).where(
                 table.c.user_id == user_id, table.c.attribute_key == attribute_key,
             ).order_by(table.c.recorded_at.desc(), table.c.id.desc()).limit(limit)
+        ).mappings()
+        return [self._record(row) for row in rows]
+
+    def list_for_owner(
+        self,
+        *,
+        user_id: UUID,
+        attribute_key: str | None = None,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> list[AttributeHistoryRecord]:
+        if attribute_key is not None and attribute_key not in STYLE_PROFILE_DB_KEYS:
+            raise ValueError("unsupported scalar attribute")
+        if not 1 <= limit <= 100:
+            raise ValueError("history limit must be between 1 and 100")
+        if offset < 0:
+            raise ValueError("history offset must be nonnegative")
+        table = UserAttributeHistory.__table__
+        conditions = [table.c.user_id == user_id]
+        if attribute_key is not None:
+            conditions.append(table.c.attribute_key == attribute_key)
+        rows = self._session.execute(
+            select(table)
+            .where(*conditions)
+            .order_by(table.c.recorded_at.desc(), table.c.id.desc())
+            .offset(offset)
+            .limit(limit)
         ).mappings()
         return [self._record(row) for row in rows]
 
@@ -885,6 +914,51 @@ class UserStateRepositorySQL:
         style_profile: Optional[dict] = None,
         preferences: Optional[dict] = None,
         settings: Optional[dict] = None,
+        current_appearance: Optional[dict] = None,
+        expected_version: int | None = None,
+        accepted_evidence: Optional[dict] = None,
+        review_confirmed_beard_clear: bool | None = None,
+    ) -> bool:
+        if current_appearance or expected_version is not None:
+            try:
+                row = self._lock_style_profile(user_id)
+                if row is None:
+                    self._session.rollback()
+                    return False
+                version, current = row
+                if expected_version is not None and version != expected_version:
+                    raise conflict("stale_profile")
+                style_profile = {
+                    **(style_profile or {}),
+                    **prepare_manual_patch(
+                        current or {}, current_appearance or {},
+                        accepted_evidence=accepted_evidence,
+                        review_confirmed_beard_clear=review_confirmed_beard_clear,
+                    ),
+                }
+                review_args = (
+                    {"record_history": False}
+                    if review_confirmed_beard_clear is not None else {}
+                )
+                updated = self._update_profile_json(
+                    user_id=user_id, style_profile=style_profile,
+                    preferences=preferences, settings=settings, commit=False,
+                    **review_args,
+                )
+                self._session.commit()
+                return updated
+            except Exception:
+                self._session.rollback()
+                raise
+        return self._update_profile_json(
+            user_id=user_id, style_profile=style_profile,
+            preferences=preferences, settings=settings,
+        )
+
+    def _update_profile_json(
+        self, *, user_id: UUID, style_profile: Optional[dict],
+        preferences: Optional[dict], settings: Optional[dict], commit: bool = True,
+        record_history: bool = True,
     ) -> bool:
         style_patch = dict(style_profile or {})
         preferences_patch = dict(preferences or {})
@@ -955,7 +1029,7 @@ class UserStateRepositorySQL:
         )
         candidates = {
             key: value for key, value in style_patch.items() if key in STYLE_PROFILE_DB_KEYS
-        } if self.records_attribute_history else {}
+        } if record_history and self.records_attribute_history else {}
         operation = AttributeHistoryOperation(key=uuid4()) if candidates else None
         try:
             before = self._lock_style_profile(user_id) if operation else None
@@ -979,11 +1053,12 @@ class UserStateRepositorySQL:
                 self._append_accepted_history(
                     user_id, operation, AttributeEventKind.SUBMISSION, before, candidates, evidence
                 )
-            self._session.commit()
+            if commit:
+                self._session.commit()
             return bool(row_exists)
         except Exception:
             rollback = getattr(self._session, "rollback", None)
-            if callable(rollback):
+            if commit and callable(rollback):
                 rollback()
             raise
 

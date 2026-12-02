@@ -209,6 +209,7 @@ class GroomingService extends ChangeNotifier {
     GroomingAnalysisResult resolved = GroomingAnalysisResult.mock;
     final outcome = await _client.submitGroomingEphemeral(
       faceShape: faceShape,
+      beardStyle: beardStyle,
       skinTone: skinTone,
       bodyType: bodyType,
       styleType: styleType,

@@ -330,7 +330,7 @@ void main() {
 
       expect(repo.styleAttributeUpdates, hasLength(1));
       expect(repo.styleAttributeUpdates.single['faceShape'], 'oval');
-      expect(repo.styleAttributeUpdates.single['skinTone'], 'W02');
+      expect(repo.styleAttributeUpdates.single, {'faceShape': 'oval'});
       expect(repo.preferenceFieldUpdates, hasLength(1));
       expect(
         repo.preferenceFieldUpdates.single['appearanceGoals'],
@@ -338,9 +338,60 @@ void main() {
       );
       expect(repo.preferenceFieldUpdates.single['maxBudget'], 7500.0);
       expect(find.text('Synced: profile details'), findsOneWidget);
+
+      final budget = find.byKey(const ValueKey('profileDetail_maxBudget'));
+      await tester.ensureVisible(budget);
+      await tester.enterText(budget, '');
+      await tester.ensureVisible(save);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(repo.styleAttributeUpdates, hasLength(1));
+      expect(repo.preferenceFieldUpdates.last, {'maxBudget': null});
     });
 
-    testWidgets('rejects out-of-range budget before saving', (tester) async {
+    testWidgets(
+      'validates trimmed goals without truncation and clears a saved goal',
+      (tester) async {
+        final repo = FakePreferencesProfileRepo(
+          initialProfile: UserProfile(
+            displayName: 'Test User',
+            styleProfile: const UserStyleProfile(),
+            preferences: const {
+              'appearanceGoals': 'Existing goal',
+              'maxBudget': 120,
+            },
+            version: 1,
+          ),
+        );
+        await tester.pumpWidget(
+          wrapWithTheme(PreferencesScreen(userProfileRepository: repo)),
+        );
+        await tester.pumpAndSettle();
+        final goal = find.byKey(
+          const ValueKey('profileDetail_appearanceGoals'),
+        );
+        final save = find.text('Save profile details');
+        await tester.ensureVisible(goal);
+        await tester.enterText(goal, List.filled(501, 'x').join());
+        await tester.ensureVisible(save);
+        await tester.tap(save);
+        await tester.pumpAndSettle();
+        expect(find.text('Enter up to 500 characters.'), findsOneWidget);
+        expect(repo.preferenceFieldUpdates, isEmpty);
+
+        await tester.ensureVisible(goal);
+        await tester.enterText(goal, '   ');
+        await tester.ensureVisible(save);
+        await tester.tap(save);
+        await tester.pumpAndSettle();
+        expect(repo.preferenceFieldUpdates.single, {'appearanceGoals': null});
+        expect(repo.cachedProfile!.preferences, {'maxBudget': 120});
+      },
+    );
+
+    testWidgets('rejects out-of-range and non-finite budget before saving', (
+      tester,
+    ) async {
       final repo = FakePreferencesProfileRepo(
         initialProfile: UserProfile(
           displayName: 'Test User',
@@ -367,6 +418,16 @@ void main() {
         findsOneWidget,
       );
       expect(repo.styleAttributeUpdates, isEmpty);
+      expect(repo.preferenceFieldUpdates, isEmpty);
+      await tester.ensureVisible(budget);
+      await tester.enterText(budget, 'NaN');
+      await tester.ensureVisible(save);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Enter an amount between 0 and 1,000,000.'),
+        findsOneWidget,
+      );
       expect(repo.preferenceFieldUpdates, isEmpty);
     });
   });

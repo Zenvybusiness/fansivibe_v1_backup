@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:fansivibe/app/router/route_names.dart';
+import 'package:fansivibe/features/profile/presentation/hair_beard_review.dart';
 import 'package:fansivibe/features/wardrobe/data/garment_models.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart';
 import 'package:fansivibe/features/wardrobe/presentation/add_wardrobe_item_screen.dart';
@@ -14,11 +15,13 @@ class OutfitAnalysisScreen extends StatefulWidget {
   const OutfitAnalysisScreen({
     super.key,
     this.analysisResult,
+    this.reviewRunId,
     this.isLoading = false,
     this.onRetry,
   });
 
   final Map<String, dynamic>? analysisResult;
+  final String? reviewRunId;
   final bool isLoading;
   final VoidCallback? onRetry;
 
@@ -120,6 +123,10 @@ class _OutfitAnalysisScreenState extends State<OutfitAnalysisScreen> {
                           confidence,
                           needsMoreData,
                           appearanceError: appearanceError,
+                        ),
+                        HairBeardReviewButton(
+                          runId: widget.reviewRunId,
+                          observations: analysisResult?['hairBeardObservations'],
                         ),
 
                         const SizedBox(height: 24),

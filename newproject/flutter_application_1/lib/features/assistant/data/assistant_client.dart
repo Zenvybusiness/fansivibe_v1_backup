@@ -190,20 +190,35 @@ class AssistantClient {
   /// is a valid clear and is returned as such. Returns null on any failure
   /// or when the key is missing/malformed, so the caller keeps local state.
   /// Same timeout/error degradation conventions as [chat].
-  Future<List<String>?> fetchPreferredOccasions() async {
+  Future<List<String>?> fetchPreferredOccasions({
+    bool missingAsEmpty = false,
+  }) async {
+    final authVersion = AuthSession.authVersion.value;
+    final token = AuthSession.token;
     try {
       final response = await _client
           .get(Uri.parse('$baseUrl/v1/users/me'), headers: _authJsonHeaders)
           .timeout(_timeout);
+      if (authVersion != AuthSession.authVersion.value ||
+          token != AuthSession.token) {
+        return null;
+      }
       AuthSession.noteStatus(response.statusCode);
 
       if (response.statusCode == 200) {
         final decoded = jsonDecode(response.body) as Map<String, dynamic>;
         final preferences = decoded['preferences'];
         if (preferences is Map<String, dynamic>) {
-          final raw = preferences['preferredOccasions'];
+          final raw =
+              preferences['preferredOccasions'] ??
+              preferences['preferred_occasions'];
           if (raw is List && raw.every((e) => e is String)) {
             return List<String>.from(raw);
+          }
+          if (missingAsEmpty &&
+              !preferences.containsKey('preferredOccasions') &&
+              !preferences.containsKey('preferred_occasions')) {
+            return [];
           }
         }
         debugPrint('User profile missing preferredOccasions.');
@@ -242,7 +257,13 @@ class AssistantClient {
       debugPrint('Preference sync refused: empty occasion code.');
       return PreferenceSyncResult.invalidInput;
     }
-    final current = await fetchPreferredOccasions();
+    final authVersion = AuthSession.authVersion.value;
+    final token = AuthSession.token;
+    final current = await fetchPreferredOccasions(missingAsEmpty: true);
+    if (authVersion != AuthSession.authVersion.value ||
+        token != AuthSession.token) {
+      return PreferenceSyncResult.unauthorized;
+    }
     if (current == null) {
       debugPrint('Preference sync refused: server list unreadable.');
       return PreferenceSyncResult.networkError;
@@ -254,6 +275,8 @@ class AssistantClient {
   Future<PreferenceSyncResult> _patchPreferredOccasions(
     List<String> occasions,
   ) async {
+    final authVersion = AuthSession.authVersion.value;
+    final token = AuthSession.token;
     try {
       final response = await _client
           .patch(
@@ -262,6 +285,10 @@ class AssistantClient {
             body: jsonEncode({'preferredOccasions': occasions}),
           )
           .timeout(_timeout);
+      if (authVersion != AuthSession.authVersion.value ||
+          token != AuthSession.token) {
+        return PreferenceSyncResult.unauthorized;
+      }
       AuthSession.noteStatus(response.statusCode);
 
       switch (response.statusCode) {

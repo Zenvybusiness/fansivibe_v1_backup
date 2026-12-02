@@ -356,7 +356,8 @@ def _resolve_assistant_face(
     """Resolve authoritative face data.
 
     Server `style_profile` is authoritative for authenticated users.
-    If server attributes are unmeasured/empty, preserve client transient attributes if present.
+    Missing physical attributes may use the existing transient client fallback.
+    The archetype preference comes from the authenticated profile.
     Never persists, never writes, never throws.
     """
     style = (
@@ -396,11 +397,7 @@ def _resolve_assistant_face(
         if server_hair_density and str(server_hair_density).strip()
         else (client_face.hairDensity if client_face else None)
     )
-    style_type = (
-        str(server_style).strip()
-        if server_style and str(server_style).strip()
-        else (client_face.styleType if client_face else None)
-    )
+    style_type = server_style.strip() if isinstance(server_style, str) else None
 
     if not any((face_shape, skin_tone, body_type, hair_type, hair_density, style_type)):
         return None
@@ -417,33 +414,19 @@ def _resolve_assistant_face(
 
 def _resolve_assistant_profile_preferences(
     record: Optional[UserProfileRecord],
-    client_preferences: Optional[ProfilePreferences],
 ) -> Optional[ProfilePreferences]:
     prefs = (
         record.preferences
         if record is not None and isinstance(record.preferences, dict)
         else {}
     )
-    client = client_preferences or ProfilePreferences()
     resolved = ProfilePreferences(
-        appearanceGoals=prefs.get("appearance_goals") or client.appearanceGoals,
-        dislikes=prefs.get("dislikes") or client.dislikes,
-        maintenancePreference=prefs.get("maintenance_preference")
-        or client.maintenancePreference,
-        maxBudget=prefs.get("max_budget")
-        if prefs.get("max_budget") is not None
-        else client.maxBudget,
+        appearanceGoals=prefs.get("appearance_goals"),
+        dislikes=prefs.get("dislikes"),
+        maintenancePreference=prefs.get("maintenance_preference"),
+        maxBudget=prefs.get("max_budget"),
     )
-    if not any(
-        (
-            resolved.appearanceGoals,
-            resolved.dislikes,
-            resolved.maintenancePreference,
-            resolved.maxBudget,
-        )
-    ):
-        return None
-    return resolved
+    return resolved if resolved.model_dump(exclude_none=True) else None
 
 
 class _CachedSavedLooksWrapper:
@@ -572,9 +555,6 @@ async def assistant_chat(
     client_occasions = (
         list(request.user.preferredOccasions) if request.user else []
     )
-    client_preferences = (
-        request.user.profilePreferences if request.user is not None else None
-    )
 
     if user_id is None:
         # Guest request: zero DB access, preserve client context, zero persistence
@@ -627,9 +607,7 @@ async def assistant_chat(
         face=face,
         savedLooks=saved_looks,
         preferredOccasions=occasions,
-        profilePreferences=_resolve_assistant_profile_preferences(
-            record, client_preferences
-        ),
+        profilePreferences=_resolve_assistant_profile_preferences(record),
     )
     auth_request = AssistantRequest(
         messages=request.messages,
@@ -658,7 +636,7 @@ async def assistant_chat(
 def _resolve_assistant_occasions(
     record: Optional[UserProfileRecord], client_occasions: list[str]
 ) -> list[str]:
-    """Precedence: valid non-empty server `preferred_occasions`, else client.
+    """Use a valid stored list, including an explicit clear, else client.
 
     Never merges, never normalizes, never throws, never writes.
     """
@@ -667,7 +645,6 @@ def _resolve_assistant_occasions(
         raw = preferences.get("preferred_occasions")
         if (
             isinstance(raw, list)
-            and len(raw) > 0
             and all(isinstance(item, str) for item in raw)
         ):
             return list(raw)

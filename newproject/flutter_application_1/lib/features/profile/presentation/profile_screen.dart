@@ -23,6 +23,8 @@ import 'package:fansivibe/shared/utils/guest_mode.dart';
 import 'package:fansivibe/shared/utils/local_storage.dart';
 import 'package:fansivibe/shared/utils/user_session.dart';
 
+import 'profile_attribute_options.dart';
+
 /// Fansivibe Profile screen designed to match the high-end digital atelier
 /// visual source of truth for both established/old users and new users while
 /// maintaining dynamic state reactivity, robust zero-hardcoding rules, and
@@ -77,6 +79,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   UserProfile? _authoritativeProfile;
   bool _loadingProfile = false;
   bool _profileHydrationFailed = false;
+  bool _attributeActionPending = false;
+  String? _attributeActionMessage;
   List<SavedLookItem> _backendSavedLooks = [];
   int? _savedLooksTotal;
   List<WardrobeItemData> _wardrobeItems = [];
@@ -145,7 +149,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (authVersion != AuthSession.authVersion.value || isGuestUser) return;
       if (mounted) {
         setState(() {
-          _authoritativeProfile = profile;
+          if (profile == null ||
+              profile.version >= (_authoritativeProfile?.version ?? -1)) {
+            _authoritativeProfile = profile;
+          }
           _loadingProfile = false;
           _profileHydrationFailed =
               profile == null && _authoritativeProfile == null;
@@ -167,6 +174,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   /// session's rows/identity.
   void _onAuthChanged() {
     if (!mounted) return;
+    _attributeActionPending = false;
+    _attributeActionMessage = null;
+    _loadingProfile = false;
     if (isGuestUser) {
       setState(() {
         _summaryFuture = Future.value(null);
@@ -1696,8 +1706,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   // --- 6. STYLE DNA SECTION ---
   Widget _buildStyleDnaSection(BuildContext context) {
-    final evidence = AuthSession.isAuthenticated && !isGuestUser
-        ? _authoritativeProfile?.attributeEvidence
+    final reviewed = AuthSession.isAuthenticated && !isGuestUser
+        ? _authoritativeProfile
         : null;
     final isAssessed = _hasCompletedStyleDna;
 
@@ -1883,8 +1893,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ],
               ),
 
-              if (evidence != null && evidence.isNotEmpty)
-                _buildStyleDnaEvidence(context, evidence),
+              if (reviewed != null &&
+                  !reviewed.isLocalFallback &&
+                  (_attributeActionMessage != null ||
+                      ProfileAttribute.values.any(
+                        (attribute) =>
+                            reviewed.styleProfile
+                                .scalarValue(attribute.name)
+                                ?.trim()
+                                .isNotEmpty ??
+                            false,
+                      )))
+                _buildStyleDnaEvidence(context, reviewed),
 
               const SizedBox(height: 16),
 
@@ -1934,56 +1954,251 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildStyleDnaEvidence(
-    BuildContext context,
-    Map<String, UserAttributeProvenance> evidence,
-  ) {
+  Widget _buildStyleDnaEvidence(BuildContext context, UserProfile reviewed) {
     const labels = {
-      'faceShape': 'Face shape',
-      'skinTone': 'Skin tone',
-      'bodyType': 'Body type',
-      'hairType': 'Hair type',
-      'hairDensity': 'Hair density',
-      'styleType': 'Style type',
+      ProfileAttribute.faceShape: 'Face shape',
+      ProfileAttribute.skinTone: 'Skin tone',
+      ProfileAttribute.bodyType: 'Body type',
+      ProfileAttribute.hairType: 'Hair type',
+      ProfileAttribute.hairDensity: 'Hair density',
+      ProfileAttribute.styleType: 'Style type',
     };
+    final repo = _userProfileRepository;
+    final actionsAvailable =
+        repo is UserProfileRepositoryImpl &&
+        repo.canReviewAttributes(reviewed) &&
+        !_loadingProfile &&
+        !_attributeActionPending;
     final textStyle = Theme.of(
       context,
     ).textTheme.bodySmall?.copyWith(color: FansivibeColors.textSecondary);
 
     return ExpansionTile(
+      key: ValueKey(AuthSession.authVersion.value),
       tilePadding: EdgeInsets.zero,
       title: const Text('About your Style DNA'),
       expandedCrossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (_attributeActionPending)
+          const LinearProgressIndicator(semanticsLabel: 'Updating Style DNA'),
+        if (_attributeActionMessage case final message?)
+          Semantics(liveRegion: true, child: Text(message)),
+        if (repo is UserProfileRepositoryImpl &&
+            !actionsAvailable &&
+            !_loadingProfile &&
+            !_attributeActionPending)
+          TextButton(
+            onPressed: () => _loadProfile(refresh: true),
+            child: const Text('Refresh Style DNA'),
+          ),
         for (final entry in labels.entries)
-          if (evidence[entry.key] case final item?)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('${entry.value} · ${item.value}'),
-                  Text(_evidenceSourceLabel(item), style: textStyle),
-                  if (item.confidence case final confidence?)
-                    Text(
-                      'Reported confidence ${(confidence * 100).round()}%',
-                      style: textStyle,
-                    ),
-                  for (final limitation in item.limitations)
-                    Text(limitation, style: textStyle),
-                ],
-              ),
+          if (reviewed.styleProfile.scalarValue(entry.key.name)
+              case final value? when value.trim().isNotEmpty)
+            _buildAttributeEvidenceRow(
+              attribute: entry.key,
+              name: entry.value,
+              value: value,
+              reviewed: reviewed,
+              textStyle: textStyle,
+              actionsAvailable: actionsAvailable,
+              confirmed:
+                  repo is UserProfileRepositoryImpl &&
+                  reviewed.attributeEvidence[entry.key.name] != null &&
+                  repo.wasExplicitlyConfirmed(
+                    reviewed.attributeEvidence[entry.key.name]!,
+                  ),
             ),
       ],
     );
   }
 
-  String _evidenceSourceLabel(UserAttributeProvenance item) {
-    if (item.confirmedByUser) return 'Confirmed by you';
-    if (item.source == 'user') return 'Entered by you';
+  Widget _buildAttributeEvidenceRow({
+    required ProfileAttribute attribute,
+    required String name,
+    required String value,
+    required UserProfile reviewed,
+    required TextStyle? textStyle,
+    required bool actionsAvailable,
+    required bool confirmed,
+  }) {
+    final item = _userProfileRepository.pendingEdits.containsKey(attribute.name)
+        ? null
+        : reviewed.attributeEvidence[attribute.name];
+    final options = ProfileAttributeOptions.replacements(attribute);
+    final canonical = attribute.normalize(value);
+    final label = ProfileAttributeOptions.label(attribute, value);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('$name · $label'),
+          Text(_evidenceSourceLabel(item), style: textStyle),
+          if (confirmed && item != null)
+            Text('Confirmed by you', style: textStyle),
+          if (item != null &&
+              item.confirmedByUser &&
+              !item.hasExplicitConfirmation)
+            Text('Confirmation recorded, method unknown', style: textStyle),
+          if (item?.confidence case final confidence?)
+            Text(
+              'Reported confidence ${(confidence * 100).round()}%',
+              style: textStyle,
+            ),
+          for (final limitation in item?.limitations ?? const <String>[])
+            Text(limitation, style: textStyle),
+          if (_userProfileRepository is UserProfileRepositoryImpl)
+            Wrap(
+              spacing: 8,
+              children: [
+                if (!confirmed &&
+                    (attribute == ProfileAttribute.styleType ||
+                        options.containsValue(canonical)))
+                  TextButton(
+                    onPressed: actionsAvailable
+                        ? () => _submitAttributeAction(attribute, reviewed)
+                        : null,
+                    child: Text('Confirm ${name.toLowerCase()}'),
+                  ),
+                TextButton(
+                  onPressed: actionsAvailable
+                      ? () => _chooseAttributeCorrection(
+                          attribute,
+                          name,
+                          label,
+                          canonical,
+                          options,
+                          reviewed,
+                        )
+                      : null,
+                  child: Text('Correct ${name.toLowerCase()}'),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _chooseAttributeCorrection(
+    ProfileAttribute attribute,
+    String name,
+    String currentLabel,
+    String canonical,
+    Map<String, String> options,
+    UserProfile reviewed,
+  ) async {
+    final authVersion = AuthSession.authVersion.value;
+    String? selected;
+    final replacement = await showDialog<String>(
+      context: context,
+      builder: (context) => ValueListenableBuilder(
+        valueListenable: AuthSession.authVersion,
+        builder: (context, session, child) {
+          if (session == authVersion) return child!;
+          return AlertDialog(
+            title: const Text('Your session changed'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Close'),
+              ),
+            ],
+          );
+        },
+        child: StatefulBuilder(
+          builder: (context, setDialogState) => AlertDialog(
+            scrollable: true,
+            title: Text('Correct ${name.toLowerCase()}'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Current value: $currentLabel'),
+                DropdownButton<String>(
+                  isExpanded: true,
+                  value: selected,
+                  hint: const Text('Choose a replacement'),
+                  items: [
+                    for (final option in options.entries)
+                      if (option.value != canonical)
+                        DropdownMenuItem(
+                          value: option.value,
+                          child: Text(option.key),
+                        ),
+                  ],
+                  onChanged: (value) => setDialogState(() => selected = value),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Cancel'),
+              ),
+              TextButton(
+                onPressed: selected == null
+                    ? null
+                    : () => Navigator.pop(context, selected),
+                child: const Text('Save correction'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (!mounted || authVersion != AuthSession.authVersion.value) return;
+    if (replacement == null) return;
+    await _submitAttributeAction(attribute, reviewed, replacement: replacement);
+  }
+
+  Future<void> _submitAttributeAction(
+    ProfileAttribute attribute,
+    UserProfile reviewed, {
+    String? replacement,
+  }) async {
+    final repo = _userProfileRepository;
+    if (_attributeActionPending || repo is! UserProfileRepositoryImpl) return;
+    final authVersion = AuthSession.authVersion.value;
+    setState(() {
+      _attributeActionPending = true;
+      _attributeActionMessage = null;
+    });
+    final result = await repo.applyAttributeAction(
+      attribute: attribute,
+      reviewed: reviewed,
+      replacement: replacement,
+    );
+    if (!mounted || authVersion != AuthSession.authVersion.value) return;
+    setState(() {
+      _attributeActionPending = false;
+      _authoritativeProfile = repo.cachedProfile;
+      _attributeActionMessage = switch (result) {
+        ProfileAttributeActionResult.saved =>
+          replacement == null ? 'Value confirmed.' : 'Correction saved.',
+        ProfileAttributeActionResult.changed =>
+          'Your profile changed. Review the current value before trying again.',
+        ProfileAttributeActionResult.missing =>
+          'That value is no longer available. Review your Style DNA.',
+        ProfileAttributeActionResult.invalid =>
+          'That value could not be saved. Check the selection and try again.',
+        ProfileAttributeActionResult.timedOut =>
+          'The request timed out. Review your current Style DNA before trying again.',
+        ProfileAttributeActionResult.failed =>
+          'The update could not be verified. Review your Style DNA before trying again.',
+        ProfileAttributeActionResult.sessionEnded =>
+          'Sign in again to update your Style DNA.',
+      };
+    });
+  }
+
+  String _evidenceSourceLabel(UserAttributeProvenance? item) {
+    if (item == null) return 'Source not recorded';
+    if (item.source == 'user') return 'Provided by you';
     if (item.status == 'insufficient_evidence') return 'Insufficient evidence';
     if (item.status == 'inferred') return 'Inferred from available information';
-    if (item.source == 'ollama-vision-v1' ||
+    if (item.source == 'scan' ||
+        item.source == 'ollama-vision-v1' ||
         item.source == 'mediapipe-face-landmarker-v1') {
       return 'Estimated from your scan';
     }

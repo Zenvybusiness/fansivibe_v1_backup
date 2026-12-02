@@ -762,6 +762,39 @@ void main() {
       expect(LocalStorage.settings['weather_location'], {'city': 'Tokyo'});
       expect(LocalStorage.weatherLocationVersion.value, before + 1);
       expect(find.text('Weather city updated to Tokyo'), findsOneWidget);
+      await AuthSession.clearSession();
+      expect(LocalStorage.weatherCity, isNull);
+      expect(LocalStorage.settings.containsKey('weather_location'), isFalse);
+    });
+
+    testWidgets('canonical clear suppresses a legacy saved city', (
+      tester,
+    ) async {
+      await AuthSession.saveSession('tok-test');
+      LocalStorage.weatherCity = 'Berlin';
+      final repo = _FakeProfileRepository(
+        profile: UserProfile(
+          displayName: 'Test User',
+          styleProfile: const UserStyleProfile(),
+          settings: const {
+            'weather_location': {'city': 'Paris'},
+            'weatherLocation': {'city': 'Berlin'},
+          },
+          version: 1,
+        ),
+      );
+      await tester.pumpWidget(
+        MaterialApp(home: SettingsScreen(userProfileRepository: repo)),
+      );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Weather Location'));
+      await tester.tap(find.text('Weather Location'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Clear'));
+      await tester.pumpAndSettle();
+      expect(repo.settingsUpdates.single, {'weather_location': null});
+      expect(find.text('Not set'), findsOneWidget);
+      expect(LocalStorage.weatherCity, isNull);
     });
 
     testWidgets('authenticated failure leaves the saved city unchanged', (

@@ -157,14 +157,14 @@ def resolve_weather_location(
             profile = None
     if profile is not None and isinstance(profile.settings, dict):
             settings = profile.settings
-            loc_data = (
-                settings.get("weather_location")
-                or settings.get("weatherLocation")
-                or settings.get("location")
+            if "weather_location" in settings and settings["weather_location"] is None:
+                return None
+            loc_data = settings.get(
+                "weather_location", settings.get("weatherLocation") or settings.get("location")
             )
             if isinstance(loc_data, dict):
-                s_lat = loc_data.get("lat") or loc_data.get("latitude")
-                s_lon = loc_data.get("lon") or loc_data.get("longitude")
+                s_lat = loc_data.get("latitude", loc_data.get("lat"))
+                s_lon = loc_data.get("longitude", loc_data.get("lon"))
                 s_city = (
                     loc_data.get("city")
                     or loc_data.get("cityName")
@@ -195,8 +195,8 @@ def resolve_weather_location(
                         )
 
             # Check flat settings keys
-            flat_lat = settings.get("lat") or settings.get("latitude")
-            flat_lon = settings.get("lon") or settings.get("longitude")
+            flat_lat = settings.get("latitude", settings.get("lat"))
+            flat_lon = settings.get("longitude", settings.get("lon"))
             flat_city = settings.get("city")
             flat_coords = _parse_coordinates(flat_lat, flat_lon)
             clean_flat_city = (

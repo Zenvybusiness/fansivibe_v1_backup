@@ -87,6 +87,50 @@ void main() {
       client.dispose();
     });
 
+    test('first occasion appends to a profile with no occasion key', () async {
+      final client = AssistantClient(
+        client: MockClient((request) async {
+          if (request.method == 'GET') {
+            return http.Response('{"preferences":{}}', 200);
+          }
+          expect(request.body, '{"preferredOccasions":["casual"]}');
+          return http.Response('{}', 200);
+        }),
+      );
+      expect(await client.fetchPreferredOccasions(), isNull);
+      expect(
+        await client.syncPreferredOccasion(code: 'casual'),
+        PreferenceSyncResult.synced,
+      );
+      client.dispose();
+    });
+
+    test(
+      'session change between occasion GET and PATCH prevents the write',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        LocalStorage.init(prefs: await SharedPreferences.getInstance());
+        AuthSession.resetForTest();
+        await AuthSession.saveSession('occasion-owner-a');
+        addTearDown(AuthSession.clearSession);
+        final client = AssistantClient(
+          client: MockClient((request) async {
+            expect(request.method, 'GET');
+            await AuthSession.saveSession('occasion-owner-b');
+            return http.Response(
+              '{"preferences":{"preferredOccasions":["date"]}}',
+              200,
+            );
+          }),
+        );
+        expect(
+          await client.syncPreferredOccasion(code: 'casual'),
+          PreferenceSyncResult.unauthorized,
+        );
+        client.dispose();
+      },
+    );
+
     test('empty code fails closed with zero requests', () async {
       var calls = 0;
       final client = AssistantClient(

@@ -272,6 +272,9 @@ def test_6_canonical_grooming_recommendation_delegation_active(monkeypatch):
     assert app_arg.faceShape == "Oval"
     assert "structured_goatee" in pref_arg.preferredLookIds
 
+    use_case(user_id=USER, manual_inputs={"journey": "grooming", "beardStyle": "goatee"})
+    assert called[-1][1].preferredLookIds == frozenset()
+
 
 def test_7_guest_appearance_persistence_remains_prohibited():
     """Guest ephemeral analysis executes statelessly with zero database writes (D10 Option A)."""

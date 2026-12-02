@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -123,6 +124,76 @@ void main() {
       expect(runId, isNull);
 
       tempDir.deleteSync(recursive: true);
+    });
+  });
+
+  group('OutfitScanClient.submitBodyAppearanceBytes', () {
+    test('posts multipart body request with owner token and key', () async {
+      await AuthSession.saveSession('body-owner-token');
+
+      final client = OutfitScanClient(
+        client: MockClient((request) async {
+          expect(request.url.path, equals('/v1/analysis/body-appearance'));
+          expect(
+            request.headers['Authorization'],
+            equals('Bearer body-owner-token'),
+          );
+          expect(request.headers['Idempotency-Key'], equals('body-key-1'));
+          expect(
+            request.headers['content-type'],
+            contains('multipart/form-data'),
+          );
+          return http.Response(jsonEncode({'run_id': 'body-run-1'}), 202);
+        }),
+      );
+
+      final runId = await client.submitBodyAppearanceBytes(
+        Uint8List.fromList([1, 2, 3, 4]),
+        filename: 'body.png',
+        idempotencyKey: 'body-key-1',
+      );
+      expect(runId, equals('body-run-1'));
+
+      final empty = await client.submitBodyAppearanceBytes(
+        Uint8List(0),
+        filename: 'body.png',
+        idempotencyKey: 'body-key-1',
+      );
+      expect(empty, isNull);
+    });
+
+    test('returns null on rejection and after the account changes', () async {
+      await AuthSession.saveSession('body-owner-token');
+
+      final reject = OutfitScanClient(
+        client: MockClient((_) async => http.Response('{"error":"x"}', 422)),
+      );
+      expect(
+        await reject.submitBodyAppearanceBytes(
+          Uint8List.fromList([1, 2, 3, 4]),
+          filename: 'body.png',
+          idempotencyKey: 'body-key-2',
+        ),
+        isNull,
+      );
+
+      final upload = Completer<http.Response>();
+      var requests = 0;
+      final late = OutfitScanClient(
+        client: MockClient((_) {
+          requests++;
+          return upload.future;
+        }),
+      );
+      final pending = late.submitBodyAppearanceBytes(
+        Uint8List.fromList([1, 2, 3, 4]),
+        filename: 'body.png',
+        idempotencyKey: 'body-key-3',
+      );
+      await AuthSession.saveSession('other-owner-token');
+      upload.complete(http.Response(jsonEncode({'run_id': 'stale'}), 202));
+      expect(await pending, isNull);
+      expect(requests, 1);
     });
   });
 

@@ -57,12 +57,92 @@ boundary described below explicitly rejects pruned-run operations.
 Concurrent duplicates are resolved by PostgreSQL's uniqueness constraint
 at READ COMMITTED. Stronger isolation
 can require retrying the caller's transaction. The repository never updates
-`UserState` or commits independently. Reads require the owner and attribute.
+`UserState` or commits independently. Reads require the owner.
 Callers must supply the authenticated or otherwise verified owner.
 
-No retention duration, pruning job, history API, or production collection
-is included. Retention, ordinary-clear visibility and production activation
-require owner review. Downgrade removes the history table and its data.
+### Owner-scoped read access
+
+Reads are owner-scoped and never mutate `UserState`, never increment profile
+version, and never emit history events. Two bounded reads exist:
+
+- `AttributeHistoryRepository.list_for_attribute(user_id, attribute_key, limit)`
+  — one canonical attribute, `1 <= limit <= 100`, newest-first.
+- `AttributeHistoryRepository.list_for_owner(user_id, attribute_key=None,
+  limit=50, offset=0)` — optional canonical attribute filter, `1 <= limit <=
+  100`, nonnegative offset; deterministic newest-first ordering by
+  `recorded_at DESC, id DESC`; no unbounded retrieval.
+
+A canonical-attribute filter rejects unsupported keys. An empty timeline
+returns `[]`. `AttributeHistoryRepositorySQL` issues `WHERE user_id = :owner`
+and never crosses accounts. Account deletion cascades; history access must not
+continue through stale authentication or cached responses after deletion.
+
+### Safe typed projection
+
+`AttributeHistoryView` (`app.domain.attribute_history`) is an allowlisted
+internal projection. It preserves previous vs candidate vs accepted value,
+event kind (observation/submission/correction/confirmation/clear/reprocessing),
+outcome (accepted/rejected), reason, profile versions, `recorded_at`, optional
+`source_run_id`, and allowlisted `AttributeHistoryEvidence`. It excludes raw
+images, landmarks, measurements, transformation matrices, provider payloads,
+arbitrary provenance, internal diagnostics, `operation_key`, `event_ordinal`,
+and owner `user_id`. It never fabricates missing timestamps, confidence, or
+confirmation intent; historical confirmation ambiguity (confirmed flag without
+confirmation method/timestamp) is preserved as unknown.
+
+`project_attribute_history(record, cleared_attribute_keys=())` projects one
+record; `query_owner_history(records, user_id=..., attribute_key=None,
+limit=50, offset=0, cleared_attribute_keys=())` applies owner scoping,
+filtering, newest-first stable ordering, bounded pagination, and projection
+over in-memory records (database-independent). History is never a competing
+recommendation input and never restores cleared/superseded values.
+
+`list_for_owner` paginates stored rows, while `query_owner_history` paginates
+after applying visibility filters. Applying the projection to one raw SQL page
+can produce a short or empty page even when more visible events exist. Passing
+the same offset to both layers can also skip visible events. Any approved
+public read must apply rejected and clear-state visibility filters to the full
+owner-scoped query before applying the visible-page offset and limit once.
+
+### Rejected candidates
+
+Rejected-candidate recording has no enabled path and production rejected-
+observation recording stays disabled. The safe projection excludes rejected
+records by default; rejected candidates are not exposed to owner-facing reads.
+
+### Ordinary clear vs permanent erasure
+
+Ordinary clear removes the active accepted value and active evidence, preserves
+unrelated information, and prevents old analysis/history from restoring it. It
+is distinct from permanent history erasure. Whether ordinary clear hides,
+retains, or erases historical values, and whether a separate permanent
+history-erasure action exists, is **unapproved**; any future public projection
+fails closed for cleared-attribute history pending that policy.
+`query_owner_history`/`project_attribute_history` accept `cleared_attribute_keys`
+and withhold records for the supplied keys. Omission, an empty set, or an
+incorrect set can expose prior values to the internal caller. Before any
+approved public integration, require verified current visibility from the
+authoritative `UserState` of the authenticated owner, in a read consistent with
+the history page. Withhold results if this context is missing, stale, invalid,
+or cannot establish visibility. Request-supplied keys and a raw page's clear
+events cannot establish current visibility. Account deletion
+cascade-erases history independently of ordinary clear. No irreversible
+deletion is implemented based on an unapproved assumption.
+
+### Retention safeguards
+
+No approved retention duration or scheduled retention deletion exists. No
+retention job is registered. `retention_eligible(record, now, duration_days)`
+is a pure eligibility check returning `False` unless `duration_days` is a
+positive configured value; it never deletes and never touches current
+`UserState`. Retention is separate from analysis-run pruning; existing
+pruned-run replay protection (`AttributeHistoryRunUnavailable`) is preserved.
+No automatic retention deletion occurs without explicit policy approval.
+
+No public history endpoint or Flutter history screen is exposed.
+
+Retention, ordinary-clear visibility, public history exposure and production
+activation require owner review. Downgrade removes the history table and its data.
 It is not a lossless production rollback.
 
 ## Drafting and replay verification

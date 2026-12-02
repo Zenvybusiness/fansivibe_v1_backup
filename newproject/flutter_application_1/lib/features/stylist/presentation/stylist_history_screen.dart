@@ -107,7 +107,7 @@ class _StylistHistoryScreenState extends State<StylistHistoryScreen> {
                     final run = runs[index];
                     return Semantics(
                       button: true,
-                      label: 'Open analysis ${_titleFor(run.runType)}',
+                      label: 'Open analysis ${_titleFor(run)}',
                       child: InkWell(
                         key: Key('analysis_run_${run.runId}'),
                         onTap: () => context.pushNamed(
@@ -128,7 +128,7 @@ class _StylistHistoryScreenState extends State<StylistHistoryScreen> {
                           child: Row(
                             children: [
                               Icon(
-                                _iconFor(run.runType),
+                                _iconFor(run),
                                 color: FansivibeColors.accentGold,
                                 size: 22,
                               ),
@@ -138,7 +138,7 @@ class _StylistHistoryScreenState extends State<StylistHistoryScreen> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      _titleFor(run.runType),
+                                      _titleFor(run),
                                       style: FansivibeTypography
                                           .titleLargeWithFamily
                                           .copyWith(
@@ -176,8 +176,9 @@ class _StylistHistoryScreenState extends State<StylistHistoryScreen> {
     );
   }
 
-  String _titleFor(String runType) {
-    switch (runType) {
+  String _titleFor(AnalysisRun run) {
+    if (run.isBodyAppearance) return 'Body appearance';
+    switch (run.runType) {
       case 'hairstyle':
         return 'Hairstyle analysis';
       case 'grooming':
@@ -185,12 +186,13 @@ class _StylistHistoryScreenState extends State<StylistHistoryScreen> {
       case 'outfit_scan':
         return 'Outfit scan';
       default:
-        return runType.replaceAll('_', ' ');
+        return run.runType.replaceAll('_', ' ');
     }
   }
 
-  IconData _iconFor(String runType) {
-    switch (runType) {
+  IconData _iconFor(AnalysisRun run) {
+    if (run.isBodyAppearance) return Icons.accessibility_new;
+    switch (run.runType) {
       case 'hairstyle':
         return Icons.content_cut_rounded;
       case 'grooming':
@@ -314,7 +316,9 @@ class _StylistHistoryDetailScreenState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            run.runType.replaceAll('_', ' ').toUpperCase(),
+            run.isBodyAppearance
+                ? 'BODY APPEARANCE'
+                : run.runType.replaceAll('_', ' ').toUpperCase(),
             style: FansivibeTypography.titleLargeWithFamily.copyWith(
               color: FansivibeColors.onSurface,
             ),

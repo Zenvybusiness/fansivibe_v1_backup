@@ -150,6 +150,11 @@ void main() {
       await tester.pumpWidget(MaterialApp.router(routerConfig: router));
       await tester.pumpAndSettle();
 
+      final goatee = find.widgetWithText(GroomingOptionChip, 'Goatee');
+      await tester.ensureVisible(goatee);
+      await tester.tap(goatee);
+      await tester.pumpAndSettle();
+
       final groomingChip = find.widgetWithText(GroomingOptionChip, 'Grooming');
       await tester.ensureVisible(groomingChip);
       await tester.tap(groomingChip);

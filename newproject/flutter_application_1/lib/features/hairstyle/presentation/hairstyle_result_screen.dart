@@ -5,6 +5,7 @@ import 'package:fansivibe/features/hairstyle/data/hairstyle_mock_data.dart';
 import 'package:fansivibe/features/hairstyle/domain/hairstyle_service.dart';
 import 'package:fansivibe/features/hairstyle/presentation/widgets/hairstyle_widgets.dart';
 import 'package:fansivibe/features/learning/domain/learning_service.dart';
+import 'package:fansivibe/features/profile/presentation/hair_beard_review.dart';
 import 'package:fansivibe/shared/components/fansi_button.dart';
 import 'package:fansivibe/shared/components/fansi_error_view.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
@@ -142,6 +143,10 @@ class _HairstyleResultScreenState extends State<HairstyleResultScreen> {
                         _buildUncertaintySection(context, resolved),
 
                         _buildStyleProfile(context, resolved),
+                        HairBeardReviewButton(
+                          runId: resolved.reviewRunId,
+                          observations: resolved.hairBeardObservations,
+                        ),
                         const SizedBox(height: 24),
 
                         _buildTopRecommendation(context, resolved),
@@ -204,7 +209,8 @@ class _HairstyleResultScreenState extends State<HairstyleResultScreen> {
     BuildContext context,
     HairstyleAnalysisResult result,
   ) {
-    final isMissingFaceShape = result.faceShape.isEmpty ||
+    final isMissingFaceShape =
+        result.faceShape.isEmpty ||
         result.faceShape.toLowerCase() == 'unknown' ||
         result.faceShape.toLowerCase() == 'pending assessment';
     final hasLowConfidence =
@@ -269,10 +275,7 @@ class _HairstyleResultScreenState extends State<HairstyleResultScreen> {
       decoration: BoxDecoration(
         color: FansivibeColors.surfaceContainerLow,
         borderRadius: FansivibeRadius.baseBorder,
-        border: Border.all(
-          color: iconColor.withValues(alpha: 0.35),
-          width: 1,
-        ),
+        border: Border.all(color: iconColor.withValues(alpha: 0.35), width: 1),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -427,10 +430,7 @@ class _HairstyleResultScreenState extends State<HairstyleResultScreen> {
             if (result.confidence != null) ...[
               const SizedBox(width: 8),
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 6,
-                  vertical: 2,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
                   color: FansivibeColors.surfaceContainerHigh,
                   borderRadius: FansivibeRadius.smdBorder,
@@ -534,10 +534,7 @@ class _HairstyleResultScreenState extends State<HairstyleResultScreen> {
         const SizedBox(height: 12),
         const Text(
           'Save Style → saved to profile for later reference',
-          style: TextStyle(
-            fontSize: 10,
-            color: FansivibeColors.textSecondary,
-          ),
+          style: TextStyle(fontSize: 10, color: FansivibeColors.textSecondary),
         ),
         FansiButton.primary(
           label: 'Save Style',

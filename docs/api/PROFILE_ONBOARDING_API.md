@@ -1,5 +1,210 @@
 # Fansivibe — API Contract: Profile, Preferences & Onboarding
 
+## E4 — Structured appearance goals
+
+Owner ProfileView, including the auth-embedded profile, exposes optional `structuredGoals` (empty list when unset) and `structuredGoalSubjects` (category-to-allowed-subject vocabulary). The category determines permitted optional subject keys. Categories are `personal_style`, `hair`, `beard`, `skin_appearance`, `clothing_fit`, `wardrobe`, `occasion` and `other`. Subject keys reuse supported profile concepts and do not read, infer or change the subject's value.
+
+Each record includes server-owned `goalId`, `createdAt`, `updatedAt` and `source: "user"`. The user supplies category and `desiredOutcome` and may supply `targetSubject`, `priority`, `targetDate` and `successCriteria`. Priority is `low`, `medium` or `high`. Status is `planned`, `in_progress`, `completed` or `paused`. New goals default to planned. All status transitions are user-controlled, including reopening. Completion records the user's assessment. Dates are ISO calendar dates and may be in the past. Required outcome text is trimmed and non-empty. Outcome and criteria each allow up to 500 Unicode code points after trimming. Blank optional criteria clear. There are at most 20 goals per owner.
+
+`PATCH /v1/users/me` accepts one standalone `structuredGoalEdit` with `expectedVersion`:
+
+```json
+{
+  "expectedVersion": 7,
+  "structuredGoalEdit": {
+    "action": "create",
+    "fields": {"category": "hair", "targetSubject": "hairType", "desiredOutcome": "Find a low-maintenance cut"}
+  }
+}
+```
+
+Edit uses `{"action":"edit","goalId":"<server UUID>","fields":{...}}` with omitted fields preserved and explicit null clearing optional values. Remove uses `{"action":"remove","goalId":"<server UUID>"}`. There is no collection replacement operation. Category changes must keep or choose a valid subject or clear it in the same edit. A missing or other-owner goal returns 404. Stale versions return 409, requiring a fresh owner read and explicit retry. Invalid input returns 422. Identical normalized edits preserve version and timestamps. The existing guarded UserState write stores `preferences.structured_goals` and changes no unrelated preferences or appearance. No separate history, attestation or confidence fields.
+
+In Preferences, **Manage structured goals** sits beside the existing **Appearance goals** note. The note remains independent as `preferences.appearance_goals`, and AI Stylist continues to use it under the existing contract. The new collection is available to future Decision Engine work. Precedence, automated learning or completion, revision history and ranking consumption remain outside E4.
+
+### E4 external acceptance
+
+Use the authorized disposable revision 0041 backend with history disabled. Record `python -m alembic current` before and after from `backend`. Run the deterministic preflight `python -m pytest -q -p no:cacheprovider tests/test_structured_goals.py tests/test_current_hair_beard.py tests/test_update_preferences.py tests/test_authenticated_assistant_authority.py -k 'not postgresql and not test_patch_persists_and_get_reflects_db and not test_patch_requires_auth_db'`. Prepare two owners. Seed owner A's free-text goal, budget zero, appearance evidence and an unrelated preference.
+
+```powershell
+# Supply $fansivibeBase, $ownerHeaders and $secondOwnerHeaders in the authorized runner.
+$profileUrl = "$fansivibeBase/v1/users/me"
+function Set-StructuredGoal($version, $edit, $headers) {
+    $body = @{expectedVersion = $version; structuredGoalEdit = $edit} | ConvertTo-Json -Depth 6
+    Invoke-RestMethod -Method Patch -Uri $profileUrl -Headers $headers -ContentType 'application/json' -Body $body
+}
+$initial = Invoke-RestMethod -Uri $profileUrl -Headers $ownerHeaders
+$first = Set-StructuredGoal $initial.version @{action = 'create'; fields = @{category = 'hair'; desiredOutcome = 'Find a low-maintenance cut'; priority = 'high'}} $ownerHeaders
+$goalId = $first.structuredGoals[-1].goalId
+$second = Set-StructuredGoal $first.version @{action = 'create'; fields = @{category = 'wardrobe'; desiredOutcome = 'Organize work outfits'}} $ownerHeaders
+$edited = Set-StructuredGoal $second.version @{action = 'edit'; goalId = $goalId; fields = @{priority = $null; status = 'completed'}} $ownerHeaders
+$same = Set-StructuredGoal $edited.version @{action = 'edit'; goalId = $goalId; fields = @{status = 'completed'}} $ownerHeaders
+$removed = Set-StructuredGoal $same.version @{action = 'remove'; goalId = $goalId} $ownerHeaders
+```
+
+Expect independent goals with server IDs, preserved creation timestamp, explicit completion, identical version/timestamp for the no-op and individual removal. After restart verify durable state and the untouched legacy note, budget, appearance evidence and unrelated preferences. Repeat a previous version for 409 and use owner B's current version to edit owner A's ID for 404. Submit two creates concurrently at one version and expect one accepted operation and one conflict. EXT-06/08 repeat create, edit, reopen, remove, failed-save draft retention and conflict reload through the authenticated client/browser, and check that guest actions do not write goals. No migration or model inference is required.
+
+## E3B.1 — Authenticated body appearance analysis
+
+`POST /v1/analysis/body-appearance` accepts one multipart `image` and an optional `Idempotency-Key`. Returns 202 with `run_id`. The dedicated endpoint selects full-body analysis on the server. Invalid image payloads return 422. The owner polls `GET /v1/analysis/runs/{run_id}`. Completed snapshots identify `analysisKind: bodyAppearance`, provide `observationStatus` as `estimated` or `insufficient_evidence`, and include only available `bodyType` and `bodyShape` E3B evidence in `skinBodyObservations`. Provider failures are terminal failed runs with safe reasons. Missing and different-owner runs return 404. Estimates remain run-scoped and ProfileView retains its existing authority.
+
+## E3B — Run-scoped skin and body estimates
+
+Owner image run results and ephemeral image snapshots can carry an optional `skinBodyObservations` map with the E2B evidence shape and contract version `skin-body-vision-v1`. Missing estimates are omitted. Current face-mode paths can emit `skinTone` only with approved reference configuration and suitable evidence. `bodyType` and `bodyShape` require a separate trusted full-body capture mode that is currently adapter-only. E3B adds no ProfileView fields and never fills legacy `appearance.skinTone` or `appearance.bodyType` with these estimates. Existing clients can ignore the additive member.
+
+## E3A — Versioned skin, body and contextual clothing updates
+
+`PATCH /v1/users/me` uses the E2A version guard for E3A writes. The new physical fields are optional `styleProfile` members. Omit an attribute to preserve it, send null to clear it, or send its canonical value. Numeric fields require finite positive centimetres without a unit suffix or string coercion. No physiological limit or clamping is applied. ProfileView adds the read-only `bodyProportions` projection and returns physical evidence through `attributeEvidence`.
+
+Top-level `clothingSizes` accepts sparse row edits with `category`, `sizeSystem`, `sizeLabel` and optional `brand`. Category uses `tops`, `bottoms`, `outerwear`, `footwear` or `accessories`. The supported systems are `alpha` (XXS through XXXL) and `us`, `uk`, `eu` (whole or decimal numeric labels as printed). These labels are stored as strings. They have no conversion semantics. The key combines category, system and normalized case-insensitive brand. Duplicate keys in one request are rejected. Null label deletes that key. Top-level null clears all size records. Read back the collection through `preferences.clothingSizes`.
+
+Top-level `preferredFits` accepts sparse category keys and the existing FFO fit values `compression`, `fitted`, `regular`, `relaxed`, `loose` and `oversized`. Null removes the category choice, and top-level null clears all category choices. ProfileView exposes them as `preferences.preferredFitsByCategory`. They extend the preference boundary alongside the legacy global fit contract. Storage uses `preferences.clothing_sizes` and `preferences.preferred_fits_by_category`. Contextual writes reconcile under the same version guard as physical fields and preserve other preferences.
+
+### E3A external acceptance
+
+Use EXT-13's authorized disposable revision 0041 backend with history disabled. From `backend` run `python -m alembic current` before and after. The deterministic preflight is `python -m pytest -q -p no:cacheprovider tests/test_current_hair_beard.py tests/test_update_preferences.py tests/test_ephemeral_analysis.py tests/test_authenticated_grooming_repair.py` with the test database unset. Prepare two owners and give owner A face, hair and beard evidence, a goal, a budget of zero and a saved look.
+
+```powershell
+$profileUrl = "$fansivibeBase/v1/users/me"
+$initial = Invoke-RestMethod -Uri $profileUrl -Headers $ownerHeaders
+$body = @{
+    expectedVersion = $initial.version
+    styleProfile = @{
+        skinUndertone = 'neutral'; bodyShape = 'triangle'; heightCm = 175
+        shoulderWidthCm = 42.5; chestCircumferenceCm = 96
+        waistCircumferenceCm = 80; hipCircumferenceCm = 100
+    }
+    clothingSizes = @(@{category = 'tops'; sizeSystem = 'alpha'; sizeLabel = 'M'; brand = 'Sample'})
+    preferredFits = @{tops = 'relaxed'}
+}
+$accepted = Invoke-RestMethod -Method Patch -Uri $profileUrl -Headers $ownerHeaders -ContentType 'application/json' -Body ($body | ConvertTo-Json -Depth 5)
+$reloaded = Invoke-RestMethod -Uri $profileUrl -Headers $ownerHeaders
+```
+
+Expect version increment, three ratios, user provenance for all seven fields, and unchanged unrelated data. Repeat at the new version for an identical version and evidence timestamp. Clear waist and expect both waist ratios to disappear. Remove the size with a null label and fit with `@{tops = $null}`. Submit a stale version for 409, nonnumeric centimetres and duplicate case-insensitive brand contexts for 422. Repeat GET after restart and under owner B. EXT-06/08 repeat via the Flutter editor, including omitted measurements, size add/edit/clear, independent fit, failure feedback, account switch and stale response checks. No live provider or migration is required.
+
+## E3C — Explicit owner review of skin and body estimates
+
+`PATCH /v1/users/me` accepts this standalone body, submitted separately from other preference fields:
+
+```json
+{
+  "expectedVersion": 7,
+  "skinBodyReview": {
+    "runId": "0f4a1c2e-6f1e-4c6b-9d2b-2a9e1b7c5d44",
+    "selections": {"bodyType": null, "bodyShape": "hourglass"}
+  }
+}
+```
+
+`selections` holds one to three of `skinTone`, `bodyType` and `bodyShape`. Omit an unselected observation. Null accepts the stored estimate. A different canonical value corrects it manually. Run evidence is read only from a completed owner-scoped `outfit` or `hairstyle` result whose `skinBodyObservations` mapping is present, with `analysisKind` absent or `bodyAppearance`. Per field the stored value must be canonical, `source_run_id` must equal the submitted run, `source` must be `ollama-vision-v1`, `algorithm_version` must be `skin-body-vision-v1`, `status` must be `estimated`, `model_version` must be non-empty, and the analysis timestamp must be well formed. Guest correlation IDs are ineligible. Missing and other-owner runs both return 404. Unsupported, absent, malformed, cross-run and contradictory selections return 422. The applicable time is capture time when present, otherwise analysis time. Estimates over 24 hours old and stale profile versions return 409. Reload the profile and review again after a version conflict.
+
+The version check, active evidence update and write share the existing locked UserState update with `review_confirmed_beard_clear=False`, so no six-scalar attestation or attribute history entry is recorded. The authoritative ProfileView returns `attributeEvidence.accepted_at` for an unchanged image estimate, alongside its original source, run, timing and model evidence. Confidence remains null. A manual correction replaces active evidence with user provenance. Existing run evidence is retained. Unselected observations, explicit clears, measurements, ratios, clothing sizes, fit, goals and `facial_profile` remain unchanged. `skinTone` acceptance never invents a reference: only codes a run actually produced are offered, and `FANSIVIBE_VISION_SKIN_REFERENCE` still defaults to abstention.
+
+`currentAppearanceOptions` now exposes `skinTone` and `bodyType` value-to-label maps alongside the six existing scalars.
+
+### E3C external acceptance
+
+Use the EXT-13 revision-pinned 0041 harness with `FANSIVIBE_ATTRIBUTE_HISTORY_ENABLED=false`. From `backend` record `python -m alembic current` before and after. Run `python -m pytest -q -p no:cacheprovider tests/test_skin_body_review.py tests/test_current_hair_beard.py tests/test_vision_appearance_adapter.py` with the isolated test DB unset for the deterministic preflight. Seed two owners, a fresh completed deterministic owner body-appearance run with `bodyType` and `bodyShape`, accepted measurements, clothing sizes, fit, a goal, budget 0 and a saved look.
+
+```powershell
+$profileUrl = "$fansivibeBase/v1/users/me"
+$profile = Invoke-RestMethod -Uri $profileUrl -Headers $ownerHeaders
+$review = @{
+    expectedVersion = $profile.version
+    skinBodyReview = @{
+        runId = $runId
+        selections = @{bodyType = $null; bodyShape = 'hourglass'}
+    }
+}
+$accepted = Invoke-RestMethod -Method Patch -Uri $profileUrl -Headers $ownerHeaders -ContentType 'application/json' -Body ($review | ConvertTo-Json -Depth 5)
+$reloaded = Invoke-RestMethod -Uri $profileUrl -Headers $ownerHeaders
+```
+
+Expect 200 and durable accepted values with source-run evidence on body type and user provenance on corrected shape. Measurements, sizes, fit, goals and unrelated profile state remain intact. Repeat the PATCH with the old version for 409 and with owner B's authentication for 404. Send an unsupported key, an absent observation, an unrelated `analysisKind` and an extra `confirmBeardClear` key for 422. Replay with an expired fixture for 409 and an ephemeral ID for 404. Restart and verify the active fields, evidence and raw run observation independently. EXT-06/08 repeat partial acceptance, correction, cancel, failed-save reload, stale-version reload and account switching in the Flutter body workflow. Verify guest Save retains its existing behavior. No live provider is needed.
+
+## E2C — Explicit owner review of image estimates
+
+`PATCH /v1/users/me` accepts this standalone body:
+
+```json
+{
+  "expectedVersion": 7,
+  "hairBeardReview": {
+    "runId": "a536ba7b-5fe2-4f16-9f8d-81c3424c32f0",
+    "selections": {"hairType": null, "hairColor": "brown"},
+    "confirmBeardClear": false
+  }
+}
+```
+
+Omit an unselected observation. Null in `selections` accepts the stored estimate. A different canonical value corrects it manually. Run evidence is read only from a completed owner-scoped Initial Scan or image Hairstyle result. Guest correlation IDs are ineligible. Missing and other-owner runs both return 404. Unsupported, absent, malformed and contradictory selections return 422. The applicable time is capture time when available, otherwise analysis time. Estimates over 24 hours old and stale profile versions return 409. Reload the profile and review again after a version conflict. Expired observations require a new scan.
+
+The version check, active evidence update and beard consistency check share the existing locked UserState update. When selected false beard presence would remove existing current beard details, `confirmBeardClear: true` is required. The authoritative ProfileView returns `attributeEvidence.accepted_at` for an unchanged image estimate, alongside its original source, run, timing and model evidence. Confidence remains null. A manual correction replaces active evidence with user provenance. Existing run evidence is retained. Neither action records six-scalar attestation or history.
+
+### E2C external acceptance
+
+Use the EXT-12 E2A/E2B revision 0041 harness with history disabled. From `backend` record `python -m alembic current` before and after. Run `python -m pytest -q -p no:cacheprovider tests/test_current_hair_beard.py tests/test_ephemeral_analysis.py tests/test_vision_appearance_adapter.py` with the isolated test DB unset for the deterministic preflight. Seed two owners and a fresh completed deterministic owner image run with `hairType`, `hairColor` and `beardPresent=false`. Seed current beard density, facial evidence, a goal, budget 0 and a saved look.
+
+```powershell
+$profileUrl = "$fansivibeBase/v1/users/me"
+$profile = Invoke-RestMethod -Uri $profileUrl -Headers $ownerHeaders
+$review = @{
+    expectedVersion = $profile.version
+    hairBeardReview = @{
+        runId = $runId
+        selections = @{hairType = $null; hairColor = 'brown'}
+        confirmBeardClear = $false
+    }
+}
+$accepted = Invoke-RestMethod -Method Patch -Uri $profileUrl -Headers $ownerHeaders -ContentType 'application/json' -Body ($review | ConvertTo-Json -Depth 5)
+$reloaded = Invoke-RestMethod -Uri $profileUrl -Headers $ownerHeaders
+```
+
+Expect 200 and durable accepted values with source-run evidence on hair type and user provenance on corrected color. Beard and unrelated profile state remain intact. Repeat the PATCH with the old version for 409 and with owner B's authentication for 404. Clear the accepted color at the current version and retry the old review to verify the clear survives. Change the selection to `@{beardPresent = $null}` at the latest version. Expect 422 without acknowledgement and 200 with acknowledgement. Restart and verify the active fields, evidence and raw run observation independently. Repeat with an expired fixture for 409 and an ephemeral ID for 404. EXT-06/08 repeat partial acceptance, correction, cancel, beard removal, failed-save reload and account switching in both Flutter result workflows. Verify guest Save retains its existing behavior. No live provider is needed.
+
+## E2B — Run-scoped hair and beard estimates
+
+Owner reads of `GET /v1/analysis/runs/{run_id}` may include `result.hairBeardObservations` for image Hairstyle or Initial Scan. Their synchronous guest endpoints return it at the snapshot root. Keys use the existing camelCase appearance field names. Each entry contains `value`, `status: "estimated"`, `source`, `source_run_id`, `capture_timestamp`, `analysis_timestamp`, `model_version`, `algorithm_version`, `evidence_quality`, `confidence`, `confirmed_by_user` and `limitations`. Unknown fields are omitted. Explicit false is distinct from absence of an observation. Confidence stays null, and capture time is null for current uploads.
+
+ProfileView continues to expose accepted, owner-edited hair and beard fields. Run observations do not restore clears, override manual values, clear beard details or enter the profile through guest Save.
+
+## E2A — Current hair and beard profile fields
+
+`ProfileView.styleProfile` adds the ten optional fields in the E2A appearance contract. `currentAppearanceOptions` supplies value-to-label maps for descriptive and catalog selectors. `beardPresent` uses a nullable boolean. `attributeEvidence` represents the effective scalar value, including boolean false, with source, observation time, confidence and confirmation metadata.
+
+`PATCH /v1/users/me` takes a sparse `styleProfile` and requires the last accepted top-level `expectedVersion` when a current hair or beard key is supplied. Omission preserves existing fields, explicit null clears, and an accepted identical submission preserves version and evidence. The response is the authoritative ProfileView. Invalid values and contradictory beard updates return 422. A mismatched version returns 409 and leaves the write unapplied. Legacy updates retain their existing request format. The existing six-scalar explicit attribute action and history contracts keep their established scope. Corrections to the ten new fields are versioned manual submissions, with no explicit attestation flag.
+
+Sending `beardPresent:false` with a non-null current beard style, density, color or length is invalid. An accepted false report removes all four fields and their provenance atomically. An existing false report also rejects dependent values unless presence is changed to true or unknown in the same request. Desired journey choices and historic saved looks use independent contracts.
+
+### E2A external acceptance at revision 0041
+
+Use an authorized disposable backend already at 0041, with `FANSIVIBE_ATTRIBUTE_HISTORY_ENABLED=false`. Record the read-only revision before and after the sequence with `python -m alembic current` from `backend` using the authorized external configuration. Use two disposable accounts and seed owner A with facial evidence, a goal, budget 0, and a saved look. Use the sample field values and assertions in `backend/tests/test_current_hair_beard.py`. Run the DB-free runner first with `python -m pytest -q -p no:cacheprovider tests/test_current_hair_beard.py tests/test_ephemeral_analysis.py tests/test_authenticated_grooming_repair.py`. Use deterministic adapters for the journey checks.
+
+Run the real HTTP sequence in PowerShell with `$fansivibeBase` and `$ownerHeaders` supplied by the authorized runner. Read a second account through the same GET command using its own headers.
+
+```powershell
+$profileUrl = "$fansivibeBase/v1/users/me"
+$initial = Invoke-RestMethod -Uri $profileUrl -Headers $ownerHeaders
+$currentHair = $initial.currentAppearanceOptions.currentHairstyleId.PSObject.Properties.Name | Select-Object -First 1
+$allFields = @{
+    hairTexture = 'fine'; hairLengthCategory = 'very_short'; hairColor = 'dark_brown'
+    hairlineBoundaryShape = 'm_shaped'; currentHairstyleId = $currentHair
+    beardPresent = $true; currentBeardStyleId = 'classic_stubble'; beardDensity = 'sparse'
+    beardColor = 'gray'; beardLengthCategory = 'stubble'
+}
+function Set-CurrentAppearance($version, $fields) {
+    Invoke-RestMethod -Method Patch -Uri $profileUrl -Headers $ownerHeaders `
+        -ContentType 'application/json' -Body (@{expectedVersion = $version; styleProfile = $fields} | ConvertTo-Json -Depth 4)
+}
+$accepted = Set-CurrentAppearance $initial.version $allFields
+$identical = Set-CurrentAppearance $accepted.version $allFields
+$cleared = Set-CurrentAppearance $accepted.version @{beardPresent = $false; hairColor = $null}
+$after = Invoke-RestMethod -Uri $profileUrl -Headers $ownerHeaders
+```
+
+Use the original version for a stale request and expect 409. At the current version send `@{beardPresent = $false; beardColor = 'gray'}` and expect 422. At the same version send `@{beardPresent = $null; beardDensity = 'dense'}` and expect unknown presence with accepted density. Use the false report with the earlier accepted version for a concurrent duplicate request and expect only one version-changing writer. Check all response values and per-field evidence, the identical version and timestamps, continued face/goal/budget/saved-look data, owner B isolation, and the final state after reloading the service and Flutter client. The false transition must remove all four current beard details and their evidence atomically. The browser acceptance steps are tracked under EXT-08.
+
 > **STEP 6 — API CONTRACT DESIGN.** Defines the **field-level API contract for
 > the user-profile, preferences, goals, style-preferences and appearance-
 > capability surface** — the operations that seed (onboarding), read, and
@@ -703,3 +908,88 @@ documentation only.
 the live assistant contract untouched (F-5), no invented APIs (goals/swatches/
 capability excluded; sync is the inventory's own UC-9/UC-5 path), scope limited
 to `docs/api/PROFILE_ONBOARDING_API.md` + `CURRENT_STATE.md`.
+## M5 addendum — implemented goal and structured-goal proposal
+
+The implemented contract supersedes the earlier investigation's no-goal baseline. Profile → Preferences → Appearance goals collects one optional free-text note. Authenticated `PATCH /v1/users/me` trims the note before applying the 500 Unicode code point limit. Blank or `null` removes it and omission preserves it. The authoritative key is `UserState.preferences.appearance_goals`. ProfileView and auth-embedded ProfileView return `preferences.appearanceGoals`. Edits preserve budget, appearance evidence, and unrelated preferences. Repeating the same normalized value is a no-op under the existing profile write guard. Guest editing uses the existing device-local preference path.
+
+| Surface | Current goal behavior |
+|---|---|
+| Profile and Preferences | Collect, hydrate, replace, and clear the explicit note. |
+| AI Stylist chat | Uses the note as prompt context. Authenticated chat reads the owner row and ignores a stale client goal. Guest chat can carry local context. Chat requests are transient. |
+| Onboarding and Home | Vibe, occasion and context are separate. No persistent goal collection or goal-based rule. |
+| Hairstyle, Beard and Grooming | Face and temporary journey inputs remain separate. Desired Beard style is a run-local preference. Results and completion do not establish goal completion. |
+| Discovery, Wardrobe and Outfit | Existing filters, fit and occasion requests are separate inputs. No goal-based eligibility, ranking or filtering. |
+| Style Journey | Activity and saved looks track activity. They do not create or complete the goal note. |
+
+### Proposed structured contract — owner decision required
+
+Retain the free-text note and its current behavior while evaluating an optional, owner-authored structured contract. Establish field definitions, accepted values, optionality and cardinality before implementation. No taxonomy, priority, dates, completion or conversion is implied by existing notes.
+
+| Proposed dimension | Decision needed |
+|---|---|
+| Desired outcome and optional target subject/category | Define what each expresses, which categories are useful, and which values remain free text. |
+| Priority and time horizon | Decide whether users may explicitly order goals or attach time context. Define optionality and date units only if required. |
+| Success criteria and status | Decide what evidence and explicit user action justify completion, reopening or removal. |
+| Constraints, trade-offs and context | Define how goals reference existing dislikes, maintenance and budget. Approve conflict handling before deterministic decision use. |
+| Ownership and lifecycle | Decide whether multiple goals, history, deletion and consented promotion from journeys are needed. Specify privacy, retention, versioning and merge behavior. |
+
+The proposal requires explicit owner approval before API, storage or UI changes. Goal-based recommendation behavior requires separate Decision Engine validation. No automatic inference or persistence from chat, saved looks or completed analyses is proposed.
+
+## M6 addendum — lifecycle and context boundaries
+
+| Input | Collection, validation and lifetime | Actual consumers |
+|---|---|---|
+| Preferred occasions | Optional owner list in `UserState.preferences.preferred_occasions`. Preferences PATCH trims and deduplicates. Explicit `[]` or `null` saves an empty list. The existing R36 event feed remains an approved additive sync. | Home Today, wardrobe/outfit scoring, Discovery For You where catalog metadata matches, and authenticated Stylist context. Recorded empty list wins over a stale snapshot. |
+| Current occasion, event, activity and fit | Request options and owner-scoped dated events are distinct from long-term preferences. Today uses eligible event context and a UTC date boundary. Event times are wall-clock values with no implicit conversion. | Home and outfit scoring use occasion and current request context under existing rules. Events and saved looks remain separate from inferred lifestyle. |
+| Saved weather city and timezone | Weather city picker writes `settings.weather_location`. Existing coordinate aliases validate numeric ranges and reads round valid coordinates to two decimals. Canonical `null` clears the active location even if a legacy alias remains. Optional timezone is IANA-validated settings data. Guest city is local. | Home Today and authenticated Stylist resolve weather using their existing paths. An explicitly supplied valid current request location wins over saved settings. A missing location or provider result omits weather. No implicit timezone-based derivation was added. |
+| Observed weather | Optional external context through the existing Open-Meteo adapter when configured. Timestamped forecast and configurable in-memory TTL, 30 minutes by default. No owner-profile write. | Home/Outfit weather compatibility and Stylist context. Discovery, Hairstyle and Grooming do not use this path. |
+| Maintenance and dislikes | Optional owner preferences. Maintenance uses `low`, `medium`, `high`; dislikes use existing trimmed text. `null` clears the active key. | Stylist prompt context. Hairstyle and grooming maintenance labels describe results and do not implement personal maintenance-time filtering. |
+| Budget | Optional profile `maxBudget`, finite `0`–`1,000,000`; null clears, missing remains unknown, zero is explicit. Separate Discovery Complete Looks request `max_budget` applies to catalog totals in INR. | Profile budget is Stylist context. The request-specific INR filter is deterministic and independent. |
+| Wardrobe availability and exclusions | Owner wardrobe rows and explicit request fit, locks, or exclusions have item/request lifetime. | Existing eligibility and scoring rules where those inputs are supported. A temporary request does not overwrite the long-term preference profile. |
+
+Style Journey activity and saved outcomes do not establish a routine, occupation or an inferred constraint. Current appearance and the optional goal note keep their own user-authored lifecycles. Device-local weather hints and mirrored location settings clear on authenticated session transitions, including legacy hints whose provenance cannot be established. This prevents them from carrying an account's city into Guest mode.
+
+### Proposed M6 extension — owner approval required
+
+| Decision | Proposed boundary |
+|---|---|
+| POL-16 — Routine, occupation, work environment and regular activities | Define purpose, optional user-authored vocabulary, validation and edit/clear semantics before introducing persistent data. Avoid appearance-based inference or occupation-based budget assumptions. |
+| POL-17 — Comfort, dress requirements, personal fit, maintenance time and styling effort | Establish which fields are durable, request-only or measurable. Define units only if needed and distinguish explicit exclusions from soft preferences. |
+| POL-18 — Context and constraint precedence | Approve explicit relationships among current requests, durable preferences, goals, exclusions and environmental data before implementing a cross-feature priority policy. Any future richer location or season contract needs a separate purpose, consent and retention decision. |
+
+The proposed fields and cross-feature decision rules require implementation after approval. Converting calendar or weather data into inferred lifestyle, background location, generalized geocoding, and unapproved season inference remain outside the current provider contract.
+
+## M7 addendum — style identity and consolidated expansion review
+
+`styleType` is optional trimmed free text in `UserState.style_profile.style_type`. The Profile and Preferences editor presents existing archetype choices. Omission retains the current value and the scalar PATCH can explicitly clear it. M2 review and correction retain their existing meanings. Onboarding Vibe is an explicit local/context choice. A fetched archetype updates the app mirror without creating a learning event. Clearing a previously mirrored value removes it from the associated Vibe and learning mirrors. Authenticated Stylist takes archetype from the server, while the guest path can use its own request context. An explicit Home request Vibe remains an existing override.
+
+| Feature | Shared information and actual use |
+|---|---|
+| Home | Style DNA, request Vibe, owned wardrobe, current occasion/event and weather. Existing fit, occasion and weather scoring only. |
+| Discovery | Style archetype and supported product preference signals ground metadata-based ranking. The separate request INR cap filters Complete Looks. |
+| AI Stylist | Owner profile, goal, constraints and wardrobe as context. Existing tools retain their own ranking boundaries. Explicit empty occasions and zero budget retain their meanings. |
+| Wardrobe and Outfit | Owned inventory, request constraints, saved looks and existing feedback influence eligible items or ranking. No write to style identity. |
+| Profile and Preferences | Explicit editing, evidence, clearing and settings. No ranking. |
+| Initial Scan and Hairstyle | New image observations omit archetype. Profile-only Hairstyle uses accepted data and existing geometry reuse checks. Face shape ranks; skin/body/archetype contribute to completeness. |
+| Beard and Grooming | Shared face reuse, run-local desired Beard style and existing soft preference rule. Density/color are not ranking inputs. |
+| Style Journey | Owner activity and saved outcomes. Neither establishes a new goal or profile archetype. |
+
+### Consolidated expansion index for owner review
+
+Every row requires approval before expansion. Existing detailed appearance proposals retain field-level purpose, evidence, feasibility, storage and privacy in `docs/implementation/APPEARANCE_SCAN_DATA_CONTRACT.md`. Earlier goal and lifestyle proposals above remain the source for their detailed terms. Optional manual collection means explicitly user-authored data with an unknown state, owner-scoped storage and edit/clear/delete semantics. Inference, when proposed, requires independent validation and consent. The current implementation remains the authority for existing fields.
+
+| Proposal | Existing implementation and missing capability | Proposed means, evidence, lifecycle and dependency |
+|---|---|---|
+| Additional personal baseline | Account identity and current scalars exist. Additional fields unapproved. | Manual opt-in only after field/purpose selection, validation and privacy review. No image inference. POL-10. |
+| Detailed face | Shared experimental facial evidence exists. True forehead/hairline and anatomical cheekbone measurement are missing. | Extend only after calibrating supported proxies and approving any new measurements. Keep raw landmarks private. APP-01–04. |
+| Detailed hair | Manual type/density exist. Texture, length, color, coverage, growth and current style lack a contract or extraction. | Optional manual semantics first. Separate observed state and desired look. Validate consented image proxies only after approval. POL-11, APP-05/07. |
+| Durable beard | Temporary desired style, density and color exist. Persistent presence and other beard attributes lack a contract. | Approve manual definitions and distinct unknown state. Image feasibility unverified. Keep request values out of authoritative state until approved. POL-12, APP-06/07. |
+| Independent skin | Manual shade codes exist. Undertone, complexion and visible characteristics lack a separate contract or extraction. | User-authored vocabulary first. Any image proposal needs calibrated evidence, explicit consent and no sensitive inference. POL-13, APP-08. |
+| Detailed body | Manual body category and separate fit metadata exist. Measurement/size conversion and extraction are unsupported. | Approve optional measurement units, size provenance and privacy rules. No precise measurement from uncalibrated photos. POL-14, APP-08. |
+| Structured goals | E4 adds explicit owner-authored multiple goals and status. The legacy note remains independent. | POL-15 remains open for history, automatic learning, precedence and Decision Engine consumption. |
+| Detailed preferences and style identity | Archetype, occasions and existing preference inputs work. No approved richer persistent taxonomy or collector. | Approve optional explicit categories, aliases, provenance and catalog compatibility. Keep request context separate. POL-19. |
+| Lifestyle and practical constraints | Existing maintenance, budget and fit/context inputs work. Routine, occupation and richer constraints lack approved contracts. | Approve user-authored fields, units and conflict policy. No appearance-based inference. POL-07–09/16–18. |
+| Situational context | Existing event, request and coarse weather context work. Richer location/time and comparison policies unapproved. | Prefer request lifetime. Require purpose, consent, validation and retention approval before collecting richer data. POL-18. |
+| Learning and update policy | Owner-scoped samples and explicit preference writes remain separate. No approved general inference/promotion lifecycle. | Approve signals, freshness, conflict rules, reset and deletion before any promotion. Owner review must preserve explicit values and clears. POL-20. |
+
+Suggested order: verify existing approved scope externally in parallel with owner contract review. Implement approved collection and evidence next, then the corresponding ownership, lifecycle and learning controls. Validate knowledge, candidate metadata and decision relevance before scoring. Keep unrelated defects, including the previously known Profile on-device layout failures, outside this integration.

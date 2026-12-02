@@ -1,3 +1,8 @@
+import 'profile_attribute_options.dart';
+import 'current_appearance_editor.dart';
+import 'skin_body_editor.dart';
+import 'structured_goals_editor.dart';
+
 import 'package:flutter/material.dart';
 import 'package:fansivibe/features/assistant/data/assistant_client.dart';
 import 'package:fansivibe/features/assistant/data/models.dart';
@@ -52,7 +57,10 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
   late LearningService _learningService;
   late final AssistantClient _client;
   late final UserProfileRepository _userProfileRepo;
-  final GlobalKey<FormState> _detailsFormKey = GlobalKey<FormState>();
+  GlobalKey<FormState> _detailsFormKey = GlobalKey<FormState>();
+  Map<String, dynamic> _savedDetails = {};
+  int _detailsRevision = 0;
+  String _savedBudgetText = '';
   final TextEditingController _goalsController = TextEditingController();
   final TextEditingController _dislikesController = TextEditingController();
   final TextEditingController _budgetController = TextEditingController();
@@ -68,18 +76,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
   String? _statusMessage;
   bool _syncing = false;
   bool _isError = false;
-
-  static const List<String> _allArchetypes = [
-    'Minimalist',
-    'Classic',
-    'Street Style',
-    'Bold',
-    'Trendy',
-    'Natural',
-    'Bohemian',
-    'Edgy',
-    'Athleisure',
-  ];
+  bool _openingAppearance = false;
 
   static const List<String> _allOccasions = [
     'Casual',
@@ -89,50 +86,6 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     'Streetwear',
   ];
 
-  static const Map<String, String?> _faceShapeOptions = {
-    'Not set': null,
-    'Oval': 'oval',
-    'Round': 'round',
-    'Square': 'square',
-    'Heart': 'heart',
-    'Diamond': 'diamond',
-    'Rectangular': 'rectangular',
-  };
-  static const Map<String, String?> _skinToneOptions = {
-    'Not set': null,
-    'W00 · Warm 00': 'W00',
-    'W01 · Warm 01': 'W01',
-    'W02 · Warm 02': 'W02',
-    'W03 · Warm 03': 'W03',
-    'W04 · Warm 04': 'W04',
-    'W05 · Warm 05': 'W05',
-    'C00 · Cool 00': 'C00',
-    'C01 · Cool 01': 'C01',
-    'C02 · Cool 02': 'C02',
-    'C03 · Cool 03': 'C03',
-    'C04 · Cool 04': 'C04',
-    'C05 · Cool 05': 'C05',
-  };
-  static const Map<String, String?> _bodyTypeOptions = {
-    'Not set': null,
-    'Slim': 'slim',
-    'Average': 'average',
-    'Curvy': 'curvy',
-    'Plus': 'plus',
-  };
-  static const Map<String, String?> _hairTypeOptions = {
-    'Not set': null,
-    'Straight': 'straight',
-    'Wavy': 'wavy',
-    'Curly': 'curly',
-    'Coily': 'coily',
-  };
-  static const Map<String, String?> _hairDensityOptions = {
-    'Not set': null,
-    'Sparse': 'sparse',
-    'Medium': 'medium',
-    'Dense': 'dense',
-  };
   static const Map<String, String?> _maintenanceOptions = {
     'Not set': null,
     'Low': 'low',
@@ -147,39 +100,72 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     _client = widget.preferencesClient ?? AssistantClient();
     _userProfileRepo =
         widget.userProfileRepository ?? UserProfileRepositoryImpl();
-    _selectedOccasion = _initialOccasion();
-    _selectedArchetype = _initialArchetype();
-    _preferences = _buildPreferences();
-    _hydrateDetails(_userProfileRepo.cachedProfile);
+    AuthSession.authVersion.addListener(_reloadProfile);
+    _reloadProfile();
+  }
 
+  void _reloadProfile() {
+    final authVersion = AuthSession.authVersion.value;
+    final revision = ++_detailsRevision;
+    final profile = _userProfileRepo.cachedProfile;
+    final local = !AuthSession.isAuthenticated
+        ? LocalStorage.userProfile
+        : null;
+    setState(() {
+      _syncing = false;
+      _openingAppearance = false;
+      _isError = false;
+      _statusMessage = null;
+      _selectedArchetype = _initialArchetype(profile);
+      _selectedOccasion = _initialOccasion(profile);
+      _preferences = _buildPreferences();
+      _hydrateDetails(
+        profile ??
+            (local == null
+                ? null
+                : UserProfile(
+                    displayName: '',
+                    styleProfile: UserStyleProfile.fromJson(local),
+                    preferences: Map<String, dynamic>.from(
+                      local['profilePreferences'] as Map? ?? const {},
+                    ),
+                    version: 0,
+                  )),
+      );
+    });
     _learningService.load().then((_) async {
-      if (AuthSession.isAuthenticated || widget.userProfileRepository != null) {
-        UserProfile? profile;
-        try {
-          profile = await _userProfileRepo.fetchProfile();
-        } catch (_) {
-          // Fallback gracefully
-        }
-        if (!mounted) return;
-        setState(() {
-          if (profile?.styleProfile.styleType != null &&
-              profile!.styleProfile.styleType!.isNotEmpty) {
-            _selectedArchetype = _normalizeArchetype(
-              profile.styleProfile.styleType!,
-            );
-          } else {
-            _selectedArchetype = _initialArchetype();
-          }
-          _selectedOccasion = _initialOccasion();
-          _preferences = _buildPreferences();
-          _hydrateDetails(profile);
-        });
+      if (!mounted || revision != _detailsRevision) return;
+      if (!AuthSession.isAuthenticated &&
+          widget.userProfileRepository == null) {
+        return;
       }
+      UserProfile? profile;
+      try {
+        profile = await _userProfileRepo.fetchProfile();
+      } catch (_) {
+        return;
+      }
+      if (!mounted ||
+          authVersion != AuthSession.authVersion.value ||
+          profile == null ||
+          revision != _detailsRevision ||
+          _syncing ||
+          _budgetController.text != _savedBudgetText ||
+          _detailChanges().isNotEmpty) {
+        return;
+      }
+      setState(() {
+        _selectedArchetype = _initialArchetype(profile);
+        _selectedOccasion = _initialOccasion(profile);
+        _preferences = _buildPreferences();
+        _hydrateDetails(profile);
+      });
     });
   }
 
   @override
   void dispose() {
+    AuthSession.authVersion.removeListener(_reloadProfile);
     _goalsController.dispose();
     _dislikesController.dispose();
     _budgetController.dispose();
@@ -199,7 +185,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     if (lower.contains('athleis') || lower.contains('sport')) {
       return 'Athleisure';
     }
-    for (final arch in _allArchetypes) {
+    for (final arch in ProfileAttributeOptions.allArchetypes) {
       if (arch.toLowerCase() == lower) return arch;
     }
     return val;
@@ -227,14 +213,27 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
   }
 
   void _hydrateDetails(UserProfile? profile) {
-    final style = profile?.styleProfile;
-    if (style != null) {
-      _faceShape = _normalizeCode(style.faceShape, _faceShapeOptions);
-      _skinTone = _normalizeCode(style.skinTone, _skinToneOptions);
-      _bodyType = _normalizeCode(style.bodyType, _bodyTypeOptions);
-      _hairType = _normalizeCode(style.hairType, _hairTypeOptions);
-      _hairDensity = _normalizeCode(style.hairDensity, _hairDensityOptions);
-    }
+    final style = profile?.styleProfile ?? const UserStyleProfile();
+    _faceShape = _normalizeCode(
+      style.faceShape,
+      ProfileAttributeOptions.faceShapeOptions,
+    );
+    _skinTone = _normalizeCode(
+      style.skinTone,
+      ProfileAttributeOptions.skinToneOptions,
+    );
+    _bodyType = _normalizeCode(
+      style.bodyType,
+      ProfileAttributeOptions.bodyTypeOptions,
+    );
+    _hairType = _normalizeCode(
+      style.hairType,
+      ProfileAttributeOptions.hairTypeOptions,
+    );
+    _hairDensity = _normalizeCode(
+      style.hairDensity,
+      ProfileAttributeOptions.hairDensityOptions,
+    );
     final prefs = profile?.preferences ?? const <String, dynamic>{};
     _maintenancePreference = _normalizeCode(
       prefs['maintenancePreference'] as String? ??
@@ -247,60 +246,122 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     _dislikesController.text = (prefs['dislikes'] ?? '').toString();
     final budget = prefs['maxBudget'] ?? prefs['max_budget'];
     _budgetController.text = budget is num ? budget.toString() : '';
+    _savedBudgetText = _budgetController.text;
+    _savedDetails = _detailValues();
+    _detailsFormKey = GlobalKey<FormState>();
   }
 
-  Future<void> _saveDetails() async {
-    if (!(_detailsFormKey.currentState?.validate() ?? false)) return;
-    final budgetText = _budgetController.text.trim();
-    final budget = budgetText.isEmpty ? null : double.tryParse(budgetText);
-    final stylePatch = <String, dynamic>{
+  Map<String, dynamic> _detailValues() {
+    final goals = _goalsController.text.trim();
+    final dislikes = _dislikesController.text.trim();
+    return {
       'faceShape': _faceShape,
       'skinTone': _skinTone,
       'bodyType': _bodyType,
       'hairType': _hairType,
       'hairDensity': _hairDensity,
-    };
-    final preferencePatch = <String, dynamic>{
-      'appearanceGoals': _goalsController.text.trim().isEmpty
-          ? null
-          : _goalsController.text.trim(),
-      'dislikes': _dislikesController.text.trim().isEmpty
-          ? null
-          : _dislikesController.text.trim(),
+      'appearanceGoals': goals.isEmpty ? null : goals,
+      'dislikes': dislikes.isEmpty ? null : dislikes,
       'maintenancePreference': _maintenancePreference,
-      'maxBudget': budget,
+      'maxBudget': double.tryParse(_budgetController.text.trim()),
     };
+  }
 
-    if (isGuestUser || !AuthSession.isAuthenticated) {
-      await _userProfileRepo.updateStyleAttributes(stylePatch);
-      await _userProfileRepo.updatePreferenceFields(preferencePatch);
-      if (!mounted) return;
-      setState(() {
-        _isError = false;
-        _statusMessage = 'Saved: profile details (this device only)';
-      });
+  Map<String, dynamic> _detailChanges() => {
+    for (final entry in _detailValues().entries)
+      if (_savedDetails[entry.key] != entry.value) entry.key: entry.value,
+  };
+
+  Future<void> _saveDetails() async {
+    if (_syncing || !(_detailsFormKey.currentState?.validate() ?? false)) {
       return;
     }
+    final changes = _detailChanges();
+    if (changes.isEmpty) return;
+    _detailsRevision++;
+    final stylePatch = <String, dynamic>{};
+    final preferencePatch = <String, dynamic>{};
+    for (final entry in changes.entries) {
+      final patch = switch (entry.key) {
+        'appearanceGoals' ||
+        'dislikes' ||
+        'maintenancePreference' ||
+        'maxBudget' => preferencePatch,
+        _ => stylePatch,
+      };
+      patch[entry.key] = entry.value;
+    }
 
+    final authVersion = AuthSession.authVersion.value;
+    final guest = isGuestUser || !AuthSession.isAuthenticated;
     setState(() {
       _syncing = true;
       _isError = false;
-      _statusMessage = 'Syncing profile details…';
+      _statusMessage = 'Saving profile details…';
     });
-    final styleUpdated = await _userProfileRepo.updateStyleAttributes(
-      stylePatch,
-    );
-    final preferencesUpdated = await _userProfileRepo.updatePreferenceFields(
-      preferencePatch,
-    );
-    if (!mounted) return;
+    var failed = false;
+    try {
+      if (stylePatch.isNotEmpty) {
+        final updated = await _userProfileRepo.updateStyleAttributes(
+          stylePatch,
+        );
+        if (!mounted || authVersion != AuthSession.authVersion.value) return;
+        failed = updated == null;
+        if (!failed) _savedDetails.addAll(stylePatch);
+      }
+      if (!failed && preferencePatch.isNotEmpty) {
+        final updated = await _userProfileRepo.updatePreferenceFields(
+          preferencePatch,
+        );
+        if (!mounted || authVersion != AuthSession.authVersion.value) return;
+        failed = updated == null;
+        if (!failed) _hydrateDetails(updated);
+      }
+    } catch (_) {
+      failed = true;
+    }
+    if (!mounted || authVersion != AuthSession.authVersion.value) return;
     setState(() {
       _syncing = false;
-      _isError = styleUpdated == null || preferencesUpdated == null;
-      _statusMessage = _isError
+      _isError = failed;
+      _statusMessage = failed
           ? 'Sync failed — could not update profile details.'
+          : guest
+          ? 'Saved: profile details (this device only)'
           : 'Synced: profile details';
     });
+  }
+
+  Future<void> _openCurrentAppearance({bool skinBody = false}) async {
+    final authVersion = AuthSession.authVersion.value;
+    setState(() => _openingAppearance = true);
+    UserProfile? profile;
+    try {
+      profile = await _userProfileRepo.fetchProfile(forceRefresh: true);
+    } catch (_) {
+      // A failed refresh cannot provide an authoritative version to edit.
+    }
+    if (!mounted || authVersion != AuthSession.authVersion.value) return;
+    setState(() => _openingAppearance = false);
+    if (profile == null ||
+        !profile.hasServerVersion ||
+        profile.isLocalFallback) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not load current appearance. Try again.'),
+        ),
+      );
+      return;
+    }
+    await showDialog<void>(
+      context: context,
+      builder: (_) => skinBody
+          ? SkinBodyEditor(profile: profile!, repository: _userProfileRepo)
+          : CurrentAppearanceEditor(
+              profile: profile!,
+              repository: _userProfileRepo,
+            ),
+    );
   }
 
   Widget _detailDropdown({
@@ -332,13 +393,13 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     );
   }
 
-  String _initialArchetype([UserProfile? profile]) {
-    final fromProfile =
-        profile?.styleProfile.styleType ??
-        _userProfileRepo.cachedProfile?.styleProfile.styleType;
+  String? _initialArchetype([UserProfile? profile]) {
+    final current = profile ?? _userProfileRepo.cachedProfile;
+    final fromProfile = current?.styleProfile.styleType;
     if (fromProfile != null && fromProfile.isNotEmpty) {
       return _normalizeArchetype(fromProfile);
     }
+    if (current != null && !current.isLocalFallback) return null;
     final fromLearning = _learningService.styleType;
     if (fromLearning != null && fromLearning.isNotEmpty) {
       return _normalizeArchetype(fromLearning);
@@ -347,12 +408,17 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     if (fromStorage != null && fromStorage.isNotEmpty) {
       return _normalizeArchetype(fromStorage);
     }
-    return _allArchetypes.first;
+    return null;
   }
 
-  String _initialOccasion() {
-    final currentOccasions = _learningService.preferredOccasions;
-    for (final occ in currentOccasions.reversed) {
+  String? _initialOccasion([UserProfile? profile]) {
+    final saved =
+        profile?.preferences['preferredOccasions'] ??
+        profile?.preferences['preferred_occasions'];
+    final currentOccasions = saved is List
+        ? saved.whereType<String>()
+        : _learningService.preferredOccasions;
+    for (final occ in currentOccasions.toList().reversed) {
       if (_allOccasions.contains(occ)) {
         return occ;
       }
@@ -361,23 +427,25 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
         return mapped;
       }
     }
-    return 'Smart Casual';
+    return null;
   }
 
   List<PreferenceOption> _buildPreferences() {
-    final currentArchetype = _selectedArchetype ?? _initialArchetype();
-    final archetypeIdx = _allArchetypes.indexOf(currentArchetype);
-    final selectedArchetypeIndex = archetypeIdx >= 0 ? archetypeIdx : 0;
+    final currentArchetype = _selectedArchetype ?? 'Not set';
+    final archetypeIdx = ProfileAttributeOptions.allArchetypes.indexOf(
+      currentArchetype,
+    );
+    final selectedArchetypeIndex = archetypeIdx;
 
-    final currentOccasion = _selectedOccasion ?? _initialOccasion();
+    final currentOccasion = _selectedOccasion ?? 'Not set';
     final occasionIdx = _allOccasions.indexOf(currentOccasion);
-    final selectedOccasionIndex = occasionIdx >= 0 ? occasionIdx : 1;
+    final selectedOccasionIndex = occasionIdx;
 
     return [
       PreferenceOption(
         label: 'Style Archetype',
         value: currentArchetype,
-        options: _allArchetypes,
+        options: ProfileAttributeOptions.allArchetypes,
         selectedIndex: selectedArchetypeIndex,
       ),
       PreferenceOption(
@@ -391,6 +459,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
 
   Future<void> _onArchetypeSelected(String value) async {
     if (_syncing) return;
+    _detailsRevision++;
 
     final normalized = _normalizeArchetype(value);
     final previousArchetype = _selectedArchetype;
@@ -415,16 +484,24 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
       _statusMessage = 'Syncing $normalized…';
     });
 
+    final authVersion = AuthSession.authVersion.value;
     final updated = await _userProfileRepo.updateStyleType(normalized);
-    if (!mounted) return;
+    if (!mounted || authVersion != AuthSession.authVersion.value) return;
 
     if (updated != null) {
-      _learningService.setStyleType(normalized);
-      LocalStorage.vibe = normalized;
+      final accepted = _initialArchetype(updated);
+      if (accepted == normalized) {
+        _learningService.setStyleType(normalized);
+        LocalStorage.vibe = normalized;
+      }
       setState(() {
         _syncing = false;
-        _isError = false;
-        _statusMessage = 'Synced: $normalized';
+        _selectedArchetype = accepted;
+        _preferences = _buildPreferences();
+        _isError = accepted != normalized;
+        _statusMessage = accepted == normalized
+            ? 'Synced: $normalized'
+            : 'Style archetype changed. Review the current value.';
       });
     } else {
       setState(() {
@@ -443,6 +520,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     // While a preference mutation is pending, ignore taps to prevent conflicting
     // duplicate/rapid mutations from creating silently-local state divergence (P2-6).
     if (_syncing) return;
+    _detailsRevision++;
 
     final code = occasionLabelToCode[value];
     if (code == null) {
@@ -483,8 +561,9 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
       _statusMessage = 'Syncing $value…';
     });
 
+    final authVersion = AuthSession.authVersion.value;
     final result = await _client.syncPreferredOccasion(code: code);
-    if (!mounted) return;
+    if (!mounted || authVersion != AuthSession.authVersion.value) return;
 
     switch (result) {
       case PreferenceSyncResult.synced:
@@ -644,7 +723,8 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                                   _detailDropdown(
                                     label: 'Face shape',
                                     value: _faceShape,
-                                    options: _faceShapeOptions,
+                                    options: ProfileAttributeOptions
+                                        .faceShapeOptions,
                                     onChanged: (value) =>
                                         setState(() => _faceShape = value),
                                   ),
@@ -652,7 +732,8 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                                   _detailDropdown(
                                     label: 'Skin tone',
                                     value: _skinTone,
-                                    options: _skinToneOptions,
+                                    options:
+                                        ProfileAttributeOptions.skinToneOptions,
                                     onChanged: (value) =>
                                         setState(() => _skinTone = value),
                                   ),
@@ -660,7 +741,8 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                                   _detailDropdown(
                                     label: 'Body type',
                                     value: _bodyType,
-                                    options: _bodyTypeOptions,
+                                    options:
+                                        ProfileAttributeOptions.bodyTypeOptions,
                                     onChanged: (value) =>
                                         setState(() => _bodyType = value),
                                   ),
@@ -668,7 +750,8 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                                   _detailDropdown(
                                     label: 'Hair type',
                                     value: _hairType,
-                                    options: _hairTypeOptions,
+                                    options:
+                                        ProfileAttributeOptions.hairTypeOptions,
                                     onChanged: (value) =>
                                         setState(() => _hairType = value),
                                   ),
@@ -676,18 +759,55 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                                   _detailDropdown(
                                     label: 'Hair density',
                                     value: _hairDensity,
-                                    options: _hairDensityOptions,
+                                    options: ProfileAttributeOptions
+                                        .hairDensityOptions,
                                     onChanged: (value) =>
                                         setState(() => _hairDensity = value),
                                   ),
+                                  if (AuthSession.isAuthenticated &&
+                                      !isGuestUser)
+                                    Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: TextButton(
+                                        onPressed:
+                                            _syncing || _openingAppearance
+                                            ? null
+                                            : _openCurrentAppearance,
+                                        child: Text(
+                                          _openingAppearance
+                                              ? 'Loading current appearance…'
+                                              : 'Edit current hair and beard',
+                                        ),
+                                      ),
+                                    ),
+                                  if (AuthSession.isAuthenticated &&
+                                      !isGuestUser)
+                                    Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: TextButton(
+                                        onPressed:
+                                            _syncing || _openingAppearance
+                                            ? null
+                                            : () => _openCurrentAppearance(
+                                                skinBody: true,
+                                              ),
+                                        child: const Text(
+                                          'Edit skin and body details',
+                                        ),
+                                      ),
+                                    ),
                                   const SizedBox(height: 12),
                                   TextFormField(
                                     key: const ValueKey(
                                       'profileDetail_appearanceGoals',
                                     ),
                                     controller: _goalsController,
-                                    maxLength: 500,
+                                    readOnly: _syncing,
                                     maxLines: 2,
+                                    validator: (value) =>
+                                        (value?.trim().runes.length ?? 0) > 500
+                                        ? 'Enter up to 500 characters.'
+                                        : null,
                                     decoration: const InputDecoration(
                                       labelText: 'Appearance goals',
                                       hintText:
@@ -695,12 +815,34 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                                       border: OutlineInputBorder(),
                                     ),
                                   ),
+                                  if (_userProfileRepo
+                                      case final StructuredGoalRepository goals
+                                      when AuthSession.isAuthenticated &&
+                                          !isGuestUser)
+                                    Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: TextButton(
+                                        onPressed: _syncing
+                                            ? null
+                                            : () => showDialog<void>(
+                                                context: context,
+                                                builder: (_) =>
+                                                    StructuredGoalsEditor(
+                                                      repository: goals,
+                                                    ),
+                                              ),
+                                        child: const Text(
+                                          'Manage structured goals',
+                                        ),
+                                      ),
+                                    ),
                                   const SizedBox(height: 12),
                                   TextFormField(
                                     key: const ValueKey(
                                       'profileDetail_dislikes',
                                     ),
                                     controller: _dislikesController,
+                                    readOnly: _syncing,
                                     maxLength: 500,
                                     maxLines: 2,
                                     decoration: const InputDecoration(
@@ -724,7 +866,11 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                                       'profileDetail_maxBudget',
                                     ),
                                     controller: _budgetController,
-                                    keyboardType: TextInputType.number,
+                                    readOnly: _syncing,
+                                    keyboardType:
+                                        const TextInputType.numberWithOptions(
+                                          decimal: true,
+                                        ),
                                     decoration: const InputDecoration(
                                       labelText: 'Budget limit',
                                       hintText: 'e.g. 5000',
@@ -735,6 +881,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                                       if (raw.isEmpty) return null;
                                       final amount = double.tryParse(raw);
                                       if (amount == null ||
+                                          !amount.isFinite ||
                                           amount < 0 ||
                                           amount > 1000000) {
                                         return 'Enter an amount between 0 and 1,000,000.';

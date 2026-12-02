@@ -338,6 +338,26 @@ class TestWeatherLocationResolution:
         assert loc.latitude == 51.51
         assert loc.longitude == -0.13
 
+    @pytest.mark.parametrize("settings", [
+        {"weather_location": {"lat": 0, "lon": 0}},
+        {"lat": 0, "lon": 0},
+    ])
+    def test_saved_zero_coordinates_are_valid(self, settings):
+        user_state = MockUserStateRepository(settings=settings)
+        loc = resolve_weather_location(user_state=user_state, user_id=_TEST_USER_ID)
+        assert loc is not None
+        assert (loc.latitude, loc.longitude) == (0, 0)
+
+    def test_cleared_canonical_location_blocks_legacy_settings_but_not_a_request(self):
+        user_state = MockUserStateRepository(settings={
+            "weather_location": None,
+            "weatherLocation": {"city": "Berlin"},
+            "city": "Paris",
+        })
+        params = {"user_state": user_state, "user_id": _TEST_USER_ID}
+        assert resolve_weather_location(**params) is None
+        assert resolve_weather_location(city="Tokyo", **params).city == "Tokyo"
+
     def test_authenticated_settings_flat_keys(self):
         user_state = MockUserStateRepository(
             settings={"city": "Tokyo", "lat": 35.6762, "lon": 139.6503}
@@ -1270,7 +1290,7 @@ class TestSettingsIntegrationAndPrivacy:
                 settings={"weather_location": {"lat": 105.0, "lon": 10.0}},
             )
         assert exc_info.value.status_code == 422
-        assert "latitude" in str(exc_info.value.details)
+        assert exc_info.value.details["field_errors"][0]["field"] == "settings.weather_location.lat"
 
     def test_update_preferences_rejects_out_of_range_longitude(self):
         user_state = MockUserStateRepository()
@@ -1282,7 +1302,7 @@ class TestSettingsIntegrationAndPrivacy:
                 settings={"weather_location": {"lat": 10.0, "lon": 195.0}},
             )
         assert exc_info.value.status_code == 422
-        assert "longitude" in str(exc_info.value.details)
+        assert exc_info.value.details["field_errors"][0]["field"] == "settings.weather_location.lon"
 
     def test_update_preferences_rejects_invalid_city_type(self):
         user_state = MockUserStateRepository()

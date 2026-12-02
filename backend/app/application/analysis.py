@@ -28,6 +28,9 @@ from app.application.media import build_media_ref, read_image_bytes
 from app.ai.vision_appearance_adapter import AppearanceAnalysisError
 from app.ai.vision_garment_adapter import GarmentAnalysisError
 from sqlalchemy.exc import IntegrityError
+from app.domain.facial_profile import FacialAttributeEvidence, normalize_facial_shape
+from app.domain.skin_body_observations import SkinBodyObservations
+from app.domain.style_scalars import _STYLE_SCALARS
 from app.domain.ports.appearance_analysis import AppearanceAnalysisPort
 from app.domain.ports.garment_analysis import GarmentAnalysisPort
 from app.domain.ports.external import KnowledgeError, KnowledgeSource
@@ -222,6 +225,128 @@ class CreateHairstyleRun:
         return run_id
 
 
+def _scan_observation(profile: AppearanceProfile, run_id: str) -> AppearanceProfile:
+    """Normalize new observations while keeping style archetype user-provided."""
+    def canonical(key: str, raw: str) -> str:
+        value = raw.strip().lower() if isinstance(raw, str) else ""
+        return value if value in (_STYLE_SCALARS[key].choices or ()) else ""
+
+    shape = normalize_facial_shape(profile.faceShape)
+    evidence = profile.face_shape_evidence
+    if evidence is not None:
+        evidence = (
+            replace(evidence, value=shape)
+            if shape is not None and normalize_facial_shape(evidence.value) == shape
+            else None
+        )
+    return replace(
+        profile,
+        sourceRunId=run_id,
+        faceShape=shape or "",
+        face_shape_evidence=evidence,
+        skinTone=canonical("skin_tone", profile.skinTone),
+        bodyType=canonical("body_type", profile.bodyType),
+        styleType="",
+    )
+
+
+def _include_image_observations(snapshot: dict, profile: AppearanceProfile | None) -> None:
+    """Attach evidence to this run only. Accepted UserState values are edited separately."""
+    if profile is None:
+        return
+    if profile.hair_beard_observations is not None:
+        snapshot["hairBeardObservations"] = profile.hair_beard_observations.to_wire(
+            profile.sourceRunId
+        )
+    if profile.skin_body_observations is not None:
+        snapshot["skinBodyObservations"] = profile.skin_body_observations.to_wire(
+            profile.sourceRunId
+        )
+
+
+BODY_APPEARANCE_ENGINE = "body-appearance-v1"
+
+
+class CreateBodyAppearanceRun:
+    """The owner-only body workflow writes run evidence without profile effects."""
+
+    def __init__(
+        self, *, runs: AnalysisRunRepository,
+        analyze_body: Callable[..., SkinBodyObservations | None], adapter_id: str,
+    ) -> None:
+        self._runs = runs
+        self._analyze_body = analyze_body
+        self._adapter_id = adapter_id
+
+    def __call__(self, *, user_id: UUID, image: object, idempotency_key: str | None) -> UUID:
+        _validate_ephemeral_image(image)
+        content = read_image_bytes(image)
+        try:
+            normalized = validate_and_normalize_garment_image(content, image.content_type)
+        except GarmentImageValidationError as exc:
+            raise validation([{"field": "image", "error": exc.reason}]) from exc
+        media = build_media_ref(
+            user_id=user_id, content_type=image.content_type, content=content,
+            analyzer=self._adapter_id,
+        )
+        media["captureScope"] = "full_body"
+
+        def replay() -> UUID | None:
+            if idempotency_key is None:
+                return None
+            existing = self._runs.get_by_idempotency(user_id=user_id, idempotency_key=idempotency_key)
+            if existing is None:
+                return None
+            if (
+                existing.engine_version != BODY_APPEARANCE_ENGINE
+                or (existing.input_media or {}).get("contentHash") != media["contentHash"]
+            ):
+                raise conflict("duplicate")
+            return existing.id
+
+        existing_id = replay()
+        if existing_id is not None:
+            return existing_id
+        try:
+            run_id = self._runs.create(
+                user_id=user_id, run_type="outfit", engine_version=BODY_APPEARANCE_ENGINE,
+                input_media=media, idempotency_key=idempotency_key,
+            )
+        except IntegrityError:
+            existing_id = replay()
+            if existing_id is not None:
+                return existing_id
+            raise
+
+        try:
+            observations = self._analyze_body(image_bytes=normalized.vlm_bytes)
+        except AppearanceAnalysisError as exc:
+            self._runs.fail(
+                run_id=run_id, user_id=user_id,
+                error={
+                    "code": "PROCESSING_FAILURE",
+                    "message": "Could not analyze this photo. Please try again.",
+                    "details": {"reason": exc.reason},
+                },
+            )
+            return run_id
+        evidence = observations.to_wire(str(run_id)) if observations is not None else {}
+        evidence = {key: value for key, value in evidence.items() if key in {"bodyType", "bodyShape"}}
+        if not self._runs.complete(
+            run_id=run_id, user_id=user_id, status="completed",
+            result={
+                "analysisKind": "bodyAppearance",
+                "observationStatus": "estimated" if evidence else "insufficient_evidence",
+                "skinBodyObservations": evidence,
+            },
+        ):
+            raise ApiError(
+                status_code=500, code="DATABASE_FAILURE",
+                message="Could not save this analysis result.",
+            )
+        return run_id
+
+
 class CreateOutfitRun:
     """UC-44 — submit an outfit/appearance analysis (image-based pass, S-1).
 
@@ -298,7 +423,7 @@ class CreateOutfitRun:
                 user_id=user_id, idempotency_key=idempotency_key
             )
             if existing is not None:
-                if existing.run_type != "outfit":
+                if existing.run_type != "outfit" or existing.engine_version == BODY_APPEARANCE_ENGINE:
                     raise conflict("duplicate")
                 if existing.input_media and media_ref:
                     existing_hash = existing.input_media.get("contentHash") or existing.input_media.get("sha256")
@@ -323,7 +448,7 @@ class CreateOutfitRun:
                     user_id=user_id, idempotency_key=idempotency_key
                 )
                 if existing is not None:
-                    if existing.run_type != "outfit":
+                    if existing.run_type != "outfit" or existing.engine_version == BODY_APPEARANCE_ENGINE:
                         raise conflict("duplicate")
                     if existing.input_media and media_ref:
                         existing_hash = existing.input_media.get("contentHash") or existing.input_media.get("sha256")
@@ -341,9 +466,9 @@ class CreateOutfitRun:
             profile = self._appearance_port.analyze(
                 media_ref=media_ref, user_id=user_id, image_bytes=content
             )
-            if not (getattr(profile, "faceShape", "") or "").strip():
+            appearance_profile = _scan_observation(profile, str(run_id))
+            if not appearance_profile.faceShape:
                 raise AppearanceAnalysisError("no_face_detected")
-            appearance_profile = replace(profile, sourceRunId=str(run_id))
             build_context(
                 appearance=appearance_profile,
                 knowledge_version=getattr(self._knowledge, "knowledge_version", ""),
@@ -419,8 +544,8 @@ class CreateOutfitRun:
                 provenance = {}
                 if appearance_profile.face_shape_evidence is not None:
                     provenance["face_shape_evidence"] = appearance_profile.face_shape_evidence
-                elif isinstance(self._appearance_port, DevelopmentAppearanceAnalysisAdapter):
-                    provenance["source"] = self._appearance_port.adapter_id
+                if source := getattr(self._appearance_port, "adapter_id", None):
+                    provenance["source"] = source
                 try:
                     persisted = self._user_state.update_style_profile(
                         user_id=user_id,
@@ -486,6 +611,7 @@ class CreateOutfitRun:
         snapshot: dict = (
             hairstyle_result.to_snapshot() if hairstyle_result is not None else {}
         )
+        _include_image_observations(snapshot, appearance_profile)
         if recorded_facial_result is not None:
             fp, fp_assessment = recorded_facial_result
             snapshot["facialProfile"] = fp.to_wire_dict()
@@ -678,6 +804,7 @@ class CreateHairstyleImageRun:
 
         # A measured faceShape is required — never fall back to a default
         # shape, which would present fabrication as analysis.
+        appearance_profile = _scan_observation(appearance_profile, str(run_id))
         if not appearance_profile.faceShape:
             self._runs.fail(
                 run_id=run_id,
@@ -689,9 +816,6 @@ class CreateHairstyleImageRun:
                 },
             )
             return run_id
-
-        # Anchor provenance to the producing run, as the profile-only pass does.
-        appearance_profile = replace(appearance_profile, sourceRunId=str(run_id))
 
         # Step 3: Feed the measured profile into the hairstyle decision engine
         try:
@@ -713,6 +837,7 @@ class CreateHairstyleImageRun:
 
         # Step 4: Complete the run with the structured result
         snapshot = result.to_snapshot()
+        _include_image_observations(snapshot, appearance_profile)
         has_shared_face = False
         history_enabled = getattr(self._user_state, "records_attribute_history", False) is True
         try:
@@ -815,6 +940,21 @@ _BEARD_STYLE_LOOK_MAP: dict[str, str] = {
     "goatee_with_mustache": "goatee_with_mustache",
     "moustache": "goatee_with_mustache",
 }
+
+
+def _with_beard_style(
+    knowledge: KnowledgeSource, preferences: HairstylePreferences, requested_style: str
+) -> HairstylePreferences:
+    label = requested_style.strip().lower()
+    if not label:
+        return preferences
+    look_id = _BEARD_STYLE_LOOK_MAP.get(label, label)
+    try:
+        if knowledge.lookup_grooming_look(look_id) is not None:
+            return replace(preferences, preferredLookIds=preferences.preferredLookIds | {look_id})
+    except KnowledgeError:
+        pass
+    return preferences
 
 
 class CreateGroomingRun:
@@ -921,7 +1061,9 @@ class CreateGroomingRun:
 
         has_server_face = bool(server_face)
         has_manual_face = bool(manual_face)
-        has_manual_grooming = bool(manual_beard or manual_density or manual_color)
+        has_manual_grooming = requested_journey == "beard" and bool(
+            manual_beard or manual_density or manual_color
+        )
 
         if not has_server_face and not has_manual_face and not has_manual_grooming:
             raise insufficient_user_data("face")
@@ -972,18 +1114,8 @@ class CreateGroomingRun:
 
         try:
             preferences = self._saved_grooming_preferences(user_id=user_id)
-            if manual_beard:
-                normalized_beard = manual_beard.lower()
-                mapped_look_id = _BEARD_STYLE_LOOK_MAP.get(normalized_beard, normalized_beard)
-                try:
-                    if self._knowledge.lookup_grooming_look(mapped_look_id) is not None:
-                        combined = set(preferences.preferredLookIds) | {mapped_look_id}
-                        preferences = HairstylePreferences(
-                            excludedLookIds=preferences.excludedLookIds,
-                            preferredLookIds=frozenset(combined),
-                        )
-                except Exception:
-                    pass
+            if requested_journey == "beard":
+                preferences = _with_beard_style(self._knowledge, preferences, manual_beard)
 
             result = recommend_grooming(self._knowledge, appearance, preferences)
             enrich = self._enrich or (lambda r: r)
@@ -1371,17 +1503,16 @@ class EphemeralHairstyleAnalysis:
             raise ai_failure()
         # A measured faceShape is required — same honesty rule as the
         # async pass (which fails the run with no_face_detected).
+        appearance_profile = _scan_observation(appearance_profile, ephemeral_id)
         if not appearance_profile.faceShape:
             raise _ephemeral_analyzer_failure("no_face_detected")
-        appearance_profile = replace(
-            appearance_profile, sourceRunId=ephemeral_id
-        )
         try:
             result = recommend_hairstyle(self._knowledge, appearance_profile)
             result = self._enrich(result)
         except Exception:
             raise ai_failure()
         snapshot = result.to_snapshot()
+        _include_image_observations(snapshot, appearance_profile)
         try:
             fp = FacialProfileService().analyze_ephemeral(
                 image_bytes=content,
@@ -1440,13 +1571,13 @@ class EphemeralOutfitAnalysis:
         appearance_reason = None
         hairstyle_result = None
         try:
-            appearance_profile = replace(
+            appearance_profile = _scan_observation(
                 self._appearance_port.analyze(
                     media_ref=media_ref,
                     user_id=user_id,
                     image_bytes=content,
                 ),
-                sourceRunId=ephemeral_id,
+                ephemeral_id,
             )
             if not (getattr(appearance_profile, "faceShape", "") or "").strip():
                 raise AppearanceAnalysisError("no_face_detected")
@@ -1489,6 +1620,7 @@ class EphemeralOutfitAnalysis:
         snapshot = (
             hairstyle_result.to_snapshot() if hairstyle_result is not None else {}
         )
+        _include_image_observations(snapshot, appearance_profile)
         if appearance_profile is not None:
             try:
                 fp = FacialProfileService().analyze_ephemeral(
@@ -1517,8 +1649,8 @@ class EphemeralGroomingAnalysis:
     Guests own no stored ``style_profile``, so the grounding profile is
     request-supplied (validated below; ``face_shape`` required, nothing
     defaulted or invented). Reuses ``recommend_grooming`` with empty
-    preferences (no saved looks — identical to the authenticated
-    no-saves behavior). The server never looks up a user. Zero rows.
+    saved-look preferences. An optional request style uses the same catalog
+    mapping as authenticated Beard. The server never looks up a user. Zero rows.
     """
 
     def __init__(self, *, knowledge: KnowledgeSource) -> None:
@@ -1531,6 +1663,7 @@ class EphemeralGroomingAnalysis:
         skin_tone: object = "",
         body_type: object = "",
         style_type: object = "",
+        beard_style: str = "",
     ) -> dict:
         shape = face_shape.strip() if isinstance(face_shape, str) else ""
         if not shape:
@@ -1553,16 +1686,21 @@ class EphemeralGroomingAnalysis:
             raise validation(
                 [{"field": "face_shape", "error": "must be at most 200 characters"}]
             )
+        ephemeral_id = _ephemeral_correlation_id()
         appearance = AppearanceProfile(
             faceShape=shape,
             skinTone=fields["skin_tone"],
             bodyType=fields["body_type"],
             styleType=fields["style_type"],
-            sourceRunId=_ephemeral_correlation_id(),
+            sourceRunId=ephemeral_id,
+            face_shape_evidence=FacialAttributeEvidence(
+                value=normalize_facial_shape(shape), source="user",
+            ),
         )
         try:
             result = recommend_grooming(
-                self._knowledge, appearance, HairstylePreferences()
+                self._knowledge, appearance,
+                _with_beard_style(self._knowledge, HairstylePreferences(), beard_style),
             )
         except KnowledgeError:
             raise ai_failure()
@@ -1571,12 +1709,8 @@ class EphemeralGroomingAnalysis:
         snapshot = result.to_snapshot()
         try:
             fp = FacialProfileService().analyze_ephemeral(
-                image_bytes=content,
-                appearance_profile=appearance_profile,
+                appearance_profile=appearance,
                 source_run_id=ephemeral_id,
-                appearance_source=getattr(
-                    self._appearance_port, "adapter_id", "unknown"
-                ),
             )
             snapshot["facialProfile"] = fp.to_wire_dict()
         except Exception:

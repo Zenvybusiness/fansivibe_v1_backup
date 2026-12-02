@@ -57,11 +57,13 @@ class _RecordingGroomingClient extends GroomingClient {
   Future<({Map<String, dynamic>? snapshot, String? failureReason})>
   submitGroomingEphemeral({
     required String faceShape,
+    String? beardStyle,
     String skinTone = '',
     String bodyType = '',
     String styleType = '',
   }) async {
     ephemeralCalls++;
+    recordedBeardStyle = beardStyle;
     return ephemeralResult;
   }
 }
@@ -551,6 +553,7 @@ void main() {
       // Guest flow executes ephemeral without Bearer auth or database writes
       expect(client.submitCalls, 0); // No authenticated DB run
       expect(client.ephemeralCalls, 1); // Ephemeral endpoint invoked
+      expect(client.recordedBeardStyle, 'full_beard');
       expect(find.text('Guest Result Screen'), findsOneWidget);
     });
   });

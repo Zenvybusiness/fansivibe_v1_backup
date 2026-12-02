@@ -65,23 +65,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       final local = LocalStorage.weatherCity;
       if (local != null) return local;
     }
-    return _cityFromSettings(settings) ?? 'Not set';
-  }
-
-  static String? _cityFromSettings(Map<String, dynamic> settings) {
-    final loc =
-        settings['weather_location'] ??
-        settings['weatherLocation'] ??
-        settings['location'];
-    if (loc is Map) {
-      final city = loc['city'] ?? loc['cityName'] ?? loc['name'];
-      if (city != null && city.toString().trim().isNotEmpty) {
-        return city.toString().trim();
-      }
-    }
-    final flat = settings['weatherCity'];
-    if (flat is String && flat.trim().isNotEmpty) return flat.trim();
-    return null;
+    return LocalStorage.cityFromWeatherSettings(settings) ?? 'Not set';
   }
 
   List<SettingsItem> _buildItems(Map<String, dynamic> settings) {
@@ -177,18 +161,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _onSelectCity() async {
+    final authVersion = AuthSession.authVersion.value;
     final isAuthenticatedUser = AuthSession.isAuthenticated && !isGuestUser;
     final currentCity = _resolveSavedCity(_currentSettings);
     final selectedCity = await showCitySelectionSheet(
       context,
       currentCity: currentCity == 'Not set' ? null : currentCity,
     );
-    if (selectedCity == null) return;
+    if (!mounted ||
+        selectedCity == null ||
+        authVersion != AuthSession.authVersion.value) {
+      return;
+    }
 
     final cleanCity = selectedCity.trim();
     final newCityVal = cleanCity.isEmpty ? null : cleanCity;
 
     if (!isAuthenticatedUser) {
+      LocalStorage.weatherCity = newCityVal;
       _applyCityLocally(newCityVal);
       if (!mounted) return;
       _refreshCityTile(Map<String, dynamic>.from(LocalStorage.settings));
@@ -208,7 +198,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       final res = await _userProfileRepo.updateSettings({
         'weather_location': newCityVal != null ? {'city': newCityVal} : null,
       });
-      if (!mounted) return;
+      if (!mounted || authVersion != AuthSession.authVersion.value) return;
       if (res == null) {
         _showCityFeedback(
           'Failed to update weather city. Please try again.',
@@ -217,20 +207,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
         return;
       }
 
-      _applyCityLocally(newCityVal);
+      final confirmedCity = LocalStorage.cityFromWeatherSettings(res.settings);
+      _applyCityLocally(confirmedCity);
       final updated = Map<String, dynamic>.from(res.settings);
-      if (newCityVal != null) {
-        updated['weather_location'] = {'city': newCityVal};
-        updated['weatherCity'] = newCityVal;
-      } else {
-        updated.remove('weather_location');
-        updated.remove('weatherCity');
-      }
       _refreshCityTile(updated);
       LocalStorage.notifyWeatherLocationChanged();
       _showCityFeedback(
-        newCityVal != null
-            ? 'Weather city updated to $newCityVal'
+        confirmedCity != null
+            ? 'Weather city updated to $confirmedCity'
             : 'Weather city cleared',
         error: false,
       );
@@ -246,13 +230,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
   /// Mirrors the saved city into device storage without touching unrelated
   /// settings keys.
   void _applyCityLocally(String? city) {
-    LocalStorage.weatherCity = city;
     final updated = Map<String, dynamic>.from(LocalStorage.settings);
     if (city != null) {
       updated['weather_location'] = {'city': city};
       updated['weatherCity'] = city;
     } else {
-      updated.remove('weather_location');
+      updated['weather_location'] = null;
       updated.remove('weatherCity');
     }
     LocalStorage.settings = updated;

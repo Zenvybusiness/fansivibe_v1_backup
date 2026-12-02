@@ -7,7 +7,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 from io import BytesIO
 import math
@@ -38,6 +38,7 @@ from app.domain.facial_profile import (
     FACIAL_SUBJECT_KEYS,
     FacialAttributeEvidence,
     SharedFacialProfile,
+    project_facial_result,
 )
 from app.domain.ports.appearance_analysis import AppearanceAnalysisPort
 from app.domain.ports.garment_analysis import GarmentAnalysisPort
@@ -928,6 +929,12 @@ def test_facial_interpretation_engine_semantic_ratios_and_honest_limits():
     res = FacialInterpretationEngine().interpret(raw)
     p = res.profile
     assert p.face_proportions.value["classification"] == "relatively_elongated"
+    assert p.face_proportions.value["upper_to_face_width_ratio"] == pytest.approx(90 / 110, abs=0.00005)
+    assert p.face_proportions.capture_timestamp is None
+    partial = FacialInterpretationEngine().interpret(replace(raw, middle_third_px=-1)).profile
+    assert partial.face_proportions.status == "insufficient_evidence"
+    assert partial.face_proportions.value is None
+    assert partial.face_width_length.is_usable()
     assert p.jawline_chin.value["interpretation"] == "moderately_tapered"
     # Must NEVER directly equate width-to-height ratio with face_shape
     assert p.face_shape.status == "insufficient_evidence"
@@ -935,6 +942,98 @@ def test_facial_interpretation_engine_semantic_ratios_and_honest_limits():
     assert p.facial_symmetry.value["approximate"] is True
     assert p.facial_symmetry.confidence is not None
     assert len(p.facial_symmetry.limitations) >= 1
+
+
+@pytest.mark.parametrize("confidence", [None, float("nan"), float("inf"), -0.2, 1.2, True])
+def test_invalid_facial_confidence_stays_unknown(confidence):
+    evidence = FacialAttributeEvidence.from_dict({
+        "value": "oval", "status": "estimated", "confidence": confidence,
+        "confirmed_by_user": "false",
+    })
+    assert evidence.confidence is None
+    assert not evidence.confirmed_by_user
+
+
+def test_public_facial_projection_keeps_interpretation_and_redacts_legacy_diagnostics():
+    from app.api.routers.analysis import _run_record_to_schema
+    from app.api.routers.looks import _record_to_schema as saved_look_schema
+
+    profile = SharedFacialProfile(
+        face_shape=FacialAttributeEvidence(value="Rectangle", status="estimated"),
+        facial_landmarks=FacialAttributeEvidence(
+            value={"image_quality": "adequate", "landmark_coordinates": [0.1],
+                   "head_pose": {"suitability": "frontal_suitable", "yaw_deg": 4.0}},
+            status="estimated", raw_measurements={"matrix": [1]},
+            evidence=("internal diagnostic",), model_version="fixture-model",
+        ),
+        updated_at="2026-01-01T00:00:00+00:00",
+        raw_measurements_snapshot={"matrix": [2]},
+    )
+    stored = profile.to_dict()
+    legacy = {"facialProfile": stored, "recommendations": ["existing"]}
+    wire = project_facial_result(legacy)
+    assert wire["recommendations"] == ["existing"]
+    projected = wire["facialProfile"]
+    assert projected == profile.to_wire_dict()
+    assert "rawMeasurementsSnapshot" not in projected
+    assert projected["subjects"]["face_shape"]["value"] == "rectangular"
+    landmarks = projected["subjects"]["facial_landmarks"]
+    assert landmarks["value"] == {
+        "image_quality": "adequate", "head_pose": {"suitability": "frontal_suitable"},
+    }
+    assert landmarks["model_version"] == "fixture-model"
+    assert "raw_measurements" not in landmarks and "evidence" not in landmarks
+    assert legacy["facialProfile"]["raw_measurements_snapshot"] == {"matrix": [2]}
+    now = datetime.now(timezone.utc)
+    run = AnalysisRunRecord(
+        id=uuid4(), run_type="hairstyle", status="completed", engine_version="test",
+        created_at=now, completed_at=now, input_media=None, result=legacy, error=None,
+    )
+    look = SimpleNamespace(
+        id=uuid4(), look_id=None, title="Fixture", source_context="hairstyle",
+        snapshot=legacy, source_run_id=run.id, created_at=now,
+    )
+    assert _run_record_to_schema(run).result == wire
+    assert saved_look_schema(look).snapshot == wire
+
+
+def test_facial_freshness_uses_capture_and_invalid_shape_cannot_satisfy_reuse():
+    now = datetime.now(timezone.utc)
+    service = FacialProfileService(max_age_days=30)
+    profile = SharedFacialProfile(
+        face_shape=FacialAttributeEvidence(value="unsupported", status="estimated"),
+        face_width_length=FacialAttributeEvidence(
+            value={"width_to_height_ratio": 0.75}, status="estimated",
+            capture_timestamp=(now - timedelta(days=45)).isoformat(),
+            analysis_timestamp=now.isoformat(),
+        ),
+    )
+    assessment = service.assess(profile, journey="hairstyle", now=now)
+    assert "face_shape" in assessment.missing_subjects
+    assert "face_width_length" in assessment.outdated_subjects
+    assert not assessment.can_reuse_facial_profile
+
+
+def test_profile_view_uses_the_same_authoritative_shape_as_facial_read():
+    from app.api.routers.users import _record_to_schema
+
+    style = {
+        "face_shape": "square",
+        "_provenance_face_shape": {"value": "square", "source": "user", "confirmed_by_user": True},
+        "facial_profile": SharedFacialProfile(
+            face_shape=FacialAttributeEvidence(value="oval", status="estimated"),
+            cheekbones=FacialAttributeEvidence(value="moderate_midface_contour", status="estimated"),
+        ).to_dict(),
+    }
+    record = UserProfileRecord(
+        user_id=uuid4(), display_name="Fixture", style_profile=style,
+        preferences={"max_budget": 120}, settings={}, flags={}, version=1,
+    )
+    view = _record_to_schema(record)
+    assert view.styleProfile.faceShape == "square"
+    assert view.facialProfile["subjects"]["face_shape"]["value"] == "square"
+    assert view.facialProfile["subjects"]["cheekbones"]["value"] == "moderate_midface_contour"
+    assert view.preferences["maxBudget"] == 120
 
 
 def test_facial_interpretation_engine_low_resolution_refuses_forcing():
@@ -967,9 +1066,12 @@ def test_facial_interpretation_engine_low_resolution_refuses_forcing():
     assert res.image_quality == "too_low"
     assert res.profile.face_proportions.status == "insufficient_evidence"
     assert res.profile.jawline_chin.status == "insufficient_evidence"
+    assert res.profile.facial_landmarks.status == "insufficient_evidence"
+    assert res.profile.facial_landmarks.confidence is None
 
 
-def test_facial_profile_reprocessing_preserves_confirmed_attributes():
+@pytest.mark.parametrize("missing_pose", [False, True])
+def test_facial_profile_reprocessing_preserves_confirmed_attributes(missing_pose):
     from app.domain.facial_interpretation import (
         FacialInterpretationEngine,
         InterpretationConfig,
@@ -1004,12 +1106,15 @@ def test_facial_profile_reprocessing_preserves_confirmed_attributes():
     )
     from dataclasses import replace as dc_replace
 
+    stored_profile = dc_replace(profile, face_shape=confirmed).to_dict()
+    if missing_pose:
+        del stored_profile["raw_measurements_snapshot"]["yaw_deg"]
     repo.update_style_profile(
         user_id=uid,
         face_shape="oval",
         confirmed_by_user=True,
         source="user",
-        facial_profile=dc_replace(profile, face_shape=confirmed).to_dict(),
+        facial_profile=stored_profile,
     )
 
     # Reprocess stored measurements with an updated threshold band & version
@@ -1026,10 +1131,34 @@ def test_facial_profile_reprocessing_preserves_confirmed_attributes():
         mediapipe_adapter=mp_adapter,
         interpretation_engine=upgraded_engine,
     )
+    original_version = repo.versions[uid]
     reprocessed, _ = upgraded_service.reprocess_stored_measurements(user_id=uid)
     # Confirmed face_shape must be preserved
     assert reprocessed.face_shape.value == "oval"
     assert reprocessed.face_shape.confirmed_by_user is True
+    if missing_pose:
+        assert repo.versions[uid] == original_version
+        assert reprocessed.face_proportions == profile.face_proportions
+        return
     # Reinterpreted proportions use new algorithm version and updated threshold
     assert reprocessed.face_proportions.algorithm_version == "facial-interpretation-v2.0.0"
     assert reprocessed.face_proportions.value["classification"] == "relatively_elongated"
+
+
+@pytest.mark.parametrize("deviations", [-0.1, [-0.1], [0.01, float("nan")]])
+def test_reprocessing_does_not_estimate_symmetry_from_invalid_deviations(deviations):
+    from app.domain.facial_interpretation import FacialInterpretationEngine
+
+    adapter = MediaPipeFaceLandmarkerAdapter(
+        detect_fn=lambda _rgb: SimpleNamespace(
+            face_landmarks=[_synthetic_478_landmarks()],
+            facial_transformation_matrixes=[_rotation_matrix_4x4(yaw_deg=1.0)],
+        )
+    )
+    profile = adapter.analyze_image(image_bytes=_png_bytes())
+    snapshot = profile.raw_measurements_snapshot
+    assert snapshot is not None
+    assert profile.facial_symmetry.status == "estimated"
+    invalid_snapshot = {**snapshot, "symmetry_pair_deviations": deviations}
+    reprocessed = FacialInterpretationEngine().reprocess(invalid_snapshot).profile
+    assert reprocessed.facial_symmetry.status == "insufficient_evidence"

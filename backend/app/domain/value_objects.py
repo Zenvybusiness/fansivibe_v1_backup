@@ -13,6 +13,8 @@ from datetime import datetime
 from typing import Optional
 
 from app.domain.facial_profile import FacialAttributeEvidence
+from app.domain.hair_beard_observations import HairBeardObservations
+from app.domain.skin_body_observations import SkinBodyObservations
 
 
 @dataclass(frozen=True)
@@ -79,6 +81,8 @@ class AppearanceProfile:
     styleType: str = ""
     sourceRunId: str = ""
     face_shape_evidence: Optional[FacialAttributeEvidence] = None
+    hair_beard_observations: HairBeardObservations | None = None
+    skin_body_observations: SkinBodyObservations | None = None
 
 
 @dataclass(frozen=True)

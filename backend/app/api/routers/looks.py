@@ -44,6 +44,7 @@ from app.application.discover import GetForYouFeed, GetLookDetail, GetLookFeed
 from app.application.today import GetTodayLook, RegenerateTodayLook
 from app.domain.ports.external import WeatherProvider
 from app.domain.ports.repositories import TodayLookRecommendation
+from app.domain.facial_profile import project_facial_result
 from app.domain.ports.storage import ObjectStoragePort
 from app.infrastructure.db.repositories import (
     ActivityDayRepositorySQL,
@@ -68,7 +69,7 @@ def _record_to_schema(
         lookId=record.look_id,
         title=record.title,
         sourceContext=record.source_context,
-        snapshot=record.snapshot,
+        snapshot=project_facial_result(record.snapshot),
         sourceRunId=record.source_run_id,
         createdAt=record.created_at,
         items=items,
