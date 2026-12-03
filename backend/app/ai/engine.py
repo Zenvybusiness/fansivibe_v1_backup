@@ -13,6 +13,7 @@ Structure is always ours; the LLM only writes natural language.
 from __future__ import annotations
 
 from dataclasses import replace
+import json
 from typing import List, Optional, Sequence
 from uuid import UUID
 
@@ -51,7 +52,7 @@ _OUTFIT_CLARIFICATION = [
 ]
 
 
-def _context_summary(user: UserContext | None) -> str:
+def _context_summary(user: UserContext | None, *, include_inventory: bool = True) -> str:
     if not user:
         return "No user context yet."
     face = user.face or None
@@ -67,14 +68,17 @@ def _context_summary(user: UserContext | None) -> str:
         ]
         face_line = "Face/analysis: " + ", ".join(b for b in bits if b) + "."
     preferences = user.profilePreferences
+    owner = user._owner_context
     preference_line = ""
     if preferences:
         bits = [
             preferences.appearanceGoals,
             preferences.dislikes,
-            preferences.maintenancePreference,
+            f"Qualitative maintenance preference: {preferences.maintenancePreference}"
+            if preferences.maintenancePreference
+            else None,
             f"Budget limit {preferences.maxBudget:g}"
-            if preferences.maxBudget is not None
+            if preferences.maxBudget is not None and owner is None
             else None,
         ]
         preference_line = (
@@ -107,7 +111,23 @@ def _context_summary(user: UserContext | None) -> str:
         else "Wardrobe: empty."
     )
     looks = "Saved looks: " + ", ".join(user.savedLooks) + "." if user.savedLooks else ""
-    return f"{face_line}\n{preference_line}\n{wardrobe_line}\n{looks}"
+    lines = [face_line, preference_line]
+    if include_inventory:
+        lines.extend((wardrobe_line, looks))
+    if owner is not None:
+        lifestyle = owner.lifestyle_labels()
+        if lifestyle:
+            lines.append("Usual lifestyle (user-authored data): " + json.dumps(lifestyle))
+        if any(value is not None for value in (owner.min_budget, owner.max_budget, owner.budget_currency)):
+            lines.append("General shopping budget (user-authored context): " + json.dumps({
+                "minimum": owner.min_budget, "maximum": owner.max_budget,
+                "currency": owner.budget_currency or "unknown",
+            }))
+        if owner.daily_styling_minutes is not None:
+            lines.append(f"Daily styling: {owner.daily_styling_minutes} minutes per day.")
+        if owner.weekly_maintenance_minutes is not None:
+            lines.append(f"Recurring upkeep: {owner.weekly_maintenance_minutes} minutes per week.")
+    return "\n".join(lines)
 
 
 def _cards_from(
@@ -399,6 +419,7 @@ def handle(
                     unowned_garment_query=unowned_garment_query,
                     base_text=base_text,
                     conversation_history=[{"role": m.role, "content": m.content} for m in messages[:-1]],
+                    profile_context=_context_summary(user, include_inventory=False),
                     provenance_out=provenance_state,
                 )
                 already_enriched = True

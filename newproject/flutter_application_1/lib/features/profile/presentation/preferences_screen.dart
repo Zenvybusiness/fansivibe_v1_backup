@@ -1,7 +1,10 @@
 import 'profile_attribute_options.dart';
 import 'current_appearance_editor.dart';
 import 'skin_body_editor.dart';
+import 'practical_constraints_editor.dart';
 import 'structured_goals_editor.dart';
+import 'preference_suggestions_section.dart';
+import 'learning_controls_section.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -62,6 +65,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
   Map<String, dynamic> _savedDetails = {};
   int _detailsRevision = 0;
   String _savedBudgetText = '';
+  bool _hasPracticalConstraints = false;
   final TextEditingController _goalsController = TextEditingController();
   final TextEditingController _dislikesController = TextEditingController();
   final TextEditingController _budgetController = TextEditingController();
@@ -79,6 +83,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
   bool _isError = false;
   bool _openingAppearance = false;
   bool _versionConflict = false;
+  bool _profileLoading = false;
   Map<String, Map<String, String>> _stylePreferenceOptions = {};
   Map<String, List<String>> _stylePreferences = {};
   Map<String, List<String>> _savedStylePreferences = {};
@@ -146,7 +151,8 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     'workEnvironment': 'Where you usually spend your working time.',
     'regularActivities': 'Activities you do regularly, not just today.',
     'comfortRequirements': 'Practical needs you want clothing to meet.',
-    'dressRequirements': 'Recurring requirements, not a specific event dress code.',
+    'dressRequirements':
+        'Recurring requirements, not a specific event dress code.',
   };
 
   static const List<String> _allOccasions = [
@@ -183,6 +189,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
         ? LocalStorage.userProfile
         : null;
     setState(() {
+      _profileLoading = AuthSession.isAuthenticated;
       _syncing = false;
       _openingAppearance = false;
       _isError = false;
@@ -215,7 +222,12 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
       try {
         profile = await _userProfileRepo.fetchProfile();
       } catch (_) {
-        return;
+        profile = null;
+      }
+      if (mounted &&
+          authVersion == AuthSession.authVersion.value &&
+          revision == _detailsRevision) {
+        setState(() => _profileLoading = false);
       }
       if (!mounted ||
           authVersion != AuthSession.authVersion.value ||
@@ -320,6 +332,11 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
             .toString();
     _dislikesController.text = (prefs['dislikes'] ?? '').toString();
     final budget = prefs['maxBudget'] ?? prefs['max_budget'];
+    _hasPracticalConstraints =
+        profile?.budgetCurrencyOptions.isNotEmpty == true &&
+        AuthSession.isAuthenticated &&
+        !isGuestUser &&
+        _userProfileRepo is UserProfileRepositoryImpl;
     _budgetController.text = budget is num ? budget.toString() : '';
     _stylePreferenceOptions = {
       for (final entry in (profile?.stylePreferenceOptions ?? const {}).entries)
@@ -345,7 +362,9 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
         ? Map<String, dynamic>.from(rawLifestyle)
         : const <String, dynamic>{};
     final routine = lifestyle['dailyRoutine'];
-    _lifestyleRoutine = routine is String && routine.isNotEmpty ? routine : null;
+    _lifestyleRoutine = routine is String && routine.isNotEmpty
+        ? routine
+        : null;
     _lifestyle = {
       for (final field in _lifestyleCollectionFields)
         field: lifestyle[field] is List
@@ -354,8 +373,8 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
               )
             : <String>[],
     };
-    _lifestyleNoteController.text =
-        (lifestyle['lifestyleNote'] ?? '').toString();
+    _lifestyleNoteController.text = (lifestyle['lifestyleNote'] ?? '')
+        .toString();
     _savedLifestyle = _cloneLifestyle();
     _savedLifestyleRoutine = _lifestyleRoutine;
     _savedLifestyleNote = _lifestyleNoteController.text.trim();
@@ -377,6 +396,28 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
       ))
         field: List<String>.from(_stylePreferences[field] ?? const []),
   };
+
+  void _applySuggestionReview(UserProfile profile) {
+    final raw = profile.preferences['stylePreferences'];
+    setState(() {
+      _profileLoading = false;
+      _detailsRevision++;
+      for (final field in _stylePreferenceFields) {
+        final values = raw is Map ? raw[field] : null;
+        final saved = _savedStylePreferences[field] ?? const <String>[];
+        final draft = _stylePreferences[field] ?? const <String>[];
+        final accepted = values is List
+            ? values.whereType<String>().toList()
+            : <String>[];
+        final removed = saved.toSet().difference(draft.toSet());
+        _stylePreferences[field] = {
+          ...accepted.where((value) => !removed.contains(value)),
+          ...draft.where((value) => !saved.contains(value)),
+        }.toList();
+        _savedStylePreferences[field] = accepted;
+      }
+    });
+  }
 
   Map<String, List<String>> _cloneLifestyle() => {
     for (final entry in _lifestyle.entries)
@@ -476,7 +517,8 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
       'appearanceGoals': goals.isEmpty ? null : goals,
       'dislikes': dislikes.isEmpty ? null : dislikes,
       'maintenancePreference': _maintenancePreference,
-      'maxBudget': double.tryParse(_budgetController.text.trim()),
+      if (!_hasPracticalConstraints)
+        'maxBudget': double.tryParse(_budgetController.text.trim()),
     };
   }
 
@@ -762,9 +804,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
             if (selected.isNotEmpty)
               TextButton(
                 key: ValueKey('lifestyleClear_$field'),
-                onPressed: _syncing
-                    ? null
-                    : () => _clearLifestyleGroup(field),
+                onPressed: _syncing ? null : () => _clearLifestyleGroup(field),
                 child: const Text('Clear'),
               ),
           ],
@@ -1162,6 +1202,44 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                                 ),
                               ),
                             ),
+                          if (AuthSession.isAuthenticated &&
+                              !isGuestUser &&
+                              _userProfileRepo
+                                      .cachedProfile
+                                      ?.learningControls
+                                      ?.enabled !=
+                                  false &&
+                              _userProfileRepo
+                                  is PreferenceSuggestionRepository) ...[
+                            const SizedBox(height: 12),
+                            PreferenceSuggestionsSection(
+                              key: ValueKey(AuthSession.authVersion.value),
+                              repository:
+                                  _userProfileRepo
+                                      as PreferenceSuggestionRepository,
+                              profileVersion:
+                                  _userProfileRepo.cachedProfile?.version,
+                              editsPending:
+                                  _syncing ||
+                                  _stylePreferenceChanges().isNotEmpty,
+                              onReviewed: _applySuggestionReview,
+                            ),
+                          ],
+                        ],
+                        if (AuthSession.isAuthenticated &&
+                            !isGuestUser &&
+                            _userProfileRepo is LearningControlRepository) ...[
+                          const SizedBox(height: 24),
+                          LearningControlsSection(
+                            key: ValueKey(
+                              'learning-${AuthSession.authVersion.value}',
+                            ),
+                            repository:
+                                _userProfileRepo as LearningControlRepository,
+                            profile: _userProfileRepo.cachedProfile,
+                            profileLoading: _profileLoading,
+                            onProfile: _applySuggestionReview,
+                          ),
                         ],
                         if (_lifestyleOptions.isNotEmpty &&
                             _userProfileRepo is LifestyleRepository) ...[
@@ -1212,7 +1290,8 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                                     _lifestyleChipGroup(
                                       _lifestyleCollectionFields[i],
                                     ),
-                                    if (i < _lifestyleCollectionFields.length - 1)
+                                    if (i <
+                                        _lifestyleCollectionFields.length - 1)
                                       Divider(
                                         height: 1,
                                         color: FansivibeColors.accentGold
@@ -1405,34 +1484,52 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                                     ),
                                   ),
                                   const SizedBox(height: 12),
-                                  TextFormField(
-                                    key: const ValueKey(
-                                      'profileDetail_maxBudget',
+                                  if (_hasPracticalConstraints)
+                                    OutlinedButton(
+                                      onPressed: _syncing
+                                          ? null
+                                          : () => showDialog<void>(
+                                              context: context,
+                                              builder: (_) =>
+                                                  PracticalConstraintsEditor(
+                                                    repository:
+                                                        _userProfileRepo
+                                                            as UserProfileRepositoryImpl,
+                                                  ),
+                                            ),
+                                      child: const Text(
+                                        'Practical constraints',
+                                      ),
+                                    )
+                                  else
+                                    TextFormField(
+                                      key: const ValueKey(
+                                        'profileDetail_maxBudget',
+                                      ),
+                                      controller: _budgetController,
+                                      readOnly: _syncing,
+                                      keyboardType:
+                                          const TextInputType.numberWithOptions(
+                                            decimal: true,
+                                          ),
+                                      decoration: const InputDecoration(
+                                        labelText: 'Budget limit',
+                                        hintText: 'e.g. 5000',
+                                        border: OutlineInputBorder(),
+                                      ),
+                                      validator: (value) {
+                                        final raw = value?.trim() ?? '';
+                                        if (raw.isEmpty) return null;
+                                        final amount = double.tryParse(raw);
+                                        if (amount == null ||
+                                            !amount.isFinite ||
+                                            amount < 0 ||
+                                            amount > 1000000) {
+                                          return 'Enter an amount between 0 and 1,000,000.';
+                                        }
+                                        return null;
+                                      },
                                     ),
-                                    controller: _budgetController,
-                                    readOnly: _syncing,
-                                    keyboardType:
-                                        const TextInputType.numberWithOptions(
-                                          decimal: true,
-                                        ),
-                                    decoration: const InputDecoration(
-                                      labelText: 'Budget limit',
-                                      hintText: 'e.g. 5000',
-                                      border: OutlineInputBorder(),
-                                    ),
-                                    validator: (value) {
-                                      final raw = value?.trim() ?? '';
-                                      if (raw.isEmpty) return null;
-                                      final amount = double.tryParse(raw);
-                                      if (amount == null ||
-                                          !amount.isFinite ||
-                                          amount < 0 ||
-                                          amount > 1000000) {
-                                        return 'Enter an amount between 0 and 1,000,000.';
-                                      }
-                                      return null;
-                                    },
-                                  ),
                                   const SizedBox(height: 16),
                                   ElevatedButton.icon(
                                     onPressed: _syncing ? null : _saveDetails,

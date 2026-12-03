@@ -48,6 +48,7 @@ class AssistantClient {
     required List<AssistantMessage> history,
     required AssistantUserContext context,
   }) async {
+    final account = AuthSession.authVersion.value;
     try {
       final payload = {
         'messages': history
@@ -62,6 +63,7 @@ class AssistantClient {
             body: jsonEncode(payload),
           )
           .timeout(_timeout);
+      if (account != AuthSession.authVersion.value) return null;
       AuthSession.noteStatus(response.statusCode);
 
       if (response.statusCode == 200) {
@@ -93,17 +95,19 @@ class AssistantClient {
     required List<AssistantMessage> history,
     required AssistantUserContext context,
   }) async {
+    final account = AuthSession.authVersion.value;
     try {
-      final request = http.MultipartRequest(
-        'POST',
-        Uri.parse('$baseUrl/v1/assistant/chat-with-image'),
-      )
-        ..headers['Authorization'] = 'Bearer $_devToken'
-        ..fields['message'] = message
-        ..fields['history'] = jsonEncode(
-          history.map((m) => {'role': m.role, 'content': m.text}).toList(),
-        )
-        ..fields['user'] = jsonEncode(context.toJson());
+      final request =
+          http.MultipartRequest(
+              'POST',
+              Uri.parse('$baseUrl/v1/assistant/chat-with-image'),
+            )
+            ..headers['Authorization'] = 'Bearer $_devToken'
+            ..fields['message'] = message
+            ..fields['history'] = jsonEncode(
+              history.map((m) => {'role': m.role, 'content': m.text}).toList(),
+            )
+            ..fields['user'] = jsonEncode(context.toJson());
       request.files.add(
         http.MultipartFile.fromBytes(
           'image',
@@ -116,6 +120,7 @@ class AssistantClient {
       final response = await http.Response.fromStream(
         streamed,
       ).timeout(_imageTimeout);
+      if (account != AuthSession.authVersion.value) return null;
       AuthSession.noteStatus(response.statusCode);
 
       if (response.statusCode == 200) {
@@ -137,6 +142,7 @@ class AssistantClient {
     if (lower.endsWith('.webp')) return 'image/webp';
     return 'image/jpeg';
   }
+
   /// Saves an Outfit via the existing contract `POST /v1/looks/saved`.
   ///
   /// Sends `lookId: null`, `title`, `snapshot`, `sourceContext: "outfit"`
@@ -155,10 +161,7 @@ class AssistantClient {
       final response = await _client
           .post(
             Uri.parse('$baseUrl/v1/looks/saved'),
-            headers: {
-              ..._authJsonHeaders,
-              'Idempotency-Key': idempotencyKey,
-            },
+            headers: {..._authJsonHeaders, 'Idempotency-Key': idempotencyKey},
             body: jsonEncode(request.toJson()),
           )
           .timeout(_timeout);
@@ -326,6 +329,8 @@ class AssistantClient {
     String? cardTitle,
     required String interactionType,
   }) async {
+    final account = AuthSession.authVersion.value;
+    final token = AuthSession.token;
     try {
       final body = <String, dynamic>{'interactionType': interactionType};
       if (cardId != null) body['cardId'] = cardId;
@@ -337,12 +342,14 @@ class AssistantClient {
             body: jsonEncode(body),
           )
           .timeout(_timeout);
+      if (account != AuthSession.authVersion.value ||
+          token != AuthSession.token) {
+        return false;
+      }
       AuthSession.noteStatus(response.statusCode);
 
       if (response.statusCode == 204) return true;
-      debugPrint(
-        'Card feedback backend responded ${response.statusCode}: ${response.body}',
-      );
+      debugPrint('Card feedback backend responded ${response.statusCode}');
     } catch (error) {
       debugPrint('Card feedback backend unreachable: $error');
     }

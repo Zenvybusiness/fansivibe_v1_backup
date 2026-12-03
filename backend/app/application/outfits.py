@@ -45,6 +45,7 @@ from app.api.schemas.outfits import (
     ScoreBreakdown,
 )
 from app.application.saved_looks import SaveRecommendation
+from app.domain.learning_controls import owner_learning_controls
 from app.domain.ports.external import KnowledgeSource
 from app.domain.ports.repositories import (
     ActivityDayRepository,
@@ -530,6 +531,7 @@ def _derive_outfit(
     if not wardrobe:
         return None, EMPTY_WARDROBE
 
+    learning = owner_learning_controls(user_state, user_id)
     occasions = [occasion] if occasion is not None else []
     occasions.extend(
         item
@@ -543,7 +545,7 @@ def _derive_outfit(
             category=record.category,
             color=record.color,
             material=record.material,
-            is_favorite=record.is_favorite,
+            is_favorite=learning.allows_undated and record.is_favorite,
             fit=getattr(record, "fit", None),
             fit_confidence=getattr(record, "fit_confidence", None),
         )
@@ -555,6 +557,7 @@ def _derive_outfit(
         feedback=feedback,
         saved_looks=saved_looks,
         wears=wears,
+        learning=learning,
     )
     try:
         ranked = rank_outfit_candidates(
@@ -846,6 +849,7 @@ class SwapOutfitSlot:
                     f"garment '{replacement_garment_id}' is already used in slot '{existing.category}'",
                 )
 
+        learning = owner_learning_controls(self._user_state, user_id)
         # Calculate previous compatibility score if possible
         prev_score: Optional[float] = None
         prev_buckets = {
@@ -864,7 +868,7 @@ class SwapOutfitSlot:
                         category=item.category,
                         color=item.color,
                         material=item.material,
-                        is_favorite=item.is_favorite,
+                        is_favorite=learning.allows_undated and item.is_favorite,
                         fit=item.fit,
                         fit_confidence=item.fit_confidence,
                     )
@@ -924,6 +928,7 @@ class SwapOutfitSlot:
             feedback=self._feedback,
             saved_looks=self._saved_looks,
             wears=self._wears,
+            learning=learning,
         )
         items_by_id = {
             str(item.id): SimpleNamespace(
@@ -931,7 +936,7 @@ class SwapOutfitSlot:
                 category=item.category,
                 color=item.color,
                 material=item.material,
-                is_favorite=item.is_favorite,
+                is_favorite=learning.allows_undated and item.is_favorite,
                 fit=item.fit,
                 fit_confidence=item.fit_confidence,
             )
@@ -1097,13 +1102,14 @@ class ComposeOutfits:
         if "tops" not in categories or "bottoms" not in categories:
             return None, MISSING_REQUIRED_CATEGORY
 
+        learning = owner_learning_controls(self._user_state, user_id)
         adapted = [
             SimpleNamespace(
                 id=str(record.id),
                 category=record.category,
                 color=record.color,
                 material=record.material,
-                is_favorite=record.is_favorite,
+                is_favorite=learning.allows_undated and record.is_favorite,
                 fit=record.fit,
                 fit_confidence=record.fit_confidence,
             )
@@ -1124,6 +1130,7 @@ class ComposeOutfits:
             feedback=self._feedback,
             saved_looks=self._saved_looks,
             wears=self._wears,
+            learning=learning,
         )
 
         preferred_norm = frozenset(str(pid) for pid in preferred_ids_set)

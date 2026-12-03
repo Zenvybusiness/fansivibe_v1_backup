@@ -10,7 +10,8 @@ from __future__ import annotations
 
 from typing import List, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, PrivateAttr
+from app.domain.owner_context import OwnerContext
 
 
 class WardrobeItem(BaseModel):
@@ -52,6 +53,7 @@ class UserContext(BaseModel):
     savedLooks: List[str] = Field(default_factory=list)
     preferredOccasions: List[str] = Field(default_factory=list)
     profilePreferences: Optional[ProfilePreferences] = None
+    _owner_context: OwnerContext | None = PrivateAttr(default=None)
 
 
 class ChatMessage(BaseModel):

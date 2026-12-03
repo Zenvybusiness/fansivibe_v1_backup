@@ -25,6 +25,8 @@ from __future__ import annotations
 from typing import Optional
 from uuid import UUID
 
+from sqlalchemy.exc import IntegrityError
+
 from app.api.errors import ApiError, conflict, database_failure, not_found
 from app.domain.ports.repositories import (
     FeedbackEventRecord,
@@ -83,18 +85,21 @@ class SubmitRecommendationFeedback:
             target_saved_look_id=target_saved_look_id,
         )
 
-        existing = self._feedback.get_by_idempotency(
-            user_id=user_id, idempotency_key=idempotency_key
-        )
-        if existing is not None:
-            same_payload = (
-                existing.rating == clean_rating
-                and existing.reason == clean_reason
-                and existing.target_look_id == clean_look_id
-                and existing.target_saved_look_id == clean_saved_id
+        def find_replay() -> FeedbackEventRecord | None:
+            existing = self._feedback.get_by_idempotency(
+                user_id=user_id, idempotency_key=idempotency_key
             )
-            if not same_payload:
+            if existing is not None and (
+                existing.rating != clean_rating
+                or existing.reason != clean_reason
+                or existing.target_look_id != clean_look_id
+                or existing.target_saved_look_id != clean_saved_id
+            ):
                 raise conflict("duplicate")
+            return existing
+
+        existing = find_replay()
+        if existing is not None:
             return existing
 
         try:
@@ -107,6 +112,13 @@ class SubmitRecommendationFeedback:
                 idempotency_key=idempotency_key,
             )
             self._feedback.commit()
+        except IntegrityError:
+            self._feedback.rollback()
+            # A concurrent insert can win the owner/key unique constraint.
+            existing = find_replay()
+            if existing is not None:
+                return existing
+            raise database_failure()
         except Exception:
             self._feedback.rollback()
             raise database_failure()

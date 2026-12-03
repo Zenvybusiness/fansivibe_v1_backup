@@ -8,8 +8,28 @@ import pytest
 
 from app.api.routers import users
 from app.application.skin_body_review import apply_skin_body_review
+from app.domain import skin_body_profile as skin_body
 from app.domain.ports.repositories import AnalysisRunRecord
 from tests.test_current_hair_beard import profile_client  # noqa: F401
+
+
+G3_MEASUREMENTS = {
+    "neckCircumferenceCm": 38.5,
+    "upperArmCircumferenceCm": 32.0,
+    "thighCircumferenceCm": 60.0,
+    "inseamCm": 80.0,
+    "armLengthCm": 62.5,
+    "torsoLengthCm": 45.0,
+}
+G3_FIELDS = {
+    "skinSurfaceAppearance": "shiny",
+    "skinVisibleTexture": "visibly_textured",
+    "skinToneEvenness": "varied",
+    **G3_MEASUREMENTS,
+    "torsoLegProportion": "relatively_longer_legs",
+    "shoulderSlope": "moderately_sloped",
+    "usualPostureAppearance": "shoulders_forward",
+}
 
 
 def _observation(run_id, value, *, analyzed):
@@ -150,6 +170,96 @@ def test_review_exposes_skin_tone_and_body_type_options(profile_client):
     assert "w00" in options["skinTone"] and "w05" in options["skinTone"]
     assert options["bodyType"] == {"slim": "Slim", "average": "Average", "curvy": "Curvy", "plus": "Plus"}
     assert "triangle" in options["bodyShape"]
+    assert "shiny" in options["skinSurfaceAppearance"]
+    assert "visibly_textured" in options["skinVisibleTexture"]
+    assert "varied" in options["skinToneEvenness"]
+    assert "relatively_longer_legs" in options["torsoLegProportion"]
+    assert "moderately_sloped" in options["shoulderSlope"]
+    assert "shoulders_forward" in options["usualPostureAppearance"]
+
+
+def test_manual_g3_skin_body_fields_round_trip_and_preserve_ratios(profile_client):
+    client, _, owner, _, owners = profile_client
+    route = "/v1/users/me"
+    existing = {
+        "skinUndertone": "warm", "heightCm": 170, "shoulderWidthCm": 40,
+        "chestCircumferenceCm": 90, "waistCircumferenceCm": 75,
+        "hipCircumferenceCm": 95,
+    }
+    base = client.patch(route, json={
+        "expectedVersion": 1, "styleProfile": existing,
+    })
+    assert base.status_code == 200, base.text
+    base = base.json()
+    assert set(base["bodyProportions"]) == {
+        "waistToHipCircumference", "chestToWaistCircumference",
+        "shoulderWidthToHeight",
+    }
+    original_facial = owners[owner].style_profile["facial_profile"]
+
+    updated = client.patch(route, json={
+        "expectedVersion": 2, "styleProfile": G3_FIELDS,
+    })
+    assert updated.status_code == 200, updated.text
+    body = updated.json()
+    assert body["version"] == 3
+    for key, value in G3_FIELDS.items():
+        assert body["styleProfile"][key] == value
+        evidence = body["attributeEvidence"][key]
+        assert evidence["value"] == value and evidence["source"] == "user"
+        assert evidence["confidence"] is None and not evidence["confirmed_by_user"]
+    assert all(
+        body["attributeEvidence"][key]["measurement_method"] == "self_reported_cm"
+        for key in G3_MEASUREMENTS
+    )
+    assert body["bodyProportions"] == base["bodyProportions"]
+    assert all(body["styleProfile"][key] == value for key, value in existing.items())
+    assert body["preferences"] == {"appearanceGoals": "Workwear", "maxBudget": 0}
+    assert owners[owner].style_profile["facial_profile"] == original_facial
+
+    same = client.patch(route, json={
+        "expectedVersion": 3, "styleProfile": G3_FIELDS,
+    })
+    assert same.json() == body
+    stale = client.patch(route, json={
+        "expectedVersion": 2, "styleProfile": {"skinSurfaceAppearance": "matte"},
+    })
+    assert stale.status_code == 409
+
+    cleared_keys = ("skinSurfaceAppearance", "neckCircumferenceCm", "torsoLegProportion")
+    cleared = client.patch(route, json={
+        "expectedVersion": 3, "styleProfile": {key: None for key in cleared_keys},
+    }).json()
+    assert cleared["version"] == 4
+    for key in cleared_keys:
+        assert cleared["styleProfile"][key] is None
+        assert key not in cleared["attributeEvidence"]
+    assert cleared["bodyProportions"] == base["bodyProportions"]
+    assert cleared["styleProfile"]["upperArmCircumferenceCm"] == 32.0
+    assert cleared["styleProfile"]["usualPostureAppearance"] == "shoulders_forward"
+
+
+@pytest.mark.parametrize("field,value", [
+    ("skinSurfaceAppearance", "impossible"),
+    ("torsoLegProportion", "balancedd"),
+    ("neckCircumferenceCm", True),
+    ("neckCircumferenceCm", 0),
+    ("armLengthCm", -1),
+    ("inseamCm", "80"),
+])
+def test_manual_g3_fields_reject_invalid_values(profile_client, field, value):
+    client, _, _, _, _ = profile_client
+    route = "/v1/users/me"
+    assert client.patch(route, json={
+        "expectedVersion": 1, "styleProfile": {field: value},
+    }).status_code == 422
+    assert client.get(route).json()["version"] == 1
+
+
+def test_g3_measurement_validation_reuses_positive_cm():
+    for value in (float("nan"), float("inf"), float("-inf"), True, 0, -1):
+        assert skin_body.positive_cm(value) is None
+    assert all(skin_body.FIELDS[wire] in skin_body.MEASUREMENTS for wire in G3_MEASUREMENTS)
 
 
 class _RecordingState:

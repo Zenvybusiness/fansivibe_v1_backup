@@ -637,14 +637,18 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
 
   Future<void> _dispatchTelemetry(DiscoveryEventItem event) async {
     if (widget.repository == null) return;
+    final account = AuthSession.authVersion.value;
+    final token = AuthSession.token;
+    bool sameSession() =>
+        account == AuthSession.authVersion.value && token == AuthSession.token;
     try {
       final result = await widget.repository!.recordEvents([event]);
-      if (!result.isSuccess && mounted) {
+      if (!result.isSuccess && mounted && sameSession()) {
         // Retry once asynchronously preserving the identical eventId
         Timer? timer;
         timer = Timer(const Duration(milliseconds: 1000), () async {
           _retryTimers.remove(timer);
-          if (!mounted) return;
+          if (!mounted || !sameSession()) return;
           try {
             await widget.repository?.recordEvents([event]);
           } catch (_) {

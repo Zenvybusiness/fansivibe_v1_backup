@@ -37,6 +37,52 @@ class _SkinBodyEditorState extends State<SkinBodyEditor> {
       'Around the natural waist.',
     ),
     'hipCircumferenceCm': ('Hip circumference', 'Around the fullest hip area.'),
+    'neckCircumferenceCm': (
+      'Neck circumference',
+      'Around the base of the neck.',
+    ),
+    'upperArmCircumferenceCm': (
+      'Upper arm circumference',
+      'Around the fullest upper arm.',
+    ),
+    'thighCircumferenceCm': (
+      'Thigh circumference',
+      'Around the fullest thigh.',
+    ),
+    'inseamCm': ('Inseam', 'From the crotch seam to the desired trouser hem.'),
+    'armLengthCm': ('Arm length', 'From the shoulder point to the wrist.'),
+    'torsoLengthCm': (
+      'Torso length',
+      'From the base of the neck to the natural waist.',
+    ),
+  };
+  static const _skinDetails = {
+    'skinSurfaceAppearance': (
+      'Skin surface appearance',
+      'Choose how your skin usually looks today; this is not a medical assessment.',
+    ),
+    'skinVisibleTexture': (
+      'Visible skin texture',
+      'Choose the closest description of visible texture, if any.',
+    ),
+    'skinToneEvenness': (
+      'Skin tone evenness',
+      'Choose whether your visible tone looks mostly consistent or varied.',
+    ),
+  };
+  static const _proportionDetails = {
+    'torsoLegProportion': (
+      'Torso and leg proportion',
+      'Choose the closest visible balance for clothing fit.',
+    ),
+    'shoulderSlope': (
+      'Shoulder slope',
+      'Choose the closest visible shoulder line.',
+    ),
+    'usualPostureAppearance': (
+      'Usual posture appearance',
+      'Choose how you usually stand or hold your shoulders; this is not a health assessment.',
+    ),
   };
   final _form = GlobalKey<FormState>();
   final _session = AuthSession.authVersion.value;
@@ -46,6 +92,8 @@ class _SkinBodyEditorState extends State<SkinBodyEditor> {
   late UserProfile _profile;
   String? _undertone;
   String? _shape;
+  Map<String, String?> _skinValues = {};
+  Map<String, String?> _proportionValues = {};
   Map<String, String> _fits = {};
   Map<(String, String, String), _Size> _sizes = {};
   bool _saving = false;
@@ -94,6 +142,14 @@ class _SkinBodyEditorState extends State<SkinBodyEditor> {
     _undertone =
         profile.styleProfile.appearanceValue('skinUndertone') as String?;
     _shape = profile.styleProfile.appearanceValue('bodyShape') as String?;
+    _skinValues = {
+      for (final key in _skinDetails.keys)
+        key: profile.styleProfile.appearanceValue(key) as String?,
+    };
+    _proportionValues = {
+      for (final key in _proportionDetails.keys)
+        key: profile.styleProfile.appearanceValue(key) as String?,
+    };
     for (final entry in _controllers.entries) {
       entry.value.text =
           profile.styleProfile.appearanceValue(entry.key)?.toString() ?? '';
@@ -136,6 +192,8 @@ class _SkinBodyEditorState extends State<SkinBodyEditor> {
     final values = <String, Object?>{
       'skinUndertone': _undertone,
       'bodyShape': _shape,
+      ..._skinValues,
+      ..._proportionValues,
       for (final entry in _controllers.entries)
         entry.key: double.tryParse(entry.value.text.trim()),
     };
@@ -212,6 +270,19 @@ class _SkinBodyEditorState extends State<SkinBodyEditor> {
                           ? null
                           : (value) => setState(() => _undertone = value),
                     ),
+                    _heading('Skin appearance'),
+                    for (final entry in _skinDetails.entries)
+                      _selector(
+                        label: entry.value.$1,
+                        value: _skinValues[entry.key],
+                        guidance: entry.value.$2,
+                        options: _options(entry.key),
+                        onChanged: _saving
+                            ? null
+                            : (value) => setState(
+                                () => _skinValues[entry.key] = value,
+                              ),
+                      ),
                     _heading('Body'),
                     if (AuthSession.isAuthenticated)
                       OutlinedButton(
@@ -280,6 +351,19 @@ class _SkinBodyEditorState extends State<SkinBodyEditor> {
                                 : 'Enter a positive number in cm or leave blank.';
                           },
                         ),
+                      ),
+                    _heading('Body proportions and posture'),
+                    for (final entry in _proportionDetails.entries)
+                      _selector(
+                        label: entry.value.$1,
+                        value: _proportionValues[entry.key],
+                        guidance: entry.value.$2,
+                        options: _options(entry.key),
+                        onChanged: _saving
+                            ? null
+                            : (value) => setState(
+                                () => _proportionValues[entry.key] = value,
+                              ),
                       ),
                     _heading('Clothing sizes'),
                     for (final size in _sizes.values)

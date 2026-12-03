@@ -478,6 +478,7 @@ def get_for_you_feed(
     use_case = GetForYouFeed(
         knowledge=CatalogKnowledgeSource(),
         saved_looks=SavedLookRepositorySQL(db),
+        user_state=UserStateRepositorySQL(db),
     )
     items, next_cursor, has_more, personalized = use_case(
         user_id=user_id,

@@ -9,7 +9,7 @@ mapped from the stored snake_case projection.
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
 import re
 from typing import Annotated, Any, Literal, Optional
 from uuid import UUID
@@ -18,6 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from app.domain.structured_goals import SUBJECTS
 from app.domain.style_preferences import catalog
 from app.domain.lifestyle import catalog as lifestyle_catalog
+from app.domain.practical_constraints import CURRENCIES
 
 
 class GoalFields(BaseModel):
@@ -94,19 +95,42 @@ GoalEdit = Annotated[CreateGoal | EditGoal | RemoveGoal, Field(discriminator="ac
 
 class StyleProfile(BaseModel):
     skinUndertone: str | None = None
+    skinSurfaceAppearance: str | None = None
+    skinVisibleTexture: str | None = None
+    skinToneEvenness: str | None = None
     bodyShape: str | None = None
     heightCm: float | None = None
     shoulderWidthCm: float | None = None
     chestCircumferenceCm: float | None = None
     waistCircumferenceCm: float | None = None
     hipCircumferenceCm: float | None = None
+    neckCircumferenceCm: float | None = None
+    upperArmCircumferenceCm: float | None = None
+    thighCircumferenceCm: float | None = None
+    inseamCm: float | None = None
+    armLengthCm: float | None = None
+    torsoLengthCm: float | None = None
+    torsoLegProportion: str | None = None
+    shoulderSlope: str | None = None
+    usualPostureAppearance: str | None = None
     hairTexture: str | None = None
     hairLengthCategory: str | None = None
+    hairCoveragePattern: str | None = None
+    hairGrowthDirection: str | None = None
+    cowlickPresent: bool | None = None
+    hairLengthCm: float | None = None
     hairColor: str | None = None
     hairlineBoundaryShape: str | None = None
+    foreheadHeightCategory: str | None = None
+    jawlineShape: str | None = None
+    chinShape: str | None = None
+    cheekboneProminence: str | None = None
     currentHairstyleId: str | None = None
     beardPresent: bool | None = None
     currentBeardStyleId: str | None = None
+    beardCoveragePattern: str | None = None
+    beardGrowthDirection: str | None = None
+    beardLengthCm: float | None = None
     beardDensity: str | None = None
     beardColor: str | None = None
     beardLengthCategory: str | None = None
@@ -159,7 +183,20 @@ class AttributeEvidenceView(BaseModel):
     measurement_method: Optional[str] = None
 
 
+class LearningControlsView(BaseModel):
+    enabled: bool
+    evidenceCutoffAt: datetime | None = None
+
+
+class LearningControlRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    action: Literal["enable", "disable", "resetEvidence", "resetDismissals"]
+    expectedVersion: int = Field(ge=0, strict=True)
+
+
 class ProfileView(BaseModel):
+    learningControls: LearningControlsView = Field(default_factory=lambda: LearningControlsView(enabled=True))
     displayName: str
     styleProfile: StyleProfile
     preferences: dict[str, Any]
@@ -173,6 +210,7 @@ class ProfileView(BaseModel):
     bodyProportions: dict[str, Any] = Field(default_factory=dict)
     stylePreferenceOptions: dict[str, dict[str, str]] = Field(default_factory=catalog)
     lifestyleOptions: dict[str, dict[str, str]] = Field(default_factory=lifestyle_catalog)
+    budgetCurrencyOptions: dict[str, str] = Field(default_factory=CURRENCIES.copy)
     structuredGoals: list[GoalView] = Field(default_factory=list)
     structuredGoalSubjects: dict[str, tuple[str, ...]] = Field(default_factory=lambda: SUBJECTS)
 
@@ -223,6 +261,26 @@ class LifestylePatch(BaseModel):
     lifestyleNote: str | None = None
 
 
+class PracticalConstraintsPatch(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    minBudget: float | None = Field(None, strict=True, ge=0, le=1_000_000, allow_inf_nan=False)
+    maxBudget: float | None = Field(None, strict=True, ge=0, le=1_000_000, allow_inf_nan=False)
+    budgetCurrency: str | None = None
+    dailyStylingMinutes: int | None = Field(None, strict=True, ge=0, le=1440)
+    weeklyMaintenanceMinutes: int | None = Field(None, strict=True, ge=0, le=10080)
+
+    @field_validator("budgetCurrency")
+    @classmethod
+    def currency_code(cls, value):
+        if value is None:
+            return None
+        code = value.strip().upper()
+        if code not in CURRENCIES:
+            raise ValueError("unsupported budget currency")
+        return code
+
+
 class UpdatePreferencesRequest(BaseModel):
     """Body for `PATCH /v1/users/me` — supports partial updates of
     preferred occasions, style archetype/type, and application settings.
@@ -239,6 +297,7 @@ class UpdatePreferencesRequest(BaseModel):
     structuredGoalEdit: GoalEdit | None = None
     stylePreferences: StylePreferencePatch | None = None
     lifestyle: LifestylePatch | None = None
+    practicalConstraints: PracticalConstraintsPatch | None = None
     appearanceGoals: Optional[str] = Field(default=None, max_length=500, strict=True)
     dislikes: Optional[str] = Field(default=None, max_length=500)
     maintenancePreference: Optional[str] = Field(default=None, max_length=40)

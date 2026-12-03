@@ -336,6 +336,13 @@ def test_4_profile_preferences_come_from_authoritative_user_state(test_setup):
         preferences={
             "preferred_occasions": ["business", "formal"], "max_budget": 0,
             "appearance_goals": "Refine work outfits",
+            "min_budget": 0, "budget_currency": "CAD",
+            "daily_styling_minutes": 0, "weekly_maintenance_minutes": 70,
+            "lifestyle": {
+                "dailyRoutine": "mixed", "workEnvironment": ["remote"],
+                "regularActivities": ["walking"], "comfortRequirements": [],
+                "dressRequirements": ["smart_casual"], "lifestyleNote": "Owner note",
+            },
         },
         settings={},
         flags={},
@@ -351,6 +358,7 @@ def test_4_profile_preferences_come_from_authoritative_user_state(test_setup):
             "profilePreferences": {
                 "maxBudget": 500, "dislikes": "client-only", "appearanceGoals": "Stale goal",
             },
+            "_owner_context": {"daily_styling_minutes": 99, "lifestyle_note": "Client spoof"},
             "face": {
                 "faceShape": "round",
                 "skinTone": "fair",
@@ -380,6 +388,29 @@ def test_4_profile_preferences_come_from_authoritative_user_state(test_setup):
     assert preferences.maxBudget == 0
     assert preferences.appearanceGoals == "Refine work outfits"
     assert preferences.dislikes is None
+    from app.ai.engine import _context_summary
+
+    owner_user = captured[0]["request"].user
+    owner_context = owner_user._owner_context
+    assert owner_context.comfort_requirements == ()
+    assert owner_context.daily_styling_minutes == 0
+    assert owner_context.weekly_maintenance_minutes == 70
+    assert "_owner_context" not in owner_user.model_dump()
+    summary = _context_summary(owner_user)
+    assert '"dailyRoutine": "Mixed"' in summary
+    assert '"workEnvironment": ["Remote"]' in summary
+    assert '"regularActivities": ["Walking"]' in summary
+    assert '"dressRequirements": ["Smart casual"]' in summary
+    assert '"lifestyleNote": "Owner note"' in summary
+    assert '"currency": "CAD"' in summary
+    assert '"maximum": 0' in summary
+    assert "0 minutes per day" in summary and "70 minutes per week" in summary
+    assert "Budget limit" not in summary and "Client spoof" not in summary
+    assert user_state_repo.profile.preferences["lifestyle"]["dailyRoutine"] == "mixed"
+
+    guest = client.post("/v1/assistant/chat", json=body)
+    assert guest.status_code == 200
+    assert captured[-1]["request"].user._owner_context is None
 
     user_state_repo.profile.preferences.clear()
     user_state_repo.profile.preferences["preferred_occasions"] = []
@@ -387,6 +418,8 @@ def test_4_profile_preferences_come_from_authoritative_user_state(test_setup):
     assert cleared.status_code == 200
     assert captured[-1]["request"].user.profilePreferences is None
     assert captured[-1]["kwargs"]["preferred_occasions"] == []
+    assert captured[-1]["request"].user._owner_context.daily_styling_minutes is None
+    assert "Owner note" not in _context_summary(captured[-1]["request"].user)
 
 
 def test_5_user_identity_derived_from_validated_authentication(test_setup):

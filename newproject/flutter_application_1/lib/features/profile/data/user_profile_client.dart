@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import 'package:fansivibe/core/config/app_config.dart';
+import 'package:fansivibe/features/profile/data/preference_suggestion.dart';
 import 'package:fansivibe/features/profile/data/user_profile_models.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
 
@@ -169,6 +170,110 @@ class UserProfileClient {
   }) => _patchProfile({
     'expectedVersion': expectedVersion,
     'stylePreferences': preferences,
+  });
+
+  Future<PreferenceSuggestionBatch?> getPreferenceSuggestions() async {
+    final response = await _suggestionRequest();
+    try {
+      if (response?.statusCode != 200) return null;
+      return PreferenceSuggestionBatch.fromJson(
+        jsonDecode(response!.body) as Map<String, dynamic>,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<({int status, UserProfile? profile})> reviewPreferenceSuggestion({
+    required PreferenceSuggestion suggestion,
+    required PreferenceSuggestionAction action,
+    required int expectedVersion,
+  }) async {
+    final response = await _suggestionRequest(
+      id: suggestion.id,
+      body: {'action': action.name, 'expectedVersion': expectedVersion},
+    );
+    return _decodeReviewedProfile(response);
+  }
+
+  Future<({int status, UserProfile? profile})> updateLearningControls({
+    required LearningControlAction action,
+    required int expectedVersion,
+  }) async {
+    final response = await _suggestionRequest(
+      learningControl: true,
+      body: {'action': action.name, 'expectedVersion': expectedVersion},
+    );
+    final result = _decodeReviewedProfile(response);
+    return result.profile?.learningControls == null && result.status == 200
+        ? (status: 0, profile: null)
+        : result;
+  }
+
+  ({int status, UserProfile? profile}) _decodeReviewedProfile(
+    http.Response? response,
+  ) {
+    if (response?.statusCode != 200) {
+      return (status: response?.statusCode ?? 0, profile: null);
+    }
+    try {
+      final data = jsonDecode(response!.body) as Map<String, dynamic>;
+      if (data['styleProfile'] is! Map<String, dynamic> ||
+          data['preferences'] is! Map<String, dynamic>) {
+        return (status: 0, profile: null);
+      }
+      final profile = UserProfile.fromJson(data);
+      return (status: 200, profile: profile);
+    } catch (_) {
+      return (status: 0, profile: null);
+    }
+  }
+
+  Future<http.Response?> _suggestionRequest({
+    String? id,
+    bool learningControl = false,
+    Map<String, Object>? body,
+  }) async {
+    final account = AuthSession.authVersion.value;
+    final token = AuthSession.token;
+    if (token == null || token.isEmpty) return null;
+    const path = '$baseUrl/v1/users/me/preference-suggestions';
+    final headers = {
+      'Authorization': 'Bearer $token',
+      'Accept': 'application/json',
+      if (body != null) 'Content-Type': 'application/json',
+    };
+    try {
+      final response =
+          await (body == null
+                  ? _client.get(Uri.parse(path), headers: headers)
+                  : _client.post(
+                      Uri.parse(
+                        learningControl
+                            ? '$baseUrl/v1/users/me/learning-controls'
+                            : '$path/${Uri.encodeComponent(id!)}/review',
+                      ),
+                      headers: headers,
+                      body: jsonEncode(body),
+                    ))
+              .timeout(_timeout);
+      if (account != AuthSession.authVersion.value ||
+          token != AuthSession.token) {
+        return null;
+      }
+      AuthSession.noteStatus(response.statusCode);
+      return response;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<({int status, UserProfile? profile})> updatePracticalConstraints({
+    required int expectedVersion,
+    required Map<String, dynamic> constraints,
+  }) => _patchProfile({
+    'expectedVersion': expectedVersion,
+    'practicalConstraints': constraints,
   });
 
   Future<({int status, UserProfile? profile})> updateLifestyle({

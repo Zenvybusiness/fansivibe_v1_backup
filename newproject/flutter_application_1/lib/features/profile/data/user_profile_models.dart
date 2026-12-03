@@ -111,19 +111,48 @@ class UserStyleProfile {
     'chestCircumferenceCm',
     'waistCircumferenceCm',
     'hipCircumferenceCm',
+    'neckCircumferenceCm',
+    'upperArmCircumferenceCm',
+    'thighCircumferenceCm',
+    'inseamCm',
+    'armLengthCm',
+    'torsoLengthCm',
   ];
+  static const lengthFields = ['hairLengthCm', 'beardLengthCm'];
+  static const appearanceMeasurementFields = [
+    ...measurementFields,
+    ...lengthFields,
+  ];
+  static const booleanAppearanceFields = ['beardPresent', 'cowlickPresent'];
 
   static const currentAppearanceFields = [
     'skinUndertone',
+    'skinSurfaceAppearance',
+    'skinVisibleTexture',
+    'skinToneEvenness',
     'bodyShape',
     ...measurementFields,
+    'torsoLegProportion',
+    'shoulderSlope',
+    'usualPostureAppearance',
     'hairTexture',
     'hairLengthCategory',
+    'hairCoveragePattern',
+    'hairGrowthDirection',
+    'cowlickPresent',
+    'hairLengthCm',
     'hairColor',
     'hairlineBoundaryShape',
+    'foreheadHeightCategory',
+    'jawlineShape',
+    'chinShape',
+    'cheekboneProminence',
     'currentHairstyleId',
     'beardPresent',
     'currentBeardStyleId',
+    'beardCoveragePattern',
+    'beardGrowthDirection',
+    'beardLengthCm',
     'beardDensity',
     'beardColor',
     'beardLengthCategory',
@@ -132,10 +161,12 @@ class UserStyleProfile {
   Object? appearanceValue(String key) {
     if (!currentAppearanceFields.contains(key)) return null;
     final value = extra[key];
-    if (measurementFields.contains(key)) {
+    if (appearanceMeasurementFields.contains(key)) {
       return value is num && value.isFinite && value > 0 ? value : null;
     }
-    if (key == 'beardPresent') return value is bool ? value : null;
+    if (booleanAppearanceFields.contains(key)) {
+      return value is bool ? value : null;
+    }
     return value is String && value.isNotEmpty ? value : null;
   }
 
@@ -290,6 +321,31 @@ enum ProfileAttribute {
 
 /// The authoritative User Profile model returned by `GET /v1/users/me`.
 @immutable
+class ProfileLearningControls {
+  const ProfileLearningControls({required this.enabled, this.evidenceCutoffAt});
+
+  static ProfileLearningControls? parse(Object? raw) {
+    if (raw is! Map || raw['enabled'] is! bool) return null;
+    final stamp = raw['evidenceCutoffAt'];
+    final parsed = stamp is String ? DateTime.tryParse(stamp) : null;
+    if (stamp != null && (parsed == null || !parsed.isUtc)) return null;
+    return ProfileLearningControls(
+      enabled: raw['enabled'] as bool,
+      evidenceCutoffAt: parsed,
+    );
+  }
+
+  final bool enabled;
+  final DateTime? evidenceCutoffAt;
+
+  Map<String, Object?> toJson() => {
+    'enabled': enabled,
+    'evidenceCutoffAt': evidenceCutoffAt?.toIso8601String(),
+  };
+}
+
+enum LearningControlAction { enable, disable, resetEvidence, resetDismissals }
+
 class UserProfile {
   final String displayName;
   final UserStyleProfile styleProfile;
@@ -305,9 +361,11 @@ class UserProfile {
   final Map<String, Map<String, String>> currentAppearanceOptions;
   final Map<String, Map<String, String>> stylePreferenceOptions;
   final Map<String, Map<String, String>> lifestyleOptions;
+  final Map<String, String> budgetCurrencyOptions;
   final Map<String, dynamic> bodyProportions;
   final List<StructuredGoal> structuredGoals;
   final Map<String, List<String>> structuredGoalSubjects;
+  final ProfileLearningControls? learningControls;
 
   const UserProfile({
     required this.displayName,
@@ -324,9 +382,11 @@ class UserProfile {
     this.currentAppearanceOptions = const {},
     this.stylePreferenceOptions = const {},
     this.lifestyleOptions = const {},
+    this.budgetCurrencyOptions = const {},
     this.bodyProportions = const {},
     this.structuredGoals = const [],
     this.structuredGoalSubjects = const {},
+    this.learningControls,
   });
 
   factory UserProfile.fromJson(Map<String, dynamic> json) {
@@ -355,6 +415,7 @@ class UserProfile {
       }
     }
     return UserProfile(
+      learningControls: ProfileLearningControls.parse(json['learningControls']),
       displayName:
           json['displayName'] as String? ??
           json['display_name'] as String? ??
@@ -398,6 +459,12 @@ class UserProfile {
                     option.key: option.value as String,
               },
       },
+      budgetCurrencyOptions: {
+        if (json['budgetCurrencyOptions']
+            case final Map<String, dynamic> options)
+          for (final entry in options.entries)
+            if (entry.value is String) entry.key: entry.value as String,
+      },
       lifestyleOptions: {
         if (json['lifestyleOptions'] case final Map<String, dynamic> fields)
           for (final field in fields.entries)
@@ -425,6 +492,8 @@ class UserProfile {
   }
 
   Map<String, dynamic> toJson() => {
+    if (learningControls != null)
+      'learningControls': learningControls!.toJson(),
     'displayName': displayName,
     'styleProfile': styleProfile.toJson(),
     'preferences': preferences,
@@ -436,6 +505,8 @@ class UserProfile {
     if (stylePreferenceOptions.isNotEmpty)
       'stylePreferenceOptions': stylePreferenceOptions,
     if (lifestyleOptions.isNotEmpty) 'lifestyleOptions': lifestyleOptions,
+    if (budgetCurrencyOptions.isNotEmpty)
+      'budgetCurrencyOptions': budgetCurrencyOptions,
     if (bodyProportions.isNotEmpty) 'bodyProportions': bodyProportions,
     if (structuredGoals.isNotEmpty)
       'structuredGoals': structuredGoals.map((goal) => goal.toJson()).toList(),
@@ -481,9 +552,11 @@ class UserProfile {
       currentAppearanceOptions: currentAppearanceOptions,
       stylePreferenceOptions: stylePreferenceOptions,
       lifestyleOptions: lifestyleOptions,
+      budgetCurrencyOptions: budgetCurrencyOptions,
       bodyProportions: bodyProportions,
       structuredGoals: structuredGoals,
       structuredGoalSubjects: structuredGoalSubjects,
+      learningControls: learningControls,
     );
   }
 

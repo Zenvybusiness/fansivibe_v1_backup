@@ -14,14 +14,73 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+const facialFields = <String, String>{
+  'foreheadHeightCategory': 'short',
+  'jawlineShape': 'angular',
+  'chinShape': 'square',
+  'cheekboneProminence': 'moderate',
+};
+
+const facialOptions = <String, Map<String, String>>{
+  'foreheadHeightCategory': {
+    'short': 'Short',
+    'medium': 'Medium',
+    'tall': 'Tall',
+  },
+  'jawlineShape': {
+    'rounded': 'Rounded',
+    'angular': 'Angular',
+    'tapered': 'Tapered',
+    'other': 'Other',
+  },
+  'chinShape': {
+    'rounded': 'Rounded',
+    'pointed': 'Pointed',
+    'square': 'Square',
+    'other': 'Other',
+  },
+  'cheekboneProminence': {'low': 'Low', 'moderate': 'Moderate', 'high': 'High'},
+};
+
+const hairBeardOptions = <String, Map<String, String>>{
+  'hairCoveragePattern': {
+    'even': 'Even',
+    'front_less_dense': 'Front less dense',
+    'crown_less_dense': 'Crown less dense',
+  },
+  'hairGrowthDirection': {
+    'forward': 'Forward',
+    'backward': 'Backward',
+    'mixed': 'Mixed',
+  },
+  'beardCoveragePattern': {
+    'even': 'Even',
+    'patchy': 'Patchy',
+    'chin_less_dense': 'Chin less dense',
+  },
+  'beardGrowthDirection': {
+    'downward': 'Downward',
+    'sideways': 'Sideways',
+    'mixed': 'Mixed',
+  },
+};
+
 const fields = <String, Object>{
   'hairTexture': 'fine',
   'hairLengthCategory': 'short',
+  'hairCoveragePattern': 'front_less_dense',
+  'hairGrowthDirection': 'forward',
+  'cowlickPresent': true,
+  'hairLengthCm': 12.5,
   'hairColor': 'black',
   'hairlineBoundaryShape': 'rounded',
+  ...facialFields,
   'currentHairstyleId': 'side_part',
   'beardPresent': true,
   'currentBeardStyleId': 'classic_stubble',
+  'beardCoveragePattern': 'patchy',
+  'beardGrowthDirection': 'downward',
+  'beardLengthCm': 2.5,
   'beardDensity': 'medium',
   'beardColor': 'brown',
   'beardLengthCategory': 'stubble',
@@ -36,6 +95,8 @@ Map<String, dynamic> profileJson(Map<String, Object> values, int version) => {
     for (final entry in fields.entries)
       if (entry.value is String)
         entry.key: {entry.value as String: entry.value},
+    ...facialOptions,
+    ...hairBeardOptions,
   },
   'attributeEvidence': {
     for (final entry in values.entries)
@@ -273,6 +334,9 @@ void main() {
               'styleProfile': {
                 'beardPresent': false,
                 'currentBeardStyleId': null,
+                'beardCoveragePattern': null,
+                'beardGrowthDirection': null,
+                'beardLengthCm': null,
                 'beardDensity': null,
                 'beardColor': null,
                 'beardLengthCategory': null,
@@ -327,6 +391,141 @@ void main() {
       );
     },
   );
+
+  testWidgets('edits and clears optional facial details', (tester) async {
+    tester.view.physicalSize = const Size(950, 2600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final repository = UserProfileRepositoryImpl(
+      client: UserProfileClient(
+        client: MockClient((request) async {
+          expect(request.method, 'PATCH');
+          expect(jsonDecode(request.body), {
+            'expectedVersion': 7,
+            'styleProfile': {
+              'foreheadHeightCategory': 'tall',
+              'jawlineShape': null,
+            },
+          });
+          final accepted = {...facialFields, 'foreheadHeightCategory': 'tall'}
+            ..remove('jawlineShape');
+          return http.Response(jsonEncode(profileJson(accepted, 8)), 200);
+        }),
+      ),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CurrentAppearanceEditor(
+            profile: UserProfile.fromJson(profileJson(fields, 7)),
+            repository: repository,
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Facial details'), findsOneWidget);
+    await tester.tap(
+      find.byKey(const ValueKey('foreheadHeightCategory:short:0')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tall').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('jawlineShape:angular:0')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Not set').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Current appearance saved.'), findsOneWidget);
+    final saved = repository.cachedProfile!.styleProfile;
+    expect(saved.appearanceValue('foreheadHeightCategory'), 'tall');
+    expect(saved.appearanceValue('jawlineShape'), isNull);
+    expect(saved.appearanceValue('chinShape'), 'square');
+    expect(saved.appearanceValue('cheekboneProminence'), 'moderate');
+  });
+
+  testWidgets('edits hair and beard details and validates lengths', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(950, 4200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    var attempts = 0;
+    final repository = UserProfileRepositoryImpl(
+      client: UserProfileClient(
+        client: MockClient((request) async {
+          attempts++;
+          expect(jsonDecode(request.body), {
+            'expectedVersion': 7,
+            'styleProfile': {
+              'hairCoveragePattern': 'even',
+              'cowlickPresent': false,
+              'hairLengthCm': 20.5,
+              'beardGrowthDirection': null,
+            },
+          });
+          final accepted = {
+            ...fields,
+            'hairCoveragePattern': 'even',
+            'cowlickPresent': false,
+            'hairLengthCm': 20.5,
+          }..remove('beardGrowthDirection');
+          return http.Response(jsonEncode(profileJson(accepted, 8)), 200);
+        }),
+      ),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CurrentAppearanceEditor(
+            profile: UserProfile.fromJson(profileJson(fields, 7)),
+            repository: repository,
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(
+      find.byKey(const ValueKey('hairCoveragePattern:front_less_dense:0')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Even').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('cowlickPresent:true:0')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('No').last);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey('beardGrowthDirection:downward:0')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Not set').last);
+    await tester.pumpAndSettle();
+
+    final length = find.byKey(const ValueKey('hairLengthCm'));
+    await tester.ensureVisible(length);
+    await tester.enterText(length, '301');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Enter a positive number up to 300 cm, or leave blank.'),
+      findsOneWidget,
+    );
+    expect(attempts, 0);
+
+    await tester.enterText(length, '20.5');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(attempts, 1);
+    expect(find.text('Current appearance saved.'), findsOneWidget);
+    final saved = repository.cachedProfile!.styleProfile;
+    expect(saved.appearanceValue('hairCoveragePattern'), 'even');
+    expect(saved.appearanceValue('cowlickPresent'), false);
+    expect(saved.appearanceValue('hairLengthCm'), 20.5);
+    expect(saved.appearanceValue('beardGrowthDirection'), isNull);
+  });
 
   test(
     'discards a current-appearance response after an account change',

@@ -30,6 +30,7 @@ from typing import Optional
 from uuid import UUID
 
 from app.api.errors import ApiError, database_failure, not_found, validation
+from app.domain.learning_controls import LearningControls, owner_learning_controls
 from app.domain.ports.repositories import (
     EventOutfitComponent,
     EventOutfitRecommendation,
@@ -119,15 +120,19 @@ def _append_preferred_occasion(
     committed event standing (F-8 duplicate avoidance).
     """
     try:
-        profile = user_state.get_profile(user_id=user_id)
+        locked = getattr(user_state, "get_profile_for_update", None)
+        profile = locked(user_id=user_id) if callable(locked) else user_state.get_profile(user_id=user_id)
+        if profile is not None and not LearningControls.from_preferences(profile.preferences).allows_undated:
+            return
         raw = profile.preferences.get("preferred_occasions") if profile is not None else None
         current = [item for item in raw if isinstance(item, str)] if isinstance(raw, list) else []
         if code in current:
             return
-        user_state.update_preferences(
-            user_id=user_id,
-            preferences={"preferred_occasions": [*current, code]},
-        )
+        patch = {"preferred_occasions": [*current, code]}
+        if callable(locked) and profile is not None:
+            user_state.update_profile(user_id=user_id, preferences=patch, expected_version=profile.version)
+        else:
+            user_state.update_preferences(user_id=user_id, preferences=patch)
     except Exception:
         return
 
@@ -381,6 +386,7 @@ class GenerateEventOutfit:
             return None
 
         occasions = [code]
+        learning = owner_learning_controls(self._user_state, user_id)
         occasions.extend(
             item
             for item in self._preferred_occasions(user_id=user_id)
@@ -392,7 +398,7 @@ class GenerateEventOutfit:
                 category=record.category,
                 color=record.color,
                 material=record.material,
-                is_favorite=record.is_favorite,
+                is_favorite=learning.allows_undated and record.is_favorite,
             )
             for record in wardrobe
         ]
@@ -472,7 +478,7 @@ class GenerateEventOutfit:
         ]
         for component in components:
             record = by_record.get(component.id)
-            if record is not None and record.is_favorite:
+            if getattr(winner, "favorite", 0) and record is not None and record.is_favorite:
                 reasons.append(f"Includes your favorite {record.name}")
         return EventOutfitRecommendation(
             title=f"{label} Outfit",

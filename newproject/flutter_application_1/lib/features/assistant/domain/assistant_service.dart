@@ -7,8 +7,10 @@ import 'package:fansivibe/features/assistant/data/assistant_client.dart';
 import 'package:fansivibe/features/assistant/data/models.dart';
 import 'package:fansivibe/features/assistant/data/offline_assistant.dart';
 import 'package:fansivibe/features/learning/data/models.dart';
+import 'package:fansivibe/features/learning/domain/learning_service.dart';
 import 'package:fansivibe/features/learning/learning_repository.dart';
 import 'package:fansivibe/shared/utils/local_storage.dart';
+import 'package:fansivibe/shared/auth/auth_session.dart';
 
 /// Conversation state + orchestration for the assistant.
 ///
@@ -22,7 +24,9 @@ class AssistantService extends ChangeNotifier {
     LearningRepository? learning,
   }) : _client = client ?? AssistantClient(),
        _offline = offline ?? OfflineAssistant(),
-       _learning = learning;
+       _learning = learning {
+    AuthSession.authVersion.addListener(_resetAccountContext);
+  }
 
   LearningRepository? _learning;
 
@@ -36,6 +40,7 @@ class AssistantService extends ChangeNotifier {
   bool get isSending => _isSending;
 
   bool _disposed = false;
+  int _generation = 0;
 
   /// Retry chip value for a failed image analysis (see [sendWithImage]).
   /// Intercepted in [selectClarification] — never sent to the backend.
@@ -61,7 +66,7 @@ class AssistantService extends ChangeNotifier {
     _learning = learning;
   }
 
-  AssistantUserContext _buildContext() {
+  AssistantUserContext _buildContext({bool forServer = false}) {
     final learning = _learning;
     final stored = LocalStorage.userProfile;
     final storedHairType = stored['hairType'] as String?;
@@ -76,18 +81,33 @@ class AssistantService extends ChangeNotifier {
     final preferences = stored['profilePreferences'] is Map
         ? Map<String, dynamic>.from(stored['profilePreferences'] as Map)
         : <String, dynamic>{};
+    final ownerServer = forServer && AuthSession.isAuthenticated;
+    final allowLocalBehavior =
+        !AuthSession.isAuthenticated ||
+        LearningService.instance.allowsLocalBehavior;
     return AssistantUserContext(
-      wardrobe: learning?.wardrobe ?? const [],
+      wardrobe: allowLocalBehavior
+          ? learning?.wardrobe ?? const []
+          : [
+              for (final item in learning?.wardrobe ?? const <WardrobeEntry>[])
+                item.copyWith(isFavorite: false),
+            ],
       face: face,
-      savedLooks: learning?.savedLooks ?? const [],
-      preferredOccasions: learning?.preferredOccasions ?? const [],
-      profilePreferences: preferences,
+      savedLooks: allowLocalBehavior
+          ? learning?.savedLooks ?? const []
+          : const [],
+      preferredOccasions: ownerServer
+          ? const []
+          : learning?.preferredOccasions ?? const [],
+      profilePreferences: ownerServer ? const {} : preferences,
     );
   }
 
   Future<void> send(String text) async {
     final trimmed = text.trim();
     if (trimmed.isEmpty || _isSending) return;
+    final sentWithSession = AuthSession.isAuthenticated;
+    final generation = ++_generation;
 
     _learning?.recordSignal('assistant_message', trimmed);
 
@@ -100,13 +120,31 @@ class AssistantService extends ChangeNotifier {
 
     final reply = await _client.chat(
       history: _messages.where((m) => !m.pending).toList(),
-      context: _buildContext(),
+      context: _buildContext(forServer: true),
     );
 
     if (_disposed) return;
+    final expired =
+        sentWithSession &&
+        reply == null &&
+        generation + 1 == _generation &&
+        AuthSession.sessionExpired &&
+        _messages.isEmpty;
+    if (generation != _generation && !expired) return;
 
     final isOffline = reply == null;
-    final result = reply ?? _offline.replyFor(trimmed, _buildContext());
+    final result =
+        reply ??
+        _offline.replyFor(
+          trimmed,
+          expired ? const AssistantUserContext() : _buildContext(),
+        );
+    if (expired) {
+      _messages.add(AssistantMessage(role: 'user', text: trimmed));
+      _messages.add(
+        const AssistantMessage(role: 'assistant', text: '', pending: true),
+      );
+    }
 
     final index = _messages.length - 1;
     _messages[index] = AssistantMessage(
@@ -149,6 +187,7 @@ class AssistantService extends ChangeNotifier {
   }) async {
     final trimmed = text.trim();
     if (imageBytes.isEmpty || _isSending) return;
+    final generation = ++_generation;
 
     _lastImageBytes = imageBytes;
     _lastImageText = text;
@@ -179,7 +218,7 @@ class AssistantService extends ChangeNotifier {
       context: _buildImageContext(),
     );
 
-    if (_disposed) return;
+    if (_disposed || generation != _generation) return;
 
     final index = _messages.length - 1;
     if (reply == null) {
@@ -220,6 +259,7 @@ class AssistantService extends ChangeNotifier {
   Future<void> retryLastImage() async {
     final bytes = _lastImageBytes;
     if (_isSending || bytes == null || !_imageFailed) return;
+    final generation = ++_generation;
     if (_messages.isNotEmpty &&
         !_messages.last.pending &&
         _messages.last.role == 'assistant' &&
@@ -240,7 +280,7 @@ class AssistantService extends ChangeNotifier {
       context: _buildImageContext(),
     );
 
-    if (_disposed) return;
+    if (_disposed || generation != _generation) return;
 
     final index = _messages.length - 1;
     if (reply == null) {
@@ -361,6 +401,8 @@ class AssistantService extends ChangeNotifier {
     required String localLabel,
   }) {
     final learning = _learning;
+    final account = AuthSession.authVersion.value;
+    final token = AuthSession.token;
     unawaited(
       _client
           .submitCardFeedback(
@@ -368,14 +410,29 @@ class AssistantService extends ChangeNotifier {
             interactionType: interactionType,
           )
           .then((confirmed) {
-            if (!confirmed) learning?.recordSignal(localType, localLabel);
+            if (!confirmed &&
+                !_disposed &&
+                account == AuthSession.authVersion.value &&
+                token == AuthSession.token) {
+              learning?.recordSignal(localType, localLabel);
+            }
           }),
     );
   }
 
   void clear() {
     if (_disposed) return;
+    _resetAccountContext();
+  }
+
+  void _resetAccountContext() {
+    _generation++;
     _messages.clear();
+    _lastImageBytes = null;
+    _lastImageText = '';
+    _lastImageName = 'outfit.jpg';
+    _imageFailed = false;
+    _isSending = false;
     _safeNotify();
   }
 
@@ -386,6 +443,7 @@ class AssistantService extends ChangeNotifier {
 
   @override
   void dispose() {
+    AuthSession.authVersion.removeListener(_resetAccountContext);
     _disposed = true;
     _client.dispose();
     super.dispose();

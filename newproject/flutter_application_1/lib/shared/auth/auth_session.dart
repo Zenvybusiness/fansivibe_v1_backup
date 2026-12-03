@@ -46,6 +46,8 @@ class AuthSession {
   /// True when a session token is persisted.
   static bool get isAuthenticated => token != null && token!.isNotEmpty;
 
+  static bool get sessionExpired => _expiryNotified && !isAuthenticated;
+
   /// Session-first token resolution for authenticated clients.
   ///
   /// Returns the session token when signed in, else [fallback] (the
@@ -71,6 +73,8 @@ class AuthSession {
     if (previousToken != accessToken) {
       if (previousToken != null && previousToken.isNotEmpty) {
         _clearPreferenceMirrors();
+      } else {
+        LearningService.instance.clearGuestBehavioralMirrors();
       }
       WardrobeCacheManager.instance.clear();
       LocalStorage.activeTryOnJob = null;

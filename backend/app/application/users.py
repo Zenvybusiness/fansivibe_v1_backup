@@ -20,11 +20,16 @@ from app.domain.attribute_history import (
     history_evidence_from_facial,
 )
 from app.domain.facial_profile import FacialAttributeEvidence
-from app.domain.current_hair_beard import CHOICES, DB_TO_WIRE, FIELDS
+from app.domain.current_hair_beard import (
+    BOOLEAN_FIELDS, CHOICES, DB_TO_WIRE, FIELDS, LENGTH_LIMITS, manual_length,
+)
 from app.domain import skin_body_profile as skin_body
 from app.domain.structured_goals import apply_goal_edit
 from app.domain.style_preferences import STORAGE_KEY, merge_preferences
+from app.domain.learning_controls import REMOVALS_KEY
+from app.domain.preference_suggestions import removed_preferences
 from app.domain.lifestyle import STORAGE_KEY as LIFESTYLE_KEY, merge_lifestyle
+from app.domain.practical_constraints import BUDGET_KEYS, validate_budget
 from app.domain.ports.repositories import (
     UserProfileRecord,
     UserStateRepository,
@@ -71,6 +76,10 @@ PREFERENCE_KEYS = {
     "dislikes": "dislikes",
     "maintenancePreference": "maintenance_preference",
     "maxBudget": "max_budget",
+    "minBudget": "min_budget",
+    "budgetCurrency": "budget_currency",
+    "dailyStylingMinutes": "daily_styling_minutes",
+    "weeklyMaintenanceMinutes": "weekly_maintenance_minutes",
 }
 PREFERENCE_ALIASES = {snake: snake for snake in PREFERENCE_KEYS.values()}
 
@@ -332,6 +341,7 @@ class UpdatePreferences:
         structured_goal_edit: dict | None = None,
         style_preferences: dict | None = None,
         lifestyle: dict | None = None,
+        practical_constraints: dict | None = None,
     ) -> UserProfileRecord:
         errors: list[dict[str, str]] = []
         style_patch: dict[str, Any] = {}
@@ -402,16 +412,22 @@ class UpdatePreferences:
                     if canonical in FIELDS:
                         field = FIELDS[canonical]
                         choices = CHOICES.get(canonical, self._current_style_choices.get(canonical, {}))
-                        valid = value is None or (
-                            type(value) is bool if canonical == "beardPresent"
-                            else isinstance(value, str) and value in choices
-                        )
+                        normalized = value
+                        if canonical in LENGTH_LIMITS:
+                            normalized = manual_length(canonical, value) if value is not None else None
+                            valid = value is None or normalized is not None
+                        elif canonical in BOOLEAN_FIELDS:
+                            valid = value is None or type(value) is bool
+                        else:
+                            valid = value is None or (
+                                isinstance(value, str) and value in choices
+                            )
                         if not valid or (
-                            field in current_appearance and current_appearance[field] != value
+                            field in current_appearance and current_appearance[field] != normalized
                         ):
                             errors.append({"field": f"styleProfile.{canonical}", "error": "invalid or conflicting value"})
                         else:
-                            current_appearance[field] = value
+                            current_appearance[field] = normalized
                         continue
                     if wire == "sourceRunId" or wire == "source_run_id":
                         continue
@@ -551,6 +567,14 @@ class UpdatePreferences:
             errors.append({"field": "expectedVersion", "error": "required for style preferences"})
         if lifestyle is not None and expected_version is None:
             errors.append({"field": "expectedVersion", "error": "required for lifestyle"})
+        if practical_constraints is not None:
+            if expected_version is None:
+                errors.append({"field": "expectedVersion", "error": "required for practical constraints"})
+            if max_budget is not UNSET:
+                errors.append({"field": "maxBudget", "error": "submit maximum budget through one write path"})
+            preferences_patch.update({
+                PREFERENCE_KEYS[key]: value for key, value in practical_constraints.items()
+            })
         if errors:
             raise validation(errors)
         if (
@@ -558,6 +582,7 @@ class UpdatePreferences:
             or structured_goal_edit is not None
             or style_preferences is not None
             or lifestyle is not None
+            or practical_constraints is not None
         ):
             record = self._user_state.get_profile(user_id=user_id)
             if record is None:
@@ -568,6 +593,9 @@ class UpdatePreferences:
                 preferences_patch[STORAGE_KEY] = merge_preferences(
                     record.preferences.get(STORAGE_KEY), style_preferences,
                 )
+                removed = removed_preferences(record.preferences, preferences_patch[STORAGE_KEY])
+                if removed:
+                    preferences_patch[REMOVALS_KEY] = removed
             if lifestyle is not None:
                 current_lifestyle = record.preferences.get(LIFESTYLE_KEY)
                 merged_lifestyle = merge_lifestyle(current_lifestyle, lifestyle)
@@ -605,6 +633,13 @@ class UpdatePreferences:
             preferences_patch[field] = None
         if clear_settings:
             settings_patch = {"__clear__": True}
+        if BUDGET_KEYS & preferences_patch.keys():
+            current = self._user_state.get_profile(user_id=user_id)
+            if current is None:
+                raise not_found()
+            if expected_version is not None and current.version != expected_version:
+                raise conflict("stale_profile")
+            validate_budget(current.preferences, preferences_patch)
 
         atomic_update = getattr(self._user_state, "update_profile", None)
         if callable(atomic_update):
@@ -626,6 +661,7 @@ class UpdatePreferences:
                 structured_goal_edit is not None
                 or style_preferences is not None
                 or lifestyle is not None
+                or practical_constraints is not None
             ):
                 raise RuntimeError("Structured writes require a versioned profile repository")
             self._legacy_write(

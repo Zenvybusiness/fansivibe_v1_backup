@@ -44,6 +44,7 @@ from typing import Any, Optional
 from uuid import UUID
 
 from app.api.errors import ApiError, ai_failure, internal_error
+from app.domain.learning_controls import LearningControls
 from app.domain.ports.external import WeatherError, WeatherProvider
 from app.domain.ports.storage import (
     ObjectStoragePort,
@@ -423,8 +424,10 @@ async def _derive_today_look(
 
     try:
         profile = user_state.get_profile(user_id=user_id)
+        learning = LearningControls.from_preferences(profile.preferences or {}) if profile else LearningControls()
     except Exception:
         profile = None
+        learning = LearningControls(enabled=False)
 
     style_dna = _style_dna(profile=profile)
     effective_vibe = (
@@ -480,7 +483,7 @@ async def _derive_today_look(
             material=record.material,
             fit=getattr(record, "fit", None),
             fit_confidence=getattr(record, "fit_confidence", None),
-            is_favorite=record.is_favorite,
+            is_favorite=learning.allows_undated and record.is_favorite,
         )
         for record in wardrobe
     ]
@@ -671,7 +674,7 @@ def _to_recommendation(
     )
     for component in components:
         record = by_record.get(component.id)
-        if record is not None and record.is_favorite:
+        if getattr(winner, "favorite", 0) and record is not None and record.is_favorite:
             reasons.append(f"Includes your favorite {record.name}")
 
     score = _clamp_score(winner.score)

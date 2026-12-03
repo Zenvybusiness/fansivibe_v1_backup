@@ -28,12 +28,30 @@ const _measurements = {
   'waistCircumferenceCm': 75,
   'hipCircumferenceCm': 95,
 };
+const _g3Measurements = {
+  'neckCircumferenceCm': 38.5,
+  'upperArmCircumferenceCm': 32.0,
+  'thighCircumferenceCm': 60.0,
+  'inseamCm': 80.0,
+  'armLengthCm': 62.5,
+  'torsoLengthCm': 45.0,
+};
+const _g3Fields = {
+  'skinSurfaceAppearance': 'matte',
+  'skinVisibleTexture': 'mostly_smooth',
+  'skinToneEvenness': 'varied',
+  ..._g3Measurements,
+  'torsoLegProportion': 'relatively_longer_legs',
+  'shoulderSlope': 'relatively_level',
+  'usualPostureAppearance': 'mostly_upright',
+};
 
 Map<String, dynamic> _profile({bool accepted = false}) => {
   'displayName': 'Owner',
   'version': accepted ? 8 : 7,
   'styleProfile': {
     ..._measurements,
+    ..._g3Fields,
     'skinUndertone': 'neutral',
     'bodyShape': 'rectangle',
     if (accepted) 'heightCm': null,
@@ -61,7 +79,16 @@ Map<String, dynamic> _profile({bool accepted = false}) => {
   },
   'currentAppearanceOptions': {
     'skinUndertone': {'neutral': 'Neutral'},
+    'skinSurfaceAppearance': {'matte': 'Matte', 'shiny': 'Shiny'},
+    'skinVisibleTexture': {'mostly_smooth': 'Mostly smooth'},
+    'skinToneEvenness': {'mostly_even': 'Mostly even', 'varied': 'Varied'},
     'bodyShape': {'rectangle': 'Rectangle'},
+    'torsoLegProportion': {
+      'relatively_longer_legs': 'Relatively longer legs',
+      'balanced': 'Balanced',
+    },
+    'shoulderSlope': {'relatively_level': 'Relatively level'},
+    'usualPostureAppearance': {'mostly_upright': 'Mostly upright'},
     'garmentCategories': {'tops': 'Tops'},
     'fitOptions': {'relaxed': 'Relaxed', 'regular': 'Regular'},
     'sizeSystems': {'alpha': 'Alpha'},
@@ -130,7 +157,7 @@ void main() {
   testWidgets(
     'validates units, keeps failed draft, and displays accepted clears and fit',
     (tester) async {
-      tester.view.physicalSize = const Size(950, 1500);
+      tester.view.physicalSize = const Size(950, 3000);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -178,7 +205,9 @@ void main() {
       );
       expect(calls, 0);
       await tester.enterText(height, '');
+      await tester.ensureVisible(find.byTooltip('Clear size'));
       await tester.tap(find.byTooltip('Clear size'));
+      await tester.ensureVisible(find.text('Relaxed'));
       await tester.tap(find.text('Relaxed'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Regular').last);
@@ -199,6 +228,98 @@ void main() {
       });
     },
   );
+
+  testWidgets('edits G3 skin and body details and validates measurements', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(950, 3600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    var calls = 0;
+    final accepted = _profile(accepted: true);
+    final acceptedStyle = accepted['styleProfile'] as Map<String, Object?>;
+    acceptedStyle['skinSurfaceAppearance'] = 'shiny';
+    acceptedStyle['neckCircumferenceCm'] = 40.0;
+    acceptedStyle['inseamCm'] = 82.0;
+    acceptedStyle['torsoLegProportion'] = 'balanced';
+    acceptedStyle.remove('skinToneEvenness');
+    final repository = UserProfileRepositoryImpl(
+      client: UserProfileClient(
+        client: MockClient((request) async {
+          calls++;
+          expect(jsonDecode(request.body), {
+            'expectedVersion': 7,
+            'styleProfile': {
+              'skinSurfaceAppearance': 'shiny',
+              'skinToneEvenness': null,
+              'neckCircumferenceCm': 40.0,
+              'inseamCm': 82.0,
+              'torsoLegProportion': 'balanced',
+            },
+          });
+          return http.Response(jsonEncode(accepted), 200);
+        }),
+      ),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SkinBodyEditor(
+            profile: UserProfile.fromJson(_profile()),
+            repository: repository,
+          ),
+        ),
+      ),
+    );
+
+    Future<void> tapLabel(String label) async {
+      final finder = find.text(label);
+      await tester.scrollUntilVisible(
+        finder,
+        400,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(finder, warnIfMissed: false);
+      await tester.pumpAndSettle();
+    }
+
+    await tapLabel('Skin surface appearance');
+    await tester.tap(find.text('Shiny').last, warnIfMissed: false);
+    await tester.pumpAndSettle();
+    await tapLabel('Skin tone evenness');
+    await tester.tap(find.text('Not set').last, warnIfMissed: false);
+    await tester.pumpAndSettle();
+    await tapLabel('Torso and leg proportion');
+    await tester.tap(find.text('Balanced').last, warnIfMissed: false);
+    await tester.pumpAndSettle();
+
+    final neck = find.byKey(const ValueKey('neckCircumferenceCm'));
+    final inseam = find.byKey(const ValueKey('inseamCm'));
+    await tester.ensureVisible(neck);
+    await tester.enterText(neck, '40');
+    await tester.ensureVisible(inseam);
+    await tester.enterText(inseam, '0');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Enter a positive number in cm'),
+      findsOneWidget,
+    );
+    expect(calls, 0);
+    await tester.enterText(inseam, '82');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(calls, 1);
+    expect(find.text('Skin and body details saved.'), findsOneWidget);
+    final saved = repository.cachedProfile!.styleProfile;
+    expect(saved.appearanceValue('skinSurfaceAppearance'), 'shiny');
+    expect(saved.appearanceValue('skinToneEvenness'), isNull);
+    expect(saved.appearanceValue('neckCircumferenceCm'), 40.0);
+    expect(saved.appearanceValue('inseamCm'), 82.0);
+    expect(saved.appearanceValue('torsoLegProportion'), 'balanced');
+  });
 
   testWidgets('a saved body estimate returns to the editor as accepted values', (
     tester,

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import 'package:fansivibe/features/learning/data/models.dart';
 import 'package:fansivibe/features/learning/domain/learning_service.dart';
+import 'package:fansivibe/features/profile/data/preference_suggestion.dart';
 import 'package:fansivibe/features/profile/data/user_profile_client.dart';
 import 'package:fansivibe/features/profile/data/user_profile_models.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
@@ -76,6 +77,23 @@ abstract interface class StylePreferenceRepository {
   });
 }
 
+abstract interface class PreferenceSuggestionRepository {
+  Future<PreferenceSuggestionBatch?> fetchPreferenceSuggestions();
+  Future<({int status, UserProfile? profile})> reviewPreferenceSuggestion({
+    required PreferenceSuggestion suggestion,
+    required PreferenceSuggestionAction action,
+    required int expectedVersion,
+  });
+}
+
+abstract interface class LearningControlRepository {
+  Future<UserProfile?> fetchLearningControls();
+  Future<({int status, UserProfile? profile})> updateLearningControls({
+    required LearningControlAction action,
+    required int expectedVersion,
+  });
+}
+
 /// Versioned goal operations with an authoritative profile read.
 abstract interface class StructuredGoalRepository {
   Future<UserProfile?> fetchStructuredGoalProfile();
@@ -99,6 +117,8 @@ class UserProfileRepositoryImpl
         UserProfileRepository,
         StructuredGoalRepository,
         StylePreferenceRepository,
+        PreferenceSuggestionRepository,
+        LearningControlRepository,
         LifestyleRepository {
   UserProfileRepositoryImpl({UserProfileClient? client})
     : _client = client ?? UserProfileClient();
@@ -127,6 +147,17 @@ class UserProfileRepositoryImpl
     _sessionProfile = profile;
     _profileAuthVersion = AuthSession.authVersion.value;
     _profileToken = AuthSession.token;
+    final learning = profile?.learningControls;
+    if (AuthSession.isAuthenticated &&
+        !isGuestUser &&
+        learning != null &&
+        profile!.hasServerVersion &&
+        !profile.isLocalFallback) {
+      LearningService.instance.syncBehavioralMirrors(
+        allowLocalSignals:
+            learning.enabled && learning.evidenceCutoffAt == null,
+      );
+    }
   }
 
   final Map<String, dynamic> _sessionEdits = {};
@@ -263,8 +294,13 @@ class UserProfileRepositoryImpl
       _fetchProfile(forceRefresh: forceRefresh);
 
   @override
-  Future<UserProfile?> fetchStructuredGoalProfile() =>
-      _fetchProfile(forceRefresh: true, authoritativeOnly: true);
+  Future<UserProfile?> fetchStructuredGoalProfile() async {
+    final profile = await _fetchProfile(
+      forceRefresh: true,
+      authoritativeOnly: true,
+    );
+    return profile?.structuredGoalSubjects.isNotEmpty == true ? profile : null;
+  }
 
   Future<UserProfile?> _fetchProfile({
     required bool forceRefresh,
@@ -306,9 +342,7 @@ class UserProfileRepositoryImpl
       }
 
       if (remoteProfile != null) {
-        if (authoritativeOnly &&
-            (!remoteProfile.hasServerVersion ||
-                remoteProfile.structuredGoalSubjects.isEmpty)) {
+        if (authoritativeOnly && !remoteProfile.hasServerVersion) {
           return null;
         }
         // Version protection: do not let an older profile version overwrite a newer one.
@@ -410,6 +444,109 @@ class UserProfileRepositoryImpl
     return (
       status: response.status,
       profile: _acceptUpdate(updated, authVersion),
+    );
+  }
+
+  @override
+  Future<PreferenceSuggestionBatch?> fetchPreferenceSuggestions() async {
+    if (!AuthSession.isAuthenticated || isGuestUser) return null;
+    final account = AuthSession.authVersion.value;
+    final batch = await _client.getPreferenceSuggestions();
+    return account == AuthSession.authVersion.value ? batch : null;
+  }
+
+  @override
+  Future<({int status, UserProfile? profile})> reviewPreferenceSuggestion({
+    required PreferenceSuggestion suggestion,
+    required PreferenceSuggestionAction action,
+    required int expectedVersion,
+  }) async {
+    if (!AuthSession.isAuthenticated || isGuestUser) {
+      return (status: 0, profile: null);
+    }
+    final account = AuthSession.authVersion.value;
+    final result = await _client.reviewPreferenceSuggestion(
+      suggestion: suggestion,
+      action: action,
+      expectedVersion: expectedVersion,
+    );
+    if (account != AuthSession.authVersion.value) {
+      return (status: 0, profile: null);
+    }
+    final profile = result.profile;
+    if (profile == null) return result;
+    final groups = profile.preferences['stylePreferences'];
+    final values = groups is Map ? groups[suggestion.group] : null;
+    if (!profile.hasServerVersion ||
+        profile.version < expectedVersion ||
+        profile.version < (_cachedProfile?.version ?? 0) ||
+        (action == PreferenceSuggestionAction.accept &&
+            (values is! List || !values.contains(suggestion.value)))) {
+      return (status: 409, profile: null);
+    }
+    return (status: 200, profile: _acceptUpdate(profile, account));
+  }
+
+  @override
+  Future<UserProfile?> fetchLearningControls() =>
+      _fetchProfile(forceRefresh: true, authoritativeOnly: true);
+
+  @override
+  Future<({int status, UserProfile? profile})> updateLearningControls({
+    required LearningControlAction action,
+    required int expectedVersion,
+  }) async {
+    if (!AuthSession.isAuthenticated || isGuestUser) {
+      return (status: 0, profile: null);
+    }
+    final account = AuthSession.authVersion.value;
+    final token = AuthSession.token;
+    final result = await _client.updateLearningControls(
+      action: action,
+      expectedVersion: expectedVersion,
+    );
+    if (account != AuthSession.authVersion.value ||
+        token != AuthSession.token) {
+      return (status: 0, profile: null);
+    }
+    final profile = result.profile;
+    if (profile == null) return result;
+    if (!profile.hasServerVersion ||
+        profile.version < expectedVersion ||
+        profile.version < (_cachedProfile?.version ?? 0)) {
+      return (status: 409, profile: null);
+    }
+    return (status: 200, profile: _acceptUpdate(profile, account));
+  }
+
+  Future<UserProfile?> fetchPracticalConstraints() =>
+      _fetchProfile(forceRefresh: true, authoritativeOnly: true);
+
+  Future<({int status, UserProfile? profile})> updatePracticalConstraints({
+    required int expectedVersion,
+    required Map<String, dynamic> constraints,
+  }) async {
+    if (!AuthSession.isAuthenticated || isGuestUser || constraints.isEmpty) {
+      return (status: 0, profile: null);
+    }
+    final authVersion = AuthSession.authVersion.value;
+    final result = await _client.updatePracticalConstraints(
+      expectedVersion: expectedVersion,
+      constraints: constraints,
+    );
+    final accepted = result.profile;
+    if (accepted == null || authVersion != AuthSession.authVersion.value) {
+      return (status: result.status, profile: null);
+    }
+    if (!accepted.hasServerVersion ||
+        accepted.budgetCurrencyOptions.isEmpty ||
+        accepted.version < expectedVersion ||
+        accepted.version < (_cachedProfile?.version ?? 0)) {
+      return (status: 409, profile: null);
+    }
+    return (
+      status: result.status,
+      profile: _acceptUpdate(accepted, authVersion),
     );
   }
 

@@ -1234,6 +1234,7 @@ def build_feedback_context(
     feedback=None,
     saved_looks=None,
     wears=None,
+    learning=None,
 ) -> FeedbackContext:
     """Build deterministic FeedbackContext for candidate scoring (Phase 2 Step 1).
 
@@ -1245,12 +1246,21 @@ def build_feedback_context(
     liked_outfits: list[frozenset[str]] = []
     disliked_outfits: list[frozenset[str]] = []
     worn_combinations: list[frozenset[str]] = []
+    if learning is not None and not learning.enabled:
+        return FeedbackContext()
 
     if feedback is not None and saved_looks is not None:
         try:
-            events = feedback.list_for_user(user_id=user_id, limit=100)
+            recent = getattr(feedback, "list_for_learning", None)
+            events = (
+                recent(user_id=user_id, after=learning.cutoff, limit=100)
+                if learning is not None and learning.cutoff and callable(recent)
+                else feedback.list_for_user(user_id=user_id, limit=100)
+            )
             sorted_events = sorted(
-                [e for e in (events or []) if getattr(e, "target_saved_look_id", None) is not None],
+                [e for e in (events or [])
+                 if getattr(e, "target_saved_look_id", None) is not None
+                 and (learning is None or learning.allows(getattr(e, "occurred_at", None)))],
                 key=lambda e: (e.occurred_at, str(e.id)),
             )
             latest_by_look: dict[UUID, str] = {}
@@ -1281,6 +1291,10 @@ def build_feedback_context(
             wear_events, _ = wears.list_for_user(user_id=user_id, page=1, page_size=100)
             groups: dict[UUID, set[str]] = {}
             for we in (wear_events or []):
+                if learning is not None and not learning.allows(
+                    getattr(we, "worn_at", None), getattr(we, "created_at", None)
+                ):
+                    continue
                 groups.setdefault(we.wear_group_id, set()).add(str(we.wardrobe_item_id))
             for group_items in sorted(groups.values(), key=lambda s: sorted(s)):
                 if len(group_items) >= 2:

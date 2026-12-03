@@ -12,21 +12,46 @@ from app.domain.ports.repositories import AnalysisRunRecord, UserProfileRecord
 from app.infrastructure.db.repositories import UserStateRepositorySQL
 from app.infrastructure.db.session import get_db
 from app.main import app
+from app.domain.current_hair_beard import manual_length
 
 
+FACIAL_DETAIL_FIELDS = {
+    "foreheadHeightCategory": "short",
+    "jawlineShape": "angular",
+    "chinShape": "square",
+    "cheekboneProminence": "moderate",
+}
+G2_HAIR_FIELDS = {
+    "hairCoveragePattern": "front_less_dense",
+    "hairGrowthDirection": "forward",
+    "cowlickPresent": True,
+    "hairLengthCm": 12.5,
+}
+G2_BEARD_FIELDS = {
+    "beardCoveragePattern": "patchy",
+    "beardGrowthDirection": "downward",
+    "beardLengthCm": 2.5,
+}
+G2_FIELDS = {**G2_HAIR_FIELDS, **G2_BEARD_FIELDS}
 ALL_FIELDS = {
     "hairTexture": "fine",
     "hairLengthCategory": "very_short",
+    **G2_HAIR_FIELDS,
     "hairColor": "dark_brown",
     "hairlineBoundaryShape": "m_shaped",
+    **FACIAL_DETAIL_FIELDS,
     "currentHairstyleId": "side_part",
     "beardPresent": True,
     "currentBeardStyleId": "classic_stubble",
+    **G2_BEARD_FIELDS,
     "beardDensity": "sparse",
     "beardColor": "gray",
     "beardLengthCategory": "stubble",
 }
-BEARD_FIELDS = ("currentBeardStyleId", "beardDensity", "beardColor", "beardLengthCategory")
+BEARD_FIELDS = (
+    "currentBeardStyleId", "beardCoveragePattern", "beardGrowthDirection",
+    "beardLengthCm", "beardDensity", "beardColor", "beardLengthCategory",
+)
 
 
 @pytest.fixture
@@ -53,6 +78,9 @@ def profile_client(monkeypatch):
         def _lock_style_profile(self, user_id):
             profile = owners.get(user_id)
             return (profile.version, profile.style_profile) if profile else None
+
+        def _read_budget_preferences(self, user_id):
+            return owners[user_id].preferences
 
         def _update_profile_json(self, *, user_id, style_profile, preferences, settings, commit=True, record_history=True):
             previous = owners[user_id]
@@ -131,6 +159,114 @@ def test_current_attributes_round_trip_and_clear_atomically(profile_client):
     assert other_profile["version"] == 1
     assert other_profile["styleProfile"]["hairTexture"] is None
     assert other_profile["styleProfile"]["beardDensity"] is None
+
+
+def test_manual_facial_details_round_trip_clear_and_preserve_geometry(profile_client):
+    client, _, owner, _, owners = profile_client
+    route = "/v1/users/me"
+    original_facial = owners[owner].style_profile["facial_profile"]
+    assert client.get(route).json()["version"] == 1
+    updated = client.patch(route, json={
+        "expectedVersion": 1, "styleProfile": FACIAL_DETAIL_FIELDS,
+    })
+    assert updated.status_code == 200, updated.text
+    body = updated.json()
+    assert body["version"] == 2
+    for key, value in FACIAL_DETAIL_FIELDS.items():
+        assert body["styleProfile"][key] == value
+        evidence = body["attributeEvidence"][key]
+        assert evidence["value"] == value and evidence["source"] == "user"
+        assert evidence["confidence"] is None and not evidence["confirmed_by_user"]
+    assert body["styleProfile"]["hairType"] == "wavy"
+    assert owners[owner].style_profile["facial_profile"] == original_facial
+    identical = client.patch(route, json={
+        "expectedVersion": 2, "styleProfile": FACIAL_DETAIL_FIELDS,
+    })
+    assert identical.json() == body
+    cleared = client.patch(route, json={
+        "expectedVersion": 2,
+        "styleProfile": {key: None for key in FACIAL_DETAIL_FIELDS},
+    }).json()
+    assert cleared["version"] == 3
+    for key in FACIAL_DETAIL_FIELDS:
+        assert cleared["styleProfile"][key] is None
+        assert key not in cleared["attributeEvidence"]
+    assert cleared["styleProfile"]["hairType"] == "wavy"
+    assert cleared["preferences"] == {"appearanceGoals": "Workwear", "maxBudget": 0}
+    assert owners[owner].style_profile["facial_profile"] == original_facial
+
+
+def test_hair_beard_coverage_growth_and_measurements_round_trip(profile_client):
+    client, _, owner, _, owners = profile_client
+    route = "/v1/users/me"
+    original_facial = owners[owner].style_profile["facial_profile"]
+    updated = client.patch(route, json={
+        "expectedVersion": 1, "styleProfile": G2_HAIR_FIELDS,
+    })
+    assert updated.status_code == 200, updated.text
+    body = updated.json()
+    assert body["version"] == 2
+    for key, value in G2_HAIR_FIELDS.items():
+        assert body["styleProfile"][key] == value
+        assert body["attributeEvidence"][key]["value"] == value
+        assert body["attributeEvidence"][key]["confidence"] is None
+    assert body["attributeEvidence"]["hairLengthCm"]["measurement_method"] == "self_reported_cm"
+    assert body["attributeEvidence"]["hairCoveragePattern"]["measurement_method"] is None
+    assert body["styleProfile"]["hairType"] == "wavy"
+    assert body["styleProfile"]["beardPresent"] is None
+
+    beards = client.patch(route, json={
+        "expectedVersion": 2,
+        "styleProfile": {**G2_BEARD_FIELDS, "beardPresent": True},
+    })
+    assert beards.status_code == 200, beards.text
+    body = beards.json()
+    assert body["version"] == 3
+    for key, value in G2_BEARD_FIELDS.items():
+        assert body["styleProfile"][key] == value
+        assert body["attributeEvidence"][key]["value"] == value
+    assert body["attributeEvidence"]["beardLengthCm"]["measurement_method"] == "self_reported_cm"
+    assert client.patch(route, json={
+        "expectedVersion": 3, "styleProfile": G2_FIELDS,
+    }).json() == body
+
+    cleared = client.patch(route, json={
+        "expectedVersion": 3,
+        "styleProfile": {key: None for key in G2_HAIR_FIELDS},
+    }).json()
+    assert cleared["version"] == 4
+    for key in G2_HAIR_FIELDS:
+        assert cleared["styleProfile"][key] is None
+        assert key not in cleared["attributeEvidence"]
+    assert cleared["styleProfile"]["beardCoveragePattern"] == "patchy"
+    assert cleared["preferences"] == {"appearanceGoals": "Workwear", "maxBudget": 0}
+    assert owners[owner].style_profile["facial_profile"] == original_facial
+
+
+@pytest.mark.parametrize("field,value", [
+    ("hairLengthCm", True),
+    ("hairLengthCm", 0),
+    ("hairLengthCm", -1),
+    ("hairLengthCm", 300.1),
+    ("beardLengthCm", False),
+    ("beardLengthCm", 150.1),
+])
+def test_hair_beard_measurements_reject_invalid_values(profile_client, field, value):
+    client, _, _, _, _ = profile_client
+    route = "/v1/users/me"
+    assert client.patch(route, json={
+        "expectedVersion": 1, "styleProfile": {field: value},
+    }).status_code == 422
+    assert client.get(route).json()["version"] == 1
+
+
+def test_manual_length_rejects_nonfinite_and_out_of_range_values():
+    for value in (float("nan"), float("inf"), float("-inf"), True, 0, 300.1):
+        assert manual_length("hairLengthCm", value) is None
+    for value in (float("nan"), float("inf"), float("-inf"), False, 0, 150.1):
+        assert manual_length("beardLengthCm", value) is None
+    assert manual_length("hairLengthCm", 300) == 300
+    assert manual_length("beardLengthCm", 150) == 150
 
 
 @pytest.mark.parametrize("field", ALL_FIELDS)

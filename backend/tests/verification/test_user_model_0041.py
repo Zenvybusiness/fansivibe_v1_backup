@@ -20,7 +20,10 @@ from app.infrastructure.auth import hash_password, mint_access_token, token_dige
 from app.infrastructure.db.models import AnalysisRuns, Users, UserSession, UserState
 from app.infrastructure.db.session import SessionLocal
 from app.main import app
-from tests.test_current_hair_beard import ALL_FIELDS, BEARD_FIELDS
+from tests.test_current_hair_beard import (
+    ALL_FIELDS, BEARD_FIELDS, FACIAL_DETAIL_FIELDS, G2_FIELDS,
+)
+from tests.test_skin_body_review import G3_FIELDS, G3_MEASUREMENTS
 from tests.test_profile_write_concurrency import (  # noqa: F401
     test_blocked_writer_preserves_manual_authority_and_unrelated_fields,
     test_cas_reconciles_scalar_retry_and_refuses_stale_facial_replacement,
@@ -318,6 +321,69 @@ def test_hair_beard_and_body_manual_review_restart(db, create_owner):
         cleared = checked(patch(client, a, final["version"], styleProfile={"hairType": None}))
         checked(review(client, a, final["version"], "hairBeard", hair, {"hairType": None}), 409)
         assert cleared["styleProfile"]["hairType"] is None
+
+
+def test_g1_manual_facial_details_persist_and_clear(db, create_owner):
+    _, headers = create_owner()
+    with backend() as client:
+        initial = checked(client.get(PROFILE, headers=headers))
+        updated = checked(patch(client, headers, initial["version"],
+                                styleProfile=FACIAL_DETAIL_FIELDS))
+        for key, value in FACIAL_DETAIL_FIELDS.items():
+            assert updated["styleProfile"][key] == value
+            assert updated["attributeEvidence"][key]["source"] == "user"
+    with backend() as restarted:
+        assert checked(restarted.get(PROFILE, headers=headers)) == updated
+        cleared = checked(patch(restarted, headers, updated["version"],
+                                styleProfile={key: None for key in FACIAL_DETAIL_FIELDS}))
+        assert all(cleared["styleProfile"][key] is None for key in FACIAL_DETAIL_FIELDS)
+        assert all(key not in cleared["attributeEvidence"] for key in FACIAL_DETAIL_FIELDS)
+    with backend() as restarted:
+        assert checked(restarted.get(PROFILE, headers=headers)) == cleared
+
+
+def test_g2_hair_beard_coverage_and_measurements_persist_and_clear(db, create_owner):
+    _, headers = create_owner()
+    fields = {**G2_FIELDS, "beardPresent": True}
+    with backend() as client:
+        initial = checked(client.get(PROFILE, headers=headers))
+        updated = checked(patch(client, headers, initial["version"], styleProfile=fields))
+        for key, value in fields.items():
+            assert updated["styleProfile"][key] == value
+            assert updated["attributeEvidence"][key]["source"] == "user"
+        assert updated["attributeEvidence"]["hairLengthCm"]["measurement_method"] == "self_reported_cm"
+        assert updated["attributeEvidence"]["beardLengthCm"]["measurement_method"] == "self_reported_cm"
+    with backend() as restarted:
+        assert checked(restarted.get(PROFILE, headers=headers)) == updated
+        cleared = checked(patch(restarted, headers, updated["version"],
+                                styleProfile={key: None for key in G2_FIELDS}))
+        assert all(cleared["styleProfile"][key] is None for key in G2_FIELDS)
+        assert all(key not in cleared["attributeEvidence"] for key in G2_FIELDS)
+        assert cleared["styleProfile"]["beardPresent"] is True
+    with backend() as restarted:
+        assert checked(restarted.get(PROFILE, headers=headers)) == cleared
+
+
+def test_g3_manual_skin_body_fields_persist_and_clear(db, create_owner):
+    _, headers = create_owner()
+    with backend() as client:
+        initial = checked(client.get(PROFILE, headers=headers))
+        updated = checked(patch(client, headers, initial["version"], styleProfile=G3_FIELDS))
+        for key, value in G3_FIELDS.items():
+            assert updated["styleProfile"][key] == value
+            assert updated["attributeEvidence"][key]["source"] == "user"
+        assert all(
+            updated["attributeEvidence"][key]["measurement_method"] == "self_reported_cm"
+            for key in G3_MEASUREMENTS
+        )
+    with backend() as restarted:
+        assert checked(restarted.get(PROFILE, headers=headers)) == updated
+        cleared = checked(patch(restarted, headers, updated["version"],
+                                styleProfile={key: None for key in G3_FIELDS}))
+        assert all(cleared["styleProfile"][key] is None for key in G3_FIELDS)
+        assert all(key not in cleared["attributeEvidence"] for key in G3_FIELDS)
+    with backend() as restarted:
+        assert checked(restarted.get(PROFILE, headers=headers)) == cleared
 
 
 def test_body_review_eligibility_and_freshness(db, create_owner, monkeypatch):
@@ -656,6 +722,278 @@ def test_explicit_style_preferences_lifecycle(db, create_owner):
         assert checked(restarted.get(PROFILE, headers=a)) == deduped
 
 
+def test_e7a_behavioral_evidence_persistence_and_isolation(db, create_owner):
+    from app.infrastructure.db.behavioral_evidence import BehavioralEvidenceReader
+    from app.infrastructure.db.models import DiscoveryEvent, Product
+
+    owner_id, owner = create_owner()
+    other_id, other = create_owner()
+    stamp = datetime.now(timezone.utc)
+    guest_id = owner_id
+    product_id = uuid4()
+    event = {
+        "eventId": str(uuid4()),
+        "eventType": "look_select",
+        "targetType": "complete_look",
+        "targetId": f"look_{uuid4().hex[:16]}",
+        "surface": "complete_looks",
+        "occurredAt": stamp.isoformat(),
+    }
+    try:
+        with db() as session:
+            session.add(Product(id=product_id, title="E7A synthetic jacket", category="outerwear",
+                                attributes={"color": "navy", "material": "cotton"}))
+            session.commit()
+        with backend() as client:
+            profile = checked(client.get(PROFILE, headers=owner))
+            profile = checked(patch(client, owner, profile["version"], stylePreferences={
+                "preferredColors": [], "preferredMaterials": ["cotton"],
+            }))
+            path = "/v1/discovery/events"
+            payload = {"events": [event]}
+            first = checked(client.post(path, headers=owner, json=payload), 202)
+            replay = checked(client.post(path, headers=owner, json=payload), 202)
+            assert not first["events"][0]["replayed"]
+            assert replay["events"][0]["replayed"]
+            checked(client.post(path, headers=owner, json={"events": [
+                {**event, "eventId": str(uuid4())},
+            ]}), 202)
+            checked(client.post(path, json={"guestSessionId": str(guest_id), **payload}), 202)
+            checked(client.post(path, headers=owner, json={"events": [{
+                "eventId": str(uuid4()), "eventType": "product_click", "targetType": "product",
+                "targetId": str(product_id), "surface": "for_you_grid", "occurredAt": stamp.isoformat(),
+            }]}), 202)
+
+            save_headers = {**owner, "Idempotency-Key": str(uuid4())}
+            saved = checked(client.post("/v1/looks/saved", headers=save_headers, json={
+                "title": "E7A synthetic saved look", "sourceContext": "hairstyle", "snapshot": {},
+            }), 201)
+            reaction = {"rating": "like", "targetSavedLookId": saved["id"]}
+            feedback_headers = {**owner, "Idempotency-Key": str(uuid4())}
+            def submit_feedback():
+                return client.post("/v1/feedback", headers=feedback_headers, json=reaction).status_code
+
+            with ThreadPoolExecutor(max_workers=2) as executor:
+                assert list(executor.map(lambda _: submit_feedback(), range(2))) == [204, 204]
+            assert submit_feedback() == 204
+            checked(client.post("/v1/feedback", headers=feedback_headers, json={
+                **reaction, "rating": "dislike",
+            }), 409)
+            checked(client.post("/v1/feedback", headers={
+                **other, "Idempotency-Key": str(uuid4()),
+            }, json=reaction), 404)
+
+            with db() as reader_session:
+                reader = BehavioralEvidenceReader(reader_session)
+                rows = reader.list_for_owner(owner_id=owner_id)
+                assert reader.list_for_owner(owner_id=other_id) == []
+            assert len({(row.source, row.id) for row in rows}) == 5
+            assert len(rows) == 5
+            discovery = [row for row in rows if row.event_type == "look_select"]
+            assert len(discovery) == 2
+            assert all(row.observed_at == stamp and row.target_status == "unverified"
+                       for row in discovery)
+            click, = [row for row in rows if row.event_type == "product_click"]
+            assert click.product_id == product_id
+            assert click.current_product_color_id == "navy"
+            assert click.current_product_material_id == "cotton"
+            observed_feedback, = [row for row in rows if row.meaning == "explicit_feedback"]
+            assert observed_feedback.target_id == saved["id"]
+            assert client.delete(f"/v1/looks/saved/{saved['id']}", headers=owner).status_code == 204
+            with db() as session:
+                session.execute(delete(Product).where(Product.id == product_id))
+                session.commit()
+            with db() as reader_session:
+                rows = BehavioralEvidenceReader(reader_session).list_for_owner(owner_id=owner_id)
+            assert all(row.source != "saved_look" for row in rows)
+            remaining_feedback, = [row for row in rows if row.meaning == "explicit_feedback"]
+            assert remaining_feedback.id == observed_feedback.id
+            assert remaining_feedback.observed_at == observed_feedback.observed_at
+            assert remaining_feedback.target_status == "unknown"
+            removed_click, = [row for row in rows if row.event_type == "product_click"]
+            assert removed_click.id == click.id
+            assert removed_click.target_id == str(product_id)
+            assert removed_click.target_status == "unavailable"
+            assert removed_click.current_product_color_id is None
+            assert checked(client.get(PROFILE, headers=owner)) == profile
+    finally:
+        with db() as session:
+            session.execute(delete(Product).where(Product.id == product_id))
+            session.execute(delete(DiscoveryEvent).where(
+                DiscoveryEvent.guest_session_id == guest_id,
+                DiscoveryEvent.client_event_id == UUID(event["eventId"]),
+            ))
+            session.commit()
+
+
+def test_e7b_preference_suggestion_lifecycle(db, create_owner):
+    from app.domain.services.personalization import normalize_preferences
+    from app.infrastructure.db.models import Product
+    from app.infrastructure.db.repositories import UserStateRepositorySQL
+
+    owner_id, owner = create_owner(preferences={"max_budget": 200})
+    _, other = create_owner()
+    products = [uuid4() for _ in range(3)]
+    path = "/v1/users/me/preference-suggestions"
+    stamp = datetime.now(timezone.utc) - timedelta(minutes=1)
+    try:
+        with db() as session:
+            session.add_all([
+                Product(id=product, title="E7B synthetic jacket", category="outerwear",
+                        attributes={"color": "navy", "material": "cotton", "style_tags": ["minimalist"]})
+                for product in products
+            ])
+            session.commit()
+        with backend() as client:
+            def event(product, kind, at):
+                return {"eventId": str(uuid4()), "eventType": kind, "targetType": "product",
+                        "targetId": str(product), "surface": "for_you_grid", "occurredAt": at.isoformat()}
+
+            def review(item, action, version, headers=owner):
+                return client.post(f"{path}/{item}/review", headers=headers,
+                                   json={"action": action, "expectedVersion": version})
+
+            baseline = checked(client.get(PROFILE, headers=owner))
+            checked(client.post("/v1/discovery/events", headers=owner, json={
+                "events": [event(product, "product_save", stamp) for product in products],
+            }), 202)
+            batch = checked(client.get(path, headers=owner))
+            by_value = {row["value"]: row["id"] for row in batch["suggestions"]}
+            assert set(by_value) == {"navy", "cotton", "minimalist"}
+            assert checked(client.get(path, headers=other))["suggestions"] == []
+            assert checked(client.get(PROFILE, headers=owner)) == baseline
+            checked(review(by_value["navy"], "accept", batch["profileVersion"], other), 404)
+            checked(client.post("/v1/discovery/events", headers=owner, json={
+                "events": [event(products[0], "product_unsave", stamp + timedelta(seconds=1))],
+            }), 202)
+            checked(review(by_value["navy"], "accept", batch["profileVersion"]), 409)
+            checked(client.post("/v1/discovery/events", headers=owner, json={
+                "events": [event(products[0], "product_save", stamp + timedelta(seconds=2))],
+            }), 202)
+            competing_id = by_value["navy"]
+            with ThreadPoolExecutor(max_workers=2) as executor:
+                operations = [
+                    executor.submit(review, competing_id, action, batch["profileVersion"])
+                    for action in ("accept", "dismiss")
+                ]
+            assert sorted(op.result().status_code for op in operations) == [200, 409]
+            assert competing_id not in {
+                row["id"] for row in checked(client.get(path, headers=owner))["suggestions"]
+            }
+            latest = checked(client.get(path, headers=owner))
+            reviewed = checked(review(by_value["minimalist"], "accept", latest["profileVersion"]))
+            assert reviewed["preferences"]["stylePreferences"]["preferredAesthetics"] == ["minimalist"]
+            assert reviewed["preferences"]["maxBudget"] == 200
+            checked(review(by_value["cotton"], "dismiss", latest["profileVersion"]), 409)
+            dismissed = checked(review(by_value["cotton"], "dismiss", reviewed["version"]))
+            assert dismissed["preferences"]["stylePreferences"] == reviewed["preferences"]["stylePreferences"]
+            assert checked(review(by_value["cotton"], "dismiss", reviewed["version"])) == dismissed
+        with db() as session:
+            record = UserStateRepositorySQL(session).get_profile(user_id=owner_id)
+            assert record.preferences["dismissed_style_suggestions"]["preferredMaterials"] == ["cotton"]
+            assert normalize_preferences(record.preferences).preferred_aesthetics == ("minimalist",)
+        with backend() as client:
+            assert checked(client.get(path, headers=owner))["suggestions"] == []
+    finally:
+        with db() as session:
+            session.execute(delete(Product).where(Product.id.in_(products)))
+            session.commit()
+
+
+def test_e7c_controls_cutoff_replay_and_owner_isolation(db, create_owner):
+    from app.infrastructure.db.models import DiscoveryEvent, Product
+
+    owner_id, owner = create_owner(preferences={
+        "explicit_style_preferences": {"preferredColors": ["black"]},
+    })
+    _, other = create_owner()
+    products = [uuid4() for _ in range(3)]
+    discovery = "/v1/discovery/events"
+    suggestions = "/v1/users/me/preference-suggestions"
+    control = "/v1/users/me/learning-controls"
+    try:
+        with db() as session:
+            session.add_all([
+                Product(id=product, title="E7C verification jacket", category="outerwear",
+                        attributes={"color": "navy", "material": "cotton"})
+                for product in products
+            ])
+            session.commit()
+        with backend() as client:
+            initial = checked(client.get(PROFILE, headers=owner))
+            assert initial["learningControls"] == {"enabled": True, "evidenceCutoffAt": None}
+            look = checked(client.post("/v1/looks/saved", headers={
+                **owner, "Idempotency-Key": str(uuid4()),
+            }, json={"title": "E7C retained look", "sourceContext": "hairstyle", "snapshot": {}}), 201)
+
+            def favorite(product, stamp, kind="product_save"):
+                return {"eventId": str(uuid4()), "eventType": kind, "targetType": "product",
+                        "targetId": str(product), "surface": "for_you_grid", "occurredAt": stamp.isoformat()}
+
+            def apply(action, version, headers=owner):
+                return client.post(control, headers=headers, json={
+                    "action": action, "expectedVersion": version,
+                })
+
+            old = datetime.now(timezone.utc) - timedelta(minutes=1)
+            events = [favorite(product, old) for product in products]
+            checked(client.post(discovery, headers=owner, json={"events": events}), 202)
+            batch = checked(client.get(suggestions, headers=owner))
+            ids = {item["value"]: item["id"] for item in batch["suggestions"]}
+            assert set(ids) == {"navy", "cotton"}
+            review = f"{suggestions}/{ids['cotton']}/review"
+            dismissed = checked(client.post(review, headers=owner, json={
+                "action": "dismiss", "expectedVersion": batch["profileVersion"],
+            }))
+            disabled = checked(apply("disable", dismissed["version"]))
+            checked(apply("enable", dismissed["version"]), 409)
+            checked(client.post(f"{suggestions}/{ids['navy']}/review", headers=owner, json={
+                "action": "accept", "expectedVersion": disabled["version"],
+            }), 409)
+            assert checked(client.get(suggestions, headers=owner))["suggestions"] == []
+            assert checked(client.get(PROFILE, headers=other))["learningControls"]["enabled"]
+            enabled = checked(apply("enable", disabled["version"]))
+            cutoff = datetime.fromisoformat(enabled["learningControls"]["evidenceCutoffAt"])
+            replay = checked(client.post(discovery, headers=owner, json={"events": events}), 202)
+            assert all(event["replayed"] for event in replay["events"])
+            checked(client.post(discovery, headers=owner, json={
+                "events": [favorite(product, old) for product in products],
+            }), 202)
+            assert checked(client.get(suggestions, headers=owner))["suggestions"] == []
+            fresh = datetime.now(timezone.utc)
+            assert fresh > cutoff
+            checked(client.post(discovery, headers=owner, json={
+                "events": [favorite(product, fresh) for product in products],
+            }), 202)
+            assert [item["value"] for item in checked(client.get(suggestions, headers=owner))["suggestions"]] == ["navy"]
+            restored = checked(apply("resetDismissals", enabled["version"]))
+            assert {item["value"] for item in checked(client.get(suggestions, headers=owner))["suggestions"]} == {"cotton", "navy"}
+            with ThreadPoolExecutor(max_workers=2) as executor:
+                reset = executor.submit(apply, "resetEvidence", restored["version"])
+                accept = executor.submit(client.post, review, headers=owner, json={
+                    "action": "accept", "expectedVersion": restored["version"],
+                })
+                assert sorted([reset.result().status_code, accept.result().status_code]) == [200, 409]
+            latest = checked(client.get(PROFILE, headers=owner))
+            final = checked(apply("resetEvidence", latest["version"]))
+            assert final["preferences"]["stylePreferences"]["preferredColors"] == ["black"]
+            assert checked(client.get(suggestions, headers=owner))["suggestions"] == []
+            assert look["id"] in {item["id"] for item in checked(
+                client.get("/v1/looks/saved", headers=owner),
+            )["items"]}
+        with db() as session:
+            assert session.scalar(select(UserState.preferences).where(UserState.user_id == owner_id))[
+                "behavioral_learning"
+            ]["cutoff_at"] is not None
+            assert len(session.scalars(select(DiscoveryEvent.id).where(
+                DiscoveryEvent.user_id == owner_id,
+            )).all()) == 9
+    finally:
+        with db() as session:
+            session.execute(delete(Product).where(Product.id.in_(products)))
+            session.commit()
+
+
 def test_explicit_style_preferences_reach_consumers_from_postgresql(db, create_owner):
     """The persisted JSONB projects into the shared consumer view, owner-scoped."""
     from app.domain.services.personalization import normalize_preferences
@@ -710,6 +1048,77 @@ def test_explicit_style_preferences_reach_consumers_from_postgresql(db, create_o
     _, cleared = consumed(a_id)
     assert cleared.preferred_colors == ()
     assert cleared.preferred_aesthetics == ("minimalist",)
+
+
+def test_e6c_stylist_reads_fresh_owner_context(db, create_owner, monkeypatch):
+    from app.ai import engine
+    from app.models.schemas import AssistantReply
+
+    _, a = create_owner(preferences={
+        "lifestyle": {"workEnvironment": ["remote"]}, "max_budget": 0,
+        "budget_currency": "EUR", "daily_styling_minutes": 0,
+        "weekly_maintenance_minutes": 70,
+    })
+    _, b = create_owner()
+    observed = []
+
+    def capture(request, **_):
+        observed.append(engine._context_summary(request.user))
+        return AssistantReply(intent="outfit", text="Deterministic fixture")
+
+    monkeypatch.setattr(engine, "handle", capture)
+    request = {"messages": [{"role": "user", "content": "What should I wear to the office?"}]}
+    with backend() as client:
+        initial = checked(client.get(PROFILE, headers=a))
+        checked(client.post("/v1/assistant/chat", headers=a, json=request))
+        assert checked(client.get(PROFILE, headers=a)) == initial
+        assert '"maximum": 0' in observed[-1] and '"currency": "EUR"' in observed[-1]
+        assert '"workEnvironment": ["Remote"]' in observed[-1]
+        assert "0 minutes per day" in observed[-1] and "70 minutes per week" in observed[-1]
+        cleared = checked(patch(client, a, initial["version"], lifestyle={"workEnvironment": []}))
+        checked(patch(client, a, cleared["version"], practicalConstraints={
+            "maxBudget": None, "budgetCurrency": None, "dailyStylingMinutes": None,
+        }))
+    with backend() as fresh:
+        checked(fresh.post("/v1/assistant/chat", headers=a, json=request))
+        assert '"workEnvironment": []' in observed[-1]
+        assert "General shopping budget" not in observed[-1] and "Daily styling" not in observed[-1]
+        checked(fresh.post("/v1/assistant/chat", headers=b, json=request))
+        assert "Usual lifestyle" not in observed[-1] and "Recurring upkeep" not in observed[-1]
+
+
+def test_practical_constraints_lifecycle_in_postgresql(db, create_owner):
+    _, a = create_owner(preferences={"max_budget": 125.5, "lifestyle": {"dailyRoutine": "mixed"}})
+    _, b = create_owner()
+    with backend() as client:
+        initial = checked(client.get(PROFILE, headers=a))
+        version = initial["version"]
+        checked(patch(client, a, version, practicalConstraints={"budgetCurrency": "USD"}), 422)
+        saved = checked(patch(client, a, version, practicalConstraints={
+            "budgetCurrency": "USD", "minBudget": 0, "maxBudget": 125.5,
+            "dailyStylingMinutes": 0, "weeklyMaintenanceMinutes": 75,
+        }))
+        version = saved["version"]
+        assert checked(patch(client, a, version, practicalConstraints={"budgetCurrency": " usd "})) == saved
+        checked(client.patch(PROFILE, headers=a, json={"maxBudget": -1}), 422)
+        checked(patch(client, a, version, practicalConstraints={"minBudget": 130}), 422)
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            outcomes = list(pool.map(lambda minutes: patch(
+                client, a, version, practicalConstraints={"weeklyMaintenanceMinutes": minutes},
+            ).status_code, (100, 110)))
+        assert sorted(outcomes) == [200, 409]
+        other = checked(client.get(PROFILE, headers=b))
+        assert "minBudget" not in other["preferences"]
+    with backend() as fresh:
+        current = checked(fresh.get(PROFILE, headers=a))
+        assert current["preferences"]["maxBudget"] == 125.5
+        assert current["preferences"]["dailyStylingMinutes"] == 0
+        assert current["preferences"]["lifestyle"] == {"dailyRoutine": "mixed"}
+        cleared = checked(patch(fresh, a, current["version"], practicalConstraints={
+            "minBudget": None, "budgetCurrency": None, "weeklyMaintenanceMinutes": None,
+        }))
+        assert cleared["preferences"]["maxBudget"] == 125.5
+        assert not {"minBudget", "budgetCurrency", "weeklyMaintenanceMinutes"} & cleared["preferences"].keys()
 
 
 def test_lifestyle_lifecycle_in_postgresql(db, create_owner):

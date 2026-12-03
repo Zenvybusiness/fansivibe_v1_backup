@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from app.api.errors import validation
-from app.domain.skin_body_profile import MEASUREMENTS
+from app.domain.skin_body_profile import MEASUREMENTS, positive_cm
 
 COLORS = (
     "black", "dark_brown", "brown", "light_brown", "blonde", "red",
@@ -13,11 +13,22 @@ COLORS = (
 FIELDS = {
     "hairTexture": "hair_texture",
     "hairLengthCategory": "hair_length_category",
+    "hairCoveragePattern": "hair_coverage_pattern",
+    "hairGrowthDirection": "hair_growth_direction",
+    "cowlickPresent": "cowlick_present",
+    "hairLengthCm": "hair_length_cm",
     "hairColor": "hair_color",
     "hairlineBoundaryShape": "hairline_boundary_shape",
+    "foreheadHeightCategory": "forehead_height_category",
+    "jawlineShape": "jawline_shape",
+    "chinShape": "chin_shape",
+    "cheekboneProminence": "cheekbone_prominence",
     "currentHairstyleId": "current_hairstyle_id",
     "beardPresent": "beard_present",
     "currentBeardStyleId": "current_beard_style_id",
+    "beardCoveragePattern": "beard_coverage_pattern",
+    "beardGrowthDirection": "beard_growth_direction",
+    "beardLengthCm": "beard_length_cm",
     "beardDensity": "beard_density",
     "beardColor": "beard_color",
     "beardLengthCategory": "beard_length_category",
@@ -26,15 +37,40 @@ DB_TO_WIRE = {db: wire for wire, db in FIELDS.items()}
 CHOICES = {
     "hairTexture": ("fine", "medium", "coarse"),
     "hairLengthCategory": ("very_short", "short", "medium", "long", "very_long"),
+    "hairCoveragePattern": (
+        "even", "front_less_dense", "crown_less_dense",
+        "temples_less_dense", "multiple_areas_less_dense", "other",
+    ),
+    "hairGrowthDirection": ("forward", "backward", "sideways", "mixed", "other"),
     "hairColor": COLORS,
     "hairlineBoundaryShape": ("straight", "rounded", "m_shaped", "other"),
+    "foreheadHeightCategory": ("short", "medium", "tall"),
+    "jawlineShape": ("rounded", "angular", "tapered", "other"),
+    "chinShape": ("rounded", "pointed", "square", "other"),
+    "cheekboneProminence": ("low", "moderate", "high"),
+    "beardCoveragePattern": (
+        "even", "patchy", "cheeks_less_dense",
+        "chin_less_dense", "moustache_less_dense", "other",
+    ),
+    "beardGrowthDirection": ("downward", "sideways", "mixed", "other"),
     "beardDensity": ("sparse", "medium", "dense"),
     "beardColor": COLORS,
     "beardLengthCategory": ("stubble", "short", "medium", "long"),
 }
+BOOLEAN_FIELDS = ("beardPresent", "cowlickPresent")
+LENGTH_LIMITS = {"hairLengthCm": 300.0, "beardLengthCm": 150.0}
+LENGTH_FIELDS = frozenset(FIELDS[wire] for wire in LENGTH_LIMITS)
 BEARD_DETAILS = (
-    "current_beard_style_id", "beard_density", "beard_color", "beard_length_category",
+    "current_beard_style_id", "beard_coverage_pattern", "beard_growth_direction",
+    "beard_length_cm", "beard_density", "beard_color", "beard_length_category",
 )
+
+
+def manual_length(wire: str, value: object) -> float | None:
+    number = positive_cm(value)
+    if number is None or number > LENGTH_LIMITS[wire]:
+        return None
+    return number
 
 
 def prepare_manual_patch(
@@ -90,6 +126,6 @@ def prepare_manual_patch(
                 "confidence": None,
                 "confirmed_by_user": False,
             }
-            if key in MEASUREMENTS:
+            if key in MEASUREMENTS or key in LENGTH_FIELDS:
                 patch[evidence_key]["measurement_method"] = "self_reported_cm"
     return patch

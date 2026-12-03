@@ -339,7 +339,7 @@ class RankedCandidate:
 
 
 def build_wardrobe_affinity_context(
-    wardrobe_items: Sequence[WardrobeItemRecord],
+    wardrobe_items: Sequence[WardrobeItemRecord], *, include_inferred: bool = True,
 ) -> WardrobeAffinityContext:
     """Extract deterministic, privacy-safe wardrobe affinity signals.
 
@@ -386,9 +386,9 @@ def build_wardrobe_affinity_context(
     return WardrobeAffinityContext(
         owned_categories=tuple(sorted(cat_counts.keys())),
         category_counts=cat_counts,
-        frequent_colors=top_colors,
-        favorite_colors=fav_colors,
-        frequent_materials=top_materials,
+        frequent_colors=top_colors if include_inferred else (),
+        favorite_colors=fav_colors if include_inferred else (),
+        frequent_materials=top_materials if include_inferred else (),
         has_wardrobe=True,
     )
 

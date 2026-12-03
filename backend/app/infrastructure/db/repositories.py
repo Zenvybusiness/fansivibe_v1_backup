@@ -27,6 +27,7 @@ from app.domain.attribute_history import (
     build_attribute_history_events, history_evidence_from_facial,
 )
 from app.domain.style_scalars import STYLE_PROFILE_DB_KEYS
+from app.domain.practical_constraints import BUDGET_KEYS, validate_budget
 from app.api.errors import conflict, not_found
 from app.domain.current_hair_beard import prepare_manual_patch
 from app.domain.facial_profile import FacialAttributeEvidence, SharedFacialProfile
@@ -841,6 +842,7 @@ class UserStateRepositorySQL:
             select(Users, UserState)
             .join(UserState, UserState.user_id == Users.id)
             .where(UserState.user_id == user_id)
+            .execution_options(populate_existing=True)
         ).one_or_none()
         if row is None:
             return None
@@ -859,6 +861,11 @@ class UserStateRepositorySQL:
             version=state.version,
         )
 
+    def get_profile_for_update(self, *, user_id: UUID) -> Optional[UserProfileRecord]:
+        if self._lock_style_profile(user_id) is None:
+            return None
+        return self.get_profile(user_id=user_id)
+
     def update_preferences(self, *, user_id: UUID, preferences: dict) -> None:
         """Merge a JSONB patch into `user_state.preferences` (STEP 11.6).
 
@@ -868,6 +875,9 @@ class UserStateRepositorySQL:
         row exists the statement matches nothing (callers surface 404 via
         `get_profile`). `style_profile` (TRX-6) is untouched.
         """
+        if BUDGET_KEYS & preferences.keys():
+            self.update_profile(user_id=user_id, preferences=preferences)
+            return
         self._session.execute(
             update(UserState)
             .where(UserState.user_id == user_id)
@@ -920,7 +930,8 @@ class UserStateRepositorySQL:
         review_confirmed_beard_clear: bool | None = None,
     ) -> bool:
         ordinary_scalars = STYLE_PROFILE_DB_KEYS.keys() & (style_profile or {}).keys()
-        if ordinary_scalars or current_appearance or expected_version is not None:
+        budget_write = BUDGET_KEYS & (preferences or {}).keys()
+        if ordinary_scalars or current_appearance or expected_version is not None or budget_write:
             try:
                 row = self._lock_style_profile(user_id)
                 if row is None:
@@ -929,6 +940,8 @@ class UserStateRepositorySQL:
                 version, current = row
                 if expected_version is not None and version != expected_version:
                     raise conflict("stale_profile")
+                if budget_write:
+                    validate_budget(self._read_budget_preferences(user_id), preferences or {})
                 current = current or {}
                 ordinary_patch = dict(style_profile or {})
                 for key in ordinary_scalars:
@@ -961,6 +974,12 @@ class UserStateRepositorySQL:
             user_id=user_id, style_profile=style_profile,
             preferences=preferences, settings=settings,
         )
+
+    def _read_budget_preferences(self, user_id: UUID) -> dict:
+        # Select the JSON column directly after acquiring the owner row lock.
+        return self._session.scalar(
+            select(UserState.preferences).where(UserState.user_id == user_id)
+        ) or {}
 
     def _update_profile_json(
         self, *, user_id: UUID, style_profile: Optional[dict],
@@ -2184,6 +2203,17 @@ class FeedbackRepositorySQL:
             )
             .scalars()
             .all()
+        )
+        return [self._to_record(row) for row in rows]
+
+    def list_for_learning(
+        self, *, user_id: UUID, after: datetime, limit: int,
+    ) -> list[FeedbackEventRecord]:
+        rows = self._session.scalars(
+            select(FeedbackEvents)
+            .where(FeedbackEvents.user_id == user_id, FeedbackEvents.occurred_at > after)
+            .order_by(FeedbackEvents.occurred_at.desc(), FeedbackEvents.id.desc())
+            .limit(limit)
         )
         return [self._to_record(row) for row in rows]
 

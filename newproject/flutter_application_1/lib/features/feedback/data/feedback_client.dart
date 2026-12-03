@@ -62,6 +62,8 @@ class FeedbackClient {
       debugPrint('Feedback submit refused: Idempotency-Key is required.');
       return const FeedbackResult.failure(FeedbackStatus.invalid);
     }
+    final account = AuthSession.authVersion.value;
+    final token = AuthSession.token;
     try {
       final payload = <String, dynamic>{
         'rating': rating,
@@ -80,12 +82,14 @@ class FeedbackClient {
             body: jsonEncode(payload),
           )
           .timeout(_timeout);
+      if (account != AuthSession.authVersion.value ||
+          token != AuthSession.token) {
+        return const FeedbackResult.failure(FeedbackStatus.unknown);
+      }
       if (response.statusCode == 201 || response.statusCode == 204) {
         return const FeedbackResult.sent();
       }
-      debugPrint(
-        'Feedback submit responded ${response.statusCode}: ${response.body}',
-      );
+      debugPrint('Feedback submit responded ${response.statusCode}');
       return FeedbackResult.failure(_failureFor(response.statusCode));
     } catch (error) {
       debugPrint('Feedback backend unreachable during submit: $error');

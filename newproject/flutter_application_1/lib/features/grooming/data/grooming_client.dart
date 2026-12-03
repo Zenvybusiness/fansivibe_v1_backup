@@ -292,6 +292,8 @@ class GroomingClient {
     required Map<String, dynamic> snapshot,
     required String idempotencyKey,
   }) async {
+    final account = AuthSession.authVersion.value;
+    final token = AuthSession.token;
     try {
       final payload = {
         'lookId': lookId,
@@ -310,13 +312,15 @@ class GroomingClient {
             body: jsonEncode(payload),
           )
           .timeout(_timeout);
+      if (account != AuthSession.authVersion.value ||
+          token != AuthSession.token) {
+        return false;
+      }
       AuthSession.noteStatus(response.statusCode);
       if (response.statusCode == 201) {
         return true;
       }
-      debugPrint(
-        'Grooming save responded ${response.statusCode}: ${response.body}',
-      );
+      debugPrint('Grooming save responded ${response.statusCode}');
     } catch (error) {
       debugPrint('Grooming backend unreachable during save: $error');
     }

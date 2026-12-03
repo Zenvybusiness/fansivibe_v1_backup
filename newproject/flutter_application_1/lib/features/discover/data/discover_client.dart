@@ -415,6 +415,8 @@ class DiscoverClient {
     DiscoveryEventsBatchRequest request, {
     bool isGuest = false,
   }) async {
+    final account = AuthSession.authVersion.value;
+    final token = AuthSession.token;
     try {
       final effectiveGuest = isGuest || !AuthSession.isAuthenticated;
       final base = Uri.parse(baseUrl);
@@ -437,6 +439,10 @@ class DiscoverClient {
           .post(uri, headers: headers, body: body)
           .timeout(_timeout);
 
+      if (account != AuthSession.authVersion.value ||
+          token != AuthSession.token) {
+        return const DiscoveryEventsResult.failure(DiscoverFailure.unknown);
+      }
       if (response.statusCode == 202 || response.statusCode == 200) {
         try {
           final decoded = jsonDecode(response.body) as Map<String, dynamic>;
@@ -453,7 +459,7 @@ class DiscoverClient {
 
       final failure = _failureFor(response.statusCode);
       debugPrint(
-        'Discovery events responded ${response.statusCode}: ${response.body}',
+        'Discovery events responded ${response.statusCode}',
       );
       return DiscoveryEventsResult.failure(failure);
     } catch (error) {

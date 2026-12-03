@@ -213,6 +213,10 @@ class LearningService extends ChangeNotifier implements LearningRepository {
   /// every local preference mutation; hydration only applies when the
   /// generation it captured is still current.
   int _preferenceGeneration = 0;
+  bool _discardStoredSignals = false;
+  bool _discardStoredProfile = false;
+  bool _allowLocalSignals = true;
+  bool get allowsLocalBehavior => _allowLocalSignals;
 
   @override
   List<WardrobeEntry> get wardrobe => List.unmodifiable(_model.wardrobe);
@@ -248,10 +252,22 @@ class LearningService extends ChangeNotifier implements LearningRepository {
   Future<void> load() async {
     if (_loaded) return;
     final persisted = await _store.load();
+    if (_loaded) return;
     if (persisted != null) {
-      _model = persisted;
+      if (_discardStoredProfile) {
+        _model = _model.copyWith(
+          wardrobe: persisted.wardrobe
+              .where((item) => item.isGuestLocal)
+              .toList(),
+        );
+      } else {
+        _model = _discardStoredSignals
+            ? persisted.copyWith(signals: _model.signals)
+            : persisted;
+      }
     }
     _loaded = true;
+    if (_discardStoredSignals) unawaited(_persist());
     notifyListeners();
     // STEP 11.8: best-effort server hydration on the existing startup path.
     // Fire-and-forget so local UI is never blocked; without an attached sync
@@ -269,7 +285,7 @@ class LearningService extends ChangeNotifier implements LearningRepository {
     String? signalLabel,
   }) {
     change();
-    if (signalType != null) {
+    if (signalType != null && _allowLocalSignals) {
       _model = _model.copyWith(
         signals: [
           ..._model.signals,
@@ -346,10 +362,32 @@ class LearningService extends ChangeNotifier implements LearningRepository {
   }
 
   void clearAuthenticatedProfileMirrors() {
+    _allowLocalSignals = true;
+    _discardStoredSignals = true;
+    _discardStoredProfile = true;
     _preferenceGeneration++;
-    _mutate(() {
-      _model = UserModel(wardrobe: _model.wardrobe);
-    });
+    _model = UserModel(wardrobe: _model.wardrobe);
+    notifyListeners();
+    if (_loaded) {
+      unawaited(_persist());
+    } else {
+      unawaited(load());
+    }
+  }
+
+  /// Keeps guest observations separate from the account that signs in.
+  void clearGuestBehavioralMirrors() {
+    _discardStoredSignals = true;
+    if (_model.signals.isEmpty) return;
+    _model = _model.copyWith(signals: const []);
+    notifyListeners();
+    if (_loaded) unawaited(_persist());
+  }
+
+  /// Local labels carry no trusted server timestamps and cannot cross a reset.
+  void syncBehavioralMirrors({required bool allowLocalSignals}) {
+    _allowLocalSignals = allowLocalSignals;
+    if (!allowLocalSignals) clearGuestBehavioralMirrors();
   }
 
   @override
@@ -479,6 +517,7 @@ class LearningService extends ChangeNotifier implements LearningRepository {
 
   @override
   void recordSignal(String type, String label) {
+    if (!_allowLocalSignals) return;
     _mutate(
       () => _model = _model.copyWith(
         signals: [
@@ -497,5 +536,8 @@ class LearningService extends ChangeNotifier implements LearningRepository {
     _pushPreferences = null;
     _pullPreferences = null;
     _preferenceGeneration = 0;
+    _discardStoredSignals = false;
+    _discardStoredProfile = false;
+    _allowLocalSignals = true;
   }
 }

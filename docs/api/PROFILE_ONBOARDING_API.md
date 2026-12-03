@@ -1,5 +1,61 @@
 # Fansivibe — API Contract: Profile, Preferences & Onboarding
 
+## G3 — Optional manual skin and body details
+
+`ProfileView.styleProfile` adds optional manual skin descriptors `skinSurfaceAppearance` (`matte`, `balanced`, `shiny`, `mixed`, `other`), `skinVisibleTexture` (`mostly_smooth`, `visibly_textured`, `mixed`, `other`) and `skinToneEvenness` (`mostly_even`, `varied`, `other`). They are visible self-reports, independent of `skinTone` and `skinUndertone`, with no medical or complexion-scale inference.
+
+It also adds optional manual centimetre measurements `neckCircumferenceCm`, `upperArmCircumferenceCm`, `thighCircumferenceCm`, `inseamCm`, `armLengthCm` and `torsoLengthCm`, plus optional descriptors `torsoLegProportion` (`relatively_longer_torso`, `balanced`, `relatively_longer_legs`, `other`), `shoulderSlope` (`relatively_level`, `moderately_sloped`, `noticeably_sloped`, `other`) and `usualPostureAppearance` (`mostly_upright`, `shoulders_forward`, `variable`, `other`). Measurements require finite positive numbers, use the existing self-reported centimetre evidence and have no new upper bound. Proportion and posture values are clothing-fit/appearance descriptors, not clinical assessments.
+
+All fields use the E3A sparse `styleProfile` PATCH with `expectedVersion`: omission preserves, null clears the field and evidence, and identical normalized updates are no-ops. Unsupported values, booleans used as numbers, nonpositive/nonfinite measurements and stale versions return 422/409 as applicable. Existing skin/body review, ratios, clothing sizes and fit preferences are unchanged. The fields are manual-only, not image-extracted, and no recommendation consumer reads them. External persistence and editor checks remain under EXT-06/08; EXT-07/V3C retain extraction boundaries.
+
+## G2 — Optional manual hair and beard coverage, growth and lengths
+
+`ProfileView.styleProfile` adds seven optional current-appearance fields. `currentAppearanceOptions` supplies the value-to-label maps for the four descriptive fields: `hairCoveragePattern` (`even`, `front_less_dense`, `crown_less_dense`, `temples_less_dense`, `multiple_areas_less_dense`, `other`), `hairGrowthDirection` (`forward`, `backward`, `sideways`, `mixed`, `other`), `beardCoveragePattern` (`even`, `patchy`, `cheeks_less_dense`, `chin_less_dense`, `moustache_less_dense`, `other`) and `beardGrowthDirection` (`downward`, `sideways`, `mixed`, `other`). `cowlickPresent` is nullable boolean. `hairLengthCm` and `beardLengthCm` are optional manual centimetre values with finite positive limits of 300 and 150 respectively. Null or omission stays unknown and is distinct from boolean false.
+
+The fields use the E2A sparse `styleProfile` PATCH with `expectedVersion`: omission preserves, `null` clears, and an accepted identical submission preserves version and evidence. Entries carry user provenance, submission time, unknown confidence and no explicit confirmation. Measurement evidence records `measurement_method: "self_reported_cm"`. Booleans, nonpositive values, nonfinite values, unsupported choices and values above the limits return 422. Coverage describes visible appearance only; it is not overall density, a medical finding or a hair-loss diagnosis. Length categories remain independent and are not converted to measurements.
+
+`beardPresent:false` now clears the seven current beard-specific fields atomically, including style, coverage, growth, length, density and colour. A non-null dependent beard value with false presence returns 422, and the existing acknowledgement requirement remains. Desired beard style and unrelated appearance or preference data are preserved. These fields are not image-extracted and no recommendation scoring, filtering, prompt context or completion rule reads them. External persistence and editor checks remain under EXT-06/08; EXT-07/V3C retain the extraction boundary.
+
+## G1 — Optional manual facial details
+
+`ProfileView.styleProfile` adds four optional self-report fields: `foreheadHeightCategory` (`short`, `medium`, `tall`), `jawlineShape` (`rounded`, `angular`, `tapered`, `other`), `chinShape` (`rounded`, `pointed`, `square`, `other`) and `cheekboneProminence` (`low`, `moderate`, `high`). `currentAppearanceOptions` supplies their value-to-label maps. The existing `hairlineBoundaryShape` remains the single hairline field.
+
+The fields use the E2A sparse `styleProfile` PATCH with `expectedVersion`: omission preserves, `null` clears, and an accepted identical submission preserves version and evidence. Entries carry user provenance, submission time, unknown confidence and no explicit confirmation. Unsupported values return 422. They are descriptive self-reports, not measurements, image observations, or changes to `facial_profile`. No scoring or recommendation consumer reads them. External persistence and editor checks remain under EXT-06/08.
+
+## E7C — Learning controls
+
+ProfileView includes `learningControls: {"enabled":true,"evidenceCutoffAt":null}` by default. `POST /v1/users/me/learning-controls` accepts `{"action":"disable","expectedVersion":7}` with `enable`, `disable`, `resetEvidence` or `resetDismissals`. Authenticated owner and expected version are required. The response is the accepted ProfileView. Cutoffs are server-owned UTC, exclusive, and apply to supported behavioral consumers, including the saved-look boost in `GET /v1/looks/for-you`. Reset preserves enabled state. Resetting dismissals is a separate action. Same-state toggles and empty dismissal resets are no-ops. Stale requests return 409 and invalid requests return 422.
+
+Learning controls preserve explicit preferences and operational records. Removing a canonical positive choice through E5A protects that choice from later suggestion, independently of dismissal reset. Explicit empty groups retain their clear marker. Raw learning metadata is private. Old evidence, retries and delayed ingestions cannot cross a reset simply by being read or stored later.
+
+## E7B — Reviewable preference suggestions
+
+`GET /v1/users/me/preference-suggestions` returns an authenticated bounded list with `profileVersion`, `policyVersion` and `evidenceLimitReached`. Each item includes `id`, `group`, `value`, `label`, `distinctTargets`, `evidenceTypes`, `firstObservedAt`, `lastObservedAt` and `limitation`. Identity is stable per owner, canonical preferred group and value. The policy uses at least three distinct present catalog products with recorded active favorites within 90 days, up to the 500-transition read budget. Unattributed feedback is ineligible. Explicit choices, opposites and cleared groups take precedence.
+
+`POST /v1/users/me/preference-suggestions/{id}/review` requires `{"action":"accept","expectedVersion":7}` or `dismiss`. The server reconstructs evidence under the owner profile transaction. Acceptance writes the selected E5A group. Dismissal is durable at `UserState.preferences.dismissed_style_suggestions` and leaves all explicit groups intact. A dismissal replay returns the current ProfileView without another write. Stale or unavailable reviews return 409, unrecognized or foreign IDs return 404, and invalid requests return 422. Successful responses return the normal ProfileView. Flutter refreshes on a conflict and requires the owner to act again.
+
+## E7A — Behavioral evidence
+
+The internal owner-scoped evidence reader projects existing Discovery events, recommendation feedback and retained saved looks. The ProfileView and its PATCH contract stay as documented. Profile hydration records no new behavioral event. The six explicit style preference groups remain authoritative in `UserState.preferences.explicit_style_preferences`, including explicit clears. Existing usage of preference, activity and learning endpoints continues under their current contracts.
+
+Discovery events preserve their original client observation and server receipt times on replay. A queued telemetry retry applies only to the session that sent it. Recommendation feedback preserves its original row and timestamp for matching owner/key payloads, including concurrent duplicates. Feedback saved-look targets are validated against the authenticated owner. A feedback row can survive target removal with unknown attribution. Flutter ignores evidence acknowledgments from a previous session and clears behavioral mirrors at auth boundaries. No internal owner IDs or evidence rows are added to the Flutter API.
+
+## E6C — Authenticated Stylist context
+
+Authenticated text chat reads lifestyle and practical constraints from the current owner's durable profile on each turn. It renders the general shopping range once with declared or unknown currency, labels daily styling and weekly maintenance separately, and keeps qualitative maintenance together with existing preferences. An unset field remains unknown. A cleared lifestyle list remains empty. A zero amount or minute value remains explicit. This is server-side context for Stylist wording. No new profile or recommendation wire fields are required.
+
+Flutter sends no populated durable preference mirror in authenticated text chat. Guest and offline context retain their existing boundaries. An account change discards the previous conversation and its pending responses. Existing current-occasion, event, weather, request INR cap, wardrobe and ranking behavior retain their contracts. No new collection field for situational activity, event dress requirements or request-local styling minutes.
+
+## E6B — Financial and time constraints
+
+Owner ProfileView projects `preferences.minBudget`, the existing `maxBudget`, `budgetCurrency`, `dailyStylingMinutes` and `weeklyMaintenanceMinutes`. `budgetCurrencyOptions` supplies the supported ISO 4217 codes and labels: INR (Indian rupee), USD (US dollar), EUR (Euro), GBP (British pound), CAD (Canadian dollar) and AUD (Australian dollar). Omission means unknown. There is one general shopping range, with no category or period semantics and no currency inference or conversion.
+
+`PATCH /v1/users/me` accepts `{"expectedVersion":7,"practicalConstraints":{"minBudget":0,"maxBudget":125.5,"budgetCurrency":"USD","dailyStylingMinutes":0,"weeklyMaintenanceMinutes":75}}`. This sparse object accepts null for a specific clear. Both bounds accept finite numeric values from 0 to 1,000,000 inclusive, including fractions and zero. If both exist, minimum may equal but may not exceed maximum. Minimum requires a supported currency. Maximum alone may have unknown currency, including legacy values. Currency alone is valid. Clearing currency with a retained minimum is rejected. Adding or changing a non-null currency requires explicitly submitting each retained existing bound in the same request. The Flutter editor asks users to confirm the displayed amounts before resubmitting them. No exchange rates are applied.
+
+Daily styling is integer minutes per day (0–1,440) for preparation. Recurring maintenance is integer minutes per week (0–10,080) for upkeep. Zero is an explicit limit. The existing qualitative maintenance preference remains independent. Structured writes use owner/version guards. The old top-level maxBudget PATCH remains compatible when the merged range is valid. All budget writes validate the merged state under the owner lock, including the legacy path. A stale version returns 409, invalid input returns 422, and identical normalized updates preserve version/timestamps.
+
+The fields use owner UserState.preferences JSONB keys `min_budget`, `max_budget`, `budget_currency`, `daily_styling_minutes` and `weekly_maintenance_minutes`. They represent explicit user input, without separate per-field confidence or history. Existing comfort/dress, material exclusions, dislikes and fit records retain their respective contracts. The established Stylist maximum-budget context and Discovery’s independent request-level INR cap remain separate. Currency, minimum and timing values are displayed and stored for future policy work.
+
 ## E6A — Structured lifestyle and everyday requirements
 
 Owner `ProfileView` exposes optional `preferences.lifestyle` (projected from `UserState.preferences.lifestyle`, omitted when unset) and top-level `lifestyleOptions`, a map from each choice field to `{canonicalId: humanLabel}`. These are owner-authored everyday descriptors and do not replace or translate into the FFO, occasion, fit or material taxonomies.
@@ -116,7 +172,7 @@ Owner image run results and ephemeral image snapshots can carry an optional `ski
 
 ## E3A — Versioned skin, body and contextual clothing updates
 
-`PATCH /v1/users/me` uses the E2A version guard for E3A writes. The new physical fields are optional `styleProfile` members. Omit an attribute to preserve it, send null to clear it, or send its canonical value. Numeric fields require finite positive centimetres without a unit suffix or string coercion. No physiological limit or clamping is applied. ProfileView adds the read-only `bodyProportions` projection and returns physical evidence through `attributeEvidence`.
+`PATCH /v1/users/me` uses the E2A version guard for E3A writes. The physical fields are optional `styleProfile` members, including the G3 skin, proportion, posture and additional measurement fields. Omit an attribute to preserve it, send null to clear it, or send its canonical value. Numeric fields require finite positive centimetres without a unit suffix or string coercion. No physiological limit or clamping is applied. ProfileView adds the read-only `bodyProportions` projection and returns physical evidence through `attributeEvidence`.
 
 Top-level `clothingSizes` accepts sparse row edits with `category`, `sizeSystem`, `sizeLabel` and optional `brand`. Category uses `tops`, `bottoms`, `outerwear`, `footwear` or `accessories`. The supported systems are `alpha` (XXS through XXXL) and `us`, `uk`, `eu` (whole or decimal numeric labels as printed). These labels are stored as strings. They have no conversion semantics. The key combines category, system and normalized case-insensitive brand. Duplicate keys in one request are rejected. Null label deletes that key. Top-level null clears all size records. Read back the collection through `preferences.clothingSizes`.
 
@@ -233,11 +289,11 @@ ProfileView continues to expose accepted, owner-edited hair and beard fields. Ru
 
 ## E2A — Current hair and beard profile fields
 
-`ProfileView.styleProfile` adds the ten optional fields in the E2A appearance contract. `currentAppearanceOptions` supplies value-to-label maps for descriptive and catalog selectors. `beardPresent` uses a nullable boolean. `attributeEvidence` represents the effective scalar value, including boolean false, with source, observation time, confidence and confirmation metadata.
+`ProfileView.styleProfile` adds the seventeen optional fields in the E2A appearance contract, including the seven G2 fields. `currentAppearanceOptions` supplies value-to-label maps for descriptive and catalog selectors. `beardPresent` and `cowlickPresent` use nullable booleans. `hairLengthCm` and `beardLengthCm` use manual centimetres. `attributeEvidence` represents the effective scalar value, including boolean false, with source, observation time, confidence and confirmation metadata.
 
-`PATCH /v1/users/me` takes a sparse `styleProfile` and requires the last accepted top-level `expectedVersion` when a current hair or beard key is supplied. Omission preserves existing fields, explicit null clears, and an accepted identical submission preserves version and evidence. The response is the authoritative ProfileView. Invalid values and contradictory beard updates return 422. A mismatched version returns 409 and leaves the write unapplied. Legacy updates retain their existing request format. The existing six-scalar explicit attribute action and history contracts keep their established scope. Corrections to the ten new fields are versioned manual submissions, with no explicit attestation flag.
+`PATCH /v1/users/me` takes a sparse `styleProfile` and requires the last accepted top-level `expectedVersion` when a current hair or beard key is supplied. Omission preserves existing fields, explicit null clears, and an accepted identical submission preserves version and evidence. The response is the authoritative ProfileView. Invalid values and contradictory beard updates return 422. A mismatched version returns 409 and leaves the write unapplied. Legacy updates retain their existing request format. The existing six-scalar explicit attribute action and history contracts keep their established scope. Corrections to the current appearance fields are versioned manual submissions, with no explicit attestation flag.
 
-Sending `beardPresent:false` with a non-null current beard style, density, color or length is invalid. An accepted false report removes all four fields and their provenance atomically. An existing false report also rejects dependent values unless presence is changed to true or unknown in the same request. Desired journey choices and historic saved looks use independent contracts.
+Sending `beardPresent:false` with a non-null current beard style, coverage, growth, length, density or colour is invalid. An accepted false report removes all seven fields and their provenance atomically. An existing false report also rejects dependent values unless presence is changed to true or unknown in the same request. Desired journey choices and historic saved looks use independent contracts.
 
 ### E2A external acceptance at revision 0041
 
@@ -251,9 +307,11 @@ $initial = Invoke-RestMethod -Uri $profileUrl -Headers $ownerHeaders
 $currentHair = $initial.currentAppearanceOptions.currentHairstyleId.PSObject.Properties.Name | Select-Object -First 1
 $allFields = @{
     hairTexture = 'fine'; hairLengthCategory = 'very_short'; hairColor = 'dark_brown'
-    hairlineBoundaryShape = 'm_shaped'; currentHairstyleId = $currentHair
-    beardPresent = $true; currentBeardStyleId = 'classic_stubble'; beardDensity = 'sparse'
-    beardColor = 'gray'; beardLengthCategory = 'stubble'
+    hairCoveragePattern = 'even'; hairGrowthDirection = 'forward'; cowlickPresent = $false
+    hairLengthCm = 12.5; hairlineBoundaryShape = 'm_shaped'; currentHairstyleId = $currentHair
+    beardPresent = $true; currentBeardStyleId = 'classic_stubble'
+    beardCoveragePattern = 'patchy'; beardGrowthDirection = 'downward'; beardLengthCm = 2.5
+    beardDensity = 'sparse'; beardColor = 'gray'; beardLengthCategory = 'stubble'
 }
 function Set-CurrentAppearance($version, $fields) {
     Invoke-RestMethod -Method Patch -Uri $profileUrl -Headers $ownerHeaders `
@@ -1017,7 +1075,7 @@ Style Journey activity and saved outcomes do not establish a routine, occupation
 | Decision | Proposed boundary |
 |---|---|
 | POL-16 — Routine, occupation, work environment and regular activities | Define purpose, optional user-authored vocabulary, validation and edit/clear semantics before introducing persistent data. Avoid appearance-based inference or occupation-based budget assumptions. |
-| POL-17 — Comfort, dress requirements, personal fit, maintenance time and styling effort | Establish which fields are durable, request-only or measurable. Define units only if needed and distinguish explicit exclusions from soft preferences. |
+| POL-17 — Comfort, dress requirements, personal fit, maintenance time and styling effort | E6B stores owner-authored daily styling and weekly upkeep in minutes. Comfort, dress and fit retain their existing contracts. Enforcement and compatibility policy remain open. |
 | POL-18 — Context and constraint precedence | Approve explicit relationships among current requests, durable preferences, goals, exclusions and environmental data before implementing a cross-feature priority policy. Any future richer location or season contract needs a separate purpose, consent and retention decision. |
 
 The proposed fields and cross-feature decision rules require implementation after approval. Converting calendar or weather data into inferred lifestyle, background location, generalized geocoding, and unapproved season inference remain outside the current provider contract.
@@ -1043,16 +1101,16 @@ Every row requires approval before expansion. Existing detailed appearance propo
 
 | Proposal | Existing implementation and missing capability | Proposed means, evidence, lifecycle and dependency |
 |---|---|---|
-| Additional personal baseline | Account identity and current scalars exist. Additional fields unapproved. | Manual opt-in only after field/purpose selection, validation and privacy review. No image inference. POL-10. |
-| Detailed face | Shared experimental facial evidence exists. True forehead/hairline and anatomical cheekbone measurement are missing. | Extend only after calibrating supported proxies and approving any new measurements. Keep raw landmarks private. APP-01–04. |
-| Detailed hair | Manual type/density exist. Texture, length, color, coverage, growth and current style lack a contract or extraction. | Optional manual semantics first. Separate observed state and desired look. Validate consented image proxies only after approval. POL-11, APP-05/07. |
-| Durable beard | Temporary desired style, density and color exist. Persistent presence and other beard attributes lack a contract. | Approve manual definitions and distinct unknown state. Image feasibility unverified. Keep request values out of authoritative state until approved. POL-12, APP-06/07. |
+| Additional personal baseline | Account identity and current scalars exist. G1 adds four optional manual facial descriptors through the existing style-profile lifecycle; other baseline fields remain unapproved. | Manual opt-in only after field/purpose selection, validation and privacy review. No image inference. POL-10 remains open for additional fields. |
+| Detailed face | Shared experimental facial evidence exists. G1 adds manual forehead-height, jawline, chin and cheekbone-prominence descriptions; true forehead/hairline observation and anatomical cheekbone measurement remain missing. | Use the approved self-report values as descriptors only. Extend measurement or scoring only after calibration and a separate decision. Keep raw landmarks private. APP-01–04. |
+| Detailed hair | E2A/G1/G2 add optional current type, density, texture, length category, color, hairline, coverage pattern, growth direction, cowlick and centimetre length plus current style. Extraction and scoring remain unsupported. | Use the implemented manual semantics only. Separate observed current state from desired look. Validate consented image proxies only after approval. POL-11 local collection implemented; APP-05/07 and EXT-07 remain open. |
+| Durable beard | E2A/G1/G2 add optional persistent presence, current style, coverage pattern, growth direction, centimetre length, density, color and length category. Extraction and scoring remain unsupported. | Use the implemented manual semantics with unknown distinct from no beard. Image feasibility unverified. Keep desired journey values out of authoritative current state. POL-12 local collection implemented; APP-06/07 and EXT-07 remain open. |
 | Independent skin | Manual shade codes exist. Undertone, complexion and visible characteristics lack a separate contract or extraction. | User-authored vocabulary first. Any image proposal needs calibrated evidence, explicit consent and no sensitive inference. POL-13, APP-08. |
 | Detailed body | Manual body category and separate fit metadata exist. Measurement/size conversion and extraction are unsupported. | Approve optional measurement units, size provenance and privacy rules. No precise measurement from uncalibrated photos. POL-14, APP-08. |
 | Structured goals | E4 adds explicit owner-authored multiple goals and status. The legacy note remains independent. | POL-15 remains open for history, automatic learning, precedence and Decision Engine consumption. |
 | Detailed preferences and style identity | E5A adds optional explicit preferred/disliked/excluded aesthetics, colors and materials using existing vocabularies, with versioned sparse PATCH and a ProfileView options map. E5B wires preferred aesthetics, colors and materials into existing Discovery/Home scoring and all six groups into the authenticated AI Stylist context; disliked and excluded groups remain context-only. Aliases, free-form values, provenance, negative-group enforcement and additional categories remain unapproved. | Keep the implemented canonical IDs and user-selected semantics. Approve aliases, richer provenance, negative-group enforcement and additional categories separately. POL-19 remains partial. |
-| Lifestyle and practical constraints | Existing maintenance, budget and fit/context inputs work. Routine, occupation and richer constraints lack approved contracts. | Approve user-authored fields, units and conflict policy. No appearance-based inference. POL-07–09/16–18. |
+| Lifestyle and practical constraints | E6A and E6B implement manual lifestyle and practical constraints. POL-07/08 store currency and bounds. | POL-09 affordability and POL-18 precedence remain pending. |
 | Situational context | Existing event, request and coarse weather context work. Richer location/time and comparison policies unapproved. | Prefer request lifetime. Require purpose, consent, validation and retention approval before collecting richer data. POL-18. |
-| Learning and update policy | Owner-scoped samples and explicit preference writes remain separate. No approved general inference/promotion lifecycle. | Approve signals, freshness, conflict rules, reset and deletion before any promotion. Owner review must preserve explicit values and clears. POL-20. |
+| Learning and update policy | POL-20 partial. E7C owner controls, evidence cutoff, removal protection, separate dismissal reset and the `/v1/looks/for-you` saved-look gate are implemented and locally verified. | EXT-06/08 confirmation remains pending. Retention, permanent erasure, historical provenance and broader evidence policies remain open. |
 
 Suggested order: verify existing approved scope externally in parallel with owner contract review. Implement approved collection and evidence next, then the corresponding ownership, lifecycle and learning controls. Validate knowledge, candidate metadata and decision relevance before scoring. Keep unrelated defects, including the previously known Profile on-device layout failures, outside this integration.

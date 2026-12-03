@@ -21,6 +21,7 @@ from app.domain.services.candidate_filters import (
     validate_criteria,
     validate_pagination,
 )
+from app.domain.learning_controls import LearningControls
 from app.domain.services.personalization import (
     CANONICAL_PREFERENCE_KEYS,
     PREFERENCE_KEY_ALIASES,
@@ -211,7 +212,9 @@ class PersonalizeForYou:
             items, _ = self._wardrobe_repo.get_for_user(
                 user_id=user_id, page=1, page_size=100
             )
-            wardrobe_affinity = build_wardrobe_affinity_context(items)
+            wardrobe_affinity = build_wardrobe_affinity_context(
+                items, include_inferred=LearningControls.from_preferences(stored_prefs).allows_undated,
+            )
 
         return UserPersonalizationContext(
             user_id=user_id,

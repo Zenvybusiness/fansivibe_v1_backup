@@ -20,9 +20,14 @@ from app.domain.style_preferences import STORAGE_KEY
 
 from app.api.deps import get_current_user_id, get_storage_adapter
 from app.api.rate_limit import auth_rate_limit
+from app.api.schemas.preference_suggestions import (
+    PreferenceSuggestionsView, PreferenceSuggestionView, ReviewPreferenceSuggestion,
+)
 from app.api.schemas.users import (
     AttributeActionRequest,
     AttributeEvidenceView,
+    LearningControlRequest,
+    LearningControlsView,
     ProfileView,
     StyleProfile,
     UpdatePreferencesRequest,
@@ -30,6 +35,8 @@ from app.api.schemas.users import (
 from app.application.auth import EraseAccount
 from app.api.errors import validation
 from app.application.hair_beard_review import apply_hair_beard_review
+from app.application.learning_controls import update_learning_controls
+from app.application.preference_suggestions import PreferenceSuggestions
 from app.application.skin_body_review import apply_skin_body_review
 from app.application.facial_profile import FacialProfileService
 from app.application.users import (
@@ -46,13 +53,18 @@ from app.domain.facial_profile import (
     EVIDENCE_QUALITIES,
     SharedFacialProfile,
 )
+from app.domain.preference_suggestions import DISMISSALS_KEY, POLICY_VERSION
+from app.domain.learning_controls import KEY as LEARNING_KEY, REMOVALS_KEY, LearningControls
 from app.domain.ports.repositories import UserProfileRecord, scalar_attribute_provenance
 from app.domain.ports.storage import ObjectStoragePort
-from app.domain.current_hair_beard import CHOICES, DB_TO_WIRE, FIELDS
+from app.domain.current_hair_beard import (
+    BOOLEAN_FIELDS, CHOICES, DB_TO_WIRE, FIELDS, LENGTH_LIMITS, manual_length,
+)
 from app.domain.hair_beard_observations import REVIEW_FIELDS
 from app.domain.skin_body_observations import REVIEW_FIELDS as SKIN_BODY_REVIEW_FIELDS
 from app.domain import skin_body_profile as skin_body
 from app.infrastructure.db.repositories import AnalysisRunRepositorySQL, AuthRepositorySQL, SavedLookRepositorySQL, UserStateRepositorySQL
+from app.infrastructure.db.behavioral_evidence import BehavioralEvidenceReader
 from app.infrastructure.db.session import get_db
 from app.infrastructure.external.knowledge import CatalogKnowledgeSource
 
@@ -108,7 +120,8 @@ def _to_preferences(preferences: dict[str, Any]) -> dict[str, Any]:
             key,
         ): value
         for key, value in preferences.items()
-        if key not in {"settings", "structured_goals", STORAGE_KEY}
+        if key not in {"settings", "structured_goals", STORAGE_KEY, LEARNING_KEY,
+                       REMOVALS_KEY, DISMISSALS_KEY}
     }
 
     if STORAGE_KEY in preferences:
@@ -122,11 +135,18 @@ def _attribute_evidence(
     evidence = {}
     for db_key, wire_key in {**STYLE_PROFILE_DB_KEYS, **DB_TO_WIRE, **_BODY_DB_TO_WIRE}.items():
         entry = scalar_attribute_provenance(style, db_key)
-        expected_type = bool if wire_key == "beardPresent" else str
-        if entry is None or (
-            skin_body.positive_cm(entry["value"]) is None if db_key in skin_body.MEASUREMENTS
-            else not isinstance(entry["value"], expected_type)
-        ):
+        if entry is None:
+            continue
+        value = entry["value"]
+        if db_key in skin_body.MEASUREMENTS:
+            valid = skin_body.positive_cm(value) is not None
+        elif wire_key in LENGTH_LIMITS:
+            valid = manual_length(wire_key, value) is not None
+        elif wire_key in BOOLEAN_FIELDS:
+            valid = type(value) is bool
+        else:
+            valid = isinstance(value, str)
+        if not valid:
             continue
 
         def optional_text(key: str) -> str | None:
@@ -221,6 +241,10 @@ def _record_to_schema(record: UserProfileRecord, *, saved_looks_count: int = 0, 
     )
 
     return ProfileView(
+        learningControls=LearningControlsView(
+            enabled=(learning := LearningControls.from_preferences(preferences)).enabled,
+            evidenceCutoffAt=learning.cutoff,
+        ),
         displayName=record.display_name,
         styleProfile=_to_style_profile(record.style_profile),
         preferences=_to_preferences(record.preferences),
@@ -243,6 +267,50 @@ def _preferred_occasions_from_db(preferences: dict[str, Any]) -> list[str]:
     if isinstance(raw, list):
         return [str(item) for item in raw]
     return [str(raw)]
+
+
+@router.get("/me/preference-suggestions", response_model=PreferenceSuggestionsView)
+def get_preference_suggestions(
+    response: Response,
+    user_id: UUID = Depends(get_current_user_id),
+    db: Session = Depends(get_db),
+) -> PreferenceSuggestionsView:
+    response.headers["Cache-Control"] = "no-store"
+    service = PreferenceSuggestions(UserStateRepositorySQL(db), BehavioralEvidenceReader(db))
+    version, items, truncated = service.list(user_id)
+    return PreferenceSuggestionsView(
+        profileVersion=version, policyVersion=POLICY_VERSION, evidenceLimitReached=truncated,
+        suggestions=[PreferenceSuggestionView.model_validate(item) for item in items],
+    )
+
+
+@router.post("/me/learning-controls", response_model=ProfileView)
+def apply_learning_control(
+    request: LearningControlRequest,
+    response: Response,
+    user_id: UUID = Depends(get_current_user_id),
+    db: Session = Depends(get_db),
+) -> ProfileView:
+    response.headers["Cache-Control"] = "no-store"
+    record = update_learning_controls(
+        UserStateRepositorySQL(db), owner=user_id,
+        action=request.action, expected_version=request.expectedVersion,
+    )
+    return build_profile_view(db, record)
+
+
+@router.post("/me/preference-suggestions/{suggestion_id}/review", response_model=ProfileView)
+def review_preference_suggestion(
+    suggestion_id: UUID,
+    request: ReviewPreferenceSuggestion,
+    response: Response,
+    user_id: UUID = Depends(get_current_user_id),
+    db: Session = Depends(get_db),
+) -> ProfileView:
+    response.headers["Cache-Control"] = "no-store"
+    service = PreferenceSuggestions(UserStateRepositorySQL(db), BehavioralEvidenceReader(db))
+    record = service.review(user_id, suggestion_id, request.action, request.expectedVersion)
+    return build_profile_view(db, record)
 
 
 @router.get(
@@ -355,6 +423,10 @@ def update_me(
         if request.lifestyle is None:
             raise validation([{"field": "lifestyle", "error": "Submit a lifestyle object"}])
         kwargs["lifestyle"] = request.lifestyle.model_dump(exclude_unset=True)
+    if "practicalConstraints" in provided:
+        if request.practicalConstraints is None:
+            raise validation([{"field": "practicalConstraints", "error": "Submit a constraint object"}])
+        kwargs["practical_constraints"] = request.practicalConstraints.model_dump(exclude_unset=True)
     if "structuredGoalEdit" in provided:
         if request.structuredGoalEdit is None:
             raise validation([{"field": "structuredGoalEdit", "error": "submit one explicit goal operation separately"}])

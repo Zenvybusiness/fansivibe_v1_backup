@@ -1,5 +1,65 @@
 # Fansivibe — Decision Engine Architecture
 
+## G3 — Optional manual skin and body details
+
+ProfileView now carries optional self-reported `skinSurfaceAppearance`, `skinVisibleTexture`, `skinToneEvenness`, `neckCircumferenceCm`, `upperArmCircumferenceCm`, `thighCircumferenceCm`, `inseamCm`, `armLengthCm`, `torsoLengthCm`, `torsoLegProportion`, `shoulderSlope` and `usualPostureAppearance`. They reuse the versioned style-profile write, evidence and clear lifecycle. Measurements are finite positive manual centimetres with no new upper bound or derived ratio. Skin and posture values are visible self-reports, not medical or clinical assessments. No current decision path reads them, and G3 adds no weights, filtering, prompt context, scoring, size conversion, shape classification or fit-rule change. POL-13/POL-14 local collection is implemented; APP-08, EXT-06/08 and EXT-07/V3C remain open.
+
+## G2 — Optional manual hair and beard details
+
+ProfileView now carries optional self-reported `hairCoveragePattern`, `hairGrowthDirection`, nullable `cowlickPresent`, `hairLengthCm`, `beardCoveragePattern`, `beardGrowthDirection` and `beardLengthCm`. They reuse the versioned style-profile write, evidence and clear lifecycle. Measurements are limited to finite positive manual centimetres with bounds of 300 and 150; boolean false and unknown remain distinct. A false beard report clears all current beard-specific fields and their evidence. These are descriptive visible self-reports, not extraction, overall-density judgement or medical inference. No current decision path reads them, and G2 adds no weights, filtering, prompt context or scoring. POL-11 and POL-12 local collection is implemented; APP-05/06/07, EXT-06/08 and EXT-07/V3C remain open.
+
+## G1 — Optional manual facial descriptors
+
+ProfileView now carries optional self-reported `foreheadHeightCategory`, `jawlineShape`, `chinShape` and `cheekboneProminence` alongside the existing `hairlineBoundaryShape`. They reuse the versioned style-profile write, evidence and clear lifecycle. They are descriptors, not measurements, and are independent of the experimental `facial_profile` geometry. No current decision path reads them, and G1 adds no weights, filtering, prompt context or scoring. APP-01/02 measurement gaps and APP-04 scoring stay open.
+
+## E7C — Behavioral input controls
+
+Existing owner policy gates E7B candidates and the behavioral inputs used by Discovery, Outfit, Today, event recommendations, Stylist, Hairstyle and Grooming. This includes the saved-look boost in `GET /v1/looks/for-you`. A cutoff filters timestamped evidence. Undated affinity inputs are suppressed after a cutoff because the app cannot establish when they became evidence. Explicit information and operational activity remain available. The [E7C consumer matrix](../validation/E7C_LEARNING_CONTROLS.md) documents legacy provenance limits, retained activity and external checks. E7C is locally implemented and tested; EXT-06/08 remain pending. POL-20 remains partial.
+
+## E7B — Explicit review of preference suggestions
+
+The E7B reader uses qualified, current catalog metadata and recent recorded active favorites to propose canonical E5A positive values. Explicit preference values, opposites and cleared groups control eligibility. Retrieval and dismissal do not update the six preference groups. Accepted values join the existing authoritative E5A groups through profile validation and owner locking. E5B scoring and E6C Stylist read those groups as before. Evidence counts and unaccepted suggestions are outside existing consumer inputs.
+
+POL-20 remains partial. The [E7B lifecycle and verification report](../validation/E7B_PREFERENCE_SUGGESTIONS.md) records the pilot policy, completeness bounds and E7C control boundary.
+
+## E7A — Behavioral evidence readiness
+
+The internal evidence reader distinguishes observed interaction from explicit feedback. Identity and observation time come from source rows. Product attribution can include current structured canonical catalog fields. Missing or ambiguous links stay unknown, unavailable or unverified according to the source contract. Current attributes carry no claim about historical product data or the owner's preferences.
+
+The existing Outfit feedback and wear terms and E5B explicit preference precedence retain their existing consumers. E7A evidence feeds no new scoring, prompt context or preference writes. Style Journey records activity. Authenticated Stylist context still comes from the E6C request-time owner projection. POL-20 remains partial pending owner review of any suggestion policy and subsequent reset, retention and deletion decisions.
+
+The [E7A evidence matrix and external checks](../validation/E7A_BEHAVIORAL_EVIDENCE.md) document what each collection path supports.
+
+## E6C — Shared context readiness
+
+The authenticated Stylist projects the current owner's preferences once per request into a transient `OwnerContext`. The existing E5B explicit style groups, preferred occasions, appearance, notes, wardrobe and saved looks remain separate. The server-owned projection is excluded from the public request schema. An absent scalar stays unknown, an explicitly cleared collection stays empty, and zero amounts or minutes remain meaningful. Guest request context stays guest-scoped.
+
+Codes below describe actual use. **A** display, **B** context, **C** existing deterministic eligibility/filtering, **D** existing deterministic ranking, **E** decision-ready, **F** inapplicable. New durable fields are A in Preferences and B in Stylist wording. Other consumers remain E where relevant to future policy, and F in appearance extraction.
+
+| Field | Source and lifetime | Vocabulary or units | Actual use and outstanding policy |
+|---|---|---|---|
+| dailyRoutine | Owner lifestyle, durable explicit | E6A single routine ID | Stylist B; Home/Outfit E. Unknown after clear. |
+| workEnvironment | Owner lifestyle, durable explicit | E6A environment IDs | Stylist B; Home/Outfit E. Empty once cleared. |
+| regularActivities | Owner lifestyle, durable explicit | E6A activity IDs | Stylist B; Home/Outfit E. Empty once cleared. No current activity inference. |
+| comfortRequirements | Owner lifestyle, durable explicit | E6A comfort IDs | Stylist B; Outfit/Discovery E. No fit or material mapping. |
+| dressRequirements | Owner lifestyle, durable explicit | E6A dress IDs | Stylist B; Outfit/Discovery E. Empty after clear. Exclusion policy remains open. |
+| lifestyleNote | Owner lifestyle, durable explicit | Trimmed user text | Stylist B as JSON data outside system instructions; no inference. |
+| minBudget | Owner general budget, durable explicit | Same declared currency as other bound | Stylist B; Discovery E. No required minimum spend. |
+| maxBudget | Owner general budget, durable explicit | Optional finite amount; zero valid | Existing Stylist B rendered once in range context. Discovery E. |
+| budgetCurrency | Owner general budget, durable explicit | E6B supported currency codes | Stylist B; Discovery E. Legacy unknown stays unknown. |
+| dailyStylingMinutes | Owner practical constraints, durable explicit | Integer minutes/day | Stylist B; Hairstyle/Beard/Grooming E. Requires compatible duration metadata before enforcement. |
+| weeklyMaintenanceMinutes | Owner practical constraints, durable explicit | Integer minutes/week | Stylist B; Hairstyle/Beard/Grooming E. Separate from daily preparation. |
+| maintenancePreference | Owner preferences, durable explicit | Low/medium/high | Existing Stylist B. Precedence with numeric time remains open. |
+| Preferred occasions | Owner preferences; guest request | Existing occasion codes | Stylist B; existing Outfit/Today/Discovery context and D where supported. Explicit empty list suppresses the legacy client fallback. |
+| Current occasion | Conversation or an existing request field, temporary explicit | Existing consumer occasion codes | Outfit/Today/Discovery existing B/D. The current request does not write lifestyle or general budget. |
+| Dated event | Owner event, event lifetime, explicit | Existing event type, date and optional wall-clock time | Existing Today/Outfit occasion context and D. Existing event selection and eligibility determine freshness. |
+| Request INR cap | Discovery search only, temporary explicit | INR catalog total | Existing Complete Looks C. Owned items keep existing cost treatment. |
+| Weather location and timezone | Owner setting or supported request override | Existing coarse location and timezone contracts | Existing weather/calendar input B. A clear remains subject to existing resolver rules. |
+| Current weather | Provider observation, temporary | Existing condition and units | Existing Outfit/Today B/D, Stylist B for outfit wording. Existing provider freshness and unavailable behavior. |
+| Inferred/learned signals | Existing feedback or learning contract | Existing consumer codes | Existing behavior only. Signals never fill lifecycle, currency, amount or duration. |
+
+Durable context is refreshed with the owner read on each authenticated turn. Temporary occasion, event and weather context enter through existing consumer seams and retain their prior precedence. The existing E5B preferred group scoring stays in Discovery/Home. Wardrobe inventory, category fit, legacy fit, saved looks and feedback keep their current behavior. Hairstyle and Beard/Grooming recommendation contracts lack time-based inputs and suitable catalog duration data. Skin/body, face geometry, hair and beard extraction are outside this context. Current activity, event-specific dress codes and request-specific time need approved inputs and a compatible collection path. POL-18 remains open for decision precedence and conflict enforcement.
+
 > **STEP 5 (final) — BACKEND ARCHITECTURE.** Defines the architecture of the
 > Fansivibe **Decision Engine** (module M6 `ai_engine`): the domain-layer
 > component that sits **between application services and AI/knowledge
@@ -470,15 +530,20 @@ This is an implementation snapshot for owner review. `UserState.style_profile` o
 |---|---|---|---|
 | `faceShape` canonical M1 label | Manual or vision estimate. Existing scalar evidence and shared face freshness gates. | Hairstyle and Grooming ranking and journey eligibility. Home/Profile display and Stylist context. | Validate model labels and catalog compatibility. Preserve user protection and unknown states. |
 | Shared proportions, width-to-length, landmarks, forehead, jaw/chin, cheekbones and symmetry | Experimental MediaPipe proxies, independent quality and capture timestamps. Forehead insufficient. No anatomical cheekbone measurement. | Fresh core geometry gates Hairstyle reuse. No detailed geometry ranking. | APP-01–04. Validate proxies and candidate metadata before any compatibility rule. |
-| `hairType` and `hairDensity` canonical M1 labels | Explicit manual values with M2 provenance. No supported extraction. | Profile and Stylist context. No deterministic eligibility, filtering or ranking. | POL-11, APP-05/07. Validate haircut requirements and obtain catalog metadata first. |
-| Beard desired style, density and color | Explicit run-local inputs. Style alias resolves to catalog. Missing stays unknown. | Desired style uses existing preference weight. Density/color only affect legacy request eligibility. | POL-12, APP-06/07. Distinguish desired style from physical state and verify grooming metadata. |
-| `skinTone` code and `bodyType` category | Manual scalars; no production image extraction. Evidence and confirmation are independent. | Style DNA, Stylist context and Hairstyle/Grooming completeness. No deterministic ranking or filter. | POL-13/14 and APP-08. Define relevance, privacy boundaries and candidate metadata before scoring. |
+| `foreheadHeightCategory`, `jawlineShape`, `chinShape`, `cheekboneProminence` | G1 explicit self-report with user provenance and unknown confidence. Separate from facial geometry. | Stored and exposed in ProfileView only. No scoring, filtering or prompt use. | APP-01/02/04. Treat as descriptions, not measurements; require a separate decision before any consumer. |
+| `hairType` and `hairDensity` canonical M1 labels | Explicit manual values with M2 provenance. No supported extraction. | Profile and Stylist context. No deterministic eligibility, filtering or ranking. | POL-11 local collection implemented; APP-05/07 and EXT-07 open. Validate haircut requirements and obtain catalog metadata first. |
+| `hairCoveragePattern`, `hairGrowthDirection`, `cowlickPresent`, `hairLengthCm`, `beardCoveragePattern`, `beardGrowthDirection`, `beardLengthCm` | G2 explicit self-report with user provenance, unknown confidence and manual-centimetre evidence where applicable. No extraction. | Stored and exposed in ProfileView only. No scoring, filtering or prompt use. | POL-11/POL-12 local collection implemented; APP-05/06/07, EXT-06/08 and EXT-07/V3C open. Descriptive only; no medical inference. |
+| Beard desired style, density and color | Explicit run-local inputs. Style alias resolves to catalog. Missing stays unknown. | Desired style uses existing preference weight. Density/color only affect legacy request eligibility. | POL-12 local current collection implemented; APP-06/07 and EXT-07 open. Distinguish desired style from physical state and verify grooming metadata. |
+| `skinTone` code and `bodyType` category | Manual scalars; no production image extraction. Evidence and confirmation are independent. | Style DNA, Stylist context and Hairstyle/Grooming completeness. No deterministic ranking or filter. | POL-13/14 local collection implemented; APP-08 and EXT-07 open. Define relevance, privacy boundaries and candidate metadata before scoring. |
+| `skinSurfaceAppearance`, `skinVisibleTexture`, `skinToneEvenness`, `neckCircumferenceCm`, `upperArmCircumferenceCm`, `thighCircumferenceCm`, `inseamCm`, `armLengthCm`, `torsoLengthCm`, `torsoLegProportion`, `shoulderSlope`, `usualPostureAppearance` | G3 explicit self-report or manual centimetre input with user provenance and unknown confidence. No extraction or new ratio. | Stored and exposed in ProfileView only. No scoring, filtering, prompt or fit use. | POL-13/POL-14 local collection implemented; APP-08, EXT-06/08 and EXT-07/V3C open. Descriptive only; no medical inference. |
 | `styleType` archetype | Explicit optional trimmed text, owner profile and M2 lifecycle. Onboarding Vibe is an explicit local/request context. Image scans do not supply it. | Home Vibe/Style DNA, Discovery aesthetic match, Stylist context and appearance completeness. | Validate catalog aesthetic mapping before expanding taxonomy, inference or weights. |
 | `appearanceGoals` note | Explicit trimmed text, max 500 code points. Absent after clear. | Stylist prompt context. | Independent of the E4 structured collection. |
 | `structuredGoals` | E4 owner-authored goals, optional priority and date, explicit status, and user completion semantics. | Available in authoritative ProfileView. No prompt or scoring consumer. | POL-15 remains open for precedence, learning, revision history, and Decision Engine consumption. |
 | Preferred occasions, colors, materials, fit and aesthetics | Owner occasion list and approved additive event sync. Discovery accepts existing supported preference inputs, including mapped legacy fields. | Occasion scoring and metadata-grounded scoring for supported Discovery fields. | Validate metadata coverage and scope of explicit request overrides before adding collection fields. |
 | Dislikes and `maintenancePreference` | User-authored text and optional low/medium/high category. Unset stays unknown. | Stylist context. No general hard exclusion or maintenance-time rule. | POL-17/18. Define compatibility, measurable time and precedence. |
-| `maxBudget` and request catalog cap | Explicit optional number, zero preserved. No currency on profile value. Discovery Complete Looks has separate INR request cap. | Profile prompt context. Independent catalog-total hard filter. | POL-07–09. Validate currency and offer metadata before profile affordability rules. |
+| `maxBudget` and request catalog cap | Explicit optional number, zero preserved. Discovery Complete Looks has a separate INR request cap. | Existing profile context and independent request catalog-total filter. | POL-09 affordability policy remains pending. |
+| `minBudget`, `budgetCurrency` | E6B owner-authored general shopping bound and optional declared currency. | Displayed and stored only. | POL-07/08 collection implemented. Future eligibility needs approved currency comparability and offer metadata. |
+| `dailyStylingMinutes`, `weeklyMaintenanceMinutes` | E6B explicit daily preparation and weekly upkeep limits, independent of qualitative maintenance preference. | Displayed and stored only. | POL-17 collection implemented. POL-18 precedence and any future compatibility rules remain open. |
 | Lifestyle, occasion and dated event | No structured routine. Current request and owned events retain separate lifetimes. Today uses the existing UTC date boundary. | Existing occasion-aware outfit context and scoring. | POL-16/18. Approve recurring context or duration semantics before expanding. |
 | Weather location, forecast and timezone | Coarse user setting or explicit current request. Existing timestamped forecast and cache TTL. Missing weather stays absent. | Home and outfit weather compatibility; Stylist context. | Validate freshness, location scope and clothing metadata. No new collection or provider assumed. |
 | Wardrobe availability, fit and exclusions | Owner wardrobe, item metadata and explicit request requirements. Fit confidence belongs to the item. | Eligibility, existing fit scoring and candidate filtering. | POL-17/18. Validate coverage and precedence before new constraints. |

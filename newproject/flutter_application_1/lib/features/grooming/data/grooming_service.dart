@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:fansivibe/features/grooming/data/grooming_client.dart';
 import 'package:fansivibe/features/grooming/data/grooming_models.dart';
 import 'package:fansivibe/features/learning/learning_repository.dart';
+import 'package:fansivibe/shared/auth/auth_session.dart';
 
 /// Orchestrates the grooming analysis flow.
 ///
@@ -315,6 +316,8 @@ class GroomingService extends ChangeNotifier {
     required GroomingRecommendation recommendation,
     required String title,
   }) async {
+    final account = AuthSession.authVersion.value;
+    final token = AuthSession.token;
     final idempotencyKey =
         '${DateTime.now().microsecondsSinceEpoch}-${_random.nextInt(1 << 32)}';
     final ok = await _client.saveGroomingLook(
@@ -332,6 +335,11 @@ class GroomingService extends ChangeNotifier {
       },
       idempotencyKey: idempotencyKey,
     );
+    if (_disposed ||
+        account != AuthSession.authVersion.value ||
+        token != AuthSession.token) {
+      return false;
+    }
     if (ok) {
       _learning?.recordSignal('look_saved', recommendation.name);
     }

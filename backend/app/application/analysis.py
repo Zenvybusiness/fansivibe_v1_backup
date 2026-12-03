@@ -28,6 +28,7 @@ from app.application.media import build_media_ref, read_image_bytes
 from app.ai.vision_appearance_adapter import AppearanceAnalysisError
 from app.ai.vision_garment_adapter import GarmentAnalysisError
 from sqlalchemy.exc import IntegrityError
+from app.domain.learning_controls import owner_learning_controls
 from app.domain.facial_profile import FacialAttributeEvidence, normalize_facial_shape
 from app.domain.skin_body_observations import SkinBodyObservations
 from app.domain.style_scalars import _STYLE_SCALARS
@@ -106,7 +107,8 @@ class CreateHairstyleRun:
         inference from text). Failures degrade to empty preferences so the
         recommendation never breaks.
         """
-        if self._saved_looks is None:
+        learning = owner_learning_controls(self._user_state, user_id)
+        if self._saved_looks is None or not learning.enabled:
             return HairstylePreferences()
         try:
             rows, _ = self._saved_looks.list_for_user(
@@ -116,6 +118,8 @@ class CreateHairstyleRun:
             return HairstylePreferences()
         preferred: set[str] = set()
         for row in rows or []:
+            if not learning.allows(getattr(row, "created_at", None)):
+                continue
             look_id = row.look_id
             if not look_id:
                 continue
@@ -1002,7 +1006,8 @@ class CreateGroomingRun:
         inference from text). Failures degrade to empty preferences so the
         recommendation never breaks.
         """
-        if self._saved_looks is None:
+        learning = owner_learning_controls(self._user_state, user_id)
+        if self._saved_looks is None or not learning.enabled:
             return HairstylePreferences()
         try:
             rows, _ = self._saved_looks.list_for_user(
@@ -1012,6 +1017,8 @@ class CreateGroomingRun:
             return HairstylePreferences()
         preferred: set[str] = set()
         for row in rows or []:
+            if not learning.allows(getattr(row, "created_at", None)):
+                continue
             look_id = row.look_id
             if not look_id:
                 continue

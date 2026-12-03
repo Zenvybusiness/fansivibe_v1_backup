@@ -60,6 +60,8 @@ from app.domain.ports.repositories import (
 )
 from app.domain.services.analysis_rules import resolve_preferred_item_ids
 from app.domain.style_preferences import ExplicitStylePreferences
+from app.domain.owner_context import OwnerContext
+from app.domain.learning_controls import LearningControls
 from app.domain.value_objects import WeatherContext
 from app.infrastructure.db.repositories import (
     SavedLookRepositorySQL,
@@ -414,7 +416,7 @@ def _resolve_assistant_face(
 
 
 def _resolve_assistant_profile_preferences(
-    record: Optional[UserProfileRecord],
+    record: Optional[UserProfileRecord], owner_context: OwnerContext | None = None,
 ) -> Optional[ProfilePreferences]:
     prefs = (
         record.preferences
@@ -430,7 +432,7 @@ def _resolve_assistant_profile_preferences(
         appearanceGoals=prefs.get("appearance_goals"),
         dislikes=prefs.get("dislikes"),
         maintenancePreference=prefs.get("maintenance_preference"),
-        maxBudget=prefs.get("max_budget"),
+        maxBudget=(owner_context or OwnerContext.from_preferences(prefs)).max_budget,
         preferredAesthetics=wire(explicit.preferred_aesthetics),
         dislikedAesthetics=wire(explicit.disliked_aesthetics),
         preferredColors=wire(explicit.preferred_colors),
@@ -500,14 +502,17 @@ def _load_authoritative_wardrobe(
 
 
 def _load_authoritative_saved_looks(
-    repo: SavedLookRepository, user_id: UUID, db: Session
+    repo: SavedLookRepository, user_id: UUID, db: Session,
+    learning: LearningControls = LearningControls(),
 ) -> tuple[list[str], list[str]]:
     """Load authoritative saved looks and resolve preferred item IDs in a single query.
 
     Returns (saved_looks_strings, preferred_item_ids).
     Missing saved-look data degrades safely to empty lists.
     """
-    if hasattr(repo, "_session") and not hasattr(getattr(repo, "_session"), "execute"):
+    if not learning.enabled or (
+        hasattr(repo, "_session") and not hasattr(getattr(repo, "_session"), "execute")
+    ):
         return [], []
 
     saved_looks_list: list[str] = []
@@ -523,7 +528,8 @@ def _load_authoritative_saved_looks(
         )
         return [], []
 
-    for r in rows or []:
+    rows = [row for row in rows or [] if learning.allows(getattr(row, "created_at", None))]
+    for r in rows:
         look_id = getattr(r, "look_id", None)
         title = getattr(r, "title", None)
         if look_id and str(look_id) not in saved_looks_list:
@@ -580,14 +586,18 @@ async def assistant_chat(
 
     try:
         record = user_state_repo.get_profile(user_id=user_id)
+        learning = LearningControls.from_preferences(record.preferences or {}) if record else LearningControls()
     except Exception:
         record = None
+        learning = LearningControls(enabled=False)
 
     occasions = _resolve_assistant_occasions(record, client_occasions)
     face = _resolve_assistant_face(record, request.user.face if request.user else None)
     wardrobe = _load_authoritative_wardrobe(wardrobe_repo, user_id=user_id, db=db)
+    if not learning.allows_undated:
+        wardrobe = [item.model_copy(update={"isFavorite": False}) for item in wardrobe]
     saved_looks, preferred_item_ids = _load_authoritative_saved_looks(
-        saved_looks_repo, user_id=user_id, db=db
+        saved_looks_repo, user_id=user_id, db=db, learning=learning,
     )
 
     weather_context: Optional[WeatherContext] = None
@@ -614,13 +624,15 @@ async def assistant_chat(
             logger.debug("Weather resolution fail-open in assistant_chat: %s", exc)
             weather_context = None
 
+    owner_context = OwnerContext.from_preferences(record.preferences or {}) if record is not None else None
     auth_context = UserContext(
         wardrobe=wardrobe,
         face=face,
         savedLooks=saved_looks,
         preferredOccasions=occasions,
-        profilePreferences=_resolve_assistant_profile_preferences(record),
+        profilePreferences=_resolve_assistant_profile_preferences(record, owner_context),
     )
+    auth_context._owner_context = owner_context
     auth_request = AssistantRequest(
         messages=request.messages,
         user=auth_context,

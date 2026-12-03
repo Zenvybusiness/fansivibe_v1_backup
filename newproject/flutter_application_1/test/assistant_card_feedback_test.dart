@@ -1,14 +1,23 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:fansivibe/features/assistant/data/assistant_client.dart';
 import 'package:fansivibe/features/assistant/data/models.dart';
 import 'package:fansivibe/features/assistant/domain/assistant_service.dart';
+import 'package:fansivibe/features/grooming/data/grooming_client.dart';
+import 'package:fansivibe/features/grooming/data/grooming_models.dart';
+import 'package:fansivibe/features/grooming/data/grooming_service.dart';
+import 'package:fansivibe/features/learning/data/local_store.dart';
 import 'package:fansivibe/features/learning/data/models.dart';
+import 'package:fansivibe/features/learning/domain/learning_service.dart';
 import 'package:fansivibe/features/learning/learning_repository.dart';
+import 'package:fansivibe/shared/auth/auth_session.dart';
+import 'package:fansivibe/shared/utils/local_storage.dart';
 
 /// STEP B-A — card-feedback tests (#17 / UC-23).
 ///
@@ -17,6 +26,8 @@ import 'package:fansivibe/features/learning/learning_repository.dart';
 /// double counting, local fallback only on failure, existing behavior
 /// intact. No network, no backend: `MockClient` + fakes only.
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   group('AssistantClient.submitCardFeedback', () {
     test('posts opened body to /v1/assistant/feedback with auth', () async {
       final client = AssistantClient(
@@ -129,6 +140,128 @@ void main() {
   });
 
   group('AssistantService card interaction reporting', () {
+    for (final logout in [false, true]) {
+      testWidgets(
+        logout
+            ? 'late card response cannot record a signal after logout'
+            : 'late 401 cannot expire the new owner or record a signal',
+        (tester) async {
+          SharedPreferences.setMockInitialValues({});
+          LocalStorage.init(prefs: await SharedPreferences.getInstance());
+          AuthSession.resetForTest();
+          addTearDown(() async {
+            await AuthSession.clearSession();
+            AuthSession.resetForTest();
+          });
+          await AuthSession.saveSession('first-owner');
+          final response = Completer<http.Response>();
+          String? requestToken;
+          final learning = _RecordingLearningRepository();
+          final service = AssistantService(
+            client: AssistantClient(
+              client: MockClient((request) {
+                requestToken = request.headers['Authorization'];
+                return response.future;
+              }),
+            ),
+            learning: learning,
+          );
+          addTearDown(service.dispose);
+          service.onNavigated(
+            const NavigationRequest(route: 'stylist', label: 'Stylist'),
+          );
+          await tester.pump();
+          expect(requestToken, 'Bearer first-owner');
+          if (logout) {
+            await AuthSession.clearSession();
+          } else {
+            await AuthSession.saveSession('second-owner');
+          }
+          response.complete(http.Response('', 401));
+          await tester.pump();
+          expect(AuthSession.token, logout ? isNull : 'second-owner');
+          expect(learning.recorded, isEmpty);
+        },
+      );
+    }
+
+    test('guest signals on disk do not hydrate into the first owner', () async {
+      SharedPreferences.setMockInitialValues({});
+      LocalStorage.init(prefs: await SharedPreferences.getInstance());
+      AuthSession.resetForTest();
+      final learning = LearningService.instance..resetForTest();
+      addTearDown(() async {
+        await AuthSession.clearSession();
+        AuthSession.resetForTest();
+        learning.resetForTest();
+      });
+      final store = LocalStore();
+      await store.save(
+        UserModel(
+          wardrobe: const [
+            WardrobeEntry(
+              id: 'local-e7a',
+              name: 'Jacket',
+              category: 'outerwear',
+              color: 'Navy',
+            ),
+          ],
+          signals: [
+            LearningSignal(type: 'assistant_navigation', label: 'guest'),
+          ],
+        ),
+      );
+      await AuthSession.saveSession('first-owner');
+      await learning.load();
+      expect(learning.wardrobe.single.id, 'local-e7a');
+      expect(learning.signals, isEmpty);
+      expect((await store.load())?.signals, isEmpty);
+
+      learning.recordSignal('assistant_navigation', 'owner');
+      await AuthSession.clearSession();
+      expect(learning.signals, isEmpty);
+      expect((await store.load())?.signals, isEmpty);
+    });
+
+    test(
+      'grooming save acknowledgment stays with the originating owner',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        LocalStorage.init(prefs: await SharedPreferences.getInstance());
+        AuthSession.resetForTest();
+        addTearDown(() async {
+          await AuthSession.clearSession();
+          AuthSession.resetForTest();
+        });
+        await AuthSession.saveSession('first-owner');
+        final started = Completer<String?>();
+        final response = Completer<http.Response>();
+        final learning = _RecordingLearningRepository();
+        final service = GroomingService(
+          client: GroomingClient(
+            client: MockClient((request) {
+              started.complete(request.headers['Authorization']);
+              return response.future;
+            }),
+          ),
+          learning: learning,
+        );
+        addTearDown(service.dispose);
+        final pending = service.saveGroomingLook(
+          recommendation: GroomingRecommendation.fromBackend({
+            'id': 'grooming-look',
+            'name': 'Grooming look',
+          }),
+          title: 'Saved grooming look',
+        );
+        expect(await started.future, 'Bearer first-owner');
+        await AuthSession.saveSession('second-owner');
+        response.complete(http.Response('', 201));
+        expect(await pending, isFalse);
+        expect(learning.recorded, isEmpty);
+      },
+    );
+
     test('backend success records no local signal (no double count)', () async {
       final learning = _RecordingLearningRepository();
       final service = AssistantService(
@@ -166,7 +299,9 @@ void main() {
       );
       await Future<void>.delayed(Duration.zero);
 
-      expect(learning.recorded, <(String, String)>[('assistant_navigation', 'stylist')]);
+      expect(learning.recorded, <(String, String)>[
+        ('assistant_navigation', 'stylist'),
+      ]);
     });
 
     test('offline exception falls back without throwing', () async {
@@ -190,7 +325,9 @@ void main() {
       );
       await Future<void>.delayed(Duration.zero);
 
-      expect(learning.recorded, <(String, String)>[('suggestion_opened', 'Textured Quiff')]);
+      expect(learning.recorded, <(String, String)>[
+        ('suggestion_opened', 'Textured Quiff'),
+      ]);
     });
 
     test('existing message-signal behavior is intact', () async {

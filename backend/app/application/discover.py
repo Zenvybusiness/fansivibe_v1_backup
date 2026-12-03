@@ -52,6 +52,7 @@ from typing import Optional
 from uuid import UUID
 
 from app.api.errors import validation
+from app.domain.learning_controls import LearningControls, owner_learning_controls
 from app.domain.ports.external import KnowledgeSource
 from app.domain.ports.repositories import SavedLookRepository
 
@@ -301,13 +302,21 @@ class GetForYouFeed:
     """
 
     def __init__(
-        self, *, knowledge: KnowledgeSource, saved_looks: SavedLookRepository
+        self, *, knowledge: KnowledgeSource, saved_looks: SavedLookRepository,
+        user_state=None,
     ) -> None:
         self._knowledge = knowledge
         self._saved_looks = saved_looks
+        self._user_state = user_state
 
     def _preferred_codes(self, *, user_id: UUID) -> frozenset:
         """Owner's saved catalog codes (failures degrade to none)."""
+        learning = (
+            owner_learning_controls(self._user_state, user_id)
+            if self._user_state is not None else LearningControls()
+        )
+        if not learning.enabled:
+            return frozenset()
         try:
             rows, _ = self._saved_looks.list_for_user(
                 user_id=user_id, page=1, page_size=100
@@ -316,6 +325,8 @@ class GetForYouFeed:
             return frozenset()
         preferred: set[str] = set()
         for row in rows or []:
+            if not learning.allows(getattr(row, "created_at", None)):
+                continue
             look_id = row.look_id
             if not look_id:
                 continue

@@ -5,6 +5,8 @@ import 'package:fansivibe/features/discover/data/discover_repository.dart';
 import 'package:fansivibe/features/discover/data/guest_session_manager.dart';
 import 'package:fansivibe/features/discover/presentation/widgets/existing_user_for_you_widgets.dart';
 import 'package:fansivibe/features/discover/presentation/widgets/product_impression_detector.dart';
+import 'package:fansivibe/features/wardrobe/data/local_wardrobe_repository.dart';
+import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/utils/local_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -613,6 +615,37 @@ void main() {
       expect(retriedEvent.eventId, equals(initialEvent.eventId));
       expect(retriedEvent.eventType, equals(initialEvent.eventType));
       expect(retriedEvent.targetId, equals(initialEvent.targetId));
+    });
+
+    testWidgets('Drops a queued telemetry retry after sign-in', (tester) async {
+      AuthSession.resetForTest();
+      addTearDown(() async {
+        await AuthSession.clearSession();
+        AuthSession.resetForTest();
+      });
+      final repo = TelemetryRecordingRepository()..shouldFailOnce = true;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: EstablishedUserForYouFeed(
+                repository: repo,
+                wardrobeRepository: LocalWardrobeRepository(),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tap(find.byIcon(Icons.favorite_border_rounded).first);
+      await tester.pump();
+      expect(repo.recordEventsCallCount, 1);
+
+      await AuthSession.saveSession('signed-in-owner');
+      await tester.pump(const Duration(milliseconds: 1100));
+      expect(repo.recordedBatches.first.single.eventType, 'product_save');
+      expect(repo.recordEventsCallCount, 1);
     });
 
     testWidgets('Preserves Digital Atelier 65/35 card proportions with detector',

@@ -7,16 +7,40 @@ from pathlib import Path
 
 FIELDS = {
     "skinUndertone": "skin_undertone",
+    "skinSurfaceAppearance": "skin_surface_appearance",
+    "skinVisibleTexture": "skin_visible_texture",
+    "skinToneEvenness": "skin_tone_evenness",
     "bodyShape": "body_shape",
     "heightCm": "height_cm",
     "shoulderWidthCm": "shoulder_width_cm",
     "chestCircumferenceCm": "chest_circumference_cm",
     "waistCircumferenceCm": "waist_circumference_cm",
     "hipCircumferenceCm": "hip_circumference_cm",
+    "neckCircumferenceCm": "neck_circumference_cm",
+    "upperArmCircumferenceCm": "upper_arm_circumference_cm",
+    "thighCircumferenceCm": "thigh_circumference_cm",
+    "inseamCm": "inseam_cm",
+    "armLengthCm": "arm_length_cm",
+    "torsoLengthCm": "torso_length_cm",
+    "torsoLegProportion": "torso_leg_proportion",
+    "shoulderSlope": "shoulder_slope",
+    "usualPostureAppearance": "usual_posture_appearance",
 }
 CHOICES = {
     "skinUndertone": ("warm", "cool", "neutral"),
+    "skinSurfaceAppearance": ("matte", "balanced", "shiny", "mixed", "other"),
+    "skinVisibleTexture": ("mostly_smooth", "visibly_textured", "mixed", "other"),
+    "skinToneEvenness": ("mostly_even", "varied", "other"),
     "bodyShape": ("rectangle", "triangle", "inverted_triangle", "hourglass", "oval"),
+    "torsoLegProportion": (
+        "relatively_longer_torso", "balanced", "relatively_longer_legs", "other",
+    ),
+    "shoulderSlope": (
+        "relatively_level", "moderately_sloped", "noticeably_sloped", "other",
+    ),
+    "usualPostureAppearance": (
+        "mostly_upright", "shoulders_forward", "variable", "other",
+    ),
 }
 MEASUREMENTS = frozenset(FIELDS.values()) - {FIELDS[key] for key in CHOICES}
 CATEGORIES = ("tops", "bottoms", "outerwear", "footwear", "accessories")
