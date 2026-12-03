@@ -10,10 +10,17 @@ class StructuredGoal {
     this.priority,
     this.targetDate,
     this.successCriteria,
+    this.desiredChanges,
+    this.preserveCharacteristics,
+    this.acceptableTradeoffs,
   });
 
   final String id, category, outcome, status, createdAt, updatedAt;
   final String? subject, priority, targetDate, successCriteria;
+
+  final String? desiredChanges;
+  final String? preserveCharacteristics;
+  final String? acceptableTradeoffs;
 
   static StructuredGoal? fromJson(Object? raw) {
     if (raw case {
@@ -38,6 +45,9 @@ class StructuredGoal {
         priority: optional('priority'),
         targetDate: optional('targetDate'),
         successCriteria: optional('successCriteria'),
+        desiredChanges: optional('desiredChanges'),
+        preserveCharacteristics: optional('preserveCharacteristics'),
+        acceptableTradeoffs: optional('acceptableTradeoffs'),
       );
     }
     return null;
@@ -54,6 +64,9 @@ class StructuredGoal {
     'priority': priority,
     'targetDate': targetDate,
     'successCriteria': successCriteria,
+    'desiredChanges': desiredChanges,
+    'preserveCharacteristics': preserveCharacteristics,
+    'acceptableTradeoffs': acceptableTradeoffs,
     'source': 'user',
   };
 }

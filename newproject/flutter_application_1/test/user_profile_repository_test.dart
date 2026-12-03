@@ -30,6 +30,71 @@ void main() {
     });
 
     test(
+      'occasion mirror uses accepted values and preserves an explicit clear',
+      () async {
+        final learning = LearningService.instance;
+        learning.resetForTest();
+        final repo = UserProfileRepositoryImpl(
+          client: UserProfileClient(
+            client: MockClient((request) async {
+              final body = jsonDecode(request.body) as Map<String, dynamic>;
+              final requested = body['preferredOccasions'] as List<dynamic>;
+              return http.Response(
+                jsonEncode({
+                  'displayName': 'Owner',
+                  'styleProfile': <String, dynamic>{},
+                  'preferences': {
+                    'preferredOccasions': requested.isEmpty ? <String>[] : ['work'],
+                  },
+                  'version': requested.isEmpty ? 3 : 2,
+                }),
+                200,
+              );
+            }),
+          ),
+        );
+        await repo.updatePreferredOccasions([' work ', 'work']);
+        expect(learning.preferredOccasions, ['work']);
+        final cleared = await repo.updatePreferredOccasions([]);
+        expect(cleared?.preferences['preferredOccasions'], isEmpty);
+        expect(learning.preferredOccasions, isEmpty);
+      },
+    );
+
+    test(
+      'appearance write rejects a response below the reviewed version',
+      () async {
+        final repo = UserProfileRepositoryImpl(
+          client: UserProfileClient(
+            client: MockClient((request) async {
+              expect(jsonDecode(request.body), {
+                'expectedVersion': 7,
+                'styleProfile': {'cowlickPresent': false},
+              });
+              return http.Response(
+                jsonEncode({
+                  'displayName': 'Owner',
+                  'styleProfile': {'cowlickPresent': true},
+                  'version': 6,
+                }),
+                200,
+              );
+            }),
+          ),
+        );
+        expect(
+          await repo.updateStyleAttributes({
+            'expectedVersion': 7,
+            'cowlickPresent': false,
+          }),
+          isNull,
+        );
+        expect(repo.cachedProfile, isNull);
+        expect(LocalStorage.displayName, isNull);
+      },
+    );
+
+    test(
       'archetype hydration and clear update mirrors without learning a choice',
       () async {
         final learning = LearningService.instance;

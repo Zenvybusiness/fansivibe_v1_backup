@@ -20,6 +20,14 @@ class _StructuredGoalsEditorState extends State<StructuredGoalsEditor> {
   final _form = GlobalKey<FormState>();
   final _outcome = TextEditingController();
   final _criteria = TextEditingController();
+  static const _goalTextLabels = {
+    'desiredChanges': 'Desired changes',
+    'preserveCharacteristics': 'Characteristics to preserve',
+    'acceptableTradeoffs': 'Acceptable tradeoffs',
+  };
+  final _goalText = {
+    for (final field in _goalTextLabels.keys) field: TextEditingController(),
+  };
   UserProfile? _profile;
   StructuredGoal? _original;
   String? _category, _subject, _priority, _date;
@@ -45,6 +53,9 @@ class _StructuredGoalsEditorState extends State<StructuredGoalsEditor> {
     AuthSession.authVersion.removeListener(_invalidate);
     _outcome.dispose();
     _criteria.dispose();
+    for (final controller in _goalText.values) {
+      controller.dispose();
+    }
     super.dispose();
   }
 
@@ -54,6 +65,9 @@ class _StructuredGoalsEditorState extends State<StructuredGoalsEditor> {
     _original = null;
     _outcome.clear();
     _criteria.clear();
+    for (final controller in _goalText.values) {
+      controller.clear();
+    }
   });
 
   Future<void> _load() async {
@@ -89,6 +103,10 @@ class _StructuredGoalsEditorState extends State<StructuredGoalsEditor> {
     _status = goal?.status ?? 'planned';
     _outcome.text = goal?.outcome ?? '';
     _criteria.text = goal?.successCriteria ?? '';
+    final saved = goal?.toJson();
+    for (final entry in _goalText.entries) {
+      entry.value.text = saved?[entry.key] ?? '';
+    }
     _editing = true;
     _reviewRefreshed = false;
     _message = null;
@@ -114,6 +132,10 @@ class _StructuredGoalsEditorState extends State<StructuredGoalsEditor> {
     'successCriteria': _criteria.text.trim().isEmpty
         ? null
         : _criteria.text.trim(),
+    for (final entry in _goalText.entries)
+      entry.key: entry.value.text.trim().isEmpty
+          ? null
+          : entry.value.text.trim(),
     'status': _status,
   };
 
@@ -228,6 +250,8 @@ class _StructuredGoalsEditorState extends State<StructuredGoalsEditor> {
     if (goal.subject != null) _label(goal.subject!),
     if (goal.priority != null) '${_label(goal.priority!)} priority',
     if (goal.targetDate != null) goal.targetDate!,
+    for (final entry in _goalTextLabels.entries)
+      if (goal.toJson()[entry.key] case final value?) '${entry.value}: $value',
     if (goal.successCriteria != null) 'Success: ${goal.successCriteria}',
   ].join(' · ');
 
@@ -291,6 +315,19 @@ class _StructuredGoalsEditorState extends State<StructuredGoalsEditor> {
                   : null;
             },
           ),
+          for (final entry in _goalTextLabels.entries)
+            TextFormField(
+              controller: _goalText[entry.key],
+              readOnly: _busy,
+              minLines: 1,
+              maxLines: 3,
+              decoration: InputDecoration(
+                labelText: '${entry.value} (optional)',
+              ),
+              validator: (value) => (value?.trim().runes.length ?? 0) > 500
+                  ? 'Enter up to 500 characters.'
+                  : null,
+            ),
           _select(
             'Priority',
             _priority,

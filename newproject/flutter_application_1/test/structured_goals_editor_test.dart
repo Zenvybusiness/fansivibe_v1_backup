@@ -73,6 +73,7 @@ void main() {
             switch (edit['action']) {
               case 'create':
                 final fields = edit['fields'] as Map<String, dynamic>;
+                expect(fields['desiredChanges'], 'Keep more length');
                 expect(fields['priority'], isNull);
                 expect(fields['targetDate'], isNull);
                 goals.add({
@@ -82,7 +83,11 @@ void main() {
                 });
               case 'edit':
                 expect(edit['goalId'], 'goal-5');
-                expect(edit['fields'], {'status': 'completed'});
+                expect(edit['fields'], {
+                  'status': 'completed',
+                  'desiredChanges': null,
+                });
+                goals[0]['desiredChanges'] = null;
                 goals[0]['status'] = 'completed';
               case 'remove':
                 goals.removeWhere((goal) => goal['goalId'] == edit['goalId']);
@@ -106,6 +111,10 @@ void main() {
         await tester.tap(find.text('Hair').last);
         await tester.pumpAndSettle();
         await tester.enterText(find.byType(TextFormField).first, outcome);
+        await tester.enterText(
+          find.byType(TextFormField).at(1),
+          ' Keep more length ',
+        );
         await tester.tap(find.text('Save goal'));
         await tester.pumpAndSettle();
       }
@@ -116,6 +125,8 @@ void main() {
       expect(find.text('Second goal (accepted)'), findsOneWidget);
       await tester.tap(find.text('First goal (accepted)'));
       await tester.pumpAndSettle();
+      expect(find.text('Keep more length'), findsOneWidget);
+      await tester.enterText(find.byType(TextFormField).at(1), '');
       await tester.tap(find.text('Planned'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Completed').last);

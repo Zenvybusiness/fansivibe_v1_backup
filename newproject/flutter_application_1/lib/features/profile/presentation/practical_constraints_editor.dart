@@ -25,10 +25,15 @@ class _PracticalConstraintsEditorState
       true,
     ),
   };
+  static const _notes = {
+    'appearanceBoundaries': 'Appearance boundaries',
+    'practicalRestrictions': 'Practical restrictions',
+  };
   final _form = GlobalKey<FormState>();
   final _account = AuthSession.authVersion.value;
   final _inputs = {
-    for (final key in _fields.keys) key: TextEditingController(),
+    for (final key in [..._fields.keys, ..._notes.keys])
+      key: TextEditingController(),
   };
   UserProfile? _profile;
   String? _currency;
@@ -105,7 +110,10 @@ class _PracticalConstraintsEditorState
             'Refreshed saved values: minimum ${prefs['minBudget'] ?? 'unset'}, '
             'maximum ${_saved('maxBudget') ?? 'unset'}, currency ${prefs['budgetCurrency'] ?? 'unknown'}, '
             'daily ${prefs['dailyStylingMinutes'] ?? 'unset'} min, weekly '
-            '${prefs['weeklyMaintenanceMinutes'] ?? 'unset'} min. Review your draft before saving.';
+            '${prefs['weeklyMaintenanceMinutes'] ?? 'unset'} min. '
+            'Appearance boundaries: ${prefs['appearanceBoundaries'] ?? 'unset'}. '
+            'Practical restrictions: ${prefs['practicalRestrictions'] ?? 'unset'}. '
+            'Review your draft before saving.';
       } else {
         _hydrate(profile);
         _message = null;
@@ -114,8 +122,9 @@ class _PracticalConstraintsEditorState
     });
   }
 
-  num? _value(String key) {
+  Object? _value(String key) {
     final raw = _inputs[key]!.text.trim();
+    if (_notes.containsKey(key)) return raw.isEmpty ? null : raw;
     return _fields[key]!.$3 ? int.tryParse(raw) : double.tryParse(raw);
   }
 
@@ -128,8 +137,8 @@ class _PracticalConstraintsEditorState
         !(_form.currentState?.validate() ?? false)) {
       return;
     }
-    final minimum = _value('minBudget');
-    final maximum = _value('maxBudget');
+    final minimum = _value('minBudget') as num?;
+    final maximum = _value('maxBudget') as num?;
     if (minimum != null &&
         (_currency == null || maximum != null && minimum > maximum)) {
       setState(
@@ -140,7 +149,7 @@ class _PracticalConstraintsEditorState
       return;
     }
     final patch = <String, dynamic>{
-      for (final key in _fields.keys)
+      for (final key in _inputs.keys)
         if (_saved(key) != _value(key)) key: _value(key),
       if (_saved('budgetCurrency') != _currency) 'budgetCurrency': _currency,
     };
@@ -208,7 +217,7 @@ class _PracticalConstraintsEditorState
       decoration: InputDecoration(labelText: label),
       validator: (text) {
         if (text == null || text.trim().isEmpty) return null;
-        final number = _value(key);
+        final number = _value(key) as num?;
         if (number == null ||
             !number.isFinite ||
             number < 0 ||
@@ -266,6 +275,19 @@ class _PracticalConstraintsEditorState
                             ),
                     ),
                     for (final key in _fields.keys) _field(key),
+                    for (final entry in _notes.entries)
+                      TextFormField(
+                        key: ValueKey(entry.key),
+                        controller: _inputs[entry.key],
+                        readOnly: _busy,
+                        minLines: 1,
+                        maxLines: 3,
+                        decoration: InputDecoration(labelText: entry.value),
+                        validator: (text) =>
+                            (text?.trim().runes.length ?? 0) > 500
+                            ? 'Enter up to 500 characters.'
+                            : null,
+                      ),
                     const Text(
                       'Daily styling is preparation. Weekly upkeep is separate from the low, medium or high maintenance preference.',
                     ),

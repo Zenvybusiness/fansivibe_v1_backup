@@ -107,7 +107,8 @@ def suggest(
             continue
         seen.add(action.target)
         stamp = action.observed_at
-        if (not action.active or not action.attributes or stamp.utcoffset() is None
+        if (not action.active or not action.attributes
+                or not isinstance(stamp, datetime) or stamp.utcoffset() is None
                 or not now - FRESHNESS <= stamp <= now
                 or not control.allows(stamp, action.recorded_at)):
             continue

@@ -92,6 +92,14 @@ class LocalStorage {
     _prefs?.setStringList('saved_look_ids', value);
   }
 
+  /// Catalog favorite flags are scoped to the session that performed the toggle.
+  static void clearCatalogFavoriteMirror() {
+    final catalogId = RegExp(
+      r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+    );
+    savedLookIds = savedLookIds.where((id) => !catalogId.hasMatch(id)).toList();
+  }
+
   /// ----- Pending Auth Intent (guest → auth conversion) -----
   ///
   /// Single-slot JSON for the one mechanism in `pending_auth_intent.dart`:

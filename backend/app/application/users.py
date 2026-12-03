@@ -80,6 +80,8 @@ PREFERENCE_KEYS = {
     "budgetCurrency": "budget_currency",
     "dailyStylingMinutes": "daily_styling_minutes",
     "weeklyMaintenanceMinutes": "weekly_maintenance_minutes",
+    "appearanceBoundaries": "appearance_boundaries",
+    "practicalRestrictions": "practical_restrictions",
 }
 PREFERENCE_ALIASES = {snake: snake for snake in PREFERENCE_KEYS.values()}
 

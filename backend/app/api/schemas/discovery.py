@@ -17,11 +17,10 @@ Invariants:
 
 from __future__ import annotations
 
-from datetime import datetime
 from typing import Any, Optional
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
 from app.api.schemas.trend_analysis import TrendSignalSchema
 
@@ -493,7 +492,7 @@ class DiscoveryEventIngestItemSchema(BaseModel):
     metadata: dict[str, Any] = Field(
         default_factory=dict, description="Bounded event metadata"
     )
-    occurredAt: datetime = Field(
+    occurredAt: AwareDatetime = Field(
         description="Client occurrence timestamp (ISO-8601 UTC)"
     )
 

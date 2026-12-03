@@ -720,11 +720,7 @@ class UserProfileRepositoryImpl
       final updated = await _client.updateProfile(
         preferredOccasions: occasions,
       );
-      final accepted = _acceptUpdate(updated, authVersion);
-      if (accepted != null && identical(updated, _cachedProfile)) {
-        LearningService.instance.replacePreferredOccasions(occasions);
-      }
-      return accepted;
+      return _acceptUpdate(updated, authVersion);
     } catch (e) {
       debugPrint(
         'UserProfileRepositoryImpl: updatePreferredOccasions error: $e',
@@ -778,6 +774,7 @@ class UserProfileRepositoryImpl
       if (writesCurrentAppearance &&
           updated != null &&
           (!updated.hasServerVersion ||
+              (expectedVersion is int && updated.version < expectedVersion) ||
               (cached != null &&
                   cached.hasServerVersion &&
                   updated.version < cached.version))) {

@@ -222,12 +222,7 @@ class IngestDiscoveryEvents:
                 )
 
             # Timestamp bounds check
-            occurred_at = (
-                ev.occurredAt
-                if ev.occurredAt.tzinfo is not None
-                else ev.occurredAt.replace(tzinfo=timezone.utc)
-            )
-            if occurred_at < min_occurred_at or occurred_at > max_occurred_at:
+            if not min_occurred_at <= ev.occurredAt <= max_occurred_at:
                 field_errors.append(
                     {
                         "field": f"{prefix}.occurredAt",
@@ -420,11 +415,6 @@ class IngestDiscoveryEvents:
                 position=ev.position,
                 metadata=ev.metadata or {},
             )
-            occurred_at = (
-                ev.occurredAt
-                if ev.occurredAt.tzinfo is not None
-                else ev.occurredAt.replace(tzinfo=timezone.utc)
-            )
             repo_payloads.append(
                 {
                     "client_event_id": ev.eventId,
@@ -438,7 +428,7 @@ class IngestDiscoveryEvents:
                     "position": ev.position,
                     "payload_hash": phash,
                     "metadata": ev.metadata or {},
-                    "client_occurred_at": occurred_at,
+                    "client_occurred_at": ev.occurredAt,
                 }
             )
 

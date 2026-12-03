@@ -42,7 +42,10 @@ class State(Profiles):
 def test_learning_controls_preserve_explicit_and_unrelated_preferences():
     state = State(uuid4())
     state.profile.preferences.update({
-        STORAGE_KEY: {"preferredColors": ["navy"], "preferredAesthetics": []},
+        STORAGE_KEY: {
+            "preferredColors": ["navy"], "preferredAesthetics": [],
+            "preferredPatterns": ["stripe"], "excludedGarmentCategories": ["footwear"],
+        },
         DISMISSALS_KEY: {"preferredMaterials": ["cotton"]},
         REMOVALS_KEY: {"preferredColors": ["black"]},
     })
@@ -94,7 +97,9 @@ def test_suggestion_revalidation_excludes_old_replayed_and_delayed_evidence():
     with pytest.raises(ApiError) as error:
         service.review(owner, candidates[0].id, "accept", state.profile.version)
     assert error.value.status_code == 409
-    assert STORAGE_KEY not in state.profile.preferences
+    assert state.profile.preferences[STORAGE_KEY] == {
+        "preferredPatterns": ["stripe"], "excludedGarmentCategories": ["footwear"],
+    }
 
 
 def test_explicit_removal_keeps_other_choices_and_remains_separate_from_dismissal():

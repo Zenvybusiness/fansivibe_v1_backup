@@ -18,6 +18,8 @@ from app.domain.style_preferences import (
     merge_preferences,
 )
 
+from tests.test_structured_goals import ROUTE, profile_client  # noqa: F401
+
 A = uuid4()
 B = uuid4()
 
@@ -292,3 +294,64 @@ def test_request_schema_is_sparse_and_rejects_unknown_or_wrong_shapes():
         UpdatePreferencesRequest(stylePreferences={"preferredColors": "black"})
     with pytest.raises(ValidationError):
         UpdatePreferencesRequest(stylePreferences={"unknownField": []})
+
+
+def test_g4_owner_authored_preferences_are_sparse_and_versioned(profile_client):
+    client, identity, owner, other, owners = profile_client
+    baseline = client.get(ROUTE).json()
+    groups = {
+        "preferredPatterns": [" STRIPE ", "stripe"],
+        "excludedGarmentCategories": ["FOOTWEAR"],
+    }
+    notes = {
+        "appearanceBoundaries": " Keep natural color ",
+        "practicalRestrictions": " Avoid dry cleaning ",
+    }
+    assert client.patch(ROUTE, json={"practicalConstraints": notes}).status_code == 422
+    result = client.patch(ROUTE, json={
+        "expectedVersion": baseline["version"],
+        "stylePreferences": groups, "practicalConstraints": notes,
+    })
+    assert result.status_code == 200, result.text
+    saved = result.json()
+    version = saved["version"]
+    assert version == baseline["version"] + 1
+    assert saved["preferences"]["stylePreferences"] == {
+        "preferredPatterns": ["stripe"], "excludedGarmentCategories": ["footwear"],
+    }
+    assert saved["preferences"]["appearanceBoundaries"] == "Keep natural color"
+    assert saved["preferences"]["practicalRestrictions"] == "Avoid dry cleaning"
+    assert owners[owner].preferences["appearance_boundaries"] == "Keep natural color"
+    identity.user = other
+    foreign = client.get(ROUTE).json()
+    assert "appearanceBoundaries" not in foreign["preferences"]
+    assert "stylePreferences" not in foreign["preferences"]
+    identity.user = owner
+    assert client.patch(ROUTE, json={
+        "expectedVersion": baseline["version"], "practicalConstraints": notes,
+    }).status_code == 409
+    assert client.patch(ROUTE, json={
+        "expectedVersion": version, "stylePreferences": groups, "practicalConstraints": notes,
+    }).json() == saved
+    for patch in (
+        {"stylePreferences": {"dislikedPatterns": ["stripe"]}},
+        {"stylePreferences": {"preferredGarmentCategories": ["footwear"]}},
+        {"stylePreferences": {"preferredGarmentCategories": ["fake"]}},
+        {"stylePreferences": {"preferredPatterns": ["polka dots"]}},
+        {"practicalConstraints": {"appearanceBoundaries": "x" * 501}},
+        {"practicalConstraints": {"practicalRestrictions": []}},
+    ):
+        assert client.patch(ROUTE, json={"expectedVersion": version, **patch}).status_code == 422
+        assert client.get(ROUTE).json() == saved
+    cleared = client.patch(ROUTE, json={
+        "expectedVersion": version,
+        "stylePreferences": {"preferredPatterns": None, "dislikedPatterns": ["stripe"]},
+        "practicalConstraints": {"appearanceBoundaries": "  "},
+    }).json()
+    assert cleared["version"] == version + 1
+    assert cleared["preferences"]["stylePreferences"] == {
+        "preferredPatterns": [], "dislikedPatterns": ["stripe"],
+        "excludedGarmentCategories": ["footwear"],
+    }
+    assert "appearanceBoundaries" not in cleared["preferences"]
+    assert cleared["preferences"]["practicalRestrictions"] == "Avoid dry cleaning"

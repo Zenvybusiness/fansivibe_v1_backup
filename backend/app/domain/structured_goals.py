@@ -6,6 +6,7 @@ from uuid import uuid4
 from app.api.errors import not_found, validation
 
 MAX_GOALS = 20
+G4_TEXT_FIELDS = ("desiredChanges", "preserveCharacteristics", "acceptableTradeoffs")
 SUBJECTS = {
     "personal_style": ("styleType",),
     "hair": ("hairType", "hairDensity", "hairTexture", "hairLengthCategory", "hairColor",
@@ -37,7 +38,11 @@ def apply_goal_edit(goals: list[dict], edit: dict) -> list[dict]:
             continue
         if action == "remove":
             return [*goals[:index], *goals[index + 1:]]
-        updated = {**original, **edit["fields"]}
+        changes = {
+            field: value for field, value in edit["fields"].items()
+            if field not in G4_TEXT_FIELDS or value != original.get(field)
+        }
+        updated = {**original, **changes}
         _validate_subject(updated)
         if updated == original:
             return goals

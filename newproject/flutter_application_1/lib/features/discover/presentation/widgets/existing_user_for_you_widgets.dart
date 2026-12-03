@@ -262,6 +262,9 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
 
   void _handleAuthVersionChanged() {
     if (!mounted) return;
+    setState(() {
+      _savedProductIds = Set<String>.from(LocalStorage.savedLookIds);
+    });
     _loadWardrobeItems();
     if (widget.repository != null) {
       _fetchApiData();
@@ -746,7 +749,25 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
     }
   }
 
-  void _handleShop(BuildContext context, ForYouProductItem product) {
+  void _handleShop(
+    BuildContext context,
+    ForYouProductItem product, {
+    String? surface,
+    int? position,
+  }) {
+    if (surface != null && _uuidRegex.hasMatch(product.id)) {
+      _dispatchTelemetry(
+        DiscoveryEventItem(
+          eventId: newDiscoveryEventId(),
+          eventType: 'product_click',
+          targetType: 'product',
+          targetId: product.id,
+          surface: surface,
+          position: position,
+          occurredAt: DateTime.now().toUtc().toIso8601String(),
+        ),
+      );
+    }
     if (widget.onShopTap != null) {
       widget.onShopTap!(product);
       return;
@@ -995,7 +1016,8 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
               surface: 'for_you_hero',
               position: 0,
             ),
-            onShopTap: (p) => _handleShop(context, p),
+            onShopTap: (p) =>
+                _handleShop(context, p, surface: 'for_you_hero', position: 0),
           ),
         ),
 
@@ -1036,12 +1058,10 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
           styleName: userStyleType,
           selectedCategory: _selectedCategory,
           savedIds: _savedProductIds,
-          onFavoriteToggle: (id, title) => _toggleSave(
-            id,
-            title,
-            surface: 'because_you_like',
-          ),
-          onShopTap: (p) => _handleShop(context, p),
+          onFavoriteToggle: (id, title) =>
+              _toggleSave(id, title, surface: 'because_you_like'),
+          onShopTap: (p) =>
+              _handleShop(context, p, surface: 'because_you_like'),
           searchQuery: widget.searchQuery,
           apiProducts: _apiRecommendations.isNotEmpty ? gridProducts : null,
           allowMockFallback: widget.repository == null,

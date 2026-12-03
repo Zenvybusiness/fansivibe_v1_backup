@@ -40,6 +40,7 @@ def test_three_distinct_current_catalog_targets_and_deterministic_identity():
 
 
 @pytest.mark.parametrize("change", [
+    {"observed_at": None}, {"observed_at": "unknown"},
     {"active": False}, {"attributes": None}, {"attributes": {"color": "mostly navy"}},
     {"attributes": {"color": "navy", "fixture": True}},
     {"observed_at": NOW - FRESHNESS - timedelta(microseconds=1)},
@@ -80,13 +81,48 @@ def test_sql_evidence_query_filters_authenticated_favorites_and_bounds_read():
     assert MAX_TRANSITIONS + 1 in query.params.values()
     assert "guest_session_id IS NULL" in str(query)
     assert "JOIN products" in str(query)
+    assert "products.availability IS NOT false" in str(query)
+    assert "client_occurred_at DESC" in str(query)
+    assert "received_at DESC" in str(query)
+
+
+@pytest.mark.parametrize("stamp", [None, "invalid", "2026-12-03T12:00:00"])
+def test_favorite_ingress_requires_an_unambiguous_timestamp(stamp):
+    from pydantic import ValidationError
+
+    from app.api.schemas.discovery import DiscoveryEventIngestItemSchema
+
+    event = {
+        "eventId": str(uuid4()), "eventType": "product_save", "targetType": "product",
+        "targetId": str(uuid4()), "surface": "for_you_hero",
+    }
+    with pytest.raises(ValidationError, match="occurredAt"):
+        DiscoveryEventIngestItemSchema.model_validate(
+            {**event, "occurredAt": stamp} if stamp is not None else event,
+        )
+    accepted = DiscoveryEventIngestItemSchema.model_validate({
+        **event, "occurredAt": "2026-12-03T12:00:00+05:30",
+    })
+    assert accepted.occurredAt.astimezone(timezone.utc).hour == 6
 
 
 class Profiles:
     def __init__(self, owner):
         self.profile = UserProfileRecord(
             user_id=owner, display_name="Fixture", style_profile={"face_shape": "oval"},
-            preferences={"max_budget": 20, "preferred_colors": ["black"]},
+            preferences={
+                "max_budget": 20, "preferred_colors": ["black"],
+                STORAGE_KEY: {"preferredPatterns": ["stripe"],
+                              "excludedGarmentCategories": ["footwear"]},
+                "appearance_boundaries": "Keep natural color",
+                "practical_restrictions": "Avoid dry cleaning",
+                "structured_goals": [{
+                    "goalId": str(uuid4()), "category": "hair", "status": "planned",
+                    "desiredOutcome": "Try a new cut", "desiredChanges": "Change the shape",
+                    "preserveCharacteristics": "Keep the length", "acceptableTradeoffs": "Longer prep",
+                    "createdAt": NOW.isoformat(), "updatedAt": NOW.isoformat(), "source": "user",
+                }],
+            },
             settings={"theme": "dark"}, flags={}, version=4,
         )
         self.writes = 0
@@ -122,8 +158,13 @@ def setup_review():
 def test_accept_merges_existing_preference_and_preserves_unrelated_state():
     owner, profiles, evidence, service, version, items = setup_review()
     choice = next(item for item in items if item.group == "preferredColors")
+    before = profiles.profile.preferences
     result = service.review(owner, choice.id, "accept", version)
-    assert result.preferences[STORAGE_KEY] == {"preferredColors": ["black", "navy"]}
+    assert result.preferences[STORAGE_KEY]["preferredPatterns"] == ["stripe"]
+    assert result.preferences[STORAGE_KEY]["excludedGarmentCategories"] == ["footwear"]
+    for key in ("appearance_boundaries", "practical_restrictions", "structured_goals"):
+        assert result.preferences[key] == before[key]
+    assert result.preferences[STORAGE_KEY]["preferredColors"] == ["black", "navy"]
     assert result.preferences["max_budget"] == 20
     assert result.style_profile == {"face_shape": "oval"}
     assert result.settings == {"theme": "dark"}
@@ -132,13 +173,18 @@ def test_accept_merges_existing_preference_and_preserves_unrelated_state():
     with pytest.raises(ApiError) as error:
         service.review(owner, choice.id, "accept", version)
     assert error.value.status_code == 409 and profiles.writes == 1
+    expired = PreferenceSuggestions(profiles, evidence, lambda: NOW + FRESHNESS + timedelta(days=1))
+    assert expired.list(owner)[1] == []
+    assert profiles.profile.preferences == result.preferences
 
 
 def test_dismissal_is_durable_idempotent_and_blocks_acceptance():
     owner, profiles, evidence, service, version, items = setup_review()
     choice = items[0]
     result = service.review(owner, choice.id, "dismiss", version)
-    assert STORAGE_KEY not in result.preferences
+    assert result.preferences[STORAGE_KEY] == {
+        "preferredPatterns": ["stripe"], "excludedGarmentCategories": ["footwear"],
+    }
     assert result.preferences[DISMISSALS_KEY] == {choice.group: [choice.value]}
     fresh = PreferenceSuggestions(profiles, evidence, lambda: NOW)
     assert fresh.review(owner, choice.id, "dismiss", version) == result
@@ -190,4 +236,9 @@ def test_authenticated_api_returns_typed_review_and_rejects_client_values(monkey
     assert profiles.writes == 0
     accepted = client.post(review, json=request)
     assert accepted.status_code == 200, accepted.text
-    assert accepted.json()["preferences"]["stylePreferences"] == {items[0].group: [items[0].value]}
+    body = accepted.json()
+    assert body["preferences"]["stylePreferences"] == {
+        "preferredPatterns": ["stripe"], "excludedGarmentCategories": ["footwear"],
+        items[0].group: [items[0].value],
+    }
+    assert body["structuredGoals"][0]["desiredChanges"] == "Change the shape"

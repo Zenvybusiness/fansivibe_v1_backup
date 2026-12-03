@@ -2,8 +2,8 @@
 
 Stored under ``UserState.preferences.explicit_style_preferences`` as
 ``{wireField: [canonicalId, ...]}``. The canonical identifiers reuse the
-existing FFO color/material schemas and published aesthetic terms, plus the
-shared vibe identifiers already used by recommendation scoring.
+existing FFO color and material schemas, published aesthetic and pattern
+terms, the wardrobe category schema, and shared vibe identifiers.
 """
 
 from collections.abc import Mapping
@@ -22,7 +22,16 @@ PAIRS = (
     ("preferredColors", "dislikedColors", "color"),
     ("preferredMaterials", "excludedMaterials", "material"),
 )
-FIELDS = tuple(field for positive, negative, _ in PAIRS for field in (positive, negative))
+# The learning pilot uses PAIRS. These groups are only owner-editable.
+G4_PAIRS = (
+    ("preferredPatterns", "dislikedPatterns", "pattern"),
+    ("preferredGarmentCategories", "excludedGarmentCategories", "garment_category"),
+)
+
+FIELDS = tuple(
+    field for positive, negative, _ in (*PAIRS, *G4_PAIRS)
+    for field in (positive, negative)
+)
 
 
 @dataclass(frozen=True)
@@ -78,16 +87,23 @@ def catalog() -> dict[str, dict[str, str]]:
     for kind in ("color", "material"):
         codes = json.loads((schemas / f"{kind}.schema.json").read_text())["x-canonical-codes"]
         choices[kind] = {code: code.replace("_", " ").title() for code in codes}
-    choices["aesthetic"] = {
-        doc["canonical_id"]: doc["canonical_id"].replace("-", " ").title()
-        for doc in load_documents()
-        if doc["doc_type"] == "term" and doc["entity_kind"] == "aesthetic"
-        and doc["status"] == "published"
+    documents = load_documents()
+    for kind in ("aesthetic", "pattern"):
+        choices[kind] = {
+            doc["canonical_id"]: doc["canonical_id"].replace("-", " ").title()
+            for doc in documents
+            if doc["doc_type"] == "term" and doc["entity_kind"] == kind
+            and doc["status"] == "published"
+        }
+    wardrobe = json.loads((schemas / "wardrobe_item.schema.json").read_text())
+    choices["garment_category"] = {
+        code: code.replace("_", " ").title()
+        for code in wardrobe["properties"]["category"]["enum"]
     }
     choices["aesthetic"].update(vibe_labels())
     return {
         field: dict(sorted(choices[kind].items()))
-        for positive, negative, kind in PAIRS
+        for positive, negative, kind in (*PAIRS, *G4_PAIRS)
         for field in (positive, negative)
     }
 
@@ -126,7 +142,7 @@ def merge_preferences(current: object, patch: dict) -> dict[str, list[str]]:
         result[field] = canonical
     if errors:
         raise validation(errors)
-    for positive, negative, _ in PAIRS:
+    for positive, negative, _ in (*PAIRS, *G4_PAIRS):
         positive_values = result.get(positive)
         negative_values = result.get(negative)
         overlap = (

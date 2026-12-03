@@ -127,6 +127,10 @@ UserProfile _profile({
     'dislikedColors': {'black': 'Black', 'navy': 'Midnight Blue'},
     'preferredMaterials': {'suede': 'Suede', 'wool': 'Wool'},
     'excludedMaterials': {'suede': 'Suede', 'wool': 'Wool'},
+    'preferredPatterns': {'polka-dot': 'Polka Dot'},
+    'dislikedPatterns': {'polka-dot': 'Polka Dot'},
+    'preferredGarmentCategories': {'tops': 'Tops'},
+    'excludedGarmentCategories': {'tops': 'Tops'},
   },
   version: version,
   hasServerVersion: true,
@@ -183,6 +187,37 @@ void main() {
       tester.widget<FilterChip>(_chip('preferredColors', 'black')).selected,
       isFalse,
     );
+  });
+
+  testWidgets('moves a canonical pattern and saves a garment exclusion', (
+    tester,
+  ) async {
+    final repo = FakeStylePreferenceRepo(
+      initialProfile: _profile(
+        stylePreferences: {
+          'preferredPatterns': ['polka-dot'],
+        },
+      ),
+    );
+    await tester.pumpWidget(
+      _wrap(PreferencesScreen(userProfileRepository: repo)),
+    );
+    await tester.pumpAndSettle();
+    for (final chip in [
+      _chip('dislikedPatterns', 'polka-dot'),
+      _chip('excludedGarmentCategories', 'tops'),
+    ]) {
+      await tester.ensureVisible(chip);
+      await tester.tap(chip);
+      await tester.pumpAndSettle();
+    }
+    await _save(tester);
+    expect(repo.lastExpectedVersion, 1);
+    expect(repo.lastStylePreferences, {
+      'preferredPatterns': <String>[],
+      'dislikedPatterns': ['polka-dot'],
+      'excludedGarmentCategories': ['tops'],
+    });
   });
 
   testWidgets('adds one canonical selection with a sparse versioned save', (

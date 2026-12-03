@@ -123,3 +123,31 @@ def test_goal_collection_cannot_be_replaced_or_spoofed_at_top_level(profile_clie
     payload = {"expectedVersion": 1, "structuredGoalEdit": edit, "createdAt": "2026-01-01"}
     assert client.patch(ROUTE, json=payload).status_code == 422
     assert client.get(ROUTE).json()["version"] == 1
+
+
+def test_g4_optional_goal_fields_validate_and_clear(profile_client):
+    client, _, _, _, _ = profile_client
+    original = _create(client, 1).json()
+    goal_id = original["structuredGoals"][0]["goalId"]
+    values = {
+        "desiredChanges": "  Change the shape  ",
+        "preserveCharacteristics": "Keep the length",
+        "acceptableTradeoffs": "Longer prep",
+    }
+    saved = _change(client, original["version"], "edit", goal_id=goal_id, fields=values).json()
+    assert {key: saved["structuredGoals"][0][key] for key in values} == {
+        key: value.strip() for key, value in values.items()
+    }
+    version = saved["version"]
+    assert _change(client, version, "edit", goal_id=goal_id, fields=values).json() == saved
+    for key in values:
+        assert _change(client, version, "edit", goal_id=goal_id, fields={
+            key: "x" * 501,
+        }).status_code == 422
+    cleared = _change(client, version, "edit", goal_id=goal_id, fields={
+        "desiredChanges": "", "acceptableTradeoffs": None,
+    }).json()
+    assert cleared["structuredGoals"][0]["desiredChanges"] is None
+    assert cleared["structuredGoals"][0]["acceptableTradeoffs"] is None
+    assert cleared["structuredGoals"][0]["preserveCharacteristics"] == "Keep the length"
+    assert cleared["version"] == version + 1

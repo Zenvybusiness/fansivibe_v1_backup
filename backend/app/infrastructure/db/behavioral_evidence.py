@@ -32,6 +32,7 @@ class BehavioralEvidenceReader:
                 DiscoveryEvent.user_id == owner_id,
                 DiscoveryEvent.guest_session_id.is_(None),
                 DiscoveryEvent.target_type == "product",
+                Product.availability.is_not(False),
                 DiscoveryEvent.client_occurred_at >= since,
                 DiscoveryEvent.event_type.in_(("product_save", "product_unsave")),
             )

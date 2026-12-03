@@ -74,6 +74,7 @@ class AuthSession {
       if (previousToken != null && previousToken.isNotEmpty) {
         _clearPreferenceMirrors();
       } else {
+        LocalStorage.clearCatalogFavoriteMirror();
         LearningService.instance.clearGuestBehavioralMirrors();
       }
       WardrobeCacheManager.instance.clear();
@@ -127,6 +128,7 @@ class AuthSession {
   }
 
   static void _clearPreferenceMirrors() {
+    LocalStorage.clearCatalogFavoriteMirror();
     LocalStorage.clearWeatherContext();
     final profile = Map<String, dynamic>.from(LocalStorage.userProfile)
       ..removeWhere(

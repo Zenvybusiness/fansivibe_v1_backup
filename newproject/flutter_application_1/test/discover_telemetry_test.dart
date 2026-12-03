@@ -452,6 +452,41 @@ void main() {
   });
 
   group('EstablishedUserForYouFeed Telemetry Integration', () {
+    testWidgets('Records an attributed product click when opening Shop', (
+      tester,
+    ) async {
+      final repo = TelemetryRecordingRepository();
+      String? openedProduct;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: EstablishedUserForYouFeed(
+                repository: repo,
+                onShopTap: (product) => openedProduct = product.id,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      final shop = find.textContaining('SHOP AT').first;
+      await tester.ensureVisible(shop);
+      await tester.tap(shop);
+      await tester.pump();
+
+      final click = repo.recordedBatches
+          .expand((batch) => batch)
+          .singleWhere((event) => event.eventType == 'product_click');
+      expect(openedProduct, '11111111-1111-4111-8111-111111111111');
+      expect(click.targetId, openedProduct);
+      expect(click.targetType, 'product');
+      expect(click.surface, 'for_you_hero');
+      expect(click.position, 0);
+      expect(DateTime.parse(click.occurredAt).isUtc, isTrue);
+    });
     testWidgets('Wires product_save and product_unsave telemetry payloads',
         (tester) async {
       final repo = TelemetryRecordingRepository();
@@ -611,13 +646,17 @@ void main() {
       expect(repo.recordEventsCallCount, 2);
       final retriedEvent = repo.recordedBatches[1][0];
 
-      // Stable event ID across retries
-      expect(retriedEvent.eventId, equals(initialEvent.eventId));
-      expect(retriedEvent.eventType, equals(initialEvent.eventType));
-      expect(retriedEvent.targetId, equals(initialEvent.targetId));
-    });
+        // Stable event ID across retries
+        expect(retriedEvent.eventId, equals(initialEvent.eventId));
+        expect(retriedEvent.eventType, equals(initialEvent.eventType));
+        expect(retriedEvent.targetId, equals(initialEvent.targetId));
+        expect(retriedEvent.occurredAt, initialEvent.occurredAt);
+      },
+    );
 
-    testWidgets('Drops a queued telemetry retry after sign-in', (tester) async {
+    testWidgets('Drops guest retries and favorite flags after sign-in', (
+      tester,
+    ) async {
       AuthSession.resetForTest();
       addTearDown(() async {
         await AuthSession.clearSession();
@@ -646,6 +685,20 @@ void main() {
       await tester.pump(const Duration(milliseconds: 1100));
       expect(repo.recordedBatches.first.single.eventType, 'product_save');
       expect(repo.recordEventsCallCount, 1);
+
+      await tester.tap(find.byIcon(Icons.favorite_border_rounded).first);
+      await tester.pump();
+      final transitions = repo.recordedBatches
+          .expand((batch) => batch)
+          .where(
+            (event) =>
+                event.eventType == 'product_save' ||
+                event.eventType == 'product_unsave',
+          );
+      expect(transitions.map((event) => event.eventType), [
+        'product_save',
+        'product_save',
+      ]);
     });
 
     testWidgets('Preserves Digital Atelier 65/35 card proportions with detector',

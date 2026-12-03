@@ -386,6 +386,100 @@ def test_g3_manual_skin_body_fields_persist_and_clear(db, create_owner):
         assert checked(restarted.get(PROFILE, headers=headers)) == cleared
 
 
+def test_g4_preferences_and_goal_fields_persist_and_clear(db, create_owner):
+    _, headers = create_owner()
+    _, other_headers = create_owner()
+    with backend() as client:
+        initial = checked(client.get(PROFILE, headers=headers))
+        saved = checked(patch(
+            client, headers, initial["version"],
+            stylePreferences={"preferredPatterns": ["stripe"],
+                              "excludedGarmentCategories": ["footwear"]},
+            practicalConstraints={"appearanceBoundaries": "Keep natural color",
+                                  "practicalRestrictions": "Avoid dry cleaning"},
+        ))
+        edit = {"action": "create", "fields": {
+            "category": "hair", "desiredOutcome": "Try a new cut",
+            "desiredChanges": "Change the shape", "preserveCharacteristics": "Keep the length",
+            "acceptableTradeoffs": "Longer prep",
+        }}
+        saved = checked(patch(client, headers, saved["version"], structuredGoalEdit=edit))
+        assert patch(client, headers, initial["version"], practicalConstraints={
+            "appearanceBoundaries": None,
+        }).status_code == 409
+
+    with backend() as restarted:
+        assert checked(restarted.get(PROFILE, headers=headers)) == saved
+        foreign = checked(restarted.get(PROFILE, headers=other_headers))
+        assert foreign["structuredGoals"] == []
+        assert "stylePreferences" not in foreign["preferences"]
+        assert "appearanceBoundaries" not in foreign["preferences"]
+        goal_id = saved["structuredGoals"][0]["goalId"]
+        version = saved["version"]
+        noop = checked(patch(restarted, headers, version, structuredGoalEdit={
+            "action": "edit", "goalId": goal_id, "fields": {"desiredChanges": " Change the shape "},
+        }))
+        assert noop == saved
+        cleared = checked(patch(
+            restarted, headers, version,
+            stylePreferences={"preferredPatterns": []},
+            practicalConstraints={"appearanceBoundaries": None},
+        ))
+        cleared = checked(patch(restarted, headers, cleared["version"], structuredGoalEdit={
+            "action": "edit", "goalId": goal_id, "fields": {"desiredChanges": None},
+        }))
+    with backend() as restarted:
+        assert checked(restarted.get(PROFILE, headers=headers)) == cleared
+        assert "appearanceBoundaries" not in cleared["preferences"]
+        assert cleared["preferences"]["practicalRestrictions"] == "Avoid dry cleaning"
+        assert cleared["preferences"]["stylePreferences"] == {
+            "preferredPatterns": [], "excludedGarmentCategories": ["footwear"],
+        }
+        assert cleared["structuredGoals"][0]["desiredChanges"] is None
+        assert cleared["structuredGoals"][0]["preserveCharacteristics"] == "Keep the length"
+
+
+def test_g6_combined_profile_lifecycle_and_learning_reset(db, create_owner):
+    _, headers = create_owner()
+    _, foreign = create_owner()
+    with backend() as client:
+        initial = checked(client.get(PROFILE, headers=headers))
+        goal = checked(patch(client, headers, initial["version"], structuredGoalEdit={
+            "action": "create", "fields": {
+                "category": "hair", "desiredOutcome": "Try a new cut",
+                "preserveCharacteristics": "Keep the length",
+            },
+        }))
+        fields = {
+            "styleProfile": {"jawlineShape": "rounded", "cowlickPresent": False, "inseamCm": 75},
+            "practicalConstraints": {"maxBudget": 0, "appearanceBoundaries": "Keep natural color"},
+            "stylePreferences": {"preferredPatterns": ["stripe"], "preferredColors": []},
+        }
+        saved = checked(patch(client, headers, goal["version"], **fields))
+        assert checked(patch(client, headers, saved["version"], **fields)) == saved
+        cleared = checked(patch(client, headers, saved["version"], styleProfile={"inseamCm": None}))
+        checked(patch(client, headers, saved["version"], **fields), 409)
+        reset = checked(client.post("/v1/users/me/learning-controls", headers=headers, json={
+            "action": "resetEvidence", "expectedVersion": cleared["version"],
+        }))
+        assert reset["learningControls"]["evidenceCutoffAt"] is not None
+        assert reset["structuredGoals"] == goal["structuredGoals"]
+        assert reset["preferences"] == saved["preferences"]
+        assert reset["preferences"]["maxBudget"] == 0
+        assert reset["preferences"]["stylePreferences"]["preferredColors"] == []
+        assert reset["styleProfile"]["cowlickPresent"] is False
+        assert reset["attributeEvidence"]["cowlickPresent"] == saved["attributeEvidence"]["cowlickPresent"]
+        assert reset["styleProfile"]["inseamCm"] is None
+        assert "inseamCm" not in reset["attributeEvidence"]
+
+    with backend() as restarted:
+        assert checked(restarted.get(PROFILE, headers=headers)) == reset
+        unrelated = checked(restarted.get(PROFILE, headers=foreign))
+        assert unrelated["structuredGoals"] == []
+        assert unrelated["styleProfile"]["cowlickPresent"] is None
+        assert "stylePreferences" not in unrelated["preferences"]
+
+
 def test_body_review_eligibility_and_freshness(db, create_owner, monkeypatch):
     user_id, headers = create_owner()
     from app.application import skin_body_review
@@ -988,6 +1082,81 @@ def test_e7c_controls_cutoff_replay_and_owner_isolation(db, create_owner):
             assert len(session.scalars(select(DiscoveryEvent.id).where(
                 DiscoveryEvent.user_id == owner_id,
             )).all()) == 9
+    finally:
+        with db() as session:
+            session.execute(delete(Product).where(Product.id.in_(products)))
+            session.commit()
+
+
+def test_g5_favorite_order_availability_and_g4_preservation(db, create_owner):
+    from app.infrastructure.db.models import Product
+
+    preserved = {
+        "preferredPatterns": ["stripe"], "excludedGarmentCategories": ["footwear"],
+    }
+    _, owner = create_owner(preferences={
+        "explicit_style_preferences": preserved,
+        "appearance_boundaries": "Keep natural color",
+        "practical_restrictions": "Avoid dry cleaning",
+    })
+    _, other = create_owner()
+    products = [uuid4() for _ in range(3)]
+    earlier = datetime.now(timezone.utc) - timedelta(minutes=2)
+    later = earlier + timedelta(minutes=1)
+    suggestions = "/v1/users/me/preference-suggestions"
+    try:
+        with db() as session:
+            session.add_all([
+                Product(id=product, title="G5 verification jacket", category="outerwear",
+                        availability=True, attributes={"color": "navy"})
+                for product in products
+            ])
+            session.commit()
+        with backend() as client:
+            def event(product, at, kind="product_save"):
+                return {
+                    "eventId": str(uuid4()), "eventType": kind, "targetType": "product",
+                    "targetId": str(product), "surface": "for_you_hero", "occurredAt": at.isoformat(),
+                }
+
+            def submit(*events):
+                return checked(client.post("/v1/discovery/events", headers=owner, json={
+                    "events": list(events),
+                }), 202)
+
+            def candidates(headers=owner):
+                return checked(client.get(suggestions, headers=headers))
+
+            submit(event(products[0], later, "product_unsave"))
+            saves = [event(product, earlier) for product in products]
+            submit(*saves)
+            assert all(row["replayed"] for row in submit(*saves)["events"])
+            assert candidates()["suggestions"] == []
+            submit(event(products[0], datetime.now(timezone.utc)))
+            assert candidates(other)["suggestions"] == []
+
+            with db() as session:
+                session.get(Product, products[0]).availability = False
+                session.commit()
+            assert candidates()["suggestions"] == []
+            with db() as session:
+                session.get(Product, products[0]).availability = True
+                session.commit()
+            batch = candidates()
+            choice, = batch["suggestions"]
+            accepted = checked(client.post(
+                f"{suggestions}/{choice['id']}/review", headers=owner,
+                json={"action": "accept", "expectedVersion": batch["profileVersion"]},
+            ))
+            reset = checked(client.post("/v1/users/me/learning-controls", headers=owner, json={
+                "action": "resetEvidence", "expectedVersion": accepted["version"],
+            }))
+            assert reset["preferences"]["stylePreferences"] == {
+                **preserved, "preferredColors": ["navy"],
+            }
+            assert reset["preferences"]["appearanceBoundaries"] == "Keep natural color"
+            assert reset["preferences"]["practicalRestrictions"] == "Avoid dry cleaning"
+            assert candidates()["suggestions"] == []
     finally:
         with db() as session:
             session.execute(delete(Product).where(Product.id.in_(products)))

@@ -104,6 +104,10 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     'dislikedColors',
     'preferredMaterials',
     'excludedMaterials',
+    'preferredPatterns',
+    'dislikedPatterns',
+    'preferredGarmentCategories',
+    'excludedGarmentCategories',
   ];
 
   static const Map<String, String> _stylePreferenceOpposites = {
@@ -113,6 +117,10 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     'dislikedColors': 'preferredColors',
     'preferredMaterials': 'excludedMaterials',
     'excludedMaterials': 'preferredMaterials',
+    'preferredPatterns': 'dislikedPatterns',
+    'dislikedPatterns': 'preferredPatterns',
+    'preferredGarmentCategories': 'excludedGarmentCategories',
+    'excludedGarmentCategories': 'preferredGarmentCategories',
   };
 
   static const Map<String, String> _stylePreferenceLabels = {
@@ -122,6 +130,10 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     'dislikedColors': 'Disliked colors',
     'preferredMaterials': 'Preferred materials',
     'excludedMaterials': 'Excluded materials',
+    'preferredPatterns': 'Preferred patterns',
+    'dislikedPatterns': 'Disliked patterns',
+    'preferredGarmentCategories': 'Preferred garment categories',
+    'excludedGarmentCategories': 'Excluded garment categories',
   };
 
   static const Map<String, String> _stylePreferenceHints = {
@@ -131,6 +143,10 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     'dislikedColors': 'Colors you would rather avoid.',
     'preferredMaterials': 'Materials you prefer.',
     'excludedMaterials': 'Materials that are off-limits for you.',
+    'preferredPatterns': 'Patterns you enjoy wearing.',
+    'dislikedPatterns': 'Patterns you would rather avoid.',
+    'preferredGarmentCategories': 'Garment categories you prefer.',
+    'excludedGarmentCategories': 'Garment categories that are off-limits for you.',
   };
 
   static const List<String> _lifestyleCollectionFields = [
@@ -718,6 +734,13 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     );
   }
 
+  List<String> get _visibleStylePreferenceFields => [
+    for (final field in _stylePreferenceFields)
+      if (_stylePreferenceOptions.containsKey(field) ||
+          (_stylePreferences[field]?.isNotEmpty ?? false))
+        field,
+  ];
+
   Widget _stylePreferenceGroup(String field) {
     final theme = Theme.of(context);
     final options = _stylePreferenceOptions[field] ?? const <String, String>{};
@@ -1175,13 +1198,13 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                                 children: [
                                   for (
                                     int i = 0;
-                                    i < _stylePreferenceFields.length;
+                                    i < _visibleStylePreferenceFields.length;
                                     i++
                                   ) ...[
                                     _stylePreferenceGroup(
-                                      _stylePreferenceFields[i],
+                                      _visibleStylePreferenceFields[i],
                                     ),
-                                    if (i < _stylePreferenceFields.length - 1)
+                                    if (i < _visibleStylePreferenceFields.length - 1)
                                       Divider(
                                         height: 1,
                                         color: FansivibeColors.accentGold

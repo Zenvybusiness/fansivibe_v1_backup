@@ -15,7 +15,7 @@ from typing import Annotated, Any, Literal, Optional
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
-from app.domain.structured_goals import SUBJECTS
+from app.domain.structured_goals import G4_TEXT_FIELDS, SUBJECTS
 from app.domain.style_preferences import catalog
 from app.domain.lifestyle import catalog as lifestyle_catalog
 from app.domain.practical_constraints import CURRENCIES
@@ -27,12 +27,17 @@ class GoalFields(BaseModel):
     category: str | None = None
     targetSubject: str | None = None
     desiredOutcome: str | None = Field(default=None, min_length=1, max_length=500)
+    desiredChanges: str | None = Field(default=None, max_length=500)
+    preserveCharacteristics: str | None = Field(default=None, max_length=500)
+    acceptableTradeoffs: str | None = Field(default=None, max_length=500)
     priority: Literal["low", "medium", "high"] | None = None
     targetDate: str | None = None
     successCriteria: str | None = Field(default=None, max_length=500)
     status: Literal["planned", "in_progress", "completed", "paused"] | None = None
 
-    @field_validator("desiredOutcome", "successCriteria", mode="before")
+    @field_validator(
+        "desiredOutcome", *G4_TEXT_FIELDS, "successCriteria", mode="before",
+    )
     @classmethod
     def trim_text(cls, value):
         return value.strip() if isinstance(value, str) else value
@@ -53,8 +58,9 @@ class GoalFields(BaseModel):
                 raise ValueError(f"{field} cannot be cleared")
         if self.category is not None and self.category not in SUBJECTS:
             raise ValueError("unsupported goal category")
-        if self.successCriteria == "":
-            self.successCriteria = None
+        for field in (*G4_TEXT_FIELDS, "successCriteria"):
+            if getattr(self, field) == "":
+                setattr(self, field, None)
         return self
 
 
@@ -248,6 +254,10 @@ class StylePreferencePatch(BaseModel):
     dislikedColors: list[str] | None = Field(default=None, max_length=64)
     preferredMaterials: list[str] | None = Field(default=None, max_length=64)
     excludedMaterials: list[str] | None = Field(default=None, max_length=64)
+    preferredPatterns: list[str] | None = Field(default=None, max_length=64)
+    dislikedPatterns: list[str] | None = Field(default=None, max_length=64)
+    preferredGarmentCategories: list[str] | None = Field(default=None, max_length=64)
+    excludedGarmentCategories: list[str] | None = Field(default=None, max_length=64)
 
 
 class LifestylePatch(BaseModel):
@@ -269,6 +279,14 @@ class PracticalConstraintsPatch(BaseModel):
     budgetCurrency: str | None = None
     dailyStylingMinutes: int | None = Field(None, strict=True, ge=0, le=1440)
     weeklyMaintenanceMinutes: int | None = Field(None, strict=True, ge=0, le=10080)
+
+    appearanceBoundaries: str | None = Field(None, strict=True, max_length=500)
+    practicalRestrictions: str | None = Field(None, strict=True, max_length=500)
+
+    @field_validator("appearanceBoundaries", "practicalRestrictions", mode="before")
+    @classmethod
+    def normalize_note(cls, value):
+        return (value.strip() or None) if isinstance(value, str) else value
 
     @field_validator("budgetCurrency")
     @classmethod

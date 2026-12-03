@@ -35,6 +35,8 @@ void main() {
                 'expectedVersion': 7,
                 'practicalConstraints': {
                   'minBudget': 0,
+                  'appearanceBoundaries': null,
+                  'practicalRestrictions': 'Avoid dry cleaning',
                   'maxBudget': 125.5,
                   'budgetCurrency': 'USD',
                   'dailyStylingMinutes': 0,
@@ -51,8 +53,11 @@ void main() {
                 'preferences': {
                   'maxBudget': 125.5,
                   'lifestyle': {'dailyRoutine': 'mixed'},
+                  if (!saved) 'appearanceBoundaries': 'Keep natural hair color',
                   if (saved) ...{
                     'minBudget': 0,
+                    'appearanceBoundaries': null,
+                    'practicalRestrictions': 'Avoid dry cleaning',
                     'budgetCurrency': 'USD',
                     'dailyStylingMinutes': 0,
                     'weeklyMaintenanceMinutes': 75,
@@ -83,6 +88,15 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('Minimum budget must'), findsOneWidget);
       await tester.enterText(minimum, '0');
+      expect(find.text('Keep natural hair color'), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const ValueKey('appearanceBoundaries')),
+        '',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('practicalRestrictions')),
+        ' Avoid dry cleaning ',
+      );
       await tester.enterText(
         find.byKey(const ValueKey('dailyStylingMinutes')),
         '0',
