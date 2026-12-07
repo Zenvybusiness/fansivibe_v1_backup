@@ -130,6 +130,25 @@ def test_low_confidence_refused():
         raise AssertionError("low confidence must raise")
 
 
+def test_emerald_is_not_coerced_to_olive():
+    from app.ai.vision_garment_adapter import _normalize_color
+
+    assert _normalize_color("emerald") is None
+    assert _normalize_color("emerald green") is None
+    # Existing aliases still normalize.
+    assert _normalize_color("olive green") == "olive"
+    assert _normalize_color("light blue") == "light_blue"
+
+
+def test_emerald_vocabulary_is_not_coerced_to_olive():
+    from app.application.garment_extraction import normalize_wardrobe_vocab
+
+    _, color, _ = normalize_wardrobe_vocab(
+        category="tops", color="Emerald", material="cotton"
+    )
+    assert color == "emerald"
+
+
 def test_prompt_guards_face_first_portraits():
     from app.ai.vision_garment_adapter import _prompt
 
