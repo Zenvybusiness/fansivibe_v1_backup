@@ -1,0 +1,157 @@
+{
+  "doc_id": "rule-general-grooming-practice-tools",
+  "doc_type": "rule",
+  "entity_kind": "grooming",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K8B.2 synthesis of dermatology guidance, vocational standards, device instructions and local FFO evidence",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "scope": "Grooming tool selection, visibility and care"
+    },
+    "effect": "Requirements apply to the selected task and compatible device; avoid unnecessary purchases."
+  },
+  "claims": [
+    {
+      "claim_id": "cutting-tools-by-selected-task",
+      "claim_type": "practical_guidance",
+      "statement": "A manual razor or compatible electric shaver is an alternative cutting tool for a close finish. For guarded shortening a trimmer and its matching guard are needed. A suitable detail trimmer is optional when the selected edge can be maintained without it.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/everyday-care/skin-care-basics/hair/how-to-shave",
+          "locator": "AAD, Hair removal: How to shave — Tips for men and women"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.documents.philips.com/assets/20260408/2b30511a65b243efa3fdb4260029a9c8.pdf",
+          "locator": "Philips S800-series user manual — Using the appliance, Shaving; Cleaning and maintenance"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.documents.philips.com/assets/20250409/462925aab1834539a2a6b2ba00cf2c67.pdf#page=2",
+          "locator": "Philips BT33xx trimmer instructions — dry use, comb attachment and removable head cleaning"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.au.wahl.com/personal-grooming/hair-trimmers/beard-trimmers",
+          "locator": "Wahl Australia, Beard Trimmers — choosing a trimmer and How to Trim Your Beard"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-trim-technique-and-tools"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Facial and neck shaving, shortening and detail work",
+        "conditions": {
+          "requires": [
+            "task-specific tool",
+            "compatible head, blade or guard",
+            "verified condition and skill"
+          ],
+          "necessity": "One suitable tool for the selected action; no requirement to own both shaving types."
+        }
+      },
+      "limitations": [
+        "Capabilities differ by device. Model wet-use permissions, guard scales and cleaning instructions have different scopes."
+      ]
+    },
+    {
+      "claim_id": "arrangement-and-precision-tools",
+      "claim_type": "practical_guidance",
+      "statement": "Combs and soft brushes can arrange dry facial hair or brows for review. Purpose-suitable grooming scissors and a comb enable trained length-only work; precision tweezers support isolated removal where agreed. A clean mirror is a visibility aid for self-grooming; another view may be needed for a hidden edge.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://training.gov.au/TrainingComponentFiles/SHB/SHB_R4.1.pdf#page=1068",
+          "locator": "SHBHCUT013 Provide men's general grooming services — elements 1–4 and assessment conditions, pp. 1068–1072"
+        },
+        {
+          "kind": "external",
+          "reference": "https://training.gov.au/TrainingComponentFiles/SHB/SHB_R4.1.pdf#page=201",
+          "locator": "SHBBFAS004 Provide lash and brow services — 1. Establish client priorities, 4. Shape eyebrows and Knowledge Evidence, pp. 201, 205–206"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/everyday-care/skin-care-secrets/face/healthy-beard",
+          "locator": "AAD, A dermatologist’s top tips for a healthy beard — Wash your face and beard; Moisturize; Trimming"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-general-grooming-brows"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-general-grooming-sideburns"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Brow, retained facial hair or sideburn arrangement and inspection",
+        "conditions": {
+          "requires": [
+            "clear view",
+            "clean task-appropriate implement when used",
+            "adequate precision for removal"
+          ],
+          "necessity": "Brush or comb is optional for visual assessment; suitable scissors and comb or tweezers are needed only for the corresponding chosen method."
+        }
+      },
+      "limitations": [
+        "If mirror lighting or angle obscures a boundary, substitute inspection with a clearer view or defer cutting. Professional equipment lists do not establish required purchases for home use."
+      ]
+    },
+    {
+      "claim_id": "tool-care-follows-model-and-use",
+      "claim_type": "practical_guidance",
+      "statement": "Clear clippings, clean contacted parts and dry and store tools according to their instructions. Use a clean soft brush for brush-clean-only components; rinse only the components the maker permits. Use specified lubricant or cleaning supplies only when the model calls for them.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/everyday-care/skin-care-basics/hair/how-to-shave",
+          "locator": "AAD, Hair removal: How to shave — Tips for men and women"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.usa.philips.com/c-f/XC000004469/how-do-i-clean-my-philips-shaver",
+          "locator": "Philips, How do I clean my Philips Shaver? — wet/dry, waterproof and dry-shaver cleaning"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.documents.philips.com/assets/20250409/462925aab1834539a2a6b2ba00cf2c67.pdf#page=2",
+          "locator": "Philips BT33xx trimmer instructions — dry use, comb attachment and removable head cleaning"
+        },
+        {
+          "kind": "external",
+          "reference": "https://training.gov.au/TrainingComponentFiles/SHB/SHB_R4.1.pdf#page=1068",
+          "locator": "SHBHCUT013 Provide men's general grooming services — elements 1–4 and assessment conditions, pp. 1068–1072"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-trim-technique-and-tools"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Care of razors, shavers, guards, trimmers and manual implements",
+        "conditions": {
+          "requires": [
+            "instructions for actual model or implement",
+            "permitted cleaning method"
+          ],
+          "necessity": "Tool care is required after use as applicable; special cleaners and lubricants depend on the tool."
+        }
+      },
+      "limitations": [
+        "Washable attachments do not imply a waterproof body. The AAD example interval for electric shaver cleaning differs from some manuals' after-use direction. Avoid generalizing either; follow the model instructions. Professional disinfection requirements are setting-specific."
+      ]
+    }
+  ]
+}

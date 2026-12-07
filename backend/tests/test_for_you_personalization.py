@@ -217,6 +217,45 @@ def test_explicit_preferences_affect_ranking_deterministically() -> None:
     assert any("material 'linen'" in r for r in breakdown_match.match_reasons)
 
 
+def test_color_preference_matches_raw_and_canonical_forms() -> None:
+    """`light_blue` (canonical) matches preferred `light blue` (raw)."""
+    prod = _make_sample_product(color="light_blue")
+    bridge = map_product_attributes_to_ffo(prod)
+    context = UserPersonalizationContext(
+        user_id=uuid4(),
+        preferences=PersonalizationPreferences(preferred_colors=("light blue",)),
+    )
+    breakdown = score_product_candidate(prod, bridge, context)
+    assert breakdown.preference_match == 8.0
+    assert any("color 'light_blue'" in r for r in breakdown.match_reasons)
+
+
+def test_approximate_bridge_color_does_not_match_preference() -> None:
+    """Approximate/alias bridge mappings must not fabricate a color match."""
+    prod = _make_sample_product(color="forest green")
+    bridge = map_product_attributes_to_ffo(prod)
+    context = UserPersonalizationContext(
+        user_id=uuid4(),
+        preferences=PersonalizationPreferences(preferred_colors=("emerald",)),
+    )
+    breakdown = score_product_candidate(prod, bridge, context)
+    assert breakdown.preference_match == 0.0
+    assert "color_preference" not in breakdown.neutral_dimensions
+
+
+def test_fit_preference_needs_a_product_specific_exact_mapping() -> None:
+    """Tailored is not a slim-fit claim, so it cannot score a slim preference."""
+    prod = _make_sample_product(fit="tailored")
+    bridge = map_product_attributes_to_ffo(prod)
+    context = UserPersonalizationContext(
+        user_id=uuid4(),
+        preferences=PersonalizationPreferences(preferred_fits=("slim",)),
+    )
+    breakdown = score_product_candidate(prod, bridge, context)
+    assert bridge.concepts_for_kind("fit") == ()
+    assert breakdown.preference_match == 0.0
+
+
 def test_missing_preferences_remain_neutral() -> None:
     """Verify that unknown/missing preferences do not penalize or reward products."""
     prod = _make_sample_product()

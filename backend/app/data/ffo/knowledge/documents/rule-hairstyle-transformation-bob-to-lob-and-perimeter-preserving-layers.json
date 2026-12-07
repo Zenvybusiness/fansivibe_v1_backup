@@ -1,0 +1,61 @@
+{
+  "doc_id": "rule-hairstyle-transformation-bob-to-lob-and-perimeter-preserving-layers",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Rodney Cutler, Modern Salon; Sam Villa, Bob Haircuts; Sam Villa, Curly Hair Cutting",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Bob and lob",
+      "starting": "One-length or graduated bob",
+      "goal": "A longer dry perimeter, reduced graduation, or more internal movement with outside length retained",
+      "assessment": "Check front and rear dry endpoints and shoulder contact. Assess which nape and interior sections are already shorter and the density available at the ends."
+    },
+    "effect": "For a longer bob, retain the regions that must pass the chosen dry landmark. A graduation built from short nape sections needs time for those sections to reach a longer line. If movement is the goal now, compare a styling change or discuss internal layering with the outside line explicitly retained. Shortening the longer ends to connect with shorter sections trades away perimeter length."
+  },
+  "claims": [
+    {
+      "claim_id": "bob-to-lob-and-perimeter-preserving-layers",
+      "claim_type": "practical_guidance",
+      "statement": "For a longer bob, retain the regions that must pass the chosen dry landmark. A graduation built from short nape sections needs time for those sections to reach a longer line. If movement is the goal now, compare a styling change or discuss internal layering with the outside line explicitly retained. Shortening the longer ends to connect with shorter sections trades away perimeter length.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.modernsalon.com/news/time-to-grow-out-pixies-tips-to-avoid-a-mullet",
+          "locator": "Bob to Lob"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/bob-haircuts",
+          "locator": "Graduated Bob and Layered Bob"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/how-to-cut-style-and-maintain-curly-hair",
+          "locator": "Consultation, dry shape check, and styling curls"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Internal draft transformation comparison for Bob and lob",
+        "conditions": {
+          "family": "Bob and lob",
+          "starting": "One-length or graduated bob",
+          "goal": "A longer dry perimeter, reduced graduation, or more internal movement with outside length retained",
+          "assessment": "Check front and rear dry endpoints and shoulder contact. Assess which nape and interior sections are already shorter and the density available at the ends."
+        }
+      },
+      "limitations": [
+        "A longer outline does not by itself remove internal graduation. Layering permanently shortens the worked sections. A professional should assess whether removing internal volume would thin the visible perimeter.",
+        "Source usage assessment for release remains pending."
+      ],
+      "uncertainty": "This is a conditional pathway based on documented examples. Wearer preference, timing and individual results require separate assessment."
+    }
+  ]
+}

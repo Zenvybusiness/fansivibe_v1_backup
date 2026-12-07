@@ -161,6 +161,11 @@ class SaveRecommendation:
                 },
             )
 
+        if isinstance(snapshot, dict) and (
+            snapshot.get("contract_version") == "k8r4.v1" or snapshot.get("authorization") == "synthetic_only"
+        ):
+            raise validation([{"field": "snapshot", "error": "Guidance assessments cannot be saved as looks."}])
+
         if look_id is not None and self._knowledge.lookup_hairstyle_look(look_id) is None and self._knowledge.lookup_grooming_look(look_id) is None:
             raise not_found()
 

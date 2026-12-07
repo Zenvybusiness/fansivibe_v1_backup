@@ -1,0 +1,64 @@
+{
+  "doc_id": "rule-hairstyle-feasibility-humidity-and-activity-finish-check",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Bayersdoerfer et al., Dynamic Humidity Curl Retention; American Academy of Dermatology, How to Stop Damaging Your Hair; American Academy of Dermatology, Hairstyles That Pull; Sam Villa, Braids and Upstyles Guide",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "topic": "Environmental practicality",
+      "hairstyle": "Temporary curl or volume sets, fringes, swept looks and gathered arrangements",
+      "assessment": "Confirm expected moisture, movement, headwear or workplace constraints and the wearer's opportunity to reset the finish."
+    },
+    "effect": "Humidity changes can alter retention of a set in treated hair. Compare the expected conditions with the wearer's observed finish, and check during ordinary movement whether required sections remain secured. If a cover contacts the anchor, trial a comfortable position or a loose arrangement that fits within the actual activity rules. After swimming, plan separately for rinsing and restoring the desired finish."
+  },
+  "claims": [
+    {
+      "claim_id": "humidity-and-activity-finish-check",
+      "claim_type": "practical_guidance",
+      "statement": "Humidity changes can alter retention of a set in treated hair. Compare the expected conditions with the wearer's observed finish, and check during ordinary movement whether required sections remain secured. If a cover contacts the anchor, trial a comfortable position or a loose arrangement that fits within the actual activity rules. After swimming, plan separately for rinsing and restoring the desired finish.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://research.manchester.ac.uk/en/publications/dynamic-humidity-curl-retention-assessing-polymer-hold-performanc/",
+          "locator": "Abstract, RH increase and decrease for two model polymers on human hair"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/diseases/hair-loss/insider/stop-damage",
+          "locator": "Sections 1–8, gentle cleansing, swimming, detangling, hot tools and extensions"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/diseases/hair-loss/causes/hairstyles",
+          "locator": "Tips 1–6, style changes, added length, warning signs and wearing a covering"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/braids-upstyles-guide",
+          "locator": "Foundations for Upstyling, separate ponytail, braid and twist foundations"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Internal cross-family draft guidance for Temporary curl or volume sets, fringes, swept looks and gathered arrangements",
+        "conditions": {
+          "topic": "Environmental practicality",
+          "hairstyle": "Temporary curl or volume sets, fringes, swept looks and gathered arrangements",
+          "assessment": "Confirm expected moisture, movement, headwear or workplace constraints and the wearer's opportunity to reset the finish."
+        }
+      },
+      "limitations": [
+        "Laboratory curl retention does not predict an outdoor duration or performance in wind, exercise or under a particular helmet. Movement and headwear are fit checks. Required protective equipment takes priority.",
+        "Source usage assessment for publication is pending. The cited material supports original internal drafting."
+      ],
+      "uncertainty": "Apply only where the starting observations and wearer constraints are established. Comparative effort and individual outcomes are uncertain."
+    }
+  ]
+}

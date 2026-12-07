@@ -1,30 +1,28 @@
 """FFO knowledge corpus — versioned curated-document ingestion (Phase 2A).
 
-File-backed K9.1 seed layer: `knowledge/documents/*.json` are the source of
-truth. Stdlib only (`json`, `pathlib`, `re`, `datetime`).
-
-Validation is structural, fail-fast per document (first error raises):
-envelope shape, enums, provenance, timestamps, per-type rules, FFO schema
-references, and required payload keys. It is NOT full JSON Schema
-evaluation (noOf/oneOf/discriminators beyond the declared if/then are not
-executed) — add `jsonschema` only when a consumer needs deeper checks.
-# ponytail: flat functions over a registry class; per-doc version ints over
-a migration log until curation volume demands one.
+File-backed documents are validated against the envelope and applicable term
+schema before indexing. Corpus checks also cover registered kinds and
+relationship types, unique identifiers, and local alias targets.
 """
 
 from __future__ import annotations
 
 import json
-import re
-from datetime import datetime
+from collections import defaultdict
+from copy import deepcopy
+from dataclasses import dataclass
+from hashlib import sha256
+from math import isnan
 from pathlib import Path
 
-from app.data.ffo import list_schemas, load_schema
+from app.data.ffo import FFO_VERSION, list_schemas, load_schema
+from app.data.ffo.validation import corpus_schema_errors
 
 DOCUMENTS_DIR = Path(__file__).resolve().parent / "knowledge" / "documents"
 _RELATIONSHIPS_PATH = (
     Path(__file__).resolve().parent / "knowledge" / "relationships" / "relationship_types.json"
 )
+_ALIASES_PATH = DOCUMENTS_DIR.parent / "aliases" / "canonical_aliases.json"
 
 DOC_TYPES = ("term", "alias", "relationship", "rule")
 STATUSES = ("draft", "reviewed", "published", "deprecated")
@@ -37,9 +35,6 @@ SOURCE_TYPES = (
     "MODEL_GENERATED",
 )
 
-_DOC_ID_RE = re.compile(r"^[a-z0-9]+(?:[-_][a-z0-9]+)*$")
-_LANGUAGE_RE = re.compile(r"^[a-z]{2}(?:-[A-Z]{2})?$")
-
 
 class CorpusError(ValueError):
     """A corpus document failed to load, validate, or index.
@@ -50,110 +45,55 @@ class CorpusError(ValueError):
     """
 
 
-def _is_nonempty_str(value: object) -> bool:
-    return isinstance(value, str) and bool(value.strip())
-
-
-def _check_timestamp(errors: list, doc: dict, field: str, doc_id: str) -> None:
-    value = doc.get(field)
-    if value is None:
-        return
-    if not isinstance(value, str):
-        errors.append(f"{doc_id}: '{field}' must be an ISO-8601 string")
-        return
-    try:
-        datetime.fromisoformat(value)
-    except ValueError:
-        errors.append(f"{doc_id}: '{field}' is not parseable ISO-8601")
-
-
 def validate_document(doc: dict) -> list[str]:
     """Structural validation of one knowledge document; [] means valid."""
     if not isinstance(doc, dict):
         return ["document must be an object"]
-    doc_id = doc.get("doc_id") if isinstance(doc.get("doc_id"), str) else "<unknown>"
-    errors: list[str] = []
 
-    if not _is_nonempty_str(doc.get("doc_id")) or not _DOC_ID_RE.match(doc["doc_id"]):
-        errors.append(f"{doc_id}: 'doc_id' must be a slug like 'term-wide-leg-jeans'")
-    doc_type = doc.get("doc_type")
-    if doc_type not in DOC_TYPES:
-        errors.append(f"{doc_id}: 'doc_type' must be one of {list(DOC_TYPES)}")
-    if doc.get("status") not in STATUSES:
-        errors.append(f"{doc_id}: 'status' must be one of {list(STATUSES)}")
-    version = doc.get("version")
-    if isinstance(version, bool) or not isinstance(version, int) or version < 1:
-        errors.append(f"{doc_id}: 'version' must be an integer >= 1")
-    language = doc.get("language")
-    if not isinstance(language, str) or not _LANGUAGE_RE.match(language):
-        errors.append(f"{doc_id}: 'language' must look like 'en' or 'en-IN'")
-    region = doc.get("region")
-    if region is not None and not _is_nonempty_str(region):
-        errors.append(f"{doc_id}: 'region' must be a non-empty string when present")
-    _check_timestamp(errors, doc, "published_at", doc_id)
-    _check_timestamp(errors, doc, "retrieved_at", doc_id)
-    _check_timestamp(errors, doc, "created_at", doc_id)
-    _check_timestamp(errors, doc, "updated_at", doc_id)
+    doc_id = doc.get("doc_id")
+    label = doc_id if isinstance(doc_id, str) else "<unknown>"
+    errors = corpus_schema_errors("knowledge_document", doc)
+
+    # JSON Schema accepts integral floats. Document revisions have always
+    # used Python integers, including in the reasoning digest contract.
+    if type(doc.get("version")) is float:
+        errors.append("version: must be an integer revision")
+    if "x-ffo-version" in doc and doc["x-ffo-version"] != FFO_VERSION:
+        errors.append(f"x-ffo-version: expected {FFO_VERSION!r}")
 
     provenance = doc.get("provenance")
-    if not isinstance(provenance, dict):
-        errors.append(f"{doc_id}: 'provenance' is required")
-    else:
-        if not _is_nonempty_str(provenance.get("source")):
-            errors.append(f"{doc_id}: 'provenance.source' is required")
-        if provenance.get("source_type") not in SOURCE_TYPES:
-            errors.append(f"{doc_id}: 'provenance.source_type' must be one of {list(SOURCE_TYPES)}")
-        confidence = provenance.get("confidence")
-        if isinstance(confidence, bool) or not isinstance(confidence, (int, float)):
-            errors.append(f"{doc_id}: 'provenance.confidence' must be a number")
-        elif not (0.0 <= float(confidence) <= 1.0):
-            errors.append(f"{doc_id}: 'provenance.confidence' must be within 0..1")
+    confidence = provenance.get("confidence") if isinstance(provenance, dict) else None
+    if isinstance(confidence, float) and isnan(confidence):
+        errors.append("provenance.confidence: must be finite")
 
-    canonical_id = doc.get("canonical_id")
-    if doc_type in ("term", "alias"):
-        if not _is_nonempty_str(canonical_id):
-            errors.append(f"{doc_id}: 'canonical_id' is required for '{doc_type}' docs")
-    elif canonical_id is not None and not _is_nonempty_str(canonical_id):
-        errors.append(f"{doc_id}: 'canonical_id' must be a non-empty string when present")
+    kind = doc.get("entity_kind")
+    registered_kind = kind in list_schemas()
+    if kind is not None and not registered_kind:
+        errors.append("entity_kind: must be a registered FFO schema")
+    payload = doc.get("payload")
+    if doc.get("doc_type") == "term" and registered_kind and isinstance(payload, dict):
+        errors.extend(corpus_schema_errors(kind, payload, root="payload"))
 
-    entity_kind = doc.get("entity_kind")
-    if doc_type == "term":
-        if entity_kind not in list_schemas():
-            errors.append(f"{doc_id}: 'entity_kind' must be a registered FFO schema")
-        payload = doc.get("payload")
-        if not isinstance(payload, dict):
-            errors.append(f"{doc_id}: 'payload' object is required for 'term' docs")
-        elif entity_kind in list_schemas():
-            required = load_schema(entity_kind).get("required", [])
-            missing = [key for key in required if key not in payload]
-            if missing:
-                errors.append(f"{doc_id}: payload missing FFO required keys {missing}")
-    elif entity_kind is not None and entity_kind not in list_schemas():
-        errors.append(f"{doc_id}: 'entity_kind' must be a registered FFO schema")
-
-    if doc_type == "alias" and not _is_nonempty_str(doc.get("alias")):
-        errors.append(f"{doc_id}: 'alias' is required for 'alias' docs")
-
-    if doc_type == "relationship":
+    if doc.get("doc_type") == "relationship":
         rel_types = json.loads(_RELATIONSHIPS_PATH.read_text(encoding="utf-8"))["relationships"]
         if doc.get("rel_type") not in rel_types:
-            errors.append(f"{doc_id}: 'rel_type' must be a known relationship type")
-        if not _is_nonempty_str(doc.get("subject")):
-            errors.append(f"{doc_id}: 'subject' is required for 'relationship' docs")
-        if not _is_nonempty_str(doc.get("object")):
-            errors.append(f"{doc_id}: 'object' is required for 'relationship' docs")
+            errors.append("rel_type: must be a known relationship type")
 
-    if doc_type == "rule":
-        payload = doc.get("payload")
-        if not isinstance(payload, dict):
-            errors.append(f"{doc_id}: 'payload' object is required for 'rule' docs")
-        else:
-            if "when" not in payload:
-                errors.append(f"{doc_id}: rule payload requires 'when'")
-            if "effect" not in payload:
-                errors.append(f"{doc_id}: rule payload requires 'effect'")
+    if not errors:
+        claim_ids: set[str] = set()
+        for claim in doc.get("claims", []):
+            claim_id = claim["claim_id"]
+            if claim_id in claim_ids:
+                errors.append(f"claims: duplicate claim_id '{claim_id}'")
+            claim_ids.add(claim_id)
+            review = claim.get("review")
+            if review and review["document_version"] > doc["version"]:
+                errors.append(f"claims.{claim_id}.review: document revision is in the future")
+            for reference in claim.get("evidence") or ():
+                if reference["kind"] == "local" and reference["doc_id"] == doc_id:
+                    errors.append(f"claims.{claim_id}.evidence: self-reference is not support")
 
-    return errors
+    return [f"{label}: {error}" for error in errors]
 
 
 def load_documents(directory: Path | None = None) -> list[dict]:
@@ -165,6 +105,118 @@ def load_documents(directory: Path | None = None) -> list[dict]:
         except (json.JSONDecodeError, OSError) as exc:
             raise CorpusError(f"cannot load corpus document '{path.name}': {exc}") from exc
     return docs
+
+
+@dataclass(frozen=True)
+class ConceptResolution:
+    raw_value: object
+    kind: str
+    canonical_ids: tuple[str, ...] = ()
+
+
+def _label_key(value: str) -> str:
+    return " ".join(value.casefold().replace("-", " ").replace("_", " ").split())
+
+
+def resolve_concept(
+    index: dict, value: object, *, entity_kind: str | None = None,
+) -> ConceptResolution:
+    """Resolve an ID, term name or alias in scope without guessing on a tie."""
+    if not isinstance(value, str) or not (key := _label_key(value)):
+        return ConceptResolution(value, "unknown")
+    scoped = index["labels"].get(key, {})
+    ids = {
+        canonical_id: kind
+        for scope, matches in scoped.items()
+        if entity_kind is None or scope == entity_kind
+        for canonical_id, kind in matches.items()
+    }
+    candidates = tuple(sorted(ids))
+    if len(candidates) != 1:
+        return ConceptResolution(value, "ambiguous" if candidates else "unknown", candidates)
+    canonical_id = candidates[0]
+    kind = ids[canonical_id]
+    if value == canonical_id and kind == "equivalent":
+        kind = "exact"
+    return ConceptResolution(value, kind, candidates)
+
+
+def concept_relationship(index: dict, source: str, target: str) -> str | None:
+    """Describe a direct relationship from a local source to a local target."""
+    terms = index["by_canonical"]
+    if ("term", source) not in terms or ("term", target) not in terms:
+        return None
+    forward = index["relationships"].get((source, target), set())
+    reverse = index["relationships"].get((target, source), set())
+    if "IS_A" in forward and "IS_A" in reverse:
+        return "ambiguous"
+    if "IS_A" in forward:
+        return "broader"
+    if "IS_A" in reverse:
+        return "narrower"
+    return "related" if forward or reverse else None
+
+
+def _alias_mapping_kinds() -> dict[tuple[str, str], str]:
+    config = json.loads(_ALIASES_PATH.read_text(encoding="utf-8"))
+    return {
+        (_label_key(alias), entry["canonical"]): entry["mapping_kind"]
+        for entry in config["canonical_entities"]
+        if entry.get("mapping_kind") in ("related", "broader", "narrower")
+        for alias in entry["aliases"]
+    }
+
+
+def _validate_profile_references(doc: dict, references: list[dict], by_id: dict) -> None:
+    profile_id = doc["doc_id"]
+    seen = set()
+    for position, ref in enumerate(references):
+        path = f"{profile_id}: payload.profile.claim_references[{position}]"
+        target_id = ref["doc_id"]
+        key = (target_id, ref["claim_id"])
+        if key in seen:
+            raise CorpusError(f"{path}: duplicate claim reference")
+        seen.add(key)
+        if target_id == profile_id:
+            raise CorpusError(f"{path}: profile cannot reference itself")
+        target = by_id.get(target_id)
+        if target is None:
+            raise CorpusError(f"{path}: unknown document '{target_id}'")
+        allowed_kinds = (
+            ("hair", "grooming", "accessory")
+            if ref["role"] == "visual_effect"
+            else (doc["entity_kind"],)
+        )
+        if target["doc_type"] != "rule" or target.get("entity_kind") not in allowed_kinds:
+            raise CorpusError(f"{path}: expected a compatible rule for role '{ref['role']}'")
+        if type(ref["revision"]) is not int or ref["revision"] != target["version"]:
+            raise CorpusError(f"{path}: stale or invalid revision for '{target_id}'")
+        claim = next((c for c in target.get("claims", ()) if c["claim_id"] == ref["claim_id"]), None)
+        if claim is None:
+            raise CorpusError(f"{path}: unknown claim '{ref['claim_id']}' in '{target_id}'")
+        if ref["role"] == "construction" and claim["claim_type"] != "construction":
+            raise CorpusError(f"{path}: construction role requires a construction claim")
+
+    # Profile links end at rules. Local claim evidence can still link back to
+    # this profile, directly or through other documents or profiles.
+    pending = [ref["doc_id"] for ref in references]
+    visited = set()
+    while pending:
+        target_id = pending.pop()
+        if target_id == profile_id:
+            raise CorpusError(f"{profile_id}: cyclic profile evidence dependency")
+        if target_id in visited or target_id not in by_id:
+            continue
+        visited.add(target_id)
+        target = by_id[target_id]
+        pending.extend(
+            ref["doc_id"] for claim in target.get("claims", ())
+            for ref in claim.get("evidence", ()) if ref["kind"] == "local"
+        )
+        if target["doc_type"] == "term" and target.get("entity_kind") in ("hair", "grooming"):
+            pending.extend(
+                ref["doc_id"] for ref in target["payload"].get("profile", {}).get("claim_references", ())
+            )
 
 
 def build_index(docs: list) -> dict:
@@ -180,7 +232,6 @@ def build_index(docs: list) -> dict:
     """
     by_id: dict[str, dict] = {}
     by_canonical: dict[tuple, dict] = {}
-    aliases: dict[str, str] = {}
     versions: dict[str, int] = {}
 
     for doc in docs or []:
@@ -201,25 +252,252 @@ def build_index(docs: list) -> dict:
         by_id[doc_id] = doc
         versions[doc_id] = doc["version"]
 
-    term_canonicals = {
-        canonical for (doc_type, canonical) in by_canonical if doc_type == "term"
-    }
     for doc_id, doc in by_id.items():
+        for claim in doc.get("claims", []):
+            for reference in claim.get("evidence") or ():
+                if reference["kind"] == "local" and reference["doc_id"] not in by_id:
+                    target = reference["doc_id"]
+                    raise CorpusError(
+                        f"{doc_id}: claims.{claim['claim_id']}.evidence: unknown local document '{target}'"
+                    )
+
+        if doc["doc_type"] == "term" and doc.get("entity_kind") in ("hair", "grooming"):
+            payload = doc["payload"]
+            profile = payload.get("profile")
+            if profile is not None:
+                _validate_profile_references(doc, profile["claim_references"], by_id)
+            variant = payload.get("variant_of")
+            if (variant is not None) != (payload.get("catalog_classification") == "named_variation"):
+                raise CorpusError(f"{doc['doc_id']}: named variation must have a pinned parent")
+            if variant is not None:
+                if (
+                    not isinstance(variant, dict) or set(variant) != {"canonical_id", "revision"}
+                    or not isinstance(variant["canonical_id"], str) or type(variant["revision"]) is not int
+                ):
+                    raise CorpusError(f"{doc['doc_id']}: invalid named-variation pin")
+                parent = by_canonical.get(("term", variant["canonical_id"]))
+                parent_profile = (
+                    parent["payload"].get("profile")
+                    if parent and parent["entity_kind"] == doc["entity_kind"]
+                    else None
+                )
+                if (
+                    profile is None or parent is doc or parent_profile is None
+                    or parent["version"] != variant["revision"] or parent["payload"].get("variant_of")
+                    or parent_profile["family"] != profile["family"]
+                ):
+                    raise CorpusError(f"{doc['doc_id']}: invalid or stale named-variation parent")
+
+    return {
+        "by_id": by_id, "versions": versions,
+        **_canonical_projection(by_id, by_canonical),
+    }
+
+
+def _canonical_projection(by_id: dict, by_canonical: dict) -> dict:
+    alias_mapping_kinds = _alias_mapping_kinds()
+    relationships: dict[tuple[str, str], set[str]] = defaultdict(set)
+    labels: dict[str, dict[str, dict[str, str]]] = defaultdict(lambda: defaultdict(dict))
+    for (_, canonical), term in by_canonical.items():
+        name = term["payload"].get("name")
+        for label in (canonical, name):
+            if isinstance(label, str) and (key := _label_key(label)):
+                labels[key][term["entity_kind"]][canonical] = "equivalent"
+
+    scoped_aliases: dict[tuple[str, str], str] = {}
+    literal_aliases: dict[str, set[str]] = defaultdict(set)
+    for doc_id, doc in by_id.items():
+        if doc["doc_type"] == "relationship":
+            relationships[doc["subject"], doc["object"]].add(doc["rel_type"])
         if doc["doc_type"] != "alias":
             continue
         alias, target = doc["alias"], doc["canonical_id"]
-        if alias in aliases and aliases[alias] != target:
-            raise CorpusError(f"alias collision: '{alias}' maps to two canonicals")
-        aliases[alias] = target
-        if target not in term_canonicals:
+        term = by_canonical.get(("term", target))
+        if term is None:
             raise CorpusError(f"alias '{alias}' targets unknown term '{target}'")
+        scope = term["entity_kind"]
+        if doc.get("entity_kind") not in (None, scope):
+            raise CorpusError(f"{doc_id}: alias scope does not match target kind '{scope}'")
+        key = _label_key(alias)
+        if not key:
+            raise CorpusError(f"{doc_id}: alias has no lookup text after normalization")
+        previous = scoped_aliases.setdefault((scope, key), target)
+        if previous != target:
+            raise CorpusError(f"alias collision: '{alias}' maps to two canonicals in '{scope}'")
+        literal_aliases[alias].add(target)
+        matches = labels[key][scope]
+        matches.setdefault(target, alias_mapping_kinds.get((key, target), "equivalent"))
 
-    return {"by_id": by_id, "by_canonical": by_canonical, "aliases": aliases, "versions": versions}
+    # Preserve the legacy literal map for current consumers. A cross-domain
+    # homonym requires scope and cannot be expressed in that flat map.
+    aliases = {alias: next(iter(ids)) for alias, ids in literal_aliases.items() if len(ids) == 1}
+    return {
+        "by_canonical": by_canonical, "aliases": aliases,
+        "labels": labels, "relationships": relationships,
+    }
 
 
 def corpus_versions(index: dict) -> dict:
     """Per-document versions {doc_id: version} from a built index."""
     return dict(index.get("versions", {}))
+
+
+def is_published(doc: dict) -> bool:
+    """Check document lifecycle independently of references and rankability."""
+    return doc["status"] == "published"
+
+
+def is_customer_evidence(doc: dict, index: dict) -> bool:
+    """Check publication of a validated record and its canonical dependencies."""
+    if not is_published(doc):
+        return False
+    terms = index["by_canonical"]
+    if doc["doc_type"] == "alias":
+        target = terms.get(("term", doc["canonical_id"]))
+        return target is not None and is_published(target)
+    if doc["doc_type"] == "relationship":
+        for endpoint in (doc["subject"], doc["object"]):
+            target = terms.get(("term", endpoint))
+            if target is not None and not is_published(target):
+                return False
+    return True
+
+
+def customer_canonical_index(index: dict) -> dict:
+    """Derive current canonical lookup from the full validated corpus index.
+
+    External relationship endpoints can remain evidence, but cannot form a
+    customer canonical edge without two eligible local terms.
+    """
+    terms = {
+        key: term for key, term in index["by_canonical"].items() if is_published(term)
+    }
+    canonical_docs = {}
+    for doc_id, doc in index["by_id"].items():
+        if doc["doc_type"] == "alias" and is_customer_evidence(doc, index):
+            canonical_docs[doc_id] = doc
+        elif doc["doc_type"] == "relationship" and is_published(doc):
+            if all(("term", doc[field]) in terms for field in ("subject", "object")):
+                canonical_docs[doc_id] = doc
+    return _canonical_projection(canonical_docs, terms)
+
+
+def lookup_historical_term(index: dict, canonical_id: str) -> dict | None:
+    """Resolve a published or deprecated identity by exact canonical ID."""
+    term = index["by_canonical"].get(("term", canonical_id))
+    return term if term is not None and term["status"] in ("published", "deprecated") else None
+
+
+def has_numeric_confidence(doc: dict) -> bool:
+    """Whether a validated document can populate numeric retrieval evidence."""
+    return doc["provenance"]["confidence"] is not None
+
+
+@dataclass(frozen=True)
+class QualitativeRuleApproval:
+    """Externally supplied decision pins. The pilot has no production supplier."""
+
+    review_digest: str
+    usage_digest: str
+    release_digest: str | None = None
+
+
+def qualitative_rule_digest(doc: dict, by_id: dict, *, release: bool = False) -> str:
+    """Bind decisions to the rule, claim reviews and referenced local source bodies."""
+    rule = dict(doc)
+    if not release:
+        for key in ("status", "published_at"):
+            rule.pop(key, None)
+    local_sources = {
+        ref["doc_id"]: by_id.get(ref["doc_id"])
+        for claim in doc.get("claims", ())
+        for ref in claim.get("evidence") or ()
+        if ref["kind"] == "local"
+    }
+    snapshot = {
+        "purpose": "ffo-qualitative-release/1" if release else "ffo-qualitative-review/1",
+        "rule": rule,
+        "local_sources": local_sources,
+    }
+    canonical = json.dumps(snapshot, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def qualitative_rule_reviewed(doc: dict, by_id: dict, approval: QualitativeRuleApproval) -> bool:
+    """Check a validated rule against its separately supplied review and usage pins."""
+    if doc["doc_type"] != "rule" or has_numeric_confidence(doc) or doc["status"] == "draft":
+        return False
+    payload = doc["payload"]
+    claims = doc.get("claims", ())
+    if not payload["when"] or not any(
+        claim["statement"] == payload["effect"]
+        and claim.get("applicability", {}).get("conditions") == payload["when"]
+        for claim in claims
+    ):
+        return False
+    for claim in claims:
+        applicability = claim.get("applicability", {})
+        if (
+            claim.get("support") not in ("limited", "supported")
+            or not claim.get("evidence")
+            or not applicability.get("scope")
+            or not applicability.get("conditions")
+            or not claim.get("limitations")
+            or claim.get("review", {}).get("document_version") != doc["version"]
+        ):
+            return False
+        for ref in claim["evidence"]:
+            if ref["kind"] == "external":
+                if not ref.get("locator"):
+                    return False
+            else:
+                source = by_id.get(ref["doc_id"])
+                # Pilot sources terminate at existing published numeric records.
+                if source is None or not is_published(source) or not has_numeric_confidence(source):
+                    return False
+    digest = qualitative_rule_digest(doc, by_id)
+    return approval.review_digest == digest and approval.usage_digest == digest
+
+
+def is_rankable(doc: dict, by_id: dict, approvals: dict[str, QualitativeRuleApproval] | None) -> bool:
+    """Preserve numeric retrieval and fail closed for unapproved qualitative rules."""
+    if has_numeric_confidence(doc):
+        return True
+    approval = approvals.get(doc["doc_id"]) if approvals else None
+    return (
+        is_published(doc)
+        and approval is not None
+        and qualitative_rule_reviewed(doc, by_id, approval)
+        and all(claim["support"] == "supported" for claim in doc["claims"])
+        and approval.release_digest == qualitative_rule_digest(doc, by_id, release=True)
+    )
+
+
+def stale_claim_review_ids(doc: dict) -> tuple[str, ...]:
+    """Identify explicitly reviewed claims pinned to older document revisions."""
+    return tuple(
+        claim["claim_id"]
+        for claim in doc.get("claims", [])
+        if claim.get("review") and claim["review"]["document_version"] < doc["version"]
+    )
+
+
+def content_digest(documents: list[dict]) -> str:
+    """Versioned internal identity of content and its file-backed interpretation."""
+    relationships = json.loads(_RELATIONSHIPS_PATH.read_text(encoding="utf-8"))["relationships"]
+    snapshot = {
+        "identity_version": "ffo-content/2",
+        "ffo_version": FFO_VERSION,
+        "documents": sorted(documents, key=lambda doc: doc["doc_id"]),
+        "schemas": {name: load_schema(name) for name in list_schemas()},
+        "relationship_types": sorted(set(relationships)),
+        "alias_mapping_kinds": [
+            (alias, target, kind)
+            for (alias, target), kind in sorted(_alias_mapping_kinds().items())
+        ],
+    }
+    canonical = json.dumps(snapshot, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return sha256(canonical.encode("utf-8")).hexdigest()
 
 
 def evidence_content(doc: dict) -> dict:
@@ -259,4 +537,6 @@ def evidence_content(doc: dict) -> dict:
         base.update({"payload": dict(doc["payload"])})
     else:  # unreachable post-validation; defensive, never silent
         raise CorpusError(f"unknown doc_type '{doc_type}'")
+    if "claims" in doc:
+        base["claims"] = deepcopy(doc["claims"])
     return base

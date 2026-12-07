@@ -1,0 +1,49 @@
+{
+  "doc_id": "rule-hairstyle-short-caesar-fringe",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Wahl USA, Home Haircutting",
+    "source_type": "INDUSTRY",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Short cuts",
+      "hairstyle": "Caesar cut with straight fringe",
+      "assessment": "Assess available front length and the settled fringe at the forehead."
+    },
+    "effect": "The Wahl Caesar example has a short cut with a separately shaped fringe directed forward, finishing in a straight line across the forehead. The fringe is the feature to compare with the front of a clipped all-over cut."
+  },
+  "claims": [
+    {
+      "claim_id": "short-caesar-fringe",
+      "claim_type": "construction",
+      "statement": "The Wahl Caesar example has a short cut with a separately shaped fringe directed forward, finishing in a straight line across the forehead. The fringe is the feature to compare with the front of a clipped all-over cut.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://wahlusa.com/media/wahl-home-haircutting.pdf#page=20",
+          "locator": "Caesar Cut, printed pp. 17–20, including the final fringe step"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Caesar cut with straight fringe construction examples",
+        "conditions": {
+          "family": "Short cuts",
+          "hairstyle": "Caesar cut with straight fringe",
+          "assessment": "Assess available front length and the settled fringe at the forehead."
+        }
+      },
+      "limitations": [
+        "The guide documents one construction. A fixed guard setting or height above the brows is not part of this description.",
+        "Cowlicks, shrinkage and sparse front coverage affect how straight and continuous the dry edge appears."
+      ],
+      "uncertainty": "Check the dry edge directly if only the damp cut is available."
+    }
+  ]
+}

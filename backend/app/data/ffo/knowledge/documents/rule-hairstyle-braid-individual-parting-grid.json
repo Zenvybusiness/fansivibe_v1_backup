@@ -1,0 +1,54 @@
+{
+  "doc_id": "rule-hairstyle-braid-individual-parting-grid",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Cosmetology Chapter 18 training handout; Celegant Braiding Academy Single Braids",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Braided styles",
+      "hairstyle": "Individual braids and box parting",
+      "assessment": "Check dry usable length and density in each proposed section, including the temple and nape."
+    },
+    "effect": "An individual braid hangs from its own part. Square box parting is one layout. Triangular and rectangular partings change the position of the base and how the braid falls. An individual braid can use the wearer's hair alone or incorporate added hair."
+  },
+  "claims": [
+    {
+      "claim_id": "braid-individual-parting-grid",
+      "claim_type": "construction",
+      "statement": "An individual braid hangs from its own part. Square box parting is one layout. Triangular and rectangular partings change the position of the base and how the braid falls. An individual braid can use the wearer's hair alone or incorporate added hair.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://resources.finalsite.net/images/v1723244322/bcvttecpaus/uwaovlsxvsqguinjf5b9/Cos-Chapter18BraidingandBraidExtensions3_20_19.pdf",
+          "locator": "Chapter 18, PDF p. 5, Single braids and Cornrows"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.celegantbraidingacademy.com/certifications/knotless-box-braids/",
+          "locator": "Regular Braids curriculum and practice requirements, triangle or crescent parting"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Individual braids and box parting as internal draft construction and feasibility knowledge",
+        "conditions": {
+          "family": "Braided styles",
+          "hairstyle": "Individual braids and box parting",
+          "assessment": "Check dry usable length and density in each proposed section, including the temple and nape."
+        }
+      },
+      "limitations": [
+        "Keep each part's available hair in proportion to the proposed braid and avoid forcing short edge sections into the grid. A layout photograph does not establish anchor comfort.",
+        "Source usage assessment is pending for release. References support original internal draft descriptions."
+      ],
+      "uncertainty": "Individual feasibility requires the stated starting conditions and observed or wearer-reported comfort."
+    }
+  ]
+}

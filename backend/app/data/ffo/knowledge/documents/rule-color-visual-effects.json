@@ -1,0 +1,127 @@
+{
+  "doc_id": "rule-color-visual-effects",
+  "doc_type": "rule",
+  "entity_kind": "color",
+  "payload": {
+    "when": {
+      "scope": "Conditional visual effects of color contrast and placement",
+      "assessment": "Describe visible effects such as emphasis, separation and continuity without promising body or attractiveness outcomes."
+    },
+    "effect": "Use contrast and placement language as conditional visual description, not as a guarantee about body shape, skin appearance or attractiveness."
+  },
+  "claims": [
+    {
+      "claim_id": "light-dark-contrast",
+      "claim_type": "styling_tendency",
+      "statement": "Light-dark contrast can create visual emphasis or separation between pieces. The effect depends on placement, area and the surrounding colors.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-black"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-white"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-charcoal"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-cream"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Visual contrast",
+        "conditions": {
+          "placement": "Consider where the contrast boundary falls and how large each area is."
+        }
+      },
+      "limitations": [
+        "No universal contrast ratio is established.",
+        "The same contrast can read as harsh or subtle across materials and lighting."
+      ],
+      "uncertainty": "Observed contrast can differ from actual garment contrast in a photo."
+    },
+    {
+      "claim_id": "tonal-continuity",
+      "claim_type": "styling_tendency",
+      "statement": "Tonal continuity can reduce visual separation and create a more continuous line. It is a design effect, not a rule that all outfits should be tonal.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-navy"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-light-blue"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-charcoal"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-grey"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Tonal coordination",
+        "conditions": {
+          "range": "Use related family/lightness values when continuity is the goal."
+        }
+      },
+      "limitations": [
+        "Continuity can be intentionally interrupted by an accent.",
+        "Exact lightness matches are not guaranteed by names."
+      ],
+      "uncertainty": "Fabric sheen and lighting can break an apparent match."
+    },
+    {
+      "claim_id": "accent-prominence",
+      "claim_type": "styling_tendency",
+      "statement": "An accent is a role, not a fixed color. A smaller area can carry emphasis, but prominence depends on contrast, saturation, placement and the rest of the outfit.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rel-color-burgundy-pairs-charcoal"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rel-color-gold-pairs-olive"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-burgundy"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-gold"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Accent coordination",
+        "conditions": {
+          "role": "Assign base, support and accent roles before choosing a color."
+        }
+      },
+      "limitations": [
+        "No universal accent proportion is established.",
+        "A metallic accent can read as neutral or expressive depending on finish."
+      ],
+      "uncertainty": "The perceived accent can change with lighting and camera white balance."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K9.1 essential color knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

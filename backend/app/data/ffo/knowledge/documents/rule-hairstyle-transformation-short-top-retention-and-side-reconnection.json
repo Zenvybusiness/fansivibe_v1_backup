@@ -1,0 +1,56 @@
+{
+  "doc_id": "rule-hairstyle-transformation-short-top-retention-and-side-reconnection",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Wahl, Home Haircutting; Joth Davies, Wahl UK",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Short cuts and lifted styles",
+      "starting": "Buzz or crew with an optional fade or disconnected sides",
+      "goal": "Longer differentiated top or a more connected side profile",
+      "assessment": "Check dry front and crown reach, side and upper-side length, fade endpoint, whorl, and any step where the top overlaps the sides."
+    },
+    "effect": "For a longer top, retain the front and crown while they gain usable length. Trial a modest upright finish if the front already holds it. If the goal is a softer connection, retain the short side band until it can meet the planned blend. An outline-only refresh can preserve the grow-out regions. Shortening the top to meet the sides can soften contrast sooner, but sacrifices the intended longer top."
+  },
+  "claims": [
+    {
+      "claim_id": "short-top-retention-and-side-reconnection",
+      "claim_type": "practical_guidance",
+      "statement": "For a longer top, retain the front and crown while they gain usable length. Trial a modest upright finish if the front already holds it. If the goal is a softer connection, retain the short side band until it can meet the planned blend. An outline-only refresh can preserve the grow-out regions. Shortening the top to meet the sides can soften contrast sooner, but sacrifices the intended longer top.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://wahlusa.com/media/wahl-home-haircutting.pdf",
+          "locator": "Crew Cuts and Short Cuts; Fade Cut"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.wahl.co.uk/content-hub/product-guides/how-to-pompadour/",
+          "locator": "Classic pompadour, top guide and blow-dry finish"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Internal draft transformation comparison for Short cuts and lifted styles",
+        "conditions": {
+          "family": "Short cuts and lifted styles",
+          "starting": "Buzz or crew with an optional fade or disconnected sides",
+          "goal": "Longer differentiated top or a more connected side profile",
+          "assessment": "Check dry front and crown reach, side and upper-side length, fade endpoint, whorl, and any step where the top overlaps the sides."
+        }
+      },
+      "limitations": [
+        "The growth and blend sequence is an inference from the documented constructions. A barber must assess existing contrast and the material available to blend. Keeping the fade sharp and growing the same band out are competing requirements.",
+        "Source usage assessment for release remains pending."
+      ],
+      "uncertainty": "This is a conditional pathway based on documented examples. Wearer preference, timing and individual results require separate assessment."
+    }
+  ]
+}

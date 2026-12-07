@@ -1,0 +1,33 @@
+{
+  "doc_id": "term-yoke",
+  "doc_type": "term",
+  "entity_kind": "garment_construction",
+  "canonical_id": "yoke",
+  "language": "en",
+  "payload": {
+    "name": "yoke",
+    "family": "panel",
+    "definition": "A shaped panel across the shoulders, upper back or hips that joins other garment sections.",
+    "applies_to": [
+      "tops",
+      "bottoms",
+      "outerwear"
+    ],
+    "visible_effects": [
+      "can create a horizontal or shaped seam line"
+    ],
+    "functional_effects": [
+      "can add structure or allow a different cut in the lower panel"
+    ],
+    "limitations": [
+      "Yoke shape and purpose vary by garment."
+    ]
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

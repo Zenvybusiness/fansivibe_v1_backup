@@ -1,0 +1,49 @@
+{
+  "doc_id": "rule-hairstyle-lifted-quiff-construction",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Mandom/GATSBY, Quiff guide",
+    "source_type": "INDUSTRY",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Lifted styles",
+      "hairstyle": "Quiff, blended and disconnected sides",
+      "assessment": "Check whether the front can be directed upward in its usual dry state and compare the join between top and sides."
+    },
+    "effect": "A quiff concentrates lift at the front. A blended version changes length more gradually into the sides and back. A disconnected version preserves a more abrupt step. Separated ends on top are one possible finish."
+  },
+  "claims": [
+    {
+      "claim_id": "lifted-quiff-construction",
+      "claim_type": "construction",
+      "statement": "A quiff concentrates lift at the front. A blended version changes length more gradually into the sides and back. A disconnected version preserves a more abrupt step. Separated ends on top are one possible finish.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.gatsbyglobal.com/en/technique/essential-guide-quiff-hairstyles-men-variations-styling/",
+          "locator": "Classic Quiff, Disconnected (Modern) Quiff and The DIY Quiff Styling Process"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Quiff, blended and disconnected sides construction examples",
+        "conditions": {
+          "family": "Lifted styles",
+          "hairstyle": "Quiff, blended and disconnected sides",
+          "assessment": "Check whether the front can be directed upward in its usual dry state and compare the join between top and sides."
+        }
+      },
+      "limitations": [
+        "Front lift is separate from crown lift. Available front length and growth direction affect how it holds.",
+        "The retailer illustrates optional drying and product finishes. A skin fade, undercut and matte finish are not required for every quiff."
+      ],
+      "uncertainty": "The finished height and effort depend on the actual hair and routine."
+    }
+  ]
+}

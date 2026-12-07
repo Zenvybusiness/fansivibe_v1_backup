@@ -1,0 +1,51 @@
+{
+  "doc_id": "rule-hairstyle-pixie-growout-bixie-nape-bulk",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Jorge Perez, Modern Salon Mod Bixie",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Pixie and short layered styles",
+      "hairstyle": "Pixie grow-out with a blended bixie option",
+      "region": "Nape, sides behind the ears and retained top",
+      "assessment": "Inspect bulk at the growing nape and check the dry lengths required for the next perimeter."
+    },
+    "effect": "Jorge Perez’s mod bixie example reshapes heavy nape sections and blends the sides toward the back while retaining usable length elsewhere. This provides a transition option when a full pixie recut would shorten areas that are being grown out."
+  },
+  "claims": [
+    {
+      "claim_id": "pixie-growout-bixie-nape-bulk",
+      "claim_type": "practical_guidance",
+      "statement": "Jorge Perez’s mod bixie example reshapes heavy nape sections and blends the sides toward the back while retaining usable length elsewhere. This provides a transition option when a full pixie recut would shorten areas that are being grown out.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.modernsalon.com/articles/tips-for-cutting-a-mod-bixie",
+          "locator": "Mod Bixie introduction and English tips for Nape, Sides and Top"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Pixie grow-out with a blended bixie option, regional construction and dry assessment",
+        "conditions": {
+          "family": "Pixie and short layered styles",
+          "hairstyle": "Pixie grow-out with a blended bixie option",
+          "region": "Nape, sides behind the ears and retained top",
+          "assessment": "Inspect bulk at the growing nape and check the dry lengths required for the next perimeter."
+        }
+      },
+      "limitations": [
+        "This example removes length locally. Preserve the nape instead when it is needed for the intended future outline.",
+        "Dry growth direction and uneven starting length can change which areas need blending. The source provides no grow-out timetable."
+      ],
+      "uncertainty": "Recheck the remaining length at each stage before committing to a longer perimeter."
+    }
+  ]
+}

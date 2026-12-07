@@ -1,0 +1,49 @@
+{
+  "doc_id": "rule-k11-occasion-lifestyle-practical",
+  "doc_type": "rule",
+  "entity_kind": "outfit",
+  "language": "en",
+  "payload": {
+    "when": {"scope": "Occasion, lifestyle and practical coordination"},
+    "effect": "Represent how verified occasion, dress, activity, movement, comfort, temperature, weather, maintenance, preparation, budget, availability, ownership, no-purchase, and personal-boundary requirements can condition complete-outfit composition without inventing hard filters or K13 taxonomy.",
+    "requirements": [
+      "occasion", "dress_requirement", "activity", "movement", "comfort", "temperature", "weather",
+      "maintenance", "preparation_effort", "budget", "availability", "ownership", "no_purchase", "personal_boundaries"
+    ]
+  },
+  "claims": [
+    {
+      "claim_id": "requirements-condition-composition",
+      "claim_type": "conditional_compatibility",
+      "statement": "Occasion, explicit dress requirements, activity, movement, comfort, temperature, weather, maintenance, preparation effort, budget, availability, ownership, no-purchase, and personal boundaries can require additions, removals, substitutions, restraint, or alternatives when verified.",
+      "evidence": [{"kind": "local", "doc_id": "rule-preferences-style-and-context"}, {"kind": "local", "doc_id": "rule-comfort-movement-and-practicality"}],
+      "support": "limited",
+      "applicability": {"scope": "Practical complete-outfit composition", "conditions": {"evidence": "explicit customer or environmental requirements"}},
+      "limitations": ["No actual dress code, workplace, host, weather, price, availability, or body requirement is invented."],
+      "uncertainty": "Requirements may be incomplete or conflicting."
+    },
+    {
+      "claim_id": "hard-and-conditional-requirements-distinct",
+      "claim_type": "practical_guidance",
+      "statement": "Verified explicit restrictions and safety or prescription requirements can constrain choices; free-text restrictions, style preferences, guesses, or unknown conditions must not automatically become deterministic hard filters.",
+      "evidence": [{"kind": "local", "doc_id": "rule-evidence-confidence-and-limitations"}],
+      "support": "limited",
+      "applicability": {"scope": "Requirement strength", "conditions": {"classify": "verified hard requirement versus conditional preference versus unknown"}},
+      "limitations": ["No conversion of customer prose into invented rules."],
+      "uncertainty": "Authority and evidence for requirements can vary."
+    },
+    {
+      "claim_id": "actual-requirements-remain-authoritative",
+      "claim_type": "practical_guidance",
+      "statement": "Actual host, workplace, customer, event, product, measurement, availability, and other verified requirements remain authoritative when available; knowledge-level defaults cannot override them.",
+      "evidence": [{"kind": "local", "doc_id": "rule-preferences-style-and-context"}],
+      "support": "limited",
+      "applicability": {"scope": "Source precedence", "conditions": {"evidence": "actual requirement source"}},
+      "limitations": ["Conflicting requirements must be disclosed, not silently resolved."],
+      "uncertainty": "No hierarchy beyond verified scope is invented."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {"source": "K11.1 essential outfit knowledge synthesis; no K13 taxonomy; see claims", "source_type": "INFERRED", "confidence": null}
+}

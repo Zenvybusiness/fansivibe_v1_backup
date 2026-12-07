@@ -1,0 +1,217 @@
+{
+  "doc_id": "rule-general-grooming-practice-face-and-neck",
+  "doc_type": "rule",
+  "entity_kind": "grooming",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K8B.2 synthesis of dermatology guidance, vocational standards, device instructions and local FFO evidence",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "scope": "Shaving or shortening confirmed facial and neck regions"
+    },
+    "effect": "Match the technique to the desired finish, visible boundary, available tool and comfort history."
+  },
+  "claims": [
+    {
+      "claim_id": "manual-shave-for-close-finish",
+      "claim_type": "practical_guidance",
+      "statement": "A manual razor cuts visible hair close to the surface. The AAD describes wetting skin and hair, applying a shaving preparation and shaving with visible growth direction. Light contact and avoiding unnecessary repeat passes limit additional manipulation.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/everyday-care/skin-care-basics/hair/how-to-shave",
+          "locator": "AAD, Hair removal: How to shave — Tips for men and women"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/everyday-care/skin-care-basics/hair/razor-bump-remedies",
+          "locator": "AAD, Razor bump remedies — Dermatologist tips #1 and #2"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/everyday-care/skin-care-basics/hair/remove-unwanted-hair",
+          "locator": "AAD, 6 ways to remove unwanted hair — Shaving; How a dermatologist can help"
+        },
+        {
+          "kind": "external",
+          "reference": "https://training.gov.au/TrainingComponentFiles/SHB/SHB_R4.1.pdf#page=1068",
+          "locator": "SHBHCUT013 Provide men's general grooming services — elements 1–4 and assessment conditions, pp. 1068–1072"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Manual razor shaving on a confirmed facial or neck area",
+        "conditions": {
+          "objective": "closer finish",
+          "requires": [
+            "compatible manual razor",
+            "wet preparation",
+            "visible region and direction"
+          ],
+          "preserve": "Protect retained regions before beginning."
+        }
+      },
+      "limitations": [
+        "Actual closeness, regrowth and comfort vary. Dermatology guidance for irritation-prone shaving discourages stretching; professional neck-shave standards describe stretching for their supervised procedure. The professional procedure is not adopted as home guidance."
+      ]
+    },
+    {
+      "claim_id": "electric-shave-by-device-mode",
+      "claim_type": "practical_guidance",
+      "statement": "A facial shaver can reduce visible hair close to skin if the head and use mode suit the task. Verify supported wet or dry mode, charging restrictions and device directions before use. Dermatology guidance for recurring bumps favors compatible wet preparation, which cannot be assumed for a dry-only device.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.documents.philips.com/assets/20260408/2b30511a65b243efa3fdb4260029a9c8.pdf",
+          "locator": "Philips S800-series user manual — Using the appliance, Shaving; Cleaning and maintenance"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.usa.philips.com/c-f/XC000004469/how-do-i-clean-my-philips-shaver",
+          "locator": "Philips, How do I clean my Philips Shaver? — wet/dry, waterproof and dry-shaver cleaning"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/everyday-care/skin-care-basics/hair/razor-bump-remedies",
+          "locator": "AAD, Razor bump remedies — Dermatologist tips #1 and #2"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Facial electric shaving",
+        "conditions": {
+          "objective": "closer finish",
+          "requires": [
+            "compatible facial shaver",
+            "confirmed device use mode",
+            "visible target area"
+          ],
+          "optional": "Compatible wet preparation only where the device supports it and it fits the comfort context."
+        }
+      },
+      "limitations": [
+        "No comparison establishes a universally closer or more comfortable tool. Device instructions establish compatibility only. When guidance conflicts with a device restriction, defer that combination."
+      ]
+    },
+    {
+      "claim_id": "guarded-shortening-retains-stubble",
+      "claim_type": "practical_guidance",
+      "statement": "For visible short stubble, use a compatible guard that deliberately leaves length, check the settled result before shortening further and follow the device's directions for hair state and cutting direction.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.au.wahl.com/personal-grooming/hair-trimmers/beard-trimmers",
+          "locator": "Wahl Australia, Beard Trimmers — choosing a trimmer and How to Trim Your Beard"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.documents.philips.com/assets/20250409/462925aab1834539a2a6b2ba00cf2c67.pdf#page=2",
+          "locator": "Philips BT33xx trimmer instructions — dry use, comb attachment and removable head cleaning"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-trim-technique-and-tools"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-general-grooming-appearance-and-objectives"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Shortening existing visible facial hair",
+        "conditions": {
+          "objective": "retain visible stubble",
+          "requires": [
+            "existing usable hair",
+            "compatible seated guard",
+            "confirmed target length"
+          ],
+          "alternative": "Keep existing length if the available head cannot reliably retain it."
+        }
+      },
+      "limitations": [
+        "Guard settings are model-specific. Manufacturer examples of trimming against growth apply to guarded shortening and do not override advice for skin-contact shaving."
+      ]
+    },
+    {
+      "claim_id": "clear-outside-protected-outline",
+      "claim_type": "practical_guidance",
+      "statement": "Agree on the keep and clear regions before working. Limit shortening or shaving to hair outside the protected moustache, beard, sideburn or under-lip outline. Check the boundary after each local change.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://training.gov.au/TrainingComponentFiles/SHB/SHB_R4.1.pdf#page=1068",
+          "locator": "SHBHCUT013 Provide men's general grooming services — elements 1–4 and assessment conditions, pp. 1068–1072"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-general-grooming-appearance-and-objectives"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-growth-requirements"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-transformations"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Selective cheek, chin, jaw, upper-lip, under-lip or neck grooming",
+        "conditions": {
+          "requires": [
+            "visible boundary",
+            "confirmed keep and clear regions",
+            "compatible tool"
+          ],
+          "preserve": "If a chosen construction and a family description differ, honor the chosen construction; pause if it conflicts with protected hair."
+        }
+      },
+      "limitations": [
+        "A style label does not settle the requested boundary. Cutting or shaving a protected region requires regrowth to restore it."
+      ]
+    },
+    {
+      "claim_id": "neck-edge-refine-with-beard-preserved",
+      "claim_type": "practical_guidance",
+      "statement": "Compare the natural neck edge and a deliberately defined edge. For minimal cleanup, work only on agreed stray hairs below the existing beard boundary. Refining the transition or moving the line requires separate agreement.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://training.gov.au/TrainingComponentFiles/SHB/SHB_R4.1.pdf#page=1068",
+          "locator": "SHBHCUT013 Provide men's general grooming services — elements 1–4 and assessment conditions, pp. 1068–1072"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-general-grooming-facial-and-neck-boundaries"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-beard-edge-boundaries"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Local neckline refinement with or without retained facial hair",
+        "conditions": {
+          "requires": [
+            "clear neck and jaw view",
+            "agreed edge",
+            "appropriate trimmer or shaver for the finish"
+          ],
+          "preserve": "Keep the retained beard and present lower edge unless the customer explicitly chooses another outline."
+        }
+      },
+      "limitations": [
+        "Neck landmarks vary. An obstructed view, uncertain direction, or inadequate precision limits applicability."
+      ]
+    }
+  ]
+}

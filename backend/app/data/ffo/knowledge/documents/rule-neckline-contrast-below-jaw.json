@@ -1,0 +1,56 @@
+{
+  "doc_id": "rule-neckline-contrast-below-jaw",
+  "doc_type": "rule",
+  "entity_kind": "garment",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Bharat Skills Dress Making Trade Theory (S19); Utah State University Extension design principles (S11)",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "styling_variable": "Contrast of the collar or neckline trim",
+      "visible_zone": "Garment boundary below the jaw",
+      "visual_goal": "Make the lower framing line more visible or quieter",
+      "comparison": "Compare the same collar or neckline placement and shape in a level front view with hair, facial hair, eyewear and lighting held steady."
+    },
+    "effect": "A contrasting collar edge or neckline band can make the garment boundary below the jaw more visible. A similar tone to the adjacent fabric can make that line less distinct."
+  },
+  "claims": [
+    {
+      "claim_id": "neckline-contrast-below-jaw",
+      "claim_type": "styling_tendency",
+      "statement": "A contrasting collar edge or neckline band can make the garment boundary below the jaw more visible. A similar tone to the adjacent fabric can make that line less distinct.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://bharatskills.gov.in/pdf/E_Books/DressMaking1sem_TT.pdf#page=79",
+          "locator": "Exercise 1.2.12 & 1.2.13, printed p. 71, banding and contrasting material"
+        },
+        {
+          "kind": "external",
+          "reference": "https://extension.usu.edu/research/principles-of-design",
+          "locator": "Proportion/Scale and Emphasis, collar details and contrast within an ensemble"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Visible styling comparison for garment boundary below the jaw",
+        "conditions": {
+          "styling_variable": "Contrast of the collar or neckline trim",
+          "visible_zone": "Garment boundary below the jaw",
+          "visual_goal": "Make the lower framing line more visible or quieter",
+          "comparison": "Compare the same collar or neckline placement and shape in a level front view with hair, facial hair, eyewear and lighting held steady."
+        }
+      },
+      "limitations": [
+        "Garment movement, fabrics, skin contrast and shadow can change the edge visibility. Do not infer the effect if the neckline is hidden.",
+        "The source supports garment construction and a general contrast convention. It does not establish perceived changes to face length or which feature attracts attention."
+      ],
+      "uncertainty": "The size of the visual effect and interactions with hair, beard or eyewear remain unmeasured."
+    }
+  ]
+}

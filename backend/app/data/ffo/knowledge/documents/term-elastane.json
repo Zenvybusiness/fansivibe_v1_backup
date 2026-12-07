@@ -1,0 +1,19 @@
+{
+  "doc_id": "term-elastane",
+  "doc_type": "term",
+  "entity_kind": "material",
+  "canonical_id": "elastane",
+  "language": "en",
+  "payload": {
+    "name": "elastane",
+    "family": "synthetic",
+    "note": "An elastic fiber; content and recovery vary by fabric."
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

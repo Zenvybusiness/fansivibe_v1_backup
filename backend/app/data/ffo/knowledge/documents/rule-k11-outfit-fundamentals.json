@@ -1,0 +1,52 @@
+{
+  "doc_id": "rule-k11-outfit-fundamentals",
+  "doc_type": "rule",
+  "entity_kind": "outfit",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Outfit fundamentals and composition",
+      "conditions": {"evidence": "Use the scoped claims in this document."}
+    },
+    "effect": "Represent complete outfits with flexible required and optional roles rather than a universal fixed slot list."
+  },
+  "claims": [
+    {
+      "claim_id": "complete-outfit-not-fixed-slots",
+      "claim_type": "definition",
+      "statement": "A complete outfit can be separates-based, full-body, traditional, or multi-piece; it is not required to contain a top, bottom, outerwear, footwear, and accessory.",
+      "evidence": [{"kind": "local", "doc_id": "rule-garment-identity-and-taxonomy"}],
+      "support": "limited",
+      "applicability": {"scope": "Outfit completeness", "conditions": {"distinction": "garment structure"}},
+      "limitations": ["Completeness also depends on occasion, culture, temperature, available evidence, and customer requirements."],
+      "uncertainty": "No universal slot list can cover every garment form."
+    },
+    {
+      "claim_id": "flexible-roles",
+      "claim_type": "definition",
+      "statement": "Base, main, supporting, outer, footwear, functional, decorative, optional, traditional, and accent roles can be required or optional depending on the outfit.",
+      "evidence": [{"kind": "local", "doc_id": "rule-visual-effects-and-appearance"}],
+      "support": "limited",
+      "applicability": {"scope": "Composition roles", "conditions": {"flexibility": "multiple roles can overlap or repeat"}},
+      "limitations": ["Knowledge roles are not operational wardrobe category IDs."],
+      "uncertainty": "Role perception depends on the complete outfit."
+    },
+    {
+      "claim_id": "multiple-layers-and-accessories",
+      "claim_type": "conditional_compatibility",
+      "statement": "Multiple layers and multiple accessories can be represented conditionally; no universal accessory-count or layer-count rule is established.",
+      "evidence": [{"kind": "local", "doc_id": "rule-construction-and-anatomy"}],
+      "support": "limited",
+      "applicability": {"scope": "Layer and accessory count", "conditions": {"evidence": "construction, fit, occasion, and practical constraints"}},
+      "limitations": ["Adding items can create physical, visual, or practical conflicts."],
+      "uncertainty": "Customer-specific limits remain unknown."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K11.1 essential outfit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "doc_id": "rule-hairstyle-bob-graduation-nape-weight",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Sam Villa, Graduated, Layered & Disconnected Bob; Sam Villa, One Length Bob",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Bob and lob styles",
+      "hairstyle": "Blunt outside line with nape graduation or body layers",
+      "region": "Nape, lower back and side connection",
+      "assessment": "Inspect the dry back profile and check the lower and upper sections independently."
+    },
+    "effect": "The graduated example changes successive nape lengths to build a weight line and connects the side to the nape guide. The layered example works higher within the body of the cut. Both can retain a visible outside line."
+  },
+  "claims": [
+    {
+      "claim_id": "bob-graduation-nape-weight",
+      "claim_type": "construction",
+      "statement": "The graduated example changes successive nape lengths to build a weight line and connects the side to the nape guide. The layered example works higher within the body of the cut. Both can retain a visible outside line.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/bob-haircuts",
+          "locator": "Graduated Bob, steps 1–5; Layered Bob, steps 1–6"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/3-ways-to-cut-a-one-length-bob",
+          "locator": "Opening one-length perimeter discussion"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Blunt outside line with nape graduation or body layers, regional construction and dry assessment",
+        "conditions": {
+          "family": "Bob and lob styles",
+          "hairstyle": "Blunt outside line with nape graduation or body layers",
+          "region": "Nape, lower back and side connection",
+          "assessment": "Inspect the dry back profile and check the lower and upper sections independently."
+        }
+      },
+      "limitations": [
+        "Blunt describes the outside edge in this comparison. Graduation, layering and front-to-back angle describe distinct choices.",
+        "If the goal is a quieter back profile, compare a simpler edge before adding a stack. Natural fall, density and head position can change its visibility."
+      ],
+      "uncertainty": "With the interior hidden, leave nape graduation and internal layers unassessed."
+    }
+  ]
+}

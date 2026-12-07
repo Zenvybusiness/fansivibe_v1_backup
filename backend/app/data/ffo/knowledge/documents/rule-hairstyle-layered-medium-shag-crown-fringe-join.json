@@ -1,0 +1,51 @@
+{
+  "doc_id": "rule-hairstyle-layered-medium-shag-crown-fringe-join",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Sam Villa, Mid-length Soft Shag",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Medium and long layered styles",
+      "hairstyle": "Medium soft shag with connected front sides",
+      "region": "Fringe, face frame, crown and upper sides",
+      "assessment": "Inspect the shortest dry crown layers, fringe opening and coverage at the temples independently."
+    },
+    "effect": "The medium soft shag example establishes a fringe guide into the face frame, then connects the crown layers through the front sides. The lower perimeter can be isolated while working on that connection."
+  },
+  "claims": [
+    {
+      "claim_id": "layered-medium-shag-crown-fringe-join",
+      "claim_type": "construction",
+      "statement": "The medium soft shag example establishes a fringe guide into the face frame, then connects the crown layers through the front sides. The lower perimeter can be isolated while working on that connection.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/mid-length-soft-shag",
+          "locator": "Sectioning; Cutting the Fringe and Face Frame; Cutting the Layers, steps 3–6"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Medium soft shag with connected front sides, regional construction and dry assessment",
+        "conditions": {
+          "family": "Medium and long layered styles",
+          "hairstyle": "Medium soft shag with connected front sides",
+          "region": "Fringe, face frame, crown and upper sides",
+          "assessment": "Inspect the shortest dry crown layers, fringe opening and coverage at the temples independently."
+        }
+      },
+      "limitations": [
+        "Short starting sections or sparse temple coverage may limit the junction without leaving a gap.",
+        "Less weight removal is an option when the intention is to keep more fullness through the front. Razor and diffuser techniques in this example are not universal requirements."
+      ],
+      "uncertainty": "Dry spring and movement affect how strongly the crown-to-side transition reads."
+    }
+  ]
+}

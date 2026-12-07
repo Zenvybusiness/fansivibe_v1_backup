@@ -1,0 +1,22 @@
+{
+  "doc_id": "term-canvas",
+  "doc_type": "term",
+  "entity_kind": "textile",
+  "canonical_id": "canvas",
+  "language": "en",
+  "payload": {
+    "name": "canvas",
+    "drape": "firm and low",
+    "stretch": "usually low unless blended or engineered",
+    "texture": "substantial, often visible weave",
+    "typical_use": "outerwear, bags, workwear",
+    "note": "A woven textile; weight and fiber content vary."
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

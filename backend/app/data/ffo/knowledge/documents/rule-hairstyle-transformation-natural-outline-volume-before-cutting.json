@@ -1,0 +1,56 @@
+{
+  "doc_id": "rule-hairstyle-transformation-natural-outline-volume-before-cutting",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Sam Villa, Curly Hair Cutting; Kevin Luchmun, Andis",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Natural texture",
+      "starting": "Wavy, curly, or coily hair with a fuller perimeter",
+      "goal": "Redistributed dry volume, with either a retained round outline or a tapered lower outline",
+      "assessment": "Compare dry resting silhouette with the usual finish. Observe regional spring, density, hairline and lower-side or nape fullness before deciding where to act."
+    },
+    "effect": "Compare the usual air-dried or diffused finish and a gentle rearrangement before cutting. If the desired change is more body higher up, discuss internal shaping with the outer length retained. If the goal is a smaller lower outline, a local taper can retain rounded upper volume. Recreating a full lower perimeter after tapering requires those regions to grow."
+  },
+  "claims": [
+    {
+      "claim_id": "natural-outline-volume-before-cutting",
+      "claim_type": "practical_guidance",
+      "statement": "Compare the usual air-dried or diffused finish and a gentle rearrangement before cutting. If the desired change is more body higher up, discuss internal shaping with the outer length retained. If the goal is a smaller lower outline, a local taper can retain rounded upper volume. Recreating a full lower perimeter after tapering requires those regions to grow.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/how-to-cut-style-and-maintain-curly-hair",
+          "locator": "Consultation, dry shape check, and styling curls"
+        },
+        {
+          "kind": "external",
+          "reference": "https://andis.com/BarberStylistEducation/VideoDetail?EduItemID=1468",
+          "locator": "Sculpted Tapered Afro, written description"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Internal draft transformation comparison for Natural texture",
+        "conditions": {
+          "family": "Natural texture",
+          "starting": "Wavy, curly, or coily hair with a fuller perimeter",
+          "goal": "Redistributed dry volume, with either a retained round outline or a tapered lower outline",
+          "assessment": "Compare dry resting silhouette with the usual finish. Observe regional spring, density, hairline and lower-side or nape fullness before deciding where to act."
+        }
+      },
+      "limitations": [
+        "A temporary arrangement previews volume placement without predicting a cut result. Layering removes internal length even when the outer length stays. A texture-experienced stylist should check dry shape before cutting.",
+        "Source usage assessment for release remains pending."
+      ],
+      "uncertainty": "This is a conditional pathway based on documented examples. Wearer preference, timing and individual results require separate assessment."
+    }
+  ]
+}

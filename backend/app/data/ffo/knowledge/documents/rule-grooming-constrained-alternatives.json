@@ -1,0 +1,267 @@
+{
+  "doc_id": "rule-grooming-constrained-alternatives",
+  "doc_type": "rule",
+  "entity_kind": "grooming",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K8A.3 constraint-aware alternative synthesis; see claim evidence",
+    "source_type": "INDUSTRY",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "scope": "Constrained facial-hair choices involving time, budget, tools, skin comfort, coverage or workplace context",
+      "families": [
+        "clean_shaven",
+        "stubble",
+        "goatee",
+        "full_beard",
+        "moustache",
+        "sideburns",
+        "mutton_chops",
+        "soul_patch"
+      ],
+      "assessment": "Identify the customer's actual constraints and the features that must be preserved. Compare alternatives against both, and distinguish an unknown constraint from an explicit no-access or zero constraint."
+    },
+    "effect": "Offer only alternatives that preserve the stated goal and boundaries, or name the tradeoff. Do not invent lower maintenance, fuller coverage, free tools or a universal professional option."
+  },
+  "claims": [
+    {
+      "claim_id": "alternative-must-preserve-goal-and-boundary",
+      "claim_type": "conditional_compatibility",
+      "statement": "A lower-maintenance or lower-cost alternative is compatible only when it still preserves the customer's desired outcome and explicit appearance boundaries. If it changes a preserved feature, present the tradeoff rather than calling it an equivalent option.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-transformations"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-maintenance-practicality"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-beard-edge-boundaries"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "any alternative proposed under a practical constraint",
+        "conditions": {
+          "compatibility": "Preserve the stated goal and appearance boundaries; otherwise state the tradeoff."
+        }
+      },
+      "limitations": [
+        "The knowledge base does not define every customer boundary.",
+        "An alternative may be acceptable after the customer explicitly revises the goal."
+      ]
+    },
+    {
+      "claim_id": "shorter-is-not-automatically-lower-upkeep",
+      "claim_type": "conditional_compatibility",
+      "statement": "A shorter style is not automatically lower maintenance. Stubble and short beards can need frequent line work, while a longer beard may need less frequent bulk trimming but more washing, combing and drying. Compare the actual tasks and intervals rather than equating short with low effort.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://bookofbarbering.com/how-trim-a-beard",
+          "locator": "Step 3: Pick Your Length; maintenance guidance"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.gq.com/story/how-to-trim-your-beard",
+          "locator": "opening paragraphs; How to Maintain Your Beard Shape"
+        },
+        {
+          "kind": "external",
+          "reference": "https://slman.com/grooming/everything-you-need-know-about-beards",
+          "locator": "How straightforward is beard maintenance?"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-maintenance-practicality"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "comparing styles by required maintenance",
+        "conditions": {
+          "comparison": "Compare the specific daily and weekly tasks, not length alone."
+        }
+      },
+      "limitations": [
+        "The sources do not provide measured time for each style.",
+        "Individual tolerance for an uneven outline changes how often maintenance is needed."
+      ]
+    },
+    {
+      "claim_id": "lower-upkeep-may-change-coverage",
+      "claim_type": "conditional_compatibility",
+      "statement": "A lower-upkeep option may reduce length, width or outline work, but it can also expose patchiness or remove coverage the customer wanted. Treat the visual coverage change as a tradeoff rather than claiming the alternative preserves the original look.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://academy.cadmen.ca/post/how-to-do-beard-lineup",
+          "locator": "cheek-line and neckline guidance"
+        },
+        {
+          "kind": "external",
+          "reference": "https://bookofbarbering.com/how-trim-a-beard",
+          "locator": "Step 3: Pick Your Length"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-growth-uncertainty"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-facial-visual-effects"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "alternatives that reduce length or narrow the visible outline",
+        "conditions": {
+          "coverage": "Check whether the smaller visible area still meets the customer's coverage goal."
+        }
+      },
+      "limitations": [
+        "The sources describe general visual effects, not an individual's appearance.",
+        "Patchy coverage may need assessment rather than a styling promise."
+      ]
+    },
+    {
+      "claim_id": "unknown-tools-not-no-tools",
+      "claim_type": "practical_guidance",
+      "statement": "Unknown tool availability is not the same as having no tools. Do not recommend a home trim as if a clipper or trimmer is available, and do not tell the customer to buy one when tool access is unknown; ask for clarification or offer an option that does not assume purchase.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.gq.com/story/how-to-trim-your-beard",
+          "locator": "Step 1: Beard Prep; Step 2: Trim Your Beard"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.beards.org/grooming.php",
+          "locator": "Trimming"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-trim-technique-and-tools"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "recommendations conditioned on tool access",
+        "conditions": {
+          "tool_state": "Distinguish unknown availability from known no-access."
+        }
+      },
+      "limitations": [
+        "The knowledge base cannot confirm what the customer owns.",
+        "A recommendation that assumes a tool remains conditional until the customer confirms access."
+      ]
+    },
+    {
+      "claim_id": "zero-budget-excludes-new-purchases",
+      "claim_type": "conditional_compatibility",
+      "statement": "With an explicit zero budget, exclude new tool, product and paid-service purchases unless the customer already has access to them. Use only existing resources or a no-purchase option, and do not describe a paid service as free.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-maintenance-practicality"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.gq.com/story/how-to-trim-your-beard",
+          "locator": "opening paragraphs"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.artofmanliness.com/style/grooming/beard-grooming-products-routine/",
+          "locator": "A Quick Rundown on Products"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "zero-budget alternatives",
+        "conditions": {
+          "purchases": "Exclude new purchases and paid services unless already funded or owned."
+        }
+      },
+      "limitations": [
+        "The customer may have unrecorded access to shared tools or a gift service.",
+        "The knowledge base does not establish that any particular style has zero ongoing cost."
+      ]
+    },
+    {
+      "claim_id": "patchy-alternatives-do-not-invent-fullness",
+      "claim_type": "conditional_compatibility",
+      "statement": "An alternative for patchy coverage must work with the customer's existing hair distribution. Do not claim that a product, routine or styling trick will create new fullness where coverage is absent; choose a shape that uses existing coverage or state that a fuller result is not established.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-growth-uncertainty"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-growth-requirements"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-facial-visual-effects"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/everyday-care/skin-care-secrets/face/healthy-beard",
+          "locator": "How do I grow a healthy beard?"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "alternatives for uneven or patchy facial-hair coverage",
+        "conditions": {
+          "coverage": "Use the existing hair distribution; do not promise new growth."
+        }
+      },
+      "limitations": [
+        "The sources do not establish a treatment for absent coverage or a guaranteed density increase.",
+        "Persistent patchiness may warrant professional or medical assessment."
+      ]
+    },
+    {
+      "claim_id": "professional-help-when-tools-or-skill-unknown",
+      "claim_type": "practical_guidance",
+      "statement": "When the customer lacks the tools, skill or confidence for a desired change, professional help is a valid alternative. A professional can establish the shape and demonstrate maintenance, but the option remains subject to cost, availability and the customer's agreement.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.gq.com/story/how-to-trim-your-beard",
+          "locator": "opening paragraphs; Step 3: Define Your Beard's Edges"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.beards.org/grooming.php",
+          "locator": "Trimming"
+        },
+        {
+          "kind": "external",
+          "reference": "https://slman.com/grooming/everything-you-need-know-about-beards",
+          "locator": "How straightforward is beard maintenance?"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "alternatives where home tool access or skill is insufficient",
+        "conditions": {
+          "service": "Offer professional help as conditional on cost, availability and consent."
+        }
+      },
+      "limitations": [
+        "The knowledge base does not establish local service prices or availability.",
+        "Professional help is not required for every trim and may not fit a zero budget."
+      ]
+    }
+  ]
+}

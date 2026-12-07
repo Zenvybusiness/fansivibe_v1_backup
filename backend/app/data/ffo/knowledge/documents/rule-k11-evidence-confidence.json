@@ -1,0 +1,62 @@
+{
+  "doc_id": "rule-k11-evidence-confidence",
+  "doc_type": "rule",
+  "entity_kind": "outfit",
+  "language": "en",
+  "payload": {"when": {"scope": "Outfit evidence, confidence and limitations"}, "effect": "Distinguish facts, confirmed information, observations, conditional tendencies, practical evidence, unknowns, conflicts, eligibility, independent findings, score boundaries, and limitations."},
+  "claims": [
+    {
+      "claim_id": "evidence-classes",
+      "claim_type": "definition",
+      "statement": "Outfit conclusions must distinguish actual record facts, confirmed customer information, image observations, retrieved general knowledge, conditional visual tendencies, verified practical evidence, unknown information, conflicting evidence, missing required evidence, and knowledge eligibility.",
+      "evidence": [{"kind": "local", "doc_id": "rule-evidence-confidence-and-limitations"}],
+      "support": "limited",
+      "applicability": {"scope": "Evidence classification", "conditions": {"source": "record, customer confirmation, observation, knowledge, inference, practical check"}},
+      "limitations": ["Retrieval does not equal verification or customer eligibility."],
+      "uncertainty": "Evidence can be incomplete or stale."
+    },
+    {
+      "claim_id": "independent-findings-not-percentages",
+      "claim_type": "practical_guidance",
+      "statement": "Important findings should remain independently scoped; arbitrary suitability percentages are not established unless a named scoring system defines them.",
+      "evidence": [{"kind": "local", "doc_id": "rule-evidence-confidence-and-limitations"}],
+      "support": "limited",
+      "applicability": {"scope": "Finding presentation", "conditions": {"distinction": "independent finding versus aggregate score"}},
+      "limitations": ["Do not invent numeric confidence."],
+      "uncertainty": "Support and uncertainty can differ per claim."
+    },
+    {
+      "claim_id": "ranking-score-not-calibrated-confidence",
+      "claim_type": "definition",
+      "statement": "A deterministic ranking score, match score, style score, or compatibility score is not automatically calibrated confidence or verified real-world correctness.",
+      "evidence": [{"kind": "local", "doc_id": "rule-evidence-confidence-and-limitations"}],
+      "support": "limited",
+      "applicability": {"scope": "Score interpretation", "conditions": {"separate": "ranking score, confidence, verified correctness"}},
+      "limitations": ["No recalibration or scoring-weight change is authorized."],
+      "uncertainty": "Calibration requires separate evidence."
+    },
+    {
+      "claim_id": "unknown-not-verified-compatible",
+      "claim_type": "practical_guidance",
+      "statement": "Unknown, missing, ambiguous, approximate, related-only, synthetic, draft, retrieved-not-consumed, or customer-ineligible information must not be reported as verified compatibility.",
+      "evidence": [{"kind": "local", "doc_id": "rule-evidence-confidence-and-limitations"}],
+      "support": "limited",
+      "applicability": {"scope": "Fail-closed evidence", "conditions": {"fallback": "unknown-neutral or withheld"}},
+      "limitations": ["Neutral scoring does not mean verified safe or compatible."],
+      "uncertainty": "Required evidence can be obtained only through later verified flows."
+    },
+    {
+      "claim_id": "conflict-and-limitations",
+      "claim_type": "practical_guidance",
+      "statement": "Conflicting evidence, incompatible requirements, disputed sources, and customer-specific restrictions must be disclosed rather than silently resolved; limitations accompany otherwise supported conclusions.",
+      "evidence": [{"kind": "local", "doc_id": "rule-evidence-confidence-and-limitations"}],
+      "support": "limited",
+      "applicability": {"scope": "Conflict handling", "conditions": {"classification": "conflict, blocked, needs_information, unknown, unsupported"}},
+      "limitations": ["No invented resolution without authority or evidence."],
+      "uncertainty": "Which requirement prevails may require customer or professional input."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {"source": "K11.1 essential outfit knowledge synthesis; see claims", "source_type": "INFERRED", "confidence": null}
+}

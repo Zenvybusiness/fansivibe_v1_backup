@@ -1,0 +1,61 @@
+{
+  "doc_id": "term-grooming-friendly-mutton-chops",
+  "doc_type": "term",
+  "entity_kind": "grooming",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K8A.1 curated draft grooming construction records; see individual claim evidence",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "canonical_id": "grooming-friendly-mutton-chops",
+  "payload": {
+    "style": "Friendly mutton chops",
+    "name": "Friendly mutton chops",
+    "catalog_batch": "grooming-k8a1",
+    "catalog_classification": "named_variation",
+    "profile": {
+      "family": "mutton_chops",
+      "construction_class": "styled",
+      "construction": {
+        "regions": {
+          "cheeks": {
+            "coverage": "full",
+            "length": "medium"
+          },
+          "jawline": {
+            "coverage": "full",
+            "length": "medium"
+          },
+          "chin": {
+            "coverage": "none"
+          },
+          "moustache": {
+            "coverage": "full",
+            "length": "medium",
+            "connection": "connected"
+          }
+        }
+      },
+      "variation_axes": [
+        "coverage",
+        "connection"
+      ],
+      "claim_references": [
+        {
+          "doc_id": "rule-grooming-sideburns-and-mutton-chops-construction",
+          "revision": 1,
+          "claim_id": "friendly-mutton-chops-construction",
+          "role": "construction",
+          "essential": true
+        }
+      ]
+    },
+    "variant_of": {
+      "canonical_id": "grooming-mutton-chops",
+      "revision": 1
+    }
+  }
+}

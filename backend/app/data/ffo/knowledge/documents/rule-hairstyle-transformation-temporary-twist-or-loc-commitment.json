@@ -1,0 +1,66 @@
+{
+  "doc_id": "rule-hairstyle-transformation-temporary-twist-or-loc-commitment",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Celegant, Locs Specialist; Cosmetology Chapter 18 handout; Jocelyn Reneé, The Digital Loctician; American Academy of Dermatology",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Twists and locs",
+      "starting": "Loose or temporarily twisted hair, or established locs",
+      "goal": "Rope-like temporary texture, starter locs, or a new established-loc arrangement",
+      "assessment": "Ask which change is desired. Confirm observed hold of a trial section, loc stage and roots where applicable, direct comfort, and willingness to maintain the structure."
+    },
+    "effect": "For a rope-like finish without a locking commitment, trial removable twists where the hair will hold. A similar twist shape can start locs when an ongoing process and section grid are intentionally chosen with a loctician. For changed silhouette on established locs, compare a loose gathered arrangement before considering root maintenance or structural change."
+  },
+  "claims": [
+    {
+      "claim_id": "temporary-twist-or-loc-commitment",
+      "claim_type": "practical_guidance",
+      "statement": "For a rope-like finish without a locking commitment, trial removable twists where the hair will hold. A similar twist shape can start locs when an ongoing process and section grid are intentionally chosen with a loctician. For changed silhouette on established locs, compare a loose gathered arrangement before considering root maintenance or structural change.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.celegantbraidingacademy.com/certifications/locs/",
+          "locator": "Creation, commitment consultation and maintenance"
+        },
+        {
+          "kind": "external",
+          "reference": "https://resources.finalsite.net/images/v1723244322/bcvttecpaus/uwaovlsxvsqguinjf5b9/Cos-Chapter18BraidingandBraidExtensions3_20_19.pdf",
+          "locator": "PDF p. 5, Single Braids and Twisting"
+        },
+        {
+          "kind": "external",
+          "reference": "https://digitalloctician.com/comb-out-sisterlocks/",
+          "locator": "Individual two-loc comb-out case"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/diseases/hair-loss/causes/hairstyles",
+          "locator": "Tips on looser styling and shorter braids or locs"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Internal draft transformation comparison for Twists and locs",
+        "conditions": {
+          "family": "Twists and locs",
+          "starting": "Loose or temporarily twisted hair, or established locs",
+          "goal": "Rope-like temporary texture, starter locs, or a new established-loc arrangement",
+          "assessment": "Ask which change is desired. Confirm observed hold of a trial section, loc stage and roots where applicable, direct comfort, and willingness to maintain the structure."
+        }
+      },
+      "limitations": [
+        "Temporary loc styling can be released separately from maintenance. An individual comb-out example does not establish that established locs can be fully undone or that prior length will remain. Loctician assessment is needed before changing a grid, maintenance method or planning removal.",
+        "Source usage assessment for release remains pending."
+      ],
+      "uncertainty": "This is a conditional pathway based on documented examples. Wearer preference, timing and individual results require separate assessment."
+    }
+  ]
+}

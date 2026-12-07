@@ -1,0 +1,56 @@
+{
+  "doc_id": "rule-hairstyle-natural-rounded-curly-layer-layout",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Sam Villa, Round Curly Cut; Sam Villa, Curly Hair Cutting",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Natural texture styles",
+      "hairstyle": "Rounded curly cut with layered body",
+      "region": "Crown, sides, lower edge and fringe",
+      "assessment": "Observe the same curls in each region after drying and releasing them from tension."
+    },
+    "effect": "In the documented round curly cut, top and side layers create a rounded body, and the lower perimeter is shaped separately after release. The short curly fringe is an optional feature of that example."
+  },
+  "claims": [
+    {
+      "claim_id": "natural-rounded-curly-layer-layout",
+      "claim_type": "construction",
+      "statement": "In the documented round curly cut, top and side layers create a rounded body, and the lower perimeter is shaped separately after release. The short curly fringe is an optional feature of that example.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/how-to-enhance-curls-volume-with-the-round-curly-cut",
+          "locator": "How To Enhance Curl Patterns with a Haircut; Teresa’s Top Cutting Tips, steps 3–4"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/how-to-cut-style-and-maintain-curly-hair",
+          "locator": "Consultation and dry shape checks"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Rounded curly cut with layered body, regional construction and dry assessment",
+        "conditions": {
+          "family": "Natural texture styles",
+          "hairstyle": "Rounded curly cut with layered body",
+          "region": "Crown, sides, lower edge and fringe",
+          "assessment": "Observe the same curls in each region after drying and releasing them from tension."
+        }
+      },
+      "limitations": [
+        "Check shrinkage by region. Different curl patterns can move the layer ends even when the cut guide is consistent.",
+        "Retain enough outside length for the desired dry edge before shortening the top layers. The demonstration gives no universal allowance."
+      ],
+      "uncertainty": "When dry fall is unknown, the intended curl volume and endpoints remain unassessed."
+    }
+  ]
+}

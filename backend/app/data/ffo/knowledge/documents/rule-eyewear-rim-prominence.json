@@ -1,0 +1,56 @@
+{
+  "doc_id": "rule-eyewear-rim-prominence",
+  "doc_type": "rule",
+  "entity_kind": "accessory",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Warby Parker minimal frames (S12); Warby Parker geometric frames (S05)",
+    "source_type": "INDUSTRY",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "styling_variable": "Rim thickness, opacity and contrast",
+      "visible_zone": "Visible border around the lenses",
+      "visual_goal": "Make the frame border more or less conspicuous",
+      "comparison": "Compare frames of similar contour and front width under the same light. Change rim thickness or contrast separately where possible."
+    },
+    "effect": "A thicker rim or a rim that contrasts more strongly with its immediate background can make the lens border easier to see. A fine or low-contrast rim can leave a quieter outline."
+  },
+  "claims": [
+    {
+      "claim_id": "eyewear-rim-prominence",
+      "claim_type": "styling_tendency",
+      "statement": "A thicker rim or a rim that contrasts more strongly with its immediate background can make the lens border easier to see. A fine or low-contrast rim can leave a quieter outline.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.warbyparker.com/learn/stylish-minimal-eyeglass-frames-clean-timeless-looks",
+          "locator": "Materials and Shapes that Make Minimalist Frames Work; Key Takeaways"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.warbyparker.com/learn/geometric-eyeglass-frames-sharp-angles-bold-style",
+          "locator": "Why Geometric Eyeglass Frames Stand Out; Style Tips on material and colour"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Visible styling comparison for visible border around the lenses",
+        "conditions": {
+          "styling_variable": "Rim thickness, opacity and contrast",
+          "visible_zone": "Visible border around the lenses",
+          "visual_goal": "Make the frame border more or less conspicuous",
+          "comparison": "Compare frames of similar contour and front width under the same light. Change rim thickness or contrast separately where possible."
+        }
+      },
+      "limitations": [
+        "Opacity, color contrast and thickness are separate variables. A thin high-contrast rim can still be conspicuous.",
+        "Glare, lens tint and lighting may obscure or accentuate the border. Border visibility does not establish where a viewer will look or how the frame fits."
+      ],
+      "uncertainty": "Retail examples vary multiple attributes and do not isolate effect magnitude."
+    }
+  ]
+}

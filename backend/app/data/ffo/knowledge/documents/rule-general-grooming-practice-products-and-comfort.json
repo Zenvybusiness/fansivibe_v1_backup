@@ -1,0 +1,167 @@
+{
+  "doc_id": "rule-general-grooming-practice-products-and-comfort",
+  "doc_type": "rule",
+  "entity_kind": "grooming",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K8B.2 synthesis of dermatology guidance, vocational standards, device instructions and local FFO evidence",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "scope": "Nonmedical products and comfort after grooming"
+    },
+    "effect": "Use only relevant, compatible products with known or confirmed tolerance."
+  },
+  "claims": [
+    {
+      "claim_id": "cleansing-and-shaving-preparation",
+      "claim_type": "practical_guidance",
+      "statement": "A gentle cleanser can remove residue from skin or retained facial hair when cleansing is part of preparation. For the manual wet-shave method use a compatible shaving cream or gel to provide slip. Pre-shave oil is an optional method-specific preparation, with no universal need to layer products.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/everyday-care/skin-care-basics/hair/how-to-shave",
+          "locator": "AAD, Hair removal: How to shave — Tips for men and women"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/everyday-care/skin-care-secrets/face/healthy-beard",
+          "locator": "AAD, A dermatologist’s top tips for a healthy beard — Wash your face and beard; Moisturize; Trimming"
+        },
+        {
+          "kind": "external",
+          "reference": "https://training.gov.au/TrainingComponentFiles/SHB/SHB_R4.1.pdf#page=1068",
+          "locator": "SHBHCUT013 Provide men's general grooming services — elements 1–4 and assessment conditions, pp. 1068–1072"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/everyday-care/skin-care-secrets/prevent-skin-problems/test-skin-care-products",
+          "locator": "AAD, How to test skin care products — testing and individual reactions"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Cleansing and preparation for a selected shaving or grooming method",
+        "conditions": {
+          "requires": [
+            "product instructions",
+            "compatible device mode if electric",
+            "confirmed relevant tolerance"
+          ],
+          "necessity": "Cleanser is conditional on cleansing needs; shaving preparation is part of the cited manual wet method; extra oil is optional."
+        }
+      },
+      "limitations": [
+        "Never transfer wet or product-based preparation to a dry-only device. Product category and label do not establish individual tolerance."
+      ]
+    },
+    {
+      "claim_id": "moisturizer-and-retained-hair-conditioning",
+      "claim_type": "practical_guidance",
+      "statement": "Remove shaving residue as appropriate. A tolerated moisturizer is an optional skin-comfort step. Where facial hair is retained, a compatible conditioner or beard oil may be used for softness or manageability if wanted.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/news/how-to-prevent-razor-bumps",
+          "locator": "AAD, How to prevent razor bumps — preparation and post-shave comfort"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/everyday-care/skin-care-secrets/face/healthy-beard",
+          "locator": "AAD, A dermatologist’s top tips for a healthy beard — Wash your face and beard; Moisturize; Trimming"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/everyday-care/skin-care-secrets/prevent-skin-problems/test-skin-care-products",
+          "locator": "AAD, How to test skin care products — testing and individual reactions"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-maintenance-routine"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Post-grooming comfort or retained facial-hair care",
+        "conditions": {
+          "requires": [
+            "appropriate product use area and directions",
+            "relevant tolerance"
+          ],
+          "necessity": "Moisturizer and conditioning are optional comfort or appearance steps; conditioning needs retained hair and a relevant objective."
+        }
+      },
+      "limitations": [
+        "No product promises irritation prevention or hair growth. Advice in the sources for specific skin conditions is outside this claim."
+      ]
+    },
+    {
+      "claim_id": "unknown-tolerance-keeps-product-optional",
+      "claim_type": "practical_guidance",
+      "statement": "Ask about prior reactions in the same area and products already tolerated. Treat tolerance as unknown where relevant history is absent. Omit optional new exposures when comfort is uncertain.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/everyday-care/skin-care-secrets/prevent-skin-problems/test-skin-care-products",
+          "locator": "AAD, How to test skin care products — testing and individual reactions"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-general-grooming-skin-comfort"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "New or uncertain grooming product exposure",
+        "conditions": {
+          "requires": [
+            "relevant self-reported experience or follow-up"
+          ],
+          "alternative": "Use a known compatible product if the selected method needs it, or defer that method."
+        }
+      },
+      "limitations": [
+        "Appearance, skin tone and a label cannot confirm tolerance; response to one product does not transfer to another."
+      ]
+    },
+    {
+      "claim_id": "recurring-discomfort-limits-contact",
+      "claim_type": "practical_guidance",
+      "statement": "When the customer reports recurring discomfort, identify the area and recent method. Avoid chasing a closer finish with repeated contact. Consider deferring, reducing the treated area, or keeping some length when the customer accepts that tradeoff. Persistent grooming-related skin problems warrant qualified medical assessment.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/everyday-care/skin-care-basics/hair/razor-bump-remedies",
+          "locator": "AAD, Razor bump remedies — Dermatologist tips #1 and #2"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/everyday-care/skin-care-basics/hair/remove-unwanted-hair",
+          "locator": "AAD, 6 ways to remove unwanted hair — Shaving; How a dermatologist can help"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-general-grooming-skin-comfort"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Reported recurring grooming discomfort",
+        "conditions": {
+          "requires": [
+            "reported area and reaction",
+            "recent method and persistence"
+          ],
+          "alternative": "Offer reduced contact or retained length only where consistent with the accepted finish."
+        }
+      },
+      "limitations": [
+        "Different shaving methods may still cause discomfort. This does not diagnose, prescribe treatment, or guarantee relief."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "doc_id": "term-houndstooth",
+  "doc_type": "term",
+  "entity_kind": "pattern",
+  "canonical_id": "houndstooth",
+  "language": "en",
+  "payload": {
+    "name": "houndstooth",
+    "contrast": "usually high",
+    "scale": "variable",
+    "direction": "diagonal repeat",
+    "repeat": "broken check",
+    "visual_weight": "can read as busy or graphic depending on scale",
+    "note": "A specific woven or printed pattern, not a material."
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "doc_id": "rule-hairstyle-braided-cornrow-feed-in",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Celegant Braiding Academy, Cornrows and Feed-In Braids; Milady, Standard Natural Hair Care and Braiding",
+    "source_type": "INDUSTRY",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Braided styles",
+      "hairstyle": "Cornrows, including a feed-in variation",
+      "assessment": "Inspect row paths and attachment near the scalp. Check section density and edge condition before assessing feasibility."
+    },
+    "effect": "Cornrows follow a section path close to the scalp. Rows can follow curves rather than straight lines. The documented feed-in variation incorporates added hair progressively along a row as a separate construction choice."
+  },
+  "claims": [
+    {
+      "claim_id": "braided-cornrow-feed-in",
+      "claim_type": "construction",
+      "statement": "Cornrows follow a section path close to the scalp. Rows can follow curves rather than straight lines. The documented feed-in variation incorporates added hair progressively along a row as a separate construction choice.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.celegantbraidingacademy.com/certifications/cornrows-feed-in-braids/",
+          "locator": "The Continuous Curve; The Invisible Feed-in; Portfolio Assessment"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.milady.com/catalog/milady-standard-natural-hair-care-braiding",
+          "locator": "Basic Cornrows and natural hair and braiding procedure list"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Cornrows, including a feed-in variation construction examples",
+        "conditions": {
+          "family": "Braided styles",
+          "hairstyle": "Cornrows, including a feed-in variation",
+          "assessment": "Inspect row paths and attachment near the scalp. Check section density and edge condition before assessing feasibility."
+        }
+      },
+      "limitations": [
+        "Cornrows name the scalp-following construction, not all braids. Feed-in describes how added hair is incorporated rather than a synonym for cornrows.",
+        "A picture cannot establish tension, hairline comfort or suitability for extensions. Use input from a qualified natural hair braider and avoid assigning cultural origin from appearance."
+      ],
+      "uncertainty": "Unknown density, available length or scalp comfort leaves feasibility unassessed."
+    }
+  ]
+}

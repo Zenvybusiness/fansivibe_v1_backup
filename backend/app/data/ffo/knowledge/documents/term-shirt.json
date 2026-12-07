@@ -1,0 +1,20 @@
+{
+  "doc_id": "term-shirt",
+  "doc_type": "term",
+  "entity_kind": "garment",
+  "canonical_id": "shirt",
+  "language": "en",
+  "payload": {
+    "category": "tops",
+    "subcategory": "shirt",
+    "taxonomy_level": "type",
+    "definition": "An upper-body garment with a collar and front opening in common usage; construction varies."
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "doc_id": "rule-hairstyle-short-buzz-crew-construction",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Wahl USA, Brush Cut comparison",
+    "source_type": "INDUSTRY",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Short cuts",
+      "hairstyle": "Uniform buzz cut and graduated crew cut",
+      "assessment": "Compare the front, side and crown in dry fall and check growth at the crown."
+    },
+    "effect": "A uniform buzz variation uses a close length across the head. A graduated crew variation retains more length at the front of the top and becomes shorter toward the crown, with shorter sides. The two examples differ in where length is retained."
+  },
+  "claims": [
+    {
+      "claim_id": "short-buzz-crew-construction",
+      "claim_type": "construction",
+      "statement": "A uniform buzz variation uses a close length across the head. A graduated crew variation retains more length at the front of the top and becomes shorter toward the crown, with shorter sides. The two examples differ in where length is retained.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://wahlusa.com/how-to/haircutting/mens-haircuts/brush-cut",
+          "locator": "What Is the Difference Between a Brush Cut, Buzz Cut and Crew Cut?"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Uniform buzz cut and graduated crew cut construction examples",
+        "conditions": {
+          "family": "Short cuts",
+          "hairstyle": "Uniform buzz cut and graduated crew cut",
+          "assessment": "Compare the front, side and crown in dry fall and check growth at the crown."
+        }
+      },
+      "limitations": [
+        "A taper or fade can change the side outline without defining the top construction.",
+        "A clipper setting is tool-specific. Density and growth direction can make equal lengths look uneven. Layered or faded buzz variants exist."
+      ],
+      "uncertainty": "These are representative constructions. The names alone do not specify lengths."
+    }
+  ]
+}

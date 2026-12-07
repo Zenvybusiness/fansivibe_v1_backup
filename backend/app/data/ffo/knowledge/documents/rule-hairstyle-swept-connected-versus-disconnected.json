@@ -1,0 +1,56 @@
+{
+  "doc_id": "rule-hairstyle-swept-connected-versus-disconnected",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Connected Hair, Disconnected Undercut tutorial; Reuzel, The Vanguard",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Swept styles",
+      "hairstyle": "Connected and disconnected backward or side sweep",
+      "region": "Upper side boundary, behind ear, sideburn and nape",
+      "assessment": "Compare the same sweep in dry front, profile and back views with the top lifted briefly to expose the side join."
+    },
+    "effect": "A backward or side sweep can be arranged over a connected cut or over a disconnected undercut. In the disconnected example the upper length sits over shorter sides and back with a distinct join. A blend within the lower area can soften that zone while leaving the upper join intact."
+  },
+  "claims": [
+    {
+      "claim_id": "swept-connected-versus-disconnected",
+      "claim_type": "construction",
+      "statement": "A backward or side sweep can be arranged over a connected cut or over a disconnected undercut. In the disconnected example the upper length sits over shorter sides and back with a distinct join. A blend within the lower area can soften that zone while leaving the upper join intact.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://connectedhair.com/en/blog/how-to-create-a-trendy-disconnected-undercut-a-tutorial-for-barbers",
+          "locator": "Step 2, lower side layering; Step 3, disconnection line; Step 6, Finishing; Styling the disconnected undercut"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.reuzel.com/blogs/news/the-vanguard",
+          "locator": "The Vanguard, Get it, a straight-back styling example without an obvious undercut"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Connected and disconnected backward or side sweep construction and dry assessment",
+        "conditions": {
+          "family": "Swept styles",
+          "hairstyle": "Connected and disconnected backward or side sweep",
+          "region": "Upper side boundary, behind ear, sideburn and nape",
+          "assessment": "Compare the same sweep in dry front, profile and back views with the top lifted briefly to expose the side join."
+        }
+      },
+      "limitations": [
+        "Specify the upper join, lower graduation and nape edge independently. The front direction alone cannot show whether a join is blended, especially when top hair covers the side.",
+        "If an exposed step or close side finish is unwanted, compare a connected side with the same directional finish. Retain enough dry length where the sweep must overlap the join."
+      ],
+      "uncertainty": "Uneven starting length, density and growth around the ear can change the joined outline."
+    }
+  ]
+}

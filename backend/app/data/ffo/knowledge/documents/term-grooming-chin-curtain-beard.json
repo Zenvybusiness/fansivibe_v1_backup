@@ -1,0 +1,61 @@
+{
+  "doc_id": "term-grooming-chin-curtain-beard",
+  "doc_type": "term",
+  "entity_kind": "grooming",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K8A.1 curated draft grooming construction records; see individual claim evidence",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "canonical_id": "grooming-chin-curtain-beard",
+  "payload": {
+    "style": "Chin curtain beard",
+    "name": "Chin curtain beard",
+    "catalog_batch": "grooming-k8a1",
+    "catalog_classification": "independent",
+    "profile": {
+      "family": "full_beard",
+      "construction_class": "trimmed",
+      "construction": {
+        "regions": {
+          "cheeks": {
+            "coverage": "partial",
+            "length": "short"
+          },
+          "jawline": {
+            "coverage": "full",
+            "length": "short"
+          },
+          "chin": {
+            "coverage": "full",
+            "length": "short"
+          },
+          "moustache": {
+            "coverage": "none"
+          },
+          "neckline": {
+            "edge": "defined"
+          }
+        },
+        "outline": "natural"
+      },
+      "variation_axes": [
+        "coverage",
+        "edge"
+      ],
+      "claim_references": [
+        {
+          "doc_id": "rule-grooming-beard-construction",
+          "revision": 1,
+          "claim_id": "chin-curtain-construction",
+          "role": "construction",
+          "essential": true
+        }
+      ]
+    },
+    "construction_notes": "Full beard with the moustache shaved; cheek line may be lowered."
+  }
+}

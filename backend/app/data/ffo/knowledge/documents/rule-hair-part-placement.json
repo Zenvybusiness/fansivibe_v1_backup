@@ -1,0 +1,56 @@
+{
+  "doc_id": "rule-hair-part-placement",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Sam Villa face-framing layers (S02); Sam Villa center-part guide (S15)",
+    "source_type": "INDUSTRY",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "styling_variable": "Placement of the part at the front hairline",
+      "visible_zone": "Visible hair division over the forehead",
+      "visual_goal": "Place the visible division centrally or off-centre",
+      "comparison": "Compare a centre and side part on the same settled dry hair with the head held level and crown lift held steady."
+    },
+    "effect": "A centre part places the visible front hair division near the midline. A side part moves that division toward one side and redistributes the hair falling to either side of the opening."
+  },
+  "claims": [
+    {
+      "claim_id": "hair-part-placement",
+      "claim_type": "construction",
+      "statement": "A centre part places the visible front hair division near the midline. A side part moves that division toward one side and redistributes the hair falling to either side of the opening.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/create-face-framing-layers-with-razor",
+          "locator": "Written technique, choosing a side part and finding the natural part"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/sleek-and-chic-center-part",
+          "locator": "Opening discussion before the technique, redirecting hair from the natural part"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Visible styling comparison for visible hair division over the forehead",
+        "conditions": {
+          "styling_variable": "Placement of the part at the front hairline",
+          "visible_zone": "Visible hair division over the forehead",
+          "visual_goal": "Place the visible division centrally or off-centre",
+          "comparison": "Compare a centre and side part on the same settled dry hair with the head held level and crown lift held steady."
+        }
+      },
+      "limitations": [
+        "Unequal density and growth direction can create different amounts of hair on each side even with a centred division.",
+        "Compare a reversible restyle when possible. A moved part does not guarantee symmetrical framing or a stable finish."
+      ],
+      "uncertainty": "Where a whorl or strong natural part redirects settled hair, the intended division may not hold."
+    }
+  ]
+}

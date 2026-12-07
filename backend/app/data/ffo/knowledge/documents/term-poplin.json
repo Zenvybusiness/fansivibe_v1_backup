@@ -1,0 +1,22 @@
+{
+  "doc_id": "term-poplin",
+  "doc_type": "term",
+  "entity_kind": "textile",
+  "canonical_id": "poplin",
+  "language": "en",
+  "payload": {
+    "name": "poplin",
+    "drape": "crisp to moderate",
+    "stretch": "usually low unless blended",
+    "texture": "smooth plain weave with fine crosswise ribs",
+    "typical_use": "shirts, lightweight trousers",
+    "note": "A weave, not a fiber; fiber content must be stated separately."
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

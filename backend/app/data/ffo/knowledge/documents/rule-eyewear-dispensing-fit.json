@@ -1,0 +1,52 @@
+{
+  "doc_id": "rule-eyewear-dispensing-fit",
+  "doc_type": "rule",
+  "entity_kind": "accessory",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "ABDO dispensing guidance and Warby Parker fit examples (K6.1 S04, S05)",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "styling_variable": "Frame outline versus on-face contact and lens requirements",
+      "visible_zone": "Bridge, sides near the temples and ears, cheeks and eye position",
+      "comparison": "For physical or optical fit, assess the actual frame on the wearer and consider the prescription and lens requirements."
+    },
+    "effect": "A frame's visible span describes its outline. Dispensing fit requires separate checks of bridge contact, side length and pressure, cheek clearance, eye position and whether the frame can accommodate the prescribed lenses."
+  },
+  "claims": [
+    {
+      "claim_id": "eyewear-dispensing-fit",
+      "claim_type": "physical_requirement",
+      "statement": "A frame's visible span describes its outline. Dispensing fit requires separate checks of bridge contact, side length and pressure, cheek clearance, eye position and whether the frame can accommodate the prescribed lenses.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.abdo.org.uk/news/optical-assistant-corner-part-6/",
+          "locator": "Paragraphs on prescription, eye size, bridge contact, cheek clearance and sides"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.warbyparker.com/learn/geometric-eyeglass-frames-sharp-angles-bold-style",
+          "locator": "Face Shape & Fit, on-face checks for bridge comfort and pinching behind the ears"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "accessory description for bridge, sides near the temples and ears, cheeks and eye position",
+        "conditions": {
+          "comparison": "For physical or optical fit, assess the actual frame on the wearer and consider the prescription and lens requirements."
+        }
+      },
+      "limitations": [
+        "A portrait or virtual try-on can show the outline. Contact, pressure and optical suitability require a fitting assessment.",
+        "When fitting measurements, contact observations or prescription constraints are missing, fit remains unassessed."
+      ],
+      "uncertainty": "The checks needed for a particular frame and prescription require a qualified dispensing assessment."
+    }
+  ]
+}

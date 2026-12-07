@@ -1,0 +1,72 @@
+{
+  "doc_id": "term-hair-flat-top",
+  "doc_type": "term",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K7.V8.1 curated revision-pinned draft construction records",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "canonical_id": "hair-flat-top",
+  "payload": {
+    "style": "Flat top",
+    "name": "Flat top",
+    "catalog_batch": "short-crops-v81",
+    "catalog_classification": "independent",
+    "construction_notes": "Flattop is a spelling variant. Exact plane angle, crown length and dry hold remain open.",
+    "profile": {
+      "family": "short",
+      "construction_class": "cut_and_finish",
+      "construction": {
+        "regions": {
+          "top": {
+            "direction": "upward"
+          },
+          "sides": {
+            "length": "compact"
+          },
+          "back": {
+            "length": "compact"
+          }
+        }
+      },
+      "variation_axes": [
+        "regional_length",
+        "transition"
+      ],
+      "claim_references": [
+        {
+          "doc_id": "rule-hairstyle-short-crop-batch-construction",
+          "revision": 1,
+          "claim_id": "flat-top-plane",
+          "role": "construction",
+          "essential": true
+        },
+        {
+          "doc_id": "rule-hairstyle-short-crown-whorl-assessment",
+          "revision": 1,
+          "claim_id": "short-crown-whorl-assessment",
+          "role": "feasibility",
+          "essential": false
+        },
+        {
+          "doc_id": "rule-hairstyle-feasibility-outline-transition-and-top-upkeep",
+          "revision": 1,
+          "claim_id": "outline-transition-and-top-upkeep",
+          "role": "maintenance",
+          "essential": false
+        },
+        {
+          "doc_id": "rule-hairstyle-transformation-short-top-retention-and-side-reconnection",
+          "revision": 1,
+          "claim_id": "short-top-retention-and-side-reconnection",
+          "role": "transformation",
+          "essential": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "doc_id": "term-raglan-sleeve",
+  "doc_type": "term",
+  "entity_kind": "garment_construction",
+  "canonical_id": "raglan-sleeve",
+  "language": "en",
+  "payload": {
+    "name": "raglan-sleeve",
+    "family": "sleeve",
+    "definition": "A sleeve cut so the seam runs from the underarm to the neckline, joining sleeve and body in one panel.",
+    "applies_to": [
+      "tops",
+      "outerwear"
+    ],
+    "visible_effects": [
+      "can create a diagonal seam line"
+    ],
+    "functional_effects": [
+      "shoulder mobility depends on seam placement, ease and fabric"
+    ],
+    "limitations": [
+      "Raglan does not by itself establish a sporty or casual garment."
+    ]
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

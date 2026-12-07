@@ -1,0 +1,61 @@
+{
+  "doc_id": "rule-hairstyle-french-crop-caesar-differentiation",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "CADMEN Barber Academy, French Crop; Clip & Chill Barbershop, Textured Crop; Wahl USA, Home Haircutting manual",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Crop styles",
+      "hairstyle": "French crop, textured crop and Caesar examples",
+      "region": "Forward top and fringe, temple and side transition",
+      "assessment": "Compare forehead edge, top surface and lower side lengths independently on released dry hair."
+    },
+    "effect": "CADMEN's French crop example keeps a compact top directed into a defined forward fringe. Its textured crop description emphasizes separated surface lengths. Wahl's Caesar example also ends in a straight forward fringe, so a blunt edge alone cannot distinguish Caesar from French crop."
+  },
+  "claims": [
+    {
+      "claim_id": "french-crop-caesar-differentiation",
+      "claim_type": "construction",
+      "statement": "CADMEN's French crop example keeps a compact top directed into a defined forward fringe. Its textured crop description emphasizes separated surface lengths. Wahl's Caesar example also ends in a straight forward fringe, so a blunt edge alone cannot distinguish Caesar from French crop.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://academy.cadmen.ca/blogs/b/barber-french-crop-guide",
+          "locator": "The Defining Feature: The Fringe; The Sides; FAQ on French crop versus textured crop"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.clipandchill.com/textured-crop-guide",
+          "locator": "What a Textured Crop Is, shared naming in practice"
+        },
+        {
+          "kind": "external",
+          "reference": "https://wahlusa.com/media/wahl-home-haircutting.pdf",
+          "locator": "Caesar Cut, printed pp. 17–20, including the final straight fringe"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "French crop, textured crop and Caesar examples construction and dry assessment",
+        "conditions": {
+          "family": "Crop styles",
+          "hairstyle": "French crop, textured crop and Caesar examples",
+          "region": "Forward top and fringe, temple and side transition",
+          "assessment": "Compare forehead edge, top surface and lower side lengths independently on released dry hair."
+        }
+      },
+      "limitations": [
+        "A defined fringe can be blunt or softly broken, and a textured crop can still be worn forward. Ask for top texture, dry fringe line and side transition instead of assuming exact equivalence or exclusion.",
+        "Taper, fade placement and shortest side length are independent of the name. Do not impose a universal top length or brow clearance."
+      ],
+      "uncertainty": "Professional usage varies. Use the source examples as constructions rather than rigid definitions."
+    }
+  ]
+}

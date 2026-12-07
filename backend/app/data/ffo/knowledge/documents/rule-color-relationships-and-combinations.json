@@ -1,0 +1,155 @@
+{
+  "doc_id": "rule-color-relationships-and-combinations",
+  "doc_type": "rule",
+  "entity_kind": "color",
+  "payload": {
+    "when": {
+      "scope": "Conditional color coordination and practical pairings",
+      "assessment": "Use relationship principles and local pairings as candidate evidence, then evaluate role, contrast, context and availability."
+    },
+    "effect": "Present combinations as conditional guidance. Do not create a universal good/bad compatibility table or treat warm and cool as inherently incompatible."
+  },
+  "claims": [
+    {
+      "claim_id": "relationship-principles",
+      "claim_type": "definition",
+      "statement": "Monochromatic, tonal, analogous, complementary, split-complementary and triadic descriptions are relationship principles. They identify a possible structure, not a guaranteed good or bad combination.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-color-palette-vocabulary"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-navy"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-cream"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Color relationship explanation",
+        "conditions": {
+          "principle": "Use the principle to describe the relationship, not to override context."
+        }
+      },
+      "limitations": [
+        "The knowledge base does not contain a universal compatibility table.",
+        "A principle can be used well or poorly depending on proportion and context."
+      ],
+      "uncertainty": "Different color systems define some relationship terms slightly differently."
+    },
+    {
+      "claim_id": "neutral-anchor-conditional",
+      "claim_type": "conditional_compatibility",
+      "statement": "A neutral anchor can provide visual separation and reduce color competition. Navy with beige is an available anchor example, but neutral-anchor quality depends on contrast, proportion and the rest of the outfit.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-navy"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-beige"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rel-color-navy-pairs-beige"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Neutral-anchor pairing",
+        "conditions": {
+          "anchor": "Use an explicit neutral or near-neutral as a candidate anchor.",
+          "context": "Keep the result conditional on occasion, lighting and available garments."
+        }
+      },
+      "limitations": [
+        "Navy and beige are not universally flattering or universally formal.",
+        "The pairing does not replace fit, weather or dress-code constraints."
+      ],
+      "uncertainty": "Perception varies with the specific shades and materials."
+    },
+    {
+      "claim_id": "warm-cool-not-incompatible",
+      "claim_type": "conditional_compatibility",
+      "statement": "Warm and cool colors are not inherently incompatible. They can be combined when the relationship is intentional and the rest of the outfit supports it; temperature difference alone is not a conflict.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-burgundy"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-light-blue"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-tan"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-indigo"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Warm/cool combinations",
+        "conditions": {
+          "mixing": "Check the actual roles and contrast rather than rejecting a pair for temperature alone."
+        }
+      },
+      "limitations": [
+        "The knowledge base does not declare every warm/cool pair harmonious.",
+        "Some contexts favor temperature continuity or a controlled accent."
+      ],
+      "uncertainty": "Perceived temperature can shift with lighting and adjacent colors."
+    },
+    {
+      "claim_id": "muted-saturated-conditional",
+      "claim_type": "conditional_compatibility",
+      "statement": "Muted and saturated colors can be coordinated by role and contrast. Saturation difference is a design choice, not a universal hierarchy.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-cream"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-burgundy"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-olive"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-blush"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Saturation contrast",
+        "conditions": {
+          "contrast": "Use saturation difference to create or reduce emphasis deliberately."
+        }
+      },
+      "limitations": [
+        "No numeric saturation measurements or ratios are established here.",
+        "Material sheen can change apparent saturation."
+      ],
+      "uncertainty": "A low-quality image can make saturation appear different from the garment."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K9.1 essential color knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

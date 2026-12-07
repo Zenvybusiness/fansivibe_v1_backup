@@ -1,0 +1,127 @@
+{
+  "doc_id": "rule-color-outfit-composition",
+  "doc_type": "rule",
+  "entity_kind": "color",
+  "payload": {
+    "when": {
+      "scope": "Outfit color roles and coordination",
+      "assessment": "Compose base, support and accent roles; use neutral anchors and controlled contrast without imposing fixed numerical ratios."
+    },
+    "effect": "Coordinate outfit colors by role and context. Base, support and accent are functional roles; no universal percentage split is established."
+  },
+  "claims": [
+    {
+      "claim_id": "base-support-accent",
+      "claim_type": "styling_tendency",
+      "statement": "An outfit can treat one color as the base, one or more as support and one as accent. These roles are functional descriptions and do not require a fixed proportion.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-navy"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-beige"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-burgundy"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-cream"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Outfit composition",
+        "conditions": {
+          "roles": "Name the intended role of each color before comparing alternatives."
+        }
+      },
+      "limitations": [
+        "No universal base/support/accent ratio is established.",
+        "A single garment can combine several roles."
+      ],
+      "uncertainty": "Role perception depends on the full outfit and the viewer."
+    },
+    {
+      "claim_id": "controlled-contrast",
+      "claim_type": "styling_tendency",
+      "statement": "Controlled contrast uses deliberate light-dark or saturation differences to create separation or emphasis. The appropriate amount is contextual.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-black"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-white"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-charcoal"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-cream"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Outfit contrast",
+        "conditions": {
+          "control": "Choose contrast to serve the occasion and the intended focus."
+        }
+      },
+      "limitations": [
+        "No universal contrast threshold is established.",
+        "Lighting can change the visible result."
+      ],
+      "uncertainty": "A photo can exaggerate or suppress contrast."
+    },
+    {
+      "claim_id": "footwear-accessory-coordination",
+      "claim_type": "styling_tendency",
+      "statement": "Footwear and accessories can support, repeat or accent outfit colors. They should be evaluated as part of the whole composition rather than by a universal match rule.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rel-color-silver-pairs-navy"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rel-color-gold-pairs-olive"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-silver"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-gold"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Footwear and accessory color",
+        "conditions": {
+          "coordination": "Consider role, material and visual weight, not exact matching alone."
+        }
+      },
+      "limitations": [
+        "Metallic accessories do not have a universal formality level.",
+        "The knowledge base does not establish exact match requirements."
+      ],
+      "uncertainty": "Accessory finish and lighting can make a color read differently from the garment."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K9.1 essential color knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

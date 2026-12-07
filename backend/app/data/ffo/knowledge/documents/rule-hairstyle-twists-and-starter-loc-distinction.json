@@ -1,0 +1,59 @@
+{
+  "doc_id": "rule-hairstyle-twists-and-starter-loc-distinction",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Sam Villa, Braids and Upstyles Guide; Milady, Standard Natural Hair Care and Braiding; Celegant Braiding Academy, Locs Specialist",
+    "source_type": "INDUSTRY",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Twists and locs",
+      "hairstyle": "Two-strand twist styling and starter loc construction",
+      "assessment": "Establish whether the aim is a removable arrangement or an ongoing locking process before choosing section size."
+    },
+    "effect": "A two-strand twist arrangement forms by winding two sections together. A twist can also be used as a starter method for locs, alongside comb-coil and braid starts. A temporary twist finish and a starter loc process have different intent and follow-up."
+  },
+  "claims": [
+    {
+      "claim_id": "twists-and-starter-loc-distinction",
+      "claim_type": "construction",
+      "statement": "A two-strand twist arrangement forms by winding two sections together. A twist can also be used as a starter method for locs, alongside comb-coil and braid starts. A temporary twist finish and a starter loc process have different intent and follow-up.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/braids-upstyles-guide",
+          "locator": "Ponytail Hairstyles: Twisted Bun Updo, two-strand rope example"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.milady.com/catalog/milady-standard-natural-hair-care-braiding",
+          "locator": "Two-Strand Twist, Flat Twists Updo and loc procedure listings"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.celegantbraidingacademy.com/certifications/locs/",
+          "locator": "Starter Locs and Loc Creation Methods; Creation curriculum"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Two-strand twist styling and starter loc construction construction examples",
+        "conditions": {
+          "family": "Twists and locs",
+          "hairstyle": "Two-strand twist styling and starter loc construction",
+          "assessment": "Establish whether the aim is a removable arrangement or an ongoing locking process before choosing section size."
+        }
+      },
+      "limitations": [
+        "Flat twists have their own construction category. No starter method is universally appropriate.",
+        "Loc grid, length, density, texture and goals influence the choice. Faux loc appearance, starter stages and established locs should not be treated as equivalent."
+      ],
+      "uncertainty": "Maturity and suitability require qualified assessment rather than a visual label or timetable."
+    }
+  ]
+}

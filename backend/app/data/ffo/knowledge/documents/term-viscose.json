@@ -1,0 +1,19 @@
+{
+  "doc_id": "term-viscose",
+  "doc_type": "term",
+  "entity_kind": "material",
+  "canonical_id": "viscose",
+  "language": "en",
+  "payload": {
+    "name": "viscose",
+    "family": "regenerated",
+    "note": "A regenerated cellulose fiber; drape and care depend on the fabric."
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

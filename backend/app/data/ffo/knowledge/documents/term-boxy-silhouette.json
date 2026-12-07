@@ -1,0 +1,20 @@
+{
+  "doc_id": "term-boxy-silhouette",
+  "doc_type": "term",
+  "entity_kind": "silhouette",
+  "canonical_id": "boxy-silhouette",
+  "language": "en",
+  "payload": {
+    "name": "boxy silhouette",
+    "volume": "moderate",
+    "line": "squared",
+    "note": "A compact squared outer line; not a fit label."
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

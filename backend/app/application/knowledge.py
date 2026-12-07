@@ -155,8 +155,8 @@ class ListKnowledgeItems:
 class ListFfoSchemas:
     """FFO schema index — `GET /v1/knowledge/ffo` (additive FFO read).
 
-    Serves the 26 foundation schema names + titles from the file-backed
-    FFO package (K9.1 versioned config, no DB). Deterministic
+    Serves the registered foundation schema names + titles from the file-backed
+    FFO package (versioned config, no DB). Deterministic
     `SCHEMA_NAMES` order, never user data.
     """
 

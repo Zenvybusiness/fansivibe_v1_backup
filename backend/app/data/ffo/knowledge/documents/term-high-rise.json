@@ -1,0 +1,31 @@
+{
+  "doc_id": "term-high-rise",
+  "doc_type": "term",
+  "entity_kind": "garment_construction",
+  "canonical_id": "high-rise",
+  "language": "en",
+  "payload": {
+    "name": "high-rise",
+    "family": "rise",
+    "definition": "A waist position at or above the natural waistline in the garment's size system.",
+    "applies_to": [
+      "bottoms"
+    ],
+    "visible_effects": [
+      "can create a longer visible leg line"
+    ],
+    "functional_effects": [
+      "comfort depends on body proportions, ease and waistband construction"
+    ],
+    "limitations": [
+      "Rise position varies by brand and size system; the label is not a measurement."
+    ]
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

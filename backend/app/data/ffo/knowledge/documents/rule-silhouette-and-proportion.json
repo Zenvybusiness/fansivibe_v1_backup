@@ -1,0 +1,114 @@
+{
+  "doc_id": "rule-silhouette-and-proportion",
+  "doc_type": "rule",
+  "entity_kind": "silhouette",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Silhouette, volume and visible proportion",
+      "conditions": {
+        "evidence": "Use the scoped claims in this document."
+      }
+    },
+    "effect": "Use silhouette for outer line, volume and proportion, never as a substitute for fit."
+  },
+  "claims": [
+    {
+      "claim_id": "silhouette-is-outer-shape",
+      "claim_type": "definition",
+      "statement": "Silhouette describes the outer line, volume and proportion of a garment or outfit. It is not a measure of tightness or physical fit.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-wide-silhouette"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-straight-silhouette"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-column-silhouette"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Silhouette identity",
+        "conditions": {
+          "distinction": "silhouette versus fit"
+        }
+      },
+      "limitations": [
+        "Silhouette can change with movement, layers and viewpoint."
+      ],
+      "uncertainty": "A static image may not show the garment's full silhouette."
+    },
+    {
+      "claim_id": "silhouette-does-not-imply-fit",
+      "claim_type": "physical_requirement",
+      "statement": "A wide-leg silhouette does not establish a loose waist, and a fitted top does not establish a fitted bottom. Each garment and measurement point needs separate evidence.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-wide-leg-jeans"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-wide-silhouette"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-fitted-top"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Silhouette and fit separation",
+        "conditions": {
+          "condition": "per-garment and per-measurement-point evidence"
+        }
+      },
+      "limitations": [
+        "Different garment areas can have different fits within one silhouette."
+      ],
+      "uncertainty": "Local fit at waist, hip, thigh or hem remains unknown without measurements."
+    },
+    {
+      "claim_id": "silhouette-effects-are-scoped",
+      "claim_type": "styling_tendency",
+      "statement": "Silhouette can affect perceived proportion, but claims about body shape or attractiveness are conditional and must not be presented as facts.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-boxy-silhouette"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-draped-silhouette"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-cropped-silhouette"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Silhouette effect",
+        "conditions": {
+          "conditions": "garment, body, styling, viewpoint and lighting"
+        }
+      },
+      "limitations": [
+        "No silhouette is universally flattering or unflattering."
+      ],
+      "uncertainty": "Perceived proportion is not a measured physical outcome."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

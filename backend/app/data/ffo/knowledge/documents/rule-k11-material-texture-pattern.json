@@ -1,0 +1,52 @@
+{
+  "doc_id": "rule-k11-material-texture-pattern",
+  "doc_type": "rule",
+  "entity_kind": "outfit",
+  "language": "en",
+  "payload": {"when": {"scope": "Material, texture and pattern coordination"}, "effect": "Coordinate smooth, textured, matte, glossy, structured, flowing, solid, patterned, repeated, contrasted, mixed, scaled, directed, weighted, and finish details while keeping identity separate from physical properties."},
+  "claims": [
+    {
+      "claim_id": "surface-and-weight-relationships",
+      "claim_type": "conditional_compatibility",
+      "statement": "Smooth and textured surfaces, matte and glossy finishes, structured and flowing materials, and fabric-weight relationships can create continuity or contrast when occasion, construction, color, proportion, and practicality permit.",
+      "evidence": [{"kind": "local", "doc_id": "rule-pattern-and-surface"}, {"kind": "local", "doc_id": "rule-fiber-fabric-and-material"}],
+      "support": "limited",
+      "applicability": {"scope": "Surface coordination", "conditions": {"evidence": "surface, finish, structure, weight"}},
+      "limitations": ["No natural-fiber or synthetic-fiber universal preference is established.", "Fiber, fabric, finish, pattern, and physical property are distinct."],
+      "uncertainty": "Actual rendering and construction can vary."
+    },
+    {
+      "claim_id": "solid-patterned-coordination",
+      "claim_type": "conditional_compatibility",
+      "statement": "Solid and patterned garments can combine when color, pattern type, scale, direction, repetition, contrast, construction, formality, occasion, and other patterns are considered.",
+      "evidence": [{"kind": "local", "doc_id": "term-solid"}, {"kind": "local", "doc_id": "term-check"}, {"kind": "local", "doc_id": "term-houndstooth"}],
+      "support": "limited",
+      "applicability": {"scope": "Solid/patterned combination", "conditions": {"evidence": "pattern identity, scale, direction"}},
+      "limitations": ["Pattern name alone does not prove pattern scale or printed content."],
+      "uncertainty": "Visual perception depends on lighting and photography."
+    },
+    {
+      "claim_id": "pattern-scale-direction-repetition",
+      "claim_type": "conditional_compatibility",
+      "statement": "Pattern scale, direction, repetition, contrast, and multiple-pattern combinations can affect visual emphasis; no universal multiple-pattern count or matching rule is established.",
+      "evidence": [{"kind": "local", "doc_id": "rule-pattern-and-surface"}],
+      "support": "limited",
+      "applicability": {"scope": "Pattern composition", "conditions": {"evidence": "scale, orientation, repetition, intended emphasis"}},
+      "limitations": ["A generic pattern label does not establish printed details."],
+      "uncertainty": "Subjective response can vary."
+    },
+    {
+      "claim_id": "material-pattern-identity-separation",
+      "claim_type": "definition",
+      "statement": "Fiber, textile, pattern, surface, finish, construction, silhouette, fit, and garment type must remain distinct; one label cannot prove another property.",
+      "evidence": [{"kind": "local", "doc_id": "rule-garment-identity-and-taxonomy"}],
+      "support": "limited",
+      "applicability": {"scope": "Attribute separation", "conditions": {"distinction": "identity versus physical and visual properties"}},
+      "limitations": ["Unknown attributes remain unknown."],
+      "uncertainty": "Products can combine multiple properties."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {"source": "K11.1 essential outfit knowledge synthesis; see claims", "source_type": "INFERRED", "confidence": null}
+}

@@ -19,10 +19,12 @@ Validates the application boundary across all 14 mandatory integration cases:
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 from starlette.testclient import TestClient
 
-from app.ai.ollama_reasoner import ReasoningExecutionError
+from app.ai.ollama_reasoner import OllamaFashionReasoner, ReasoningExecutionError
 from app.api.deps import get_fashion_reasoner
 from app.data.ffo import FFO_VERSION, corpus
 from app.domain.services.ffo_reasoning import (
@@ -176,16 +178,16 @@ def test_alias_driven_query(mock_reasoner):
 def test_relationship_query(mock_reasoner):
     def responder(inp: FashionReasoningInput) -> FashionReasoningOutput:
         doc_ids = {e.doc_id for e in inp.evidence}
-        assert "rel-sneakers-pair-denim" in doc_ids
+        assert "rel-denim-made-from-cotton" in doc_ids
         return FashionReasoningOutput(
-            answer="White sneakers pair naturally with dark denim jeans.",
+            answer="The corpus describes denim as made from cotton.",
             conclusions=(
                 ReasoningConclusion(
-                    statement="White sneakers pair with dark denim.",
-                    evidence_ids=("rel-sneakers-pair-denim", "term-white-sneakers"),
-                    ffo_refs=("dark-denim-jeans", "white-sneakers"),
+                    statement="The corpus links denim to cotton.",
+                    evidence_ids=("rel-denim-made-from-cotton", "term-denim"),
+                    ffo_refs=("denim", "cotton"),
                     standing="supported",
-                    reasoning_note="Licensed by PAIRS_WITH edge.",
+                    reasoning_note="Grounded in the published MADE_FROM relationship.",
                 ),
             ),
             confidence="high",
@@ -194,26 +196,14 @@ def test_relationship_query(mock_reasoner):
         )
 
     mock_reasoner._responder = responder
-    response = client.post(ALIAS_ENDPOINT, json={"query": "white sneakers"})
+    response = client.post(ALIAS_ENDPOINT, json={"query": "denim"})
     assert response.status_code == 200
     data = response.json()
-    assert "rel-sneakers-pair-denim" in data["conclusions"][0]["evidence_ids"]
+    assert "rel-denim-made-from-cotton" in data["conclusions"][0]["evidence_ids"]
 
 
 # 5. Insufficient-evidence query
 def test_insufficient_evidence_query(mock_reasoner):
-    def responder(inp: FashionReasoningInput) -> FashionReasoningOutput:
-        assert len(inp.evidence) == 0
-        return FashionReasoningOutput(
-            answer="The corpus does not contain sizing guidelines for kimono garments.",
-            conclusions=(),
-            missing_evidence=("kimono sizing specifications",),
-            confidence="low",
-            unsupported=False,
-            versions=inp.versions,
-        )
-
-    mock_reasoner._responder = responder
     response = client.post(ENDPOINT, json={"query": "kimono sizing"})
     assert response.status_code == 200
     data = response.json()
@@ -221,6 +211,164 @@ def test_insufficient_evidence_query(mock_reasoner):
     assert len(data["missing_evidence"]) >= 1
     assert data["unsupported"] is False
     assert data["confidence"] == "low"
+    assert mock_reasoner.recorded_inputs == []
+
+
+def test_customer_evidence_excludes_ineligible_documents(mock_reasoner, monkeypatch):
+    from app.application import reasoning
+    from app.domain.services.ffo_retrieval import retrieve
+
+    # Simulate an unscoped retrieval implementation at the application seam.
+    def unscoped(query, *, published_only, documents, qualitative_approvals):
+        assert published_only
+        pack = retrieve(query, documents=documents)
+        leaked = replace(pack.items[0], doc_id="term-denim-draft")
+        return replace(pack, items=(*pack.items, leaked))
+
+    monkeypatch.setattr(reasoning, "retrieve", unscoped)
+    docs = corpus.load_documents()
+    published = next(doc for doc in docs if doc["doc_id"] == "term-denim")
+    copies = [
+        dict(published, doc_id=f"term-denim-{status}", canonical_id=f"denim-{status}", status=status)
+        for status in ("draft", "reviewed", "deprecated")
+    ]
+    copies[0]["provenance"] = dict(published["provenance"], confidence=None)
+    published["claims"] = [{
+        "claim_id": "test-citation",
+        "claim_type": "observable_characteristic",
+        "statement": "Test-only assertion referencing an unpublished record.",
+        "evidence": [{"kind": "local", "doc_id": "term-denim-draft"}],
+    }]
+    monkeypatch.setattr(corpus, "load_documents", lambda: [published, *copies])
+
+    def responder(inp):
+        assert {item.doc_id for item in inp.evidence} == {"term-denim"}
+        assert inp.evidence[0].content["claims"] == []
+        reasoner = OllamaFashionReasoner()
+        proposed = FashionReasoningOutput(
+            answer="Test reference permission.",
+            conclusions=(ReasoningConclusion(
+                statement="Proposed reference to an unpublished draft.",
+                evidence_ids=("term-denim",),
+                ffo_refs=("denim-draft",),
+            ),),
+            versions=inp.versions,
+        )
+        selected = reasoner._select_refs(proposed, inp)
+        with pytest.raises(ReasoningExecutionError, match="unpermitted FFO references"):
+            reasoner._check_ffo_refs(selected, inp)
+        return FashionReasoningOutput(
+            answer="The published entry describes denim.",
+            missing_evidence=("More detail is needed.",),
+            versions=inp.versions,
+        )
+
+    mock_reasoner._responder = responder
+    response = client.post(ENDPOINT, json={"query": "denim", "evidence_only": False})
+    assert response.status_code == 200
+    assert len(mock_reasoner.recorded_inputs) == 1
+
+
+def test_shipped_facial_styling_and_hairstyle_drafts_cannot_enter_customer_reasoning(
+    mock_reasoner, monkeypatch,
+):
+    from app.application import reasoning
+    from app.domain.services.ffo_retrieval import retrieve
+
+    qualitative_rules = [
+        doc for doc in corpus.load_documents()
+        if doc["doc_type"] == "rule" and doc["provenance"]["confidence"] is None
+    ]
+    assert all(doc["status"] == "draft" for doc in qualitative_rules)
+    assert any(doc["doc_id"] == "rule-hairstyle-bob-graduation-nape-weight"
+               for doc in qualitative_rules)
+    draft_profiles = [
+        doc for doc in corpus.load_documents()
+        if doc["doc_type"] == "term" and doc.get("entity_kind") == "hair"
+    ]
+    draft_ids = {doc["doc_id"] for doc in [*qualitative_rules, *draft_profiles]}
+    draft_effects = tuple(doc["payload"]["effect"] for doc in qualitative_rules)
+    draft = next(doc for doc in qualitative_rules
+                 if doc["doc_id"] == "rule-hair-eyewear-fringe-rim-overlap")
+    assert draft["status"] == "draft" and draft["provenance"]["confidence"] is None
+    response = client.post(ENDPOINT, json={"query": draft["doc_id"]})
+    assert response.status_code == 200
+    assert response.json()["missing_evidence"]
+    assert not mock_reasoner.recorded_inputs
+
+    def retrieve_with_draft_hit(query, *, published_only, documents, qualitative_approvals):
+        assert published_only
+        pack = retrieve(query, documents=documents, published_only=True)
+        leaked = tuple(replace(pack.items[0], doc_id=doc_id) for doc_id in sorted(draft_ids))
+        return replace(pack, items=(*pack.items, *leaked))
+
+    def responder(inp):
+        assert draft_ids.isdisjoint(item.doc_id for item in inp.evidence)
+        assert set(draft_effects).isdisjoint(
+            ref for item in inp.evidence for ref in item.ffo_references
+        )
+        assert "term-denim" in {item.doc_id for item in inp.evidence}
+        reasoner = OllamaFashionReasoner()
+        proposed = FashionReasoningOutput(
+            answer="Test draft-only reference.",
+            conclusions=(ReasoningConclusion(
+                statement="Test draft-only reference.",
+                evidence_ids=("term-denim",),
+                ffo_refs=draft_effects,
+            ),),
+            versions=inp.versions,
+        )
+        with pytest.raises(ReasoningExecutionError, match="unpermitted FFO references"):
+            reasoner._check_ffo_refs(reasoner._select_refs(proposed, inp), inp)
+        return FashionReasoningOutput(
+            answer="Denim is a published textile entry.",
+            missing_evidence=("More detail is needed.",),
+            versions=inp.versions,
+        )
+
+    monkeypatch.setattr(reasoning, "retrieve", retrieve_with_draft_hit)
+    mock_reasoner._responder = responder
+    assert client.post(ENDPOINT, json={"query": "denim"}).status_code == 200
+    assert len(mock_reasoner.recorded_inputs) == 1
+
+
+def test_reasoning_rechecks_publication_of_canonical_dependencies(mock_reasoner, monkeypatch):
+    from app.application import reasoning
+    from app.domain.services.ffo_retrieval import retrieve
+
+    docs = {doc["doc_id"]: doc for doc in corpus.load_documents()}
+    target = dict(docs["term-denim"], status="draft")
+    relation = docs["rel-denim-made-from-cotton"]
+    alias = next(doc for doc in docs.values() if doc["doc_type"] == "alias")
+    alias = dict(alias, canonical_id="denim", entity_kind="textile", alias="denim preview")
+    fixtures = [target, relation, alias]
+    monkeypatch.setattr(corpus, "load_documents", lambda: fixtures)
+
+    def contaminated_retrieval(query, *, documents, published_only, qualitative_approvals):
+        assert published_only
+        return retrieve(query, documents=documents)
+
+    monkeypatch.setattr(reasoning, "retrieve", contaminated_retrieval)
+    assert {item.doc_id for item in retrieve("denim", documents=fixtures).items} >= {
+        relation["doc_id"], alias["doc_id"],
+    }
+    response = client.post(ENDPOINT, json={"query": "denim"})
+    assert response.status_code == 200
+    assert response.json()["missing_evidence"]
+    assert not mock_reasoner.recorded_inputs
+
+
+@pytest.mark.parametrize("status", ["draft", "reviewed", "deprecated"])
+def test_ineligible_only_query_returns_insufficient_evidence(mock_reasoner, monkeypatch, status):
+    doc = next(doc for doc in corpus.load_documents() if doc["doc_id"] == "term-denim")
+    if status == "draft":
+        doc["provenance"]["confidence"] = None
+    monkeypatch.setattr(corpus, "load_documents", lambda: [dict(doc, status=status)])
+    response = client.post(ENDPOINT, json={"query": "denim"})
+    assert response.status_code == 200
+    assert response.json()["conclusions"] == []
+    assert response.json()["missing_evidence"]
+    assert mock_reasoner.recorded_inputs == []
 
 
 # 6. Unsupported/current-price query

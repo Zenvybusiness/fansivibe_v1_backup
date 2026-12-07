@@ -1,0 +1,142 @@
+{
+  "doc_id": "rule-color-identity-and-fundamentals",
+  "doc_type": "rule",
+  "entity_kind": "color",
+  "payload": {
+    "when": {
+      "scope": "Named color identity, family, operational code and finish",
+      "assessment": "Resolve the source label before making a color statement. Keep identity, family, temperature, styling role, alias and finish separate."
+    },
+    "effect": "Use qualitative identity and styling roles; do not invent precise color measurements or silently convert an unsupported color into an unrelated database code."
+  },
+  "claims": [
+    {
+      "claim_id": "identity-is-qualitative",
+      "claim_type": "definition",
+      "statement": "A named color is a qualitative identity, not a measured RGB, hue, saturation or brightness value. Broad names can cover a range of physical colors.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-black"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-navy"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-silver"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Color identity and lookup",
+        "conditions": {
+          "lookup": "Use a canonical identity or exact alias before reasoning."
+        }
+      },
+      "limitations": [
+        "Named colors vary by dye, material, display and lighting.",
+        "This foundation does not contain measured color values."
+      ],
+      "uncertainty": "The same label can describe visibly different colors in different materials or images."
+    },
+    {
+      "claim_id": "neutral-role-is-not-temperature",
+      "claim_type": "aesthetic_interpretation",
+      "statement": "A practical neutral styling role is not the same as being colorless or temperature-neutral. Navy can anchor an outfit while belonging to the blue family, and beige can anchor while carrying a warm earth tone.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-navy"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-beige"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rel-color-navy-pairs-beige"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Neutral-anchor coordination",
+        "conditions": {
+          "role": "Check styling role separately from chromatic family and temperature."
+        }
+      },
+      "limitations": [
+        "Neutral anchor strength is contextual and not a universal rule.",
+        "A color can still dominate if used at high volume or saturation."
+      ],
+      "uncertainty": "The same navy or beige can read differently across fabrics, lighting and adjacent colors."
+    },
+    {
+      "claim_id": "identity-boundaries",
+      "claim_type": "definition",
+      "statement": "Canonical FFO identity, database-valid operational code, color family, specific shade, exact alias, approximate operational mapping and material finish are separate concepts. Emerald and olive are distinct identities, and an unsupported FFO color is not silently converted into a database color.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-emerald"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-olive"
+        },
+        {
+          "kind": "local",
+          "doc_id": "alias-wine"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Color lookup and operational mapping",
+        "conditions": {
+          "mapping": "Report an operational mapping only when it is explicit; otherwise return unsupported or approximate with a limitation."
+        }
+      },
+      "limitations": [
+        "An alias is not a license to merge distinct shades.",
+        "A database code can be unavailable for a valid FFO identity."
+      ],
+      "uncertainty": "Some source labels are ambiguous or combine several concepts."
+    },
+    {
+      "claim_id": "metallic-appearance",
+      "claim_type": "definition",
+      "statement": "Silver and gold describe metallic color appearance, not a guarantee about fiber, plating, coating or surface finish. Actual material and finish must be recorded or treated as unknown.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-silver"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-gold"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Metallic color naming",
+        "conditions": {
+          "finish": "Keep color appearance separate from material finish."
+        }
+      },
+      "limitations": [
+        "Metallic appearance changes strongly with lighting and reflection.",
+        "No material measurement is present."
+      ],
+      "uncertainty": "A metallic-looking image can be caused by lighting rather than the garment itself."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K9.1 essential color knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

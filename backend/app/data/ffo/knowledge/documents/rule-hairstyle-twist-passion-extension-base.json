@@ -1,0 +1,54 @@
+{
+  "doc_id": "rule-hairstyle-twist-passion-extension-base",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Jorie Hair passion twist demonstration; American Academy of Dermatology Extension Care",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Twists and locs",
+      "hairstyle": "Individual passion twists with water-wave added hair",
+      "assessment": "Check regional density, grip, current hair condition, and intended wear before planning attachment and takedown."
+    },
+    "effect": "The documented passion twist uses a short plait at the base of each section to anchor water-wave extension hair with a crochet latch hook. The lengths continue as two-strand twists. The curly extension contributes to the finish."
+  },
+  "claims": [
+    {
+      "claim_id": "twist-passion-extension-base",
+      "claim_type": "practical_guidance",
+      "statement": "The documented passion twist uses a short plait at the base of each section to anchor water-wave extension hair with a crochet latch hook. The lengths continue as two-strand twists. The curly extension contributes to the finish.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://joriehair.com/en-us/blogs/news/how-to-do-passion-twists-natural-hair",
+          "locator": "Tools Required, Sectioning Hair and Attaching Passion Twist Hair"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/diseases/hair-loss/insider/stop-damage/prevent-hair-damage-weave-extensions",
+          "locator": "See a professional stylist and comfort during installation"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Individual passion twists with water-wave added hair as internal draft construction and feasibility knowledge",
+        "conditions": {
+          "family": "Twists and locs",
+          "hairstyle": "Individual passion twists with water-wave added hair",
+          "assessment": "Check regional density, grip, current hair condition, and intended wear before planning attachment and takedown."
+        }
+      },
+      "limitations": [
+        "This is one documented anchoring method. Ask a braider to assess attachment, weight and removal. Compare natural-hair twists when skipping the extension is a priority. The source example used a heat-free stretch, and neither heat nor the pictured result is a requirement.",
+        "Source usage assessment is pending for release. References support original internal draft descriptions."
+      ],
+      "uncertainty": "Individual feasibility requires the stated starting conditions and observed or wearer-reported comfort."
+    }
+  ]
+}

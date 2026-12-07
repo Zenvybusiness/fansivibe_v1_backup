@@ -1,0 +1,22 @@
+{
+  "doc_id": "term-corduroy",
+  "doc_type": "term",
+  "entity_kind": "textile",
+  "canonical_id": "corduroy",
+  "language": "en",
+  "payload": {
+    "name": "corduroy",
+    "drape": "moderate to firm",
+    "stretch": "usually low unless blended",
+    "texture": "cut pile in raised cords",
+    "typical_use": "trousers, jackets",
+    "note": "A pile textile, not a fiber; cord width can vary."
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

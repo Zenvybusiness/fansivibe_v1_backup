@@ -1,0 +1,224 @@
+{
+  "doc_id": "rule-grooming-maintenance-routine",
+  "doc_type": "rule",
+  "entity_kind": "grooming",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K8A.3 maintenance-routine synthesis; see claim evidence",
+    "source_type": "INDUSTRY",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "scope": "Routine care for the current facial-hair surface and the skin beneath it",
+      "families": [
+        "clean_shaven",
+        "stubble",
+        "goatee",
+        "full_beard",
+        "moustache",
+        "sideburns",
+        "mutton_chops",
+        "soul_patch"
+      ],
+      "assessment": "Observe current length, hair texture, skin comfort, environment, available tools, daily styling minutes and weekly maintenance minutes. Clean shaven still has a skin-care surface but no beard hair to comb or condition."
+    },
+    "effect": "Match cleansing, detangling, conditioning and trimming to the observed hair, skin and available time. Keep routine frequency and product need conditional rather than prescribing one schedule for every beard."
+  },
+  "claims": [
+    {
+      "claim_id": "maintenance-routine-is-customer-specific",
+      "claim_type": "practical_guidance",
+      "statement": "Beards and the skin beneath them differ, so cleansing, detangling, conditioning and trimming should follow the observed hair, skin comfort, environment and available time. A routine that works for one beard is not a universal schedule for another.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beards.org/grooming.php",
+          "locator": "opening guidance; Keeping a beard clean"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.artofmanliness.com/style/grooming/beard-grooming-products-routine/",
+          "locator": "Determining Your Best Beard Care Routine"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "routine selection for any current facial-hair surface",
+        "conditions": {
+          "inputs": "Current length, texture, skin comfort, environment and available time."
+        }
+      },
+      "limitations": [
+        "The sources are grooming guides, not controlled comparisons of routines.",
+        "A product or routine still needs individual trial and may need to change with season, length or skin comfort."
+      ]
+    },
+    {
+      "claim_id": "cleanse-gentle-and-rinse",
+      "claim_type": "practical_guidance",
+      "statement": "Wash the face and any beard hair with a gentle cleanser suited to the skin, massage it through the hair and skin, rinse thoroughly and pat dry. Harsh or poorly rinsed products can leave dryness, flaking or irritation.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/everyday-care/skin-care-secrets/face/healthy-beard",
+          "locator": "Dr. Rossi's three-step skin care plan: Wash your face and beard every day"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.beards.org/grooming.php",
+          "locator": "Keeping a beard clean"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.artofmanliness.com/style/grooming/beard-grooming-products-routine/",
+          "locator": "Washing"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "cleansing the face, beard, moustache and sideburns",
+        "conditions": {
+          "product": "Use a gentle cleanser appropriate to the customer's skin type and rinse thoroughly."
+        }
+      },
+      "limitations": [
+        "Cleansing frequency is not universal; dry, oily, sensitive or acne-prone skin may need different products or advice.",
+        "Persistent irritation, rash or a suspected skin condition is outside this knowledge scope."
+      ]
+    },
+    {
+      "claim_id": "detangle-before-trim",
+      "claim_type": "construction",
+      "statement": "Comb or brush facial hair in its natural growth direction before trimming so the true length and stray hairs are visible. Work in consistent zones and check both sides before cutting further.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://bookofbarbering.com/how-trim-a-beard",
+          "locator": "2. Comb it out the way it grows"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.beards.org/grooming.php",
+          "locator": "Keeping a beard clean"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.gq.com/story/how-to-trim-your-beard",
+          "locator": "Step 1: Beard Prep"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "visible beard, moustache or sideburn hair with enough length to comb",
+        "conditions": {
+          "preparation": "Detangle in the natural growth direction and work in repeatable zones."
+        }
+      },
+      "limitations": [
+        "Very short stubble may not need combing before every maintenance pass.",
+        "Tangles or shedding that do not resolve with normal combing require separate assessment."
+      ]
+    },
+    {
+      "claim_id": "conditioning-softens-not-grows",
+      "claim_type": "practical_guidance",
+      "statement": "Beard oil, balm or conditioner can soften hair and skin, add shine, reduce visible flyaways and provide some shaping control. These products do not establish new follicle growth or guarantee a fuller beard.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/everyday-care/skin-care-secrets/face/healthy-beard",
+          "locator": "Dr. Rossi's three-step skin care plan: Moisturize; Groom"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.artofmanliness.com/style/grooming/beard-grooming-products-routine/",
+          "locator": "A Quick Rundown on Products: Beard oil; Beard balm; Beard growth oils/supplements"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.beards.org/grooming.php",
+          "locator": "Keeping a beard clean"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "conditioning and light shaping of existing facial hair",
+        "conditions": {
+          "product": "Match the product to skin type and the amount of shaping control needed."
+        }
+      },
+      "limitations": [
+        "Product formulas, scents, skin sensitivity and desired finish vary; a patch test or small trial may be needed.",
+        "A growth product or supplement claim is not established by these grooming sources."
+      ]
+    },
+    {
+      "claim_id": "maintenance-time-is-customer-specific",
+      "claim_type": "practical_guidance",
+      "statement": "The reviewed sources describe routines ranging from a quick comb to daily washing, conditioning, line work and periodic trims. They do not establish universal minutes, a universal washing frequency or one maintenance interval for every beard.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://slman.com/grooming/everything-you-need-know-about-beards",
+          "locator": "How straightforward is beard maintenance?"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.gq.com/story/how-to-trim-your-beard",
+          "locator": "How to Maintain Your Beard Shape"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.artofmanliness.com/style/grooming/beard-grooming-products-routine/",
+          "locator": "Washing; Trimming"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "estimating routine work from customer-reported time",
+        "conditions": {
+          "inputs": "Use the customer's actual routine, length, growth and desired finish rather than a source average."
+        }
+      },
+      "limitations": [
+        "The sources offer experience-based examples, not measured time requirements.",
+        "Daily styling time and weekly maintenance time describe different tasks and should not be combined without an explicit basis."
+      ]
+    },
+    {
+      "claim_id": "zero-maintenance-is-known-zero",
+      "claim_type": "practical_guidance",
+      "statement": "An explicit zero for daily styling or weekly maintenance is a known customer constraint, not missing data. It does not make a style maintenance-free; compare whether the selected style and finish can fit that constraint.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.gq.com/story/how-to-trim-your-beard",
+          "locator": "opening paragraphs; How to Maintain Your Beard Shape"
+        },
+        {
+          "kind": "external",
+          "reference": "https://slman.com/grooming/everything-you-need-know-about-beards",
+          "locator": "How straightforward is beard maintenance?"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-growth-uncertainty"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "explicit zero time available for grooming",
+        "conditions": {
+          "meaning": "Treat zero as known zero, not unknown; keep style feasibility conditional."
+        }
+      },
+      "limitations": [
+        "Zero recorded time does not prove that no grooming occurs outside the recorded routine.",
+        "The knowledge base does not establish a genuinely maintenance-free beard style."
+      ]
+    }
+  ]
+}

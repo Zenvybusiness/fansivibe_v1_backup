@@ -1,0 +1,16 @@
+{
+  "doc_id": "rel-k11-top-bottom-pairs-with",
+  "doc_type": "relationship",
+  "rel_type": "PAIRS_WITH",
+  "subject": "top",
+  "object": "bottom",
+  "payload": {
+    "conditional": true,
+    "conditions": ["construction, proportion, occasion, practical, aesthetic checks"],
+    "not_implied": ["physical feasibility", "visual coordination", "practical suitability", "aesthetic interpretation", "physical fit"]
+  },
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {"source": "K11.1 essential composition synthesis", "source_type": "INFERRED", "confidence": null}
+}

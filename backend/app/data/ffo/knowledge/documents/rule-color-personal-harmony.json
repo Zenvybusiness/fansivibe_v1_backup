@@ -1,0 +1,109 @@
+{
+  "doc_id": "rule-color-personal-harmony",
+  "doc_type": "rule",
+  "entity_kind": "color",
+  "payload": {
+    "when": {
+      "scope": "Appearance-aware color harmony and abstention",
+      "assessment": "Separate general coordination from personal suitability. Use only approved appearance evidence, consent and policy for a personal claim."
+    },
+    "effect": "Do not classify people into seasons or assert universal skin, hair, beard or eye suitability. When evidence, consent or policy is missing, abstain or give general coordination guidance."
+  },
+  "claims": [
+    {
+      "claim_id": "personal-harmony-abstention",
+      "claim_type": "practical_guidance",
+      "statement": "Personal color suitability remains non-executable without an approved evidence path, valid customer information, consent and policy. The safe behavior is to state the limitation and offer general coordination rather than infer suitability.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-color-evidence-uncertainty"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-navy"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-beige"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Personal color advice",
+        "conditions": {
+          "evidence": "Require approved appearance evidence and consent before any personal claim.",
+          "fallback": "Use general coordination with explicit uncertainty."
+        }
+      },
+      "limitations": [
+        "This foundation contains no approved personal-color evidence path.",
+        "A garment photo does not establish skin, hair, beard or eye appearance."
+      ],
+      "uncertainty": "Policy and professional review may change what becomes permissible later."
+    },
+    {
+      "claim_id": "appearance-inputs-uncertain",
+      "claim_type": "observable_characteristic",
+      "statement": "Skin appearance, undertone, hair color, beard color and eye color can be self-reported or observed, but each is uncertain and context-dependent. They must not be converted into a seasonal category by default.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-color-evidence-uncertainty"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-color-context-occasion-practicality"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Appearance-aware styling",
+        "conditions": {
+          "observation": "Record the source and uncertainty of each appearance input.",
+          "abstention": "Do not fill missing appearance fields by guessing."
+        }
+      },
+      "limitations": [
+        "No image-derived undertone model is approved.",
+        "Hair and beard color can vary with lighting, dye and product."
+      ],
+      "uncertainty": "Self-report can be incomplete; observation can be biased by lighting and camera processing."
+    },
+    {
+      "claim_id": "preference-not-suitability",
+      "claim_type": "practical_guidance",
+      "statement": "A stated color preference is not evidence of personal suitability. Preference can guide selection while suitability remains unknown or conditional.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-color-preferences-style-identity"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-color-evolution-learning"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Preference-aware guidance",
+        "conditions": {
+          "priority": "Respect explicit preference before making a general coordination suggestion."
+        }
+      },
+      "limitations": [
+        "A customer can prefer a color that is not conventionally expected for the occasion.",
+        "No attractiveness or body-shape claim is supported."
+      ],
+      "uncertainty": "Preference can be temporary or context-specific."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K9.1 essential color knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

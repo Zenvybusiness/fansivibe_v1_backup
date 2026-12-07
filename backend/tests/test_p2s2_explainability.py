@@ -99,6 +99,21 @@ def test_1_palette_reason_only_with_contribution():
     assert PALETTE_REASON not in rec_miss.reasons
 
 
+# 16. palette prose claims only with palette contribution
+def test_16_palette_prose_requires_contribution():
+    cand = _cand(T1, B1)
+    items = _records(t_color="black", b_color="white")  # monochrome set
+    hit = score_outfit_candidate(cand, items, preferred_palette="monochrome")
+    rec_hit = _rec(hit, items)
+    assert rec_hit.color_harmony.startswith("monochrome palette across 2 pieces")
+
+    miss = score_outfit_candidate(cand, items, preferred_palette="warm")
+    rec_miss = _rec(miss, items, color_palette="warm")
+    assert "warm" in rec_miss.color_harmony
+    assert "not confirmed" in rec_miss.color_harmony
+    assert "2" in rec_miss.color_harmony
+
+
 # 2. fit reason appears only with fit contribution
 def test_2_fit_reason_only_with_contribution():
     cand = _cand(T1, B1)

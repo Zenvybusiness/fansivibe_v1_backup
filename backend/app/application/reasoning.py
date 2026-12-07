@@ -68,9 +68,11 @@ class ReasonFashionQuery:
         *,
         reasoner: FashionReasoner | None = None,
         corpus_documents: list[dict] | None = None,
+        qualitative_approvals: dict[str, corpus.QualitativeRuleApproval] | None = None,
     ) -> None:
         self._reasoner = reasoner
         self._corpus_documents = corpus_documents
+        self._qualitative_approvals = qualitative_approvals
 
     def _resolve_reasoner(self) -> FashionReasoner:
         if self._reasoner is not None:
@@ -114,13 +116,33 @@ class ReasonFashionQuery:
         index = corpus.build_index(docs)
         by_id = index["by_id"]
 
-        pack = retrieve(clean_query, documents=docs)
+        pack = retrieve(
+            clean_query, documents=docs, published_only=True,
+            qualitative_approvals=self._qualitative_approvals,
+        )
         evidence = []
         for item in pack.items:
             if item.doc_id not in by_id:
                 raise corpus.CorpusError(f"evidence '{item.doc_id}' has no corpus document")
+            doc = by_id[item.doc_id]
+            if not corpus.is_customer_evidence(doc, index) or item.status != "published":
+                continue
+            if not corpus.is_rankable(doc, by_id, self._qualitative_approvals):
+                continue
+            if (item.confidence is None) != (not corpus.has_numeric_confidence(doc)):
+                continue
             record = ReasoningEvidence.from_retrieval(item).to_dict()
-            record["content"] = corpus.evidence_content(by_id[item.doc_id])
+            content = corpus.evidence_content(doc)
+            if "claims" in content:
+                content["claims"] = [
+                    claim for claim in content["claims"]
+                    if all(
+                        ref["kind"] != "local"
+                        or corpus.is_customer_evidence(by_id[ref["doc_id"]], index)
+                        for ref in claim.get("evidence") or ()
+                    )
+                ]
+            record["content"] = content
             evidence.append(record)
 
         versions_map = corpus.corpus_versions(index)
@@ -145,6 +167,13 @@ class ReasonFashionQuery:
         }
 
         reasoning_input = validate_input(input_data)
+        if not evidence:
+            return FashionReasoningOutput(
+                answer="I couldn’t find published fashion knowledge to support an answer.",
+                missing_evidence=("Published fashion knowledge relevant to the query",),
+                confidence="low",
+                versions=reasoning_input.versions,
+            )
         reasoner = self._resolve_reasoner()
         if reasoner.contract_version != REASONING_CONTRACT_VERSION:
             raise ReasoningContractError(
@@ -153,20 +182,23 @@ class ReasonFashionQuery:
         return reasoner.reason(reasoning_input)
 
 
-def _corpus_versions() -> dict:
-    index = corpus.build_index(corpus.load_documents())
-    return corpus.corpus_versions(index)
-
-
-def build_case_input(case: dict) -> dict:
+def build_case_input(
+    case: dict,
+    *,
+    documents: list[dict] | None = None,
+    qualitative_approvals: dict[str, corpus.QualitativeRuleApproval] | None = None,
+) -> dict:
     """Reasoning-input dict for one benchmark case (lexical evidence).
 
     Every evidence item carries its validated corpus content (Phase 3D):
     looked up by doc_id from the validated corpus — unknown ids fail fast
     via CorpusError instead of reaching the model content-free.
     """
-    pack = retrieve(case["query"], **dict(case.get("retrieval_filters", {})))
-    by_id = corpus.build_index(corpus.load_documents())["by_id"]
+    docs = documents if documents is not None else corpus.load_documents()
+    pack = retrieve(case["query"], documents=docs, qualitative_approvals=qualitative_approvals,
+                    **dict(case.get("retrieval_filters", {})))
+    index = corpus.build_index(docs)
+    by_id = index["by_id"]
     evidence = []
     for item in pack.items:
         if item.doc_id not in by_id:
@@ -186,7 +218,7 @@ def build_case_input(case: dict) -> dict:
         "requirements": {"include_reasoning_notes": True},
         "versions": {
             "ffo_version": FFO_VERSION,
-            "corpus_digest": corpus_digest(_corpus_versions(), FFO_VERSION),
+            "corpus_digest": corpus_digest(corpus.corpus_versions(index), FFO_VERSION),
             "evidence_schema": EVIDENCE_SCHEMA_VERSION,
             "reasoning_contract_version": REASONING_CONTRACT_VERSION,
         },

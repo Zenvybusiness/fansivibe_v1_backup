@@ -1,0 +1,33 @@
+{
+  "doc_id": "term-bias-cut",
+  "doc_type": "term",
+  "entity_kind": "garment_construction",
+  "canonical_id": "bias-cut",
+  "language": "en",
+  "payload": {
+    "name": "bias-cut",
+    "family": "cut",
+    "definition": "Fabric cut at an angle to the grain, allowing greater stretch and fluid drape.",
+    "applies_to": [
+      "tops",
+      "skirts",
+      "one-piece garments"
+    ],
+    "visible_effects": [
+      "can create fluid, close-following lines"
+    ],
+    "functional_effects": [
+      "drape and recovery depend on fabric and construction"
+    ],
+    "limitations": [
+      "Bias cut is not a fit label and does not guarantee a flattering result."
+    ]
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

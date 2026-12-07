@@ -1,0 +1,84 @@
+{
+  "doc_id": "rule-general-grooming-sideburns",
+  "doc_type": "rule",
+  "entity_kind": "grooming",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K8B.1 synthesis of professional training standards, dermatology guidance and existing FFO evidence; see individual claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "scope": "Sideburn grooming independently of hairstyle or beard selection"
+    },
+    "effect": "Keep the endpoint, outline and joins independently adjustable within confirmed boundaries."
+  },
+  "claims": [
+    {
+      "claim_id": "sideburn-outline-with-preserved-length",
+      "claim_type": "practical_guidance",
+      "statement": "Assess each sideburn's natural edge, relative endpoint, width and outline. If length and hairstyle are protected, consider only confirmed outline refinement that preserves both endpoints and the scalp-hair boundary.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://training.gov.au/TrainingComponentFiles/SHB/SHB_R4.1.pdf#page=1068",
+          "locator": "Application; Elements and Performance Criteria: consult and perform general grooming services"
+        },
+        {
+          "kind": "external",
+          "reference": "https://training.gov.au/TrainingComponentFiles/SHB/SHB_R4.1.pdf#page=1041",
+          "locator": "SHBHCUT009: outline facial hairline and sideburns, create necklines and blended hairlines"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-grooming-sideburns"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Sideburn-only tidying and length preservation",
+        "conditions": {
+          "preservation": "Confirm the endpoint, width and hairline on each side before refining an edge.",
+          "intent": "Leave natural asymmetry in place unless the customer wants and confirms a specific adjustment."
+        }
+      },
+      "limitations": [
+        "Ear landmarks may differ between sides. A universal endpoint or photographic length measurement is unsupported."
+      ]
+    },
+    {
+      "claim_id": "sideburn-joins-and-separation",
+      "claim_type": "conditional_compatibility",
+      "statement": "Describe the scalp-hair join and the facial-hair join separately. A continuous join can look more gradual with a softer transition; a distinct gap can keep sideburn and facial hair visually separate when desired.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://training.gov.au/TrainingComponentFiles/SHB/SHB_R4.1.pdf#page=1041",
+          "locator": "SHBHCUT009: outline facial hairline and sideburns, create necklines and blended hairlines"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-hair-beard-sideburn-transition"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-sideburns-and-mutton-chops-construction"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Visible temple, sideburn and upper-cheek boundaries",
+        "conditions": {
+          "observation": "Check each join in profile. A gradual continuous join requires visible local continuity and usable length.",
+          "intent": "Confirm whether to retain a natural edge or deliberate gap."
+        }
+      },
+      "limitations": [
+        "A hidden or sparse join remains unresolved. This describes local framing and supplies no overall face-shape effect."
+      ]
+    }
+  ]
+}

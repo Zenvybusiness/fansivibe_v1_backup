@@ -1,0 +1,22 @@
+{
+  "doc_id": "term-solid",
+  "doc_type": "term",
+  "entity_kind": "pattern",
+  "canonical_id": "solid",
+  "language": "en",
+  "payload": {
+    "name": "solid",
+    "contrast": "no applied pattern contrast within the area",
+    "scale": "not applicable",
+    "direction": "not applicable",
+    "visual_weight": "depends on color, texture and sheen, not the label alone",
+    "note": "Solid means no applied pattern; it does not mean textureless."
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

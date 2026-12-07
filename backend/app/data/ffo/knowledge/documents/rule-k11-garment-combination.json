@@ -1,0 +1,75 @@
+{
+  "doc_id": "rule-k11-garment-combination",
+  "doc_type": "rule",
+  "entity_kind": "outfit",
+  "language": "en",
+  "payload": {
+    "when": {"scope": "Garment combination intelligence"},
+    "effect": "Evaluate combinations across physical feasibility, visual coordination, practical suitability, and aesthetic interpretation without treating one finding as proof of the others."
+  },
+  "claims": [
+    {
+      "claim_id": "top-bottom-conditional",
+      "claim_type": "conditional_compatibility",
+      "statement": "A top and bottom can form a separates outfit when their construction, proportion, occasion, and practical constraints permit; top-and-bottom presence alone does not prove compatibility.",
+      "evidence": [{"kind": "local", "doc_id": "rule-fit-taxonomy"}, {"kind": "local", "doc_id": "rule-silhouette-and-proportion"}],
+      "support": "limited",
+      "applicability": {"scope": "Separates combination", "conditions": {"distinction": "physical feasibility versus visual coordination versus practical suitability versus aesthetic interpretation"}},
+      "limitations": ["No evidence shown for body measurements, actual size, availability, or physical fit."],
+      "uncertainty": "Compatibility depends on the full outfit and verified details."
+    },
+    {
+      "claim_id": "main-outer-layered-with",
+      "claim_type": "conditional_compatibility",
+      "statement": "A main garment and outer layer can combine when ease, neckline, sleeve, hem, construction, temperature, and movement requirements permit.",
+      "evidence": [{"kind": "local", "doc_id": "rule-construction-and-anatomy"}, {"kind": "local", "doc_id": "rule-comfort-movement-and-practicality"}],
+      "support": "limited",
+      "applicability": {"scope": "Outer layering", "conditions": {"evidence": "garment ease and construction"}},
+      "limitations": ["An outerwear record does not establish layer order or layering feasibility."],
+      "uncertainty": "Required evidence may be missing."
+    },
+    {
+      "claim_id": "full-body-with-outer-layer",
+      "claim_type": "conditional_compatibility",
+      "statement": "A full-body garment can take an outer layer when ease, length, collar, sleeve, silhouette, occasion, and movement permit; it does not require separate top and bottom pieces.",
+      "evidence": [{"kind": "local", "doc_id": "term-jacket"}, {"kind": "local", "doc_id": "rule-construction-and-anatomy"}],
+      "support": "limited",
+      "applicability": {"scope": "Full-body garment layering", "conditions": {"evidence": "outer layer construction and full-body silhouette"}},
+      "limitations": ["Full-body identity does not prove an outer layer is feasible."],
+      "uncertainty": "Construction details may be unknown."
+    },
+    {
+      "claim_id": "bottom-footwear-conditional",
+      "claim_type": "conditional_compatibility",
+      "statement": "A bottom can be coordinated with footwear when hem, shoe shape, formality, occasion, weather, and movement are considered; bottom presence alone does not establish shoe fit.",
+      "evidence": [{"kind": "local", "doc_id": "term-bottom"}, {"kind": "local", "doc_id": "term-chelsea-boots"}],
+      "support": "limited",
+      "applicability": {"scope": "Footwear coordination", "conditions": {"evidence": "hem and footwear construction"}},
+      "limitations": ["No shoe-size, heel-height, support, or safety claim is made."],
+      "uncertainty": "Visual and practical compatibility can differ."
+    },
+    {
+      "claim_id": "construction-conflicts",
+      "claim_type": "conditional_compatibility",
+      "statement": "Potential construction conflicts include insufficient ease, obstructed sleeves or closures, hem collision, restricted movement, excessive bulk, neckline conflict, shoulder mismatch, or waist conflict when relevant evidence exists.",
+      "evidence": [{"kind": "local", "doc_id": "rule-construction-and-anatomy"}],
+      "support": "limited",
+      "applicability": {"scope": "Construction checks", "conditions": {"evidence": "verified construction details"}},
+      "limitations": ["A possible conflict is not verified physical infeasibility without adequate evidence."],
+      "uncertainty": "Unknown construction remains unknown."
+    },
+    {
+      "claim_id": "compatible-alternatives-not-equivalent",
+      "claim_type": "conditional_compatibility",
+      "statement": "Compatible alternatives can preserve outfit direction but are not automatically equivalent; changed fit, silhouette, construction, comfort, emphasis, price, or availability can create trade-offs.",
+      "evidence": [{"kind": "local", "doc_id": "rule-selection-transformation-alternatives"}],
+      "support": "limited",
+      "applicability": {"scope": "Alternative garments", "conditions": {"preserve": "stated purpose and constraints"}},
+      "limitations": ["No ownership, availability, price, measurement, or physical-fit inference is made."],
+      "uncertainty": "Full constraints may be incomplete."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {"source": "K11.1 essential outfit knowledge synthesis; see claims", "source_type": "INFERRED", "confidence": null}
+}

@@ -1,0 +1,56 @@
+{
+  "doc_id": "rule-hairstyle-natural-wave-curl-drying-arrangement",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Milady, Blowdrying Short Curly Hair in Its Natural Wave; Sam Villa, Twirlyage",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Natural texture styles",
+      "hairstyle": "Wave and curl arrangement with a diffuser",
+      "region": "Roots, lengths and ends",
+      "assessment": "Compare the usual dry finish with a supported diffuser finish while keeping the cut and preparation constant."
+    },
+    "effect": "A supported diffuser finish can let waves or curls settle before they are separated. Milady demonstrates gel and light shaping with fingers or a wide-tooth comb. The Sam Villa wave example uses light product and limits handling during drying."
+  },
+  "claims": [
+    {
+      "claim_id": "natural-wave-curl-drying-arrangement",
+      "claim_type": "practical_guidance",
+      "statement": "A supported diffuser finish can let waves or curls settle before they are separated. Milady demonstrates gel and light shaping with fingers or a wide-tooth comb. The Sam Villa wave example uses light product and limits handling during drying.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://bonus.milady.com/wp-content/uploads/2022/10/Blowdrying-Short-Curly-Hair-in-Natural-Wave-1.pdf#page=2",
+          "locator": "Procedure 12-4, p. 2, shaping and diffusing steps"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/hair-color-styling",
+          "locator": "Wave styling and Diffusing Waves and Curls"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Wave and curl arrangement with a diffuser, regional construction and dry assessment",
+        "conditions": {
+          "family": "Natural texture styles",
+          "hairstyle": "Wave and curl arrangement with a diffuser",
+          "region": "Roots, lengths and ends",
+          "assessment": "Compare the usual dry finish with a supported diffuser finish while keeping the cut and preparation constant."
+        }
+      },
+      "limitations": [
+        "If the hair already settles into the desired shape, compare that lower-intervention finish before adding diffuser work.",
+        "The sources vary in handling and drying. They establish no single heat setting, product quantity or outcome across textures."
+      ],
+      "uncertainty": "Density, moisture, airflow and handling can change the dry result."
+    }
+  ]
+}

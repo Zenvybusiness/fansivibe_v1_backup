@@ -1,0 +1,54 @@
+{
+  "doc_id": "rule-hairstyle-feasibility-outline-transition-and-top-upkeep",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Wahl, Hair Clipper Guide; Sam Villa, Double Identity Fringe",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "topic": "Professional upkeep",
+      "hairstyle": "Short cuts, crops and shorter sides on lifted, swept or pixie styles",
+      "assessment": "Observe regrowth at the ear outline, sideburns and nape separately from the fade or taper band, crown and retained top or fringe."
+    },
+    "effect": "Ask which aspect has changed before refreshing a short cut. An outline touch-up can restore a boundary. Restoring a faded or tapered transition requires work across a blend, and reshaping the top or fringe is another decision. If recurring edge work is impractical, discuss a softer outline while retaining the preferred top length."
+  },
+  "claims": [
+    {
+      "claim_id": "outline-transition-and-top-upkeep",
+      "claim_type": "practical_guidance",
+      "statement": "Ask which aspect has changed before refreshing a short cut. An outline touch-up can restore a boundary. Restoring a faded or tapered transition requires work across a blend, and reshaping the top or fringe is another decision. If recurring edge work is impractical, discuss a softer outline while retaining the preferred top length.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.wahlpro.com/amfile/file/download/file/1930/product/3145/",
+          "locator": "Printed pp. 10–11, Outlining and Crew Cuts and Short Cuts"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/double-identity-side-sweeping-fringe-and-chunky-textured-fringe-2-ways-to-cut-bangs",
+          "locator": "Side-Sweeping Fringe and What About Cowlicks"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Internal cross-family draft guidance for Short cuts, crops and shorter sides on lifted, swept or pixie styles",
+        "conditions": {
+          "topic": "Professional upkeep",
+          "hairstyle": "Short cuts, crops and shorter sides on lifted, swept or pixie styles",
+          "assessment": "Observe regrowth at the ear outline, sideburns and nape separately from the fade or taper band, crown and retained top or fringe."
+        }
+      },
+      "limitations": [
+        "A visible transition may soften as the shortest area grows. That inference does not set a date for a visit. A touch-up can change the intended shape if it removes growing-out sections.",
+        "Source usage assessment for publication is pending. The cited material supports original internal drafting."
+      ],
+      "uncertainty": "Apply only where the starting observations and wearer constraints are established. Comparative effort and individual outcomes are uncertain."
+    }
+  ]
+}

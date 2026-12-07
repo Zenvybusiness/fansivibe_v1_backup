@@ -1688,3 +1688,64 @@ Fansivibe's FFO reasoning contract and local deployment requirements:
    - In accordance with the FFO contract integrity rule, validation assertions must never be
      weakened to accommodate model deficiencies.
 
+---
+
+## DEC-031 — Module 3 hybrid knowledge ownership (K1)
+
+Status: Accepted (K1 scope, 2026-12-04)
+
+FFO owns curated fashion concepts, canonical terminology, relationships and evidence. Specialized operational catalogs retain stable identifiers, feature payloads and supported metadata. They may reference FFO concepts without changing an existing look code. Active lists and historical exact lookup retain distinct eligibility rules for deprecated looks.
+
+Module 2 owns personal information and its evidence. Product, Wardrobe and saved-look owners retain operational facts and customer records. Trend observations and publication history retain their specialized lifecycle. Module 4 owns personalized evaluation, ranking and explanations using those inputs. Appearance journeys stay within the existing AI Stylist feature structure.
+
+The [K1 architecture record](docs/backend/KNOWLEDGE_ARCHITECTURE.md#module-3-k1--hybrid-knowledge-ownership) defines subject authority and current access contracts. Schema, normalization, evidence, publication and consumer changes belong to later packages. K1 records the decision through documentation and preserves current runtime wiring.
+
+---
+
+## DEC-032 — Published-only customer reasoning evidence (K5)
+
+Status: Accepted (K5 scope, 2026-12-04)
+
+New customer reasoning evidence is limited to published documents. Draft, reviewed and deprecated documents remain available to existing internal inspection. Historical operational look references and public reasoning revision pins retain their existing semantics. Legacy published records remain eligible without claim annotations. Insufficient published evidence produces the existing insufficient-evidence response.
+
+The [K5 lifecycle record](docs/backend/KNOWLEDGE_ARCHITECTURE.md#module-3-k5--publication-and-lifecycle) defines the versioned internal content identity and the research-to-publication gates. Older claim reviews are detectable; this decision introduces no automatic status transition or blanket stale-review exclusion.
+
+---
+
+## DEC-033 — Explicit unknown FFO draft provenance confidence (K6.2-R1)
+
+Status: Accepted for draft knowledge (2026-12-04)
+
+The FFO knowledge-document envelope requires `provenance.confidence`. Explicit null means numerical provenance confidence is unassessed and is valid only in draft status. All other statuses require a number in the existing range of zero through one. A null-confidence draft remains valid for corpus inspection and is excluded from ranked evidence and semantic embedding. Numeric records retain their existing retrieval behavior. DEC-032 continues to govern customer eligibility. Any broader publication policy requires a separate decision.
+
+---
+
+## DEC-034 — Fixture-only qualitative rule publication compatibility (K6.3B)
+
+Status: Accepted for the compatibility pilot (2026-12-04)
+
+The shared envelope can represent null-confidence rules through the existing lifecycle. For ranked evidence, the pilot requires published status, supported essential claims, current K4 reviews, a content-bound usage assessment and a separate release authorization. These decisions enter through an explicitly injected fixture map. No persistent or production approval source is authorized. DEC-032 continues to govern customer eligibility, and DEC-033 remains the baseline outside this rule-only fixture path. All actual K6 records remain draft. Persistent approval metadata and real publication require separate approval.
+
+---
+
+## DEC-035 — Hybrid hairstyle visual reference strategy (K7.V2B)
+
+Status: Accepted for visual dataset planning (2026-12-04).
+
+Use appropriately authorized professional photographs wherever available and original salon photography where practical. Reference-guided AI illustrations may supplement the dataset where appropriate, with explicit synthetic provenance and separate consistency review. Source access, professional guidance and model output convey no photo reuse permission. An actual release requires documented source and subject permissions, qualified review and authorization for the intended use. Any training use requires separate authorization.
+
+Use matched front, subject-left, subject-right and rear views. The first experiment covers one textured-quiff instance and four views. The seven-profile pilot targets 28 views, and initial catalog planning targets 100 named entries and 400 view slots. Use 150 KB average optimized size and proposed 1024 × 1280 WebP subject to visual quality. Capture, generation, customer release and runtime integration remain separate actions.
+
+[Textured quiff specification](docs/backend/knowledge_research/K7_V2B_TEXTURED_QUIFF_REFERENCE_SPECIFICATION.md)
+
+K7.V5R update (2026-12-04). Prioritize individually authorized external photographs for the seven-profile pilot. Accept independently sourced, annotated photos alongside matched construction sets. Social discovery and educational pages may supply candidate links. Local asset acquisition requires source-specific permission. Keep the synthetic pilot available for internal comparison. Customer display and training require separate clearance and authorization.
+
+---
+
+## DEC-036 — Purpose-scoped FFO admission for offline fixtures (K8E.2)
+
+Status: Accepted for offline synthetic verification only (2026-12-05).
+
+Bind exact document, revision, content and claim identity to a capability, purpose and applicability scope. Resolve essential and optional claim edges under separate simulated review, usage and release checks and the current synthetic withdrawal state. Limited-support claims may be exercised only for explicitly authorized conditional guidance. The projection omits unadmitted siblings and optional dependencies. DEC-032 and DEC-034 continue to govern their existing paths.
+
+Production authority, real publication, deployment and withdrawal service levels remain pending. Customer eligibility cannot be granted by this fixture boundary.

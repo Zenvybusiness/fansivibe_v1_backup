@@ -1,0 +1,88 @@
+{
+  "doc_id": "term-hair-textured-quiff",
+  "doc_type": "term",
+  "canonical_id": "hair-textured-quiff",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Fansivibe K6/K7 referenced draft claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "payload": {
+    "style": "Textured quiff",
+    "name": "Textured quiff",
+    "profile": {
+      "family": "lifted",
+      "construction_class": "cut_and_finish",
+      "construction": {
+        "regions": {
+          "front": {
+            "direction": "upward",
+            "volume": "lifted"
+          },
+          "top": {
+            "arrangement": "separated"
+          },
+          "sides": {
+            "connection": null
+          }
+        },
+        "volume_placement": "front",
+        "finish": "separated"
+      },
+      "variation_axes": [
+        "volume",
+        "transition",
+        "finish",
+        "regional_length"
+      ],
+      "claim_references": [
+        {
+          "doc_id": "rule-hairstyle-lifted-quiff-construction",
+          "revision": 1,
+          "claim_id": "lifted-quiff-construction",
+          "role": "construction",
+          "essential": true
+        },
+        {
+          "doc_id": "rule-hairstyle-lifted-style-dry-hold-check",
+          "revision": 1,
+          "claim_id": "lifted-style-dry-hold-check",
+          "role": "feasibility",
+          "essential": false
+        },
+        {
+          "doc_id": "rule-hair-crown-side-volume",
+          "revision": 1,
+          "claim_id": "hair-crown-side-volume",
+          "role": "visual_effect",
+          "essential": false
+        },
+        {
+          "doc_id": "rule-hairstyle-feasibility-daily-direction-reset-and-lift",
+          "revision": 1,
+          "claim_id": "daily-direction-reset-and-lift",
+          "role": "styling",
+          "essential": false
+        },
+        {
+          "doc_id": "rule-hairstyle-transformation-crop-to-quiff-to-backward-lift",
+          "revision": 1,
+          "claim_id": "crop-to-quiff-to-backward-lift",
+          "role": "transformation",
+          "essential": false
+        },
+        {
+          "doc_id": "rule-hairstyle-feasibility-outline-transition-and-top-upkeep",
+          "revision": 1,
+          "claim_id": "outline-transition-and-top-upkeep",
+          "role": "maintenance",
+          "essential": false
+        }
+      ]
+    }
+  }
+}

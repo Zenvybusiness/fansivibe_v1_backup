@@ -10,7 +10,7 @@ system content (KN-2/KN-9). Every success response carries
 - #19/#20 categories/colors: DB-backed system vocabulary.
 - #21 occasions: frozen 9-row K9.1 config (DEC-014 P-1).
 - #22 items: system-owned reference catalog, content-gated (DEC-014 P-2).
-- FFO reads: `GET /v1/knowledge/ffo` (26-schema index) + `GET
+- FFO reads: `GET /v1/knowledge/ffo` (schema index) + `GET
   /v1/knowledge/ffo/{name}` (verbatim schema, 404 unknown) — file-backed,
   public, read-only; carry `X-Ffo-Version` alongside `X-Knowledge-Version`.
 """

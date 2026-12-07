@@ -47,6 +47,8 @@ class SemanticIndex:
     ffo_version: str
     dim: int
     entries: dict  # doc_id -> {"vector": tuple[float, ...], "doc_version": int}
+    content_digest: str
+    qualitative_ids: tuple[str, ...] = ()
 
 
 def doc_text(doc: dict) -> str:
@@ -54,16 +56,20 @@ def doc_text(doc: dict) -> str:
     return " ".join(_text_fields(doc))
 
 
-def build_semantic_index(documents: list, provider: EmbeddingProvider) -> SemanticIndex:
-    """Embed validated documents; ragged non-empty dims raise ValueError."""
-    texts = [doc_text(doc) for doc in documents]
-    try:
-        vectors = provider.embed_texts(texts)
-    except EmbeddingError:
-        raise
+def build_semantic_index(
+    documents: list,
+    provider: EmbeddingProvider,
+    *,
+    qualitative_approvals: dict[str, corpus.QualitativeRuleApproval] | None = None,
+) -> SemanticIndex:
+    """Embed eligible validated documents and stamp the full input."""
+    by_id = {doc["doc_id"]: doc for doc in documents}
+    rankable = [doc for doc in documents if corpus.is_rankable(doc, by_id, qualitative_approvals)]
+    texts = [doc_text(doc) for doc in rankable]
+    vectors = provider.embed_texts(texts) if texts else []
     entries: dict[str, dict] = {}
     dim = 0
-    for doc, vector in zip(documents, vectors):
+    for doc, vector in zip(rankable, vectors):
         doc_id = doc.get("doc_id")
         version = doc.get("version")
         if not isinstance(doc_id, str) or not isinstance(version, int):
@@ -83,6 +89,9 @@ def build_semantic_index(documents: list, provider: EmbeddingProvider) -> Semant
         ffo_version=FFO_VERSION,
         dim=dim,
         entries=entries,
+        content_digest=corpus.content_digest(documents),
+        qualitative_ids=tuple(sorted(doc["doc_id"] for doc in rankable
+                                     if not corpus.has_numeric_confidence(doc))),
     )
 
 
@@ -134,7 +143,7 @@ class HybridResult:
     domain: str
     ffo_references: tuple
     provenance: dict
-    confidence: float
+    confidence: float | None
     status: str
     matched_terms: tuple
     lexical_score: int | None
@@ -199,20 +208,30 @@ def hybrid_retrieve(
     limit: int | None = None,
     min_semantic_score: float = 0.0,
     documents: list | None = None,
+    published_only: bool = False,
+    qualitative_approvals: dict[str, corpus.QualitativeRuleApproval] | None = None,
 ) -> HybridPack:
     """Lexical (Phase 2C, untouched) + semantic candidate union.
 
     `provider=None` (or provider failure) → lexical-only with
     `fallback: True`. Prebuilt `index` must match the provider's model;
-    passing both `documents` and a version-stale index raises.
+    an index for different content raises. Published-only searches also
+    exclude ineligible documents from newly generated embeddings.
     """
     if limit is not None and (
         isinstance(limit, bool) or not isinstance(limit, int) or limit < 1
     ):
         raise ValueError("'limit' must be a positive integer")
     docs = documents if documents is not None else corpus.load_documents()
-    corpus.build_index(docs)  # validated input only; raises otherwise
-    by_id = {doc["doc_id"]: doc for doc in docs}
+    corpus_index = corpus.build_index(docs)  # validated input only; raises otherwise
+    eligible = [
+        doc for doc in docs
+        if not published_only or corpus.is_customer_evidence(doc, corpus_index)
+    ]
+    by_id = {
+        doc["doc_id"]: doc for doc in eligible
+        if corpus.is_rankable(doc, corpus_index["by_id"], qualitative_approvals)
+    }
 
     pack = retrieve(
         query,
@@ -222,6 +241,8 @@ def hybrid_retrieve(
         language=language,
         region=region,
         documents=docs,
+        published_only=published_only,
+        qualitative_approvals=qualitative_approvals,
     )
     lex_ids = [item.doc_id for item in pack.items]
     lex_by_id = {item.doc_id: item for item in pack.items}
@@ -229,11 +250,13 @@ def hybrid_retrieve(
     semantic_hits: list[tuple[str, float]] = []
     fallback = provider is None
     model_id = model_version = None
-    if provider is not None and query.strip():
+    if provider is not None and query.strip() and eligible:
         try:
             model_id, model_version = provider.model_id, provider.model_version
             if index is None:
-                index = build_semantic_index(docs, provider)
+                index = build_semantic_index(
+                    eligible, provider, qualitative_approvals=qualitative_approvals,
+                )
             else:
                 if (
                     index.model_id != provider.model_id
@@ -244,16 +267,21 @@ def hybrid_retrieve(
                         f"'{index.model_id}/{index.model_version}' != provider "
                         f"'{provider.model_id}/{provider.model_version}'"
                     )
-                if documents is not None and {
-                    d["doc_id"]: d["version"] for d in docs
-                } != {k: v["doc_version"] for k, v in index.entries.items()}:
+                if (
+                    index.content_digest != corpus.content_digest(eligible)
+                    and (not published_only or index.content_digest != corpus.content_digest(docs))
+                ):
                     raise ValueError("semantic index is stale for these documents")
+                qualitative_ids = tuple(sorted(doc_id for doc_id, doc in by_id.items()
+                                               if not corpus.has_numeric_confidence(doc)))
+                if index.qualitative_ids != qualitative_ids:
+                    raise ValueError("semantic index is stale for these qualitative approvals")
             semantic_hits = [
                 (doc_id, score)
                 for doc_id, score in semantic_search(
                     query, index, provider, min_score=min_semantic_score
                 )
-                if _passes_filters(
+                if doc_id in by_id and _passes_filters(
                     by_id[doc_id],
                     doc_type=doc_type,
                     domain=domain,
@@ -284,7 +312,9 @@ def hybrid_retrieve(
             domain=doc_domain(doc),
             ffo_references=tuple(ffo_references(doc)),
             provenance=dict(doc["provenance"]),
-            confidence=float(doc["provenance"]["confidence"]),
+            confidence=(
+                float(doc["provenance"]["confidence"]) if corpus.has_numeric_confidence(doc) else None
+            ),
             status=doc["status"],
             matched_terms=lex.matched_terms if lex else (),
             lexical_score=lex.score if lex else None,

@@ -1,0 +1,115 @@
+{
+  "doc_id": "rule-color-preferences-style-identity",
+  "doc_type": "rule",
+  "entity_kind": "color",
+  "payload": {
+    "when": {
+      "scope": "Color preference, exclusion, exploration and style identity",
+      "assessment": "Treat preferred and disliked colors as customer signals. Distinguish preference from suitability and temporary interest from confirmed preference."
+    },
+    "effect": "Use color preferences as guidance. Do not treat a disliked color as automatically permanent or universally hard-excluded; K9.2 will resolve the approved preference contract."
+  },
+  "claims": [
+    {
+      "claim_id": "preference-signal",
+      "claim_type": "practical_guidance",
+      "statement": "A preferred color can support ranking and a disliked color can support avoidance, but neither establishes personal suitability. Disliked colors are not automatically permanent hard exclusions.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-color-evolution-learning"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-navy"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-beige"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Preference-aware selection",
+        "conditions": {
+          "priority": "Respect explicit preference; distinguish a soft signal from an explicit exclusion."
+        }
+      },
+      "limitations": [
+        "The current product stores both preferred and disliked colors without consistent consumption.",
+        "The final exclusion semantics are deferred to K9.2."
+      ],
+      "uncertainty": "A customer can change preference or use a color in a different context."
+    },
+    {
+      "claim_id": "temporary-versus-confirmed",
+      "claim_type": "practical_guidance",
+      "statement": "Temporary color interest, exploratory styling and confirmed preference are different states. Context-specific choices should not be promoted to permanent preference without confirmation.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-color-evolution-learning"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-color-context-occasion-practicality"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Preference evolution",
+        "conditions": {
+          "state": "Record whether a preference is current, temporary, contextual or confirmed."
+        }
+      },
+      "limitations": [
+        "The current User Model does not contain a complete color-preference lifecycle.",
+        "No color learning writes occur in K9.1."
+      ],
+      "uncertainty": "A temporary interest can be meaningful even if it is not repeated."
+    },
+    {
+      "claim_id": "restrained-expressive",
+      "claim_type": "aesthetic_interpretation",
+      "statement": "Restrained and expressive palettes are style tendencies, not quality rankings. A restrained palette can use quiet contrast; an expressive palette can use stronger contrast or accents.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-color-palette-vocabulary"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-cream"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-burgundy"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-gold"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Style identity and palette expression",
+        "conditions": {
+          "direction": "Use the customer's stated style direction when choosing between restrained and expressive options."
+        }
+      },
+      "limitations": [
+        "No palette is universally better.",
+        "The same palette can read differently across contexts."
+      ],
+      "uncertainty": "Style labels are broad and can overlap."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K9.1 essential color knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

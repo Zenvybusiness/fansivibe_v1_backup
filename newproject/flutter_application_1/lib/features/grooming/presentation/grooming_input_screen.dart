@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:fansivibe/app/router/route_names.dart';
+import 'package:fansivibe/features/grooming/data/grooming_guidance_models.dart';
 import 'package:fansivibe/features/grooming/data/grooming_mock_data.dart'
     hide GroomingAnalysisResult;
 import 'package:fansivibe/features/grooming/data/grooming_models.dart'
@@ -18,9 +19,11 @@ class GroomingInputScreen extends StatefulWidget {
     super.key,
     this.journey = 'beard',
     this.fetchFacialProfile,
+    this.isolatedGuidance = false,
   });
 
   final String journey;
+  final bool isolatedGuidance;
 
   /// Optional override for fetching the shared facial profile assessment
   /// (`GET /v1/users/me/facial-profile?journey=<journey>`).
@@ -37,6 +40,30 @@ class _GroomingInputScreenState extends State<GroomingInputScreen> {
   String? _selectedBeardStyle;
   String? _selectedDensity;
   String? _selectedColor;
+  String? _selectedGuidanceObjective;
+  String? _selectedGuidanceProfile;
+  String? _guidanceMode;
+  String? _improvement;
+  bool _keepMoustache = false;
+
+  static const _profiles = {
+    'grooming-full-beard': 'Full Beard',
+    'grooming-short-boxed-beard': 'Short Boxed Beard',
+    'grooming-classic-goatee': 'Classic Goatee',
+    'grooming-stubble': 'Stubble',
+    'grooming-sideburns': 'Sideburns',
+    'grooming-mutton-chops': 'Mutton Chops',
+    'grooming-clean-shaven': 'Clean-shaven',
+  };
+  static const _objectives = {
+    'clean_shaven': 'Clean-shaven appearance',
+    'retained_stubble': 'Stubble maintenance',
+    'selective_removal': 'Selective facial hair management',
+    'eyebrow_refinement': 'Eyebrow refinement',
+    'sideburn_refinement': 'Sideburn refinement',
+    'neckline_refinement': 'Neckline refinement',
+    'skin_comfort': 'Skin comfort',
+  };
 
   bool _reusedSavedFaceShape = false;
   FacialProfileState? _facialProfileState;
@@ -50,6 +77,7 @@ class _GroomingInputScreenState extends State<GroomingInputScreen> {
   void initState() {
     super.initState();
     _journey = widget.journey;
+    if (widget.isolatedGuidance) return;
     final savedShape = LearningService.instance.face?.faceShape
         ?.trim()
         .toLowerCase();
@@ -101,6 +129,42 @@ class _GroomingInputScreenState extends State<GroomingInputScreen> {
   }
 
   void _analyze() {
+    if (widget.isolatedGuidance) {
+      final beard = _journey == 'beard';
+      final profile = _selectedGuidanceProfile;
+      final objective = _selectedGuidanceObjective;
+      if ((beard && profile == null) || (!beard && objective == null)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Choose a profile or grooming goal to continue.'),
+          ),
+        );
+        return;
+      }
+      final mode = _guidanceMode;
+      context.pushNamed(
+        RouteNames.groomingProcessing,
+        extra: GroomingGuidanceRequest(
+          journey: beard
+              ? GuidanceJourney.beard
+              : mode == 'routine'
+              ? GuidanceJourney.composed
+              : mode != null
+              ? GuidanceJourney.supporting
+              : GuidanceJourney.grooming,
+          profiles: beard ? [profile!] : const [],
+          objective: beard ? null : mode ?? objective,
+          context: {
+            if (beard && _keepMoustache) 'protected': ['moustache'],
+            if (beard && _improvement != null) 'desired': [_improvement],
+            if (!beard && mode == 'routine') 'activities': [objective],
+            if (!beard && mode != null && mode != 'routine')
+              'requested_activity': objective,
+          },
+        ),
+      );
+      return;
+    }
     // Guests run the synchronous ephemeral analysis (D-01) over the
     // request profile collected below — the same processing navigation
     // as the authenticated path. Account gating happens only at Save.
@@ -135,6 +199,102 @@ class _GroomingInputScreenState extends State<GroomingInputScreen> {
         'beardColor': _journey == 'beard' ? _selectedColor ?? '' : '',
       },
     );
+  }
+
+  List<Widget> _guidanceInputs() {
+    final beard = _journey == 'beard';
+    final options = beard ? _profiles : _objectives;
+    return [
+      GroomingOptionSection(
+        title: beard ? 'Beard profile' : 'Grooming goal',
+        subtitle: beard
+            ? 'Choose a profile to assess'
+            : 'Choose the area you want to work on',
+        options: [
+          for (final option in options.entries)
+            GroomingOption(
+              id: option.key,
+              label: option.value,
+              description: '',
+              icon: beard ? Icons.face_rounded : Icons.spa_outlined,
+            ),
+        ],
+        selectedId: beard
+            ? _selectedGuidanceProfile
+            : _selectedGuidanceObjective,
+        onSelected: (id) => setState(() {
+          if (beard) {
+            _selectedGuidanceProfile = id;
+          } else {
+            _selectedGuidanceObjective = id;
+            _guidanceMode = null;
+          }
+        }),
+      ),
+      if (beard) ...[
+        const SizedBox(height: 16),
+        DropdownButtonFormField<String>(
+          initialValue: _improvement,
+          decoration: const InputDecoration(
+            labelText: 'Desired improvement (optional)',
+          ),
+          items: const [
+            DropdownMenuItem(
+              value: 'natural_outline',
+              child: Text('Natural outline'),
+            ),
+            DropdownMenuItem(
+              value: 'jaw_definition',
+              child: Text('More visible jaw outline'),
+            ),
+            DropdownMenuItem(
+              value: 'fuller_appearance',
+              child: Text('Fuller appearance'),
+            ),
+          ],
+          onChanged: (value) => setState(() => _improvement = value),
+        ),
+        CheckboxListTile(
+          title: const Text('Keep my moustache'),
+          value: _keepMoustache,
+          onChanged: (value) => setState(() => _keepMoustache = value == true),
+          contentPadding: EdgeInsets.zero,
+        ),
+      ],
+      if (!beard &&
+          _selectedGuidanceObjective != null &&
+          _selectedGuidanceObjective != 'skin_comfort') ...[
+        const SizedBox(height: 16),
+        DropdownButtonFormField<String>(
+          key: ValueKey(_selectedGuidanceObjective),
+          initialValue: _guidanceMode ?? 'action',
+          decoration: const InputDecoration(labelText: 'Type of guidance'),
+          items: [
+            const DropdownMenuItem(
+              value: 'action',
+              child: Text('Selected activity'),
+            ),
+            const DropdownMenuItem(value: 'routine', child: Text('Routine')),
+            const DropdownMenuItem(value: 'tools', child: Text('Tools')),
+            if (const [
+              'clean_shaven',
+              'retained_stubble',
+              'selective_removal',
+            ].contains(_selectedGuidanceObjective))
+              const DropdownMenuItem(
+                value: 'products',
+                child: Text('Products'),
+              ),
+            const DropdownMenuItem(
+              value: 'practical_constraints',
+              child: Text('Practical considerations'),
+            ),
+          ],
+          onChanged: (value) =>
+              setState(() => _guidanceMode = value == 'action' ? null : value),
+        ),
+      ],
+    ];
   }
 
   /// Resume banner for the stashed guest result (D-01): explicit View
@@ -217,7 +377,8 @@ class _GroomingInputScreenState extends State<GroomingInputScreen> {
                       children: [
                         const SizedBox(height: 8),
 
-                        _buildPendingResultBanner(context),
+                        if (!widget.isolatedGuidance)
+                          _buildPendingResultBanner(context),
 
                         if (_showFacialProfileBanner)
                           Container(
@@ -259,7 +420,9 @@ class _GroomingInputScreenState extends State<GroomingInputScreen> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Tell us about your features for personalized grooming suggestions',
+                          widget.isolatedGuidance
+                              ? 'Choose what you want to assess. You can add details as needed.'
+                              : 'Tell us about your features for personalized grooming suggestions',
                           style: theme.textTheme.bodyLarge?.copyWith(
                             color: FansivibeColors.textSecondary,
                           ),
@@ -277,54 +440,59 @@ class _GroomingInputScreenState extends State<GroomingInputScreen> {
                               _journey = id;
                               _facialProfileState = null;
                             });
-                            _loadFacialProfileAssessment(id);
+                            if (!widget.isolatedGuidance) {
+                              _loadFacialProfileAssessment(id);
+                            }
                           },
                         ),
 
                         const SizedBox(height: 24),
 
-                        GroomingOptionSection(
-                          title: 'Face Shape',
-                          subtitle: 'What is your face shape?',
-                          options: GroomingOption.faceShapeOptions,
-                          selectedId: _selectedFaceShape,
-                          onSelected: (id) =>
-                              setState(() => _selectedFaceShape = id),
-                        ),
+                        if (widget.isolatedGuidance)
+                          ..._guidanceInputs()
+                        else ...[
+                          GroomingOptionSection(
+                            title: 'Face Shape',
+                            subtitle: 'What is your face shape?',
+                            options: GroomingOption.faceShapeOptions,
+                            selectedId: _selectedFaceShape,
+                            onSelected: (id) =>
+                                setState(() => _selectedFaceShape = id),
+                          ),
 
-                        const SizedBox(height: 24),
+                          const SizedBox(height: 24),
 
-                        GroomingOptionSection(
-                          title: 'Beard Style',
-                          subtitle: 'Which style interests you?',
-                          options: GroomingOption.beardStyleOptions,
-                          selectedId: _selectedBeardStyle,
-                          onSelected: (id) =>
-                              setState(() => _selectedBeardStyle = id),
-                        ),
+                          GroomingOptionSection(
+                            title: 'Beard Style',
+                            subtitle: 'Which style interests you?',
+                            options: GroomingOption.beardStyleOptions,
+                            selectedId: _selectedBeardStyle,
+                            onSelected: (id) =>
+                                setState(() => _selectedBeardStyle = id),
+                          ),
 
-                        const SizedBox(height: 24),
+                          const SizedBox(height: 24),
 
-                        GroomingOptionSection(
-                          title: 'Beard Density',
-                          subtitle: 'How thick is your facial hair?',
-                          options: GroomingOption.densityOptions,
-                          selectedId: _selectedDensity,
-                          onSelected: (id) =>
-                              setState(() => _selectedDensity = id),
-                        ),
+                          GroomingOptionSection(
+                            title: 'Beard Density',
+                            subtitle: 'How thick is your facial hair?',
+                            options: GroomingOption.densityOptions,
+                            selectedId: _selectedDensity,
+                            onSelected: (id) =>
+                                setState(() => _selectedDensity = id),
+                          ),
 
-                        const SizedBox(height: 24),
+                          const SizedBox(height: 24),
 
-                        GroomingOptionSection(
-                          title: 'Beard Color',
-                          subtitle: 'What is your facial hair color?',
-                          options: GroomingOption.colorOptions,
-                          selectedId: _selectedColor,
-                          onSelected: (id) =>
-                              setState(() => _selectedColor = id),
-                        ),
-
+                          GroomingOptionSection(
+                            title: 'Beard Color',
+                            subtitle: 'What is your facial hair color?',
+                            options: GroomingOption.colorOptions,
+                            selectedId: _selectedColor,
+                            onSelected: (id) =>
+                                setState(() => _selectedColor = id),
+                          ),
+                        ],
                         const SizedBox(height: 32),
 
                         FansiButton.primary(

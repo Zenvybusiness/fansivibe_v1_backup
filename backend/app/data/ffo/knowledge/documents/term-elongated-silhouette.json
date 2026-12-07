@@ -1,0 +1,20 @@
+{
+  "doc_id": "term-elongated-silhouette",
+  "doc_type": "term",
+  "entity_kind": "silhouette",
+  "canonical_id": "elongated-silhouette",
+  "language": "en",
+  "payload": {
+    "name": "elongated",
+    "volume": "variable",
+    "line": "extended vertical",
+    "note": "A relative visual line, not a measurement or height claim."
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

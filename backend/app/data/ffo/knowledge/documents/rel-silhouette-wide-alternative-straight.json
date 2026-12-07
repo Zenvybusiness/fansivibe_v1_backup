@@ -1,0 +1,51 @@
+{
+  "doc_id": "rel-silhouette-wide-alternative-straight",
+  "doc_type": "relationship",
+  "rel_type": "ASSOCIATED_WITH",
+  "subject": "wide-silhouette",
+  "object": "straight-silhouette",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "role": "alternative",
+  "alternative_kind": "less width",
+  "conditions": {
+    "condition": "The outer line is too wide or visually heavy."
+  },
+  "limitations": [
+    "Silhouette does not establish local fit at waist or hip."
+  ],
+  "claims": [
+    {
+      "claim_id": "alternative-condition",
+      "claim_type": "conditional_compatibility",
+      "statement": "A straight silhouette reduces width, but may change the intended proportion. Use this only when the condition holds; it is not an equivalent replacement.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-wide-silhouette"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-straight-silhouette"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Conditional alternative",
+        "conditions": {
+          "condition": "The outer line is too wide or visually heavy."
+        }
+      },
+      "limitations": [
+        "Silhouette does not establish local fit at waist or hip."
+      ],
+      "uncertainty": "Availability, measurements and personal preference can change the result."
+    }
+  ]
+}

@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:fansivibe/app/router/route_names.dart';
 import 'package:fansivibe/app/router/router_shell.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
+import 'package:fansivibe/shared/color_guidance/color_guidance_service.dart';
+import 'package:fansivibe/shared/garment_guidance/garment_guidance_service.dart';
 import 'package:fansivibe/shared/utils/local_storage.dart';
 import 'package:fansivibe/app/router/auth_guard.dart';
 import 'package:fansivibe/shared/components/fansi_error_view.dart';
@@ -26,6 +28,8 @@ import 'package:fansivibe/features/events/data/event_models.dart';
 import 'package:fansivibe/features/events/presentation/add_event_screen.dart';
 import 'package:fansivibe/features/events/presentation/event_details_screen.dart';
 import 'package:fansivibe/features/events/presentation/event_list_screen.dart';
+import 'package:fansivibe/features/grooming/data/grooming_guidance_models.dart';
+import 'package:fansivibe/features/grooming/data/grooming_service.dart';
 import 'package:fansivibe/features/grooming/data/grooming_models.dart';
 import 'package:fansivibe/shared/camera/camera_lifecycle_coordinator.dart';
 import 'package:fansivibe/features/grooming/presentation/grooming_details_screen.dart';
@@ -95,7 +99,14 @@ Widget _missingDataScreenWithText(String label) {
   );
 }
 
-final List<RouteBase> appRoutes = [
+final List<RouteBase> appRoutes = buildAppRoutes();
+
+/// The app supplies no guidance factories. Isolated fixtures can inject them.
+List<RouteBase> buildAppRoutes({
+  GroomingService Function()? isolatedGroomingService,
+  ColorGuidanceService Function()? isolatedColorGuidanceService,
+  GarmentGuidanceService Function()? isolatedGarmentGuidanceService,
+}) => [
   GoRoute(
     path: '/splash',
     name: RouteNames.splash,
@@ -207,6 +218,8 @@ final List<RouteBase> appRoutes = [
                   initialOccasion: state.extra is String
                       ? state.extra as String
                       : null,
+                  colorGuidanceServiceFactory: isolatedColorGuidanceService,
+                  garmentGuidanceServiceFactory: isolatedGarmentGuidanceService,
                 ),
               ),
               GoRoute(
@@ -236,7 +249,10 @@ final List<RouteBase> appRoutes = [
           GoRoute(
             path: '/discover',
             name: RouteNames.discover,
-            builder: (context, state) => const DiscoverScreen(),
+            builder: (context, state) => DiscoverScreen(
+              colorGuidanceServiceFactory: isolatedColorGuidanceService,
+              garmentGuidanceServiceFactory: isolatedGarmentGuidanceService,
+            ),
             routes: [
               GoRoute(
                 path: 'look-details',
@@ -371,6 +387,10 @@ final List<RouteBase> appRoutes = [
                             request: OutfitGenerateRequest.fromJson(
                               Map<String, dynamic>.from(reqJson),
                             ),
+                            colorGuidanceServiceFactory:
+                                isolatedColorGuidanceService,
+                            garmentGuidanceServiceFactory:
+                                isolatedGarmentGuidanceService,
                           );
                         },
                       ),
@@ -435,13 +455,26 @@ final List<RouteBase> appRoutes = [
               GoRoute(
                 path: 'grooming',
                 name: RouteNames.grooming,
-                builder: (context, state) => const GroomingInputScreen(),
+                builder: (context, state) => GroomingInputScreen(
+                  isolatedGuidance: isolatedGroomingService != null,
+                ),
                 routes: [
                   GoRoute(
                     path: 'processing',
                     name: RouteNames.groomingProcessing,
                     builder: (context, state) {
                       final extra = state.extra;
+                      if (extra is GroomingGuidanceRequest &&
+                          isolatedGroomingService != null) {
+                        return GroomingProcessingScreen(
+                          faceShape: '',
+                          beardStyle: '',
+                          beardDensity: '',
+                          beardColor: '',
+                          guidanceRequest: extra,
+                          isolatedGuidanceService: isolatedGroomingService,
+                        );
+                      }
                       final data = extra is Map
                           ? extra.map(
                               (k, v) =>
@@ -469,6 +502,16 @@ final List<RouteBase> appRoutes = [
                         name: RouteNames.groomingResult,
                         builder: (context, state) {
                           final extra = state.extra;
+                          if (extra is GroomingService &&
+                              isolatedGroomingService != null) {
+                            return GroomingResultScreen(
+                              faceShape: '',
+                              beardStyle: '',
+                              beardDensity: '',
+                              beardColor: '',
+                              guidanceService: extra,
+                            );
+                          }
                           // D-01: a typed ephemeral result travels directly.
                           // Guards/redirects are untouched — this route was
                           // previously unreachable with a result.
@@ -481,7 +524,9 @@ final List<RouteBase> appRoutes = [
                               result: extra,
                             );
                           }
-                          final data = extra as Map<String, String>?;
+                          final data = extra is Map<String, String>
+                              ? extra
+                              : null;
                           if (data == null) {
                             return _missingDataScreenWithText(
                               'Missing grooming data.',
@@ -499,10 +544,20 @@ final List<RouteBase> appRoutes = [
                             path: 'details',
                             name: RouteNames.groomingDetails,
                             builder: (context, state) {
-                              final rec =
-                                  state.extra as GroomingRecommendation?;
-                              return rec != null
-                                  ? GroomingDetailsScreen(recommendation: rec)
+                              final extra = state.extra;
+                              if (extra
+                                      is ({
+                                        GroomingService service,
+                                        GuidanceAssessment assessment,
+                                      }) &&
+                                  isolatedGroomingService != null) {
+                                return GroomingDetailsScreen(
+                                  guidance: extra.assessment,
+                                  guidanceService: extra.service,
+                                );
+                              }
+                              return extra is GroomingRecommendation
+                                  ? GroomingDetailsScreen(recommendation: extra)
                                   : _missingDataScreen();
                             },
                           ),
@@ -604,7 +659,13 @@ final List<RouteBase> appRoutes = [
                 builder: (context, state) {
                   final itemId = state.extra as String?;
                   return itemId != null
-                      ? WardrobeItemDetailsScreen(itemId: itemId)
+                      ? WardrobeItemDetailsScreen(
+                          itemId: itemId,
+                          colorGuidanceServiceFactory:
+                              isolatedColorGuidanceService,
+                          garmentGuidanceServiceFactory:
+                              isolatedGarmentGuidanceService,
+                        )
                       : _missingDataScreen();
                 },
               ),

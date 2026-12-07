@@ -1,0 +1,56 @@
+{
+  "doc_id": "rule-hairstyle-transformation-part-to-sweep-without-cutting",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Sam Villa, Double Identity Fringe; Reuzel, The Vanguard",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Parted and swept styles",
+      "starting": "Natural part or forward fringe with retained upper length",
+      "goal": "A controlled part, side sweep, or softer backward finish",
+      "assessment": "Observe the natural split and front growth. Check whether dry hair can reach across the part or sweep back without repeatedly springing forward."
+    },
+    "effect": "Before cutting, compare the natural part, a deliberate split, and a finger-set side or backward sweep. A connected sweep needs reach through the upper sections. If the forward fringe cannot reach back, a diagonal sweep can uncover part of the forehead. For a softer brushed-back appearance, keep the direction and allow movement instead of aiming for the slick finish."
+  },
+  "claims": [
+    {
+      "claim_id": "part-to-sweep-without-cutting",
+      "claim_type": "practical_guidance",
+      "statement": "Before cutting, compare the natural part, a deliberate split, and a finger-set side or backward sweep. A connected sweep needs reach through the upper sections. If the forward fringe cannot reach back, a diagonal sweep can uncover part of the forehead. For a softer brushed-back appearance, keep the direction and allow movement instead of aiming for the slick finish.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/double-identity-side-sweeping-fringe-and-chunky-textured-fringe-2-ways-to-cut-bangs",
+          "locator": "Side-Sweeping Fringe and What About Cowlicks"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.reuzel.com/blogs/news/the-vanguard",
+          "locator": "Slick Back and Brush Back styling"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Internal draft transformation comparison for Parted and swept styles",
+        "conditions": {
+          "family": "Parted and swept styles",
+          "starting": "Natural part or forward fringe with retained upper length",
+          "goal": "A controlled part, side sweep, or softer backward finish",
+          "assessment": "Observe the natural split and front growth. Check whether dry hair can reach across the part or sweep back without repeatedly springing forward."
+        }
+      },
+      "limitations": [
+        "The soft finish can preserve direction with fewer styling steps if the natural fall cooperates. It changes polish and control. Styling direction can be released, while changing the underlying fringe or side length requires cutting or growth.",
+        "Source usage assessment for release remains pending."
+      ],
+      "uncertainty": "This is a conditional pathway based on documented examples. Wearer preference, timing and individual results require separate assessment."
+    }
+  ]
+}

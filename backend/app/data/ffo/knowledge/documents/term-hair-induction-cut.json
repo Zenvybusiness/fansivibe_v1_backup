@@ -1,0 +1,76 @@
+{
+  "doc_id": "term-hair-induction-cut",
+  "doc_type": "term",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K7.V8.1 curated revision-pinned draft construction records",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "canonical_id": "hair-induction-cut",
+  "payload": {
+    "style": "Induction cut",
+    "name": "Induction cut",
+    "catalog_batch": "short-crops-v81",
+    "catalog_classification": "named_variation",
+    "construction_notes": "Closest illustrated even buzz. The induction label is provisional and gives no measured threshold.",
+    "profile": {
+      "family": "short",
+      "construction_class": "cut",
+      "construction": {
+        "regions": {
+          "top": {
+            "length": "compact"
+          },
+          "sides": {
+            "length": "compact"
+          },
+          "back": {
+            "length": "compact"
+          }
+        }
+      },
+      "variation_axes": [
+        "regional_length",
+        "transition"
+      ],
+      "claim_references": [
+        {
+          "doc_id": "rule-hairstyle-short-buzz-crew-construction",
+          "revision": 1,
+          "claim_id": "short-buzz-crew-construction",
+          "role": "construction",
+          "essential": true
+        },
+        {
+          "doc_id": "rule-hairstyle-short-crown-whorl-assessment",
+          "revision": 1,
+          "claim_id": "short-crown-whorl-assessment",
+          "role": "feasibility",
+          "essential": false
+        },
+        {
+          "doc_id": "rule-hairstyle-feasibility-outline-transition-and-top-upkeep",
+          "revision": 1,
+          "claim_id": "outline-transition-and-top-upkeep",
+          "role": "maintenance",
+          "essential": false
+        },
+        {
+          "doc_id": "rule-hairstyle-transformation-short-top-retention-and-side-reconnection",
+          "revision": 1,
+          "claim_id": "short-top-retention-and-side-reconnection",
+          "role": "transformation",
+          "essential": false
+        }
+      ]
+    },
+    "variant_of": {
+      "canonical_id": "hair-buzz",
+      "revision": 1
+    }
+  }
+}

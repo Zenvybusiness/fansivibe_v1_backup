@@ -1,0 +1,47 @@
+{
+  "doc_id": "rule-eyewear-rim-geometry",
+  "doc_type": "rule",
+  "entity_kind": "accessory",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Warby Parker frame design guide (K6.1 S05)",
+    "source_type": "INDUSTRY",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "styling_variable": "Rim contour",
+      "visible_zone": "Visible frame boundary around the eyes",
+      "comparison": "Compare visible contours at similar overall frame width, rim thickness, contrast and reflection."
+    },
+    "effect": "Faceted rims introduce straighter segments and more distinct corners around the lenses. Rounded rims define the same area with a more continuous curve."
+  },
+  "claims": [
+    {
+      "claim_id": "eyewear-rim-geometry",
+      "claim_type": "observable_characteristic",
+      "statement": "Faceted rims introduce straighter segments and more distinct corners around the lenses. Rounded rims define the same area with a more continuous curve.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.warbyparker.com/learn/geometric-eyeglass-frames-sharp-angles-bold-style",
+          "locator": "Why Geometric Eyeglass Frames Stand Out, comparison with round frames and variation in rim construction"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "accessory description for visible frame boundary around the eyes",
+        "conditions": {
+          "comparison": "Compare visible contours at similar overall frame width, rim thickness, contrast and reflection."
+        }
+      },
+      "limitations": [
+        "Treat width, thickness, color contrast and lens reflections as separate comparison variables.",
+        "This description covers visible geometry only. A frame's contour alone cannot establish styling preference or dispensing fit."
+      ],
+      "uncertainty": "If glare, angle or occlusion obscures the rim, leave its visible geometry unassessed."
+    }
+  ]
+}

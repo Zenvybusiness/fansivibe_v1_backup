@@ -1,0 +1,343 @@
+{
+  "doc_id": "rule-grooming-growth-requirements",
+  "doc_type": "rule",
+  "entity_kind": "grooming",
+  "status": "draft",
+  "version": 2,
+  "language": "en",
+  "provenance": {
+    "source": "K8A.2 growth-compatibility synthesis; see claim evidence",
+    "source_type": "INDUSTRY",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "scope": "Regional physical compatibility for beard, moustache, sideburn, mutton-chop, stubble, clean-shaven and soul-patch constructions",
+      "families": [
+        "clean_shaven",
+        "stubble",
+        "goatee",
+        "full_beard",
+        "moustache",
+        "sideburns",
+        "mutton_chops",
+        "soul_patch"
+      ],
+      "comparison": "Compare required, optional and cleared regions against observed hair in each region; use the applicable construction-specific requirement where it differs from a family description."
+    },
+    "effect": "Record which regions a construction requires, which are optional or cleared, and whether a visible connection is grown or shaved. Keep coverage, density, usable length, direction and uncertainty separate."
+  },
+  "claims": [
+    {
+      "claim_id": "clean-shaven-regional-requirement",
+      "claim_type": "physical_requirement",
+      "statement": "Clean shaven requires no visible facial hair in any region. It is a current appearance produced by cutting hair at skin level, not evidence that beard growth is absent or impossible.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://beardedcolonel.co.uk/beard-styles/clean-shaven/",
+          "locator": "What it is; How long a clean shave lasts"
+        },
+        {
+          "kind": "external",
+          "reference": "https://au.braun.com/en-au/male-grooming/face-shaving-tips/get-close-shave",
+          "locator": "Steps 5-6"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-stubble-construction"
+        }
+      ],
+      "support": "supported",
+      "limitations": [
+        "A clean-shaven image shows the current surface, not the capacity to grow hair in any region."
+      ],
+      "applicability": {
+        "scope": "current visible facial hair and clean-shaven appearance",
+        "conditions": {
+          "visible_hair": "No visible facial hair currently; do not treat the surface as growth capacity."
+        }
+      }
+    },
+    {
+      "claim_id": "stubble-regional-requirement",
+      "claim_type": "physical_requirement",
+      "statement": "Stubble requires visible short facial hair in any distribution; full regional coverage is not required, and a patchy distribution can still be stubble. Light, designer or medium, and heavy labels describe approximate maintained lengths with overlapping ranges.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/patchy-beard",
+          "locator": "How to Fix a Patchy Beard; Grow to Embrace Your Patchy Beard"
+        },
+        {
+          "kind": "external",
+          "reference": "https://bookofbarbering.com/stubble-beard",
+          "locator": "Stubble beard length and trimming guidance"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-stubble-construction"
+        }
+      ],
+      "support": "supported",
+      "limitations": [
+        "The reviewed sources overlap and guard labels vary; the labels do not establish exact millimetres.",
+        "Visible short hair still needs enough local growth to be present."
+      ],
+      "applicability": {
+        "scope": "visible short facial hair maintained at a short length",
+        "conditions": {
+          "coverage": "Any distribution; patchiness is allowed.",
+          "length": "Approximate short ranges overlap."
+        }
+      }
+    },
+    {
+      "claim_id": "goatee-regional-requirement",
+      "claim_type": "physical_requirement",
+      "statement": "Goatee-family constructions require visible chin or jawline coverage. Upper-lip hair is optional for a classic goatee but required for goatee-with-moustache, circle beard, Van Dyke and anchor forms; a circle beard requires a closed mouth-corner connection, a Van Dyke requires separation, and extended, anchor and chin-strap forms add jawline or sideburn-connected extension. Cheeks are generally kept clear.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/goatee-styles",
+          "locator": "What is a goatee; Circle Beard; Anchor Beard; Disconnected Goatee"
+        },
+        {
+          "kind": "external",
+          "reference": "https://beardedcolonel.co.uk/beard-styles/goatee/",
+          "locator": "What a goatee actually is; The variations; Joined or separate: the moustache decision"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-goatee-construction"
+        }
+      ],
+      "support": "limited",
+      "limitations": [
+        "The classic-goatee label does not settle upper-lip coverage by itself.",
+        "Anchor sources disagree on whether the moustache connects; the outline remains the defining feature.",
+        "Petite goatee is a small chin patch with optional moustache coverage."
+      ],
+      "applicability": {
+        "scope": "goatee-family construction across chin, moustache, jawline and sideburn regions",
+        "conditions": {
+          "family": "The label alone does not settle moustache coverage or connection.",
+          "regions": "Compare each required, optional and cleared region."
+        }
+      }
+    },
+    {
+      "claim_id": "full-beard-regional-requirement",
+      "claim_type": "physical_requirement",
+      "statement": "A usual full-beard construction requires visible hair across the cheeks, jawline and chin, with a connected moustache. A chin curtain keeps lower-face coverage but clears the moustache. Natural, rounded, squared, ducktail, Garibaldi, Bandholz and long boxed variations change outline or length, not the required lower-face regions.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beards.org/full_beard.php",
+          "locator": "about the full beard; growing a full beard"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/beard-styles",
+          "locator": "SHORT ROUNDED BEARD; POWER BEARD; YEARDS, TWEARDS, AND TERMINAL BEARDS"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.beards.org/chin_curtain.php",
+          "locator": "about the chin curtain; growing a chin curtain"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-beard-construction"
+        }
+      ],
+      "support": "limited",
+      "limitations": [
+        "Chin curtain is an explicit moustache exception.",
+        "The required regions describe construction, not uniform density or a fixed length.",
+        "The moustache connection is a construction choice; a deliberate gap changes the style."
+      ],
+      "applicability": {
+        "scope": "usual full-beard construction and its outline or length variations",
+        "conditions": {
+          "moustache": "Connected except in a chin curtain; a deliberate gap changes the style.",
+          "coverage": "Cheeks, jawline and chin are required lower-face regions."
+        }
+      }
+    },
+    {
+      "claim_id": "moustache-regional-requirement",
+      "claim_type": "physical_requirement",
+      "statement": "Moustache-only constructions require visible upper-lip hair and keep the chin clear. A horseshoe adds two vertical cheek strips extending toward the jawline; chevron, pencil, handlebar, English and walrus variants differ in length and styling rather than requiring chin coverage.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/mustache-styles",
+          "locator": "THE CHEVRON MUSTACHE; THE PENCIL MUSTACHE; THE HORSESHOE MUSTACHE; THE WALRUS MUSTACHE"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-moustache-construction"
+        }
+      ],
+      "support": "limited",
+      "limitations": [
+        "Handlebar and walrus forms need more usable length than a short chevron or pencil moustache.",
+        "The reviewed labels do not establish one exact length for every wearer."
+      ],
+      "applicability": {
+        "scope": "moustache-only constructions; for combined styles use the selected construction",
+        "conditions": {
+          "chin": "Kept clear for moustache-only constructions; use the selected construction requirements when combining a moustache with other regions.",
+          "length": "Long ends require usable length."
+        }
+      }
+    },
+    {
+      "claim_id": "sideburns-and-mutton-chops-regional-requirement",
+      "claim_type": "physical_requirement",
+      "statement": "Sideburn constructions require visible hair strips in front of the ears; extended sideburns may continue toward the jaw. Mutton chops add wide cheek and jawline coverage while clearing the chin and moustache. Friendly mutton chops keep the moustache connected and the chin clear.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/mutton-chops",
+          "locator": "What the heck are mutton chops?; Don’t forget about the friendly mutton chops"
+        },
+        {
+          "kind": "external",
+          "reference": "https://beardedcolonel.co.uk/beard-styles/sideburns",
+          "locator": "Sideburn styles"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-sideburns-and-mutton-chops-construction"
+        }
+      ],
+      "support": "supported",
+      "limitations": [
+        "Extended-sideburn endpoints overlap in the reviewed sources.",
+        "Mutton chops are more than long sideburns because they add cheek and jawline width."
+      ],
+      "applicability": {
+        "scope": "sideburn, extended-sideburn, mutton-chop and friendly-mutton-chop constructions",
+        "conditions": {
+          "regions": "Sideburns require a strip in front of the ear. Both mutton-chop constructions retain cheek and jawline hair and clear the chin.",
+          "moustache": "Regular mutton chops clear the upper lip. Friendly mutton chops retain a connected moustache."
+        }
+      }
+    },
+    {
+      "claim_id": "soul-patch-regional-requirement",
+      "claim_type": "physical_requirement",
+      "statement": "A soul patch requires hair confined to the area immediately below the middle of the lower lip; the cheeks, jawline, chin and moustache are not required and are usually kept clear.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beards.org/soul_patch.php",
+          "locator": "about the soul patch; growing a soul patch"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-goatee-construction"
+        }
+      ],
+      "support": "limited",
+      "limitations": [
+        "Size is set by preference and growth pattern."
+      ],
+      "applicability": {
+        "scope": "under-lip soul patch construction",
+        "conditions": {
+          "regions": "The patch is required; cheeks, jawline, chin and moustache are kept clear."
+        }
+      }
+    },
+    {
+      "claim_id": "connection-is-a-construction-choice",
+      "claim_type": "construction",
+      "statement": "A mouth-corner or sideburn connection can be produced by letting hair grow together or by shaving a deliberate gap. A visible gap does not by itself distinguish locally absent growth from grooming.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/goatee-styles",
+          "locator": "Circle Beard; Disconnected Goatee"
+        },
+        {
+          "kind": "external",
+          "reference": "https://beardedcolonel.co.uk/beard-styles/sideburns",
+          "locator": "Sideburns with a beard"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-terminology-boundaries"
+        }
+      ],
+      "support": "supported",
+      "limitations": [
+        "The cause of a gap remains unresolved without observing regrowth or a stated grooming history."
+      ],
+      "applicability": {
+        "scope": "visible mouth-corner and sideburn connections",
+        "conditions": {
+          "observation": "Compare with a grooming history or regrowth; a visible gap alone is unresolved."
+        }
+      }
+    },
+    {
+      "claim_id": "edge-is-a-construction-choice",
+      "claim_type": "construction",
+      "statement": "A natural cheek or neck edge and a defined edge are grooming choices. Neither creates coverage that is absent, and a defined edge does not establish density in the region behind it.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/shape-beard",
+          "locator": "Trimming the Cheek Line; Trimming Your Jawline; Remember Sideburns & Lip Edges"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-beard-edge-boundaries"
+        }
+      ],
+      "support": "supported",
+      "limitations": [
+        "Uneven growth can make a continuous edge infeasible on one or both sides."
+      ],
+      "applicability": {
+        "scope": "cheek, jaw and neck boundaries",
+        "conditions": {
+          "styling_variable": "Defined versus natural edge.",
+          "comparison": "Compare similar length and account for uneven growth."
+        }
+      }
+    },
+    {
+      "claim_id": "length-and-direction-compatibility",
+      "claim_type": "conditional_compatibility",
+      "statement": "Forming a named outline requires enough usable length in the relevant regions and a growth direction or resting pattern that can be arranged into that outline. A coarse coverage category alone establishes neither the available length nor the achievable arrangement.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://academy.cadmen.ca/post/barber-beard-styles-face-shape",
+          "locator": "Frequently Asked Questions: How long does a beard need to be before it can be styled?"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/patchy-beard",
+          "locator": "How to Make Your Patchy Beard Look Thicker: Get a pro beard trim; Brush it"
+        }
+      ],
+      "support": "limited",
+      "limitations": [
+        "The reviewed professional guide gives practical staging examples, not universal length thresholds.",
+        "Direction and density can change the amount of usable length needed.",
+        "Where the region or its length is unknown, the achievable outline remains unassessed."
+      ],
+      "applicability": {
+        "scope": "usable length and arrangement for a named outline",
+        "conditions": {
+          "observation": "Requires observed length and growth direction in the relevant regions."
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "doc_id": "rel-fit-oversized-alternative-loose",
+  "doc_type": "relationship",
+  "rel_type": "ASSOCIATED_WITH",
+  "subject": "oversized-fit",
+  "object": "loose-fit",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "role": "alternative",
+  "alternative_kind": "less volume",
+  "conditions": {
+    "condition": "The garment is intentionally oversized or too large."
+  },
+  "limitations": [
+    "The desired degree of volume is personal and context-specific."
+  ],
+  "claims": [
+    {
+      "claim_id": "alternative-condition",
+      "claim_type": "conditional_compatibility",
+      "statement": "Loose fit reduces volume relative to oversized, but may still be roomy. Use this only when the condition holds; it is not an equivalent replacement.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-oversized-fit"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-loose-fit"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Conditional alternative",
+        "conditions": {
+          "condition": "The garment is intentionally oversized or too large."
+        }
+      },
+      "limitations": [
+        "The desired degree of volume is personal and context-specific."
+      ],
+      "uncertainty": "Availability, measurements and personal preference can change the result."
+    }
+  ]
+}

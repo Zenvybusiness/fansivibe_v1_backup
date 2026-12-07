@@ -1,0 +1,51 @@
+{
+  "doc_id": "rule-hair-beard-sideburn-transition",
+  "doc_type": "rule",
+  "entity_kind": "grooming",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Wahl USA beard fade guide (S13)",
+    "source_type": "INDUSTRY",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "styling_variable": "Sideburn length graduation where scalp hair meets the beard",
+      "visible_zone": "Temple, sideburn and upper cheek",
+      "visual_goal": "A more gradual visible join between the side hair and beard",
+      "comparison": "Compare the same side in profile with the dry side hair and upper cheek fully visible."
+    },
+    "effect": "Where sideburn and beard growth are continuous, graduated length through the sideburn can create a more gradual visible join between short hair beside the temple and longer hair on the upper cheek."
+  },
+  "claims": [
+    {
+      "claim_id": "hair-beard-sideburn-transition",
+      "claim_type": "construction",
+      "statement": "Where sideburn and beard growth are continuous, graduated length through the sideburn can create a more gradual visible join between short hair beside the temple and longer hair on the upper cheek.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://wahlusa.com/how-to/beard-mustache-trimming/trimming-101/fade-your-beard",
+          "locator": "How to Fade a Beard into a Bald Head; What is a Fade vs. Taper Beard"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Visible styling comparison for temple, sideburn and upper cheek",
+        "conditions": {
+          "styling_variable": "Sideburn length graduation where scalp hair meets the beard",
+          "visible_zone": "Temple, sideburn and upper cheek",
+          "visual_goal": "A more gradual visible join between the side hair and beard",
+          "comparison": "Compare the same side in profile with the dry side hair and upper cheek fully visible."
+        }
+      },
+      "limitations": [
+        "A sparse or interrupted sideburn may prevent an uninterrupted join. Treat a hidden transition as unknown.",
+        "Keep crown volume, cheek-line height and beard length outside the transition fixed. This describes a local boundary rather than overall visual balance."
+      ],
+      "uncertainty": "How smooth the join appears depends on density, growth direction and how much usable length is present."
+    }
+  ]
+}

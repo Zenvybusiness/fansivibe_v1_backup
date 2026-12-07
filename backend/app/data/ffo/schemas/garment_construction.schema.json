@@ -1,0 +1,74 @@
+{
+  "$id": "https://fansivibe.local/ffo/v1/garment_construction.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "FFO v1.0 garment construction feature. Describes how a garment is cut, joined, shaped, closed or finished; never a garment family, fit label, size or silhouette identity.",
+  "properties": {
+    "applies_to": {
+      "description": "Garment families or types where the feature can appear. Absence is not a claim of universal use.",
+      "items": {"type": "string"},
+      "type": "array"
+    },
+    "definition": {"type": "string"},
+    "family": {
+      "enum": [
+        "sleeve",
+        "shoulder",
+        "panel",
+        "shaping",
+        "cut",
+        "rise",
+        "closure",
+        "hem",
+        "lining"
+      ],
+      "type": "string"
+    },
+    "functional_effects": {
+      "items": {"type": "string"},
+      "type": "array"
+    },
+    "limitations": {
+      "items": {"type": "string"},
+      "type": "array"
+    },
+    "name": {"type": "string"},
+    "provenance": {"$ref": "#/$defs/provenance"},
+    "visible_effects": {
+      "items": {"type": "string"},
+      "type": "array"
+    }
+  },
+  "required": ["name", "family"],
+  "title": "FFO Garment Construction",
+  "type": "object",
+  "$defs": {
+    "provenance": {
+      "additionalProperties": true,
+      "properties": {
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "created_at": {"format": "date-time", "type": "string"},
+        "source": {"type": "string"},
+        "source_type": {
+          "enum": [
+            "AUTHORITATIVE",
+            "PROFESSIONAL",
+            "INDUSTRY",
+            "COMMUNITY",
+            "INFERRED",
+            "MODEL_GENERATED"
+          ],
+          "type": "string"
+        },
+        "updated_at": {"format": "date-time", "type": "string"},
+        "verified_at": {"format": "date-time", "type": ["string", "null"]}
+      },
+      "type": "object"
+    }
+  },
+  "x-ffo-version": "1.0"
+}

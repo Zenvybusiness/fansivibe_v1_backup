@@ -1,0 +1,52 @@
+{
+  "doc_id": "rule-k11-complete-appearance",
+  "doc_type": "rule",
+  "entity_kind": "outfit",
+  "language": "en",
+  "payload": {"when": {"scope": "Complete appearance coordination"}, "effect": "Connect conditional garment, eyewear, hair, grooming, makeup, accessory, personal-color, emphasis, aesthetic, and context checks only within verified K6/K8/K9/K10 boundaries; withhold unsupported conclusions."},
+  "claims": [
+    {
+      "claim_id": "eyewear-facial-styling-direction",
+      "claim_type": "conditional_compatibility",
+      "statement": "Eyewear can relate conditionally to facial styling direction, hair placement, neckline, grooming, outfit emphasis, color, formality, occasion, and comfort when verified evidence exists.",
+      "evidence": [{"kind": "local", "doc_id": "term-wayfarer-sunglasses"}, {"kind": "local", "doc_id": "rule-color-appearance-coordination"}],
+      "support": "limited",
+      "applicability": {"scope": "Eyewear coordination", "conditions": {"evidence": "eyewear type, facial styling, hair, garment"}},
+      "limitations": ["No prescription suitability, attractiveness, or personal-fit claim.", "Eyewear functional safety requires separate verified evidence."],
+      "uncertainty": "Missing appearance or eyewear evidence remains unknown."
+    },
+    {
+      "claim_id": "neckline-hair-jewelry",
+      "claim_type": "conditional_compatibility",
+      "statement": "Neckline and hair presentation can conditionally relate to jewelry, scarves, collars, layers, hair accessories, grooming, emphasis, and scale when construction and styling evidence exists.",
+      "evidence": [{"kind": "local", "doc_id": "rule-color-appearance-coordination"}, {"kind": "local", "doc_id": "rule-visual-effects-and-appearance"}],
+      "support": "limited",
+      "applicability": {"scope": "Neckline, hair, accessories", "conditions": {"evidence": "neckline, hair placement, collar, jewelry scale"}},
+      "limitations": ["No inference of gender, identity, personality, attractiveness, or social status."],
+      "uncertainty": "Subjective presentation preferences vary."
+    },
+    {
+      "claim_id": "grooming-aesthetic-direction",
+      "claim_type": "conditional_compatibility",
+      "statement": "Grooming, eyewear, hair accessories, makeup, jewelry, color, formality, occasion, and outfit aesthetic can support shared direction or intentional contrast when verified customer choices and relevant evidence permit.",
+      "evidence": [{"kind": "local", "doc_id": "rule-visual-effects-and-appearance"}, {"kind": "local", "doc_id": "rule-color-appearance-coordination"}],
+      "support": "limited",
+      "applicability": {"scope": "Complete appearance", "conditions": {"evidence": "explicit grooming/makeup/hair choices and outfit details"}},
+      "limitations": ["Grooming must not be assumed; absent hair/makeup/grooming data means conditional or withheld guidance.", "No new hairstyle, beard, makeup, or face-analysis engine.", "K7 remains on hold; no unapproved visual assets."],
+      "uncertainty": "Complete-appearance output cannot exceed available evidence."
+    },
+    {
+      "claim_id": "personal-color-combined-emphasis",
+      "claim_type": "conditional_compatibility",
+      "statement": "Personal color coordination and combined visual emphasis can be evaluated only within K9 evidence and appearance-consent boundaries; no personal suitability is invented.",
+      "evidence": [{"kind": "local", "doc_id": "rule-color-personal-harmony"}, {"kind": "local", "doc_id": "rule-color-appearance-coordination"}],
+      "support": "limited",
+      "applicability": {"scope": "Personal color and emphasis", "conditions": {"evidence": "confirmed appearance data, consent, K9 support"}},
+      "limitations": ["No skin-tone, seasonal-color, attractiveness, sensitive-appearance, or body-shape judgment."],
+      "uncertainty": "Personal suitability may remain withheld."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {"source": "K11.1 essential outfit knowledge synthesis; reuse K6/K8/K9/K10 boundaries; K7 remains on hold; see claims", "source_type": "INFERRED", "confidence": null}
+}

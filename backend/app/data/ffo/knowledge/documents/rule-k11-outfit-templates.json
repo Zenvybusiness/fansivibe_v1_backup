@@ -1,0 +1,160 @@
+{
+  "doc_id": "rule-k11-outfit-templates",
+  "doc_type": "rule",
+  "entity_kind": "outfit",
+  "language": "en",
+  "payload": {
+    "when": {"scope": "Outfit templates and reusable formulas"},
+    "effect": "Provide general reusable conditional outfit formulas with stable identity, purpose, required and optional roles, permitted substitutions, context, limitations, evidence, flexible structure, no arbitrary fixed slot count, no ownership or physical-fit claims.",
+    "formulas": [
+      {
+        "formula_id": "everyday-separates",
+        "name": "Everyday separates",
+        "intended_purpose": "General separates-based daily direction.",
+        "roles": [
+          {"role": "top", "required": true, "minimum": 1, "maximum": null, "alternatives": ["conditionally matched top"], "conditions": []},
+          {"role": "bottom", "required": true, "minimum": 1, "maximum": null, "alternatives": ["conditionally matched bottom"], "conditions": []},
+          {"role": "footwear", "required": false, "minimum": 0, "maximum": null, "alternatives": [], "conditions": ["occasion and verified requirement"]},
+          {"role": "outer_layer", "required": false, "minimum": 0, "maximum": null, "alternatives": [], "conditions": ["weather, temperature, occasion, construction"]},
+          {"role": "functional_accessory", "required": false, "minimum": 0, "maximum": null, "alternatives": [], "conditions": ["stated function"]},
+          {"role": "decorative_accessory", "required": false, "minimum": 0, "maximum": null, "alternatives": [], "conditions": ["aesthetic and conflict checks"]},
+          {"role": "optional_accent", "required": false, "minimum": 0, "maximum": null, "alternatives": [], "conditions": ["emphasis without conflict"]}
+        ],
+        "permitted_substitutions": {"top": ["conditionally matched top preserving direction"], "bottom": ["conditionally matched bottom preserving direction"], "footwear": ["conditionally matched footwear preserving constraints"]},
+        "conditional_context": ["occasion", "temperature", "formality", "aesthetic", "practical restrictions"],
+        "practical_limitations": ["No ownership, availability, price, measurement, or physical-fit claim."],
+        "evidence_refs": [{"kind": "local", "doc_id": "rule-k11-garment-combination"}]
+      },
+      {
+        "formula_id": "smart-casual-separates",
+        "name": "Smart casual separates",
+        "intended_purpose": "Conditional separates with casual and structured elements balanced for a verified occasion.",
+        "roles": [
+          {"role": "top", "required": true, "minimum": 1, "maximum": null, "alternatives": [], "conditions": []},
+          {"role": "bottom", "required": true, "minimum": 1, "maximum": null, "alternatives": [], "conditions": []},
+          {"role": "footwear", "required": false, "minimum": 0, "maximum": null, "alternatives": [], "conditions": ["formality"]},
+          {"role": "outer_layer", "required": false, "minimum": 0, "maximum": null, "alternatives": [], "conditions": ["weather or structure"]},
+          {"role": "functional_accessory", "required": false, "minimum": 0, "maximum": null, "alternatives": [], "conditions": ["required function"]},
+          {"role": "decorative_accessory", "required": false, "minimum": 0, "maximum": null, "alternatives": [], "conditions": ["restraint"]}
+        ],
+        "permitted_substitutions": {"top": ["conditionally matched top"], "bottom": ["conditionally matched bottom"], "footwear": ["conditionally matched footwear"], "outer_layer": ["conditionally matched outer layer"]},
+        "conditional_context": ["smart casual direction", "occasion", "formality", "weather"],
+        "practical_limitations": ["Smart casual is contextual, not a guarantee."],
+        "evidence_refs": [{"kind": "local", "doc_id": "rule-preferences-style-and-context"}]
+      },
+      {
+        "formula_id": "more-formal-separates",
+        "name": "More formal separates",
+        "intended_purpose": "Conditional more formal separates for a verified occasion.",
+        "roles": [
+          {"role": "top", "required": true, "minimum": 1, "maximum": null, "alternatives": [], "conditions": ["formality"]},
+          {"role": "bottom", "required": true, "minimum": 1, "maximum": null, "alternatives": [], "conditions": ["formality"]},
+          {"role": "outer_layer", "required": false, "minimum": 0, "maximum": null, "alternatives": [], "conditions": ["occasion and construction"]},
+          {"role": "footwear", "required": false, "minimum": 0, "maximum": null, "alternatives": [], "conditions": ["formality and movement"]},
+          {"role": "functional_accessory", "required": false, "minimum": 0, "maximum": null, "alternatives": [], "conditions": ["required function"]},
+          {"role": "decorative_accessory", "required": false, "minimum": 0, "maximum": null, "alternatives": [], "conditions": ["controlled emphasis"]}
+        ],
+        "permitted_substitutions": {"top": ["conditionally matched top preserving formality"], "bottom": ["conditionally matched bottom preserving formality"], "footwear": ["conditionally matched footwear preserving formality"]},
+        "conditional_context": ["verified formality", "occasion", "dress requirements", "construction"],
+        "practical_limitations": ["Formal name alone does not prove appropriateness or physical fit."],
+        "evidence_refs": [{"kind": "local", "doc_id": "rule-k11-occasion-lifestyle-practical"}]
+      },
+      {
+        "formula_id": "relaxed-casual",
+        "name": "Relaxed casual",
+        "intended_purpose": "Conditional relaxed separates or full-body direction for casual contexts.",
+        "roles": [
+          {"role": "main_garment", "required": true, "minimum": 1, "maximum": null, "alternatives": ["top", "bottom", "full_body_garment"], "conditions": []},
+          {"role": "footwear", "required": false, "minimum": 0, "maximum": null, "alternatives": [], "conditions": []},
+          {"role": "outer_layer", "required": false, "minimum": 0, "maximum": null, "alternatives": [], "conditions": ["temperature"]},
+          {"role": "functional_accessory", "required": false, "minimum": 0, "maximum": null, "alternatives": [], "conditions": []}
+        ],
+        "permitted_substitutions": {"main_garment": ["conditionally matched relaxed garment"], "footwear": ["conditionally matched footwear"]},
+        "conditional_context": ["relaxed direction", "occasion", "movement", "temperature"],
+        "practical_limitations": ["Relaxed fit does not prove comfort."],
+        "evidence_refs": [{"kind": "local", "doc_id": "rule-k11-fit-silhouette-proportion"}]
+      },
+      {
+        "formula_id": "full-body-garment-outfit",
+        "name": "Full-body garment outfit",
+        "intended_purpose": "Complete direction centered on a full-body garment.",
+        "roles": [
+          {"role": "full_body_garment", "required": true, "minimum": 1, "maximum": null, "alternatives": [], "conditions": []},
+          {"role": "outer_layer", "required": false, "minimum": 0, "maximum": null, "alternatives": [], "conditions": ["ease, length, construction"]},
+          {"role": "footwear", "required": false, "minimum": 0, "maximum": null, "alternatives": [], "conditions": []},
+          {"role": "functional_accessory", "required": false, "minimum": 0, "maximum": null, "alternatives": [], "conditions": []},
+          {"role": "decorative_accessory", "required": false, "minimum": 0, "maximum": null, "alternatives": [], "conditions": []}
+        ],
+        "permitted_substitutions": {"full_body_garment": ["conditionally matched full-body garment preserving length and ease"], "outer_layer": ["conditionally matched outer layer"]},
+        "conditional_context": ["occasion", "temperature", "formality", "construction"],
+        "practical_limitations": ["Full-body structure does not prove physical fit."],
+        "evidence_refs": [{"kind": "local", "doc_id": "rule-k11-garment-combination"}]
+      },
+      {
+        "formula_id": "traditional-multi-piece",
+        "name": "Traditional multi-piece outfit",
+        "intended_purpose": "Conditional traditional composition with multiple culturally or occasionally required components.",
+        "roles": [
+          {"role": "traditional_component", "required": true, "minimum": 1, "maximum": null, "alternatives": [], "conditions": ["verified traditional requirements"]},
+          {"role": "outer_layer", "required": false, "minimum": 0, "maximum": null, "alternatives": [], "conditions": []},
+          {"role": "footwear", "required": false, "minimum": 0, "maximum": null, "alternatives": [], "conditions": []},
+          {"role": "functional_accessory", "required": false, "minimum": 0, "maximum": null, "alternatives": [], "conditions": []},
+          {"role": "decorative_accessory", "required": false, "minimum": 0, "maximum": null, "alternatives": [], "conditions": []}
+        ],
+        "permitted_substitutions": {"traditional_component": ["conditionally matched component preserving verified tradition and requirements"]},
+        "conditional_context": ["tradition", "occasion", "dress requirements", "region or community requirements when verified"],
+        "practical_limitations": ["No cultural requirement is invented; no operational category is added.", "No arbitrary component count."],
+        "evidence_refs": [{"kind": "local", "doc_id": "rule-k11-outfit-fundamentals"}]
+      },
+      {
+        "formula_id": "layered-outfit",
+        "name": "Layered outfit",
+        "intended_purpose": "Conditional multi-layer composition.",
+        "roles": [
+          {"role": "base_garment", "required": true, "minimum": 1, "maximum": null, "alternatives": [], "conditions": []},
+          {"role": "intermediate_layer", "required": false, "minimum": 0, "maximum": null, "alternatives": [], "conditions": ["ease and construction"]},
+          {"role": "outer_layer", "required": false, "minimum": 0, "maximum": null, "alternatives": [], "conditions": ["ease and construction"]},
+          {"role": "top", "required": false, "minimum": 0, "maximum": null, "alternatives": [], "conditions": []},
+          {"role": "bottom", "required": false, "minimum": 0, "maximum": null, "alternatives": [], "conditions": []},
+          {"role": "footwear", "required": false, "minimum": 0, "maximum": null, "alternatives": [], "conditions": []},
+          {"role": "functional_accessory", "required": false, "minimum": 0, "maximum": null, "alternatives": [], "conditions": []}
+        ],
+        "permitted_substitutions": {"intermediate_layer": ["conditionally matched layer preserving order and ease"], "outer_layer": ["conditionally matched outer layer preserving order and ease"]},
+        "conditional_context": ["temperature", "ventilation", "movement", "occasion", "weather conditional"],
+        "practical_limitations": ["Layer list does not prove thermal protection or comfort."],
+        "evidence_refs": [{"kind": "local", "doc_id": "rule-k11-layering"}]
+      },
+      {
+        "formula_id": "activity-oriented-outfit",
+        "name": "Activity-oriented outfit",
+        "intended_purpose": "Conditional activity-oriented direction where evidence supports required function.",
+        "roles": [
+          {"role": "main_garment", "required": true, "minimum": 1, "maximum": null, "alternatives": [], "conditions": ["activity-appropriate construction"]},
+          {"role": "supporting_garment", "required": false, "minimum": 0, "maximum": null, "alternatives": [], "conditions": []},
+          {"role": "outer_layer", "required": false, "minimum": 0, "maximum": null, "alternatives": [], "conditions": ["conditions require it"]},
+          {"role": "footwear", "required": false, "minimum": 0, "maximum": null, "alternatives": [], "conditions": ["activity direction"]},
+          {"role": "functional_accessory", "required": false, "minimum": 0, "maximum": null, "alternatives": [], "conditions": ["required function"]}
+        ],
+        "permitted_substitutions": {"main_garment": ["conditionally matched garment preserving verified activity requirements"], "footwear": ["conditionally matched footwear preserving verified activity requirements"]},
+        "conditional_context": ["verified activity", "movement", "temperature", "maintenance", "safety or practical requirements"],
+        "practical_limitations": ["No comfort, safety, support, or performance claim.", "Full activity intelligence belongs to later K13."],
+        "evidence_refs": [{"kind": "local", "doc_id": "rule-k11-occasion-lifestyle-practical"}]
+      }
+    ]
+  },
+  "claims": [
+    {
+      "claim_id": "formula-conditional-not-owned",
+      "claim_type": "practical_guidance",
+      "statement": "Reusable formulas are general knowledge with required and optional roles, conditional substitutions, context, limitations, evidence, flexible structure, and no arbitrary fixed slot count; they do not claim actual ownership, availability, price, or physical fit.",
+      "evidence": [{"kind": "local", "doc_id": "rule-k11-outfit-fundamentals"}],
+      "support": "limited",
+      "applicability": {"scope": "Reusable formula boundary", "conditions": {"operational_check": "evaluate actual candidates separately"}},
+      "limitations": ["No user-created template CRUD, saved-look editing, persistence, or template matching is added."],
+      "uncertainty": "Formula suitability depends on verified candidates and requirements."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {"source": "K11.1 essential reusable outfit formula synthesis; see claims", "source_type": "INFERRED", "confidence": null}
+}

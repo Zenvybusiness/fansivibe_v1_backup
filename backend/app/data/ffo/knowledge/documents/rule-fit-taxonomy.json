@@ -1,0 +1,114 @@
+{
+  "doc_id": "rule-fit-taxonomy",
+  "doc_type": "rule",
+  "entity_kind": "fit",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Fit taxonomy, ease labels and physical fit",
+      "conditions": {
+        "evidence": "Use the scoped claims in this document."
+      }
+    },
+    "effect": "Use fit for the relationship between garment and body at named points, not for silhouette or size."
+  },
+  "claims": [
+    {
+      "claim_id": "fit-is-relation-and-ease",
+      "claim_type": "definition",
+      "statement": "Fit describes the relationship and ease between garment and body at named measurement points. It is not a silhouette, garment type or size label.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-slim-fit"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-regular-fit"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-relaxed-fit"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Fit identity",
+        "conditions": {
+          "distinction": "fit versus silhouette, type and size"
+        }
+      },
+      "limitations": [
+        "Fit can vary across garment areas; one global fit label may hide local differences."
+      ],
+      "uncertainty": "The actual ease is unknown unless measurements or the maker state it."
+    },
+    {
+      "claim_id": "fit-labels-are-not-interchangeable",
+      "claim_type": "physical_requirement",
+      "statement": "Fit labels such as slim, fitted, regular, relaxed, loose and oversized are not universally convertible across brands or size systems. Use measurements and stated ease when available.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-slim-fit"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-loose-fit"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-oversized-fit"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Fit vocabulary",
+        "conditions": {
+          "condition": "cross-brand or cross-system comparison"
+        }
+      },
+      "limitations": [
+        "Labels are relative and may use different reference points."
+      ],
+      "uncertainty": "No universal label-to-measurement conversion is established."
+    },
+    {
+      "claim_id": "tailored-is-not-slim",
+      "claim_type": "definition",
+      "statement": "Tailored describes shaping and structure, not tightness. It does not automatically mean slim or fitted.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-tailored-fit"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-slim-fit"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-structured-silhouette"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Fit vocabulary",
+        "conditions": {
+          "distinction": "tailored shaping versus slim fit"
+        }
+      },
+      "limitations": [
+        "Tailored garments can be close, regular or relaxed depending on cut and ease."
+      ],
+      "uncertainty": "The intended silhouette and ease remain garment-specific."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

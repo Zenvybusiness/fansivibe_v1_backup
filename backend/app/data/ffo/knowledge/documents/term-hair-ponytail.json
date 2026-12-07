@@ -1,0 +1,68 @@
+{
+  "doc_id": "term-hair-ponytail",
+  "doc_type": "term",
+  "canonical_id": "hair-ponytail",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Fansivibe K6/K7 referenced draft claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "payload": {
+    "style": "Ponytail",
+    "name": "Ponytail",
+    "profile": {
+      "family": "tied_and_arranged",
+      "construction_class": "temporary_arrangement",
+      "construction": {
+        "anchor_placement": "single_anchor",
+        "tail_arrangement": "free_hanging"
+      },
+      "variation_axes": [
+        "anchor_placement",
+        "finish",
+        "regional_length"
+      ],
+      "claim_references": [
+        {
+          "doc_id": "rule-hairstyle-arranged-ponytail-and-bun",
+          "revision": 1,
+          "claim_id": "arranged-ponytail-and-bun",
+          "role": "construction",
+          "essential": true
+        },
+        {
+          "doc_id": "rule-hairstyle-ponytail-anchor-and-regional-reach",
+          "revision": 1,
+          "claim_id": "ponytail-anchor-and-regional-reach",
+          "role": "feasibility",
+          "essential": false
+        },
+        {
+          "doc_id": "rule-hairstyle-feasibility-reversible-anchor-and-restyling-plan",
+          "revision": 1,
+          "claim_id": "reversible-anchor-and-restyling-plan",
+          "role": "maintenance",
+          "essential": false
+        },
+        {
+          "doc_id": "rule-hairstyle-transformation-partial-up-to-whole-anchor-or-bun",
+          "revision": 1,
+          "claim_id": "partial-up-to-whole-anchor-or-bun",
+          "role": "transformation",
+          "essential": false
+        },
+        {
+          "doc_id": "rule-hairstyle-updo-section-pins-and-partial-finish",
+          "revision": 1,
+          "claim_id": "updo-section-pins-and-partial-finish",
+          "role": "alternative",
+          "essential": false
+        }
+      ]
+    }
+  }
+}

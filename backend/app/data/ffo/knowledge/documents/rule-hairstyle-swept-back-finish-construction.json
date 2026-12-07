@@ -1,0 +1,49 @@
+{
+  "doc_id": "rule-hairstyle-swept-back-finish-construction",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Reuzel, The Vanguard",
+    "source_type": "INDUSTRY",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Swept styles",
+      "hairstyle": "Slick-back and softer brushed-back finish",
+      "assessment": "Compare the same dry hair directed back with the sides and top length unchanged."
+    },
+    "effect": "Backward direction describes both a slick-back and a softer brushed-back finish. The Reuzel example uses guided drying and a combed, held finish for the slick version, while a different brush can preserve some natural wave."
+  },
+  "claims": [
+    {
+      "claim_id": "swept-back-finish-construction",
+      "claim_type": "construction",
+      "statement": "Backward direction describes both a slick-back and a softer brushed-back finish. The Reuzel example uses guided drying and a combed, held finish for the slick version, while a different brush can preserve some natural wave.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.reuzel.com/blogs/news/the-vanguard",
+          "locator": "What it is; Build it, especially the straight and wave-retaining drying variants"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Slick-back and softer brushed-back finish construction examples",
+        "conditions": {
+          "family": "Swept styles",
+          "hairstyle": "Slick-back and softer brushed-back finish",
+          "assessment": "Compare the same dry hair directed back with the sides and top length unchanged."
+        }
+      },
+      "limitations": [
+        "Surface sheen, amount of lift and side transition can vary independently. A swept direction does not specify a haircut, a fade or a pompadour.",
+        "Front length, growth direction and texture can change how closely the hair follows the head. Product categories are options, not requirements."
+      ],
+      "uncertainty": "Check whether the intended finish holds under the person's usual styling routine."
+    }
+  ]
+}

@@ -1,1 +1,374 @@
-{"$id": "https://fansivibe.local/ffo/v1/hair.schema.json", "$schema": "https://json-schema.org/draft/2020-12/schema", "additionalProperties": true, "description": "FFO v1.0 hair. Part of personal style; extensible (hairstyles evolve rapidly). code reuses looks.code where catalogued.", "properties": {"accessories": {"items": {"type": "string"}, "type": "array"}, "code": {"description": "Stable catalog code where it exists (looks.code, PR-3).", "type": "string"}, "color": {"type": "string"}, "length": {"type": "string"}, "occasion": {"type": "string"}, "parting": {"type": "string"}, "provenance": {"$ref": "#/$defs/provenance"}, "style": {"description": "E.g. bob, wolf cut, fade, braids, bun, waves.", "type": "string"}, "styling": {"type": "string"}, "texture": {"type": "string"}, "volume": {"type": "string"}}, "required": ["style"], "title": "FFO Hair", "type": "object", "$defs": {"provenance": {"additionalProperties": true, "properties": {"confidence": {"maximum": 1, "minimum": 0, "type": "number"}, "created_at": {"format": "date-time", "type": "string"}, "source": {"type": "string"}, "source_type": {"enum": ["AUTHORITATIVE", "PROFESSIONAL", "INDUSTRY", "COMMUNITY", "INFERRED", "MODEL_GENERATED"], "type": "string"}, "updated_at": {"format": "date-time", "type": "string"}, "verified_at": {"format": "date-time", "type": ["string", "null"]}}, "type": "object"}}, "x-ffo-version": "1.0"}
+{
+  "$id": "https://fansivibe.local/ffo/v1/hair.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "FFO v1.0 hair. Part of personal style; extensible (hairstyles evolve rapidly). code reuses looks.code where catalogued.",
+  "properties": {
+    "accessories": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "code": {
+      "description": "Stable catalog code where it exists (looks.code, PR-3).",
+      "type": "string"
+    },
+    "color": {
+      "type": "string"
+    },
+    "length": {
+      "type": "string"
+    },
+    "occasion": {
+      "type": "string"
+    },
+    "parting": {
+      "type": "string"
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance"
+    },
+    "style": {
+      "description": "E.g. bob, wolf cut, fade, braids, bun, waves.",
+      "type": "string"
+    },
+    "styling": {
+      "type": "string"
+    },
+    "texture": {
+      "type": "string"
+    },
+    "volume": {
+      "type": "string"
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "family",
+        "construction_class",
+        "construction",
+        "variation_axes",
+        "claim_references"
+      ],
+      "properties": {
+        "family": {
+          "enum": [
+            "short",
+            "crop",
+            "lifted",
+            "parted",
+            "swept",
+            "natural_texture",
+            "pixie",
+            "bob_and_lob",
+            "medium_and_long_layered",
+            "braids",
+            "twists_and_locs",
+            "tied_and_arranged"
+          ]
+        },
+        "construction_class": {
+          "enum": [
+            "cut",
+            "cut_and_finish",
+            "temporary_installation",
+            "temporary_arrangement"
+          ]
+        },
+        "construction": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "regions": {
+              "type": "object",
+              "additionalProperties": false,
+              "minProperties": 1,
+              "properties": {
+                "front": {
+                  "$ref": "#/$defs/profile_region"
+                },
+                "fringe": {
+                  "$ref": "#/$defs/profile_region"
+                },
+                "top": {
+                  "$ref": "#/$defs/profile_region"
+                },
+                "crown": {
+                  "$ref": "#/$defs/profile_region"
+                },
+                "temples": {
+                  "$ref": "#/$defs/profile_region"
+                },
+                "sides": {
+                  "$ref": "#/$defs/profile_region"
+                },
+                "back": {
+                  "$ref": "#/$defs/profile_region"
+                },
+                "nape": {
+                  "$ref": "#/$defs/profile_region"
+                },
+                "sideburn_transition": {
+                  "$ref": "#/$defs/profile_region"
+                },
+                "perimeter": {
+                  "$ref": "#/$defs/profile_region"
+                },
+                "internal_layers": {
+                  "$ref": "#/$defs/profile_region"
+                }
+              }
+            },
+            "part_placement": {
+              "enum": [
+                "center",
+                "side",
+                null
+              ]
+            },
+            "direction": {
+              "enum": [
+                "forward",
+                "backward",
+                "upward",
+                "diagonal",
+                "along_row",
+                null
+              ]
+            },
+            "volume_placement": {
+              "enum": [
+                "front",
+                "nape",
+                null
+              ]
+            },
+            "finish": {
+              "enum": [
+                "separated",
+                "defined",
+                "sleek",
+                "loose",
+                null
+              ]
+            },
+            "technique": {
+              "enum": ["two_strand_twist", "scalp_attached_braid", null]
+            },
+            "section_geometry": {
+              "enum": [
+                "scalp_following_rows",
+                "individual_sections",
+                null
+              ]
+            },
+            "anchor_placement": {
+              "enum": [
+                "along_row",
+                "single_anchor",
+                null
+              ]
+            },
+            "tail_arrangement": {
+              "enum": [
+                "free_hanging",
+                null
+              ]
+            }
+          }
+        },
+        "variation_axes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "regional_length",
+              "fringe_direction",
+              "volume",
+              "texture_arrangement",
+              "transition",
+              "part_placement",
+              "finish",
+              "section_geometry",
+              "anchor_placement",
+              "extension_use",
+              "perimeter",
+              "internal_layers",
+              "tail_arrangement"
+            ]
+          }
+        },
+        "claim_references": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/profile_claim_reference"
+          },
+          "contains": {
+            "properties": {
+              "role": {
+                "const": "construction"
+              },
+              "essential": {
+                "const": true
+              }
+            },
+            "required": [
+              "role",
+              "essential"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "style"
+  ],
+  "title": "FFO Hair",
+  "type": "object",
+  "$defs": {
+    "provenance": {
+      "additionalProperties": true,
+      "properties": {
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "created_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "source_type": {
+          "enum": [
+            "AUTHORITATIVE",
+            "PROFESSIONAL",
+            "INDUSTRY",
+            "COMMUNITY",
+            "INFERRED",
+            "MODEL_GENERATED"
+          ],
+          "type": "string"
+        },
+        "updated_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "verified_at": {
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "profile_region": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "direction": {
+          "enum": [
+            "forward",
+            "backward",
+            "upward",
+            "diagonal",
+            "along_row",
+            null
+          ]
+        },
+        "length": {
+          "enum": [
+            "compact",
+            "retained",
+            null
+          ]
+        },
+        "volume": {
+          "enum": [
+            "lifted",
+            "weight_line",
+            null
+          ]
+        },
+        "connection": {
+          "enum": [
+            "blended",
+            "disconnected",
+            "connected_to_nape",
+            null
+          ]
+        },
+        "transition": {
+          "enum": [
+            "tapered",
+            "faded",
+            null
+          ]
+        },
+        "arrangement": {
+          "enum": [
+            "separated",
+            "defined_fringe",
+            "graduated",
+            "free_hanging",
+            null
+          ]
+        }
+      }
+    },
+    "profile_claim_reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "doc_id",
+        "revision",
+        "claim_id",
+        "role",
+        "essential"
+      ],
+      "properties": {
+        "doc_id": {
+          "type": "string",
+          "pattern": "^[^\\s]+$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "claim_id": {
+          "type": "string",
+          "pattern": "^[^\\s]+$"
+        },
+        "role": {
+          "enum": [
+            "construction",
+            "feasibility",
+            "visual_effect",
+            "styling",
+            "maintenance",
+            "practicality",
+            "transformation",
+            "alternative",
+            "limitation"
+          ]
+        },
+        "essential": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "x-ffo-version": "1.0"
+}

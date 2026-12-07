@@ -1,0 +1,274 @@
+{
+  "doc_id": "rule-grooming-maintenance-practicality",
+  "doc_type": "rule",
+  "entity_kind": "grooming",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K8A.3 maintenance-practicality synthesis; see claim evidence",
+    "source_type": "INDUSTRY",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "scope": "Time, cost, workplace, skin-comfort and professional-service constraints around facial-hair maintenance",
+      "families": [
+        "clean_shaven",
+        "stubble",
+        "goatee",
+        "full_beard",
+        "moustache",
+        "sideburns",
+        "mutton_chops",
+        "soul_patch"
+      ],
+      "assessment": "Read the customer's daily styling minutes, weekly maintenance minutes, budget, appearance boundaries and practical restrictions. Treat explicit zero values as known constraints and do not infer missing values."
+    },
+    "effect": "Compare maintenance options using the customer's actual time, budget, skill, skin comfort and context. Offer professional help or a lower-intervention option when home maintenance is not practical."
+  },
+  "claims": [
+    {
+      "claim_id": "maintenance-frequency-is-customer-specific",
+      "claim_type": "practical_guidance",
+      "statement": "Maintenance frequency depends on growth rate, current length, desired outline and how much unevenness the customer accepts. The reviewed sources give different example intervals, so no single washing, line-up or trim schedule is universal.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://bookofbarbering.com/how-trim-a-beard",
+          "locator": "Step 4: Start Trimming; maintenance guidance"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.gq.com/story/how-to-trim-your-beard",
+          "locator": "How to Maintain Your Beard Shape"
+        },
+        {
+          "kind": "external",
+          "reference": "https://slman.com/grooming/everything-you-need-know-about-beards",
+          "locator": "How straightforward is beard maintenance?"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "planning how often maintenance is needed",
+        "conditions": {
+          "basis": "Use the customer's growth, length, outline and time rather than a source's example interval."
+        }
+      },
+      "limitations": [
+        "The sources are experience-based rather than measured schedules.",
+        "Growth rate and tolerance for unevenness are not established by the grooming sources."
+      ]
+    },
+    {
+      "claim_id": "daily-and-weekly-time-are-separate",
+      "claim_type": "practical_guidance",
+      "statement": "Daily styling time and weekly maintenance time describe different work. A zero in one field does not imply zero in the other, and neither should be filled in from a source average.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.artofmanliness.com/style/grooming/beard-grooming-products-routine/",
+          "locator": "Determining Your Best Beard Care Routine"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.gq.com/story/how-to-trim-your-beard",
+          "locator": "opening paragraphs; How to Maintain Your Beard Shape"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-maintenance-routine"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "estimating daily versus periodic maintenance",
+        "conditions": {
+          "fields": "Keep daily styling and weekly maintenance as separate quantities."
+        }
+      },
+      "limitations": [
+        "The sources do not provide a conversion between daily and weekly time.",
+        "A customer may perform maintenance outside the reported routine, so zero remains a reported constraint rather than proof of no grooming."
+      ]
+    },
+    {
+      "claim_id": "professional-service-is-a-tradeoff",
+      "claim_type": "practical_guidance",
+      "statement": "A professional barber can establish an outline, handle difficult lines and demonstrate maintenance, but service involves cost, travel and less direct control than home trimming. Professional help is an option, not a requirement.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.gq.com/story/how-to-trim-your-beard",
+          "locator": "opening paragraphs; Step 3: Define Your Beard's Edges"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.beards.org/grooming.php",
+          "locator": "Trimming; professional guidance"
+        },
+        {
+          "kind": "external",
+          "reference": "https://slman.com/grooming/everything-you-need-know-about-beards",
+          "locator": "How straightforward is beard maintenance?"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "choosing professional versus home maintenance",
+        "conditions": {
+          "tradeoff": "Compare the customer's time, budget, skill and desired outline rather than treating professional service as mandatory."
+        }
+      },
+      "limitations": [
+        "The sources do not establish uniform service quality or availability.",
+        "A customer with a major or irreversible shape change may still choose professional help."
+      ]
+    },
+    {
+      "claim_id": "service-price-requires-local-quote",
+      "claim_type": "market_observation",
+      "statement": "A source example add-on price is not a local price. Service cost, currency, taxes and availability vary by market, so a current local quote or the customer's own budget is required before treating a service as affordable.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://academy.cadmen.ca/post/barber-beard-line-up",
+          "locator": "service pricing discussion"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.gq.com/story/how-to-trim-your-beard",
+          "locator": "opening paragraphs"
+        }
+      ],
+      "support": "unknown",
+      "applicability": {
+        "scope": "estimating professional-service cost",
+        "conditions": {
+          "price": "Use a current local quote or the customer's stated budget; do not reuse a source example as a local price."
+        }
+      },
+      "limitations": [
+        "The reviewed sources do not establish prices, currencies, taxes or availability in the customer's market.",
+        "The knowledge base does not define an affordability threshold."
+      ]
+    },
+    {
+      "claim_id": "workplace-acceptance-is-context-specific",
+      "claim_type": "practical_guidance",
+      "statement": "Workplace and food-service grooming expectations vary. A neat outline may be acceptable in one context and a beard may be restricted in another, so the customer must verify the applicable policy rather than relying on a general style rule.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://slman.com/grooming/everything-you-need-know-about-beards",
+          "locator": "workplace and professional-context guidance"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "workplace or professional appearance constraints",
+        "conditions": {
+          "context": "Use the customer's stated workplace policy or context; do not assume universal acceptance or restriction."
+        }
+      },
+      "limitations": [
+        "Only one reviewed source directly addresses workplace context.",
+        "The knowledge base does not establish legal, safety or employer-specific requirements."
+      ]
+    },
+    {
+      "claim_id": "sensitive-skin-gentle-and-test",
+      "claim_type": "practical_guidance",
+      "statement": "For sensitive skin, prefer gentle, fragrance-free products, avoid known irritants and patch-test a new product before using it broadly. Stop using a product that causes persistent irritation and seek qualified help when needed.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/everyday-care/skin-care-secrets/face/healthy-beard",
+          "locator": "Dr. Rossi's three-step skin care plan"
+        },
+        {
+          "kind": "external",
+          "reference": "https://slman.com/grooming/everything-you-need-know-about-beards",
+          "locator": "sensitive-skin and product guidance"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "product selection and skin comfort during grooming",
+        "conditions": {
+          "skin": "Use gentle products and test a small area first when sensitivity is reported."
+        }
+      },
+      "limitations": [
+        "This is grooming guidance, not medical diagnosis or treatment.",
+        "Persistent irritation, rash, infection or a suspected skin condition requires qualified medical or dermatological assessment."
+      ]
+    },
+    {
+      "claim_id": "zero-budget-is-known-zero",
+      "claim_type": "practical_guidance",
+      "statement": "An explicit zero budget is a known constraint, not missing data. It excludes new product or tool purchases and paid services unless the customer already has access to them; do not assume a free option exists.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.gq.com/story/how-to-trim-your-beard",
+          "locator": "opening paragraphs"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.artofmanliness.com/style/grooming/beard-grooming-products-routine/",
+          "locator": "A Quick Rundown on Products"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-maintenance-routine"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "budget-constrained maintenance choices",
+        "conditions": {
+          "budget": "Treat zero as known zero and use only existing tools, products or unpaid options."
+        }
+      },
+      "limitations": [
+        "The customer may have access to shared or gift tools that are not recorded.",
+        "The knowledge base does not establish that any particular style is free."
+      ]
+    },
+    {
+      "claim_id": "stop-before-over-trimming",
+      "claim_type": "practical_guidance",
+      "statement": "When the outline is already close, stop rather than repeatedly correcting small differences. Over-trimming removes coverage and can make the result look worse; allow regrowth or seek professional correction if needed.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://bookofbarbering.com/how-trim-a-beard",
+          "locator": "Step 4: Start Trimming; Step 5: Define the Neckline"
+        },
+        {
+          "kind": "external",
+          "reference": "https://academy.cadmen.ca/post/how-to-do-beard-lineup",
+          "locator": "step-by-step lineup guidance"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.gq.com/story/how-to-trim-your-beard",
+          "locator": "Step 2: Trim Your Beard"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "finishing a home trim or line-up",
+        "conditions": {
+          "result": "Stop when the outline is close; do not chase perfect symmetry with repeated cutting."
+        }
+      },
+      "limitations": [
+        "The sources do not define a universal tolerance for asymmetry.",
+        "A significantly uneven result may require professional correction rather than more home cutting."
+      ]
+    }
+  ]
+}

@@ -5,9 +5,10 @@ no migrations. Reuses existing canonical codes (migration 0005, DEC-014)
 instead of duplicating them. Stdlib only.
 
 Layout:
-  schemas/*.schema.json — 26 FFO Phase 1 schemas + the Phase 2A
+  schemas/*.schema.json — 27 FFO Phase 1 schemas + the Phase 2A
   knowledge-document envelope (all registered in SCHEMA_NAMES, so the
-  /ffo index always equals the files on disk — no special cases)
+  /ffo index always equals the files on disk — no special cases). The
+  K10.1 garment_construction schema is additive.
   knowledge/{taxonomy,relationships,aliases,rules,sources,evaluation}/
 """
 
@@ -25,6 +26,7 @@ KNOWLEDGE_DIR = Path(__file__).resolve().parent / "knowledge"
 # discovery (SCHEMA_DIR.glob) only when a consumer needs it.
 SCHEMA_NAMES = [
     "garment",
+    "garment_construction",
     "footwear",
     "accessory",
     "jewelry",
@@ -61,5 +63,5 @@ def load_schema(name: str) -> dict:
 
 
 def list_schemas() -> list[str]:
-    """Return the 26 canonical FFO schema names."""
+    """Return the canonical FFO schema names."""
     return list(SCHEMA_NAMES)

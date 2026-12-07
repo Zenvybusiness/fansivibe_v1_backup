@@ -1,0 +1,15 @@
+{
+  "doc_id": "rel-garment-trousers-is-a-bottom",
+  "doc_type": "relationship",
+  "rel_type": "IS_A",
+  "subject": "trousers",
+  "object": "bottom",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "doc_id": "term-skirt",
+  "doc_type": "term",
+  "entity_kind": "garment",
+  "canonical_id": "skirt",
+  "language": "en",
+  "payload": {
+    "category": "bottoms",
+    "subcategory": "skirt",
+    "taxonomy_level": "type",
+    "definition": "A lower-body garment that hangs from the waist or hips and does not cover each leg separately."
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

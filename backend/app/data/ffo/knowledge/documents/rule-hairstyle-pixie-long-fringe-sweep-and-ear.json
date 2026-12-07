@@ -1,0 +1,56 @@
+{
+  "doc_id": "rule-hairstyle-pixie-long-fringe-sweep-and-ear",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Sam Villa, Textured Pixie; Wella, Swept-Back Pixie Hair",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Pixie and short layered styles",
+      "hairstyle": "Retained long fringe with a swept pixie finish",
+      "region": "Front, temples, ears and upper sides",
+      "assessment": "Check whether the dry front sweeps in the intended direction and whether the other side reaches behind the ear comfortably."
+    },
+    "effect": "A retained front section can give a short pixie a longer side sweep. Wella’s finish directs the front off the face, places a side division and smooths the opposite side behind the ear where length permits."
+  },
+  "claims": [
+    {
+      "claim_id": "pixie-long-fringe-sweep-and-ear",
+      "claim_type": "practical_guidance",
+      "statement": "A retained front section can give a short pixie a longer side sweep. Wella’s finish directs the front off the face, places a side division and smooths the opposite side behind the ear where length permits.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/pages/textured-pixie",
+          "locator": "Sectioning and Cutting, retained face frame"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.wella.com/international/wella-tutorials/how-to-style-pixie-hair",
+          "locator": "Steps 1–4, drying direction, side part and smoothing behind the ear"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Retained long fringe with a swept pixie finish, regional construction and dry assessment",
+        "conditions": {
+          "family": "Pixie and short layered styles",
+          "hairstyle": "Retained long fringe with a swept pixie finish",
+          "region": "Front, temples, ears and upper sides",
+          "assessment": "Check whether the dry front sweeps in the intended direction and whether the other side reaches behind the ear comfortably."
+        }
+      },
+      "limitations": [
+        "Test a lower-effort finger-set sweep with the natural split before adding heat or hold. A front cowlick or uneven density can change the opening.",
+        "Sweeping hair past an ear is a reversible arrangement. Cutting an undercut or removing fringe length changes available styling options."
+      ],
+      "uncertainty": "If the dry fringe cannot reach or remain directed, the proposed finish is unassessed."
+    }
+  ]
+}

@@ -18,15 +18,20 @@ from dataclasses import dataclass, field
 from typing import Any, Optional
 from uuid import UUID
 
-from app.data.ffo.corpus import build_index, load_documents
+from app.data.ffo.corpus import (
+    build_index,
+    concept_relationship,
+    customer_canonical_index,
+    load_documents,
+    resolve_concept,
+)
 from app.domain.ports.repositories import CatalogProductRecord
 
 # Rule version for tracking mapping provenance
 FFO_BRIDGE_RULE_VERSION = "ffo_bridge_v1"
 
-# Load and index the verified FFO corpus once at import
-_CORPUS_DOCS = load_documents()
-_CORPUS_INDEX = build_index(_CORPUS_DOCS)
+# Validate the complete corpus before deriving the customer lookup scope.
+_CORPUS_INDEX = customer_canonical_index(build_index(load_documents()))
 
 # Verified terms: canonical_id -> entity_kind
 VERIFIED_FFO_TERMS: dict[str, str] = {
@@ -37,6 +42,17 @@ VERIFIED_FFO_TERMS: dict[str, str] = {
 
 # Verified aliases: alias -> canonical_id
 VERIFIED_FFO_ALIASES: dict[str, str] = dict(_CORPUS_INDEX["aliases"])
+_ITEM_KINDS = {"garment", "footwear", "accessory", "bag", "jewelry"}
+_ATTRIBUTE_KINDS = {
+    "material": {"material", "textile"},
+    "fit": {"fit"},
+    "silhouette": {"silhouette"},
+    "color": {"color"},
+    "style_tags": {"aesthetic", "culture"},
+    "subcategory": _ITEM_KINDS,
+    "title": _ITEM_KINDS,
+    "pattern": {"pattern"},
+}
 
 
 @dataclass(frozen=True)
@@ -50,6 +66,7 @@ class FfoConceptMapping:
     confidence: float
     rule_version: str = FFO_BRIDGE_RULE_VERSION
     provenance: str = "rule:deterministic_mapping"
+    mapping_kind: str = "approximate"
 
 
 @dataclass(frozen=True)
@@ -63,7 +80,16 @@ class ProductFfoBridgeResult:
 
     @property
     def canonical_ids(self) -> set[str]:
+        """Legacy discovery projection, which includes approximate matches."""
         return {c.canonical_id for c in self.concepts}
+
+    @property
+    def exact_canonical_ids(self) -> set[str]:
+        """IDs supported by exact identity or equivalent terminology only."""
+        return {
+            c.canonical_id for c in self.concepts
+            if c.mapping_kind in ("exact", "equivalent")
+        }
 
     def concepts_for_kind(self, entity_kind: str) -> tuple[FfoConceptMapping, ...]:
         return tuple(c for c in self.concepts if c.entity_kind == entity_kind)
@@ -91,8 +117,20 @@ def _verified_concept(
     if canonical_id in VERIFIED_FFO_ALIASES:
         canonical_id = VERIFIED_FFO_ALIASES[canonical_id]
     entity_kind = VERIFIED_FFO_TERMS.get(canonical_id)
-    if not entity_kind:
+    if entity_kind is None or entity_kind not in _ATTRIBUTE_KINDS[attribute_field]:
         return None
+    mapping_kind = "approximate"
+    if attribute_field != "title":
+        resolution = resolve_concept(_CORPUS_INDEX, raw_value, entity_kind=entity_kind)
+        if resolution.kind == "ambiguous":
+            mapping_kind = "ambiguous"
+        elif resolution.canonical_ids == (canonical_id,):
+            mapping_kind = resolution.kind
+        elif resolution.kind in ("exact", "equivalent"):
+            mapping_kind = (
+                concept_relationship(_CORPUS_INDEX, resolution.canonical_ids[0], canonical_id)
+                or "approximate"
+            )
     return FfoConceptMapping(
         attribute_field=attribute_field,
         raw_value=raw_value,
@@ -101,6 +139,7 @@ def _verified_concept(
         confidence=confidence,
         rule_version=FFO_BRIDGE_RULE_VERSION,
         provenance=provenance,
+        mapping_kind=mapping_kind,
     )
 
 
@@ -146,7 +185,6 @@ _FIT_MAP: dict[str, tuple[str, str, float]] = {
     "easy": ("relaxed-fit", "rule:fit_normalization", 0.85),
     "slim": ("slim-fit", "rule:fit_normalization", 1.0),
     "slim fit": ("slim-fit", "rule:fit_normalization", 1.0),
-    "tailored": ("slim-fit", "rule:fit_normalization", 0.9),
     "fitted": ("slim-fit", "rule:fit_normalization", 0.9),
     "slim straight": ("slim-fit", "rule:fit_normalization", 0.9),
 }

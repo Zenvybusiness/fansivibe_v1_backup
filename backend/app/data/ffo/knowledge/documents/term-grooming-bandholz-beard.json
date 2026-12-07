@@ -1,0 +1,70 @@
+{
+  "doc_id": "term-grooming-bandholz-beard",
+  "doc_type": "term",
+  "entity_kind": "grooming",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K8A.1 curated draft grooming construction records; see individual claim evidence",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "canonical_id": "grooming-bandholz-beard",
+  "payload": {
+    "style": "Bandholz beard",
+    "name": "Bandholz beard",
+    "catalog_batch": "grooming-k8a1",
+    "catalog_classification": "named_variation",
+    "profile": {
+      "family": "full_beard",
+      "construction_class": "grown",
+      "construction": {
+        "regions": {
+          "overall": {
+            "coverage": "full",
+            "length": "long"
+          },
+          "cheeks": {
+            "coverage": "full",
+            "length": "long",
+            "edge": "natural"
+          },
+          "jawline": {
+            "coverage": "full",
+            "length": "long"
+          },
+          "chin": {
+            "coverage": "full",
+            "length": "long"
+          },
+          "moustache": {
+            "coverage": "full",
+            "length": "long",
+            "connection": "connected"
+          }
+        },
+        "outline": "natural",
+        "edge": "natural"
+      },
+      "variation_axes": [
+        "length",
+        "edge",
+        "outline"
+      ],
+      "claim_references": [
+        {
+          "doc_id": "rule-grooming-beard-construction",
+          "revision": 1,
+          "claim_id": "bandholz-beard-construction",
+          "role": "construction",
+          "essential": true
+        }
+      ]
+    },
+    "variant_of": {
+      "canonical_id": "grooming-full-beard",
+      "revision": 1
+    }
+  }
+}

@@ -59,6 +59,84 @@ def test_content_extraction_rule():
     assert content["payload"]["when"] == {"bottom": "wide", "top": "fitted"}
 
 
+def _claim(**overrides):
+    return {
+        "claim_id": "volume-effect",
+        "claim_type": "styling_tendency",
+        "statement": "Fitted and wide components can balance visual volume.",
+        **overrides,
+    }
+
+
+def test_claim_metadata_is_optional_and_preserves_unknowns():
+    rule = _by_id("rule-fitted-wide-balanced")
+    assert "claims" not in corpus.evidence_content(rule)
+    rule["claims"] = [
+        _claim(support="unknown", evidence=None, uncertainty=None),
+        _claim(claim_id="no-references", evidence=[]),
+        _claim(claim_id="unrecorded-references"),
+        _claim(
+            claim_id="applicability-example",
+            applicability={"conditions": {"example": False, "minimum": 0, "exceptions": []}},
+            limitations=[],
+        ),
+    ]
+    content = corpus.evidence_content(rule)
+    assert content["claims"] == rule["claims"]
+    assert "evidence" not in content["claims"][2]
+    assert rule["status"] == "published" and rule["version"] == 1
+    content["claims"][3]["applicability"]["conditions"]["example"] = True
+    assert rule["claims"][3]["applicability"]["conditions"]["example"] is False
+
+
+def test_claim_references_resolve_by_kind():
+    rule = _by_id("rule-fitted-wide-balanced")
+    relation = _by_id("rel-wide-leg-pairs-fitted-top")
+    references = [
+        {"kind": "local", "doc_id": relation["doc_id"]},
+        {"kind": "external", "reference": "Test-only bibliographic reference", "locator": "section 2"},
+    ]
+    rule["claims"] = [_claim(support="limited", evidence=references)]
+    index = corpus.build_index([rule, relation])
+    assert corpus.evidence_content(index["by_id"][rule["doc_id"]])["claims"][0]["evidence"] == references
+    with pytest.raises(corpus.CorpusError, match="unknown local document"):
+        corpus.build_index([rule])
+
+
+@pytest.mark.parametrize(
+    ("overrides", "diagnostic"),
+    [
+        ({"claim_type": "unsupported-kind"}, "claim_type"),
+        ({"support": "supported"}, "evidence"),
+        ({"support": "supported", "evidence": None}, "evidence"),
+        ({"support": "supported", "evidence": []}, "evidence"),
+        ({"evidence": ["term-denim"]}, "evidence.0"),
+        ({"evidence": [{"kind": "local", "doc_id": "BAD ID"}]}, "evidence.0"),
+        ({"evidence": [{"kind": "external", "reference": " "}]}, "evidence.0"),
+        ({"evidence": [{"kind": "internal", "doc_id": "term-denim"}]}, "evidence.0"),
+        ({"evidence": [{"kind": "local", "doc_id": "rule-fitted-wide-balanced"}]}, "self-reference"),
+        ({"applicability": {"conditions": []}}, "applicability.conditions"),
+        ({"limitations": [False]}, "limitations.0"),
+        ({"review": {"reviewer": "test-reviewer", "reviewed_at": "yesterday", "document_version": 1}},
+         "reviewed_at"),
+        ({"review": {"reviewer": "test-reviewer", "reviewed_at": "2026-01-01T00:00:00Z",
+                     "document_version": 2}}, "revision is in the future"),
+    ],
+)
+def test_invalid_claim_metadata_is_rejected(overrides, diagnostic):
+    rule = _by_id("rule-fitted-wide-balanced")
+    rule["claims"] = [_claim(**overrides)]
+    with pytest.raises(corpus.CorpusError, match=diagnostic):
+        corpus.build_index([rule])
+
+
+def test_claim_id_is_unique_within_its_document():
+    rule = _by_id("rule-fitted-wide-balanced")
+    rule["claims"] = [_claim(), _claim(statement="Another test claim.")]
+    with pytest.raises(corpus.CorpusError, match="duplicate claim_id"):
+        corpus.build_index([rule])
+
+
 def test_content_provenance_alignment():
     docs = {d["doc_id"]: d for d in corpus.load_documents()}
     for doc_id in (

@@ -11,6 +11,12 @@ import 'package:fansivibe/features/home/data/today_look_repository.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
 import 'package:fansivibe/features/wardrobe/presentation/ensemble_wear_confirmation_sheet.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
+import 'package:fansivibe/shared/color_guidance/color_guidance_models.dart';
+import 'package:fansivibe/shared/color_guidance/color_guidance_panel.dart';
+import 'package:fansivibe/shared/color_guidance/color_guidance_service.dart';
+import 'package:fansivibe/shared/garment_guidance/garment_guidance_models.dart';
+import 'package:fansivibe/shared/garment_guidance/garment_guidance_panel.dart';
+import 'package:fansivibe/shared/garment_guidance/garment_guidance_service.dart';
 import 'package:fansivibe/shared/components/fansi_button.dart';
 import 'package:fansivibe/shared/utils/guest_mode.dart';
 import 'package:fansivibe/shared/components/curated_outfit_card.dart';
@@ -48,12 +54,22 @@ class DailyOutfitScreen extends StatefulWidget {
   final FeedbackRepository? feedbackRepository;
   final String? initialOccasion;
 
+  /// Optional color-guidance service factory. The app supplies none, so the
+  /// K9.3 synthetic contract stays hidden until it is customer-eligible;
+  /// isolated fixtures inject a fake.
+  final ColorGuidanceService Function()? colorGuidanceServiceFactory;
+
+  /// Optional garment-guidance service factory. Production supplies none.
+  final GarmentGuidanceService Function()? garmentGuidanceServiceFactory;
+
   const DailyOutfitScreen({
     super.key,
     this.todayLookRepository,
     this.wardrobeRepository,
     this.feedbackRepository,
     this.initialOccasion,
+    this.colorGuidanceServiceFactory,
+    this.garmentGuidanceServiceFactory,
   });
 
   @override
@@ -105,12 +121,17 @@ class _DailyOutfitScreenState extends State<DailyOutfitScreen>
   /// screen renders the sign-in prompt instead of 401-backed states.
   bool _guestBlocked = false;
 
+  ColorGuidanceService? _colorGuidanceService;
+  GarmentGuidanceService? _garmentGuidanceService;
+
   @override
   void initState() {
     super.initState();
     _repository = widget.todayLookRepository ?? TodayLookRepositoryImpl();
     if (AuthSession.isAuthenticated) _occasionOverride = widget.initialOccasion;
     _wardrobeRepository = widget.wardrobeRepository ?? WardrobeRepositoryImpl();
+    _colorGuidanceService = widget.colorGuidanceServiceFactory?.call();
+    _garmentGuidanceService = widget.garmentGuidanceServiceFactory?.call();
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 2400),
@@ -187,6 +208,8 @@ class _DailyOutfitScreenState extends State<DailyOutfitScreen>
       _onWeatherLocationChanged,
     );
     _controller.dispose();
+    _colorGuidanceService?.dispose();
+    _garmentGuidanceService?.dispose();
     super.dispose();
   }
 
@@ -593,6 +616,53 @@ class _DailyOutfitScreenState extends State<DailyOutfitScreen>
                               reduceMotion,
                               _buildOutfitBreakdown(context, look),
                             ),
+                            if (_colorGuidanceService != null &&
+                                look.components.any(
+                                  (component) => component.color.isNotEmpty,
+                                )) ...[
+                              SizedBox(height: FansivibeSpacing.xxl),
+                              ColorGuidancePanel(
+                                service: _colorGuidanceService!,
+                                request: ColorGuidanceRequest(
+                                  items: [
+                                    for (final component in look.components)
+                                      if (component.color.isNotEmpty)
+                                        ColorGuidanceItem(
+                                          color: component.color,
+                                          itemId: component.id,
+                                          name: component.name,
+                                          category: component.category,
+                                          material: component.material,
+                                          owned: true,
+                                        ),
+                                  ],
+                                  occasion: look.occasion,
+                                  wantsAlternatives: true,
+                                ),
+                              ),
+                            ],
+                            if (_garmentGuidanceService != null &&
+                                look.components.isNotEmpty) ...[
+                              SizedBox(height: FansivibeSpacing.xxl),
+                              GarmentGuidancePanel(
+                                service: _garmentGuidanceService!,
+                                request: GarmentGuidanceRequest(
+                                  items: [
+                                    for (final component in look.components)
+                                      GarmentGuidanceItem(
+                                        itemId: component.id,
+                                        name: component.name,
+                                        category: component.category,
+                                        material: component.material,
+                                        color: component.color,
+                                        owned: true,
+                                      ),
+                                  ],
+                                  occasion: look.occasion,
+                                  wantsAlternatives: true,
+                                ),
+                              ),
+                            ],
                             if (look.reasons.isNotEmpty) ...[
                               SizedBox(height: FansivibeSpacing.xxl),
                               _animatedSection(

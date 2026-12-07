@@ -1,0 +1,23 @@
+{
+  "doc_id": "term-check",
+  "doc_type": "term",
+  "entity_kind": "pattern",
+  "canonical_id": "check",
+  "language": "en",
+  "payload": {
+    "name": "check",
+    "contrast": "variable",
+    "scale": "variable",
+    "direction": "crosswise and lengthwise",
+    "repeat": "regular grid",
+    "visual_weight": "depends on scale, contrast and alignment",
+    "note": "A family of grid patterns; plaid and houndstooth are distinct examples."
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

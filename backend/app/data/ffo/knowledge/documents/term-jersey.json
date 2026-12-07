@@ -1,0 +1,22 @@
+{
+  "doc_id": "term-jersey",
+  "doc_type": "term",
+  "entity_kind": "textile",
+  "canonical_id": "jersey",
+  "language": "en",
+  "payload": {
+    "name": "jersey",
+    "drape": "soft to fluid",
+    "stretch": "knit structure may provide stretch; elastane content may add more",
+    "texture": "smooth or brushed depending on yarn",
+    "typical_use": "t-shirts, dresses, light layering",
+    "note": "A knit fabric, not a fiber or a garment type."
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

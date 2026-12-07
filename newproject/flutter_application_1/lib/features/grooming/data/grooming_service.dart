@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 
 import 'package:fansivibe/features/grooming/data/grooming_client.dart';
+import 'package:fansivibe/features/grooming/data/grooming_guidance_models.dart';
 import 'package:fansivibe/features/grooming/data/grooming_models.dart';
 import 'package:fansivibe/features/learning/learning_repository.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
@@ -62,6 +63,94 @@ class GroomingService extends ChangeNotifier {
 
   /// Wire the learning repository so the analysis uses the user's stored face
   /// profile instead of falling back to the offline mock result.
+  GroomingGuidanceRequest? _guidanceRequest;
+  GroomingGuidanceResult? _guidance;
+  GroomingGuidanceResult? get guidance => _guidance;
+  GuidanceFailure? _guidanceFailure;
+  GuidanceFailure? get guidanceFailure => _guidanceFailure;
+  String? _continuation;
+  bool get canRefineGuidance => _continuation != null;
+  bool _guidanceBusy = false;
+  bool get guidanceBusy => _guidanceBusy;
+  int _guidanceGeneration = 0;
+  ({GuidanceQuestion question, Object value})? _lastGuidanceAnswer;
+  ({GuidanceQuestion question, Object value})? get lastGuidanceAnswer =>
+      _lastGuidanceAnswer;
+
+  Future<void> evaluateGuidance(GroomingGuidanceRequest request) async {
+    if (_disposed || _guidanceBusy) return;
+    if (_guidanceRequest == null) {
+      AuthSession.authVersion.addListener(_clearGuidanceOnAuthChange);
+    }
+    _guidanceRequest = request;
+    await restartGuidance();
+  }
+
+  Future<void> restartGuidance() async {
+    final request = _guidanceRequest;
+    if (_disposed || _guidanceBusy || request == null) return;
+    _continuation = null;
+    _lastGuidanceAnswer = null;
+    await _postGuidance(request.toJson());
+  }
+
+  Future<void> answerGuidance(GuidanceQuestion question, Object value) async {
+    final receipt = _continuation;
+    if (_disposed || _guidanceBusy || receipt == null) return;
+    final offered =
+        _guidance?.questions.any((item) => item.key == question.key) ?? false;
+    if (!offered && _lastGuidanceAnswer?.question.key != question.key) return;
+    await _postGuidance(
+      {
+        'operation': 'answer',
+        'contract_version': 'k8r4.v1',
+        'continuation': receipt,
+        'answer': {'key': question.key, 'value': value},
+      },
+      answer: (question: question, value: value),
+    );
+  }
+
+  Future<void> _postGuidance(
+    Map<String, Object?> request, {
+    ({GuidanceQuestion question, Object value})? answer,
+  }) async {
+    final generation = ++_guidanceGeneration;
+    _guidanceBusy = true;
+    _guidanceFailure = null;
+    _safeNotify();
+    try {
+      final response = await _client.postGuidance(request);
+      if (_disposed || generation != _guidanceGeneration) return;
+      _guidance = response.result;
+      _continuation = response.continuation;
+      _lastGuidanceAnswer = _continuation == null ? null : answer;
+    } on GuidanceFailure catch (failure) {
+      if (_disposed || generation != _guidanceGeneration) return;
+      _guidanceFailure = failure;
+      if (failure == GuidanceFailure.expired ||
+          failure == GuidanceFailure.sessionChanged) {
+        _continuation = null;
+        _lastGuidanceAnswer = null;
+      }
+    } finally {
+      if (!_disposed && generation == _guidanceGeneration) {
+        _guidanceBusy = false;
+        _safeNotify();
+      }
+    }
+  }
+
+  void _clearGuidanceOnAuthChange() {
+    _guidanceGeneration++;
+    _guidance = null;
+    _continuation = null;
+    _lastGuidanceAnswer = null;
+    _guidanceBusy = false;
+    _guidanceFailure = GuidanceFailure.sessionChanged;
+    _safeNotify();
+  }
+
   void attachLearning(LearningRepository learning) {
     _learning = learning;
   }
@@ -374,6 +463,13 @@ class GroomingService extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    if (_guidanceRequest != null) {
+      AuthSession.authVersion.removeListener(_clearGuidanceOnAuthChange);
+    }
+    _guidanceRequest = null;
+    _guidance = null;
+    _continuation = null;
+    _lastGuidanceAnswer = null;
     _client.dispose();
     super.dispose();
   }

@@ -1,0 +1,56 @@
+{
+  "doc_id": "rule-hairstyle-slick-back-front-to-crown-length",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Wahl USA, Slick Back guide; Reuzel, The Vanguard",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Swept styles",
+      "hairstyle": "Graduated slick back with a looser finish option",
+      "region": "Front, mid-top, crown, rear connection and lower perimeter",
+      "assessment": "Check whether front, mid-top and crown can settle backward in separate sections before choosing a closely held finish."
+    },
+    "effect": "Wahl's graduated slick-back example leaves the front longest, reduces length toward the crown and blends the top into the back. A combed, held surface produces a closer finish. Finger placement can retain more lift within the same backward direction."
+  },
+  "claims": [
+    {
+      "claim_id": "slick-back-front-to-crown-length",
+      "claim_type": "construction",
+      "statement": "Wahl's graduated slick-back example leaves the front longest, reduces length toward the crown and blends the top into the back. A combed, held surface produces a closer finish. Finger placement can retain more lift within the same backward direction.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://wahlusa.com/how-to/haircutting/mens-haircuts/slick-back",
+          "locator": "Steps 2–5, back and sides, top length, neckline and brushing back"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.reuzel.com/blogs/news/the-vanguard",
+          "locator": "The Vanguard, Build it, straight and wave-retaining drying options"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Graduated slick back with a looser finish option construction and dry assessment",
+        "conditions": {
+          "family": "Swept styles",
+          "hairstyle": "Graduated slick back with a looser finish option",
+          "region": "Front, mid-top, crown, rear connection and lower perimeter",
+          "assessment": "Check whether front, mid-top and crown can settle backward in separate sections before choosing a closely held finish."
+        }
+      },
+      "limitations": [
+        "The documented lengths are example measurements. Required reach depends on dry fall, hairline direction, texture and hold. A tight lower perimeter does not determine top height.",
+        "If a tight sweep is difficult or unwanted, compare a looser brushed-back finish that keeps some natural wave. If the front falls forward immediately, keep a lower or more natural direction as an option."
+      ],
+      "uncertainty": "Whether a close finish needs more heat or product depends on the hair and routine. No styling effort or hold duration is guaranteed."
+    }
+  ]
+}

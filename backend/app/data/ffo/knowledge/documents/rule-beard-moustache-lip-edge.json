@@ -1,0 +1,51 @@
+{
+  "doc_id": "rule-beard-moustache-lip-edge",
+  "doc_type": "rule",
+  "entity_kind": "grooming",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Wahl USA beard maintenance (S17)",
+    "source_type": "INDUSTRY",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "styling_variable": "Resting moustache edge relative to the upper lip",
+      "visible_zone": "Centre and sides of the upper lip",
+      "visual_goal": "Retain more coverage or make more of the lip edge visible",
+      "comparison": "Compare settled facial hair with the mouth relaxed and leave chin length and sideburn treatment fixed."
+    },
+    "effect": "Moustache hairs that fall across the upper lip cover portions of its edge. Keeping the moustache edge above those portions makes more of the lip boundary visible without changing chin volume."
+  },
+  "claims": [
+    {
+      "claim_id": "beard-moustache-lip-edge",
+      "claim_type": "construction",
+      "statement": "Moustache hairs that fall across the upper lip cover portions of its edge. Keeping the moustache edge above those portions makes more of the lip boundary visible without changing chin volume.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://wahlusa.com/expert-advice/beard-and-hair-care/staying-shape-maintaining-your-beard",
+          "locator": "Trim Your Beard to Perfection, moustache and lip-line paragraph"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Visible styling comparison for centre and sides of the upper lip",
+        "conditions": {
+          "styling_variable": "Resting moustache edge relative to the upper lip",
+          "visible_zone": "Centre and sides of the upper lip",
+          "visual_goal": "Retain more coverage or make more of the lip edge visible",
+          "comparison": "Compare settled facial hair with the mouth relaxed and leave chin length and sideburn treatment fixed."
+        }
+      },
+      "limitations": [
+        "Length, growth direction and gaps affect where the hair rests. An occluded lip edge should remain unassessed.",
+        "A more visible lip edge is an optional finish. The comparison establishes no general focal effect or preferred moustache shape."
+      ],
+      "uncertainty": "A posed image may not show how the hair falls during speech or movement."
+    }
+  ]
+}

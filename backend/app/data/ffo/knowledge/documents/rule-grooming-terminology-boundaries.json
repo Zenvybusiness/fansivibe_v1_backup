@@ -1,0 +1,131 @@
+{
+  "doc_id": "rule-grooming-terminology-boundaries",
+  "doc_type": "rule",
+  "entity_kind": "grooming",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K8A.1 source comparison; see claim evidence",
+    "source_type": "INDUSTRY",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Grooming terminology",
+      "scope": "Unresolved labels and modifier semantics"
+    },
+    "effect": "Preserve the named conflict or modifier boundary; do not resolve it into a single canonical construction without further review."
+  },
+  "claims": [
+    {
+      "claim_id": "corporate-beard-length-conflict",
+      "claim_type": "construction",
+      "statement": "The reviewed sources disagree on corporate-beard length: one describes close-cropped hair around 2-3 inches, while another defines it as a short full beard of 6-20 mm with natural cheek lines; the label does not establish a single length or outline.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/beard-styles",
+          "locator": "CORPORATE BEARD"
+        },
+        {
+          "kind": "external",
+          "reference": "https://beardedcolonel.co.uk/beard-styles/corporate-beard/",
+          "locator": "At a glance; What makes a beard a corporate beard"
+        }
+      ],
+      "support": "supported",
+      "limitations": [
+        "Both are industry grooming references, not measurement standards."
+      ],
+      "uncertainty": "Corporate beard remains unresolved pending stronger evidence."
+    },
+    {
+      "claim_id": "yeardley-style-label",
+      "claim_type": "construction",
+      "statement": "The reviewed reference defines a yeard as a beard left to grow for a full year, roughly 6 inches at average growth; 'yeardley-style' is not defined there as a separate construction.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/beard-styles",
+          "locator": "YEARDS, TWEARDS, AND TERMINAL BEARDS"
+        }
+      ],
+      "support": "limited",
+      "limitations": [
+        "A single reference cannot establish that the label is never used elsewhere."
+      ],
+      "uncertainty": "The label is not established as a standard style term."
+    },
+    {
+      "claim_id": "classic-goatee-terminology-conflict",
+      "claim_type": "construction",
+      "statement": "One reference defines a standard goatee as chin and soul-patch hair without a moustache, while another uses 'goatee' for chin hair with the moustache joined, separate or absent; the label alone does not establish upper-lip coverage.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/goatee-styles",
+          "locator": "What is a goatee?"
+        },
+        {
+          "kind": "external",
+          "reference": "https://beardedcolonel.co.uk/beard-styles/goatee/",
+          "locator": "What a goatee actually is"
+        }
+      ],
+      "support": "supported"
+    },
+    {
+      "claim_id": "balbo-moustache-connection-conflict",
+      "claim_type": "construction",
+      "statement": "One reference describes the Balbo's goatee and moustache as not connected, while the broader goatee-and-moustache family includes connected forms; connection should be recorded explicitly rather than inferred from the label.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beards.org/balbo.php",
+          "locator": "about the balbo"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/goatee-styles",
+          "locator": "Circle Beard; Disconnected Goatee"
+        }
+      ],
+      "support": "supported",
+      "limitations": [
+        "The Balbo reference is a single source; connection may vary in common usage."
+      ]
+    },
+    {
+      "claim_id": "faded-beard-modifier",
+      "claim_type": "construction",
+      "statement": "A faded beard is a beard with a skin fade at the sideburn and/or cheek, reducing bulk at the upper edge while retaining length at the chin.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/beard-styles",
+          "locator": "FADED BEARD"
+        }
+      ],
+      "support": "limited"
+    },
+    {
+      "claim_id": "disconnected-beard-modifier",
+      "claim_type": "construction",
+      "statement": "A disconnected beard or goatee keeps a deliberate shaved gap between the moustache and chin hair or between the beard and sideburns; disconnected describes the gap, not the overall length.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/goatee-styles",
+          "locator": "Disconnected Goatee"
+        },
+        {
+          "kind": "external",
+          "reference": "https://beardedcolonel.co.uk/beard-styles/sideburns",
+          "locator": "Sideburns with a beard"
+        }
+      ],
+      "support": "supported"
+    }
+  ]
+}

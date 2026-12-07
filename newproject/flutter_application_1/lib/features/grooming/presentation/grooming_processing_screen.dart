@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:fansivibe/app/router/route_names.dart';
+import 'package:fansivibe/features/grooming/data/grooming_guidance_models.dart';
 import 'package:fansivibe/features/grooming/data/grooming_mock_data.dart';
 import 'package:fansivibe/features/grooming/data/grooming_service.dart';
 import 'package:fansivibe/features/grooming/presentation/widgets/grooming_widgets.dart';
@@ -18,6 +19,8 @@ class GroomingProcessingScreen extends StatefulWidget {
     required this.beardColor,
     this.journey = 'beard',
     this.service,
+    this.guidanceRequest,
+    this.isolatedGuidanceService,
     super.key,
   });
 
@@ -31,6 +34,8 @@ class GroomingProcessingScreen extends StatefulWidget {
   /// [LearningService.instance] so the analysis uses the user's stored face
   /// profile instead of falling back to the offline mock result.
   final GroomingService? service;
+  final GroomingGuidanceRequest? guidanceRequest;
+  final GroomingService Function()? isolatedGuidanceService;
 
   @override
   State<GroomingProcessingScreen> createState() =>
@@ -39,15 +44,24 @@ class GroomingProcessingScreen extends StatefulWidget {
 
 class _GroomingProcessingScreenState extends State<GroomingProcessingScreen> {
   late final GroomingService _service;
+  bool _transferredGuidance = false;
+  bool get _isGuidance =>
+      widget.guidanceRequest != null && widget.isolatedGuidanceService != null;
 
   @override
   void initState() {
     super.initState();
-    final provided = widget.service;
+    final provided = _isGuidance
+        ? widget.isolatedGuidanceService!()
+        : widget.service;
     if (provided != null) {
       _service = provided;
     } else {
       _service = GroomingService()..attachLearning(LearningService.instance);
+    }
+    if (_isGuidance) {
+      _runGuidance();
+      return;
     }
     if (widget.faceShape.isEmpty &&
         widget.beardStyle.isEmpty &&
@@ -121,6 +135,10 @@ class _GroomingProcessingScreenState extends State<GroomingProcessingScreen> {
 
   /// Retries the analysis preserving the original request context.
   Future<void> retry() async {
+    if (_isGuidance) {
+      await _runGuidance();
+      return;
+    }
     if (isGuestUser) {
       await _runEphemeral();
     } else if (AuthSession.isAuthenticated) {
@@ -175,23 +193,41 @@ class _GroomingProcessingScreenState extends State<GroomingProcessingScreen> {
     context.replaceNamed(RouteNames.groomingResult, extra: result);
   }
 
+  Future<void> _runGuidance() async {
+    if (_service.guidanceBusy || _transferredGuidance) return;
+    await _service.evaluateGuidance(widget.guidanceRequest!);
+    if (!mounted || _service.guidance == null) return;
+    _transferredGuidance = true;
+    context.replaceNamed(RouteNames.groomingResult, extra: _service);
+  }
+
   @override
   void dispose() {
-    _service.dispose();
+    if (!_transferredGuidance) _service.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    if (_isGuidance) {
+      return ListenableBuilder(
+        listenable: _service,
+        builder: (context, _) => _buildProcessing(context, typed: true),
+      );
+    }
+    return _buildProcessing(context);
+  }
+
+  Widget _buildProcessing(BuildContext context, {bool typed = false}) {
     final theme = Theme.of(context);
-    final isProcessing = _service.isProcessing;
+    final isProcessing = typed ? _service.guidanceBusy : _service.isProcessing;
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: isProcessing
             ? const Text('Analyzing Features')
-            : const Text('Analysis Complete'),
+            : Text(typed ? 'Grooming Assessment' : 'Analysis Complete'),
         leading: IconButton(
           icon: Icon(
             Icons.arrow_back_rounded,
@@ -245,48 +281,69 @@ class _GroomingProcessingScreenState extends State<GroomingProcessingScreen> {
                                     ),
                                   ),
                                 )
-                              : const Center(
+                              : Center(
                                   child: Icon(
-                                    Icons.check_circle_rounded,
+                                    typed
+                                        ? Icons.error_outline
+                                        : Icons.check_circle_rounded,
                                     size: 64,
-                                    color: FansivibeColors.success,
+                                    color: typed
+                                        ? FansivibeColors.error
+                                        : FansivibeColors.success,
                                   ),
                                 ),
                         ),
 
                         const SizedBox(height: 40),
 
-                        // Static stage list: no per-stage progress source
-                        // exists, so stages render as pending with the first
-                        // active — never pre-marked complete.
-                        ...GroomingProcessingStage.mockStages
-                            .asMap()
-                            .entries
-                            .map((entry) {
-                              final index = entry.key;
-                              final stage = entry.value;
-                              return GroomingStageIndicator(
-                                stage: stage,
-                                isActive: index == 0,
-                                isComplete: false,
-                              );
-                            }),
+                        if (typed) ...[
+                          if (isProcessing)
+                            Semantics(
+                              liveRegion: true,
+                              child: const Text('Checking grooming guidance'),
+                            )
+                          else ...[
+                            const Text(
+                              'Grooming guidance could not be loaded.',
+                            ),
+                            const SizedBox(height: 16),
+                            FansiButton.primary(
+                              label: 'Try Again',
+                              onPressed: retry,
+                            ),
+                          ],
+                        ] else ...[
+                          // Static stage list: no per-stage progress source
+                          // exists, so stages render as pending with the first
+                          // active — never pre-marked complete.
+                          ...GroomingProcessingStage.mockStages
+                              .asMap()
+                              .entries
+                              .map((entry) {
+                                final index = entry.key;
+                                final stage = entry.value;
+                                return GroomingStageIndicator(
+                                  stage: stage,
+                                  isActive: index == 0,
+                                  isComplete: false,
+                                );
+                              }),
 
-                        const SizedBox(height: 40),
+                          const SizedBox(height: 40),
 
-                        if (isProcessing)
-                          FansiButton.primary(
-                            label: 'View Results',
-                            icon: Icons.check_circle_outline,
-                            onPressed: () {},
-                          )
-                        else
-                          FansiButton.primary(
-                            label: 'View Results',
-                            icon: Icons.check_circle_outline,
-                            onPressed: () {},
-                          ),
-
+                          if (isProcessing)
+                            FansiButton.primary(
+                              label: 'View Results',
+                              icon: Icons.check_circle_outline,
+                              onPressed: () {},
+                            )
+                          else
+                            FansiButton.primary(
+                              label: 'View Results',
+                              icon: Icons.check_circle_outline,
+                              onPressed: () {},
+                            ),
+                        ],
                         const SizedBox(height: 32),
                       ],
                     ),

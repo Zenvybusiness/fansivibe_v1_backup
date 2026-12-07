@@ -1,0 +1,49 @@
+{
+  "doc_id": "rule-hairstyle-natural-texture-dry-shape",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Sam Villa, Curly Hair Cutting",
+    "source_type": "INDUSTRY",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Natural texture styles",
+      "hairstyle": "Wavy, curly and coily hair in natural dry fall",
+      "assessment": "Compare the same section in its dry resting state and when damp or stretched, avoiding a fixed shrinkage assumption."
+    },
+    "effect": "Dry resting length and outline can differ from damp or tensioned length when the wave or curl contracts. Check the intended perimeter and layer endpoints on released dry hair to assess the construction."
+  },
+  "claims": [
+    {
+      "claim_id": "natural-texture-dry-shape",
+      "claim_type": "construction",
+      "statement": "Dry resting length and outline can differ from damp or tensioned length when the wave or curl contracts. Check the intended perimeter and layer endpoints on released dry hair to assess the construction.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/how-to-cut-style-and-maintain-curly-hair",
+          "locator": "Consultation, pattern/density/shrinkage and dry shape checks"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Wavy, curly and coily hair in natural dry fall construction examples",
+        "conditions": {
+          "family": "Natural texture styles",
+          "hairstyle": "Wavy, curly and coily hair in natural dry fall",
+          "assessment": "Compare the same section in its dry resting state and when damp or stretched, avoiding a fixed shrinkage assumption."
+        }
+      },
+      "limitations": [
+        "Texture describes the hair, while the perimeter, layering and finish describe the style.",
+        "Curl pattern, density and shrinkage can vary across one head. The source does not give a universal length allowance or a single correct cutting method across textures."
+      ],
+      "uncertainty": "If dry fall cannot be observed, the resting length and silhouette remain unassessed."
+    }
+  ]
+}

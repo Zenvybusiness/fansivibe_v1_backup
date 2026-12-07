@@ -1,0 +1,51 @@
+{
+  "doc_id": "rule-hairstyle-short-crown-whorl-assessment",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Wahl USA, Home Haircutting manual",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Short cuts",
+      "hairstyle": "Crown whorl and short top transition",
+      "region": "Crown, upper back and join from sides to top",
+      "assessment": "Inspect the swirl in released dry hair and compare its direction with the surrounding short sections."
+    },
+    "effect": "When a crown whorl interrupts the short outline, treat the whorl as a separate blending zone. Wahl's fade example describes preserving more length there with a longer guide or blending it independently, rather than copying the lower-side length through the swirl."
+  },
+  "claims": [
+    {
+      "claim_id": "short-crown-whorl-assessment",
+      "claim_type": "practical_guidance",
+      "statement": "When a crown whorl interrupts the short outline, treat the whorl as a separate blending zone. Wahl's fade example describes preserving more length there with a longer guide or blending it independently, rather than copying the lower-side length through the swirl.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://wahlusa.com/media/wahl-home-haircutting.pdf",
+          "locator": "Fade Cut, printed p. 28, whorl-area blending options; Crew Cut, printed pp. 33–36, graduated top and whorl check"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Crown whorl and short top transition construction and dry assessment",
+        "conditions": {
+          "family": "Short cuts",
+          "hairstyle": "Crown whorl and short top transition",
+          "region": "Crown, upper back and join from sides to top",
+          "assessment": "Inspect the swirl in released dry hair and compare its direction with the surrounding short sections."
+        }
+      },
+      "limitations": [
+        "This is a local construction option, not a correction of growth direction. A whorl may occur away from the crown and a thinner area may look different even at the same length.",
+        "If a shorter trial exposes more scalp or raises a tuft, assess the area in dry fall before removing more hair. Guard numbers are not interchangeable across tools."
+      ],
+      "uncertainty": "Without a view of the swirl and its dry response, the appropriate retained length remains unassessed."
+    }
+  ]
+}

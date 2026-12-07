@@ -11,6 +11,12 @@ import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
 
 import 'package:fansivibe/features/wardrobe/presentation/ensemble_wear_confirmation_sheet.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
+import 'package:fansivibe/shared/color_guidance/color_guidance_models.dart';
+import 'package:fansivibe/shared/color_guidance/color_guidance_panel.dart';
+import 'package:fansivibe/shared/color_guidance/color_guidance_service.dart';
+import 'package:fansivibe/shared/garment_guidance/garment_guidance_models.dart';
+import 'package:fansivibe/shared/garment_guidance/garment_guidance_panel.dart';
+import 'package:fansivibe/shared/garment_guidance/garment_guidance_service.dart';
 import 'package:fansivibe/shared/components/fansi_button.dart';
 import 'package:fansivibe/shared/components/fansi_hero_card.dart';
 import 'package:fansivibe/shared/components/fansi_image_well.dart';
@@ -37,6 +43,8 @@ class OutfitRecommendationScreen extends StatefulWidget {
     this.candidates,
     this.outfitRepository,
     this.wardrobeRepository,
+    this.colorGuidanceServiceFactory,
+    this.garmentGuidanceServiceFactory,
     super.key,
   });
 
@@ -56,6 +64,11 @@ class OutfitRecommendationScreen extends StatefulWidget {
   /// Backend wardrobe source for wear logging. Defaults to the live repository;
   /// tests inject a fake.
   final WardrobeRepository? wardrobeRepository;
+
+  /// Optional color-guidance service factory. Production supplies none; the
+  /// K9.3 synthetic contract stays hidden until it is customer-eligible.
+  final ColorGuidanceService Function()? colorGuidanceServiceFactory;
+  final GarmentGuidanceService Function()? garmentGuidanceServiceFactory;
 
   @override
   State<OutfitRecommendationScreen> createState() =>
@@ -77,6 +90,8 @@ class _OutfitRecommendationScreenState
   bool _saved = false;
   bool _worn = false;
   final Set<String> _pinnedGarmentIds = <String>{};
+  ColorGuidanceService? _colorGuidanceService;
+  GarmentGuidanceService? _garmentGuidanceService;
 
   void _handleTogglePin(String garmentId) {
     setState(() {
@@ -137,6 +152,8 @@ class _OutfitRecommendationScreenState
     super.initState();
     _repository = widget.outfitRepository ?? OutfitBuilderRepositoryImpl();
     _wardrobeRepository = widget.wardrobeRepository ?? WardrobeRepositoryImpl();
+    _colorGuidanceService = widget.colorGuidanceServiceFactory?.call();
+    _garmentGuidanceService = widget.garmentGuidanceServiceFactory?.call();
     _rec = widget.recommendation;
     if (widget.candidates != null && widget.candidates!.isNotEmpty) {
       _candidates = List.from(widget.candidates!);
@@ -144,6 +161,13 @@ class _OutfitRecommendationScreenState
       _candidates = [_rec.toCandidate()];
     }
     _selectedCandidateIndex = 0;
+  }
+
+  @override
+  void dispose() {
+    _colorGuidanceService?.dispose();
+    _garmentGuidanceService?.dispose();
+    super.dispose();
   }
 
   /// Regenerates via `POST /v1/outfits/compose` or `POST /v1/outfits/generate` with the same prefs and
@@ -402,6 +426,63 @@ class _OutfitRecommendationScreenState
                         _buildComponentsSection(context, rec),
                         const SizedBox(height: 24),
 
+                        if (_colorGuidanceService != null &&
+                            rec.components.any(
+                              (component) => component.color.isNotEmpty,
+                            )) ...[
+                          ColorGuidancePanel(
+                            service: _colorGuidanceService!,
+                            request: ColorGuidanceRequest(
+                              items: [
+                                for (final component in rec.components)
+                                  if (component.color.isNotEmpty)
+                                    ColorGuidanceItem(
+                                      color: component.color,
+                                      itemId: component.id,
+                                      name: component.name,
+                                      role: component.role,
+                                      category: component.category,
+                                      material: component.material,
+                                      owned: true,
+                                    ),
+                              ],
+                              palette: rec.selectedColorPalette.isEmpty
+                                  ? null
+                                  : rec.selectedColorPalette,
+                              occasion: rec.selectedOccasion.isEmpty
+                                  ? null
+                                  : rec.selectedOccasion,
+                              wantsAlternatives: true,
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                        ],
+                        if (_garmentGuidanceService != null &&
+                            rec.components.isNotEmpty) ...[
+                          GarmentGuidancePanel(
+                            service: _garmentGuidanceService!,
+                            request: GarmentGuidanceRequest(
+                              items: [
+                                for (final component in rec.components)
+                                  GarmentGuidanceItem(
+                                    itemId: component.id,
+                                    name: component.name,
+                                    category: component.category,
+                                    material: component.material,
+                                    color: component.color,
+                                    owned: true,
+                                  ),
+                              ],
+                              occasion: rec.selectedOccasion.isEmpty
+                                  ? null
+                                  : rec.selectedOccasion,
+                              purpose: 'fit_direction',
+                              wantsAlternatives: true,
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                        ],
+
                         // Missing pieces / suggested additions
                         if (activeCand != null &&
                             activeCand.missingPieces.isNotEmpty) ...[
@@ -481,7 +562,9 @@ class _OutfitRecommendationScreenState
                   borderRadius: BorderRadius.circular(10),
                   border: isSelected
                       ? Border.all(
-                          color: FansivibeColors.accentGold.withValues(alpha: 0.6),
+                          color: FansivibeColors.accentGold.withValues(
+                            alpha: 0.6,
+                          ),
                         )
                       : null,
                 ),
@@ -493,8 +576,9 @@ class _OutfitRecommendationScreenState
                         color: isSelected
                             ? FansivibeColors.accentGold
                             : FansivibeColors.textSecondary,
-                        fontWeight:
-                            isSelected ? FontWeight.bold : FontWeight.w500,
+                        fontWeight: isSelected
+                            ? FontWeight.bold
+                            : FontWeight.w500,
                         fontSize: 13,
                       ),
                     ),
@@ -504,7 +588,9 @@ class _OutfitRecommendationScreenState
                       style: TextStyle(
                         color: isSelected
                             ? FansivibeColors.textPrimary
-                            : FansivibeColors.textSecondary.withValues(alpha: 0.6),
+                            : FansivibeColors.textSecondary.withValues(
+                                alpha: 0.6,
+                              ),
                         fontSize: 11,
                       ),
                     ),
@@ -531,10 +617,7 @@ class _OutfitRecommendationScreenState
     );
   }
 
-  Widget _buildStylingTipsSection(
-    BuildContext context,
-    OutfitCandidate cand,
-  ) {
+  Widget _buildStylingTipsSection(BuildContext context, OutfitCandidate cand) {
     if (cand.stylingTips.isEmpty) return const SizedBox.shrink();
     final theme = Theme.of(context);
     return Column(

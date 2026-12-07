@@ -1,0 +1,87 @@
+{
+  "doc_id": "term-hair-french-crop",
+  "doc_type": "term",
+  "canonical_id": "hair-french-crop",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Fansivibe K6/K7 referenced draft claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "payload": {
+    "style": "French crop",
+    "name": "French crop",
+    "profile": {
+      "family": "crop",
+      "construction_class": "cut",
+      "construction": {
+        "regions": {
+          "fringe": {
+            "direction": "forward",
+            "arrangement": "defined_fringe"
+          },
+          "top": {
+            "length": "compact",
+            "direction": "forward"
+          },
+          "sides": {
+            "transition": null
+          }
+        }
+      },
+      "variation_axes": [
+        "regional_length",
+        "fringe_direction",
+        "perimeter",
+        "transition"
+      ],
+      "claim_references": [
+        {
+          "doc_id": "rule-hairstyle-french-crop-caesar-differentiation",
+          "revision": 1,
+          "claim_id": "french-crop-caesar-differentiation",
+          "role": "construction",
+          "essential": true
+        },
+        {
+          "doc_id": "rule-hairstyle-crop-fringe-length-edge-feasibility",
+          "revision": 1,
+          "claim_id": "crop-fringe-length-edge-feasibility",
+          "role": "feasibility",
+          "essential": false
+        },
+        {
+          "doc_id": "rule-hair-fringe-brow-coverage",
+          "revision": 1,
+          "claim_id": "hair-fringe-brow-coverage",
+          "role": "visual_effect",
+          "essential": false
+        },
+        {
+          "doc_id": "rule-hairstyle-feasibility-outline-transition-and-top-upkeep",
+          "revision": 1,
+          "claim_id": "outline-transition-and-top-upkeep",
+          "role": "maintenance",
+          "essential": false
+        },
+        {
+          "doc_id": "rule-hairstyle-transformation-crop-to-quiff-to-backward-lift",
+          "revision": 1,
+          "claim_id": "crop-to-quiff-to-backward-lift",
+          "role": "transformation",
+          "essential": false
+        },
+        {
+          "doc_id": "rule-hairstyle-feasibility-daily-direction-reset-and-lift",
+          "revision": 1,
+          "claim_id": "daily-direction-reset-and-lift",
+          "role": "styling",
+          "essential": false
+        }
+      ]
+    }
+  }
+}

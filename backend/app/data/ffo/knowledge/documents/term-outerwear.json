@@ -1,0 +1,20 @@
+{
+  "doc_id": "term-outerwear",
+  "doc_type": "term",
+  "entity_kind": "garment",
+  "canonical_id": "outerwear",
+  "language": "en",
+  "payload": {
+    "category": "outerwear",
+    "subcategory": "outerwear",
+    "taxonomy_level": "family",
+    "definition": "A garment worn over other clothing for protection or layering; a family, not a specific type."
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

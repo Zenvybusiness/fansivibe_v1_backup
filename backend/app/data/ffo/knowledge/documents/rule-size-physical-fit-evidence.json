@@ -1,0 +1,133 @@
+{
+  "doc_id": "rule-size-physical-fit-evidence",
+  "doc_type": "rule",
+  "entity_kind": "fit",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Size labels, measurement charts and physical-fit evidence",
+      "conditions": {
+        "evidence": "Use the scoped claims in this document."
+      },
+      "measurement_points": [
+        "shoulder",
+        "chest or bust",
+        "waist",
+        "hip",
+        "rise",
+        "thigh",
+        "knee",
+        "leg opening",
+        "inseam",
+        "garment length",
+        "sleeve length"
+      ],
+      "ownership": {
+        "body": "Module 2 personal measurements and evidence",
+        "garment": "product and wardrobe records",
+        "knowledge": "FFO definitions and conditions only"
+      },
+      "ease": "Allowance between body and garment at the same measurement point and basis."
+    },
+    "effect": "Do not call a garment a physical fit from a size label, image or virtual try-on alone."
+  },
+  "claims": [
+    {
+      "claim_id": "size-label-is-not-measurement",
+      "claim_type": "definition",
+      "statement": "A size label is a brand- and system-specific identifier, not a measurement or proof of physical fit.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-trousers"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-regular-fit"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-tailored-fit"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Size identity",
+        "conditions": {
+          "distinction": "size label versus measurements and fit"
+        }
+      },
+      "limitations": [
+        "Size systems differ by market, brand, garment type and era."
+      ],
+      "uncertainty": "A size label without a chart has no reliable cross-brand meaning."
+    },
+    {
+      "claim_id": "physical-fit-needs-measurement-evidence",
+      "claim_type": "physical_requirement",
+      "statement": "Physical fit requires the garment's measurement chart, body measurements on the same points, and stated ease. When the chart or basis is missing, the fit is unknown.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-high-rise"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-mid-rise"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-low-rise"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Physical-fit evidence",
+        "conditions": {
+          "condition": "garment chart, body measurements and ease on matching points"
+        }
+      },
+      "limitations": [
+        "Product records own garment measurements; Module 2 owns personal measurements."
+      ],
+      "uncertainty": "No chart is invented or inferred from a product image here."
+    },
+    {
+      "claim_id": "virtual-tryon-is-not-physical-fit",
+      "claim_type": "practical_guidance",
+      "statement": "A virtual try-on or image can show appearance or approximate proportions. It does not establish physical fit, comfort or garment measurements.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-jersey"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-structured-silhouette"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-fitted-top"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Physical-fit evidence",
+        "conditions": {
+          "condition": "image or virtual representation only"
+        }
+      },
+      "limitations": [
+        "A rendering can hide fabric behavior, closures and local ease."
+      ],
+      "uncertainty": "Try-on accuracy depends on the underlying body and garment models."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

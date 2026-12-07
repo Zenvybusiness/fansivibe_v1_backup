@@ -1,0 +1,59 @@
+{
+  "doc_id": "rule-hairstyle-feasibility-daily-direction-reset-and-lift",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Sam Villa, Blow Drying Techniques; Sam Villa, Double Identity Fringe; Manda Ziegelman, Sam Villa Rockstar Haircut Refresh",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "topic": "Daily preparation",
+      "hairstyle": "Crop, lifted, parted, swept and pixie arrangements",
+      "assessment": "Check original part, front growth direction, crown whorl, side and nape fall, and the dry front or top reach before selecting a refresh technique."
+    },
+    "effect": "Compare a finger reset along natural fall with rewetting and combing or brushing the regions that must change direction. Keep the work local if only the fringe or part needs resetting. A larger raised sweep can require sectioning, directed airflow and hold. If the front is too short to reach, compare local lift or a softer sweep following growth rather than trying to force the full direction."
+  },
+  "claims": [
+    {
+      "claim_id": "daily-direction-reset-and-lift",
+      "claim_type": "practical_guidance",
+      "statement": "Compare a finger reset along natural fall with rewetting and combing or brushing the regions that must change direction. Keep the work local if only the fringe or part needs resetting. A larger raised sweep can require sectioning, directed airflow and hold. If the front is too short to reach, compare local lift or a softer sweep following growth rather than trying to force the full direction.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/blow-drying-techniques",
+          "locator": "How to Blow Dry Bangs with a Cowlick and How to Round Brush Your Hair Away from Your Face"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/double-identity-side-sweeping-fringe-and-chunky-textured-fringe-2-ways-to-cut-bangs",
+          "locator": "Side-Sweeping Fringe and What About Cowlicks"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/rock-haircut-refresh",
+          "locator": "Written fringe, face-frame and finish steps"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Internal cross-family draft guidance for Crop, lifted, parted, swept and pixie arrangements",
+        "conditions": {
+          "topic": "Daily preparation",
+          "hairstyle": "Crop, lifted, parted, swept and pixie arrangements",
+          "assessment": "Check original part, front growth direction, crown whorl, side and nape fall, and the dry front or top reach before selecting a refresh technique."
+        }
+      },
+      "limitations": [
+        "A directional set is temporary. This comparison does not establish which technique lasts longer, how much heat is needed or how long the routine takes. Distinguish a chosen style from growth at the root.",
+        "Source usage assessment for publication is pending. The cited material supports original internal drafting."
+      ],
+      "uncertainty": "Apply only where the starting observations and wearer constraints are established. Comparative effort and individual outcomes are uncertain."
+    }
+  ]
+}

@@ -590,6 +590,21 @@ def test_13_4_color_harmony_improves_conflict_reduces():
     assert bright.score == 14.0
 
 
+def test_neutral_codes_include_published_neutral_terms():
+    """Navy/beige carry the published NEUTRAL relationship; palettes stay literal."""
+    from app.domain.services.analysis_rules import (
+        _PALETTE_COLOR_SETS,
+        _is_neutral_color,
+    )
+
+    assert _is_neutral_color("navy") is True
+    assert _is_neutral_color("beige") is True
+    assert _is_neutral_color("red") is False
+    assert _PALETTE_COLOR_SETS["monochrome"] == frozenset(
+        {"black", "white", "charcoal", "grey"}
+    )
+
+
 def test_13_4_season_and_formality_terms():
     """6+7. Consistency bonuses present; mixed formality loses its +5."""
     two = score_outfit_candidate(_13_4_cand((_A,), (_B,)), _13_4_items())

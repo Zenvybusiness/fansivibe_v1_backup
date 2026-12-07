@@ -1,0 +1,64 @@
+{
+  "doc_id": "rule-hairstyle-feasibility-dry-fringe-perimeter-and-layer-upkeep",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Manda Ziegelman, Sam Villa Rockstar Haircut Refresh; Sam Villa, Double Identity Fringe; Sam Villa, Bob Haircuts; Sam Villa, Curly Hair Cutting",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "topic": "Professional upkeep",
+      "hairstyle": "Crop and pixie fringe, bob and lob, shag and long layers",
+      "assessment": "Compare dry endpoints and silhouette to the wearer's intended fringe coverage, bob perimeter or layer movement. Check dry rebound and the original part."
+    },
+    "effect": "Assess fringe reach, outside line and internal layering separately. When a fringe obscures the target landmark or a bob perimeter loses the intended line, a targeted trim is a different service from restoring nape graduation or worn-out face framing. A softer styled finish can preserve length while deferring a larger reshaping appointment."
+  },
+  "claims": [
+    {
+      "claim_id": "dry-fringe-perimeter-and-layer-upkeep",
+      "claim_type": "practical_guidance",
+      "statement": "Assess fringe reach, outside line and internal layering separately. When a fringe obscures the target landmark or a bob perimeter loses the intended line, a targeted trim is a different service from restoring nape graduation or worn-out face framing. A softer styled finish can preserve length while deferring a larger reshaping appointment.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/rock-haircut-refresh",
+          "locator": "Written fringe, face-frame and finish steps"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/double-identity-side-sweeping-fringe-and-chunky-textured-fringe-2-ways-to-cut-bangs",
+          "locator": "Side-Sweeping Fringe and What About Cowlicks"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/bob-haircuts",
+          "locator": "Graduated Bob and Layered Bob procedures"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/how-to-cut-style-and-maintain-curly-hair",
+          "locator": "What to Do Before You Pick Up Your Shears and Cutting Techniques That Preserve Curl Pattern"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Internal cross-family draft guidance for Crop and pixie fringe, bob and lob, shag and long layers",
+        "conditions": {
+          "topic": "Professional upkeep",
+          "hairstyle": "Crop and pixie fringe, bob and lob, shag and long layers",
+          "assessment": "Compare dry endpoints and silhouette to the wearer's intended fringe coverage, bob perimeter or layer movement. Check dry rebound and the original part."
+        }
+      },
+      "limitations": [
+        "Which regions need work is a professional judgment based on dry fall and the intended outline. Layer and perimeter changes have different grow-out consequences. No fixed trim interval is established.",
+        "Source usage assessment for publication is pending. The cited material supports original internal drafting."
+      ],
+      "uncertainty": "Apply only where the starting observations and wearer constraints are established. Comparative effort and individual outcomes are uncertain."
+    }
+  ]
+}

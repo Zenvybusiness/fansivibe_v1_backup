@@ -1,0 +1,51 @@
+{
+  "doc_id": "rule-hairstyle-layered-long-front-guide-overdirection",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Sam Villa, Long Layers Through the Back",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Medium and long layered styles",
+      "hairstyle": "Long layering with a fixed front guide",
+      "region": "Shortest front guide, middle sections and rear ends",
+      "assessment": "Find the shortest usable dry front section and document the existing rear perimeter."
+    },
+    "effect": "In the fixed-front-guide example, the shortest guide sits at the front and back sections are brought toward it. The method can preserve more rear length, while changing the elevation changes how much is removed from the rear layers."
+  },
+  "claims": [
+    {
+      "claim_id": "layered-long-front-guide-overdirection",
+      "claim_type": "construction",
+      "statement": "In the fixed-front-guide example, the shortest guide sits at the front and back sections are brought toward it. The method can preserve more rear length, while changing the elevation changes how much is removed from the rear layers.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/easiest-method-for-cutting-long-layers-through-the-back-of-the-head",
+          "locator": "Step-by-step, steps 1–5, stationary front guide and elevation"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Long layering with a fixed front guide, regional construction and dry assessment",
+        "conditions": {
+          "family": "Medium and long layered styles",
+          "hairstyle": "Long layering with a fixed front guide",
+          "region": "Shortest front guide, middle sections and rear ends",
+          "assessment": "Find the shortest usable dry front section and document the existing rear perimeter."
+        }
+      },
+      "limitations": [
+        "A guide shorter than the desired dry face frame changes the visible front even if the back length remains. Existing short layers can limit the options.",
+        "If the front cannot reach the desired endpoint, retain it while it grows or agree on a shorter endpoint first."
+      ],
+      "uncertainty": "The demonstration does not guarantee the same retained length or layer movement at every density."
+    }
+  ]
+}

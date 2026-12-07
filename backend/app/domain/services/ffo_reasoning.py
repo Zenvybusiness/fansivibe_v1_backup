@@ -211,7 +211,7 @@ class ReasoningEvidence:
     semantic_score: float | None
     ffo_references: tuple
     provenance: dict
-    confidence: float
+    confidence: float | None
     status: str
     content: dict = field(default_factory=dict)
 
@@ -227,7 +227,7 @@ class ReasoningEvidence:
             semantic_score=None,
             ffo_references=tuple(result.ffo_references),
             provenance=dict(result.provenance),
-            confidence=float(result.confidence),
+            confidence=float(result.confidence) if result.confidence is not None else None,
             status=result.status,
         )
 
@@ -244,7 +244,7 @@ class ReasoningEvidence:
             semantic_score=result.semantic_score,
             ffo_references=tuple(result.ffo_references),
             provenance=dict(result.provenance),
-            confidence=float(result.confidence),
+            confidence=float(result.confidence) if result.confidence is not None else None,
             status=result.status,
         )
 
@@ -393,7 +393,15 @@ def _parse_evidence(data: dict) -> tuple:
         if not isinstance(provenance, dict) or not provenance.get("source"):
             raise ReasoningContractError(f"{where}: 'provenance.source' is required")
         confidence = provenance.get("confidence", 0.0)
-        if isinstance(confidence, bool) or not isinstance(confidence, (int, float)):
+        qualitative = (
+            confidence is None and raw.get("doc_type") == "rule"
+            and raw.get("status") == "published" and raw.get("confidence") is None
+        )
+        if "confidence" not in provenance and "confidence" in raw and raw["confidence"] is None:
+            raise ReasoningContractError(f"{where}: 'provenance.confidence' is required")
+        if not qualitative and (
+            isinstance(confidence, bool) or not isinstance(confidence, (int, float))
+        ):
             raise ReasoningContractError(f"{where}: 'provenance.confidence' must be a number")
         content = raw.get("content", {})
         if not isinstance(content, dict):
@@ -412,7 +420,7 @@ def _parse_evidence(data: dict) -> tuple:
                 semantic_score=raw.get("semantic_score"),
                 ffo_references=tuple(raw.get("ffo_references", ())),
                 provenance=dict(provenance),
-                confidence=float(confidence),
+                confidence=None if qualitative else float(confidence),
                 status=raw.get("status", ""),
                 content=dict(content),
             )

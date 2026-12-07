@@ -1,0 +1,108 @@
+{
+  "doc_id": "rule-color-context-occasion-practicality",
+  "doc_type": "rule",
+  "entity_kind": "color",
+  "payload": {
+    "when": {
+      "scope": "Occasion, dress code, availability, budget and environment",
+      "assessment": "Let explicit customer, venue and dress-code requirements override generic fashion tendencies. Then adapt to available wardrobe, budget and environment."
+    },
+    "effect": "Use context as a constraint on color coordination. Do not invent universal cultural, wedding or formality color rules."
+  },
+  "claims": [
+    {
+      "claim_id": "explicit-requirements-first",
+      "claim_type": "practical_guidance",
+      "statement": "Explicit customer, venue or dress-code requirements take precedence over generic color tendencies. If the requirement is unclear, ask rather than assume a universal rule.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-color-evidence-uncertainty"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-color-personal-harmony"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Context-aware guidance",
+        "conditions": {
+          "priority": "Confirm explicit requirements before applying a generic suggestion."
+        }
+      },
+      "limitations": [
+        "The knowledge base does not contain universal cultural or wedding color rules.",
+        "Venue requirements can be incomplete or contradictory."
+      ],
+      "uncertainty": "Explicit requirements can be informal and still take priority."
+    },
+    {
+      "claim_id": "wardrobe-budget-constraints",
+      "claim_type": "practical_guidance",
+      "statement": "Existing wardrobe availability and budget constrain color options. A substitution is useful only when it preserves the practical goal and is actually available.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-color-transformations-alternatives"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rel-color-navy-alternative-indigo"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rel-color-beige-alternative-cream"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Practical color substitution",
+        "conditions": {
+          "availability": "Use owned or available colors before suggesting a purchase.",
+          "budget": "Do not assume a purchase is available."
+        }
+      },
+      "limitations": [
+        "Wardrobe availability must come from the customer or existing wardrobe record.",
+        "Budget limits are customer-specific."
+      ],
+      "uncertainty": "An owned garment may still be unavailable, unsuitable or in need of care."
+    },
+    {
+      "claim_id": "environment-cultural-uncertainty",
+      "claim_type": "practical_guidance",
+      "statement": "Lighting, climate and cultural context can change how a color choice is perceived. General guidance should state its scope and leave room for local norms.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-color-material-finish-lighting"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-color-evidence-uncertainty"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Environmental and cultural context",
+        "conditions": {
+          "context": "State the assumed environment and do not universalize a local norm."
+        }
+      },
+      "limitations": [
+        "No universal cultural color rules are established.",
+        "Climate and venue lighting vary."
+      ],
+      "uncertainty": "A photograph or brief description may omit relevant context."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K9.1 essential color knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

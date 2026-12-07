@@ -1,0 +1,17 @@
+{
+  "doc_id": "rel-color-indigo-pairs-cream",
+  "doc_type": "relationship",
+  "entity_kind": "color",
+  "rel_type": "PAIRS_WITH",
+  "subject": "indigo",
+  "object": "cream",
+  "role": "pairing",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K9.1 essential color knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

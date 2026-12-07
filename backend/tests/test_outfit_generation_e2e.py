@@ -248,6 +248,28 @@ class TestOutfitGenerationE2E:
                 assert comp.role in {"top", "bottom", "footwear", "outerwear", "accessory"}
 
     @pytest.mark.anyio
+    async def test_03b_palette_prose_requires_palette_hit(self):
+        """Palette harmony prose appears only when the palette score contributes."""
+        repo = FakeWardrobeItemRepository([U1_TOP_LINEN, U1_BOT_JEANS])  # white + navy
+        user_repo = FakeUserStateRepository()
+        storage = FakeStorageAdapter()
+        use_case = ComposeOutfits(wardrobe_items=repo, user_state=user_repo, storage=storage)
+
+        resp, reason = await use_case.execute(
+            user_id=USER_1,
+            occasion="casual",
+            mood="relaxed",
+            fit="regular",
+            color_palette="warm",
+        )
+        assert resp is not None
+        assert resp.candidates
+        for cand in resp.candidates:
+            assert "warm" in cand.colorHarmony
+            assert "not confirmed" in cand.colorHarmony
+            assert "harmony with" not in cand.colorHarmony
+
+    @pytest.mark.anyio
     async def test_04_duplicate_combination_prevention(self):
         """Ensures outfit candidates differ by major components, not merely reordered items."""
         repo = FakeWardrobeItemRepository(USER_1_ITEMS)

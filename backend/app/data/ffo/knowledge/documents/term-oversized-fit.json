@@ -1,0 +1,20 @@
+{
+  "doc_id": "term-oversized-fit",
+  "doc_type": "term",
+  "entity_kind": "fit",
+  "canonical_id": "oversized-fit",
+  "language": "en",
+  "payload": {
+    "name": "oversized fit",
+    "physical_fit": "intentionally larger than the body",
+    "perceived_fit": "large volume",
+    "note": "A design choice, not evidence of a poor or incorrect fit."
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}
