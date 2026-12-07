@@ -407,7 +407,7 @@ void main() {
     );
     expect(find.text('0 items'), findsWidgets);
 
-    await tester.tap(find.text('Retry'));
+    await _tapVisible(tester, find.text('Retry'));
     await tester.pumpAndSettle();
 
     expect(find.text('120 items'), findsWidgets);
@@ -821,6 +821,7 @@ void main() {
       AuthSession.resetForTest();
       await AuthSession.clearSession();
       LocalStorage.savedLocally = true;
+      await tester.pumpAndSettle();
 
       final oldBytes = _validJpegBytes(markerByte: 0x04);
       final newBytes = _validJpegBytes(markerByte: 0x05);

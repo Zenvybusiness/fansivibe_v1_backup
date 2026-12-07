@@ -1,0 +1,354 @@
+{
+  "doc_id": "rule-k12-style-transformation",
+  "doc_type": "rule",
+  "entity_kind": "aesthetic",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Style transformation and wardrobe development"
+    },
+    "effect": "Provide structured transformation directions describing characteristic, garment, footwear/accessory, and layering changes while preserving pinned items and prioritizing wardrobe reuse.",
+    "transformations": [
+      {
+        "direction": "more-polished",
+        "intended_outcome": "Increase neatness, structure, and finishing.",
+        "characteristic_changes": [
+          "cleaner_lines",
+          "coherent_palette",
+          "structured_layer"
+        ],
+        "garment_changes": [
+          "swap_tee_for_collared_shirt_or_fine_knit"
+        ],
+        "footwear_accessory_changes": [
+          "swap_athletic_sneakers_for_loafers_or_clean_leather_shoes"
+        ],
+        "layering_changes": [
+          "add_structured_blazer_or_coat"
+        ],
+        "preserve": [
+          "selected_and_pinned_garments",
+          "user_fit_boundaries"
+        ],
+        "limitations": [
+          "Must use actual available alternatives."
+        ]
+      },
+      {
+        "direction": "more-relaxed",
+        "intended_outcome": "Soften stiffness and increase visual ease.",
+        "characteristic_changes": [
+          "softer_construction",
+          "unstructured_layer"
+        ],
+        "garment_changes": [
+          "swap_stiff_shirt_for_soft_knit_or_linen"
+        ],
+        "footwear_accessory_changes": [
+          "swap_formal_shoes_for_minimal_sneakers_or_suede_loafers"
+        ],
+        "layering_changes": [
+          "replace_structured_blazer_with_overshirt_or_cardigan"
+        ],
+        "preserve": [
+          "selected_and_pinned_garments"
+        ],
+        "limitations": [
+          "Respect dress code minimums."
+        ]
+      },
+      {
+        "direction": "more-understated",
+        "intended_outcome": "Reduce visual noise and loud accents.",
+        "characteristic_changes": [
+          "lower_pattern_complexity",
+          "tonal_palette"
+        ],
+        "garment_changes": [
+          "swap_graphic_or_busy_pattern_for_solid"
+        ],
+        "footwear_accessory_changes": [
+          "simplify_hardware_and_logos"
+        ],
+        "layering_changes": [
+          "streamline_extra_layers"
+        ],
+        "preserve": [
+          "selected_and_pinned_garments"
+        ],
+        "limitations": [
+          "Does not require monochrome-only."
+        ]
+      },
+      {
+        "direction": "more-expressive",
+        "intended_outcome": "Add intentional character or focal interest.",
+        "characteristic_changes": [
+          "introduce_focal_accent",
+          "texture_or_pattern_interest"
+        ],
+        "garment_changes": [
+          "introduce_textured_layer_or_patterned_piece"
+        ],
+        "footwear_accessory_changes": [
+          "add_statement_eyewear_scarf_or_distinct_footwear"
+        ],
+        "layering_changes": [
+          "add_contrasting_texture_layer"
+        ],
+        "preserve": [
+          "selected_and_pinned_garments",
+          "avoided_colors"
+        ],
+        "limitations": [
+          "Avoid competing anchors."
+        ]
+      },
+      {
+        "direction": "more-structured",
+        "intended_outcome": "Sharpen silhouette lines and architectural definition.",
+        "characteristic_changes": [
+          "crisp_weave",
+          "defined_shoulders_or_waist"
+        ],
+        "garment_changes": [
+          "swap_slouchy_top_for_tailored_or_crisp_woven"
+        ],
+        "footwear_accessory_changes": [
+          "add_structured_belt_or_sleek_boots"
+        ],
+        "layering_changes": [
+          "add_tailored_jacket_or_chore_coat"
+        ],
+        "preserve": [
+          "selected_and_pinned_garments",
+          "mobility_needs"
+        ],
+        "limitations": [
+          "Check ease and comfort."
+        ]
+      },
+      {
+        "direction": "more-visually-simple",
+        "intended_outcome": "Minimize competing details and ornament.",
+        "characteristic_changes": [
+          "low_detailing",
+          "clean_silhouette"
+        ],
+        "garment_changes": [
+          "replace_multi_pocket_or_embellished_item_with_clean_cut"
+        ],
+        "footwear_accessory_changes": [
+          "remove_optional_clutter"
+        ],
+        "layering_changes": [
+          "keep_single_clean_outer_layer"
+        ],
+        "preserve": [
+          "selected_and_pinned_garments"
+        ],
+        "limitations": [
+          "Optional accessories remain optional."
+        ]
+      },
+      {
+        "direction": "more-classic-inspired",
+        "intended_outcome": "Shift toward timeless, balanced proportions and heritage pieces.",
+        "characteristic_changes": [
+          "balanced_proportion",
+          "restrained_classic_palette"
+        ],
+        "garment_changes": [
+          "incorporate_oxford_shirt_pleated_trousers_or_blazer"
+        ],
+        "footwear_accessory_changes": [
+          "loafers_chelsea_boots_or_classic_watch"
+        ],
+        "layering_changes": [
+          "trench_or_tailored_coat"
+        ],
+        "preserve": [
+          "selected_and_pinned_garments"
+        ],
+        "limitations": [
+          "Classic does not require formal dress."
+        ]
+      },
+      {
+        "direction": "more-streetwear-inspired",
+        "intended_outcome": "Shift toward volume, casual layering, and urban footwear cues.",
+        "characteristic_changes": [
+          "relaxed_or_boxy_proportion",
+          "casual_layering"
+        ],
+        "garment_changes": [
+          "add_hoodie_overshirt_or_wide_denim"
+        ],
+        "footwear_accessory_changes": [
+          "sneakers_cap_or_crossbody"
+        ],
+        "layering_changes": [
+          "open_overshirt_or_boxy_jacket"
+        ],
+        "preserve": [
+          "selected_and_pinned_garments"
+        ],
+        "limitations": [
+          "Respect dress code and fit boundaries."
+        ]
+      },
+      {
+        "direction": "more-contemporary",
+        "intended_outcome": "Update proportions toward modern relaxed tailoring.",
+        "characteristic_changes": [
+          "clean_relaxed_silhouette",
+          "modern_tonal_contrast"
+        ],
+        "garment_changes": [
+          "pair_clean_knit_with_wide_or_straight_trousers"
+        ],
+        "footwear_accessory_changes": [
+          "minimal_sneakers_or_modern_loafers"
+        ],
+        "layering_changes": [
+          "soft_shoulder_blazer_or_clean_overshirt"
+        ],
+        "preserve": [
+          "selected_and_pinned_garments"
+        ],
+        "limitations": [
+          "Depends on actual wardrobe options."
+        ]
+      },
+      {
+        "direction": "more-sporty",
+        "intended_outcome": "Introduce athletic, functional casual energy.",
+        "characteristic_changes": [
+          "ergonomic_casual_lines",
+          "sport_trim"
+        ],
+        "garment_changes": [
+          "incorporate_polo_knit_or_track_layer"
+        ],
+        "footwear_accessory_changes": [
+          "court_or_athletic_sneakers_cap"
+        ],
+        "layering_changes": [
+          "light_zip_shell_or_track_jacket"
+        ],
+        "preserve": [
+          "selected_and_pinned_garments"
+        ],
+        "limitations": [
+          "Not suited for formal dress codes."
+        ]
+      },
+      {
+        "direction": "preserve-current-aesthetic",
+        "intended_outcome": "Maintain existing aesthetic anchor while solving a practical or fit constraint.",
+        "characteristic_changes": [
+          "retain_anchor_characteristics"
+        ],
+        "garment_changes": [
+          "substitute_same_aesthetic_role"
+        ],
+        "footwear_accessory_changes": [
+          "maintain_visual_weight_and_formality"
+        ],
+        "layering_changes": [
+          "adjust_weight_for_climate_without_changing_direction"
+        ],
+        "preserve": [
+          "current_aesthetic",
+          "selected_and_pinned_garments"
+        ],
+        "limitations": [
+          "Requires actual compatible alternative."
+        ]
+      },
+      {
+        "direction": "blend-secondary-aesthetic",
+        "intended_outcome": "Introduce a secondary aesthetic cue without losing the primary anchor.",
+        "characteristic_changes": [
+          "shared_palette_bridge",
+          "bounded_secondary_accent"
+        ],
+        "garment_changes": [
+          "introduce_one_secondary_garment"
+        ],
+        "footwear_accessory_changes": [
+          "use_footwear_or_accessory_as_bridge"
+        ],
+        "layering_changes": [
+          "outer_or_mid_layer_bridge"
+        ],
+        "preserve": [
+          "primary_anchor",
+          "selected_and_pinned_garments"
+        ],
+        "limitations": [
+          "Avoid competing visual anchors."
+        ]
+      },
+      {
+        "direction": "reduce-unwanted-aesthetic-tension",
+        "intended_outcome": "Resolve unintended clashes in formality, proportion, or visual noise.",
+        "characteristic_changes": [
+          "align_formality_or_palette",
+          "remove_competing_anchor"
+        ],
+        "garment_changes": [
+          "replace_outlier_piece_with_bridging_piece"
+        ],
+        "footwear_accessory_changes": [
+          "align_footwear_formality_with_anchor"
+        ],
+        "layering_changes": [
+          "unify_via_cohesive_outer_layer"
+        ],
+        "preserve": [
+          "selected_and_pinned_garments"
+        ],
+        "limitations": [
+          "Must distinguish unwanted tension from intentional contrast."
+        ]
+      }
+    ]
+  },
+  "claims": [
+    {
+      "claim_id": "aesthetic-transformation-preserves-pinned-and-wardrobe",
+      "claim_type": "conditional_compatibility",
+      "statement": "Aesthetic transformation directions specify conditional characteristic, garment, layering, and accessory shifts while preserving selected and pinned garments, prioritizing existing wardrobe reuse when requested, and never inventing owned or catalog alternatives.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-k11-refinement-transformation"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-k11-style-identity-aesthetic"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Style transformation and wardrobe development",
+        "conditions": {
+          "preserve_pinned": true,
+          "no_invented_candidates": true
+        }
+      },
+      "limitations": [
+        "Candidate generation and ranking are outside K12.1."
+      ],
+      "uncertainty": "Actual transformation feasibility depends on available wardrobe or catalog items."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K12.1 essential style identity and aesthetic knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

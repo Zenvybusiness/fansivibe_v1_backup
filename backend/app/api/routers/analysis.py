@@ -18,9 +18,11 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_current_user_id, get_storage_adapter
 from app.api.errors import ApiError, not_found, validation
 from app.api.rate_limit import ephemeral_rate_limit
+from app.api.routers.aesthetic_guidance import router as aesthetic_guidance_router
 from app.api.routers.color_guidance import router as color_guidance_router
 from app.api.routers.garment_guidance import router as garment_guidance_router
 from app.api.routers.grooming_guidance import router as grooming_guidance_router
+from app.api.routers.occasion_guidance import router as occasion_guidance_router
 from app.api.routers.outfit_guidance import router as outfit_guidance_router
 from app.api.routers.wardrobe import _to_wire as wardrobe_item_to_wire
 from app.api.schemas.analysis import (
@@ -83,6 +85,8 @@ router.include_router(grooming_guidance_router)
 router.include_router(color_guidance_router)
 router.include_router(garment_guidance_router)
 router.include_router(outfit_guidance_router)
+router.include_router(aesthetic_guidance_router)
+router.include_router(occasion_guidance_router)
 
 
 def _run_record_to_schema(record: AnalysisRunRecord) -> AnalysisRun:

@@ -1,0 +1,55 @@
+{
+  "doc_id": "term-occasion-travel",
+  "doc_type": "term",
+  "entity_kind": "occasion",
+  "canonical_id": "travel",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "payload": {
+    "name": "travel",
+    "occasion_family": "travel_activity",
+    "purpose": "Transit and multi-day or multi-context away-from-home movement.",
+    "typical_activities": [
+      "transit",
+      "walking",
+      "carrying_luggage",
+      "multiple_planned_occasions"
+    ],
+    "venue_or_environment": [
+      "airport",
+      "train",
+      "road",
+      "destination_indoor_outdoor"
+    ],
+    "expected_participants": [
+      "self",
+      "travel_companions"
+    ],
+    "possible_dress_requirements": [
+      "casual",
+      "smart_casual",
+      "destination_context_dependent"
+    ],
+    "practical_requirements": [
+      "comfort_in_transit",
+      "layering_flexibility",
+      "luggage_reuse",
+      "destination_weather"
+    ],
+    "cultural_or_regional_context": null,
+    "conditional_characteristics": [
+      "Travel has no single universal dress code; transit comfort differs from destination occasion requirements."
+    ],
+    "unknown_by_default": [
+      "explicit_host_or_employer_dress_code",
+      "actual_weather_and_indoor_climate",
+      "customer_personal_boundaries"
+    ]
+  }
+}

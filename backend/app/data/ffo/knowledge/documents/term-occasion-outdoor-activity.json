@@ -1,0 +1,55 @@
+{
+  "doc_id": "term-occasion-outdoor-activity",
+  "doc_type": "term",
+  "entity_kind": "occasion",
+  "canonical_id": "outdoor-activity",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "payload": {
+    "name": "outdoor activity",
+    "occasion_family": "travel_activity",
+    "purpose": "Active or leisure time spent primarily outdoors.",
+    "typical_activities": [
+      "walking",
+      "hiking",
+      "recreation",
+      "standing"
+    ],
+    "venue_or_environment": [
+      "park",
+      "trail",
+      "street",
+      "open_air_venue"
+    ],
+    "expected_participants": [
+      "self",
+      "friends",
+      "group"
+    ],
+    "possible_dress_requirements": [
+      "casual",
+      "functional_outdoor"
+    ],
+    "practical_requirements": [
+      "weather_protection",
+      "breathability",
+      "footwear_traction",
+      "sun_or_rain_exposure"
+    ],
+    "cultural_or_regional_context": null,
+    "conditional_characteristics": [
+      "No universal clothing requirement applies; actual suitability depends on explicit requirements, venue, weather, and personal boundaries."
+    ],
+    "unknown_by_default": [
+      "explicit_host_or_employer_dress_code",
+      "actual_weather_and_indoor_climate",
+      "customer_personal_boundaries"
+    ]
+  }
+}

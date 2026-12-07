@@ -1,0 +1,28 @@
+{
+  "doc_id": "term-climate-wind",
+  "doc_type": "term",
+  "entity_kind": "climate",
+  "canonical_id": "windy-conditions",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "payload": {
+    "name": "windy conditions",
+    "temperature": "variable",
+    "humidity": "variable",
+    "rain": "variable",
+    "wind": "elevated",
+    "conditional_considerations": [
+      "wind_blocking_outer_layer",
+      "secure_silhouettes"
+    ],
+    "limitations": [
+      "Wind chill depends on actual wind speed, temperature, and exposure duration."
+    ]
+  }
+}

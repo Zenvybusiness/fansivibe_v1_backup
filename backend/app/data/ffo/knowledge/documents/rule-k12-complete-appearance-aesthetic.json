@@ -1,0 +1,63 @@
+{
+  "doc_id": "rule-k12-complete-appearance-aesthetic",
+  "doc_type": "rule",
+  "entity_kind": "aesthetic",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Complete appearance aesthetics"
+    },
+    "effect": "Integrate clothing, footwear, accessories, eyewear, and available grooming/hairstyle information into aesthetic expression only when evidence exists, while keeping K7 on hold and separating aesthetic expression from physical suitability.",
+    "available_elements": [
+      "clothing",
+      "footwear",
+      "accessories",
+      "eyewear",
+      "grooming_if_available",
+      "hairstyle_if_available"
+    ],
+    "boundaries": {
+      "k7_on_hold": true,
+      "no_hairstyle_suitability_invention": true,
+      "no_physical_attractiveness_judgment": true,
+      "missing_element_behavior": "Do not infer complete appearance coordination when grooming, hairstyle, or eyewear data is unavailable."
+    }
+  },
+  "claims": [
+    {
+      "claim_id": "complete-appearance-aesthetic-bounded",
+      "claim_type": "practical_guidance",
+      "statement": "Complete appearance aesthetic coordination considers clothing, footwear, accessories, eyewear, and available grooming or hairstyle context only when verified information is present, without depending on unavailable K7 knowledge or judging physical appearance suitability.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-k11-complete-appearance"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-wayfarer-sunglasses"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Complete appearance aesthetics",
+        "conditions": {
+          "k7_on_hold": true,
+          "require_available_evidence": true
+        }
+      },
+      "limitations": [
+        "K7 makeup/skincare knowledge is on hold.",
+        "Does not invent hairstyle suitability or grooming recommendations."
+      ],
+      "uncertainty": "Complete appearance alignment is unknown when grooming or hairstyle inputs are absent."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K12.1 essential style identity and aesthetic knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

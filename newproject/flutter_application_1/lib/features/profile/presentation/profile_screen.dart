@@ -13,6 +13,9 @@ import 'package:fansivibe/features/profile/presentation/widgets/style_summary_se
 import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart'
     show WardrobeInsightData, WardrobeItemData;
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
+import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_models.dart';
+import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_panel.dart';
+import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_service.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/components/fansi_button.dart';
 import 'package:fansivibe/shared/components/fansivibe_card.dart';
@@ -53,6 +56,9 @@ class ProfileScreen extends StatefulWidget {
   /// Optional established-user override (for deterministic testing & previews).
   final bool? isEstablishedUser;
 
+  /// Optional K12 aesthetic-guidance service factory. Production supplies none.
+  final AestheticGuidanceService Function()? aestheticGuidanceServiceFactory;
+
   const ProfileScreen({
     super.key,
     this.summaryRepository,
@@ -62,6 +68,7 @@ class ProfileScreen extends StatefulWidget {
     this.userProfileRepository,
     this.displayName,
     this.isEstablishedUser,
+    this.aestheticGuidanceServiceFactory,
   });
 
   @override
@@ -86,6 +93,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   List<WardrobeItemData> _wardrobeItems = [];
   WardrobeInsightData? _wardrobeInsight;
   bool _signingOut = false;
+  AestheticGuidanceService? _aestheticGuidanceService;
 
   @override
   void initState() {
@@ -98,6 +106,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _wardrobeRepository = widget.wardrobeRepository ?? WardrobeRepositoryImpl();
     _userProfileRepository =
         widget.userProfileRepository ?? UserProfileRepositoryImpl();
+    _aestheticGuidanceService = widget.aestheticGuidanceServiceFactory?.call();
 
     _summaryFuture = AuthSession.isAuthenticated
         ? _summaryRepository.getSummary()
@@ -214,6 +223,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     LearningService.instance.removeListener(_onStateChanged);
     UserSession.savedWardrobeItemNotifier.removeListener(_onStateChanged);
     UserSession.savedLooksVersion.removeListener(_onStateChanged);
+    _aestheticGuidanceService?.dispose();
     super.dispose();
   }
 
@@ -753,6 +763,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
             padding: const EdgeInsets.only(top: 12),
             child: _buildStyleDnaEvidence(context, reviewed),
           ),
+
+        if (_aestheticGuidanceService != null) ...[
+          const SizedBox(height: 16),
+          AestheticGuidancePanel(
+            service: _aestheticGuidanceService!,
+            title: 'Style Identity Guidance',
+            subtitle: 'SELF-DESCRIBED / CONFIRMED / EVOLVING',
+            showRefinementControls: false,
+            allowPinning: false,
+            allowOwnedOnlyToggle: false,
+            extraLimitations: const [
+              'Aesthetic guidance does not invent personal aesthetic percentages or infer permanent identity from a single outfit or wardrobe item.',
+            ],
+            request: AestheticGuidanceRequest(
+              purpose: AestheticPurpose.personalStyleAlignment,
+              sourceContext: 'profile',
+              targetAesthetics: [
+                if ((_authoritativeProfile?.preferences['styleType']
+                            as String? ??
+                        _styleType) !=
+                    null)
+                  (_authoritativeProfile?.preferences['styleType'] as String? ??
+                      _styleType)!,
+              ],
+            ),
+          ),
+        ],
 
         const SizedBox(height: 28),
 

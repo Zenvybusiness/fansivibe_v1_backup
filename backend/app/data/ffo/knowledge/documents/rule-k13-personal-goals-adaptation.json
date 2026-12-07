@@ -1,0 +1,72 @@
+{
+  "doc_id": "rule-k13-personal-goals-adaptation",
+  "doc_type": "rule",
+  "entity_kind": "user_style",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Personal goals, preferences and contextual adaptation"
+    },
+    "effect": "Reuse K9-K12 to guide adaptation between personal aesthetic identity and explicit situational constraints.",
+    "adaptation_principles": [
+      "preserve_personal_aesthetic_identity_where_compatible",
+      "adapt_to_explicit_dress_requirements",
+      "preserve_preferred_fit",
+      "preserve_selected_garments",
+      "respect_practical_restrictions",
+      "maintain_personal_boundaries",
+      "prefer_existing_resources",
+      "adjust_visual_expression_via_k12_mechanisms"
+    ],
+    "non_conflation_examples": [
+      "A streetwear preference does not eliminate formal situational requirements.",
+      "Sophisticated styling does not require tight clothing.",
+      "Minimalist styling does not require an office context.",
+      "A desired visual expression does not prove practical suitability.",
+      "A no-purchase requirement constrains available transformations."
+    ]
+  },
+  "claims": [
+    {
+      "claim_id": "contextual-adaptation-preserves-boundaries-and-identity",
+      "claim_type": "conditional_compatibility",
+      "statement": "Contextual adaptation balances personal aesthetic identity and preferred fit with explicit situational requirements and practical boundaries, without conflating style preferences with situational suitability.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-k12-practical-aesthetic-adaptation"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-k12-aesthetic-preferences-boundaries"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-k11-style-identity-aesthetic"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-color-context-occasion-practicality"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Personal contextual adaptation",
+        "conditions": {
+          "reuses_k9_k10_k11_k12": true
+        }
+      },
+      "limitations": [
+        "Does not duplicate K12 aesthetic profiles or transformation rules."
+      ],
+      "uncertainty": "Conflicting personal preferences and explicit requirements require transparent disclosure."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

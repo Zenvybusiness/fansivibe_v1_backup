@@ -1,0 +1,61 @@
+{
+  "doc_id": "rule-k12-style-feedback-history-evolution",
+  "doc_type": "rule",
+  "entity_kind": "aesthetic",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Style feedback, history and evolution"
+    },
+    "effect": "Govern interpretation of explicit preferences, dislikes, temporary requests, Style Battles, favorites, saves, rejections, wears, and preference corrections while preserving learning controls.",
+    "signal_rules": {
+      "explicit_preference_selection": "Strongest explicit positive affinity signal.",
+      "explicit_dislike": "Soft negative preference unless marked as hard exclusion.",
+      "temporary_aesthetic_request": "Session/request-scoped only; no persistent overwrite.",
+      "style_battle_response": "Session-only unless separately authorized; confounded multi-attribute comparisons must not become isolated aesthetic evidence.",
+      "favorite": "Positive item/look signal; eligible for suggestion promotion only under existing controls.",
+      "saved_look": "Saved for reference; saving is not wearing.",
+      "outfit_rejection": "Context-dependent negative signal; does not isolate single-item or permanent aesthetic dislike.",
+      "actual_wear": "Behavioral wear record; wearing is not automatic aesthetic preference.",
+      "preference_correction": "Authoritative user correction overriding prior inferred signals.",
+      "confirmed_preference_suggestion": "Requires explicit user confirmation; no automatic persistent learning.",
+      "skip_action": "Neutral; skipping is not negative evidence.",
+      "ownership_or_exposure": "Neither ownership nor exposure establishes aesthetic preference."
+    }
+  },
+  "claims": [
+    {
+      "claim_id": "style-feedback-attribution-and-learning-bounds",
+      "claim_type": "practical_guidance",
+      "statement": "Style Battles remain session-only unless separately authorized, confounded comparisons do not yield isolated aesthetic evidence, skipping is not negative evidence, saving is not wearing, ownership is not preference, and no automatic persistent learning occurs.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-history-feedback-and-learning"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-k11-feedback-history-learning"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Style feedback, history and evolution",
+        "conditions": {
+          "automatic_persistent_learning": false
+        }
+      },
+      "limitations": [
+        "Existing preference suggestion thresholds and persistence rules remain unchanged."
+      ],
+      "uncertainty": "Behavioral signals require explicit user confirmation before becoming durable preferences."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K12.1 essential style identity and aesthetic knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

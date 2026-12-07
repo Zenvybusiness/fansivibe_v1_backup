@@ -1,0 +1,26 @@
+{
+  "doc_id": "rel-k12-minimalist-contrasts-with-punk",
+  "doc_type": "relationship",
+  "rel_type": "CONTRASTS_WITH",
+  "subject": "minimalist",
+  "object": "punk",
+  "payload": {
+    "conditional": true,
+    "conditions": [
+      "Intentional contrast can pair restrained minimalist silhouettes with one punk accent.",
+      "Unintentional mixing without shared anchor or proportion coherence can create tension."
+    ],
+    "not_implied": [
+      "universal incompatibility",
+      "style error"
+    ]
+  },
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K12.1 essential style identity and aesthetic knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

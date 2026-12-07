@@ -10,7 +10,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fansivibe/app/router/app_router.dart';
 import 'package:fansivibe/app/router/auth_guard.dart';
 import 'package:fansivibe/features/auth/auth.dart';
-import 'package:fansivibe/features/onboarding/presentation/screens/entry_screen.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/theme/fansivibe_theme.dart';
 import 'package:fansivibe/shared/utils/guest_mode.dart';
@@ -57,11 +56,19 @@ Widget _entryHarness() {
   return MaterialApp.router(
     theme: FansivibeTheme.darkTheme,
     routerConfig: GoRouter(
-      initialLocation: '/test',
-      routes: [
-        GoRoute(path: '/test', builder: (_, __) => const EntryScreen()),
-        ...appRoutes,
-      ],
+      initialLocation: '/entry',
+      refreshListenable: AuthSession.authVersion,
+      redirect: (context, state) {
+        final isAuthenticated = AuthSession.isAuthenticated;
+        final isGuest = !isAuthenticated && LocalStorage.savedLocally;
+        if (isGuest && state.uri.path == '/entry') return '/home';
+        return authRedirect(
+          state.uri.path,
+          isAuthenticated: isAuthenticated,
+          isGuest: isGuest,
+        );
+      },
+      routes: appRoutes,
     ),
   );
 }
@@ -247,10 +254,9 @@ void main() {
       await tester.pumpWidget(_entryHarness());
       await tester.pump(const Duration(milliseconds: 300));
       expect(tester.takeException(), isNull);
-      expect(find.text('FANSIVIBE'), findsOneWidget);
       expect(find.text('Sign In'), findsNothing);
       expect(find.text('Already have a Fansivibe account?'), findsNothing);
-      // Let the returning-user hop finish: home must show no Sign In either.
+      // Let any scheduled frames settle: home must show no Sign In either.
       await tester.pump(const Duration(milliseconds: 1500));
       await tester.pump(const Duration(milliseconds: 500));
       expect(tester.takeException(), isNull);

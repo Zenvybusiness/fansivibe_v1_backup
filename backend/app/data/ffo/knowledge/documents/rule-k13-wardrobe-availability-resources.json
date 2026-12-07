@@ -1,0 +1,72 @@
+{
+  "doc_id": "rule-k13-wardrobe-availability-resources",
+  "doc_type": "rule",
+  "entity_kind": "occasion",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Wardrobe availability and resource intelligence"
+    },
+    "effect": "Distinguish ownership states from current physical availability and govern wardrobe reuse vs gap claims.",
+    "ownership_states": [
+      "verified_owned",
+      "self_reported_owned",
+      "catalog_product",
+      "saved_product",
+      "favorite_product",
+      "illustrative_item",
+      "unknown_ownership"
+    ],
+    "availability_distinction": "An owned garment may be currently unavailable due to laundry, condition, repair, seasonal storage, or packing elsewhere.",
+    "availability_reasons": [
+      "available",
+      "in_laundry",
+      "needs_repair",
+      "in_storage",
+      "packed_elsewhere",
+      "unknown"
+    ],
+    "resource_principles": [
+      "reuse_existing_suitable_garments_first",
+      "preserve_selected_garments",
+      "respect_owned_only_and_no_purchase_constraints",
+      "do_not_claim_wardrobe_gap_when_inventory_is_incomplete",
+      "do_not_classify_optional_accessories_as_universally_missing_essentials"
+    ]
+  },
+  "claims": [
+    {
+      "claim_id": "ownership-distinct-from-current-availability",
+      "claim_type": "practical_guidance",
+      "statement": "Garment ownership (verified, self-reported, catalog, saved, favorite, illustrative, unknown) is distinct from current physical availability; wardrobe gaps must not be claimed when inventory is incomplete.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-k11-wardrobe-based-creation"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-k11-refinement-transformation"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Wardrobe resource boundaries",
+        "conditions": {
+          "no_db_field_changes_in_k13_1": true
+        }
+      },
+      "limitations": [
+        "Current physical availability (laundry/storage) is not yet tracked in DB records."
+      ],
+      "uncertainty": "Incomplete wardrobe inventory limits gap detection."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

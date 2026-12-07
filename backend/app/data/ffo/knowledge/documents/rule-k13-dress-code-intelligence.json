@@ -1,0 +1,494 @@
+{
+  "doc_id": "rule-k13-dress-code-intelligence",
+  "doc_type": "rule",
+  "entity_kind": "occasion",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Dress code intelligence and explicit requirement precedence"
+    },
+    "effect": "Define 13 dress codes separately from occasions and establish explicit requirement precedence policy.",
+    "precedence_policy": {
+      "explicit_situational_requirements": [
+        "explicit_host_requirement",
+        "explicit_employer_requirement",
+        "explicit_venue_requirement"
+      ],
+      "situational_ordering": "no_universal_ordering_evaluate_together",
+      "explicit_personal_boundaries": "independent_hard_requirements_never_silently_overridden",
+      "safety_and_protective_requirements": "never_silently_relaxed",
+      "over_generic_convention": "explicit situational requirements take precedence over generic occasion conventions",
+      "soft_preferences": "optional aesthetic preferences may be adapted when necessary with explanation",
+      "unknown_information": "remains_unknown_not_lower_priority_requirement",
+      "on_unsatisfiable_conflict": "report_conflict_or_no_suitable_alternative"
+    },
+    "conflict_preservation": "When explicit requirements conflict (e.g., venue/employer rule vs customer personal boundary), preserve and surface the conflict rather than silently overriding either.",
+    "dress_codes": {
+      "casual": {
+        "definition": "Relaxed everyday attire prioritizing ease and personal comfort without structured tailoring requirements.",
+        "conditional_visual_characteristics": [
+          "relaxed or regular silhouettes",
+          "matte or soft textures",
+          "minimal formal structure"
+        ],
+        "common_garment_characteristics": [
+          "knit tops",
+          "casual shirts",
+          "jeans or casual trousers",
+          "sneakers or flat footwear"
+        ],
+        "potential_outfit_structures": [
+          "separates (top + bottom + casual footwear)",
+          "layered casual separates"
+        ],
+        "contextual_variability": "Ranges from home/errand wear to neat casual outings.",
+        "explicit_requirement_precedence": "Yields to explicit venue, safety, or coverage rules.",
+        "limitations": [
+          "Casual does not permit neglecting safety or weather needs."
+        ],
+        "evidence_refs": [
+          {
+            "kind": "local",
+            "doc_id": "rule-k11-outfit-fundamentals"
+          },
+          {
+            "kind": "local",
+            "doc_id": "rule-garment-identity-and-taxonomy"
+          }
+        ]
+      },
+      "smart_casual": {
+        "definition": "Neat, intentional everyday attire combining relaxed comfort with polished or structured elements.",
+        "conditional_visual_characteristics": [
+          "clean lines",
+          "balanced proportions",
+          "coordinated colors"
+        ],
+        "common_garment_characteristics": [
+          "collared shirts or fine knits",
+          "chinos or dark clean denim",
+          "loafers, clean minimalist sneakers, or boots"
+        ],
+        "potential_outfit_structures": [
+          "collared top + tailored casual bottom + clean footwear",
+          "casual base + unstructured jacket"
+        ],
+        "contextual_variability": "Varies significantly by industry, city, and venue.",
+        "explicit_requirement_precedence": "Overridden by explicit employer or venue dress codes.",
+        "limitations": [
+          "Ambiguous boundary between casual and business casual."
+        ],
+        "evidence_refs": [
+          {
+            "kind": "local",
+            "doc_id": "rule-k11-outfit-templates"
+          },
+          {
+            "kind": "local",
+            "doc_id": "rule-k12-practical-aesthetic-adaptation"
+          }
+        ]
+      },
+      "business_casual": {
+        "definition": "Professional workplace attire that is less formal than full suiting while maintaining neat workplace presentation.",
+        "conditional_visual_characteristics": [
+          "neat drape",
+          "restrained detailing",
+          "coherent workplace polish"
+        ],
+        "common_garment_characteristics": [
+          "collared shirts, blouses, or structured knits",
+          "tailored trousers or chinos",
+          "optional blazer",
+          "closed-toe dress or smart shoes"
+        ],
+        "potential_outfit_structures": [
+          "collared top + tailored trousers + optional layer"
+        ],
+        "contextual_variability": "Differs across tech, corporate, academic, and regional workplaces.",
+        "explicit_requirement_precedence": "Employer policy governs specific exclusions (e.g., denim, open footwear).",
+        "limitations": [
+          "Cannot assume denim or sneakers are permitted without employer confirmation."
+        ],
+        "evidence_refs": [
+          {
+            "kind": "local",
+            "doc_id": "rule-k11-occasion-lifestyle-practical"
+          },
+          {
+            "kind": "local",
+            "doc_id": "rule-construction-and-anatomy"
+          }
+        ]
+      },
+      "business_professional": {
+        "definition": "Structured corporate or client-facing attire centered on tailored suiting or equivalent formal separates.",
+        "conditional_visual_characteristics": [
+          "crisp structure",
+          "tailored proportions",
+          "restrained palette"
+        ],
+        "common_garment_characteristics": [
+          "tailored suit or coordinated blazer and trousers/skirt",
+          "dress shirt or formal blouse",
+          "formal dress footwear"
+        ],
+        "potential_outfit_structures": [
+          "tailored suit + dress shirt + dress footwear"
+        ],
+        "contextual_variability": "Standard in traditional corporate, legal, finance, and formal interviews.",
+        "explicit_requirement_precedence": "Employer or interview panel guidance takes precedence.",
+        "limitations": [
+          "Distinct from business_formal where black/dark conservative suiting or stricter protocol is expected."
+        ],
+        "evidence_refs": [
+          {
+            "kind": "local",
+            "doc_id": "rule-construction-and-anatomy"
+          },
+          {
+            "kind": "local",
+            "doc_id": "rule-k11-footwear"
+          }
+        ]
+      },
+      "business_formal": {
+        "definition": "The highest tier of workplace formality, typically requiring conservative full suiting and formal accessories.",
+        "conditional_visual_characteristics": [
+          "high tailoring precision",
+          "conservative palette",
+          "minimalist formal finish"
+        ],
+        "common_garment_characteristics": [
+          "matched conservative suit",
+          "crisp dress shirt",
+          "formal tie or equivalent finishing where expected",
+          "polished leather dress shoes"
+        ],
+        "potential_outfit_structures": [
+          "matched dark suit + dress shirt + formal dress footwear"
+        ],
+        "contextual_variability": "Distinguished from business_professional in executive, diplomatic, courtroom, or ceremonial business settings.",
+        "explicit_requirement_precedence": "Strict institutional or employer protocol overrides general business casual conventions.",
+        "limitations": [
+          "Do not collapse into business_professional without noting conservative protocol expectations."
+        ],
+        "evidence_refs": [
+          {
+            "kind": "local",
+            "doc_id": "rule-construction-and-anatomy"
+          },
+          {
+            "kind": "local",
+            "doc_id": "rule-k11-complete-appearance"
+          }
+        ]
+      },
+      "semi_formal": {
+        "definition": "Elevated social or ceremonial attire bridging cocktail/smart attire and full formal wear.",
+        "conditional_visual_characteristics": [
+          "refined fabrics",
+          "tailored or draped elegance",
+          "intentional finishing"
+        ],
+        "common_garment_characteristics": [
+          "suit or tailored blazer with dress trousers",
+          "midi/formal dress or dressy cultural wear",
+          "dress footwear"
+        ],
+        "potential_outfit_structures": [
+          "tailored suit/separates or formal cultural ensemble + dress footwear"
+        ],
+        "contextual_variability": "Depends strongly on daytime vs evening and cultural context.",
+        "explicit_requirement_precedence": "Host invitation wording governs.",
+        "limitations": [
+          "Often confused with business_formal; semi_formal is social/ceremonial rather than corporate."
+        ],
+        "evidence_refs": [
+          {
+            "kind": "local",
+            "doc_id": "rule-k11-occasion-lifestyle-practical"
+          },
+          {
+            "kind": "local",
+            "doc_id": "term-indian-fashion"
+          }
+        ]
+      },
+      "cocktail_attire": {
+        "definition": "Evening social dress code balancing polished tailoring or festive elegance without full-length black-tie protocol.",
+        "conditional_visual_characteristics": [
+          "richer textures or sheen",
+          "evening-appropriate polish",
+          "expressive accessories"
+        ],
+        "common_garment_characteristics": [
+          "tailored suit or elevated blazer",
+          "cocktail dress or dressy separates",
+          "dress shoes or heels"
+        ],
+        "potential_outfit_structures": [
+          "elevated evening tailoring or dressy ensemble + statement/refined footwear"
+        ],
+        "contextual_variability": "Varies by venue (rooftop, hotel, gallery, wedding reception).",
+        "explicit_requirement_precedence": "Host or venue guidelines override defaults.",
+        "limitations": [
+          "Not a daytime workplace dress code."
+        ],
+        "evidence_refs": [
+          {
+            "kind": "local",
+            "doc_id": "rule-k11-accessories"
+          },
+          {
+            "kind": "local",
+            "doc_id": "rule-color-material-finish-lighting"
+          }
+        ]
+      },
+      "formal": {
+        "definition": "High-formality social or ceremonial attire adhering to established evening or cultural formal standards.",
+        "conditional_visual_characteristics": [
+          "refined drape or structured tailoring",
+          "formal finishes",
+          "cohesive elevated styling"
+        ],
+        "common_garment_characteristics": [
+          "dark formal suit or tuxedo",
+          "floor-length gown or formal traditional/cultural attire",
+          "formal dress footwear"
+        ],
+        "potential_outfit_structures": [
+          "formal suit/gown/ceremonial cultural ensemble + formal footwear"
+        ],
+        "contextual_variability": "Differs substantially across Western black-tie-adjacent events and South Asian/regional formal ceremonies.",
+        "explicit_requirement_precedence": "Host and cultural/venue protocol take precedence.",
+        "limitations": [
+          "Never assume a single Western silhouette represents all formal traditions."
+        ],
+        "evidence_refs": [
+          {
+            "kind": "local",
+            "doc_id": "term-indian-fashion"
+          },
+          {
+            "kind": "local",
+            "doc_id": "term-british-tailoring"
+          }
+        ]
+      },
+      "black_tie": {
+        "definition": "Strict evening formal code centered on tuxedo/evening-jacket or formal evening gown/equivalent ceremonial attire.",
+        "conditional_visual_characteristics": [
+          "high formality",
+          "classic evening monochrome or deep tones",
+          "formal satin/structured trims"
+        ],
+        "common_garment_characteristics": [
+          "dinner jacket/tuxedo, dress shirt, bow tie",
+          "floor-length evening gown or formal cultural equivalent",
+          "patent or highly polished dress shoes"
+        ],
+        "potential_outfit_structures": [
+          "tuxedo/evening ensemble + formal dress footwear"
+        ],
+        "contextual_variability": "May specify 'black tie optional' or regional ceremonial equivalents.",
+        "explicit_requirement_precedence": "Explicit invitation protocol governs.",
+        "limitations": [
+          "Rare outside formal galas, evening weddings, and state/award ceremonies."
+        ],
+        "evidence_refs": [
+          {
+            "kind": "local",
+            "doc_id": "rule-k11-complete-appearance"
+          },
+          {
+            "kind": "local",
+            "doc_id": "term-british-tailoring"
+          }
+        ]
+      },
+      "uniform_required": {
+        "definition": "Externally mandated workplace, institutional, or team attire specification.",
+        "conditional_visual_characteristics": [
+          "standardized colors, logos, or garment pieces as specified by issuer"
+        ],
+        "common_garment_characteristics": [
+          "employer-issued or policy-specified garments and footwear"
+        ],
+        "potential_outfit_structures": [
+          "mandated uniform components + permitted personal base/outer layers"
+        ],
+        "contextual_variability": "Entirely determined by the issuing organization; never a universal formula.",
+        "explicit_requirement_precedence": "Mandatory employer/institutional rule overrides personal aesthetic preferences.",
+        "limitations": [
+          "Fashion guidance cannot invent or override an employer's uniform specification."
+        ],
+        "evidence_refs": [
+          {
+            "kind": "local",
+            "doc_id": "rule-preferences-style-and-context"
+          }
+        ]
+      },
+      "protective_clothing_required": {
+        "definition": "Externally specified personal protective equipment (PPE) or safety attire required for hazard mitigation.",
+        "conditional_visual_characteristics": [
+          "functional safety features (high-visibility, reinforced toe, flame/chemical resistance)"
+        ],
+        "common_garment_characteristics": [
+          "safety footwear, high-visibility vests, protective outerwear, eye/head protection as mandated"
+        ],
+        "potential_outfit_structures": [
+          "mandated PPE + compatible non-interfering base layers"
+        ],
+        "contextual_variability": "Governed by workplace safety regulations and site-specific hazard assessments.",
+        "explicit_requirement_precedence": "Safety and regulatory mandates strictly override aesthetic or casual preferences.",
+        "limitations": [
+          "Fashion guidance MUST NOT certify protective equipment suitability or regulatory compliance."
+        ],
+        "evidence_refs": [
+          {
+            "kind": "local",
+            "doc_id": "rule-comfort-movement-and-practicality"
+          }
+        ]
+      },
+      "modest_coverage": {
+        "definition": "Explicit coverage requirement specifying higher skin coverage, looser drape, or specific garment boundaries.",
+        "conditional_visual_characteristics": [
+          "extended sleeve/hem lengths",
+          "higher necklines",
+          "non-sheer, non-clinging layering"
+        ],
+        "common_garment_characteristics": [
+          "long-sleeve tops, full-length bottoms/skirts, layering pieces, opaque fabrics"
+        ],
+        "potential_outfit_structures": [
+          "layered or full-coverage separates/full-body garments"
+        ],
+        "contextual_variability": "May arise from customer personal boundary, religious/cultural venue, or ceremony protocol.",
+        "explicit_requirement_precedence": "Personal boundary and venue coverage rules take precedence over trend or aesthetic defaults.",
+        "limitations": [
+          "Exact coverage thresholds (e.g., head covering, sleeve length) must come from the user or venue, never assumed."
+        ],
+        "evidence_refs": [
+          {
+            "kind": "local",
+            "doc_id": "rule-preferences-style-and-context"
+          },
+          {
+            "kind": "local",
+            "doc_id": "rule-k11-layering"
+          }
+        ]
+      },
+      "other_custom": {
+        "definition": "Custom or theme-specific dress code specified by a host, employer, or venue.",
+        "conditional_visual_characteristics": [
+          "defined by the specific brief (e.g., color theme, cultural motif, dress-up theme)"
+        ],
+        "common_garment_characteristics": [
+          "varies by stated custom brief"
+        ],
+        "potential_outfit_structures": [
+          "aligned with stated custom brief"
+        ],
+        "contextual_variability": "Requires reading the explicit custom specification.",
+        "explicit_requirement_precedence": "Explicit custom instruction governs when provided.",
+        "limitations": [
+          "Cannot be interpreted without the custom description."
+        ],
+        "evidence_refs": [
+          {
+            "kind": "local",
+            "doc_id": "rule-k11-occasion-lifestyle-practical"
+          }
+        ]
+      }
+    }
+  },
+  "claims": [
+    {
+      "claim_id": "dress-codes-distinct-and-conditional",
+      "claim_type": "definition",
+      "statement": "Dress codes are situational attire frameworks distinct from occasions and personal aesthetics, with regional, workplace, and cultural variability.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-k11-occasion-lifestyle-practical"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-preferences-style-and-context"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Dress code definitions",
+        "conditions": {
+          "no_universal_gender_prescription": true
+        }
+      },
+      "limitations": [
+        "A dress code label does not have identical meaning in every workplace, region, or event."
+      ],
+      "uncertainty": "Contextual confirmation from host, employer, or venue may be required."
+    },
+    {
+      "claim_id": "explicit-requirements-precedence",
+      "claim_type": "practical_guidance",
+      "statement": "Explicit host, employer, or venue requirements and customer personal boundaries take precedence over generic occasion conventions and optional aesthetic preferences; conflicting explicit requirements must be preserved rather than silently resolved.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-preferences-style-and-context"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-k12-aesthetic-preferences-boundaries"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Dress code precedence",
+        "conditions": {
+          "conflict_handling": "preserve_and_surface"
+        }
+      },
+      "limitations": [
+        "K13.1 defines precedence knowledge only; runtime evaluation belongs to K13.2."
+      ],
+      "uncertainty": "Missing explicit requirements leave precedence open."
+    },
+    {
+      "claim_id": "protective-clothing-non-certification",
+      "claim_type": "practical_guidance",
+      "statement": "Protective clothing requirements are externally specified safety mandates; fashion guidance must never certify PPE suitability or regulatory compliance.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-comfort-movement-and-practicality"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Safety boundary",
+        "conditions": {
+          "applies_to": "protective_clothing_required"
+        }
+      },
+      "limitations": [
+        "No safety certification is possible from fashion metadata."
+      ],
+      "uncertainty": "Actual site safety compliance must be verified externally."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

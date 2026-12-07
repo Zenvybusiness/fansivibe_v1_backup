@@ -1,0 +1,78 @@
+{
+  "doc_id": "rule-k13-travel-multi-context",
+  "doc_type": "rule",
+  "entity_kind": "occasion",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Travel and multi-context intelligence"
+    },
+    "effect": "Provide flexible multi-context and travel evaluation principles without building a packing optimizer.",
+    "multi_context_dimensions": [
+      "trip_duration",
+      "destination",
+      "destination_weather",
+      "multiple_planned_occasions",
+      "reusable_garments",
+      "limited_luggage",
+      "garment_availability",
+      "laundry_or_care_availability",
+      "day_to_night_transitions",
+      "work_to_social_transitions",
+      "multi_context_outfit_evaluation"
+    ],
+    "flexible_principles": [
+      "Reuse compatible garments across multiple planned outfits when dress and practical needs align.",
+      "Evaluate actual garments independently against each planned context.",
+      "Adjust removable layers or accessories for day-to-night or work-to-social transitions.",
+      "Preserve explicit dress and practical requirements across all contexts.",
+      "Surface conflicts between planned contexts rather than assuming one outfit fits all.",
+      "Consider actual trip duration and laundry/care availability when known."
+    ],
+    "boundaries": [
+      "Do not create a packing optimizer.",
+      "Do not prescribe universal packing quantities.",
+      "Do not claim one outfit satisfies multiple contexts without evaluating each context.",
+      "Do not invent travel plans, garments, or destinations."
+    ]
+  },
+  "claims": [
+    {
+      "claim_id": "multi-context-requires-per-context-evaluation",
+      "claim_type": "practical_guidance",
+      "statement": "Multi-context and travel outfits must be evaluated against each planned occasion, destination weather, and resource constraint independently; no universal packing quantity or single-outfit assumption applies.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-occasion-travel"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-k11-layering"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-k11-wardrobe-based-creation"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Travel and multi-context",
+        "conditions": {
+          "no_packing_optimizer": true
+        }
+      },
+      "limitations": [
+        "Pack My Bag duration ignore defect remains registered for later operational fix."
+      ],
+      "uncertainty": "Missing destination weather or itinerary limits multi-context evaluation."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

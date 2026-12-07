@@ -1,0 +1,17 @@
+{
+  "doc_id": "term-grunge",
+  "doc_type": "term",
+  "entity_kind": "aesthetic",
+  "canonical_id": "grunge",
+  "language": "en",
+  "payload": {
+    "name": "Grunge"
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K12.1 essential aesthetic taxonomy synthesis",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "doc_id": "term-climate-hot",
+  "doc_type": "term",
+  "entity_kind": "climate",
+  "canonical_id": "hot-conditions",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "payload": {
+    "name": "hot conditions",
+    "temperature": "high",
+    "humidity": "variable",
+    "rain": "none_assumed",
+    "wind": "variable",
+    "conditional_considerations": [
+      "breathable_construction",
+      "lighter_coverage_when_appropriate",
+      "heat_dissipation"
+    ],
+    "limitations": [
+      "Exact temperature threshold is not fixed; personal heat tolerance and indoor cooling vary."
+    ]
+  }
+}

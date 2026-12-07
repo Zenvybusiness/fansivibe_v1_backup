@@ -6,6 +6,9 @@ import 'package:fansivibe/features/discover/data/discover_models.dart';
 import 'package:fansivibe/features/discover/data/discover_repository.dart';
 import 'package:fansivibe/features/discover/presentation/widgets/discover_editorial_widgets.dart';
 import 'package:fansivibe/features/discover/presentation/widgets/existing_user_for_you_widgets.dart';
+import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_models.dart';
+import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_panel.dart';
+import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_service.dart';
 
 /// Modal bottom sheet for comparing verified multi-retailer commercial offers (DISCOVERY-10B-3).
 ///
@@ -22,6 +25,7 @@ class ProductOfferComparisonSheet extends StatefulWidget {
     this.guestSessionId,
     this.onPurchaseTap,
     this.initialOffers,
+    this.aestheticGuidanceServiceFactory,
     super.key,
   });
 
@@ -30,6 +34,7 @@ class ProductOfferComparisonSheet extends StatefulWidget {
   final String? guestSessionId;
   final void Function(ProductOfferItem offer, Uri redirectUri)? onPurchaseTap;
   final List<ProductOfferItem>? initialOffers;
+  final AestheticGuidanceService Function()? aestheticGuidanceServiceFactory;
 
   @override
   State<ProductOfferComparisonSheet> createState() =>
@@ -42,16 +47,28 @@ class _ProductOfferComparisonSheetState
   String? _errorMessage;
   List<ProductOfferItem> _offers = const [];
   bool _isSyntheticFixture = false;
+  AestheticGuidanceService? _aestheticGuidanceService;
+
+  static final RegExp _uuidRegex = RegExp(
+    r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+  );
 
   @override
   void initState() {
     super.initState();
     _isSyntheticFixture = widget.product.isSyntheticFixture;
+    _aestheticGuidanceService = widget.aestheticGuidanceServiceFactory?.call();
     if (widget.initialOffers != null) {
       _offers = widget.initialOffers!;
     } else if (!_isSyntheticFixture && widget.repository != null) {
       _fetchOffers();
     }
+  }
+
+  @override
+  void dispose() {
+    _aestheticGuidanceService?.dispose();
+    super.dispose();
   }
 
   Future<void> _fetchOffers() async {
@@ -73,7 +90,8 @@ class _ProductOfferComparisonSheetState
     } else {
       setState(() {
         _isLoading = false;
-        _errorMessage = 'Unable to load verified merchant offers. Please try again.';
+        _errorMessage =
+            'Unable to load verified merchant offers. Please try again.';
       });
     }
   }
@@ -90,24 +108,21 @@ class _ProductOfferComparisonSheetState
 
     // Record minimal offer_click attribution event via repository
     if (repo != null) {
-      repo.recordEvents(
-        [
-          DiscoveryEventItem(
-            eventId: newDiscoveryEventId(),
-            eventType: 'offer_click',
-            targetType: 'product',
-            targetId: widget.product.id,
-            surface: 'product_offer_sheet',
-            metadata: {
-              'offerId': offer.id,
-              'retailer': offer.retailer.name,
-              'retailerSlug': offer.retailer.slug,
-            },
-            occurredAt: DateTime.now().toUtc().toIso8601String(),
-          ),
-        ],
-        guestSessionId: widget.guestSessionId,
-      );
+      repo.recordEvents([
+        DiscoveryEventItem(
+          eventId: newDiscoveryEventId(),
+          eventType: 'offer_click',
+          targetType: 'product',
+          targetId: widget.product.id,
+          surface: 'product_offer_sheet',
+          metadata: {
+            'offerId': offer.id,
+            'retailer': offer.retailer.name,
+            'retailerSlug': offer.retailer.slug,
+          },
+          occurredAt: DateTime.now().toUtc().toIso8601String(),
+        ),
+      ], guestSessionId: widget.guestSessionId);
     }
 
     if (widget.onPurchaseTap != null) {
@@ -121,9 +136,7 @@ class _ProductOfferComparisonSheetState
         content: Text('Redirecting to ${offer.retailer.name}...'),
         backgroundColor: FansivibeColors.accentGold,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: FansivibeRadius.smdBorder,
-        ),
+        shape: RoundedRectangleBorder(borderRadius: FansivibeRadius.smdBorder),
         duration: const Duration(seconds: 3),
       ),
     );
@@ -227,13 +240,66 @@ class _ProductOfferComparisonSheetState
             // Main Body: Synthetic Disclosure OR Offers List
             Flexible(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                child: _buildBody(context),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 12,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildBody(context),
+                    if (_aestheticGuidanceService != null) ...[
+                      const SizedBox(height: 16),
+                      AestheticGuidancePanel(
+                        service: _aestheticGuidanceService!,
+                        title: 'Garment Aesthetic Guidance',
+                        subtitle: 'CHARACTERISTICS / INTERPRETATION',
+                        showRefinementControls: false,
+                        allowPinning: false,
+                        allowOwnedOnlyToggle: false,
+                        request: _buildAestheticRequest(),
+                      ),
+                    ],
+                  ],
+                ),
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+
+  AestheticGuidanceRequest _buildAestheticRequest() {
+    final useCatalogRef =
+        !_isSyntheticFixture && _uuidRegex.hasMatch(widget.product.id);
+    return AestheticGuidanceRequest(
+      purpose: AestheticPurpose.garmentEvaluation,
+      sourceContext: 'discovery_garment',
+      items: [
+        if (!useCatalogRef)
+          AestheticItemInput(
+            itemId: _isSyntheticFixture ? null : widget.product.id,
+            name: widget.product.title,
+            category: widget.product.category == 'All Picks'
+                ? null
+                : widget.product.category,
+            owned: false,
+            price: widget.product.rawPrice,
+            currency: widget.product.currency.trim().length >= 3
+                ? widget.product.currency.trim()
+                : null,
+            requiresPurchase: true,
+            source: _isSyntheticFixture ? 'illustrative' : 'request',
+          ),
+      ],
+      recordReferences: [
+        if (useCatalogRef)
+          AestheticRecordReference(
+            kind: 'catalog',
+            recordId: widget.product.id,
+          ),
+      ],
     );
   }
 
@@ -249,7 +315,9 @@ class _ProductOfferComparisonSheetState
           children: const [
             CircularProgressIndicator(
               strokeWidth: 2,
-              valueColor: AlwaysStoppedAnimation<Color>(FansivibeColors.primary),
+              valueColor: AlwaysStoppedAnimation<Color>(
+                FansivibeColors.primary,
+              ),
             ),
             SizedBox(height: 16),
             Text(
@@ -270,7 +338,11 @@ class _ProductOfferComparisonSheetState
         padding: const EdgeInsets.symmetric(vertical: 32),
         child: Column(
           children: [
-            const Icon(Icons.cloud_off_rounded, size: 36, color: Color(0xFFE74C3C)),
+            const Icon(
+              Icons.cloud_off_rounded,
+              size: 36,
+              color: Color(0xFFE74C3C),
+            ),
             const SizedBox(height: 12),
             Text(
               _errorMessage!,
@@ -304,7 +376,11 @@ class _ProductOfferComparisonSheetState
         child: Center(
           child: Column(
             children: const [
-              Icon(Icons.storefront_outlined, size: 36, color: FansivibeColors.secondary),
+              Icon(
+                Icons.storefront_outlined,
+                size: 36,
+                color: FansivibeColors.secondary,
+              ),
               SizedBox(height: 12),
               Text(
                 'No verified commercial offers found for this product.',
@@ -440,7 +516,8 @@ class _ProductOfferComparisonSheetState
     final currencySymbol = offer.currency == 'INR'
         ? '₹'
         : (offer.currency == 'USD' ? '\$' : '${offer.currency} ');
-    final priceStr = '$currencySymbol${offer.price.toInt() == offer.price ? offer.price.toInt().toString() : offer.price.toStringAsFixed(2)}';
+    final priceStr =
+        '$currencySymbol${offer.price.toInt() == offer.price ? offer.price.toInt().toString() : offer.price.toStringAsFixed(2)}';
     final originalPriceStr = offer.originalPrice != null
         ? '$currencySymbol${offer.originalPrice!.toInt() == offer.originalPrice ? offer.originalPrice!.toInt().toString() : offer.originalPrice!.toStringAsFixed(2)}'
         : null;
@@ -573,7 +650,10 @@ class _ProductOfferComparisonSheetState
               if (offer.variant != null) ...[
                 if (offer.variant!.size != null)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(6),
@@ -589,7 +669,10 @@ class _ProductOfferComparisonSheetState
                   ),
                 if (offer.variant!.color != null)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(6),
@@ -657,6 +740,7 @@ Future<void> showProductOfferComparisonSheet({
   String? guestSessionId,
   void Function(ProductOfferItem offer, Uri redirectUri)? onPurchaseTap,
   List<ProductOfferItem>? initialOffers,
+  AestheticGuidanceService Function()? aestheticGuidanceServiceFactory,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -668,6 +752,7 @@ Future<void> showProductOfferComparisonSheet({
       guestSessionId: guestSessionId,
       onPurchaseTap: onPurchaseTap,
       initialOffers: initialOffers,
+      aestheticGuidanceServiceFactory: aestheticGuidanceServiceFactory,
     ),
   );
 }

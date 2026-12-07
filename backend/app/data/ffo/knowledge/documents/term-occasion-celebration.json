@@ -1,0 +1,55 @@
+{
+  "doc_id": "term-occasion-celebration",
+  "doc_type": "term",
+  "entity_kind": "occasion",
+  "canonical_id": "celebration",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "payload": {
+    "name": "celebration",
+    "occasion_family": "social",
+    "purpose": "Milestone or personal/community gathering marking a specific occasion.",
+    "typical_activities": [
+      "socializing",
+      "dining",
+      "photography",
+      "standing"
+    ],
+    "venue_or_environment": [
+      "residence",
+      "banquet_hall",
+      "outdoor_venue"
+    ],
+    "expected_participants": [
+      "family",
+      "friends",
+      "community"
+    ],
+    "possible_dress_requirements": [
+      "smart_casual",
+      "semi_formal",
+      "cocktail_attire",
+      "cultural_or_host_specified"
+    ],
+    "practical_requirements": [
+      "host_expectations",
+      "cultural_context",
+      "multi_hour_comfort"
+    ],
+    "cultural_or_regional_context": null,
+    "conditional_characteristics": [
+      "No universal clothing requirement applies; actual suitability depends on explicit requirements, venue, weather, and personal boundaries."
+    ],
+    "unknown_by_default": [
+      "explicit_host_or_employer_dress_code",
+      "actual_weather_and_indoor_climate",
+      "customer_personal_boundaries"
+    ]
+  }
+}

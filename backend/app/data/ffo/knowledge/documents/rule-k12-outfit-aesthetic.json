@@ -1,0 +1,56 @@
+{
+  "doc_id": "rule-k12-outfit-aesthetic",
+  "doc_type": "rule",
+  "entity_kind": "aesthetic",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Outfit-to-aesthetic intelligence"
+    },
+    "effect": "Interpret complete outfit aesthetic from dominant visual anchors, supporting characteristics, secondary accents, conflicting signals, intentional contrast, and insufficient evidence.",
+    "interpretation_roles": {
+      "dominant_visual_anchor": "Primary garment or visual element setting the strongest aesthetic cue (e.g., outer layer, full-body garment, statement footwear).",
+      "supporting_characteristics": "Base and secondary elements that reinforce the anchor's palette, structure, or proportion.",
+      "secondary_accent": "Bounded element introducing a secondary aesthetic or expressive note without overriding the anchor.",
+      "conflicting_characteristics": "Unresolved tension between formality, proportion, or visual cues when no unifying anchor or intent is present.",
+      "intentional_contrast": "Deliberate juxtaposition (e.g., tailored coat over streetwear hoodie) unified by palette, proportion, or stated goal.",
+      "insufficient_evidence": "Missing key garment details (material, silhouette, footwear, or photo) preventing confident aesthetic attribution."
+    }
+  },
+  "claims": [
+    {
+      "claim_id": "outfit-aesthetic-composition-dependent",
+      "claim_type": "aesthetic_interpretation",
+      "statement": "Complete outfit aesthetic emerges from the interaction of dominant visual anchors, supporting elements, proportion, color, and footwear rather than any single isolated item or tag.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-k11-style-identity-aesthetic"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-k11-garment-combination"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Outfit-to-aesthetic interpretation",
+        "conditions": {
+          "requires": "multiple outfit roles and characteristic cues"
+        }
+      },
+      "limitations": [
+        "Neutral colors alone do not establish minimalist or quiet-luxury styling.",
+        "One outfit does not establish permanent personal style identity."
+      ],
+      "uncertainty": "Missing garment characteristics or footwear can leave outfit aesthetic ambiguous."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K12.1 essential style identity and aesthetic knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

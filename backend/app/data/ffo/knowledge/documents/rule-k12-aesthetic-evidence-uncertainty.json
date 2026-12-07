@@ -1,0 +1,73 @@
+{
+  "doc_id": "rule-k12-aesthetic-evidence-uncertainty",
+  "doc_type": "rule",
+  "entity_kind": "aesthetic",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Aesthetic evidence, confidence and uncertainty"
+    },
+    "effect": "Enforce evidence hierarchy, conditional sufficiency without arbitrary percentages, and draft/INFERRED customer-ineligibility.",
+    "evidence_hierarchy": [
+      "confirmed_garment_characteristics",
+      "user_provided_characteristics",
+      "image_derived_observations",
+      "catalog_style_tags",
+      "exact_canonical_aesthetic_identity",
+      "related_concept",
+      "inferred_aesthetic_contribution",
+      "complete_outfit_interpretation",
+      "personal_preference",
+      "unknown_information"
+    ],
+    "sufficiency_rules": {
+      "style_tag_alone_definitive": false,
+      "single_characteristic_sufficient_for_personal_style": false,
+      "arbitrary_numeric_confidence_prohibited": true,
+      "supported_uncertainty_states": [
+        "multiple_plausible_interpretations",
+        "incomplete_evidence",
+        "conflicting_evidence",
+        "unsupported_classification",
+        "missing_essential_knowledge",
+        "optional_missing_information"
+      ]
+    }
+  },
+  "claims": [
+    {
+      "claim_id": "aesthetic-evidence-sufficiency-and-uncertainty",
+      "claim_type": "practical_guidance",
+      "statement": "A catalog style tag is not definitive proof of visual aesthetic, and a single visual characteristic is insufficient for confident personal style classification; uncertainty and multiple plausible interpretations must be surfaced without arbitrary percentages.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-k11-evidence-confidence"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-preferences-style-and-context"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Aesthetic evidence and uncertainty",
+        "conditions": {
+          "customer_eligible": false,
+          "confidence": null
+        }
+      },
+      "limitations": [
+        "All K12.1 knowledge remains draft, INFERRED, limited support, and customer-ineligible."
+      ],
+      "uncertainty": "Visual aesthetic interpretation remains inherently contextual when evidence is partial."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K12.1 essential style identity and aesthetic knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

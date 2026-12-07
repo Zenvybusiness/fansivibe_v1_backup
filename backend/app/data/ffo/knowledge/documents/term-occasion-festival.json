@@ -1,0 +1,55 @@
+{
+  "doc_id": "term-occasion-festival",
+  "doc_type": "term",
+  "entity_kind": "occasion",
+  "canonical_id": "festival",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "payload": {
+    "name": "festival",
+    "occasion_family": "festive_ceremonial",
+    "purpose": "Cultural, religious, seasonal, or music/community celebration.",
+    "typical_activities": [
+      "walking",
+      "standing",
+      "gathering",
+      "celebrating"
+    ],
+    "venue_or_environment": [
+      "temple_or_community_venue",
+      "home",
+      "outdoor_grounds"
+    ],
+    "expected_participants": [
+      "family",
+      "community",
+      "public"
+    ],
+    "possible_dress_requirements": [
+      "traditional_or_contemporary_fusion",
+      "smart_casual",
+      "casual",
+      "explicit_venue_coverage"
+    ],
+    "practical_requirements": [
+      "cultural_context",
+      "weather_and_crowd_breathability",
+      "footwear_durability"
+    ],
+    "cultural_or_regional_context": "Festival dress varies widely across traditions and regions; requires qualified cultural review for specific norms.",
+    "conditional_characteristics": [
+      "No universal clothing requirement applies; actual suitability depends on explicit requirements, venue, weather, and personal boundaries."
+    ],
+    "unknown_by_default": [
+      "explicit_host_or_employer_dress_code",
+      "actual_weather_and_indoor_climate",
+      "customer_personal_boundaries"
+    ]
+  }
+}

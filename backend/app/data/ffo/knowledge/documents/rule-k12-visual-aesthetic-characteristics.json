@@ -1,0 +1,1448 @@
+{
+  "doc_id": "rule-k12-visual-aesthetic-characteristics",
+  "doc_type": "rule",
+  "entity_kind": "aesthetic",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Visual aesthetic characteristic profiles"
+    },
+    "effect": "Provide structured conditional characteristic tendencies across color, garment structure, fit and silhouette, material and texture, pattern, outfit composition, and footwear and accessories.",
+    "profiles": {
+      "classic": {
+        "color": {
+          "palette_direction": [
+            "neutral",
+            "navy",
+            "cream",
+            "camel",
+            "charcoal",
+            "burgundy"
+          ],
+          "contrast": "low_to_moderate",
+          "usage": "restrained_balanced",
+          "repetition": "coherent",
+          "accents": "subtle_tonal_or_heritage"
+        },
+        "garment_structure": {
+          "construction": "structured_to_semi_structured",
+          "tailoring": "clean_tailored",
+          "draping": "controlled",
+          "detailing": "minimal_functional",
+          "visual_complexity": "low_to_moderate"
+        },
+        "fit_and_silhouette": {
+          "silhouettes": [
+            "straight",
+            "tailored",
+            "a_line"
+          ],
+          "fit_range": [
+            "regular",
+            "tailored",
+            "relaxed"
+          ],
+          "visual_direction": "balanced_proportioned",
+          "proportion": "harmonious_classic"
+        },
+        "material_and_texture": {
+          "surface": "matte_to_soft_sheen",
+          "texture": "smooth_or_fine_weave",
+          "finish": "crisp_refined"
+        },
+        "pattern": {
+          "restraint": "restrained_to_moderate",
+          "scale": "small_to_medium",
+          "examples": [
+            "solid",
+            "pinstripe",
+            "houndstooth",
+            "subtle_plaid"
+          ],
+          "complexity": "low_to_moderate"
+        },
+        "outfit_composition": {
+          "layering": "structured_optional",
+          "anchors": [
+            "blazer",
+            "trench_coat",
+            "tailored_trousers"
+          ],
+          "finishing": "neat_tucked_or_clean_hem"
+        },
+        "footwear_and_accessories": {
+          "footwear": [
+            "loafers",
+            "formal-lace-up-shoes",
+            "chelsea-boots",
+            "clean_flats"
+          ],
+          "accessories": [
+            "leather-belt",
+            "classic_watch",
+            "structured_bag"
+          ],
+          "visual_weight": "balanced",
+          "formality_contribution": "smart_casual_to_formal"
+        }
+      },
+      "minimalist": {
+        "color": {
+          "palette_direction": [
+            "neutral",
+            "monochrome",
+            "tonal",
+            "muted_earth"
+          ],
+          "contrast": "low_to_crisp_tonal",
+          "usage": "restrained",
+          "repetition": "high_tonal_continuity",
+          "accents": "rare_or_single_subtle"
+        },
+        "garment_structure": {
+          "construction": "clean_architectural_or_fluid",
+          "tailoring": "uncluttered_lines",
+          "draping": "clean_unbroken",
+          "detailing": "minimal_hidden_closures",
+          "visual_complexity": "low"
+        },
+        "fit_and_silhouette": {
+          "silhouettes": [
+            "straight",
+            "wide",
+            "relaxed_column",
+            "tailored"
+          ],
+          "fit_range": [
+            "relaxed",
+            "regular",
+            "slim",
+            "oversized"
+          ],
+          "visual_direction": "clean_uncluttered",
+          "proportion": "intentional_deliberate"
+        },
+        "material_and_texture": {
+          "surface": "matte_or_subtle_natural",
+          "texture": "smooth_or_uniform_knit",
+          "finish": "clean_unrefined_or_crisp"
+        },
+        "pattern": {
+          "restraint": "high_restraint",
+          "scale": "solid_preferred",
+          "examples": [
+            "solid",
+            "micro_texture"
+          ],
+          "complexity": "very_low"
+        },
+        "outfit_composition": {
+          "layering": "streamlined",
+          "anchors": [
+            "clean_coat",
+            "minimal_knit",
+            "straight_trousers"
+          ],
+          "finishing": "unadorned"
+        },
+        "footwear_and_accessories": {
+          "footwear": [
+            "clean_white_sneakers",
+            "minimal_loafers",
+            "chelsea-boots",
+            "simple_sandals"
+          ],
+          "accessories": [
+            "minimal_watch",
+            "unbranded_bag"
+          ],
+          "visual_weight": "light_to_clean",
+          "formality_contribution": "casual_to_smart_casual"
+        }
+      },
+      "streetwear": {
+        "color": {
+          "palette_direction": [
+            "neutral_base_with_accents",
+            "high_contrast",
+            "earthy_urban"
+          ],
+          "contrast": "moderate_to_high",
+          "usage": "expressive_or_graphic_blocked",
+          "repetition": "accent_echoing",
+          "accents": "bold_graphic_or_footwear"
+        },
+        "garment_structure": {
+          "construction": "casual_structured_or_boxy",
+          "tailoring": "relaxed_drop_shoulder",
+          "draping": "heavy_casual",
+          "detailing": "pockets_zippers_graphics_logos",
+          "visual_complexity": "moderate_to_high"
+        },
+        "fit_and_silhouette": {
+          "silhouettes": [
+            "oversized",
+            "wide",
+            "boxy",
+            "tapered_cargo"
+          ],
+          "fit_range": [
+            "relaxed",
+            "loose",
+            "oversized",
+            "regular"
+          ],
+          "visual_direction": "volume_driven",
+          "proportion": "layered_top_or_wide_bottom"
+        },
+        "material_and_texture": {
+          "surface": "matte_technical_or_heavy_cotton",
+          "texture": "fleece_denim_nylon_canvas",
+          "finish": "washed_or_technical"
+        },
+        "pattern": {
+          "restraint": "expressive_graphic",
+          "scale": "medium_to_large",
+          "examples": [
+            "graphic_print",
+            "colorblock",
+            "camo",
+            "plaid"
+          ],
+          "complexity": "moderate_to_high"
+        },
+        "outfit_composition": {
+          "layering": "prominent_hoodie_overshirt_jacket",
+          "anchors": [
+            "oversized_outerwear",
+            "graphic_tee",
+            "wide_jeans"
+          ],
+          "finishing": "untucked_layered_hem"
+        },
+        "footwear_and_accessories": {
+          "footwear": [
+            "statement_sneakers",
+            "chunky_boots",
+            "athletic_footwear"
+          ],
+          "accessories": [
+            "cap",
+            "crossbody_bag",
+            "chain_jewelry",
+            "eyewear"
+          ],
+          "visual_weight": "medium_to_heavy",
+          "formality_contribution": "casual"
+        }
+      },
+      "quiet-luxury": {
+        "color": {
+          "palette_direction": [
+            "cream",
+            "camel",
+            "stone",
+            "charcoal",
+            "navy",
+            "espresso"
+          ],
+          "contrast": "low_tonal",
+          "usage": "restrained_elevated",
+          "repetition": "monochromatic_or_tonal",
+          "accents": "material_sheen_not_bright_color"
+        },
+        "garment_structure": {
+          "construction": "refined_tailored_or_soft_drape",
+          "tailoring": "precise_unbranded",
+          "draping": "fluid_substantial",
+          "detailing": "subtle_craft_no_visible_logos",
+          "visual_complexity": "low"
+        },
+        "fit_and_silhouette": {
+          "silhouettes": [
+            "tailored",
+            "straight",
+            "fluid_wide"
+          ],
+          "fit_range": [
+            "regular",
+            "tailored",
+            "relaxed"
+          ],
+          "visual_direction": "composed_effortless",
+          "proportion": "elongated_balanced"
+        },
+        "material_and_texture": {
+          "surface": "rich_natural_matte_or_subtle_luster",
+          "texture": "fine_wool_cashmere_silk_linen",
+          "finish": "supple_high_drape"
+        },
+        "pattern": {
+          "restraint": "high_restraint",
+          "scale": "solid_or_whisper_weave",
+          "examples": [
+            "solid",
+            "herringbone",
+            "fine_knit"
+          ],
+          "complexity": "very_low"
+        },
+        "outfit_composition": {
+          "layering": "tonal_refined",
+          "anchors": [
+            "tailored_coat",
+            "fine_knit",
+            "pleated_trousers"
+          ],
+          "finishing": "clean_effortless"
+        },
+        "footwear_and_accessories": {
+          "footwear": [
+            "supple_loafers",
+            "minimal_leather_boots",
+            "refined_flats"
+          ],
+          "accessories": [
+            "unbranded_leather_bag",
+            "slim_belt",
+            "understated_watch"
+          ],
+          "visual_weight": "refined_light_to_medium",
+          "formality_contribution": "smart_casual_to_dressy"
+        }
+      },
+      "preppy": {
+        "color": {
+          "palette_direction": [
+            "navy",
+            "cream",
+            "burgundy",
+            "forest_green",
+            "light_blue",
+            "khaki"
+          ],
+          "contrast": "moderate_crisp",
+          "usage": "structured_classic_with_color_pops",
+          "repetition": "coordinated_trim",
+          "accents": "collegiate_stripe_or_crest"
+        },
+        "garment_structure": {
+          "construction": "crisp_collared_and_layered",
+          "tailoring": "neat_traditional",
+          "draping": "structured",
+          "detailing": "collars_buttons_piping_cable_knit",
+          "visual_complexity": "moderate"
+        },
+        "fit_and_silhouette": {
+          "silhouettes": [
+            "straight",
+            "tailored",
+            "pleated_a_line"
+          ],
+          "fit_range": [
+            "regular",
+            "slim",
+            "tailored"
+          ],
+          "visual_direction": "neat_collegiate",
+          "proportion": "tucked_or_layered_collar"
+        },
+        "material_and_texture": {
+          "surface": "crisp_matte",
+          "texture": "oxford_cotton_chino_cable_knit_tweed",
+          "finish": "pressed_neat"
+        },
+        "pattern": {
+          "restraint": "moderate_heritage",
+          "scale": "small_to_medium",
+          "examples": [
+            "stripe",
+            "plaid",
+            "argyle",
+            "gingham"
+          ],
+          "complexity": "moderate"
+        },
+        "outfit_composition": {
+          "layering": "sweater_over_collared_shirt_or_blazer",
+          "anchors": [
+            "oxford_shirt",
+            "cable_sweater",
+            "chinos_or_pleated_skirt"
+          ],
+          "finishing": "tucked_with_belt"
+        },
+        "footwear_and_accessories": {
+          "footwear": [
+            "loafers",
+            "boat_shoes",
+            "clean_canvas_sneakers",
+            "brogues"
+          ],
+          "accessories": [
+            "leather_or_webbed_belt",
+            "classic_watch",
+            "tortoiseshell_eyewear"
+          ],
+          "visual_weight": "light_to_medium",
+          "formality_contribution": "smart_casual"
+        }
+      },
+      "contemporary": {
+        "color": {
+          "palette_direction": [
+            "neutrals_with_modern_accents",
+            "earthy_tones",
+            "muted_brights"
+          ],
+          "contrast": "low_to_moderate",
+          "usage": "intentional_modern",
+          "repetition": "balanced",
+          "accents": "single_considered_element"
+        },
+        "garment_structure": {
+          "construction": "modern_relaxed_tailoring",
+          "tailoring": "soft_shoulder_clean_cut",
+          "draping": "easy_architectural",
+          "detailing": "updated_minimal_hardware",
+          "visual_complexity": "low_to_moderate"
+        },
+        "fit_and_silhouette": {
+          "silhouettes": [
+            "straight",
+            "wide",
+            "relaxed_tailored",
+            "cropped_boxy"
+          ],
+          "fit_range": [
+            "relaxed",
+            "regular",
+            "tailored"
+          ],
+          "visual_direction": "current_unforced",
+          "proportion": "modern_relaxed_top_or_wide_bottom"
+        },
+        "material_and_texture": {
+          "surface": "matte_or_technical_natural_blend",
+          "texture": "poplin_wool_blend_twill_knit",
+          "finish": "clean_modern"
+        },
+        "pattern": {
+          "restraint": "moderate",
+          "scale": "small_to_medium",
+          "examples": [
+            "solid",
+            "modern_stripe",
+            "subtle_check"
+          ],
+          "complexity": "low_to_moderate"
+        },
+        "outfit_composition": {
+          "layering": "overshirt_or_relaxed_blazer",
+          "anchors": [
+            "relaxed_blazer",
+            "wide_trousers",
+            "clean_knit"
+          ],
+          "finishing": "half_tuck_or_clean_drape"
+        },
+        "footwear_and_accessories": {
+          "footwear": [
+            "minimal_sneakers",
+            "modern_loafers",
+            "chelsea_boots"
+          ],
+          "accessories": [
+            "modern_eyewear",
+            "clean_tote_or_crossbody"
+          ],
+          "visual_weight": "balanced",
+          "formality_contribution": "casual_to_smart_casual"
+        }
+      },
+      "athleisure": {
+        "color": {
+          "palette_direction": [
+            "charcoal",
+            "black",
+            "navy",
+            "sage",
+            "stone",
+            "sport_accents"
+          ],
+          "contrast": "low_to_moderate",
+          "usage": "tonal_or_panelled",
+          "repetition": "cohesive_set",
+          "accents": "piping_or_sneaker_color"
+        },
+        "garment_structure": {
+          "construction": "stretch_ergonomic_unstructured",
+          "tailoring": "athletic_seaming",
+          "draping": "flexible_body_skimming_or_relaxed",
+          "detailing": "drawstrings_zips_mesh_panels",
+          "visual_complexity": "low_to_moderate"
+        },
+        "fit_and_silhouette": {
+          "silhouettes": [
+            "tapered",
+            "streamlined",
+            "relaxed_hoodie"
+          ],
+          "fit_range": [
+            "slim",
+            "regular",
+            "relaxed"
+          ],
+          "visual_direction": "active_casual",
+          "proportion": "fitted_or_relaxed_with_taper"
+        },
+        "material_and_texture": {
+          "surface": "matte_or_technical_smooth",
+          "texture": "jersey_french_terry_performance_knit",
+          "finish": "stretch_breathable"
+        },
+        "pattern": {
+          "restraint": "restrained_to_graphic_sport",
+          "scale": "solid_or_colorblock",
+          "examples": [
+            "solid",
+            "side_stripe",
+            "colorblock"
+          ],
+          "complexity": "low"
+        },
+        "outfit_composition": {
+          "layering": "zip_layer_or_light_shell",
+          "anchors": [
+            "hoodie",
+            "joggers_or_leggings",
+            "technical_jacket"
+          ],
+          "finishing": "casual_functional"
+        },
+        "footwear_and_accessories": {
+          "footwear": [
+            "athletic_sneakers",
+            "running_shoes"
+          ],
+          "accessories": [
+            "baseball_cap",
+            "sport_watch",
+            "duffel_or_sling"
+          ],
+          "visual_weight": "light_to_medium",
+          "formality_contribution": "casual_active"
+        }
+      },
+      "sporty": {
+        "color": {
+          "palette_direction": [
+            "navy",
+            "white",
+            "red",
+            "cobalt",
+            "emerald",
+            "grey"
+          ],
+          "contrast": "moderate_to_crisp",
+          "usage": "energetic_clean",
+          "repetition": "stripe_or_trim_echo",
+          "accents": "athletic_trim"
+        },
+        "garment_structure": {
+          "construction": "casual_functional",
+          "tailoring": "relaxed_athletic",
+          "draping": "easy",
+          "detailing": "ribbed_cuffs_stripes_half_zips",
+          "visual_complexity": "moderate"
+        },
+        "fit_and_silhouette": {
+          "silhouettes": [
+            "straight",
+            "tapered",
+            "boxy_polo"
+          ],
+          "fit_range": [
+            "regular",
+            "relaxed"
+          ],
+          "visual_direction": "energetic_functional",
+          "proportion": "balanced_casual"
+        },
+        "material_and_texture": {
+          "surface": "matte_pique_or_nylon",
+          "texture": "pique_cotton_nylon_fleece",
+          "finish": "durable_casual"
+        },
+        "pattern": {
+          "restraint": "moderate",
+          "scale": "medium",
+          "examples": [
+            "solid",
+            "varsity_stripe",
+            "colorblock"
+          ],
+          "complexity": "low_to_moderate"
+        },
+        "outfit_composition": {
+          "layering": "track_jacket_or_windbreaker",
+          "anchors": [
+            "polo_or_tee",
+            "track_jacket",
+            "sneakers"
+          ],
+          "finishing": "casual"
+        },
+        "footwear_and_accessories": {
+          "footwear": [
+            "retro_sneakers",
+            "court_sneakers",
+            "athletic_shoes"
+          ],
+          "accessories": [
+            "cap",
+            "sport_watch",
+            "backpack"
+          ],
+          "visual_weight": "light_to_medium",
+          "formality_contribution": "casual"
+        }
+      },
+      "utility-workwear": {
+        "color": {
+          "palette_direction": [
+            "olive",
+            "khaki",
+            "indigo",
+            "ecru",
+            "rust",
+            "charcoal"
+          ],
+          "contrast": "low_to_moderate_earthy",
+          "usage": "grounded_utilitarian",
+          "repetition": "tonal_earth",
+          "accents": "brass_or_contrast_stitching"
+        },
+        "garment_structure": {
+          "construction": "sturdy_reinforced",
+          "tailoring": "boxy_functional",
+          "draping": "rigid_to_broken_in",
+          "detailing": "patch_pockets_rivets_heavy_stitching",
+          "visual_complexity": "moderate"
+        },
+        "fit_and_silhouette": {
+          "silhouettes": [
+            "straight",
+            "wide",
+            "boxy"
+          ],
+          "fit_range": [
+            "regular",
+            "relaxed",
+            "loose"
+          ],
+          "visual_direction": "structured_rugged",
+          "proportion": "grounded_straight_or_wide"
+        },
+        "material_and_texture": {
+          "surface": "matte_textured",
+          "texture": "canvas_denim_twill_corduroy_ripstop",
+          "finish": "heavyweight_durable"
+        },
+        "pattern": {
+          "restraint": "high_restraint",
+          "scale": "solid_or_subtle_hickory_stripe",
+          "examples": [
+            "solid",
+            "hickory_stripe",
+            "herringbone_twill"
+          ],
+          "complexity": "low"
+        },
+        "outfit_composition": {
+          "layering": "chore_coat_or_overshirt_over_tee",
+          "anchors": [
+            "chore_jacket",
+            "cargo_or_carpenter_trousers",
+            "heavy_denim"
+          ],
+          "finishing": "cuffed_or_practical"
+        },
+        "footwear_and_accessories": {
+          "footwear": [
+            "lace_up_boots",
+            "chelsea-boots",
+            "rugged_sneakers"
+          ],
+          "accessories": [
+            "heavy_leather_belt",
+            "canvas_tote",
+            "beanie"
+          ],
+          "visual_weight": "medium_to_heavy",
+          "formality_contribution": "casual_rugged"
+        }
+      },
+      "bohemian": {
+        "color": {
+          "palette_direction": [
+            "terracotta",
+            "ochre",
+            "cream",
+            "sage",
+            "burgundy",
+            "warm_earth"
+          ],
+          "contrast": "soft_to_warm_rich",
+          "usage": "expressive_earthy",
+          "repetition": "layered_warmth",
+          "accents": "artisanal_embroidery_or_metal"
+        },
+        "garment_structure": {
+          "construction": "unstructured_fluid",
+          "tailoring": "soft_relaxed",
+          "draping": "flowing_billowing",
+          "detailing": "embroidery_tassels_crochet_pleats",
+          "visual_complexity": "moderate_to_high"
+        },
+        "fit_and_silhouette": {
+          "silhouettes": [
+            "flowing",
+            "a_line",
+            "wide",
+            "relaxed"
+          ],
+          "fit_range": [
+            "relaxed",
+            "loose"
+          ],
+          "visual_direction": "soft_organic",
+          "proportion": "layered_fluid"
+        },
+        "material_and_texture": {
+          "surface": "matte_natural_tactile",
+          "texture": "linen_gauze_cotton_suede_crochet",
+          "finish": "soft_washed_natural"
+        },
+        "pattern": {
+          "restraint": "expressive",
+          "scale": "small_to_large",
+          "examples": [
+            "paisley",
+            "floral",
+            "ikat",
+            "block_print"
+          ],
+          "complexity": "moderate_to_high"
+        },
+        "outfit_composition": {
+          "layering": "kimono_vest_or_scarf_layering",
+          "anchors": [
+            "flowing_shirt_or_dress",
+            "wide_trousers",
+            "suede_layer"
+          ],
+          "finishing": "relaxed_layered"
+        },
+        "footwear_and_accessories": {
+          "footwear": [
+            "leather_sandals",
+            "suede_boots",
+            "woven_flats"
+          ],
+          "accessories": [
+            "layered_jewelry",
+            "scarf",
+            "woven_or_leather_bag"
+          ],
+          "visual_weight": "layered_tactile",
+          "formality_contribution": "casual_expressive"
+        }
+      },
+      "punk": {
+        "color": {
+          "palette_direction": [
+            "black",
+            "charcoal",
+            "crimson",
+            "stark_white"
+          ],
+          "contrast": "high_stark",
+          "usage": "sharp_deliberate",
+          "repetition": "dark_base_with_sharp_accent",
+          "accents": "red_tartan_or_silver_hardware"
+        },
+        "garment_structure": {
+          "construction": "fitted_or_sharp_asymmetric",
+          "tailoring": "structured_leather_or_raw",
+          "draping": "minimal_angular",
+          "detailing": "studs_zippers_safety_pins_buckles",
+          "visual_complexity": "high"
+        },
+        "fit_and_silhouette": {
+          "silhouettes": [
+            "slim",
+            "fitted",
+            "cropped_moto"
+          ],
+          "fit_range": [
+            "slim",
+            "fitted",
+            "regular"
+          ],
+          "visual_direction": "sharp_rebellious",
+          "proportion": "cropped_jacket_with_narrow_or_boot_anchored_bottom"
+        },
+        "material_and_texture": {
+          "surface": "matte_and_gloss_contrast",
+          "texture": "leather_denim_fishnet_heavy_cotton",
+          "finish": "distressed_or_hardware_trimmed"
+        },
+        "pattern": {
+          "restraint": "bold_graphic_or_tartan",
+          "scale": "medium_to_large",
+          "examples": [
+            "tartan_plaid",
+            "band_graphic",
+            "stripe"
+          ],
+          "complexity": "moderate_to_high"
+        },
+        "outfit_composition": {
+          "layering": "moto_jacket_over_graphic_tee",
+          "anchors": [
+            "leather_moto_jacket",
+            "dark_denim",
+            "combat_boots"
+          ],
+          "finishing": "raw_or_belted_hardware"
+        },
+        "footwear_and_accessories": {
+          "footwear": [
+            "combat_boots",
+            "creepers",
+            "platform_boots"
+          ],
+          "accessories": [
+            "studded_belt",
+            "silver_chains",
+            "choker"
+          ],
+          "visual_weight": "heavy",
+          "formality_contribution": "casual_expressive"
+        }
+      },
+      "grunge": {
+        "color": {
+          "palette_direction": [
+            "charcoal",
+            "faded_black",
+            "olive",
+            "burgundy",
+            "mustard",
+            "washed_denim"
+          ],
+          "contrast": "muted_dark_to_moderate",
+          "usage": "weathered_low_saturation",
+          "repetition": "layered_darks",
+          "accents": "faded_plaid"
+        },
+        "garment_structure": {
+          "construction": "unstructured_slouchy",
+          "tailoring": "oversized_relaxed",
+          "draping": "heavy_slouch",
+          "detailing": "raw_hems_distressing_flannel_buttons",
+          "visual_complexity": "moderate_to_high"
+        },
+        "fit_and_silhouette": {
+          "silhouettes": [
+            "oversized",
+            "slouchy",
+            "straight_loose"
+          ],
+          "fit_range": [
+            "relaxed",
+            "loose",
+            "oversized"
+          ],
+          "visual_direction": "undone_layered",
+          "proportion": "long_oversized_layers"
+        },
+        "material_and_texture": {
+          "surface": "matte_worn",
+          "texture": "flannel_distressed_denim_mohair_knit_cotton",
+          "finish": "faded_washed_distressed"
+        },
+        "pattern": {
+          "restraint": "moderate_nostalgic",
+          "scale": "medium",
+          "examples": [
+            "buffalo_plaid",
+            "faded_stripe",
+            "band_graphic"
+          ],
+          "complexity": "moderate"
+        },
+        "outfit_composition": {
+          "layering": "open_flannel_over_tee_or_knit",
+          "anchors": [
+            "flannel_shirt",
+            "distressed_denim",
+            "slouchy_cardigan"
+          ],
+          "finishing": "untucked_tied_or_layered"
+        },
+        "footwear_and_accessories": {
+          "footwear": [
+            "lug_sole_boots",
+            "worn_canvas_sneakers"
+          ],
+          "accessories": [
+            "beanie",
+            "layered_silver_rings"
+          ],
+          "visual_weight": "medium_to_heavy",
+          "formality_contribution": "casual"
+        }
+      },
+      "vintage-inspired": {
+        "color": {
+          "palette_direction": [
+            "sepia",
+            "cream",
+            "navy",
+            "olive",
+            "burgundy",
+            "dusty_rose"
+          ],
+          "contrast": "soft_nostalgic",
+          "usage": "period_referenced",
+          "repetition": "coordinated",
+          "accents": "antique_brass_or_print"
+        },
+        "garment_structure": {
+          "construction": "structured_heritage_or_tailored",
+          "tailoring": "high_waist_darted_or_pleated",
+          "draping": "era_specific",
+          "detailing": "horn_buttons_pleats_peter_pan_or_camp_collars",
+          "visual_complexity": "moderate"
+        },
+        "fit_and_silhouette": {
+          "silhouettes": [
+            "high_waisted",
+            "a_line",
+            "wide_pleated",
+            "tailored"
+          ],
+          "fit_range": [
+            "tailored",
+            "regular",
+            "relaxed"
+          ],
+          "visual_direction": "heritage_nostalgic",
+          "proportion": "defined_waist_or_classic_era"
+        },
+        "material_and_texture": {
+          "surface": "matte_tactile",
+          "texture": "tweed_corduroy_silk_cotton_poplin",
+          "finish": "natural_heritage"
+        },
+        "pattern": {
+          "restraint": "moderate_heritage",
+          "scale": "small_to_medium",
+          "examples": [
+            "houndstooth",
+            "polka_dot",
+            "vintage_floral",
+            "glen_plaid"
+          ],
+          "complexity": "moderate"
+        },
+        "outfit_composition": {
+          "layering": "cardigan_vest_or_trench",
+          "anchors": [
+            "pleated_trousers",
+            "camp_collar_shirt",
+            "trench_coat"
+          ],
+          "finishing": "tucked_with_belt"
+        },
+        "footwear_and_accessories": {
+          "footwear": [
+            "oxfords",
+            "loafers",
+            "mary_janes",
+            "block_heels"
+          ],
+          "accessories": [
+            "vintage_eyewear",
+            "silk_scarf",
+            "leather_satchel"
+          ],
+          "visual_weight": "balanced",
+          "formality_contribution": "smart_casual"
+        }
+      },
+      "retro-inspired": {
+        "color": {
+          "palette_direction": [
+            "burnt_orange",
+            "mustard",
+            "teal",
+            "cream",
+            "chocolate",
+            "cobalt"
+          ],
+          "contrast": "moderate_to_bold",
+          "usage": "nostalgic_decade_color",
+          "repetition": "color_blocked",
+          "accents": "saturated_decade_pop"
+        },
+        "garment_structure": {
+          "construction": "decade_motif_casual_or_tailored",
+          "tailoring": "flared_cropped_or_relaxed",
+          "draping": "structured_or_fluid",
+          "detailing": "ringer_trim_wide_lapels_zip_fronts",
+          "visual_complexity": "moderate"
+        },
+        "fit_and_silhouette": {
+          "silhouettes": [
+            "flare",
+            "wide",
+            "fitted_top_wide_bottom",
+            "cropped"
+          ],
+          "fit_range": [
+            "slim",
+            "regular",
+            "relaxed"
+          ],
+          "visual_direction": "playful_nostalgic",
+          "proportion": "decade_specific_balance"
+        },
+        "material_and_texture": {
+          "surface": "matte_to_ribbed_or_velour",
+          "texture": "corduroy_rib_knit_denim_nylon",
+          "finish": "clean_or_retro_sheen"
+        },
+        "pattern": {
+          "restraint": "expressive_graphic",
+          "scale": "medium_to_large",
+          "examples": [
+            "geometric",
+            "retro_stripe",
+            "floral",
+            "checkerboard"
+          ],
+          "complexity": "moderate_to_high"
+        },
+        "outfit_composition": {
+          "layering": "cropped_jacket_or_track_top",
+          "anchors": [
+            "flared_trousers",
+            "ringer_tee",
+            "corduroy_jacket"
+          ],
+          "finishing": "tucked_or_cropped"
+        },
+        "footwear_and_accessories": {
+          "footwear": [
+            "retro_trainers",
+            "platform_loafers",
+            "square_toe_boots"
+          ],
+          "accessories": [
+            "tinted_sunglasses",
+            "headband_or_scarf"
+          ],
+          "visual_weight": "medium",
+          "formality_contribution": "casual_to_smart_casual"
+        }
+      },
+      "y2k": {
+        "color": {
+          "palette_direction": [
+            "icy_blue",
+            "metallic_silver",
+            "pink",
+            "white",
+            "black",
+            "lime"
+          ],
+          "contrast": "high_or_iridescent",
+          "usage": "expressive_playful",
+          "repetition": "coordinated_set",
+          "accents": "metallic_or_rhinestone"
+        },
+        "garment_structure": {
+          "construction": "fitted_cropped_with_low_or_wide_bottom",
+          "tailoring": "body_conscious_or_cargo_baggy",
+          "draping": "cling_or_low_slung",
+          "detailing": "rhinestones_contrast_stitching_cargo_pockets",
+          "visual_complexity": "moderate_to_high"
+        },
+        "fit_and_silhouette": {
+          "silhouettes": [
+            "fitted_cropped",
+            "low_rise_wide",
+            "baggy_cargo",
+            "baby_tee"
+          ],
+          "fit_range": [
+            "slim",
+            "fitted",
+            "loose"
+          ],
+          "visual_direction": "nostalgic_2000s",
+          "proportion": "fitted_top_with_wide_low_bottom"
+        },
+        "material_and_texture": {
+          "surface": "glossy_metallic_or_stretch",
+          "texture": "velour_stretch_jersey_denim_nylon_mesh",
+          "finish": "shiny_coated_or_washed"
+        },
+        "pattern": {
+          "restraint": "expressive",
+          "scale": "small_to_medium",
+          "examples": [
+            "butterfly_motif",
+            "logo_print",
+            "camouflage",
+            "abstract_swirl"
+          ],
+          "complexity": "moderate_to_high"
+        },
+        "outfit_composition": {
+          "layering": "cropped_zip_hoodie_or_sheer_layer",
+          "anchors": [
+            "baby_tee",
+            "wide_cargo_or_low_jeans",
+            "cropped_jacket"
+          ],
+          "finishing": "cropped_waist_revealing_or_belted"
+        },
+        "footwear_and_accessories": {
+          "footwear": [
+            "chunky_sneakers",
+            "platform_sandals",
+            "pointed_boots"
+          ],
+          "accessories": [
+            "rimless_or_tinted_eyewear",
+            "shoulder_baguette",
+            "metallic_belt"
+          ],
+          "visual_weight": "medium_expressive",
+          "formality_contribution": "casual_party"
+        }
+      },
+      "romantic": {
+        "color": {
+          "palette_direction": [
+            "blush",
+            "ivory",
+            "dusty_lavender",
+            "sage",
+            "burgundy",
+            "cream"
+          ],
+          "contrast": "soft_low_to_moderate",
+          "usage": "delicate_harmonious",
+          "repetition": "soft_tonal",
+          "accents": "pearl_or_warm_gold"
+        },
+        "garment_structure": {
+          "construction": "soft_draped",
+          "tailoring": "gentle_waist_definition",
+          "draping": "fluid_gathered",
+          "detailing": "ruffles_lace_pleats_soft_collars_sheer_panels",
+          "visual_complexity": "moderate_delicate"
+        },
+        "fit_and_silhouette": {
+          "silhouettes": [
+            "a_line",
+            "flowing",
+            "soft_fitted",
+            "blouson"
+          ],
+          "fit_range": [
+            "regular",
+            "relaxed",
+            "tailored"
+          ],
+          "visual_direction": "soft_graceful",
+          "proportion": "gentle_curves_and_movement"
+        },
+        "material_and_texture": {
+          "surface": "soft_sheen_or_translucent",
+          "texture": "silk_chiffon_lace_fine_knit_linen",
+          "finish": "delicate_fluid"
+        },
+        "pattern": {
+          "restraint": "delicate_expressive",
+          "scale": "small_to_medium",
+          "examples": [
+            "floral",
+            "toile",
+            "delicate_dot",
+            "tonal_jacquard"
+          ],
+          "complexity": "moderate"
+        },
+        "outfit_composition": {
+          "layering": "soft_cardigan_or_draped_wrap",
+          "anchors": [
+            "blouse",
+            "flowing_skirt_or_dress",
+            "soft_trousers"
+          ],
+          "finishing": "soft_tuck_or_tie"
+        },
+        "footwear_and_accessories": {
+          "footwear": [
+            "delicate_flats",
+            "strappy_sandals",
+            "kitten_heels"
+          ],
+          "accessories": [
+            "fine_jewelry",
+            "silk_scarf",
+            "soft_clutch"
+          ],
+          "visual_weight": "light_delicate",
+          "formality_contribution": "smart_casual_to_dressy"
+        }
+      },
+      "traditional-inspired": {
+        "color": {
+          "palette_direction": [
+            "jewel_tones",
+            "ivory",
+            "gold",
+            "saffron",
+            "indigo",
+            "crimson"
+          ],
+          "contrast": "rich_harmonious_or_festive",
+          "usage": "heritage_grounded",
+          "repetition": "border_and_trim_echo",
+          "accents": "metallic_zari_or_craft_trim"
+        },
+        "garment_structure": {
+          "construction": "heritage_draped_or_tailored",
+          "tailoring": "structured_bandhgala_or_fluid_kurta_drape",
+          "draping": "ceremonial_or_everyday_traditional",
+          "detailing": "embroidery_mandarin_collar_borders_pleats",
+          "visual_complexity": "moderate_to_high"
+        },
+        "fit_and_silhouette": {
+          "silhouettes": [
+            "straight_tunic",
+            "draped",
+            "flared",
+            "tailored_heritage"
+          ],
+          "fit_range": [
+            "regular",
+            "relaxed",
+            "tailored"
+          ],
+          "visual_direction": "heritage_dignified",
+          "proportion": "elongated_or_layered_traditional"
+        },
+        "material_and_texture": {
+          "surface": "matte_handloom_to_rich_silk_sheen",
+          "texture": "handloom_cotton_silk_linen_brocade",
+          "finish": "artisanal_woven"
+        },
+        "pattern": {
+          "restraint": "moderate_to_ornate",
+          "scale": "small_to_large",
+          "examples": [
+            "block_print",
+            "ikat",
+            "brocade",
+            "woven_border"
+          ],
+          "complexity": "moderate_to_high"
+        },
+        "outfit_composition": {
+          "layering": "nehru_jacket_shawl_or_dupatta",
+          "anchors": [
+            "kurta",
+            "saree",
+            "sherwani",
+            "traditional_bottom"
+          ],
+          "finishing": "traditional_drape_or_collar"
+        },
+        "footwear_and_accessories": {
+          "footwear": [
+            "traditional_footwear",
+            "mojari",
+            "leather_sandals",
+            "loafers"
+          ],
+          "accessories": [
+            "heritage_jewelry",
+            "pocket_square",
+            "shawl"
+          ],
+          "visual_weight": "balanced_to_ornate",
+          "formality_contribution": "everyday_to_ceremonial"
+        }
+      },
+      "contemporary-fusion": {
+        "color": {
+          "palette_direction": [
+            "neutrals_with_heritage_accents",
+            "indigo_cream",
+            "terracotta_charcoal"
+          ],
+          "contrast": "moderate_intentional",
+          "usage": "bridging_modern_and_heritage",
+          "repetition": "coherent_anchor",
+          "accents": "single_craft_or_metallic_note"
+        },
+        "garment_structure": {
+          "construction": "hybrid_tailored_and_draped",
+          "tailoring": "modern_cuts_with_heritage_details",
+          "draping": "clean_fluid",
+          "detailing": "minimal_embroidery_mandarin_collar_asymmetric_hem",
+          "visual_complexity": "moderate"
+        },
+        "fit_and_silhouette": {
+          "silhouettes": [
+            "straight",
+            "wide",
+            "relaxed_layered",
+            "elongated"
+          ],
+          "fit_range": [
+            "regular",
+            "relaxed",
+            "tailored"
+          ],
+          "visual_direction": "modern_cross_cultural",
+          "proportion": "modern_separates_with_traditional_piece"
+        },
+        "material_and_texture": {
+          "surface": "natural_matte_with_subtle_luster",
+          "texture": "linen_handloom_cotton_raw_silk_denim",
+          "finish": "clean_artisanal"
+        },
+        "pattern": {
+          "restraint": "restrained_to_moderate",
+          "scale": "small_to_medium",
+          "examples": [
+            "solid",
+            "subtle_block_print",
+            "tonal_weave"
+          ],
+          "complexity": "low_to_moderate"
+        },
+        "outfit_composition": {
+          "layering": "modern_blazer_over_kurta_or_traditional_jacket_over_trousers",
+          "anchors": [
+            "hybrid_tunic",
+            "wide_trousers",
+            "structured_layer"
+          ],
+          "finishing": "clean_intentional"
+        },
+        "footwear_and_accessories": {
+          "footwear": [
+            "loafers",
+            "clean_sneakers",
+            "minimal_sandals",
+            "traditional_footwear"
+          ],
+          "accessories": [
+            "minimal_heritage_jewelry",
+            "modern_watch"
+          ],
+          "visual_weight": "balanced",
+          "formality_contribution": "smart_casual_to_festive"
+        }
+      }
+    }
+  },
+  "claims": [
+    {
+      "claim_id": "conditional-aesthetic-profiles",
+      "claim_type": "observable_characteristic",
+      "statement": "Visual aesthetic profiles describe conditional tendencies across color, garment structure, fit and silhouette, material and texture, pattern, outfit composition, and footwear and accessories rather than mandatory requirements or numerical weights.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-classic"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-minimalist"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-streetwear"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-quiet-luxury"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-color-palette-vocabulary"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Visual aesthetic characteristic profiles",
+        "conditions": {
+          "mandatory_requirements": false,
+          "numerical_weights": false
+        }
+      },
+      "limitations": [
+        "Profiles represent common tendencies, not exhaustive or exclusive rules."
+      ],
+      "uncertainty": "Individual garments can express an aesthetic through different combinations of characteristics."
+    },
+    {
+      "claim_id": "minimalist-no-slim-monochrome-price-requirement",
+      "claim_type": "aesthetic_interpretation",
+      "statement": "Minimalist styling may be expressed through restrained visual complexity, simple detailing, and a coherent palette across relaxed, straight, or tailored silhouettes; it does not require monochrome colors, slim fit, or expensive garments.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-minimalist"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-relaxed-fit"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-wide-silhouette"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Minimalist characteristic flexibility",
+        "conditions": {
+          "aesthetic": "minimalist"
+        }
+      },
+      "limitations": [
+        "Legacy operational vibe mappings impose slim fit and monochrome defaults and do not reflect this semantic rule."
+      ],
+      "uncertainty": "Palette and fit choices vary by wearer and context."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K12.1 essential style identity and aesthetic knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

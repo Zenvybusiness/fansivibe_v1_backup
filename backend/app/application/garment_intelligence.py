@@ -263,6 +263,7 @@ class GarmentUserContext:
     wardrobe: tuple[GarmentItem, ...] = ()
     conflicts: tuple[str, ...] = ()
     source: str = "guest"
+    disliked_aesthetics: tuple[str, ...] | None = None
 
     @classmethod
     def from_owner(
@@ -330,6 +331,7 @@ class GarmentUserContext:
             no_purchase=owner.max_budget == 0,
             wardrobe=tuple(GarmentItem.from_record(record) for record in wardrobe),
             source="returning_owner",
+            disliked_aesthetics=explicit.disliked_aesthetics,
         )
 
 

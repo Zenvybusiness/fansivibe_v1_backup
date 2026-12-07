@@ -1,0 +1,77 @@
+{
+  "doc_id": "rule-k13-formality-appropriateness",
+  "doc_type": "rule",
+  "entity_kind": "occasion",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Formality and situational appropriateness"
+    },
+    "effect": "Define formality as a multi-factor contextual property rather than a fixed garment-category attribute.",
+    "contributing_characteristics": [
+      "garment_construction",
+      "silhouette",
+      "material_and_finish",
+      "detailing",
+      "footwear",
+      "accessories",
+      "outfit_composition",
+      "styling",
+      "actual_dress_code",
+      "situational_context"
+    ],
+    "category_non_determinism": {
+      "shirt": "A shirt may be casual (flannel, boxy camp-collar) or formal (crisp poplin dress shirt).",
+      "trousers": "Trousers may be casual (relaxed drawstring/cargo) or formal (pressed worsted wool).",
+      "outerwear": "Outerwear spans casual (puffer/denim jacket) to formal (tailored overcoat/blazer)."
+    },
+    "semantic_distinctions": {
+      "polished_is_not_formal": "Polished visual expression can be achieved in smart-casual or casual outfits without formal dress code.",
+      "minimalist_is_not_office": "Minimalist aesthetic does not imply office occasion or business dress code.",
+      "relaxed_is_not_casual_occasion": "Relaxed fit or relaxed visual expression does not automatically mean casual occasion."
+    }
+  },
+  "claims": [
+    {
+      "claim_id": "formality-is-contextual-not-category-fixed",
+      "claim_type": "conditional_compatibility",
+      "statement": "Formality is determined by garment construction, silhouette, material, finish, detailing, footwear, accessories, composition, styling, and situational context\u2014never by broad garment category alone.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-construction-and-anatomy"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-fiber-fabric-and-material"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-k11-footwear"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-k12-style-aesthetic-fundamentals"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Contextual formality",
+        "conditions": {
+          "rejects_hardcoded_category_formality": true
+        }
+      },
+      "limitations": [
+        "Category-only formality assumptions produce false positives and false exclusions."
+      ],
+      "uncertainty": "Observed garment details are required to assess formality."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

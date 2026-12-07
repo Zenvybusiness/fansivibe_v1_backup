@@ -1,0 +1,17 @@
+{
+  "doc_id": "term-contemporary-fusion",
+  "doc_type": "term",
+  "entity_kind": "aesthetic",
+  "canonical_id": "contemporary-fusion",
+  "language": "en",
+  "payload": {
+    "name": "Contemporary Fusion"
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K12.1 essential aesthetic taxonomy synthesis",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

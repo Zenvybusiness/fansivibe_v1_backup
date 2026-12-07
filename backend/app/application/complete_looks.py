@@ -72,6 +72,7 @@ class AssembleCompleteLooks:
         target_occasion: Optional[str] = None,
         target_aesthetic: Optional[str] = None,
         max_budget: Optional[float] = None,
+        budget_currency: Optional[str] = None,
         slot_definitions: Optional[Sequence[LookSlotDefinition]] = None,
         limit: int = 10,
         allow_wardrobe: bool = True,
@@ -152,9 +153,21 @@ class AssembleCompleteLooks:
         is_wardrobe_enabled = allow_wardrobe and (user_id is not None)
 
         if is_wardrobe_enabled and self._wardrobe_repo is not None:
-            owned_records, _ = self._wardrobe_repo.get_for_user(
-                user_id=user_id, page=1, page_size=100
-            )
+            owned_records: list = []
+            seen_ids: set = set()
+            w_page = 1
+            while w_page <= 100:
+                batch, total = self._wardrobe_repo.get_for_user(
+                    user_id=user_id, page=w_page, page_size=100
+                )
+                for rec in batch:
+                    rid = getattr(rec, "id", None)
+                    if rid not in seen_ids:
+                        seen_ids.add(rid)
+                        owned_records.append(rec)
+                if len(owned_records) >= int(total or 0) or not batch:
+                    break
+                w_page += 1
             for w_rec in owned_records:
                 cat = (w_rec.category or "").strip().lower()
                 w_bridge = map_product_attributes_to_ffo(
@@ -209,6 +222,7 @@ class AssembleCompleteLooks:
             candidate_pool=candidate_pool,
             slot_definitions=effective_slots,
             max_budget=max_budget,
+            budget_currency=budget_currency,
             anchor_slot=anchor_slot_name,
             anchor_item=resolved_anchor_item,
             target_occasion=target_occasion,

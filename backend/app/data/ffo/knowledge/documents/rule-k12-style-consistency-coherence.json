@@ -1,0 +1,55 @@
+{
+  "doc_id": "rule-k12-style-consistency-coherence",
+  "doc_type": "rule",
+  "entity_kind": "aesthetic",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Style consistency and coherence"
+    },
+    "effect": "Evaluate outfit coherence via visual repetition, form and proportion consistency, formality tension, competing visual anchors, and context-dependent coherence without numerical scores.",
+    "coherence_dimensions": [
+      "visual_repetition",
+      "form_and_proportion_consistency",
+      "formality_tension",
+      "competing_visual_anchors",
+      "context_dependent_coherence"
+    ],
+    "numerical_coherence_scores_allowed": false
+  },
+  "claims": [
+    {
+      "claim_id": "qualitative-style-coherence",
+      "claim_type": "aesthetic_interpretation",
+      "statement": "Style coherence depends on visual repetition, form and proportion consistency, managed formality tension, and avoiding competing visual anchors relative to the intended goal, without arbitrary numerical coherence scores.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-k11-style-identity-aesthetic"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-k11-fit-silhouette-proportion"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Style consistency and coherence",
+        "conditions": {
+          "numerical_scores": false
+        }
+      },
+      "limitations": [
+        "Coherence depends on goal and occasion context."
+      ],
+      "uncertainty": "Unintentional tension vs. intentional contrast cannot be separated without user intent."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K12.1 essential style identity and aesthetic knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

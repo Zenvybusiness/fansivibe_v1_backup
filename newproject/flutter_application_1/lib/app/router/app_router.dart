@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:fansivibe/app/router/route_names.dart';
 import 'package:fansivibe/app/router/router_shell.dart';
+import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_service.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/color_guidance/color_guidance_service.dart';
 import 'package:fansivibe/shared/garment_guidance/garment_guidance_service.dart';
+import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_service.dart';
 import 'package:fansivibe/shared/utils/local_storage.dart';
 import 'package:fansivibe/app/router/auth_guard.dart';
 import 'package:fansivibe/shared/components/fansi_error_view.dart';
@@ -106,6 +108,8 @@ List<RouteBase> buildAppRoutes({
   GroomingService Function()? isolatedGroomingService,
   ColorGuidanceService Function()? isolatedColorGuidanceService,
   GarmentGuidanceService Function()? isolatedGarmentGuidanceService,
+  OutfitGuidanceService Function()? isolatedOutfitGuidanceService,
+  AestheticGuidanceService Function()? isolatedAestheticGuidanceService,
 }) => [
   GoRoute(
     path: '/splash',
@@ -220,6 +224,9 @@ List<RouteBase> buildAppRoutes({
                       : null,
                   colorGuidanceServiceFactory: isolatedColorGuidanceService,
                   garmentGuidanceServiceFactory: isolatedGarmentGuidanceService,
+                  outfitGuidanceServiceFactory: isolatedOutfitGuidanceService,
+                  aestheticGuidanceServiceFactory:
+                      isolatedAestheticGuidanceService,
                 ),
               ),
               GoRoute(
@@ -237,6 +244,8 @@ List<RouteBase> buildAppRoutes({
                         : const <String>[],
                     title: extra?['title'] as String? ?? 'Try-On Preview',
                     initialJobId: extra?['jobId'] as String?,
+                    aestheticGuidanceServiceFactory:
+                        isolatedAestheticGuidanceService,
                   );
                 },
               ),
@@ -252,6 +261,8 @@ List<RouteBase> buildAppRoutes({
             builder: (context, state) => DiscoverScreen(
               colorGuidanceServiceFactory: isolatedColorGuidanceService,
               garmentGuidanceServiceFactory: isolatedGarmentGuidanceService,
+              outfitGuidanceServiceFactory: isolatedOutfitGuidanceService,
+              aestheticGuidanceServiceFactory: isolatedAestheticGuidanceService,
             ),
             routes: [
               GoRoute(
@@ -391,6 +402,10 @@ List<RouteBase> buildAppRoutes({
                                 isolatedColorGuidanceService,
                             garmentGuidanceServiceFactory:
                                 isolatedGarmentGuidanceService,
+                            outfitGuidanceServiceFactory:
+                                isolatedOutfitGuidanceService,
+                            aestheticGuidanceServiceFactory:
+                                isolatedAestheticGuidanceService,
                           );
                         },
                       ),
@@ -665,6 +680,10 @@ List<RouteBase> buildAppRoutes({
                               isolatedColorGuidanceService,
                           garmentGuidanceServiceFactory:
                               isolatedGarmentGuidanceService,
+                          outfitGuidanceServiceFactory:
+                              isolatedOutfitGuidanceService,
+                          aestheticGuidanceServiceFactory:
+                              isolatedAestheticGuidanceService,
                         )
                       : _missingDataScreen();
                 },
@@ -693,7 +712,11 @@ List<RouteBase> buildAppRoutes({
               final isEstablished = state.extra is Map
                   ? (state.extra as Map)['isEstablished'] as bool?
                   : null;
-              return ProfileScreen(isEstablishedUser: isEstablished);
+              return ProfileScreen(
+                isEstablishedUser: isEstablished,
+                aestheticGuidanceServiceFactory:
+                    isolatedAestheticGuidanceService,
+              );
             },
             routes: [
               GoRoute(
@@ -712,10 +735,22 @@ List<RouteBase> buildAppRoutes({
                     builder: (context, state) {
                       final id = state.pathParameters['id'];
                       if (id != null && id.isNotEmpty) {
-                        return SavedLookDetailsLoader(savedLookId: id);
+                        return SavedLookDetailsLoader(
+                          savedLookId: id,
+                          outfitGuidanceServiceFactory:
+                              isolatedOutfitGuidanceService,
+                          aestheticGuidanceServiceFactory:
+                              isolatedAestheticGuidanceService,
+                        );
                       }
                       final look = state.extra as SavedLookItem?;
-                      return SavedLookDetailsScreen(look: look);
+                      return SavedLookDetailsScreen(
+                        look: look,
+                        outfitGuidanceServiceFactory:
+                            isolatedOutfitGuidanceService,
+                        aestheticGuidanceServiceFactory:
+                            isolatedAestheticGuidanceService,
+                      );
                     },
                   ),
                 ],

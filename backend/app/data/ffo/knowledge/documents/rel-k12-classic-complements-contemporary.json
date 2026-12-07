@@ -1,0 +1,25 @@
+{
+  "doc_id": "rel-k12-classic-complements-contemporary",
+  "doc_type": "relationship",
+  "rel_type": "COMPLEMENTS",
+  "subject": "classic",
+  "object": "contemporary",
+  "payload": {
+    "conditional": true,
+    "conditions": [
+      "Classic tailoring with relaxed contemporary proportions supports smart-casual and modern classic expression."
+    ],
+    "not_implied": [
+      "equivalence",
+      "slim fit requirement"
+    ]
+  },
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K12.1 essential style identity and aesthetic knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

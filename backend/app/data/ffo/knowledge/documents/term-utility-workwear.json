@@ -1,0 +1,17 @@
+{
+  "doc_id": "term-utility-workwear",
+  "doc_type": "term",
+  "entity_kind": "aesthetic",
+  "canonical_id": "utility-workwear",
+  "language": "en",
+  "payload": {
+    "name": "Utility / Workwear-Inspired"
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K12.1 essential aesthetic taxonomy synthesis",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

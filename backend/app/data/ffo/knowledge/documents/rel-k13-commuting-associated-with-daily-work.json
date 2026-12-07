@@ -1,0 +1,24 @@
+{
+  "doc_id": "rel-k13-commuting-associated-with-daily-work",
+  "doc_type": "relationship",
+  "rel_type": "ASSOCIATED_WITH",
+  "subject": "commuting",
+  "object": "daily-work",
+  "payload": {
+    "conditional": true,
+    "conditions": [
+      "Commuting connects home and workplace and introduces transit weather and movement needs."
+    ],
+    "not_implied": [
+      "same_garment_requirements_without_layering"
+    ]
+  },
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

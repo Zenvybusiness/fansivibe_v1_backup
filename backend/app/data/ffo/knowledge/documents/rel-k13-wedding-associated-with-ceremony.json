@@ -1,0 +1,24 @@
+{
+  "doc_id": "rel-k13-wedding-associated-with-ceremony",
+  "doc_type": "relationship",
+  "rel_type": "ASSOCIATED_WITH",
+  "subject": "wedding",
+  "object": "ceremony",
+  "payload": {
+    "conditional": true,
+    "conditions": [
+      "Weddings typically include ceremonial components governed by host and cultural norms."
+    ],
+    "not_implied": [
+      "universal_western_formal_requirement"
+    ]
+  },
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

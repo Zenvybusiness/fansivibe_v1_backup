@@ -1,0 +1,52 @@
+{
+  "doc_id": "term-occasion-everyday",
+  "doc_type": "term",
+  "entity_kind": "occasion",
+  "canonical_id": "everyday-activities",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "payload": {
+    "name": "everyday activities",
+    "occasion_family": "everyday_casual",
+    "purpose": "Routine daily tasks, errands, and informal personal time.",
+    "typical_activities": [
+      "walking",
+      "errands",
+      "home_or_neighborhood_tasks"
+    ],
+    "venue_or_environment": [
+      "indoor",
+      "outdoor",
+      "mixed"
+    ],
+    "expected_participants": [
+      "self",
+      "family",
+      "public"
+    ],
+    "possible_dress_requirements": [
+      "casual",
+      "none_specified"
+    ],
+    "practical_requirements": [
+      "comfort",
+      "movement",
+      "weather_adaptation"
+    ],
+    "cultural_or_regional_context": null,
+    "conditional_characteristics": [
+      "No universal clothing requirement applies; actual suitability depends on explicit requirements, venue, weather, and personal boundaries."
+    ],
+    "unknown_by_default": [
+      "explicit_host_or_employer_dress_code",
+      "actual_weather_and_indoor_climate",
+      "customer_personal_boundaries"
+    ]
+  }
+}

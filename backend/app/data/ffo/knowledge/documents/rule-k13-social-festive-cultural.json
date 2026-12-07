@@ -1,0 +1,81 @@
+{
+  "doc_id": "rule-k13-social-festive-cultural",
+  "doc_type": "rule",
+  "entity_kind": "culture",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Social, festive and cultural occasions"
+    },
+    "effect": "Provide context-dependent guidance for social, festive, and ceremonial occasions without stereotyping or inventing restrictions.",
+    "contexts_covered": [
+      "social-gathering",
+      "date",
+      "dinner",
+      "party",
+      "wedding",
+      "festival",
+      "ceremony",
+      "formal-social-event"
+    ],
+    "governing_factors": [
+      "host_requirements",
+      "venue",
+      "activity",
+      "cultural_or_regional_conventions",
+      "time_and_environment",
+      "personal_boundaries",
+      "traditional_and_contemporary_combinations"
+    ],
+    "non_inference_and_safety_guards": [
+      "Do not establish universal wedding or festival clothing rules.",
+      "Do not infer religion, ethnicity, or cultural identity from occasion or garment selection.",
+      "Do not invent restrictions on colors, garments, or accessories.",
+      "Specific cultural conventions require qualified review before customer eligibility."
+    ],
+    "requires_review": true
+  },
+  "claims": [
+    {
+      "claim_id": "social-festive-cultural-non-universal",
+      "claim_type": "historical_or_cultural",
+      "statement": "Social, festive, and ceremonial attire depends on host instructions, venue, time, environment, personal boundaries, and regional/cultural conventions; no universal wedding or festival rule exists, and cultural identity must never be inferred from occasion or garment choice.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-indian-fashion"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-british-tailoring"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-occasion-wedding"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-occasion-festival"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Social and cultural occasions",
+        "conditions": {
+          "requires_qualified_cultural_review": true
+        }
+      },
+      "limitations": [
+        "Specific religious or regional dress protocols cannot be assumed without qualified review or explicit host guidance."
+      ],
+      "uncertainty": "Cultural norms vary across communities, regions, and families."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

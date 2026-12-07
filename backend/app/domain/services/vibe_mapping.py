@@ -206,3 +206,26 @@ def resolve_effective_occasions(
 
     return None, []
 
+
+def resolve_effective_fit(
+    *,
+    explicit_fit: Optional[str] = None,
+    confirmed_fits: Sequence[str] = (),
+    vibe_attrs: Optional[VibeAttributes] = None,
+) -> Optional[str]:
+    """Resolve effective fit without letting a vibe/aesthetic overwrite confirmed fit.
+
+    Precedence:
+    1. Explicit per-request fit selection.
+    2. User's confirmed fit preference(s) from the User Model.
+    3. Legacy vibe fallback (only when explicit and confirmed fits are absent).
+    """
+    if isinstance(explicit_fit, str) and explicit_fit.strip():
+        return explicit_fit.strip().lower()
+    for f in confirmed_fits:
+        if isinstance(f, str) and f.strip():
+            return f.strip().lower()
+    if vibe_attrs is not None and vibe_attrs.preferred_fit:
+        return vibe_attrs.preferred_fit.strip().lower()
+    return None
+

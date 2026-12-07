@@ -9,7 +9,13 @@ import 'package:fansivibe/features/discover/data/discover_repository.dart';
 import 'package:fansivibe/features/discover/domain/discovery_edit.dart';
 import 'package:fansivibe/features/discover/presentation/widgets/existing_user_for_you_widgets.dart';
 import 'package:fansivibe/features/discover/presentation/widgets/product_offer_comparison_sheet.dart';
+import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_models.dart';
+import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_panel.dart';
+import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_service.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
+import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_models.dart';
+import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_panel.dart';
+import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_service.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 
 enum _Activity { battle, outfit, budget, reveal }
@@ -66,9 +72,16 @@ const _inspirationCards = [
 ];
 
 class DiscoveryEdit extends StatefulWidget {
-  const DiscoveryEdit({super.key, required this.repository});
+  const DiscoveryEdit({
+    super.key,
+    required this.repository,
+    this.outfitGuidanceServiceFactory,
+    this.aestheticGuidanceServiceFactory,
+  });
 
   final DiscoverRepository repository;
+  final OutfitGuidanceService Function()? outfitGuidanceServiceFactory;
+  final AestheticGuidanceService Function()? aestheticGuidanceServiceFactory;
 
   @override
   State<DiscoveryEdit> createState() => _DiscoveryEditState();
@@ -102,6 +115,8 @@ class _DiscoveryEditState extends State<DiscoveryEdit> {
           if (mounted) setState(() {});
         },
         repository: widget.repository,
+        outfitGuidanceServiceFactory: widget.outfitGuidanceServiceFactory,
+        aestheticGuidanceServiceFactory: widget.aestheticGuidanceServiceFactory,
         onReview: router == null
             ? null
             : () {
@@ -349,6 +364,8 @@ class _EditSheet extends StatefulWidget {
     required this.repository,
     required this.onReview,
     this.initialOutfitPieces,
+    this.outfitGuidanceServiceFactory,
+    this.aestheticGuidanceServiceFactory,
   });
 
   final _Activity activity;
@@ -362,6 +379,8 @@ class _EditSheet extends StatefulWidget {
   final DiscoverRepository repository;
   final VoidCallback? onReview;
   final Map<String, String>? initialOutfitPieces;
+  final OutfitGuidanceService Function()? outfitGuidanceServiceFactory;
+  final AestheticGuidanceService Function()? aestheticGuidanceServiceFactory;
 
   @override
   State<_EditSheet> createState() => _EditSheetState();
@@ -372,6 +391,8 @@ class _EditSheetState extends State<_EditSheet> {
   final _cap = TextEditingController();
   final _form = GlobalKey<FormState>();
   late final Map<String, String> _pieces;
+  OutfitGuidanceService? _outfitGuidanceService;
+  AestheticGuidanceService? _aestheticGuidanceService;
   bool _wearIntent = false;
   Future<CompleteLooksDiscoveryResult>? _draftExamples;
   Future<CompleteLooksDiscoveryResult>? _battleInspiration;
@@ -403,6 +424,8 @@ class _EditSheetState extends State<_EditSheet> {
       ...?widget.initialOutfitPieces,
     };
     _activeActivity = widget.activity;
+    _outfitGuidanceService = widget.outfitGuidanceServiceFactory?.call();
+    _aestheticGuidanceService = widget.aestheticGuidanceServiceFactory?.call();
     _reactionTarget = widget.reactionTarget;
     _pairIndex = styleBattles.indexWhere(
       (pair) => !widget.choices.containsKey(pair.id),
@@ -419,6 +442,8 @@ class _EditSheetState extends State<_EditSheet> {
   @override
   void dispose() {
     AuthSession.authVersion.removeListener(_authChanged);
+    _outfitGuidanceService?.dispose();
+    _aestheticGuidanceService?.dispose();
     _cap.dispose();
     super.dispose();
   }
@@ -898,6 +923,69 @@ class _EditSheetState extends State<_EditSheet> {
         }),
         child: const Text('See compatible catalog examples'),
       ),
+      if (_outfitGuidanceService != null) ...[
+        const SizedBox(height: 12),
+        OutfitGuidancePanel(
+          service: _outfitGuidanceService!,
+          title: 'Dream Outfit Guidance',
+          subtitle: 'ILLUSTRATIVE DRAFT CHECK',
+          allowPinning: false,
+          extraLimitations: const [
+            'Dream Outfit pieces are illustrative drafts only. No product IDs, ownership, stock, or prices are assigned.',
+          ],
+          request: OutfitGuidanceRequest(
+            sourceContext: 'dream_outfit',
+            featureContext: 'discovery_dream_outfit',
+            currentItems: [
+              for (final entry in _pieces.entries)
+                if (entry.value != 'Not selected yet' &&
+                    entry.value != 'No layer' &&
+                    entry.value != 'No accessory')
+                  OutfitItemInput(
+                    name: entry.value,
+                    role: entry.key.toLowerCase(),
+                    category: entry.key.toLowerCase(),
+                    source: 'illustrative',
+                  ),
+            ],
+            occasion: _pieces['Footwear'] == 'Brown loafers'
+                ? 'formal'
+                : 'casual',
+          ),
+        ),
+      ],
+      if (_aestheticGuidanceService != null) ...[
+        const SizedBox(height: 12),
+        AestheticGuidancePanel(
+          service: _aestheticGuidanceService!,
+          title: 'Dream Outfit Aesthetic Guidance',
+          subtitle: 'ILLUSTRATIVE DRAFT CHECK',
+          allowPinning: false,
+          allowOwnedOnlyToggle: false,
+          extraLimitations: const [
+            'Dream Outfit pieces are illustrative drafts only. No product IDs, ownership, stock, or prices are assigned.',
+          ],
+          request: AestheticGuidanceRequest(
+            purpose: AestheticPurpose.outfitEvaluation,
+            sourceContext: 'dream_outfit',
+            items: [
+              for (final entry in _pieces.entries)
+                if (entry.value != 'Not selected yet' &&
+                    entry.value != 'No layer' &&
+                    entry.value != 'No accessory')
+                  AestheticItemInput(
+                    name: entry.value,
+                    role: entry.key.toLowerCase(),
+                    category: entry.key.toLowerCase(),
+                    source: 'illustrative',
+                  ),
+            ],
+            occasion: _pieces['Footwear'] == 'Brown loafers'
+                ? 'formal'
+                : 'casual',
+          ),
+        ),
+      ],
       if (_draftExamples != null)
         FutureBuilder<CompleteLooksDiscoveryResult>(
           future: _draftExamples,
@@ -1051,6 +1139,7 @@ class _EditSheetState extends State<_EditSheet> {
       repository: widget.repository,
       initialOffers: offers,
       product: ForYouProductItem.fromRecommendation(item),
+      aestheticGuidanceServiceFactory: widget.aestheticGuidanceServiceFactory,
     );
   }
 

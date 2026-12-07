@@ -136,7 +136,7 @@ void main() {
       expect(item.brand, isNull);
       expect(item.subcategory, isNull);
       expect(item.price, isNull);
-      expect(item.currency, 'INR');
+      expect(item.currency, '');
       expect(item.availability, isNull);
       expect(item.imageUrls, isEmpty);
       expect(item.attributes, isEmpty);

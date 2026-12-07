@@ -412,7 +412,13 @@ void main() {
       expect(find.text('Wardrobe Gaps'), findsOneWidget);
       expect(find.text('Missing: accessories.'), findsOneWidget);
       expect(find.text('View Gaps'), findsNothing);
-      expect(find.byType(TextButton), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(WardrobeInsightCard),
+          matching: find.byType(TextButton),
+        ),
+        findsNothing,
+      );
       // List stays independently usable.
       expect(find.text('My Wardrobe'), findsOneWidget);
       expect(find.text('Merino Crew Neck'), findsOneWidget);

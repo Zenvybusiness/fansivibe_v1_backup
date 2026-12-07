@@ -1,0 +1,26 @@
+{
+  "doc_id": "rel-k13-indian-fashion-common-in-festival",
+  "doc_type": "relationship",
+  "rel_type": "COMMON_IN",
+  "subject": "indian-fashion",
+  "object": "festival",
+  "payload": {
+    "conditional": true,
+    "conditions": [
+      "Indian clothing traditions are commonly worn in South Asian and diaspora festivals; contemporary and regional variations coexist."
+    ],
+    "not_implied": [
+      "exclusive_requirement",
+      "inferred_personal_identity"
+    ],
+    "requires_review": true
+  },
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

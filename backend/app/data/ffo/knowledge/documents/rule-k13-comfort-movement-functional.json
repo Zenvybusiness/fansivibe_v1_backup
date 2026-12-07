@@ -1,0 +1,80 @@
+{
+  "doc_id": "rule-k13-comfort-movement-functional",
+  "doc_type": "rule",
+  "entity_kind": "occasion",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Comfort, movement and functional intelligence"
+    },
+    "effect": "Connect activity and movement demands to functional garment/outfit considerations while preserving K10 ownership.",
+    "functional_contexts": [
+      "walking",
+      "standing",
+      "sitting",
+      "commuting",
+      "physical_activity",
+      "movement",
+      "footwear_functionality",
+      "garment_coverage",
+      "layering_flexibility",
+      "functional_accessories"
+    ],
+    "suitability_distinctions": [
+      "visual_suitability",
+      "intended_fit",
+      "physical_fit",
+      "movement_suitability",
+      "functional_suitability",
+      "customer_reported_comfort"
+    ],
+    "non_guarantee_guards": [
+      "Do not guarantee actual comfort from an image or garment label.",
+      "Do not infer medical conditions or physical restrictions.",
+      "Unknown garment properties and customer-specific comfort remain limitations."
+    ]
+  },
+  "claims": [
+    {
+      "claim_id": "comfort-and-movement-not-guaranteed-from-image",
+      "claim_type": "practical_guidance",
+      "statement": "Visual suitability and intended fit do not establish physical fit, movement suitability, or customer-reported comfort; comfort cannot be guaranteed from images or category labels.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-comfort-movement-and-practicality"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-fit-taxonomy"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-k11-footwear"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-k11-accessories"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Functional suitability",
+        "conditions": {
+          "no_medical_inference": true
+        }
+      },
+      "limitations": [
+        "Customer-specific physical comfort is unknown unless explicitly reported."
+      ],
+      "uncertainty": "Garment ease and fabric stretch are often unrecorded."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

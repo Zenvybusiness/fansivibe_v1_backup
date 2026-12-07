@@ -1,0 +1,70 @@
+{
+  "doc_id": "rule-k13-occasion-context-fundamentals",
+  "doc_type": "rule",
+  "entity_kind": "occasion",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Occasion and context fundamentals"
+    },
+    "effect": "Define structured occasion identity and separate occasion from dress code, formality, preference, and permanent lifestyle.",
+    "occasion_identity_schema": [
+      "occasion_identity",
+      "purpose",
+      "activity",
+      "venue_or_environment",
+      "expected_participants",
+      "possible_dress_requirements",
+      "practical_requirements",
+      "cultural_or_regional_context",
+      "conditional_characteristics",
+      "unknown_information"
+    ],
+    "non_equivalence_invariants": {
+      "occasion_is_not_dress_code": true,
+      "occasion_is_not_formality_level": true,
+      "occasion_is_not_personal_preference": true,
+      "occasion_is_not_permanent_lifestyle_attribute": true,
+      "broad_occasion_has_no_universal_clothing_requirement": true
+    }
+  },
+  "claims": [
+    {
+      "claim_id": "occasion-identity-distinct-from-dress-formality",
+      "claim_type": "definition",
+      "statement": "An occasion is a situational context defined by purpose, activity, venue, and participants, and is not automatically a dress code, formality level, personal preference, or permanent lifestyle attribute.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-k11-occasion-lifestyle-practical"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-k12-style-aesthetic-fundamentals"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-preferences-style-and-context"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Occasion fundamentals",
+        "conditions": {
+          "applies_to": "all occasion interpretations"
+        }
+      },
+      "limitations": [
+        "Specific dress or practical constraints remain unknown until explicitly supplied or observed."
+      ],
+      "uncertainty": "Broad occasion labels encompass wide situational variation."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

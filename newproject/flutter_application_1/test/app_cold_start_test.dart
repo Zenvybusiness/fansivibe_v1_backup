@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:fansivibe/app/router/app_router.dart';
+import 'package:fansivibe/app/router/auth_guard.dart';
 import 'package:fansivibe/features/onboarding/presentation/screens/entry_screen.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/theme/fansivibe_theme.dart';
@@ -29,11 +30,19 @@ Widget _harness() {
   return MaterialApp.router(
     theme: FansivibeTheme.darkTheme,
     routerConfig: GoRouter(
-      initialLocation: '/test',
-      routes: [
-        GoRoute(path: '/test', builder: (_, __) => const EntryScreen()),
-        ...appRoutes,
-      ],
+      initialLocation: '/entry',
+      refreshListenable: AuthSession.authVersion,
+      redirect: (context, state) {
+        final isAuthenticated = AuthSession.isAuthenticated;
+        final isGuest = !isAuthenticated && LocalStorage.savedLocally;
+        if (isGuest && state.uri.path == '/entry') return '/home';
+        return authRedirect(
+          state.uri.path,
+          isAuthenticated: isAuthenticated,
+          isGuest: isGuest,
+        );
+      },
+      routes: appRoutes,
     ),
   );
 }
@@ -70,14 +79,15 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
 
       expect(tester.takeException(), isNull);
-      // Home route reached: entry CTAs are gone.
-      expect(find.text('Analyze My Style'), findsNothing);
+      // Home route reached: entry screen is gone.
+      expect(find.byType(EntryScreen), findsNothing);
+      expect(find.text('Explore looks'), findsNothing);
     });
 
     testWidgets('onboarded user without token reaches home after restart',
         (WidgetTester tester) async {
       await _coldStart(
-        seed: const {'onboarding_complete': true},
+        seed: const {'onboarding_complete': true, 'saved_locally': true},
       );
       expect(LocalStorage.onboardingComplete, isTrue);
 
@@ -87,7 +97,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
 
       expect(tester.takeException(), isNull);
-      expect(find.text('Analyze My Style'), findsNothing);
+      expect(find.byType(EntryScreen), findsNothing);
+      expect(find.text('Explore looks'), findsNothing);
     });
 
     testWidgets('signed-out first launch stays on entry',

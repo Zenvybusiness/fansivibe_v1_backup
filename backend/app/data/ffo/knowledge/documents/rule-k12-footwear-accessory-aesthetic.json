@@ -1,0 +1,228 @@
+{
+  "doc_id": "rule-k12-footwear-accessory-aesthetic",
+  "doc_type": "rule",
+  "entity_kind": "aesthetic",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Footwear and accessory aesthetics"
+    },
+    "effect": "Describe conditional aesthetic contributions of K11 footwear and accessory subtypes based on shape, visual weight, detailing, color, material, function, formality, and outfit pairing.",
+    "footwear_contributions": {
+      "sneakers": {
+        "possible_aesthetics": [
+          "streetwear",
+          "sporty",
+          "athleisure",
+          "minimalist",
+          "contemporary",
+          "retro-inspired"
+        ],
+        "note": "Sneakers do not automatically establish streetwear; clean minimal leather sneakers support minimalist or smart-casual contemporary looks."
+      },
+      "loafers": {
+        "possible_aesthetics": [
+          "classic",
+          "preppy",
+          "quiet-luxury",
+          "contemporary",
+          "vintage-inspired"
+        ],
+        "note": "Shape, leather finish, and sole weight shift loafers from preppy/classic to contemporary."
+      },
+      "formal-lace-up-shoes": {
+        "possible_aesthetics": [
+          "classic",
+          "quiet-luxury",
+          "vintage-inspired"
+        ],
+        "note": "High formality anchor; can create intentional contrast in contemporary styling."
+      },
+      "boots": {
+        "possible_aesthetics": [
+          "utility-workwear",
+          "punk",
+          "grunge",
+          "classic",
+          "contemporary"
+        ],
+        "note": "Chelsea boots lean classic/minimalist/contemporary; lug-sole or combat boots lean utility, punk, or grunge."
+      },
+      "sandals": {
+        "possible_aesthetics": [
+          "bohemian",
+          "minimalist",
+          "romantic",
+          "traditional-inspired",
+          "y2k"
+        ],
+        "note": "Strappy minimal leather, woven artisanal, or platform shapes carry distinct cues."
+      },
+      "flats": {
+        "possible_aesthetics": [
+          "classic",
+          "minimalist",
+          "romantic",
+          "vintage-inspired"
+        ],
+        "note": "Subtle low-profile footwear supporting understated or feminine directions."
+      },
+      "heels": {
+        "possible_aesthetics": [
+          "classic",
+          "romantic",
+          "quiet-luxury",
+          "y2k",
+          "contemporary"
+        ],
+        "note": "Heel geometry, toe shape, and finish determine aesthetic contribution."
+      },
+      "athletic-footwear": {
+        "possible_aesthetics": [
+          "athleisure",
+          "sporty",
+          "streetwear"
+        ],
+        "note": "Technical mesh and performance soles signal active or street cues."
+      },
+      "traditional-footwear": {
+        "possible_aesthetics": [
+          "traditional-inspired",
+          "contemporary-fusion"
+        ],
+        "note": "Heritage craft footwear (e.g., mojari/kolhapuri) anchors traditional or fusion looks."
+      }
+    },
+    "accessory_contributions": {
+      "belts": {
+        "possible_aesthetics": [
+          "classic",
+          "quiet-luxury",
+          "preppy",
+          "utility-workwear",
+          "punk"
+        ],
+        "note": "Slim unbranded leather vs. heavy harness vs. studded hardware."
+      },
+      "watches": {
+        "possible_aesthetics": [
+          "classic",
+          "minimalist",
+          "quiet-luxury",
+          "sporty",
+          "athleisure"
+        ],
+        "note": "Dress dial vs. minimalist dial vs. digital/sport bezel."
+      },
+      "bags": {
+        "possible_aesthetics": [
+          "classic",
+          "quiet-luxury",
+          "minimalist",
+          "streetwear",
+          "bohemian",
+          "y2k"
+        ],
+        "note": "Structured leather tote, crossbody nylon sling, woven bag, or baguette."
+      },
+      "jewelry": {
+        "possible_aesthetics": [
+          "minimalist",
+          "quiet-luxury",
+          "romantic",
+          "bohemian",
+          "punk",
+          "streetwear"
+        ],
+        "note": "Fine minimal metal, layered artisanal, pearl/delicate, or heavy chains."
+      },
+      "eyewear": {
+        "possible_aesthetics": [
+          "classic",
+          "minimalist",
+          "contemporary",
+          "retro-inspired",
+          "y2k"
+        ],
+        "note": "Wayfarer/tortoiseshell, rimless/tinted, or sleek architectural frames."
+      },
+      "hats_and_caps": {
+        "possible_aesthetics": [
+          "sporty",
+          "streetwear",
+          "athleisure",
+          "utility-workwear",
+          "grunge",
+          "vintage-inspired"
+        ],
+        "note": "Baseball cap, beanie, or structured hat."
+      },
+      "scarves": {
+        "possible_aesthetics": [
+          "classic",
+          "quiet-luxury",
+          "bohemian",
+          "romantic",
+          "traditional-inspired"
+        ],
+        "note": "Cashmere drape, silk neckerchief, or woven shawl."
+      }
+    }
+  },
+  "claims": [
+    {
+      "claim_id": "footwear-accessory-subtype-aesthetic",
+      "claim_type": "conditional_compatibility",
+      "statement": "Footwear and accessory aesthetic contributions depend on subtype shape, visual weight, material, detailing, formality, and outfit pairing rather than generic category membership; optional accessories remain optional.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-k11-footwear"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-k11-accessories"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-white-sneakers"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-loafers"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-chelsea-boots"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-leather-belt"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-wayfarer-sunglasses"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Footwear and accessory aesthetics",
+        "conditions": {
+          "generic_category_sufficient": false,
+          "optional_accessories_required": false
+        }
+      },
+      "limitations": [
+        "Generic 'footwear' or 'accessory' labels lack sufficient subtype evidence."
+      ],
+      "uncertainty": "Visual weight and material details may be unknown from text-only item records."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K12.1 essential style identity and aesthetic knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

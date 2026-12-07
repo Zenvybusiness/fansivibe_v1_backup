@@ -22,6 +22,7 @@ from app.domain.services.candidate_filters import (
     validate_pagination,
 )
 from app.domain.learning_controls import LearningControls
+from app.domain.style_preferences import ExplicitStylePreferences
 from app.domain.services.personalization import (
     CANONICAL_PREFERENCE_KEYS,
     PREFERENCE_KEY_ALIASES,
@@ -77,6 +78,7 @@ class PersonalizeForYou:
         user_id: Optional[UUID],
         is_guest: bool,
         explicit_prefs: Optional[PersonalizationPreferences],
+        explicit_style: Optional[ExplicitStylePreferences] = None,
     ) -> UserPersonalizationContext:
         """Resolve verified user context or construct an unauthenticated guest context."""
         # Privacy guard: guest or unauthenticated contexts must never query user repositories
@@ -162,14 +164,22 @@ class PersonalizeForYou:
             else stored.preferred_silhouettes
         )
         merged_aesthetics = (
-            explicit_prefs.preferred_aesthetics
-            if (explicit_prefs and explicit_prefs.preferred_aesthetics)
-            else stored.preferred_aesthetics
+            explicit_style.preferred_aesthetics
+            if (explicit_style is not None and explicit_style.preferred_aesthetics is not None)
+            else (
+                explicit_prefs.preferred_aesthetics
+                if (explicit_prefs and explicit_prefs.preferred_aesthetics)
+                else stored.preferred_aesthetics
+            )
         )
         merged_disliked_aesthetics = (
-            explicit_prefs.disliked_aesthetics
-            if (explicit_prefs and explicit_prefs.disliked_aesthetics)
-            else stored.disliked_aesthetics
+            explicit_style.disliked_aesthetics
+            if (explicit_style is not None and explicit_style.disliked_aesthetics is not None)
+            else (
+                explicit_prefs.disliked_aesthetics
+                if (explicit_prefs and explicit_prefs.disliked_aesthetics)
+                else stored.disliked_aesthetics
+            )
         )
         merged_max_price = (
             explicit_prefs.max_price
@@ -206,12 +216,24 @@ class PersonalizeForYou:
             currency=merged_currency,
         )
 
-        # Read owner-scoped wardrobe items
+        # Read owner-scoped wardrobe items with bounded pagination (P0-3 / K9 pattern)
         wardrobe_affinity = WardrobeAffinityContext(has_wardrobe=False)
         if self._wardrobe_repo is not None:
-            items, _ = self._wardrobe_repo.get_for_user(
-                user_id=user_id, page=1, page_size=100
-            )
+            items: list = []
+            seen_ids: set = set()
+            w_page = 1
+            while w_page <= 100:
+                batch, total = self._wardrobe_repo.get_for_user(
+                    user_id=user_id, page=w_page, page_size=100
+                )
+                for rec in batch:
+                    rid = getattr(rec, "id", None)
+                    if rid not in seen_ids:
+                        seen_ids.add(rid)
+                        items.append(rec)
+                if len(items) >= int(total or 0) or not batch:
+                    break
+                w_page += 1
             wardrobe_affinity = build_wardrobe_affinity_context(
                 items, include_inferred=LearningControls.from_preferences(stored_prefs).allows_undated,
             )
@@ -237,6 +259,11 @@ class PersonalizeForYou:
     ) -> ForYouPersonalizationResult:
         validate_pagination(page, page_size)
 
+        explicit_style = (
+            ExplicitStylePreferences.from_preferences(preferences)
+            if isinstance(preferences, Mapping)
+            else None
+        )
         explicit_prefs = (
             normalize_preferences(preferences)
             if isinstance(preferences, Mapping)
@@ -244,7 +271,7 @@ class PersonalizeForYou:
         )
 
         # 1. Resolve user personalization context
-        context = self._resolve_context(user_id, is_guest, explicit_prefs)
+        context = self._resolve_context(user_id, is_guest, explicit_prefs, explicit_style=explicit_style)
 
         # 2. Build effective hard criteria merging criteria with hard user exclusions / budget limits
         user_prefs = context.preferences

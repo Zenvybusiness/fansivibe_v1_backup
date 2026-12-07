@@ -68,6 +68,7 @@ from app.domain.services.analysis_rules import (
 )
 from app.domain.services.vibe_mapping import (
     VibeAttributes,
+    resolve_effective_fit,
     resolve_effective_occasions,
     resolve_vibe_attributes,
 )
@@ -466,6 +467,12 @@ async def _derive_today_look(
         preferred_occasions=_preferred_occasions(profile=profile),
         vibe_attrs=vibe_attrs,
     )
+    confirmed_fits: tuple[str, ...] = ()
+    if profile is not None and isinstance(getattr(profile, "preferences", None), dict):
+        raw_fits = profile.preferences.get("preferredFits") or profile.preferences.get("preferred_fits") or ()
+        if isinstance(raw_fits, (list, tuple)):
+            confirmed_fits = tuple(str(f).strip().lower() for f in raw_fits if isinstance(f, str) and f.strip())
+    effective_fit = resolve_effective_fit(confirmed_fits=confirmed_fits, vibe_attrs=vibe_attrs)
 
     # Weather location resolution & provider orchestration (Stage 2 P1-3)
     weather_location = None if rank is not None else resolve_weather_location(
@@ -523,7 +530,7 @@ async def _derive_today_look(
                     preferred_palette=(
                         vibe_attrs.preferred_palette if vibe_attrs else None
                     ),
-                    preferred_fit=vibe_attrs.preferred_fit if vibe_attrs else None,
+                    preferred_fit=effective_fit,
                     weather_context=weather_context,
                 )
                 for candidate in generate_outfit_candidates(

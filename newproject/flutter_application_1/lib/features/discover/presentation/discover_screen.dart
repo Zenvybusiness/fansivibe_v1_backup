@@ -7,9 +7,11 @@ import 'package:fansivibe/features/discover/discover.dart';
 import 'package:fansivibe/features/discover/presentation/widgets/discover_widgets.dart';
 import 'package:fansivibe/features/learning/domain/learning_service.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
+import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_service.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/color_guidance/color_guidance_service.dart';
 import 'package:fansivibe/shared/garment_guidance/garment_guidance_service.dart';
+import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_service.dart';
 import 'package:fansivibe/shared/components/fansi_button.dart';
 import 'package:fansivibe/shared/utils/guest_mode.dart';
 import 'package:fansivibe/shared/components/curated_outfit_card.dart';
@@ -36,6 +38,8 @@ class DiscoverScreen extends StatefulWidget {
     this.isEstablishedUser,
     this.colorGuidanceServiceFactory,
     this.garmentGuidanceServiceFactory,
+    this.outfitGuidanceServiceFactory,
+    this.aestheticGuidanceServiceFactory,
   });
 
   /// Injectable for tests; when null the screen owns its own repository.
@@ -52,6 +56,8 @@ class DiscoverScreen extends StatefulWidget {
   /// K9.3 synthetic contract stays hidden until it is customer-eligible.
   final ColorGuidanceService Function()? colorGuidanceServiceFactory;
   final GarmentGuidanceService Function()? garmentGuidanceServiceFactory;
+  final OutfitGuidanceService Function()? outfitGuidanceServiceFactory;
+  final AestheticGuidanceService Function()? aestheticGuidanceServiceFactory;
 
   @override
   State<DiscoverScreen> createState() => _DiscoverScreenState();
@@ -604,6 +610,10 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                         DiscoveryEdit(
                           key: ValueKey(AuthSession.authVersion.value),
                           repository: _repository,
+                          outfitGuidanceServiceFactory:
+                              widget.outfitGuidanceServiceFactory,
+                          aestheticGuidanceServiceFactory:
+                              widget.aestheticGuidanceServiceFactory,
                         ),
                         const SizedBox(height: 16),
 
@@ -1154,6 +1164,8 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         onResetFilters: _resetAll,
         colorGuidanceServiceFactory: widget.colorGuidanceServiceFactory,
         garmentGuidanceServiceFactory: widget.garmentGuidanceServiceFactory,
+        outfitGuidanceServiceFactory: widget.outfitGuidanceServiceFactory,
+        aestheticGuidanceServiceFactory: widget.aestheticGuidanceServiceFactory,
       );
     }
 

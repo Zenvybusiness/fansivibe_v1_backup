@@ -79,7 +79,7 @@ def outfit_item(value: object, *, source: str | None = None, owned: bool | None 
     attrs = _attributes(value)
     item_id = _field(value, "item_id") or _field(value, "itemId") or _field(value, "id")
     original_owned = _field(value, "owned")
-    actual_owned = original_owned is True if owned is None else owned
+    actual_owned = (original_owned if isinstance(original_owned, bool) else None) if owned is None else owned
     available = _field(value, "available")
     if available is None:
         available = _field(value, "availability")
@@ -123,7 +123,9 @@ def outfit_item(value: object, *, source: str | None = None, owned: bool | None 
 
 
 def temporary_item(value: object, *, source: str | None = None) -> k11.CompleteOutfitItem:
-    item = outfit_item(value, source=source or "temporary", owned=_field(value, "owned") is True)
+    raw_owned = _field(value, "owned")
+    owned = raw_owned if isinstance(raw_owned, bool) else None
+    item = outfit_item(value, source=source or "temporary", owned=owned)
     return replace(item, available=_field(value, "available") if isinstance(_field(value, "available"), bool) else item.available)
 
 
@@ -366,18 +368,24 @@ def evaluate_alternative_checked(request: k11.CompleteOutfitRequest, spec: k11.O
     if result.status in {"no_alternative", "knowledge_unavailable"}:
         return result
     extra = _purchase_checks(request, spec, result)
+    tradeoffs = list(result.tradeoffs)
+    status = result.status
+    no_purchase = request.no_purchase or request.owned_only or request.user_context.no_purchase
+    if no_purchase and spec.item is not None and spec.item.owned is True and spec.item.source in {"temporary", "request", "caller_supplied"}:
+        tradeoffs.append("Self-reported temporary ownership is unverified.")
+        if status == "supported":
+            status = "supported_with_conditions"
     if not extra:
-        return result
+        return replace(result, status=status, tradeoffs=tuple(dict.fromkeys(tradeoffs)))
     conflicts = list(result.conflicts) + [message for _, message in extra]
     blocked_statuses = {"blocked", "conflict"}
-    status = result.status
     if any(kind == "blocked" for kind, _ in extra):
         status = "blocked"
     elif any(kind == "conflict" for kind, _ in extra) and status not in blocked_statuses:
         status = "conflict"
     elif status in {"supported", "supported_with_conditions"}:
         status = next(kind for kind, _ in extra)
-    return replace(result, status=status, conflicts=tuple(dict.fromkeys(conflicts)))
+    return replace(result, status=status, conflicts=tuple(dict.fromkeys(conflicts)), tradeoffs=tuple(dict.fromkeys(tradeoffs)))
 
 
 def evaluate_alternative_with_report(request: k11.CompleteOutfitRequest, spec: k11.OutfitAlternativeSpec) -> tuple[k11.OutfitAlternative, dict[str, Any]]:
@@ -503,14 +511,27 @@ def _source_and_ownership(items: Iterable[Mapping[str, Any] | k11.CompleteOutfit
     output = []
     for item in items:
         item_id = _id(item)
-        owned = bool(_field(item, "owned", False))
+        raw_owned = _field(item, "owned")
+        owned = raw_owned if isinstance(raw_owned, bool) else None
         source = _field(item, "source") or original_sources.get(item_id) or "unknown"
+        if source == "illustrative":
+            ownership_state = "illustrative"
+        elif source == "catalog":
+            ownership_state = "catalog"
+        elif owned is True and source in {"wardrobe", "saved_outfit", "saved_look", "generated_outfit"}:
+            ownership_state = "verified_owned"
+        elif owned is True and source in {"temporary", "request", "caller_supplied"}:
+            ownership_state = "self_reported_owned"
+        elif owned is False:
+            ownership_state = "unowned"
+        else:
+            ownership_state = "unknown"
         output.append({
             "item_id": item_id or None,
             "name": _field(item, "name"),
             "source": source,
             "owned": owned,
-            "ownership_state": "verified_owned" if owned and source in {"wardrobe", "saved_outfit", "saved_look", "generated_outfit"} else "verified_unowned" if source == "catalog" and _field(item, "available") is not None or source == "catalog" else "unknown",
+            "ownership_state": ownership_state,
             "available": _field(item, "available"),
             "price": _field(item, "price"),
             "currency": _field(item, "currency"),

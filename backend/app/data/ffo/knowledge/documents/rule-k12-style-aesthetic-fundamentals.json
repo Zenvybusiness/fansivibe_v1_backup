@@ -1,0 +1,126 @@
+{
+  "doc_id": "rule-k12-style-aesthetic-fundamentals",
+  "doc_type": "rule",
+  "entity_kind": "aesthetic",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Style and aesthetic fundamentals"
+    },
+    "effect": "Distinguish aesthetic identity, style family, substyle, personal style, observed clothing style, preferences, desired expression, mood/vibe, fit, silhouette, occasion, dress code, cultural tradition, and fashion trend.",
+    "concept_distinctions": {
+      "aesthetic": "A recognizable visual-stylistic direction expressed across color, structure, silhouette, material, pattern, and composition.",
+      "style_family": "A broader grouping of related aesthetics sharing high-level visual or cultural roots.",
+      "substyle": "A narrower, more specific variation within a broader aesthetic or style family.",
+      "personal_style_identity": "A person's own enduring or self-described stylistic orientation across contexts.",
+      "current_observed_clothing_style": "What an individual outfit or garment set visually expresses right now; does not prove permanent identity.",
+      "preferred_aesthetic": "A customer's positive affinity signal toward an aesthetic; soft unless explicitly marked as a requirement.",
+      "disliked_aesthetic": "A customer's negative affinity signal; soft avoidance unless explicitly marked as a hard exclusion.",
+      "desired_aesthetic": "An aesthetic direction requested for a specific look or goal.",
+      "desired_visual_expression": "An intended visual quality (e.g., polished, relaxed, understated, expressive) that multiple aesthetics can satisfy.",
+      "temporary_style_direction": "A short-term or occasion-specific stylistic exploration that does not overwrite persistent preferences.",
+      "mood_or_vibe": "An emotional or atmospheric impression; broader and less structurally defined than a canonical aesthetic.",
+      "fit": "How a garment sits against the body (e.g., slim, regular, relaxed, oversized); orthogonal to aesthetic.",
+      "silhouette": "The overall outline or volume shape of a garment or outfit; multiple silhouettes can support one aesthetic.",
+      "occasion": "The social or functional event context (e.g., office, casual outing, formal event); distinct from aesthetic.",
+      "dress_code": "Explicit or implicit attire rules for a venue or event; constrains formality/appropriateness, not aesthetic identity.",
+      "cultural_clothing_tradition": "Regional, heritage, or community dress systems (e.g., Indian fashion, British tailoring); not a single homogeneous aesthetic.",
+      "fashion_trend": "A time-bound popular wave; not a stable personal aesthetic identity."
+    },
+    "contextual_disambiguations": [
+      {
+        "term": "relaxed",
+        "rule": "Relaxed fit is not automatically relaxed aesthetic; relaxed expression is not automatically casual occasion."
+      },
+      {
+        "term": "minimalist",
+        "rule": "Minimalist does not require slim fit, monochrome colors, or office dress."
+      },
+      {
+        "term": "classic",
+        "rule": "Classic does not require formal dress or slim fit."
+      },
+      {
+        "term": "trendy",
+        "rule": "Trendy is a temporary direction or market signal, not a stable canonical aesthetic identity."
+      },
+      {
+        "term": "bold",
+        "rule": "Bold describes visual expression intensity without establishing a named aesthetic."
+      },
+      {
+        "term": "indian-fashion",
+        "rule": "Indian fashion is a diverse cultural clothing tradition spanning traditional, ceremonial, everyday, and contemporary fusion styles, not one homogeneous aesthetic."
+      }
+    ]
+  },
+  "claims": [
+    {
+      "claim_id": "aesthetic-vs-fit-occasion-culture",
+      "claim_type": "definition",
+      "statement": "Aesthetic, visual expression, fit, silhouette, occasion, dress code, mood/vibe, fashion trend, and cultural clothing tradition are distinct concepts and must not be conflated.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-classic"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-minimalist"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-indian-fashion"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-preferences-style-and-context"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Semantic separation of style concepts",
+        "conditions": {
+          "applies_to": "all K12 aesthetic and style interpretations"
+        }
+      },
+      "limitations": [
+        "Operational legacy vibe mappings conflate some of these dimensions and remain unchanged in K12.1."
+      ],
+      "uncertainty": "Natural-language user labels can span multiple dimensions until clarified."
+    },
+    {
+      "claim_id": "ambiguous-style-terms-contextual",
+      "claim_type": "aesthetic_interpretation",
+      "statement": "Ambiguous labels such as relaxed, bold, trendy, casual, polished, and natural depend on context and do not map 1:1 to a single canonical aesthetic, fit, or occasion.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-preferences-style-and-context"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-k11-style-identity-aesthetic"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Contextual disambiguation",
+        "conditions": {
+          "when": "interpreting operational labels or user requests"
+        }
+      },
+      "limitations": [
+        "Context may remain ambiguous when garment and occasion details are missing."
+      ],
+      "uncertainty": "Multiple interpretations remain valid until disambiguated."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K12.1 essential style identity and aesthetic knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

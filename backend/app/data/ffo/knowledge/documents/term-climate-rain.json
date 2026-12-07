@@ -1,0 +1,29 @@
+{
+  "doc_id": "term-climate-rain",
+  "doc_type": "term",
+  "entity_kind": "climate",
+  "canonical_id": "rain-wet-conditions",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "payload": {
+    "name": "rain or wet conditions",
+    "temperature": "variable",
+    "humidity": "high",
+    "rain": "active_or_expected",
+    "wind": "possible",
+    "conditional_considerations": [
+      "water_resistant_outer_layer",
+      "wet_surface_footwear_traction",
+      "avoiding_easily_water_damaged_finishes"
+    ],
+    "limitations": [
+      "Material name alone does not establish waterproof performance without construction/treatment evidence."
+    ]
+  }
+}

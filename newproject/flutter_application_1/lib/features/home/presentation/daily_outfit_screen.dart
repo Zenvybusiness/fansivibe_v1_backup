@@ -17,6 +17,12 @@ import 'package:fansivibe/shared/color_guidance/color_guidance_service.dart';
 import 'package:fansivibe/shared/garment_guidance/garment_guidance_models.dart';
 import 'package:fansivibe/shared/garment_guidance/garment_guidance_panel.dart';
 import 'package:fansivibe/shared/garment_guidance/garment_guidance_service.dart';
+import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_models.dart';
+import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_panel.dart';
+import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_service.dart';
+import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_models.dart';
+import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_panel.dart';
+import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_service.dart';
 import 'package:fansivibe/shared/components/fansi_button.dart';
 import 'package:fansivibe/shared/utils/guest_mode.dart';
 import 'package:fansivibe/shared/components/curated_outfit_card.dart';
@@ -62,6 +68,12 @@ class DailyOutfitScreen extends StatefulWidget {
   /// Optional garment-guidance service factory. Production supplies none.
   final GarmentGuidanceService Function()? garmentGuidanceServiceFactory;
 
+  /// Optional K11 outfit-guidance service factory. Production supplies none.
+  final OutfitGuidanceService Function()? outfitGuidanceServiceFactory;
+
+  /// Optional K12 aesthetic-guidance service factory. Production supplies none.
+  final AestheticGuidanceService Function()? aestheticGuidanceServiceFactory;
+
   const DailyOutfitScreen({
     super.key,
     this.todayLookRepository,
@@ -70,6 +82,8 @@ class DailyOutfitScreen extends StatefulWidget {
     this.initialOccasion,
     this.colorGuidanceServiceFactory,
     this.garmentGuidanceServiceFactory,
+    this.outfitGuidanceServiceFactory,
+    this.aestheticGuidanceServiceFactory,
   });
 
   @override
@@ -123,6 +137,12 @@ class _DailyOutfitScreenState extends State<DailyOutfitScreen>
 
   ColorGuidanceService? _colorGuidanceService;
   GarmentGuidanceService? _garmentGuidanceService;
+  OutfitGuidanceService? _outfitGuidanceService;
+  AestheticGuidanceService? _aestheticGuidanceService;
+
+  static final RegExp _uuidRegex = RegExp(
+    r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+  );
 
   @override
   void initState() {
@@ -132,6 +152,8 @@ class _DailyOutfitScreenState extends State<DailyOutfitScreen>
     _wardrobeRepository = widget.wardrobeRepository ?? WardrobeRepositoryImpl();
     _colorGuidanceService = widget.colorGuidanceServiceFactory?.call();
     _garmentGuidanceService = widget.garmentGuidanceServiceFactory?.call();
+    _outfitGuidanceService = widget.outfitGuidanceServiceFactory?.call();
+    _aestheticGuidanceService = widget.aestheticGuidanceServiceFactory?.call();
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 2400),
@@ -210,6 +232,8 @@ class _DailyOutfitScreenState extends State<DailyOutfitScreen>
     _controller.dispose();
     _colorGuidanceService?.dispose();
     _garmentGuidanceService?.dispose();
+    _outfitGuidanceService?.dispose();
+    _aestheticGuidanceService?.dispose();
     super.dispose();
   }
 
@@ -660,6 +684,82 @@ class _DailyOutfitScreenState extends State<DailyOutfitScreen>
                                   ],
                                   occasion: look.occasion,
                                   wantsAlternatives: true,
+                                ),
+                              ),
+                            ],
+                            if (_outfitGuidanceService != null &&
+                                look.components.isNotEmpty) ...[
+                              SizedBox(height: FansivibeSpacing.xxl),
+                              OutfitGuidancePanel(
+                                service: _outfitGuidanceService!,
+                                request: OutfitGuidanceRequest(
+                                  sourceContext: 'today',
+                                  featureContext: 'daily_outfit',
+                                  currentItems: [
+                                    for (final component in look.components)
+                                      if (!(AuthSession.isAuthenticated &&
+                                          _uuidRegex.hasMatch(component.id)))
+                                        OutfitItemInput(
+                                          itemId: component.id,
+                                          name: component.name,
+                                          category: component.category,
+                                          material: component.material,
+                                          color: component.color,
+                                          owned: AuthSession.isAuthenticated
+                                              ? true
+                                              : null,
+                                          source: 'request',
+                                        ),
+                                  ],
+                                  references: [
+                                    if (AuthSession.isAuthenticated)
+                                      for (final component in look.components)
+                                        if (_uuidRegex.hasMatch(component.id))
+                                          OutfitRecordReference(
+                                            kind: 'wardrobe',
+                                            id: component.id,
+                                          ),
+                                  ],
+                                  selectedItemIds: look.selectedItemIds,
+                                  occasion: look.occasion,
+                                ),
+                              ),
+                            ],
+                            if (_aestheticGuidanceService != null &&
+                                look.components.isNotEmpty) ...[
+                              SizedBox(height: FansivibeSpacing.xxl),
+                              AestheticGuidancePanel(
+                                service: _aestheticGuidanceService!,
+                                request: AestheticGuidanceRequest(
+                                  purpose: AestheticPurpose.outfitEvaluation,
+                                  sourceContext: 'today',
+                                  items: [
+                                    for (final component in look.components)
+                                      if (!(AuthSession.isAuthenticated &&
+                                          _uuidRegex.hasMatch(component.id)))
+                                        AestheticItemInput(
+                                          itemId: component.id,
+                                          name: component.name,
+                                          category: component.category,
+                                          material: component.material,
+                                          color: component.color,
+                                          owned: AuthSession.isAuthenticated
+                                              ? true
+                                              : null,
+                                          source: 'request',
+                                        ),
+                                  ],
+                                  recordReferences: [
+                                    if (AuthSession.isAuthenticated)
+                                      for (final component in look.components)
+                                        if (_uuidRegex.hasMatch(component.id))
+                                          AestheticRecordReference(
+                                            kind: 'wardrobe',
+                                            recordId: component.id,
+                                          ),
+                                  ],
+                                  selectedItemIds: look.selectedItemIds,
+                                  occasion: look.occasion,
                                 ),
                               ),
                             ],

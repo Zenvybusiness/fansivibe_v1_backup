@@ -1,0 +1,365 @@
+{
+  "doc_id": "rule-k12-desired-style-expression",
+  "doc_type": "rule",
+  "entity_kind": "aesthetic",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Desired style and visual expression"
+    },
+    "effect": "Provide structured vocabulary for desired visual expressions, mapping each to characteristic changes, supporting aesthetics, alternatives, and limitations.",
+    "expressions": {
+      "polished": {
+        "intended_visual_direction": "Neat, intentional, well-finished appearance with cohesive lines.",
+        "characteristic_changes": [
+          "cleaner_drape_or_pressing",
+          "coherent_palette",
+          "structured_or_refined_anchor",
+          "finished_footwear"
+        ],
+        "possible_supporting_aesthetics": [
+          "classic",
+          "quiet-luxury",
+          "contemporary",
+          "preppy",
+          "minimalist"
+        ],
+        "alternative_interpretations": [
+          "smart_casual_clean",
+          "tailored_formal",
+          "refined_minimal"
+        ],
+        "practical_limitations": [
+          "Polished does not necessarily require formal clothing or high cost."
+        ],
+        "info_needed": [
+          "occasion",
+          "desired_formality",
+          "available_garments"
+        ]
+      },
+      "understated": {
+        "intended_visual_direction": "Quiet, low-key visual presence without loud logos or excessive contrast.",
+        "characteristic_changes": [
+          "lower_pattern_complexity",
+          "restrained_detailing",
+          "tonal_or_balanced_palette"
+        ],
+        "possible_supporting_aesthetics": [
+          "minimalist",
+          "quiet-luxury",
+          "classic",
+          "contemporary"
+        ],
+        "alternative_interpretations": [
+          "tonal_neutrals",
+          "muted_color_restraint"
+        ],
+        "practical_limitations": [
+          "Understated does not necessarily require neutral-only colors."
+        ],
+        "info_needed": [
+          "color_preferences",
+          "occasion"
+        ]
+      },
+      "expressive": {
+        "intended_visual_direction": "Noticeable personal character through silhouette, texture, pattern, or accent.",
+        "characteristic_changes": [
+          "focal_accent",
+          "stronger_silhouette_or_texture",
+          "intentional_pattern_or_contrast"
+        ],
+        "possible_supporting_aesthetics": [
+          "bohemian",
+          "streetwear",
+          "punk",
+          "y2k",
+          "retro-inspired",
+          "contemporary-fusion"
+        ],
+        "alternative_interpretations": [
+          "color_accent",
+          "silhouette_statement",
+          "artisanal_detail"
+        ],
+        "practical_limitations": [
+          "Expressive does not necessarily require bright colors."
+        ],
+        "info_needed": [
+          "comfort_with_attention",
+          "occasion",
+          "preferred_aesthetics"
+        ]
+      },
+      "relaxed": {
+        "intended_visual_direction": "Easy, unforced visual ease without stiffness.",
+        "characteristic_changes": [
+          "softer_construction",
+          "unstructured_layering",
+          "easy_drape"
+        ],
+        "possible_supporting_aesthetics": [
+          "contemporary",
+          "athleisure",
+          "bohemian",
+          "minimalist",
+          "grunge"
+        ],
+        "alternative_interpretations": [
+          "relaxed_tailoring",
+          "casual_weekend",
+          "soft_minimal"
+        ],
+        "practical_limitations": [
+          "Relaxed does not necessarily require oversized garments or casual-only occasions."
+        ],
+        "info_needed": [
+          "fit_preference",
+          "occasion_dress_code"
+        ]
+      },
+      "structured": {
+        "intended_visual_direction": "Defined lines, crisp shoulders or seams, and clear garment architecture.",
+        "characteristic_changes": [
+          "structured_outerwear",
+          "crisp_weave",
+          "defined_silhouette"
+        ],
+        "possible_supporting_aesthetics": [
+          "classic",
+          "preppy",
+          "quiet-luxury",
+          "utility-workwear",
+          "punk"
+        ],
+        "alternative_interpretations": [
+          "tailored_classic",
+          "boxy_workwear"
+        ],
+        "practical_limitations": [
+          "Structured garments may reduce mobility if ease is insufficient."
+        ],
+        "info_needed": [
+          "mobility_and_comfort_needs",
+          "climate"
+        ]
+      },
+      "refined": {
+        "intended_visual_direction": "Thoughtful restraint, clean finishing, and elevated material harmony.",
+        "characteristic_changes": [
+          "fine_textures",
+          "low_visual_noise",
+          "proportion_precision"
+        ],
+        "possible_supporting_aesthetics": [
+          "quiet-luxury",
+          "classic",
+          "minimalist",
+          "contemporary"
+        ],
+        "alternative_interpretations": [
+          "tonal_luxury",
+          "modern_tailored"
+        ],
+        "practical_limitations": [
+          "Refined does not require luxury price points."
+        ],
+        "info_needed": [
+          "budget",
+          "wardrobe_availability"
+        ]
+      },
+      "sophisticated": {
+        "intended_visual_direction": "Composed, mature, cohesive styling with deliberate proportion and restraint.",
+        "characteristic_changes": [
+          "balanced_contrast",
+          "cohesive_layering",
+          "considered_accessories"
+        ],
+        "possible_supporting_aesthetics": [
+          "quiet-luxury",
+          "classic",
+          "contemporary",
+          "traditional-inspired"
+        ],
+        "alternative_interpretations": [
+          "evening_refined",
+          "modern_editorial"
+        ],
+        "practical_limitations": [
+          "Sophisticated does not necessarily require expensive clothing or formal suits."
+        ],
+        "info_needed": [
+          "occasion",
+          "personal_aesthetic_preferences"
+        ]
+      },
+      "sporty": {
+        "intended_visual_direction": "Active, energetic, functional casual expression.",
+        "characteristic_changes": [
+          "athletic_footwear",
+          "casual_knit_or_track_layer",
+          "functional_accessories"
+        ],
+        "possible_supporting_aesthetics": [
+          "sporty",
+          "athleisure",
+          "streetwear"
+        ],
+        "alternative_interpretations": [
+          "retro_sport",
+          "modern_athleisure"
+        ],
+        "practical_limitations": [
+          "May conflict with formal or business dress codes."
+        ],
+        "info_needed": [
+          "dress_code",
+          "activity"
+        ]
+      },
+      "edgy": {
+        "intended_visual_direction": "Sharp, unconventional, high-contrast or hardware-accented presence.",
+        "characteristic_changes": [
+          "darker_or_high_contrast_palette",
+          "leather_or_metallic_hardware",
+          "angular_silhouette"
+        ],
+        "possible_supporting_aesthetics": [
+          "punk",
+          "grunge",
+          "streetwear",
+          "contemporary"
+        ],
+        "alternative_interpretations": [
+          "sleek_monochrome_edge",
+          "rock_inspired_hardware"
+        ],
+        "practical_limitations": [
+          "Intensity must match user comfort and dress code."
+        ],
+        "info_needed": [
+          "dress_code",
+          "disliked_aesthetics"
+        ]
+      },
+      "clean": {
+        "intended_visual_direction": "Visually simple, uncluttered lines and minimal ornament.",
+        "characteristic_changes": [
+          "reduce_competing_patterns",
+          "simplify_layering",
+          "coherent_palette"
+        ],
+        "possible_supporting_aesthetics": [
+          "minimalist",
+          "contemporary",
+          "classic",
+          "quiet-luxury"
+        ],
+        "alternative_interpretations": [
+          "clean_casual",
+          "clean_tailored"
+        ],
+        "practical_limitations": [
+          "Clean visual simplicity is independent of garment price."
+        ],
+        "info_needed": [
+          "formality_target"
+        ]
+      },
+      "more-formal": {
+        "intended_visual_direction": "Higher dress-level alignment with structured garments and refined footwear.",
+        "characteristic_changes": [
+          "structured_outer_or_collar",
+          "dress_footwear",
+          "restrained_pattern"
+        ],
+        "possible_supporting_aesthetics": [
+          "classic",
+          "quiet-luxury",
+          "traditional-inspired"
+        ],
+        "alternative_interpretations": [
+          "business_formal",
+          "ceremonial_traditional"
+        ],
+        "practical_limitations": [
+          "Constrained by actual wardrobe items and climate."
+        ],
+        "info_needed": [
+          "dress_code",
+          "available_garments"
+        ]
+      },
+      "more-casual": {
+        "intended_visual_direction": "Lower formality with relaxed construction and everyday footwear.",
+        "characteristic_changes": [
+          "unstructured_layers",
+          "casual_footwear",
+          "relaxed_denim_or_knit"
+        ],
+        "possible_supporting_aesthetics": [
+          "streetwear",
+          "athleisure",
+          "sporty",
+          "contemporary",
+          "bohemian"
+        ],
+        "alternative_interpretations": [
+          "smart_casual",
+          "weekend_casual"
+        ],
+        "practical_limitations": [
+          "More casual does not mean sloppy or uncoordinated."
+        ],
+        "info_needed": [
+          "occasion",
+          "minimum_dress_standard"
+        ]
+      }
+    },
+    "aliases": {
+      "visually simple": "clean",
+      "visually_simple": "clean",
+      "simple": "clean",
+      "formal": "more-formal",
+      "casual": "more-casual"
+    }
+  },
+  "claims": [
+    {
+      "claim_id": "desired-expression-context-dependent",
+      "claim_type": "aesthetic_interpretation",
+      "statement": "Desired visual expressions such as polished, understated, expressive, relaxed, structured, refined, and sophisticated describe visual qualities achievable across multiple aesthetics without requiring formal dress, high cost, or oversized fits.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-k11-style-identity-aesthetic"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-color-preferences-style-identity"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Desired visual expression",
+        "conditions": {
+          "context_dependent": true
+        }
+      },
+      "limitations": [
+        "Does not perform natural-language parsing in K12.1."
+      ],
+      "uncertainty": "Multiple valid interpretations exist when occasion or wardrobe context is missing."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K12.1 essential style identity and aesthetic knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

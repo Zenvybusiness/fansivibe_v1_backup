@@ -1,0 +1,85 @@
+{
+  "doc_id": "rule-k13-contextual-evidence-evolution",
+  "doc_type": "rule",
+  "entity_kind": "user_style",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Contextual evidence, freshness, uncertainty and lifecycle"
+    },
+    "effect": "Separate ephemeral/event context from persistent lifestyle preferences and define freshness and controlled-learning boundaries.",
+    "information_sources": [
+      "confirmed_persistent_lifestyle",
+      "explicit_customer_statement",
+      "temporary_task_requirement",
+      "calendar_event",
+      "external_weather_observation",
+      "weather_forecast",
+      "observed_garment_characteristic",
+      "behavioral_evidence",
+      "inferred_information",
+      "unknown_information"
+    ],
+    "lifecycle_rules": {
+      "context_freshness": "Weather observations, forecasts, and temporary task states expire with time or context change.",
+      "event_relevance": "Calendar events apply to their scheduled window and must not mutate persistent preferred_occasions.",
+      "temporary_overrides": "Temporary task requirements override defaults for the active session only.",
+      "corrections": "Explicit user corrections take precedence over inferred context.",
+      "recurring_vs_one_time": "One-time events or tasks do not establish recurring lifestyle or occasion preferences.",
+      "explicit_confirmation": "Persistent preference updates require explicit user confirmation.",
+      "controlled_learning": "No automatic persistent learning from single events or sessions."
+    },
+    "non_mutation_invariants": [
+      "Creating an event does not establish a permanent occasion preference.",
+      "A temporary budget does not establish permanent spending preferences.",
+      "A temporary office selection does not establish profession.",
+      "A saved travel outfit does not establish a recurring travel lifestyle."
+    ],
+    "preserved_defect_register": {
+      "P0_2_r36_event_preference_mutation": "events.py:112-137 permanently appends event_type to preferred_occasions."
+    }
+  },
+  "claims": [
+    {
+      "claim_id": "ephemeral-event-context-never-mutates-persistent-preferences",
+      "claim_type": "practical_guidance",
+      "statement": "Temporary task requirements, calendar events, weather observations, and single-session selections are distinct from confirmed persistent lifestyle and must never silently mutate permanent preferences.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-history-feedback-and-learning"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-k11-feedback-history-learning"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-k12-style-feedback-history-evolution"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-evidence-confidence-and-limitations"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Contextual evidence lifecycle",
+        "conditions": {
+          "no_persistent_learning_in_k13_1": true
+        }
+      },
+      "limitations": [
+        "Operational R36 event preference mutation defect remains registered under P0-2 for K13.3."
+      ],
+      "uncertainty": "Context freshness depends on timestamps and explicit user confirmation."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

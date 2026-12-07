@@ -323,9 +323,8 @@ def _fail(field: str, error: str) -> ApiError:
     return validation([{"field": field, "error": error}])
 
 
-@lru_cache(maxsize=1)
 def _evaluation_index() -> dict:
-    return corpus.build_index(corpus.load_documents())
+    return k11.default_index()
 
 
 def _uuid(value: object, field: str) -> UUID:
@@ -356,7 +355,7 @@ def _temporary(value: OutfitItemInput) -> k11.CompleteOutfitItem:
         measurements=tuple(measurement_from_wire(item.model_dump(mode="json")) for item in value.measurements),
         stretch=value.stretch,
         properties=dict(value.properties),
-        owned=value.owned is True,
+        owned=value.owned,
         available=value.available,
         price=value.price,
         currency=value.currency,

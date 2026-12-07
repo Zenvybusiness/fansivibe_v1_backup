@@ -933,7 +933,7 @@ def test_11_10_server_beats_client(monkeypatch):
 
 
 def test_11_10_empty_server_falls_back_to_client(monkeypatch):
-    """2. Server [] → engine receives the client list."""
+    """2. Server [] (explicit clear) → engine receives [] rather than client."""
     import uuid as _uuid
 
     import app.main as main_module
@@ -959,7 +959,7 @@ def test_11_10_empty_server_falls_back_to_client(monkeypatch):
         headers={"Authorization": "Bearer dev"},
     )
     assert resp.status_code == 200
-    assert captured.get("preferred_occasions") == ["weekend"]
+    assert captured.get("preferred_occasions") == []
 
 
 def test_11_10_missing_profile_falls_back_to_client(monkeypatch):

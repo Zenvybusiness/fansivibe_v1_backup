@@ -184,7 +184,29 @@ void main() {
         await AuthSession.saveSession('test-token');
         LearningService.instance.setFace(const FaceProfile(faceShape: 'oval'));
 
-        await tester.pumpWidget(const MaterialApp(home: FaceScanScreen()));
+        await tester.pumpWidget(
+          MaterialApp(
+            home: FaceScanScreen(
+              fetchFacialProfile: () async => FacialProfileState.fromJson({
+                'facialProfile': {
+                  'schemaVersion': 'facial-profile-v1',
+                  'subjects': {
+                    'face_shape': {'value': 'oval', 'status': 'estimated'},
+                    'face_proportions': {'value': 'balanced', 'status': 'estimated'},
+                    'face_width_length': {'value': '0.78', 'status': 'estimated'},
+                    'facial_landmarks': {'value': 'detected', 'status': 'estimated'},
+                  },
+                },
+                'assessment': {
+                  'journey': 'hairstyle',
+                  'canReuseFacialProfile': true,
+                  'needsFacialScan': false,
+                  'recommendedAction': 'run_journey_analysis',
+                },
+              }),
+            ),
+          ),
+        );
         await tester.pump();
 
         expect(

@@ -136,6 +136,9 @@ class CompleteOutfitRequest:
     evaluation_index: Mapping[str, Any] | None = None
     k9_gate: k9.ColorKnowledgeGate | None = None
     k10_gate: k10.GarmentKnowledgeGate | None = None
+    disliked_aesthetics: tuple[str, ...] | None = None
+    include_k12_aesthetic: bool = False
+    k12_eligibility: KnowledgeEligibility | None = None
 
     @classmethod
     def from_owner(cls, profile: object, wardrobe: tuple[object, ...] = (), **overrides: Any) -> CompleteOutfitRequest:
@@ -146,6 +149,7 @@ class CompleteOutfitRequest:
         values = dict(overrides)
         values.setdefault("user_context", user_context)
         values.setdefault("color_context", color_context)
+        values.setdefault("disliked_aesthetics", user_context.disliked_aesthetics)
         values.setdefault("learning_controls", LearningControls.from_preferences(dict(preferences or {})))
         return cls(**values)
 
@@ -274,9 +278,13 @@ def _is_footwear(item: CompleteOutfitItem) -> bool:
     return _norm(item.category) in {"footwear", "shoes", "shoe"} or _role(item) == "footwear"
 
 
+def default_index() -> dict:
+    return k9.default_index()
+
+
 def _claim_refs(subject: str, claim_ids: tuple[str, ...] | None = None, request: CompleteOutfitRequest | None = None) -> tuple[dict, ...]:
     eligibility = request.knowledge_eligibility if request else KnowledgeEligibility.internal()
-    index = request.evaluation_index if request and request.evaluation_index is not None else corpus.build_index(corpus.load_documents())
+    index = request.evaluation_index if request and request.evaluation_index is not None else default_index()
     rule_id = outfit_access.SUBJECT_RULES[subject]
     doc = index["by_id"].get(rule_id)
     if doc is None:
@@ -355,7 +363,7 @@ def _dimension(subject: str, status: str, statement: str, claim_refs: tuple[dict
 
 
 def _applicable_formula(request: CompleteOutfitRequest) -> outfit_access.FlexibleOutfitFormula | None:
-    index = request.evaluation_index or corpus.build_index(corpus.load_documents())
+    index = request.evaluation_index or default_index()
     formulas = {formula.formula_id: formula for formula in outfit_access.reusable_outfit_formulas(index)}
     if request.formula_id:
         return formulas.get(request.formula_id)
@@ -455,7 +463,7 @@ def _feedback_findings(request: CompleteOutfitRequest, claim_refs: tuple[dict, .
 
 
 def _k9_result(request: CompleteOutfitRequest) -> k9.ColorEvaluation:
-    index = request.evaluation_index or corpus.build_index(corpus.load_documents())
+    index = request.evaluation_index or default_index()
     gate = request.k9_gate or k9.ColorKnowledgeGate.internal(index)
     items = tuple(
         k9.ColorWardrobeItem(color=item.color or "", item_id=item.item_id, name=item.name, role=_role(item) or item.category, category=item.category, material=item.material, finish=_prop(item, "finish"), available=item.available, owned=item.owned, price=item.price, currency=item.currency)
@@ -485,7 +493,7 @@ def _k9_result(request: CompleteOutfitRequest) -> k9.ColorEvaluation:
 
 
 def _k10_results(request: CompleteOutfitRequest) -> tuple[tuple[k10.GarmentEvaluation, ...], tuple[dict, ...], tuple[dict, ...]]:
-    index = request.evaluation_index or corpus.build_index(corpus.load_documents())
+    index = request.evaluation_index or default_index()
     gate = request.k10_gate or k10.GarmentKnowledgeGate.internal(index)
     base = request.user_context
     context = replace(
@@ -578,7 +586,7 @@ def _information_consumption(request: CompleteOutfitRequest) -> tuple[dict, ...]
 
 
 def evaluate_complete_outfit(request: CompleteOutfitRequest) -> CompleteOutfitEvaluation:
-    index = request.evaluation_index or corpus.build_index(corpus.load_documents())
+    index = request.evaluation_index or default_index()
     eligibility = request.knowledge_eligibility
     items = request.current_items
     roles = {_role(item) for item in items if _role(item)}
@@ -609,20 +617,29 @@ def evaluate_complete_outfit(request: CompleteOutfitRequest) -> CompleteOutfitEv
         dimensions[subject] = _dimension(subject, status, statement, _claim_refs(subject, claim_ids, request), conditions=conditions, limitations=limitations, extra=extra)
 
     composition_status = "blocked" if blocked else "conflict" if conflicts else "needs_information" if missing_required or not items else "supported_with_conditions" if optional_additions else "supported"
-    dim("outfit_fundamentals_composition", composition_status, "Complete-outfit structure is evaluated against flexible required/optional roles; missing optional roles don’t make an outfit incomplete.", SUBJECT_CLAIM_IDS["outfit_fundamentals_composition"], conditions=tuple(missing_required), limitations=("Conceptual roles aren’t operational wardrobe categories.",))
+    composition_refs = _claim_refs_strict("outfit_fundamentals_composition", ("complete-outfit-not-fixed-slots",), request, ("flexible-roles", "multiple-layers-and-accessories"))
+    dimensions["outfit_fundamentals_composition"] = _dimension("outfit_fundamentals_composition", composition_status, "Complete-outfit structure is evaluated against flexible required/optional roles; missing optional roles don’t make an outfit incomplete.", composition_refs, conditions=tuple(missing_required), limitations=("Conceptual roles aren’t operational wardrobe categories.",))
 
     combination_extra = tuple(f for result in k10_results for f in result.dimensions.get("construction", k10.GarmentDimension(status="unknown")).findings)[:4]
     dim("garment_combination", "supported_with_conditions" if items else "needs_information", "Relevant relationships are checked separately for physical feasibility, visual coordination, practical suitability, and aesthetic interpretation; unknown relationships remain unknown.", SUBJECT_CLAIM_IDS["garment_combination"], conditions=("Only verified construction details can rule in/out conflicts.",), extra=combination_extra)
 
     color_refs = _claim_refs("outfit_color_coordination", request=request)
-    color_extra = _convert_color(k9_result.dimensions.get("composition"), "outfit_color_coordination", color_refs)
+    color_extra = _convert_color(k9_result.dimensions.get("preferences"), "outfit_color_coordination", color_refs)
+    color_extra += _convert_color(k9_result.dimensions.get("composition"), "outfit_color_coordination", color_refs)
     color_extra += _convert_color(k9_result.dimensions.get("relationships"), "outfit_color_coordination", color_refs)
     color_extra += _convert_color(k9_result.dimensions.get("material_lighting"), "outfit_color_coordination", color_refs)
     known_colors = [item.color for item in items if item.color]
-    dim("outfit_color_coordination", "supported_with_conditions" if known_colors else "needs_information", "K9 is reused for color identity, relationships, palette, repetition, contrast, material/finish, and alternatives; missing color isn’t verified harmony.", SUBJECT_CLAIM_IDS["outfit_color_coordination"], extra=color_extra[:8])
+    dim("outfit_color_coordination", "supported_with_conditions" if known_colors else "needs_information", "K9 is reused for color identity, relationships, palette, repetition, contrast, material/finish, and alternatives; missing color isn’t verified harmony.", SUBJECT_CLAIM_IDS["outfit_color_coordination"], extra=color_extra[:12])
 
     fit_items = [item for item in items if item.fit or item.silhouette or _prop(item, "proportion") or _prop(item, "length")]
-    dim("fit_silhouette_proportion", "supported_with_conditions" if fit_items else "needs_information", "Fit, silhouette, visual proportion, physical fit, length, waist, hem, shoulder, volume, structure/flow, emphasis, contrast remain independent; no measurement/physical-fit inference.", SUBJECT_CLAIM_IDS["fit_silhouette_proportion"], conditions=("Appropriate verified evidence is required.",))
+    fit_extra = tuple(
+        replace(f, subject="fit_silhouette_proportion")
+        for result in k10_results
+        for dim_name in ("fit", "silhouette")
+        for f in result.dimensions.get(dim_name, k10.GarmentDimension(status="unknown")).findings
+        if f.status != "unknown"
+    )[:6]
+    dim("fit_silhouette_proportion", "supported_with_conditions" if fit_items else "needs_information", "Fit, silhouette, visual proportion, physical fit, length, waist, hem, shoulder, volume, structure/flow, emphasis, contrast remain independent; no measurement/physical-fit inference.", SUBJECT_CLAIM_IDS["fit_silhouette_proportion"], conditions=("Appropriate verified evidence is required.",), extra=fit_extra)
 
     layers = [item for item in items if _norm(item.category) == "outerwear" or _role(item) in {"outer_layer", "intermediate_layer", "base_garment"} or _norm(item.subcategory) in {"intermediate layer", "base layer", "outer layer"}]
     ease_info = [item for item in items if _prop(item, "ease") or _prop(item, "available_garment_ease") or _prop(item, "thickness") or _prop(item, "bulk") or item.construction]
@@ -634,7 +651,14 @@ def evaluate_complete_outfit(request: CompleteOutfitRequest) -> CompleteOutfitEv
     material_items = [item for item in items if item.material or item.textile or _prop(item, "finish") or _prop(item, "weight")]
     pattern_items = [item for item in items if item.pattern]
     material_conditions = ("Unknown pattern does not become solid.",) if any(not item.pattern for item in items) else ()
-    dim("material_texture_pattern", "supported_with_conditions" if material_items or pattern_items else "needs_information", "Actual material, textile, surface, finish, weight, pattern scale/direction, repetition/contrast, mixed patterns checked; fiber alone doesn’t prove physical properties.", SUBJECT_CLAIM_IDS["material_texture_pattern"], conditions=material_conditions)
+    material_extra = tuple(
+        replace(f, subject="material_texture_pattern")
+        for result in k10_results
+        for dim_name in ("materials", "pattern_surface")
+        for f in result.dimensions.get(dim_name, k10.GarmentDimension(status="unknown")).findings
+        if f.status != "unknown"
+    )[:6]
+    dim("material_texture_pattern", "supported_with_conditions" if material_items or pattern_items else "needs_information", "Actual material, textile, surface, finish, weight, pattern scale/direction, repetition/contrast, mixed patterns checked; fiber alone doesn’t prove physical properties.", SUBJECT_CLAIM_IDS["material_texture_pattern"], conditions=material_conditions, extra=material_extra)
 
     footwear_items = [item for item in items if _is_footwear(item)]
     footwear_known = []
@@ -659,12 +683,110 @@ def evaluate_complete_outfit(request: CompleteOutfitRequest) -> CompleteOutfitEv
     k9_appearance = k9_result.dimensions.get("appearance_coordination")
     dim("complete_appearance", "supported_with_conditions" if any(appearance_evidence) else "knowledge_unavailable", "Only supported relationships among clothing, eyewear, neckline, hair, grooming, jewelry, personal color, aesthetic, formality, occasion, emphasis are evaluated; unavailable appearance remains withheld.", SUBJECT_CLAIM_IDS["complete_appearance"], limitations=("K7 on hold; no new face/hair/beard/makeup engine; no attractiveness/body-shape/gender/personality/social-status/prescription inference.",), extra=_convert_color(k9_appearance, "complete_appearance", _claim_refs("complete_appearance", request=request))[:4])
 
-    requested_aesthetic = request.desired_direction or request.desired_outcome or request.user_context.style_identity
-    aesthetic_conflicts = [a for a in request.color_context.__dict__.get("disliked_aesthetics", ()) if _norm(a) == _norm(requested_aesthetic)] if hasattr(request.color_context, "disliked_aesthetics") else []
-    disliked_aesthetics = request.temporary_context.get("disliked_aesthetics", ()) or request.user_context.__dict__.get("disliked_aesthetics", ())
-    aesthetic_conflicts.extend(a for a in disliked_aesthetics if _norm(a) == _norm(requested_aesthetic))
+    requested_aesthetic = request.temporary_context.get("desired_direction") or request.desired_direction or request.desired_outcome or request.user_context.style_identity
+    if "disliked_aesthetics" in request.temporary_context:
+        disliked_aesthetics = tuple(request.temporary_context.get("disliked_aesthetics") or ())
+    elif request.disliked_aesthetics is not None:
+        disliked_aesthetics = request.disliked_aesthetics
+    elif request.user_context.disliked_aesthetics is not None:
+        disliked_aesthetics = request.user_context.disliked_aesthetics
+    else:
+        disliked_aesthetics = ()
+    aesthetic_conflicts = [a for a in disliked_aesthetics if requested_aesthetic and _norm(a) == _norm(requested_aesthetic)]
+    if aesthetic_conflicts:
+        conflicts.append(f"Requested aesthetic '{requested_aesthetic}' conflicts with disliked aesthetic ({', '.join(aesthetic_conflicts)}); soft dislike disclosed.")
     style_status = "conflict" if aesthetic_conflicts else "supported_with_conditions" if requested_aesthetic or request.user_context.aesthetics or items else "needs_information"
-    dim("style_identity_aesthetic", style_status, "Aesthetic direction, mixed/contrast, signature/support/accent, formality, style-preserving substitution, transformation; permanent identity not inferred.", SUBJECT_CLAIM_IDS["style_identity_aesthetic"], conditions=tuple(request.preserve), limitations=("No K12; name alone doesn’t prove consistency.",))
+    style_extra = _convert_color(k9_result.dimensions.get("preferences"), "style_identity_aesthetic", _claim_refs("style_identity_aesthetic", request=request))[:3] + tuple(
+        replace(f, subject="style_identity_aesthetic")
+        for result in k10_results
+        for f in result.dimensions.get("preferences", k10.GarmentDimension(status="unknown")).findings
+        if f.status not in {"unknown", "not_applicable"}
+    )[:4]
+    if request.include_k12_aesthetic:
+        from app.application import aesthetic_intelligence as k12
+        k12_items = tuple(
+            k12.AestheticItem(
+                item_id=item.item_id,
+                name=item.name,
+                category=item.category,
+                subcategory=item.subcategory or _prop(item, "subcategory"),
+                role=_role(item) or None,
+                color=item.color,
+                material=item.material,
+                texture=_prop(item, "texture"),
+                pattern=item.pattern,
+                construction=item.construction,
+                fit=item.fit,
+                silhouette=item.silhouette,
+                owned=item.owned,
+                price=item.price,
+                currency=item.currency,
+                available=item.available,
+                information_state=item.information_state,
+            )
+            for item in items
+        )
+        k12_uc = k12.AestheticUserContext(
+            self_described_style=request.user_context.style_identity,
+            preferred_aesthetics=request.user_context.aesthetics or None,
+            disliked_aesthetics=disliked_aesthetics if ("disliked_aesthetics" in request.temporary_context or request.disliked_aesthetics is not None or request.user_context.disliked_aesthetics is not None) else None,
+            explicit_exclusions=tuple(r for r in request.hard_requirements if isinstance(r, str)),
+            desired_expression=request.desired_direction or request.desired_outcome,
+            temporary_direction=request.temporary_context.get("desired_direction"),
+            confirmed_fit_preferences=request.user_context.preferred_fits,
+            goals=request.user_context.goals,
+            appearance_boundaries=request.appearance_boundaries or request.user_context.appearance_boundaries,
+            practical_restrictions=request.practical_restrictions or request.user_context.practical_restrictions,
+            no_purchase=request.no_purchase or request.user_context.no_purchase,
+            owned_only=request.owned_only,
+            max_budget=request.max_budget if request.max_budget is not None else request.user_context.max_budget,
+            budget_currency=request.budget_currency or request.user_context.budget_currency,
+            source=request.user_context.source,
+        )
+        k12_req = k12.AestheticEvaluationRequest(
+            purpose="outfit_evaluation",
+            items=k12_items,
+            target_aesthetics=(requested_aesthetic,) if requested_aesthetic else (),
+            desired_expression=request.desired_direction or request.desired_outcome,
+            pinned_item_ids=request.pinned_item_ids,
+            selected_item_ids=request.selected_item_ids,
+            preserved_item_ids=request.preserved_item_ids,
+            preserve=request.preserve,
+            no_purchase=request.no_purchase,
+            owned_only=request.owned_only,
+            max_budget=request.max_budget,
+            budget_currency=request.budget_currency,
+            occasion=request.occasion,
+            temporary_context=request.temporary_context,
+            user_context=k12_uc,
+            knowledge_eligibility=request.k12_eligibility or request.knowledge_eligibility,
+            evaluation_index=index,
+        )
+        k12_eval = k12.evaluate_aesthetic(k12_req)
+        k12_findings = tuple(
+            replace(f, subject="style_identity_aesthetic")
+            for f in (
+                k12_eval.personal_alignment_findings
+                + k12_eval.desired_expression_findings
+                + k12_eval.blending_and_coherence_findings
+            )
+        ) or (k10.GarmentFinding(
+            subject="style_identity_aesthetic",
+            status=k12_eval.overall_status,
+            statement=k12_eval.summary,
+            claim_refs=k12_eval.claim_references[:6],
+        ),)
+        style_status = "conflict" if aesthetic_conflicts else k12_eval.overall_status
+        dimensions["style_identity_aesthetic"] = k10.GarmentDimension(
+            status=style_status,
+            findings=k12_findings + style_extra,
+            claim_refs=k12_eval.claim_references[:8],
+            evidence_refs=k12_eval.claim_references[:8],
+            conditions=tuple(request.preserve),
+            limitations=k12_eval.limitations[:4],
+        )
+    else:
+        dim("style_identity_aesthetic", style_status, "Aesthetic direction, mixed/contrast, signature/support/accent, formality, style-preserving substitution, transformation; permanent identity not inferred.", SUBJECT_CLAIM_IDS["style_identity_aesthetic"], conditions=tuple(request.preserve), limitations=("No K12; name alone doesn’t prove consistency.",), extra=style_extra)
 
     max_budget = request.max_budget if request.max_budget is not None else request.user_context.max_budget
     no_purchase = request.no_purchase or request.user_context.no_purchase

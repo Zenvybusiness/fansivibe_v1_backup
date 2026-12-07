@@ -1,0 +1,330 @@
+{
+  "doc_id": "rule-k12-aesthetic-taxonomy",
+  "doc_type": "rule",
+  "entity_kind": "aesthetic",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Aesthetic taxonomy and relationships"
+    },
+    "effect": "Classify essential aesthetic directions, resolve operational labels to their proper semantic kind, preserve non-equivalence distinctions, and record historical relationship review flags.",
+    "canonical_aesthetics": [
+      "classic",
+      "minimalist",
+      "streetwear",
+      "quiet-luxury",
+      "preppy",
+      "contemporary",
+      "athleisure",
+      "sporty",
+      "utility-workwear",
+      "bohemian",
+      "punk",
+      "grunge",
+      "vintage-inspired",
+      "retro-inspired",
+      "y2k",
+      "romantic",
+      "traditional-inspired",
+      "contemporary-fusion"
+    ],
+    "style_concept_classifications": {
+      "classic": {
+        "kind": "aesthetic",
+        "canonical_id": "classic"
+      },
+      "minimalist": {
+        "kind": "aesthetic",
+        "canonical_id": "minimalist"
+      },
+      "streetwear": {
+        "kind": "aesthetic",
+        "canonical_id": "streetwear"
+      },
+      "quiet-luxury": {
+        "kind": "aesthetic",
+        "canonical_id": "quiet-luxury"
+      },
+      "preppy": {
+        "kind": "aesthetic",
+        "canonical_id": "preppy"
+      },
+      "contemporary": {
+        "kind": "aesthetic",
+        "canonical_id": "contemporary"
+      },
+      "athleisure": {
+        "kind": "aesthetic",
+        "canonical_id": "athleisure"
+      },
+      "sporty": {
+        "kind": "aesthetic",
+        "canonical_id": "sporty"
+      },
+      "utility-workwear": {
+        "kind": "aesthetic",
+        "canonical_id": "utility-workwear"
+      },
+      "bohemian": {
+        "kind": "aesthetic",
+        "canonical_id": "bohemian"
+      },
+      "punk": {
+        "kind": "aesthetic",
+        "canonical_id": "punk"
+      },
+      "grunge": {
+        "kind": "aesthetic",
+        "canonical_id": "grunge"
+      },
+      "vintage-inspired": {
+        "kind": "aesthetic",
+        "canonical_id": "vintage-inspired"
+      },
+      "retro-inspired": {
+        "kind": "aesthetic",
+        "canonical_id": "retro-inspired"
+      },
+      "y2k": {
+        "kind": "aesthetic",
+        "canonical_id": "y2k"
+      },
+      "romantic": {
+        "kind": "aesthetic",
+        "canonical_id": "romantic"
+      },
+      "traditional-inspired": {
+        "kind": "aesthetic",
+        "canonical_id": "traditional-inspired"
+      },
+      "contemporary-fusion": {
+        "kind": "aesthetic",
+        "canonical_id": "contemporary-fusion"
+      },
+      "old-money-inspired": {
+        "kind": "substyle",
+        "related_to": [
+          "classic",
+          "quiet-luxury",
+          "preppy"
+        ],
+        "distinct_from": [
+          "quiet-luxury"
+        ]
+      },
+      "bold": {
+        "kind": "visual_expression",
+        "related_to": []
+      },
+      "trendy": {
+        "kind": "temporary_direction",
+        "related_to": []
+      },
+      "natural": {
+        "kind": "mood_or_expression",
+        "related_to": [
+          "bohemian",
+          "minimalist"
+        ]
+      },
+      "edgy": {
+        "kind": "visual_expression",
+        "related_to": [
+          "punk",
+          "grunge",
+          "streetwear"
+        ]
+      },
+      "relaxed": {
+        "kind": "visual_expression",
+        "related_to": [
+          "contemporary",
+          "athleisure",
+          "bohemian"
+        ]
+      },
+      "casual": {
+        "kind": "contextual_formality",
+        "related_to": []
+      },
+      "polished": {
+        "kind": "visual_expression",
+        "related_to": [
+          "classic",
+          "quiet-luxury",
+          "contemporary"
+        ]
+      },
+      "british-tailoring": {
+        "kind": "cultural_tradition",
+        "canonical_id": "british-tailoring"
+      },
+      "indian-fashion": {
+        "kind": "cultural_tradition",
+        "canonical_id": "indian-fashion"
+      },
+      "japanese-streetwear": {
+        "kind": "cultural_tradition",
+        "canonical_id": "japanese-streetwear"
+      },
+      "modernism": {
+        "kind": "external_art_movement",
+        "clothing_aesthetic": false
+      },
+      "hip-hop": {
+        "kind": "external_cultural_movement",
+        "clothing_aesthetic": false
+      }
+    },
+    "non_equivalence_distinctions": [
+      {
+        "pair": [
+          "quiet-luxury",
+          "old-money-inspired"
+        ],
+        "reason": "Quiet luxury centers on understated material quality and minimal branding; old-money-inspired carries heritage/preppy/classic cultural cues."
+      },
+      {
+        "pair": [
+          "punk",
+          "grunge"
+        ],
+        "reason": "Punk emphasizes rebellious, sharp, hardware-led anti-establishment styling; grunge emphasizes layered, distressed, relaxed 1990s alternative styling."
+      },
+      {
+        "pair": [
+          "sporty",
+          "athleisure"
+        ],
+        "reason": "Sporty emphasizes athletic/active cues across casual wear; athleisure specifically bridges performance/activewear garments with everyday leisure."
+      },
+      {
+        "pair": [
+          "vintage-inspired",
+          "retro-inspired",
+          "y2k"
+        ],
+        "reason": "Vintage-inspired references authentic earlier eras broadly; retro-inspired recreates nostalgic past-decade motifs; Y2K specifically references late-1990s/early-2000s silhouettes and details."
+      },
+      {
+        "pair": [
+          "classic",
+          "preppy"
+        ],
+        "reason": "Classic is broad timeless tailoring and balanced proportions; preppy adds collegiate/heritage motifs, knitwear layering, and specific color/pattern cues."
+      },
+      {
+        "pair": [
+          "traditional-inspired",
+          "contemporary-fusion"
+        ],
+        "reason": "Traditional-inspired preserves heritage garment forms; contemporary-fusion intentionally blends traditional elements with modern silhouettes or styling."
+      }
+    ],
+    "historical_relationship_audit": {
+      "rel-grunge-influenced-punk": {
+        "status": "requires_review",
+        "issue": "Historical direction is questionable: punk (1970s) preceded and influenced grunge (late 1980s/1990s), whereas the reviewed doc states grunge INFLUENCED punk.",
+        "endpoint_note": "Draft term-grunge added; reviewed relationship preserved unchanged."
+      },
+      "rel-minimalist-inspired-modernism": {
+        "status": "requires_review",
+        "issue": "Object 'modernism' is an external art/design movement, not a clothing aesthetic; preserved as an unlinked external endpoint."
+      },
+      "rel-streetwear-popularized-hiphop": {
+        "status": "requires_review",
+        "issue": "Object 'hip-hop' is an external cultural/music movement, not a clothing aesthetic; preserved as an unlinked external endpoint."
+      },
+      "rel-quiet-luxury-revived-minimalism": {
+        "status": "reviewed_preserved",
+        "note": "Both endpoints exist as published aesthetics; revival is historical influence, not alias equivalence."
+      }
+    }
+  },
+  "claims": [
+    {
+      "claim_id": "non-exclusive-extensible-taxonomy",
+      "claim_type": "definition",
+      "statement": "The K12 aesthetic taxonomy is non-exclusive and extensible, preserving six published aesthetics and adding twelve draft essential aesthetic directions without treating related concepts as exact aliases.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-classic"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-minimalist"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-punk"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-quiet-luxury"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-streetwear"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-y2k"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Essential aesthetic taxonomy",
+        "conditions": {
+          "extensible": true,
+          "mutually_exclusive": false
+        }
+      },
+      "limitations": [
+        "Does not attempt an exhaustive global fashion taxonomy."
+      ],
+      "uncertainty": "Regional and emerging substyles may require future additions."
+    },
+    {
+      "claim_id": "historical-influence-vs-equivalence",
+      "claim_type": "historical_or_cultural",
+      "statement": "Historical influence, revival, or popularization does not establish visual similarity, substyle membership, compatibility, or alias equivalence, and existing reviewed relationship directions requiring correction are flagged for review.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rel-grunge-influenced-punk"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rel-minimalist-inspired-modernism"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rel-quiet-luxury-revived-minimalism"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rel-streetwear-popularized-hiphop"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Historical and cultural relationships",
+        "conditions": {
+          "preserve_reviewed_docs": true
+        }
+      },
+      "limitations": [
+        "rel-grunge-influenced-punk direction is questionable and requires human review; modernism and hip-hop are not clothing aesthetics."
+      ],
+      "uncertainty": "Historical attribution in seed relationships has not been professionally re-verified."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K12.1 essential style identity and aesthetic knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

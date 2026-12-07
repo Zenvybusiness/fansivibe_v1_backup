@@ -1,0 +1,25 @@
+{
+  "doc_id": "rel-k13-interview-associated-with-office",
+  "doc_type": "relationship",
+  "rel_type": "ASSOCIATED_WITH",
+  "subject": "interview",
+  "object": "office",
+  "payload": {
+    "conditional": true,
+    "conditions": [
+      "Both occur in professional contexts, and legacy operational systems may map interview to office."
+    ],
+    "not_implied": [
+      "exact_equivalence",
+      "identical_dress_expectations"
+    ]
+  },
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "doc_id": "rule-k12-garment-aesthetic",
+  "doc_type": "rule",
+  "entity_kind": "aesthetic",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Garment-to-aesthetic intelligence"
+    },
+    "effect": "Evaluate how individual garments contribute conditionally to aesthetic expression based on construction, silhouette, material, pattern, and styling context.",
+    "garment_contributions": [
+      {
+        "garment_id": "shirt",
+        "possible_aesthetics": [
+          "classic",
+          "minimalist",
+          "preppy",
+          "contemporary",
+          "casual_context"
+        ],
+        "determining_characteristics": [
+          "collar_type",
+          "fabric_weave",
+          "fit",
+          "tuck_and_layering",
+          "color_pattern"
+        ],
+        "example": "A white shirt can support classic, minimalist, preppy, or contemporary directions depending on construction, drape, and styling."
+      },
+      {
+        "garment_id": "jacket",
+        "possible_aesthetics": [
+          "classic",
+          "quiet-luxury",
+          "contemporary",
+          "streetwear",
+          "preppy"
+        ],
+        "determining_characteristics": [
+          "shoulder_structure",
+          "lapel_and_hardware",
+          "silhouette",
+          "material",
+          "paired_bottom_and_footwear"
+        ],
+        "example": "A blazer or jacket can contribute to classic, polished, relaxed contemporary, or streetwear-inspired styling depending on its structure and combination."
+      },
+      {
+        "garment_id": "wide_leg_jeans",
+        "possible_aesthetics": [
+          "streetwear",
+          "contemporary",
+          "minimalist",
+          "retro-inspired",
+          "y2k",
+          "utility-workwear"
+        ],
+        "determining_characteristics": [
+          "wash",
+          "rise",
+          "distressing",
+          "hem_break",
+          "paired_top_and_footwear"
+        ],
+        "example": "Wide-leg trousers or jeans do not automatically establish a single aesthetic."
+      },
+      {
+        "garment_id": "t-shirt",
+        "possible_aesthetics": [
+          "minimalist",
+          "streetwear",
+          "sporty",
+          "grunge",
+          "retro-inspired"
+        ],
+        "determining_characteristics": [
+          "fabric_weight",
+          "neckline",
+          "graphic_presence",
+          "fit"
+        ],
+        "example": "A plain heavyweight tee supports minimalist or contemporary looks; a graphic tee shifts toward streetwear or grunge."
+      },
+      {
+        "garment_id": "oxford-shirt",
+        "possible_aesthetics": [
+          "preppy",
+          "classic",
+          "contemporary"
+        ],
+        "determining_characteristics": [
+          "button_down_collar",
+          "weave",
+          "fit",
+          "layering"
+        ],
+        "example": "An oxford shirt commonly supports preppy and classic directions."
+      },
+      {
+        "garment_id": "pleated-trousers",
+        "possible_aesthetics": [
+          "classic",
+          "quiet-luxury",
+          "contemporary",
+          "vintage-inspired"
+        ],
+        "determining_characteristics": [
+          "drape",
+          "fabric",
+          "waist_rise",
+          "shoe_pairing"
+        ],
+        "example": "Pleated trousers contribute tailored structure across classic, quiet luxury, and vintage-inspired looks."
+      }
+    ]
+  },
+  "claims": [
+    {
+      "claim_id": "garment-multi-aesthetic-conditional",
+      "claim_type": "aesthetic_interpretation",
+      "statement": "Individual garments can support multiple possible aesthetic interpretations depending on construction, material, color, pattern, silhouette, and outfit context.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-shirt"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-jacket"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-wide-leg-jeans"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-oxford-shirt"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-pleated-trousers"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Garment-to-aesthetic contribution",
+        "conditions": {
+          "context_dependent": true
+        }
+      },
+      "limitations": [
+        "A single garment cannot prove a person's personal style identity.",
+        "Neutral color alone does not establish minimalist or quiet-luxury styling."
+      ],
+      "uncertainty": "Without complete garment characteristics and pairing context, aesthetic contribution remains open."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K12.1 essential style identity and aesthetic knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

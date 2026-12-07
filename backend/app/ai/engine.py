@@ -41,7 +41,7 @@ from app.domain.services.analysis_rules import (
     select_outfit_alternatives,
 )
 from app.domain.value_objects import WeatherContext
-from app.domain.style_preferences import catalog
+from app.domain.style_preferences import catalog as style_preference_catalog
 
 _OUTFIT_CLARIFICATION = [
     ClarificationOption(label="Casual", value="casual"),
@@ -86,7 +86,7 @@ def _context_summary(user: UserContext | None, *, include_inventory: bool = True
             if any(bits)
             else ""
         )
-        labels = catalog()
+        labels = style_preference_catalog()
         style_bits = []
         for field, label in (
             ("preferredAesthetics", "Preferred aesthetics"),

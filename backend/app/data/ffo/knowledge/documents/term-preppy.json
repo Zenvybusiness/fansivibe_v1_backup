@@ -1,0 +1,17 @@
+{
+  "doc_id": "term-preppy",
+  "doc_type": "term",
+  "entity_kind": "aesthetic",
+  "canonical_id": "preppy",
+  "language": "en",
+  "payload": {
+    "name": "Preppy"
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K12.1 essential aesthetic taxonomy synthesis",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

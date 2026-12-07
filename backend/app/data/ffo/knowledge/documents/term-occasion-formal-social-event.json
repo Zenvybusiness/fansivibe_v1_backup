@@ -1,0 +1,52 @@
+{
+  "doc_id": "term-occasion-formal-social-event",
+  "doc_type": "term",
+  "entity_kind": "occasion",
+  "canonical_id": "formal-social-event",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "payload": {
+    "name": "formal social event",
+    "occasion_family": "festive_ceremonial",
+    "purpose": "Structured evening or gala social event with explicit elevated dress expectations.",
+    "typical_activities": [
+      "mingling",
+      "dining",
+      "ceremonial_attendance"
+    ],
+    "venue_or_environment": [
+      "ballroom",
+      "hotel",
+      "formal_hall"
+    ],
+    "expected_participants": [
+      "hosts",
+      "guests",
+      "dignitaries"
+    ],
+    "possible_dress_requirements": [
+      "formal",
+      "black_tie",
+      "semi_formal"
+    ],
+    "practical_requirements": [
+      "explicit_invitation_dress_code",
+      "evening_footwear_comfort"
+    ],
+    "cultural_or_regional_context": null,
+    "conditional_characteristics": [
+      "No universal clothing requirement applies; actual suitability depends on explicit requirements, venue, weather, and personal boundaries."
+    ],
+    "unknown_by_default": [
+      "explicit_host_or_employer_dress_code",
+      "actual_weather_and_indoor_climate",
+      "customer_personal_boundaries"
+    ]
+  }
+}

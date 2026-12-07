@@ -13,6 +13,9 @@ import 'package:fansivibe/features/learning/domain/learning_service.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart'
     show WardrobeItemData;
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
+import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_models.dart';
+import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_panel.dart';
+import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_service.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/color_guidance/color_guidance_models.dart';
 import 'package:fansivibe/shared/color_guidance/color_guidance_panel.dart';
@@ -20,6 +23,9 @@ import 'package:fansivibe/shared/color_guidance/color_guidance_service.dart';
 import 'package:fansivibe/shared/garment_guidance/garment_guidance_models.dart';
 import 'package:fansivibe/shared/garment_guidance/garment_guidance_panel.dart';
 import 'package:fansivibe/shared/garment_guidance/garment_guidance_service.dart';
+import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_models.dart';
+import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_panel.dart';
+import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_service.dart';
 import 'package:fansivibe/shared/components/fansi_button.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 import 'package:fansivibe/shared/theme/fansivibe_radius.dart';
@@ -161,6 +167,8 @@ class EstablishedUserForYouFeed extends StatefulWidget {
     this.onResetFilters,
     this.colorGuidanceServiceFactory,
     this.garmentGuidanceServiceFactory,
+    this.outfitGuidanceServiceFactory,
+    this.aestheticGuidanceServiceFactory,
   });
 
   final DiscoverRepository? repository;
@@ -174,6 +182,8 @@ class EstablishedUserForYouFeed extends StatefulWidget {
   /// K9.3 synthetic contract stays hidden until it is customer-eligible.
   final ColorGuidanceService Function()? colorGuidanceServiceFactory;
   final GarmentGuidanceService Function()? garmentGuidanceServiceFactory;
+  final OutfitGuidanceService Function()? outfitGuidanceServiceFactory;
+  final AestheticGuidanceService Function()? aestheticGuidanceServiceFactory;
 
   @override
   State<EstablishedUserForYouFeed> createState() =>
@@ -190,6 +200,8 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
   bool _categoryLoading = false;
   ColorGuidanceService? _colorGuidanceService;
   GarmentGuidanceService? _garmentGuidanceService;
+  OutfitGuidanceService? _outfitGuidanceService;
+  AestheticGuidanceService? _aestheticGuidanceService;
   DiscoverFailure? _failure;
   List<ProductRecommendationItem> _apiRecommendations = [];
   int _currentPage = 1;
@@ -246,6 +258,8 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
     AuthSession.authVersion.addListener(_handleAuthVersionChanged);
     _colorGuidanceService = widget.colorGuidanceServiceFactory?.call();
     _garmentGuidanceService = widget.garmentGuidanceServiceFactory?.call();
+    _outfitGuidanceService = widget.outfitGuidanceServiceFactory?.call();
+    _aestheticGuidanceService = widget.aestheticGuidanceServiceFactory?.call();
     if (widget.repository != null) {
       _fetchApiData();
     }
@@ -279,6 +293,8 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
     AuthSession.authVersion.removeListener(_handleAuthVersionChanged);
     _colorGuidanceService?.dispose();
     _garmentGuidanceService?.dispose();
+    _outfitGuidanceService?.dispose();
+    _aestheticGuidanceService?.dispose();
     super.dispose();
   }
 
@@ -801,6 +817,7 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
       context: context,
       product: product,
       repository: widget.repository,
+      aestheticGuidanceServiceFactory: widget.aestheticGuidanceServiceFactory,
     );
   }
 
@@ -1313,6 +1330,145 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
               purpose: 'comparison',
               occasion: _selectedOccasion == 'all' ? null : _selectedOccasion,
               wantsAlternatives: AuthSession.isAuthenticated,
+            ),
+          ),
+        ],
+
+        if (_outfitGuidanceService != null &&
+            _apiCompleteLook != null &&
+            _apiCompleteLook!.slots.isNotEmpty) ...[
+          const SizedBox(height: 24),
+          OutfitGuidancePanel(
+            service: _outfitGuidanceService!,
+            request: OutfitGuidanceRequest(
+              sourceContext: 'complete_look',
+              featureContext: 'discovery',
+              currentItems: [
+                for (final entry in _apiCompleteLook!.slots.entries)
+                  if (!(!entry.value.isSyntheticFixture &&
+                      _uuidRegex.hasMatch(entry.value.itemId) &&
+                      (entry.value.isCatalog ||
+                          (AuthSession.isAuthenticated &&
+                              entry.value.isWardrobe))))
+                    OutfitItemInput(
+                      itemId: entry.value.isSyntheticFixture
+                          ? null
+                          : entry.value.itemId,
+                      name: entry.value.title,
+                      role: entry.key,
+                      category: entry.value.category,
+                      material: entry.value.material,
+                      color: entry.value.color,
+                      owned:
+                          entry.value.isWardrobe &&
+                              !entry.value.isSyntheticFixture
+                          ? true
+                          : entry.value.isCatalog &&
+                                !entry.value.isSyntheticFixture
+                          ? false
+                          : null,
+                      price:
+                          entry.value.isCatalog &&
+                              !entry.value.isSyntheticFixture
+                          ? entry.value.price
+                          : null,
+                      currency:
+                          entry.value.isCatalog &&
+                              !entry.value.isSyntheticFixture
+                          ? entry.value.currency
+                          : null,
+                      source: entry.value.isSyntheticFixture
+                          ? 'illustrative'
+                          : 'request',
+                    ),
+              ],
+              references: [
+                for (final entry in _apiCompleteLook!.slots.entries)
+                  if (!entry.value.isSyntheticFixture &&
+                      _uuidRegex.hasMatch(entry.value.itemId) &&
+                      (entry.value.isCatalog ||
+                          (AuthSession.isAuthenticated &&
+                              entry.value.isWardrobe)))
+                    OutfitRecordReference(
+                      kind: entry.value.isWardrobe ? 'wardrobe' : 'catalog',
+                      id: entry.value.itemId,
+                    ),
+              ],
+              occasion: _selectedOccasion == 'all' ? null : _selectedOccasion,
+              maxBudget: _selectedMaxBudget,
+              budgetCurrency: _selectedMaxBudget != null ? 'INR' : null,
+            ),
+          ),
+        ],
+
+        if (_aestheticGuidanceService != null &&
+            _apiCompleteLook != null &&
+            _apiCompleteLook!.slots.isNotEmpty) ...[
+          const SizedBox(height: 24),
+          AestheticGuidancePanel(
+            service: _aestheticGuidanceService!,
+            title: 'Complete Look Aesthetic Guidance',
+            subtitle: 'BLENDING / COHERENCE / DIRECTION',
+            request: AestheticGuidanceRequest(
+              purpose: AestheticPurpose.aestheticBlending,
+              sourceContext: 'complete_look',
+              items: [
+                for (final entry in _apiCompleteLook!.slots.entries)
+                  if (!(!entry.value.isSyntheticFixture &&
+                      _uuidRegex.hasMatch(entry.value.itemId) &&
+                      (entry.value.isCatalog ||
+                          (AuthSession.isAuthenticated &&
+                              entry.value.isWardrobe))))
+                    AestheticItemInput(
+                      itemId: entry.value.isSyntheticFixture
+                          ? null
+                          : entry.value.itemId,
+                      name: entry.value.title,
+                      role: entry.key,
+                      category: entry.value.category,
+                      material: entry.value.material,
+                      color: entry.value.color,
+                      owned:
+                          entry.value.isWardrobe &&
+                              !entry.value.isSyntheticFixture
+                          ? true
+                          : entry.value.isCatalog &&
+                                !entry.value.isSyntheticFixture
+                          ? false
+                          : null,
+                      price:
+                          entry.value.isCatalog &&
+                              !entry.value.isSyntheticFixture
+                          ? entry.value.price
+                          : null,
+                      currency:
+                          entry.value.isCatalog &&
+                              !entry.value.isSyntheticFixture
+                          ? entry.value.currency
+                          : null,
+                      requiresPurchase:
+                          entry.value.isCatalog &&
+                          !entry.value.isSyntheticFixture,
+                      source: entry.value.isSyntheticFixture
+                          ? 'illustrative'
+                          : 'request',
+                    ),
+              ],
+              recordReferences: [
+                for (final entry in _apiCompleteLook!.slots.entries)
+                  if (!entry.value.isSyntheticFixture &&
+                      _uuidRegex.hasMatch(entry.value.itemId) &&
+                      (entry.value.isCatalog ||
+                          (AuthSession.isAuthenticated &&
+                              entry.value.isWardrobe)))
+                    AestheticRecordReference(
+                      kind: entry.value.isWardrobe ? 'wardrobe' : 'catalog',
+                      recordId: entry.value.itemId,
+                    ),
+              ],
+              occasion: _selectedOccasion == 'all' ? null : _selectedOccasion,
+              maxBudget: _selectedMaxBudget,
+              budgetCurrency: _selectedMaxBudget != null ? 'INR' : null,
             ),
           ),
         ],

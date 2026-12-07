@@ -91,7 +91,13 @@ def format_product_recommendation_explanation(
 
     # 2. Add verified factual product signals
     if product.price is not None:
-        positive_evidence.append(f"Verified price ₹{product.price:g}")
+        prod_cur = (product.currency or "").strip().upper()
+        if prod_cur == "INR":
+            positive_evidence.append(f"Verified price ₹{product.price:g}")
+        elif prod_cur:
+            positive_evidence.append(f"Verified price {prod_cur} {product.price:g}")
+        else:
+            positive_evidence.append(f"Verified price {product.price:g}")
     if product.availability is True:
         positive_evidence.append("In-stock availability verified")
 

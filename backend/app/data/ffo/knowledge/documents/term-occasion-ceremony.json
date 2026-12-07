@@ -1,0 +1,56 @@
+{
+  "doc_id": "term-occasion-ceremony",
+  "doc_type": "term",
+  "entity_kind": "occasion",
+  "canonical_id": "ceremony",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "payload": {
+    "name": "ceremony",
+    "occasion_family": "festive_ceremonial",
+    "purpose": "Formalized ritual, civic, academic, or religious observance.",
+    "typical_activities": [
+      "sitting",
+      "standing",
+      "observing_protocol"
+    ],
+    "venue_or_environment": [
+      "civic_hall",
+      "religious_venue",
+      "auditorium",
+      "outdoor_courtyard"
+    ],
+    "expected_participants": [
+      "officiants",
+      "family",
+      "guests",
+      "community"
+    ],
+    "possible_dress_requirements": [
+      "formal",
+      "semi_formal",
+      "business_formal",
+      "modest_coverage",
+      "explicit_protocol"
+    ],
+    "practical_requirements": [
+      "explicit_venue_or_protocol_rules",
+      "coverage_requirements"
+    ],
+    "cultural_or_regional_context": "Ceremonial expectations depend on the specific civic, academic, or cultural tradition.",
+    "conditional_characteristics": [
+      "No universal clothing requirement applies; actual suitability depends on explicit requirements, venue, weather, and personal boundaries."
+    ],
+    "unknown_by_default": [
+      "explicit_host_or_employer_dress_code",
+      "actual_weather_and_indoor_climate",
+      "customer_personal_boundaries"
+    ]
+  }
+}

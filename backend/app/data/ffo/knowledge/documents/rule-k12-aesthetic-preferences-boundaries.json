@@ -1,0 +1,58 @@
+{
+  "doc_id": "rule-k12-aesthetic-preferences-boundaries",
+  "doc_type": "rule",
+  "entity_kind": "aesthetic",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Aesthetic preferences and boundaries"
+    },
+    "effect": "Define soft vs. hard semantics for preferredAesthetics, dislikedAesthetics, explicit exclusions, desired style, and temporary requests.",
+    "preference_semantics": {
+      "confirmed_preference": "Positive signal; not automatically a hard requirement.",
+      "disliked_aesthetic": "Soft negative preference by default; should not be ignored in personalization, but is not a hard exclusion without explicit exclusion evidence.",
+      "explicit_aesthetic_exclusion": "Hard boundary requiring explicit evidence from the user.",
+      "temporary_desired_direction": "Applies to current session/request only; does not overwrite persistent preferences.",
+      "non_evidence_signals": [
+        "garment_ownership",
+        "item_viewing",
+        "single_outfit_reaction"
+      ]
+    }
+  },
+  "claims": [
+    {
+      "claim_id": "aesthetic-preference-vs-hard-exclusion",
+      "claim_type": "practical_guidance",
+      "statement": "A confirmed aesthetic preference is not necessarily a hard requirement, a disliked aesthetic is normally a soft negative preference, a hard exclusion requires explicit evidence, and a temporary desired direction does not overwrite persistent preferences.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-preferences-style-and-context"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-color-preferences-style-identity"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Aesthetic preferences and boundaries",
+        "conditions": {
+          "reuse_existing_user_model": true
+        }
+      },
+      "limitations": [
+        "Ownership, viewing, and single outfit reactions do not establish permanent aesthetic preferences."
+      ],
+      "uncertainty": "Explicit user confirmation is needed to promote soft signals to hard boundaries."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K12.1 essential style identity and aesthetic knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

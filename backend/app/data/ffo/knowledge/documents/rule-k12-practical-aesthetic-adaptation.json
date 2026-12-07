@@ -1,0 +1,67 @@
+{
+  "doc_id": "rule-k12-practical-aesthetic-adaptation",
+  "doc_type": "rule",
+  "entity_kind": "aesthetic",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Style suitability and practical adaptation"
+    },
+    "effect": "Adapt desired aesthetics under physical fit uncertainty, comfort, mobility, dress requirements, climate, lifestyle, budget, wardrobe availability, maintenance, and appearance boundaries without inferring missing facts.",
+    "adaptation_constraints": [
+      "physical_fit_uncertainty",
+      "comfort_requirements",
+      "mobility_requirements",
+      "dress_requirements",
+      "climate",
+      "lifestyle",
+      "budget",
+      "existing_wardrobe_availability",
+      "maintenance_effort",
+      "explicit_appearance_boundaries"
+    ],
+    "never_infer_from_aesthetic": [
+      "actual_garment_fit",
+      "actual_comfort",
+      "actual_weather",
+      "product_availability",
+      "price",
+      "ownership"
+    ]
+  },
+  "claims": [
+    {
+      "claim_id": "aesthetic-does-not-prove-practical-suitability",
+      "claim_type": "practical_guidance",
+      "statement": "Aesthetic alignment does not establish physical fit, comfort, mobility, climate suitability, budget feasibility, or product ownership; unknown practical facts must remain unknown.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-k11-occasion-lifestyle-practical"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-preferences-style-and-context"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Practical aesthetic adaptation",
+        "conditions": {
+          "reuse_k10_k11_practical": true
+        }
+      },
+      "limitations": [
+        "Does not duplicate K13 detailed occasion intelligence."
+      ],
+      "uncertainty": "Practical adaptation depends on verified wearer and environment constraints."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K12.1 essential style identity and aesthetic knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

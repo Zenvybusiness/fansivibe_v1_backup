@@ -1,0 +1,55 @@
+{
+  "doc_id": "term-occasion-dinner",
+  "doc_type": "term",
+  "entity_kind": "occasion",
+  "canonical_id": "dinner",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "payload": {
+    "name": "dinner",
+    "occasion_family": "social",
+    "purpose": "Evening meal that may be casual, social, professional, or celebratory.",
+    "typical_activities": [
+      "dining",
+      "sitting",
+      "conversation"
+    ],
+    "venue_or_environment": [
+      "restaurant",
+      "home",
+      "private_dining"
+    ],
+    "expected_participants": [
+      "friends",
+      "family",
+      "colleagues",
+      "partner"
+    ],
+    "possible_dress_requirements": [
+      "casual",
+      "smart_casual",
+      "business_casual",
+      "cocktail_attire",
+      "formal"
+    ],
+    "practical_requirements": [
+      "venue_dress_code",
+      "evening_temperature"
+    ],
+    "cultural_or_regional_context": null,
+    "conditional_characteristics": [
+      "Dinner is not automatically a date; its requirements depend on participants, venue, and host."
+    ],
+    "unknown_by_default": [
+      "explicit_host_or_employer_dress_code",
+      "actual_weather_and_indoor_climate",
+      "customer_personal_boundaries"
+    ]
+  }
+}

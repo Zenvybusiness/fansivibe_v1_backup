@@ -278,18 +278,19 @@ def test_create_writes_no_learning_signal():
 
 
 def test_r36_create_appends_new_type():
-    """New event type code is appended to preferredOccasions."""
+    """P0-2: Creating an event does not mutate confirmed preferredOccasions."""
+    before = list(_preferred_occasions())
     assert _create({"eventType": "party"}).status_code == 201
-    assert "party" in _preferred_occasions()
+    assert _preferred_occasions() == before
 
 
 def test_r36_create_no_duplicate_and_preserves_existing():
-    """Existing code is not duplicated; sibling values survive."""
+    """P0-2: Creating events preserves existing confirmed preferredOccasions unchanged."""
     client.patch("/v1/users/me", json={"preferredOccasions": ["casual"]}, headers=HEADERS)
     assert _create({"eventType": "formal"}).status_code == 201
-    assert _preferred_occasions() == ["casual", "formal"]
+    assert _preferred_occasions() == ["casual"]
     assert _create({"eventType": "formal", "title": "Again"}).status_code == 201
-    assert _preferred_occasions() == ["casual", "formal"]
+    assert _preferred_occasions() == ["casual"]
 
 
 def test_r36_create_failure_leaves_event_committed():
@@ -530,17 +531,18 @@ def test_update_writes_no_learning_signal():
 
 
 def test_r36_update_only_on_type_change():
-    """Type change appends the new code (old kept); date-only → no-op."""
+    """P0-2: Updating event type or date does not mutate confirmed preferredOccasions."""
+    client.patch("/v1/users/me", json={"preferredOccasions": ["casual"]}, headers=HEADERS)
     event_id = _created_id({"eventType": "casual", "eventDate": FUTURE_1, "time": None})
     assert _preferred_occasions() == ["casual"]
     assert _full_update(
         event_id, _payload(eventType="party", eventDate=FUTURE_1, time=None)
     ).status_code == 200
-    assert _preferred_occasions() == ["casual", "party"]
+    assert _preferred_occasions() == ["casual"]
     assert _full_update(
         event_id, _payload(eventType="party", eventDate=FUTURE_3, time=None)
     ).status_code == 200
-    assert _preferred_occasions() == ["casual", "party"]
+    assert _preferred_occasions() == ["casual"]
 
 
 def test_r36_update_failure_leaves_update_committed():

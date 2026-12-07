@@ -399,6 +399,7 @@ def get_complete_looks(
             target_occasion=target_occasion,
             target_aesthetic=target_aesthetic,
             max_budget=max_budget,
+            budget_currency="INR" if max_budget is not None else None,
             limit=limit,
             allow_wardrobe=allow_wardrobe,
             include_synthetic=include_synthetic,

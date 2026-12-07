@@ -27,6 +27,7 @@ from app.domain.ports.repositories import (
 )
 from app.domain.services import analysis_rules, grooming_rules
 from app.domain.services.vibe_mapping import (
+    resolve_effective_fit,
     resolve_effective_occasions,
     resolve_vibe_attributes,
 )
@@ -186,11 +187,17 @@ def derive_canonical_outfit_recommendation(
     elif isinstance(weather_context, str) and weather_context.strip():
         weather_label = weather_context.strip()
 
+    confirmed_fits: tuple[str, ...] = ()
+    if profile is not None and isinstance(getattr(profile, "preferences", None), dict):
+        raw_fits = profile.preferences.get("preferredFits") or profile.preferences.get("preferred_fits") or ()
+        if isinstance(raw_fits, (list, tuple)):
+            confirmed_fits = tuple(str(f).strip().lower() for f in raw_fits if isinstance(f, str) and f.strip())
+
     clean_mood = mood.strip().lower() if (mood and isinstance(mood, str) and mood.strip()) else "classic"
-    clean_fit: Optional[str] = (
-        fit.strip().lower()
-        if (fit and isinstance(fit, str) and fit.strip())
-        else (vibe_attrs.preferred_fit if vibe_attrs is not None else None)
+    clean_fit: Optional[str] = resolve_effective_fit(
+        explicit_fit=fit,
+        confirmed_fits=confirmed_fits,
+        vibe_attrs=vibe_attrs,
     )
     clean_palette: Optional[str] = (
         color_palette.strip().lower()

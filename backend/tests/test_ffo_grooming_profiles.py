@@ -272,7 +272,7 @@ def test_grooming_k8a2_rules_are_draft_and_family_complete():
     rules = {d["doc_id"]: d for d in _rules(docs)}
     terms = _batch_terms(docs)
     assert K8A2_RULES <= rules.keys()
-    assert len(list_schemas()) == 27
+    assert len(list_schemas()) == 28
     growth = rules["rule-grooming-growth-requirements"]
     assert set(growth["payload"]["when"]["families"]) == set(FAMILY_CLAIMS)
     assert {t["payload"]["profile"]["family"] for t in terms} == set(FAMILY_CLAIMS)

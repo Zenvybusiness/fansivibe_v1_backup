@@ -1,0 +1,53 @@
+{
+  "doc_id": "term-occasion-date",
+  "doc_type": "term",
+  "entity_kind": "occasion",
+  "canonical_id": "date",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "payload": {
+    "name": "date",
+    "occasion_family": "social",
+    "purpose": "Intentional romantic or personal one-on-one outing.",
+    "typical_activities": [
+      "dining",
+      "walking",
+      "conversation",
+      "activity_dependent"
+    ],
+    "venue_or_environment": [
+      "restaurant",
+      "cafe",
+      "outdoor_walk",
+      "cultural_venue"
+    ],
+    "expected_participants": [
+      "partner_or_date"
+    ],
+    "possible_dress_requirements": [
+      "smart_casual",
+      "casual",
+      "cocktail_attire"
+    ],
+    "practical_requirements": [
+      "venue_appropriateness",
+      "personal_comfort",
+      "weather_exposure"
+    ],
+    "cultural_or_regional_context": null,
+    "conditional_characteristics": [
+      "No universal clothing requirement applies; actual suitability depends on explicit requirements, venue, weather, and personal boundaries."
+    ],
+    "unknown_by_default": [
+      "explicit_host_or_employer_dress_code",
+      "actual_weather_and_indoor_climate",
+      "customer_personal_boundaries"
+    ]
+  }
+}

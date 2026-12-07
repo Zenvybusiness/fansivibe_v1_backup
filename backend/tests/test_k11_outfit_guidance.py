@@ -148,7 +148,10 @@ def isolated(monkeypatch):
 
 def test_guest_evaluation_has_no_owner_access_and_unknown_stays_unknown(isolated):
     client, state = isolated
-    response = client.post(GUEST, json=evaluate(current_items=[api_item(), api_item("bottom1", "bottoms", color="black")], formula_id="everyday-separates"))
+    response = client.post(GUEST, json=evaluate(
+        current_items=[api_item(owned=None), api_item("bottom1", "bottoms", color="black", owned=True)],
+        formula_id="everyday-separates",
+    ))
     assert response.status_code == 200
     body = response.json()
     assert body["customer_eligible"] is False
@@ -159,7 +162,9 @@ def test_guest_evaluation_has_no_owner_access_and_unknown_stays_unknown(isolated
     assert resolved["top1"]["pattern"] is None
     assert resolved["top1"]["subcategory"] is None
     assert resolved["top1"]["measurements"] == []
-    assert body["source_and_ownership"][0]["ownership_state"] == "unknown"
+    ownership = {row["item_id"]: row["ownership_state"] for row in body["source_and_ownership"]}
+    assert ownership["top1"] == "unknown"
+    assert ownership["bottom1"] == "self_reported_owned"
 
 
 def test_authenticated_owner_wardrobe_and_catalog_attributes_are_authoritative(isolated):
@@ -279,7 +284,7 @@ def test_unknown_accessory_subtype_and_no_layering_inference(isolated):
 def test_partial_inventory_retrieval_is_exposed(isolated):
     _, state = isolated
     state["wardrobe"] = [wardrobe_item(user_id=ALICE) for _ in range(3)]
-    records, complete, total, pages = api._load_owner_wardrobe(ALICE, api.get_outfit_guidance_wardrobe_repository() if False else state.get("repo") or _PartialRepo())
+    records, complete, total, pages = api._load_owner_wardrobe(ALICE, state.get("repo") or _PartialRepo())
     assert not complete and total == 3 and pages == 2 and len(records) == 1
 
 
@@ -293,7 +298,7 @@ def test_flexible_outfit_roles_and_knowledge_formula(isolated):
     response = client.post(GUEST, json=evaluate(current_items=[api_item("dress", "tops", name="Dress", role="full_body_garment", subcategory="dress")], formula_id="full-body-garment-outfit"))
     assert response.status_code == 200
     assert response.json()["missing_required_roles"] == []
-    result = guidance.evaluate_knowledge_formula("everyday-separates", knowledge_eligibility=GATE, evaluation_index=INDEX) if False else guidance.evaluate_knowledge_formula("everyday-separates", knowledge_eligibility=GATE)
+    result = guidance.evaluate_knowledge_formula("everyday-separates", knowledge_eligibility=GATE)
     assert result.applicable_formula["formula_id"] == "everyday-separates"
     assert result.resolved_outfit_items == ()
 
@@ -382,7 +387,12 @@ def test_no_purchase_zero_budget_owned_only_and_catalog_purchase_restrictions(is
     initial = [api_item(owned=True), api_item("bottom1", "bottoms", color="black", owned=True)]
     replacement = api_item("top1-new", color="blue", owned=True)
     owned = client.post(GUEST, json={**evaluate(current_items=initial, no_purchase=True), "operation": "alternative", "alternative": {"kind": "replacement", "alternative_id": "owned", "replaces_item_id": "top1", "item": replacement}})
-    assert owned.status_code == 200 and owned.json()["overall_status"] in {"supported", "supported_with_conditions"}
+    assert owned.status_code == 200 and owned.json()["overall_status"] == "supported_with_conditions"
+    assert owned.json()["source_and_ownership"][0]["ownership_state"] == "self_reported_owned"
+
+    unknown_owned = client.post(GUEST, json={**evaluate(current_items=initial, no_purchase=True), "operation": "alternative", "alternative": {"kind": "replacement", "alternative_id": "unknown-owned", "replaces_item_id": "top1", "item": api_item("top1-new", owned=None)}})
+    assert unknown_owned.json()["overall_status"] == "blocked"
+
     rejected = client.post(GUEST, json={**evaluate(current_items=initial, no_purchase=True), "operation": "alternative", "alternative": {"kind": "replacement", "alternative_id": "unowned", "replaces_item_id": "top1", "item": api_item("top1-new", owned=False)}})
     assert rejected.json()["overall_status"] in {"blocked", "conflict"}
 
@@ -390,8 +400,33 @@ def test_no_purchase_zero_budget_owned_only_and_catalog_purchase_restrictions(is
     assert zero.status_code == 200
     assert not any("Budget unknown" in condition for condition in zero.json()["dimensions"]["occasion_lifestyle_practical"]["conditions"])
 
-    purchase = client.post(GUEST, json={**evaluate(current_items=initial, max_budget=0, budget_currency="USD"), "operation": "alternative", "alternative": {"kind": "replacement", "alternative_id": "purchase", "replaces_item_id": "top1", "item": api_item("top1-new", owned=False, price=0, currency="USD")}})
-    assert purchase.json()["overall_status"] in {"blocked", "conflict", "supported", "supported_with_conditions", "needs_information"}
+    zero_price = client.post(GUEST, json={**evaluate(current_items=initial, max_budget=0, budget_currency="USD"), "operation": "alternative", "alternative": {"kind": "replacement", "alternative_id": "purchase", "replaces_item_id": "top1", "item": api_item("top1-new", owned=False, price=0, currency="USD")}})
+    assert zero_price.json()["overall_status"] != "supported"
+    assert zero_price.json()["source_and_ownership"][0]["available"] is None
+
+    over_zero = client.post(GUEST, json={**evaluate(current_items=initial, max_budget=0, budget_currency="USD"), "operation": "alternative", "alternative": {"kind": "replacement", "alternative_id": "over-zero", "replaces_item_id": "top1", "item": api_item("top1-new", owned=False, price=10, currency="USD")}})
+    assert over_zero.json()["overall_status"] == "blocked"
+
+    top_id = uuid4()
+    bottom_id = uuid4()
+    owned_alt_id = uuid4()
+    catalog_id = uuid4()
+    state["wardrobe"] = [wardrobe_item(item_id=top_id, category="tops", color="white"), wardrobe_item(item_id=bottom_id, category="bottoms", color="black"), wardrobe_item(item_id=owned_alt_id, category="tops", color="navy")]
+    state["catalog"] = {str(catalog_id): CatalogProductRecord(id=catalog_id, title="Catalog shirt", category="tops", subcategory="shirt", attributes={"color": "blue"}, price=25, currency="USD", availability=True)}
+    owner_owned = client.post(OWNER, json={
+        **evaluate(references=[{"kind": "wardrobe", "id": str(top_id)}, {"kind": "wardrobe", "id": str(bottom_id)}], no_purchase=True, formula_id="everyday-separates"),
+        "operation": "alternative",
+        "alternative": {"kind": "replacement", "alternative_id": "owner-wardrobe", "replaces_item_id": str(top_id), "item_reference": {"kind": "wardrobe", "id": str(owned_alt_id)}},
+    })
+    assert owner_owned.status_code == 200
+    assert owner_owned.json()["overall_status"] in {"supported", "supported_with_conditions"}
+    assert any(row["item_id"] == str(owned_alt_id) and row["ownership_state"] == "verified_owned" for row in owner_owned.json()["source_and_ownership"])
+    owner_catalog = client.post(OWNER, json={
+        **evaluate(references=[{"kind": "wardrobe", "id": str(top_id)}, {"kind": "wardrobe", "id": str(bottom_id)}], no_purchase=True, formula_id="everyday-separates"),
+        "operation": "alternative",
+        "alternative": {"kind": "replacement", "alternative_id": "owner-catalog", "replaces_item_id": str(top_id), "item_reference": {"kind": "catalog", "id": str(catalog_id)}},
+    })
+    assert owner_catalog.json()["overall_status"] == "blocked"
 
 
 def test_unknown_price_currency_availability_and_incompatible_currency(isolated):
@@ -490,15 +525,35 @@ def test_default_knowledge_unavailable_and_isolated_internal_fixture(isolated):
 def test_missing_essential_and_optional_unavailable_knowledge():
     subject = k11.K11_SUBJECTS[0]
     doc_id = k11.outfit_access.SUBJECT_RULES[subject]
-    claims = [claim["claim_id"] for claim in INDEX["by_id"][doc_id].get("claims") or ()]
-    required = (claims[0],)
-    optional = (claims[1],) if len(claims) > 1 else ()
-    request = req((top(), bottom()), evaluation_index=INDEX)
-    unavailable_required = replace(request, knowledge_eligibility=replace(GATE, unavailable_claim_ids=frozenset({(doc_id, required[0])})))
-    assert k11._claim_refs_strict(subject, required, unavailable_required, optional) == ()
-    unavailable_optional = replace(request, knowledge_eligibility=replace(GATE, unavailable_claim_ids=frozenset({(doc_id, optional[0])}))) if optional else None
-    if unavailable_optional:
-        assert k11._claim_refs_strict(subject, required, unavailable_optional, optional)
+    essential_claim = "complete-outfit-not-fixed-slots"
+    optional_doc = k11.outfit_access.SUBJECT_RULES["accessories"]
+    optional_claim = "conditional-examples"
+
+    # Evaluate through the actual evaluator using the cached default_index() (no evaluation_index override).
+    missing_essential = k11.evaluate_complete_outfit(k11.CompleteOutfitRequest(
+        current_items=(top(), bottom()),
+        formula_id="everyday-separates",
+        knowledge_eligibility=replace(GATE, unavailable_claim_ids=frozenset({(doc_id, essential_claim)})),
+    ))
+    assert missing_essential.overall_status == "knowledge_unavailable"
+    assert missing_essential.dimensions[subject].status == "knowledge_unavailable"
+
+    stale_essential = k11.evaluate_complete_outfit(k11.CompleteOutfitRequest(
+        current_items=(top(), bottom()),
+        formula_id="everyday-separates",
+        knowledge_eligibility=replace(GATE, stale_doc_ids=frozenset({doc_id})),
+    ))
+    assert stale_essential.overall_status == "knowledge_unavailable"
+    assert stale_essential.dimensions[subject].status == "knowledge_unavailable"
+
+    optional_unavailable = k11.evaluate_complete_outfit(k11.CompleteOutfitRequest(
+        current_items=(top(), bottom()),
+        formula_id="everyday-separates",
+        knowledge_eligibility=replace(GATE, unavailable_claim_ids=frozenset({(optional_doc, optional_claim)})),
+    ))
+    assert optional_unavailable.overall_status in {"supported", "supported_with_conditions"}
+    assert optional_unavailable.dimensions[subject].status in {"supported", "supported_with_conditions"}
+    assert not any(ref.get("claim_id") == optional_claim for ref in optional_unavailable.dimensions["accessories"].claim_refs)
 
 
 def test_no_persistent_learning_writes(isolated):
@@ -529,11 +584,12 @@ def test_home_discovery_dream_ai_stylist_outfit_builder_wardrobe_profile_vto_and
     dream = guidance.evaluate_dream_outfit([api_item(owned=False, price=1, currency="USD"), api_item("bottom1", "bottoms", color="black", owned=False, price=1, currency="USD")], knowledge_eligibility=eligibility)
     assert all(item["owned"] is False for item in dream.resolved_outfit_items)
     assert all(item["price"] is None for item in dream.resolved_outfit_items)
+    assert all(row["ownership_state"] == "illustrative" for row in guidance.project(dream)["source_and_ownership"])
 
     components = [{"item_id": "top1", "category": "tops", "color": "white", "owned": True}, {"item_id": "bottom1", "category": "bottoms", "color": "black", "owned": True}]
     stylist = guidance.evaluate_ai_stylist(type("Outfit", (), {"components": components, "selected_occasion": "office"})(), knowledge_eligibility=eligibility)
     builder = guidance.evaluate_outfit_builder(type("Outfit", (), {"components": components, "selected_occasion": "office"})(), knowledge_eligibility=eligibility)
-    assert stylist.temporary_context if hasattr(stylist, "temporary_context") else stylist
+    assert stylist.overall_status in k11.OVERALL_STATUSES
     assert len(stylist.dimensions) == len(builder.dimensions) == 16
     assert len(guidance.evaluate_wardrobe_item(owned_top, wardrobe=owned, knowledge_eligibility=eligibility).dimensions) == 16
 

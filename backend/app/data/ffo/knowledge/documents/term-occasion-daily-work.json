@@ -1,0 +1,60 @@
+{
+  "doc_id": "term-occasion-daily-work",
+  "doc_type": "term",
+  "entity_kind": "occasion",
+  "canonical_id": "daily-work",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "payload": {
+    "name": "daily work",
+    "occasion_family": "professional",
+    "purpose": "Recurring work activities across office, remote, outdoor, or industrial settings.",
+    "typical_activities": [
+      "seated_work",
+      "standing_work",
+      "commuting",
+      "collaboration"
+    ],
+    "venue_or_environment": [
+      "office",
+      "remote",
+      "outdoor",
+      "industrial",
+      "education"
+    ],
+    "expected_participants": [
+      "colleagues",
+      "clients",
+      "managers"
+    ],
+    "possible_dress_requirements": [
+      "casual",
+      "smart_casual",
+      "business_casual",
+      "business_formal",
+      "uniform_required",
+      "protective_clothing_required"
+    ],
+    "practical_requirements": [
+      "explicit_employer_requirements",
+      "prolonged_comfort",
+      "movement",
+      "commute_layering"
+    ],
+    "cultural_or_regional_context": null,
+    "conditional_characteristics": [
+      "No universal clothing requirement applies; actual suitability depends on explicit requirements, venue, weather, and personal boundaries."
+    ],
+    "unknown_by_default": [
+      "explicit_host_or_employer_dress_code",
+      "actual_weather_and_indoor_climate",
+      "customer_personal_boundaries"
+    ]
+  }
+}

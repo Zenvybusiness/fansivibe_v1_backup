@@ -1,0 +1,50 @@
+{
+  "doc_id": "term-occasion-informal-gathering",
+  "doc_type": "term",
+  "entity_kind": "occasion",
+  "canonical_id": "informal-gathering",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "payload": {
+    "name": "informal gathering",
+    "occasion_family": "everyday_casual",
+    "purpose": "Unstructured get-together at a home or casual venue.",
+    "typical_activities": [
+      "socializing",
+      "sitting",
+      "standing"
+    ],
+    "venue_or_environment": [
+      "residence",
+      "casual_venue"
+    ],
+    "expected_participants": [
+      "friends",
+      "family",
+      "peers"
+    ],
+    "possible_dress_requirements": [
+      "casual",
+      "smart_casual"
+    ],
+    "practical_requirements": [
+      "comfort",
+      "host_preference_if_stated"
+    ],
+    "cultural_or_regional_context": null,
+    "conditional_characteristics": [
+      "No universal clothing requirement applies; actual suitability depends on explicit requirements, venue, weather, and personal boundaries."
+    ],
+    "unknown_by_default": [
+      "explicit_host_or_employer_dress_code",
+      "actual_weather_and_indoor_climate",
+      "customer_personal_boundaries"
+    ]
+  }
+}

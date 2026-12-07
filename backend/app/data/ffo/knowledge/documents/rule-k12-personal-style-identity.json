@@ -1,0 +1,62 @@
+{
+  "doc_id": "rule-k12-personal-style-identity",
+  "doc_type": "rule",
+  "entity_kind": "aesthetic",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Personal style identity"
+    },
+    "effect": "Distinguish current observed style, self-described personal style, mixed aesthetic preferences, temporary exploration, and unknown/evolving style identity.",
+    "identity_states": [
+      "current_observed_style",
+      "self_described_personal_style",
+      "confirmed_aesthetic_preferences",
+      "mixed_aesthetic_preferences",
+      "temporary_exploration",
+      "unknown_or_evolving_identity"
+    ],
+    "principles": {
+      "multiple_simultaneous_aesthetics_supported": true,
+      "single_primary_identity_required": false,
+      "arbitrary_percentages_prohibited": true,
+      "no_demographic_or_wealth_inference": true
+    }
+  },
+  "claims": [
+    {
+      "claim_id": "multi-aesthetic-personal-identity",
+      "claim_type": "definition",
+      "statement": "Personal style identity may encompass multiple simultaneous aesthetic preferences or remain unknown or evolving; it does not require a single primary label or arbitrary percentages, and cannot be inferred from one garment, one outfit, ownership, or viewing.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-preferences-style-and-context"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-color-preferences-style-identity"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Personal style identity",
+        "conditions": {
+          "single_primary_required": false,
+          "arbitrary_percentages": false
+        }
+      },
+      "limitations": [
+        "Aesthetic preferences do not establish personality, wealth, profession, or cultural identity."
+      ],
+      "uncertainty": "Self-described identity and evolving tastes remain authoritative."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K12.1 essential style identity and aesthetic knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

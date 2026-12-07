@@ -1,0 +1,24 @@
+{
+  "doc_id": "rel-k13-presentation-part-of-daily-work",
+  "doc_type": "relationship",
+  "rel_type": "PART_OF",
+  "subject": "presentation",
+  "object": "daily-work",
+  "payload": {
+    "conditional": true,
+    "conditions": [
+      "Presentations are a higher-visibility work activity within professional life."
+    ],
+    "not_implied": [
+      "universal_formal_requirement"
+    ]
+  },
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

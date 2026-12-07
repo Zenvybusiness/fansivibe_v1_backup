@@ -1,0 +1,60 @@
+{
+  "doc_id": "term-occasion-wedding",
+  "doc_type": "term",
+  "entity_kind": "occasion",
+  "canonical_id": "wedding",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "payload": {
+    "name": "wedding",
+    "occasion_family": "festive_ceremonial",
+    "purpose": "Marriage ceremony and/or reception governed by host, venue, and cultural norms.",
+    "typical_activities": [
+      "ceremony_attendance",
+      "standing",
+      "sitting",
+      "dining",
+      "dancing"
+    ],
+    "venue_or_environment": [
+      "religious_venue",
+      "banquet_hall",
+      "outdoor_garden",
+      "palace_or_hotel"
+    ],
+    "expected_participants": [
+      "couple",
+      "family",
+      "guests",
+      "community"
+    ],
+    "possible_dress_requirements": [
+      "formal",
+      "semi_formal",
+      "cocktail_attire",
+      "black_tie",
+      "explicit_host_or_cultural_dress"
+    ],
+    "practical_requirements": [
+      "host_dress_code_precedence",
+      "cultural_and_venue_norms",
+      "multi_hour_comfort",
+      "weather_exposure"
+    ],
+    "cultural_or_regional_context": "Wedding attire norms vary substantially across cultures, regions, religious venues, and host instructions; never assume one universal rule.",
+    "conditional_characteristics": [
+      "Wedding is not automatically equivalent to Western formal; host and cultural context govern."
+    ],
+    "unknown_by_default": [
+      "explicit_host_or_employer_dress_code",
+      "actual_weather_and_indoor_climate",
+      "customer_personal_boundaries"
+    ]
+  }
+}

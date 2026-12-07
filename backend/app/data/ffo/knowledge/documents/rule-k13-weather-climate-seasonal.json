@@ -1,0 +1,125 @@
+{
+  "doc_id": "rule-k13-weather-climate-seasonal",
+  "doc_type": "rule",
+  "entity_kind": "climate",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Weather, climate, seasonal intelligence and information boundaries"
+    },
+    "effect": "Represent conditional environmental guidance and separate fashion knowledge from live weather observation/forecast data.",
+    "environmental_conditions": [
+      "hot-conditions",
+      "humid-conditions",
+      "cold-conditions",
+      "rain-wet-conditions",
+      "windy-conditions",
+      "variable-temperatures",
+      "indoor-conditions",
+      "outdoor-exposure",
+      "seasonal-context",
+      "unknown-conditions"
+    ],
+    "concept_distinctions": [
+      "weather_observation",
+      "weather_forecast",
+      "climate",
+      "season",
+      "indoor_environment",
+      "actual_exposure"
+    ],
+    "weather_information_boundary": {
+      "data_owner": "existing_open_meteo_observation_and_forecast_infrastructure",
+      "knowledge_owner": "k13_conditional_fashion_considerations",
+      "required_context_fields": [
+        "observation_or_forecast_timestamp",
+        "relevant_location",
+        "validity_period",
+        "indoor_or_outdoor_exposure",
+        "expected_activity",
+        "relevant_garment_characteristics"
+      ],
+      "unknown_weather_rule": "Unknown weather must remain unknown; never invent a default current weather condition."
+    },
+    "non_inference_guards": [
+      "Do not infer actual weather from season alone.",
+      "Do not treat a natural fiber name as universally breathable.",
+      "Do not infer waterproof performance from a material name.",
+      "Do not infer insulation solely from garment category.",
+      "Do not establish exact temperature suitability thresholds without sufficient evidence."
+    ]
+  },
+  "claims": [
+    {
+      "claim_id": "weather-distinct-from-climate-and-season",
+      "claim_type": "definition",
+      "statement": "Weather observation, weather forecast, climate, season, indoor environment, and actual exposure are distinct; season alone never establishes actual weather, and unknown weather must remain unknown.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-climate-hot"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-climate-cold"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-climate-rain"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-k11-layering"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Environmental distinctions",
+        "conditions": {
+          "no_default_weather": true
+        }
+      },
+      "limitations": [
+        "Exact temperature thresholds are not established without supporting evidence."
+      ],
+      "uncertainty": "Microclimates and indoor heating/cooling alter actual exposure."
+    },
+    {
+      "claim_id": "material-name-not-sufficient-for-weather-performance",
+      "claim_type": "practical_guidance",
+      "statement": "A material name or garment category alone does not prove breathability, waterproofing, or thermal insulation; fabric weight, weave, construction, and finish determine environmental suitability.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-fiber-fabric-and-material"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-construction-and-anatomy"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-k11-footwear"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Material and weather boundary",
+        "conditions": {
+          "reuses_k10_k11": true
+        }
+      },
+      "limitations": [
+        "Garment thermal/waterproof ratings are often unrecorded in catalog metadata."
+      ],
+      "uncertainty": "Actual weather performance requires observed garment construction."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

@@ -15,6 +15,9 @@ import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart'
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
 import 'package:fansivibe/features/wardrobe/presentation/widgets/wardrobe_widgets.dart'
     show WardrobeItemImage;
+import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_models.dart';
+import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_panel.dart';
+import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_service.dart';
 import 'package:fansivibe/shared/components/fansi_button.dart';
 import 'package:fansivibe/shared/components/fansi_image_well.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
@@ -50,6 +53,7 @@ class TryOnScreen extends StatefulWidget {
     this.pollInterval = defaultPollInterval,
     this.maxPollDuration = defaultMaxPollDuration,
     this.now,
+    this.aestheticGuidanceServiceFactory,
     super.key,
   });
 
@@ -93,6 +97,9 @@ class TryOnScreen extends StatefulWidget {
   /// Clock seam for deterministic elapsed-time testing.
   final DateTime Function()? now;
 
+  /// Optional K12 aesthetic-guidance service factory. Production supplies none.
+  final AestheticGuidanceService Function()? aestheticGuidanceServiceFactory;
+
   @override
   State<TryOnScreen> createState() => _TryOnScreenState();
 }
@@ -114,6 +121,11 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
   late final WardrobeRepository _wardrobeRepo;
 
   TryOnCapabilities _capabilities = TryOnCapabilities.fallback;
+  AestheticGuidanceService? _aestheticGuidanceService;
+
+  static final RegExp _uuidRegex = RegExp(
+    r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+  );
 
   bool _consent = false;
   Uint8List? _personBytes;
@@ -179,6 +191,7 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _repository = widget.tryOnRepository ?? TryOnRepositoryImpl();
     _wardrobeRepo = widget.wardrobeRepository ?? WardrobeRepositoryImpl();
+    _aestheticGuidanceService = widget.aestheticGuidanceServiceFactory?.call();
     if (widget.capabilities != null) {
       _capabilities = widget.capabilities!;
       _isMock = _capabilities.isMock;
@@ -227,6 +240,7 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
     _pollSessionToken++;
     _wardrobeLoadGeneration++;
     WidgetsBinding.instance.removeObserver(this);
+    _aestheticGuidanceService?.dispose();
     super.dispose();
   }
 
@@ -2380,7 +2394,8 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
         SizedBox(height: FansivibeSpacing.sm),
         Text(
           'A try-on preview is a visual simulation. It does not confirm size, '
-          'physical fit, comfort, or garment measurements.',
+          'physical fit, comfort, or garment measurements, and does not simulate '
+          'footwear, accessories, or a complete outfit unless supported.',
           style: FansivibeTypography.bodyMediumWithFamily.copyWith(
             fontSize: 12,
             color: FansivibeColors.secondary,
@@ -2395,6 +2410,45 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
               for (final id in _selectedGarmentIds)
                 Chip(label: Text(_selectedGarmentMap[id]?.name ?? id)),
             ],
+          ),
+        ],
+        if (_aestheticGuidanceService != null) ...[
+          SizedBox(height: FansivibeSpacing.lg),
+          AestheticGuidancePanel(
+            service: _aestheticGuidanceService!,
+            title: 'Try-On Aesthetic Context',
+            subtitle: 'VISUAL SIMULATION BOUNDARY',
+            showRefinementControls: false,
+            allowPinning: false,
+            allowOwnedOnlyToggle: false,
+            extraLimitations: const [
+              'Virtual try-on is a visual simulation only. It does not prove physical fit, comfort, or practical suitability.',
+            ],
+            request: AestheticGuidanceRequest(
+              purpose: AestheticPurpose.outfitEvaluation,
+              sourceContext: 'vto',
+              items: [
+                for (final id in _selectedGarmentIds)
+                  if (!_uuidRegex.hasMatch(id))
+                    AestheticItemInput(
+                      itemId: id,
+                      name: _selectedGarmentMap[id]?.name ?? id,
+                      category: _selectedGarmentMap[id]?.category,
+                      color: _selectedGarmentMap[id]?.color,
+                      material: _selectedGarmentMap[id]?.material,
+                      source: 'request',
+                    ),
+              ],
+              recordReferences: [
+                for (final id in _selectedGarmentIds)
+                  if (_uuidRegex.hasMatch(id))
+                    AestheticRecordReference(kind: 'wardrobe', recordId: id),
+              ],
+              appearanceContext: const {
+                'visual_simulation_only': true,
+                'k7_on_hold': true,
+              },
+            ),
           ),
         ],
         SizedBox(height: FansivibeSpacing.lg),

@@ -10,6 +10,9 @@ import 'package:fansivibe/features/outfit_builder/presentation/widgets/outfit_sl
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
 
 import 'package:fansivibe/features/wardrobe/presentation/ensemble_wear_confirmation_sheet.dart';
+import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_models.dart';
+import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_panel.dart';
+import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_service.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/color_guidance/color_guidance_models.dart';
 import 'package:fansivibe/shared/color_guidance/color_guidance_panel.dart';
@@ -17,6 +20,9 @@ import 'package:fansivibe/shared/color_guidance/color_guidance_service.dart';
 import 'package:fansivibe/shared/garment_guidance/garment_guidance_models.dart';
 import 'package:fansivibe/shared/garment_guidance/garment_guidance_panel.dart';
 import 'package:fansivibe/shared/garment_guidance/garment_guidance_service.dart';
+import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_models.dart';
+import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_panel.dart';
+import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_service.dart';
 import 'package:fansivibe/shared/components/fansi_button.dart';
 import 'package:fansivibe/shared/components/fansi_hero_card.dart';
 import 'package:fansivibe/shared/components/fansi_image_well.dart';
@@ -45,6 +51,8 @@ class OutfitRecommendationScreen extends StatefulWidget {
     this.wardrobeRepository,
     this.colorGuidanceServiceFactory,
     this.garmentGuidanceServiceFactory,
+    this.outfitGuidanceServiceFactory,
+    this.aestheticGuidanceServiceFactory,
     super.key,
   });
 
@@ -69,6 +77,8 @@ class OutfitRecommendationScreen extends StatefulWidget {
   /// K9.3 synthetic contract stays hidden until it is customer-eligible.
   final ColorGuidanceService Function()? colorGuidanceServiceFactory;
   final GarmentGuidanceService Function()? garmentGuidanceServiceFactory;
+  final OutfitGuidanceService Function()? outfitGuidanceServiceFactory;
+  final AestheticGuidanceService Function()? aestheticGuidanceServiceFactory;
 
   @override
   State<OutfitRecommendationScreen> createState() =>
@@ -92,6 +102,12 @@ class _OutfitRecommendationScreenState
   final Set<String> _pinnedGarmentIds = <String>{};
   ColorGuidanceService? _colorGuidanceService;
   GarmentGuidanceService? _garmentGuidanceService;
+  OutfitGuidanceService? _outfitGuidanceService;
+  AestheticGuidanceService? _aestheticGuidanceService;
+
+  static final RegExp _uuidRegex = RegExp(
+    r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+  );
 
   void _handleTogglePin(String garmentId) {
     setState(() {
@@ -154,6 +170,8 @@ class _OutfitRecommendationScreenState
     _wardrobeRepository = widget.wardrobeRepository ?? WardrobeRepositoryImpl();
     _colorGuidanceService = widget.colorGuidanceServiceFactory?.call();
     _garmentGuidanceService = widget.garmentGuidanceServiceFactory?.call();
+    _outfitGuidanceService = widget.outfitGuidanceServiceFactory?.call();
+    _aestheticGuidanceService = widget.aestheticGuidanceServiceFactory?.call();
     _rec = widget.recommendation;
     if (widget.candidates != null && widget.candidates!.isNotEmpty) {
       _candidates = List.from(widget.candidates!);
@@ -167,6 +185,8 @@ class _OutfitRecommendationScreenState
   void dispose() {
     _colorGuidanceService?.dispose();
     _garmentGuidanceService?.dispose();
+    _outfitGuidanceService?.dispose();
+    _aestheticGuidanceService?.dispose();
     super.dispose();
   }
 
@@ -478,6 +498,92 @@ class _OutfitRecommendationScreenState
                                   : rec.selectedOccasion,
                               purpose: 'fit_direction',
                               wantsAlternatives: true,
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                        ],
+                        if (_outfitGuidanceService != null &&
+                            rec.components.isNotEmpty) ...[
+                          OutfitGuidancePanel(
+                            service: _outfitGuidanceService!,
+                            request: OutfitGuidanceRequest(
+                              sourceContext: 'outfit_builder',
+                              featureContext: 'outfit_recommendation',
+                              currentItems: [
+                                for (final component in rec.components)
+                                  if (!(AuthSession.isAuthenticated &&
+                                      _uuidRegex.hasMatch(component.id)))
+                                    OutfitItemInput(
+                                      itemId: component.id,
+                                      name: component.name,
+                                      role: component.role,
+                                      category: component.category,
+                                      material: component.material,
+                                      color: component.color,
+                                      owned: AuthSession.isAuthenticated
+                                          ? true
+                                          : null,
+                                      source: 'request',
+                                    ),
+                              ],
+                              references: [
+                                if (AuthSession.isAuthenticated)
+                                  for (final component in rec.components)
+                                    if (_uuidRegex.hasMatch(component.id))
+                                      OutfitRecordReference(
+                                        kind: 'wardrobe',
+                                        id: component.id,
+                                      ),
+                              ],
+                              pinnedItemIds: _pinnedGarmentIds.toList(),
+                              palette: rec.selectedColorPalette.isEmpty
+                                  ? null
+                                  : rec.selectedColorPalette,
+                              occasion: rec.selectedOccasion.isEmpty
+                                  ? null
+                                  : rec.selectedOccasion,
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                        ],
+                        if (_aestheticGuidanceService != null &&
+                            rec.components.isNotEmpty) ...[
+                          AestheticGuidancePanel(
+                            service: _aestheticGuidanceService!,
+                            request: AestheticGuidanceRequest(
+                              purpose: AestheticPurpose.transformation,
+                              sourceContext: 'outfit_builder',
+                              items: [
+                                for (final component in rec.components)
+                                  if (!(AuthSession.isAuthenticated &&
+                                      _uuidRegex.hasMatch(component.id)))
+                                    AestheticItemInput(
+                                      itemId: component.id,
+                                      name: component.name,
+                                      role: component.role,
+                                      category: component.category,
+                                      material: component.material,
+                                      color: component.color,
+                                      owned: AuthSession.isAuthenticated
+                                          ? true
+                                          : null,
+                                      source: 'request',
+                                    ),
+                              ],
+                              recordReferences: [
+                                if (AuthSession.isAuthenticated)
+                                  for (final component in rec.components)
+                                    if (_uuidRegex.hasMatch(component.id))
+                                      AestheticRecordReference(
+                                        kind: 'wardrobe',
+                                        recordId: component.id,
+                                      ),
+                              ],
+                              pinnedItemIds: _pinnedGarmentIds.toList(),
+                              preservedItemIds: _pinnedGarmentIds.toList(),
+                              occasion: rec.selectedOccasion.isEmpty
+                                  ? null
+                                  : rec.selectedOccasion,
                             ),
                           ),
                           const SizedBox(height: 24),

@@ -1,0 +1,90 @@
+{
+  "doc_id": "rule-k13-lifestyle-daily-routine",
+  "doc_type": "rule",
+  "entity_kind": "user_style",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Lifestyle and daily routine intelligence"
+    },
+    "effect": "Connect User Model lifestyle fields to conditional garment and outfit considerations without inferring aesthetic identity.",
+    "user_model_fields": [
+      "dailyRoutine",
+      "workEnvironment",
+      "regularActivities",
+      "comfortRequirements",
+      "dressRequirements",
+      "lifestyleNote"
+    ],
+    "conditional_mappings": [
+      {
+        "source": "regularActivities:walking",
+        "consideration": "footwear_functionality_and_cushioning"
+      },
+      {
+        "source": "dailyRoutine:mostly_standing",
+        "consideration": "prolonged_standing_comfort_and_supportive_footwear"
+      },
+      {
+        "source": "regularActivities:commuting",
+        "consideration": "movement_freedom_and_removable_practical_layering"
+      },
+      {
+        "source": "regularActivities:outdoor_activities",
+        "consideration": "environmental_exposure_and_weather_protection"
+      },
+      {
+        "source": "dressRequirements:*",
+        "consideration": "explicit_everyday_dress_constraints"
+      },
+      {
+        "source": "lifestyleNote",
+        "consideration": "uninterpreted_free_text_until_structured_clarification"
+      }
+    ],
+    "non_inference_guards": [
+      "Lifestyle category does not determine personal aesthetic identity.",
+      "Lifestyle label does not prove actual physical comfort or mobility.",
+      "Free-text lifestyleNote must not be silently converted into hard structured requirements."
+    ]
+  },
+  "claims": [
+    {
+      "claim_id": "lifestyle-fields-inform-practical-considerations-only",
+      "claim_type": "practical_guidance",
+      "statement": "Stored lifestyle fields (dailyRoutine, workEnvironment, regularActivities, comfortRequirements, dressRequirements) inform practical garment and footwear considerations without determining personal aesthetic identity or guaranteeing physical comfort.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-preferences-style-and-context"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-comfort-movement-and-practicality"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-k11-occasion-lifestyle-practical"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Lifestyle integration",
+        "conditions": {
+          "free_text_handling": "provided_uninterpreted"
+        }
+      },
+      "limitations": [
+        "lifestyleNote free text is not automatically parsed into hard requirements."
+      ],
+      "uncertainty": "Individual comfort and mobility vary beyond broad routine labels."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

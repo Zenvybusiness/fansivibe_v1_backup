@@ -19,6 +19,9 @@ import 'package:fansivibe/features/wardrobe/presentation/widgets/wardrobe_widget
 import 'package:fansivibe/shared/components/fansi_image_well.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 import 'package:fansivibe/shared/theme/fansivibe_radius.dart';
+import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_models.dart';
+import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_panel.dart';
+import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_service.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/color_guidance/color_guidance_models.dart';
 import 'package:fansivibe/shared/color_guidance/color_guidance_panel.dart';
@@ -26,6 +29,9 @@ import 'package:fansivibe/shared/color_guidance/color_guidance_service.dart';
 import 'package:fansivibe/shared/garment_guidance/garment_guidance_models.dart';
 import 'package:fansivibe/shared/garment_guidance/garment_guidance_panel.dart';
 import 'package:fansivibe/shared/garment_guidance/garment_guidance_service.dart';
+import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_models.dart';
+import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_panel.dart';
+import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_service.dart';
 import 'package:fansivibe/shared/utils/guest_mode.dart';
 
 /// Strict backend-UUID gate for wear capture (DEC-012, §10.2).
@@ -54,6 +60,8 @@ class WardrobeItemDetailsScreen extends StatefulWidget {
     this.cacheManager,
     this.colorGuidanceServiceFactory,
     this.garmentGuidanceServiceFactory,
+    this.outfitGuidanceServiceFactory,
+    this.aestheticGuidanceServiceFactory,
     super.key,
   });
 
@@ -68,6 +76,8 @@ class WardrobeItemDetailsScreen extends StatefulWidget {
   /// K9.3 synthetic contract stays hidden until it is customer-eligible.
   final ColorGuidanceService Function()? colorGuidanceServiceFactory;
   final GarmentGuidanceService Function()? garmentGuidanceServiceFactory;
+  final OutfitGuidanceService Function()? outfitGuidanceServiceFactory;
+  final AestheticGuidanceService Function()? aestheticGuidanceServiceFactory;
 
   @override
   State<WardrobeItemDetailsScreen> createState() =>
@@ -80,6 +90,8 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
   late final WardrobeCacheManager _cacheManager;
   ColorGuidanceService? _colorGuidanceService;
   GarmentGuidanceService? _garmentGuidanceService;
+  OutfitGuidanceService? _outfitGuidanceService;
+  AestheticGuidanceService? _aestheticGuidanceService;
   WardrobeItemData? _item;
   bool _isLoading = true;
   bool _isEditing = false;
@@ -109,6 +121,8 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
     _cacheManager = widget.cacheManager ?? WardrobeCacheManager.instance;
     _colorGuidanceService = widget.colorGuidanceServiceFactory?.call();
     _garmentGuidanceService = widget.garmentGuidanceServiceFactory?.call();
+    _outfitGuidanceService = widget.outfitGuidanceServiceFactory?.call();
+    _aestheticGuidanceService = widget.aestheticGuidanceServiceFactory?.call();
     // Signed-out screens read/edit/delete through the local repository —
     // same screen, zero API calls. Injected fakes without savedLocally keep
     // exercising the authenticated backend path (per guest_mode.dart contract).
@@ -148,6 +162,8 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
     }
     _colorGuidanceService?.dispose();
     _garmentGuidanceService?.dispose();
+    _outfitGuidanceService?.dispose();
+    _aestheticGuidanceService?.dispose();
     super.dispose();
   }
 
@@ -991,7 +1007,8 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
               useSafeArea: true,
               isScrollControlled: true,
               showDragHandle: true,
-              builder: (_) => WardrobeItemCoach(item: item, repository: _repository),
+              builder: (_) =>
+                  WardrobeItemCoach(item: item, repository: _repository),
             ),
             label: const Text('Style this piece'),
             icon: const Icon(Icons.checkroom_outlined),
@@ -1118,6 +1135,80 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
                 wantsAlternatives: AuthSession.isAuthenticated,
                 ownedOnly: AuthSession.isAuthenticated,
                 noPurchase: true,
+              ),
+            ),
+          ],
+          if (_outfitGuidanceService != null) ...[
+            const SizedBox(height: 24),
+            OutfitGuidancePanel(
+              service: _outfitGuidanceService!,
+              request: OutfitGuidanceRequest(
+                sourceContext: 'wardrobe_item',
+                featureContext: 'wardrobe_details',
+                currentItems: [
+                  if (!(_isBackendUuid(item.id) && AuthSession.isAuthenticated))
+                    OutfitItemInput(
+                      itemId: _isBackendUuid(item.id) ? item.id : null,
+                      name: item.name,
+                      category: item.category,
+                      color: item.color,
+                      material: item.material,
+                      fit: item.fit,
+                      fitConfidence: item.fitConfidence,
+                      owned:
+                          _isBackendUuid(item.id) && AuthSession.isAuthenticated
+                          ? true
+                          : null,
+                      source: 'request',
+                    ),
+                ],
+                references: [
+                  if (_isBackendUuid(item.id) && AuthSession.isAuthenticated)
+                    OutfitRecordReference(kind: 'wardrobe', id: item.id),
+                ],
+                pinnedItemIds: [if (_isBackendUuid(item.id)) item.id],
+                ownedOnly: AuthSession.isAuthenticated,
+                noPurchase: true,
+              ),
+            ),
+          ],
+          if (_aestheticGuidanceService != null) ...[
+            const SizedBox(height: 24),
+            AestheticGuidancePanel(
+              service: _aestheticGuidanceService!,
+              title: 'Aesthetic Styling Guidance',
+              subtitle: 'VERSATILITY / DIRECTIONS',
+              allowOwnedOnlyToggle: false,
+              extraLimitations: const [
+                'Owning this item does not imply a permanent style preference.',
+              ],
+              request: AestheticGuidanceRequest(
+                purpose: AestheticPurpose.garmentEvaluation,
+                sourceContext: 'wardrobe_item',
+                items: [
+                  if (!(_isBackendUuid(item.id) && AuthSession.isAuthenticated))
+                    AestheticItemInput(
+                      itemId: _isBackendUuid(item.id) ? item.id : null,
+                      name: item.name,
+                      category: item.category,
+                      color: item.color,
+                      material: item.material,
+                      fit: item.fit,
+                      owned:
+                          _isBackendUuid(item.id) && AuthSession.isAuthenticated
+                          ? true
+                          : null,
+                      source: 'request',
+                    ),
+                ],
+                recordReferences: [
+                  if (_isBackendUuid(item.id) && AuthSession.isAuthenticated)
+                    AestheticRecordReference(
+                      kind: 'wardrobe',
+                      recordId: item.id,
+                    ),
+                ],
+                pinnedItemIds: [if (_isBackendUuid(item.id)) item.id],
               ),
             ),
           ],

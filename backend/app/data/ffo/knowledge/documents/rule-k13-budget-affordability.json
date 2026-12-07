@@ -1,0 +1,82 @@
+{
+  "doc_id": "rule-k13-budget-affordability",
+  "doc_type": "rule",
+  "entity_kind": "user_style",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Budget and affordability intelligence"
+    },
+    "effect": "Define conditional affordability concepts, zero-budget vs no-purchase distinction, and explicit currency boundaries.",
+    "budget_concepts": [
+      "individual_item_budget",
+      "outfit_budget",
+      "required_purchase_subtotal",
+      "optional_purchase_subtotal",
+      "existing_owned_items",
+      "confirmed_price",
+      "unknown_price",
+      "currency",
+      "maximum_spending",
+      "soft_spending_preference",
+      "zero_budget",
+      "no_purchase_requirement"
+    ],
+    "state_distinctions": {
+      "missing_budget": "No budget limit has been specified; affordability is unknown.",
+      "explicit_zero_budget": "Monetary spending limit is 0; does not automatically prohibit acquiring a verified zero-cost item unless no_purchase is also active.",
+      "unspecified_maximum": "Soft preference without a hard ceiling.",
+      "explicit_spending_limit": "Hard maximum spending constraint.",
+      "explicit_no_purchase": "Prohibits any new acquisition regardless of price (even 0)."
+    },
+    "currency_rules": [
+      "Do not assume INR or any default currency.",
+      "Do not compare mixed currencies without an authorized conversion mechanism.",
+      "Do not invent currency conversions.",
+      "Do not infer affordability from visual appearance.",
+      "Do not require purchases merely to achieve a desired aesthetic."
+    ],
+    "preserved_defect_register": {
+      "P0_1_hardcoded_currency": [
+        "personalization.py:639",
+        "outfit_compatibility.py:167,580,664,717",
+        "existing_user_for_you_widgets.dart:1399,1471"
+      ]
+    }
+  },
+  "claims": [
+    {
+      "claim_id": "zero-budget-distinct-from-no-purchase-and-missing-budget",
+      "claim_type": "practical_guidance",
+      "statement": "Missing budget, explicit zero budget, and explicit no-purchase requirement are distinct states; affordability requires known prices in comparable currencies without assuming INR or inventing conversions.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-k11-wardrobe-based-creation"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-k12-practical-aesthetic-adaptation"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Budget and currency boundaries",
+        "conditions": {
+          "no_default_currency": true
+        }
+      },
+      "limitations": [
+        "Legacy hardcoded INR assumptions remain registered under P0-1 for K13.3/K13.4."
+      ],
+      "uncertainty": "Unknown prices prevent affordability confirmation."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "doc_id": "term-climate-humid",
+  "doc_type": "term",
+  "entity_kind": "climate",
+  "canonical_id": "humid-conditions",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "payload": {
+    "name": "humid conditions",
+    "temperature": "warm_to_hot",
+    "humidity": "high",
+    "rain": "possible",
+    "wind": "low_to_moderate",
+    "conditional_considerations": [
+      "moisture_management",
+      "air_circulation",
+      "non_clinging_fit"
+    ],
+    "limitations": [
+      "Natural fiber name alone does not guarantee comfort in high humidity; weave and weight matter."
+    ]
+  }
+}

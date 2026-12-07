@@ -238,21 +238,21 @@ def test_3_guest_canonical_generate_outfit_execution():
 def test_4_guest_occasion_scoring_and_reasons():
     """Occasion matches generate canonical occasion score terms and grounded reasons."""
     wardrobe = EphemeralWardrobeItemRepository(_sample_guest_items())
-    user_state = EphemeralUserStateRepository(preferred_occasions=["date"])
+    user_state = EphemeralUserStateRepository(preferred_occasions=["casual"])
 
     use_case = GenerateOutfit(wardrobe_items=wardrobe, user_state=user_state)
     rec, _ = use_case.derive_with_reason(
         user_id=None,
-        occasion="date",
+        occasion="casual",
         mood="classic",
         fit="regular",
         color_palette="neutral",
     )
 
     assert rec is not None
-    assert "Picked for a Date occasion" in rec.reasons
+    assert "Picked for a Casual occasion" in rec.reasons
     assert "Matches the selected occasion" in rec.reasons
-    assert rec.selected_occasion == "date"
+    assert rec.selected_occasion == "casual"
 
 
 # ---------------------------------------------------------------------------

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fansivibe/features/discover/presentation/discover_screen.dart';
 import 'package:fansivibe/features/discover/presentation/widgets/discover_widgets.dart';
 import 'package:fansivibe/features/learning/domain/learning_service.dart';
+import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/utils/local_storage.dart';
 import 'package:fansivibe/shared/utils/user_session.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -328,6 +329,11 @@ void main() {
         tester.view.physicalSize = const Size(1080, 2400);
         tester.view.devicePixelRatio = 1.0;
         addTearDown(() => tester.view.resetPhysicalSize());
+        await AuthSession.saveSession('test-token');
+        addTearDown(() async {
+          AuthSession.resetForTest();
+          await AuthSession.clearSession();
+        });
 
         await tester.pumpWidget(createHarness());
         await tester.pumpAndSettle();

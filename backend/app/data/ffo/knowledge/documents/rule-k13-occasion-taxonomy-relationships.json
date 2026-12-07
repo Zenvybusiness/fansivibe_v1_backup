@@ -1,0 +1,472 @@
+{
+  "doc_id": "rule-k13-occasion-taxonomy-relationships",
+  "doc_type": "rule",
+  "entity_kind": "occasion",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Occasion taxonomy and operational vocabulary mappings"
+    },
+    "effect": "Organize bounded canonical occasions and map all seven operational vocabularies with explicit mapping kinds.",
+    "canonical_taxonomy": {
+      "everyday_casual": [
+        "everyday-activities",
+        "casual-outing",
+        "informal-gathering"
+      ],
+      "professional": [
+        "daily-work",
+        "office",
+        "interview",
+        "meeting",
+        "presentation",
+        "professional-event"
+      ],
+      "social": [
+        "date",
+        "dinner",
+        "party",
+        "celebration",
+        "social-gathering"
+      ],
+      "festive_ceremonial": [
+        "wedding",
+        "festival",
+        "ceremony",
+        "formal-social-event"
+      ],
+      "travel_activity": [
+        "travel",
+        "commuting",
+        "outdoor-activity",
+        "workout"
+      ]
+    },
+    "non_equivalence_guards": [
+      {
+        "left": "interview",
+        "right": "office",
+        "relation": "related_not_equivalent",
+        "note": "Interview has higher evaluative stakes than routine office."
+      },
+      {
+        "left": "wedding",
+        "right": "formal-social-event",
+        "relation": "context_dependent_not_equivalent",
+        "note": "Wedding depends on host and culture, not universal Western formal."
+      },
+      {
+        "left": "dinner",
+        "right": "date",
+        "relation": "related_not_equivalent",
+        "note": "Dinner may be casual, business, family, or romantic."
+      },
+      {
+        "left": "travel",
+        "right": "single_dress_requirement",
+        "relation": "unsupported",
+        "note": "Travel spans transit and destination occasions."
+      }
+    ],
+    "operational_vocabularies": {
+      "KNOWLEDGE_OCCASIONS": {
+        "casual": {
+          "canonical_id": "casual-outing",
+          "mapping_kind": "broader_operational_approximation",
+          "notes": "Covers everyday-activities, casual-outing, informal-gathering."
+        },
+        "formal": {
+          "canonical_id": "formal-social-event",
+          "mapping_kind": "ambiguous_mapping",
+          "notes": "Operational 'formal' conflates formal dress code with ceremonial/wedding occasions."
+        },
+        "business": {
+          "canonical_id": "daily-work",
+          "mapping_kind": "broader_operational_approximation",
+          "notes": "Covers professional work, meetings, presentations."
+        },
+        "date": {
+          "canonical_id": "date",
+          "mapping_kind": "exact_equivalence",
+          "notes": "Direct canonical match."
+        },
+        "party": {
+          "canonical_id": "party",
+          "mapping_kind": "exact_equivalence",
+          "notes": "Direct canonical match."
+        },
+        "travel": {
+          "canonical_id": "travel",
+          "mapping_kind": "exact_equivalence",
+          "notes": "Direct canonical match."
+        },
+        "workout": {
+          "canonical_id": "workout",
+          "mapping_kind": "exact_equivalence",
+          "notes": "Direct canonical match."
+        },
+        "other": {
+          "canonical_id": null,
+          "mapping_kind": "unsupported_mapping",
+          "notes": "Catch-all bucket; requires clarification."
+        },
+        "office": {
+          "canonical_id": "office",
+          "mapping_kind": "exact_equivalence",
+          "notes": "Direct canonical match; distinct from interview."
+        }
+      },
+      "OCCASIONS": {
+        "casual": {
+          "canonical_id": "casual-outing",
+          "mapping_kind": "broader_operational_approximation"
+        },
+        "office": {
+          "canonical_id": "office",
+          "mapping_kind": "exact_equivalence"
+        },
+        "date": {
+          "canonical_id": "date",
+          "mapping_kind": "exact_equivalence"
+        },
+        "party": {
+          "canonical_id": "party",
+          "mapping_kind": "exact_equivalence"
+        },
+        "travel": {
+          "canonical_id": "travel",
+          "mapping_kind": "exact_equivalence"
+        }
+      },
+      "M8_event_types": {
+        "casual": {
+          "canonical_id": "casual-outing",
+          "mapping_kind": "broader_operational_approximation"
+        },
+        "formal": {
+          "canonical_id": "formal-social-event",
+          "mapping_kind": "ambiguous_mapping"
+        },
+        "business": {
+          "canonical_id": "daily-work",
+          "mapping_kind": "broader_operational_approximation"
+        },
+        "date": {
+          "canonical_id": "date",
+          "mapping_kind": "exact_equivalence"
+        },
+        "party": {
+          "canonical_id": "party",
+          "mapping_kind": "exact_equivalence"
+        },
+        "travel": {
+          "canonical_id": "travel",
+          "mapping_kind": "exact_equivalence"
+        },
+        "workout": {
+          "canonical_id": "workout",
+          "mapping_kind": "exact_equivalence"
+        },
+        "other": {
+          "canonical_id": null,
+          "mapping_kind": "unsupported_mapping"
+        }
+      },
+      "ai_stylist_intent": {
+        "work": {
+          "canonical_id": "daily-work",
+          "mapping_kind": "broader_operational_approximation",
+          "legacy_code": "office"
+        },
+        "office": {
+          "canonical_id": "office",
+          "mapping_kind": "exact_equivalence",
+          "legacy_code": "office"
+        },
+        "meeting": {
+          "canonical_id": "meeting",
+          "mapping_kind": "exact_equivalence",
+          "legacy_code": "office"
+        },
+        "interview": {
+          "canonical_id": "interview",
+          "mapping_kind": "exact_equivalence",
+          "legacy_code": "office",
+          "note": "Preserves canonical 'interview' despite legacy 'office' code."
+        },
+        "business": {
+          "canonical_id": "daily-work",
+          "mapping_kind": "broader_operational_approximation",
+          "legacy_code": "office"
+        },
+        "corporate": {
+          "canonical_id": "office",
+          "mapping_kind": "broader_operational_approximation",
+          "legacy_code": "office"
+        },
+        "conference": {
+          "canonical_id": "professional-event",
+          "mapping_kind": "exact_equivalence",
+          "legacy_code": "office"
+        },
+        "wedding": {
+          "canonical_id": "wedding",
+          "mapping_kind": "exact_equivalence",
+          "legacy_code": "formal"
+        },
+        "formal": {
+          "canonical_id": "formal-social-event",
+          "mapping_kind": "ambiguous_mapping",
+          "legacy_code": "formal"
+        },
+        "gala": {
+          "canonical_id": "formal-social-event",
+          "mapping_kind": "exact_equivalence",
+          "legacy_code": "formal"
+        },
+        "black tie": {
+          "canonical_id": null,
+          "mapping_kind": "ambiguous_mapping",
+          "legacy_code": "formal",
+          "note": "Black tie is a dress code, not an occasion."
+        },
+        "dinner": {
+          "canonical_id": "dinner",
+          "mapping_kind": "exact_equivalence",
+          "legacy_code": "date"
+        },
+        "date": {
+          "canonical_id": "date",
+          "mapping_kind": "exact_equivalence",
+          "legacy_code": "date"
+        },
+        "anniversary": {
+          "canonical_id": "celebration",
+          "mapping_kind": "broader_operational_approximation",
+          "legacy_code": "date"
+        },
+        "party": {
+          "canonical_id": "party",
+          "mapping_kind": "exact_equivalence",
+          "legacy_code": "party"
+        },
+        "club": {
+          "canonical_id": "party",
+          "mapping_kind": "broader_operational_approximation",
+          "legacy_code": "party"
+        },
+        "celebration": {
+          "canonical_id": "celebration",
+          "mapping_kind": "exact_equivalence",
+          "legacy_code": "party"
+        },
+        "travel": {
+          "canonical_id": "travel",
+          "mapping_kind": "exact_equivalence",
+          "legacy_code": "travel"
+        },
+        "flight": {
+          "canonical_id": "travel",
+          "mapping_kind": "broader_operational_approximation",
+          "legacy_code": "travel"
+        },
+        "trip": {
+          "canonical_id": "travel",
+          "mapping_kind": "broader_operational_approximation",
+          "legacy_code": "travel"
+        },
+        "airport": {
+          "canonical_id": "travel",
+          "mapping_kind": "broader_operational_approximation",
+          "legacy_code": "travel"
+        },
+        "vacation": {
+          "canonical_id": "travel",
+          "mapping_kind": "broader_operational_approximation",
+          "legacy_code": "travel"
+        },
+        "casual": {
+          "canonical_id": "casual-outing",
+          "mapping_kind": "broader_operational_approximation",
+          "legacy_code": "casual"
+        },
+        "weekend": {
+          "canonical_id": "casual-outing",
+          "mapping_kind": "broader_operational_approximation",
+          "legacy_code": "casual"
+        },
+        "errands": {
+          "canonical_id": "everyday-activities",
+          "mapping_kind": "broader_operational_approximation",
+          "legacy_code": "casual"
+        },
+        "brunch": {
+          "canonical_id": "casual-outing",
+          "mapping_kind": "broader_operational_approximation",
+          "legacy_code": "casual"
+        },
+        "everyday": {
+          "canonical_id": "everyday-activities",
+          "mapping_kind": "exact_equivalence",
+          "legacy_code": "casual"
+        },
+        "daily": {
+          "canonical_id": "everyday-activities",
+          "mapping_kind": "exact_equivalence",
+          "legacy_code": "casual"
+        },
+        "today": {
+          "canonical_id": null,
+          "mapping_kind": "unsupported_mapping",
+          "legacy_code": "today",
+          "note": "Temporal marker, not an occasion."
+        },
+        "now": {
+          "canonical_id": null,
+          "mapping_kind": "unsupported_mapping",
+          "legacy_code": "today",
+          "note": "Temporal marker, not an occasion."
+        }
+      },
+      "discovery_filters": {
+        "all": {
+          "canonical_id": null,
+          "mapping_kind": "unsupported_mapping",
+          "notes": "UI meta-filter."
+        },
+        "work": {
+          "canonical_id": "daily-work",
+          "mapping_kind": "broader_operational_approximation"
+        },
+        "evening": {
+          "canonical_id": null,
+          "mapping_kind": "ambiguous_mapping",
+          "notes": "Time-of-day filter spanning dinner, date, party, formal-social-event."
+        },
+        "weekend": {
+          "canonical_id": "casual-outing",
+          "mapping_kind": "broader_operational_approximation"
+        },
+        "event": {
+          "canonical_id": null,
+          "mapping_kind": "ambiguous_mapping",
+          "notes": "Broad filter spanning celebration, wedding, party, ceremony."
+        }
+      },
+      "DailyPlanningActions": {
+        "casual": {
+          "canonical_id": "casual-outing",
+          "mapping_kind": "broader_operational_approximation",
+          "ui_label": "Casual"
+        },
+        "business": {
+          "canonical_id": "office",
+          "mapping_kind": "broader_operational_approximation",
+          "ui_label": "Office"
+        },
+        "date": {
+          "canonical_id": "date",
+          "mapping_kind": "exact_equivalence",
+          "ui_label": "Date"
+        },
+        "formal": {
+          "canonical_id": "wedding",
+          "mapping_kind": "ambiguous_mapping",
+          "ui_label": "Wedding or formal event"
+        },
+        "party": {
+          "canonical_id": "party",
+          "mapping_kind": "exact_equivalence",
+          "ui_label": "Party"
+        },
+        "travel": {
+          "canonical_id": "travel",
+          "mapping_kind": "exact_equivalence",
+          "ui_label": "Travel"
+        }
+      },
+      "lifestyle_dress_requirements": {
+        "casual": {
+          "dress_code_id": "casual",
+          "mapping_kind": "exact_equivalence",
+          "note": "Dress requirement, not occasion."
+        },
+        "smart_casual": {
+          "dress_code_id": "smart_casual",
+          "mapping_kind": "exact_equivalence"
+        },
+        "business_casual": {
+          "dress_code_id": "business_casual",
+          "mapping_kind": "exact_equivalence"
+        },
+        "business_formal": {
+          "dress_code_id": "business_formal",
+          "mapping_kind": "exact_equivalence"
+        },
+        "uniform_required": {
+          "dress_code_id": "uniform_required",
+          "mapping_kind": "exact_equivalence"
+        },
+        "protective_clothing_required": {
+          "dress_code_id": "protective_clothing_required",
+          "mapping_kind": "exact_equivalence"
+        },
+        "modest_coverage": {
+          "dress_code_id": "modest_coverage",
+          "mapping_kind": "exact_equivalence"
+        },
+        "other": {
+          "dress_code_id": "other_custom",
+          "mapping_kind": "ambiguous_mapping"
+        }
+      }
+    }
+  },
+  "claims": [
+    {
+      "claim_id": "canonical-occasion-taxonomy-and-legacy-mappings",
+      "claim_type": "definition",
+      "statement": "Canonical occasion concepts preserve specific situational meaning (such as interview vs office, wedding vs formal, dinner vs date) even when legacy operational codes collapse them.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-occasion-interview"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-occasion-office"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-occasion-wedding"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-occasion-dinner"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-occasion-date"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Canonical taxonomy and operational mapping",
+        "conditions": {
+          "preserves_db_and_api_compatibility": true
+        }
+      },
+      "limitations": [
+        "Operational enums and DB foreign keys remain unchanged in K13.1."
+      ],
+      "uncertainty": "Legacy operational codes may be ambiguous without additional context."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

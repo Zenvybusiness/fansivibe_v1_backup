@@ -107,7 +107,7 @@ class CompleteLook:
     look_id: str
     slots: dict[str, LookItem]  # slot_name -> LookItem
     total_catalog_price: float
-    currency: str
+    currency: Optional[str]
     compatibility_score: float
     compatibility_breakdown: LookCompatibilityBreakdown
     compatibility_reasons: tuple[str, ...]
@@ -164,7 +164,7 @@ def wardrobe_item_to_look_item(
         fit=item.fit,
         silhouette=None,
         price=0.0,  # Wardrobe items already owned, zero catalog price
-        currency="INR",
+        currency=None,  # Owned items carry no acquisition currency
         image_url=None,
         is_synthetic=False,
         is_fixture=False,
@@ -528,6 +528,7 @@ def assemble_look_combinations(
     candidate_pool: Mapping[str, Sequence[LookItem]],
     slot_definitions: Sequence[LookSlotDefinition] = DEFAULT_OUTFIT_SLOTS,
     max_budget: Optional[float] = None,
+    budget_currency: Optional[str] = None,
     anchor_slot: Optional[str] = None,
     anchor_item: Optional[LookItem] = None,
     target_occasion: Optional[str] = None,
@@ -567,17 +568,18 @@ def assemble_look_combinations(
         elif s_def.name in candidate_pool and candidate_pool[s_def.name]:
             avail_slots[s_def.name] = list(candidate_pool[s_def.name])
 
-    # A strict cap is in INR. Unknown prices, currencies and fabricated
-    # values must not contribute zero or be summed without conversion.
+    # Enforce currency matching when a budget cap is active. Unknown prices,
+    # unknown currencies, and mismatched currencies must not be summed.
+    target_currency = (budget_currency or "").strip().upper() or None
     if max_budget is not None:
-        if not isfinite(max_budget) or max_budget < 0:
+        if not isfinite(max_budget) or max_budget < 0 or target_currency is None:
             return []
         for name, items in avail_slots.items():
             avail_slots[name] = [
                 item for item in items
                 if item.source == "wardrobe" or (
                     item.source == "catalog"
-                    and (item.currency or "").strip().upper() == "INR"
+                    and (item.currency or "").strip().upper() == target_currency
                     and item.price is not None
                     and isfinite(item.price)
                     and item.price >= 0
@@ -656,12 +658,21 @@ def assemble_look_combinations(
                         it.is_synthetic or it.is_fixture for it in core_items
                     )
 
+                    catalog_currencies = {
+                        (it.currency or "").strip().upper()
+                        for it in core_items
+                        if it.source == "catalog" and (it.currency or "").strip()
+                    }
+                    if len(catalog_currencies) > 1:
+                        continue
+                    look_currency = next(iter(catalog_currencies)) if catalog_currencies else None
+
                     candidate_looks.append(
                         CompleteLook(
                             look_id=look_id,
                             slots=slots_map,
                             total_catalog_price=round(core_catalog_price, 2),
-                            currency="INR",
+                            currency=look_currency,
                             compatibility_score=bd.total_score,
                             compatibility_breakdown=bd,
                             compatibility_reasons=bd.reasons,
@@ -709,12 +720,21 @@ def assemble_look_combinations(
                             it.is_synthetic or it.is_fixture for it in all_items
                         )
 
+                        all_currencies = {
+                            (it.currency or "").strip().upper()
+                            for it in all_items
+                            if it.source == "catalog" and (it.currency or "").strip()
+                        }
+                        if len(all_currencies) > 1:
+                            continue
+                        look_currency = next(iter(all_currencies)) if all_currencies else None
+
                         core_completions.append(
                             CompleteLook(
                                 look_id=look_id,
                                 slots=slots_map,
                                 total_catalog_price=round(total_price, 2),
-                                currency="INR",
+                                currency=look_currency,
                                 compatibility_score=bd.total_score,
                                 compatibility_breakdown=bd,
                                 compatibility_reasons=bd.reasons,

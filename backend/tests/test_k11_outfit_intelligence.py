@@ -465,3 +465,19 @@ def test_supported_user_model_fields_reported_not_falsely_consumed():
     assert result.information_consumption
     empty_rows = {row["field"]: row for row in evaluate_complete_outfit(req()).information_consumption}
     assert empty_rows["feedback"]["consumption"] == "not_applicable"
+
+
+def test_paired_user_model_preferences_affect_actual_findings():
+    base_items = (
+        top(item_id="top1", color="navy", fit="regular", material="cotton", owned=True),
+        bottom(item_id="bot1", color="beige", fit="slim", material="cotton", owned=True),
+    )
+    navy_pref = evaluate_complete_outfit(req(base_items, color_context=k9.ColorUserContext(preferred_colors=("navy",))))
+    olive_pref = evaluate_complete_outfit(req(base_items, color_context=k9.ColorUserContext(preferred_colors=("olive",))))
+    assert [f.statement for f in navy_pref.visual_coordination_findings] != [f.statement for f in olive_pref.visual_coordination_findings]
+    assert any("navy" in f.statement.casefold() for f in navy_pref.personalization_findings)
+
+    reg_fit = evaluate_complete_outfit(req(base_items, user_context=k10.GarmentUserContext(preferred_fits_by_category={"tops": ("regular",)})))
+    over_fit = evaluate_complete_outfit(req(base_items, user_context=k10.GarmentUserContext(preferred_fits_by_category={"tops": ("oversized",)})))
+    assert [f.statement for f in reg_fit.personalization_findings] != [f.statement for f in over_fit.personalization_findings]
+    assert any("regular" in f.statement.casefold() for f in reg_fit.personalization_findings)

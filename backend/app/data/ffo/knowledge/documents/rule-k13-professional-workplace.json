@@ -1,0 +1,126 @@
+{
+  "doc_id": "rule-k13-professional-workplace",
+  "doc_type": "rule",
+  "entity_kind": "occasion",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Professional and workplace intelligence"
+    },
+    "effect": "Model conditional attire and practical considerations across 10 professional and workplace contexts.",
+    "workplace_contexts": {
+      "daily_work": {
+        "considerations": [
+          "recurring comfort",
+          "employer policy",
+          "commute practicality"
+        ]
+      },
+      "office": {
+        "considerations": [
+          "indoor climate layering",
+          "seated comfort",
+          "office dress norm"
+        ]
+      },
+      "remote": {
+        "considerations": [
+          "on-camera upper-body presentation",
+          "seated comfort"
+        ]
+      },
+      "customer_facing": {
+        "considerations": [
+          "brand/employer presentation standard",
+          "standing/walking comfort"
+        ]
+      },
+      "interview": {
+        "considerations": [
+          "explicit interview guidance",
+          "elevated neatness",
+          "distinct from routine office"
+        ]
+      },
+      "meeting": {
+        "considerations": [
+          "participant expectations",
+          "indoor layering"
+        ]
+      },
+      "presentation": {
+        "considerations": [
+          "standing footwear comfort",
+          "movement freedom",
+          "visual clarity"
+        ]
+      },
+      "outdoor_work": {
+        "considerations": [
+          "weather protection",
+          "durable materials",
+          "traction footwear"
+        ]
+      },
+      "industrial": {
+        "considerations": [
+          "mandatory PPE/safety compliance",
+          "no loose-garment hazards"
+        ]
+      },
+      "uniform_required": {
+        "considerations": [
+          "exact employer uniform specification"
+        ]
+      }
+    },
+    "non_inference_guards": [
+      "Do not infer a person's permanent profession from a temporary office selection.",
+      "Do not infer dress requirements from profession alone without policy or context.",
+      "Do not provide unsupported safety guarantees for industrial or protective clothing."
+    ]
+  },
+  "claims": [
+    {
+      "claim_id": "professional-contexts-conditional-and-non-inferential",
+      "claim_type": "practical_guidance",
+      "statement": "Professional attire depends on explicit employer/venue requirements, activity, movement, indoor/outdoor exposure, and personal preferences; temporary office selection never establishes occupation, and fashion guidance never certifies industrial safety.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-occasion-daily-work"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-occasion-office"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-occasion-interview"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-comfort-movement-and-practicality"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Workplace guidance",
+        "conditions": {
+          "requires_review_for_safety_contexts": true
+        }
+      },
+      "limitations": [
+        "Employer-specific dress codes vary widely even within the same industry."
+      ],
+      "uncertainty": "Explicit workplace policy is unknown unless provided."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

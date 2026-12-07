@@ -7,7 +7,13 @@ import 'package:fansivibe/features/profile/data/saved_looks_repository.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
 import 'package:fansivibe/features/wardrobe/presentation/ensemble_wear_confirmation_sheet.dart';
 import 'package:fansivibe/features/wardrobe/presentation/widgets/wardrobe_widgets.dart';
+import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_models.dart';
+import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_panel.dart';
+import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_service.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
+import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_models.dart';
+import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_panel.dart';
+import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_service.dart';
 import 'package:fansivibe/shared/components/fansi_badge.dart';
 import 'package:fansivibe/shared/components/fansi_button.dart';
 import 'package:fansivibe/shared/components/fansi_error_view.dart';
@@ -29,6 +35,8 @@ class SavedLookDetailsScreen extends StatefulWidget {
     this.look,
     this.savedLooksRepository,
     this.wardrobeRepository,
+    this.outfitGuidanceServiceFactory,
+    this.aestheticGuidanceServiceFactory,
     super.key,
   });
 
@@ -41,6 +49,12 @@ class SavedLookDetailsScreen extends StatefulWidget {
   /// Optional wardrobe repository override for wear logging.
   final WardrobeRepository? wardrobeRepository;
 
+  /// Optional K11 outfit-guidance service factory. Production supplies none.
+  final OutfitGuidanceService Function()? outfitGuidanceServiceFactory;
+
+  /// Optional K12 aesthetic-guidance service factory. Production supplies none.
+  final AestheticGuidanceService Function()? aestheticGuidanceServiceFactory;
+
   @override
   State<SavedLookDetailsScreen> createState() => _SavedLookDetailsScreenState();
 }
@@ -48,6 +62,12 @@ class SavedLookDetailsScreen extends StatefulWidget {
 class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
   late final SavedLooksRepository _savedLooksRepository;
   late final WardrobeRepository _wardrobeRepository;
+  OutfitGuidanceService? _outfitGuidanceService;
+  AestheticGuidanceService? _aestheticGuidanceService;
+
+  static final RegExp _uuidRegex = RegExp(
+    r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+  );
 
   bool _isDeleting = false;
   bool _isWornToday = false;
@@ -58,6 +78,15 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
     _savedLooksRepository =
         widget.savedLooksRepository ?? SavedLooksRepositoryImpl();
     _wardrobeRepository = widget.wardrobeRepository ?? WardrobeRepositoryImpl();
+    _outfitGuidanceService = widget.outfitGuidanceServiceFactory?.call();
+    _aestheticGuidanceService = widget.aestheticGuidanceServiceFactory?.call();
+  }
+
+  @override
+  void dispose() {
+    _outfitGuidanceService?.dispose();
+    _aestheticGuidanceService?.dispose();
+    super.dispose();
   }
 
   int? _computeScore(SavedLookItem look) {
@@ -534,6 +563,54 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
               const SizedBox(height: FansivibeSpacing.lg),
             ],
 
+            if (_aestheticGuidanceService != null) ...[
+              Builder(
+                builder: (context) {
+                  final isOwnedSavedOutfit =
+                      AuthSession.isAuthenticated &&
+                      (look.sourceContext == 'outfit' ||
+                          look.sourceContext == 'daily');
+                  final useSavedLookRef =
+                      isOwnedSavedOutfit && _uuidRegex.hasMatch(look.id);
+                  return AestheticGuidancePanel(
+                    service: _aestheticGuidanceService!,
+                    title: 'Saved Look Aesthetic Guidance',
+                    subtitle: 'COHERENCE / TEMPORARY REFINEMENT',
+                    extraLimitations: const [
+                      'Saving a look does not automatically mean you own, prefer, or wore all pieces.',
+                    ],
+                    request: AestheticGuidanceRequest(
+                      purpose: AestheticPurpose.outfitEvaluation,
+                      sourceContext: 'saved_look',
+                      items: [
+                        if (!useSavedLookRef)
+                          for (final item
+                              in look.items ?? const <HydratedGarmentItem>[])
+                            AestheticItemInput(
+                              itemId: item.id,
+                              name: item.name,
+                              category: item.category,
+                              color: item.color,
+                              material: item.material,
+                              fit: item.fit,
+                              owned: isOwnedSavedOutfit ? true : null,
+                              source: 'request',
+                            ),
+                      ],
+                      recordReferences: [
+                        if (useSavedLookRef)
+                          AestheticRecordReference(
+                            kind: 'saved_look',
+                            recordId: look.id,
+                          ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: FansivibeSpacing.lg),
+            ],
+
             // Reasons section
             if (reasons.isNotEmpty) ...[
               Container(
@@ -631,6 +708,98 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
               const SizedBox(height: FansivibeSpacing.md),
             ],
 
+            if (_outfitGuidanceService != null) ...[
+              Builder(
+                builder: (context) {
+                  final isOwnedSavedOutfit =
+                      AuthSession.isAuthenticated &&
+                      (look.sourceContext == 'outfit' ||
+                          look.sourceContext == 'daily');
+                  final useSavedLookRef =
+                      isOwnedSavedOutfit && _uuidRegex.hasMatch(look.id);
+                  return OutfitGuidancePanel(
+                    service: _outfitGuidanceService!,
+                    request: OutfitGuidanceRequest(
+                      sourceContext: 'saved_look',
+                      featureContext: 'saved_look_details',
+                      currentItems: [
+                        if (!useSavedLookRef)
+                          for (final item
+                              in look.items ?? const <HydratedGarmentItem>[])
+                            OutfitItemInput(
+                              itemId: item.id,
+                              name: item.name,
+                              category: item.category,
+                              color: item.color,
+                              material: item.material,
+                              fit: item.fit,
+                              fitConfidence: item.fitConfidence,
+                              owned: isOwnedSavedOutfit ? true : null,
+                              source: 'request',
+                            ),
+                      ],
+                      references: [
+                        if (useSavedLookRef)
+                          OutfitRecordReference(
+                            kind: 'saved_look',
+                            id: look.id,
+                          ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: FansivibeSpacing.lg),
+            ],
+
+            if (_aestheticGuidanceService != null) ...[
+              Builder(
+                builder: (context) {
+                  final isOwnedSavedOutfit =
+                      AuthSession.isAuthenticated &&
+                      (look.sourceContext == 'outfit' ||
+                          look.sourceContext == 'daily');
+                  final useSavedLookRef =
+                      isOwnedSavedOutfit && _uuidRegex.hasMatch(look.id);
+                  return AestheticGuidancePanel(
+                    service: _aestheticGuidanceService!,
+                    title: 'Saved Look Aesthetic Guidance',
+                    subtitle: 'COHERENCE / TEMPORARY REFINEMENT',
+                    extraLimitations: const [
+                      'Saving a look does not automatically mean you own, prefer, or wore all pieces.',
+                    ],
+                    request: AestheticGuidanceRequest(
+                      purpose: AestheticPurpose.outfitEvaluation,
+                      sourceContext: 'saved_look',
+                      items: [
+                        if (!useSavedLookRef)
+                          for (final item
+                              in look.items ?? const <HydratedGarmentItem>[])
+                            AestheticItemInput(
+                              itemId: item.id,
+                              name: item.name,
+                              category: item.category,
+                              color: item.color,
+                              material: item.material,
+                              fit: item.fit,
+                              owned: isOwnedSavedOutfit ? true : null,
+                              source: 'request',
+                            ),
+                      ],
+                      recordReferences: [
+                        if (useSavedLookRef)
+                          AestheticRecordReference(
+                            kind: 'saved_look',
+                            recordId: look.id,
+                          ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: FansivibeSpacing.lg),
+            ],
+
             FansiButton.tertiary(
               label: _isDeleting ? 'Removing…' : 'Remove from Saved Looks',
               onPressed: _isDeleting ? null : _handleDelete,
@@ -649,11 +818,15 @@ class SavedLookDetailsLoader extends StatefulWidget {
   const SavedLookDetailsLoader({
     required this.savedLookId,
     this.repository,
+    this.outfitGuidanceServiceFactory,
+    this.aestheticGuidanceServiceFactory,
     super.key,
   });
 
   final String savedLookId;
   final SavedLooksRepository? repository;
+  final OutfitGuidanceService Function()? outfitGuidanceServiceFactory;
+  final AestheticGuidanceService Function()? aestheticGuidanceServiceFactory;
 
   @override
   State<SavedLookDetailsLoader> createState() => _SavedLookDetailsLoaderState();
@@ -708,6 +881,8 @@ class _SavedLookDetailsLoaderState extends State<SavedLookDetailsLoader> {
     return SavedLookDetailsScreen(
       look: _look,
       savedLooksRepository: _repository,
+      outfitGuidanceServiceFactory: widget.outfitGuidanceServiceFactory,
+      aestheticGuidanceServiceFactory: widget.aestheticGuidanceServiceFactory,
     );
   }
 }

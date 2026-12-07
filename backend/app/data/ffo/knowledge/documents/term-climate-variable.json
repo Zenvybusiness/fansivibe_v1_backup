@@ -1,0 +1,29 @@
+{
+  "doc_id": "term-climate-variable",
+  "doc_type": "term",
+  "entity_kind": "climate",
+  "canonical_id": "variable-temperatures",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "payload": {
+    "name": "variable temperatures",
+    "temperature": "fluctuating",
+    "humidity": "variable",
+    "rain": "possible",
+    "wind": "variable",
+    "conditional_considerations": [
+      "adjustable_layering",
+      "removable_outer_or_mid_layers",
+      "indoor_outdoor_transition"
+    ],
+    "limitations": [
+      "Requires actual forecast or indoor/outdoor schedule to select specific layer weights."
+    ]
+  }
+}

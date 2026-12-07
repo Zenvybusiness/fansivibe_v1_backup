@@ -1,0 +1,53 @@
+{
+  "doc_id": "term-occasion-interview",
+  "doc_type": "term",
+  "entity_kind": "occasion",
+  "canonical_id": "interview",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "payload": {
+    "name": "interview",
+    "occasion_family": "professional",
+    "purpose": "Evaluative candidate conversation with higher situational stakes than routine work.",
+    "typical_activities": [
+      "seated_conversation",
+      "presentation_or_assessment",
+      "commuting"
+    ],
+    "venue_or_environment": [
+      "office",
+      "video_call",
+      "panel_room"
+    ],
+    "expected_participants": [
+      "interviewers",
+      "hiring_managers"
+    ],
+    "possible_dress_requirements": [
+      "business_professional",
+      "business_casual",
+      "smart_casual",
+      "explicit_employer_guidance"
+    ],
+    "practical_requirements": [
+      "explicit_dress_guidance_precedence",
+      "neatness",
+      "comfort_under_stress"
+    ],
+    "cultural_or_regional_context": null,
+    "conditional_characteristics": [
+      "Interview is distinct from routine office; it often carries higher or explicit dress expectations."
+    ],
+    "unknown_by_default": [
+      "explicit_host_or_employer_dress_code",
+      "actual_weather_and_indoor_climate",
+      "customer_personal_boundaries"
+    ]
+  }
+}

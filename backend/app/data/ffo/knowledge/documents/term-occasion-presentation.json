@@ -1,0 +1,54 @@
+{
+  "doc_id": "term-occasion-presentation",
+  "doc_type": "term",
+  "entity_kind": "occasion",
+  "canonical_id": "presentation",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "payload": {
+    "name": "presentation",
+    "occasion_family": "professional",
+    "purpose": "Public or stakeholder speaking and visual delivery in a professional setting.",
+    "typical_activities": [
+      "standing",
+      "speaking",
+      "walking"
+    ],
+    "venue_or_environment": [
+      "auditorium",
+      "boardroom",
+      "stage",
+      "remote"
+    ],
+    "expected_participants": [
+      "audience",
+      "executives",
+      "clients"
+    ],
+    "possible_dress_requirements": [
+      "business_professional",
+      "business_casual",
+      "smart_casual"
+    ],
+    "practical_requirements": [
+      "standing_footwear_comfort",
+      "movement_freedom",
+      "visual_clarity"
+    ],
+    "cultural_or_regional_context": null,
+    "conditional_characteristics": [
+      "No universal clothing requirement applies; actual suitability depends on explicit requirements, venue, weather, and personal boundaries."
+    ],
+    "unknown_by_default": [
+      "explicit_host_or_employer_dress_code",
+      "actual_weather_and_indoor_climate",
+      "customer_personal_boundaries"
+    ]
+  }
+}

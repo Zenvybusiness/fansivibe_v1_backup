@@ -1,0 +1,120 @@
+{
+  "doc_id": "rule-k12-aesthetic-blending-contrast",
+  "doc_type": "rule",
+  "entity_kind": "aesthetic",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Aesthetic blending and contrast"
+    },
+    "effect": "Support conditional aesthetic blending via primary anchor + secondary elements, shared characteristics, and intentional contrast without rigid compatibility matrices.",
+    "blending_mechanisms": [
+      "primary_anchor_with_secondary_elements",
+      "shared_characteristic_alignment",
+      "intentional_contrast",
+      "mixed_aesthetic_composition"
+    ],
+    "conditional_examples": [
+      {
+        "pair": [
+          "minimalist",
+          "streetwear"
+        ],
+        "mechanism": "shared_characteristic_alignment",
+        "conditions": [
+          "coherent palette",
+          "clean proportions",
+          "restrained graphics"
+        ]
+      },
+      {
+        "pair": [
+          "classic",
+          "sporty"
+        ],
+        "mechanism": "intentional_contrast",
+        "conditions": [
+          "structured classic anchor",
+          "clean athletic footwear",
+          "managed formality gap"
+        ]
+      },
+      {
+        "pair": [
+          "classic",
+          "contemporary"
+        ],
+        "mechanism": "primary_anchor_with_secondary_elements",
+        "conditions": [
+          "tailored piece with relaxed modern silhouette"
+        ]
+      },
+      {
+        "pair": [
+          "traditional-inspired",
+          "contemporary-fusion"
+        ],
+        "mechanism": "mixed_aesthetic_composition",
+        "conditions": [
+          "shared palette or silhouette bridge"
+        ]
+      },
+      {
+        "pair": [
+          "quiet-luxury",
+          "expressive_accent"
+        ],
+        "mechanism": "intentional_contrast",
+        "conditions": [
+          "understated base with one bounded focal accent"
+        ]
+      }
+    ],
+    "outcomes": [
+      "intentional_contrast",
+      "supported_blending",
+      "potential_tension",
+      "unwanted_inconsistency",
+      "insufficient_evidence"
+    ]
+  },
+  "claims": [
+    {
+      "claim_id": "conditional-aesthetic-blending",
+      "claim_type": "conditional_compatibility",
+      "statement": "Aesthetic mixing is not an error merely because labels differ; supported blending and intentional contrast depend on a clear visual anchor, shared color or proportion cues, and alignment with the wearer's goal.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-k11-style-identity-aesthetic"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rel-k12-minimalist-complements-streetwear"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rel-k12-classic-complements-sporty"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Aesthetic blending and contrast",
+        "conditions": {
+          "rigid_compatibility_matrix": false
+        }
+      },
+      "limitations": [
+        "Representative blend examples are conditional, not universally compatible."
+      ],
+      "uncertainty": "Without explicit goal context, contrast may be intentional or unintended tension."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K12.1 essential style identity and aesthetic knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

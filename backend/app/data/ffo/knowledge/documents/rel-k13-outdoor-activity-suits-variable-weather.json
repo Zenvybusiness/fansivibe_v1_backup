@@ -1,0 +1,24 @@
+{
+  "doc_id": "rel-k13-outdoor-activity-suits-variable-weather",
+  "doc_type": "relationship",
+  "rel_type": "SUITS",
+  "subject": "outdoor-activity",
+  "object": "variable-temperatures",
+  "payload": {
+    "conditional": true,
+    "conditions": [
+      "Outdoor activities require checking actual weather and layering adaptability."
+    ],
+    "not_implied": [
+      "fixed_weather_assumption"
+    ]
+  },
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

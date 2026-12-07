@@ -1,0 +1,29 @@
+{
+  "doc_id": "term-climate-cold",
+  "doc_type": "term",
+  "entity_kind": "climate",
+  "canonical_id": "cold-conditions",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "payload": {
+    "name": "cold conditions",
+    "temperature": "low",
+    "humidity": "variable",
+    "rain": "variable",
+    "wind": "variable",
+    "conditional_considerations": [
+      "multi_layer_insulation",
+      "wind_and_coverage_protection",
+      "warm_footwear"
+    ],
+    "limitations": [
+      "Garment category alone does not prove thermal insulation; fabric weight and layering determine warmth."
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "doc_id": "term-occasion-office",
+  "doc_type": "term",
+  "entity_kind": "occasion",
+  "canonical_id": "office",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "payload": {
+    "name": "office",
+    "occasion_family": "professional",
+    "purpose": "Indoor workplace attendance in an office environment.",
+    "typical_activities": [
+      "desk_work",
+      "meetings",
+      "indoor_movement"
+    ],
+    "venue_or_environment": [
+      "indoor_office",
+      "climate_controlled_building"
+    ],
+    "expected_participants": [
+      "colleagues",
+      "management",
+      "visitors"
+    ],
+    "possible_dress_requirements": [
+      "casual",
+      "smart_casual",
+      "business_casual",
+      "business_professional",
+      "business_formal"
+    ],
+    "practical_requirements": [
+      "indoor_temperature_layering",
+      "seated_comfort",
+      "commute_transition"
+    ],
+    "cultural_or_regional_context": null,
+    "conditional_characteristics": [
+      "No universal clothing requirement applies; actual suitability depends on explicit requirements, venue, weather, and personal boundaries."
+    ],
+    "unknown_by_default": [
+      "explicit_host_or_employer_dress_code",
+      "actual_weather_and_indoor_climate",
+      "customer_personal_boundaries"
+    ]
+  }
+}

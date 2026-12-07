@@ -548,6 +548,21 @@ def score_product_candidate(
     else:
         neutrals.append("style_aesthetic")
 
+    # Soft disliked aesthetics: propagate qualitative finding without inventing
+    # an arbitrary scoring penalty or hard-excluding the candidate.
+    if prefs.disliked_aesthetics:
+        disliked_set = {
+            _normalize_color_value(a) for a in prefs.disliked_aesthetics if str(a).strip()
+        } - wanted_aesthetics
+        if disliked_set:
+            exact_aesthetic_ids = _exact_bridge_ids(ffo_bridge, ("aesthetic",))
+            raw_norm_tags = {_normalize_color_value(t) for t in product.style_tags}
+            matched_dislikes = sorted((exact_aesthetic_ids | raw_norm_tags) & disliked_set)
+            if matched_dislikes:
+                reasons.append(
+                    f"Matches soft disliked aesthetic '{matched_dislikes[0]}' (soft preference noted; no arbitrary score penalty applied)"
+                )
+
     # Occasion alignment (+10.0 pts)
     if prefs.preferred_occasions:
         prod_cat = (product.category or "").strip().lower()
@@ -619,9 +634,19 @@ def score_product_candidate(
 
     # Budget threshold adherence (+5.0 pts)
     if prefs.max_price is not None:
-        if product.price is not None and product.price <= prefs.max_price:
-            budget_score += 5.0
-            reasons.append(f"Within your budget limit of ₹{prefs.max_price:g}")
+        pref_cur = (prefs.currency or "").strip().upper() or None
+        prod_cur = (product.currency or "").strip().upper() or None
+        if product.price is not None and pref_cur and prod_cur and pref_cur == prod_cur:
+            if product.price <= prefs.max_price:
+                budget_score += 5.0
+                if pref_cur == "INR":
+                    reasons.append(f"Within your budget limit of ₹{prefs.max_price:g}")
+                else:
+                    reasons.append(f"Within your budget limit of {pref_cur} {prefs.max_price:g}")
+        elif product.price is not None and pref_cur and prod_cur and pref_cur != prod_cur:
+            neutrals.append("currency_mismatch")
+        else:
+            neutrals.append("budget_currency_or_price_unknown")
     else:
         # User specified no budget limit: neutral +5.0 pts if price is present
         if product.price is not None:

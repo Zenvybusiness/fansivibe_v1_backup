@@ -189,9 +189,7 @@ class CreateEvent:
             except Exception:
                 pass
             raise database_failure()
-        _append_preferred_occasion(
-            user_state=self._user_state, user_id=user_id, code=event_type
-        )
+        # P0-2 fix: Creating an event stores the event only and must not mutate confirmed preferred_occasions.
         return record
 
 
@@ -306,10 +304,7 @@ class UpdateEvent:
             raise database_failure()
         if updated is None:  # pragma: no cover — defensive; row existed above.
             raise not_found()
-        if event_type != existing.event_type:
-            _append_preferred_occasion(
-                user_state=self._user_state, user_id=user_id, code=event_type
-            )
+        # P0-2 fix: Editing an event must not mutate confirmed preferred_occasions.
         return updated
 
 

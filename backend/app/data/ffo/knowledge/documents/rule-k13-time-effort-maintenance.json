@@ -1,0 +1,76 @@
+{
+  "doc_id": "rule-k13-time-effort-maintenance",
+  "doc_type": "rule",
+  "entity_kind": "user_style",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Time, effort and maintenance intelligence"
+    },
+    "effect": "Separate temporary occasion preparation time from persistent styling/maintenance preferences and garment/grooming effort.",
+    "user_model_fields": [
+      "dailyStylingMinutes",
+      "weeklyMaintenanceMinutes",
+      "maintenancePreference"
+    ],
+    "distinct_concepts": [
+      "current_occasion_preparation_time",
+      "daily_styling_effort",
+      "weekly_maintenance_tolerance",
+      "garment_care",
+      "hair_styling_effort",
+      "beard_and_grooming_maintenance",
+      "low_maintenance_preference"
+    ],
+    "practical_relationships": [
+      "Existing prepared garments may reduce immediate preparation requirements.",
+      "Additional layering or grooming/hair styling steps may increase preparation effort.",
+      "Garment care depends on actual care instructions and construction, not fiber name alone.",
+      "Hair and grooming maintenance effort varies by style and person."
+    ],
+    "non_inference_guards": [
+      "Do not invent exact preparation times.",
+      "Do not infer garment care requirements from fiber name alone.",
+      "Do not guarantee an outfit can be prepared within a duration without sufficient information."
+    ]
+  },
+  "claims": [
+    {
+      "claim_id": "prep-time-distinct-from-maintenance-tolerance",
+      "claim_type": "practical_guidance",
+      "statement": "Temporary preparation time for a current occasion is distinct from persistent dailyStylingMinutes, weeklyMaintenanceMinutes, and maintenancePreference; garment care cannot be inferred from fiber name alone.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-maintenance-practicality"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-maintenance-routine"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-fiber-fabric-and-material"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Time and maintenance",
+        "conditions": {
+          "k7_not_resumed": true
+        }
+      },
+      "limitations": [
+        "Exact garment care instructions and preparation durations are often unavailable."
+      ],
+      "uncertainty": "Actual preparation speed varies by person and garment readiness."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

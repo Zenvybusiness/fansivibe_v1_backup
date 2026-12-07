@@ -1,0 +1,56 @@
+{
+  "doc_id": "term-occasion-party",
+  "doc_type": "term",
+  "entity_kind": "occasion",
+  "canonical_id": "party",
+  "language": "en",
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "payload": {
+    "name": "party",
+    "occasion_family": "social",
+    "purpose": "Social celebration or nightlife gathering with variable formality.",
+    "typical_activities": [
+      "standing",
+      "socializing",
+      "dancing",
+      "mingling"
+    ],
+    "venue_or_environment": [
+      "club",
+      "lounge",
+      "residence",
+      "event_hall"
+    ],
+    "expected_participants": [
+      "friends",
+      "guests",
+      "host"
+    ],
+    "possible_dress_requirements": [
+      "casual",
+      "smart_casual",
+      "cocktail_attire",
+      "semi_formal"
+    ],
+    "practical_requirements": [
+      "standing_and_movement_comfort",
+      "venue_entry_rules",
+      "breathability"
+    ],
+    "cultural_or_regional_context": null,
+    "conditional_characteristics": [
+      "No universal clothing requirement applies; actual suitability depends on explicit requirements, venue, weather, and personal boundaries."
+    ],
+    "unknown_by_default": [
+      "explicit_host_or_employer_dress_code",
+      "actual_weather_and_indoor_climate",
+      "customer_personal_boundaries"
+    ]
+  }
+}

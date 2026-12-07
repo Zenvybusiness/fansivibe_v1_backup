@@ -220,7 +220,7 @@ def test_budget_enforcement_and_wardrobe_zero_cost() -> None:
         "bottom": [catalog_bottom],
     }
     looks_over = assemble_look_combinations(
-        pool_expensive, DEFAULT_OUTFIT_SLOTS, max_budget=5000.0
+        pool_expensive, DEFAULT_OUTFIT_SLOTS, max_budget=5000.0, budget_currency="INR"
     )
     assert len(looks_over) == 0
 
@@ -230,7 +230,7 @@ def test_budget_enforcement_and_wardrobe_zero_cost() -> None:
         "bottom": [wardrobe_bottom],
     }
     looks_within = assemble_look_combinations(
-        pool_wardrobe, DEFAULT_OUTFIT_SLOTS, max_budget=5000.0
+        pool_wardrobe, DEFAULT_OUTFIT_SLOTS, max_budget=5000.0, budget_currency="INR"
     )
     assert len(looks_within) == 1
     assert looks_within[0].total_catalog_price == 3000.0
@@ -613,7 +613,7 @@ def test_feasible_full_outfit_preferred_when_appropriate() -> None:
     }
 
     # Total full outfit is ₹10,000. Budget is ₹15,000.
-    looks = assemble_look_combinations(pool, DEFAULT_OUTFIT_SLOTS, max_budget=15000.0, limit=1)
+    looks = assemble_look_combinations(pool, DEFAULT_OUTFIT_SLOTS, max_budget=15000.0, budget_currency="INR", limit=1)
     assert len(looks) == 1
     # Full outfit must have all 5 slots
     assert len(looks[0].slots) == 5
@@ -638,7 +638,7 @@ def test_valid_partial_outfit_returned_when_full_outfit_infeasible() -> None:
     # Full 4-piece outfit costs 1500+1500+3000+5000 = ₹11,000 (infeasible under ₹4,000 budget).
     # 3-piece with footwear costs 1500+1500+3000 = ₹6,000 (infeasible under ₹4,000 budget).
     # 2-piece (top + bottom) costs 1500+1500 = ₹3,000 (feasible under ₹4,000 budget!).
-    looks = assemble_look_combinations(pool, DEFAULT_OUTFIT_SLOTS, max_budget=4000.0, limit=1)
+    looks = assemble_look_combinations(pool, DEFAULT_OUTFIT_SLOTS, max_budget=4000.0, budget_currency="INR", limit=1)
     assert len(looks) == 1
     look = looks[0]
     assert len(look.slots) == 2
@@ -665,7 +665,7 @@ def test_low_budgets_produce_affordable_combinations_when_valid_candidates_exist
     }
 
     # Budget ₹3000: only cheap_top (1000) + cheap_bot (1200) = ₹2200 is affordable.
-    looks = assemble_look_combinations(pool, DEFAULT_OUTFIT_SLOTS, max_budget=3000.0, limit=2)
+    looks = assemble_look_combinations(pool, DEFAULT_OUTFIT_SLOTS, max_budget=3000.0, budget_currency="INR", limit=2)
     assert len(looks) == 1
     look = looks[0]
     assert look.total_catalog_price == 2200.0
@@ -682,7 +682,7 @@ def test_every_returned_outfit_respects_max_budget() -> None:
     pool = {"top": tops, "bottom": bottoms, "footwear": footwear}
     max_budget = 4000.0
 
-    looks = assemble_look_combinations(pool, DEFAULT_OUTFIT_SLOTS, max_budget=max_budget, limit=10)
+    looks = assemble_look_combinations(pool, DEFAULT_OUTFIT_SLOTS, max_budget=max_budget, budget_currency="INR", limit=10)
     assert len(looks) > 0
     for look in looks:
         assert look.total_catalog_price <= max_budget, f"Look {look.look_id} price {look.total_catalog_price} exceeded {max_budget}"
@@ -696,7 +696,7 @@ def test_wardrobe_owned_items_contribute_zero_to_catalog_spend_extended() -> Non
 
     pool = {"top": [w_top], "bottom": [c_bottom], "footwear": [c_footwear]}
     # Budget ₹5000: w_top (0) + c_bottom (4500) = 4500 <= 5000 (feasible). Footwear (1500) makes it 6000 > 5000.
-    looks = assemble_look_combinations(pool, DEFAULT_OUTFIT_SLOTS, max_budget=5000.0, limit=1)
+    looks = assemble_look_combinations(pool, DEFAULT_OUTFIT_SLOTS, max_budget=5000.0, budget_currency="INR", limit=1)
     assert len(looks) == 1
     look = looks[0]
     assert look.total_catalog_price == 4500.0
@@ -797,7 +797,7 @@ def test_no_feasible_outfit_produces_honest_empty_result() -> None:
 
     pool = {"top": [top], "bottom": [bottom]}
     # Minimum outfit is ₹5500. Budget is ₹2000.
-    looks = assemble_look_combinations(pool, DEFAULT_OUTFIT_SLOTS, max_budget=2000.0, limit=5)
+    looks = assemble_look_combinations(pool, DEFAULT_OUTFIT_SLOTS, max_budget=2000.0, budget_currency="INR", limit=5)
     assert looks == []
 
 
@@ -941,15 +941,16 @@ def test_wp4_strict_budget_rejects_unknown_price_and_currency() -> None:
         replace(top, currency="USD"),
     ):
         assert not assemble_look_combinations(
-            {"top": [unqualified], "bottom": [bottom]}, max_budget=3000
+            {"top": [unqualified], "bottom": [bottom]}, max_budget=3000, budget_currency="INR"
         )
         assert not assemble_look_combinations(
             {"top": [top], "bottom": [bottom]},
             max_budget=3000,
+            budget_currency="INR",
             anchor_item=unqualified,
             anchor_slot="top",
         )
     matches = assemble_look_combinations(
-        {"top": [top], "bottom": [bottom]}, max_budget=2000
+        {"top": [top], "bottom": [bottom]}, max_budget=2000, budget_currency="INR"
     )
     assert matches and matches[0].total_catalog_price == 2000

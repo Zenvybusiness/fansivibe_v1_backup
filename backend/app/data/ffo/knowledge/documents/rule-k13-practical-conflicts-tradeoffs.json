@@ -1,0 +1,83 @@
+{
+  "doc_id": "rule-k13-practical-conflicts-tradeoffs",
+  "doc_type": "rule",
+  "entity_kind": "occasion",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Practical conflicts, trade-offs and alternatives"
+    },
+    "effect": "Classify practical conflict types and requirement levels to support K13.2 conflict identification without scoring.",
+    "conflict_categories": [
+      "dress_requirement_conflict",
+      "personal_boundary_conflict",
+      "weather_and_garment_characteristic_conflict",
+      "movement_requirement_conflict",
+      "time_and_effort_conflict",
+      "budget_conflict",
+      "ownership_or_availability_conflict",
+      "preservation_conflict",
+      "multi_context_conflict",
+      "missing_essential_information"
+    ],
+    "requirement_levels": [
+      "hard_requirement",
+      "soft_preference",
+      "conditional_recommendation",
+      "unknown_information",
+      "explicit_trade_off",
+      "optional_improvement"
+    ],
+    "supported_resolutions": [
+      "conflict_identification",
+      "clarification",
+      "preservation_of_explicit_requirements",
+      "evaluation_of_actual_alternatives",
+      "no_suitable_alternative",
+      "conditional_guidance"
+    ],
+    "prohibitions": [
+      "No scoring, ranking, or conflict resolution algorithms in K13.1.",
+      "No arbitrary compatibility percentages."
+    ]
+  },
+  "claims": [
+    {
+      "claim_id": "practical-conflicts-structured-without-scoring",
+      "claim_type": "practical_guidance",
+      "statement": "Practical conflicts are classified into ten typed categories distinguishing hard requirements, soft preferences, unknown information, and explicit trade-offs without assigning arbitrary compatibility percentages.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-selection-transformation-alternatives"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-k11-refinement-transformation"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-k12-aesthetic-preferences-boundaries"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Conflict taxonomy",
+        "conditions": {
+          "no_scoring_engine_in_k13_1": true
+        }
+      },
+      "limitations": [
+        "Executable conflict resolution belongs to K13.2."
+      ],
+      "uncertainty": "Missing information prevents confirming or ruling out conflicts."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}
