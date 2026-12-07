@@ -77,6 +77,7 @@ class EnsembleWearConfirmationSheet extends StatefulWidget {
 class _EnsembleWearConfirmationSheetState
     extends State<EnsembleWearConfirmationSheet> {
   late final WardrobeRepository _repository;
+  final _account = AuthSession.authVersion.value;
   late final Set<String> _selectedIds;
   String? _idempotencyKey;
 
@@ -113,6 +114,10 @@ class _EnsembleWearConfirmationSheetState
   }
 
   Future<void> _handleConfirmWear() async {
+    if (_account != AuthSession.authVersion.value) {
+      Navigator.of(context).pop();
+      return;
+    }
     // 1. Guard against guest attempts
     if (!AuthSession.isAuthenticated || isGuestUser) {
       if (mounted) {

@@ -18,6 +18,7 @@ from __future__ import annotations
 import hashlib
 from dataclasses import dataclass, field
 from itertools import combinations, product
+from math import isfinite
 from typing import Any, Mapping, Optional, Sequence
 from uuid import UUID
 
@@ -136,7 +137,7 @@ def catalog_product_to_look_item(
         fit=product.fit,
         silhouette=product.silhouette,
         price=product.price,
-        currency=product.currency or "INR",
+        currency=product.currency,
         image_url=image_url,
         is_synthetic=product.is_synthetic,
         is_fixture=product.is_fixture,
@@ -564,6 +565,23 @@ def assemble_look_combinations(
         elif s_def.name in candidate_pool and candidate_pool[s_def.name]:
             avail_slots[s_def.name] = list(candidate_pool[s_def.name])
 
+    # A strict cap is in INR. Unknown prices, currencies and fabricated
+    # values must not contribute zero or be summed without conversion.
+    if max_budget is not None:
+        if not isfinite(max_budget) or max_budget < 0:
+            return []
+        for name, items in avail_slots.items():
+            avail_slots[name] = [
+                item for item in items
+                if item.source == "wardrobe" or (
+                    item.source == "catalog"
+                    and (item.currency or "").strip().upper() == "INR"
+                    and item.price is not None
+                    and isfinite(item.price)
+                    and item.price >= 0
+                )
+            ]
+
     # If any required slot (or anchor slot) is missing candidates, cannot assemble valid looks
     for r_name in req_slot_names:
         if r_name not in avail_slots or not avail_slots[r_name]:
@@ -573,7 +591,7 @@ def assemble_look_combinations(
     opt_slot_names = [
         s_def.name
         for s_def in slot_definitions
-        if s_def.name in avail_slots and s_def.name not in req_slot_names
+        if avail_slots.get(s_def.name) and s_def.name not in req_slot_names
     ]
 
     # 3. Explore slot configurations ordered by cardinality descending

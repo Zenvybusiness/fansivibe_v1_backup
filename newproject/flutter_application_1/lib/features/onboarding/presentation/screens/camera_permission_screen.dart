@@ -6,6 +6,8 @@ import 'package:fansivibe/shared/theme/fansivibe_radius.dart';
 import 'package:fansivibe/shared/theme/fansivibe_spacing.dart';
 import 'package:fansivibe/shared/theme/fansivibe_typography.dart';
 import 'package:fansivibe/shared/components/fansi_button.dart';
+import 'package:fansivibe/shared/auth/auth_session.dart';
+import 'package:fansivibe/shared/utils/local_storage.dart';
 
 class CameraPermissionScreen extends StatefulWidget {
   const CameraPermissionScreen({super.key});
@@ -64,7 +66,8 @@ class _CameraPermissionScreenState extends State<CameraPermissionScreen>
   }
 
   void _onSkip() {
-    context.goNamed(RouteNames.home, extra: {'vibe': null});
+    if (!AuthSession.isAuthenticated) LocalStorage.savedLocally = true;
+    context.goNamed(RouteNames.home);
   }
 
   @override

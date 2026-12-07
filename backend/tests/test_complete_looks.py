@@ -926,3 +926,30 @@ def test_complete_looks_database_assembly(seeded_db) -> None:
     for look in res_budget.looks:
         assert look.total_catalog_price <= 8000.0
 
+
+
+def test_wp4_strict_budget_rejects_unknown_price_and_currency() -> None:
+    from dataclasses import replace
+
+    top = replace(_make_look_item(category="tops", price=900), currency="INR")
+    bottom = replace(_make_look_item(category="bottoms", price=1100), currency="INR")
+    for unqualified in (
+        replace(top, price=None),
+        replace(top, price=float("nan")),
+        replace(top, price=-10),
+        replace(top, currency=None),
+        replace(top, currency="USD"),
+    ):
+        assert not assemble_look_combinations(
+            {"top": [unqualified], "bottom": [bottom]}, max_budget=3000
+        )
+        assert not assemble_look_combinations(
+            {"top": [top], "bottom": [bottom]},
+            max_budget=3000,
+            anchor_item=unqualified,
+            anchor_slot="top",
+        )
+    matches = assemble_look_combinations(
+        {"top": [top], "bottom": [bottom]}, max_budget=2000
+    )
+    assert matches and matches[0].total_catalog_price == 2000

@@ -748,6 +748,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
           onDimensionsTap: () => context.pushNamed(RouteNames.hairstyle),
         ),
 
+        if (_reviewedStyleDnaProfile() case final reviewed?)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: _buildStyleDnaEvidence(context, reviewed),
+          ),
+
         const SizedBox(height: 28),
 
         // Curatorial Milestones & Style Streak (real engagement state)
@@ -1705,10 +1711,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   // --- 6. STYLE DNA SECTION ---
-  Widget _buildStyleDnaSection(BuildContext context) {
+  UserProfile? _reviewedStyleDnaProfile() {
     final reviewed = AuthSession.isAuthenticated && !isGuestUser
         ? _authoritativeProfile
         : null;
+    if (reviewed == null || reviewed.isLocalFallback) return null;
+    final hasAnyScalar =
+        _attributeActionMessage != null ||
+        ProfileAttribute.values.any(
+          (attribute) =>
+              reviewed.styleProfile
+                  .scalarValue(attribute.name)
+                  ?.trim()
+                  .isNotEmpty ??
+              false,
+        );
+    return hasAnyScalar ? reviewed : null;
+  }
+
+  Widget _buildStyleDnaSection(BuildContext context) {
+    final reviewed = _reviewedStyleDnaProfile();
     final isAssessed = _hasCompletedStyleDna;
 
     final skinToneValue = _skinTone;
@@ -1893,18 +1915,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ],
               ),
 
-              if (reviewed != null &&
-                  !reviewed.isLocalFallback &&
-                  (_attributeActionMessage != null ||
-                      ProfileAttribute.values.any(
-                        (attribute) =>
-                            reviewed.styleProfile
-                                .scalarValue(attribute.name)
-                                ?.trim()
-                                .isNotEmpty ??
-                            false,
-                      )))
-                _buildStyleDnaEvidence(context, reviewed),
+              if (reviewed != null) _buildStyleDnaEvidence(context, reviewed),
 
               const SizedBox(height: 16),
 

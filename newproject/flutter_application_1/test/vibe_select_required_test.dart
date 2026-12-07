@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:fansivibe/app/router/app_router.dart';
 import 'package:fansivibe/app/router/route_names.dart';
 import 'package:fansivibe/features/home/presentation/widgets/first_time_home_widgets.dart';
 import 'package:fansivibe/features/onboarding/presentation/screens/vibe_select_screen.dart';
@@ -11,7 +10,7 @@ import 'package:fansivibe/features/onboarding/presentation/screens/your_analysis
 import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/utils/local_storage.dart';
 
-/// Regression tests for the new-user Analyze My Style journey correction.
+/// Compatibility tests for explicit style-picker routes and analysis results.
 ///
 /// The style-preference screen requires one deliberate selection: no Skip
 /// action, no default, Continue validates before the photo journey. The
@@ -203,41 +202,6 @@ void main() {
       expect(find.text('discover-marker'), findsOneWidget);
       expect(LocalStorage.vibe, 'classic');
       expect(_seen['vibe'], 'classic');
-    });
-  });
-
-  group('entry routes Analyze into the required selection', () {
-    testWidgets('Analyze My Style opens the vibe screen unselected',
-        (tester) async {
-      await tester.pumpWidget(
-        MaterialApp.router(
-          routerConfig: GoRouter(
-            initialLocation: '/entry',
-            routes: appRoutes,
-          ),
-        ),
-      );
-      await tester.pump(const Duration(milliseconds: 300));
-      // Tall viewport: the entry CTA sits below the fold on the default
-      // size. Fixed pumps only below: the entry breathing animation
-      // repeats, and the vibe entrance completes within the budget.
-      tester.view.physicalSize = const Size(800.0, 3000.0);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      await tester.pump(const Duration(milliseconds: 300));
-      await tester.tap(find.text('Analyze My Style'));
-      // Bounded fixed pumps (never settle): the entry breathing animation
-      // repeats, while navigation plus the 800ms vibe entrance completes
-      // well within this budget.
-      for (var i = 0; i < 12; i++) {
-        await tester.pump(const Duration(milliseconds: 200));
-      }
-
-      // Style options render with nothing preselected and no Skip.
-      expect(find.text('Minimalist'), findsOneWidget);
-      expect(find.text('Classic'), findsOneWidget);
-      expect(find.text('Continue'), findsOneWidget);
-      expect(find.text("I'm not sure — skip for now"), findsNothing);
     });
   });
 

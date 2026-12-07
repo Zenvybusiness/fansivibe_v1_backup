@@ -1453,3 +1453,81 @@ class TestRecommendationIntegrity:
         assert scored_weather.score > scored_none.score
         assert abs(scored_weather.score - scored_none.score) <= 10.0
 
+
+
+@pytest.mark.anyio
+async def test_daily_refinement_keeps_other_pieces_and_does_not_write_profile():
+    items = _standard_wardrobe()
+    preferences = {"preferred_occasions": ["casual"], "learning_controls": {"enabled": False}}
+    state = MockUserStateRepository(preferences=preferences)
+    refine = RegenerateTodayLook(
+        events=MockUserEventRepository(),
+        event_types=MockEventTypeRepository(),
+        wardrobe_items=MockWardrobeItemRepository(items),
+        user_state=state,
+    )
+    replaced = UUID(items[0]["id"])
+    kept = UUID(items[3]["id"])
+    result = await refine(
+        user_id=_TEST_USER_ID, occasion="formal", keep_ids=(kept,), replace_id=replaced
+    )
+    assert result is not None
+    assert result.occasion == "formal"
+    assert {str(component.id) for component in result.components} == {
+        items[1]["id"], str(kept)
+    }
+    assert (await refine(user_id=_TEST_USER_ID)).occasion == "casual"
+    assert state.get_profile(user_id=_TEST_USER_ID).preferences == preferences
+    assert await refine(
+        user_id=_OTHER_USER_ID, keep_ids=(kept,), replace_id=replaced
+    ) is None
+
+
+@pytest.mark.anyio
+async def test_daily_refinement_has_no_result_without_same_category_alternative():
+    items = _standard_wardrobe()
+    refine = RegenerateTodayLook(
+        events=MockUserEventRepository(),
+        event_types=MockEventTypeRepository(),
+        wardrobe_items=MockWardrobeItemRepository(items),
+        user_state=MockUserStateRepository(),
+    )
+    assert await refine(
+        user_id=_TEST_USER_ID,
+        keep_ids=(UUID(items[0]["id"]),),
+        replace_id=UUID(items[3]["id"]),
+    ) is None
+    with pytest.raises(ApiError):
+        await refine(user_id=_TEST_USER_ID, occasion="made-up-context")
+
+
+@pytest.mark.anyio
+async def test_ranked_wardrobe_looks_reserve_anchor_beyond_normal_candidate_cap():
+    items = _standard_wardrobe()
+    anchor = "ffffffff-ffff-ffff-ffff-ffffffffffff"
+    for n in range(4):
+        items.append({
+            "id": str(uuid4()), "user_id": _TEST_USER_ID,
+            "name": f"Spare shirt {n}", "category": "tops",
+        })
+    items.append({
+        "id": anchor, "user_id": _TEST_USER_ID, "name": "Anchor",
+        "category": "tops",
+    })
+    refine = RegenerateTodayLook(
+        events=MockUserEventRepository(),
+        event_types=MockEventTypeRepository(),
+        wardrobe_items=MockWardrobeItemRepository(items),
+        user_state=MockUserStateRepository(),
+    )
+    results = [
+        await refine(user_id=_TEST_USER_ID, keep_ids=(UUID(anchor),), rank=rank)
+        for rank in range(3)
+    ]
+    assert all(look is not None for look in results)
+    members = [frozenset(look.selected_item_ids) for look in results]
+    assert len(set(members)) == 3
+    assert all(anchor in ids for ids in members)
+    assert await refine(
+        user_id=_OTHER_USER_ID, keep_ids=(UUID(anchor),), rank=0
+    ) is None

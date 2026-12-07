@@ -7,3 +7,6 @@
 
 export 'package:fansivibe/features/feedback/data/feedback_models.dart';
 export 'package:fansivibe/features/feedback/data/feedback_repository.dart';
+
+export 'package:fansivibe/features/feedback/data/feedback_client.dart'
+    show newFeedbackIdempotencyKey;

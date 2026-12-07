@@ -401,7 +401,7 @@ class ProductRecommendationItem {
         category: json['category'] as String?,
         subcategory: json['subcategory'] as String?,
         price: (json['price'] as num?)?.toDouble(),
-        currency: json['currency'] as String? ?? 'INR',
+        currency: json['currency'] as String? ?? '',
         availability: json['availability'] as bool?,
         imageUrls: (json['imageUrls'] as List?)
                 ?.map((e) => e.toString())
@@ -609,7 +609,7 @@ class LookSlotItem {
         fit: json['fit'] as String?,
         silhouette: json['silhouette'] as String?,
         price: (json['price'] as num?)?.toDouble(),
-        currency: json['currency'] as String? ?? 'INR',
+        currency: json['currency'] as String? ?? '',
         imageUrl: json['imageUrl'] as String?,
         isSynthetic: json['isSynthetic'] as bool? ?? false,
         isFixture: json['isFixture'] as bool? ?? false,
@@ -1413,7 +1413,7 @@ class ProductOfferItem {
             json['retailer'] as Map<String, dynamic>),
         price: (json['price'] as num).toDouble(),
         originalPrice: (json['originalPrice'] as num?)?.toDouble(),
-        currency: json['currency'] as String? ?? 'INR',
+        currency: json['currency'] as String? ?? '',
         availability: json['availability'] as bool? ?? true,
         inStock: json['inStock'] as bool? ?? true,
         productUrl: json['productUrl'] as String?,

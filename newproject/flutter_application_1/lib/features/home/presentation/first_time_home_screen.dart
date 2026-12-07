@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:fansivibe/features/home/presentation/widgets/daily_planning_actions.dart';
 import 'package:go_router/go_router.dart';
 import 'package:fansivibe/app/router/route_names.dart';
 import 'package:fansivibe/features/home/presentation/widgets/first_time_home_widgets.dart';
 import 'package:fansivibe/features/learning/domain/learning_service.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
+import 'package:fansivibe/shared/components/curated_outfit_card.dart';
+import 'package:fansivibe/shared/utils/guest_mode.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 import 'package:fansivibe/shared/utils/local_storage.dart';
 import 'package:fansivibe/shared/utils/user_session.dart';
@@ -165,16 +168,42 @@ class _FirstTimeHomeScreenState extends State<FirstTimeHomeScreen>
                         ),
                         const SizedBox(height: 22),
 
-                        // 2. Today's Look Card
-                        _buildAnimatedSection(
-                          _lookAnim,
-                          TodaysLookCard(
-                            look: curatedLook,
-                            onTryLook: _onTryThisLook,
-                            onChangeStyle: _onChangeStyle,
+                        if (isGuestUser) ...[
+                          if (_selectedVibe == null)
+                            const Text("TODAY'S LOOK"),
+                          const SizedBox(height: 8),
+                          const CuratedOutfitCard(),
+                          Wrap(
+                            children: [
+                              TextButton(
+                                onPressed: _onTryThisLook,
+                                child: const Text('Personal daily look · Sign in'),
+                              ),
+                              TextButton(
+                                onPressed: _onChangeStyle,
+                                child: const Text('Explore style ideas'),
+                              ),
+                              TextButton(
+                                onPressed: () => context.pushNamed(
+                                  RouteNames.cameraPermission,
+                                ),
+                                child: const Text('Analyze My Style'),
+                              ),
+                            ],
                           ),
-                        ),
+                        ],
+                        if (!isGuestUser || _selectedVibe != null)
+                          _buildAnimatedSection(
+                            _lookAnim,
+                            TodaysLookCard(
+                              look: curatedLook,
+                              onTryLook: _onTryThisLook,
+                              onChangeStyle: _onChangeStyle,
+                            ),
+                          ),
                         const SizedBox(height: 22),
+
+                        const DailyPlanningActions(),
 
                         // 3. Scan My Outfit Banner
                         _buildAnimatedSection(

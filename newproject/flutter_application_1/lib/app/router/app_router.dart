@@ -203,7 +203,11 @@ final List<RouteBase> appRoutes = [
               GoRoute(
                 path: 'daily-outfit',
                 name: RouteNames.dailyOutfit,
-                builder: (context, state) => const DailyOutfitScreen(),
+                builder: (context, state) => DailyOutfitScreen(
+                  initialOccasion: state.extra is String
+                      ? state.extra as String
+                      : null,
+                ),
               ),
               GoRoute(
                 // Stage F0 mock try-on: one shared route for both outfit
@@ -516,7 +520,11 @@ final List<RouteBase> appRoutes = [
                   GoRoute(
                     path: 'add',
                     name: RouteNames.eventAdd,
-                    builder: (context, state) => const AddEventScreen(),
+                    builder: (context, state) => AddEventScreen(
+                      initialDay: state.extra is DateTime
+                          ? state.extra as DateTime
+                          : null,
+                    ),
                   ),
                   GoRoute(
                     path: 'details',
@@ -691,9 +699,14 @@ final GoRouter appRouter = GoRouter(
   // browse all five shell tabs + nested read screens; account-required
   // writes stay gated at their buttons. /assistant + /reasoning stay
   // blocked for guests (see auth_guard.dart).
-  redirect: (context, state) => authRedirect(
-    state.uri.path,
-    isAuthenticated: AuthSession.isAuthenticated,
-    isGuest: !AuthSession.isAuthenticated && LocalStorage.savedLocally,
-  ),
+  redirect: (context, state) {
+    final isAuthenticated = AuthSession.isAuthenticated;
+    final isGuest = !isAuthenticated && LocalStorage.savedLocally;
+    if (isGuest && state.uri.path == '/entry') return '/home';
+    return authRedirect(
+      state.uri.path,
+      isAuthenticated: isAuthenticated,
+      isGuest: isGuest,
+    );
+  },
 );

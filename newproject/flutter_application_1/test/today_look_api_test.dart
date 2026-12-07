@@ -231,6 +231,30 @@ void main() {
       },
     );
 
+    test(
+      'refinement uses temporary occasion and repeated pinned IDs',
+      () async {
+        late Uri uri;
+        final client = TodayLookClient(
+          client: MockClient((request) async {
+            uri = request.url;
+            return http.Response('{}', 404);
+          }),
+        );
+        final result = await client.regenerateTodayLook(
+          occasion: 'business',
+          keepIds: ['pinned-one', 'pinned-two'],
+          replaceId: 'swap-this',
+        );
+        expect(result.noneAvailable, isTrue);
+        expect(uri.queryParametersAll, {
+          'occasion': ['business'],
+          'keepId': ['pinned-one', 'pinned-two'],
+          'replaceId': ['swap-this'],
+        });
+      },
+    );
+
     test('regenerate without seed posts with no query', () async {
       late Uri seen;
       final client = TodayLookClient(

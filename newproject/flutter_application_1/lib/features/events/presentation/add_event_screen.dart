@@ -21,7 +21,9 @@ class AddEventScreen extends StatefulWidget {
   /// Creates an [AddEventScreen] with an optional repository for testing.
   /// Without a repository, uses the live backend implementation.
   /// Pass [event] to edit that backend event instead of creating one.
-  const AddEventScreen({this.event, this.repository, super.key});
+  const AddEventScreen({this.event, this.repository, this.initialDay, super.key});
+
+  final DateTime? initialDay;
 
   /// Backend event under edit, or null to create a new event.
   final EventItem? event;
@@ -60,6 +62,7 @@ class _AddEventScreenState extends State<AddEventScreen> {
     _nameController = TextEditingController(text: existing?.title ?? '');
     _locationController = TextEditingController(text: existing?.location ?? '');
     _notesController = TextEditingController(text: existing?.notes ?? '');
+    _selectedDay = widget.initialDay;
     if (existing != null) {
       _selectedDay = DateTime.tryParse(existing.eventDate);
       _selectedType = EventType.byCodeOrNull(existing.eventType);

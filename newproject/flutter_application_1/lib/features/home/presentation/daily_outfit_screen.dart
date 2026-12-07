@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:fansivibe/features/home/presentation/widgets/daily_planning_actions.dart';
 import 'package:go_router/go_router.dart';
 import 'package:fansivibe/app/router/route_names.dart';
+import 'package:fansivibe/features/feedback/feedback.dart';
 import 'package:fansivibe/features/home/data/today_look_client.dart';
 import 'package:fansivibe/features/home/data/today_look_models.dart';
 import 'package:fansivibe/features/home/data/today_look_repository.dart';
@@ -11,6 +13,7 @@ import 'package:fansivibe/features/wardrobe/presentation/ensemble_wear_confirmat
 import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/components/fansi_button.dart';
 import 'package:fansivibe/shared/utils/guest_mode.dart';
+import 'package:fansivibe/shared/components/curated_outfit_card.dart';
 import 'package:fansivibe/shared/utils/local_storage.dart';
 import 'package:fansivibe/shared/utils/user_session.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
@@ -42,11 +45,15 @@ class DailyOutfitScreen extends StatefulWidget {
   /// Backend Wardrobe repository for wear logging. Defaults to live repo;
   /// tests inject a fake.
   final WardrobeRepository? wardrobeRepository;
+  final FeedbackRepository? feedbackRepository;
+  final String? initialOccasion;
 
   const DailyOutfitScreen({
     super.key,
     this.todayLookRepository,
     this.wardrobeRepository,
+    this.feedbackRepository,
+    this.initialOccasion,
   });
 
   @override
@@ -76,6 +83,23 @@ class _DailyOutfitScreenState extends State<DailyOutfitScreen>
   bool _saving = false;
   bool _saved = false;
   bool _worn = false;
+  int _requestVersion = 0;
+  String? _occasionOverride;
+  String? _savedId;
+  String? _saveKey;
+  bool _sendingFeedback = false;
+  bool _feedbackSent = false;
+  final _feedbackKeys = <(String, String?), String>{};
+
+  void _resetLookActions() {
+    _saved = false;
+    _savedId = null;
+    _saveKey = null;
+    _worn = false;
+    _sendingFeedback = false;
+    _feedbackSent = false;
+    _feedbackKeys.clear();
+  }
 
   /// Phase 2 guests: no session, so no fetch/regenerate/save — the
   /// screen renders the sign-in prompt instead of 401-backed states.
@@ -85,6 +109,7 @@ class _DailyOutfitScreenState extends State<DailyOutfitScreen>
   void initState() {
     super.initState();
     _repository = widget.todayLookRepository ?? TodayLookRepositoryImpl();
+    if (AuthSession.isAuthenticated) _occasionOverride = widget.initialOccasion;
     _wardrobeRepository = widget.wardrobeRepository ?? WardrobeRepositoryImpl();
     _controller = AnimationController(
       vsync: this,
@@ -123,23 +148,27 @@ class _DailyOutfitScreenState extends State<DailyOutfitScreen>
       _failure = null;
       _noneAvailable = false;
       _regenerating = false;
-      _saved = false;
-      _worn = false;
+      _saving = false;
+      _resetLookActions();
     });
     _fetchToday();
   }
 
   void _onAuthChanged() {
     if (!mounted) return;
-    if (!isGuestUser && _guestBlocked) {
-      setState(() {
-        _guestBlocked = false;
-        _loading = true;
-        _failure = null;
-        _noneAvailable = false;
-      });
-      _fetchToday();
-    }
+    setState(() {
+      _requestVersion++;
+      _guestBlocked = !AuthSession.isAuthenticated;
+      _loading = !_guestBlocked;
+      _look = null;
+      _occasionOverride = null;
+      _failure = null;
+      _noneAvailable = false;
+      _regenerating = false;
+      _saving = false;
+      _resetLookActions();
+    });
+    if (!_guestBlocked) _fetchToday();
   }
 
   Animation<double> _buildAnim(double start, double end) {
@@ -162,8 +191,16 @@ class _DailyOutfitScreenState extends State<DailyOutfitScreen>
   }
 
   Future<void> _fetchToday() async {
-    final result = await _repository.getTodayLook();
-    if (!mounted) return;
+    final request = ++_requestVersion;
+    final refinement = _repository;
+    final occasion = _occasionOverride;
+    final result =
+        occasion != null && refinement is TodayLookRefinementRepository
+        ? await (refinement as TodayLookRefinementRepository).refineTodayLook(
+            occasion: occasion,
+          )
+        : await _repository.getTodayLook();
+    if (!mounted || request != _requestVersion) return;
     setState(() {
       _loading = false;
       if (result.available) {
@@ -195,33 +232,71 @@ class _DailyOutfitScreenState extends State<DailyOutfitScreen>
   /// seed. Guarded while any request is pending; the UI only updates when
   /// the response arrives (never optimistically). A failed regeneration
   /// keeps the current look visible with truthful feedback.
-  Future<void> _handleGenerateAnother() async {
-    if (_guestBlocked) {
-      promptGuestSignIn(
-        context,
-        action: 'Sign in to generate looks. Browsing stays free.',
+  Future<void> _handleGenerateAnother() => _refine(another: true);
+
+  Future<void> _refine({
+    bool another = false,
+    String? occasion,
+    TodayLookComponent? replace,
+  }) async {
+    final current = _look;
+    if (_guestBlocked ||
+        current == null ||
+        _loading ||
+        _regenerating ||
+        _saving ||
+        _sendingFeedback) {
+      return;
+    }
+    final repo = _repository;
+    final nextOccasion = occasion ?? _occasionOverride;
+    final seed = another ? 'look-${++_regenCount}' : null;
+    final request = ++_requestVersion;
+    setState(() => _regenerating = true);
+    final result =
+        repo is TodayLookRefinementRepository &&
+            (nextOccasion != null || replace != null)
+        ? await (repo as TodayLookRefinementRepository).refineTodayLook(
+            seed: seed,
+            occasion: nextOccasion,
+            keepIds: replace == null
+                ? const []
+                : [
+                    for (final id in current.selectedItemIds)
+                      if (id != replace.id) id,
+                  ],
+            replaceId: replace?.id,
+          )
+        : await repo.regenerateTodayLook(seed: seed);
+    if (!mounted || request != _requestVersion) return;
+    final revised = result.look;
+    if (another &&
+        repo is TodayLookRefinementRepository &&
+        revised != null &&
+        current.selectedItemIds.length == revised.selectedItemIds.length &&
+        current.selectedItemIds.toSet().containsAll(revised.selectedItemIds)) {
+      setState(() => _regenerating = false);
+      _showSnackBar(
+        'That search returned the same pieces. Try another occasion.',
       );
       return;
     }
-    if (_loading || _regenerating || _saving) return;
-    setState(() => _regenerating = true);
-    _regenCount += 1;
-    final result = await _repository.regenerateTodayLook(
-      seed: 'look-$_regenCount',
-    );
-    if (!mounted) return;
     if (result.available) {
       setState(() {
         _look = result.look;
+        _occasionOverride = nextOccasion;
         _failure = null;
         _noneAvailable = false;
         _regenerating = false;
-        _saved = false;
-        _worn = false;
+        _resetLookActions();
       });
     } else {
       setState(() => _regenerating = false);
-      _showSnackBar(_regenerateErrorMessage(result));
+      _showSnackBar(
+        replace != null && result.noneAvailable
+            ? 'No compatible swap was found. The rest of your look is still here.'
+            : _regenerateErrorMessage(result),
+      );
     }
   }
 
@@ -261,16 +336,20 @@ class _DailyOutfitScreenState extends State<DailyOutfitScreen>
       _showSnackBar('This look can\'t be saved (invalid title).');
       return;
     }
+    final request = _requestVersion;
     setState(() => _saving = true);
     final saved = await _repository.saveTodayLook(
       title: look.title,
       snapshot: look.snapshot,
-      idempotencyKey: newTodayLookIdempotencyKey(),
+      idempotencyKey: _saveKey ??= newTodayLookIdempotencyKey(),
     );
-    if (!mounted) return;
+    if (!mounted || request != _requestVersion) return;
     setState(() => _saving = false);
     if (saved != null) {
-      setState(() => _saved = true);
+      setState(() {
+        _saved = true;
+        _savedId = saved.id;
+      });
       UserSession.notifySavedLooksChanged();
       _showSnackBar('Today\'s look saved');
     } else {
@@ -278,8 +357,40 @@ class _DailyOutfitScreenState extends State<DailyOutfitScreen>
     }
   }
 
-  /// Opens the ensemble wear confirmation sheet to review and persist
-  /// this look as worn (Phase 3 of Stage 2 P0-1).
+  Future<void> _react(String rating, {String? reason}) async {
+    final id = _savedId;
+    if (id == null ||
+        !AuthSession.isAuthenticated ||
+        _sendingFeedback ||
+        _feedbackSent) {
+      return;
+    }
+    final request = _requestVersion;
+    final key = _feedbackKeys.putIfAbsent((
+      rating,
+      reason,
+    ), newFeedbackIdempotencyKey);
+    setState(() => _sendingFeedback = true);
+    final result = await (widget.feedbackRepository ?? FeedbackRepositoryImpl())
+        .submitFeedback(
+          rating: rating,
+          reason: reason,
+          targetSavedLookId: id,
+          idempotencyKey: key,
+        );
+    if (!mounted || request != _requestVersion) return;
+    setState(() {
+      _sendingFeedback = false;
+      _feedbackSent = result.sent;
+    });
+    _showSnackBar(
+      result.sent
+          ? 'Feedback recorded'
+          : 'Feedback could not be recorded. Try again.',
+    );
+  }
+
+  /// Opens the confirmed, owner-scoped ensemble wear flow.
   Future<void> _handleWearThisLook(TodayLook look) async {
     if (_guestBlocked || isGuestUser) {
       promptGuestSignIn(
@@ -307,6 +418,7 @@ class _DailyOutfitScreenState extends State<DailyOutfitScreen>
       return;
     }
 
+    final account = AuthSession.authVersion.value;
     final response = await showEnsembleWearConfirmationSheet(
       context: context,
       outfitTitle: look.title,
@@ -314,7 +426,11 @@ class _DailyOutfitScreenState extends State<DailyOutfitScreen>
       wardrobeRepository: _wardrobeRepository,
     );
 
-    if (!mounted || response == null) return;
+    if (!mounted ||
+        response == null ||
+        account != AuthSession.authVersion.value) {
+      return;
+    }
 
     setState(() {
       _worn = true;
@@ -377,13 +493,24 @@ class _DailyOutfitScreenState extends State<DailyOutfitScreen>
     if (_guestBlocked) {
       return _stateScaffold(
         context,
-        body: const Center(
-          child: Padding(
-            padding: EdgeInsets.all(24),
-            child: GuestSignInCard(
-              title: "Today's Look",
-              message:
-                  'Your daily look lives in your account. Sign in to get personalized recommendations — browsing stays free.',
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 840),
+              child: const Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  CuratedOutfitCard(),
+                  DailyPlanningActions(),
+                  SizedBox(height: 16),
+                  GuestSignInCard(
+                    title: "Today's Look",
+                    message:
+                        'Sign in for a personal daily look and to save or log outfits.',
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -451,6 +578,7 @@ class _DailyOutfitScreenState extends State<DailyOutfitScreen>
                               reduceMotion,
                               _buildEditorialSummary(context, look),
                             ),
+                            _buildRefinement(look),
                             if (weatherSection != null) ...[
                               SizedBox(height: FansivibeSpacing.lg),
                               _animatedSection(
@@ -1609,8 +1737,49 @@ class _DailyOutfitScreenState extends State<DailyOutfitScreen>
 
   // ─────────────────────────── QUICK ACTIONS ───────────────────────────
 
+  Widget _buildRefinement(TodayLook look) {
+    if (_repository is! TodayLookRefinementRepository) {
+      return const SizedBox.shrink();
+    }
+    final busy = _regenerating || _saving || _sendingFeedback;
+    return Wrap(
+      spacing: FansivibeSpacing.sm,
+      children: [
+        PopupMenuButton<String>(
+          enabled: !busy,
+          tooltip: 'Where are you heading?',
+          onSelected: (occasion) => _refine(occasion: occasion),
+          itemBuilder: (context) => [
+            for (final entry in dailyOccasions.entries)
+              PopupMenuItem(value: entry.key, child: Text(entry.value)),
+          ],
+          child: const Padding(
+            padding: EdgeInsets.symmetric(vertical: FansivibeSpacing.md),
+            child: Text('Where are you heading?'),
+          ),
+        ),
+        if (look.selectedItemIds.length > 1)
+          PopupMenuButton<TodayLookComponent>(
+            enabled: !busy,
+            tooltip: 'Swap one piece',
+            onSelected: (component) => _refine(replace: component),
+            itemBuilder: (context) => [
+              for (final component in look.components)
+                if (look.selectedItemIds.contains(component.id))
+                  PopupMenuItem(value: component, child: Text(component.name)),
+            ],
+            child: const Padding(
+              padding: EdgeInsets.symmetric(vertical: FansivibeSpacing.md),
+              child: Text('Swap one piece'),
+            ),
+          ),
+        const DailyPlanningActions(occasionLabel: 'Quick or polished'),
+      ],
+    );
+  }
+
   Widget _buildQuickActions(BuildContext context, TodayLook look) {
-    final busy = _loading || _regenerating || _saving;
+    final busy = _loading || _regenerating || _saving || _sendingFeedback;
     return Column(
       children: [
         FansiButton.primary(
@@ -1633,6 +1802,29 @@ class _DailyOutfitScreenState extends State<DailyOutfitScreen>
           onPressed: busy || _saved ? null : _handleSaveOutfit,
         ),
         SizedBox(height: FansivibeSpacing.sm + 4),
+        if (_savedId != null && !_feedbackSent)
+          Wrap(
+            spacing: FansivibeSpacing.sm,
+            children: [
+              TextButton(
+                onPressed: busy ? null : () => _react(FeedbackRating.like),
+                child: const Text("I'd wear it"),
+              ),
+              TextButton(
+                onPressed: busy ? null : () => _react(FeedbackRating.dislike),
+                child: const Text('Not for me'),
+              ),
+              TextButton(
+                onPressed: busy
+                    ? null
+                    : () => _react(
+                        FeedbackRating.dislike,
+                        reason: 'color_combination',
+                      ),
+                child: const Text('Colors aren’t for me'),
+              ),
+            ],
+          ),
         FansiButton.secondary(
           label: 'Try On (Test Preview)',
           icon: Icons.visibility_outlined,

@@ -359,6 +359,30 @@ class WardrobeClient {
   }) =>
       logWear(itemIds: itemIds, wornAt: wornAt, idempotencyKey: idempotencyKey);
 
+  /// Most recent confirmed wear rows for the signed-in owner.
+  Future<({List<WearEvent> items, int total})?> recentWears() async {
+    if (!AuthSession.isAuthenticated) return null;
+    try {
+      final response = await _client
+          .get(
+            Uri.parse('$_baseUrl/v1/wardrobe/wears?page_size=100'),
+            headers: {'Authorization': 'Bearer $_devToken'},
+          )
+          .timeout(_timeout);
+      AuthSession.noteStatus(response.statusCode);
+      if (response.statusCode != 200) return null;
+      final payload = jsonDecode(response.body) as Map<String, dynamic>;
+      return (
+        items: (payload['items'] as List<dynamic>)
+            .map((row) => WearEvent.fromJson(row as Map<String, dynamic>))
+            .toList(),
+        total: payload['total'] as int,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
   void dispose() => _client.close();
 }
 

@@ -8,7 +8,6 @@ import 'package:image_picker/image_picker.dart';
 import 'package:fansivibe/app/router/route_names.dart';
 import 'package:fansivibe/features/hairstyle/presentation/widgets/hairstyle_widgets.dart';
 import 'package:fansivibe/features/hairstyle/data/hairstyle_mock_data.dart';
-import 'package:fansivibe/features/learning/domain/learning_service.dart';
 import 'package:fansivibe/features/profile/data/user_profile_models.dart';
 import 'package:fansivibe/features/profile/data/user_profile_repository.dart';
 import 'package:fansivibe/shared/components/fansi_button.dart';
@@ -602,38 +601,17 @@ class _FaceScanScreenState extends State<FaceScanScreen>
   Widget _buildSavedFacialProfileBanner(BuildContext context) {
     if (isGuestUser) return const SizedBox.shrink();
     final fpState = _facialProfileState;
-    if (fpState != null) {
-      final assessment = fpState.assessment;
-      if (!assessment.canReuseFacialProfile || assessment.needsFacialScan) {
-        return const SizedBox.shrink();
-      }
-    }
-    final savedShape =
-        (fpState?.profile.canonicalFaceShape ??
-                LearningService.instance.face?.faceShape)
-            ?.trim();
-    if (savedShape == null ||
-        savedShape.isEmpty ||
-        savedShape.toLowerCase() == 'unknown') {
+    if (fpState == null ||
+        !fpState.assessment.canReuseFacialProfile ||
+        fpState.assessment.needsFacialScan) {
       return const SizedBox.shrink();
     }
-    const requiredForHairstyle = [
-      'face_shape',
-      'face_proportions',
-      'face_width_length',
-      'facial_landmarks',
-    ];
-    final hasCompleteGeometry =
-        fpState != null &&
-        requiredForHairstyle.every((key) {
-          final subj = fpState.profile.subject(key);
-          return subj != null &&
-              subj.isUsable &&
-              !fpState.assessment.outdatedSubjects.contains(key);
-        });
-    final bannerCopy = hasCompleteGeometry
-        ? 'Your facial profile is ready. Reuse it for hairstyle analysis or capture new photos below.'
-        : 'Saved face shape ($savedShape). Full facial geometry is incomplete — you can still run hairstyle analysis or capture new photos below.';
+    final savedShape = fpState.profile.canonicalFaceShape;
+    if (savedShape == null || savedShape.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    const bannerCopy =
+        'Your facial profile is ready. Reuse it for hairstyle analysis or capture new photos below.';
     final theme = Theme.of(context);
     return Container(
       key: const Key('saved_facial_profile_banner'),

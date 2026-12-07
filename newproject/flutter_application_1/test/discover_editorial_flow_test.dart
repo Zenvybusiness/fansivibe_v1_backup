@@ -38,9 +38,9 @@ void main() {
       expect(find.text('For You'), findsOneWidget);
 
       // Trending section 1 is immediately visible
-      expect(find.text('Trending Now'), findsOneWidget);
-      expect(find.text('SPOTLIGHT EDIT'), findsOneWidget);
-      expect(find.text('Quiet Luxury'), findsOneWidget);
+      expect(find.text('City layers'), findsOneWidget);
+      expect(find.text('AI-generated outfit example'), findsOneWidget);
+      expect(find.text('Style Battles'), findsOneWidget);
 
       // For You empty state sections must NOT be visible initially
       expect(find.text('Your personal style feed starts here.'), findsNothing);
@@ -49,7 +49,7 @@ void main() {
       expect(find.text('PREVIEW ARCHIVE'), findsNothing);
     });
 
-    testWidgets('TEST 2: Trending tab contains all 5 required sections', (
+    testWidgets('TEST 2: Trending guest tab keeps browsing and hides fixture prices', (
       WidgetTester tester,
     ) async {
       // Set larger viewport to avoid excessive scrolling during validation
@@ -61,9 +61,9 @@ void main() {
       await tester.pumpAndSettle();
 
       // Section 1: Spotlight Edit
-      expect(find.text('SPOTLIGHT EDIT'), findsOneWidget);
-      expect(find.text('Trending Now'), findsOneWidget);
-      expect(find.text('Quiet Luxury'), findsOneWidget);
+      expect(find.text('AI-generated outfit example'), findsOneWidget);
+      expect(find.text('City layers'), findsOneWidget);
+      expect(find.text('Style Battles'), findsOneWidget);
 
       // Section 2: Explore by Category
       expect(find.text('Explore by Category'), findsOneWidget);
@@ -79,10 +79,10 @@ void main() {
       expect(find.text('Modern Classics'), findsOneWidget);
 
       // Section 4: Acquisition Watch
-      expect(find.text('ACQUISITION WATCH'), findsOneWidget);
-      expect(find.text('Trending Items'), findsOneWidget);
-      expect(find.text('Tailored Wool Coat'), findsOneWidget);
-      expect(find.text('Samba OG Archive'), findsOneWidget);
+      expect(find.text('ACQUISITION WATCH'), findsNothing);
+      expect(find.text('Trending Items'), findsNothing);
+      expect(find.text('Tailored Wool Coat'), findsNothing);
+      expect(find.text('Samba OG Archive'), findsNothing);
 
       // Section 5: Style Inspiration
       expect(find.text('EDITORIAL MOODBOARD'), findsOneWidget);
@@ -152,7 +152,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Should return to Trending
-      expect(find.text('Trending Now'), findsOneWidget);
+      expect(find.text('City layers'), findsOneWidget);
       expect(find.textContaining('Your personal'), findsNothing);
     });
 
@@ -176,7 +176,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Should return to Trending
-      expect(find.text('Trending Now'), findsOneWidget);
+      expect(find.text('City layers'), findsOneWidget);
       expect(find.textContaining('Your personal'), findsNothing);
     });
   });

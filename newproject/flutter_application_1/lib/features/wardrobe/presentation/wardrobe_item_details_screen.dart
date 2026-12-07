@@ -8,6 +8,8 @@ import 'package:fansivibe/features/media/domain/image_pipeline.dart';
 import 'package:fansivibe/features/media/domain/original_file_manager.dart';
 import 'package:fansivibe/features/media/presentation/wardrobe_cache_manager.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_api_models.dart';
+import 'package:fansivibe/features/wardrobe/data/wardrobe_item_notes.dart';
+import 'package:fansivibe/features/wardrobe/presentation/wardrobe_item_coach.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_client.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_item_photo.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
@@ -113,6 +115,11 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
     } else {
       _repository = widget.repository ?? WardrobeRepositoryImpl();
     }
+    setState(() {
+      _item = null;
+      _isLoading = true;
+      _isEditing = false;
+    });
     _loadItem();
   }
 
@@ -144,8 +151,9 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
   }
 
   Future<void> _loadItem() async {
+    final account = AuthSession.authVersion.value;
     final item = await _repository.getItem(itemId: widget.itemId);
-    if (!mounted) return;
+    if (!mounted || account != AuthSession.authVersion.value) return;
     setState(() {
       // Backend rows carry metadata only: rehydrate the photo from the
       // on-device mirror by id (imageless rows pass through).
@@ -496,6 +504,10 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
 
     try {
       final result = await _repository.deleteItem(itemId: itemId);
+      if (result == true) {
+        await WardrobeItemNotes.write(itemId, 'fit', null);
+        await WardrobeItemNotes.write(itemId, 'keep', null);
+      }
 
       if (!mounted) return;
 
@@ -953,6 +965,19 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
           ],
           const SizedBox(height: 24),
 
+          OutlinedButton.icon(
+            onPressed: () => showModalBottomSheet<void>(
+              context: context,
+              useRootNavigator: true,
+              useSafeArea: true,
+              isScrollControlled: true,
+              showDragHandle: true,
+              builder: (_) => WardrobeItemCoach(item: item, repository: _repository),
+            ),
+            label: const Text('Style this piece'),
+            icon: const Icon(Icons.checkroom_outlined),
+          ),
+          const SizedBox(height: 12),
           // Name
           _metadataRow(
             theme,

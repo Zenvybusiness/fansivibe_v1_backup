@@ -1,5 +1,10 @@
 import 'dart:typed_data';
 
+import 'package:fansivibe/features/profile/data/user_profile_models.dart';
+import 'package:fansivibe/shared/auth/auth_session.dart';
+import 'package:fansivibe/shared/utils/local_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fansivibe/features/hairstyle/data/hairstyle_client.dart';
 import 'package:fansivibe/features/hairstyle/data/hairstyle_mock_data.dart';
@@ -89,7 +94,9 @@ class _FakeLearningRepository implements LearningRepository {
   @override
   void updateItem(String itemId, WardrobeEntry item) {
     // Fake implementation: no-op for testing
-    recorded.add(LearningSignal(type: 'item_updated', label: '$itemId updated'));
+    recorded.add(
+      LearningSignal(type: 'item_updated', label: '$itemId updated'),
+    );
   }
 
   @override
@@ -133,6 +140,94 @@ Map<String, dynamic> _wireResult() => {
 };
 
 void main() {
+  group('authenticated profile-only Hairstyle', () {
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      LocalStorage.init(prefs: await SharedPreferences.getInstance());
+      await AuthSession.saveSession('synthetic-test-session');
+    });
+    tearDown(AuthSession.clearSession);
+
+    FacialProfileState assessment({
+      required bool eligible,
+      bool stale = false,
+    }) => FacialProfileState.fromJson({
+      'assessment': {
+        'journey': 'hairstyle',
+        'faceShape': 'oval',
+        'canReuseFacialProfile': eligible,
+        'needsFacialScan': !eligible,
+        'outdatedSubjects': stale ? ['facial_landmarks'] : <String>[],
+      },
+    });
+
+    test('eligible assessment submits without a local face', () async {
+      final client = _FakeHairstyleClient()
+        ..submitResult = 'run-1'
+        ..pollResult = AnalysisRun(
+          runId: 'run-1',
+          runType: 'hairstyle',
+          status: 'completed',
+          result: _wireResult(),
+        );
+      final service = HairstyleService(
+        client: client,
+        fetchFacialProfile: () async => assessment(eligible: true),
+      );
+      addTearDown(service.dispose);
+      final result = await service.runAnalysis();
+      expect(client.submitCalls, 1);
+      expect(client.lastImageBytes, isNull);
+      expect(service.analysisError, isNull);
+      expect(service.isMockResult, isFalse);
+      expect(result.topRecommendation.name, 'Textured Quiff');
+    });
+
+    for (final stale in [false, true]) {
+      test(
+        stale
+            ? 'outdated geometry requires capture'
+            : 'face shape alone requires capture',
+        () async {
+          final client = _FakeHairstyleClient();
+          final service = HairstyleService(
+            client: client,
+            learning: _FakeLearningRepository(
+              faceProfile: const FaceProfile(faceShape: 'Oval'),
+            ),
+            fetchFacialProfile: () async =>
+                assessment(eligible: false, stale: stale),
+          );
+          addTearDown(service.dispose);
+          await service.runAnalysis();
+          expect(client.submitCalls, 0);
+          expect(
+            service.analysisError,
+            contains(stale ? 'outdated' : 'More facial detail'),
+          );
+        },
+      );
+    }
+
+    test(
+      'account change during assessment discards the old response',
+      () async {
+        final client = _FakeHairstyleClient();
+        final service = HairstyleService(
+          client: client,
+          fetchFacialProfile: () async {
+            await AuthSession.saveSession('another-synthetic-test-session');
+            return assessment(eligible: true);
+          },
+        );
+        addTearDown(service.dispose);
+        await service.runAnalysis();
+        expect(client.submitCalls, 0);
+        expect(service.analysisError, contains('account changed'));
+      },
+    );
+  });
+
   group('HairstyleService.runAnalysis', () {
     test('falls back to the offline result without a face profile', () async {
       final client = _FakeHairstyleClient();
@@ -317,41 +412,43 @@ void main() {
       expect(service.isMockResult, isTrue);
     });
 
-    test('non-human image maps to the person-visible validation message',
-        () async {
-      // Backend contract: analyzer refuses with details.reason; the car /
-      // building / landscape case must surface validation copy, never a
-      // fabricated success and never the generic failure text.
-      for (final reason in [
-        'no_face_detected',
-        'ambiguous_subject',
-        'low_confidence',
-      ]) {
-        final client = _FakeHairstyleClient()
-          ..submitResult = 'run-1'
-          ..pollResult = AnalysisRun(
-            runId: 'run-1',
-            runType: 'hairstyle',
-            status: 'failed',
-            error: {
-              'code': 'PROCESSING_FAILURE',
-              'message': "We couldn't finish this request.",
-              'details': {'run_id': 'run-1', 'reason': reason},
-            },
+    test(
+      'non-human image maps to the person-visible validation message',
+      () async {
+        // Backend contract: analyzer refuses with details.reason; the car /
+        // building / landscape case must surface validation copy, never a
+        // fabricated success and never the generic failure text.
+        for (final reason in [
+          'no_face_detected',
+          'ambiguous_subject',
+          'low_confidence',
+        ]) {
+          final client = _FakeHairstyleClient()
+            ..submitResult = 'run-1'
+            ..pollResult = AnalysisRun(
+              runId: 'run-1',
+              runType: 'hairstyle',
+              status: 'failed',
+              error: {
+                'code': 'PROCESSING_FAILURE',
+                'message': "We couldn't finish this request.",
+                'details': {'run_id': 'run-1', 'reason': reason},
+              },
+            );
+          final service = HairstyleService(client: client);
+          addTearDown(service.dispose);
+
+          await service.runAnalysis(imageBytes: Uint8List.fromList([7, 7]));
+
+          expect(
+            service.analysisError,
+            'Please choose a photo with a person visible.',
+            reason: reason,
           );
-        final service = HairstyleService(client: client);
-        addTearDown(service.dispose);
-
-        await service.runAnalysis(imageBytes: Uint8List.fromList([7, 7]));
-
-        expect(
-          service.analysisError,
-          'Please choose a photo with a person visible.',
-          reason: reason,
-        );
-        expect(service.isMockResult, isTrue);
-      }
-    });
+          expect(service.isMockResult, isTrue);
+        }
+      },
+    );
 
     test('analyzer outage keeps the honest retry message', () async {
       final client = _FakeHairstyleClient()

@@ -109,9 +109,18 @@ class TodayLookClient {
     double? latitude,
     double? longitude,
     String? vibe,
+    String? occasion,
+    List<String> keepIds = const [],
+    String? replaceId,
+    int? rank,
   }) async {
     try {
-      final queryParams = <String, String>{};
+      final queryParams = <String, dynamic>{
+        if (occasion != null) 'occasion': occasion,
+        if (keepIds.isNotEmpty) 'keepId': keepIds,
+        if (replaceId != null) 'replaceId': replaceId,
+        if (rank != null) 'rank': rank.toString(),
+      };
       if (seed != null) {
         queryParams['seed'] = seed;
       }

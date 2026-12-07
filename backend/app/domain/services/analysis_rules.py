@@ -1854,7 +1854,9 @@ def _skeleton_compatible(skeleton: tuple[str, ...]) -> bool:
     return True
 
 
-def generate_outfit_candidates(wardrobe_items: list) -> list:
+def generate_outfit_candidates(
+    wardrobe_items: list, *, required_ids: frozenset[str] = frozenset()
+) -> list:
     """Generate legal outfit candidates from wardrobe items (STEP 13.11).
 
     Accepts WardrobeItem instances (only ``.id``/``.category`` are read).
@@ -1868,6 +1870,8 @@ def generate_outfit_candidates(wardrobe_items: list) -> list:
     reached — deterministic prefix behavior. Scores stay the neutral 0.0
     default; NO scoring, NO preference/favorite points here. Unknown
     categories, empty/non-string IDs are ignored, never fabricated.
+    For an anchored request, reserve the requested ID in its category and
+    enumerate only skeletons containing all required categories.
     Duplicate ID combinations are emitted once. Identical wardrobes (any
     input order) yield identical candidates.
     """
@@ -1881,14 +1885,24 @@ def generate_outfit_candidates(wardrobe_items: list) -> list:
             continue
         by_category[category].append(item_id)
     representatives: dict[str, list[str]] = {}
+    required_categories = set()
+    represented_required = set()
     for category, ids in by_category.items():
-        representatives[category] = sorted(set(ids))[:_MAX_REPRESENTATIVES_PER_CATEGORY]
+        required = required_ids.intersection(ids)
+        if len(required) > 1:
+            return []
+        if required:
+            required_categories.add(category)
+            represented_required.update(required)
+        representatives[category] = sorted(required or set(ids))[:_MAX_REPRESENTATIVES_PER_CATEGORY]
+    if represented_required != required_ids:
+        return []
     if not representatives["tops"] or not representatives["bottoms"]:
         return []
     candidates: list = []
     seen: set[tuple[str, ...]] = set()
     for skeleton in CANDIDATE_SKELETONS:
-        if not _skeleton_compatible(skeleton):
+        if not required_categories.issubset(skeleton) or not _skeleton_compatible(skeleton):
             continue
         slot_lists = [representatives[category] for category in skeleton]
         if any(not slot for slot in slot_lists):

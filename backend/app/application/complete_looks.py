@@ -189,6 +189,7 @@ class AssembleCompleteLooks:
                 in_stock_only=True,
                 include_synthetic=include_synthetic,
                 has_price=True,
+                currency="INR" if max_budget is not None else None,
             )
             catalog_result = self._retrieval(
                 criteria=catalog_criteria,

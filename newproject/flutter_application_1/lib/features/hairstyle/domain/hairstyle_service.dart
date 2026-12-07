@@ -7,6 +7,9 @@ import 'package:fansivibe/features/hairstyle/data/hairstyle_mock_data.dart';
 import 'package:fansivibe/features/hairstyle/data/hairstyle_models.dart';
 import 'package:fansivibe/features/hairstyle/domain/face_scan_votes.dart';
 import 'package:fansivibe/features/learning/learning_repository.dart';
+import 'package:fansivibe/features/profile/data/user_profile_models.dart';
+import 'package:fansivibe/features/profile/data/user_profile_repository.dart';
+import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/analytics/analytics_service.dart';
 
 /// Orchestrates the hairstyle analysis flow.
@@ -16,9 +19,17 @@ import 'package:fansivibe/shared/analytics/analytics_service.dart';
 /// unreachable or no face profile exists yet, it falls back to the offline
 /// mock result so the flow never breaks.
 class HairstyleService extends ChangeNotifier {
-  HairstyleService({HairstyleClient? client, LearningRepository? learning})
-    : _client = client ?? HairstyleClient(),
-      _learning = learning {
+  HairstyleService({
+    HairstyleClient? client,
+    LearningRepository? learning,
+    Future<FacialProfileState?> Function()? fetchFacialProfile,
+  }) : _client = client ?? HairstyleClient(),
+       _learning = learning,
+       _fetchFacialProfile =
+           fetchFacialProfile ??
+           (() => UserProfileRepositoryImpl().fetchFacialProfile(
+             journey: 'hairstyle',
+           )) {
     _analytics = AnalyticsService.instance;
   }
 
@@ -26,6 +37,7 @@ class HairstyleService extends ChangeNotifier {
 
   final HairstyleClient _client;
   LearningRepository? _learning;
+  final Future<FacialProfileState?> Function() _fetchFacialProfile;
   late final AnalyticsService _analytics;
   final Random _random = Random();
 
@@ -92,7 +104,8 @@ class HairstyleService extends ChangeNotifier {
     String? idempotencyKey,
   }) async {
     final effectiveKey =
-        idempotencyKey ?? (_activeIdempotencyKey ??= newHairstyleIdempotencyKey());
+        idempotencyKey ??
+        (_activeIdempotencyKey ??= newHairstyleIdempotencyKey());
     _isProcessing = true;
     _completedStageCount = 0;
     _analysisError = null;
@@ -110,6 +123,8 @@ class HairstyleService extends ChangeNotifier {
           idempotencyKey: effectiveKey,
         ),
       );
+    } else if (AuthSession.isAuthenticated) {
+      resolved = await _runAuthenticatedProfile(effectiveKey);
     } else {
       final faceShape = _learning?.face?.faceShape;
 
@@ -142,6 +157,47 @@ class HairstyleService extends ChangeNotifier {
     _isProcessing = false;
     _safeNotify();
     return resolved;
+  }
+
+  Future<HairstyleAnalysisResult> _runAuthenticatedProfile(String key) async {
+    final authVersion = AuthSession.authVersion.value;
+    final state = await _fetchFacialProfile();
+    if (_disposed || authVersion != AuthSession.authVersion.value) {
+      return _profileFailure('Your account changed. Open Hairstyle again.');
+    }
+    final assessment = state?.assessment;
+    if (assessment == null) {
+      return _profileFailure(
+        'Could not check your facial profile. Try again or capture new photos.',
+      );
+    }
+    if (!assessment.canReuseFacialProfile || assessment.needsFacialScan) {
+      return _profileFailure(
+        assessment.outdatedSubjects.isNotEmpty
+            ? 'Your facial profile is outdated. Go back and capture new photos.'
+            : 'More facial detail is needed. Go back and capture facial photos.',
+      );
+    }
+    final result = await _resolveBackendRun(
+      _client.submitHairstyleAnalysis(idempotencyKey: key),
+      authVersion: authVersion,
+    );
+    if (authVersion != AuthSession.authVersion.value) {
+      return _profileFailure('Your account changed. Open Hairstyle again.');
+    }
+    if (_usedMockResult && _analysisError == null) {
+      return _profileFailure(
+        'Could not finish hairstyle analysis. Try again or capture new photos.',
+      );
+    }
+    return result;
+  }
+
+  HairstyleAnalysisResult _profileFailure(String message) {
+    _runOutcome = 'failed';
+    _usedMockResult = true;
+    _analysisError = message;
+    return HairstyleAnalysisResult.mock;
   }
 
   /// Raw engine snapshot of the last ephemeral analysis (D-01), held for
@@ -334,9 +390,13 @@ class HairstyleService extends ChangeNotifier {
   /// and profile-reference submit paths so polling/failed handling stays
   /// identical (30 attempts, 600 ms interval live in the client).
   Future<HairstyleAnalysisResult> _resolveBackendRun(
-    Future<String?> submitFuture,
-  ) async {
+    Future<String?> submitFuture, {
+    int? authVersion,
+  }) async {
     final runId = await submitFuture;
+    if (authVersion != null && authVersion != AuthSession.authVersion.value) {
+      return _profileFailure('Your account changed. Open Hairstyle again.');
+    }
     if (runId == null) {
       _runOutcome = 'unreachable';
       _usedMockResult = true;

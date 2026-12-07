@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:fansivibe/features/home/presentation/widgets/daily_planning_actions.dart';
 import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import 'package:fansivibe/app/router/route_names.dart';
@@ -26,6 +27,7 @@ import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart'
     show WardrobeInsightData;
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
+import 'package:fansivibe/shared/components/curated_outfit_card.dart';
 import 'package:fansivibe/shared/utils/guest_mode.dart';
 import 'package:fansivibe/shared/utils/user_session.dart';
 import 'package:fansivibe/shared/utils/local_storage.dart';
@@ -919,10 +921,20 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(20),
-            child: SummaryErrorCard(
-              title: 'Home',
-              message: "Couldn't load your Home. Please check your connection.",
-              onRetry: _retryClassification,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 840),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SummaryErrorCard(
+                    title: 'Home',
+                    message: "Couldn't load your Home. Please check your connection.",
+                    onRetry: _retryClassification,
+                  ),
+                  const SizedBox(height: 16),
+                  const CuratedOutfitCard(),
+                ],
+              ),
             ),
           ),
         ),
@@ -1021,6 +1033,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
                           // 3. Today's Look (Hero Outfit with actions)
                           _buildTodaysLookSlot(context),
+                          const DailyPlanningActions(),
+                          TextButton(
+                            onPressed: () => context.goNamed(RouteNames.wardrobe),
+                            child: const Text('Weekly style recap in Wardrobe'),
+                          ),
 
                           // Optional: Contextual assistance for established user with 0 items
                           if (learningService.wardrobe.isEmpty &&
@@ -1157,11 +1174,8 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
     // Backend-first M9 Today's Look (STEP 19.25): the server derivation
-    // renders verbatim. Loading/empty/error states keep the slot title
-    // with no value — there is deliberately no mock fallback here, and a
-    // failed look never makes the rest of Home unusable. Navigation is
-    // preserved: Try opens the Daily Outfit detail surface, Change Style
-    // opens the outfit builder.
+    // renders verbatim. An error can show a separately labeled editorial
+    // recipe while keeping the personalized retry action available.
     return FutureBuilder<TodayLookResult>(
       future: _todayLookFuture,
       builder: (context, snapshot) {
@@ -1170,11 +1184,18 @@ class _HomeScreenState extends State<HomeScreen> {
         }
         final result = snapshot.data;
         if (result == null || result.failure != null) {
-          return SummaryErrorCard(
-            title: "Today's Look",
-            message:
-                'Couldn\'t load today\'s look. Please check your connection.',
-            onRetry: _retryTodayLook,
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SummaryErrorCard(
+                title: "Today's Look",
+                message:
+                    'Couldn\'t load today\'s look. Please check your connection.',
+                onRetry: _retryTodayLook,
+              ),
+              const SizedBox(height: 16),
+              const CuratedOutfitCard(),
+            ],
           );
         }
         if (result.noneAvailable) {

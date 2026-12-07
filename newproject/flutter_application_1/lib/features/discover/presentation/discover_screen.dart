@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:fansivibe/features/discover/presentation/widgets/discovery_edit.dart';
 import 'package:go_router/go_router.dart';
 import 'package:fansivibe/app/router/route_names.dart';
 import 'package:fansivibe/features/discover/data/discover_mock_data.dart';
@@ -9,6 +10,7 @@ import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/components/fansi_button.dart';
 import 'package:fansivibe/shared/utils/guest_mode.dart';
+import 'package:fansivibe/shared/components/curated_outfit_card.dart';
 import 'package:fansivibe/shared/utils/local_storage.dart';
 import 'package:fansivibe/shared/utils/user_session.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
@@ -124,16 +126,30 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       _forYouItems.clear();
       _forYouLoaded = false;
       _feedLoaded = false;
+      _items = [];
+      _nextCursor = null;
+      _hasMore = false;
+      _loading = false;
+      _loadingMore = false;
+      _failure = null;
+      _forYouCursor = null;
+      _forYouHasMore = false;
+      _forYouLoading = false;
+      _forYouLoadingMore = false;
+      _forYouFailure = null;
+      _trendingLoading = false;
       _trendingResponse = null;
       _trendingFailure = null;
       _savedLookIds = Set<String>.from(LocalStorage.savedLookIds);
     });
     if (AuthSession.isAuthenticated) {
+      _refresh();
       _loadTrendingIntelligence();
     }
   }
 
   Future<void> _loadTrendingIntelligence() async {
+    final account = AuthSession.authVersion.value;
     if (!AuthSession.isAuthenticated) {
       return;
     }
@@ -145,7 +161,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
 
     try {
       final result = await _repository.getTrending();
-      if (!mounted) return;
+      if (!mounted || account != AuthSession.authVersion.value) return;
       setState(() {
         _trendingLoading = false;
         if (result.isSuccess) {
@@ -155,7 +171,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         }
       });
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || account != AuthSession.authVersion.value) return;
       setState(() {
         _trendingLoading = false;
         _trendingFailure = DiscoverFailure.unknown;
@@ -210,6 +226,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   }
 
   Future<void> _refresh() async {
+    final account = AuthSession.authVersion.value;
     if (isGuestUser) return;
     setState(() {
       _loading = true;
@@ -220,7 +237,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       style: _activeOrNull(_selectedStyle),
       fit: _activeOrNull(_selectedFit),
     );
-    if (!mounted) return;
+    if (!mounted || account != AuthSession.authVersion.value) return;
     setState(() {
       _loading = false;
       if (result.isPage) {
@@ -239,6 +256,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   }
 
   Future<void> _loadMore() async {
+    final account = AuthSession.authVersion.value;
     if (isGuestUser && widget.repository == null) return;
     if (_loadingMore || !_hasMore || _nextCursor == null) return;
     setState(() => _loadingMore = true);
@@ -248,7 +266,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       fit: _activeOrNull(_selectedFit),
       cursor: _nextCursor,
     );
-    if (!mounted) return;
+    if (!mounted || account != AuthSession.authVersion.value) return;
     setState(() => _loadingMore = false);
     if (result.isPage) {
       setState(() {
@@ -282,6 +300,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   }
 
   Future<void> _refreshForYou() async {
+    final account = AuthSession.authVersion.value;
     // Auth boundary: never request the personalized feed while signed
     // out (injected test repos keep their scripted contract).
     if (!AuthSession.isAuthenticated && widget.repository == null) return;
@@ -291,7 +310,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       _forYouFailure = null;
     });
     final result = await _repository.getForYouFeed();
-    if (!mounted) return;
+    if (!mounted || account != AuthSession.authVersion.value) return;
     setState(() {
       _forYouLoading = false;
       _forYouLoaded = true;
@@ -311,12 +330,13 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   }
 
   Future<void> _loadMoreForYou() async {
+    final account = AuthSession.authVersion.value;
     if (!AuthSession.isAuthenticated && widget.repository == null) return;
     if (isGuestUser && widget.repository == null) return;
     if (_forYouLoadingMore || !_forYouHasMore || _forYouCursor == null) return;
     setState(() => _forYouLoadingMore = true);
     final result = await _repository.getForYouFeed(cursor: _forYouCursor);
-    if (!mounted) return;
+    if (!mounted || account != AuthSession.authVersion.value) return;
     setState(() => _forYouLoadingMore = false);
     if (result.isPage) {
       setState(() {
@@ -568,6 +588,12 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
 
                         const SizedBox(height: 24),
 
+                        DiscoveryEdit(
+                          key: ValueKey(AuthSession.authVersion.value),
+                          repository: _repository,
+                        ),
+                        const SizedBox(height: 16),
+
                         // 5. Tab Content: Trending.jpg vs ForYou.jpg
                         if (_tab == _DiscoverTab.trending)
                           _buildTrendingContent(context)
@@ -616,16 +642,20 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         // ----------------------------------------------------
         // SECTION 1: SPOTLIGHT EDIT / Trending Now
         // ----------------------------------------------------
-        EditorialSectionHeader(
-          tag: 'SPOTLIGHT EDIT',
-          title: 'Trending Now',
-          subtitle: 'Curated directives defining current global fashion discourse.',
-          onActionTap: () => context.pushNamed(RouteNames.dailyOutfit),
-        ),
-        const SizedBox(height: 14),
-        SpotlightHeroCard(
-          onTap: () => context.pushNamed(RouteNames.dailyOutfit),
-        ),
+        if (isGuestUser)
+          const CuratedOutfitCard()
+        else ...[
+          EditorialSectionHeader(
+            tag: 'SPOTLIGHT EDIT',
+            title: 'Trending Now',
+            subtitle: 'Curated directives defining current global fashion discourse.',
+            onActionTap: () => context.pushNamed(RouteNames.dailyOutfit),
+          ),
+          const SizedBox(height: 14),
+          SpotlightHeroCard(
+            onTap: () => context.pushNamed(RouteNames.dailyOutfit),
+          ),
+        ],
 
         const SizedBox(height: 32),
 
@@ -832,51 +862,53 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         // ----------------------------------------------------
         // SECTION 4: ACQUISITION WATCH / Trending Items
         // ----------------------------------------------------
-        EditorialSectionHeader(
-          tag: 'ACQUISITION WATCH',
-          title: 'Trending Items',
-          subtitle: 'Curated staple silhouettes & studio concept references',
-          onActionTap: () => context.pushNamed(RouteNames.dailyOutfit),
-        ),
-        const SizedBox(height: 14),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: EditorialCommerceItemCard(
-                brand: 'STUDIO ATELIER',
-                productName: 'Tailored Wool Coat',
-                price: '\$179',
-                imageAsset: 'assets/images/discover_item_wool_coat.jpg',
-                isSyntheticFixture: true,
-                isSaved: _savedLookIds.contains('item_wool_coat'),
-                onFavoriteToggle: () => _toggleSaveLook(
-                  'item_wool_coat',
-                  'Tailored Wool Coat',
+        if (!isGuestUser) ...[
+          EditorialSectionHeader(
+            tag: 'ACQUISITION WATCH',
+            title: 'Trending Items',
+            subtitle: 'Curated staple silhouettes & studio concept references',
+            onActionTap: () => context.pushNamed(RouteNames.dailyOutfit),
+          ),
+          const SizedBox(height: 14),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: EditorialCommerceItemCard(
+                  brand: 'STUDIO ATELIER',
+                  productName: 'Tailored Wool Coat',
+                  price: '\$179',
+                  imageAsset: 'assets/images/discover_item_wool_coat.jpg',
+                  isSyntheticFixture: true,
+                  isSaved: _savedLookIds.contains('item_wool_coat'),
+                  onFavoriteToggle: () => _toggleSaveLook(
+                    'item_wool_coat',
+                    'Tailored Wool Coat',
+                  ),
+                  onTap: () => context.pushNamed(RouteNames.dailyOutfit),
                 ),
-                onTap: () => context.pushNamed(RouteNames.dailyOutfit),
               ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: EditorialCommerceItemCard(
-                brand: 'HERITAGE ARCHIVE',
-                productName: 'Samba OG Archive',
-                price: '\$120',
-                imageAsset: 'assets/images/discover_item_samba.jpg',
-                isSyntheticFixture: true,
-                isSaved: _savedLookIds.contains('item_samba_archive'),
-                onFavoriteToggle: () => _toggleSaveLook(
-                  'item_samba_archive',
-                  'Samba OG Archive',
+              const SizedBox(width: 14),
+              Expanded(
+                child: EditorialCommerceItemCard(
+                  brand: 'HERITAGE ARCHIVE',
+                  productName: 'Samba OG Archive',
+                  price: '\$120',
+                  imageAsset: 'assets/images/discover_item_samba.jpg',
+                  isSyntheticFixture: true,
+                  isSaved: _savedLookIds.contains('item_samba_archive'),
+                  onFavoriteToggle: () => _toggleSaveLook(
+                    'item_samba_archive',
+                    'Samba OG Archive',
+                  ),
+                  onTap: () => context.pushNamed(RouteNames.dailyOutfit),
                 ),
-                onTap: () => context.pushNamed(RouteNames.dailyOutfit),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
 
-        const SizedBox(height: 32),
+          const SizedBox(height: 32),
+        ],
 
         // ----------------------------------------------------
         // SECTION 5: EDITORIAL MOODBOARD / Style Inspiration

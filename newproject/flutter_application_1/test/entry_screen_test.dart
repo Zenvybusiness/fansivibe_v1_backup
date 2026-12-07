@@ -1,79 +1,167 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
-import 'package:fansivibe/app/router/app_router.dart';
-import 'package:fansivibe/features/onboarding/presentation/screens/entry_screen.dart';
-import 'package:fansivibe/shared/theme/fansivibe_theme.dart';
+import 'dart:ui' as ui;
 
-GoRouter _testRouter(Widget home) {
-  return GoRouter(
-    initialLocation: '/test',
-    routes: [
-      GoRoute(path: '/test', builder: (context, state) => home),
-      ...appRoutes,
-    ],
-  );
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:fansivibe/app/router/app_router.dart';
+import 'package:fansivibe/features/discover/presentation/discover_screen.dart';
+import 'package:fansivibe/features/home/presentation/home_screen.dart';
+import 'package:fansivibe/features/learning/domain/learning_service.dart';
+import 'package:fansivibe/features/onboarding/presentation/screens/entry_screen.dart';
+import 'package:fansivibe/features/onboarding/presentation/screens/vibe_select_screen.dart';
+import 'package:fansivibe/shared/auth/auth_session.dart';
+import 'package:fansivibe/shared/components/curated_outfit_card.dart';
+import 'package:fansivibe/shared/theme/fansivibe_theme.dart';
+import 'package:fansivibe/shared/utils/local_storage.dart';
+import 'package:fansivibe/shared/utils/pending_auth_intent.dart';
+
+class _MissingOutfitImageBundle extends PlatformAssetBundle {
+  @override
+  Future<ui.ImmutableBuffer> loadBuffer(String key) async {
+    throw FlutterError('Test artwork is unavailable');
+  }
 }
 
-Widget _wrap(Widget home) {
-  return MaterialApp.router(
-    theme: FansivibeTheme.darkTheme,
-    routerConfig: _testRouter(home),
+Future<void> openEntry(WidgetTester tester) async {
+  appRouter.go('/entry');
+  await tester.pumpWidget(
+    MaterialApp.router(
+      theme: FansivibeTheme.darkTheme,
+      routerConfig: appRouter,
+    ),
   );
+  await tester.pumpAndSettle();
+}
+
+Future<void> tapLabel(WidgetTester tester, String label) async {
+  final target = find.text(label);
+  await tester.ensureVisible(target);
+  await tester.tap(target);
+  await tester.pumpAndSettle();
 }
 
 void main() {
-  group('EntryScreen', () {
-    testWidgets(
-      'renders without LateInitializationError when breathing animation is active',
-      (WidgetTester tester) async {
-        await tester.pumpWidget(_wrap(const EntryScreen()));
-        await tester.pump(const Duration(milliseconds: 300));
-        await tester.pump(const Duration(milliseconds: 300));
-
-        expect(tester.takeException(), isNull);
-        expect(find.text('FANSIVIBE'), findsOneWidget);
-        expect(find.text('Analyze My Style'), findsOneWidget);
-        expect(find.text('Explore Without Scanning'), findsOneWidget);
-      },
-    );
-
-    testWidgets('breathing mirror animation keeps advancing frames', (
-      WidgetTester tester,
-    ) async {
-      await tester.pumpWidget(_wrap(const EntryScreen()));
-      await tester.pump(const Duration(milliseconds: 100));
-      await tester.pump(const Duration(milliseconds: 100));
-
-      expect(tester.takeException(), isNull);
-      expect(find.text('Your best style,\ndiscovered by AI.'), findsOneWidget);
-    });
-
-    testWidgets(
-      'entrance animation starts so content becomes visible (no black screen)',
-      (WidgetTester tester) async {
-        await tester.pumpWidget(_wrap(const EntryScreen()));
-
-        opacityOf(WidgetTester t) => t
-            .widget<Opacity>(
-              find
-                  .ancestor(
-                    of: find.text('FANSIVIBE'),
-                    matching: find.byType(Opacity),
-                  )
-                  .first,
-            )
-            .opacity;
-
-        expect(opacityOf(tester), 0.0);
-
-        await tester.pump(const Duration(milliseconds: 600));
-        await tester.pump(const Duration(milliseconds: 600));
-        await tester.pump(const Duration(milliseconds: 300));
-
-        expect(tester.takeException(), isNull);
-        expect(opacityOf(tester), 1.0);
-      },
-    );
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    LocalStorage.init(prefs: await SharedPreferences.getInstance());
+    AuthSession.resetForTest();
+    LearningService.instance.resetForTest();
   });
+
+  testWidgets('first frame has a complete outfit independent of auth', (
+    tester,
+  ) async {
+    appRouter.go('/entry');
+    await tester.pumpWidget(MaterialApp.router(routerConfig: appRouter));
+    expect(find.text('City layers'), findsOneWidget);
+    expect(find.textContaining('Cream tee'), findsOneWidget);
+    expect(find.textContaining('trainers echo'), findsOneWidget);
+    expect(find.text('AI-generated outfit example'), findsOneWidget);
+    expect(LocalStorage.vibe, isNull);
+    expect(AuthSession.isAuthenticated, isFalse);
+  });
+
+  testWidgets('new user explores directly and returns to curated Home', (
+    tester,
+  ) async {
+    await openEntry(tester);
+    await tapLabel(tester, 'See another outfit');
+    expect(find.text('Soft contrast'), findsOneWidget);
+    await tapLabel(tester, 'Explore looks');
+    expect(find.byType(DiscoverScreen), findsOneWidget);
+    expect(find.byType(CuratedOutfitCard), findsOneWidget);
+    expect(find.text('Trending Items'), findsNothing);
+    expect(find.byType(VibeSelectScreen), findsNothing);
+    expect(LocalStorage.savedLocally, isTrue);
+    expect(LocalStorage.onboardingComplete, isFalse);
+    expect(LocalStorage.vibe, isNull);
+    expect(LearningService.instance.signals, isEmpty);
+    expect(AuthSession.isAuthenticated, isFalse);
+
+    appRouter.go('/entry');
+    await tester.pumpAndSettle();
+    expect(find.byType(EntryScreen), findsNothing);
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(find.byType(CuratedOutfitCard), findsOneWidget);
+  });
+
+  testWidgets('photo preview opens directly and can be skipped', (
+    tester,
+  ) async {
+    await openEntry(tester);
+    await tapLabel(tester, 'Analyze My Style');
+    expect(find.text('Choose from Gallery'), findsOneWidget);
+    expect(find.byType(VibeSelectScreen), findsNothing);
+    expect(LocalStorage.vibe, isNull);
+    expect(LocalStorage.savedLocally, isFalse);
+    await tapLabel(tester, 'Skip for now');
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(LocalStorage.vibe, isNull);
+    expect(LearningService.instance.signals, isEmpty);
+  });
+
+  testWidgets('unavailable artwork leaves the outfit recipe usable', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: DefaultAssetBundle(
+            bundle: _MissingOutfitImageBundle(),
+            child: const SingleChildScrollView(child: CuratedOutfitCard()),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(RawImage), findsNothing);
+    expect(find.text('City layers'), findsOneWidget);
+    expect(find.textContaining('Charcoal trousers'), findsOneWidget);
+    expect(find.textContaining('Wear the overshirt open'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('guest daily look sign-in preserves an allow-listed return', (
+    tester,
+  ) async {
+    LocalStorage.savedLocally = true;
+    await openEntry(tester);
+    await tapLabel(tester, 'Personal daily look · Sign in');
+    expect(find.byType(CuratedOutfitCard), findsOneWidget);
+    expect(find.textContaining('to save or log outfits'), findsOneWidget);
+    await tapLabel(tester, 'Sign In');
+    expect(find.text('Welcome back'), findsOneWidget);
+    final intent = takePendingAuthIntent();
+    expect(intent?.route, '/home/daily-outfit');
+    expect(resolvePostAuthDestination(intent), '/home/daily-outfit');
+    expect(takePendingAuthIntent(), isNull);
+    expect(AuthSession.isAuthenticated, isFalse);
+  });
+
+  for (final width in [320.0, 1280.0]) {
+    testWidgets('renders artwork and actions at width $width', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = Size(width, 800);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      await openEntry(tester);
+      expect(tester.takeException(), isNull);
+      final image = tester.widget<Image>(
+        find.byKey(const ValueKey('wp1_city_layers_v2')),
+      );
+      expect(image.semanticLabel, contains('Navy overshirt'));
+      final renderImage = tester.widget<RawImage>(
+        find.descendant(
+          of: find.byKey(const ValueKey('wp1_city_layers_v2')),
+          matching: find.byType(RawImage),
+        ),
+      );
+      expect(renderImage.image?.width, width < 640 ? 480 : 768);
+      await tapLabel(tester, 'See another outfit');
+      expect(find.text('Soft contrast'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

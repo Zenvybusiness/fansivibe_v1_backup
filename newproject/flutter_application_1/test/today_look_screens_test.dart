@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:fansivibe/features/home/presentation/widgets/backend_summary_cards.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -183,6 +184,13 @@ Widget _dailyWith(TodayLookRepository repo) {
   );
 }
 
+Finder _todayRetry() => find.descendant(
+  of: find.byWidgetPredicate(
+    (widget) => widget is SummaryErrorCard && widget.title == "Today's Look",
+  ),
+  matching: find.text('Try Again'),
+);
+
 void main() {
   // Auth boundary: these tests exercise the authenticated Today's Look
   // slot, so they sign in. Unauthenticated rendering is covered by
@@ -258,7 +266,7 @@ void main() {
 
       expect(find.text("Today's Look"), findsWidgets);
       expect(find.textContaining('No today\'s look available'), findsOneWidget);
-      expect(find.text('Try Again'), findsOneWidget);
+      expect(_todayRetry(), findsOneWidget);
       // No fake successful content.
       expect(find.text('Navy Blazer'), findsNothing);
       expect(find.text('Modern Minimalist'), findsNothing);
@@ -280,7 +288,7 @@ void main() {
         find.textContaining('Couldn\'t load today\'s look'),
         findsOneWidget,
       );
-      expect(find.text('Try Again'), findsOneWidget);
+      expect(_todayRetry(), findsOneWidget);
       // A failed look never fakes success elsewhere on Home.
       expect(find.text('Navy Blazer'), findsNothing);
       expect(find.text('Modern Minimalist'), findsNothing);
@@ -307,7 +315,8 @@ void main() {
         findsOneWidget,
       );
 
-      await tester.tap(find.text('Try Again'));
+      await tester.ensureVisible(_todayRetry());
+      await tester.tap(_todayRetry());
       await tester.pumpAndSettle();
 
       expect(calls, 2);

@@ -9,6 +9,7 @@ import 'package:fansivibe/features/wardrobe/data/wardrobe_api_models.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_item_photo.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart';
 import 'package:fansivibe/features/wardrobe/data/local_wardrobe_repository.dart';
+import 'package:fansivibe/features/wardrobe/presentation/wardrobe_week_panel.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
 import 'package:fansivibe/features/wardrobe/presentation/wardrobe_extraction_screen.dart';
 import 'package:fansivibe/features/wardrobe/presentation/widgets/first_time_wardrobe_view.dart';
@@ -134,8 +135,8 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
 
   void _onAuthChanged() {
     if (!mounted) return;
+    setState(() => _items = []);
     _initDataSource();
-    setState(() {});
   }
 
   @override
@@ -460,6 +461,11 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
     // equivalent); the Add button opens the local add flow.
     final filteredItems = _filteredItems;
     final totalItems = _items.length;
+    final categories = _items.map((item) => item.category).toSet();
+    final missingBase = [
+      if (!categories.contains('tops')) 'a top',
+      if (!categories.contains('bottoms')) 'a pair of trousers or other bottoms',
+    ];
 
     final screenWidth = MediaQuery.sizeOf(context).width;
     final isWide = screenWidth > 600;
@@ -546,6 +552,34 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                             onSortTap: _openSortSheet,
                           ),
                           const SizedBox(height: FansivibeSpacing.sm + 4),
+                          if (_items.isEmpty)
+                            const Text('Start with one piece. You can get styling ideas as soon as it’s added.')
+                          else
+                            TextButton(
+                              onPressed: () => context.pushNamed(
+                                RouteNames.wardrobeItemDetails,
+                                extra: _items.first.id,
+                              ),
+                              child: Text('Style a piece · ${_items.first.name}'),
+                            ),
+                          if (!_isLoading && _errorMessage == null &&
+                              _items.isNotEmpty && missingBase.isNotEmpty)
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: const Text('My Next Upgrade'),
+                              subtitle: Text(
+                                'Try adding ${missingBase.join(' and ')} you already own to unlock more complete outfits.',
+                              ),
+                              trailing: TextButton(
+                                onPressed: () => context.goNamed(RouteNames.discover),
+                                child: const Text('Browse ideas'),
+                              ),
+                            ),
+                          if (AuthSession.isAuthenticated)
+                            WardrobeWeekPanel(
+                              key: ValueKey(AuthSession.authVersion.value),
+                              items: _items,
+                            ),
                           _InsightSlot(future: _insightFuture),
                           const SizedBox(height: FansivibeSpacing.sm + 4),
                           _WearSummarySlot(future: _wearSummaryFuture),
@@ -732,11 +766,23 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
     );
   }
 
+  SnackBarAction _styleAddedAction(BuildContext context, String itemId, int account) =>
+      SnackBarAction(
+        label: 'Style it',
+        onPressed: () {
+          if (context.mounted && AuthSession.authVersion.value == account) {
+            context.pushNamed(RouteNames.wardrobeItemDetails, extra: itemId);
+          }
+        },
+      );
+
   void _handleAddItem(BuildContext context) async {
+    final account = AuthSession.authVersion.value;
     final dynamic result = await context.pushNamed(
       RouteNames.wardrobeAddCategory,
     );
-    if (result != null && context.mounted) {
+    if (result != null && context.mounted &&
+        account == AuthSession.authVersion.value) {
       if (result is List<WardrobeItemData>) {
         for (final item in result) {
           if (!isGuestUser &&
@@ -748,6 +794,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
         _loadItems();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
+            action: result.length == 1 ? _styleAddedAction(context, result.single.id, account) : null,
             content: Text(
               result.length == 1
                   ? '${result.first.name} added to wardrobe'
@@ -769,6 +816,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
         _loadItems();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
+            action: _styleAddedAction(context, result.id, account),
             content: Text('${result.name} added to wardrobe'),
             backgroundColor: FansivibeColors.accentGold,
             behavior: SnackBarBehavior.floating,
@@ -782,12 +830,13 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
   }
 
   void _handleImportFromPhotos(BuildContext context) async {
+    final account = AuthSession.authVersion.value;
     final dynamic result = await Navigator.of(context).push(
       MaterialPageRoute<dynamic>(
         builder: (_) => WardrobeExtractionScreen(repository: _repository),
       ),
     );
-    if (result != null && context.mounted) {
+    if (result != null && context.mounted && account == AuthSession.authVersion.value) {
       if (result is List<WardrobeItemData>) {
         for (final item in result) {
           if (!isGuestUser &&
@@ -799,6 +848,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
         _loadItems();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
+            action: result.length == 1 ? _styleAddedAction(context, result.single.id, account) : null,
             content: Text(
               result.length == 1
                   ? '${result.first.name} added to wardrobe'

@@ -11,6 +11,7 @@ import 'package:fansivibe/features/wardrobe/data/wardrobe_client.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
 import 'package:fansivibe/features/wardrobe/presentation/wardrobe_screen.dart';
+import 'package:fansivibe/features/wardrobe/presentation/widgets/wardrobe_widgets.dart';
 
 const _itemA = '11111111-1111-4111-8111-111111111111';
 const _itemB = '22222222-2222-4222-8222-222222222222';
@@ -396,7 +397,16 @@ void main() {
         find.textContaining('Logged 5 wears across 2 items.'),
         findsOneWidget,
       );
-      expect(find.byType(TextButton), findsNothing);
+      expect(
+        find.descendant(
+          of: find.ancestor(
+            of: find.text('Wear Summary'),
+            matching: find.byType(WardrobeInsightCard),
+          ),
+          matching: find.byType(TextButton),
+        ),
+        findsNothing,
+      );
       // List stays independently usable.
       expect(find.text('My Wardrobe'), findsOneWidget);
       expect(find.text('Merino Crew Neck'), findsOneWidget);

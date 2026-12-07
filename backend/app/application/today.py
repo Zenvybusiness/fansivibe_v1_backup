@@ -390,6 +390,22 @@ async def _resolve_component_image_url(
     return None
 
 
+def _matches_refinement(candidate, wardrobe, keep_ids, replace_id):
+    if not keep_ids and replace_id is None:
+        return True
+    members = set(_candidate_member_ids(candidate))
+    if not keep_ids <= members:
+        return False
+    if replace_id is None:
+        return True
+    replacements = members - keep_ids
+    return (
+        replace_id not in members
+        and len(replacements) == 1
+        and wardrobe[next(iter(replacements))].category == wardrobe[replace_id].category
+    )
+
+
 async def _derive_today_look(
     *,
     events: UserEventRepository,
@@ -404,6 +420,10 @@ async def _derive_today_look(
     latitude: Optional[float] = None,
     longitude: Optional[float] = None,
     vibe: Optional[str] = None,
+    occasion: Optional[str] = None,
+    keep_ids: frozenset[str] = frozenset(),
+    replace_id: Optional[str] = None,
+    rank: Optional[int] = None,
 ) -> Optional[TodayLookRecommendation]:
     """Shared derivation for GET (variant) and POST (seed).
 
@@ -412,7 +432,10 @@ async def _derive_today_look(
     — the router maps `None` to 404 ("none found", DEC-017-B).
     """
     wardrobe = _load_owner_wardrobe(wardrobe_items=wardrobe_items, user_id=user_id)
-    if not wardrobe:
+    owned = {str(record.id): record for record in wardrobe}
+    if not owned or not keep_ids <= owned.keys():
+        return None
+    if replace_id is not None and replace_id not in owned:
         return None
 
     event_code: Optional[str] = None
@@ -437,14 +460,15 @@ async def _derive_today_look(
     )
     vibe_attrs = resolve_vibe_attributes(effective_vibe)
 
-    _, occasions = resolve_effective_occasions(
+    primary_occasion, occasions = resolve_effective_occasions(
+        explicit_occasion=occasion,
         event_code=event_code,
         preferred_occasions=_preferred_occasions(profile=profile),
         vibe_attrs=vibe_attrs,
     )
 
     # Weather location resolution & provider orchestration (Stage 2 P1-3)
-    weather_location = resolve_weather_location(
+    weather_location = None if rank is not None else resolve_weather_location(
         city=city,
         latitude=latitude,
         longitude=longitude,
@@ -502,20 +526,31 @@ async def _derive_today_look(
                     preferred_fit=vibe_attrs.preferred_fit if vibe_attrs else None,
                     weather_context=weather_context,
                 )
-                for candidate in generate_outfit_candidates(adapted)
+                for candidate in generate_outfit_candidates(
+                    adapted, required_ids=keep_ids if rank is not None else frozenset()
+                )
+                if _matches_refinement(candidate, owned, keep_ids, replace_id)
             ]
         )
     except Exception as exc:
         raise _DerivationFailed from exc
     if not ranked:
         return None
-    if key is None:
+    if rank is not None:
+        distinct = {}
+        for candidate in ranked:
+            distinct.setdefault(frozenset(_candidate_member_ids(candidate)), candidate)
+        ranked = list(distinct.values())
+        if rank >= len(ranked):
+            return None
+        winner = ranked[rank]
+    elif key is None:
         winner = select_best_outfit_candidate(ranked)
     else:
         winner = ranked[_select_index(len(ranked), key)]
     if winner is None:  # pragma: no cover — defensive; ranked non-empty.
         return None
-    by_record = {str(record.id): record for record in wardrobe}
+    by_record = owned
     component_image_urls: dict[str, str] = {}
     for item_id in _candidate_member_ids(winner):
         record = by_record.get(str(item_id))
@@ -525,7 +560,7 @@ async def _derive_today_look(
                 component_image_urls[str(record.id)] = resolved_url
     return _to_recommendation(
         event_types=event_types,
-        event_code=event_code,
+        event_code=primary_occasion if occasion is not None else event_code,
         occasions=occasions,
         profile=profile,
         winner=winner,
@@ -805,8 +840,18 @@ class RegenerateTodayLook:
         latitude: Optional[float] = None,
         longitude: Optional[float] = None,
         vibe: Optional[str] = None,
+        occasion: Optional[str] = None,
+        keep_ids: tuple[UUID, ...] = (),
+        replace_id: Optional[UUID] = None,
+        rank: Optional[int] = None,
     ) -> Optional[TodayLookRecommendation]:
         key = _validate_selector("seed", seed)
+        if rank is not None and (not 0 <= rank <= 2 or not keep_ids or key is not None or replace_id is not None):
+            raise _field_error("rank", "Choose rank 0–2 and at least one anchor, without a seed or swap.")
+        if occasion is not None and self._event_types.get_by_code(code=occasion) is None:
+            raise _field_error("occasion", "Unknown occasion.")
+        if replace_id is not None and (not keep_ids or replace_id in keep_ids):
+            raise _field_error("replaceId", "Choose one garment and keep the other pieces.")
         try:
             return await _derive_today_look(
                 events=self._events,
@@ -821,6 +866,10 @@ class RegenerateTodayLook:
                 latitude=latitude,
                 longitude=longitude,
                 vibe=vibe,
+                occasion=occasion,
+                rank=rank,
+                keep_ids=frozenset(str(item_id) for item_id in keep_ids),
+                replace_id=str(replace_id) if replace_id is not None else None,
             )
         except _DerivationFailed:
             raise ai_failure()

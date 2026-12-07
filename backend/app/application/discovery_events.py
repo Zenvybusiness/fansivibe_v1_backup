@@ -54,6 +54,7 @@ _ALLOWED_SURFACES = {
     "complete_looks",
     "product_offers",
     "product_offer_sheet",
+    "discovery_budget",
 }
 _ALLOWED_CATEGORIES = {"tops", "bottoms", "outerwear", "footwear", "accessories"}
 

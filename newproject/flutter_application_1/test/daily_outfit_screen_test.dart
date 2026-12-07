@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:fansivibe/shared/utils/local_storage.dart';
 import 'package:fansivibe/features/home/data/today_look_models.dart';
+import 'package:fansivibe/features/feedback/feedback.dart';
+import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/features/home/data/today_look_repository.dart';
 import 'package:fansivibe/features/home/presentation/daily_outfit_screen.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
@@ -98,7 +102,32 @@ class _FakeTodayLookRepository implements TodayLookRepository {
   }
 }
 
-Widget _buildTestApp({TodayLookRepository? repository}) {
+class _RecordingFeedbackRepository implements FeedbackRepository {
+  String? target;
+  String? recordedRating;
+  String? recordedReason;
+
+  @override
+  Future<FeedbackResult> submitFeedback({
+    required String rating,
+    String? reason,
+    String? targetLookId,
+    String? targetSavedLookId,
+    required String idempotencyKey,
+  }) async {
+    expect(targetLookId, isNull);
+    expect(idempotencyKey, isNotEmpty);
+    target = targetSavedLookId;
+    recordedRating = rating;
+    recordedReason = reason;
+    return const FeedbackResult.sent();
+  }
+}
+
+Widget _buildTestApp({
+  TodayLookRepository? repository,
+  FeedbackRepository? feedback,
+}) {
   return MaterialApp(
     theme: ThemeData(
       brightness: Brightness.dark,
@@ -107,11 +136,51 @@ Widget _buildTestApp({TodayLookRepository? repository}) {
     ),
     home: DailyOutfitScreen(
       todayLookRepository: repository ?? _FakeTodayLookRepository(),
+      feedbackRepository: feedback,
     ),
   );
 }
 
 void main() {
+  testWidgets('color feedback targets the acknowledged saved look', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    LocalStorage.init(prefs: await SharedPreferences.getInstance());
+    AuthSession.resetForTest();
+    addTearDown(() {
+      AuthSession.resetForTest();
+      LocalStorage.resetForTest();
+    });
+    await AuthSession.saveSession('wp2-test-owner');
+    final feedback = _RecordingFeedbackRepository();
+    final repo = _FakeTodayLookRepository(
+      saveResult: SavedTodayLook.fromJson({
+        'id': _uuid3,
+        'title': 'Saved outfit',
+        'createdAt': '2026-12-04T01:00:00Z',
+      }),
+    );
+    await tester.pumpWidget(
+      _buildTestApp(repository: repo, feedback: feedback),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text("I'd wear it"), findsNothing);
+    final save = find.text('Save Look');
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    final reaction = find.text('Colors aren’t for me');
+    await tester.ensureVisible(reaction);
+    await tester.tap(reaction);
+    await tester.pumpAndSettle();
+    expect(feedback.target, _uuid3);
+    expect(feedback.recordedRating, FeedbackRating.dislike);
+    expect(feedback.recordedReason, 'color_combination');
+    expect(find.text('Worn Today'), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   group('DailyOutfitScreen (Today\'s Look) Widget Tests', () {
     testWidgets('renders hero section with TODAY\'S LOOK label', (
       WidgetTester tester,

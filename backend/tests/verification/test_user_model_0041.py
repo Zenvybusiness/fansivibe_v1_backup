@@ -747,6 +747,8 @@ def test_explicit_style_preferences_lifecycle(db, create_owner):
         "preferredAesthetics", "dislikedAesthetics",
         "preferredColors", "dislikedColors",
         "preferredMaterials", "excludedMaterials",
+        "preferredPatterns", "dislikedPatterns",
+        "preferredGarmentCategories", "excludedGarmentCategories",
     }
     with backend() as client:
         initial = checked(client.get(PROFILE, headers=a))
@@ -1219,14 +1221,14 @@ def test_explicit_style_preferences_reach_consumers_from_postgresql(db, create_o
     assert cleared.preferred_aesthetics == ("minimalist",)
 
 
-def test_e6c_stylist_reads_fresh_owner_context(db, create_owner, monkeypatch):
+def test_e6c_stylist_reads_fresh_owner_context(create_owner, monkeypatch):
     from app.ai import engine
     from app.models.schemas import AssistantReply
 
     _, a = create_owner(preferences={
-        "lifestyle": {"workEnvironment": ["remote"]}, "max_budget": 0,
-        "budget_currency": "EUR", "daily_styling_minutes": 0,
-        "weekly_maintenance_minutes": 70,
+        "lifestyle": {"workEnvironment": ["remote"], "comfortRequirements": ["warmth"]},
+        "min_budget": 0, "max_budget": 120.25, "budget_currency": "EUR",
+        "daily_styling_minutes": 0, "weekly_maintenance_minutes": 0,
     })
     _, b = create_owner()
     observed = []
@@ -1236,24 +1238,48 @@ def test_e6c_stylist_reads_fresh_owner_context(db, create_owner, monkeypatch):
         return AssistantReply(intent="outfit", text="Deterministic fixture")
 
     monkeypatch.setattr(engine, "handle", capture)
-    request = {"messages": [{"role": "user", "content": "What should I wear to the office?"}]}
-    with backend() as client:
-        initial = checked(client.get(PROFILE, headers=a))
-        checked(client.post("/v1/assistant/chat", headers=a, json=request))
-        assert checked(client.get(PROFILE, headers=a)) == initial
-        assert '"maximum": 0' in observed[-1] and '"currency": "EUR"' in observed[-1]
-        assert '"workEnvironment": ["Remote"]' in observed[-1]
-        assert "0 minutes per day" in observed[-1] and "70 minutes per week" in observed[-1]
-        cleared = checked(patch(client, a, initial["version"], lifestyle={"workEnvironment": []}))
-        checked(patch(client, a, cleared["version"], practicalConstraints={
-            "maxBudget": None, "budgetCurrency": None, "dailyStylingMinutes": None,
+    request = {
+        "messages": [{"role": "user", "content": "What should I wear to the office?"}],
+        "user": {"profilePreferences": {"maxBudget": 999}},
+    }
+
+    def context(client, headers):
+        observed.clear()
+        checked(client.post("/v1/assistant/chat", headers=headers, json=request))
+        (summary,) = observed
+        assert "999" not in summary
+        return summary
+
+    # The capture stays in-process; use real HTTP processes for the write and
+    # the independent restart read of the same committed owner profile.
+    with backend() as writer:
+        initial = checked(writer.get(PROFILE, headers=a))
+        with TestClient(app) as client:
+            summary = context(client, a)
+            assert '"minimum": 0' in summary and '"maximum": 120.25' in summary
+            assert '"currency": "EUR"' in summary
+            assert '"workEnvironment": ["Remote"]' in summary
+            assert '"comfortRequirements": ["Warmth"]' in summary
+            assert "0 minutes per day" in summary and "0 minutes per week" in summary
+        assert checked(writer.get(PROFILE, headers=a)) == initial
+        updated = checked(patch(writer, a, initial["version"], lifestyle={
+            "workEnvironment": [], "comfortRequirements": ["breathable_clothing"],
         }))
-    with backend() as fresh:
-        checked(fresh.post("/v1/assistant/chat", headers=a, json=request))
-        assert '"workEnvironment": []' in observed[-1]
-        assert "General shopping budget" not in observed[-1] and "Daily styling" not in observed[-1]
-        checked(fresh.post("/v1/assistant/chat", headers=b, json=request))
-        assert "Usual lifestyle" not in observed[-1] and "Recurring upkeep" not in observed[-1]
+        cleared = checked(patch(writer, a, updated["version"], practicalConstraints={
+            "minBudget": None, "maxBudget": None, "budgetCurrency": None,
+            "dailyStylingMinutes": None, "weeklyMaintenanceMinutes": None,
+        }))
+    with backend() as restarted:
+        assert checked(restarted.get(PROFILE, headers=a)) == cleared
+        assert "lifestyle" not in checked(restarted.get(PROFILE, headers=b))["preferences"]
+    with TestClient(app) as fresh:
+        summary = context(fresh, a)
+        assert '"workEnvironment": []' in summary
+        assert '"comfortRequirements": ["Breathable clothing"]' in summary
+        assert "General shopping budget" not in summary and "Daily styling" not in summary
+        assert "Recurring upkeep" not in summary
+        foreign = context(fresh, b)
+        assert "Usual lifestyle" not in foreign and "Recurring upkeep" not in foreign
 
 
 def test_practical_constraints_lifecycle_in_postgresql(db, create_owner):

@@ -46,8 +46,19 @@ abstract class TodayLookRepository {
   });
 }
 
+/// Optional refinement capability for a Today Look repository.
+abstract interface class TodayLookRefinementRepository {
+  Future<TodayLookResult> refineTodayLook({
+    String? seed,
+    String? occasion,
+    List<String> keepIds = const [],
+    String? replaceId,
+  });
+}
+
 /// Backend implementation of [TodayLookRepository].
-class TodayLookRepositoryImpl implements TodayLookRepository {
+class TodayLookRepositoryImpl
+    implements TodayLookRepository, TodayLookRefinementRepository {
   /// Creates a [TodayLookRepositoryImpl] with an optional client for
   /// testing. Without a client, uses the default [TodayLookClient].
   TodayLookRepositoryImpl({TodayLookClient? client})
@@ -99,6 +110,49 @@ class TodayLookRepositoryImpl implements TodayLookRepository {
       longitude: longitude,
       vibe: LocalStorage.vibe,
     );
+  }
+
+  @override
+  Future<TodayLookResult> refineTodayLook({
+    String? seed,
+    String? occasion,
+    List<String> keepIds = const [],
+    String? replaceId,
+  }) => _client.regenerateTodayLook(
+    seed: seed,
+    vibe: LocalStorage.vibe,
+    occasion: occasion,
+    keepIds: keepIds,
+    replaceId: replaceId,
+  );
+
+  void dispose() => _client.dispose();
+
+  /// Up to three ranked, distinct owned combinations around an anchor.
+  Future<List<TodayLook>?> anchoredLooks(String itemId, {String? occasion}) async {
+    if (!AuthSession.isAuthenticated) return null;
+    final account = AuthSession.authVersion.value;
+    final looks = <TodayLook>[];
+    for (var rank = 0; rank < 3; rank++) {
+      final result = await _client.regenerateTodayLook(
+        keepIds: [itemId],
+        occasion: occasion,
+        rank: rank,
+      );
+      if (account != AuthSession.authVersion.value || result.failure != null) {
+        return null;
+      }
+      final look = result.look;
+      if (look == null) break;
+      if (!look.selectedItemIds.contains(itemId)) return null;
+      final ids = look.selectedItemIds.toSet();
+      if (!looks.any((prior) =>
+          prior.selectedItemIds.length == ids.length &&
+          ids.containsAll(prior.selectedItemIds))) {
+        looks.add(look);
+      }
+    }
+    return looks;
   }
 
   @override
