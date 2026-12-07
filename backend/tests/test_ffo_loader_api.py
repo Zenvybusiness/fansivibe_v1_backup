@@ -1,7 +1,7 @@
 """API tests for the additive FFO loader reads (`GET /v1/knowledge/ffo*`).
 
 File-backed only — no database, no user data (no `db` fixture).
-Covers: index envelope (26 names, titles, pagination, both version
+Covers: index envelope (27 names, titles, pagination, both version
 headers, public incl. bogus-token proof); detail verbatim schema;
 unknown name → 404 NOT_FOUND; malformed pagination → 422.
 """
@@ -17,13 +17,13 @@ BASE = "/v1/knowledge/ffo"
 BOGUS = {"Authorization": "Bearer not-a-real-token"}
 
 
-def test_index_lists_26_schemas_with_headers():
+def test_index_lists_27_schemas_with_headers():
     response = client.get(f"{BASE}?page=1&page_size=30")
     assert response.status_code == 200
     assert response.headers["X-Ffo-Version"] == "1.0"
     assert response.headers["X-Knowledge-Version"] == "1.1"
     body = response.json()
-    assert body["total"] == 27 and body["page"] == 1
+    assert body["total"] == 28 and body["page"] == 1
     names = [item["name"] for item in body["items"]]
     assert "outfit" in names and "wardrobe_item" in names
     assert all(item["title"] for item in body["items"])

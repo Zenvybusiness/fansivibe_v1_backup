@@ -1,1 +1,330 @@
-{"$id": "https://fansivibe.local/ffo/v1/grooming.schema.json", "$schema": "https://json-schema.org/draft/2020-12/schema", "additionalProperties": true, "description": "FFO v1.0 grooming. Distinguishes objective attribute (e.g. beard_length) from style preference / recommendation relationship.", "properties": {"attributes": {"description": "Objective attributes, e.g. {beard_length: short}.", "type": "object"}, "code": {"description": "Stable catalog code where it exists (looks.code, PR-3).", "type": "string"}, "provenance": {"$ref": "#/$defs/provenance"}, "style": {"description": "E.g. beard, moustache, clean shave, skincare, grooming style.", "type": "string"}}, "required": ["style"], "title": "FFO Grooming", "type": "object", "$defs": {"provenance": {"additionalProperties": true, "properties": {"confidence": {"maximum": 1, "minimum": 0, "type": "number"}, "created_at": {"format": "date-time", "type": "string"}, "source": {"type": "string"}, "source_type": {"enum": ["AUTHORITATIVE", "PROFESSIONAL", "INDUSTRY", "COMMUNITY", "INFERRED", "MODEL_GENERATED"], "type": "string"}, "updated_at": {"format": "date-time", "type": "string"}, "verified_at": {"format": "date-time", "type": ["string", "null"]}}, "type": "object"}}, "x-ffo-version": "1.0"}
+{
+  "$id": "https://fansivibe.local/ffo/v1/grooming.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "FFO v1.0 grooming. Distinguishes objective attribute (e.g. beard_length) from style preference / recommendation relationship. An optional typed profile records draft regional construction for a grooming term.",
+  "properties": {
+    "attributes": {
+      "description": "Objective attributes, e.g. {beard_length: short}.",
+      "type": "object"
+    },
+    "code": {
+      "description": "Stable catalog code where it exists (looks.code, PR-3).",
+      "type": "string"
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance"
+    },
+    "style": {
+      "description": "E.g. beard, moustache, clean shave, skincare, grooming style.",
+      "type": "string"
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "family",
+        "construction_class",
+        "construction",
+        "variation_axes",
+        "claim_references"
+      ],
+      "properties": {
+        "family": {
+          "enum": [
+            "clean_shaven",
+            "stubble",
+            "goatee",
+            "full_beard",
+            "moustache",
+            "sideburns",
+            "mutton_chops",
+            "jawline",
+            "soul_patch"
+          ]
+        },
+        "construction_class": {
+          "enum": [
+            "shaved",
+            "trimmed",
+            "grown",
+            "styled"
+          ]
+        },
+        "construction": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "regions": {
+              "type": "object",
+              "additionalProperties": false,
+              "minProperties": 1,
+              "properties": {
+                "cheeks": {
+                  "$ref": "#/$defs/profile_region"
+                },
+                "jawline": {
+                  "$ref": "#/$defs/profile_region"
+                },
+                "chin": {
+                  "$ref": "#/$defs/profile_region"
+                },
+                "moustache": {
+                  "$ref": "#/$defs/profile_region"
+                },
+                "connectors": {
+                  "$ref": "#/$defs/profile_region"
+                },
+                "sideburns": {
+                  "$ref": "#/$defs/profile_region"
+                },
+                "under_lip": {
+                  "$ref": "#/$defs/profile_region"
+                },
+                "neckline": {
+                  "$ref": "#/$defs/profile_region"
+                },
+                "overall": {
+                  "$ref": "#/$defs/profile_region"
+                }
+              }
+            },
+            "outline": {
+              "enum": [
+                "rounded",
+                "squared",
+                "pointed",
+                "natural",
+                null
+              ]
+            },
+            "moustache_style": {
+              "enum": [
+                "natural",
+                "chevron",
+                "pencil",
+                "handlebar",
+                "horseshoe",
+                "walrus",
+                null
+              ]
+            },
+            "edge": {
+              "enum": [
+                "defined",
+                "natural",
+                null
+              ]
+            },
+            "finish": {
+              "enum": [
+                "neat",
+                "natural",
+                null
+              ]
+            }
+          }
+        },
+        "variation_axes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "length",
+              "coverage",
+              "connection",
+              "edge",
+              "outline",
+              "moustache_style",
+              "sideburn_length",
+              "finish",
+              "transition"
+            ]
+          }
+        },
+        "claim_references": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/profile_claim_reference"
+          },
+          "contains": {
+            "properties": {
+              "role": {
+                "const": "construction"
+              },
+              "essential": {
+                "const": true
+              }
+            },
+            "required": [
+              "role",
+              "essential"
+            ]
+          }
+        },
+        "modifier_applicability": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "faded",
+              "disconnected"
+            ]
+          }
+        },
+        "terminology_uncertainty": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "\\S"
+        }
+      }
+    }
+  },
+  "required": [
+    "style"
+  ],
+  "title": "FFO Grooming",
+  "type": "object",
+  "$defs": {
+    "provenance": {
+      "additionalProperties": true,
+      "properties": {
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "created_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "source_type": {
+          "enum": [
+            "AUTHORITATIVE",
+            "PROFESSIONAL",
+            "INDUSTRY",
+            "COMMUNITY",
+            "INFERRED",
+            "MODEL_GENERATED"
+          ],
+          "type": "string"
+        },
+        "updated_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "verified_at": {
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "profile_region": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "coverage": {
+          "enum": [
+            "full",
+            "partial",
+            "none",
+            null
+          ]
+        },
+        "length": {
+          "enum": [
+            "stubble",
+            "short",
+            "medium",
+            "long",
+            null
+          ]
+        },
+        "volume": {
+          "enum": [
+            "compact",
+            "full",
+            null
+          ]
+        },
+        "connection": {
+          "enum": [
+            "connected",
+            "disconnected",
+            null
+          ]
+        },
+        "edge": {
+          "enum": [
+            "defined",
+            "natural",
+            null
+          ]
+        },
+        "transition": {
+          "enum": [
+            "faded",
+            "tapered",
+            null
+          ]
+        }
+      }
+    },
+    "profile_claim_reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "doc_id",
+        "revision",
+        "claim_id",
+        "role",
+        "essential"
+      ],
+      "properties": {
+        "doc_id": {
+          "type": "string",
+          "pattern": "^[^\\s]+$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "claim_id": {
+          "type": "string",
+          "pattern": "^[^\\s]+$"
+        },
+        "role": {
+          "enum": [
+            "construction",
+            "feasibility",
+            "visual_effect",
+            "styling",
+            "maintenance",
+            "practicality",
+            "transformation",
+            "alternative",
+            "limitation"
+          ]
+        },
+        "essential": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "x-ffo-version": "1.0"
+}

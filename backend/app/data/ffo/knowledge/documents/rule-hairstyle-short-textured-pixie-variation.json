@@ -1,0 +1,49 @@
+{
+  "doc_id": "rule-hairstyle-short-textured-pixie-variation",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Sam Villa, Textured Pixie",
+    "source_type": "INDUSTRY",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Pixie and short layered styles",
+      "hairstyle": "Asymmetrical reverse pixie example",
+      "assessment": "Inspect the short core, nape and face-framing sections from both sides in dry fall."
+    },
+    "effect": "The documented reverse pixie is a short layered construction with a separately sectioned face frame. Retained lengths can remain deliberately disconnected from shorter sections, which lets the two sides read differently."
+  },
+  "claims": [
+    {
+      "claim_id": "short-textured-pixie-variation",
+      "claim_type": "construction",
+      "statement": "The documented reverse pixie is a short layered construction with a separately sectioned face frame. Retained lengths can remain deliberately disconnected from shorter sections, which lets the two sides read differently.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/pages/textured-pixie",
+          "locator": "Consultation and Identifying the Vertical Breakdown; Sectioning for your Asymmetrical Reverse Pixie Cut"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Asymmetrical reverse pixie example construction examples",
+        "conditions": {
+          "family": "Pixie and short layered styles",
+          "hairstyle": "Asymmetrical reverse pixie example",
+          "assessment": "Inspect the short core, nape and face-framing sections from both sides in dry fall."
+        }
+      },
+      "limitations": [
+        "Disconnection and asymmetry describe this variation rather than every pixie. Check nape growth and dry movement before comparing the short outline.",
+        "Visible texture may come from layering, finishing or natural pattern. A still image alone may not distinguish those contributors."
+      ],
+      "uncertainty": "How much retained length can show depends on starting length and density."
+    }
+  ]
+}

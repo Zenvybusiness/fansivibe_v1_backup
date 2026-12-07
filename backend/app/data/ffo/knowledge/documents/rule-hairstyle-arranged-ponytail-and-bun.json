@@ -1,0 +1,49 @@
+{
+  "doc_id": "rule-hairstyle-arranged-ponytail-and-bun",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Sam Villa, Braids and Upstyles Guide",
+    "source_type": "INDUSTRY",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Tied and arranged styles",
+      "hairstyle": "Ponytail base and wrapped bun updo",
+      "assessment": "Check whether the required dry sections reach the proposed anchor without excessive tension and compare front, side and back."
+    },
+    "effect": "A ponytail gathers hair at an anchor and leaves the tail extending freely. In the documented twisted-bun variation, the gathered tail is divided, twisted and wrapped back into a secured shape. Anchor position and treatment of the ends are separate styling choices."
+  },
+  "claims": [
+    {
+      "claim_id": "arranged-ponytail-and-bun",
+      "claim_type": "construction",
+      "statement": "A ponytail gathers hair at an anchor and leaves the tail extending freely. In the documented twisted-bun variation, the gathered tail is divided, twisted and wrapped back into a secured shape. Anchor position and treatment of the ends are separate styling choices.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/braids-upstyles-guide",
+          "locator": "Ponytail Hairstyles: Twisted Bun Updo, low ponytail base, rope twists and pinned wrap"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Ponytail base and wrapped bun updo construction examples",
+        "conditions": {
+          "family": "Tied and arranged styles",
+          "hairstyle": "Ponytail base and wrapped bun updo",
+          "assessment": "Check whether the required dry sections reach the proposed anchor without excessive tension and compare front, side and back."
+        }
+      },
+      "limitations": [
+        "This example uses a low anchor. Not every updo requires a ponytail base or the same pinning method.",
+        "Short front sections and shrinkage can limit reach. A different anchor or intentionally released sections may suit the construction if gathered hair cannot reach comfortably."
+      ],
+      "uncertainty": "The source demonstrates one wrap and does not establish universal hold, daily effort or wear duration."
+    }
+  ]
+}

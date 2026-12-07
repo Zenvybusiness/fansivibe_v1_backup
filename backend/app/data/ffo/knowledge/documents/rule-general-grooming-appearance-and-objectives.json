@@ -1,0 +1,150 @@
+{
+  "doc_id": "rule-general-grooming-appearance-and-objectives",
+  "doc_type": "rule",
+  "entity_kind": "grooming",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K8B.1 synthesis of professional training standards, dermatology guidance and existing FFO evidence; see individual claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "scope": "Facial appearance and customer-directed grooming goals with or without retained facial hair"
+    },
+    "effect": "Use visible appearance and confirmed regional intent as separate inputs."
+  },
+  "claims": [
+    {
+      "claim_id": "grooming-taxonomy",
+      "claim_type": "definition",
+      "statement": "An appearance state describes a current or desired look. An objective describes what the customer wants to achieve. A region identifies where it applies. A technique is an action, a routine is a repeated sequence or schedule, and a tool is an implement. Beard and moustache constructions describe arrangements of retained hair.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://training.gov.au/TrainingComponentFiles/SHB/SHB_R4.1.pdf#page=1068",
+          "locator": "Application; Elements and Performance Criteria: consult and perform general grooming services"
+        },
+        {
+          "kind": "external",
+          "reference": "https://skillsengland.education.gov.uk/apprenticeship-standards/st0213-v1-1?view=standard",
+          "locator": "Barbering: Consultation; Cut facial hair into shape; Shaving services"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-grooming-clean-shaven"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-grooming-sideburns"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "FFO classification of general facial grooming",
+        "conditions": {
+          "goal": "A grooming objective can apply with no selected construction."
+        }
+      },
+      "limitations": [
+        "This is a project taxonomy synthesized from service categories. Sideburn can denote an anatomical hair region or an intentional construction depending on context."
+      ]
+    },
+    {
+      "claim_id": "clean-shaven-and-stubble",
+      "claim_type": "definition",
+      "statement": "Clean-shaven describes an area with no apparent retained stubble at the time of observation, or that desired finish. Retained stubble is visibly short facial hair. A close shave is temporary and visible hair can return.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/everyday-care/skin-care-basics/hair/remove-unwanted-hair",
+          "locator": "Shaving: Fast facts"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-grooming-clean-shaven"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-grooming-stubble"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Current or desired visibility at specified facial regions",
+        "conditions": {
+          "goal": "Confirm whether the customer wants a close finish, short visible stubble or no change.",
+          "observation": "Confirm which regions the label covers."
+        }
+      },
+      "limitations": [
+        "Lighting, contrast and image quality affect visibility. The record supplies no exact length or regrowth schedule."
+      ]
+    },
+    {
+      "claim_id": "visible-hair-and-growth-capacity",
+      "claim_type": "practical_guidance",
+      "statement": "Record no visible hair only where the region can be assessed. Keep growth capacity unresolved when history or regrowth evidence is missing.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-growth-uncertainty"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/everyday-care/skin-care-basics/hair/remove-unwanted-hair",
+          "locator": "Shaving: Fast facts"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Apparently clear facial regions",
+        "conditions": {
+          "observation": "A sufficiently clear current view or customer confirmation is needed to record visible absence.",
+          "capacity": "Assess only if relevant and regional history or regrowth is available."
+        }
+      },
+      "limitations": [
+        "A clear-looking surface cannot distinguish a recent removal from naturally sparse or absent growth."
+      ]
+    },
+    {
+      "claim_id": "retain-or-clear-by-region",
+      "claim_type": "practical_guidance",
+      "statement": "Confirm unwanted visible hair and protected hair separately for cheeks, jaw, chin, upper lip and under-lip areas. A customer can retain a moustache or another region while clearing selected areas without choosing a named style.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://skillsengland.education.gov.uk/apprenticeship-standards/st0213-v1-1?view=standard",
+          "locator": "Barbering: Consultation; Cut facial hair into shape; Shaving services"
+        },
+        {
+          "kind": "external",
+          "reference": "https://training.gov.au/TrainingComponentFiles/SHB/SHB_R4.1.pdf#page=1068",
+          "locator": "Application; Elements and Performance Criteria: consult and perform general grooming services"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-beard-edge-boundaries"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-beard-moustache-lip-edge"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Selected retention or removal of visible facial hair",
+        "conditions": {
+          "intent": "Get explicit retain, clear or leave-as-is intent for each region in scope.",
+          "preservation": "Resolve any overlap with protected hair before changing that boundary."
+        }
+      },
+      "limitations": [
+        "Visible distribution does not establish gender identity, personality or personal preference. The source supports partial services and regional boundaries, with exact shape left to the individual."
+      ]
+    }
+  ]
+}

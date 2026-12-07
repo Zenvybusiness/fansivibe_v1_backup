@@ -1,0 +1,54 @@
+{
+  "doc_id": "rule-hairstyle-crop-textured-top-construction",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Andis Education, The Urban Crop; Wahl USA, Home Haircutting",
+    "source_type": "INDUSTRY",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Crop styles",
+      "hairstyle": "Textured crop with low-fade variation",
+      "assessment": "Check top length, dry texture and the front edge separately from the length transition beside the temple."
+    },
+    "effect": "In the Andis textured crop example, separated crown ends sit over a close low fade and a defined front edge. The feathered surface of the top and the low transition at the sides are separate construction choices."
+  },
+  "claims": [
+    {
+      "claim_id": "crop-textured-top-construction",
+      "claim_type": "construction",
+      "statement": "In the Andis textured crop example, separated crown ends sit over a close low fade and a defined front edge. The feathered surface of the top and the low transition at the sides are separate construction choices.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://andis.com/BarberStylistEducation/VideoDetail?EduItemID=1506",
+          "locator": "The Urban Crop, written description of crown, lineup and low fade"
+        },
+        {
+          "kind": "external",
+          "reference": "https://wahlusa.com/media/wahl-home-haircutting.pdf#page=20",
+          "locator": "Caesar Cut, printed pp. 17–20, contrasting straight fringe example"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Textured crop with low-fade variation construction examples",
+        "conditions": {
+          "family": "Crop styles",
+          "hairstyle": "Textured crop with low-fade variation",
+          "assessment": "Check top length, dry texture and the front edge separately from the length transition beside the temple."
+        }
+      },
+      "limitations": [
+        "The source describes a training example. A crop label alone does not specify a high or low fade, length, or straight fringe.",
+        "Point-cut texture and the forehead edge are different details. Natural texture can alter both. This example does not define French crop."
+      ],
+      "uncertainty": "Dry fall and front coverage determine which details remain visible."
+    }
+  ]
+}

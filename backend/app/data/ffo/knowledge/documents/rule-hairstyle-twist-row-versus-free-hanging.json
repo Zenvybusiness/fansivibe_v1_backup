@@ -1,0 +1,54 @@
+{
+  "doc_id": "rule-hairstyle-twist-row-versus-free-hanging",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Mimi D, Untwisted flat twist tutorial; Lexi Jackson, Aveda heatless twist-out",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Twists and locs",
+      "hairstyle": "Flat twists, hanging two-strand twists and twist-out",
+      "assessment": "Compare each section's dry fall, pickup reach and hold at the ends. Confirm whether the wearer wants to leave the twists in or release them."
+    },
+    "effect": "A hanging two-strand twist works within its own section. A flat twist picks up adjacent hair along a row and may finish as a free two-strand tail. A twist-out is the loose finish after releasing a temporary set. The documented heatless example lets the set dry before finger separation."
+  },
+  "claims": [
+    {
+      "claim_id": "twist-row-versus-free-hanging",
+      "claim_type": "construction",
+      "statement": "A hanging two-strand twist works within its own section. A flat twist picks up adjacent hair along a row and may finish as a free two-strand tail. A twist-out is the loose finish after releasing a temporary set. The documented heatless example lets the set dry before finger separation.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://untwistedhair.com/easy-simple-flat-twist-tutorial-with-images-and-video/",
+          "locator": "Steps 4–7, adding hair from the base and finishing the free tail"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.aveda.com/how-to-video-no-heat-twist-out-natural-coily-hair",
+          "locator": "Lexi Jackson tutorial, Steps 1–4"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Flat twists, hanging two-strand twists and twist-out as internal draft construction and feasibility knowledge",
+        "conditions": {
+          "family": "Twists and locs",
+          "hairstyle": "Flat twists, hanging two-strand twists and twist-out",
+          "assessment": "Compare each section's dry fall, pickup reach and hold at the ends. Confirm whether the wearer wants to leave the twists in or release them."
+        }
+      },
+      "limitations": [
+        "A coil pattern, section size, shrinkage and the degree of separation can change the finish. There is no fixed drying time or hold guarantee. Compare a shorter row or hanging sections if perimeter hair cannot join the desired row comfortably.",
+        "Source usage assessment is pending for release. References support original internal draft descriptions."
+      ],
+      "uncertainty": "Individual feasibility requires the stated starting conditions and observed or wearer-reported comfort."
+    }
+  ]
+}

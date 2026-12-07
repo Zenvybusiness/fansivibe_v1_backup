@@ -1,0 +1,49 @@
+{
+  "doc_id": "rule-hairstyle-natural-sculpted-tapered-afro",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Andis Education and Kevin Luchmun, Sculpted Tapered Afro",
+    "source_type": "INDUSTRY",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Natural texture styles",
+      "hairstyle": "Sculpted tapered Afro",
+      "assessment": "Compare dry front, profile and back with the edge length and natural volume visible."
+    },
+    "effect": "The sculpted tapered Afro demonstration retains a rounded body of natural texture while grading the side and back edges shorter. The taper is a distinct perimeter treatment within this example."
+  },
+  "claims": [
+    {
+      "claim_id": "natural-sculpted-tapered-afro",
+      "claim_type": "construction",
+      "statement": "The sculpted tapered Afro demonstration retains a rounded body of natural texture while grading the side and back edges shorter. The taper is a distinct perimeter treatment within this example.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://andis.com/BarberStylistEducation/VideoDetail?EduItemID=1468",
+          "locator": "Sculpted Tapered Afro, written construction description"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Sculpted tapered Afro construction examples",
+        "conditions": {
+          "family": "Natural texture styles",
+          "hairstyle": "Sculpted tapered Afro",
+          "assessment": "Compare dry front, profile and back with the edge length and natural volume visible."
+        }
+      },
+      "limitations": [
+        "An Afro is a culturally meaningful silhouette. Coily texture describes hair rather than supplying this haircut identity.",
+        "This is one sculpted variation. A taper is optional and the shape depends on retained length, density and the uncompressed dry outline."
+      ],
+      "uncertainty": "The written demonstration does not establish universal perimeter geometry or daily effort."
+    }
+  ]
+}

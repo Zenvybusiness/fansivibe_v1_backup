@@ -1,0 +1,52 @@
+{
+  "doc_id": "rule-beard-edge-boundaries",
+  "doc_type": "rule",
+  "entity_kind": "grooming",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Wahl and Beardbrand beard shaping guides (K6.1 S03, S10)",
+    "source_type": "INDUSTRY",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "styling_variable": "Cheek line, jaw corner and lower neck transition",
+      "visible_zone": "Upper cheek edge, jaw-side outline and neckline",
+      "comparison": "Compare existing growth in front and profile, accounting for each side independently and keeping beard length comparable."
+    },
+    "effect": "An explicitly edged cheek line or jaw corner can make the perimeter more distinct. A natural cheek edge or tapered neck transition can make the boundary less abrupt. The neckline remains a separate lower edge."
+  },
+  "claims": [
+    {
+      "claim_id": "beard-edge-boundaries",
+      "claim_type": "construction",
+      "statement": "An explicitly edged cheek line or jaw corner can make the perimeter more distinct. A natural cheek edge or tapered neck transition can make the boundary less abrupt. The neckline remains a separate lower edge.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://wahlusa.com/how-to/beard-mustache-trimming/trimming-101/lining-your-beard",
+          "locator": "Steps 4–7, neckline, corners and cheek line"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/shape-beard",
+          "locator": "Cheek-line discussion and How to Craft a Neckline Fade"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "grooming description for upper cheek edge, jaw-side outline and neckline",
+        "conditions": {
+          "comparison": "Compare existing growth in front and profile, accounting for each side independently and keeping beard length comparable."
+        }
+      },
+      "limitations": [
+        "Gaps or different growth on either side may limit edge continuity. A cheek-line choice does not determine where the neckline belongs.",
+        "The guides describe different finishes. They do not establish a preferred finish for everyone or a universal neckline position."
+      ],
+      "uncertainty": "Where local growth is unknown, the achievable outline remains unassessed."
+    }
+  ]
+}

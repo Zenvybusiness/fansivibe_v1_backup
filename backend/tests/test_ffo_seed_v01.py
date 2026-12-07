@@ -16,7 +16,86 @@ from app.infrastructure.external.knowledge import CatalogKnowledgeSource
 
 DOCUMENTS_DIR = Path(corpus.__file__).resolve().parent / "knowledge" / "documents"
 
-EXPECTED_TOTAL = 76
+# Original v0.1 document identities. Lifecycle and evidence can evolve, while
+# new documents join the full corpus independently of seed completeness.
+SEED_IDS = frozenset("""
+alias-baggy-jeans
+alias-chelsea-boot
+alias-loose-jeans
+alias-polka-dots
+alias-quiet-luxury-style
+alias-tote-bag
+alias-trench
+alias-white-sneaker
+alias-wine
+alias-y2k-fashion
+rel-belt-complements-trousers
+rel-denim-made-from-cotton
+rel-grunge-influenced-punk
+rel-minimalist-inspired-modernism
+rel-quiet-luxury-revived-minimalism
+rel-sneakers-pair-denim
+rel-streetwear-popularized-hiphop
+rel-trench-layered-oxford
+rel-wide-leg-pairs-fitted-top
+rule-cropped-highrise-legline
+rule-fitted-wide-balanced
+rule-structured-tapered
+term-a-line-silhouette
+term-beige
+term-british-tailoring
+term-burgundy
+term-canvas-tote
+term-charcoal
+term-chelsea-boots
+term-chiffon
+term-classic
+term-cotton
+term-cropped-silhouette
+term-dark-denim-jeans
+term-denim
+term-emerald
+term-fitted-top
+term-floral
+term-gold-hoops
+term-indian-fashion
+term-japanese-streetwear
+term-leather-belt
+term-leather-briefcase
+term-leather
+term-linen
+term-loafers
+term-minimalist
+term-navy
+term-olive
+term-oversized-silhouette
+term-oxford-shirt
+term-plaid
+term-pleated-trousers
+term-polka-dot
+term-polyester
+term-punk
+term-quiet-luxury
+term-regular-fit
+term-relaxed-fit
+term-relaxed-silhouette
+term-satin
+term-silk-tie
+term-silk
+term-slim-fit
+term-streetwear
+term-stripe
+term-tapered-silhouette
+term-trench-coat
+term-tweed
+term-twill
+term-velvet
+term-wayfarer-sunglasses
+term-white-sneakers
+term-wide-leg-jeans
+term-wool
+term-y2k
+""".split())
 EXPECTED_BY_TYPE = {"term": 54, "alias": 10, "relationship": 9, "rule": 3}
 
 # Relationship subjects/objects that name external history concepts rather
@@ -31,9 +110,10 @@ def _docs() -> list[dict]:
 
 def test_complete_seed_loads_with_expected_counts():
     docs = _docs()
-    assert len(docs) == EXPECTED_TOTAL
+    seed = [doc for doc in docs if doc["doc_id"] in SEED_IDS]
+    assert {doc["doc_id"] for doc in seed} == SEED_IDS
     by_type: dict[str, int] = {}
-    for doc in docs:
+    for doc in seed:
         by_type[doc["doc_type"]] = by_type.get(doc["doc_type"], 0) + 1
     assert by_type == EXPECTED_BY_TYPE
 
@@ -75,7 +155,9 @@ def test_aliases_resolve():
     term_canonicals = {
         doc["canonical_id"] for doc in _docs() if doc["doc_type"] == "term"
     }
-    assert len(index["aliases"]) == EXPECTED_BY_TYPE["alias"]
+    for doc in _docs():
+        if doc["doc_id"] in SEED_IDS and doc["doc_type"] == "alias":
+            assert index["aliases"][doc["alias"]] == doc["canonical_id"]
     for alias, target in index["aliases"].items():
         assert target in term_canonicals, alias
 
@@ -86,7 +168,6 @@ def test_relationships_resolve():
         doc["canonical_id"] for doc in _docs() if doc["doc_type"] == "term"
     }
     rels = [doc for doc in _docs() if doc["doc_type"] == "relationship"]
-    assert len(rels) == EXPECTED_BY_TYPE["relationship"]
     for doc in rels:
         assert doc["subject"] and doc["object"], doc["doc_id"]
         for endpoint in (doc["subject"], doc["object"]):
@@ -102,7 +183,11 @@ def test_provenance_present():
         provenance = doc["provenance"]
         assert provenance["source"], doc["doc_id"]
         assert provenance["source_type"] in corpus.SOURCE_TYPES, doc["doc_id"]
-        assert 0.0 <= float(provenance["confidence"]) <= 1.0, doc["doc_id"]
+        confidence = provenance["confidence"]
+        if confidence is None:
+            assert doc["status"] == "draft", doc["doc_id"]
+        else:
+            assert 0.0 <= confidence <= 1.0, doc["doc_id"]
 
 
 def test_deterministic_ordering_preserved():
@@ -111,4 +196,3 @@ def test_deterministic_ordering_preserved():
     assert first == second  # sorted filenames in, same order every load
     served = CatalogKnowledgeSource().retrieve_corpus_documents()
     assert [doc["doc_id"] for doc in served] == sorted(first)
-    assert len(served) == EXPECTED_TOTAL

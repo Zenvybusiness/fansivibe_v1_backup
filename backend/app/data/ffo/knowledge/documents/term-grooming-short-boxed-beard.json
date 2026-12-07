@@ -1,0 +1,71 @@
+{
+  "doc_id": "term-grooming-short-boxed-beard",
+  "doc_type": "term",
+  "entity_kind": "grooming",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K8A.1 curated draft grooming construction records; see individual claim evidence",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "canonical_id": "grooming-short-boxed-beard",
+  "payload": {
+    "style": "Short boxed beard",
+    "name": "Short boxed beard",
+    "catalog_batch": "grooming-k8a1",
+    "catalog_classification": "independent",
+    "profile": {
+      "family": "full_beard",
+      "construction_class": "styled",
+      "construction": {
+        "regions": {
+          "overall": {
+            "coverage": "full",
+            "length": "short"
+          },
+          "cheeks": {
+            "coverage": "full",
+            "length": "short"
+          },
+          "jawline": {
+            "coverage": "full",
+            "length": "short"
+          },
+          "chin": {
+            "coverage": "full",
+            "length": "short"
+          },
+          "neckline": {
+            "edge": "defined"
+          }
+        },
+        "outline": "squared",
+        "edge": "defined"
+      },
+      "variation_axes": [
+        "length",
+        "outline",
+        "edge"
+      ],
+      "claim_references": [
+        {
+          "doc_id": "rule-grooming-beard-construction",
+          "revision": 1,
+          "claim_id": "boxed-beard-construction",
+          "role": "construction",
+          "essential": true
+        },
+        {
+          "doc_id": "rule-grooming-beard-construction",
+          "revision": 1,
+          "claim_id": "full-beard-family",
+          "role": "construction",
+          "essential": false
+        }
+      ]
+    },
+    "construction_notes": "Short boxed reference tapers from sideburns to chin."
+  }
+}

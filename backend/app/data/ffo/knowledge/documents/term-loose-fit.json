@@ -1,0 +1,20 @@
+{
+  "doc_id": "term-loose-fit",
+  "doc_type": "term",
+  "entity_kind": "fit",
+  "canonical_id": "loose-fit",
+  "language": "en",
+  "payload": {
+    "name": "loose fit",
+    "physical_fit": "more ease than regular",
+    "perceived_fit": "roomy",
+    "note": "A relative label; actual ease is not specified by the name."
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

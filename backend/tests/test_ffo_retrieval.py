@@ -12,6 +12,19 @@ from app.data.ffo import FFO_VERSION, corpus
 from app.domain.services.ffo_retrieval import retrieve
 
 
+@pytest.mark.parametrize("published_only", [False, True])
+def test_null_confidence_is_unranked_and_known_zero_is_preserved(published_only):
+    published = next(doc for doc in corpus.load_documents() if doc["doc_id"] == "term-denim")
+    published["provenance"]["confidence"] = 0
+    draft = dict(published, doc_id="term-denim-draft", canonical_id="denim-draft",
+                 status="draft", provenance=dict(published["provenance"], confidence=None))
+    expected = retrieve("denim", documents=[published], published_only=published_only)
+    actual = retrieve("denim", documents=[published, draft], published_only=published_only)
+    assert actual.items == expected.items
+    assert actual.items[0].confidence == 0.0
+    assert actual.corpus["versions"][draft["doc_id"]] == draft["version"]
+
+
 def test_exact_canonical_term_retrieval():
     pack = retrieve("wide_leg_jeans")
     assert [(item.doc_id, item.score) for item in pack.items[:3]] == [
@@ -153,7 +166,9 @@ def test_empty_query_behavior():
 def test_no_result_behavior():
     pack = retrieve("kimono")
     assert pack.items == ()
-    assert pack.metadata == {"returned": 0, "total_candidates": 76, "limit": None}
+    assert pack.metadata == {
+        "returned": 0, "total_candidates": len(corpus.load_documents()), "limit": None,
+    }
     saree = retrieve("saree")  # no saree term (v0.1 gap) — culture doc answers
     assert [(item.doc_id, item.score) for item in saree.items] == [
         ("term-indian-fashion", 400)
@@ -192,14 +207,14 @@ def test_evidence_pack_construction():
     }
     assert len(body["items"]) == 3
     assert body["metadata"]["returned"] == 3
-    assert body["metadata"]["total_candidates"] == 76
+    assert body["metadata"]["total_candidates"] == len(corpus.load_documents())
     assert body["items"][0]["doc_id"] == "term-denim"
 
 
 def test_corpus_version_preservation():
     pack = retrieve("denim")
     assert pack.corpus["ffo_version"] == FFO_VERSION == "1.0"
-    assert pack.corpus["document_count"] == 76
     expected = corpus.corpus_versions(corpus.build_index(corpus.load_documents()))
+    assert pack.corpus["document_count"] == len(expected)
     assert pack.corpus["versions"] == expected
     assert pack.to_dict()["corpus"]["versions"] == expected

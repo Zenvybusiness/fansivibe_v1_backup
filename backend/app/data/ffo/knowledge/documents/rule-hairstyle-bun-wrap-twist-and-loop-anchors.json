@@ -1,0 +1,59 @@
+{
+  "doc_id": "rule-hairstyle-bun-wrap-twist-and-loop-anchors",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Sam Villa Braids and Upstyles Guide; Ellen Devine, Pro Beauty Association Full Bun; American Academy of Dermatology Hairstyles That Pull",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Tied and arranged styles",
+      "hairstyle": "Low wrapped twist bun and high paired-loop bun",
+      "assessment": "Check both reach to each proposed base and usable tail length for the wrap, loop or pin placement."
+    },
+    "effect": "In the low rope-twist example a gathered tail is split into twisted lengths that wrap and pin near one base. A plain wrap uses the gathered length around the base without first making separate rope twists. In Devine's high variant two looped ponytails are joined with a pin and the free ends wrap around the loops."
+  },
+  "claims": [
+    {
+      "claim_id": "bun-wrap-twist-and-loop-anchors",
+      "claim_type": "construction",
+      "statement": "In the low rope-twist example a gathered tail is split into twisted lengths that wrap and pin near one base. A plain wrap uses the gathered length around the base without first making separate rope twists. In Devine's high variant two looped ponytails are joined with a pin and the free ends wrap around the loops.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/braids-upstyles-guide",
+          "locator": "Ponytail Hairstyles: Twisted Bun Updo"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.probeauty.org/holiday-hack-full-bun/",
+          "locator": "Ellen Devine, Holiday Hack: Full Bun, split bases, pin and wrap"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/diseases/hair-loss/causes/hairstyles",
+          "locator": "Tips on looser buns and warning signs"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Low wrapped twist bun and high paired-loop bun as internal draft construction and feasibility knowledge",
+        "conditions": {
+          "family": "Tied and arranged styles",
+          "hairstyle": "Low wrapped twist bun and high paired-loop bun",
+          "assessment": "Check both reach to each proposed base and usable tail length for the wrap, loop or pin placement."
+        }
+      },
+      "limitations": [
+        "Compare a relaxed loop, a plain wrap or a smaller anchor arrangement when there is insufficient tail for multiple wraps. Pins and ties must hold the shape comfortably for the intended use. The heat-texturizing step in one demonstration is optional for this comparison.",
+        "Source usage assessment is pending for release. References support original internal draft descriptions."
+      ],
+      "uncertainty": "Individual feasibility requires the stated starting conditions and observed or wearer-reported comfort."
+    }
+  ]
+}

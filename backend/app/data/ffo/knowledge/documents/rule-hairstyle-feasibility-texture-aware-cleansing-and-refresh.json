@@ -1,0 +1,64 @@
+{
+  "doc_id": "rule-hairstyle-feasibility-texture-aware-cleansing-and-refresh",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "American Academy of Dermatology, How to Stop Damaging Your Hair; American Academy of Dermatology, Curly Hair Care; American Academy of Dermatology, Hair Styling Without Damage; Manda Ziegelman, Sam Villa Rockstar Haircut Refresh",
+    "source_type": "AUTHORITATIVE",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "topic": "Routine care",
+      "hairstyle": "Loose straight, wavy, curly and coily hair, especially natural texture and longer cuts",
+      "assessment": "Separate a styling refresh from cleansing or removing tangles. Consider actual knots, dry shape and whether an arrangement is installed."
+    },
+    "effect": "Use gentle scalp cleansing and allow rinse water to carry shampoo through the lengths. For loose curls or coils requiring detangling, work in damp sections with slip and fingers or a wide-tooth comb. Straight hair can be allowed to dry somewhat before gentle combing. When only the outline or a few curls need resetting, try arranging that region without combing through the whole head."
+  },
+  "claims": [
+    {
+      "claim_id": "texture-aware-cleansing-and-refresh",
+      "claim_type": "practical_guidance",
+      "statement": "Use gentle scalp cleansing and allow rinse water to carry shampoo through the lengths. For loose curls or coils requiring detangling, work in damp sections with slip and fingers or a wide-tooth comb. Straight hair can be allowed to dry somewhat before gentle combing. When only the outline or a few curls need resetting, try arranging that region without combing through the whole head.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/diseases/hair-loss/insider/stop-damage",
+          "locator": "Sections 1–8, gentle cleansing, swimming, detangling, hot tools and extensions"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/everyday-care/hair-scalp-care/hair/curly-hair-care",
+          "locator": "Washing, Detangle Your Hair and Care for Your Hair While You Sleep"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/diseases/hair-loss/hair-care/styling",
+          "locator": "How to style hair without damage, air drying, brushing, long-lasting hold and hot tools"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/rock-haircut-refresh",
+          "locator": "Written fringe, face-frame and finish steps"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Internal cross-family draft guidance for Loose straight, wavy, curly and coily hair, especially natural texture and longer cuts",
+        "conditions": {
+          "topic": "Routine care",
+          "hairstyle": "Loose straight, wavy, curly and coily hair, especially natural texture and longer cuts",
+          "assessment": "Separate a styling refresh from cleansing or removing tangles. Consider actual knots, dry shape and whether an arrangement is installed."
+        }
+      },
+      "limitations": [
+        "The loose-hair detangling example does not apply inside installed braids or established locs. The rule supplies no universal wash interval. An installed service needs its own care and drying plan.",
+        "Source usage assessment for publication is pending. The cited material supports original internal drafting."
+      ],
+      "uncertainty": "Apply only where the starting observations and wearer constraints are established. Comparative effort and individual outcomes are uncertain."
+    }
+  ]
+}

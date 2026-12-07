@@ -1,0 +1,64 @@
+{
+  "doc_id": "rule-hairstyle-feasibility-regional-dry-reach-and-section-volume",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Sam Villa, Curly Hair Cutting; Sam Villa, Bob Haircuts; Sam Villa, Double Identity Fringe; Sam Villa, Braids and Upstyles Guide",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "topic": "Feasibility",
+      "hairstyle": "Fringe, top, crown, perimeter, braid pickup and gathered sections",
+      "assessment": "Observe the shortest participating section and a representative longest section in the usual dry finish. Compare with gently extended reach where useful, and note regional density, visible perimeter and resting fall."
+    },
+    "effect": "Assess feasibility at the section that must reach the intended endpoint. Record dry resting reach separately from temporary stretched reach. Check whether available section volume supports the intended visible fullness. A full perimeter can coexist with heavier interior weight. If a section misses the goal in its usual finish, compare a shorter endpoint, leave that section free, or choose a closer anchor."
+  },
+  "claims": [
+    {
+      "claim_id": "regional-dry-reach-and-section-volume",
+      "claim_type": "practical_guidance",
+      "statement": "Assess feasibility at the section that must reach the intended endpoint. Record dry resting reach separately from temporary stretched reach. Check whether available section volume supports the intended visible fullness. A full perimeter can coexist with heavier interior weight. If a section misses the goal in its usual finish, compare a shorter endpoint, leave that section free, or choose a closer anchor.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/how-to-cut-style-and-maintain-curly-hair",
+          "locator": "What to Do Before You Pick Up Your Shears and Cutting Techniques That Preserve Curl Pattern"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/bob-haircuts",
+          "locator": "Graduated Bob and Layered Bob procedures"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/double-identity-side-sweeping-fringe-and-chunky-textured-fringe-2-ways-to-cut-bangs",
+          "locator": "Side-Sweeping Fringe and What About Cowlicks"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/braids-upstyles-guide",
+          "locator": "Foundations for Upstyling, separate ponytail, braid and twist foundations"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Internal cross-family draft guidance for Fringe, top, crown, perimeter, braid pickup and gathered sections",
+        "conditions": {
+          "topic": "Feasibility",
+          "hairstyle": "Fringe, top, crown, perimeter, braid pickup and gathered sections",
+          "assessment": "Observe the shortest participating section and a representative longest section in the usual dry finish. Compare with gently extended reach where useful, and note regional density, visible perimeter and resting fall."
+        }
+      },
+      "limitations": [
+        "Usable reach is a construction requirement. Fullness, rebound and the effect of redistribution are conditional. The observation gives no universal allowance or minimum length and does not establish hair condition.",
+        "Source usage assessment for publication is pending. The cited material supports original internal drafting."
+      ],
+      "uncertainty": "Apply only where the starting observations and wearer constraints are established. Comparative effort and individual outcomes are uncertain."
+    }
+  ]
+}

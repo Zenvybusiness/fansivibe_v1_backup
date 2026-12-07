@@ -1,0 +1,36 @@
+{
+  "style_profile": {
+    "beard_present": true,
+    "_provenance_beard_present": {"value": true, "source": "user", "confirmed_by_user": true},
+    "beard_coverage_pattern": "cheeks_less_dense",
+    "_provenance_beard_coverage_pattern": {"value": "cheeks_less_dense", "source": "user", "confirmed_by_user": true}
+  },
+  "preferences": {
+    "daily_styling_minutes": 0,
+    "weekly_maintenance_minutes": 25,
+    "max_budget": 0,
+    "budget_currency": "INR",
+    "structured_goals": [{"category": "beard", "status": "in_progress", "desiredChanges": "Chin focus"}]
+  },
+  "request_context": {
+    "regions": {
+      "overall": {"coverage": "partial", "length": "short", "edge": "natural"},
+      "cheeks": {"coverage": "partial", "length": "short", "clear_view": true},
+      "jawline": {"coverage": "partial", "length": "short", "clear_view": true},
+      "chin": {"coverage": "full", "length": "short", "clear_view": true},
+      "under_lip": {"coverage": "full", "length": "short", "clear_view": true},
+      "moustache": {"coverage": "full", "length": "short", "connection": "disconnected", "clear_view": true},
+      "connectors": {"coverage": "none"},
+      "brows": {"clear_view": true},
+      "sideburns": {"clear_view": true}
+    },
+    "tools": ["brow_brush", "electric_shaver", "detail_trimmer"],
+    "electric_mode": "dry",
+    "protected": ["moustache", "brow_arch", "sideburn_endpoints"],
+    "technique_scope_confirmed": true,
+    "activities": ["eyebrow_refinement", "sideburn_refinement"],
+    "reported_discomfort": "none"
+  },
+  "profiles": ["grooming-full-beard", "grooming-classic-goatee", "grooming-van-dyke-beard"],
+  "general": [["combined_minimal", null], ["eyebrow_refinement", "brows"]]
+}

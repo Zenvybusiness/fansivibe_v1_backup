@@ -1,0 +1,22 @@
+{
+  "doc_id": "term-lace",
+  "doc_type": "term",
+  "entity_kind": "textile",
+  "canonical_id": "lace",
+  "language": "en",
+  "payload": {
+    "name": "lace",
+    "drape": "delicate and variable",
+    "stretch": "depends on ground structure and elastane",
+    "texture": "openwork",
+    "typical_use": "trims, overlays, occasionwear",
+    "note": "An openwork textile; not a fiber or a guarantee of formality."
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

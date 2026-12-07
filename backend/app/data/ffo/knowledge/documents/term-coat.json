@@ -1,0 +1,20 @@
+{
+  "doc_id": "term-coat",
+  "doc_type": "term",
+  "entity_kind": "garment",
+  "canonical_id": "coat",
+  "language": "en",
+  "payload": {
+    "category": "outerwear",
+    "subcategory": "coat",
+    "taxonomy_level": "type",
+    "definition": "A heavier outer layer, often longer than a jacket; warmth and protection vary."
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

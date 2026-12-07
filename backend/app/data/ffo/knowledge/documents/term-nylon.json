@@ -1,0 +1,19 @@
+{
+  "doc_id": "term-nylon",
+  "doc_type": "term",
+  "entity_kind": "material",
+  "canonical_id": "nylon",
+  "language": "en",
+  "payload": {
+    "name": "nylon",
+    "family": "synthetic",
+    "note": "A synthetic fiber family; not a fabric name."
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

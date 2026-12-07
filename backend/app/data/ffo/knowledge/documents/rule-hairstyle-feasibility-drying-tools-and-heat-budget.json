@@ -1,0 +1,64 @@
+{
+  "doc_id": "rule-hairstyle-feasibility-drying-tools-and-heat-budget",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "American Academy of Dermatology, Hair Styling Without Damage; American Academy of Dermatology, How to Stop Damaging Your Hair; Sam Villa, Curly Hair Cutting; Sam Villa, Blow Dry Bangs With a Cowlick",
+    "source_type": "AUTHORITATIVE",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "topic": "Styling and routine care",
+      "hairstyle": "Natural texture, directed lift and sweep, fringe, bobs and layers",
+      "assessment": "Compare the intended dry finish, available drying conditions, tools and wearer-reported fragility or processing history."
+    },
+    "effect": "Air drying can preserve an acceptable resting shape with fewer heated steps. A diffuser can support a curl arrangement and directed dryer airflow with a comb or brush can set a different direction. A heat-protection product is a separate step in some heated routines. Compare the least manipulation and heat that achieve the requested finish, and reduce hot-tool contact if it is used."
+  },
+  "claims": [
+    {
+      "claim_id": "drying-tools-and-heat-budget",
+      "claim_type": "practical_guidance",
+      "statement": "Air drying can preserve an acceptable resting shape with fewer heated steps. A diffuser can support a curl arrangement and directed dryer airflow with a comb or brush can set a different direction. A heat-protection product is a separate step in some heated routines. Compare the least manipulation and heat that achieve the requested finish, and reduce hot-tool contact if it is used.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/diseases/hair-loss/hair-care/styling",
+          "locator": "How to style hair without damage, air drying, brushing, long-lasting hold and hot tools"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/diseases/hair-loss/insider/stop-damage",
+          "locator": "Sections 1–8, gentle cleansing, swimming, detangling, hot tools and extensions"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/how-to-cut-style-and-maintain-curly-hair",
+          "locator": "What to Do Before You Pick Up Your Shears and Cutting Techniques That Preserve Curl Pattern"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/how-to-blow-dry-bangs-with-a-cowlick",
+          "locator": "Tools Required and step-by-step directions"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Internal cross-family draft guidance for Natural texture, directed lift and sweep, fringe, bobs and layers",
+        "conditions": {
+          "topic": "Styling and routine care",
+          "hairstyle": "Natural texture, directed lift and sweep, fringe, bobs and layers",
+          "assessment": "Compare the intended dry finish, available drying conditions, tools and wearer-reported fragility or processing history."
+        }
+      },
+      "limitations": [
+        "A heat-protection label does not establish a safe temperature or eliminate risk. Fragility or prior processing calls for qualified assessment before additional heat or strong manipulation. Actual drying time and response vary.",
+        "Source usage assessment for publication is pending. The cited material supports original internal drafting."
+      ],
+      "uncertainty": "Apply only where the starting observations and wearer constraints are established. Comparative effort and individual outcomes are uncertain."
+    }
+  ]
+}

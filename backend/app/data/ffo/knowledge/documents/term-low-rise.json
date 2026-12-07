@@ -1,0 +1,31 @@
+{
+  "doc_id": "term-low-rise",
+  "doc_type": "term",
+  "entity_kind": "garment_construction",
+  "canonical_id": "low-rise",
+  "language": "en",
+  "payload": {
+    "name": "low-rise",
+    "family": "rise",
+    "definition": "A waist position below the natural waistline for the garment's size system.",
+    "applies_to": [
+      "bottoms"
+    ],
+    "visible_effects": [
+      "can create a shorter visible torso line"
+    ],
+    "functional_effects": [
+      "comfort and coverage depend on body proportions, ease and activity"
+    ],
+    "limitations": [
+      "Rise position varies by brand; the label is not a measurement."
+    ]
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

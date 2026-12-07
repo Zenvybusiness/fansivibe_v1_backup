@@ -1,0 +1,59 @@
+{
+  "doc_id": "rule-hairstyle-loc-maintenance-arrangement-and-removal",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Celegant Braiding Academy Locs Specialist; Jocelyn Reneé, The Digital Loctician; American Academy of Dermatology Hairstyles That Pull",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Twists and locs",
+      "hairstyle": "Established loc maintenance, temporary styling and removal planning",
+      "assessment": "Confirm stage, length, loc size, root condition and whether the goal is a temporary finish, root maintenance or ending the loc journey."
+    },
+    "effect": "Palm rolling or a comb retwist manages new growth. Interlocking uses a tool to bring a loc through its base in a pattern. Buns, barrel rolls and braid-outs rearrange established locs temporarily. Discuss washing, thorough drying and method-specific maintenance separately from the desired styling finish."
+  },
+  "claims": [
+    {
+      "claim_id": "loc-maintenance-arrangement-and-removal",
+      "claim_type": "practical_guidance",
+      "statement": "Palm rolling or a comb retwist manages new growth. Interlocking uses a tool to bring a loc through its base in a pattern. Buns, barrel rolls and braid-outs rearrange established locs temporarily. Discuss washing, thorough drying and method-specific maintenance separately from the desired styling finish.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.celegantbraidingacademy.com/certifications/locs/",
+          "locator": "Module 3, Loc Maintenance Services; Module 4, Loc Repair and Problem-Solving"
+        },
+        {
+          "kind": "external",
+          "reference": "https://digitalloctician.com/comb-out-sisterlocks/",
+          "locator": "Jocelyn Reneé's two-loc comb-out account"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/diseases/hair-loss/causes/hairstyles",
+          "locator": "Hairstyles that pull, traction and discomfort guidance"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Established loc maintenance, temporary styling and removal planning as internal draft construction and feasibility knowledge",
+        "conditions": {
+          "family": "Twists and locs",
+          "hairstyle": "Established loc maintenance, temporary styling and removal planning",
+          "assessment": "Confirm stage, length, loc size, root condition and whether the goal is a temporary finish, root maintenance or ending the loc journey."
+        }
+      },
+      "limitations": [
+        "Compare a loose arrangement when weight or root pull limits an upstyle. Releasing a bun differs from undoing established locs. Comb-out evidence describes a specific case and does not guarantee reversibility or retained length. Consult a loctician before planning comb-out or cutting.",
+        "Source usage assessment is pending for release. References support original internal draft descriptions."
+      ],
+      "uncertainty": "Individual feasibility requires the stated starting conditions and observed or wearer-reported comfort."
+    }
+  ]
+}

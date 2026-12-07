@@ -1,0 +1,22 @@
+{
+  "doc_id": "term-white",
+  "doc_type": "term",
+  "entity_kind": "color",
+  "canonical_id": "white",
+  "payload": {
+    "name": "white",
+    "semantic_family": "neutral",
+    "temperature": "neutral",
+    "relationships": [
+      "NEUTRAL"
+    ]
+  },
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K9.1 essential color knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

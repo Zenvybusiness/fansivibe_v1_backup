@@ -1,0 +1,56 @@
+{
+  "doc_id": "rule-hairstyle-bob-angle-versus-side-asymmetry",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Sam Villa, Forward Angled Bob; Sam Villa, Asymmetrical Bob",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Bob and lob styles",
+      "hairstyle": "Level, bilateral forward-angle and one-sided bob",
+      "region": "Front endpoints relative to back and to each other",
+      "assessment": "Compare both profiles and a level frontal view with the same part and dry finish."
+    },
+    "effect": "A bilateral forward-angled bob leaves more length toward the front on both sides. The asymmetrical example keeps more length toward one front side. Compare front-to-back slope separately from the difference between left and right endpoints."
+  },
+  "claims": [
+    {
+      "claim_id": "bob-angle-versus-side-asymmetry",
+      "claim_type": "construction",
+      "statement": "A bilateral forward-angled bob leaves more length toward the front on both sides. The asymmetrical example keeps more length toward one front side. Compare front-to-back slope separately from the difference between left and right endpoints.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/how-to-section-and-cut-a-forward-angled-bob",
+          "locator": "How to cut a forward angle, including repeating on the opposite side"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/refreshing-alternative-to-creating-asymmetry-video",
+          "locator": "Asymmetrical front example, selected longer section and released line"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Level, bilateral forward-angle and one-sided bob, regional construction and dry assessment",
+        "conditions": {
+          "family": "Bob and lob styles",
+          "hairstyle": "Level, bilateral forward-angle and one-sided bob",
+          "region": "Front endpoints relative to back and to each other",
+          "assessment": "Compare both profiles and a level frontal view with the same part and dry finish."
+        }
+      },
+      "limitations": [
+        "A moved part, a bend in the hair or a tilted head can create apparent asymmetry. Check dry released endpoints.",
+        "A new level perimeter may require shortening a longer area or growing a shorter area. Bilateral angle does not establish nape graduation."
+      ],
+      "uncertainty": "One profile can establish a visible slope but cannot establish left-right symmetry."
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "doc_id": "term-grooming-heavy-stubble",
+  "doc_type": "term",
+  "entity_kind": "grooming",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K8A.1 curated draft grooming construction records; see individual claim evidence",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "canonical_id": "grooming-heavy-stubble",
+  "payload": {
+    "style": "Heavy stubble",
+    "name": "Heavy stubble",
+    "catalog_batch": "grooming-k8a1",
+    "catalog_classification": "named_variation",
+    "profile": {
+      "family": "stubble",
+      "construction_class": "trimmed",
+      "construction": {
+        "regions": {
+          "overall": {
+            "coverage": "full",
+            "length": "stubble"
+          }
+        },
+        "edge": "natural"
+      },
+      "variation_axes": [
+        "length",
+        "coverage",
+        "edge"
+      ],
+      "claim_references": [
+        {
+          "doc_id": "rule-grooming-stubble-construction",
+          "revision": 1,
+          "claim_id": "stubble-family-construction",
+          "role": "construction",
+          "essential": true
+        }
+      ]
+    },
+    "construction_notes": "Dense stubble close to a short beard.",
+    "variant_of": {
+      "canonical_id": "grooming-stubble",
+      "revision": 1
+    }
+  }
+}

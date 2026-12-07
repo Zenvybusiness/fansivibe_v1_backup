@@ -1,0 +1,132 @@
+{
+  "doc_id": "rule-hairstyle-short-crop-batch-construction",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K7.V8.1 professional source examples; see individual claim evidence",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Short haircuts and crops",
+      "scope": "Individual professional construction examples"
+    },
+    "effect": "Keep documented regional shape and direction separate from naming, finish and technique variation."
+  },
+  "claims": [
+    {
+      "claim_id": "flat-top-plane",
+      "claim_type": "construction",
+      "statement": "A flat-top example is shaped over a flat guide across the raised top to create an upper plane.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.wahlpro.com/amfile/file/download/file/762/product/1818/",
+          "locator": "Crew Cuts and Short Cuts, flat-comb passage"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Wahl Professional, Home Haircutting guide",
+        "conditions": {
+          "assessment": "Check the released top for an upright plane and inspect the crown and side transition separately."
+        }
+      },
+      "limitations": [
+        "The plane can slope in some shop variants. A photograph cannot establish the cutting method or dry hold."
+      ]
+    },
+    {
+      "claim_id": "high-and-tight-upper-transition",
+      "claim_type": "construction",
+      "statement": "The documented high-and-tight retains a short top above a high, closely clipped sides-and-back area.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://wahlusa.com/how-to/haircutting/mens-haircuts/high-tight",
+          "locator": "Opening description and steps for sides, back and top"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Wahl USA, High and Tight",
+        "conditions": {
+          "assessment": "The contrast must extend above the temple and around the back in this example."
+        }
+      },
+      "limitations": [
+        "A high fade alone does not establish remaining top length. Exact closeness varies by reference."
+      ]
+    },
+    {
+      "claim_id": "ivy-league-partable-top",
+      "claim_type": "construction",
+      "statement": "The academy's Ivy League example extends a crew-like shape with a top that can be combed or parted over shorter tapered sides and back.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://academy.cadmen.ca/post/barbershop-ivy-league-haircut",
+          "locator": "What the Ivy League Cut Is and How It Differs from a Crew Cut"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "CADMEN Academy, Ivy League Cut",
+        "conditions": {
+          "assessment": "Check whether the front and upper sections reach the chosen direction when dry."
+        }
+      },
+      "limitations": [
+        "Parting is an option and does not define the shape by itself. Princeton and Harvard terminology overlaps across shops."
+      ]
+    },
+    {
+      "claim_id": "edgar-high-contrast-fringe",
+      "claim_type": "construction",
+      "statement": "The documented Edgar example pairs a sharply defined forward fringe and top perimeter with very short sides and a high transition.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://academy.cadmen.ca/post/barbershop-edgar-cut-explained",
+          "locator": "What Makes an Edgar an Edgar, comparisons and variations"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "CADMEN Academy, Edgar Cut",
+        "conditions": {
+          "assessment": "Compare the fringe, temple perimeter and high side contrast together."
+        }
+      },
+      "limitations": [
+        "Regional naming and curly and textured variations are not universal. This is a provisional example rather than a definition for all wearers."
+      ]
+    },
+    {
+      "claim_id": "forward-curly-crop-construction",
+      "claim_type": "construction",
+      "statement": "A curl-retaining crop example keeps a compact top with visible curl grouping. A forward-arranged variation can use those groups as a fringe.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.youtube.com/watch?v=Hjr4QPjzjsU",
+          "locator": "Demonstrated curly crop and low-fade example, interpreted alongside the existing dry-fringe assessment"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "MENSPIRE Academy Ireland, Curly Crop and Low Fade",
+        "conditions": {
+          "assessment": "Assess the dry resting edge and curl rebound before choosing coverage."
+        }
+      },
+      "limitations": [
+        "The source demonstrates a low-fade variant. A fade, specific curl class and fixed length are not required for the family."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2317 @@
+{
+  "version": 1,
+  "sets": [
+    {
+      "set_id": "tq-soft-blend-01",
+      "canonical_id": "hair-textured-quiff",
+      "category": "hairstyle",
+      "variation": "Moderate front lift, slight backward sweep, loose low-sheen dry separation, soft scissor blend, intended low sideburn and nape tapers, no hard part or skin-exposed fade.",
+      "matched": true,
+      "status": "draft",
+      "concept_pin": {
+        "doc_id": "term-hair-textured-quiff",
+        "revision": 1
+      },
+      "provenance": {
+        "source_type": "synthetic_illustration",
+        "source_or_tool": "Codex built-in image_gen",
+        "creator": null,
+        "date": "2026-12-04",
+        "inputs": [
+          "K7.V2B textual specification; no external image inputs"
+        ],
+        "masters": [
+          {
+            "key": "tq-soft-blend-01/masters/textured-quiff-four-view-master.png",
+            "format": "PNG",
+            "width": 1122,
+            "height": 1402,
+            "bytes": 2252797,
+            "sha256": "6e77b498ea3158f3a95728ec6a9436b43b0ec666efe2090c73aa4789e512d5ce"
+          }
+        ],
+        "permission": "internal_only",
+        "internal_use": "granted",
+        "publication": "pending",
+        "training": "pending"
+      },
+      "quality": {
+        "resolution": "below_target",
+        "consistency": "uncertain",
+        "construction_review": "pending",
+        "professional_review": "unreviewed",
+        "limitations": [
+          "Native 556 x 695 WebP views, below the 1024 x 1280 target.",
+          "Synthetic set generated together. Exact cross-view haircut and crown continuity are uncertain.",
+          "Sideburn and nape taper construction require qualified review.",
+          "Observations draw on K7.V3 review and K7.V4 inspection of the shared master.",
+          "Dry hold, maintenance, actual lengths and individual feasibility cannot be determined from stills."
+        ]
+      },
+      "assets": [
+        {
+          "asset_id": "tq-soft-blend-01-front",
+          "viewpoint": "front",
+          "status": "draft",
+          "file": {
+            "key": "tq-soft-blend-01/textured-quiff-front.webp",
+            "format": "WEBP",
+            "width": 556,
+            "height": 695,
+            "bytes": 63924,
+            "sha256": "99190d39331973ef05033d47e842535a5a4195e45f4fe4c5329774d79710c568"
+          },
+          "thumbnail": {
+            "key": "tq-soft-blend-01/thumbnails/textured-quiff-front.webp",
+            "format": "WEBP",
+            "width": 320,
+            "height": 400,
+            "bytes": 11438,
+            "sha256": "55ae655052e8c4ee57052068c429423f8b8b3e4d5b1db922c641ca7c3d73e23c"
+          },
+          "observations": [
+            "Moderate front lift and loose separated sections",
+            "Forehead mostly exposed",
+            "Dark brown with low sheen",
+            "No hard part visible"
+          ],
+          "unknown": [
+            "Exact regional length",
+            "Hidden crown and nape construction",
+            "Individual feasibility or hold"
+          ],
+          "annotation_review": "pending",
+          "claim_pins": [
+            {
+              "doc_id": "rule-hairstyle-lifted-quiff-construction",
+              "revision": 1,
+              "claim_id": "lifted-quiff-construction",
+              "relevance": "illustrates_visible_feature"
+            },
+            {
+              "doc_id": "rule-hairstyle-transformation-crop-to-quiff-to-backward-lift",
+              "revision": 1,
+              "claim_id": "crop-to-quiff-to-backward-lift",
+              "relevance": "context_only"
+            }
+          ]
+        },
+        {
+          "asset_id": "tq-soft-blend-01-left",
+          "viewpoint": "left",
+          "status": "draft",
+          "file": {
+            "key": "tq-soft-blend-01/textured-quiff-left.webp",
+            "format": "WEBP",
+            "width": 556,
+            "height": 695,
+            "bytes": 64670,
+            "sha256": "edfa5bf634f17fc32c57bc3583e98d91b7b9c8d7b6955561fc4b4f50bce60d18"
+          },
+          "thumbnail": {
+            "key": "tq-soft-blend-01/thumbnails/textured-quiff-left.webp",
+            "format": "WEBP",
+            "width": 320,
+            "height": 400,
+            "bytes": 12148,
+            "sha256": "909427acd201e8873d9d9d4536f5c13dabdee636570ea27d1be52442fd42396e"
+          },
+          "observations": [
+            "Raised front with slight backward direction",
+            "Separated top and soft-looking transition above ear",
+            "Sideburn edge visible",
+            "No skin-exposed fade visible"
+          ],
+          "unknown": [
+            "Exact regional length",
+            "How the sideburn taper was constructed",
+            "Nape continuity across views"
+          ],
+          "annotation_review": "pending",
+          "claim_pins": [
+            {
+              "doc_id": "rule-hairstyle-lifted-quiff-construction",
+              "revision": 1,
+              "claim_id": "lifted-quiff-construction",
+              "relevance": "illustrates_visible_feature"
+            }
+          ]
+        },
+        {
+          "asset_id": "tq-soft-blend-01-right",
+          "viewpoint": "right",
+          "status": "draft",
+          "file": {
+            "key": "tq-soft-blend-01/textured-quiff-right.webp",
+            "format": "WEBP",
+            "width": 556,
+            "height": 695,
+            "bytes": 66034,
+            "sha256": "a18f4c5339ad5883668f29eb0eeb92c935101bf41ac48d986f640662365a6539"
+          },
+          "thumbnail": {
+            "key": "tq-soft-blend-01/thumbnails/textured-quiff-right.webp",
+            "format": "WEBP",
+            "width": 320,
+            "height": 400,
+            "bytes": 12420,
+            "sha256": "3a2b8927ac79978cfb0abb39387a6c37a54467a2874c855ee48bc72f3652abc6"
+          },
+          "observations": [
+            "Raised front with slight backward direction",
+            "Separated top and soft-looking transition above ear",
+            "Sideburn edge visible",
+            "No skin-exposed fade visible"
+          ],
+          "unknown": [
+            "Exact regional length",
+            "How the sideburn taper was constructed",
+            "Nape continuity across views"
+          ],
+          "annotation_review": "pending",
+          "claim_pins": [
+            {
+              "doc_id": "rule-hairstyle-lifted-quiff-construction",
+              "revision": 1,
+              "claim_id": "lifted-quiff-construction",
+              "relevance": "illustrates_visible_feature"
+            }
+          ]
+        },
+        {
+          "asset_id": "tq-soft-blend-01-back",
+          "viewpoint": "back",
+          "status": "draft",
+          "file": {
+            "key": "tq-soft-blend-01/textured-quiff-back.webp",
+            "format": "WEBP",
+            "width": 556,
+            "height": 695,
+            "bytes": 69232,
+            "sha256": "ce48b83674b406258b7156f4244f3c9265b527fb117c5034e92d094b7de61fed"
+          },
+          "thumbnail": {
+            "key": "tq-soft-blend-01/thumbnails/textured-quiff-back.webp",
+            "format": "WEBP",
+            "width": 320,
+            "height": 400,
+            "bytes": 11608,
+            "sha256": "6e970bdc850c733dd165984e3d7e57571f0941cc936f50f5d567de2c73674ce5"
+          },
+          "observations": [
+            "Separated brown sections through crown",
+            "Crown appears fuller in this view",
+            "Neckline visible with short dark perimeter hair",
+            "No skin-exposed fade visible"
+          ],
+          "unknown": [
+            "Exact crown continuity",
+            "Whether the visible perimeter forms a continuous low nape taper",
+            "Hidden front construction"
+          ],
+          "annotation_review": "pending",
+          "claim_pins": [
+            {
+              "doc_id": "rule-hair-crown-side-volume",
+              "revision": 1,
+              "claim_id": "hair-crown-side-volume",
+              "relevance": "context_only"
+            },
+            {
+              "doc_id": "rule-hairstyle-feasibility-outline-transition-and-top-upkeep",
+              "revision": 1,
+              "claim_id": "outline-transition-and-top-upkeep",
+              "relevance": "context_only"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "set_id": "pomp-classic-blend-01",
+      "canonical_id": "hair-classic-pompadour",
+      "category": "hairstyle",
+      "variation": "Smooth raised front arc swept back through lower crown, retained side weight, blended sides, soft low neckline and satin dark-brown finish.",
+      "matched": true,
+      "status": "draft",
+      "concept_pin": {
+        "doc_id": "term-hair-classic-pompadour",
+        "revision": 1
+      },
+      "provenance": {
+        "source_type": "synthetic_illustration",
+        "source_or_tool": "Codex built-in image_gen",
+        "creator": null,
+        "date": "2026-12-04",
+        "inputs": [
+          "Wahl UK pompadour top guide and finishing steps, summarized in K7.V1.",
+          "FFO canonical profile and pinned construction claims, text only. No external image inputs."
+        ],
+        "masters": [
+          {
+            "key": "pomp-classic-blend-01/masters/four-view-master.png",
+            "format": "PNG",
+            "width": 1122,
+            "height": 1402,
+            "bytes": 2108993,
+            "sha256": "a79a6a69de54462d13acaebec359146db9e9905ee8fa298fcebc2bec6eac9a93"
+          }
+        ],
+        "permission": "internal_only",
+        "internal_use": "granted",
+        "publication": "pending",
+        "training": "pending"
+      },
+      "quality": {
+        "resolution": "below_target",
+        "consistency": "consistent",
+        "construction_review": "pending",
+        "professional_review": "unreviewed",
+        "limitations": [
+          "Agent visual inspection supports draft internal use. Exact physical and cross-view continuity remain unverified.",
+          "Dry hold and usable regional lengths must be assessed independently. Exact crown-to-nape length and taper are unverified.",
+          "Native 556 x 695 panels, below the 1024 x 1280 target."
+        ]
+      },
+      "assets": [
+        {
+          "asset_id": "pomp-classic-blend-01-front",
+          "viewpoint": "front",
+          "status": "draft",
+          "file": {
+            "key": "pomp-classic-blend-01/classic-pompadour-front.webp",
+            "format": "WEBP",
+            "width": 556,
+            "height": 695,
+            "bytes": 48210,
+            "sha256": "faa2baaa0224f7a116fff36630a2eb09da40780841ecf39a8df156dcdd0760ea"
+          },
+          "thumbnail": {
+            "key": "pomp-classic-blend-01/thumbnails/classic-pompadour-front.webp",
+            "format": "WEBP",
+            "width": 320,
+            "height": 400,
+            "bytes": 8414,
+            "sha256": "0a1c95a1f72515d3938c3201a4146d091e91022b00e928cb2b76f24dd14d1284"
+          },
+          "original": {
+            "key": "pomp-classic-blend-01/originals/classic-pompadour-front.png",
+            "format": "PNG",
+            "width": 556,
+            "height": 695,
+            "bytes": 477355,
+            "sha256": "a437f436c8a9b627f0243dfb9160ce34e8a9efe07985d2c382f775e9ffab5a9c"
+          },
+          "observations": [
+            "Broad, raised front and cohesive combed finish."
+          ],
+          "unknown": [
+            "Dry hold and usable regional lengths must be assessed independently. Exact crown-to-nape length and taper are unverified."
+          ],
+          "annotation_review": "pending",
+          "claim_pins": [
+            {
+              "doc_id": "rule-hairstyle-lifted-pompadour-construction",
+              "revision": 1,
+              "claim_id": "lifted-pompadour-construction",
+              "relevance": "illustrates_visible_feature"
+            }
+          ]
+        },
+        {
+          "asset_id": "pomp-classic-blend-01-left",
+          "viewpoint": "left",
+          "status": "draft",
+          "file": {
+            "key": "pomp-classic-blend-01/classic-pompadour-left.webp",
+            "format": "WEBP",
+            "width": 556,
+            "height": 695,
+            "bytes": 56782,
+            "sha256": "4270cbf517f88d55fd006d257c258b39208fc3a3c397384d507215dbc7dc5e69"
+          },
+          "thumbnail": {
+            "key": "pomp-classic-blend-01/thumbnails/classic-pompadour-left.webp",
+            "format": "WEBP",
+            "width": 320,
+            "height": 400,
+            "bytes": 10012,
+            "sha256": "4bdcd48aed3cdb4babef4d3554dfce684ee09da5f56dd89b34a30b62a667a9c7"
+          },
+          "original": {
+            "key": "pomp-classic-blend-01/originals/classic-pompadour-left.png",
+            "format": "PNG",
+            "width": 556,
+            "height": 695,
+            "bytes": 500627,
+            "sha256": "76adce63fc2510b420b9852b19702a76c3742a188a0683d3104844b10967fa2f"
+          },
+          "observations": [
+            "Raised front flows back across compact sides into a lower crown."
+          ],
+          "unknown": [
+            "Dry hold and usable regional lengths must be assessed independently. Exact crown-to-nape length and taper are unverified."
+          ],
+          "annotation_review": "pending",
+          "claim_pins": [
+            {
+              "doc_id": "rule-hairstyle-lifted-pompadour-construction",
+              "revision": 1,
+              "claim_id": "lifted-pompadour-construction",
+              "relevance": "illustrates_visible_feature"
+            }
+          ]
+        },
+        {
+          "asset_id": "pomp-classic-blend-01-right",
+          "viewpoint": "right",
+          "status": "draft",
+          "file": {
+            "key": "pomp-classic-blend-01/classic-pompadour-right.webp",
+            "format": "WEBP",
+            "width": 556,
+            "height": 695,
+            "bytes": 54550,
+            "sha256": "69eda7f84865f529ed0cca7e6b8a42e70999605d259ba4d2b365fb0f63d7383f"
+          },
+          "thumbnail": {
+            "key": "pomp-classic-blend-01/thumbnails/classic-pompadour-right.webp",
+            "format": "WEBP",
+            "width": 320,
+            "height": 400,
+            "bytes": 9778,
+            "sha256": "92119342a0b6d1e75343a3d248708aa22796e633d025cbd7112c051834c9f012"
+          },
+          "original": {
+            "key": "pomp-classic-blend-01/originals/classic-pompadour-right.png",
+            "format": "PNG",
+            "width": 556,
+            "height": 695,
+            "bytes": 494856,
+            "sha256": "750d5ed54ae9031dd3cf2d1facd9df8c3c51ce8ca6e07a2d1a5e1e000519142b"
+          },
+          "observations": [
+            "Opposite profile shows a continuous backward arc and retained weight above the ear."
+          ],
+          "unknown": [
+            "Dry hold and usable regional lengths must be assessed independently. Exact crown-to-nape length and taper are unverified."
+          ],
+          "annotation_review": "pending",
+          "claim_pins": [
+            {
+              "doc_id": "rule-hairstyle-lifted-pompadour-construction",
+              "revision": 1,
+              "claim_id": "lifted-pompadour-construction",
+              "relevance": "illustrates_visible_feature"
+            }
+          ]
+        },
+        {
+          "asset_id": "pomp-classic-blend-01-back",
+          "viewpoint": "back",
+          "status": "draft",
+          "file": {
+            "key": "pomp-classic-blend-01/classic-pompadour-back.webp",
+            "format": "WEBP",
+            "width": 556,
+            "height": 695,
+            "bytes": 55870,
+            "sha256": "ff0869187a891c3cb87448555cac6241cf7c8f2cc024c43a732a6da7f128f37a"
+          },
+          "thumbnail": {
+            "key": "pomp-classic-blend-01/thumbnails/classic-pompadour-back.webp",
+            "format": "WEBP",
+            "width": 320,
+            "height": 400,
+            "bytes": 8484,
+            "sha256": "fa771895fa055aac7374a6e2fe7db6dae69a2c4c470fd556813de3cb0b4e06b2"
+          },
+          "original": {
+            "key": "pomp-classic-blend-01/originals/classic-pompadour-back.png",
+            "format": "PNG",
+            "width": 556,
+            "height": 695,
+            "bytes": 487819,
+            "sha256": "f397d805f6d79f4137c46b7f2c056798c1609370fbd84bec07e99f3cadfd6dba"
+          },
+          "observations": [
+            "Backward crown flow and dark, softly shortened neckline are visible."
+          ],
+          "unknown": [
+            "Dry hold and usable regional lengths must be assessed independently. Exact crown-to-nape length and taper are unverified."
+          ],
+          "annotation_review": "pending",
+          "claim_pins": [
+            {
+              "doc_id": "rule-hairstyle-lifted-pompadour-construction",
+              "revision": 1,
+              "claim_id": "lifted-pompadour-construction",
+              "relevance": "illustrates_visible_feature"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "set_id": "crop-forward-blend-01",
+      "canonical_id": "hair-french-crop",
+      "category": "hairstyle",
+      "variation": "Compact forward top with a lightly textured defined fringe above the brows, short blended sides and a soft dark neckline.",
+      "matched": true,
+      "status": "draft",
+      "concept_pin": {
+        "doc_id": "term-hair-french-crop",
+        "revision": 1
+      },
+      "provenance": {
+        "source_type": "synthetic_illustration",
+        "source_or_tool": "Codex built-in image_gen",
+        "creator": null,
+        "date": "2026-12-04",
+        "inputs": [
+          "CADMEN Academy French Crop definition and comparisons, summarized in K7.V1.",
+          "FFO canonical profile and pinned construction claims, text only. No external image inputs."
+        ],
+        "masters": [
+          {
+            "key": "crop-forward-blend-01/masters/four-view-master.png",
+            "format": "PNG",
+            "width": 1122,
+            "height": 1402,
+            "bytes": 2274114,
+            "sha256": "746e8e12c167a8142455004b2040cc7904efdfa18014828443ab68f7ca28fe5b"
+          }
+        ],
+        "permission": "internal_only",
+        "internal_use": "granted",
+        "publication": "pending",
+        "training": "pending"
+      },
+      "quality": {
+        "resolution": "below_target",
+        "consistency": "consistent",
+        "construction_review": "pending",
+        "professional_review": "unreviewed",
+        "limitations": [
+          "Agent visual inspection supports draft internal use. Exact physical and cross-view continuity remain unverified.",
+          "Top/fringe direction supports the selected example. The terminology overlaps with Caesar, and resting reach and growth direction are unknown.",
+          "Native 556 x 695 panels, below the 1024 x 1280 target."
+        ]
+      },
+      "assets": [
+        {
+          "asset_id": "crop-forward-blend-01-front",
+          "viewpoint": "front",
+          "status": "draft",
+          "file": {
+            "key": "crop-forward-blend-01/french-crop-front.webp",
+            "format": "WEBP",
+            "width": 556,
+            "height": 695,
+            "bytes": 66746,
+            "sha256": "7a5158db06053074395c644db1149c6363877b14934645d665d2a1a42ec00d44"
+          },
+          "thumbnail": {
+            "key": "crop-forward-blend-01/thumbnails/french-crop-front.webp",
+            "format": "WEBP",
+            "width": 320,
+            "height": 400,
+            "bytes": 12698,
+            "sha256": "c7ae0dc20d23c4977c710d5c0f346240ee94fffefe3d7239fa976990ee97d067"
+          },
+          "original": {
+            "key": "crop-forward-blend-01/originals/french-crop-front.png",
+            "format": "PNG",
+            "width": 556,
+            "height": 695,
+            "bytes": 529974,
+            "sha256": "b00db2668f5575c13c73c18089e9297e1371d0d21ea5aae2a88aa2e1b20233e7"
+          },
+          "observations": [
+            "Defined forward fringe covers the upper forehead and leaves eyebrows visible."
+          ],
+          "unknown": [
+            "Top/fringe direction supports the selected example. The terminology overlaps with Caesar, and resting reach and growth direction are unknown."
+          ],
+          "annotation_review": "pending",
+          "claim_pins": [
+            {
+              "doc_id": "rule-hairstyle-french-crop-caesar-differentiation",
+              "revision": 1,
+              "claim_id": "french-crop-caesar-differentiation",
+              "relevance": "illustrates_visible_feature"
+            },
+            {
+              "doc_id": "rule-hair-fringe-brow-coverage",
+              "revision": 1,
+              "claim_id": "hair-fringe-brow-coverage",
+              "relevance": "illustrates_visible_feature"
+            }
+          ]
+        },
+        {
+          "asset_id": "crop-forward-blend-01-left",
+          "viewpoint": "left",
+          "status": "draft",
+          "file": {
+            "key": "crop-forward-blend-01/french-crop-left.webp",
+            "format": "WEBP",
+            "width": 556,
+            "height": 695,
+            "bytes": 65142,
+            "sha256": "38cfdaba65cb4c3374328da9f133a88dc7425a731fb04f5050c223e95ef8ea12"
+          },
+          "thumbnail": {
+            "key": "crop-forward-blend-01/thumbnails/french-crop-left.webp",
+            "format": "WEBP",
+            "width": 320,
+            "height": 400,
+            "bytes": 12290,
+            "sha256": "3e834310e843fd520cc0ca235adc32c4935650d2ec43fa2224951a8fffedbb5b"
+          },
+          "original": {
+            "key": "crop-forward-blend-01/originals/french-crop-left.png",
+            "format": "PNG",
+            "width": 556,
+            "height": 695,
+            "bytes": 531384,
+            "sha256": "1bc832a877cf2383efb32aaae3701a75d5c7899145728e8b0656492482353715"
+          },
+          "observations": [
+            "Low compact top runs toward the fringe; side hair remains visible above the ear."
+          ],
+          "unknown": [
+            "Top/fringe direction supports the selected example. The terminology overlaps with Caesar, and resting reach and growth direction are unknown."
+          ],
+          "annotation_review": "pending",
+          "claim_pins": [
+            {
+              "doc_id": "rule-hairstyle-french-crop-caesar-differentiation",
+              "revision": 1,
+              "claim_id": "french-crop-caesar-differentiation",
+              "relevance": "illustrates_visible_feature"
+            }
+          ]
+        },
+        {
+          "asset_id": "crop-forward-blend-01-right",
+          "viewpoint": "right",
+          "status": "draft",
+          "file": {
+            "key": "crop-forward-blend-01/french-crop-right.webp",
+            "format": "WEBP",
+            "width": 556,
+            "height": 695,
+            "bytes": 63666,
+            "sha256": "dd5d8d5714c198188c6effdc44a75bb2d177085f258781656133cafe2f7c3516"
+          },
+          "thumbnail": {
+            "key": "crop-forward-blend-01/thumbnails/french-crop-right.webp",
+            "format": "WEBP",
+            "width": 320,
+            "height": 400,
+            "bytes": 11972,
+            "sha256": "f08016938df2a783936044a485c14e7c1ee4f0432be79cd4cfe7d5290e09a7f2"
+          },
+          "original": {
+            "key": "crop-forward-blend-01/originals/french-crop-right.png",
+            "format": "PNG",
+            "width": 556,
+            "height": 695,
+            "bytes": 533163,
+            "sha256": "25ec12583f11db70cd1502e2958a97be2e062359be5075b4c1d001a8759b0533"
+          },
+          "observations": [
+            "Opposite side shows a forward edge, short side connection and visible neckline."
+          ],
+          "unknown": [
+            "Top/fringe direction supports the selected example. The terminology overlaps with Caesar, and resting reach and growth direction are unknown."
+          ],
+          "annotation_review": "pending",
+          "claim_pins": [
+            {
+              "doc_id": "rule-hairstyle-french-crop-caesar-differentiation",
+              "revision": 1,
+              "claim_id": "french-crop-caesar-differentiation",
+              "relevance": "illustrates_visible_feature"
+            }
+          ]
+        },
+        {
+          "asset_id": "crop-forward-blend-01-back",
+          "viewpoint": "back",
+          "status": "draft",
+          "file": {
+            "key": "crop-forward-blend-01/french-crop-back.webp",
+            "format": "WEBP",
+            "width": 556,
+            "height": 695,
+            "bytes": 64256,
+            "sha256": "3f3efa85cd70e10699638333eb4c616ae59283865102c66f6415d98bd18a8b2f"
+          },
+          "thumbnail": {
+            "key": "crop-forward-blend-01/thumbnails/french-crop-back.webp",
+            "format": "WEBP",
+            "width": 320,
+            "height": 400,
+            "bytes": 11226,
+            "sha256": "b879c26e3ef6c0c89671fec85d3922f6c422382ab773f966dde69d27d689cc25"
+          },
+          "original": {
+            "key": "crop-forward-blend-01/originals/french-crop-back.png",
+            "format": "PNG",
+            "width": 556,
+            "height": 695,
+            "bytes": 517433,
+            "sha256": "c72e09c9c53769fadfda8e569cc23a8b1c7be24b458917a6d66bedb32bdbc05a"
+          },
+          "observations": [
+            "Shorter dark perimeter meets the crown without an exposed skin fade."
+          ],
+          "unknown": [
+            "Top/fringe direction supports the selected example. The terminology overlaps with Caesar, and resting reach and growth direction are unknown."
+          ],
+          "annotation_review": "pending",
+          "claim_pins": []
+        }
+      ]
+    },
+    {
+      "set_id": "bob-jaw-nape-weight-01",
+      "canonical_id": "hair-graduated-bob",
+      "category": "hairstyle",
+      "variation": "Centre-parted smooth straight bob, longer jaw-level front tips and a shorter rounded nape with an externally visible weight line.",
+      "matched": true,
+      "status": "draft",
+      "concept_pin": {
+        "doc_id": "term-hair-graduated-bob",
+        "revision": 1
+      },
+      "provenance": {
+        "source_type": "synthetic_illustration",
+        "source_or_tool": "Codex built-in image_gen",
+        "creator": null,
+        "date": "2026-12-04",
+        "inputs": [
+          "Sam Villa Bob Haircuts, graduated and layered bob examples, summarized in K7.V1.",
+          "FFO canonical profile and pinned construction claims, text only. No external image inputs."
+        ],
+        "masters": [
+          {
+            "key": "bob-jaw-nape-weight-01/masters/four-view-master.png",
+            "format": "PNG",
+            "width": 1122,
+            "height": 1402,
+            "bytes": 2077012,
+            "sha256": "e597a385571d4695fb0454ad8c2fb26781fbaffdcbcad1c901fb39969a69748d"
+          }
+        ],
+        "permission": "internal_only",
+        "internal_use": "granted",
+        "publication": "pending",
+        "training": "pending"
+      },
+      "quality": {
+        "resolution": "below_target",
+        "consistency": "consistent",
+        "construction_review": "pending",
+        "professional_review": "unreviewed",
+        "limitations": [
+          "Agent visual inspection supports draft internal use. Exact physical and cross-view continuity remain unverified.",
+          "The exterior is compatible with the intended graduation. Internal layering, guide, elevation and cutting technique are occluded.",
+          "Native 556 x 695 panels, below the 1024 x 1280 target."
+        ]
+      },
+      "assets": [
+        {
+          "asset_id": "bob-jaw-nape-weight-01-front",
+          "viewpoint": "front",
+          "status": "draft",
+          "file": {
+            "key": "bob-jaw-nape-weight-01/graduated-bob-front.webp",
+            "format": "WEBP",
+            "width": 556,
+            "height": 695,
+            "bytes": 50486,
+            "sha256": "0b866899ab2c8ee16a7f4b889cb56c667cc2cffc98a96ef35c7fa5f95a60b812"
+          },
+          "thumbnail": {
+            "key": "bob-jaw-nape-weight-01/thumbnails/graduated-bob-front.webp",
+            "format": "WEBP",
+            "width": 320,
+            "height": 400,
+            "bytes": 8542,
+            "sha256": "84efc1466761d6b9f797329d5cdebe933aae247d84a2168685d50389f9ddd576"
+          },
+          "original": {
+            "key": "bob-jaw-nape-weight-01/originals/graduated-bob-front.png",
+            "format": "PNG",
+            "width": 556,
+            "height": 695,
+            "bytes": 483542,
+            "sha256": "0c0cf3331ccf5c0700e134006c6fa1c3c69c98538895d8363559024b1e420075"
+          },
+          "observations": [
+            "Centre part and two jaw-level face-framing ends are visible."
+          ],
+          "unknown": [
+            "The exterior is compatible with the intended graduation. Internal layering, guide, elevation and cutting technique are occluded."
+          ],
+          "annotation_review": "pending",
+          "claim_pins": [
+            {
+              "doc_id": "rule-hair-face-framing-layer-endpoint",
+              "revision": 1,
+              "claim_id": "hair-face-framing-layer-endpoint",
+              "relevance": "illustrates_visible_feature"
+            }
+          ]
+        },
+        {
+          "asset_id": "bob-jaw-nape-weight-01-left",
+          "viewpoint": "left",
+          "status": "draft",
+          "file": {
+            "key": "bob-jaw-nape-weight-01/graduated-bob-left.webp",
+            "format": "WEBP",
+            "width": 556,
+            "height": 695,
+            "bytes": 52044,
+            "sha256": "652fddf89308274980c6c46eb53d2ac9f47d503a94096f05486dfa762ec7181e"
+          },
+          "thumbnail": {
+            "key": "bob-jaw-nape-weight-01/thumbnails/graduated-bob-left.webp",
+            "format": "WEBP",
+            "width": 320,
+            "height": 400,
+            "bytes": 8944,
+            "sha256": "921a8e47bfccff2e7451cf9b4fbcb196a32e813e443f4ce49602c50c9dcefb3c"
+          },
+          "original": {
+            "key": "bob-jaw-nape-weight-01/originals/graduated-bob-left.png",
+            "format": "PNG",
+            "width": 556,
+            "height": 695,
+            "bytes": 477347,
+            "sha256": "5814e2642365fb8d1ba65168135af2ac256f9b4896790978bba5792fee534d3a"
+          },
+          "observations": [
+            "The perimeter slopes up behind the jaw into a shorter, rounded nape."
+          ],
+          "unknown": [
+            "The exterior is compatible with the intended graduation. Internal layering, guide, elevation and cutting technique are occluded."
+          ],
+          "annotation_review": "pending",
+          "claim_pins": [
+            {
+              "doc_id": "rule-hairstyle-bob-graduation-nape-weight",
+              "revision": 1,
+              "claim_id": "bob-graduation-nape-weight",
+              "relevance": "context_only"
+            }
+          ]
+        },
+        {
+          "asset_id": "bob-jaw-nape-weight-01-right",
+          "viewpoint": "right",
+          "status": "draft",
+          "file": {
+            "key": "bob-jaw-nape-weight-01/graduated-bob-right.webp",
+            "format": "WEBP",
+            "width": 556,
+            "height": 695,
+            "bytes": 50570,
+            "sha256": "dc4f1f99bedc9256a2d8dadd18c5a37429f18fb9dbcdd70d56f5467956a8129d"
+          },
+          "thumbnail": {
+            "key": "bob-jaw-nape-weight-01/thumbnails/graduated-bob-right.webp",
+            "format": "WEBP",
+            "width": 320,
+            "height": 400,
+            "bytes": 8854,
+            "sha256": "1bde46c986e8d15fcde808e5d671c4520cb4986e8d5affa1459ad205374d4881"
+          },
+          "original": {
+            "key": "bob-jaw-nape-weight-01/originals/graduated-bob-right.png",
+            "format": "PNG",
+            "width": 556,
+            "height": 695,
+            "bytes": 474658,
+            "sha256": "3240e23d755905436391dcbb1ac7d845e24c90c8afe31dcd9d29fa934ecc5cb5"
+          },
+          "observations": [
+            "Opposite outline shows longer jaw tips and curved rear weight."
+          ],
+          "unknown": [
+            "The exterior is compatible with the intended graduation. Internal layering, guide, elevation and cutting technique are occluded."
+          ],
+          "annotation_review": "pending",
+          "claim_pins": [
+            {
+              "doc_id": "rule-hairstyle-bob-graduation-nape-weight",
+              "revision": 1,
+              "claim_id": "bob-graduation-nape-weight",
+              "relevance": "context_only"
+            }
+          ]
+        },
+        {
+          "asset_id": "bob-jaw-nape-weight-01-back",
+          "viewpoint": "back",
+          "status": "draft",
+          "file": {
+            "key": "bob-jaw-nape-weight-01/graduated-bob-back.webp",
+            "format": "WEBP",
+            "width": 556,
+            "height": 695,
+            "bytes": 55620,
+            "sha256": "32c2ee3a8f90e287fbbc8ab8600afe4b3150310079a830fe64159f6b87de1aa0"
+          },
+          "thumbnail": {
+            "key": "bob-jaw-nape-weight-01/thumbnails/graduated-bob-back.webp",
+            "format": "WEBP",
+            "width": 320,
+            "height": 400,
+            "bytes": 8058,
+            "sha256": "2d1c4095a8f84c604bc11fc5028c8956afe071fb2d02a545db12859cf1a4de12"
+          },
+          "original": {
+            "key": "bob-jaw-nape-weight-01/originals/graduated-bob-back.png",
+            "format": "PNG",
+            "width": 556,
+            "height": 695,
+            "bytes": 476353,
+            "sha256": "7f50758313136ff9b4951446439df95808e69ee8e12f8d92313a328d969bedfa"
+          },
+          "observations": [
+            "Rounded rear outline and a higher central nape edge are visible."
+          ],
+          "unknown": [
+            "The exterior is compatible with the intended graduation. Internal layering, guide, elevation and cutting technique are occluded."
+          ],
+          "annotation_review": "pending",
+          "claim_pins": [
+            {
+              "doc_id": "rule-hairstyle-bob-graduation-nape-weight",
+              "revision": 1,
+              "claim_id": "bob-graduation-nape-weight",
+              "relevance": "context_only"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "set_id": "cornrows-two-straight-back-01",
+      "canonical_id": "hair-cornrows",
+      "category": "hairstyle",
+      "variation": "Two broad straight-back scalp-attached rows with one central part and two short free braided tails.",
+      "matched": true,
+      "status": "draft",
+      "concept_pin": {
+        "doc_id": "term-hair-cornrows",
+        "revision": 1
+      },
+      "provenance": {
+        "source_type": "synthetic_illustration",
+        "source_or_tool": "Codex built-in image_gen",
+        "creator": null,
+        "date": "2026-12-04",
+        "inputs": [
+          "K7.V1 cornrow path and free tail brief and the existing K7.4 scalp-attached braid claims. Feed-in is an optional separate construction.",
+          "FFO canonical profile and pinned construction claims, text only. No external image inputs."
+        ],
+        "masters": [
+          {
+            "key": "cornrows-two-straight-back-01/masters/four-view-master.png",
+            "format": "PNG",
+            "width": 1122,
+            "height": 1402,
+            "bytes": 2258266,
+            "sha256": "a22e6da58fcdfa51d2236b7d51b3755aadfb15c9a8488e8acce978b01c9dd0a8"
+          }
+        ],
+        "permission": "internal_only",
+        "internal_use": "granted",
+        "publication": "pending",
+        "training": "pending"
+      },
+      "quality": {
+        "resolution": "below_target",
+        "consistency": "consistent",
+        "construction_review": "pending",
+        "professional_review": "unreviewed",
+        "limitations": [
+          "Agent visual inspection supports draft internal use. Exact physical and cross-view continuity remain unverified.",
+          "Exact stitch continuity, fiber origin and extension use are unverified. Tension, comfort, scalp health and safe wear duration require separate assessment.",
+          "Native 556 x 695 panels, below the 1024 x 1280 target."
+        ]
+      },
+      "assets": [
+        {
+          "asset_id": "cornrows-two-straight-back-01-front",
+          "viewpoint": "front",
+          "status": "draft",
+          "file": {
+            "key": "cornrows-two-straight-back-01/cornrows-front.webp",
+            "format": "WEBP",
+            "width": 556,
+            "height": 695,
+            "bytes": 62858,
+            "sha256": "52ef92a5c481e6d08f1e882066f866ac278b53853cd6fcc8b40e7d9e844d683a"
+          },
+          "thumbnail": {
+            "key": "cornrows-two-straight-back-01/thumbnails/cornrows-front.webp",
+            "format": "WEBP",
+            "width": 320,
+            "height": 400,
+            "bytes": 9944,
+            "sha256": "f930ce11e307452584b172505e3147be4d058cb9fa2ef0cf419afc993643dc06"
+          },
+          "original": {
+            "key": "cornrows-two-straight-back-01/originals/cornrows-front.png",
+            "format": "PNG",
+            "width": 556,
+            "height": 695,
+            "bytes": 512064,
+            "sha256": "394891a0a316f2d0ee7d82d81bf470b8fb2feda1b32f4a0c786af18c4104f9e6"
+          },
+          "observations": [
+            "Central scalp part and two broad braid starts are visible."
+          ],
+          "unknown": [
+            "Exact stitch continuity, fiber origin and extension use are unverified. Tension, comfort, scalp health and safe wear duration require separate assessment."
+          ],
+          "annotation_review": "pending",
+          "claim_pins": [
+            {
+              "doc_id": "rule-hairstyle-braided-cornrow-feed-in",
+              "revision": 1,
+              "claim_id": "braided-cornrow-feed-in",
+              "relevance": "illustrates_visible_feature"
+            }
+          ]
+        },
+        {
+          "asset_id": "cornrows-two-straight-back-01-left",
+          "viewpoint": "left",
+          "status": "draft",
+          "file": {
+            "key": "cornrows-two-straight-back-01/cornrows-left.webp",
+            "format": "WEBP",
+            "width": 556,
+            "height": 695,
+            "bytes": 68780,
+            "sha256": "424e2d3ab3eaef40f75382d4a00bb39f215cca40c3af30eec55440b8423472f8"
+          },
+          "thumbnail": {
+            "key": "cornrows-two-straight-back-01/thumbnails/cornrows-left.webp",
+            "format": "WEBP",
+            "width": 320,
+            "height": 400,
+            "bytes": 12170,
+            "sha256": "cced41a9acad7cc5c08198297c2d8d14a48b73afb61afd831f06222ba7597b30"
+          },
+          "original": {
+            "key": "cornrows-two-straight-back-01/originals/cornrows-left.png",
+            "format": "PNG",
+            "width": 556,
+            "height": 695,
+            "bytes": 539220,
+            "sha256": "0b760a150a4f927b5a7652bc3e2f123172f2bdedb56e2c131707269bbc21f152"
+          },
+          "observations": [
+            "Near braid runs over the scalp toward a short free end; opposite row is largely occluded."
+          ],
+          "unknown": [
+            "Exact stitch continuity, fiber origin and extension use are unverified. Tension, comfort, scalp health and safe wear duration require separate assessment."
+          ],
+          "annotation_review": "pending",
+          "claim_pins": [
+            {
+              "doc_id": "rule-hairstyle-braided-cornrow-feed-in",
+              "revision": 1,
+              "claim_id": "braided-cornrow-feed-in",
+              "relevance": "illustrates_visible_feature"
+            },
+            {
+              "doc_id": "rule-hairstyle-braid-cornrow-path-and-tail",
+              "revision": 1,
+              "claim_id": "braid-cornrow-path-and-tail",
+              "relevance": "context_only"
+            }
+          ]
+        },
+        {
+          "asset_id": "cornrows-two-straight-back-01-right",
+          "viewpoint": "right",
+          "status": "draft",
+          "file": {
+            "key": "cornrows-two-straight-back-01/cornrows-right.webp",
+            "format": "WEBP",
+            "width": 556,
+            "height": 695,
+            "bytes": 68054,
+            "sha256": "5a6d423ab0aa4f40367d1f934e5bae31cc6a127e961f05fa23a4021860f3be89"
+          },
+          "thumbnail": {
+            "key": "cornrows-two-straight-back-01/thumbnails/cornrows-right.webp",
+            "format": "WEBP",
+            "width": 320,
+            "height": 400,
+            "bytes": 11940,
+            "sha256": "7ab5f6522e852f2634ecc18579018d3291b7f78373b435c012a4c83e70d1683e"
+          },
+          "original": {
+            "key": "cornrows-two-straight-back-01/originals/cornrows-right.png",
+            "format": "PNG",
+            "width": 556,
+            "height": 695,
+            "bytes": 541559,
+            "sha256": "41f7518d6c6bb708ec13c41a216bec53355c1fb2d078c44229fcfbb002d9c23a"
+          },
+          "observations": [
+            "Opposite profile shows the corresponding scalp path and short free tail."
+          ],
+          "unknown": [
+            "Exact stitch continuity, fiber origin and extension use are unverified. Tension, comfort, scalp health and safe wear duration require separate assessment."
+          ],
+          "annotation_review": "pending",
+          "claim_pins": [
+            {
+              "doc_id": "rule-hairstyle-braided-cornrow-feed-in",
+              "revision": 1,
+              "claim_id": "braided-cornrow-feed-in",
+              "relevance": "illustrates_visible_feature"
+            }
+          ]
+        },
+        {
+          "asset_id": "cornrows-two-straight-back-01-back",
+          "viewpoint": "back",
+          "status": "draft",
+          "file": {
+            "key": "cornrows-two-straight-back-01/cornrows-back.webp",
+            "format": "WEBP",
+            "width": 556,
+            "height": 695,
+            "bytes": 68188,
+            "sha256": "a2b7f37861ac088c9f59910b5d7bd316876af67977f42d4600c22859754c6158"
+          },
+          "thumbnail": {
+            "key": "cornrows-two-straight-back-01/thumbnails/cornrows-back.webp",
+            "format": "WEBP",
+            "width": 320,
+            "height": 400,
+            "bytes": 10498,
+            "sha256": "0fedc9fa067a9790a9bc287e8564a0f39dac0547c770db56787c7001e417c3dc"
+          },
+          "original": {
+            "key": "cornrows-two-straight-back-01/originals/cornrows-back.png",
+            "format": "PNG",
+            "width": 556,
+            "height": 695,
+            "bytes": 524825,
+            "sha256": "214cbd3f83b3e22f230d9df4330301bb2ac3e9a1c399af3fee1e2e3a82f24cb4"
+          },
+          "observations": [
+            "Two scalp-following paths and two separate short tails flank the continuous centre part."
+          ],
+          "unknown": [
+            "Exact stitch continuity, fiber origin and extension use are unverified. Tension, comfort, scalp health and safe wear duration require separate assessment."
+          ],
+          "annotation_review": "pending",
+          "claim_pins": [
+            {
+              "doc_id": "rule-hairstyle-braided-cornrow-feed-in",
+              "revision": 1,
+              "claim_id": "braided-cornrow-feed-in",
+              "relevance": "illustrates_visible_feature"
+            },
+            {
+              "doc_id": "rule-hairstyle-braid-cornrow-path-and-tail",
+              "revision": 1,
+              "claim_id": "braid-cornrow-path-and-tail",
+              "relevance": "illustrates_visible_feature"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "set_id": "twists-free-hanging-01",
+      "canonical_id": "hair-two-strand-twists",
+      "category": "hairstyle",
+      "variation": "Temporary-style individual sectioned two-strand twists with free ends, a visible centre part and a rounded ear-to-upper-neck outline.",
+      "matched": true,
+      "status": "draft",
+      "concept_pin": {
+        "doc_id": "term-hair-two-strand-twists",
+        "revision": 1
+      },
+      "provenance": {
+        "source_type": "synthetic_illustration",
+        "source_or_tool": "Codex built-in image_gen",
+        "creator": null,
+        "date": "2026-12-04",
+        "inputs": [
+          "Aveda heatless two-strand tutorial at the intact-set stage and K7.V1 contrast with scalp pickups.",
+          "FFO canonical profile and pinned construction claims, text only. No external image inputs."
+        ],
+        "masters": [
+          {
+            "key": "twists-free-hanging-01/masters/four-view-master.png",
+            "format": "PNG",
+            "width": 1122,
+            "height": 1402,
+            "bytes": 2293332,
+            "sha256": "c914f1430afebc0160efd648c852287d11fcd2959bd1d83ee23fb9fc1e79f9f7"
+          }
+        ],
+        "permission": "internal_only",
+        "internal_use": "granted",
+        "publication": "pending",
+        "training": "pending"
+      },
+      "quality": {
+        "resolution": "below_target",
+        "consistency": "consistent",
+        "construction_review": "pending",
+        "professional_review": "unreviewed",
+        "limitations": [
+          "Agent visual inspection supports draft internal use. Exact physical and cross-view continuity remain unverified.",
+          "Exact root grid and twist count across angles are partly occluded. Actual strand count at every root, installation intent, density, extensions and tension are unknown.",
+          "Native 556 x 695 panels, below the 1024 x 1280 target."
+        ]
+      },
+      "assets": [
+        {
+          "asset_id": "twists-free-hanging-01-front",
+          "viewpoint": "front",
+          "status": "draft",
+          "file": {
+            "key": "twists-free-hanging-01/two-strand-twists-front.webp",
+            "format": "WEBP",
+            "width": 556,
+            "height": 695,
+            "bytes": 69040,
+            "sha256": "37f6df1cf135df80a13a6727257e4f2e533b6ba98507db9b19b4285392fb424f"
+          },
+          "thumbnail": {
+            "key": "twists-free-hanging-01/thumbnails/two-strand-twists-front.webp",
+            "format": "WEBP",
+            "width": 320,
+            "height": 400,
+            "bytes": 14072,
+            "sha256": "3f09a4803d120d7adf03261d82b09b4e2bf2559071b030a5d6acc615f8bee595"
+          },
+          "original": {
+            "key": "twists-free-hanging-01/originals/two-strand-twists-front.png",
+            "format": "PNG",
+            "width": 556,
+            "height": 695,
+            "bytes": 530751,
+            "sha256": "04aaaaddaec0467d74a31f3bd4e0d6e904d2a4b733cbf1978a5f0030c019aed3"
+          },
+          "observations": [
+            "Centre part and individual hanging ropes with tapered tips frame the face."
+          ],
+          "unknown": [
+            "Exact root grid and twist count across angles are partly occluded. Actual strand count at every root, installation intent, density, extensions and tension are unknown."
+          ],
+          "annotation_review": "pending",
+          "claim_pins": [
+            {
+              "doc_id": "rule-hairstyle-twist-row-versus-free-hanging",
+              "revision": 1,
+              "claim_id": "twist-row-versus-free-hanging",
+              "relevance": "illustrates_visible_feature"
+            }
+          ]
+        },
+        {
+          "asset_id": "twists-free-hanging-01-left",
+          "viewpoint": "left",
+          "status": "draft",
+          "file": {
+            "key": "twists-free-hanging-01/two-strand-twists-left.webp",
+            "format": "WEBP",
+            "width": 556,
+            "height": 695,
+            "bytes": 70646,
+            "sha256": "5cc85c46a61f2f037aa4e952a92e8176982dbfd1d81ce5a73526fb46540dc1f9"
+          },
+          "thumbnail": {
+            "key": "twists-free-hanging-01/thumbnails/two-strand-twists-left.webp",
+            "format": "WEBP",
+            "width": 320,
+            "height": 400,
+            "bytes": 15454,
+            "sha256": "0cfb3b6b5c73e38eee2cfa66dcf7a770cd93a8f979e16a8ca6a8d1807d2359d0"
+          },
+          "original": {
+            "key": "twists-free-hanging-01/originals/two-strand-twists-left.png",
+            "format": "PNG",
+            "width": 556,
+            "height": 695,
+            "bytes": 538335,
+            "sha256": "5f5a8eac82850a3660403d77c577143ffa053389ae58d47d47b1a4faf472b639"
+          },
+          "observations": [
+            "Separate helical strands descend from visible root sections."
+          ],
+          "unknown": [
+            "Exact root grid and twist count across angles are partly occluded. Actual strand count at every root, installation intent, density, extensions and tension are unknown."
+          ],
+          "annotation_review": "pending",
+          "claim_pins": [
+            {
+              "doc_id": "rule-hairstyle-twist-row-versus-free-hanging",
+              "revision": 1,
+              "claim_id": "twist-row-versus-free-hanging",
+              "relevance": "illustrates_visible_feature"
+            },
+            {
+              "doc_id": "rule-hairstyle-twists-and-starter-loc-distinction",
+              "revision": 1,
+              "claim_id": "twists-and-starter-loc-distinction",
+              "relevance": "context_only"
+            }
+          ]
+        },
+        {
+          "asset_id": "twists-free-hanging-01-right",
+          "viewpoint": "right",
+          "status": "draft",
+          "file": {
+            "key": "twists-free-hanging-01/two-strand-twists-right.webp",
+            "format": "WEBP",
+            "width": 556,
+            "height": 695,
+            "bytes": 68308,
+            "sha256": "d659d793539610af88b4807ca70f8a600878565feb23fc31a2a59fe8df1edb75"
+          },
+          "thumbnail": {
+            "key": "twists-free-hanging-01/thumbnails/two-strand-twists-right.webp",
+            "format": "WEBP",
+            "width": 320,
+            "height": 400,
+            "bytes": 14622,
+            "sha256": "785884e70d226a4443709acd20c8bc187c96b548225d7cbdbe96f682b5bac1b4"
+          },
+          "original": {
+            "key": "twists-free-hanging-01/originals/two-strand-twists-right.png",
+            "format": "PNG",
+            "width": 556,
+            "height": 695,
+            "bytes": 530276,
+            "sha256": "474262ae27d4d71597cb50f98f73658565463f4f382ae0d8b33e4d79db2c988c"
+          },
+          "observations": [
+            "Opposite side shows discrete short twists with free ends and a visible section grid."
+          ],
+          "unknown": [
+            "Exact root grid and twist count across angles are partly occluded. Actual strand count at every root, installation intent, density, extensions and tension are unknown."
+          ],
+          "annotation_review": "pending",
+          "claim_pins": [
+            {
+              "doc_id": "rule-hairstyle-twist-row-versus-free-hanging",
+              "revision": 1,
+              "claim_id": "twist-row-versus-free-hanging",
+              "relevance": "illustrates_visible_feature"
+            }
+          ]
+        },
+        {
+          "asset_id": "twists-free-hanging-01-back",
+          "viewpoint": "back",
+          "status": "draft",
+          "file": {
+            "key": "twists-free-hanging-01/two-strand-twists-back.webp",
+            "format": "WEBP",
+            "width": 556,
+            "height": 695,
+            "bytes": 81980,
+            "sha256": "d103a4a61ffac8419f13fab9546f3435e1ee5bb58f9ee7681043b6ab244d0a6e"
+          },
+          "thumbnail": {
+            "key": "twists-free-hanging-01/thumbnails/two-strand-twists-back.webp",
+            "format": "WEBP",
+            "width": 320,
+            "height": 400,
+            "bytes": 15164,
+            "sha256": "a711ab5574236fc61846148f25b3e3281c176b92ba15d41fd67d7438834847a3"
+          },
+          "original": {
+            "key": "twists-free-hanging-01/originals/two-strand-twists-back.png",
+            "format": "PNG",
+            "width": 556,
+            "height": 695,
+            "bytes": 544861,
+            "sha256": "3906144414177ee01b6c7c7517a5036b6f23fccba06bb436c8a4972d7dd9ab09"
+          },
+          "observations": [
+            "Rounded short perimeter, curled ends and portions of the crown grid are visible."
+          ],
+          "unknown": [
+            "Exact root grid and twist count across angles are partly occluded. Actual strand count at every root, installation intent, density, extensions and tension are unknown."
+          ],
+          "annotation_review": "pending",
+          "claim_pins": [
+            {
+              "doc_id": "rule-hairstyle-twist-row-versus-free-hanging",
+              "revision": 1,
+              "claim_id": "twist-row-versus-free-hanging",
+              "relevance": "illustrates_visible_feature"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "set_id": "pony-single-low-01",
+      "canonical_id": "hair-ponytail",
+      "category": "hairstyle",
+      "variation": "Sleek backward gathering to one low nape elastic with a free, mostly straight, softly tapered tail.",
+      "matched": true,
+      "status": "draft",
+      "concept_pin": {
+        "doc_id": "term-hair-ponytail",
+        "revision": 1
+      },
+      "provenance": {
+        "source_type": "synthetic_illustration",
+        "source_or_tool": "Codex built-in image_gen",
+        "creator": null,
+        "date": "2026-12-04",
+        "inputs": [
+          "Sam Villa Upstyles and Braids foundations and the K7.4/K7.V1 single-anchor construction.",
+          "FFO canonical profile and pinned construction claims, text only. No external image inputs."
+        ],
+        "masters": [
+          {
+            "key": "pony-single-low-01/masters/four-view-master.png",
+            "format": "PNG",
+            "width": 1122,
+            "height": 1402,
+            "bytes": 2121281,
+            "sha256": "90502de24321472efa42369ed860e2ecb8ac8ab6c130e0cb4563830ebaf243fc"
+          }
+        ],
+        "permission": "internal_only",
+        "internal_use": "granted",
+        "publication": "pending",
+        "training": "pending"
+      },
+      "quality": {
+        "resolution": "below_target",
+        "consistency": "consistent",
+        "construction_review": "pending",
+        "professional_review": "unreviewed",
+        "limitations": [
+          "Agent visual inspection supports draft internal use. Exact physical and cross-view continuity remain unverified.",
+          "Exact anchor reach, required hair length, internal sectioning, tension tolerance and free movement require separate assessment.",
+          "Native 548 x 685 panels, below the 1024 x 1280 target."
+        ]
+      },
+      "assets": [
+        {
+          "asset_id": "pony-single-low-01-front",
+          "viewpoint": "front",
+          "status": "draft",
+          "file": {
+            "key": "pony-single-low-01/ponytail-front.webp",
+            "format": "WEBP",
+            "width": 548,
+            "height": 685,
+            "bytes": 53786,
+            "sha256": "e22d183a690a61facc8957b82fa215d61fd2fa13d91647ef44e97ef29f651a00"
+          },
+          "thumbnail": {
+            "key": "pony-single-low-01/thumbnails/ponytail-front.webp",
+            "format": "WEBP",
+            "width": 320,
+            "height": 400,
+            "bytes": 8850,
+            "sha256": "5ca74905cfad2d1ca31f4346cb160c2d0179ddec20a5c93793e29c88f827d01e"
+          },
+          "original": {
+            "key": "pony-single-low-01/originals/ponytail-front.png",
+            "format": "PNG",
+            "width": 548,
+            "height": 685,
+            "bytes": 465945,
+            "sha256": "4e4df44d4d470b14eea9425665c8adc05505465ed4f811be845dbbb53824daf2"
+          },
+          "observations": [
+            "Front hairline is exposed and hair is directed away from the face; anchor and tail are occluded."
+          ],
+          "unknown": [
+            "Exact anchor reach, required hair length, internal sectioning, tension tolerance and free movement require separate assessment."
+          ],
+          "annotation_review": "pending",
+          "claim_pins": []
+        },
+        {
+          "asset_id": "pony-single-low-01-left",
+          "viewpoint": "left",
+          "status": "draft",
+          "file": {
+            "key": "pony-single-low-01/ponytail-left.webp",
+            "format": "WEBP",
+            "width": 548,
+            "height": 685,
+            "bytes": 50304,
+            "sha256": "acb46d152cfce890543d8e2c6c7aab5ac44e235a993cc87f0d1c31063bc54b61"
+          },
+          "thumbnail": {
+            "key": "pony-single-low-01/thumbnails/ponytail-left.webp",
+            "format": "WEBP",
+            "width": 320,
+            "height": 400,
+            "bytes": 9578,
+            "sha256": "428a4507069dc60213db187ccd1915eb0d1dcd8e1bc725bd2feeb2e25f0f38c9"
+          },
+          "original": {
+            "key": "pony-single-low-01/originals/ponytail-left.png",
+            "format": "PNG",
+            "width": 548,
+            "height": 685,
+            "bytes": 476973,
+            "sha256": "21e246a6e7e481f908c8afcc4ddb113b96e2f7a14ed8d5f78d80ba9fb16cb4ad"
+          },
+          "observations": [
+            "The smooth crown and side meet a low elastic and a free tail extending onto the back."
+          ],
+          "unknown": [
+            "Exact anchor reach, required hair length, internal sectioning, tension tolerance and free movement require separate assessment."
+          ],
+          "annotation_review": "pending",
+          "claim_pins": [
+            {
+              "doc_id": "rule-hairstyle-arranged-ponytail-and-bun",
+              "revision": 1,
+              "claim_id": "arranged-ponytail-and-bun",
+              "relevance": "illustrates_visible_feature"
+            },
+            {
+              "doc_id": "rule-hairstyle-ponytail-anchor-and-regional-reach",
+              "revision": 1,
+              "claim_id": "ponytail-anchor-and-regional-reach",
+              "relevance": "context_only"
+            }
+          ]
+        },
+        {
+          "asset_id": "pony-single-low-01-right",
+          "viewpoint": "right",
+          "status": "draft",
+          "file": {
+            "key": "pony-single-low-01/ponytail-right.webp",
+            "format": "WEBP",
+            "width": 548,
+            "height": 685,
+            "bytes": 51558,
+            "sha256": "48e93d8fb97a182adc75b0228443b1eab9f7f1942473adc2f25e79e256800767"
+          },
+          "thumbnail": {
+            "key": "pony-single-low-01/thumbnails/ponytail-right.webp",
+            "format": "WEBP",
+            "width": 320,
+            "height": 400,
+            "bytes": 9962,
+            "sha256": "cfaa2b6fc92b248647716369c79ffb3b1fe2ca91cbf40f28620eb2843ec3501e"
+          },
+          "original": {
+            "key": "pony-single-low-01/originals/ponytail-right.png",
+            "format": "PNG",
+            "width": 548,
+            "height": 685,
+            "bytes": 473443,
+            "sha256": "01687406ef3703a9271b19d6007e8d0a992545caa7f6420299e1cc355ac51e7b"
+          },
+          "observations": [
+            "Opposite profile shows the low anchor and gathered side with the full tail visible."
+          ],
+          "unknown": [
+            "Exact anchor reach, required hair length, internal sectioning, tension tolerance and free movement require separate assessment."
+          ],
+          "annotation_review": "pending",
+          "claim_pins": [
+            {
+              "doc_id": "rule-hairstyle-arranged-ponytail-and-bun",
+              "revision": 1,
+              "claim_id": "arranged-ponytail-and-bun",
+              "relevance": "illustrates_visible_feature"
+            }
+          ]
+        },
+        {
+          "asset_id": "pony-single-low-01-back",
+          "viewpoint": "back",
+          "status": "draft",
+          "file": {
+            "key": "pony-single-low-01/ponytail-back.webp",
+            "format": "WEBP",
+            "width": 548,
+            "height": 685,
+            "bytes": 59102,
+            "sha256": "c509ad11cc87a3e52b941df1565a5c6ec931634cbb52ba46c7c04fb88d919d99"
+          },
+          "thumbnail": {
+            "key": "pony-single-low-01/thumbnails/ponytail-back.webp",
+            "format": "WEBP",
+            "width": 320,
+            "height": 400,
+            "bytes": 9522,
+            "sha256": "1724d46e80fbb2e110dc8aa90ab65ceacff99a6430393e211f7c713a55a0940c"
+          },
+          "original": {
+            "key": "pony-single-low-01/originals/ponytail-back.png",
+            "format": "PNG",
+            "width": 548,
+            "height": 685,
+            "bytes": 471639,
+            "sha256": "a07e89446af4fa0646b9ee1af031f0dfab5c24db9741991f380442e88dc91106"
+          },
+          "observations": [
+            "Single centred low elastic, converging crown sections and a complete free tail are visible."
+          ],
+          "unknown": [
+            "Exact anchor reach, required hair length, internal sectioning, tension tolerance and free movement require separate assessment."
+          ],
+          "annotation_review": "pending",
+          "claim_pins": [
+            {
+              "doc_id": "rule-hairstyle-arranged-ponytail-and-bun",
+              "revision": 1,
+              "claim_id": "arranged-ponytail-and-bun",
+              "relevance": "illustrates_visible_feature"
+            },
+            {
+              "doc_id": "rule-hairstyle-ponytail-anchor-and-regional-reach",
+              "revision": 1,
+              "claim_id": "ponytail-anchor-and-regional-reach",
+              "relevance": "context_only"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "set_id": "real-cornrows-reference-01",
+      "canonical_id": "hair-cornrows",
+      "category": "hairstyle",
+      "variation": "Independent real photograph examples",
+      "matched": false,
+      "status": "draft",
+      "concept_pin": {
+        "doc_id": "term-hair-cornrows",
+        "revision": 1
+      },
+      "provenance": {
+        "source_type": "real_photograph",
+        "source_or_tool": "Wikimedia Commons licensed original downloads",
+        "creator": null,
+        "date": "2026-12-04",
+        "inputs": [
+          "Per-image source and license evidence are recorded on assets."
+        ],
+        "permission": "licensed",
+        "internal_use": "granted",
+        "publication": "pending",
+        "training": "pending"
+      },
+      "quality": {
+        "resolution": "below_target",
+        "consistency": "not_applicable",
+        "construction_review": "pending",
+        "professional_review": "unreviewed",
+        "limitations": [
+          "Existing native image framing and detail were retained. No subject release or training clearance was verified."
+        ]
+      },
+      "assets": [
+        {
+          "asset_id": "real-cornrows-reference-01-long-cornrows",
+          "viewpoint": "back",
+          "variation": "Long free braid ends with curved scalp paths",
+          "original": {
+            "key": "real-cornrows-reference-01/originals/long-cornrows.jpg",
+            "format": "JPEG",
+            "width": 296,
+            "height": 456,
+            "bytes": 157948,
+            "sha256": "c23cb76f85b9dc7089db4d524549e2356f358290dcc5657a4e459f0ca4c5251b"
+          },
+          "file": {
+            "key": "real-cornrows-reference-01/long-cornrows.webp",
+            "format": "WEBP",
+            "width": 296,
+            "height": 456,
+            "bytes": 43370,
+            "sha256": "9c331344d51d4a1721a3a83805ecb5e0280af7bfc53f904738c9c3e2c5a73a1d"
+          },
+          "thumbnail": {
+            "key": "real-cornrows-reference-01/thumbnails/long-cornrows.webp",
+            "format": "WEBP",
+            "width": 260,
+            "height": 400,
+            "bytes": 23664,
+            "sha256": "8dabde3010c3d0422a34c3f932de01ad54e5e821198c6aa63fae6295b580a455"
+          },
+          "annotation_review": "pending",
+          "status": "draft",
+          "observations": [
+            "Curved scalp partings and multiple raised braid paths lead into hanging tails."
+          ],
+          "unknown": [
+            "Some distal tips are outside the frame. Extension use, hair condition, tension and comfort are unknown."
+          ],
+          "claim_pins": [
+            {
+              "doc_id": "rule-hairstyle-braided-cornrow-feed-in",
+              "revision": 1,
+              "claim_id": "braided-cornrow-feed-in",
+              "relevance": "illustrates_visible_feature"
+            }
+          ],
+          "photo_source": {
+            "source_url": "https://commons.wikimedia.org/wiki/File:Long_cornrows.jpg",
+            "platform": "Wikimedia Commons",
+            "creator": "Hokuto lover",
+            "accessed": "2026-12-04",
+            "license": "Public-domain release by author (PD-user)",
+            "license_evidence": "https://commons.wikimedia.org/wiki/File:Long_cornrows.jpg",
+            "attribution": "Credit retained voluntarily: Hokuto lover.",
+            "subject_rights": "Face is largely out of view; subject release was not documented. Internal hairstyle reference only.",
+            "internal_use": "granted",
+            "commercial_display": "unknown",
+            "optimization": "granted",
+            "training": "unknown"
+          }
+        },
+        {
+          "asset_id": "real-cornrows-reference-01-straight-cornrows",
+          "viewpoint": "top",
+          "variation": "Partially open straight cornrows",
+          "original": {
+            "key": "real-cornrows-reference-01/originals/straight-cornrows.jpg",
+            "format": "JPEG",
+            "width": 646,
+            "height": 486,
+            "bytes": 68503,
+            "sha256": "399bd3621c9bbd1f0be73143b5ad4b13d76e4919fb28629d997e00f767d734fc"
+          },
+          "file": {
+            "key": "real-cornrows-reference-01/straight-cornrows.webp",
+            "format": "WEBP",
+            "width": 646,
+            "height": 486,
+            "bytes": 44846,
+            "sha256": "1b734ebf951e1d0082f69f865d156501c880609122fa4ca505de8c6d0ffc7552"
+          },
+          "thumbnail": {
+            "key": "real-cornrows-reference-01/thumbnails/straight-cornrows.webp",
+            "format": "WEBP",
+            "width": 320,
+            "height": 241,
+            "bytes": 12732,
+            "sha256": "92bd2ab2972ba71eb7dc5a4cffc59ed82f26009c4da54dfd508ba428cedbd04e"
+          },
+          "annotation_review": "pending",
+          "status": "draft",
+          "observations": [
+            "Several short attached braid paths, their starts and parallel scalp sections are visible from above."
+          ],
+          "unknown": [
+            "Full rear routing and endpoints, tension and added material are unknown."
+          ],
+          "claim_pins": [
+            {
+              "doc_id": "rule-hairstyle-braided-cornrow-feed-in",
+              "revision": 1,
+              "claim_id": "braided-cornrow-feed-in",
+              "relevance": "illustrates_visible_feature"
+            }
+          ],
+          "photo_source": {
+            "source_url": "https://www.flickr.com/photos/74886061@N00/35191456",
+            "platform": "Flickr via Wikimedia Commons",
+            "creator": "irina slutsky",
+            "accessed": "2026-12-04",
+            "license": "CC BY 2.0",
+            "license_evidence": "https://commons.wikimedia.org/wiki/File:Straight_cornrows.jpg",
+            "attribution": "got my hair did (driving #11a) by irina slutsky, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/). WebP conversion and thumbnail resize.",
+            "subject_rights": "Eyes and part of the face are visible; no subject release established. Internal hairstyle reference only.",
+            "internal_use": "granted",
+            "commercial_display": "unknown",
+            "optimization": "granted",
+            "training": "unknown"
+          }
+        }
+      ]
+    },
+    {
+      "set_id": "real-pompadour-reference-01",
+      "canonical_id": "hair-classic-pompadour",
+      "category": "hairstyle",
+      "variation": "Independent real photograph examples",
+      "matched": false,
+      "status": "draft",
+      "concept_pin": {
+        "doc_id": "term-hair-classic-pompadour",
+        "revision": 1
+      },
+      "provenance": {
+        "source_type": "real_photograph",
+        "source_or_tool": "Wikimedia Commons licensed original downloads",
+        "creator": null,
+        "date": "2026-12-04",
+        "inputs": [
+          "Per-image source and license evidence are recorded on assets."
+        ],
+        "permission": "licensed",
+        "internal_use": "granted",
+        "publication": "pending",
+        "training": "pending"
+      },
+      "quality": {
+        "resolution": "below_target",
+        "consistency": "not_applicable",
+        "construction_review": "pending",
+        "professional_review": "unreviewed",
+        "limitations": [
+          "Existing native image framing and detail were retained. No subject release or training clearance was verified."
+        ]
+      },
+      "assets": [
+        {
+          "asset_id": "real-pompadour-reference-01-pompadour",
+          "viewpoint": "three_quarter",
+          "variation": "Short-sided, smooth raised-front pompadour",
+          "original": {
+            "key": "real-pompadour-reference-01/originals/pompadour.jpg",
+            "format": "JPEG",
+            "width": 263,
+            "height": 270,
+            "bytes": 52579,
+            "sha256": "6721775b83c315139472f8883a3138ef859e7ee282f49628027676ec2af27efc"
+          },
+          "file": {
+            "key": "real-pompadour-reference-01/pompadour.webp",
+            "format": "WEBP",
+            "width": 263,
+            "height": 270,
+            "bytes": 8684,
+            "sha256": "ed400c73e862e39f71553549e4ff906fef1394032fb5c5f6af1a25332e9e0055"
+          },
+          "thumbnail": {
+            "key": "real-pompadour-reference-01/thumbnails/pompadour.webp",
+            "format": "WEBP",
+            "width": 263,
+            "height": 270,
+            "bytes": 8684,
+            "sha256": "ed400c73e862e39f71553549e4ff906fef1394032fb5c5f6af1a25332e9e0055"
+          },
+          "annotation_review": "pending",
+          "status": "draft",
+          "observations": [
+            "Raised front forms a smooth backward sweep with short visible sides."
+          ],
+          "unknown": [
+            "Crown continuation and rear neckline are occluded; image is low resolution."
+          ],
+          "claim_pins": [
+            {
+              "doc_id": "rule-hairstyle-lifted-pompadour-construction",
+              "revision": 1,
+              "claim_id": "lifted-pompadour-construction",
+              "relevance": "illustrates_visible_feature"
+            }
+          ],
+          "photo_source": {
+            "source_url": "https://commons.wikimedia.org/wiki/File:Pompadour_hairstyle.jpg",
+            "platform": "Flickr via Wikimedia Commons",
+            "creator": "Jon Fletcher (Kimchifan)",
+            "accessed": "2026-12-04",
+            "license": "CC BY-SA 3.0",
+            "license_evidence": "https://commons.wikimedia.org/wiki/File:Pompadour_hairstyle.jpg",
+            "attribution": "Pompadour hairstyle by Jon Fletcher (Kimchifan), CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/). WebP conversion and thumbnail resize. Preserve share-alike terms where applicable to redistribution.",
+            "subject_rights": "Recognizable face; model release not documented. Internal hairstyle reference only; no endorsement or release asserted.",
+            "internal_use": "granted",
+            "commercial_display": "unknown",
+            "optimization": "granted",
+            "training": "unknown"
+          }
+        }
+      ]
+    },
+    {
+      "set_id": "real-ponytail-reference-01",
+      "canonical_id": "hair-ponytail",
+      "category": "hairstyle",
+      "variation": "Independent real photograph examples",
+      "matched": false,
+      "status": "draft",
+      "concept_pin": {
+        "doc_id": "term-hair-ponytail",
+        "revision": 1
+      },
+      "provenance": {
+        "source_type": "real_photograph",
+        "source_or_tool": "Wikimedia Commons licensed original downloads",
+        "creator": null,
+        "date": "2026-12-04",
+        "inputs": [
+          "Per-image source and license evidence are recorded on assets."
+        ],
+        "permission": "licensed",
+        "internal_use": "granted",
+        "publication": "pending",
+        "training": "pending"
+      },
+      "quality": {
+        "resolution": "below_target",
+        "consistency": "not_applicable",
+        "construction_review": "pending",
+        "professional_review": "unreviewed",
+        "limitations": [
+          "Existing native image framing and detail were retained. No subject release or training clearance was verified."
+        ]
+      },
+      "assets": [
+        {
+          "asset_id": "real-ponytail-reference-01-ponytail",
+          "viewpoint": "back",
+          "variation": "Long straight ponytail secured by one visible elastic",
+          "original": {
+            "key": "real-ponytail-reference-01/originals/ponytail.jpg",
+            "format": "JPEG",
+            "width": 768,
+            "height": 1024,
+            "bytes": 96554,
+            "sha256": "757d0522bf668c4bae764679cf60d6fd3da3e7daf5db0f9c54b89e87d303b175"
+          },
+          "file": {
+            "key": "real-ponytail-reference-01/ponytail.webp",
+            "format": "WEBP",
+            "width": 768,
+            "height": 1024,
+            "bytes": 109272,
+            "sha256": "8349503dbc2818e01ebd8c95584a48112f61dc0b9105ed6d087bfd9bb3888a2a"
+          },
+          "thumbnail": {
+            "key": "real-ponytail-reference-01/thumbnails/ponytail.webp",
+            "format": "WEBP",
+            "width": 300,
+            "height": 400,
+            "bytes": 23206,
+            "sha256": "9493a09c5379e58b856316e884483cf766860c66a696b20994883d1a1fb79031"
+          },
+          "annotation_review": "pending",
+          "status": "draft",
+          "observations": [
+            "A single elastic collects converging hair and leaves a long free tail."
+          ],
+          "unknown": [
+            "Exact anchor reach, hair length requirements, extension use and tension cannot be inferred."
+          ],
+          "claim_pins": [
+            {
+              "doc_id": "rule-hairstyle-arranged-ponytail-and-bun",
+              "revision": 1,
+              "claim_id": "arranged-ponytail-and-bun",
+              "relevance": "illustrates_visible_feature"
+            }
+          ],
+          "photo_source": {
+            "source_url": "https://commons.wikimedia.org/wiki/File:Indian_woman_in_ponytail.jpg",
+            "platform": "Wikimedia Commons",
+            "creator": "Sonisha2112",
+            "accessed": "2026-12-04",
+            "license": "CC0 1.0",
+            "license_evidence": "https://commons.wikimedia.org/wiki/File:Indian_woman_in_ponytail.jpg",
+            "attribution": "Credit retained voluntarily: Sonisha2112, CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/).",
+            "subject_rights": "Main subject faces away; model release was not documented. Internal hairstyle reference only.",
+            "internal_use": "granted",
+            "commercial_display": "unknown",
+            "optimization": "granted",
+            "training": "unknown"
+          }
+        }
+      ]
+    },
+    {
+      "set_id": "real-induction-cut-v81",
+      "canonical_id": "hair-induction-cut",
+      "category": "hairstyle",
+      "variation": "Induction-context close uniform buzz",
+      "matched": false,
+      "status": "draft",
+      "concept_pin": {
+        "doc_id": "term-hair-induction-cut",
+        "revision": 1
+      },
+      "provenance": {
+        "source_type": "real_photograph",
+        "source_or_tool": "Wikimedia Commons licensed original download",
+        "creator": "Mark S. Kettenhofen (U.S. Navy)",
+        "date": "2026-12-04",
+        "inputs": [
+          "Per-image Wikimedia Commons source and copyright evidence."
+        ],
+        "permission": "licensed",
+        "internal_use": "granted",
+        "publication": "pending",
+        "training": "pending"
+      },
+      "quality": {
+        "resolution": "below_target",
+        "consistency": "not_applicable",
+        "construction_review": "pending",
+        "professional_review": "unreviewed",
+        "limitations": [
+          "Single photo. Internal source rights verified from file page; subject release and onward uses unverified."
+        ]
+      },
+      "assets": [
+        {
+          "asset_id": "real-induction-cut-v81-photo",
+          "viewpoint": "three_quarter",
+          "variation": "Induction-context close uniform buzz",
+          "file": {
+            "key": "real-induction-cut-v81/induction-cut.webp",
+            "format": "WEBP",
+            "width": 640,
+            "height": 467,
+            "bytes": 37370,
+            "sha256": "f8857dc1598a01556f79786119339c99d2e4aa2eb06b791664a66fc0f4f249b5"
+          },
+          "original": {
+            "key": "real-induction-cut-v81/originals/induction.jpg",
+            "format": "JPEG",
+            "width": 640,
+            "height": 467,
+            "bytes": 34149,
+            "sha256": "21296b6c1bbd2f47206d9c6c4f1077fe9b8e014d6731ad1f6bf617455e40cf9d"
+          },
+          "thumbnail": {
+            "key": "real-induction-cut-v81/thumbnails/induction-cut.webp",
+            "format": "WEBP",
+            "width": 320,
+            "height": 234,
+            "bytes": 12814,
+            "sha256": "a817f3a0b45c822086e4ca63669321057a56deb79e4f5b08fa5811063ad04c35"
+          },
+          "status": "draft",
+          "observations": [
+            "Raised camera shows a nearly uniform close top and visible near side in an induction setting."
+          ],
+          "unknown": [
+            "Far side, nape, exact retained length and clipper settings cannot be verified."
+          ],
+          "annotation_review": "pending",
+          "claim_pins": [
+            {
+              "doc_id": "rule-hairstyle-short-buzz-crew-construction",
+              "revision": 1,
+              "claim_id": "short-buzz-crew-construction",
+              "relevance": "illustrates_visible_feature"
+            }
+          ],
+          "photo_source": {
+            "source_url": "https://commons.wikimedia.org/wiki/File:Male_buzzcut.jpg",
+            "original_url": "https://upload.wikimedia.org/wikipedia/commons/1/10/Male_buzzcut.jpg",
+            "platform": "Wikimedia Commons",
+            "creator": "Mark S. Kettenhofen (U.S. Navy)",
+            "accessed": "2026-12-04",
+            "license": "Public domain in the United States, U.S. Navy official work",
+            "license_evidence": "https://commons.wikimedia.org/wiki/File:Male_buzzcut.jpg",
+            "attribution": "Male_buzzcut.jpg by Mark S. Kettenhofen (U.S. Navy). WebP conversion and aspect-preserving resizing within output bounds, no crop.",
+            "subject_rights": "Identifiable subject. Release unverified. Private hairstyle reference only.",
+            "internal_use": "granted",
+            "commercial_display": "unknown",
+            "optimization": "granted",
+            "training": "unknown"
+          }
+        }
+      ]
+    },
+    {
+      "set_id": "real-high-and-tight-v81",
+      "canonical_id": "hair-high-and-tight",
+      "category": "hairstyle",
+      "variation": "Recon-style high and tight",
+      "matched": false,
+      "status": "draft",
+      "concept_pin": {
+        "doc_id": "term-hair-high-and-tight",
+        "revision": 1
+      },
+      "provenance": {
+        "source_type": "real_photograph",
+        "source_or_tool": "Wikimedia Commons licensed original download",
+        "creator": "Chrismillar",
+        "date": "2026-12-04",
+        "inputs": [
+          "Per-image Wikimedia Commons source and copyright evidence."
+        ],
+        "permission": "licensed",
+        "internal_use": "granted",
+        "publication": "pending",
+        "training": "pending"
+      },
+      "quality": {
+        "resolution": "below_target",
+        "consistency": "not_applicable",
+        "construction_review": "pending",
+        "professional_review": "unreviewed",
+        "limitations": [
+          "Single photo. Internal source rights verified from file page; subject release and onward uses unverified."
+        ]
+      },
+      "assets": [
+        {
+          "asset_id": "real-high-and-tight-v81-photo",
+          "viewpoint": "left",
+          "variation": "Recon-style high and tight",
+          "file": {
+            "key": "real-high-and-tight-v81/high-and-tight.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 768,
+            "bytes": 113840,
+            "sha256": "b42bc9e4c67ab054edee9e568b21f64d3d2743693409d1b94b765828e4a6344c"
+          },
+          "original": {
+            "key": "real-high-and-tight-v81/originals/high-and-tight.jpg",
+            "format": "JPEG",
+            "width": 2048,
+            "height": 1536,
+            "bytes": 475420,
+            "sha256": "19cc23252f521f88160e6c6b873089599a62f0ee20a73bd47b3299a5bf40cc0d"
+          },
+          "thumbnail": {
+            "key": "real-high-and-tight-v81/thumbnails/high-and-tight.webp",
+            "format": "WEBP",
+            "width": 320,
+            "height": 240,
+            "bytes": 8936,
+            "sha256": "3aecfb3b66df3e644db53b7ddc24cf8f9f336dcaae8dc5e857810c33ac030584"
+          },
+          "status": "draft",
+          "observations": [
+            "The side and visible rear are closely clipped high above the ear beneath a distinctly retained top."
+          ],
+          "unknown": [
+            "The opposite side and exact length are unknown; warm cast limits color interpretation."
+          ],
+          "annotation_review": "pending",
+          "claim_pins": [
+            {
+              "doc_id": "rule-hairstyle-short-crop-batch-construction",
+              "revision": 1,
+              "claim_id": "high-and-tight-upper-transition",
+              "relevance": "illustrates_visible_feature"
+            }
+          ],
+          "photo_source": {
+            "source_url": "https://commons.wikimedia.org/wiki/File:Highandtight.jpg",
+            "original_url": "https://upload.wikimedia.org/wikipedia/commons/6/6a/Highandtight.jpg",
+            "platform": "Wikimedia Commons",
+            "creator": "Chrismillar",
+            "accessed": "2026-12-04",
+            "license": "CC BY-SA 3.0",
+            "license_evidence": "https://commons.wikimedia.org/wiki/File:Highandtight.jpg",
+            "attribution": "Highandtight.jpg by Chrismillar. WebP conversion and aspect-preserving resizing within output bounds, no crop. CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/). Share-alike applies to redistribution of adaptations.",
+            "subject_rights": "Identifiable subject. Release unverified. Private hairstyle reference only.",
+            "internal_use": "granted",
+            "commercial_display": "unknown",
+            "optimization": "granted",
+            "training": "unknown"
+          }
+        }
+      ]
+    }
+  ],
+  "source_candidates": [
+    {
+      "canonical_id": "hair-textured-quiff",
+      "source_url": "https://www.gatsbyglobal.com/en/technique/essential-guide-quiff-hairstyles-men-variations-styling/",
+      "platform": "GATSBY",
+      "creator": null,
+      "accessed": "2026-12-04",
+      "disposition": "research_only",
+      "license": null,
+      "license_evidence": null,
+      "notes": "Long Textured Quiff section is useful for style discovery. Photo creator, reuse and modification permissions were not established."
+    },
+    {
+      "canonical_id": "hair-french-crop",
+      "source_url": "https://academy.cadmen.ca/post/barbershop-french-crop-cut",
+      "platform": "CADMEN Academy / Unsplash-hosted illustration",
+      "creator": null,
+      "accessed": "2026-12-04",
+      "disposition": "permission_needed",
+      "license": null,
+      "license_evidence": null,
+      "notes": "Header image is presented as a short textured horizontal fringe with faded sides. Exact Unsplash asset page, photographer and image-specific rights were not verified."
+    },
+    {
+      "canonical_id": "hair-graduated-bob",
+      "source_url": "https://www.flickr.com/photos/fancysalon/5596155521",
+      "platform": "Fancy! Salon on Flickr",
+      "creator": null,
+      "accessed": "2026-12-04",
+      "disposition": "permission_needed",
+      "license": "All rights reserved",
+      "license_evidence": "https://www.flickr.com/photos/fancysalon/5596155521",
+      "notes": "Flickr image-specific rights are reserved. Haircut credited to Sylvia Bueno; photographer and subject permissions are unresolved. Bangs are a candidate variation."
+    },
+    {
+      "canonical_id": "hair-graduated-bob",
+      "source_url": "https://www.samvilla.com/blogs/hair-tutorials/bob-haircuts",
+      "platform": "Sam Villa education",
+      "creator": null,
+      "accessed": "2026-12-04",
+      "disposition": "research_only",
+      "license": null,
+      "license_evidence": null,
+      "notes": "Graduated Bob section gives visual construction context; no copying or modification grant established."
+    },
+    {
+      "canonical_id": "hair-two-strand-twists",
+      "source_url": "https://www.flickr.com/photos/77438310@N04/50820819391/",
+      "platform": "Flickr / Universal Salons",
+      "creator": "photopro 2012 (uploader)",
+      "accessed": "2026-12-04",
+      "disposition": "rejected",
+      "license": "All rights reserved",
+      "license_evidence": "https://www.flickr.com/photos/77438310@N04/50820819391/",
+      "notes": "Portfolio image is a basket-weave updo with twists at the top, with reserved rights. It does not provide an unambiguous standalone individual twist view."
+    },
+    {
+      "canonical_id": "hair-two-strand-twists",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Dreadlocks-naani.jpg",
+      "platform": "Wikimedia Commons",
+      "creator": "Veroniqueakin",
+      "accessed": "2026-12-04",
+      "disposition": "rejected",
+      "license": "CC BY 3.0",
+      "license_evidence": "https://commons.wikimedia.org/wiki/File:Dreadlocks-naani.jpg",
+      "notes": "Description identifies locs created using a two-strand starting method. It does not establish an intact temporary two-strand twist reference."
+    },
+    {
+      "canonical_id": "hair-cornrows",
+      "source_url": "https://www.pexels.com/photo/black-and-white-portrait-with-cornrows-29446508/",
+      "platform": "Pexels",
+      "creator": "Akingbola Opeyemi",
+      "accessed": "2026-12-04",
+      "disposition": "research_only",
+      "license": "Pexels License",
+      "license_evidence": "https://www.pexels.com/photo/black-and-white-portrait-with-cornrows-29446508/",
+      "notes": "File page marks it free and describes a rear cornrow portrait. Local integration used other image-specific open-rights examples."
+    },
+    {
+      "canonical_id": "hair-cornrows",
+      "source_url": "https://unsplash.com/photos/man-showing-braided-hairstyle-ZVreFUC71Kw",
+      "platform": "Unsplash",
+      "creator": null,
+      "accessed": "2026-12-04",
+      "disposition": "research_only",
+      "license": "Unsplash License",
+      "license_evidence": "https://unsplash.com/photos/man-showing-braided-hairstyle-ZVreFUC71Kw",
+      "notes": "File page labels the photo cornrow style. Local integration used other image-specific open-rights examples. No onward dataset or training clearance asserted."
+    },
+    {
+      "canonical_id": "hair-ponytail",
+      "source_url": "https://www.pexels.com/photo/photo-of-a-girl-tying-her-hair-in-a-ponytail-15291283/",
+      "platform": "Pexels",
+      "creator": "Matheus Bertelli",
+      "accessed": "2026-12-04",
+      "disposition": "research_only",
+      "license": "Pexels License",
+      "license_evidence": "https://www.pexels.com/photo/photo-of-a-girl-tying-her-hair-in-a-ponytail-15291283/",
+      "notes": "File page describes a ponytail portrait. A rear view with the complete anchor and tail was preferred for this batch."
+    },
+    {
+      "canonical_id": "hair-caesar",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Antonio_Banderas_2019_(cropped).jpg",
+      "platform": "Wikimedia Commons",
+      "creator": null,
+      "accessed": "2026-12-04",
+      "disposition": "rejected",
+      "license": "CC BY-SA 2.0",
+      "license_evidence": "https://commons.wikimedia.org/wiki/File:Antonio_Banderas_2019_(cropped).jpg",
+      "notes": "Downloaded for review under file license. Irregular, rising front edge and uplifted surface do not establish the selected straight, forward Caesar fringe."
+    },
+    {
+      "canonical_id": "hair-crew-cut",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Crew_Cut,_Semi_Short_Taper.jpg",
+      "platform": "Wikimedia Commons",
+      "creator": null,
+      "accessed": "2026-12-04",
+      "disposition": "research_only",
+      "license": "PD US Government military",
+      "license_evidence": "https://commons.wikimedia.org/wiki/File:Crew_Cut,_Semi_Short_Taper.jpg",
+      "notes": "Documented source crop. Original download returned HTTP 429; construction was not verified from local bytes."
+    },
+    {
+      "canonical_id": "hair-flat-top",
+      "source_url": "https://commons.wikimedia.org/wiki/File:PRC_flattop-1.jpg",
+      "platform": "Wikimedia Commons",
+      "creator": null,
+      "accessed": "2026-12-04",
+      "disposition": "research_only",
+      "license": "Public domain by author",
+      "license_evidence": "https://commons.wikimedia.org/wiki/File:PRC_flattop-1.jpg",
+      "notes": "Author-dedicated example. Original download returned HTTP 429; construction was not verified from local bytes."
+    },
+    {
+      "canonical_id": "hair-ivy-league",
+      "source_url": "https://academy.cadmen.ca/post/barbershop-ivy-league-haircut",
+      "platform": "CADMEN Academy",
+      "creator": null,
+      "accessed": "2026-12-04",
+      "disposition": "permission_needed",
+      "license": null,
+      "license_evidence": null,
+      "notes": "Illustrative header; individual photographer and reuse grant unresolved."
+    },
+    {
+      "canonical_id": "hair-edgar",
+      "source_url": "https://academy.cadmen.ca/post/barbershop-edgar-cut-explained",
+      "platform": "CADMEN Academy",
+      "creator": null,
+      "accessed": "2026-12-04",
+      "disposition": "permission_needed",
+      "license": null,
+      "license_evidence": null,
+      "notes": "Academy header presents the referenced variation; image-specific copying and optimization rights unavailable."
+    },
+    {
+      "canonical_id": "hair-forward-curly-crop",
+      "source_url": "https://www.youtube.com/watch?v=Hjr4QPjzjsU",
+      "platform": "MENSPIRE Academy Ireland",
+      "creator": null,
+      "accessed": "2026-12-04",
+      "disposition": "research_only",
+      "license": null,
+      "license_evidence": null,
+      "notes": "Professional tutorial. No still extraction or reuse permission established."
+    },
+    {
+      "canonical_id": "hair-textured-crop",
+      "source_url": "https://academy.cadmen.ca/post/barbershop-french-crop-cut",
+      "platform": "CADMEN Academy",
+      "creator": null,
+      "accessed": "2026-12-04",
+      "disposition": "research_only",
+      "license": null,
+      "license_evidence": null,
+      "notes": "Source discusses the separated crop family and its overlap; no individual photo grant established."
+    }
+  ]
+}

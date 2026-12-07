@@ -1,0 +1,18 @@
+{
+  "doc_id": "rel-color-navy-alternative-indigo",
+  "doc_type": "relationship",
+  "entity_kind": "color",
+  "rel_type": "ASSOCIATED_WITH",
+  "subject": "navy",
+  "object": "indigo",
+  "role": "alternative",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K9.1 essential color knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "alternative_kind": "similar_family"
+}

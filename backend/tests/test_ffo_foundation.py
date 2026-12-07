@@ -1,6 +1,6 @@
 """FFO v1.0 foundation tests — additive file-backed ontology, zero prod impact.
 
-Covers: 26 schemas exist + valid JSON + $id/title/type + x-ffo-version +
+Covers: 27 schemas exist + valid JSON + $id/title/type + x-ffo-version +
 extensible additionalProperties; provenance mixin present; canonical reuse
 (5 wardrobe categories from 0005, 9 DEC-014 occasions); knowledge skeleton
 (6 files) valid; loader works on stdlib only. No database; no user data.
@@ -15,7 +15,7 @@ FFO_DIR = Path(__file__).resolve().parents[1] / "app" / "data" / "ffo"
 SCHEMA_DIR = FFO_DIR / "schemas"
 
 EXPECTED_SCHEMAS = [
-    "garment", "footwear", "accessory", "jewelry", "bag", "hair",
+    "garment", "garment_construction", "footwear", "accessory", "jewelry", "bag", "hair",
     "grooming", "makeup", "color", "material", "textile", "pattern",
     "silhouette", "fit", "aesthetic", "occasion", "climate", "culture",
     "designer", "brand", "trend", "trend_signal", "product",
@@ -33,9 +33,9 @@ def _load(name: str) -> dict:
     return json.loads((SCHEMA_DIR / f"{name}.schema.json").read_text(encoding="utf-8"))
 
 
-def test_all_26_schemas_exist_and_parse():
+def test_all_27_schemas_exist_and_parse():
     files = sorted(p.name for p in SCHEMA_DIR.glob("*.schema.json"))
-    assert len(files) == 27, files
+    assert len(files) == 28, files
     for name in EXPECTED_SCHEMAS:
         data = _load(name)
         assert data["$schema"].startswith("https://json-schema.org/"), name

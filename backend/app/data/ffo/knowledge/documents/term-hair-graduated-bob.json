@@ -1,0 +1,86 @@
+{
+  "doc_id": "term-hair-graduated-bob",
+  "doc_type": "term",
+  "canonical_id": "hair-graduated-bob",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Fansivibe K6/K7 referenced draft claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "payload": {
+    "style": "Graduated bob",
+    "name": "Graduated bob",
+    "profile": {
+      "family": "bob_and_lob",
+      "construction_class": "cut",
+      "construction": {
+        "regions": {
+          "nape": {
+            "arrangement": "graduated",
+            "volume": "weight_line"
+          },
+          "sides": {
+            "connection": "connected_to_nape"
+          },
+          "perimeter": {
+            "length": null
+          }
+        },
+        "volume_placement": "nape"
+      },
+      "variation_axes": [
+        "perimeter",
+        "internal_layers",
+        "part_placement"
+      ],
+      "claim_references": [
+        {
+          "doc_id": "rule-hairstyle-bob-graduation-nape-weight",
+          "revision": 1,
+          "claim_id": "bob-graduation-nape-weight",
+          "role": "construction",
+          "essential": true
+        },
+        {
+          "doc_id": "rule-hairstyle-bob-lob-curly-dry-endpoint",
+          "revision": 1,
+          "claim_id": "bob-lob-curly-dry-endpoint",
+          "role": "feasibility",
+          "essential": false
+        },
+        {
+          "doc_id": "rule-hair-face-framing-layer-endpoint",
+          "revision": 1,
+          "claim_id": "hair-face-framing-layer-endpoint",
+          "role": "visual_effect",
+          "essential": false
+        },
+        {
+          "doc_id": "rule-hairstyle-feasibility-dry-fringe-perimeter-and-layer-upkeep",
+          "revision": 1,
+          "claim_id": "dry-fringe-perimeter-and-layer-upkeep",
+          "role": "maintenance",
+          "essential": false
+        },
+        {
+          "doc_id": "rule-hairstyle-transformation-bob-to-lob-and-perimeter-preserving-layers",
+          "revision": 1,
+          "claim_id": "bob-to-lob-and-perimeter-preserving-layers",
+          "role": "transformation",
+          "essential": false
+        },
+        {
+          "doc_id": "rule-hairstyle-feasibility-texture-aware-cleansing-and-refresh",
+          "revision": 1,
+          "claim_id": "texture-aware-cleansing-and-refresh",
+          "role": "styling",
+          "essential": false
+        }
+      ]
+    }
+  }
+}

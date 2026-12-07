@@ -1,0 +1,60 @@
+{
+  "style_profile": {
+    "hair_type": "wavy",
+    "_provenance_hair_type": {
+      "value": "wavy",
+      "source": "user",
+      "confirmed_by_user": true
+    },
+    "hair_length_category": "medium",
+    "_provenance_hair_length_category": {
+      "value": "medium",
+      "source": "user",
+      "confirmed_by_user": false
+    },
+    "hair_growth_direction": "forward",
+    "_provenance_hair_growth_direction": {
+      "value": "forward",
+      "source": "user",
+      "confirmed_by_user": false
+    }
+  },
+  "preferences": {
+    "daily_styling_minutes": 0,
+    "weekly_maintenance_minutes": 30,
+    "structured_goals": [
+      {
+        "goalId": "cc129995-3893-4675-8008-295bcc88eb63",
+        "category": "hair",
+        "desiredOutcome": "Front lift",
+        "status": "in_progress",
+        "source": "user",
+        "createdAt": "2026-12-04T09:00:00+00:00",
+        "updatedAt": "2026-12-04T09:00:00+00:00"
+      }
+    ]
+  },
+  "hairBeardObservations": {
+    "hairType": {
+      "value": "straight",
+      "status": "estimated",
+      "source": "ollama-vision-v1",
+      "confirmed_by_user": false
+    },
+    "hairDensity": {
+      "value": "medium",
+      "status": "estimated",
+      "source": "ollama-vision-v1",
+      "confirmed_by_user": false
+    }
+  },
+  "look_preferences": {
+    "preferredLookIds": ["textured_quiff"]
+  },
+  "request_context": {
+    "checks": {
+      "dry_front_lift_holds": true
+    },
+    "boundaries": ["no_heat"]
+  }
+}

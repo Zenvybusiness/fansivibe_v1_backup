@@ -1,0 +1,64 @@
+{
+  "doc_id": "rule-hairstyle-feasibility-product-function-and-restyling",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Reuzel, Styling Cream; Reuzel, Clay vs Pomade vs Wax vs Gel; Cosmetics & Toiletries, Quantifying the Performance of Hair Styling Products Part 1; American Academy of Dermatology, Hair Styling Without Damage",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "topic": "Styling products",
+      "hairstyle": "Short, crop, lifted, part, sweep and textured finishes",
+      "assessment": "Identify whether the goal is soft shaping, root body, separated definition, polish, firm setting or final hold. Consider the intended feel, curl pattern, strand thickness and need to rework the finish."
+    },
+    "effect": "Compare styling cream for flexible shaping, mousse for body, gel for a firmer set, and a finishing spray for holding the arranged shape. Pomade can aid a polished finish. Wax or clay examples provide separation or grip and can allow reworking. Trial the function that addresses the actual styling step before adding a second product."
+  },
+  "claims": [
+    {
+      "claim_id": "product-function-and-restyling",
+      "claim_type": "practical_guidance",
+      "statement": "Compare styling cream for flexible shaping, mousse for body, gel for a firmer set, and a finishing spray for holding the arranged shape. Pomade can aid a polished finish. Wax or clay examples provide separation or grip and can allow reworking. Trial the function that addresses the actual styling step before adding a second product.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.reuzel.com/blogs/news/how-to-use-hair-styling-cream-for-a-natural-low-shine-finish",
+          "locator": "Styling cream comparison and FAQs"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.reuzel.com/blogs/news/hair-clay-vs-pomade-vs-wax-vs-gel-which-to-use",
+          "locator": "Quick comparison and product-format sections"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.cosmeticsandtoiletries.com/testing/efficacy/article/21836347/quantifying-the-performance-of-hair-styling-productspart-1",
+          "locator": "Style creation and longevity, including mousse, gel and polymer hold examples"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/diseases/hair-loss/hair-care/styling",
+          "locator": "How to style hair without damage, air drying, brushing, long-lasting hold and hot tools"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Internal cross-family draft guidance for Short, crop, lifted, part, sweep and textured finishes",
+        "conditions": {
+          "topic": "Styling products",
+          "hairstyle": "Short, crop, lifted, part, sweep and textured finishes",
+          "assessment": "Identify whether the goal is soft shaping, root body, separated definition, polish, firm setting or final hold. Consider the intended feel, curl pattern, strand thickness and need to rework the finish."
+        }
+      },
+      "limitations": [
+        "Trade examples describe formulations and marketing categories, which can overlap. Strength, shine, buildup and compatibility depend on the formula and hair. Avoid combing through a rigid long-hold set. Product cannot supply missing length or replace a structural anchor.",
+        "Source usage assessment for publication is pending. The cited material supports original internal drafting."
+      ],
+      "uncertainty": "Apply only where the starting observations and wearer constraints are established. Comparative effort and individual outcomes are uncertain."
+    }
+  ]
+}

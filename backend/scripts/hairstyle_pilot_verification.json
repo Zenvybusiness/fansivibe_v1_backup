@@ -1,0 +1,76 @@
+{
+  "A": {
+    "style_profile": {
+      "hair_type": "wavy",
+      "_provenance_hair_type": {"value": "wavy", "source": "user", "confirmed_by_user": true},
+      "hair_length_category": "medium",
+      "_provenance_hair_length_category": {"value": "medium", "source": "user", "confirmed_by_user": false},
+      "hair_growth_direction": "forward",
+      "_provenance_hair_growth_direction": {"value": "forward", "source": "user", "confirmed_by_user": false}
+    },
+    "preferences": {
+      "daily_styling_minutes": 10,
+      "structured_goals": [{"category": "hair", "status": "planned", "desiredOutcome": "Front lift"}]
+    },
+    "request_context": {"checks": {"dry_front_lift_holds": true}}
+  },
+  "B": {
+    "style_profile": {
+      "hair_length_category": "long",
+      "_provenance_hair_length_category": {"value": "long", "source": "user", "confirmed_by_user": false}
+    },
+    "preferences": {
+      "structured_goals": [{
+        "category": "hair", "status": "in_progress", "desiredOutcome": "Gathered hair",
+        "desiredChanges": "Backward sweep"
+      }]
+    },
+    "request_context": {"checks": {"sections_reach_anchor": false}}
+  },
+  "C": {
+    "style_profile": {},
+    "preferences": {"daily_styling_minutes": 0, "weekly_maintenance_minutes": 15},
+    "request_context": {"boundaries": ["no_heat", "no_product", "no_scalp_attached_braids"]}
+  },
+  "D": {
+    "style_profile": {
+      "hairline_boundary_shape": "rounded",
+      "_provenance_hairline_boundary_shape": {"value": "rounded", "source": "user", "confirmed_by_user": true}
+    },
+    "preferences": {
+      "structured_goals": [{
+        "category": "hair", "status": "planned", "desiredOutcome": "Forehead coverage",
+        "preserveCharacteristics": "Keep the current hairline appearance"
+      }]
+    },
+    "request_context": {
+      "checks": {"dry_fringe_reaches_target": true},
+      "preferred_features": ["forehead coverage"],
+      "excluded_features": ["forehead exposure"]
+    }
+  },
+  "E": {
+    "style_profile": {
+      "hair_type": "coily",
+      "_provenance_hair_type": {"value": "coily", "source": "user", "confirmed_by_user": true}
+    },
+    "preferences": {
+      "structured_goals": [{"category": "hair", "status": "planned", "desiredOutcome": "Hanging twists"}]
+    },
+    "hairBeardObservations": {
+      "hairDensity": {"value": "dense", "status": "estimated", "source": "ollama-vision-v1"}
+    },
+    "request_context": {"checks": {"individual_twist_holds": true}}
+  },
+  "F": {
+    "style_profile": {
+      "hair_type": "wavy",
+      "_provenance_hair_type": {"value": "wavy", "source": "user", "confirmed_by_user": true}
+    },
+    "preferences": {},
+    "hairBeardObservations": {
+      "hairType": {"value": "straight", "status": "estimated", "source": "ollama-vision-v1"},
+      "hairDensity": {"value": "dense", "status": "outdated", "source": "ollama-vision-v1"}
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "doc_id": "term-single-breasted",
+  "doc_type": "term",
+  "entity_kind": "garment_construction",
+  "canonical_id": "single-breasted",
+  "language": "en",
+  "payload": {
+    "name": "single-breasted",
+    "family": "closure",
+    "definition": "A front closure with one overlapping row of buttons or fasteners.",
+    "applies_to": [
+      "outerwear",
+      "tops"
+    ],
+    "visible_effects": [
+      "can create a narrow front overlap"
+    ],
+    "functional_effects": [
+      "coverage and warmth depend on overlap, fabric and closure spacing"
+    ],
+    "limitations": [
+      "Button stance and overlap vary; the label alone does not establish fit."
+    ]
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

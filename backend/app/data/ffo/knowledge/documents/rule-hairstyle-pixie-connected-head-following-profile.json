@@ -1,0 +1,56 @@
+{
+  "doc_id": "rule-hairstyle-pixie-connected-head-following-profile",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Adrian Sandoval, Modern Salon Pixie Demonstration; Sam Villa, Textured Pixie",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Pixie and short layered styles",
+      "hairstyle": "Connected head-following pixie",
+      "region": "Crown, top, behind ears and nape",
+      "assessment": "Check dry crown growth and inspect the nape and both profiles before deciding which joins to blend."
+    },
+    "effect": "Sandoval’s classic pixie follows the head at the back and sides, uses a crown guide for the top and blends visible corners. A shorter side can alternatively be kept distinct under longer upper hair in a disconnected variation."
+  },
+  "claims": [
+    {
+      "claim_id": "pixie-connected-head-following-profile",
+      "claim_type": "construction",
+      "statement": "Sandoval’s classic pixie follows the head at the back and sides, uses a crown guide for the top and blends visible corners. A shorter side can alternatively be kept distinct under longer upper hair in a disconnected variation.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.modernsalon.com/articles/how-to-cut-a-flattering-pixie-haircut-step-by-step-with-adrian-sandoval",
+          "locator": "Step-by-Step: How to Cut a Pixie, steps 1–5"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/pages/textured-pixie",
+          "locator": "Cutting, one-sided undercut and retained front hairline"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Connected head-following pixie, regional construction and dry assessment",
+        "conditions": {
+          "family": "Pixie and short layered styles",
+          "hairstyle": "Connected head-following pixie",
+          "region": "Crown, top, behind ears and nape",
+          "assessment": "Check dry crown growth and inspect the nape and both profiles before deciding which joins to blend."
+        }
+      },
+      "limitations": [
+        "Choose ear exposure and nape length separately. Sparse coverage, growth direction and a whorl can alter the dry outline.",
+        "Texture can be added within a connected outline. Visible surface separation does not establish a disconnected cut."
+      ],
+      "uncertainty": "Choose blend depth after observing dry fall and coverage."
+    }
+  ]
+}

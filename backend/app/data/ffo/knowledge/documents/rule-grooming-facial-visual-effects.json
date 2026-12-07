@@ -1,0 +1,350 @@
+{
+  "doc_id": "rule-grooming-facial-visual-effects",
+  "doc_type": "rule",
+  "entity_kind": "grooming",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K8A.2 conditional facial visual-effect synthesis; see claim evidence",
+    "source_type": "INDUSTRY",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "scope": "Visible lower-face silhouette and boundary comparisons produced by beard regional length, volume, outline and edge choices",
+      "visible_zones": [
+        "lower face",
+        "jaw perimeter",
+        "chin",
+        "cheeks",
+        "upper lip",
+        "sideburn-to-hair join"
+      ],
+      "comparison": "Compare front and profile with the same beard length in the fixed zones, similar capture and enough observed growth; keep density, coverage, colour, lighting and hairstyle constant where possible."
+    },
+    "effect": "Describe only conditional visible effects. Do not assign face-shape suitability, attractiveness, personality or a universal prescription."
+  },
+  "claims": [
+    {
+      "claim_id": "lower-face-length-option",
+      "claim_type": "styling_tendency",
+      "statement": "With the sides held relatively close, leaving more length at the chin can extend the visible beard outline downward. Leaving more bulk at the sides and less length below the chin can place more of the visible outline along the cheeks and jaw.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/shape-beard",
+          "locator": "A Breakdown of Styles for Face Shapes: Square Face Shape; Round Face Shape; Oblong Face Shape"
+        },
+        {
+          "kind": "external",
+          "reference": "https://academy.cadmen.ca/post/barber-beard-styles-face-shape",
+          "locator": "Round Face; Oblong or Long Face; Frequently Asked Questions: How do barbers shape a beard to suit a face?"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-beard-volume-placement"
+        }
+      ],
+      "support": "limited",
+      "limitations": [
+        "The facial-hair sources are commercial or professional styling guidance, not measured perceptual outcomes.",
+        "Length, density and coverage are separate; sparse or uneven growth can make either distribution infeasible.",
+        "The visible effect depends on the actual growth, view and capture conditions."
+      ],
+      "applicability": {
+        "scope": "visible lower-face outline in front and profile",
+        "conditions": {
+          "growth": "Enough length in the compared zones; keep sides comparable and the view similar."
+        }
+      }
+    },
+    {
+      "claim_id": "lateral-width-option",
+      "claim_type": "styling_tendency",
+      "statement": "More visible cheek or side beard volume can add lateral width to the lower-face silhouette. Reducing side volume and keeping more chin length shifts visible weight centrally rather than adding lateral width.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/shape-beard",
+          "locator": "Round Face Shape; Square Face Shape; Oblong Face Shape"
+        },
+        {
+          "kind": "external",
+          "reference": "https://academy.cadmen.ca/post/barber-beard-styles-face-shape",
+          "locator": "Round Face; Oblong or Long Face; Diamond Face"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-beard-volume-placement"
+        }
+      ],
+      "support": "limited",
+      "limitations": [
+        "This is a conditional outline comparison, not a face-shape prescription.",
+        "The reviewed guides use broad face categories whose equivalence is not established.",
+        "Enough growth in the chosen zones is required before either distribution can be compared."
+      ],
+      "applicability": {
+        "scope": "visible lower-face width from side or cheek volume",
+        "conditions": {
+          "growth": "Enough side or cheek growth; keep chin length and view comparable."
+        }
+      }
+    },
+    {
+      "claim_id": "jaw-edge-definition",
+      "claim_type": "styling_tendency",
+      "statement": "A defined cheek or jaw perimeter can make the beard outline and jaw perimeter more distinct. A natural or tapered transition can make that boundary less abrupt. The neckline remains a separate lower edge.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/shape-beard",
+          "locator": "Trimming Your Jawline; Remember Sideburns & Lip Edges"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-beard-edge-boundaries"
+        }
+      ],
+      "support": "supported",
+      "limitations": [
+        "Gaps or different growth on either side may limit edge continuity.",
+        "A cheek-line choice does not determine where the neckline belongs.",
+        "The guides do not establish a preferred finish for everyone."
+      ],
+      "applicability": {
+        "scope": "cheek and jaw perimeter visibility",
+        "conditions": {
+          "comparison": "Compare similar length, assess each side and keep the neckline separate."
+        }
+      }
+    },
+    {
+      "claim_id": "lower-outline-shape",
+      "claim_type": "styling_tendency",
+      "statement": "A squared or boxed lower outline presents a flatter, more angular lower edge. A rounded outline presents a curved edge, and an inward taper presents a more pointed edge. These are outline descriptions subject to available length and density.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/shape-beard",
+          "locator": "How to Get a Kickass Square Beard; A Breakdown of Styles for Face Shapes: Square Face Shape"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-beard-construction"
+        }
+      ],
+      "support": "limited",
+      "limitations": [
+        "Length and density can prevent a crisp outline even when the intended shape is clear.",
+        "Rounded, squared and pointed describe visible outlines, not fixed lengths.",
+        "The sources do not establish which outline is preferable."
+      ],
+      "applicability": {
+        "scope": "squared, rounded and tapered lower outlines",
+        "conditions": {
+          "feasibility": "Enough length and density are required; the outline is not a fixed length."
+        }
+      }
+    },
+    {
+      "claim_id": "angularity-softness-option",
+      "claim_type": "styling_tendency",
+      "statement": "Squared corners and sharply defined edges can add visible angularity to the lower-face outline. Rounded corners and softer transitions can reduce visible sharpness. The reviewed guides present both as finish options rather than universal suitability rules.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://academy.cadmen.ca/post/barber-beard-styles-face-shape",
+          "locator": "Square Face; Frequently Asked Questions: How do barbers shape a beard to suit a face?"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/shape-beard",
+          "locator": "Trimming the Cheek Line; How to Get a Kickass Square Beard"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-beard-edge-boundaries"
+        }
+      ],
+      "support": "limited",
+      "limitations": [
+        "The guides describe visual conventions, not measured attractiveness or identity.",
+        "Either finish can serve different goals; preference and maintenance are separate.",
+        "Uneven growth or a required shorter length can limit the available finish."
+      ],
+      "applicability": {
+        "scope": "visible angularity of the lower-face outline",
+        "conditions": {
+          "finish": "Compare defined square corners with rounded or soft transitions; preference remains separate."
+        }
+      }
+    },
+    {
+      "claim_id": "moustache-lip-visibility",
+      "claim_type": "styling_tendency",
+      "statement": "Moustache length and resting position can cover or expose portions of the upper-lip edge. Changing the moustache edge does not by itself change chin volume.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/shape-beard",
+          "locator": "Remember Sideburns & Lip Edges"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-beard-moustache-lip-edge"
+        }
+      ],
+      "support": "supported",
+      "limitations": [
+        "Length, growth direction and gaps affect where the hair rests.",
+        "An occluded lip edge should remain unassessed.",
+        "A more visible lip edge is an optional finish, not a general focal effect."
+      ],
+      "applicability": {
+        "scope": "upper-lip edge visibility",
+        "conditions": {
+          "comparison": "Compare with a relaxed mouth and keep chin length and sideburns fixed."
+        }
+      }
+    },
+    {
+      "claim_id": "sideburn-hair-join",
+      "claim_type": "styling_tendency",
+      "statement": "Where scalp hair, sideburn and beard growth are continuous, graduated sideburn length can create a more gradual visible join. A shaved gap or interrupted growth creates a different boundary.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/shape-beard",
+          "locator": "Shaping a Long Beard; Beard Shaping Checklist: Create a transition with your sideburns"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-hair-beard-sideburn-transition"
+        }
+      ],
+      "support": "supported",
+      "limitations": [
+        "A sparse or interrupted sideburn may prevent an uninterrupted join.",
+        "Keep crown volume, cheek-line height and beard length outside the transition fixed when comparing it.",
+        "This describes a local boundary rather than overall visual balance."
+      ],
+      "applicability": {
+        "scope": "temple, sideburn and upper-cheek join",
+        "conditions": {
+          "growth": "Continuous sideburn and beard growth; same side in profile with dry hair."
+        }
+      }
+    },
+    {
+      "claim_id": "compact-silhouette-option",
+      "claim_type": "styling_tendency",
+      "statement": "Reducing beard length and side bulk produces a more compact visible lower-face silhouette. Increasing length or side bulk produces a larger visible silhouette. This follows from visible hair volume and does not establish a preferred face match.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://academy.cadmen.ca/post/barber-beard-styles-face-shape",
+          "locator": "Frequently Asked Questions: How long does a beard need to be before it can be styled?"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/shape-beard",
+          "locator": "A Breakdown of Styles for Face Shapes"
+        }
+      ],
+      "support": "limited",
+      "limitations": [
+        "The sources describe visible length and volume, not measured silhouette change.",
+        "Shorter outlines can make local gaps more visible; this is a separate feasibility consideration."
+      ],
+      "applicability": {
+        "scope": "visible size of the lower-face beard silhouette",
+        "conditions": {
+          "comparison": "Compare length and side bulk in the same view; this is not a face-shape judgment."
+        }
+      }
+    },
+    {
+      "claim_id": "face-shape-heuristics-are-not-rules",
+      "claim_type": "aesthetic_interpretation",
+      "statement": "Professional and commercial guides associate chin-heavy and side-heavy outlines with different face-shape aims, but present them as heuristics subject to personal judgment. They do not establish a deterministic face-shape prescription or a suitability percentage.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://academy.cadmen.ca/post/barber-beard-styles-face-shape",
+          "locator": "Beard Styles by Face Shape: What Actually Works and Why; Frequently Asked Questions: How do barbers shape a beard to suit a face?"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/shape-beard",
+          "locator": "Face Shape & Beard Styles; A Breakdown of Styles for Face Shapes"
+        }
+      ],
+      "support": "supported",
+      "limitations": [
+        "The guides use differing face-shape categories and styling goals.",
+        "No reviewed source supplies a validated suitability score.",
+        "Goal, preference and local growth remain separate from any face-shape heuristic."
+      ],
+      "applicability": {
+        "scope": "interpretation of face-shape styling guides",
+        "conditions": {
+          "goal": "Keep personal goal and preference separate; no suitability score is established."
+        }
+      }
+    },
+    {
+      "claim_id": "combined-hair-beard-effect-unassessed",
+      "claim_type": "practical_guidance",
+      "statement": "Scalp-hair volume and beard volume occupy separate visible zones. The reviewed evidence describes a local sideburn join and separate hair-outline effects, but does not establish an aggregate hair-plus-beard width or length effect; combined balance remains unassessed.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-hair-beard-sideburn-transition"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-hair-crown-side-volume"
+        }
+      ],
+      "support": "unknown",
+      "limitations": [
+        "No reviewed source isolates a combined hair-and-beard effect.",
+        "Compare only the visible local join and keep the aggregate judgment open."
+      ],
+      "applicability": {
+        "scope": "aggregate scalp-hair plus beard silhouette",
+        "conditions": {
+          "evidence": "No aggregate evidence; compare local joins only."
+        }
+      }
+    },
+    {
+      "claim_id": "beard-eyewear-effect-unassessed",
+      "claim_type": "practical_guidance",
+      "statement": "No reviewed evidence isolates a beard-plus-eyewear visual effect. Existing eyewear rules describe rim geometry and physical fit, not a beard relationship; any combined claim remains unassessed.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-eyewear-rim-geometry"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-eyewear-dispensing-fit"
+        }
+      ],
+      "support": "unknown",
+      "limitations": [
+        "The eyewear rules are scoped to rim appearance and fit.",
+        "Do not infer a beard-eyewear relationship from separate records."
+      ],
+      "applicability": {
+        "scope": "beard plus eyewear combined appearance",
+        "conditions": {
+          "evidence": "No beard-eyewear evidence; eyewear fit remains separate."
+        }
+      }
+    }
+  ]
+}

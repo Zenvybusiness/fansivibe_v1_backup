@@ -1,0 +1,56 @@
+{
+  "doc_id": "rule-hairstyle-bob-lob-curly-dry-endpoint",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Luis Miller and Todd Tinnel, Modern Salon Bobs and Lobs; Sam Villa, Curly Hair Cutting",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Bob and lob styles",
+      "hairstyle": "Curly or textured bob and shoulder-relative lob",
+      "region": "Front and back perimeter near jaw, neck or shoulder",
+      "assessment": "Check the dry perimeter in the usual finish and observe any contact with the shoulder in a neutral pose."
+    },
+    "effect": "Assess a curly bob or lob by its released dry endpoint. A reference falling near the jaw, neck or shoulder can sit differently after the curls spring back. If contact with the shoulder deflects the ends, compare a perimeter above or beyond that point before choosing the line."
+  },
+  "claims": [
+    {
+      "claim_id": "bob-lob-curly-dry-endpoint",
+      "claim_type": "practical_guidance",
+      "statement": "Assess a curly bob or lob by its released dry endpoint. A reference falling near the jaw, neck or shoulder can sit differently after the curls spring back. If contact with the shoulder deflects the ends, compare a perimeter above or beyond that point before choosing the line.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.modernsalon.com/articles/7-tips-for-cutting-and-styling-bobs-and-lobs",
+          "locator": "Chin-to-collarbone opening examples and Curly Bobs? Why Not?"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/how-to-cut-style-and-maintain-curly-hair",
+          "locator": "Cutting Techniques for Curly Hair That Preserve Curl Pattern, dry check"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Curly or textured bob and shoulder-relative lob, regional construction and dry assessment",
+        "conditions": {
+          "family": "Bob and lob styles",
+          "hairstyle": "Curly or textured bob and shoulder-relative lob",
+          "region": "Front and back perimeter near jaw, neck or shoulder",
+          "assessment": "Check the dry perimeter in the usual finish and observe any contact with the shoulder in a neutral pose."
+        }
+      },
+      "limitations": [
+        "A lob is a longer bob and has no universal endpoint. A straightened reference can show more length than the normal dry finish.",
+        "If a section cannot reach the requested endpoint when dry, preserve length for grow-out or explicitly choose a shorter target. Do not apply a fixed shrinkage allowance."
+      ],
+      "uncertainty": "The shoulder comparison calls for direct observation and does not predict that the ends will flip."
+    }
+  ]
+}

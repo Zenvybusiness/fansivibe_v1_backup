@@ -1,0 +1,415 @@
+{
+  "doc_id": "rule-color-palette-vocabulary",
+  "doc_type": "rule",
+  "entity_kind": "color",
+  "payload": {
+    "when": {
+      "scope": "Recognized palette requests: monochrome, warm, cool, earth tones, pastel, high contrast",
+      "palette_requests": [
+        "monochrome",
+        "warm",
+        "cool",
+        "earth tones",
+        "pastel",
+        "high contrast"
+      ],
+      "assessment": "Resolve the requested palette to a shared interpretation, required information, applicable neutral anchors and limitations."
+    },
+    "effect": "Use the six palette definitions as shared semantics. Do not treat warm and cool as incompatible, and do not impose a universal color ratio.",
+    "palettes": {
+      "monochrome": {
+        "label": "Monochrome",
+        "definition": "One color family or a single named color varied mainly by lightness, material and texture.",
+        "requires": [
+          "base color",
+          "tonal range"
+        ],
+        "limitations": [
+          "Names do not guarantee exact lightness matches.",
+          "Texture and lighting can break visual continuity."
+        ],
+        "claim_id": "palette-monochrome"
+      },
+      "warm": {
+        "label": "Warm",
+        "definition": "A palette leaning toward warm families such as red, orange, yellow, warm brown or warm earth tones.",
+        "requires": [
+          "base color",
+          "warm supporting colors"
+        ],
+        "limitations": [
+          "Warm/cool boundaries are not exact.",
+          "Colors can read differently under lighting."
+        ],
+        "claim_id": "palette-warm"
+      },
+      "cool": {
+        "label": "Cool",
+        "definition": "A palette leaning toward cool families such as blue, blue-green or cool grey.",
+        "requires": [
+          "base color",
+          "cool supporting colors"
+        ],
+        "limitations": [
+          "Warm/cool boundaries are not exact.",
+          "Neutral anchors can still be used."
+        ],
+        "claim_id": "palette-cool"
+      },
+      "earth_tones": {
+        "label": "Earth tones",
+        "definition": "A palette of muted natural or soil-associated colors such as beige, olive, khaki, tan, stone and cream.",
+        "requires": [
+          "earth-tone base or supporting colors"
+        ],
+        "limitations": [
+          "The category is broad and not a strict color family.",
+          "Not every brown, green or neutral is an earth tone."
+        ],
+        "claim_id": "palette-earth-tones"
+      },
+      "pastel": {
+        "label": "Pastel",
+        "definition": "A palette of light, relatively soft colors. Pastel is a qualitative appearance, not a measured saturation threshold.",
+        "requires": [
+          "light base color",
+          "soft supporting colors"
+        ],
+        "limitations": [
+          "No numeric saturation threshold is established.",
+          "Pastel appearance can change with material and lighting."
+        ],
+        "claim_id": "palette-pastel"
+      },
+      "high_contrast": {
+        "label": "High contrast",
+        "definition": "A palette that deliberately uses a large light-dark or chromatic difference between major elements.",
+        "requires": [
+          "light element",
+          "dark element",
+          "intended contrast boundary"
+        ],
+        "limitations": [
+          "No universal contrast ratio is established.",
+          "High contrast is not universally appropriate for every occasion."
+        ],
+        "claim_id": "palette-high-contrast"
+      },
+      "neutral_anchor": {
+        "label": "Neutral anchor",
+        "definition": "A practical role for a neutral or near-neutral color that supports chromatic colors and can reduce competition. It is not the same as being colorless.",
+        "requires": [
+          "neutral or near-neutral candidate",
+          "other outfit colors"
+        ],
+        "limitations": [
+          "Neutral-anchor strength is contextual.",
+          "Navy and beige remain members of their chromatic families."
+        ],
+        "claim_id": "palette-neutral-anchor"
+      }
+    }
+  },
+  "claims": [
+    {
+      "claim_id": "palette-monochrome",
+      "claim_type": "definition",
+      "statement": "Monochrome uses one color family or one named color varied mainly by lightness, material and texture. It does not require identical physical color values.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-black"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-white"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-charcoal"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-grey"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-navy"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Monochrome palette request",
+        "conditions": {
+          "range": "Resolve available pieces to one family or tonal range.",
+          "contrast": "Use lightness/material variation rather than assuming exact matches."
+        }
+      },
+      "limitations": [
+        "No exact lightness match is guaranteed by color names.",
+        "Lighting and texture can create unintended contrast."
+      ],
+      "uncertainty": "Monochrome can be interpreted as one named color or one family; state the interpretation."
+    },
+    {
+      "claim_id": "palette-warm",
+      "claim_type": "definition",
+      "statement": "A warm palette leans toward warm color families and earth tones. Warm is a qualitative tendency, not a measured hue threshold.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-burgundy"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-olive"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-cream"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-tan"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-gold"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-khaki"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Warm palette request",
+        "conditions": {
+          "selection": "Prefer warm-family or warm-leaning candidates.",
+          "anchors": "Neutral anchors may still be used."
+        }
+      },
+      "limitations": [
+        "Warm/cool classification varies by shade and context.",
+        "A neutral anchor can be part of a warm palette."
+      ],
+      "uncertainty": "A strict warm-only interpretation is not required."
+    },
+    {
+      "claim_id": "palette-cool",
+      "claim_type": "definition",
+      "statement": "A cool palette leans toward cool color families such as blue or cool grey. Cool is a qualitative tendency, not a measured hue threshold.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-navy"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-light-blue"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-indigo"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-silver"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-grey"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Cool palette request",
+        "conditions": {
+          "selection": "Prefer cool-family or cool-leaning candidates.",
+          "anchors": "Neutral anchors may still be used."
+        }
+      },
+      "limitations": [
+        "Cool classification varies by shade and context.",
+        "Silver can read neutral or metallic depending on finish."
+      ],
+      "uncertainty": "A strict cool-only interpretation is not required."
+    },
+    {
+      "claim_id": "palette-earth-tones",
+      "claim_type": "definition",
+      "statement": "Earth tones are muted natural or soil-associated colors such as beige, olive, khaki, tan, stone and cream. The category is broader than one color family.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-beige"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-olive"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-khaki"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-tan"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-stone"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-cream"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Earth-tone palette request",
+        "conditions": {
+          "selection": "Prefer the established earth-tone candidates.",
+          "scope": "Do not automatically include every brown, green or neutral."
+        }
+      },
+      "limitations": [
+        "Earth tone is a broad styling category, not a precise color measurement.",
+        "Exact membership can be debated."
+      ],
+      "uncertainty": "The customer may mean a narrower palette than this set."
+    },
+    {
+      "claim_id": "palette-pastel",
+      "claim_type": "definition",
+      "statement": "Pastel describes light, relatively soft colors. It is a qualitative appearance, not a fixed saturation or lightness threshold.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-blush"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-cream"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-light-blue"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-silver"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Pastel palette request",
+        "conditions": {
+          "selection": "Prefer light, soft-appearing candidates.",
+          "uncertainty": "Treat membership as qualitative."
+        }
+      },
+      "limitations": [
+        "No numeric saturation threshold is established.",
+        "Material and lighting can make a color appear more or less pastel."
+      ],
+      "uncertainty": "A color can be pastel in one material and not in another."
+    },
+    {
+      "claim_id": "palette-high-contrast",
+      "claim_type": "definition",
+      "statement": "High contrast deliberately uses a large light-dark or chromatic difference between major elements. It is not a universal quality target.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-black"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-white"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-navy"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-cream"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-burgundy"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "High-contrast palette request",
+        "conditions": {
+          "selection": "Prefer a clear light-dark or chromatic separation.",
+          "placement": "Keep the intended contrast boundary explicit."
+        }
+      },
+      "limitations": [
+        "No universal contrast ratio is established.",
+        "High contrast can be inappropriate for a context that calls for restraint."
+      ],
+      "uncertainty": "Perceived contrast can change with lighting, material and adjacent colors."
+    },
+    {
+      "claim_id": "palette-neutral-anchor",
+      "claim_type": "definition",
+      "statement": "A neutral anchor is a practical styling role for a neutral or near-neutral color that supports chromatic colors and reduces competition. Navy and beige can serve this role without becoming the same color or temperature.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-navy"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-beige"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-charcoal"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-grey"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-cream"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-stone"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rel-color-navy-pairs-beige"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Neutral-anchor palette request",
+        "conditions": {
+          "anchor": "Use a neutral or near-neutral candidate as support.",
+          "check": "Verify that it actually functions as an anchor in the composition."
+        }
+      },
+      "limitations": [
+        "Neutral role is contextual, not a property of every use of the color.",
+        "Navy and beige remain blue and warm-neutral families respectively."
+      ],
+      "uncertainty": "The same color may not function as an anchor at high volume or saturation."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K9.1 essential color knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

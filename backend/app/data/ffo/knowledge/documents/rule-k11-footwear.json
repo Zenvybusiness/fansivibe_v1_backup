@@ -1,0 +1,66 @@
+{
+  "doc_id": "rule-k11-footwear",
+  "doc_type": "rule",
+  "entity_kind": "footwear",
+  "language": "en",
+  "payload": {
+    "when": {"scope": "Footwear intelligence"},
+    "effect": "Use scoped footwear identities, roles, conditional compatibility, alternatives, limitations, and evidence requirements without claiming shoe fit, support, safety, comfort, or availability.",
+    "footwear_subtypes": [
+      {"id": "sneakers", "name": "Sneakers", "aliases": ["trainers", "athletic sneakers"], "reuse_canonical_id": "white-sneakers"},
+      {"id": "loafers", "name": "Loafers", "aliases": ["moccasins"], "reuse_canonical_id": null},
+      {"id": "formal-lace-up-shoes", "name": "Formal lace-up shoes", "aliases": ["formal shoes", "dress shoes", "lace-up shoes"], "reuse_canonical_id": null},
+      {"id": "boots", "name": "Boots", "aliases": ["ankle boots", "knee boots"], "reuse_canonical_id": "chelsea-boots"},
+      {"id": "sandals", "name": "Sandals", "aliases": ["sandal"], "reuse_canonical_id": null},
+      {"id": "flats", "name": "Flats", "aliases": ["flat shoes", "ballet flats"], "reuse_canonical_id": null},
+      {"id": "heels", "name": "Heels", "aliases": ["high heels", "heeled shoes"], "reuse_canonical_id": null},
+      {"id": "athletic-footwear", "name": "Athletic footwear", "aliases": ["sports shoes", "trainers", "athletic shoes"], "reuse_canonical_id": "white-sneakers"},
+      {"id": "traditional-footwear", "name": "Traditional footwear", "aliases": ["traditional shoes", "cultural footwear"], "reuse_canonical_id": null}
+    ]
+  },
+  "claims": [
+    {
+      "claim_id": "footwear-role-conditional",
+      "claim_type": "conditional_compatibility",
+      "statement": "Footwear can serve base, supporting, accent, formal, practical, protective, active, or occasion-specific roles when construction, occasion, color, material, proportion, weather, movement, and evidence permit.",
+      "evidence": [{"kind": "local", "doc_id": "term-chelsea-boots"}, {"kind": "local", "doc_id": "term-white-sneakers"}],
+      "support": "limited",
+      "applicability": {"scope": "Footwear role", "conditions": {"evidence": "construction and context"}},
+      "limitations": ["Role cannot be inferred from subtype alone."],
+      "uncertainty": "Context can change appropriateness."
+    },
+    {
+      "claim_id": "construction-and-coverage",
+      "claim_type": "conditional_compatibility",
+      "statement": "Coverage, shaft height, toe shape, sole type, closure, upper construction, material, weight, and leg length can affect coordination when known; no claim is made from subtype alone.",
+      "evidence": [{"kind": "local", "doc_id": "rule-construction-and-anatomy"}],
+      "support": "limited",
+      "applicability": {"scope": "Footwear construction", "conditions": {"evidence": "schema fields"}},
+      "limitations": ["Footwear schema allows extensible fields but does not prove supplied data."],
+      "uncertainty": "Unknown construction remains unknown."
+    },
+    {
+      "claim_id": "hem-color-material-movement",
+      "claim_type": "conditional_compatibility",
+      "statement": "Garment hem relationship, color, material, finish, walking, movement, occasion, weather limitation, and footwear alternatives can be evaluated conditionally when evidence exists.",
+      "evidence": [{"kind": "local", "doc_id": "rule-color-outfit-composition"}, {"kind": "local", "doc_id": "rule-comfort-movement-and-practicality"}],
+      "support": "limited",
+      "applicability": {"scope": "Complete-look footwear", "conditions": {"evidence": "hem, color, material, activity, weather"}},
+      "limitations": ["No actual shoe fit, support, safety, comfort, weather protection, price, or availability is inferred."],
+      "uncertainty": "Actual product details can differ."
+    },
+    {
+      "claim_id": "footwear-alternatives-not-equivalent",
+      "claim_type": "conditional_compatibility",
+      "statement": "Footwear replacement can preserve outfit direction only when required formality, proportion, color, material, construction, occasion, practical restrictions, selected garments, and verified product details are rechecked; alternatives can create trade-offs.",
+      "evidence": [{"kind": "local", "doc_id": "rule-selection-transformation-alternatives"}],
+      "support": "limited",
+      "applicability": {"scope": "Footwear substitution", "conditions": {"preserve": "selected garments and stated requirements"}},
+      "limitations": ["No new operational footwear category codes are introduced.", "Subtype alternative is not equivalent replacement."],
+      "uncertainty": "Missing evidence limits confidence."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {"source": "K11.1 essential outfit knowledge synthesis; reuse FFO footwear schema and K10 construction; see claims", "source_type": "INFERRED", "confidence": null}
+}

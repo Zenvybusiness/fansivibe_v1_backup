@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import 'package:fansivibe/core/config/app_config.dart';
+import 'package:fansivibe/features/grooming/data/grooming_guidance_models.dart';
 import 'package:fansivibe/features/grooming/data/grooming_models.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
 
@@ -356,6 +357,75 @@ class GroomingClient {
       );
     }
     return null;
+  }
+
+  /// Used only by the explicitly injected fixture-backed guidance flow.
+  Future<({GroomingGuidanceResult result, String? continuation})> postGuidance(
+    Map<String, Object?> request,
+  ) async {
+    final token = AuthSession.token;
+    final authenticated = token != null && token.isNotEmpty;
+    final endpoint =
+        '/v1/analysis/grooming/guidance/v1'
+        '${authenticated ? '' : '/ephemeral'}';
+    late final http.Response response;
+    try {
+      response = await _client
+          .post(
+            Uri.parse('$baseUrl$endpoint'),
+            headers: {
+              'Content-Type': 'application/json',
+              if (authenticated) 'Authorization': 'Bearer $token',
+            },
+            body: jsonEncode(request),
+          )
+          .timeout(_timeout);
+    } on Exception {
+      throw GuidanceFailure.network;
+    }
+    if (AuthSession.token != token) throw GuidanceFailure.sessionChanged;
+    switch (response.statusCode) {
+      case 401:
+        if (authenticated) AuthSession.notifyUnauthorized();
+        throw GuidanceFailure.sessionChanged;
+      case 409:
+        throw GuidanceFailure.expired;
+      case 422:
+        throw GuidanceFailure.invalidAnswer;
+      case 200:
+      case 503:
+        try {
+          final result = GroomingGuidanceResult.fromJson(
+            jsonDecode(response.body) as Map<String, dynamic>,
+          );
+          if (response.statusCode == 503 &&
+              result.status != GuidanceStatus.unavailable &&
+              result.status != GuidanceStatus.failure) {
+            throw const FormatException('Invalid unavailable response');
+          }
+          final receipt = response.headers.entries
+              .where(
+                (entry) => entry.key.toLowerCase() == 'grooming-continuation',
+              )
+              .firstOrNull
+              ?.value;
+          return (
+            result: result,
+            continuation:
+                response.statusCode == 200 &&
+                    receipt != null &&
+                    receipt.isNotEmpty
+                ? receipt
+                : null,
+          );
+        } on FormatException {
+          throw GuidanceFailure.invalidResponse;
+        } on TypeError {
+          throw GuidanceFailure.invalidResponse;
+        }
+      default:
+        throw GuidanceFailure.network;
+    }
   }
 
   void dispose() => _client.close();

@@ -1,0 +1,59 @@
+{
+  "doc_id": "rule-hairstyle-ponytail-anchor-and-regional-reach",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "David Plascencia, Hair.com sleek ponytail; Sam Villa Braids and Upstyles Guide; American Academy of Dermatology Hairstyles That Pull",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Tied and arranged styles",
+      "hairstyle": "High, mid-height and low ponytail with sleek or loose finish",
+      "assessment": "Test the front, temples, crown and nape against the intended anchor in the usual dry texture and check wearer comfort."
+    },
+    "effect": "Compare a high crown anchor, a mid-back anchor and a low nape anchor by bringing each required section toward it. A sleek example builds the ponytail from sections and secures them with a tie or cord. A looser variation can leave selected shorter pieces free and keep the natural volume of the tail."
+  },
+  "claims": [
+    {
+      "claim_id": "ponytail-anchor-and-regional-reach",
+      "claim_type": "practical_guidance",
+      "statement": "Compare a high crown anchor, a mid-back anchor and a low nape anchor by bringing each required section toward it. A sleek example builds the ponytail from sections and secures them with a tie or cord. A looser variation can leave selected shorter pieces free and keep the natural volume of the tail.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.hair.com/slick-back-ponytail.html",
+          "locator": "Divide hair into sections, Form the base and Sweep back the remaining hair"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/braids-upstyles-guide",
+          "locator": "Ponytail Hairstyles: Twisted Bun Updo, low base"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/diseases/hair-loss/causes/hairstyles",
+          "locator": "Advice for people who wear their hair pulled back"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "High, mid-height and low ponytail with sleek or loose finish as internal draft construction and feasibility knowledge",
+        "conditions": {
+          "family": "Tied and arranged styles",
+          "hairstyle": "High, mid-height and low ponytail with sleek or loose finish",
+          "assessment": "Test the front, temples, crown and nape against the intended anchor in the usual dry texture and check wearer comfort."
+        }
+      },
+      "limitations": [
+        "Choose a position that the necessary sections can reach comfortably. A lower anchor may suit short nape sections and a partial-up style can leave them out. Finish, shrinkage, hold and anchor tension need separate checks. Relax a painful tie instead of pulling more firmly.",
+        "Source usage assessment is pending for release. References support original internal draft descriptions."
+      ],
+      "uncertainty": "Individual feasibility requires the stated starting conditions and observed or wearer-reported comfort."
+    }
+  ]
+}

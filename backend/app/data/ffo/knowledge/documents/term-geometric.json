@@ -1,0 +1,23 @@
+{
+  "doc_id": "term-geometric",
+  "doc_type": "term",
+  "entity_kind": "pattern",
+  "canonical_id": "geometric",
+  "language": "en",
+  "payload": {
+    "name": "geometric",
+    "contrast": "variable",
+    "scale": "variable",
+    "direction": "variable",
+    "repeat": "variable",
+    "visual_weight": "depends on scale, contrast and alignment",
+    "note": "A motif family, not a specific repeat or construction."
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

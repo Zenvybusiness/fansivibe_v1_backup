@@ -14,6 +14,12 @@ import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart'
     show WardrobeItemData;
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
+import 'package:fansivibe/shared/color_guidance/color_guidance_models.dart';
+import 'package:fansivibe/shared/color_guidance/color_guidance_panel.dart';
+import 'package:fansivibe/shared/color_guidance/color_guidance_service.dart';
+import 'package:fansivibe/shared/garment_guidance/garment_guidance_models.dart';
+import 'package:fansivibe/shared/garment_guidance/garment_guidance_panel.dart';
+import 'package:fansivibe/shared/garment_guidance/garment_guidance_service.dart';
 import 'package:fansivibe/shared/components/fansi_button.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 import 'package:fansivibe/shared/theme/fansivibe_radius.dart';
@@ -107,7 +113,9 @@ class ForYouProductItem {
       if (!reasonsList.contains(r)) reasonsList.add(r);
     }
     if (reasonsList.isEmpty) {
-      reasonsList.add('Curated to match your visual profile and aesthetic concepts.');
+      reasonsList.add(
+        'Curated to match your visual profile and aesthetic concepts.',
+      );
     }
 
     final matchPercentage = item.score.round().clamp(0, 100);
@@ -151,6 +159,8 @@ class EstablishedUserForYouFeed extends StatefulWidget {
     this.onShopTap,
     this.onBuildLookTap,
     this.onResetFilters,
+    this.colorGuidanceServiceFactory,
+    this.garmentGuidanceServiceFactory,
   });
 
   final DiscoverRepository? repository;
@@ -159,6 +169,11 @@ class EstablishedUserForYouFeed extends StatefulWidget {
   final void Function(ForYouProductItem product)? onShopTap;
   final VoidCallback? onBuildLookTap;
   final VoidCallback? onResetFilters;
+
+  /// Optional color-guidance service factory. Production supplies none; the
+  /// K9.3 synthetic contract stays hidden until it is customer-eligible.
+  final ColorGuidanceService Function()? colorGuidanceServiceFactory;
+  final GarmentGuidanceService Function()? garmentGuidanceServiceFactory;
 
   @override
   State<EstablishedUserForYouFeed> createState() =>
@@ -173,6 +188,8 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
 
   bool _loading = false;
   bool _categoryLoading = false;
+  ColorGuidanceService? _colorGuidanceService;
+  GarmentGuidanceService? _garmentGuidanceService;
   DiscoverFailure? _failure;
   List<ProductRecommendationItem> _apiRecommendations = [];
   int _currentPage = 1;
@@ -188,9 +205,10 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
   List<CompleteLook> _apiCompleteLooks = [];
   int _selectedLookIndex = 0;
   CompleteLook? get _apiCompleteLook =>
-      _apiCompleteLooks.isNotEmpty && _selectedLookIndex < _apiCompleteLooks.length
-          ? _apiCompleteLooks[_selectedLookIndex]
-          : null;
+      _apiCompleteLooks.isNotEmpty &&
+          _selectedLookIndex < _apiCompleteLooks.length
+      ? _apiCompleteLooks[_selectedLookIndex]
+      : null;
 
   // Complete Look controls (Phase 5)
   double? _selectedMaxBudget;
@@ -226,6 +244,8 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
     super.initState();
     _savedProductIds = Set<String>.from(LocalStorage.savedLookIds);
     AuthSession.authVersion.addListener(_handleAuthVersionChanged);
+    _colorGuidanceService = widget.colorGuidanceServiceFactory?.call();
+    _garmentGuidanceService = widget.garmentGuidanceServiceFactory?.call();
     if (widget.repository != null) {
       _fetchApiData();
     }
@@ -257,6 +277,8 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
     }
     _retryTimers.clear();
     AuthSession.authVersion.removeListener(_handleAuthVersionChanged);
+    _colorGuidanceService?.dispose();
+    _garmentGuidanceService?.dispose();
     super.dispose();
   }
 
@@ -277,13 +299,16 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
       return;
     }
     final repo = widget.wardrobeRepository ?? WardrobeRepositoryImpl();
-    repo.listItems().then((items) {
-      if (mounted) {
-        setState(() {
-          _ownedWardrobeItems = items;
-        });
-      }
-    }).catchError((_) {});
+    repo
+        .listItems()
+        .then((items) {
+          if (mounted) {
+            setState(() {
+              _ownedWardrobeItems = items;
+            });
+          }
+        })
+        .catchError((_) {});
   }
 
   Future<void> _fetchApiData() async {
@@ -491,8 +516,9 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
         if (forYouResult.isSuccess) {
           final resp = forYouResult.response!;
           final existingIds = _apiRecommendations.map((r) => r.id).toSet();
-          final incoming =
-              resp.items.where((it) => !existingIds.contains(it.id)).toList();
+          final incoming = resp.items
+              .where((it) => !existingIds.contains(it.id))
+              .toList();
           _apiRecommendations.addAll(incoming);
           _currentPage = resp.page;
           _hasMore = resp.hasNext;
@@ -740,9 +766,7 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
         targetId: id,
         surface: surface,
         position: position,
-        metadata: {
-          if (activeCat != null) 'activeCategoryFilter': activeCat,
-        },
+        metadata: {if (activeCat != null) 'activeCategoryFilter': activeCat},
         occurredAt: DateTime.now().toUtc().toIso8601String(),
       );
       _dispatchTelemetry(event);
@@ -814,14 +838,19 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
 
     // Pick user item or fallback
     final wardrobePieceName = userWardrobe.isNotEmpty
-        ? userWardrobe.firstWhere(
-            (item) => item.category == 'bottoms',
-            orElse: () => userWardrobe.first,
-          ).name
+        ? userWardrobe
+              .firstWhere(
+                (item) => item.category == 'bottoms',
+                orElse: () => userWardrobe.first,
+              )
+              .name
         : 'Black Wide-Leg Trousers';
 
     // 1. Initial loading state (when repository is present and initial fetch is running)
-    if (widget.repository != null && _loading && _apiRecommendations.isEmpty && _failure == null) {
+    if (widget.repository != null &&
+        _loading &&
+        _apiRecommendations.isEmpty &&
+        _failure == null) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 64, horizontal: 24),
@@ -833,7 +862,9 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
                 height: 36,
                 child: CircularProgressIndicator(
                   strokeWidth: 2.5,
-                  valueColor: AlwaysStoppedAnimation<Color>(FansivibeColors.primary),
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    FansivibeColors.primary,
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
@@ -851,7 +882,9 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
     }
 
     // 2. Request failure state (when repository is present and recommendation request failed)
-    if (widget.repository != null && _failure != null && _apiRecommendations.isEmpty) {
+    if (widget.repository != null &&
+        _failure != null &&
+        _apiRecommendations.isEmpty) {
       final isNetwork = _failure == DiscoverFailure.networkError;
       return Center(
         child: Padding(
@@ -860,7 +893,9 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                isNetwork ? Icons.cloud_off_rounded : Icons.error_outline_rounded,
+                isNetwork
+                    ? Icons.cloud_off_rounded
+                    : Icons.error_outline_rounded,
                 size: 48,
                 color: isNetwork
                     ? Colors.redAccent.withValues(alpha: 0.7)
@@ -868,7 +903,9 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
               ),
               const SizedBox(height: 16),
               Text(
-                isNetwork ? 'Connection Unavailable' : 'Recommendations Unavailable',
+                isNetwork
+                    ? 'Connection Unavailable'
+                    : 'Recommendations Unavailable',
                 style: const TextStyle(
                   fontFamily: 'Noto Serif',
                   fontSize: 20,
@@ -899,8 +936,13 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
     }
 
     // 3. Successful response with NO results (when repository is present and recommendations are empty)
-    if (widget.repository != null && _apiRecommendations.isEmpty && _failure == null && !_loading) {
-      final hasActiveFilters = _selectedCategory != 'All Picks' || widget.searchQuery.trim().isNotEmpty;
+    if (widget.repository != null &&
+        _apiRecommendations.isEmpty &&
+        _failure == null &&
+        !_loading) {
+      final hasActiveFilters =
+          _selectedCategory != 'All Picks' ||
+          widget.searchQuery.trim().isNotEmpty;
       return Center(
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 24),
@@ -914,7 +956,9 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
               ),
               const SizedBox(height: 16),
               Text(
-                hasActiveFilters ? 'No Matching Products' : 'No Recommendations Found',
+                hasActiveFilters
+                    ? 'No Matching Products'
+                    : 'No Recommendations Found',
                 style: const TextStyle(
                   fontFamily: 'Noto Serif',
                   fontSize: 20,
@@ -966,12 +1010,14 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
       );
       gridProducts = _apiRecommendations.length > 1
           ? _apiRecommendations
-              .sublist(1)
-              .map((r) => ForYouProductItem.fromRecommendation(
+                .sublist(1)
+                .map(
+                  (r) => ForYouProductItem.fromRecommendation(
                     r,
                     isSaved: _savedProductIds.contains(r.id),
-                  ))
-              .toList()
+                  ),
+                )
+                .toList()
           : const <ForYouProductItem>[];
     } else {
       // Standalone design preview mode only when repository is null
@@ -1103,10 +1149,13 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
                         const SizedBox(height: 8),
                         Text(
                           'Showing ${_apiRecommendations.length} of $_totalCount items • Page $_currentPage of $_totalPages',
-                          style: FansivibeTypography.labelMediumWithFamily.copyWith(
-                            color: FansivibeColors.secondary.withValues(alpha: 0.7),
-                            fontSize: 11,
-                          ),
+                          style: FansivibeTypography.labelMediumWithFamily
+                              .copyWith(
+                                color: FansivibeColors.secondary.withValues(
+                                  alpha: 0.7,
+                                ),
+                                fontSize: 11,
+                              ),
                         ),
                       ],
                     ],
@@ -1146,8 +1195,9 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
         ],
 
         EnsembleCurationCard(
-          completeLooks:
-              _apiCompleteLooks.isNotEmpty ? _apiCompleteLooks : null,
+          completeLooks: _apiCompleteLooks.isNotEmpty
+              ? _apiCompleteLooks
+              : null,
           completeLook: _apiCompleteLook,
           selectedLookIndex: _selectedLookIndex,
           onLookSelected: (index) {
@@ -1180,6 +1230,93 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
           },
         ),
 
+        if (_colorGuidanceService != null &&
+            _apiCompleteLook != null &&
+            _apiCompleteLook!.slots.values.any(
+              (slot) => slot.color != null && slot.color!.isNotEmpty,
+            )) ...[
+          const SizedBox(height: 24),
+          ColorGuidancePanel(
+            service: _colorGuidanceService!,
+            request: ColorGuidanceRequest(
+              items: [
+                for (final entry in _apiCompleteLook!.slots.entries)
+                  if (entry.value.color != null &&
+                      entry.value.color!.isNotEmpty)
+                    ColorGuidanceItem(
+                      color: entry.value.color!,
+                      itemId: entry.value.isSyntheticFixture
+                          ? null
+                          : entry.value.itemId,
+                      name: entry.value.title,
+                      role: entry.key,
+                      category: entry.value.category,
+                      material: entry.value.material,
+                      owned:
+                          entry.value.isWardrobe &&
+                              !entry.value.isSyntheticFixture
+                          ? true
+                          : null,
+                      price:
+                          entry.value.isCatalog &&
+                              !entry.value.isSyntheticFixture
+                          ? entry.value.price
+                          : null,
+                      currency:
+                          entry.value.isCatalog &&
+                              !entry.value.isSyntheticFixture
+                          ? entry.value.currency
+                          : null,
+                    ),
+              ],
+              occasion: _selectedOccasion == 'all' ? null : _selectedOccasion,
+              wantsAlternatives: true,
+            ),
+          ),
+        ],
+
+        if (_garmentGuidanceService != null &&
+            _apiCompleteLook != null &&
+            _apiCompleteLook!.slots.isNotEmpty) ...[
+          const SizedBox(height: 24),
+          GarmentGuidancePanel(
+            service: _garmentGuidanceService!,
+            request: GarmentGuidanceRequest(
+              items: [
+                for (final entry in _apiCompleteLook!.slots.entries)
+                  GarmentGuidanceItem(
+                    itemId: entry.value.isSyntheticFixture
+                        ? null
+                        : entry.value.itemId,
+                    name: entry.value.title,
+                    category: entry.value.category,
+                    material: entry.value.material,
+                    color: entry.value.color,
+                    owned:
+                        entry.value.isWardrobe &&
+                        !entry.value.isSyntheticFixture,
+                    price:
+                        entry.value.isCatalog && !entry.value.isSyntheticFixture
+                        ? entry.value.price
+                        : null,
+                    currency:
+                        entry.value.isCatalog && !entry.value.isSyntheticFixture
+                        ? entry.value.currency
+                        : null,
+                    source: entry.value.isSyntheticFixture
+                        ? 'request'
+                        : entry.value.isWardrobe
+                        ? 'wardrobe'
+                        : 'catalog',
+                  ),
+              ],
+              purpose: 'comparison',
+              occasion: _selectedOccasion == 'all' ? null : _selectedOccasion,
+              wantsAlternatives: AuthSession.isAuthenticated,
+            ),
+          ),
+        ],
+
         const SizedBox(height: 36),
 
         // ----------------------------------------------------
@@ -1203,9 +1340,7 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
         // ----------------------------------------------------
         // SECTION 9: THE FINISHING TOUCHES (ACCESSORIES)
         // ----------------------------------------------------
-        FinishingTouchesSection(
-          onShopTap: (p) => _handleShop(context, p),
-        ),
+        FinishingTouchesSection(onShopTap: (p) => _handleShop(context, p)),
 
         const SizedBox(height: 36),
 
@@ -1276,10 +1411,7 @@ class _PersonalizedHeroProductCardState
             child: Stack(
               fit: StackFit.expand,
               children: [
-                AtelierImage(
-                  assetPath: product.imageAsset,
-                  fit: BoxFit.cover,
-                ),
+                AtelierImage(assetPath: product.imageAsset, fit: BoxFit.cover),
                 // Top gradient vignette
                 Positioned(
                   top: 0,
@@ -1315,7 +1447,9 @@ class _PersonalizedHeroProductCardState
                           color: Colors.black.withValues(alpha: 0.75),
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
-                            color: FansivibeColors.primary.withValues(alpha: 0.6),
+                            color: FansivibeColors.primary.withValues(
+                              alpha: 0.6,
+                            ),
                             width: 1,
                           ),
                         ),
@@ -1349,7 +1483,9 @@ class _PersonalizedHeroProductCardState
                             vertical: 5,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFD35400).withValues(alpha: 0.9),
+                            color: const Color(
+                              0xFFD35400,
+                            ).withValues(alpha: 0.9),
                             borderRadius: BorderRadius.circular(14),
                           ),
                           child: const Row(
@@ -1530,7 +1666,11 @@ class _PersonalizedHeroProductCardState
                   const SizedBox(height: 6),
                   Row(
                     children: const [
-                      Icon(Icons.info_outline, size: 13, color: Color(0xFFE67E22)),
+                      Icon(
+                        Icons.info_outline,
+                        size: 13,
+                        color: Color(0xFFE67E22),
+                      ),
                       SizedBox(width: 5),
                       Expanded(
                         child: Text(
@@ -1610,7 +1750,9 @@ class _PersonalizedHeroProductCardState
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: product.reasons.map((reason) {
                               return Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 4),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 4,
+                                ),
                                 child: Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
@@ -1662,7 +1804,9 @@ class _PersonalizedHeroProductCardState
                         borderRadius: BorderRadius.circular(26),
                         boxShadow: [
                           BoxShadow(
-                            color: FansivibeColors.primary.withValues(alpha: 0.3),
+                            color: FansivibeColors.primary.withValues(
+                              alpha: 0.3,
+                            ),
                             blurRadius: 12,
                             offset: const Offset(0, 4),
                           ),
@@ -1699,10 +1843,7 @@ class _PersonalizedHeroProductCardState
 // =========================================================================
 
 class CuratedForYouSummaryCard extends StatelessWidget {
-  const CuratedForYouSummaryCard({
-    required this.affinityScore,
-    super.key,
-  });
+  const CuratedForYouSummaryCard({required this.affinityScore, super.key});
 
   final int affinityScore;
 
@@ -1796,11 +1937,12 @@ class CuratedForYouSummaryCard extends StatelessWidget {
                       const SizedBox(height: 8),
                       Text(
                         'Fansivibe combines silhouette analysis, color palette balance, wardrobe synergy, and your interaction history to calculate your personal style affinity.',
-                        style: FansivibeTypography.bodyMediumWithFamily.copyWith(
-                          fontSize: 13.5,
-                          color: FansivibeColors.secondary,
-                          height: 1.4,
-                        ),
+                        style: FansivibeTypography.bodyMediumWithFamily
+                            .copyWith(
+                              fontSize: 13.5,
+                              color: FansivibeColors.secondary,
+                              height: 1.4,
+                            ),
                       ),
                       const SizedBox(height: 20),
                     ],
@@ -1993,9 +2135,7 @@ class WardrobeMatchCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: FansivibeColors.surfaceContainer,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.04),
-        ),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.04)),
       ),
       padding: const EdgeInsets.all(10),
       child: Row(
@@ -2005,10 +2145,7 @@ class WardrobeMatchCard extends StatelessWidget {
             child: SizedBox(
               width: 54,
               height: 54,
-              child: AtelierImage(
-                assetPath: imageAsset,
-                fit: BoxFit.cover,
-              ),
+              child: AtelierImage(assetPath: imageAsset, fit: BoxFit.cover),
             ),
           ),
           const SizedBox(width: 14),
@@ -2120,7 +2257,9 @@ class ProductFilterChipsRow extends StatelessWidget {
                     style: TextStyle(
                       fontFamily: 'Inter',
                       fontSize: 12.5,
-                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                      fontWeight: isSelected
+                          ? FontWeight.w700
+                          : FontWeight.w500,
                       color: isSelected
                           ? const Color(0xFF131313)
                           : FansivibeColors.onSurface.withValues(alpha: 0.85),
@@ -2230,14 +2369,15 @@ class BecauseYouLikeSection extends StatelessWidget {
       if (allowMockFallback && selectedCategory != 'All Picks') {
         final matchesCategory =
             p.category.toLowerCase().contains(selectedCategory.toLowerCase()) ||
-                selectedCategory.toLowerCase().contains(p.category.toLowerCase());
+            selectedCategory.toLowerCase().contains(p.category.toLowerCase());
         if (!matchesCategory) return false;
       }
       // Search query filtering: backend /v1/discovery/for-you does not support a search query parameter,
       // so search remains client-side filtering over the returned candidate pool without pretending to be server-backed.
       if (searchQuery.trim().isNotEmpty) {
         final q = searchQuery.toLowerCase().trim();
-        final matchesQuery = p.title.toLowerCase().contains(q) ||
+        final matchesQuery =
+            p.title.toLowerCase().contains(q) ||
             p.brand.toLowerCase().contains(q) ||
             p.category.toLowerCase().contains(q);
         if (!matchesQuery) return false;
@@ -2312,9 +2452,7 @@ class BecauseYouLikeSection extends StatelessWidget {
             decoration: BoxDecoration(
               color: FansivibeColors.surfaceContainerLow,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.04),
-              ),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.04)),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -2350,9 +2488,7 @@ class BecauseYouLikeSection extends StatelessWidget {
             decoration: BoxDecoration(
               color: FansivibeColors.surfaceContainerLow,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.04),
-              ),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.04)),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -2475,10 +2611,7 @@ class ForYouGridProductCard extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                AtelierImage(
-                  assetPath: product.imageAsset,
-                  fit: BoxFit.cover,
-                ),
+                AtelierImage(assetPath: product.imageAsset, fit: BoxFit.cover),
                 // Match badge top-left
                 Positioned(
                   top: 8,
@@ -2495,7 +2628,9 @@ class ForYouGridProductCard extends StatelessWidget {
                           color: Colors.black.withValues(alpha: 0.7),
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
-                            color: FansivibeColors.primary.withValues(alpha: 0.5),
+                            color: FansivibeColors.primary.withValues(
+                              alpha: 0.5,
+                            ),
                             width: 0.8,
                           ),
                         ),
@@ -2517,7 +2652,9 @@ class ForYouGridProductCard extends StatelessWidget {
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFD35400).withValues(alpha: 0.9),
+                            color: const Color(
+                              0xFFD35400,
+                            ).withValues(alpha: 0.9),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: const Text(
@@ -2680,7 +2817,8 @@ class EnsembleCurationCard extends StatelessWidget {
     if (failure != null) {
       return _buildError(context);
     }
-    final looks = completeLooks ?? (completeLook != null ? [completeLook!] : null);
+    final looks =
+        completeLooks ?? (completeLook != null ? [completeLook!] : null);
     if (looks != null && looks.isNotEmpty) {
       final safeIndex = selectedLookIndex.clamp(0, looks.length - 1);
       return _buildApiLook(context, looks[safeIndex], looks, safeIndex);
@@ -2714,7 +2852,9 @@ class EnsembleCurationCard extends StatelessWidget {
               height: 28,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                valueColor: AlwaysStoppedAnimation<Color>(FansivibeColors.primary),
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  FansivibeColors.primary,
+                ),
               ),
             ),
             const SizedBox(height: 12),
@@ -2749,9 +2889,13 @@ class EnsembleCurationCard extends StatelessWidget {
           Row(
             children: [
               Icon(
-                isNetwork ? Icons.cloud_off_rounded : Icons.error_outline_rounded,
+                isNetwork
+                    ? Icons.cloud_off_rounded
+                    : Icons.error_outline_rounded,
                 size: 20,
-                color: isNetwork ? Colors.redAccent : FansivibeColors.accentGold,
+                color: isNetwork
+                    ? Colors.redAccent
+                    : FansivibeColors.accentGold,
               ),
               const SizedBox(width: 8),
               Text(
@@ -3009,9 +3153,7 @@ class EnsembleCurationCard extends StatelessWidget {
               children: [
                 for (int i = 0; i < slotEntries.length; i++) ...[
                   if (i > 0) const SizedBox(width: 10),
-                  Expanded(
-                    child: _buildApiSlotPiece(slotEntries[i].value),
-                  ),
+                  Expanded(child: _buildApiSlotPiece(slotEntries[i].value)),
                 ],
               ],
             )
@@ -3056,8 +3198,9 @@ class EnsembleCurationCard extends StatelessWidget {
                           style: TextStyle(
                             fontFamily: 'Inter',
                             fontSize: 12,
-                            color: FansivibeColors.onSurface
-                                .withValues(alpha: 0.85),
+                            color: FansivibeColors.onSurface.withValues(
+                              alpha: 0.85,
+                            ),
                           ),
                         ),
                       ),
@@ -3118,9 +3261,7 @@ class EnsembleCurationCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.04),
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.06),
-              ),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
             ),
             child: Row(
               children: const [
@@ -3188,9 +3329,7 @@ class EnsembleCurationCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: FansivibeColors.surfaceContainer,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.04),
-        ),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.04)),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -3202,7 +3341,8 @@ class EnsembleCurationCard extends StatelessWidget {
               fit: StackFit.expand,
               children: [
                 AtelierImage(
-                  assetPath: item.imageUrl ??
+                  assetPath:
+                      item.imageUrl ??
                       'assets/images/discover_item_wool_coat.jpg',
                   fit: BoxFit.cover,
                 ),
@@ -3325,10 +3465,7 @@ class EnsembleCurationCard extends StatelessWidget {
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 3,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: FansivibeColors.primary.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(6),
@@ -3467,9 +3604,7 @@ class EnsembleCurationCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: FansivibeColors.surfaceContainer,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.04),
-        ),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.04)),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -3477,10 +3612,7 @@ class EnsembleCurationCard extends StatelessWidget {
         children: [
           AspectRatio(
             aspectRatio: 1.0,
-            child: AtelierImage(
-              assetPath: asset,
-              fit: BoxFit.cover,
-            ),
+            child: AtelierImage(assetPath: asset, fit: BoxFit.cover),
           ),
           Padding(
             padding: const EdgeInsets.all(8),
@@ -3637,7 +3769,9 @@ class CompleteLookControlsRow extends StatelessWidget {
                           style: TextStyle(
                             fontFamily: 'Inter',
                             fontSize: 11,
-                            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                            fontWeight: isSelected
+                                ? FontWeight.w700
+                                : FontWeight.w500,
                             color: isSelected
                                 ? const Color(0xFF131313)
                                 : FansivibeColors.onSurface,
@@ -3698,7 +3832,9 @@ class CompleteLookControlsRow extends StatelessWidget {
                           style: TextStyle(
                             fontFamily: 'Inter',
                             fontSize: 11,
-                            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                            fontWeight: isSelected
+                                ? FontWeight.w700
+                                : FontWeight.w500,
                             color: isSelected
                                 ? const Color(0xFF131313)
                                 : FansivibeColors.onSurface,
@@ -3759,7 +3895,9 @@ class CompleteLookControlsRow extends StatelessWidget {
                               style: TextStyle(
                                 fontFamily: 'Inter',
                                 fontSize: 11,
-                                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                                fontWeight: isSelected
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
                                 color: isSelected
                                     ? const Color(0xFF131313)
                                     : FansivibeColors.onSurface,
@@ -3799,7 +3937,9 @@ class CompleteLookControlsRow extends StatelessWidget {
                             style: TextStyle(
                               fontFamily: 'Inter',
                               fontSize: 11,
-                              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                              fontWeight: isSelected
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
                               color: isSelected
                                   ? const Color(0xFF131313)
                                   : FansivibeColors.onSurface,
@@ -4024,10 +4164,7 @@ class CuratedCollectionsSection extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              AtelierImage(
-                assetPath: imageAsset,
-                fit: BoxFit.cover,
-              ),
+              AtelierImage(assetPath: imageAsset, fit: BoxFit.cover),
               Container(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -4081,11 +4218,12 @@ class CuratedCollectionsSection extends StatelessWidget {
                       width: 220,
                       child: Text(
                         subtitle,
-                        style: FansivibeTypography.bodyMediumWithFamily.copyWith(
-                          fontSize: 12,
-                          color: Colors.white.withValues(alpha: 0.8),
-                          height: 1.35,
-                        ),
+                        style: FansivibeTypography.bodyMediumWithFamily
+                            .copyWith(
+                              fontSize: 12,
+                              color: Colors.white.withValues(alpha: 0.8),
+                              height: 1.35,
+                            ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -4122,10 +4260,7 @@ class CuratedCollectionsSection extends StatelessWidget {
 // =========================================================================
 
 class FinishingTouchesSection extends StatelessWidget {
-  const FinishingTouchesSection({
-    required this.onShopTap,
-    super.key,
-  });
+  const FinishingTouchesSection({required this.onShopTap, super.key});
 
   final void Function(ForYouProductItem) onShopTap;
 

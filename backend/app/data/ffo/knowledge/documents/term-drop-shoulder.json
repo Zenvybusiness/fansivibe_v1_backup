@@ -1,0 +1,32 @@
+{
+  "doc_id": "term-drop-shoulder",
+  "doc_type": "term",
+  "entity_kind": "garment_construction",
+  "canonical_id": "drop-shoulder",
+  "language": "en",
+  "payload": {
+    "name": "drop-shoulder",
+    "family": "shoulder",
+    "definition": "A shoulder seam placed below the natural shoulder point, extending the shoulder line.",
+    "applies_to": [
+      "tops",
+      "outerwear"
+    ],
+    "visible_effects": [
+      "can create a lowered, extended shoulder line"
+    ],
+    "functional_effects": [
+      "movement and layering depend on the amount of drop and sleeve volume"
+    ],
+    "limitations": [
+      "Drop shoulder is not the same as oversized fit."
+    ]
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

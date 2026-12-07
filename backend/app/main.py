@@ -266,14 +266,11 @@ def _check_corpus() -> bool:
     if _corpus_ready_cached is not None:
         return _corpus_ready_cached
     try:
-        from app.data.ffo import FFO_VERSION, corpus
-        from app.domain.services.ffo_reasoning import corpus_digest
+        from app.data.ffo import corpus
 
         docs = corpus.load_documents()
-        index = corpus.build_index(docs)
-        versions_map = corpus.corpus_versions(index)
-        digest = corpus_digest(versions_map, FFO_VERSION)
-        _corpus_ready_cached = bool(digest)
+        corpus.build_index(docs)
+        _corpus_ready_cached = bool(corpus.content_digest(docs))
     except Exception:
         _corpus_ready_cached = False
     return _corpus_ready_cached

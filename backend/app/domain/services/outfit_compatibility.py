@@ -356,8 +356,10 @@ def evaluate_look_compatibility(
     top_it = items.get("top")
     bottom_it = items.get("bottom")
     if top_it and bottom_it:
-        top_sil = (top_it.silhouette or top_it.fit or "").strip().lower()
-        bot_sil = (bottom_it.silhouette or bottom_it.fit or "").strip().lower()
+        # Silhouette is its own evidence axis. A fit label must not be
+        # substituted when silhouette is unknown.
+        top_sil = (top_it.silhouette or "").strip().lower()
+        bot_sil = (bottom_it.silhouette or "").strip().lower()
 
         # FFO Volume balance heuristics
         if "oversized" in top_sil and ("wide" in bot_sil or "relaxed" in bot_sil):

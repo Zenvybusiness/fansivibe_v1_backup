@@ -1,0 +1,201 @@
+{
+  "doc_id": "rule-grooming-beard-construction",
+  "doc_type": "rule",
+  "entity_kind": "grooming",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K8A.1 professional and industry beard guides; see claim evidence",
+    "source_type": "INDUSTRY",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Full-beard grooming",
+      "scope": "Coverage, outline, length and edge construction"
+    },
+    "effect": "Record coverage, outline and edge treatment separately; do not treat a style name as a complete construction."
+  },
+  "claims": [
+    {
+      "claim_id": "full-beard-family",
+      "claim_type": "construction",
+      "statement": "A full beard is the full-coverage beard form; reviewed references allow natural, rounded, squared and long variations rather than one fixed outline.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beards.org/full_beard.php",
+          "locator": "about the full beard; growing a full beard"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/beard-styles",
+          "locator": "SHORT ROUNDED BEARD; POWER BEARD; YEARDS, TWEARDS, AND TERMINAL BEARDS"
+        }
+      ],
+      "support": "supported"
+    },
+    {
+      "claim_id": "boxed-beard-construction",
+      "claim_type": "construction",
+      "statement": "A boxed or squared beard keeps a flat horizontal bottom and squared corners. A long boxed example specifies roughly 3-6 months of growth and 2-4 inches before shaping, while a short boxed example tapers from sideburns to chin.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://livebearded.com/blogs/do-better/massive-beard-trim-long-boxed-beard-style",
+          "locator": "How Long Does It Take To Grow a Boxed Beard?; Boxed or Square Beard Style"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/beard-styles",
+          "locator": "SHORT BOXED BEARD"
+        }
+      ],
+      "support": "supported",
+      "limitations": [
+        "Length and taper vary by example."
+      ]
+    },
+    {
+      "claim_id": "natural-full-beard-construction",
+      "claim_type": "construction",
+      "statement": "A natural full beard keeps the cheek line natural and lets the beard grow without shaping a squared or pointed outline; length and texture remain variable.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beards.org/full_beard.php",
+          "locator": "growing a full beard"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/beard-styles",
+          "locator": "POWER BEARD"
+        }
+      ],
+      "support": "supported"
+    },
+    {
+      "claim_id": "rounded-beard-construction",
+      "claim_type": "construction",
+      "statement": "A rounded beard keeps a uniform length and follows the natural curve of the face, producing a rounded lower outline rather than squared corners.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/beard-styles",
+          "locator": "SHORT ROUNDED BEARD"
+        }
+      ],
+      "support": "limited",
+      "limitations": [
+        "Single reference; rounded describes the outline, not a fixed length."
+      ]
+    },
+    {
+      "claim_id": "squared-beard-construction",
+      "claim_type": "construction",
+      "statement": "A squared beard is a boxed outline with a flat bottom and sharp corners, distinct from a ducktail's inward taper to a point.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://livebearded.com/blogs/do-better/massive-beard-trim-long-boxed-beard-style",
+          "locator": "Boxed or Square Beard Style; Pro Tip: Boxed vs. Ducktail"
+        }
+      ],
+      "support": "limited",
+      "limitations": [
+        "Single reference; corner sharpness varies."
+      ]
+    },
+    {
+      "claim_id": "ducktail-beard-construction",
+      "claim_type": "construction",
+      "statement": "A ducktail beard tapers inward toward a sharp or rounded V-shaped point at the chin, unlike a boxed beard's horizontal baseline.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://livebearded.com/blogs/do-better/massive-beard-trim-long-boxed-beard-style",
+          "locator": "Pro Tip: Boxed vs. Ducktail"
+        }
+      ],
+      "support": "limited",
+      "limitations": [
+        "Single reference; the point may be sharp or rounded."
+      ]
+    },
+    {
+      "claim_id": "verdi-beard-construction",
+      "claim_type": "construction",
+      "statement": "A Verdi beard combines a rounded, roughly 3-4 inch beard with a waxed handlebar moustache whose ends hang over the beard in a loose curl; the moustache may be kept separate.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/beard-styles",
+          "locator": "VERDI"
+        }
+      ],
+      "support": "limited",
+      "limitations": [
+        "Single reference; length varies."
+      ]
+    },
+    {
+      "claim_id": "garibaldi-beard-construction",
+      "claim_type": "construction",
+      "statement": "A Garibaldi beard is a round version of the full beard, with a wide rounded bottom, fuller length below the chin and a connected moustache; reviewed references describe it as broad and rounded rather than pointed.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.gillette.co.uk/blog/facial-hair-styles/garibaldi-beard/",
+          "locator": "The Garibaldi Beard; How to Care for Your Garibaldi Beard"
+        }
+      ],
+      "support": "limited",
+      "limitations": [
+        "Single full-text reference; the source gives 15-20 cm as its length range."
+      ]
+    },
+    {
+      "claim_id": "bandholz-beard-construction",
+      "claim_type": "construction",
+      "statement": "A Bandholz beard is a long natural full beard grown without trimming or shaping into a defined outline; one reference defines it as a yeard left to grow naturally.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/beard-styles",
+          "locator": "BANDHOLZ BEARD"
+        }
+      ],
+      "support": "limited"
+    },
+    {
+      "claim_id": "chin-curtain-construction",
+      "claim_type": "construction",
+      "statement": "A chin curtain is a full beard with the moustache shaved; optionally the cheek line is lowered to form a uniform strip running ear to ear.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beards.org/chin_curtain.php",
+          "locator": "about the chin curtain; growing a chin curtain"
+        }
+      ],
+      "support": "limited"
+    },
+    {
+      "claim_id": "chin-strap-construction",
+      "claim_type": "construction",
+      "statement": "A chin strap is a narrow band of jawline hair connecting the sideburns, with the cheeks, neck and usually the moustache shaved bare.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://beardedcolonel.co.uk/beard-styles/chin-strap/",
+          "locator": "At a glance; What a chin strap is"
+        }
+      ],
+      "support": "limited",
+      "limitations": [
+        "Single reference; band depth varies."
+      ]
+    }
+  ]
+}

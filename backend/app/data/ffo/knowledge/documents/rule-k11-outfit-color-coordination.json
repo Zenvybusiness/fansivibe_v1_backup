@@ -1,0 +1,42 @@
+{
+  "doc_id": "rule-k11-outfit-color-coordination",
+  "doc_type": "rule",
+  "entity_kind": "outfit",
+  "language": "en",
+  "payload": {"when": {"scope": "Outfit color coordination"}, "effect": "Apply K9 color knowledge at outfit level with flexible roles, repetition, contrast, substitution, footwear, accessory, evidence, and context checks."},
+  "claims": [
+    {
+      "claim_id": "color-role-reuse",
+      "claim_type": "styling_tendency",
+      "statement": "Main, supporting, accent, neutral-foundation, repeated, contrasted, footwear, accessory, and accent-selection roles can organize an outfit; roles are flexible and no fixed proportion is established.",
+      "evidence": [{"kind": "local", "doc_id": "rule-color-outfit-composition"}, {"kind": "local", "doc_id": "rule-color-relationships-and-combinations"}],
+      "support": "limited",
+      "applicability": {"scope": "Outfit color roles", "conditions": {"roles": "identify intended role before comparing alternatives"}},
+      "limitations": ["No universal base/support/accent percentage is established.", "Personal suitability requires K9 evidence."],
+      "uncertainty": "Perception depends on lighting, material, full outfit, and viewer."
+    },
+    {
+      "claim_id": "visual-continuity",
+      "claim_type": "styling_tendency",
+      "statement": "Repetition, restraint, controlled contrast, intentional contrast, material finish, occasion, and desired emphasis can support visual continuity or separation when context permits.",
+      "evidence": [{"kind": "local", "doc_id": "rule-color-visual-effects"}],
+      "support": "limited",
+      "applicability": {"scope": "Visual coordination", "conditions": {"intent": "preserve direction or create emphasis"}},
+      "limitations": ["No universal contrast threshold or match requirement is established."],
+      "uncertainty": "Rendered images can misrepresent color."
+    },
+    {
+      "claim_id": "color-substitution-preserves-direction",
+      "claim_type": "conditional_compatibility",
+      "statement": "A color substitution can preserve outfit direction when hue role, value, contrast, material, formality, occasion, personal constraints, and other outfit colors are rechecked.",
+      "evidence": [{"kind": "local", "doc_id": "rule-color-transformations-alternatives"}],
+      "support": "limited",
+      "applicability": {"scope": "Color substitution", "conditions": {"preserve": "color direction, selected garments, formality, occasion, constraints"}},
+      "limitations": ["A color match alone does not preserve compatibility.", "No approximate K9 mapping can create verified equivalence."],
+      "uncertainty": "Trade-offs can arise."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {"source": "K11.1 essential outfit knowledge synthesis; reuse K9 color knowledge; see claims", "source_type": "INFERRED", "confidence": null}
+}

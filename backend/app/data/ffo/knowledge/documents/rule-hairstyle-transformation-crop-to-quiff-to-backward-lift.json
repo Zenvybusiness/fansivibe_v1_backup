@@ -1,0 +1,61 @@
+{
+  "doc_id": "rule-hairstyle-transformation-crop-to-quiff-to-backward-lift",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "CADMEN Barber Academy; Joth Davies, Wahl UK; Sam Villa, Double Identity Fringe",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Crop and lifted styles",
+      "starting": "Forward textured crop or front-focused quiff",
+      "goal": "More exposed forehead and a raised front, optionally flowing backward into a pompadour",
+      "assessment": "Compare dry fringe reach and hold after release, then check how far the mid-top and crown can carry a backward direction. Observe front growth and density."
+    },
+    "effect": "Try a small front lift or a diagonal quiff on the existing cut. It can reveal more forehead without removing fringe. For a fuller backward lift, preserve mid-top continuity and the front while any short region gains usable reach. Keep a localized quiff during that stage if it still meets the volume goal."
+  },
+  "claims": [
+    {
+      "claim_id": "crop-to-quiff-to-backward-lift",
+      "claim_type": "practical_guidance",
+      "statement": "Try a small front lift or a diagonal quiff on the existing cut. It can reveal more forehead without removing fringe. For a fuller backward lift, preserve mid-top continuity and the front while any short region gains usable reach. Keep a localized quiff during that stage if it still meets the volume goal.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://academy.cadmen.ca/blogs/b/barber-quiff-hairstyle",
+          "locator": "Quiff definition and styling"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.wahl.co.uk/content-hub/product-guides/how-to-pompadour/",
+          "locator": "Classic pompadour, top guide and blow-dry finish"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/double-identity-side-sweeping-fringe-and-chunky-textured-fringe-2-ways-to-cut-bangs",
+          "locator": "Side-Sweeping Fringe and What About Cowlicks"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Internal draft transformation comparison for Crop and lifted styles",
+        "conditions": {
+          "family": "Crop and lifted styles",
+          "starting": "Forward textured crop or front-focused quiff",
+          "goal": "More exposed forehead and a raised front, optionally flowing backward into a pompadour",
+          "assessment": "Compare dry fringe reach and hold after release, then check how far the mid-top and crown can carry a backward direction. Observe front growth and density."
+        }
+      },
+      "limitations": [
+        "A localized quiff changes the silhouette and leaves less backward volume than the pompadour example. Test natural fall with fingers first if heat or product is constrained. No timing or universal minimum length is established.",
+        "Source usage assessment for release remains pending."
+      ],
+      "uncertainty": "This is a conditional pathway based on documented examples. Wearer preference, timing and individual results require separate assessment."
+    }
+  ]
+}

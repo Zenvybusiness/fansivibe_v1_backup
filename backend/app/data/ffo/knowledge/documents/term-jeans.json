@@ -1,0 +1,20 @@
+{
+  "doc_id": "term-jeans",
+  "doc_type": "term",
+  "entity_kind": "garment",
+  "canonical_id": "jeans",
+  "language": "en",
+  "payload": {
+    "category": "bottoms",
+    "subcategory": "jeans",
+    "taxonomy_level": "type",
+    "definition": "Trousers commonly made from denim or a denim-like twill; exact fiber and construction vary."
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

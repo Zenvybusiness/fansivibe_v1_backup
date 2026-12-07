@@ -1,0 +1,78 @@
+{
+  "doc_id": "rule-k11-accessories",
+  "doc_type": "rule",
+  "entity_kind": "accessory",
+  "language": "en",
+  "payload": {
+    "when": {"scope": "Accessories intelligence"},
+    "effect": "Represent scoped functional, decorative, conditional, substitution, removal, scale, placement, emphasis, coordination, and evidence knowledge without implying accessory fit, performance, comfort, prescription suitability, ownership, availability, or universal counts.",
+    "accessory_subtypes": [
+      {"id": "belt", "name": "Belt", "aliases": ["leather belt", "waist belt"], "reuse_canonical_id": "leather-belt"},
+      {"id": "watch", "name": "Watch", "aliases": ["wristwatch", "timepiece"], "reuse_canonical_id": null},
+      {"id": "bag", "name": "Bag", "aliases": ["handbag", "tote", "crossbody bag", "clutch"], "reuse_canonical_id": "canvas-tote"},
+      {"id": "jewelry", "name": "Jewelry", "aliases": ["necklace", "jewellery", "pendant", "hoops", "ring", "bracelet", "earrings"], "reuse_canonical_id": null},
+      {"id": "eyewear", "name": "Eyewear", "aliases": ["sunglasses", "glasses", "spectacles", "wayfarer sunglasses"], "reuse_canonical_id": "wayfarer-sunglasses"},
+      {"id": "hat-cap", "name": "Hat and cap", "aliases": ["hat", "cap", "beanie"], "reuse_canonical_id": null},
+      {"id": "scarf", "name": "Scarf", "aliases": ["shawl", "wrap scarf"], "reuse_canonical_id": null},
+      {"id": "tie", "name": "Tie", "aliases": ["necktie", "silk tie"], "reuse_canonical_id": "silk-tie"},
+      {"id": "pocket-square", "name": "Pocket square", "aliases": ["pocket handkerchief"], "reuse_canonical_id": null},
+      {"id": "hair-accessory", "name": "Hair accessory", "aliases": ["hair clip", "headband", "scrunchie", "hairpin"], "reuse_canonical_id": null},
+      {"id": "traditional-accessory", "name": "Traditional accessory", "aliases": ["cultural accessory", "traditional ornament"], "reuse_canonical_id": null}
+    ]
+  },
+  "claims": [
+    {
+      "claim_id": "functional-decorative-purpose",
+      "claim_type": "conditional_compatibility",
+      "statement": "An accessory can serve functional, decorative, optional, required, supporting, accent, or context-specific purposes; purpose cannot be inferred from an empty slot or subtype alone.",
+      "evidence": [{"kind": "local", "doc_id": "rule-visual-effects-and-appearance"}, {"kind": "local", "doc_id": "rule-preferences-style-and-context"}],
+      "support": "limited",
+      "applicability": {"scope": "Accessory role", "conditions": {"evidence": "subtype, intended use, occasion, garment"}},
+      "limitations": ["No accessory is required because another slot is empty."],
+      "uncertainty": "Role depends on full outfit and customer needs."
+    },
+    {
+      "claim_id": "placement-scale-emphasis",
+      "claim_type": "conditional_compatibility",
+      "statement": "Placement, scale, visual emphasis, color relationship, material relationship, construction relationship, and context-dependent formality can affect coordination when known.",
+      "evidence": [{"kind": "local", "doc_id": "rule-visual-effects-and-appearance"}, {"kind": "local", "doc_id": "rule-color-outfit-composition"}],
+      "support": "limited",
+      "applicability": {"scope": "Accessory coordination", "conditions": {"evidence": "placement, scale, construction, material, color, occasion"}},
+      "limitations": ["No universal accessory count, match requirement, or formality level is established."],
+      "uncertainty": "Subjective response can vary."
+    },
+    {
+      "claim_id": "multiple-accessory-coordination",
+      "claim_type": "conditional_compatibility",
+      "statement": "Multiple accessories can coordinate through repeated color, shared material, common formality, balanced scale, placement, unified aesthetic, or intentional contrast when context permits.",
+      "evidence": [{"kind": "local", "doc_id": "rule-color-relationships-and-combinations"}],
+      "support": "limited",
+      "applicability": {"scope": "Multiple accessories", "conditions": {"check": "overall emphasis, conflicts, construction, occasion"}},
+      "limitations": ["No arbitrary count rule; clutter or conflict can arise."],
+      "uncertainty": "Full outfit evidence is required."
+    },
+    {
+      "claim_id": "accessory-substitution-removal",
+      "claim_type": "conditional_compatibility",
+      "statement": "Accessory addition, replacement, or removal can preserve or transform direction when required functions, selected garments, formality, color, material, construction, scale, occasion, practical restrictions, availability conditions, and trade-offs are rechecked.",
+      "evidence": [{"kind": "local", "doc_id": "rule-selection-transformation-alternatives"}],
+      "support": "limited",
+      "applicability": {"scope": "Accessory substitution and removal", "conditions": {"preserve": "stated requirements and outfit direction"}},
+      "limitations": ["Missing optional accessory does not make outfit incomplete; missing required functional accessory can matter when explicitly required.", "No verified availability is inferred."],
+      "uncertainty": "Alternative can solve one issue while creating another."
+    },
+    {
+      "claim_id": "conditional-examples",
+      "claim_type": "practical_guidance",
+      "statement": "Belt construction and intended use, necklace relation to neckline and emphasis, bag size and function, scarf relation to neckline and layering, tie relation to collar and context, eyewear function and visual framing, watch versus jewelry identity, and garment-construction compatibility are conditional checks when evidence exists.",
+      "evidence": [{"kind": "local", "doc_id": "rel-belt-complements-trousers"}, {"kind": "local", "doc_id": "term-wayfarer-sunglasses"}, {"kind": "local", "doc_id": "term-silk-tie"}],
+      "support": "limited",
+      "applicability": {"scope": "Representative accessory checks", "conditions": {"evidence": "subtype, garment construction, neckline, layering, collar, intended use"}},
+      "limitations": ["Examples are not universal rules.", "No prescription, protective-performance, comfort, or physical safety claim."],
+      "uncertainty": "Missing evidence remains unknown."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {"source": "K11.1 essential outfit knowledge synthesis; reuse FFO accessory/bag/jewelry/eyewear subcategory knowledge; see claims", "source_type": "INFERRED", "confidence": null}
+}

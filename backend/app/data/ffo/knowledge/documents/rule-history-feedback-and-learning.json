@@ -1,0 +1,114 @@
+{
+  "doc_id": "rule-history-feedback-and-learning",
+  "doc_type": "rule",
+  "entity_kind": "user_style",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "History, feedback and learning",
+      "conditions": {
+        "evidence": "Use the scoped claims in this document."
+      }
+    },
+    "effect": "Treat feedback and repeated behavior as contextual signals, not universal rules."
+  },
+  "claims": [
+    {
+      "claim_id": "feedback-is-context-specific",
+      "claim_type": "practical_guidance",
+      "statement": "Garment feedback is specific to the item, fit, context and time. It does not automatically establish a preference for every similar garment.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-fit-taxonomy"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-slim-fit"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-relaxed-fit"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Feedback interpretation",
+        "conditions": {
+          "conditions": "item, fit, context and time"
+        }
+      },
+      "limitations": [
+        "Feedback can reflect availability, price, care or a temporary need."
+      ],
+      "uncertainty": "The reason behind the feedback may be unknown."
+    },
+    {
+      "claim_id": "repeated-behavior-is-a-signal",
+      "claim_type": "practical_guidance",
+      "statement": "Repeated wearing, returns or corrections may be signals, but they need scope, consent and confirmation before they change a customer preference.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-preferences-style-and-context"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-loose-fit"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-regular-fit"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Learning",
+        "conditions": {
+          "conditions": "repetition, scope, consent and confirmation"
+        }
+      },
+      "limitations": [
+        "Behavior can be constrained by weather, work or availability rather than preference."
+      ],
+      "uncertainty": "No permanent preference is inferred silently from history."
+    },
+    {
+      "claim_id": "history-preserves-corrections",
+      "claim_type": "practical_guidance",
+      "statement": "History and learning must preserve corrections and withdrawals and must not silently rewrite past evidence or infer sensitive attributes.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-evidence-confidence-and-limitations"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-fitted-fit"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-tailored-fit"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "History integrity",
+        "conditions": {
+          "condition": "correction, withdrawal or sensitive attribute"
+        }
+      },
+      "limitations": [
+        "A later correction can change the interpretation of earlier behavior."
+      ],
+      "uncertainty": "The customer's correction remains authoritative."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

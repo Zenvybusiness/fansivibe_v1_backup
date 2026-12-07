@@ -1,0 +1,47 @@
+{
+  "doc_id": "rule-beard-volume-placement",
+  "doc_type": "rule",
+  "entity_kind": "grooming",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Beardbrand shaping guidance (K6.1 S10)",
+    "source_type": "INDUSTRY",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "styling_variable": "Length and bulk at the chin versus cheeks and sides",
+      "visible_zone": "Lower beard silhouette below the chin and along the sides of the jaw",
+      "comparison": "Compare front and profile views under similar capture conditions, with enough existing growth and length in the zones being compared."
+    },
+    "effect": "Leaving more length at the chin with closer sides can extend the beard outline downward. Keeping more side bulk and less length below the chin can put more of the visible outline along the cheeks and jaw."
+  },
+  "claims": [
+    {
+      "claim_id": "beard-volume-placement",
+      "claim_type": "styling_tendency",
+      "statement": "Leaving more length at the chin with closer sides can extend the beard outline downward. Keeping more side bulk and less length below the chin can put more of the visible outline along the cheeks and jaw.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/shape-beard",
+          "locator": "A Breakdown of Styles for Face Shapes, Square, Round and Oblong examples of regional length and fullness"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "grooming description for lower beard silhouette below the chin and along the sides of the jaw",
+        "conditions": {
+          "comparison": "Compare front and profile views under similar capture conditions, with enough existing growth and length in the zones being compared."
+        }
+      },
+      "limitations": [
+        "Length, density and coverage are separate. Sparse or uneven growth can make either distribution infeasible.",
+        "These are commercial barbering conventions for outline comparison. They do not establish a face-shape prescription or a change in jaw anatomy."
+      ],
+      "uncertainty": "The effect depends on the actual hair and view. Unknown coverage or length leaves feasibility unassessed."
+    }
+  ]
+}

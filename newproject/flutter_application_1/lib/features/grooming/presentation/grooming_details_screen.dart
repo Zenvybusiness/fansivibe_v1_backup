@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:fansivibe/features/grooming/data/grooming_guidance_models.dart';
+import 'package:fansivibe/features/grooming/presentation/widgets/grooming_guidance_widgets.dart';
 import 'package:fansivibe/features/grooming/data/grooming_models.dart';
 import 'package:fansivibe/features/grooming/data/grooming_service.dart';
 import 'package:fansivibe/features/learning/domain/learning_service.dart';
@@ -8,19 +10,55 @@ import 'package:fansivibe/shared/theme/fansivibe_radius.dart';
 import 'package:fansivibe/shared/utils/guest_mode.dart';
 
 class GroomingDetailsScreen extends StatelessWidget {
-  const GroomingDetailsScreen(
-      {required this.recommendation, this.service, super.key});
+  const GroomingDetailsScreen({
+    GroomingRecommendation? recommendation,
+    this.guidance,
+    this.guidanceService,
+    this.service,
+    super.key,
+  }) : _recommendation = recommendation,
+       assert(recommendation != null || guidance != null);
 
-  final GroomingRecommendation recommendation;
+  final GroomingRecommendation? _recommendation;
+  GroomingRecommendation get recommendation => _recommendation!;
+  final GuidanceAssessment? guidance;
+  final GroomingService? guidanceService;
   final GroomingService? service;
 
   @override
   Widget build(BuildContext context) {
+    final assessment = guidance;
+    if (assessment != null) {
+      final scoped = guidanceService;
+      return GuidanceLayout(
+        title: 'Grooming Details',
+        child: scoped == null
+            ? GuidanceAssessmentContent(assessment: assessment, detailed: true)
+            : ListenableBuilder(
+                listenable: scoped,
+                builder: (context, _) {
+                  bool contains(GuidanceAssessment item) =>
+                      identical(item, assessment) ||
+                      item.children.any(contains);
+                  if (!(scoped.guidance?.assessments.any(contains) ?? false)) {
+                    return const Text(
+                      'Return to the current assessment to see its details.',
+                    );
+                  }
+                  return GuidanceAssessmentContent(
+                    assessment: assessment,
+                    detailed: true,
+                  );
+                },
+              ),
+      );
+    }
     final theme = Theme.of(context);
     final percentage = (recommendation.matchScore * 100).round();
 
     // Automatically attach learning service if not provided
-    final effectiveService = service ?? GroomingService()..attachLearning(LearningService.instance);
+    final effectiveService = service ?? GroomingService()
+      ..attachLearning(LearningService.instance);
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -98,7 +136,8 @@ class GroomingDetailsScreen extends StatelessWidget {
                           context,
                           Icons.visibility_rounded,
                           'Eyewear Recommendation',
-                          recommendation.eyewearRecommendation ?? 'Not specified',
+                          recommendation.eyewearRecommendation ??
+                              'Not specified',
                           FansivibeColors.accentGold,
                         ),
                         const SizedBox(height: 12),
@@ -144,7 +183,11 @@ class GroomingDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader(BuildContext context, int percentage, GroomingService service) {
+  Widget _buildHeader(
+    BuildContext context,
+    int percentage,
+    GroomingService service,
+  ) {
     final theme = Theme.of(context);
 
     return Row(
@@ -217,7 +260,7 @@ class GroomingDetailsScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-Icon(
+            Icon(
               Icons.spa_outlined,
               size: 64,
               color: FansivibeColors.accentGold.withValues(alpha: 0.4),
@@ -444,7 +487,9 @@ Icon(
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(
-                  ok ? '${recommendation.name} saved to profile' : 'Could not save grooming',
+                  ok
+                      ? '${recommendation.name} saved to profile'
+                      : 'Could not save grooming',
                 ),
                 backgroundColor: ok
                     ? FansivibeColors.accentGold

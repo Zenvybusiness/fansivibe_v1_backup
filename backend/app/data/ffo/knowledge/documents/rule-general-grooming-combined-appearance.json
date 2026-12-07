@@ -1,0 +1,100 @@
+{
+  "doc_id": "rule-general-grooming-combined-appearance",
+  "doc_type": "rule",
+  "entity_kind": "grooming",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K8B.1 synthesis of professional training standards, dermatology guidance and existing FFO evidence; see individual claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "scope": "Independent local grooming changes across multiple visible facial regions"
+    },
+    "effect": "Compare one local change at a time and defer broader effects where evidence is missing."
+  },
+  "claims": [
+    {
+      "claim_id": "compare-local-framing",
+      "claim_type": "conditional_compatibility",
+      "statement": "Tidying a visible brow edge may make its outline easier to see. Sideburn outline and joins affect framing near the temples; moustache coverage can change lip-edge visibility; cheek, jaw and neck edges can change where retained facial hair visually ends. Compare any proposed refinement one region at a time.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://training.gov.au/TrainingComponentFiles/SHB/SHB_R4.1.pdf#page=201",
+          "locator": "SHBBFAS004, pp. 201, 204–206: establish priorities, shape eyebrows, service records and referral"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-hair-fringe-brow-coverage"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-hair-beard-sideburn-transition"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-beard-moustache-lip-edge"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-beard-edge-boundaries"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Combined refinement without requiring a beard candidate",
+        "conditions": {
+          "comparison": "Hold lighting, pose and other regions steady. Confirm whether the customer prefers a natural or defined finish and which features to leave alone."
+        }
+      },
+      "limitations": [
+        "The sources support local observations. Combined effects, feature emphasis beyond the observed boundary, and attractiveness outcomes are unmeasured."
+      ]
+    },
+    {
+      "claim_id": "conflicting-observations-stay-open",
+      "claim_type": "practical_guidance",
+      "statement": "If regional appearance observations conflict, keep that region unresolved. A new comparable view or customer confirmation can clarify it before including a change that depends on the observation.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-growth-uncertainty"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-hair-fringe-brow-coverage"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Conflicting or occluded grooming observations",
+        "conditions": {
+          "resolution": "Ask only about the affected region and keep unrelated confirmed constraints usable."
+        }
+      },
+      "limitations": [
+        "The cited grooming observations inform a conservative evidence policy, not a validated image conflict-resolution method."
+      ]
+    },
+    {
+      "claim_id": "combined-effect-without-support",
+      "claim_type": "aesthetic_interpretation",
+      "statement": "An overall feature-emphasis outcome from simultaneous changes to brows, sideburns, moustache, facial-hair presence and neckline remains unassessed.",
+      "evidence": null,
+      "support": "unknown",
+      "applicability": {
+        "scope": "Combined appearance effect without matching supporting evidence",
+        "conditions": {
+          "evidence": "Defer the combined inference if only separate regional claims are available."
+        }
+      },
+      "limitations": [
+        "A local contrast or visibility claim cannot establish an overall outcome, ranking, ideal proportion or suitability score."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "doc_id": "rule-hairstyle-bob-lob-perimeter-variation",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Sam Villa, One Length Bob; Sam Villa, Hybrid Haircuts",
+    "source_type": "INDUSTRY",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Bob and lob styles",
+      "hairstyle": "One-length bob and longer bob with interior layers",
+      "assessment": "Inspect the dry outside edge in front, profile and back. Check interior lengths separately from the perimeter."
+    },
+    "effect": "A one-length bob can be built around a clear outer line with the hair released near natural fall. The documented longer bob keeps a one-length appearance at the perimeter while removing weight through concealed interior layers."
+  },
+  "claims": [
+    {
+      "claim_id": "bob-lob-perimeter-variation",
+      "claim_type": "construction",
+      "statement": "A one-length bob can be built around a clear outer line with the hair released near natural fall. The documented longer bob keeps a one-length appearance at the perimeter while removing weight through concealed interior layers.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/3-ways-to-cut-a-one-length-bob",
+          "locator": "Opening one-length perimeter discussion and natural-fall methods"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/hybrid-haircuts",
+          "locator": "Lob Bob with Interior Layers"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "One-length bob and longer bob with interior layers construction examples",
+        "conditions": {
+          "family": "Bob and lob styles",
+          "hairstyle": "One-length bob and longer bob with interior layers",
+          "assessment": "Inspect the dry outside edge in front, profile and back. Check interior lengths separately from the perimeter."
+        }
+      },
+      "limitations": [
+        "Lob here means a longer bob, with no fixed anatomical cutoff. A clear edge does not prove that the interior is unlayered.",
+        "Curl shrinkage, tension and the shoulder can change the apparent lower edge. A dry check is needed before comparing lengths."
+      ],
+      "uncertainty": "The layered example documents a variation, not a guarantee that bulk will fall the same way for every density."
+    }
+  ]
+}

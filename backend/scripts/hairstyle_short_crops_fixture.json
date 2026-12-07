@@ -1,0 +1,24 @@
+{
+  "style_profile": {
+    "hair_type": "curly",
+    "_provenance_hair_type": {
+      "value": "curly",
+      "source": "user",
+      "confirmed_by_user": true
+    },
+    "hair_length_category": "short"
+  },
+  "preferences": {
+    "daily_styling_minutes": 0,
+    "structured_goals": [
+      {"category": "hair", "status": "planned", "desiredOutcome": "Forehead coverage"},
+      {"category": "hair", "status": "planned", "desiredOutcome": "Retained front"}
+    ]
+  },
+  "hairBeardObservations": {
+    "hairType": {"value": "wavy", "status": "estimated", "source": "ollama-vision-v1"}
+  },
+  "request_context": {
+    "excluded_features": ["very short sides"]
+  }
+}

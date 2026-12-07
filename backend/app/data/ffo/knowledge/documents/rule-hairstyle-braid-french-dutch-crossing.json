@@ -1,0 +1,54 @@
+{
+  "doc_id": "rule-hairstyle-braid-french-dutch-crossing",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Cosmetology Chapter 18 training handout; All Things Hair Dutch braid demonstration",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Braided styles",
+      "hairstyle": "French and Dutch three-strand scalp-following braids",
+      "assessment": "Check that sections along the desired path can enter the braid and that the remaining tail can be secured."
+    },
+    "effect": "In a conventional three-strand French braid, the outer strands cross over the center while local hair is gathered into the braid. In the documented Dutch construction the outer strands cross underneath, with hair picked up on the way down and the tail secured with a tie."
+  },
+  "claims": [
+    {
+      "claim_id": "braid-french-dutch-crossing",
+      "claim_type": "construction",
+      "statement": "In a conventional three-strand French braid, the outer strands cross over the center while local hair is gathered into the braid. In the documented Dutch construction the outer strands cross underneath, with hair picked up on the way down and the tail secured with a tie.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://resources.finalsite.net/images/v1723244322/bcvttecpaus/uwaovlsxvsqguinjf5b9/Cos-Chapter18BraidingandBraidExtensions3_20_19.pdf",
+          "locator": "Chapter 18, PDF p. 4, Invisible braid or French braid"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.allthingshair.com/en-us/hairstyles-haircuts/braids/how-to-dutch-braid-4-looks/",
+          "locator": "Create a three-strand braid, Add in new hair, and Secure the end"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "French and Dutch three-strand scalp-following braids as internal draft construction and feasibility knowledge",
+        "conditions": {
+          "family": "Braided styles",
+          "hairstyle": "French and Dutch three-strand scalp-following braids",
+          "assessment": "Check that sections along the desired path can enter the braid and that the remaining tail can be secured."
+        }
+      },
+      "limitations": [
+        "Compare crossing direction separately from where the braid starts, whether it travels behind the ear or down the back, and where pickup ends. Short or shrinking sections may require a shorter path or intentionally released pieces.",
+        "Source usage assessment is pending for release. References support original internal draft descriptions."
+      ],
+      "uncertainty": "Individual feasibility requires the stated starting conditions and observed or wearer-reported comfort."
+    }
+  ]
+}

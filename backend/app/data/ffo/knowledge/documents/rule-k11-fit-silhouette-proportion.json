@@ -1,0 +1,62 @@
+{
+  "doc_id": "rule-k11-fit-silhouette-proportion",
+  "doc_type": "rule",
+  "entity_kind": "outfit",
+  "language": "en",
+  "payload": {"when": {"scope": "Fit, silhouette and proportion coordination"}, "effect": "Relate garment-level fit and silhouette conditionally across a complete outfit while keeping fit, silhouette, visual proportion, and physical fit distinct."},
+  "claims": [
+    {
+      "claim_id": "upper-lower-volume",
+      "claim_type": "conditional_compatibility",
+      "statement": "Upper and lower garment volume can create balanced, contrasting, or intentionally emphasized proportions when length, waist, shoulder, hem, silhouette, occasion, and evidence are considered.",
+      "evidence": [{"kind": "local", "doc_id": "rule-silhouette-and-proportion"}, {"kind": "local", "doc_id": "rule-fit-taxonomy"}],
+      "support": "limited",
+      "applicability": {"scope": "Upper/lower proportion", "conditions": {"evidence": "silhouette and length details"}},
+      "limitations": ["No universal ideal proportion or body-shape suitability claim.", "Visual balance is not physical fit."],
+      "uncertainty": "Required evidence can be absent."
+    },
+    {
+      "claim_id": "fitted-relaxed-conditional",
+      "claim_type": "conditional_compatibility",
+      "statement": "Fitted and relaxed combinations can create visual and practical trade-offs; neither combination is universally correct or incorrect.",
+      "evidence": [{"kind": "local", "doc_id": "term-fitted-fit"}, {"kind": "local", "doc_id": "term-relaxed-fit"}],
+      "support": "limited",
+      "applicability": {"scope": "Fitted/relaxed combinations", "conditions": {"evidence": "fit class, silhouette, construction, movement, occasion"}},
+      "limitations": ["Fit class does not establish silhouette, measurement accuracy, comfort, or physical fit."],
+      "uncertainty": "The complete outfit can change perception."
+    },
+    {
+      "claim_id": "structured-flowing-conditional",
+      "claim_type": "conditional_compatibility",
+      "statement": "Structured and flowing combinations can provide contrast or continuity when construction, fabric, volume, length, occasion, and movement permit.",
+      "evidence": [{"kind": "local", "doc_id": "term-structured-silhouette"}, {"kind": "local", "doc_id": "term-draped-silhouette"}],
+      "support": "limited",
+      "applicability": {"scope": "Structure/flow", "conditions": {"evidence": "construction and material"}},
+      "limitations": ["Material name does not prove drape, structure, comfort, or physical feasibility."],
+      "uncertainty": "Conditional visual tendency only."
+    },
+    {
+      "claim_id": "length-waist-hem-shoulder",
+      "claim_type": "conditional_compatibility",
+      "statement": "Garment length, waist placement, hem relationships, shoulder structure, and layering can affect visible proportion when relevant garment evidence exists.",
+      "evidence": [{"kind": "local", "doc_id": "rule-construction-and-anatomy"}],
+      "support": "limited",
+      "applicability": {"scope": "Length and anatomy relationships", "conditions": {"evidence": "length, rise, waist, hem, shoulder, construction"}},
+      "limitations": ["No measurements are inferred from appearance or name alone."],
+      "uncertainty": "Unknown details remain unknown."
+    },
+    {
+      "claim_id": "proportion-emphasis-contrast",
+      "claim_type": "aesthetic_interpretation",
+      "statement": "Visual emphasis or intentional proportion contrast can be a styling choice when occasion, garment evidence, and customer direction permit.",
+      "evidence": [{"kind": "local", "doc_id": "rule-visual-effects-and-appearance"}],
+      "support": "limited",
+      "applicability": {"scope": "Visual emphasis", "conditions": {"intent": "balance or contrast"}},
+      "limitations": ["Aesthetic interpretation is not proof of comfort, fit, attractiveness, or body suitability."],
+      "uncertainty": "Subjective response can vary."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {"source": "K11.1 essential outfit knowledge synthesis; see claims", "source_type": "INFERRED", "confidence": null}
+}

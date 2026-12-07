@@ -355,22 +355,28 @@ def _to_recommendation(
         )
     else:
         improvement = "Full coverage across all five categories."
+    piece_word = "piece" if len(member_ids) == 1 else "pieces"
+    if color_palette and _palette_hit:
+        color_harmony = (
+            f"{color_palette} palette across {len(member_ids)} "
+            f"{piece_word}: " + ", ".join(colors) + "."
+        )
+    elif color_palette:
+        color_harmony = (
+            f"Requested {color_palette} palette not confirmed across "
+            f"{len(member_ids)} {piece_word}: " + ", ".join(colors) + "."
+        )
+    else:
+        color_harmony = (
+            f"Color harmony across {len(member_ids)} "
+            f"{piece_word}: " + ", ".join(colors) + "."
+        )
     return OutfitRecommendation(
         title=f"{label} Outfit" if label else "Today's Outfit",
         match_score=match_score,
         components=components,
         reasons=reasons,
-        color_harmony=(
-            f"{color_palette} palette across {len(member_ids)} "
-            f"{'piece' if len(member_ids) == 1 else 'pieces'}: "
-            + ", ".join(colors)
-            + "."
-            if color_palette
-            else f"Color harmony across {len(member_ids)} "
-            f"{'piece' if len(member_ids) == 1 else 'pieces'}: "
-            + ", ".join(colors)
-            + "."
-        ),
+        color_harmony=color_harmony,
         body_fit=(
             f"Assembled for a {fit} fit across {len(member_ids)} pieces."
             if fit
@@ -1301,14 +1307,28 @@ class ComposeOutfits:
                 calculation=f"Overall compatibility {int(round(candidate.score))}% based on occasion alignment ({int(occasion_pts*100)}%), palette harmony ({int(palette_pts*100)}%), silhouette fit ({int(fit_pts*100)}%), and preference weights.",
             )
 
-            # Grounded styling rationale & tips
+            # Grounded styling rationale & tips. Palette claims appear only
+            # when the palette score term actually contributed.
             color_names = list(dict.fromkeys(c.color for c in components if c.color))
-            color_harmony = f"{effective_palette.title()} harmony with {', '.join(color_names)} tones providing clean visual balance."
-            style_desc = f"Complete {effective_occasion} outfit tailored for a {effective_fit} silhouette in {effective_palette} tones."
+            palette_confirmed = palette_pts > 0
+            color_harmony = (
+                f"{effective_palette.title()} harmony with {', '.join(color_names)} tones providing clean visual balance."
+                if palette_confirmed
+                else f"Palette '{effective_palette}' not confirmed across {len(components)} items: {', '.join(color_names)}."
+            )
+            style_desc = (
+                f"Complete {effective_occasion} outfit tailored for a {effective_fit} silhouette in {effective_palette} tones."
+                if palette_confirmed
+                else f"Complete {effective_occasion} outfit tailored for a {effective_fit} silhouette."
+            )
 
             reasons = [
                 f"Curated for {effective_occasion.title()} settings",
-                f"Harmonious {effective_palette} color balance across {len(components)} items",
+                (
+                    f"Harmonious {effective_palette} color balance across {len(components)} items"
+                    if palette_confirmed
+                    else f"Palette '{effective_palette}' not confirmed across {len(components)} items"
+                ),
             ]
             if palette_pts > 0:
                 reasons.append("Matches your chosen palette")
@@ -1358,7 +1378,11 @@ class ComposeOutfits:
 
             styling_rationale = (
                 f"This {effective_occasion} ensemble brings together your {', '.join(c.name for c in components)}. "
-                f"The {effective_palette} tones complement each other without competing, while the {effective_fit} cut creates a deliberate, well-proportioned silhouette."
+                + (
+                    f"The {effective_palette} tones complement each other without competing, while the {effective_fit} cut creates a deliberate, well-proportioned silhouette."
+                    if palette_confirmed
+                    else f"The {effective_fit} cut creates a deliberate, well-proportioned silhouette."
+                )
             )
 
             # AI reasoning enrichment for top candidate if model available

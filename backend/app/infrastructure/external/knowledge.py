@@ -20,10 +20,11 @@ consumers can version-cite knowledge without touching user data (KN-7/KN-9).
 
 from __future__ import annotations
 
+from copy import deepcopy
 from typing import Optional
 
 from app.data import catalog
-from app.data.ffo import corpus
+from app.data.ffo import corpus, grooming_access
 from app.domain.ports.external import KnowledgeError
 from app.domain.value_objects import HairstyleRecommendation
 
@@ -164,6 +165,101 @@ def _is_deprecated(entry: dict) -> bool:
     return bool(entry.get("deprecated", False))
 
 
+def _load_corpus_index() -> dict:
+    try:
+        return corpus.build_index(corpus.load_documents())
+    except corpus.CorpusError as exc:
+        raise KnowledgeError(f"invalid knowledge corpus: {exc}") from exc
+
+
+def _project_hairstyle_profile(
+    index: dict,
+    canonical_id: str,
+    *,
+    eligibility_preview: bool = False,
+    qualitative_approvals: dict[str, corpus.QualitativeRuleApproval] | None = None,
+) -> dict | None:
+    """Inspect one exact profile or preview evidence eligibility in isolation.
+
+    The preview does not authorize term publication or serve any customer path.
+    The adapter normally supplies a fully validated index. Recheck pins so a
+    missing or stale dependency in an isolated snapshot cannot substitute a claim.
+    """
+    term = index["by_canonical"].get(("term", canonical_id))
+    if term is None or term.get("entity_kind") != "hair":
+        return None
+    profile = term["payload"].get("profile")
+    if profile is None or (eligibility_preview and not corpus.is_customer_evidence(term, index)):
+        return None
+
+    by_id = index["by_id"]
+    claims = []
+    for reference in profile["claim_references"]:
+        target = by_id.get(reference["doc_id"])
+        claim = None
+        if target is not None and target["version"] == reference["revision"]:
+            claim = next(
+                (item for item in target.get("claims", ()) if item["claim_id"] == reference["claim_id"]),
+                None,
+            )
+        if claim is not None and eligibility_preview:
+            if not corpus.is_customer_evidence(target, index) or not corpus.is_rankable(
+                target, by_id, qualitative_approvals,
+            ):
+                claim = None
+            elif any(
+                evidence["kind"] == "local"
+                and (evidence["doc_id"] not in by_id
+                     or not corpus.is_customer_evidence(by_id[evidence["doc_id"]], index))
+                for evidence in claim.get("evidence", ())
+            ):
+                claim = None
+        if claim is None:
+            if reference["essential"]:
+                return None
+            continue
+        claims.append({
+            **reference,
+            "document_status": target["status"],
+            "document_provenance": target["provenance"],
+            "claim": claim,
+        })
+
+    return deepcopy({
+        "canonical_id": canonical_id,
+        "doc_id": term["doc_id"],
+        "name": term["payload"].get("name", term["payload"]["style"]),
+        "revision": term["version"],
+        "status": term["status"],
+        "provenance": term["provenance"],
+        "family": profile["family"],
+        "construction_class": profile["construction_class"],
+        "construction": profile["construction"],
+        "variation_axes": profile["variation_axes"],
+        "claims": claims,
+        **{
+            field: term["payload"][field]
+            for field in ("catalog_batch", "catalog_classification", "variant_of", "construction_notes")
+            if field in term["payload"]
+        },
+    })
+
+
+# Internal comparison candidates. Catalog copy does not establish the full
+# regional construction of either canonical profile.
+_RELATED_HAIRSTYLE_PROFILES = {
+    "textured_quiff": "hair-textured-quiff",
+    "classic_pompadour": "hair-classic-pompadour",
+}
+
+_GROOMING_LOOK_ASSOCIATIONS = {
+    "structured_goatee": ("grooming-classic-goatee", "Chin framing is shared; upper-lip coverage and the exact perimeter are unresolved."),
+    "classic_stubble": ("grooming-stubble", "The 3 mm catalog target describes stubble; overlapping length ranges do not establish a named variant."),
+    "full_beard": ("grooming-full-beard", "Full-beard framing is shared; the catalog does not establish regional coverage or moustache connection."),
+    "goatee_with_mustache": ("grooming-goatee-with-moustache", "Both combine chin and upper-lip hair; the catalog does not specify mouth-corner connection."),
+}
+
+
 class CatalogKnowledgeSource:
     """`KnowledgeSource` backed by `catalog.HAIRSTYLE_LOOKS` and
     `catalog.GROOMING_LOOKS`.
@@ -190,6 +286,32 @@ class CatalogKnowledgeSource:
             if not _is_deprecated(_validate_entry(entry))
         ]
 
+    def lookup_internal_hairstyle_profile(self, canonical_id: str) -> dict | None:
+        """Inspect an exact canonical profile, including unpublished guidance."""
+        return _project_hairstyle_profile(_load_corpus_index(), canonical_id)
+
+    def retrieve_internal_hairstyle_profiles(self) -> list[dict]:
+        """Inspect typed profiles in canonical ID order using one corpus snapshot."""
+        index = _load_corpus_index()
+        return [
+            profile
+            for _, canonical_id in sorted(index["by_canonical"])
+            if (profile := _project_hairstyle_profile(index, canonical_id)) is not None
+        ]
+
+    def inspect_hairstyle_look_association(self, code: str) -> dict | None:
+        """Return the original look and any internal related comparison candidate."""
+        look = self.lookup_hairstyle_look(code)
+        if look is None:
+            return None
+        canonical_id = _RELATED_HAIRSTYLE_PROFILES.get(code)
+        association = None
+        if canonical_id is not None:
+            profile = self.lookup_internal_hairstyle_profile(canonical_id)
+            if profile is not None:
+                association = {"qualification": "related", "profile": profile}
+        return {"look": look, "association": association}
+
     def lookup_grooming_look(self, code: str) -> Optional["GroomingRecommendation"]:
         """Exact keyed read for a grooming look by its stable code."""
         for entry in catalog.GROOMING_LOOKS:
@@ -197,6 +319,47 @@ class CatalogKnowledgeSource:
             if entry["code"] == code:
                 return _to_grooming_recommendation(entry)
         return None
+
+    def lookup_internal_grooming_profile(self, canonical_id: str) -> dict | None:
+        """Inspect an exact canonical ID, including draft construction evidence."""
+        return grooming_access.grooming_profile(_load_corpus_index(), canonical_id)
+
+    def retrieve_internal_grooming_profiles(self) -> list[dict]:
+        """List grooming profiles in canonical ID order from a single snapshot."""
+        index = _load_corpus_index()
+        return [
+            profile
+            for (_, canonical_id), term in sorted(index["by_canonical"].items())
+            if term.get("entity_kind") == "grooming"
+            if (profile := grooming_access.grooming_profile(index, canonical_id)) is not None
+        ]
+
+    def lookup_internal_grooming_claim(self, doc_id: str, revision: int, claim_id: str) -> dict:
+        """Resolve only the supplied grooming evidence revision."""
+        return grooming_access.lookup_claim(_load_corpus_index(), doc_id, revision, claim_id)
+
+    def retrieve_internal_general_grooming(
+        self, *, objective: str | None = None, region: str | None = None,
+    ) -> dict:
+        return grooming_access.general_grooming(_load_corpus_index(), objective=objective, region=region)
+
+    def inspect_grooming_look_association(self, code: str) -> dict | None:
+        """Report the operational look and its internal comparison status."""
+        look = self.lookup_grooming_look(code)
+        if look is None:
+            return None
+        candidate = _GROOMING_LOOK_ASSOCIATIONS.get(code)
+        association = {"qualification": "unresolved", "reason": "No verified canonical comparison."}
+        if candidate:
+            canonical_id, reason = candidate
+            profile = self.lookup_internal_grooming_profile(canonical_id)
+            association = {
+                "canonical_id": canonical_id,
+                "revision": profile["revision"] if profile and profile["complete"] else None,
+                "qualification": "related" if profile and profile["complete"] else "unresolved",
+                "reason": reason if profile and profile["complete"] else "Canonical comparison unavailable.",
+            }
+        return {"look": look, "association": association}
 
     def retrieve_grooming_looks(self) -> list["GroomingRecommendation"]:
         """Filtered/derived reads for the Decision Engine's candidate generation.
@@ -236,10 +399,7 @@ class CatalogKnowledgeSource:
         """
         if doc_type is not None and doc_type not in corpus.DOC_TYPES:
             raise KnowledgeError(f"unknown corpus doc_type '{doc_type}'")
-        try:
-            index = corpus.build_index(corpus.load_documents())
-        except corpus.CorpusError as exc:
-            raise KnowledgeError(f"invalid knowledge corpus: {exc}") from exc
+        index = _load_corpus_index()
         docs = [index["by_id"][doc_id] for doc_id in sorted(index["by_id"])]
         if doc_type is not None:
             docs = [doc for doc in docs if doc["doc_type"] == doc_type]

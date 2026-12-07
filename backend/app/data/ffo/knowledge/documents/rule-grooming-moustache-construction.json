@@ -1,0 +1,113 @@
+{
+  "doc_id": "rule-grooming-moustache-construction",
+  "doc_type": "rule",
+  "entity_kind": "grooming",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K8A.1 industry moustache guide; see claim evidence",
+    "source_type": "INDUSTRY",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Moustache grooming",
+      "scope": "Lip coverage, length and end treatment"
+    },
+    "effect": "Record centre length, lip coverage and end treatment separately rather than relying on the style name."
+  },
+  "claims": [
+    {
+      "claim_id": "natural-moustache-family",
+      "claim_type": "construction",
+      "statement": "A natural moustache is worn without wax or other styling aids and follows the upper lip; reviewed natural examples include chevron, lampshade, walrus, painter's brush and toothbrush.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/mustache-styles",
+          "locator": "NATURAL MUSTACHE STYLES"
+        }
+      ],
+      "support": "limited"
+    },
+    {
+      "claim_id": "chevron-moustache-construction",
+      "claim_type": "construction",
+      "statement": "A chevron moustache follows the upper lip in a slight inverted V, partially covers the upper lip without entering the mouth, and ends around the mouth corners.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/mustache-styles",
+          "locator": "CHEVRON MUSTACHE"
+        }
+      ],
+      "support": "limited"
+    },
+    {
+      "claim_id": "pencil-moustache-construction",
+      "claim_type": "construction",
+      "statement": "A pencil moustache is a thin, short moustache kept off the upper lip and trimmed to follow the mouth curve; one reference suggests two to four weeks of growth.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/mustache-styles",
+          "locator": "THE PENCIL MUSTACHE"
+        }
+      ],
+      "support": "limited"
+    },
+    {
+      "claim_id": "handlebar-moustache-construction",
+      "claim_type": "construction",
+      "statement": "A handlebar moustache is thick with long ends waxed into points that curl out over the cheeks and back toward the face; it typically requires substantial length.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/mustache-styles",
+          "locator": "THE HANDLEBAR MUSTACHE"
+        }
+      ],
+      "support": "limited"
+    },
+    {
+      "claim_id": "english-moustache-construction",
+      "claim_type": "construction",
+      "statement": "An English moustache is a handlebar variant whose ends are waxed horizontally into points rather than curled, with the centre kept neat above the lip.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/mustache-styles",
+          "locator": "THE ENGLISH MUSTACHE"
+        }
+      ],
+      "support": "limited"
+    },
+    {
+      "claim_id": "horseshoe-moustache-construction",
+      "claim_type": "construction",
+      "statement": "A horseshoe moustache is a full moustache connected to two vertical strips of cheek hair extending toward the jawline, with the chin shaved.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/mustache-styles",
+          "locator": "THE HORSESHOE MUSTACHE"
+        }
+      ],
+      "support": "limited"
+    },
+    {
+      "claim_id": "walrus-moustache-construction",
+      "claim_type": "construction",
+      "statement": "A walrus moustache is a long, full moustache combed straight down that engulfs the upper lip and may cover the lower lip, without curled handlebars.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/mustache-styles",
+          "locator": "THE WALRUS MUSTACHE"
+        }
+      ],
+      "support": "limited"
+    }
+  ]
+}

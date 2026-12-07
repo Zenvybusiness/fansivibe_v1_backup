@@ -1,0 +1,85 @@
+{
+  "doc_id": "term-hair-edgar",
+  "doc_type": "term",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K7.V8.1 curated revision-pinned draft construction records",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "canonical_id": "hair-edgar",
+  "payload": {
+    "style": "Edgar",
+    "name": "Edgar",
+    "catalog_batch": "short-crops-v81",
+    "catalog_classification": "independent",
+    "construction_notes": "Provisional identity for the documented hard-edged, high-contrast example. Regional and texture variants need review.",
+    "profile": {
+      "family": "crop",
+      "construction_class": "cut",
+      "construction": {
+        "regions": {
+          "top": {
+            "length": "compact"
+          },
+          "fringe": {
+            "direction": "forward",
+            "arrangement": "defined_fringe"
+          },
+          "temples": {
+            "connection": "disconnected"
+          },
+          "sides": {
+            "transition": "faded"
+          }
+        }
+      },
+      "variation_axes": [
+        "regional_length",
+        "transition",
+        "perimeter",
+        "texture_arrangement"
+      ],
+      "claim_references": [
+        {
+          "doc_id": "rule-hairstyle-short-crop-batch-construction",
+          "revision": 1,
+          "claim_id": "edgar-high-contrast-fringe",
+          "role": "construction",
+          "essential": true
+        },
+        {
+          "doc_id": "rule-hairstyle-crop-fringe-length-edge-feasibility",
+          "revision": 1,
+          "claim_id": "crop-fringe-length-edge-feasibility",
+          "role": "feasibility",
+          "essential": false
+        },
+        {
+          "doc_id": "rule-hair-fringe-brow-coverage",
+          "revision": 1,
+          "claim_id": "hair-fringe-brow-coverage",
+          "role": "visual_effect",
+          "essential": false
+        },
+        {
+          "doc_id": "rule-hairstyle-transformation-crop-to-quiff-to-backward-lift",
+          "revision": 1,
+          "claim_id": "crop-to-quiff-to-backward-lift",
+          "role": "transformation",
+          "essential": false
+        },
+        {
+          "doc_id": "rule-hairstyle-feasibility-outline-transition-and-top-upkeep",
+          "revision": 1,
+          "claim_id": "outline-transition-and-top-upkeep",
+          "role": "maintenance",
+          "essential": false
+        }
+      ]
+    }
+  }
+}

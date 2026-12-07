@@ -1,0 +1,20 @@
+{
+  "doc_id": "term-structured-silhouette",
+  "doc_type": "term",
+  "entity_kind": "silhouette",
+  "canonical_id": "structured-silhouette",
+  "language": "en",
+  "payload": {
+    "name": "structured",
+    "volume": "defined",
+    "line": "held",
+    "note": "Depends on interlining, seams and fabric; not the same as tailored fit."
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

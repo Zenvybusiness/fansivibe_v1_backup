@@ -1,0 +1,56 @@
+{
+  "doc_id": "rule-hairstyle-transformation-partial-up-to-whole-anchor-or-bun",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Sam Villa, Braids and Upstyles; American Academy of Dermatology",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Tied and arranged styles",
+      "starting": "Loose hair, partial-up arrangement, or ponytail",
+      "goal": "Off-face coverage or a compact bun or updo",
+      "assessment": "Test the dry shortest front, sides and nape against both low and high anchors. After tying, check remaining usable tail for wrapping and pinning, movement, load and comfort."
+    },
+    "effect": "To clear the face now, use a reachable partial anchor while leaving shorter sections free. To gather more hair, compare a lower anchor or several local sections. Move from ponytail to bun only if the remaining tail can form the chosen wrap and be secured. A pinned section-based updo can preserve a compact shape if one anchor cannot gather everything."
+  },
+  "claims": [
+    {
+      "claim_id": "partial-up-to-whole-anchor-or-bun",
+      "claim_type": "practical_guidance",
+      "statement": "To clear the face now, use a reachable partial anchor while leaving shorter sections free. To gather more hair, compare a lower anchor or several local sections. Move from ponytail to bun only if the remaining tail can form the chosen wrap and be secured. A pinned section-based updo can preserve a compact shape if one anchor cannot gather everything.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/braids-upstyles-guide",
+          "locator": "Foundations for Upstyling and Twisted Bun Updo"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/diseases/hair-loss/causes/hairstyles",
+          "locator": "Tips on looser styling and shorter braids or locs"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Internal draft transformation comparison for Tied and arranged styles",
+        "conditions": {
+          "family": "Tied and arranged styles",
+          "starting": "Loose hair, partial-up arrangement, or ponytail",
+          "goal": "Off-face coverage or a compact bun or updo",
+          "assessment": "Test the dry shortest front, sides and nape against both low and high anchors. After tying, check remaining usable tail for wrapping and pinning, movement, load and comfort."
+        }
+      },
+      "limitations": [
+        "A lower or split anchor changes the height or silhouette. A high bun requires both comfortable reach and enough tail. Local pins and ties are removable, but pressure and repeated tight wear need separate checks.",
+        "Source usage assessment for release remains pending."
+      ],
+      "uncertainty": "This is a conditional pathway based on documented examples. Wearer preference, timing and individual results require separate assessment."
+    }
+  ]
+}

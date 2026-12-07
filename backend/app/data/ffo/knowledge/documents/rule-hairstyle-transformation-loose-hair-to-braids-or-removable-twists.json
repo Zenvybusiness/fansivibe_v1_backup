@@ -1,0 +1,61 @@
+{
+  "doc_id": "rule-hairstyle-transformation-loose-hair-to-braids-or-removable-twists",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Cosmetology Chapter 18 handout; Celegant, Single Braids; American Academy of Dermatology",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Braids and twists",
+      "starting": "Loose hair with or without a prior installed arrangement",
+      "goal": "Temporary sectioned definition or a scalp-following pattern with less added weight",
+      "assessment": "Check dry usable section reach, regional density, edges, comfort and prior processing. Confirm any existing attachment before removal or reinstallation."
+    },
+    "effect": "If compact definition matters more than added length, compare own-hair individual braids or two-strand twists where the sections can hold. If a visible row path is essential, trial a short attached row with a reachable endpoint rather than substituting hanging sections. If the length or thickness depends on extensions, ask a braider to assess anchor load and takedown before installing."
+  },
+  "claims": [
+    {
+      "claim_id": "loose-hair-to-braids-or-removable-twists",
+      "claim_type": "practical_guidance",
+      "statement": "If compact definition matters more than added length, compare own-hair individual braids or two-strand twists where the sections can hold. If a visible row path is essential, trial a short attached row with a reachable endpoint rather than substituting hanging sections. If the length or thickness depends on extensions, ask a braider to assess anchor load and takedown before installing.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://resources.finalsite.net/images/v1723244322/bcvttecpaus/uwaovlsxvsqguinjf5b9/Cos-Chapter18BraidingandBraidExtensions3_20_19.pdf",
+          "locator": "PDF p. 5, Single Braids and Twisting"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.celegantbraidingacademy.com/certifications/knotless-box-braids/",
+          "locator": "Knotless and Regular curricula and takedown"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/diseases/hair-loss/causes/hairstyles",
+          "locator": "Tips on looser styling and shorter braids or locs"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Internal draft transformation comparison for Braids and twists",
+        "conditions": {
+          "family": "Braids and twists",
+          "starting": "Loose hair with or without a prior installed arrangement",
+          "goal": "Temporary sectioned definition or a scalp-following pattern with less added weight",
+          "assessment": "Check dry usable section reach, regional density, edges, comfort and prior processing. Confirm any existing attachment before removal or reinstallation."
+        }
+      },
+      "limitations": [
+        "Own-hair alternatives change length, thickness or visible pattern. A temporary install still needs removal suited to the attachment. Comfort, tolerance and retained length are uncertain and cannot be established from photographs.",
+        "Source usage assessment for release remains pending."
+      ],
+      "uncertainty": "This is a conditional pathway based on documented examples. Wearer preference, timing and individual results require separate assessment."
+    }
+  ]
+}

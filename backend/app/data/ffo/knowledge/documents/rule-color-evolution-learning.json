@@ -1,0 +1,86 @@
+{
+  "doc_id": "rule-color-evolution-learning",
+  "doc_type": "rule",
+  "entity_kind": "color",
+  "payload": {
+    "when": {
+      "scope": "Stable color identity, changing preference and historical applicability",
+      "assessment": "Keep canonical color identity stable while treating preferences, contexts and corrections as time-scoped customer information."
+    },
+    "effect": "Prepare semantics for controlled learning later. Do not create a separate color learning system or write customer information during K9.1."
+  },
+  "claims": [
+    {
+      "claim_id": "stable-identity-changing-preference",
+      "claim_type": "definition",
+      "statement": "A canonical color identity can remain stable while a customer's preference, avoidance or context-specific use changes. Preference evolution must not rewrite the color identity or its evidence.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-color-preferences-style-identity"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-navy"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-beige"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Preference and identity separation",
+        "conditions": {
+          "identity": "Keep the canonical identity fixed for lookup and evidence.",
+          "preference": "Store preference as a separate, time-scoped signal."
+        }
+      },
+      "limitations": [
+        "The current User Model does not yet implement a complete color-preference history.",
+        "No customer data is written in K9.1."
+      ],
+      "uncertainty": "Preference can be temporary, contextual or inconsistent."
+    },
+    {
+      "claim_id": "correction-and-current-applicability",
+      "claim_type": "practical_guidance",
+      "statement": "An explicit correction can supersede an earlier color preference or context assumption while preserving the earlier record for history. Current applicability should be stated rather than inferred from stale information.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-color-preferences-style-identity"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-color-context-occasion-practicality"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-color-evidence-uncertainty"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Controlled color learning",
+        "conditions": {
+          "correction": "Record the correction and its scope.",
+          "history": "Do not delete prior decisions when current applicability changes."
+        }
+      },
+      "limitations": [
+        "A separate color learning system is out of scope.",
+        "Customer writes and persistence are deferred to a later approved package."
+      ],
+      "uncertainty": "A correction may apply only to one occasion or one garment."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K9.1 essential color knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

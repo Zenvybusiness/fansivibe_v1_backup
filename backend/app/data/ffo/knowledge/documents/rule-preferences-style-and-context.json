@@ -1,0 +1,114 @@
+{
+  "doc_id": "rule-preferences-style-and-context",
+  "doc_type": "rule",
+  "entity_kind": "user_style",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Personal preferences, style identity and temporary context",
+      "conditions": {
+        "evidence": "Use the scoped claims in this document."
+      }
+    },
+    "effect": "Keep customer preferences and style identity separate from garment facts and temporary requests."
+  },
+  "claims": [
+    {
+      "claim_id": "preferences-are-personal-and-contextual",
+      "claim_type": "practical_guidance",
+      "statement": "Fit, silhouette, material and style preferences are personal and may change by context. A garment observation does not establish a universal preference.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-tailored-fit"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-wide-silhouette"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-loose-fit"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Personal preference",
+        "conditions": {
+          "condition": "person and context"
+        }
+      },
+      "limitations": [
+        "A person can prefer different fits for different garments and occasions."
+      ],
+      "uncertainty": "Preference stability and intensity are unknown without explicit evidence."
+    },
+    {
+      "claim_id": "profile-preferences-are-signals",
+      "claim_type": "definition",
+      "statement": "Stored profile preferences are customer-owned signals. They remain distinct from garment facts and do not become hard constraints unless the customer explicitly sets an exclusion.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-regular-fit"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-relaxed-fit"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-fitted-top"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Preference ownership",
+        "conditions": {
+          "condition": "customer-owned profile data"
+        }
+      },
+      "limitations": [
+        "A stored value may be stale, incomplete or intended as a soft signal."
+      ],
+      "uncertainty": "Explicit intent is required before treating a preference as a constraint."
+    },
+    {
+      "claim_id": "style-identity-is-not-an-item-attribute",
+      "claim_type": "definition",
+      "statement": "A style identity or aesthetic is not a garment attribute and cannot be inferred from one item. A temporary request does not overwrite a permanent preference.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-minimalist"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-streetwear"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-tailored-fit"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Style identity",
+        "conditions": {
+          "condition": "personal identity, item attribute and temporary context are distinct"
+        }
+      },
+      "limitations": [
+        "Aesthetic labels can overlap and are not mutually exclusive."
+      ],
+      "uncertainty": "The customer's own identification remains authoritative."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

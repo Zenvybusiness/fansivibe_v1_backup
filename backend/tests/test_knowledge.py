@@ -109,6 +109,16 @@ def test_deprecated_look_filtered_from_retrieval_but_lookupable(monkeypatch):
 # --- invalid knowledge --------------------------------------------------------
 
 
+def test_deprecated_grooming_look_remains_available_by_exact_lookup(monkeypatch):
+    entries = [dict(entry) for entry in catalog.GROOMING_LOOKS]
+    entries[0]["deprecated"] = True
+    monkeypatch.setattr(catalog, "GROOMING_LOOKS", entries)
+    knowledge = CatalogKnowledgeSource()
+    code = entries[0]["code"]
+    assert knowledge.lookup_grooming_look(code).id == code
+    assert code not in {item.id for item in knowledge.retrieve_grooming_looks()}
+
+
 def test_malformed_entry_raises_on_retrieval(monkeypatch):
     entries = _all_entries()
     del entries[0]["title"]

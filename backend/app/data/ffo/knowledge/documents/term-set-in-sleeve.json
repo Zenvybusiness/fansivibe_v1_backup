@@ -1,0 +1,32 @@
+{
+  "doc_id": "term-set-in-sleeve",
+  "doc_type": "term",
+  "entity_kind": "garment_construction",
+  "canonical_id": "set-in-sleeve",
+  "language": "en",
+  "payload": {
+    "name": "set-in-sleeve",
+    "family": "sleeve",
+    "definition": "A sleeve joined to a garment at an armhole seam, usually with a defined shoulder point.",
+    "applies_to": [
+      "tops",
+      "outerwear"
+    ],
+    "visible_effects": [
+      "can create a defined shoulder line"
+    ],
+    "functional_effects": [
+      "arm movement depends on armhole shape, ease and fabric"
+    ],
+    "limitations": [
+      "A set-in sleeve is not identical across garments; armhole depth and sleeve head vary."
+    ]
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

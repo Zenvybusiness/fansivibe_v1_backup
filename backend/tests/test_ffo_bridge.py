@@ -19,6 +19,8 @@ from uuid import uuid4
 
 import pytest
 
+from app.domain.services import ffo_bridge
+
 from app.data.ffo.corpus import build_index, load_documents
 from app.domain.ports.repositories import CatalogProductRecord
 from app.domain.services.ffo_bridge import (
@@ -53,6 +55,80 @@ def test_corpus_verification_baseline() -> None:
     assert VERIFIED_FFO_TERMS["trench-coat"] == "garment"
     assert "chelsea-boots" in VERIFIED_FFO_TERMS
     assert VERIFIED_FFO_TERMS["chelsea-boots"] == "footwear"
+
+
+def test_customer_projection_preserves_shipped_product_mappings(monkeypatch) -> None:
+    internal = build_index(load_documents())
+    bridge = ffo_bridge
+    published_labels = bridge._CORPUS_INDEX["labels"]
+    cases = []
+    for field, labels in (
+        ("material", (*bridge._MATERIAL_EXACT, *bridge._MATERIAL_SUBSTRINGS)),
+        ("fit", bridge._FIT_MAP),
+        ("silhouette", bridge._SILHOUETTE_MAP),
+        ("color", bridge._COLOR_MAP),
+        ("style_tags", bridge._STYLE_TAG_MAP),
+        ("subcategory", bridge._GARMENT_SUBCATEGORY_MAP),
+        ("title", published_labels),
+    ):
+        for label in labels:
+            if field in ("subcategory", "title"):
+                cases.append({field: label})
+            else:
+                value = [label] if field == "style_tags" else label
+                cases.append({"attributes": {field: value}})
+    for field in bridge._ATTRIBUTE_KINDS.keys() - {"subcategory", "title"}:
+        for label in published_labels:
+            cases.append({"attributes": {field: [label] if field == "style_tags" else label}})
+    cases.extend({"attributes": {"material": value}} for value in (
+        "denim cotton", "cotton twill", "silk blend", "twill cotton",
+    ))
+    customer = [map_product_attributes_to_ffo(case) for case in cases]
+    monkeypatch.setattr(bridge, "_CORPUS_INDEX", internal)
+    legacy = [map_product_attributes_to_ffo(case) for case in cases]
+    assert len(cases) == 572
+    assert customer == legacy
+    assert [r.exact_canonical_ids for r in customer] == [r.exact_canonical_ids for r in legacy]
+
+
+def test_exact_projection_excludes_legacy_approximations() -> None:
+    result = map_product_attributes_to_ffo({
+        "title": "Oxford shirt",
+        "subcategory": "loose jeans",
+        "attributes": {
+            "color": "  WINE  ",
+            "material": "khadi_cotton",
+            "fit": "relaxed",
+            "silhouette": "relaxed",
+            "style_tags": ["old money", "grunge", "unknown-tag"],
+        },
+    })
+    assert result.exact_canonical_ids == {"burgundy", "relaxed-fit", "relaxed"}
+    assert result.canonical_ids == result.exact_canonical_ids | {
+        "oxford-shirt", "wide_leg_jeans", "cotton", "quiet-luxury", "punk",
+    }
+    by_id = {concept.canonical_id: concept for concept in result.concepts}
+    assert by_id["burgundy"].raw_value == "  WINE  "
+    assert by_id["wide_leg_jeans"].mapping_kind == "related"
+    assert by_id["oxford-shirt"].mapping_kind == "approximate"
+    assert by_id["quiet-luxury"].mapping_kind == "approximate"
+    assert by_id["punk"].mapping_kind == "approximate"
+    assert result.unmapped_attributes["style_tags"] == ["unknown-tag"]
+
+
+def test_generic_color_and_subcategory_do_not_create_exact_assertions() -> None:
+    result = map_product_attributes_to_ffo({
+        "subcategory": "belt", "attributes": {"color": "dark blue"},
+    })
+    assert result.canonical_ids == {"leather-belt", "navy"}
+    assert result.exact_canonical_ids == set()
+    tote = map_product_attributes_to_ffo({"subcategory": "tote bag"})
+    assert tote.concepts[0].canonical_id == "canvas-tote"
+    assert tote.concepts[0].mapping_kind == "narrower"
+    assert not tote.exact_canonical_ids
+    unknown = map_product_attributes_to_ffo({"attributes": {"color": "blue"}})
+    assert unknown.is_empty
+    assert unknown.unmapped_attributes == {"color": "blue"}
 
 
 def test_material_and_textile_mappings() -> None:
@@ -118,7 +194,6 @@ def test_fit_and_silhouette_mappings() -> None:
         ("relaxed", "relaxed-fit"),
         ("loose", "relaxed-fit"),
         ("slim", "slim-fit"),
-        ("tailored", "slim-fit"),
     ):
         res = map_product_attributes_to_ffo({"attributes": {"fit": raw}})
         assert expected in res.canonical_ids
@@ -126,6 +201,11 @@ def test_fit_and_silhouette_mappings() -> None:
         assert len(fit_concepts) == 1
         assert fit_concepts[0].canonical_id == expected
         assert fit_concepts[0].entity_kind == "fit"
+
+    # Tailored is a construction identity, not a slim-fit claim.
+    res = map_product_attributes_to_ffo({"attributes": {"fit": "tailored"}})
+    assert res.concepts_for_kind("fit") == ()
+    assert res.unmapped_attributes["fit"] == "tailored"
 
     # Silhouette: oversized, tapered, cropped, relaxed, a-line
     for raw, expected in (

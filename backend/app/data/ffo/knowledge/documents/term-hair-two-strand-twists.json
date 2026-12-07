@@ -1,0 +1,69 @@
+{
+  "doc_id": "term-hair-two-strand-twists",
+  "doc_type": "term",
+  "canonical_id": "hair-two-strand-twists",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Fansivibe K6/K7 referenced draft claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "payload": {
+    "style": "Two-strand twists",
+    "name": "Two-strand twists",
+    "profile": {
+      "family": "twists_and_locs",
+      "construction_class": "temporary_arrangement",
+      "construction": {
+        "section_geometry": "individual_sections",
+        "technique": "two_strand_twist",
+        "tail_arrangement": "free_hanging"
+      },
+      "variation_axes": [
+        "section_geometry",
+        "extension_use",
+        "finish"
+      ],
+      "claim_references": [
+        {
+          "doc_id": "rule-hairstyle-twist-row-versus-free-hanging",
+          "revision": 1,
+          "claim_id": "twist-row-versus-free-hanging",
+          "role": "construction",
+          "essential": true
+        },
+        {
+          "doc_id": "rule-hairstyle-twists-and-starter-loc-distinction",
+          "revision": 1,
+          "claim_id": "twists-and-starter-loc-distinction",
+          "role": "feasibility",
+          "essential": false
+        },
+        {
+          "doc_id": "rule-hairstyle-feasibility-installed-style-work-and-wear-cycle",
+          "revision": 1,
+          "claim_id": "installed-style-work-and-wear-cycle",
+          "role": "maintenance",
+          "essential": false
+        },
+        {
+          "doc_id": "rule-hairstyle-transformation-temporary-twist-or-loc-commitment",
+          "revision": 1,
+          "claim_id": "temporary-twist-or-loc-commitment",
+          "role": "transformation",
+          "essential": false
+        },
+        {
+          "doc_id": "rule-hairstyle-twist-passion-extension-base",
+          "revision": 1,
+          "claim_id": "twist-passion-extension-base",
+          "role": "alternative",
+          "essential": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "doc_id": "term-zip-front",
+  "doc_type": "term",
+  "entity_kind": "garment_construction",
+  "canonical_id": "zip-front",
+  "language": "en",
+  "payload": {
+    "name": "zip-front",
+    "family": "closure",
+    "definition": "A front opening closed by a zipper.",
+    "applies_to": [
+      "outerwear",
+      "tops",
+      "bottoms"
+    ],
+    "visible_effects": [
+      "can create a continuous center line"
+    ],
+    "functional_effects": [
+      "ease of use depends on zip type, length and placement"
+    ],
+    "limitations": [
+      "A zip does not establish the garment's fit, formality or weather protection."
+    ]
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

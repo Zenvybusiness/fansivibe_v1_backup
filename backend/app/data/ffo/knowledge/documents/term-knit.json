@@ -1,0 +1,22 @@
+{
+  "doc_id": "term-knit",
+  "doc_type": "term",
+  "entity_kind": "textile",
+  "canonical_id": "knit",
+  "language": "en",
+  "payload": {
+    "name": "knit",
+    "drape": "variable",
+    "stretch": "looped structure usually permits more stretch than a simple woven",
+    "texture": "variable",
+    "typical_use": "sweaters, jersey, ribbed trims",
+    "note": "A family of looped fabric constructions, not a fiber."
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

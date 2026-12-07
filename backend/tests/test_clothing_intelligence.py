@@ -419,9 +419,8 @@ def test_outfit_intelligence_full_office():
     assert result.item_color == "navy"
     assert result.item_is_favorite is False
     assert result.wardrobe_context.total_items == 30
-    # navy is NOT classified as neutral in the existing ClothingIntelligence code
-    # (only black/white/charcoal/grey are neutral)
-    assert result.clothing_intelligence.color_characteristics.is_neutral is False
+    # navy carries the published NEUTRAL term relationship
+    assert result.clothing_intelligence.color_characteristics.is_neutral is True
     assert result.clothing_intelligence.material_characteristics.is_natural is True  # cotton is natural
     assert result.formality_balance.is_balanced is True  # navy tops are casual, balanced
     assert len(result.conflicts) == 0

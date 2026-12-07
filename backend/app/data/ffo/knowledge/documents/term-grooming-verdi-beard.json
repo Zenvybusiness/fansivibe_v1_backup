@@ -1,0 +1,69 @@
+{
+  "doc_id": "term-grooming-verdi-beard",
+  "doc_type": "term",
+  "entity_kind": "grooming",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K8A.1 curated draft grooming construction records; see individual claim evidence",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "canonical_id": "grooming-verdi-beard",
+  "payload": {
+    "style": "Verdi beard",
+    "name": "Verdi beard",
+    "catalog_batch": "grooming-k8a1",
+    "catalog_classification": "named_variation",
+    "profile": {
+      "family": "full_beard",
+      "construction_class": "styled",
+      "construction": {
+        "regions": {
+          "overall": {
+            "coverage": "full",
+            "length": "medium"
+          },
+          "cheeks": {
+            "coverage": "full",
+            "length": "medium"
+          },
+          "jawline": {
+            "coverage": "full",
+            "length": "medium"
+          },
+          "chin": {
+            "coverage": "full",
+            "length": "medium"
+          },
+          "moustache": {
+            "coverage": "full",
+            "length": "long",
+            "connection": "connected"
+          }
+        },
+        "outline": "rounded",
+        "moustache_style": "handlebar"
+      },
+      "variation_axes": [
+        "length",
+        "outline",
+        "moustache_style"
+      ],
+      "claim_references": [
+        {
+          "doc_id": "rule-grooming-beard-construction",
+          "revision": 1,
+          "claim_id": "verdi-beard-construction",
+          "role": "construction",
+          "essential": true
+        }
+      ]
+    },
+    "variant_of": {
+      "canonical_id": "grooming-full-beard",
+      "revision": 1
+    }
+  }
+}

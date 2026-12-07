@@ -26,65 +26,72 @@ class GroomingOptionChip extends StatelessWidget {
     final theme = Theme.of(context);
     final selectedColor = FansivibeColors.accentGold;
 
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? selectedColor.withValues(alpha: 0.1)
-              : FansivibeColors.surface,
-          borderRadius: FansivibeRadius.smdBorder,
-          border: Border.all(
+    return Semantics(
+      selected: isSelected,
+      button: true,
+      child: InkWell(
+        borderRadius: FansivibeRadius.smdBorder,
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
             color: isSelected
-                ? selectedColor.withValues(alpha: 0.6)
-                : FansivibeColors.textSecondary.withValues(alpha: 0.15),
-            width: isSelected ? 1.5 : 1,
+                ? selectedColor.withValues(alpha: 0.1)
+                : FansivibeColors.surface,
+            borderRadius: FansivibeRadius.smdBorder,
+            border: Border.all(
+              color: isSelected
+                  ? selectedColor.withValues(alpha: 0.6)
+                  : FansivibeColors.textSecondary.withValues(alpha: 0.15),
+              width: isSelected ? 1.5 : 1,
+            ),
           ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(
-                  icon,
-                  size: 20,
-                  color: isSelected
-                      ? selectedColor
-                      : FansivibeColors.textSecondary,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    label,
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      fontWeight: isSelected
-                          ? FontWeight.w600
-                          : FontWeight.w500,
-                      color: isSelected
-                          ? FansivibeColors.textPrimary
-                          : FansivibeColors.textSecondary,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    icon,
+                    size: 20,
+                    color: isSelected
+                        ? selectedColor
+                        : FansivibeColors.textSecondary,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        fontWeight: isSelected
+                            ? FontWeight.w600
+                            : FontWeight.w500,
+                        color: isSelected
+                            ? FansivibeColors.textPrimary
+                            : FansivibeColors.textSecondary,
+                      ),
                     ),
                   ),
-                ),
-                if (isSelected)
-                  Icon(
-                    Icons.check_circle_rounded,
-                    size: 18,
-                    color: selectedColor,
-                  ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(
-              description,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: FansivibeColors.textSecondary.withValues(alpha: 0.7),
+                  if (isSelected)
+                    Icon(
+                      Icons.check_circle_rounded,
+                      size: 18,
+                      color: selectedColor,
+                    ),
+                ],
               ),
-            ),
-          ],
+              if (description.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(
+                  description,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: FansivibeColors.textSecondary.withValues(alpha: 0.7),
+                  ),
+                ),
+              ],
+            ],
+          ),
         ),
       ),
     );

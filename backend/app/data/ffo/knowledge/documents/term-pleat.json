@@ -1,0 +1,33 @@
+{
+  "doc_id": "term-pleat",
+  "doc_type": "term",
+  "entity_kind": "garment_construction",
+  "canonical_id": "pleat",
+  "language": "en",
+  "payload": {
+    "name": "pleat",
+    "family": "shaping",
+    "definition": "Fabric folded and secured so it falls in a controlled fold or series of folds.",
+    "applies_to": [
+      "bottoms",
+      "skirts",
+      "outerwear"
+    ],
+    "visible_effects": [
+      "can add volume or a linear repeat"
+    ],
+    "functional_effects": [
+      "movement and volume depend on fold depth, fabric and pressing"
+    ],
+    "limitations": [
+      "Pleats may be stitched, pressed or free; the label alone does not define behavior."
+    ]
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

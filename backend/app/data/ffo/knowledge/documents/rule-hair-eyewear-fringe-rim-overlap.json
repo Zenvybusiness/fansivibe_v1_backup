@@ -1,0 +1,56 @@
+{
+  "doc_id": "rule-hair-eyewear-fringe-rim-overlap",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "ZENOTTIC glasses and bangs guide (S18); HairSparks bangs and frames guide (S20)",
+    "source_type": "INDUSTRY",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "styling_variable": "Dry fringe position relative to the upper rim",
+      "visible_zone": "Gap or overlap between front hair and the upper lenses and rim",
+      "visual_goal": "Show more of the upper rim or retain a visible overlap",
+      "comparison": "Compare the same properly positioned frames on the wearer in front and slight oblique views while changing only dry front-hair position."
+    },
+    "effect": "A dry fringe that stops above the upper rim can leave a visible gap. If the hair falls across the rim or in front of a lens, some frame or lens outline can be obscured."
+  },
+  "claims": [
+    {
+      "claim_id": "hair-eyewear-fringe-rim-overlap",
+      "claim_type": "observable_characteristic",
+      "statement": "A dry fringe that stops above the upper rim can leave a visible gap. If the hair falls across the rim or in front of a lens, some frame or lens outline can be obscured.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.zenottic.com/blogs/news/glasses-with-bangs-styling-guide",
+          "locator": "Why Bangs Change the Way Eyeglass Frames Look on Your Face; FAQs on fringe relative to the top rim"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.hairsparks.com/blog/bangs-with-glasses-frame-clearance/",
+          "locator": "Bangs with glasses: map the contact points; Check the frames in motion, not only in a selfie"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Visible styling comparison for gap or overlap between front hair and the upper lenses and rim",
+        "conditions": {
+          "styling_variable": "Dry fringe position relative to the upper rim",
+          "visible_zone": "Gap or overlap between front hair and the upper lenses and rim",
+          "visual_goal": "Show more of the upper rim or retain a visible overlap",
+          "comparison": "Compare the same properly positioned frames on the wearer in front and slight oblique views while changing only dry front-hair position."
+        }
+      },
+      "limitations": [
+        "Frame height, natural fall and shrinkage affect the comparison. Head movement may change overlap after a static preview.",
+        "Keep normal frame position. Visual separation does not establish comfort, bridge pressure or prescription suitability."
+      ],
+      "uncertainty": "Glare and similar hair and frame colours can make the gap or overlap difficult to distinguish."
+    }
+  ]
+}

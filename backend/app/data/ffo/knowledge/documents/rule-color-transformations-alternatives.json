@@ -1,0 +1,129 @@
+{
+  "doc_id": "rule-color-transformations-alternatives",
+  "doc_type": "rule",
+  "entity_kind": "color",
+  "payload": {
+    "when": {
+      "scope": "Color alternatives, substitutions and preserving an existing garment",
+      "assessment": "Generate alternatives by changing one role at a time: family, neutral anchor, contrast or accent. Keep an alternative distinct from an exact alias."
+    },
+    "effect": "Offer alternatives only as candidates, with the changed role and tradeoff stated. Later selection must respect preferences, availability and constraints."
+  },
+  "claims": [
+    {
+      "claim_id": "alternatives-are-not-aliases",
+      "claim_type": "definition",
+      "statement": "An alternative is a different color choice that may preserve a styling role; an alias is another name for the same identity. Alternatives must not be presented as exact aliases or hidden operational conversions.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rel-color-navy-alternative-indigo"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rel-color-beige-alternative-cream"
+        },
+        {
+          "kind": "local",
+          "doc_id": "alias-wine"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-emerald"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-olive"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Alternative explanation",
+        "conditions": {
+          "label": "State whether the result is an exact alias, a related shade or a different alternative role."
+        }
+      },
+      "limitations": [
+        "Alternative relationships are candidate evidence, not universal substitutions.",
+        "The knowledge base does not establish every acceptable substitution."
+      ],
+      "uncertainty": "Two customers can regard the same change as equivalent or not equivalent."
+    },
+    {
+      "claim_id": "alternative-role-changes",
+      "claim_type": "conditional_compatibility",
+      "statement": "A useful alternative changes a defined role: a similar family shade, a different neutral anchor, lower or higher contrast, or a muted or more expressive accent. The tradeoff should be explicit.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rel-color-white-alternative-cream"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rel-color-black-alternative-charcoal"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rel-color-olive-alternative-khaki"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rel-color-beige-alternative-stone"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Constrained alternative generation",
+        "conditions": {
+          "change": "Name the role and the attribute being changed.",
+          "preserve": "Preserve the customer's stated goal, preferences and constraints."
+        }
+      },
+      "limitations": [
+        "No alternative is universally equivalent.",
+        "Availability and preference can eliminate a candidate."
+      ],
+      "uncertainty": "The same color name can represent different shades."
+    },
+    {
+      "claim_id": "preserve-existing-garment",
+      "claim_type": "practical_guidance",
+      "statement": "When a garment should be preserved, prefer changes to supporting or accent colors before replacing the base garment. Reuse available wardrobe colors where possible.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rel-color-navy-alternative-charcoal"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rel-color-beige-alternative-stone"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rel-color-navy-pairs-beige"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Wardrobe-preserving alternatives",
+        "conditions": {
+          "preserve": "Identify which garment or color must remain.",
+          "availability": "Prefer owned or available pieces."
+        }
+      },
+      "limitations": [
+        "A preserved garment may still not suit the context.",
+        "The knowledge base does not know what is in the customer's wardrobe."
+      ],
+      "uncertainty": "The customer may choose to replace the preserved item after seeing the tradeoff."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K9.1 essential color knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "doc_id": "rule-hairstyle-brush-cut-upright-top",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Wahl USA, Brush Cut guide",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Short cuts",
+      "hairstyle": "Brush cut with taper or fade",
+      "region": "Top, sides and back",
+      "assessment": "Check whether the released short top stands or brushes slightly forward. Observe growth direction at the front and crown."
+    },
+    "effect": "In Wahl's brush-cut examples, the top retains enough short length to stand or brush slightly forward over shorter sides and back. A classic taper retains a softer transition. A fade can shorten the lower sides further without changing the upright top."
+  },
+  "claims": [
+    {
+      "claim_id": "brush-cut-upright-top",
+      "claim_type": "construction",
+      "statement": "In Wahl's brush-cut examples, the top retains enough short length to stand or brush slightly forward over shorter sides and back. A classic taper retains a softer transition. A fade can shorten the lower sides further without changing the upright top.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://wahlusa.com/how-to/haircutting/mens-haircuts/brush-cut",
+          "locator": "Opening definition, What Is the Difference Between a Brush Cut, Buzz Cut and Crew Cut?, and What Types of Brush Cuts Are There?"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Brush cut with taper or fade construction and dry assessment",
+        "conditions": {
+          "family": "Short cuts",
+          "hairstyle": "Brush cut with taper or fade",
+          "region": "Top, sides and back",
+          "assessment": "Check whether the released short top stands or brushes slightly forward. Observe growth direction at the front and crown."
+        }
+      },
+      "limitations": [
+        "A uniform buzz uses a closer all-over length, while a graduated crew example preserves a front-to-crown length progression. These are construction descriptions and can overlap in shop usage.",
+        "A mostly untouched, lightly brushed finish is an option when the top already rests in the intended direction. Wahl also illustrates finger separation with pomade. Neither defines the cut."
+      ],
+      "uncertainty": "Dry top length, texture and density determine whether an upright finish is feasible."
+    }
+  ]
+}

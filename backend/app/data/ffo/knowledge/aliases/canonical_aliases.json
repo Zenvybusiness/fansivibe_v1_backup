@@ -1,1 +1,20 @@
-{"aliases": {}, "canonical_entities": [{"aliases": ["baggy jeans", "loose jeans", "wide baggy denim", "relaxed jeans"], "canonical": "wide_leg_jeans", "confidence": 0.8, "note": "Related but not identical; normalization decides specificity per FFO §35."}], "related_entities": {}, "x-ffo-version": "1.0"}
+{
+  "aliases": {},
+  "canonical_entities": [
+    {
+      "aliases": ["baggy jeans", "loose jeans", "wide baggy denim", "relaxed jeans"],
+      "canonical": "wide_leg_jeans",
+      "confidence": 0.8,
+      "mapping_kind": "related",
+      "note": "Related but not identical; normalization decides specificity per FFO §35."
+    },
+    {
+      "aliases": ["tote bag"],
+      "canonical": "canvas-tote",
+      "mapping_kind": "narrower",
+      "note": "The existing target adds a canvas material qualifier to a generic bag label."
+    }
+  ],
+  "related_entities": {},
+  "x-ffo-version": "1.0"
+}

@@ -1,0 +1,118 @@
+{
+  "doc_id": "rule-comfort-movement-and-practicality",
+  "doc_type": "rule",
+  "entity_kind": "textile",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Comfort, movement and practical requirements",
+      "conditions": {
+        "evidence": "Use the scoped claims in this document."
+      }
+    },
+    "effect": "Treat comfort and practicality as multifactorial and scoped to activity and environment."
+  },
+  "claims": [
+    {
+      "claim_id": "comfort-is-multifactorial",
+      "claim_type": "physical_requirement",
+      "statement": "Comfort and ease of movement depend on fit, fabric, construction, layers, activity, environment and personal sensitivity. Garment category alone is insufficient.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-elastane"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-jersey"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-drop-shoulder"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Comfort",
+        "conditions": {
+          "conditions": "fit, fabric, construction, layers, activity, environment and person"
+        }
+      },
+      "limitations": [
+        "Two people can experience the same garment differently."
+      ],
+      "uncertainty": "No universal comfort score is established."
+    },
+    {
+      "claim_id": "fabric-claims-need-evidence",
+      "claim_type": "physical_requirement",
+      "statement": "Breathability, warmth, stretch and care claims require material and construction evidence. A fiber name or marketing label does not establish them.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-cotton"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-polyester"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-knit"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-poplin"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Fabric performance",
+        "conditions": {
+          "condition": "material and construction evidence"
+        }
+      },
+      "limitations": [
+        "Fiber blends, finishes and fabric density can change performance."
+      ],
+      "uncertainty": "Performance remains unknown without the item's actual specification."
+    },
+    {
+      "claim_id": "practicality-is-contextual",
+      "claim_type": "practical_guidance",
+      "statement": "Practicality is relative to the activity and environment. A garment that is practical in one setting may be unsuitable in another.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-canvas"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-lace"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-corduroy"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Practicality",
+        "conditions": {
+          "conditions": "activity, environment, duration and personal needs"
+        }
+      },
+      "limitations": [
+        "Formality, weather, mobility and care requirements can conflict."
+      ],
+      "uncertainty": "Context can change after the garment is chosen."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "doc_id": "rule-hairstyle-layered-shag-and-long-perimeter",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Sam Villa, Hair Cutting Techniques; Sam Villa, Curly Hair Cutting",
+    "source_type": "INDUSTRY",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Medium and long layered styles",
+      "hairstyle": "Shag and long layered construction with perimeter retention",
+      "assessment": "Compare crown layering, released ends and outer length separately, with the same styling finish where possible."
+    },
+    "effect": "The shag examples use visible crown layers and textured ends. A long-layered construction can instead keep the outer length while changing the internal lengths. Layering and removal of the outer perimeter are separate choices."
+  },
+  "claims": [
+    {
+      "claim_id": "layered-shag-and-long-perimeter",
+      "claim_type": "construction",
+      "statement": "The shag examples use visible crown layers and textured ends. A long-layered construction can instead keep the outer length while changing the internal lengths. Layering and removal of the outer perimeter are separate choices.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/best-hair-cutting-techniques",
+          "locator": "Shags and How To Add Layers Without Compromising the Perimeter"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/how-to-cut-style-and-maintain-curly-hair",
+          "locator": "Cutting Techniques for Curly Hair and dry curl checks"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Shag and long layered construction with perimeter retention construction examples",
+        "conditions": {
+          "family": "Medium and long layered styles",
+          "hairstyle": "Shag and long layered construction with perimeter retention",
+          "assessment": "Compare crown layering, released ends and outer length separately, with the same styling finish where possible."
+        }
+      },
+      "limitations": [
+        "Disconnected short layers describe one shag example. Do not assume the same crown volume across densities or curl patterns.",
+        "Face-framing endpoints are a separate variable. Retained perimeter length does not ensure all front pieces can be tied back."
+      ],
+      "uncertainty": "Assess the shortest top layers, dry spring and gathering reach rather than relying on a silhouette label."
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "doc_id": "rule-evidence-confidence-and-limitations",
+  "doc_type": "rule",
+  "entity_kind": "garment",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Evidence, confidence, revision and limitations",
+      "conditions": {
+        "evidence": "Use the scoped claims in this document."
+      }
+    },
+    "effect": "Keep evidence class, scope, revision and lifecycle explicit; do not convert missing evidence into a positive claim."
+  },
+  "claims": [
+    {
+      "claim_id": "claims-are-bounded-by-evidence",
+      "claim_type": "practical_guidance",
+      "statement": "A claim is limited by its evidence, scope, conditions and revision. Missing, limited or stale evidence is not proof of the opposite.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-garment-identity-and-taxonomy"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-fit-taxonomy"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-slim-fit"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Evidence quality",
+        "conditions": {
+          "condition": "evidence, scope, conditions and revision"
+        }
+      },
+      "limitations": [
+        "Local references may support context without proving a universal fact."
+      ],
+      "uncertainty": "Professional review and external corroboration remain separate requirements."
+    },
+    {
+      "claim_id": "evidence-classes-are-distinct",
+      "claim_type": "definition",
+      "statement": "Observed garment attributes, curated general knowledge and inferred customer preferences are different evidence classes and must not be presented as interchangeable.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-fitted-top"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-tailored-fit"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-preferences-style-and-context"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Evidence class",
+        "conditions": {
+          "distinction": "observation, curated knowledge and inference"
+        }
+      },
+      "limitations": [
+        "A record can contain more than one evidence class in different fields."
+      ],
+      "uncertainty": "The source of a particular value may be unavailable at decision time."
+    },
+    {
+      "claim_id": "draft-knowledge-is-not-customer-eligible",
+      "claim_type": "practical_guidance",
+      "statement": "Draft knowledge is inspectable internally but not customer-eligible. Publication and professional review are separate decisions.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-garment-identity-and-taxonomy"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-slim-fit"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Lifecycle",
+        "conditions": {
+          "condition": "draft status"
+        }
+      },
+      "limitations": [
+        "Publication changes eligibility only through the existing lifecycle process."
+      ],
+      "uncertainty": "This claim does not authorize publication."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

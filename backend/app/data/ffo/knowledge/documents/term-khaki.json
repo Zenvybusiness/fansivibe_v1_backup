@@ -1,0 +1,22 @@
+{
+  "doc_id": "term-khaki",
+  "doc_type": "term",
+  "entity_kind": "color",
+  "canonical_id": "khaki",
+  "payload": {
+    "name": "khaki",
+    "semantic_family": "yellow",
+    "temperature": "warm",
+    "relationships": [
+      "EARTH_TONE"
+    ]
+  },
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K9.1 essential color knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

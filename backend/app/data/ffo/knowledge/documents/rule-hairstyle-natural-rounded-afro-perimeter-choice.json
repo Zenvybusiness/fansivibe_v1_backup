@@ -1,0 +1,56 @@
+{
+  "doc_id": "rule-hairstyle-natural-rounded-afro-perimeter-choice",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Marie Claire UK, Rounded Afros, Cox's practitioner guidance; Kevin Luchmun, Andis Sculpted Tapered Afro",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Natural texture styles",
+      "hairstyle": "Rounded Afro with fuller lower perimeter or local taper",
+      "region": "Outer coily outline, temples, sides and nape",
+      "assessment": "Compare front, side and back with comparable dry preparation, root lifting and lighting."
+    },
+    "effect": "A rounded Afro can retain side fullness through its outer curve. The tapered Andis variation keeps a rounded body while reducing the length at the lower sides and back. Choose the overall shape and edge treatment separately."
+  },
+  "claims": [
+    {
+      "claim_id": "natural-rounded-afro-perimeter-choice",
+      "claim_type": "construction",
+      "statement": "A rounded Afro can retain side fullness through its outer curve. The tapered Andis variation keeps a rounded body while reducing the length at the lower sides and back. Choose the overall shape and edge treatment separately.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.marieclaire.co.uk/beauty/hair/these-runway-approved-haircuts-are-perfect-for-curly-and-afro-textured-hair",
+          "locator": "Rounded Afros, Cox's quoted guidance on middle fullness and perimeter refinement"
+        },
+        {
+          "kind": "external",
+          "reference": "https://andis.com/BarberStylistEducation/VideoDetail?EduItemID=1468",
+          "locator": "Sculpted Tapered Afro, written construction description"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Rounded Afro with fuller lower perimeter or local taper, regional construction and dry assessment",
+        "conditions": {
+          "family": "Natural texture styles",
+          "hairstyle": "Rounded Afro with fuller lower perimeter or local taper",
+          "region": "Outer coily outline, temples, sides and nape",
+          "assessment": "Compare front, side and back with comparable dry preparation, root lifting and lighting."
+        }
+      },
+      "limitations": [
+        "Compare the settled outline after gentle root lifting before changing the edge. Local coverage, growth direction and compression affect the dry profile.",
+        "An Afro is a hairstyle with cultural meaning. Coily texture alone does not imply the cut, and a round outline does not require equal hair length in every region."
+      ],
+      "uncertainty": "Leave the nape and taper unassessed when the view does not show them."
+    }
+  ]
+}

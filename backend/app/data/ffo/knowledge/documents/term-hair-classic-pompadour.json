@@ -1,0 +1,92 @@
+{
+  "doc_id": "term-hair-classic-pompadour",
+  "doc_type": "term",
+  "canonical_id": "hair-classic-pompadour",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Fansivibe K6/K7 referenced draft claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "payload": {
+    "style": "Classic pompadour",
+    "name": "Classic pompadour",
+    "profile": {
+      "family": "lifted",
+      "construction_class": "cut_and_finish",
+      "construction": {
+        "regions": {
+          "front": {
+            "direction": "upward",
+            "volume": "lifted"
+          },
+          "top": {
+            "direction": "backward"
+          },
+          "crown": {
+            "direction": "backward"
+          },
+          "sides": {
+            "connection": "blended"
+          },
+          "nape": {
+            "transition": "tapered"
+          }
+        },
+        "volume_placement": "front"
+      },
+      "variation_axes": [
+        "regional_length",
+        "transition",
+        "finish"
+      ],
+      "claim_references": [
+        {
+          "doc_id": "rule-hairstyle-lifted-pompadour-construction",
+          "revision": 1,
+          "claim_id": "lifted-pompadour-construction",
+          "role": "construction",
+          "essential": true
+        },
+        {
+          "doc_id": "rule-hairstyle-lifted-style-dry-hold-check",
+          "revision": 1,
+          "claim_id": "lifted-style-dry-hold-check",
+          "role": "feasibility",
+          "essential": false
+        },
+        {
+          "doc_id": "rule-hair-crown-side-volume",
+          "revision": 1,
+          "claim_id": "hair-crown-side-volume",
+          "role": "visual_effect",
+          "essential": false
+        },
+        {
+          "doc_id": "rule-hairstyle-feasibility-daily-direction-reset-and-lift",
+          "revision": 1,
+          "claim_id": "daily-direction-reset-and-lift",
+          "role": "styling",
+          "essential": false
+        },
+        {
+          "doc_id": "rule-hairstyle-transformation-crop-to-quiff-to-backward-lift",
+          "revision": 1,
+          "claim_id": "crop-to-quiff-to-backward-lift",
+          "role": "transformation",
+          "essential": false
+        },
+        {
+          "doc_id": "rule-hairstyle-feasibility-outline-transition-and-top-upkeep",
+          "revision": 1,
+          "claim_id": "outline-transition-and-top-upkeep",
+          "role": "maintenance",
+          "essential": false
+        }
+      ]
+    }
+  }
+}

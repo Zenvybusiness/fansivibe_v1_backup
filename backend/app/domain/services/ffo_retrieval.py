@@ -192,7 +192,7 @@ class RetrievalResult:
     domain: str
     ffo_references: tuple
     provenance: dict
-    confidence: float
+    confidence: float | None
     status: str
 
     def to_dict(self) -> dict:
@@ -299,11 +299,15 @@ def retrieve(
     region: str | None = None,
     limit: int | None = None,
     documents: list | None = None,
+    published_only: bool = False,
+    qualitative_approvals: dict[str, corpus.QualitativeRuleApproval] | None = None,
 ) -> EvidencePack:
     """Deterministic V0 retrieval over validated corpus documents.
 
     `documents` injects a set for tests; default is the shipped seed via
     the existing corpus loader (validated — invalid seed raises).
+    Customer-facing callers must opt into published-only evidence.
+    Drafts with unassessed provenance remain available through corpus inspection.
     """
     if doc_type is not None and doc_type not in corpus.DOC_TYPES:
         raise ValueError(f"unknown doc_type '{doc_type}'")
@@ -320,6 +324,10 @@ def retrieve(
     }
     ranked: list[tuple] = []
     for doc in docs:
+        if not corpus.is_rankable(doc, index["by_id"], qualitative_approvals):
+            continue
+        if published_only and not corpus.is_customer_evidence(doc, index):
+            continue
         if not _passes_filters(
             doc, doc_type=doc_type, domain=domain, entity=entity,
             language=language, region=region,
@@ -343,7 +351,9 @@ def retrieve(
             domain=doc_domain(doc),
             ffo_references=tuple(ffo_references(doc)),
             provenance=dict(doc["provenance"]),
-            confidence=float(doc["provenance"]["confidence"]),
+            confidence=(
+                float(doc["provenance"]["confidence"]) if corpus.has_numeric_confidence(doc) else None
+            ),
             status=doc["status"],
         )
         for doc, score, reason, matched in ranked

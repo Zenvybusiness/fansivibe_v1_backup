@@ -1,0 +1,114 @@
+{
+  "doc_id": "rule-construction-and-anatomy",
+  "doc_type": "rule",
+  "entity_kind": "garment_construction",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Garment construction, cut, closures and finishing",
+      "conditions": {
+        "evidence": "Use the scoped claims in this document."
+      }
+    },
+    "effect": "Describe how a garment is made without turning a construction feature into a garment type, fit or silhouette."
+  },
+  "claims": [
+    {
+      "claim_id": "construction-describes-making",
+      "claim_type": "construction",
+      "statement": "Construction terms describe how a garment is cut, joined, shaped, closed and finished. They do not by themselves establish garment type, fit or silhouette.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-set-in-sleeve"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-yoke"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-single-breasted"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Garment construction",
+        "conditions": {
+          "distinction": "construction versus identity and fit"
+        }
+      },
+      "limitations": [
+        "A construction feature may be hidden, partially visible or altered after purchase."
+      ],
+      "uncertainty": "Construction terminology is not standardized across all garment systems."
+    },
+    {
+      "claim_id": "construction-effects-are-conditional",
+      "claim_type": "construction",
+      "statement": "A construction feature can change mobility, structure and visible line, but the effect depends on fabric, ease, body and styling and is not universal.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-drop-shoulder"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-dart"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-bias-cut"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Garment construction",
+        "conditions": {
+          "conditions": "feature, fabric, ease, body and styling"
+        }
+      },
+      "limitations": [
+        "The same feature can produce different effects in different fabrics and proportions."
+      ],
+      "uncertainty": "The size and direction of these effects are not measured here."
+    },
+    {
+      "claim_id": "same-feature-is-not-equivalence",
+      "claim_type": "construction",
+      "statement": "A shared construction label does not make two garments equivalent. Armhole depth, seam placement, fabric and finishing can differ.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-set-in-sleeve"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-raglan-sleeve"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-high-rise"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Garment construction",
+        "conditions": {
+          "condition": "shared construction label"
+        }
+      },
+      "limitations": [
+        "Labels often describe a family of constructions rather than one exact process."
+      ],
+      "uncertainty": "Brand-specific construction details are usually unavailable in item records."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

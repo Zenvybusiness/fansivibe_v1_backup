@@ -1,0 +1,52 @@
+{
+  "doc_id": "rule-k11-wardrobe-based-creation",
+  "doc_type": "rule",
+  "entity_kind": "outfit",
+  "language": "en",
+  "payload": {"when": {"scope": "Wardrobe-based outfit creation"}, "effect": "Guide anchored composition, role completion, reuse, alternatives, no-purchase direction, required versus optional gaps, targeted upgrades, and rotation from actual verified wardrobe candidates while keeping knowledge separate from ownership."},
+  "claims": [
+    {
+      "claim_id": "anchor-preserve-selected",
+      "claim_type": "conditional_compatibility",
+      "statement": "An anchor garment can be preserved while other verified candidates complete required roles, add optional roles, or form alternative combinations; preserving an anchor does not prove full outfit compatibility.",
+      "evidence": [{"kind": "local", "doc_id": "rule-k11-garment-combination"}],
+      "support": "limited",
+      "applicability": {"scope": "Anchored composition", "conditions": {"preserve": "selected garment and stated requirements"}},
+      "limitations": ["No candidate retrieval or ranking is implemented here."],
+      "uncertainty": "Available wardrobe and construction evidence can be incomplete."
+    },
+    {
+      "claim_id": "required-optional-missing",
+      "claim_type": "definition",
+      "statement": "Missing required versus optional components must be distinguished; missing optional accents do not make an outfit incomplete, while verified required roles or functions can.",
+      "evidence": [{"kind": "local", "doc_id": "rule-k11-outfit-fundamentals"}],
+      "support": "limited",
+      "applicability": {"scope": "Completeness checks", "conditions": {"formula": "selected reusable formula or occasion requirement"}},
+      "limitations": ["Requiredness is contextual, not a universal slot list."],
+      "uncertainty": "Customer requirements can change."
+    },
+    {
+      "claim_id": "reuse-rotation-gaps-upgrades",
+      "claim_type": "practical_guidance",
+      "statement": "Existing verified items can be reused across compatible outfits, rotated, recombined, or evaluated for wardrobe gaps; targeted upgrades can address verified missing roles, conditional weaknesses, or repeated practical needs without claiming purchase necessity.",
+      "evidence": [{"kind": "local", "doc_id": "rule-preferences-style-and-context"}, {"kind": "local", "doc_id": "rule-history-feedback-and-learning"}],
+      "support": "limited",
+      "applicability": {"scope": "Wardrobe gap and rotation", "conditions": {"evidence": "actual wardrobe, history, requirements"}},
+      "limitations": ["No ownership inference from knowledge concept; no price or availability invention.", "Ownership is not preference."],
+      "uncertainty": "Market or purchase choices require separate verified information."
+    },
+    {
+      "claim_id": "no-purchase-and-alternatives",
+      "claim_type": "conditional_compatibility",
+      "statement": "No-purchase outfit direction can use verified owned items, temporary borrowed or provided items only if allowed, removals, transformations, or conditional substitutions within owned candidates; otherwise report limitations.",
+      "evidence": [{"kind": "local", "doc_id": "rule-selection-transformation-alternatives"}],
+      "support": "limited",
+      "applicability": {"scope": "No-purchase creation", "conditions": {"ownership": "verified", "no_purchase": true}},
+      "limitations": ["No invented owned item or verified replacement."],
+      "uncertainty": "Candidate coverage can limit options."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {"source": "K11.1 essential outfit knowledge synthesis; see claims", "source_type": "INFERRED", "confidence": null}
+}

@@ -1,0 +1,52 @@
+{
+  "doc_id": "rule-k11-style-identity-aesthetic",
+  "doc_type": "rule",
+  "entity_kind": "outfit",
+  "language": "en",
+  "payload": {"when": {"scope": "Style identity and aesthetic consistency"}, "effect": "Evaluate conditional aesthetic direction, contrast, accent/support roles, formality, substitution, and transformation while reusing FFO aesthetics without creating K12 or inferring personal identity."},
+  "claims": [
+    {
+      "claim_id": "aesthetic-direction-conditional",
+      "claim_type": "aesthetic_interpretation",
+      "statement": "An outfit can pursue consistent aesthetic direction, intentional mixed direction, or controlled contrast; contrast and mixing are not errors when purpose, proportion, occasion, and other outfit details support them.",
+      "evidence": [{"kind": "local", "doc_id": "term-classic"}, {"kind": "local", "doc_id": "term-minimalist"}],
+      "support": "limited",
+      "applicability": {"scope": "Aesthetic direction", "conditions": {"evidence": "explicit or inferred direction marked appropriately"}},
+      "limitations": ["No universal style classification or identity inference."],
+      "uncertainty": "Subjective interpretation can vary."
+    },
+    {
+      "claim_id": "garment-roles-formality",
+      "claim_type": "conditional_compatibility",
+      "statement": "Signature, supporting, accent, base, main, outer, footwear, and accessory roles can shape emphasis; visual formality and occasion requirements can constrain or clarify direction when evidence exists.",
+      "evidence": [{"kind": "local", "doc_id": "rule-visual-effects-and-appearance"}, {"kind": "local", "doc_id": "rule-preferences-style-and-context"}],
+      "support": "limited",
+      "applicability": {"scope": "Role and formality", "conditions": {"evidence": "construction, occasion, aesthetic"}},
+      "limitations": ["Role does not prove formality, quality, price, ownership, or suitability."],
+      "uncertainty": "Role perception depends on complete outfit."
+    },
+    {
+      "claim_id": "style-preserving-substitution",
+      "claim_type": "conditional_compatibility",
+      "statement": "A style-preserving substitution can retain aesthetic, formality, proportion, construction, color, material, occasion, selected-garment, and practical direction only when replacement evidence supports those checks.",
+      "evidence": [{"kind": "local", "doc_id": "rule-selection-transformation-alternatives"}],
+      "support": "limited",
+      "applicability": {"scope": "Style-preserving substitution", "conditions": {"preserve": "aesthetic direction and verified constraints"}},
+      "limitations": ["Style similarity alone does not prove equivalence."],
+      "uncertainty": "Trade-offs can emerge."
+    },
+    {
+      "claim_id": "aesthetic-transformation-conditional",
+      "claim_type": "conditional_compatibility",
+      "statement": "Aesthetic transformation can shift direction while preserving stated requirements when changes are re-evaluated across the complete outfit and trade-offs are disclosed.",
+      "evidence": [{"kind": "local", "doc_id": "rule-selection-transformation-alternatives"}, {"kind": "local", "doc_id": "rule-color-transformations-alternatives"}],
+      "support": "limited",
+      "applicability": {"scope": "Aesthetic transformation", "conditions": {"preserve": "explicit requirements", "change": "desired direction"}},
+      "limitations": ["A label such as minimal, bold, classic, or streetwear does not prove full outfit consistency."],
+      "uncertainty": "Required evidence can be incomplete."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {"source": "K11.1 essential outfit knowledge synthesis; reuse FFO aesthetics; no K12 taxonomy; see claims", "source_type": "INFERRED", "confidence": null}
+}

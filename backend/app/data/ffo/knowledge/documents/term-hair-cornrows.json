@@ -1,0 +1,70 @@
+{
+  "doc_id": "term-hair-cornrows",
+  "doc_type": "term",
+  "canonical_id": "hair-cornrows",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Fansivibe K6/K7 referenced draft claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "payload": {
+    "style": "Cornrows",
+    "name": "Cornrows",
+    "profile": {
+      "family": "braids",
+      "construction_class": "temporary_installation",
+      "construction": {
+        "section_geometry": "scalp_following_rows",
+        "technique": "scalp_attached_braid",
+        "direction": "along_row",
+        "anchor_placement": "along_row"
+      },
+      "variation_axes": [
+        "section_geometry",
+        "extension_use",
+        "tail_arrangement"
+      ],
+      "claim_references": [
+        {
+          "doc_id": "rule-hairstyle-braided-cornrow-feed-in",
+          "revision": 1,
+          "claim_id": "braided-cornrow-feed-in",
+          "role": "construction",
+          "essential": true
+        },
+        {
+          "doc_id": "rule-hairstyle-braid-cornrow-path-and-tail",
+          "revision": 1,
+          "claim_id": "braid-cornrow-path-and-tail",
+          "role": "feasibility",
+          "essential": false
+        },
+        {
+          "doc_id": "rule-hairstyle-feasibility-installed-style-work-and-wear-cycle",
+          "revision": 1,
+          "claim_id": "installed-style-work-and-wear-cycle",
+          "role": "maintenance",
+          "essential": false
+        },
+        {
+          "doc_id": "rule-hairstyle-transformation-loose-hair-to-braids-or-removable-twists",
+          "revision": 1,
+          "claim_id": "loose-hair-to-braids-or-removable-twists",
+          "role": "transformation",
+          "essential": false
+        },
+        {
+          "doc_id": "rule-hairstyle-braid-extension-care-and-takedown",
+          "revision": 1,
+          "claim_id": "braid-extension-care-and-takedown",
+          "role": "practicality",
+          "essential": false
+        }
+      ]
+    }
+  }
+}

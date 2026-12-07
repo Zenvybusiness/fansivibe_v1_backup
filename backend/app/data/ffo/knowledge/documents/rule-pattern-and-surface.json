@@ -1,0 +1,114 @@
+{
+  "doc_id": "rule-pattern-and-surface",
+  "doc_type": "rule",
+  "entity_kind": "pattern",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Pattern, surface and visual repeat",
+      "conditions": {
+        "evidence": "Use the scoped claims in this document."
+      }
+    },
+    "effect": "Treat pattern as surface information that is separate from material, fit and garment type."
+  },
+  "claims": [
+    {
+      "claim_id": "pattern-is-surface",
+      "claim_type": "observable_characteristic",
+      "statement": "Pattern and surface treatment are separate from material and garment type. The same garment can appear in different patterns.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-stripe"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-check"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-solid"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Pattern identity",
+        "conditions": {
+          "distinction": "pattern versus material and identity"
+        }
+      },
+      "limitations": [
+        "Pattern can be printed, woven or created by material placement."
+      ],
+      "uncertainty": "The construction method may be unknown from an image."
+    },
+    {
+      "claim_id": "pattern-effects-are-conditional",
+      "claim_type": "styling_tendency",
+      "statement": "Pattern scale, direction, contrast and repeat can change visual weight and continuity, but the effect depends on viewing distance, lighting and the surrounding outfit.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-houndstooth"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-geometric"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-animal-print"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Pattern effect",
+        "conditions": {
+          "conditions": "scale, contrast, repeat, distance, lighting and surrounding pieces"
+        }
+      },
+      "limitations": [
+        "A small image can make pattern scale and alignment unreliable."
+      ],
+      "uncertainty": "No universal visual-weight ranking is established here."
+    },
+    {
+      "claim_id": "solid-is-not-textureless",
+      "claim_type": "definition",
+      "statement": "Solid describes the absence of an applied pattern, not the absence of texture, sheen or surface variation.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-solid"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-satin"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-canvas"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Pattern and surface",
+        "conditions": {
+          "distinction": "solid pattern versus surface texture"
+        }
+      },
+      "limitations": [
+        "Texture and sheen can create visual variation without a printed or woven motif."
+      ],
+      "uncertainty": "Surface appearance can change with lighting and view."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

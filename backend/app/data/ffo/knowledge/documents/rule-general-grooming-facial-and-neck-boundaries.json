@@ -1,0 +1,80 @@
+{
+  "doc_id": "rule-general-grooming-facial-and-neck-boundaries",
+  "doc_type": "rule",
+  "entity_kind": "grooming",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K8B.1 synthesis of professional training standards, dermatology guidance and existing FFO evidence; see individual claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "scope": "Natural or deliberately refined facial and neck edges"
+    },
+    "effect": "Work from visible growth and an agreed edge across adjacent retained and cleared regions."
+  },
+  "claims": [
+    {
+      "claim_id": "neckline-placement-is-individual",
+      "claim_type": "practical_guidance",
+      "statement": "A grooming neckline is the visible lower hair boundary at the neck. It can follow natural growth or be deliberately refined. Confirm stray neck hairs and the intended edge before deciding whether to make a local refinement or clear a larger area.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://training.gov.au/TrainingComponentFiles/SHB/SHB_R4.1.pdf#page=1068",
+          "locator": "Application; Elements and Performance Criteria: consult and perform general grooming services"
+        },
+        {
+          "kind": "external",
+          "reference": "https://training.gov.au/Training/Details/SHBHCUT011",
+          "locator": "Knowledge Evidence: natural distribution and growth patterns of facial and neck hair"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-beard-edge-boundaries"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Neck hair with or without a retained beard",
+        "conditions": {
+          "observation": "Confirm the visible neck edge with the neck and jaw unobstructed.",
+          "intent": "Agree which neck hair or boundary to retain and how defined it should appear."
+        }
+      },
+      "limitations": [
+        "There is no supported universal neckline position. Shadows, head position and variable landmarks prevent precise photo-based placement."
+      ]
+    },
+    {
+      "claim_id": "boundary-continuity-and-minimal-change",
+      "claim_type": "conditional_compatibility",
+      "statement": "Compare cheek, jaw and neck boundaries at the points where retained and cleared areas meet. A deliberately defined edge can make an outline easier to see, while retaining a softer natural edge can preserve the existing appearance.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://skillsengland.education.gov.uk/apprenticeship-standards/st0213-v1-1?view=standard",
+          "locator": "Barbering: Consultation; Cut facial hair into shape; Shaving services"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-beard-edge-boundaries"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Visible junctions between retained and cleared facial or neck hair",
+        "conditions": {
+          "intent": "For minimal change, identify a single confirmed edge or stray area and leave the remaining boundaries in place.",
+          "observation": "Confirm growth gaps and existing transitions before proposing continuity."
+        }
+      },
+      "limitations": [
+        "Continuity depends on local growth and visibility. A softer or stronger boundary does not establish a preferable appearance."
+      ]
+    }
+  ]
+}

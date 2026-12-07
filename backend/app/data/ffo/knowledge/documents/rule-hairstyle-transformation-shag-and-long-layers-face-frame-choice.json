@@ -1,0 +1,61 @@
+{
+  "doc_id": "rule-hairstyle-transformation-shag-and-long-layers-face-frame-choice",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Sam Villa, Long Layers Through the Back; Sam Villa, Double Identity Fringe; Sam Villa, Curly Hair Cutting",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Medium and long layered styles",
+      "starting": "Shag or long layered shape with an existing face frame",
+      "goal": "A retained-perimeter layered silhouette or a shorter face-frame endpoint",
+      "assessment": "Compare dry shortest fringe, crown and face-frame lengths with the front target and the longest back perimeter. Identify disconnected or shorter internal sections."
+    },
+    "effect": "To move a shag toward a retained-perimeter shape, let the short crown or face-frame sections gain reach while preserving needed rear length. A moved part or pinned front can trial reduced forehead coverage during grow-out. For stronger framing now, a stylist can plan a local shorter front guide with the back length retained. Preview greater coverage with the existing front section if it reaches."
+  },
+  "claims": [
+    {
+      "claim_id": "shag-and-long-layers-face-frame-choice",
+      "claim_type": "practical_guidance",
+      "statement": "To move a shag toward a retained-perimeter shape, let the short crown or face-frame sections gain reach while preserving needed rear length. A moved part or pinned front can trial reduced forehead coverage during grow-out. For stronger framing now, a stylist can plan a local shorter front guide with the back length retained. Preview greater coverage with the existing front section if it reaches.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/easiest-method-for-cutting-long-layers-through-the-back-of-the-head",
+          "locator": "Fixed front guide and elevation"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/double-identity-side-sweeping-fringe-and-chunky-textured-fringe-2-ways-to-cut-bangs",
+          "locator": "Side-Sweeping Fringe and What About Cowlicks"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/how-to-cut-style-and-maintain-curly-hair",
+          "locator": "Consultation, dry shape check, and styling curls"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Internal draft transformation comparison for Medium and long layered styles",
+        "conditions": {
+          "family": "Medium and long layered styles",
+          "starting": "Shag or long layered shape with an existing face frame",
+          "goal": "A retained-perimeter layered silhouette or a shorter face-frame endpoint",
+          "assessment": "Compare dry shortest fringe, crown and face-frame lengths with the front target and the longest back perimeter. Identify disconnected or shorter internal sections."
+        }
+      },
+      "limitations": [
+        "Growing out an existing short fringe differs from cutting a new short front guide. Removing front length changes dry coverage until it grows. The prior layer pattern and curl spring determine whether the planned sections can connect.",
+        "Source usage assessment for release remains pending."
+      ],
+      "uncertainty": "This is a conditional pathway based on documented examples. Wearer preference, timing and individual results require separate assessment."
+    }
+  ]
+}

@@ -1,0 +1,358 @@
+{
+  "doc_id": "rule-grooming-trim-technique-and-tools",
+  "doc_type": "rule",
+  "entity_kind": "grooming",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K8A.3 trim-technique and tool synthesis; see claim evidence",
+    "source_type": "INDUSTRY",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "scope": "Home or professional trimming technique for existing facial hair",
+      "families": [
+        "clean_shaven",
+        "stubble",
+        "goatee",
+        "full_beard",
+        "moustache",
+        "sideburns",
+        "mutton_chops",
+        "soul_patch"
+      ],
+      "assessment": "Identify the current hair regions, the desired outline and length, the tools actually available and whether the customer is shaping at home or with a professional. Clean shaven uses shaving technique but no beard-length guard."
+    },
+    "effect": "Use conservative length removal, repeatable zones, dry length checks and tool-appropriate detail work. Preserve outline and symmetry before removing more hair."
+  },
+  "claims": [
+    {
+      "claim_id": "start-longer-and-step-down",
+      "claim_type": "practical_guidance",
+      "statement": "Begin with a longer guard or attachment than the intended final length, check the result, then step down one length at a time and re-check. Cutting shorter is immediate and cannot be undone by combing or product.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://churchcalifornia.com/blogs/notes-observations/the-diy-beard-trim-professional-instruction-from-church-barber",
+          "locator": "Start With A Longer Guard"
+        },
+        {
+          "kind": "external",
+          "reference": "https://bookofbarbering.com/how-trim-a-beard",
+          "locator": "Step 3: Pick Your Length"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.gq.com/story/how-to-trim-your-beard",
+          "locator": "Step 2: Trim Your Beard"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "length reduction with clippers, trimmers or scissors",
+        "conditions": {
+          "starting_length": "Start longer than the intended final length and check before reducing further."
+        }
+      },
+      "limitations": [
+        "Tool guard increments differ, so the number of intermediate steps varies by tool.",
+        "A major shape change may be safer with a professional who can establish the outline first."
+      ]
+    },
+    {
+      "claim_id": "dry-hair-length-check",
+      "claim_type": "practical_guidance",
+      "statement": "Check facial-hair length when the hair is dry. Wet hair can hang lower and appear longer, then dry shorter, so the final length and outline should be verified dry.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://bookofbarbering.com/how-trim-a-beard",
+          "locator": "Step 2: Make Sure Your Beard Is Completely Dry"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.beards.org/grooming.php",
+          "locator": "Trimming"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.artofmanliness.com/style/grooming/beard-grooming-products-routine/",
+          "locator": "Trimming"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "checking length and outline before and after trimming",
+        "conditions": {
+          "hair_state": "Use dry hair for the final length check."
+        }
+      },
+      "limitations": [
+        "Some sources describe damp preparation for washing or detangling; that does not replace a dry length check.",
+        "Very short stubble gives less visible length change but still benefits from a consistent check."
+      ]
+    },
+    {
+      "claim_id": "guard-numbers-are-tool-specific",
+      "claim_type": "practical_guidance",
+      "statement": "Guard numbers and millimetre markings are not directly comparable across brands and tool models. Use the markings and instructions for the tool in hand instead of translating a guard number from another tool.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://bookofbarbering.com/how-trim-a-beard",
+          "locator": "Step 3: Pick Your Length"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "selecting a guard or attachment for a specific clipper or trimmer",
+        "conditions": {
+          "tool": "Use the actual tool's own length chart and instructions."
+        }
+      },
+      "limitations": [
+        "Only one reviewed source directly states the cross-brand mismatch.",
+        "Worn, modified or incorrectly seated guards can produce a different result even on the same tool."
+      ]
+    },
+    {
+      "claim_id": "work-in-zones-and-check-symmetry",
+      "claim_type": "construction",
+      "statement": "Trim in consistent zones and compare both sides against a central reference before continuing. Stop and re-check after each pass rather than chasing a small asymmetry with repeated cutting.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://bookofbarbering.com/how-trim-a-beard",
+          "locator": "Step 4: Start Trimming; Step 5: Define the Neckline; Step 6: Define the Cheek Line"
+        },
+        {
+          "kind": "external",
+          "reference": "https://academy.cadmen.ca/post/how-to-do-beard-lineup",
+          "locator": "step-by-step lineup guidance"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.gq.com/story/how-to-trim-your-beard",
+          "locator": "Step 2: Trim Your Beard; Step 3: Define Your Beard's Edges"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "shaping length and outlines on both sides of the face",
+        "conditions": {
+          "method": "Use repeatable zones and compare both sides before removing more hair."
+        }
+      },
+      "limitations": [
+        "Natural growth direction and facial asymmetry can make a perfectly mirrored result inappropriate.",
+        "The customer's explicit preservation boundaries take priority over a source's preferred outline."
+      ]
+    },
+    {
+      "claim_id": "neckline-landmark-not-universal",
+      "claim_type": "practical_guidance",
+      "statement": "A common starting reference for the neckline is about one to two finger widths above the Adam's apple, but the exact height depends on neck shape, beard length and the desired outline. Keep the head level, create a controlled curve and choose conservatively because a higher line removes coverage that takes time to regrow.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://academy.cadmen.ca/post/how-to-do-beard-lineup",
+          "locator": "neckline section"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.gq.com/story/how-to-trim-your-beard",
+          "locator": "Step 3: Define Your Beard's Edges"
+        },
+        {
+          "kind": "external",
+          "reference": "https://bookofbarbering.com/how-trim-a-beard",
+          "locator": "Step 5: Define the Neckline"
+        },
+        {
+          "kind": "external",
+          "reference": "https://churchcalifornia.com/blogs/notes-observations/the-diy-beard-trim-professional-instruction-from-church-barber",
+          "locator": "Neckline guidance"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "defining or maintaining a neckline on a beard, goatee or extended facial-hair style",
+        "conditions": {
+          "head_position": "Keep the head level so the line is not distorted by tilting."
+        }
+      },
+      "limitations": [
+        "The finger-width reference is a starting landmark, not a universal measurement.",
+        "Too high a line can remove under-chin coverage; too low a line can look unmaintained.",
+        "The final line should follow the customer's preferred outline and preservation boundaries."
+      ]
+    },
+    {
+      "claim_id": "cheek-line-natural-default",
+      "claim_type": "practical_guidance",
+      "statement": "Use the natural cheek line as the default unless the customer explicitly wants a higher or more defined line. Removing hair above the natural line can take weeks to regrow, so define conservatively and check both sides.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://academy.cadmen.ca/post/how-to-do-beard-lineup",
+          "locator": "cheek line section"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.gq.com/story/how-to-trim-your-beard",
+          "locator": "Step 3: Define Your Beard's Edges"
+        },
+        {
+          "kind": "external",
+          "reference": "https://bookofbarbering.com/how-trim-a-beard",
+          "locator": "Step 6: Define the Cheek Line"
+        },
+        {
+          "kind": "external",
+          "reference": "https://churchcalifornia.com/blogs/notes-observations/the-diy-beard-trim-professional-instruction-from-church-barber",
+          "locator": "Natural cheek line guidance"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "defining or maintaining a cheek line",
+        "conditions": {
+          "default": "Prefer the natural line unless the customer requests a defined or higher line."
+        }
+      },
+      "limitations": [
+        "Natural cheek lines vary widely and are not a symmetry standard.",
+        "A very high or artificial line may conflict with the customer's stated boundaries or workplace context."
+      ]
+    },
+    {
+      "claim_id": "moustache-lip-line-trim",
+      "claim_type": "construction",
+      "statement": "Comb the moustache downward, relax the mouth and trim only the hairs that cross the lip line. Avoid cutting into the top or main body of the moustache, and check the result with the mouth relaxed and closed.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://churchcalifornia.com/blogs/notes-observations/the-diy-beard-trim-professional-instruction-from-church-barber",
+          "locator": "Moustache guidance"
+        },
+        {
+          "kind": "external",
+          "reference": "https://bookofbarbering.com/how-trim-a-beard",
+          "locator": "Step 7: Trim the Mustache"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.gq.com/story/how-to-trim-your-beard",
+          "locator": "Step 4: Trim Your Mustache"
+        },
+        {
+          "kind": "external",
+          "reference": "https://academy.cadmen.ca/post/how-to-do-beard-lineup",
+          "locator": "moustache line section"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "moustache or moustache portion of a beard, goatee or other style",
+        "conditions": {
+          "mouth_state": "Check the lip line with the mouth relaxed and closed."
+        }
+      },
+      "limitations": [
+        "Lip interference and preferred moustache length are customer-specific.",
+        "Scissors or a detail trimmer require care near the lip; a professional is an option if the customer is unsure."
+      ]
+    },
+    {
+      "claim_id": "sideburn-blend-technique",
+      "claim_type": "construction",
+      "statement": "Blend sideburns into the surrounding scalp hair and beard rather than leaving an isolated block or notch. Work from longer to shorter and keep the transition gradual.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://churchcalifornia.com/blogs/notes-observations/the-diy-beard-trim-professional-instruction-from-church-barber",
+          "locator": "sideburn guidance"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.gq.com/story/how-to-trim-your-beard",
+          "locator": "Step 2: Trim Your Beard; sideburn guidance"
+        },
+        {
+          "kind": "external",
+          "reference": "https://slman.com/grooming/everything-you-need-know-about-beards",
+          "locator": "sideburn guidance"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "sideburns connected to scalp hair or a beard",
+        "conditions": {
+          "transition": "Keep a gradual length transition between scalp hair, sideburn and beard."
+        }
+      },
+      "limitations": [
+        "A very short scalp fade may require a different blending approach or professional help.",
+        "The customer may explicitly prefer a separated sideburn shape."
+      ]
+    },
+    {
+      "claim_id": "tool-task-mapping",
+      "claim_type": "practical_guidance",
+      "statement": "Match the tool to the task: clippers for bulk length, detail trimmers for lines and short edges, a razor for clean skin, scissors for stray hairs and moustache detail, and a comb or brush for preparation and direction. No specific brand is required.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://bookofbarbering.com/how-trim-a-beard",
+          "locator": "Step 3: Pick Your Length; Step 4: Start Trimming; Step 7: Trim the Mustache"
+        },
+        {
+          "kind": "external",
+          "reference": "https://churchcalifornia.com/blogs/notes-observations/the-diy-beard-trim-professional-instruction-from-church-barber",
+          "locator": "tool and lineup guidance"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.gq.com/story/how-to-trim-your-beard",
+          "locator": "Step 2: Trim Your Beard; Step 3: Define Your Beard's Edges"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "choosing a tool for length, outline, clean-skin or detail work",
+        "conditions": {
+          "tools": "Use only tools the customer actually has or can access."
+        }
+      },
+      "limitations": [
+        "The sources describe common tool roles, not a required product list.",
+        "Tool availability and skill are separate constraints; unknown availability is not evidence of no tools."
+      ]
+    },
+    {
+      "claim_id": "clean-and-seat-tools",
+      "claim_type": "practical_guidance",
+      "statement": "Clean and maintain clippers and trimmers according to their instructions, seat guards correctly and replace dull or damaged blades. A poorly seated guard, dirty blade or dull cutter can pull hair or produce an uneven result.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://bookofbarbering.com/how-trim-a-beard",
+          "locator": "Step 3: Pick Your Length; tool preparation guidance"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "home trimming equipment",
+        "conditions": {
+          "equipment": "Follow the tool manufacturer's cleaning, oiling and blade-replacement instructions."
+        }
+      },
+      "limitations": [
+        "Only one reviewed source directly covers equipment care.",
+        "This knowledge base does not establish a universal cleaning interval or repair procedure."
+      ]
+    }
+  ]
+}

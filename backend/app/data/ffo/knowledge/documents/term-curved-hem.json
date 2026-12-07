@@ -1,0 +1,32 @@
+{
+  "doc_id": "term-curved-hem",
+  "doc_type": "term",
+  "entity_kind": "garment_construction",
+  "canonical_id": "curved-hem",
+  "language": "en",
+  "payload": {
+    "name": "curved-hem",
+    "family": "hem",
+    "definition": "A hem finished on a curved line, often shorter at the center or sides.",
+    "applies_to": [
+      "tops",
+      "outerwear"
+    ],
+    "visible_effects": [
+      "can create a changing lower edge and side line"
+    ],
+    "functional_effects": [
+      "appearance depends on curve depth, fabric and pressing"
+    ],
+    "limitations": [
+      "A curved hem is not a fit or length measurement."
+    ]
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

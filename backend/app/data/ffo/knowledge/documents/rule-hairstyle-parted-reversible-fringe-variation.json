@@ -1,0 +1,56 @@
+{
+  "doc_id": "rule-hairstyle-parted-reversible-fringe-variation",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Sam Villa, Hair Cutting Techniques guide",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Parted styles",
+      "hairstyle": "Longer reversible fringe, centre opening or one-sided sweep",
+      "region": "Centre front and temple-side lengths",
+      "assessment": "Test the same dry fringe in both directions and at the centre before cutting. Keep the underlying top and perimeter unchanged."
+    },
+    "effect": "Sam Villa's reversible fringe example keeps a longer central section and uses a softer diagonal edge so it can sweep to either side or open at the centre. It is a separate construction from a curtain example that is shortest near the centre."
+  },
+  "claims": [
+    {
+      "claim_id": "parted-reversible-fringe-variation",
+      "claim_type": "construction",
+      "statement": "Sam Villa's reversible fringe example keeps a longer central section and uses a softer diagonal edge so it can sweep to either side or open at the centre. It is a separate construction from a curtain example that is shortest near the centre.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/best-haircutting-techniques",
+          "locator": "How to Cut Side Sweeping Bangs to Wear to Either Side – Double Side Fringe; How To Cut Long Curtain Bangs"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/best-haircutting-techniques",
+          "locator": "Tips For Cutting a Side Sweeping Fringe, natural part"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Longer reversible fringe, centre opening or one-sided sweep construction and dry assessment",
+        "conditions": {
+          "family": "Parted styles",
+          "hairstyle": "Longer reversible fringe, centre opening or one-sided sweep",
+          "region": "Centre front and temple-side lengths",
+          "assessment": "Test the same dry fringe in both directions and at the centre before cutting. Keep the underlying top and perimeter unchanged."
+        }
+      },
+      "limitations": [
+        "One-sided sweep is a direction; it may occur without a pronounced part. Centre opening alone does not establish how the fringe was cut.",
+        "A short or blunt front may lack reach or flexibility for this variation. Curl shrinkage and a strongly directional hairline can make the two directions behave differently."
+      ],
+      "uncertainty": "A reversible placement trial shows the current options without guaranteeing that a particular cut will hold in both directions."
+    }
+  ]
+}

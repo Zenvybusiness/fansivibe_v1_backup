@@ -2377,6 +2377,15 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
               : 'Virtual Try-On generation complete. Result saved privately to your profile.',
           style: FansivibeTypography.bodyMediumWithFamily,
         ),
+        SizedBox(height: FansivibeSpacing.sm),
+        Text(
+          'A try-on preview is a visual simulation. It does not confirm size, '
+          'physical fit, comfort, or garment measurements.',
+          style: FansivibeTypography.bodyMediumWithFamily.copyWith(
+            fontSize: 12,
+            color: FansivibeColors.secondary,
+          ),
+        ),
         if (_selectedGarmentIds.isNotEmpty) ...[
           SizedBox(height: FansivibeSpacing.sm),
           Wrap(

@@ -1,0 +1,20 @@
+{
+  "doc_id": "term-t-shirt",
+  "doc_type": "term",
+  "entity_kind": "garment",
+  "canonical_id": "t-shirt",
+  "language": "en",
+  "payload": {
+    "category": "tops",
+    "subcategory": "t-shirt",
+    "taxonomy_level": "type",
+    "definition": "A casual upper-body knit garment, usually with short sleeves and no front opening."
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

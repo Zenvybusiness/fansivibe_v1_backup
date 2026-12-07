@@ -1,0 +1,59 @@
+{
+  "doc_id": "rule-hairstyle-feasibility-reversible-anchor-and-restyling-plan",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Sam Villa, Braids and Upstyles Guide; American Academy of Dermatology, Hairstyles That Pull; American Academy of Dermatology, How to Stop Damaging Your Hair",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "topic": "Practice and alternatives",
+      "hairstyle": "Ponytail, bun, pinned updo and loose temporary finish",
+      "assessment": "Observe reach and anchor comfort during the intended movement. Confirm whether the wearer can use pins or ties and has time to reset the style."
+    },
+    "effect": "Compare a whole-head anchor with a closer anchor, local pins or a partial-up finish. A precise arranged finish may add sectioning, securing and later removal steps. For repeated wear, compare a looser version and choose a workable reset plan, including access to release pins or ties and restore the expected dry fall."
+  },
+  "claims": [
+    {
+      "claim_id": "reversible-anchor-and-restyling-plan",
+      "claim_type": "practical_guidance",
+      "statement": "Compare a whole-head anchor with a closer anchor, local pins or a partial-up finish. A precise arranged finish may add sectioning, securing and later removal steps. For repeated wear, compare a looser version and choose a workable reset plan, including access to release pins or ties and restore the expected dry fall.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/braids-upstyles-guide",
+          "locator": "Foundations for Upstyling, separate ponytail, braid and twist foundations"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/diseases/hair-loss/causes/hairstyles",
+          "locator": "Tips 1–6, style changes, added length, warning signs and wearing a covering"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/diseases/hair-loss/insider/stop-damage",
+          "locator": "Sections 1–8, gentle cleansing, swimming, detangling, hot tools and extensions"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Internal cross-family draft guidance for Ponytail, bun, pinned updo and loose temporary finish",
+        "conditions": {
+          "topic": "Practice and alternatives",
+          "hairstyle": "Ponytail, bun, pinned updo and loose temporary finish",
+          "assessment": "Observe reach and anchor comfort during the intended movement. Confirm whether the wearer can use pins or ties and has time to reset the style."
+        }
+      },
+      "limitations": [
+        "A closer anchor only helps sections that can actually reach it. Added pinning can require more skill than a loose tie. Photographs cannot establish movement tolerance, pain, tension or suitability for a specific activity.",
+        "Source usage assessment for publication is pending. The cited material supports original internal drafting."
+      ],
+      "uncertainty": "Apply only where the starting observations and wearer constraints are established. Comparative effort and individual outcomes are uncertain."
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "doc_id": "rule-grooming-growth-uncertainty",
+  "doc_type": "rule",
+  "entity_kind": "grooming",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K8A.2 growth-uncertainty synthesis; see claim evidence",
+    "source_type": "INDUSTRY",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "scope": "Unknown, conflicting, coarse or recently changed facial-hair observations",
+      "comparison": "Compare the available observations with the construction requirements and leave any regional capacity or arrangement that is not observed as unresolved."
+    },
+    "effect": "Do not convert a coarse appearance code, a clean-shaven surface or a shaved gap into a claim about regional growth capacity, density or an achievable style."
+  },
+  "claims": [
+    {
+      "claim_id": "coverage-pattern-is-coarse",
+      "claim_type": "practical_guidance",
+      "statement": "A coarse coverage pattern such as patchy, cheeks-less-dense, chin-less-dense or moustache-less-dense is a relative description, not a measured regional density. It does not establish whether a region can support a named construction or how much length is available there.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/patchy-beard",
+          "locator": "Give Your Patchy Beard Time to Grow; What to Do If Time Doesn't Fix Your Patchy Beard"
+        },
+        {
+          "kind": "external",
+          "reference": "https://academy.cadmen.ca/post/barber-beard-styles-face-shape",
+          "locator": "Frequently Asked Questions: How do barbers shape a beard to suit a face?"
+        }
+      ],
+      "support": "limited",
+      "limitations": [
+        "The sources describe visible patchiness and growth patterns, not a validated regional-density measurement.",
+        "A specific construction may still require local observation of the relevant regions."
+      ],
+      "applicability": {
+        "scope": "coarse current-appearance coverage patterns",
+        "conditions": {
+          "use": "Treat the pattern as relative, not measured density; require regional observation."
+        }
+      }
+    },
+    {
+      "claim_id": "clean-shaven-does-not-prove-capacity",
+      "claim_type": "practical_guidance",
+      "statement": "A clean-shaven or recently shaved area shows no current visible hair but does not show whether hair can grow there. Capacity in that region remains unresolved until regrowth is observed or a grooming history is available.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://beardedcolonel.co.uk/beard-styles/clean-shaven/",
+          "locator": "What it is; How long a clean shave lasts"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/patchy-beard",
+          "locator": "Give Your Patchy Beard Time to Grow; What to Do If Time Doesn't Fix Your Patchy Beard"
+        }
+      ],
+      "support": "supported",
+      "limitations": [
+        "Regrowth timing and visibility vary with growth rate, hair-to-skin contrast and grooming."
+      ],
+      "applicability": {
+        "scope": "clean-shaven or recently shaved appearance",
+        "conditions": {
+          "regrowth": "Needs regrowth observation or a grooming history."
+        }
+      }
+    },
+    {
+      "claim_id": "growth-time-is-not-a-guarantee",
+      "claim_type": "practical_guidance",
+      "statement": "Visible coverage can change as hair is left to grow. Beardbrand recommends allowing 90 to 120 days before judging a patchy beard and describes 25 to 35 as the usual age of most abundant growth; this is a commercial guideline, not a guarantee that a region will fill in.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/patchy-beard",
+          "locator": "Give Your Patchy Beard Time to Grow"
+        }
+      ],
+      "support": "limited",
+      "limitations": [
+        "Growth rate, age and coverage vary; the source does not establish a universal assessment period.",
+        "Elapsed time does not establish that an absent region will produce hair."
+      ],
+      "applicability": {
+        "scope": "change in visible coverage over time",
+        "conditions": {
+          "source": "Commercial guideline, not a guarantee; individual variation applies."
+        }
+      }
+    },
+    {
+      "claim_id": "visible-fullness-is-not-density",
+      "claim_type": "observable_characteristic",
+      "statement": "Visible fullness can increase with length, brushing, product, or directing longer hair over a thinner area even when follicle density does not change. Density, coverage, length and visible fullness therefore remain separate observations.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/patchy-beard",
+          "locator": "How to Make Your Patchy Beard Look Thicker: Get a pro beard trim; Brush it; Hit it with some Sea Salt Spray"
+        }
+      ],
+      "support": "supported",
+      "limitations": [
+        "The source describes visible styling tactics, not a change in follicle count or growth capacity.",
+        "The result depends on usable length, direction and the amount of surrounding hair."
+      ],
+      "applicability": {
+        "scope": "visible fullness produced by length or grooming",
+        "conditions": {
+          "comparison": "Keep density and coverage separate; usable length is required."
+        }
+      }
+    },
+    {
+      "claim_id": "conflicting-coverage-stays-unresolved",
+      "claim_type": "practical_guidance",
+      "statement": "When coverage observations conflict, or when a coarse pattern is paired with a more specific regional observation, the region remains unresolved. Do not select the more specific or more favorable description as fact without an observable basis.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/patchy-beard",
+          "locator": "What to Do If Time Doesn't Fix Your Patchy Beard"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-beard-volume-placement"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-beard-edge-boundaries"
+        }
+      ],
+      "support": "limited",
+      "limitations": [
+        "The existing K6 rules keep unknown coverage and feasible outlines unassessed; neither supplies a conflict-resolution rule.",
+        "A new observation in the relevant region can resolve the uncertainty."
+      ],
+      "applicability": {
+        "scope": "conflicting or coarse coverage observations",
+        "conditions": {
+          "resolution": "A new regional observation is required; do not default to the specific or favourable value."
+        }
+      }
+    },
+    {
+      "claim_id": "patchiness-is-not-a-diagnosis",
+      "claim_type": "practical_guidance",
+      "statement": "Patchy or uneven facial hair is not a diagnosis. Beardbrand attributes much of the variation to genetics and reports uncertainty about topical growth products and minoxidil; no medical condition or treatment outcome should be inferred from appearance alone.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/patchy-beard",
+          "locator": "How to Fix a Patchy Beard; Be Wary of Patchy Beard Scams; Does minoxidil work for beard growth?"
+        }
+      ],
+      "support": "supported",
+      "limitations": [
+        "The source is a commercial grooming guide, not medical advice or a clinical study.",
+        "Any medical question remains outside this knowledge scope."
+      ],
+      "applicability": {
+        "scope": "appearance-based inference about patchy facial hair",
+        "conditions": {
+          "boundary": "No medical diagnosis, treatment promise or product-efficacy claim."
+        }
+      }
+    }
+  ]
+}

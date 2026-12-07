@@ -1,0 +1,102 @@
+{
+  "doc_id": "rule-general-grooming-skin-comfort",
+  "doc_type": "rule",
+  "entity_kind": "grooming",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K8B.1 synthesis of professional training standards, dermatology guidance and existing FFO evidence; see individual claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "scope": "Self-reported comfort and limits of general grooming"
+    },
+    "effect": "Use reported experience to constrain the extent of grooming and leave sensitivity unknown when unreported."
+  },
+  "claims": [
+    {
+      "claim_id": "reported-discomfort-and-repeated-contact",
+      "claim_type": "practical_guidance",
+      "statement": "Ask about grooming-related discomfort. Where shaving already causes discomfort, consider less manipulation and avoid unnecessary repeated contact or pressure on the area.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/everyday-care/skin-care-basics/hair/remove-unwanted-hair",
+          "locator": "Shaving: Fast facts"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/everyday-care/skin-care-basics/hair/razor-bump-remedies",
+          "locator": "Dermatologist tip #2: Change how you shave your face"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Reported discomfort during or after shaving",
+        "conditions": {
+          "history": "Confirm area, recent grooming and whether the discomfort persists or recurs."
+        }
+      },
+      "limitations": [
+        "The guidance is general and supplies no diagnosis, prescription, pass count or irritation-free guarantee."
+      ]
+    },
+    {
+      "claim_id": "unknown-sensitivity-and-product-tolerance",
+      "claim_type": "practical_guidance",
+      "statement": "Keep sensitivity and tolerance unresolved when no relevant experience is reported. A customer can identify past discomfort or a product reaction; skin tone, an image and label wording do not establish individual tolerance.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/everyday-care/skin-care-secrets/prevent-skin-problems/test-skin-care-products",
+          "locator": "How to test skin care products: testing and skin reactions"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/everyday-care/skin-care-basics/hair/remove-unwanted-hair",
+          "locator": "Shaving: Fast facts"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Unknown grooming sensitivity or product tolerance",
+        "conditions": {
+          "history": "Ask only when a grooming change depends on comfort or product exposure."
+        }
+      },
+      "limitations": [
+        "A past experience may be specific to a product, area or method. No new product or testing routine is specified here."
+      ]
+    },
+    {
+      "claim_id": "medical-referral-boundary",
+      "claim_type": "practical_guidance",
+      "statement": "When grooming is repeatedly causing a skin problem or discomfort is persistent, a qualified medical professional such as a dermatologist can assess it.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/everyday-care/skin-care-basics/hair/remove-unwanted-hair",
+          "locator": "How a dermatologist can help"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/everyday-care/skin-care-secrets/prevent-skin-problems/test-skin-care-products",
+          "locator": "How to test skin care products: testing and skin reactions"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Persistent or recurring skin problems related to grooming",
+        "conditions": {
+          "history": "Base the referral on reported symptoms or concern rather than an inferred condition."
+        }
+      },
+      "limitations": [
+        "The evidence supports referral and does not establish the cause, urgency or treatment for a specific person."
+      ]
+    }
+  ]
+}

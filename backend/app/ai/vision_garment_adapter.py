@@ -79,7 +79,6 @@ _COLOR_ALIASES = {
     "green": "olive",
     "dark green": "olive",
     "olive green": "olive",
-    "emerald": "olive",
     "pink": "blush",
     "yellow": "cream",
     "purple": "indigo",
@@ -223,6 +222,10 @@ def _normalize_color(raw: object) -> str | None:
         return cleaned
     if cleaned in _COLOR_ALIASES:
         return _COLOR_ALIASES[cleaned]
+    # Emerald is a distinct published color with no operational DB code;
+    # never coerce it to olive through the "green" substring alias.
+    if "emerald" in cleaned:
+        return None
     for alias, canonical in _COLOR_ALIASES.items():
         if alias in cleaned:
             return canonical
@@ -507,7 +510,9 @@ class OllamaVisionGarmentAdapter(GarmentAnalysisPort):
         pattern = _normalize_text(decoded.get("pattern"))
         material = _normalize_text(decoded.get("material"))
         style = _normalize_text(decoded.get("style"))
-        fit = _normalize_text(decoded.get("fit") or decoded.get("silhouette"))
+        # A silhouette label describes outer shape; only an independently
+        # extracted fit label may populate fit. Missing fit stays unknown.
+        fit = _normalize_text(decoded.get("fit"))
         sleeve_type = _normalize_text(decoded.get("sleeve_type") or decoded.get("sleeve"))
         neckline = _normalize_text(decoded.get("neckline"))
         length = _normalize_text(decoded.get("length"))
@@ -535,7 +540,7 @@ class OllamaVisionGarmentAdapter(GarmentAnalysisPort):
                     c_pattern = _normalize_text(item.get("pattern"))
                     c_material = _normalize_text(item.get("material"))
                     c_style = _normalize_text(item.get("style"))
-                    c_fit = _normalize_text(item.get("fit") or item.get("silhouette"))
+                    c_fit = _normalize_text(item.get("fit"))
                     c_sleeve = _normalize_text(item.get("sleeve_type") or item.get("sleeve"))
                     c_neckline = _normalize_text(item.get("neckline"))
                     c_length = _normalize_text(item.get("length"))

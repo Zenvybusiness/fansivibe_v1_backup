@@ -1,0 +1,18 @@
+{
+  "doc_id": "rel-k11-base-intermediate-layered-with",
+  "doc_type": "relationship",
+  "rel_type": "LAYERED_WITH",
+  "subject": "shirt",
+  "object": "sweater",
+  "payload": {
+    "conditional": true,
+    "layer_order": ["base", "intermediate", "outer"],
+    "position": ["base", "intermediate"],
+    "conditions": ["ease", "construction", "length", "sleeve", "neckline", "hem", "movement", "occasion"],
+    "not_implied": ["thermal protection", "weather safety", "comfort", "physical feasibility"]
+  },
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {"source": "K11.1 essential layering synthesis", "source_type": "INFERRED", "confidence": null}
+}

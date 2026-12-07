@@ -1,0 +1,2338 @@
+{
+  "contract_version": "k10.3.v1",
+  "result_type": "garment_guidance",
+  "customer_eligible": false,
+  "authorization": "synthetic_internal",
+  "status": "needs_information",
+  "summary": "More garment information is needed before guidance can be completed.",
+  "dimensions": {
+    "garment_identity": {
+      "status": "needs_information",
+      "findings": [
+        {
+          "subject": "garment_identity",
+          "status": "needs_information",
+          "statement": "Garment subcategory 'unknown' is not an exact knowledge identity; it was not guessed.",
+          "claim_refs": [],
+          "evidence_refs": [],
+          "conditions": [],
+          "limitations": [
+            "Supply a supported garment type before making identity-specific claims."
+          ]
+        }
+      ],
+      "conditions": [],
+      "limitations": [
+        "Supply a supported garment type before making identity-specific claims."
+      ],
+      "claim_refs": [
+        {
+          "doc_id": "rule-garment-identity-and-taxonomy",
+          "revision": 1,
+          "claim_id": "category-is-not-garment-type",
+          "customer_eligible": false
+        },
+        {
+          "doc_id": "rule-garment-identity-and-taxonomy",
+          "revision": 1,
+          "claim_id": "identity-is-separate-from-attributes",
+          "customer_eligible": false
+        },
+        {
+          "doc_id": "rule-garment-identity-and-taxonomy",
+          "revision": 1,
+          "claim_id": "one-piece-mapping-is-explicit",
+          "customer_eligible": false
+        }
+      ],
+      "evidence_refs": [
+        {
+          "doc_id": "term-top",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-shirt",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-fitted-top",
+          "revision": 1,
+          "status": "published"
+        },
+        {
+          "doc_id": "term-trousers",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-slim-fit",
+          "revision": 1,
+          "status": "published"
+        },
+        {
+          "doc_id": "term-wide-leg-jeans",
+          "revision": 1,
+          "status": "published"
+        },
+        {
+          "doc_id": "term-jacket",
+          "revision": 1,
+          "status": "draft"
+        }
+      ]
+    },
+    "construction": {
+      "status": "unknown",
+      "findings": [
+        {
+          "subject": "construction",
+          "status": "unknown",
+          "statement": "Construction is unknown for this garment; it was not inferred from category, fit or silhouette.",
+          "claim_refs": [],
+          "evidence_refs": [],
+          "conditions": [],
+          "limitations": []
+        }
+      ],
+      "conditions": [],
+      "limitations": [],
+      "claim_refs": [
+        {
+          "doc_id": "rule-construction-and-anatomy",
+          "revision": 1,
+          "claim_id": "construction-describes-making",
+          "customer_eligible": false
+        },
+        {
+          "doc_id": "rule-construction-and-anatomy",
+          "revision": 1,
+          "claim_id": "construction-effects-are-conditional",
+          "customer_eligible": false
+        },
+        {
+          "doc_id": "rule-construction-and-anatomy",
+          "revision": 1,
+          "claim_id": "same-feature-is-not-equivalence",
+          "customer_eligible": false
+        }
+      ],
+      "evidence_refs": [
+        {
+          "doc_id": "term-set-in-sleeve",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-yoke",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-single-breasted",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-drop-shoulder",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-dart",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-bias-cut",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-raglan-sleeve",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-high-rise",
+          "revision": 1,
+          "status": "draft"
+        }
+      ]
+    },
+    "materials": {
+      "status": "conditional",
+      "findings": [
+        {
+          "subject": "materials",
+          "status": "supported",
+          "statement": "Fiber/material 'cotton' resolves to cotton.",
+          "claim_refs": [],
+          "evidence_refs": [],
+          "conditions": [],
+          "limitations": []
+        },
+        {
+          "subject": "materials",
+          "status": "unknown",
+          "statement": "Stretch is not supplied; fiber identity alone does not establish stretch.",
+          "claim_refs": [],
+          "evidence_refs": [],
+          "conditions": [],
+          "limitations": []
+        }
+      ],
+      "conditions": [],
+      "limitations": [],
+      "claim_refs": [
+        {
+          "doc_id": "rule-fiber-fabric-and-material",
+          "revision": 1,
+          "claim_id": "fiber-versus-textile",
+          "customer_eligible": false
+        },
+        {
+          "doc_id": "rule-fiber-fabric-and-material",
+          "revision": 1,
+          "claim_id": "weave-is-not-fiber",
+          "customer_eligible": false
+        },
+        {
+          "doc_id": "rule-fiber-fabric-and-material",
+          "revision": 1,
+          "claim_id": "stretch-needs-fiber-and-structure",
+          "customer_eligible": false
+        }
+      ],
+      "evidence_refs": [
+        {
+          "doc_id": "term-denim",
+          "revision": 1,
+          "status": "published"
+        },
+        {
+          "doc_id": "term-cotton",
+          "revision": 1,
+          "status": "published"
+        },
+        {
+          "doc_id": "term-jersey",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-satin",
+          "revision": 1,
+          "status": "published"
+        },
+        {
+          "doc_id": "term-silk",
+          "revision": 1,
+          "status": "published"
+        },
+        {
+          "doc_id": "term-polyester",
+          "revision": 1,
+          "status": "published"
+        },
+        {
+          "doc_id": "term-elastane",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-knit",
+          "revision": 1,
+          "status": "draft"
+        }
+      ]
+    },
+    "pattern_surface": {
+      "status": "conditional",
+      "findings": [
+        {
+          "subject": "pattern_surface",
+          "status": "unknown",
+          "statement": "Pattern and surface are unknown; they were not inferred from color or material.",
+          "claim_refs": [],
+          "evidence_refs": [],
+          "conditions": [],
+          "limitations": []
+        }
+      ],
+      "conditions": [],
+      "limitations": [],
+      "claim_refs": [
+        {
+          "doc_id": "rule-pattern-and-surface",
+          "revision": 1,
+          "claim_id": "pattern-is-surface",
+          "customer_eligible": false
+        },
+        {
+          "doc_id": "rule-pattern-and-surface",
+          "revision": 1,
+          "claim_id": "pattern-effects-are-conditional",
+          "customer_eligible": false
+        },
+        {
+          "doc_id": "rule-pattern-and-surface",
+          "revision": 1,
+          "claim_id": "solid-is-not-textureless",
+          "customer_eligible": false
+        }
+      ],
+      "evidence_refs": [
+        {
+          "doc_id": "term-stripe",
+          "revision": 1,
+          "status": "published"
+        },
+        {
+          "doc_id": "term-check",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-solid",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-houndstooth",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-geometric",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-animal-print",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-satin",
+          "revision": 1,
+          "status": "published"
+        },
+        {
+          "doc_id": "term-canvas",
+          "revision": 1,
+          "status": "draft"
+        }
+      ]
+    },
+    "fit": {
+      "status": "supported",
+      "findings": [
+        {
+          "subject": "fit",
+          "status": "supported",
+          "statement": "Garment fit 'slim' resolves to slim-fit; actual ease remains unknown without measurements.",
+          "claim_refs": [],
+          "evidence_refs": [],
+          "conditions": [],
+          "limitations": [
+            "Fit labels are not interchangeable across brands or size systems."
+          ]
+        },
+        {
+          "subject": "fit",
+          "status": "conditional",
+          "statement": "Fit-label confidence was not supplied; the label is not treated as physical-fit evidence.",
+          "claim_refs": [],
+          "evidence_refs": [],
+          "conditions": [],
+          "limitations": []
+        }
+      ],
+      "conditions": [],
+      "limitations": [
+        "Fit labels are not interchangeable across brands or size systems."
+      ],
+      "claim_refs": [
+        {
+          "doc_id": "rule-fit-taxonomy",
+          "revision": 1,
+          "claim_id": "fit-is-relation-and-ease",
+          "customer_eligible": false
+        },
+        {
+          "doc_id": "rule-fit-taxonomy",
+          "revision": 1,
+          "claim_id": "fit-labels-are-not-interchangeable",
+          "customer_eligible": false
+        },
+        {
+          "doc_id": "rule-fit-taxonomy",
+          "revision": 1,
+          "claim_id": "tailored-is-not-slim",
+          "customer_eligible": false
+        }
+      ],
+      "evidence_refs": [
+        {
+          "doc_id": "term-slim-fit",
+          "revision": 1,
+          "status": "published"
+        },
+        {
+          "doc_id": "term-regular-fit",
+          "revision": 1,
+          "status": "published"
+        },
+        {
+          "doc_id": "term-relaxed-fit",
+          "revision": 1,
+          "status": "published"
+        },
+        {
+          "doc_id": "term-loose-fit",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-oversized-fit",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-tailored-fit",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-structured-silhouette",
+          "revision": 1,
+          "status": "draft"
+        }
+      ]
+    },
+    "silhouette": {
+      "status": "unknown",
+      "findings": [
+        {
+          "subject": "silhouette",
+          "status": "unknown",
+          "statement": "Silhouette is unknown; it was not inferred from fit, category or fabric.",
+          "claim_refs": [],
+          "evidence_refs": [],
+          "conditions": [],
+          "limitations": []
+        }
+      ],
+      "conditions": [],
+      "limitations": [],
+      "claim_refs": [
+        {
+          "doc_id": "rule-silhouette-and-proportion",
+          "revision": 1,
+          "claim_id": "silhouette-is-outer-shape",
+          "customer_eligible": false
+        },
+        {
+          "doc_id": "rule-silhouette-and-proportion",
+          "revision": 1,
+          "claim_id": "silhouette-does-not-imply-fit",
+          "customer_eligible": false
+        },
+        {
+          "doc_id": "rule-silhouette-and-proportion",
+          "revision": 1,
+          "claim_id": "silhouette-effects-are-scoped",
+          "customer_eligible": false
+        }
+      ],
+      "evidence_refs": [
+        {
+          "doc_id": "term-wide-silhouette",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-straight-silhouette",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-column-silhouette",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-wide-leg-jeans",
+          "revision": 1,
+          "status": "published"
+        },
+        {
+          "doc_id": "term-fitted-top",
+          "revision": 1,
+          "status": "published"
+        },
+        {
+          "doc_id": "term-boxy-silhouette",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-draped-silhouette",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-cropped-silhouette",
+          "revision": 1,
+          "status": "published"
+        }
+      ]
+    },
+    "body_garment": {
+      "status": "unknown",
+      "findings": [
+        {
+          "subject": "body_garment",
+          "status": "unknown",
+          "statement": "No personal body measurements are available; no body measurement was fabricated.",
+          "claim_refs": [],
+          "evidence_refs": [],
+          "conditions": [],
+          "limitations": [
+            "Body shape alone is not a substitute for measurements or a suitability judgment."
+          ]
+        }
+      ],
+      "conditions": [],
+      "limitations": [
+        "Body shape alone is not a substitute for measurements or a suitability judgment."
+      ],
+      "claim_refs": [
+        {
+          "doc_id": "rule-body-to-garment-relationship",
+          "revision": 1,
+          "claim_id": "body-and-garment-data-are-distinct",
+          "customer_eligible": false
+        },
+        {
+          "doc_id": "rule-body-to-garment-relationship",
+          "revision": 1,
+          "claim_id": "ease-is-an-allowance",
+          "customer_eligible": false
+        },
+        {
+          "doc_id": "rule-body-to-garment-relationship",
+          "revision": 1,
+          "claim_id": "body-shape-is-not-suitability",
+          "customer_eligible": false
+        }
+      ],
+      "evidence_refs": [
+        {
+          "doc_id": "term-slim-fit",
+          "revision": 1,
+          "status": "published"
+        },
+        {
+          "doc_id": "term-high-rise",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-regular-fit",
+          "revision": 1,
+          "status": "published"
+        },
+        {
+          "doc_id": "term-fitted-fit",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-loose-fit",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-oversized-fit",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-a-line-silhouette",
+          "revision": 1,
+          "status": "published"
+        },
+        {
+          "doc_id": "term-column-silhouette",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-boxy-silhouette",
+          "revision": 1,
+          "status": "draft"
+        }
+      ]
+    },
+    "size_fit": {
+      "status": "not_assessed",
+      "findings": [],
+      "conditions": [],
+      "limitations": [],
+      "claim_refs": [
+        {
+          "doc_id": "rule-size-physical-fit-evidence",
+          "revision": 1,
+          "claim_id": "size-label-is-not-measurement",
+          "customer_eligible": false
+        },
+        {
+          "doc_id": "rule-size-physical-fit-evidence",
+          "revision": 1,
+          "claim_id": "physical-fit-needs-measurement-evidence",
+          "customer_eligible": false
+        },
+        {
+          "doc_id": "rule-size-physical-fit-evidence",
+          "revision": 1,
+          "claim_id": "virtual-tryon-is-not-physical-fit",
+          "customer_eligible": false
+        }
+      ],
+      "evidence_refs": [
+        {
+          "doc_id": "term-trousers",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-regular-fit",
+          "revision": 1,
+          "status": "published"
+        },
+        {
+          "doc_id": "term-tailored-fit",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-high-rise",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-mid-rise",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-low-rise",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-jersey",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-structured-silhouette",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-fitted-top",
+          "revision": 1,
+          "status": "published"
+        }
+      ]
+    },
+    "visual_effects": {
+      "status": "conditional",
+      "findings": [
+        {
+          "subject": "visual_effects",
+          "status": "conditional",
+          "statement": "Visual suitability is conditional on silhouette, construction, length, fabric and stated goals; no universal attractiveness or body judgment is made.",
+          "claim_refs": [],
+          "evidence_refs": [],
+          "conditions": [],
+          "limitations": []
+        }
+      ],
+      "conditions": [],
+      "limitations": [],
+      "claim_refs": [
+        {
+          "doc_id": "rule-visual-effects-and-appearance",
+          "revision": 1,
+          "claim_id": "visual-effects-are-conditional",
+          "customer_eligible": false
+        },
+        {
+          "doc_id": "rule-visual-effects-and-appearance",
+          "revision": 1,
+          "claim_id": "compare-like-conditions",
+          "customer_eligible": false
+        },
+        {
+          "doc_id": "rule-visual-effects-and-appearance",
+          "revision": 1,
+          "claim_id": "line-and-volume-have-multiple-causes",
+          "customer_eligible": false
+        }
+      ],
+      "evidence_refs": [
+        {
+          "doc_id": "term-black",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-white",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-column-silhouette",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-stripe",
+          "revision": 1,
+          "status": "published"
+        },
+        {
+          "doc_id": "term-navy",
+          "revision": 1,
+          "status": "published"
+        },
+        {
+          "doc_id": "term-draped-silhouette",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-structured-silhouette",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-bias-cut",
+          "revision": 1,
+          "status": "draft"
+        }
+      ]
+    },
+    "comfort": {
+      "status": "needs_information",
+      "findings": [
+        {
+          "subject": "comfort",
+          "status": "unknown",
+          "statement": "Stretch is unknown; fiber identity alone does not establish stretch or comfort.",
+          "claim_refs": [],
+          "evidence_refs": [],
+          "conditions": [],
+          "limitations": []
+        },
+        {
+          "subject": "comfort",
+          "status": "needs_information",
+          "statement": "Breathability is missing; no claim is made from fiber identity.",
+          "claim_refs": [],
+          "evidence_refs": [],
+          "conditions": [],
+          "limitations": []
+        },
+        {
+          "subject": "comfort",
+          "status": "needs_information",
+          "statement": "Movement is missing; no claim is made from fiber identity.",
+          "claim_refs": [],
+          "evidence_refs": [],
+          "conditions": [],
+          "limitations": []
+        },
+        {
+          "subject": "comfort",
+          "status": "conditional",
+          "statement": "Movement and sitting/walking requirements were requested; verify them with actual garment measurements, stretch and wearing feedback.",
+          "claim_refs": [],
+          "evidence_refs": [],
+          "conditions": [],
+          "limitations": []
+        }
+      ],
+      "conditions": [],
+      "limitations": [],
+      "claim_refs": [
+        {
+          "doc_id": "rule-comfort-movement-and-practicality",
+          "revision": 1,
+          "claim_id": "comfort-is-multifactorial",
+          "customer_eligible": false
+        },
+        {
+          "doc_id": "rule-comfort-movement-and-practicality",
+          "revision": 1,
+          "claim_id": "fabric-claims-need-evidence",
+          "customer_eligible": false
+        },
+        {
+          "doc_id": "rule-comfort-movement-and-practicality",
+          "revision": 1,
+          "claim_id": "practicality-is-contextual",
+          "customer_eligible": false
+        }
+      ],
+      "evidence_refs": [
+        {
+          "doc_id": "term-elastane",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-jersey",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-drop-shoulder",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-cotton",
+          "revision": 1,
+          "status": "published"
+        },
+        {
+          "doc_id": "term-polyester",
+          "revision": 1,
+          "status": "published"
+        },
+        {
+          "doc_id": "term-knit",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-poplin",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-canvas",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-lace",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-corduroy",
+          "revision": 1,
+          "status": "draft"
+        }
+      ]
+    },
+    "preferences": {
+      "status": "not_assessed",
+      "findings": [],
+      "conditions": [],
+      "limitations": [],
+      "claim_refs": [
+        {
+          "doc_id": "rule-preferences-style-and-context",
+          "revision": 1,
+          "claim_id": "preferences-are-personal-and-contextual",
+          "customer_eligible": false
+        },
+        {
+          "doc_id": "rule-preferences-style-and-context",
+          "revision": 1,
+          "claim_id": "profile-preferences-are-signals",
+          "customer_eligible": false
+        },
+        {
+          "doc_id": "rule-preferences-style-and-context",
+          "revision": 1,
+          "claim_id": "style-identity-is-not-an-item-attribute",
+          "customer_eligible": false
+        }
+      ],
+      "evidence_refs": [
+        {
+          "doc_id": "term-tailored-fit",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-wide-silhouette",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-loose-fit",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-regular-fit",
+          "revision": 1,
+          "status": "published"
+        },
+        {
+          "doc_id": "term-relaxed-fit",
+          "revision": 1,
+          "status": "published"
+        },
+        {
+          "doc_id": "term-fitted-top",
+          "revision": 1,
+          "status": "published"
+        },
+        {
+          "doc_id": "term-minimalist",
+          "revision": 1,
+          "status": "published"
+        },
+        {
+          "doc_id": "term-streetwear",
+          "revision": 1,
+          "status": "published"
+        }
+      ]
+    },
+    "context": {
+      "status": "not_assessed",
+      "findings": [],
+      "conditions": [],
+      "limitations": [],
+      "claim_refs": [
+        {
+          "doc_id": "rule-preferences-style-and-context",
+          "revision": 1,
+          "claim_id": "preferences-are-personal-and-contextual",
+          "customer_eligible": false
+        },
+        {
+          "doc_id": "rule-preferences-style-and-context",
+          "revision": 1,
+          "claim_id": "profile-preferences-are-signals",
+          "customer_eligible": false
+        },
+        {
+          "doc_id": "rule-preferences-style-and-context",
+          "revision": 1,
+          "claim_id": "style-identity-is-not-an-item-attribute",
+          "customer_eligible": false
+        }
+      ],
+      "evidence_refs": [
+        {
+          "doc_id": "term-tailored-fit",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-wide-silhouette",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-loose-fit",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-regular-fit",
+          "revision": 1,
+          "status": "published"
+        },
+        {
+          "doc_id": "term-relaxed-fit",
+          "revision": 1,
+          "status": "published"
+        },
+        {
+          "doc_id": "term-fitted-top",
+          "revision": 1,
+          "status": "published"
+        },
+        {
+          "doc_id": "term-minimalist",
+          "revision": 1,
+          "status": "published"
+        },
+        {
+          "doc_id": "term-streetwear",
+          "revision": 1,
+          "status": "published"
+        }
+      ]
+    },
+    "alternatives": {
+      "status": "conditional",
+      "findings": [
+        {
+          "subject": "alternatives",
+          "status": "conditional",
+          "statement": "Alternatives are conditional and preserve only the stated constraints; physical fit remains unknown.",
+          "claim_refs": [],
+          "evidence_refs": [],
+          "conditions": [],
+          "limitations": []
+        }
+      ],
+      "conditions": [],
+      "limitations": [],
+      "claim_refs": [
+        {
+          "doc_id": "rule-selection-transformation-alternatives",
+          "revision": 1,
+          "claim_id": "alternatives-preserve-constraints",
+          "customer_eligible": false
+        },
+        {
+          "doc_id": "rule-selection-transformation-alternatives",
+          "revision": 1,
+          "claim_id": "alternatives-have-tradeoffs",
+          "customer_eligible": false
+        },
+        {
+          "doc_id": "rule-selection-transformation-alternatives",
+          "revision": 1,
+          "claim_id": "transformations-are-conditional",
+          "customer_eligible": false
+        }
+      ],
+      "evidence_refs": [
+        {
+          "doc_id": "rel-fit-slim-alternative-regular",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "rel-silhouette-wide-alternative-straight",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "rel-fit-oversized-alternative-loose",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "rel-fit-loose-alternative-relaxed",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "rel-silhouette-straight-alternative-tapered",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-structured-silhouette",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-high-rise",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-bias-cut",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-yoke",
+          "revision": 1,
+          "status": "draft"
+        }
+      ]
+    },
+    "evidence": {
+      "status": "conditional",
+      "findings": [
+        {
+          "subject": "evidence",
+          "status": "conditional",
+          "statement": "K10.1 claims are draft and limited; eligibility is internal only and no professional approval is implied.",
+          "claim_refs": [],
+          "evidence_refs": [],
+          "conditions": [],
+          "limitations": []
+        }
+      ],
+      "conditions": [],
+      "limitations": [
+        "Limited claims do not become guaranteed recommendations."
+      ],
+      "claim_refs": [
+        {
+          "doc_id": "rule-evidence-confidence-and-limitations",
+          "revision": 1,
+          "claim_id": "claims-are-bounded-by-evidence",
+          "customer_eligible": false
+        },
+        {
+          "doc_id": "rule-evidence-confidence-and-limitations",
+          "revision": 1,
+          "claim_id": "evidence-classes-are-distinct",
+          "customer_eligible": false
+        },
+        {
+          "doc_id": "rule-evidence-confidence-and-limitations",
+          "revision": 1,
+          "claim_id": "draft-knowledge-is-not-customer-eligible",
+          "customer_eligible": false
+        }
+      ],
+      "evidence_refs": [
+        {
+          "doc_id": "rule-garment-identity-and-taxonomy",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "rule-fit-taxonomy",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-slim-fit",
+          "revision": 1,
+          "status": "published"
+        },
+        {
+          "doc_id": "term-fitted-top",
+          "revision": 1,
+          "status": "published"
+        },
+        {
+          "doc_id": "term-tailored-fit",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "rule-preferences-style-and-context",
+          "revision": 1,
+          "status": "draft"
+        }
+      ]
+    },
+    "learning": {
+      "status": "conditional",
+      "findings": [
+        {
+          "subject": "learning",
+          "status": "conditional",
+          "statement": "Garment-specific feedback is context-specific and is not generalized into a permanent preference.",
+          "claim_refs": [],
+          "evidence_refs": [],
+          "conditions": [],
+          "limitations": []
+        }
+      ],
+      "conditions": [],
+      "limitations": [],
+      "claim_refs": [
+        {
+          "doc_id": "rule-history-feedback-and-learning",
+          "revision": 1,
+          "claim_id": "feedback-is-context-specific",
+          "customer_eligible": false
+        },
+        {
+          "doc_id": "rule-history-feedback-and-learning",
+          "revision": 1,
+          "claim_id": "repeated-behavior-is-a-signal",
+          "customer_eligible": false
+        },
+        {
+          "doc_id": "rule-history-feedback-and-learning",
+          "revision": 1,
+          "claim_id": "history-preserves-corrections",
+          "customer_eligible": false
+        }
+      ],
+      "evidence_refs": [
+        {
+          "doc_id": "rule-fit-taxonomy",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-slim-fit",
+          "revision": 1,
+          "status": "published"
+        },
+        {
+          "doc_id": "term-relaxed-fit",
+          "revision": 1,
+          "status": "published"
+        },
+        {
+          "doc_id": "rule-preferences-style-and-context",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-loose-fit",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-regular-fit",
+          "revision": 1,
+          "status": "published"
+        },
+        {
+          "doc_id": "rule-evidence-confidence-and-limitations",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-fitted-fit",
+          "revision": 1,
+          "status": "draft"
+        },
+        {
+          "doc_id": "term-tailored-fit",
+          "revision": 1,
+          "status": "draft"
+        }
+      ]
+    }
+  },
+  "resolved_items": [
+    {
+      "item": {
+        "item_id": "target-1",
+        "name": null,
+        "category": "bottoms",
+        "subcategory": null,
+        "construction": [],
+        "fit": "slim",
+        "fit_confidence": null,
+        "silhouette": null,
+        "material": "cotton",
+        "textile": null,
+        "pattern": null,
+        "color": null,
+        "size_label": null,
+        "measurements": [],
+        "stretch": null,
+        "properties": {},
+        "owned": false,
+        "available": null,
+        "price": null,
+        "currency": null,
+        "source": "request"
+      },
+      "subcategory": null,
+      "fit": {
+        "query": "slim",
+        "resolution": "exact",
+        "canonical_ids": [
+          "slim-fit"
+        ],
+        "identity": {
+          "doc_id": "term-slim-fit",
+          "revision": 1,
+          "status": "published",
+          "customer_eligible": true,
+          "canonical_id": "slim-fit",
+          "entity_kind": "fit",
+          "name": "slim",
+          "payload": {
+            "name": "slim",
+            "physical_fit": "close to body"
+          },
+          "aliases": [],
+          "related": [
+            {
+              "doc_id": "rel-fit-slim-alternative-regular",
+              "revision": 1,
+              "status": "draft",
+              "customer_eligible": false,
+              "rel_type": "ASSOCIATED_WITH",
+              "role": "alternative",
+              "direction": "outgoing",
+              "related_id": "regular-fit",
+              "related_entity_kind": "fit"
+            }
+          ]
+        }
+      },
+      "silhouette": null,
+      "material": {
+        "query": "cotton",
+        "resolution": "exact",
+        "canonical_ids": [
+          "cotton"
+        ],
+        "identity": {
+          "doc_id": "term-cotton",
+          "revision": 1,
+          "status": "published",
+          "customer_eligible": true,
+          "canonical_id": "cotton",
+          "entity_kind": "material",
+          "name": "cotton",
+          "payload": {
+            "family": "natural",
+            "name": "cotton"
+          },
+          "aliases": [],
+          "related": [
+            {
+              "doc_id": "rel-denim-made-from-cotton",
+              "revision": 1,
+              "status": "published",
+              "customer_eligible": true,
+              "rel_type": "MADE_FROM",
+              "role": null,
+              "direction": "incoming",
+              "related_id": "denim",
+              "related_entity_kind": "textile"
+            },
+            {
+              "doc_id": "rel-textile-canvas-made-from-cotton",
+              "revision": 1,
+              "status": "draft",
+              "customer_eligible": false,
+              "rel_type": "MADE_FROM",
+              "role": null,
+              "direction": "incoming",
+              "related_id": "canvas",
+              "related_entity_kind": "textile"
+            },
+            {
+              "doc_id": "rel-textile-corduroy-made-from-cotton",
+              "revision": 1,
+              "status": "draft",
+              "customer_eligible": false,
+              "rel_type": "MADE_FROM",
+              "role": null,
+              "direction": "incoming",
+              "related_id": "corduroy",
+              "related_entity_kind": "textile"
+            },
+            {
+              "doc_id": "rel-textile-jersey-made-from-cotton",
+              "revision": 1,
+              "status": "draft",
+              "customer_eligible": false,
+              "rel_type": "MADE_FROM",
+              "role": null,
+              "direction": "incoming",
+              "related_id": "jersey",
+              "related_entity_kind": "textile"
+            }
+          ]
+        }
+      },
+      "textile": null,
+      "pattern": null,
+      "construction": []
+    }
+  ],
+  "physical_fit": {
+    "status": "not_assessed",
+    "findings": [],
+    "conditions": [],
+    "limitations": [],
+    "claim_refs": [
+      {
+        "doc_id": "rule-size-physical-fit-evidence",
+        "revision": 1,
+        "claim_id": "size-label-is-not-measurement",
+        "customer_eligible": false
+      },
+      {
+        "doc_id": "rule-size-physical-fit-evidence",
+        "revision": 1,
+        "claim_id": "physical-fit-needs-measurement-evidence",
+        "customer_eligible": false
+      },
+      {
+        "doc_id": "rule-size-physical-fit-evidence",
+        "revision": 1,
+        "claim_id": "virtual-tryon-is-not-physical-fit",
+        "customer_eligible": false
+      }
+    ],
+    "evidence_refs": [
+      {
+        "doc_id": "term-trousers",
+        "revision": 1,
+        "status": "draft"
+      },
+      {
+        "doc_id": "term-regular-fit",
+        "revision": 1,
+        "status": "published"
+      },
+      {
+        "doc_id": "term-tailored-fit",
+        "revision": 1,
+        "status": "draft"
+      },
+      {
+        "doc_id": "term-high-rise",
+        "revision": 1,
+        "status": "draft"
+      },
+      {
+        "doc_id": "term-mid-rise",
+        "revision": 1,
+        "status": "draft"
+      },
+      {
+        "doc_id": "term-low-rise",
+        "revision": 1,
+        "status": "draft"
+      },
+      {
+        "doc_id": "term-jersey",
+        "revision": 1,
+        "status": "draft"
+      },
+      {
+        "doc_id": "term-structured-silhouette",
+        "revision": 1,
+        "status": "draft"
+      },
+      {
+        "doc_id": "term-fitted-top",
+        "revision": 1,
+        "status": "published"
+      }
+    ]
+  },
+  "visual": {
+    "status": "conditional",
+    "findings": [
+      {
+        "subject": "visual_effects",
+        "status": "conditional",
+        "statement": "Visual suitability is conditional on silhouette, construction, length, fabric and stated goals; no universal attractiveness or body judgment is made.",
+        "claim_refs": [],
+        "evidence_refs": [],
+        "conditions": [],
+        "limitations": []
+      }
+    ],
+    "conditions": [],
+    "limitations": [],
+    "claim_refs": [
+      {
+        "doc_id": "rule-visual-effects-and-appearance",
+        "revision": 1,
+        "claim_id": "visual-effects-are-conditional",
+        "customer_eligible": false
+      },
+      {
+        "doc_id": "rule-visual-effects-and-appearance",
+        "revision": 1,
+        "claim_id": "compare-like-conditions",
+        "customer_eligible": false
+      },
+      {
+        "doc_id": "rule-visual-effects-and-appearance",
+        "revision": 1,
+        "claim_id": "line-and-volume-have-multiple-causes",
+        "customer_eligible": false
+      }
+    ],
+    "evidence_refs": [
+      {
+        "doc_id": "term-black",
+        "revision": 1,
+        "status": "draft"
+      },
+      {
+        "doc_id": "term-white",
+        "revision": 1,
+        "status": "draft"
+      },
+      {
+        "doc_id": "term-column-silhouette",
+        "revision": 1,
+        "status": "draft"
+      },
+      {
+        "doc_id": "term-stripe",
+        "revision": 1,
+        "status": "published"
+      },
+      {
+        "doc_id": "term-navy",
+        "revision": 1,
+        "status": "published"
+      },
+      {
+        "doc_id": "term-draped-silhouette",
+        "revision": 1,
+        "status": "draft"
+      },
+      {
+        "doc_id": "term-structured-silhouette",
+        "revision": 1,
+        "status": "draft"
+      },
+      {
+        "doc_id": "term-bias-cut",
+        "revision": 1,
+        "status": "draft"
+      }
+    ]
+  },
+  "practical": {
+    "status": "needs_information",
+    "findings": [
+      {
+        "subject": "comfort",
+        "status": "unknown",
+        "statement": "Stretch is unknown; fiber identity alone does not establish stretch or comfort.",
+        "claim_refs": [],
+        "evidence_refs": [],
+        "conditions": [],
+        "limitations": []
+      },
+      {
+        "subject": "comfort",
+        "status": "needs_information",
+        "statement": "Breathability is missing; no claim is made from fiber identity.",
+        "claim_refs": [],
+        "evidence_refs": [],
+        "conditions": [],
+        "limitations": []
+      },
+      {
+        "subject": "comfort",
+        "status": "needs_information",
+        "statement": "Movement is missing; no claim is made from fiber identity.",
+        "claim_refs": [],
+        "evidence_refs": [],
+        "conditions": [],
+        "limitations": []
+      },
+      {
+        "subject": "comfort",
+        "status": "conditional",
+        "statement": "Movement and sitting/walking requirements were requested; verify them with actual garment measurements, stretch and wearing feedback.",
+        "claim_refs": [],
+        "evidence_refs": [],
+        "conditions": [],
+        "limitations": []
+      }
+    ],
+    "conditions": [],
+    "limitations": [],
+    "claim_refs": [
+      {
+        "doc_id": "rule-comfort-movement-and-practicality",
+        "revision": 1,
+        "claim_id": "comfort-is-multifactorial",
+        "customer_eligible": false
+      },
+      {
+        "doc_id": "rule-comfort-movement-and-practicality",
+        "revision": 1,
+        "claim_id": "fabric-claims-need-evidence",
+        "customer_eligible": false
+      },
+      {
+        "doc_id": "rule-comfort-movement-and-practicality",
+        "revision": 1,
+        "claim_id": "practicality-is-contextual",
+        "customer_eligible": false
+      }
+    ],
+    "evidence_refs": [
+      {
+        "doc_id": "term-elastane",
+        "revision": 1,
+        "status": "draft"
+      },
+      {
+        "doc_id": "term-jersey",
+        "revision": 1,
+        "status": "draft"
+      },
+      {
+        "doc_id": "term-drop-shoulder",
+        "revision": 1,
+        "status": "draft"
+      },
+      {
+        "doc_id": "term-cotton",
+        "revision": 1,
+        "status": "published"
+      },
+      {
+        "doc_id": "term-polyester",
+        "revision": 1,
+        "status": "published"
+      },
+      {
+        "doc_id": "term-knit",
+        "revision": 1,
+        "status": "draft"
+      },
+      {
+        "doc_id": "term-poplin",
+        "revision": 1,
+        "status": "draft"
+      },
+      {
+        "doc_id": "term-canvas",
+        "revision": 1,
+        "status": "draft"
+      },
+      {
+        "doc_id": "term-lace",
+        "revision": 1,
+        "status": "draft"
+      },
+      {
+        "doc_id": "term-corduroy",
+        "revision": 1,
+        "status": "draft"
+      }
+    ]
+  },
+  "preferences": {
+    "status": "not_assessed",
+    "findings": [],
+    "conditions": [],
+    "limitations": [],
+    "claim_refs": [
+      {
+        "doc_id": "rule-preferences-style-and-context",
+        "revision": 1,
+        "claim_id": "preferences-are-personal-and-contextual",
+        "customer_eligible": false
+      },
+      {
+        "doc_id": "rule-preferences-style-and-context",
+        "revision": 1,
+        "claim_id": "profile-preferences-are-signals",
+        "customer_eligible": false
+      },
+      {
+        "doc_id": "rule-preferences-style-and-context",
+        "revision": 1,
+        "claim_id": "style-identity-is-not-an-item-attribute",
+        "customer_eligible": false
+      }
+    ],
+    "evidence_refs": [
+      {
+        "doc_id": "term-tailored-fit",
+        "revision": 1,
+        "status": "draft"
+      },
+      {
+        "doc_id": "term-wide-silhouette",
+        "revision": 1,
+        "status": "draft"
+      },
+      {
+        "doc_id": "term-loose-fit",
+        "revision": 1,
+        "status": "draft"
+      },
+      {
+        "doc_id": "term-regular-fit",
+        "revision": 1,
+        "status": "published"
+      },
+      {
+        "doc_id": "term-relaxed-fit",
+        "revision": 1,
+        "status": "published"
+      },
+      {
+        "doc_id": "term-fitted-top",
+        "revision": 1,
+        "status": "published"
+      },
+      {
+        "doc_id": "term-minimalist",
+        "revision": 1,
+        "status": "published"
+      },
+      {
+        "doc_id": "term-streetwear",
+        "revision": 1,
+        "status": "published"
+      }
+    ]
+  },
+  "context": {
+    "status": "not_assessed",
+    "findings": [],
+    "conditions": [],
+    "limitations": [],
+    "claim_refs": [
+      {
+        "doc_id": "rule-preferences-style-and-context",
+        "revision": 1,
+        "claim_id": "preferences-are-personal-and-contextual",
+        "customer_eligible": false
+      },
+      {
+        "doc_id": "rule-preferences-style-and-context",
+        "revision": 1,
+        "claim_id": "profile-preferences-are-signals",
+        "customer_eligible": false
+      },
+      {
+        "doc_id": "rule-preferences-style-and-context",
+        "revision": 1,
+        "claim_id": "style-identity-is-not-an-item-attribute",
+        "customer_eligible": false
+      }
+    ],
+    "evidence_refs": [
+      {
+        "doc_id": "term-tailored-fit",
+        "revision": 1,
+        "status": "draft"
+      },
+      {
+        "doc_id": "term-wide-silhouette",
+        "revision": 1,
+        "status": "draft"
+      },
+      {
+        "doc_id": "term-loose-fit",
+        "revision": 1,
+        "status": "draft"
+      },
+      {
+        "doc_id": "term-regular-fit",
+        "revision": 1,
+        "status": "published"
+      },
+      {
+        "doc_id": "term-relaxed-fit",
+        "revision": 1,
+        "status": "published"
+      },
+      {
+        "doc_id": "term-fitted-top",
+        "revision": 1,
+        "status": "published"
+      },
+      {
+        "doc_id": "term-minimalist",
+        "revision": 1,
+        "status": "published"
+      },
+      {
+        "doc_id": "term-streetwear",
+        "revision": 1,
+        "status": "published"
+      }
+    ]
+  },
+  "color": {
+    "status": "not_assessed",
+    "findings": [],
+    "conditions": [],
+    "limitations": [
+      "Color coordination needs at least two supplied garment colors."
+    ],
+    "claim_refs": [],
+    "evidence_refs": []
+  },
+  "alternatives": [
+    {
+      "kind": "fit_direction",
+      "replaces_item_id": "target-1",
+      "alternative_item_id": null,
+      "alternative_canonical_id": "regular-fit",
+      "alternative_name": "regular",
+      "changes": "Change fit direction from slim-fit to regular-fit.",
+      "preserves": [
+        "garment category and stated purpose"
+      ],
+      "addresses": [
+        "temporary fit request",
+        "stored fit preference"
+      ],
+      "limitations": [
+        "The actual ease difference is unknown without measurements."
+      ],
+      "evidence_required": [
+        "actual garment measurements",
+        "actual fit or wearing feedback"
+      ],
+      "owned": null,
+      "available": null,
+      "affordability": "not_applicable",
+      "physical_fit_unknown": true,
+      "requirement_assessment": [],
+      "claim_refs": [
+        {
+          "doc_id": "rel-fit-slim-alternative-regular",
+          "revision": 1,
+          "claim_id": "alternative-condition",
+          "customer_eligible": false
+        }
+      ],
+      "evidence_refs": []
+    },
+    {
+      "kind": "product",
+      "replaces_item_id": "target-1",
+      "alternative_item_id": "candidate-1",
+      "alternative_canonical_id": null,
+      "alternative_name": "Relaxed trousers",
+      "changes": "Use an actual available garment candidate in the same category.",
+      "preserves": [
+        "garment category"
+      ],
+      "addresses": [
+        "category",
+        "fit_direction",
+        "ownership",
+        "availability"
+      ],
+      "limitations": [
+        "Physical fit remains unknown unless the candidate has compatible measurements and evidence.",
+        "The requested visual effect cannot be verified from the supplied garment evidence.",
+        "Movement evidence is missing; fiber identity does not establish it.",
+        "Comfort evidence is missing; fiber identity does not establish comfort.",
+        "Budget compatibility is not confirmed."
+      ],
+      "evidence_required": [
+        "actual garment measurements",
+        "actual availability",
+        "visual_effect",
+        "movement",
+        "comfort",
+        "budget"
+      ],
+      "owned": false,
+      "available": true,
+      "affordability": "unknown",
+      "physical_fit_unknown": true,
+      "requirement_assessment": [
+        {
+          "requirement": "category",
+          "status": "verified",
+          "detail": "Same category as 'bottoms'."
+        },
+        {
+          "requirement": "fit_direction",
+          "status": "verified",
+          "detail": "Fit direction matches 'relaxed'."
+        },
+        {
+          "requirement": "visual_effect",
+          "status": "insufficient",
+          "detail": "The requested visual effect cannot be verified from the supplied garment evidence."
+        },
+        {
+          "requirement": "movement",
+          "status": "insufficient",
+          "detail": "Movement evidence is missing; fiber identity does not establish it."
+        },
+        {
+          "requirement": "comfort",
+          "status": "insufficient",
+          "detail": "Comfort evidence is missing; fiber identity does not establish comfort."
+        },
+        {
+          "requirement": "ownership",
+          "status": "conditional",
+          "detail": "Product candidate; ownership is not claimed."
+        },
+        {
+          "requirement": "availability",
+          "status": "verified",
+          "detail": "Candidate is available."
+        },
+        {
+          "requirement": "budget",
+          "status": "insufficient",
+          "detail": "Budget compatibility is not confirmed."
+        }
+      ],
+      "claim_refs": [
+        {
+          "doc_id": "rule-selection-transformation-alternatives",
+          "revision": 1,
+          "claim_id": "alternatives-preserve-constraints",
+          "customer_eligible": false
+        },
+        {
+          "doc_id": "rule-selection-transformation-alternatives",
+          "revision": 1,
+          "claim_id": "alternatives-have-tradeoffs",
+          "customer_eligible": false
+        }
+      ],
+      "evidence_refs": []
+    }
+  ],
+  "questions": [],
+  "limitations": [
+    "Supply a supported garment type before making identity-specific claims.",
+    "Fit labels are not interchangeable across brands or size systems.",
+    "Body shape alone is not a substitute for measurements or a suitability judgment.",
+    "Limited claims do not become guaranteed recommendations."
+  ],
+  "information": {
+    "user_model": {
+      "source": "guest",
+      "body_measurements": [],
+      "body_shape": {
+        "state": "unknown"
+      },
+      "preferred_fits": {
+        "state": "unknown",
+        "values": []
+      },
+      "preferred_fits_by_category": {
+        "state": "unknown",
+        "values": {}
+      },
+      "clothing_sizes": {
+        "state": "unknown",
+        "values": []
+      },
+      "appearance_boundaries": {
+        "state": "unknown"
+      },
+      "practical_restrictions": {
+        "state": "unknown"
+      },
+      "goals": {
+        "state": "unknown",
+        "values": []
+      },
+      "budget": {
+        "state": "unknown",
+        "max": null,
+        "currency": null
+      },
+      "conflicts": [],
+      "effective_fit": {
+        "category_fit": null,
+        "general_fit": null,
+        "temporary_fit": "relaxed",
+        "effective_fit": "relaxed",
+        "source": "temporary_request",
+        "precedence": "temporary request > category-specific fit > general fit",
+        "conflict": false,
+        "items": [
+          {
+            "category": "bottoms",
+            "category_fit": null,
+            "general_fit": null,
+            "temporary_fit": "relaxed",
+            "effective_fit": "relaxed",
+            "source": "temporary_request",
+            "conflict": false
+          }
+        ]
+      }
+    },
+    "temporary_request": {
+      "fit": "relaxed",
+      "silhouette": null,
+      "effect": "look taller",
+      "occasion": null,
+      "movement_required": true,
+      "sitting_walking": false,
+      "owned_only": false,
+      "no_purchase": false,
+      "virtual_tryon": false
+    },
+    "consumed": [],
+    "projected": [],
+    "missing": [
+      "stretch",
+      "garment_silhouette",
+      "garment_construction"
+    ],
+    "unsupported": [
+      "hash_derived_body_type_as_physical_fit",
+      "virtual_tryon_as_physical_fit",
+      "fiber_identity_as_stretch_or_comfort",
+      "size_label_as_measurement"
+    ],
+    "persistence": {
+      "writes": 0,
+      "temporary_answers_persisted": false
+    }
+  },
+  "eligibility": {
+    "customer_eligible": false,
+    "authorization": "K10.1 claims are draft and not customer-authorized",
+    "evidence_strength": "limited",
+    "reason": "K10.1 garment and fit claims are draft; this is internal synthetic evaluation only.",
+    "gate": {
+      "unavailable_doc_ids": [],
+      "unavailable_claim_ids": [],
+      "unavailable_evidence_doc_ids": []
+    }
+  },
+  "evidence": [
+    {
+      "doc_id": "term-top",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "term-shirt",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "term-fitted-top",
+      "revision": 1,
+      "status": "published"
+    },
+    {
+      "doc_id": "term-trousers",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "term-slim-fit",
+      "revision": 1,
+      "status": "published"
+    },
+    {
+      "doc_id": "term-wide-leg-jeans",
+      "revision": 1,
+      "status": "published"
+    },
+    {
+      "doc_id": "term-jacket",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "term-set-in-sleeve",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "term-yoke",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "term-single-breasted",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "term-drop-shoulder",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "term-dart",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "term-bias-cut",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "term-raglan-sleeve",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "term-high-rise",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "term-denim",
+      "revision": 1,
+      "status": "published"
+    },
+    {
+      "doc_id": "term-cotton",
+      "revision": 1,
+      "status": "published"
+    },
+    {
+      "doc_id": "term-jersey",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "term-satin",
+      "revision": 1,
+      "status": "published"
+    },
+    {
+      "doc_id": "term-silk",
+      "revision": 1,
+      "status": "published"
+    },
+    {
+      "doc_id": "term-polyester",
+      "revision": 1,
+      "status": "published"
+    },
+    {
+      "doc_id": "term-elastane",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "term-knit",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "term-stripe",
+      "revision": 1,
+      "status": "published"
+    },
+    {
+      "doc_id": "term-check",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "term-solid",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "term-houndstooth",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "term-geometric",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "term-animal-print",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "term-canvas",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "term-regular-fit",
+      "revision": 1,
+      "status": "published"
+    },
+    {
+      "doc_id": "term-relaxed-fit",
+      "revision": 1,
+      "status": "published"
+    },
+    {
+      "doc_id": "term-loose-fit",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "term-oversized-fit",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "term-tailored-fit",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "term-structured-silhouette",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "term-wide-silhouette",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "term-straight-silhouette",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "term-column-silhouette",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "term-boxy-silhouette",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "term-draped-silhouette",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "term-cropped-silhouette",
+      "revision": 1,
+      "status": "published"
+    },
+    {
+      "doc_id": "term-fitted-fit",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "term-a-line-silhouette",
+      "revision": 1,
+      "status": "published"
+    },
+    {
+      "doc_id": "term-mid-rise",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "term-low-rise",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "term-black",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "term-white",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "term-navy",
+      "revision": 1,
+      "status": "published"
+    },
+    {
+      "doc_id": "term-poplin",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "term-lace",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "term-corduroy",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "term-minimalist",
+      "revision": 1,
+      "status": "published"
+    },
+    {
+      "doc_id": "term-streetwear",
+      "revision": 1,
+      "status": "published"
+    },
+    {
+      "doc_id": "rel-fit-slim-alternative-regular",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "rel-silhouette-wide-alternative-straight",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "rel-fit-oversized-alternative-loose",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "rel-fit-loose-alternative-relaxed",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "rel-silhouette-straight-alternative-tapered",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "rule-garment-identity-and-taxonomy",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "rule-fit-taxonomy",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "rule-preferences-style-and-context",
+      "revision": 1,
+      "status": "draft"
+    },
+    {
+      "doc_id": "rule-evidence-confidence-and-limitations",
+      "revision": 1,
+      "status": "draft"
+    }
+  ],
+  "learning": {
+    "temporary_only": true,
+    "persisted": false,
+    "temporary_answers_applied": false,
+    "durable_updates": 0,
+    "boundary": "No profile, wardrobe, preference or feedback write is performed."
+  },
+  "coverage": {
+    "garment_identity": "needs_information",
+    "construction": "unknown",
+    "materials": "conditional",
+    "pattern_surface": "conditional",
+    "fit": "supported",
+    "silhouette": "unknown",
+    "body_garment": "unknown",
+    "size_fit": "not_assessed",
+    "visual_effects": "conditional",
+    "comfort": "needs_information",
+    "preferences": "not_assessed",
+    "alternatives": "conditional",
+    "evidence": "conditional",
+    "learning": "conditional"
+  }
+}

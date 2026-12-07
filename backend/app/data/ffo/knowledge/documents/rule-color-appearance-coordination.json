@@ -1,0 +1,84 @@
+{
+  "doc_id": "rule-color-appearance-coordination",
+  "doc_type": "rule",
+  "entity_kind": "color",
+  "payload": {
+    "when": {
+      "scope": "Coordination across clothing, footwear, accessories, eyewear, hair, beard and facial appearance",
+      "assessment": "Use general coordination principles across visible elements; keep personalized appearance suitability separate."
+    },
+    "effect": "Coordinate visible elements as a general styling question. Do not reopen K7 or K8 grooming decisions and do not turn general coordination into a personal attractiveness claim."
+  },
+  "claims": [
+    {
+      "claim_id": "coordination-scope",
+      "claim_type": "styling_tendency",
+      "statement": "Clothing, footwear, accessories, eyewear, hair and beard color can be considered together for visual continuity or deliberate contrast. The useful scope is the visible composition, not a judgment about the person.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-color-outfit-composition"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-color-visual-effects"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-navy"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-beige"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Complete appearance coordination",
+        "conditions": {
+          "elements": "Name which visible elements are being coordinated and which are outside scope."
+        }
+      },
+      "limitations": [
+        "This rule does not replace grooming, fit, occasion or practical constraints.",
+        "No personal attractiveness outcome is supported."
+      ],
+      "uncertainty": "Some visible elements may be unavailable, covered or changed between observations."
+    },
+    {
+      "claim_id": "coordination-boundary",
+      "claim_type": "practical_guidance",
+      "statement": "General coordination can suggest relationships among visible colors, but it cannot establish personal color harmony. Personal claims remain blocked without approved appearance evidence and policy.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-color-personal-harmony"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-color-evidence-uncertainty"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "General versus personal coordination",
+        "conditions": {
+          "scope": "Keep general coordination and personalized suitability as separate outputs."
+        }
+      },
+      "limitations": [
+        "No seasonal classification is approved.",
+        "No body-shape or attractiveness guarantee is supported."
+      ],
+      "uncertainty": "Consent and professional review requirements may change the future boundary."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K9.1 essential color knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

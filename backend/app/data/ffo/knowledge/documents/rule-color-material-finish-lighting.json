@@ -1,0 +1,115 @@
+{
+  "doc_id": "rule-color-material-finish-lighting",
+  "doc_type": "rule",
+  "entity_kind": "color",
+  "payload": {
+    "when": {
+      "scope": "Material, finish, lighting and camera limitations",
+      "assessment": "Treat observed color as conditional on material, finish, lighting and capture; do not fabricate measurements."
+    },
+    "effect": "Describe material and lighting effects qualitatively. Do not infer a precise garment color from an uncalibrated image or promise an exact rendered match."
+  },
+  "claims": [
+    {
+      "claim_id": "finish-changes-appearance",
+      "claim_type": "observable_characteristic",
+      "statement": "Matte, glossy, reflective and metallic surfaces can make the same named color appear different. Reflectivity can raise apparent lightness or create highlights that are not pigment changes.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-silver"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-gold"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-black"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Finish and appearance",
+        "conditions": {
+          "finish": "Record finish when known; otherwise treat appearance as conditional."
+        }
+      },
+      "limitations": [
+        "No material or finish measurements are present.",
+        "Metallic appearance is not proof of a metallic fiber or coating."
+      ],
+      "uncertainty": "The same surface can appear matte or glossy depending on the light source."
+    },
+    {
+      "claim_id": "camera-white-balance",
+      "claim_type": "observable_characteristic",
+      "statement": "Camera processing, exposure and white balance can shift observed color. A named color and an observed color are different records and should not be silently treated as identical.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-navy"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-grey"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-cream"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Image-based observation",
+        "conditions": {
+          "source": "Keep the image-derived observation separate from the named or confirmed color."
+        }
+      },
+      "limitations": [
+        "No color-extraction or white-balance correction is implemented.",
+        "A display can represent colors differently from the original scene."
+      ],
+      "uncertainty": "Without a reference target, the original color cannot be recovered reliably."
+    },
+    {
+      "claim_id": "texture-variation",
+      "claim_type": "observable_characteristic",
+      "statement": "Texture can create local highlights, shadows and apparent saturation variation across a garment. These effects do not establish a different canonical color by themselves.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-olive"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-grey"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-cream"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Texture and color reading",
+        "conditions": {
+          "observation": "Do not split a garment into a new color identity solely from texture variation."
+        }
+      },
+      "limitations": [
+        "No texture analysis is implemented.",
+        "Pattern and folds can create similar effects."
+      ],
+      "uncertainty": "Image compression can also create local color variation."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K9.1 essential color knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

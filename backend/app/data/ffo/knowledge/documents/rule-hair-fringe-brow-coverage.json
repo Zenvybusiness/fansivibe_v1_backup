@@ -1,0 +1,47 @@
+{
+  "doc_id": "rule-hair-fringe-brow-coverage",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "MATSEC hairdressing syllabus (K6.1 S08)",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "styling_variable": "Front hair direction and dry fringe position",
+      "visible_zone": "Visible forehead and eyebrow area",
+      "comparison": "Compare the same head position after the hair has dried and settled in its usual direction."
+    },
+    "effect": "A fringe covers the part of the forehead it falls across and may cover part of a brow. Directing the front hair sideways or back changes which areas remain visible."
+  },
+  "claims": [
+    {
+      "claim_id": "hair-fringe-brow-coverage",
+      "claim_type": "observable_characteristic",
+      "statement": "A fringe covers the part of the forehead it falls across and may cover part of a brow. Directing the front hair sideways or back changes which areas remain visible.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.um.edu.mt/media/um/docs/directorates/matsec/syllabi/2025/seac/SyllabusSEAC08HairdressingandBeauty2025v3.pdf#page=38",
+          "locator": "Printed pp. 35 and 37, natural fall and growth patterns; sideways fringe and combing the hair backwards"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "hair description for visible forehead and eyebrow area",
+        "conditions": {
+          "comparison": "Compare the same head position after the hair has dried and settled in its usual direction."
+        }
+      },
+      "limitations": [
+        "Check actual dry fall, shrinkage, available length and growth direction, including a front cowlick.",
+        "If the hair or brow is out of view, coverage remains unknown. The comparison gives no basis for a general improvement in facial balance."
+      ],
+      "uncertainty": "The exact coverage depends on the finished style and cannot be inferred from the cut name alone."
+    }
+  ]
+}

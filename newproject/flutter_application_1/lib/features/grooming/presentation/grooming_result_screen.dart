@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:fansivibe/app/router/route_names.dart';
 import 'package:fansivibe/features/grooming/data/grooming_models.dart';
 import 'package:fansivibe/features/grooming/data/grooming_service.dart';
+import 'package:fansivibe/features/grooming/presentation/widgets/grooming_guidance_widgets.dart';
 import 'package:fansivibe/features/grooming/presentation/widgets/grooming_widgets.dart';
 import 'package:fansivibe/features/learning/domain/learning_service.dart';
 import 'package:fansivibe/shared/components/fansi_button.dart';
@@ -19,6 +20,7 @@ class GroomingResultScreen extends StatefulWidget {
     required this.beardColor,
     this.result,
     this.service,
+    this.guidanceService,
     super.key,
   });
 
@@ -28,6 +30,7 @@ class GroomingResultScreen extends StatefulWidget {
   final String beardColor;
   final GroomingAnalysisResult? result;
   final GroomingService? service;
+  final GroomingService? guidanceService;
 
   @override
   State<GroomingResultScreen> createState() => _GroomingResultScreenState();
@@ -45,7 +48,20 @@ class _GroomingResultScreenState extends State<GroomingResultScreen> {
   GroomingService? get service => widget.service;
 
   @override
+  void dispose() {
+    widget.guidanceService?.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final guidance = widget.guidanceService;
+    if (guidance != null) {
+      return GuidanceLayout(
+        title: 'Grooming Results',
+        child: GroomingGuidanceResultBody(service: guidance),
+      );
+    }
     final theme = Theme.of(context);
     // Missing result is an explicit error, never mock content: without a
     // backend result there is nothing truthful to render.
@@ -71,8 +87,7 @@ class _GroomingResultScreenState extends State<GroomingResultScreen> {
         ),
         body: SafeArea(
           child: FansiErrorView(
-            message:
-                'No grooming analysis available. Please run a scan first.',
+            message: 'No grooming analysis available. Please run a scan first.',
             onRetry: () {
               if (context.canPop()) {
                 context.pop();
@@ -86,7 +101,8 @@ class _GroomingResultScreenState extends State<GroomingResultScreen> {
     }
 
     // Automatically attach learning service if not provided
-    final effectiveService = service ?? GroomingService()..attachLearning(LearningService.instance);
+    final effectiveService = service ?? GroomingService()
+      ..attachLearning(LearningService.instance);
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -667,7 +683,9 @@ class _GroomingResultScreenState extends State<GroomingResultScreen> {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text(
-                            ok ? 'Look saved to profile' : 'Could not save look',
+                            ok
+                                ? 'Look saved to profile'
+                                : 'Could not save look',
                           ),
                           backgroundColor: ok
                               ? FansivibeColors.accentGold

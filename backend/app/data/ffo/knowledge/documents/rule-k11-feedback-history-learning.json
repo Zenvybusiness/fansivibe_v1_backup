@@ -1,0 +1,52 @@
+{
+  "doc_id": "rule-k11-feedback-history-learning",
+  "doc_type": "rule",
+  "entity_kind": "outfit",
+  "language": "en",
+  "payload": {"when": {"scope": "Outfit feedback, history and learning"}, "effect": "Distinguish interaction, reaction, combination, occasion, comfort, temporary, persistent, correction, reversal, evidence, and learning boundaries while reusing existing M2 and K11 operational history without creating a new learning system or inferring permanent preference."},
+  "claims": [
+    {
+      "claim_id": "interaction-and-reaction-levels",
+      "claim_type": "definition",
+      "statement": "Outfit viewed, saved, liked, disliked, actually worn, garment-specific, combination-specific, occasion-specific, comfort, temporary, persistent, corrected, and reversed reactions are distinct evidence levels.",
+      "evidence": [{"kind": "local", "doc_id": "rule-history-feedback-and-learning"}],
+      "support": "limited",
+      "applicability": {"scope": "Feedback classification", "conditions": {"source": "actual interaction or explicit customer reaction"}},
+      "limitations": ["Saved does not equal liked; liked does not equal worn; viewed does not equal preferred."],
+      "uncertainty": "Available history can be incomplete."
+    },
+    {
+      "claim_id": "no-single-event-permanent-preference",
+      "claim_type": "practical_guidance",
+      "statement": "Permanent preference cannot be inferred from ownership, one save, one wear event, one rejected combination, one viewed outfit, one correction, or one temporary answer without explicit persistent customer confirmation and appropriate evidence.",
+      "evidence": [{"kind": "local", "doc_id": "rule-history-feedback-and-learning"}],
+      "support": "limited",
+      "applicability": {"scope": "Learning boundary", "conditions": {"distinction": "temporary versus explicit persistent correction/reversal"}},
+      "limitations": ["No automatic preference learning is added."],
+      "uncertainty": "Customer intent and scope can be unclear."
+    },
+    {
+      "claim_id": "combination-vs-garment-feedback",
+      "claim_type": "conditional_compatibility",
+      "statement": "Garment-specific reaction, combination-specific reaction, occasion-specific reaction, comfort feedback, style feedback, and correction must remain scoped; a disliked combination does not prove every member is disliked.",
+      "evidence": [{"kind": "local", "doc_id": "rule-history-feedback-and-learning"}],
+      "support": "limited",
+      "applicability": {"scope": "Feedback attribution", "conditions": {"evidence": "which garment, combination, occasion, dimension received reaction"}},
+      "limitations": ["Feedback is item-specific or combination-specific only when recorded."],
+      "uncertainty": "Unknown attribution remains unknown."
+    },
+    {
+      "claim_id": "correction-and-reversal",
+      "claim_type": "practical_guidance",
+      "statement": "Explicit correction or reversal can supersede prior evidence within verified scope; conflicting old and new reactions must not both be treated as equally current without scope or time evidence.",
+      "evidence": [{"kind": "local", "doc_id": "rule-history-feedback-and-learning"}],
+      "support": "limited",
+      "applicability": {"scope": "Correction and reversal", "conditions": {"evidence": "explicit customer correction or reversal"}},
+      "limitations": ["No silent mutation of existing preferences."],
+      "uncertainty": "Scope, time, and persistence can be unknown."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {"source": "K11.1 essential outfit knowledge synthesis; reuse existing M2/K11 feedback concepts; see claims", "source_type": "INFERRED", "confidence": null}
+}

@@ -1,0 +1,54 @@
+{
+  "doc_id": "rule-hairstyle-braid-knotless-first-feed",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Celegant Braiding Academy Single Braids; American Academy of Dermatology Hairstyles That Pull",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Braided styles",
+      "hairstyle": "Knotted and knotless individual extension braids",
+      "assessment": "Compare root construction at the same part size and confirm the amount of hair available in the planned base."
+    },
+    "effect": "In the documented knotted method added hair is secured at the root. A knotless start establishes the braid in the wearer's own hair before adding small feeds. Part shape and extension entry are independent choices."
+  },
+  "claims": [
+    {
+      "claim_id": "braid-knotless-first-feed",
+      "claim_type": "construction",
+      "statement": "In the documented knotted method added hair is secured at the root. A knotless start establishes the braid in the wearer's own hair before adding small feeds. Part shape and extension entry are independent choices.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.celegantbraidingacademy.com/certifications/knotless-box-braids/",
+          "locator": "Knotless Braids curriculum and Signature techniques, invisible knotless transition"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/diseases/hair-loss/causes/hairstyles",
+          "locator": "Hairstyles that pull, braid thickness and added length guidance"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Knotted and knotless individual extension braids as internal draft construction and feasibility knowledge",
+        "conditions": {
+          "family": "Braided styles",
+          "hairstyle": "Knotted and knotless individual extension braids",
+          "assessment": "Compare root construction at the same part size and confirm the amount of hair available in the planned base."
+        }
+      },
+      "limitations": [
+        "Knotless construction alone does not establish low tension or low weight. A qualified braider should assess fragile edges, usable grip, extension load and first-feed placement.",
+        "Source usage assessment is pending for release. References support original internal draft descriptions."
+      ],
+      "uncertainty": "Individual feasibility requires the stated starting conditions and observed or wearer-reported comfort."
+    }
+  ]
+}

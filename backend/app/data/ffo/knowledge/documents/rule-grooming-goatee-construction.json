@@ -1,0 +1,188 @@
+{
+  "doc_id": "rule-grooming-goatee-construction",
+  "doc_type": "rule",
+  "entity_kind": "grooming",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K8A.1 professional and industry goatee guides; see claim evidence",
+    "source_type": "INDUSTRY",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Goatee-family grooming",
+      "scope": "Chin, moustache, jaw extension and connection choices"
+    },
+    "effect": "Record chin coverage, moustache coverage and the presence or absence of a mouth-corner connection separately."
+  },
+  "claims": [
+    {
+      "claim_id": "classic-goatee-construction",
+      "claim_type": "construction",
+      "statement": "A goatee is chin hair with the cheeks shaved bare. One reference defines the standard form as chin and soul-patch hair without a moustache, while another treats the moustache as optional or joined; the label alone does not settle upper-lip coverage.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/goatee-styles",
+          "locator": "What is a goatee; Goatee section"
+        },
+        {
+          "kind": "external",
+          "reference": "https://beardedcolonel.co.uk/beard-styles/goatee/",
+          "locator": "What a goatee actually is; The variations"
+        }
+      ],
+      "support": "supported",
+      "limitations": [
+        "Moustache inclusion varies by source and shop usage."
+      ]
+    },
+    {
+      "claim_id": "circle-beard-construction",
+      "claim_type": "construction",
+      "statement": "A circle beard connects the moustache and chin hair around the mouth to form a closed ring; it is commonly mislabeled a Van Dyke.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/goatee-styles",
+          "locator": "Circle Beard section"
+        },
+        {
+          "kind": "external",
+          "reference": "https://beardedcolonel.co.uk/beard-styles/goatee/",
+          "locator": "Goatee, Van Dyke and circle beard"
+        }
+      ],
+      "support": "supported"
+    },
+    {
+      "claim_id": "extended-goatee-construction",
+      "claim_type": "construction",
+      "statement": "An extended goatee is a goatee-and-moustache form widened along the jawline with the upper cheeks bare. The extension stops between the jaw corner and below the ear and is bounded by a low cheek line.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beards.org/extended_goatee.php",
+          "locator": "about the extended goatee and mustache; growing an extended goatee"
+        },
+        {
+          "kind": "external",
+          "reference": "https://beardedcolonel.co.uk/beard-styles/extended-goatee/",
+          "locator": "What separates it from the rest of the family; Cutting it"
+        }
+      ],
+      "support": "supported",
+      "limitations": [
+        "Extension length varies; some sources call it a tailback or Hollywoodian."
+      ]
+    },
+    {
+      "claim_id": "van-dyke-construction",
+      "claim_type": "construction",
+      "statement": "A Van Dyke combines a chin beard with a moustache kept separate at the mouth corners, producing a T-like rather than closed-ring outline; a handlebar moustache is common.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/goatee-styles",
+          "locator": "Goatee vs Van Dyke; Van Dyke Goatee section"
+        },
+        {
+          "kind": "external",
+          "reference": "https://beardedcolonel.co.uk/beard-styles/goatee/",
+          "locator": "Goatee, Van Dyke and circle beard"
+        }
+      ],
+      "support": "supported"
+    },
+    {
+      "claim_id": "balbo-construction",
+      "claim_type": "construction",
+      "statement": "A Balbo is a goatee-and-moustache variation with the goatee shaped like an inverted T and the moustache disconnected; one reference also allows omitting the moustache.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beards.org/balbo.php",
+          "locator": "about the balbo"
+        }
+      ],
+      "support": "limited",
+      "limitations": [
+        "Only one reference was reviewed; connection and width vary in common usage."
+      ],
+      "uncertainty": "The Balbo label is not used consistently across sources."
+    },
+    {
+      "claim_id": "anchor-construction",
+      "claim_type": "construction",
+      "statement": "An anchor beard combines a moustache, soul patch and chin goatee with jawline extensions wider than the moustache, producing an anchor-like outline; one reference describes the moustache as disconnected from the chin.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/goatee-styles",
+          "locator": "Anchor Beard section"
+        },
+        {
+          "kind": "external",
+          "reference": "https://beardedcolonel.co.uk/beard-styles/goatee/",
+          "locator": "The Iron Man question"
+        }
+      ],
+      "support": "supported",
+      "limitations": [
+        "Sources disagree on whether the moustache connects; the outline, not connection, defines the anchor."
+      ]
+    },
+    {
+      "claim_id": "goatee-with-moustache-family",
+      "claim_type": "construction",
+      "statement": "A goatee with moustache combines chin hair and upper-lip hair; the mouth-corner connection separates a closed circle beard from a disconnected goatee-with-moustache.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/goatee-styles",
+          "locator": "What is a goatee; Circle Beard; Disconnected Goatee"
+        },
+        {
+          "kind": "external",
+          "reference": "https://beardedcolonel.co.uk/beard-styles/goatee/",
+          "locator": "Joined or separate: the moustache decision"
+        }
+      ],
+      "support": "supported"
+    },
+    {
+      "claim_id": "petite-goatee-construction",
+      "claim_type": "construction",
+      "statement": "A petite goatee is a small, tightly trimmed chin patch, usually with an optional moustache, kept about 2-3 cm wide and above the jawline; it is also called a chin puff.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://beardedcolonel.co.uk/beard-styles/petite-goatee/",
+          "locator": "At a glance; What it is; Cutting it"
+        }
+      ],
+      "support": "limited",
+      "limitations": [
+        "Single reference; size ranges are approximate and the moustache is optional."
+      ]
+    },
+    {
+      "claim_id": "soul-patch-construction",
+      "claim_type": "construction",
+      "statement": "A soul patch is hair confined to the small area immediately below the middle of the lower lip.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beards.org/soul_patch.php",
+          "locator": "about the soul patch; growing a soul patch"
+        }
+      ],
+      "support": "limited",
+      "limitations": [
+        "Size is set by preference and growth pattern."
+      ]
+    }
+  ]
+}

@@ -98,7 +98,6 @@ _COLOR_ALIASES = {
     "dark_green": "olive",
     "olive green": "olive",
     "olive_green": "olive",
-    "emerald": "olive",
     "pink": "blush",
     "yellow": "cream",
     "purple": "indigo",

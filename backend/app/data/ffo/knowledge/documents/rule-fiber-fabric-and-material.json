@@ -1,0 +1,114 @@
+{
+  "doc_id": "rule-fiber-fabric-and-material",
+  "doc_type": "rule",
+  "entity_kind": "material",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Fiber, textile and material distinctions",
+      "conditions": {
+        "evidence": "Use the scoped claims in this document."
+      }
+    },
+    "effect": "Keep fiber, textile, weave or knit and finish separate; do not infer one from another."
+  },
+  "claims": [
+    {
+      "claim_id": "fiber-versus-textile",
+      "claim_type": "definition",
+      "statement": "A fiber is a material component; a textile is a constructed fabric. Denim is a textile commonly made from cotton, but denim is not a synonym for cotton and may include other fibers.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-denim"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-cotton"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-jersey"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Material identity",
+        "conditions": {
+          "distinction": "fiber versus textile"
+        }
+      },
+      "limitations": [
+        "Fiber content can vary within the same textile name."
+      ],
+      "uncertainty": "Exact fiber percentages are unknown unless the item provides them."
+    },
+    {
+      "claim_id": "weave-is-not-fiber",
+      "claim_type": "definition",
+      "statement": "Satin is a weave or finish term, not a fiber; silk is a fiber. A satin garment may or may not contain silk.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-satin"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-silk"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-polyester"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Material identity",
+        "conditions": {
+          "distinction": "weave or finish versus fiber"
+        }
+      },
+      "limitations": [
+        "Commercial names can combine fiber, construction and finish meanings."
+      ],
+      "uncertainty": "An image or sheen cannot establish fiber content."
+    },
+    {
+      "claim_id": "stretch-needs-fiber-and-structure",
+      "claim_type": "physical_requirement",
+      "statement": "Stretch depends on fiber, yarn, knit or weave and elastane content. A fiber name alone does not establish stretch, breathability or comfort.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-elastane"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-jersey"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-knit"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Material behavior",
+        "conditions": {
+          "conditions": "fiber, yarn, fabric structure and blend"
+        }
+      },
+      "limitations": [
+        "A knit structure can stretch without elastane; a woven can stretch with it."
+      ],
+      "uncertainty": "Recovery and compression remain unverified without fabric testing."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

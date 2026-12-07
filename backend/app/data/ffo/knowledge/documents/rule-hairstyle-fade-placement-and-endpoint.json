@@ -1,0 +1,56 @@
+{
+  "doc_id": "rule-hairstyle-fade-placement-and-endpoint",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "CADMEN Barber Academy, Skin Fade Guide; Wahl USA, Home Haircutting manual",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Lifted styles",
+      "hairstyle": "Low, mid and high fade placement versus shortest endpoint",
+      "region": "Ear, temple, upper ridge, sideburn and nape",
+      "assessment": "Identify the side landmark and follow the blend around the ear and toward the nape."
+    },
+    "effect": "In CADMEN's skin-fade examples, low keeps the shortest zone near the ear and lower nape, mid raises it toward the temple, and high extends it toward the upper side. Placement and the shortest endpoint answer different questions. A skin endpoint is one way to finish the lower zone."
+  },
+  "claims": [
+    {
+      "claim_id": "fade-placement-and-endpoint",
+      "claim_type": "construction",
+      "statement": "In CADMEN's skin-fade examples, low keeps the shortest zone near the ear and lower nape, mid raises it toward the temple, and high extends it toward the upper side. Placement and the shortest endpoint answer different questions. A skin endpoint is one way to finish the lower zone.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://academy.cadmen.ca/blogs/b/barber-skin-fade-guide",
+          "locator": "Low Fade, Mid Fade, High Fade and FAQ on the skin endpoint"
+        },
+        {
+          "kind": "external",
+          "reference": "https://wahlusa.com/media/wahl-home-haircutting.pdf",
+          "locator": "Fade Cut, printed pp. 25–28, progressive blend and nape"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Low, mid and high fade placement versus shortest endpoint construction and dry assessment",
+        "conditions": {
+          "family": "Lifted styles",
+          "hairstyle": "Low, mid and high fade placement versus shortest endpoint",
+          "region": "Ear, temple, upper ridge, sideburn and nape",
+          "assessment": "Identify the side landmark and follow the blend around the ear and toward the nape."
+        }
+      },
+      "limitations": [
+        "The landmark examples are relative to the head. Do not apply fixed heights or assume the back follows a horizontal line.",
+        "If retaining more lower-side length is the goal, discuss a longer endpoint or a smaller local taper around sideburns and nape. A continuous fade through the lower section can still sit below a deliberately disconnected upper boundary."
+      ],
+      "uncertainty": "Terms vary between shops. Confirm the upper boundary, nape contour and shortest length separately."
+    }
+  ]
+}

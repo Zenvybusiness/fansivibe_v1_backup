@@ -1,0 +1,56 @@
+{
+  "doc_id": "rule-hairstyle-layered-fine-perimeter-and-dense-underlayer",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Andrew Carruthers, Sam Villa Layering Fine Hair; Sam Villa, Disconnected Layers",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Medium and long layered styles",
+      "hairstyle": "Fine-hair face perimeter and dense-back underlayer options",
+      "region": "Front edge, rear interior and covering outer lengths",
+      "assessment": "Identify whether the concern is sparse visible ends at the front or concentrated bulk beneath the back surface."
+    },
+    "effect": "In the fine-hair example, the face perimeter can be left out of layering to retain visible weight there. In the separate dense-back example, an isolated underlayer is shortened beneath covering lengths. Each approach addresses a different regional starting condition."
+  },
+  "claims": [
+    {
+      "claim_id": "layered-fine-perimeter-and-dense-underlayer",
+      "claim_type": "practical_guidance",
+      "statement": "In the fine-hair example, the face perimeter can be left out of layering to retain visible weight there. In the separate dense-back example, an isolated underlayer is shortened beneath covering lengths. Each approach addresses a different regional starting condition.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/how-to-layer-fine-hair",
+          "locator": "To continue the cutting technique, final face section choice"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/disconnected-layers-remove-bulk-keep-length-and-speed-up-blow-drying-time",
+          "locator": "Opening underlayer example and Creating a Zig Zag Section"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Fine-hair face perimeter and dense-back underlayer options, regional construction and dry assessment",
+        "conditions": {
+          "family": "Medium and long layered styles",
+          "hairstyle": "Fine-hair face perimeter and dense-back underlayer options",
+          "region": "Front edge, rear interior and covering outer lengths",
+          "assessment": "Identify whether the concern is sparse visible ends at the front or concentrated bulk beneath the back surface."
+        }
+      },
+      "limitations": [
+        "An underlayer can show through when covering lengths are sparse or short. Confirm dry coverage before removing interior weight.",
+        "If the concern is limited to the face edge, a back underlayer is optional. The source demonstration establishes no universal improvement in drying time."
+      ],
+      "uncertainty": "Compare the dry front and back separately to decide whether either change is suitable."
+    }
+  ]
+}

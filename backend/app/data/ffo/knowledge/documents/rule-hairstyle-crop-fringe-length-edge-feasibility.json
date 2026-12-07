@@ -1,0 +1,61 @@
+{
+  "doc_id": "rule-hairstyle-crop-fringe-length-edge-feasibility",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Clip & Chill Barbershop, Textured Crop; CADMEN Barber Academy, French Crop; Sam Villa, Curly Hair Cutting",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Crop styles",
+      "hairstyle": "Shorter or longer crop fringe, with blunt or broken edge",
+      "region": "Front hairline, forehead edge and brow approach",
+      "assessment": "Observe the fringe along its natural dry direction without tension, including any cowlick or shrinkage."
+    },
+    "effect": "A shorter resting fringe leaves more room above the brows, while a longer resting fringe can approach them. At the same apparent length, a blunt edge reads as a more continuous line and a textured edge can separate into visible ends."
+  },
+  "claims": [
+    {
+      "claim_id": "crop-fringe-length-edge-feasibility",
+      "claim_type": "styling_tendency",
+      "statement": "A shorter resting fringe leaves more room above the brows, while a longer resting fringe can approach them. At the same apparent length, a blunt edge reads as a more continuous line and a textured edge can separate into visible ends.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.clipandchill.com/textured-crop-guide",
+          "locator": "Fringe Length: The Most Important Decision; Blunt Fringe vs Textured Fringe"
+        },
+        {
+          "kind": "external",
+          "reference": "https://academy.cadmen.ca/blogs/b/barber-french-crop-guide",
+          "locator": "Styling at Home and FAQ on styling forward with fingers"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/how-to-cut-style-and-maintain-curly-hair",
+          "locator": "Consultation and dry curl assessment"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Shorter or longer crop fringe, with blunt or broken edge construction and dry assessment",
+        "conditions": {
+          "family": "Crop styles",
+          "hairstyle": "Shorter or longer crop fringe, with blunt or broken edge",
+          "region": "Front hairline, forehead edge and brow approach",
+          "assessment": "Observe the fringe along its natural dry direction without tension, including any cowlick or shrinkage."
+        }
+      },
+      "limitations": [
+        "Dry length and edge texture are separate choices. Dense sections, curl contraction and a forward hairline whorl can interrupt the target line. Thin coverage may show through a highly separated edge.",
+        "When natural fall already goes forward, compare a finger-set, softly finished edge before requiring heat or firm hold. A longer retained fringe can be assessed dry before an irreversible shorter cut."
+      ],
+      "uncertainty": "The sources offer practice guidance. They establish no universal length, maintenance interval or suitability for a texture."
+    }
+  ]
+}

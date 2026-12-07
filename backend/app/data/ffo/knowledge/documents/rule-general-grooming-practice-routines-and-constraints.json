@@ -1,0 +1,249 @@
+{
+  "doc_id": "rule-general-grooming-practice-routines-and-constraints",
+  "doc_type": "rule",
+  "entity_kind": "grooming",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K8B.2 synthesis of dermatology guidance, vocational standards, device instructions and local FFO evidence",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "scope": "Task composition, practical constraints and protected alternatives"
+    },
+    "effect": "Compose only the steps justified by the goal, context, evidence and preservation boundaries."
+  },
+  "claims": [
+    {
+      "claim_id": "compose-only-needed-activities",
+      "claim_type": "practical_guidance",
+      "statement": "A minimal routine first confirms the target and protection boundaries, prepares for the chosen method, completes the selected activity and includes applicable tool care. Add local refinement or post-grooming comfort only where relevant. Keep routine daily care, periodic upkeep and as-needed checks separately assignable.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://training.gov.au/TrainingComponentFiles/SHB/SHB_R4.1.pdf#page=1068",
+          "locator": "SHBHCUT013 Provide men's general grooming services — elements 1–4 and assessment conditions, pp. 1068–1072"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/everyday-care/skin-care-basics/hair/how-to-shave",
+          "locator": "AAD, Hair removal: How to shave — Tips for men and women"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.usa.philips.com/c-f/XC000004469/how-do-i-clean-my-philips-shaver",
+          "locator": "Philips, How do I clean my Philips Shaver? — wet/dry, waterproof and dry-shaver cleaning"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-general-grooming-combined-appearance"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-maintenance-routine"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "A minimal routine for one or more facial regions",
+        "conditions": {
+          "required": [
+            "confirm goal and applicable boundaries",
+            "verify method prerequisites",
+            "perform selected activity if feasible",
+            "applicable tool care"
+          ],
+          "optional": [
+            "separately requested regional refinement",
+            "tolerated comfort products",
+            "extra appearance arrangement"
+          ],
+          "frequency": {
+            "daily": "Only if it fits an explicitly available daily slot and the goal requires it.",
+            "periodic": "Fit maintenance into a separately confirmed interval and allowance.",
+            "as_needed": "Reassess when the observed finish changes or when a tool requires care."
+          }
+        }
+      },
+      "limitations": [
+        "This is a composition convention based on service sequence and existing FFO maintenance knowledge. It does not prescribe a universal schedule or duration."
+      ]
+    },
+    {
+      "claim_id": "zero-daily-time-keeps-periodic-separate",
+      "claim_type": "practical_guidance",
+      "statement": "An explicit zero daily allowance excludes a daily grooming step. A separately confirmed maintenance slot can support periodic work if the customer accepts its limits. Unknown daily or periodic time requires confirmation where feasibility depends on it.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-maintenance-routine"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-maintenance-practicality"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Known or unknown time allowance",
+        "conditions": {
+          "requires": [
+            "daily styling allowance",
+            "separate periodic allowance if proposed",
+            "accepted finish and upkeep"
+          ],
+          "alternative": "Use an allowed periodic slot, reduce scope, or keep the current appearance."
+        }
+      },
+      "limitations": [
+        "Shortening or choosing a different tool does not establish a lower time commitment. Zero and unknown are distinct."
+      ]
+    },
+    {
+      "claim_id": "zero-budget-and-tool-inventory",
+      "claim_type": "practical_guidance",
+      "statement": "Use only confirmed compatible tools and tolerated existing products for a no-purchase option. An explicit zero budget rules out paid additions, including a paid service. Treat unknown availability as unresolved. Limited known tools restrict the feasible methods to those they actually support.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://training.gov.au/TrainingComponentFiles/SHB/SHB_R4.1.pdf#page=1068",
+          "locator": "SHBHCUT013 Provide men's general grooming services — elements 1–4 and assessment conditions, pp. 1068–1072"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.usa.philips.com/c-f/XC000004469/how-do-i-clean-my-philips-shaver",
+          "locator": "Philips, How do I clean my Philips Shaver? — wet/dry, waterproof and dry-shaver cleaning"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-constrained-alternatives"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-maintenance-practicality"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Budget, inventory and capability constraints",
+        "conditions": {
+          "requires": [
+            "known budget and currency when relevant",
+            "tools, heads and guards actually available",
+            "product availability and tolerance"
+          ],
+          "alternative": "Omit optional items, use a confirmed compatible lower-scope method, or defer if prerequisites are missing."
+        }
+      },
+      "limitations": [
+        "No assumed ownership or absence, equipment price, affordability threshold or service price."
+      ]
+    },
+    {
+      "claim_id": "confirm-workplace-and-skill-constraints",
+      "claim_type": "practical_guidance",
+      "statement": "Confirm any workplace finish requirement and available precision before proposing a defined edge or close finish. When a natural outline is preferred, retain it and consider only approved isolated tidy work. A qualified practitioner may help with substantial reshaping, an obscured edge or an unfamiliar precision technique if time and budget permit.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://training.gov.au/TrainingComponentFiles/SHB/SHB_R4.1.pdf#page=1068",
+          "locator": "SHBHCUT013 Provide men's general grooming services — elements 1–4 and assessment conditions, pp. 1068–1072"
+        },
+        {
+          "kind": "external",
+          "reference": "https://training.gov.au/TrainingComponentFiles/SHB/SHB_R4.1.pdf#page=201",
+          "locator": "SHBBFAS004 Provide lash and brow services — 1. Establish client priorities, 4. Shape eyebrows and Knowledge Evidence, pp. 201, 205–206"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-maintenance-practicality"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-constrained-alternatives"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Workplace, practical skill or natural-finish preferences",
+        "conditions": {
+          "requires": [
+            "actual workplace requirement if relevant",
+            "confirmed preferences and achievable precision",
+            "service constraints if applicable"
+          ],
+          "alternative": "Keep the natural edge, arrange without cutting, or defer the change."
+        }
+      },
+      "limitations": [
+        "Professional standards establish service capabilities. They do not establish workplace acceptance, timing, affordability or suitability for a particular customer."
+      ]
+    },
+    {
+      "claim_id": "reversible-or-protected-alternatives",
+      "claim_type": "practical_guidance",
+      "statement": "Try compatible arrangement without removing hair if reversibility is requested. Keep the brow arch, sideburn length, moustache and other protected regions out of any fallback action. A trim, shave or pluck requires regrowth to reverse. Pause only the affected action when observations conflict or its requirements overlap protected hair.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://training.gov.au/TrainingComponentFiles/SHB/SHB_R4.1.pdf#page=1068",
+          "locator": "SHBHCUT013 Provide men's general grooming services — elements 1–4 and assessment conditions, pp. 1068–1072"
+        },
+        {
+          "kind": "external",
+          "reference": "https://training.gov.au/TrainingComponentFiles/SHB/SHB_R4.1.pdf#page=201",
+          "locator": "SHBBFAS004 Provide lash and brow services — 1. Establish client priorities, 4. Shape eyebrows and Knowledge Evidence, pp. 201, 205–206"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-general-grooming-combined-appearance"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-constrained-alternatives"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-transformations"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Minimal alternatives and unresolved preservation conflicts",
+        "conditions": {
+          "requires": [
+            "confirmed protected regions",
+            "accepted tradeoffs",
+            "comparable observations for the affected edge"
+          ],
+          "alternative": "Arrange, omit the affected region, or defer. Continue independent actions only if their prerequisites and preservation conditions hold."
+        }
+      },
+      "limitations": [
+        "Arrangement may not produce a requested close finish. Do not imply quick or complete regrowth after removal."
+      ]
+    },
+    {
+      "claim_id": "missing-evidence-blocks-specific-guidance",
+      "claim_type": "practical_guidance",
+      "statement": "A specific result, compatibility claim or routine step remains unresolved when supporting evidence for the tool, use mode, region or objective is missing.",
+      "evidence": null,
+      "support": "unknown",
+      "applicability": {
+        "scope": "Missing knowledge evidence for a specific technique or practical outcome",
+        "conditions": {
+          "requires": [
+            "matching evidence before asserting the result"
+          ],
+          "alternative": "Use a supported option only if it meets the same confirmed constraints; otherwise defer the step."
+        }
+      },
+      "limitations": [
+        "A customer preference or anecdote does not resolve missing technique evidence. Exact closeness, schedule, tolerance and combined effects remain unassessed without matching support."
+      ]
+    }
+  ]
+}

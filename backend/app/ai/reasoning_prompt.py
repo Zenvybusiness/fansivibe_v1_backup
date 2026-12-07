@@ -21,6 +21,8 @@ itself is unchanged (still strict, still authoritative).
 
 from __future__ import annotations
 
+import json
+
 
 def build_system_prompt() -> str:
     """Static model instructions (no per-request data)."""
@@ -99,7 +101,8 @@ def serialize_evidence_item(evidence) -> str:
         f"Type: {evidence.doc_type}",
         f"Label: {evidence.label}",
         "FFO refs:\n" + refs,
-        f"Confidence: {evidence.confidence}",
+        "Numerical provenance confidence: unassessed" if evidence.confidence is None
+        else f"Confidence: {evidence.confidence}",
         f"Retrieved: {retrieval}",
         f"Source: {evidence.provenance.get('source', 'unknown')}",
         f"Status: {evidence.status}",
@@ -107,6 +110,16 @@ def serialize_evidence_item(evidence) -> str:
     knowledge = render_content(evidence.doc_type, evidence.content)
     if knowledge:
         lines.append(f"knowledge: {knowledge}")
+    if evidence.confidence is None:
+        lines.append("Use each reviewed claim only within its stated conditions and limitations.")
+        for claim in evidence.content.get("claims", ()):
+            fields = {
+                key: claim[key]
+                for key in ("statement", "claim_type", "support", "applicability",
+                            "limitations", "evidence", "uncertainty")
+                if key in claim
+            }
+            lines.append("Reviewed claim: " + json.dumps(fields, ensure_ascii=False))
     return "\n".join(lines)
 
 

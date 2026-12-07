@@ -1,0 +1,24 @@
+{
+  "doc_id": "term-silver",
+  "doc_type": "term",
+  "entity_kind": "color",
+  "canonical_id": "silver",
+  "payload": {
+    "name": "silver",
+    "semantic_family": "grey",
+    "temperature": "cool",
+    "relationships": [
+      "NEUTRAL",
+      "METALLIC"
+    ],
+    "finish": "metallic_appearance"
+  },
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K9.1 essential color knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

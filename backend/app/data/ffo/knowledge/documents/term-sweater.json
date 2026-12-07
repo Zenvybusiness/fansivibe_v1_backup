@@ -1,0 +1,20 @@
+{
+  "doc_id": "term-sweater",
+  "doc_type": "term",
+  "entity_kind": "garment",
+  "canonical_id": "sweater",
+  "language": "en",
+  "payload": {
+    "category": "tops",
+    "subcategory": "sweater",
+    "taxonomy_level": "type",
+    "definition": "An upper-body garment made mainly from knitted loops or a knit structure."
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

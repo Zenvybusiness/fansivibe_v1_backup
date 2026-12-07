@@ -1,0 +1,82 @@
+{
+  "doc_id": "rule-color-evidence-uncertainty",
+  "doc_type": "rule",
+  "entity_kind": "color",
+  "payload": {
+    "when": {
+      "scope": "Evidence, support, limitations and abstention for color claims",
+      "assessment": "Require a stable claim identity, scope, conditions, evidence, support classification, limitations, uncertainty and revision before using a substantive color claim."
+    },
+    "effect": "Use supported, limited or unknown honestly. Do not fabricate sources, numeric confidence or professional approval; record a limitation when evidence is unavailable."
+  },
+  "claims": [
+    {
+      "claim_id": "claim-contract",
+      "claim_type": "practical_guidance",
+      "statement": "Every substantive color guidance claim should carry a stable claim identity, a bounded statement, applicability conditions, evidence references, a support classification, explicit limitations, uncertainty and a document revision. Local evidence references must resolve and external references must not be stretched beyond their content.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-color-identity-and-fundamentals"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-color-relationships-and-combinations"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-navy"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Color knowledge claims",
+        "conditions": {
+          "claim": "Use the claim metadata as the unit of review and reference.",
+          "revision": "Report the document revision with the claim."
+        }
+      },
+      "limitations": [
+        "This is a project evidence contract, not an external empirical finding.",
+        "Not every useful claim can be marked supported."
+      ],
+      "uncertainty": "Evidence and professional review are incomplete for much of the color foundation."
+    },
+    {
+      "claim_id": "unknown-is-honest",
+      "claim_type": "practical_guidance",
+      "statement": "When evidence, customer information or policy is insufficient, use unknown or limited support and state the limitation. Do not fill the gap with a fabricated confidence value.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-color-personal-harmony"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-color-material-finish-lighting"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Color claim assessment",
+        "conditions": {
+          "support": "Choose the lowest honest classification.",
+          "confidence": "Null confidence is allowed for drafts; it is not a fabricated number."
+        }
+      },
+      "limitations": [
+        "Draft status is not customer eligibility.",
+        "A limitation can remain after the draft is reviewed."
+      ],
+      "uncertainty": "Future evidence may support a stronger or different claim."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K9.1 essential color knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

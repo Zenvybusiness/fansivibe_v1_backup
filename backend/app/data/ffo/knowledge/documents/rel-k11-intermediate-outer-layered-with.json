@@ -1,0 +1,18 @@
+{
+  "doc_id": "rel-k11-intermediate-outer-layered-with",
+  "doc_type": "relationship",
+  "rel_type": "LAYERED_WITH",
+  "subject": "sweater",
+  "object": "jacket",
+  "payload": {
+    "conditional": true,
+    "layer_order": ["base", "intermediate", "outer"],
+    "position": ["intermediate", "outer"],
+    "conditions": ["ease", "construction", "length", "sleeve", "neckline", "hem", "movement", "occasion", "temperature"],
+    "not_implied": ["thermal protection", "weather safety", "comfort", "physical feasibility"]
+  },
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {"source": "K11.1 essential layering synthesis", "source_type": "INFERRED", "confidence": null}
+}

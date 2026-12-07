@@ -1,7 +1,10 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:fansivibe/core/config/app_config.dart';
@@ -16,6 +19,8 @@ import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart'
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/auth/secure_token_storage.dart';
+import 'package:fansivibe/shared/color_guidance/color_guidance_client.dart';
+import 'package:fansivibe/shared/color_guidance/color_guidance_service.dart';
 import 'package:fansivibe/shared/utils/local_storage.dart';
 import 'package:fansivibe/shared/utils/user_session.dart';
 
@@ -376,6 +381,57 @@ CompleteLook createTestCompleteLook({
     isWardrobeAware: isWardrobeAware,
     wardrobeItemCount: 1,
     catalogItemCount: 1,
+    containsSyntheticFixtures: true,
+    bundlePurchasable: false,
+  );
+}
+
+CompleteLook createColoredCompleteLook() {
+  return CompleteLook(
+    lookId: 'look-color',
+    slots: const {
+      'top': LookSlotItem(
+        itemId: 'top-1',
+        source: 'catalog',
+        title: 'Navy Overshirt',
+        category: 'tops',
+        color: 'Navy',
+        isSynthetic: true,
+        isFixture: true,
+      ),
+      'bottom': LookSlotItem(
+        itemId: 'bottom-1',
+        source: 'catalog',
+        title: 'Cream Trousers',
+        category: 'bottoms',
+        color: 'Cream',
+        isSynthetic: true,
+        isFixture: true,
+      ),
+    },
+    totalCatalogPrice: 4999.0,
+    currency: 'INR',
+    compatibilityScore: 90.0,
+    compatibilityBreakdown: const CompleteLookScoreBreakdown(
+      categoryCompleteness: 25.0,
+      colorHarmony: 25.0,
+      materialConsistency: 20.0,
+      styleConceptMatch: 20.0,
+      silhouetteFormality: 10.0,
+      totalScore: 90.0,
+      reasons: ['Coordinated palette'],
+    ),
+    compatibilityReasons: const ['Coordinated palette'],
+    unresolvedConstraints: const [],
+    explanation: const CompleteLookExplanation(
+      summary: 'Fixture ensemble.',
+      reasons: ['Coordinated palette'],
+      isSyntheticFixture: true,
+      isWardrobeAware: false,
+    ),
+    isWardrobeAware: false,
+    wardrobeItemCount: 0,
+    catalogItemCount: 2,
     containsSyntheticFixtures: true,
     bundlePurchasable: false,
   );
@@ -2804,5 +2860,99 @@ void main() {
       expect(find.byType(AtelierImage), findsNWidgets(2));
       expect(find.byType(Image), findsNWidgets(2));
     });
+  });
+
+  group('Discovery complete-look color guidance', () {
+    testWidgets(
+      'panel stays dormant until tapped and sends the complete-look colors',
+      (tester) async {
+        Map<String, dynamic>? capturedBody;
+        final mockRepo = MockDiscoverRepository(
+          forYouResult: ForYouDiscoveryResult.success(
+            ForYouDiscoveryResponse(
+              items: [createTestProduct(id: 'prod-1', title: 'Navy Overshirt')],
+              totalCount: 1,
+              page: 1,
+              pageSize: 20,
+              totalPages: 1,
+              hasNext: false,
+              hasPrev: false,
+              isPersonalized: true,
+              appliedContext:
+                  const UserPersonalizationContextSummary(
+                    isGuest: false,
+                    userId: 'usr-1',
+                  ),
+            ),
+          ),
+          completeLooksResult: CompleteLooksDiscoveryResult.success(
+            CompleteLooksDiscoveryResponse(
+              looks: [createColoredCompleteLook()],
+              totalLooks: 1,
+              isWardrobeAware: false,
+              containsSyntheticFixtures: true,
+            ),
+          ),
+        );
+        final service = ColorGuidanceService(
+          client: ColorGuidanceClient(
+            client: MockClient((request) async {
+              capturedBody =
+                  jsonDecode(request.body) as Map<String, dynamic>;
+              return http.Response(
+                jsonEncode({
+                  'contract_version': 'k9.3.v1',
+                  'result_type': 'color_guidance',
+                  'customer_eligible': false,
+                  'authorization': 'synthetic_internal',
+                  'status': 'supported',
+                  'summary': 'Fixture summary.',
+                  'dimensions': <String, dynamic>{},
+                  'resolved_items': <dynamic>[],
+                  'palette': <String, dynamic>{},
+                  'preferences': <String, dynamic>{},
+                  'alternatives': <dynamic>[],
+                  'questions': <dynamic>[],
+                  'limitations': <dynamic>[],
+                }),
+                200,
+                headers: {'content-type': 'application/json'},
+              );
+            }),
+            baseUrl: 'http://color.test',
+          ),
+        );
+        // The feed owns and disposes the service created by the factory.
+
+        tester.view.physicalSize = const Size(1080, 2400);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() => tester.view.resetPhysicalSize());
+
+        await tester.pumpWidget(
+          buildHarness(
+            child: EstablishedUserForYouFeed(
+              repository: mockRepo,
+              colorGuidanceServiceFactory: () => service,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(capturedBody, isNull);
+        expect(find.text('Check color guidance'), findsOneWidget);
+
+        await tester.ensureVisible(find.text('Check color guidance'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Check color guidance'));
+        await tester.pumpAndSettle();
+
+        final items = capturedBody!['items'] as List<dynamic>;
+        expect(
+          items.map((item) => (item as Map)['color']),
+          containsAll(['Navy', 'Cream']),
+        );
+        expect(capturedBody!['wants_alternatives'], isTrue);
+      },
+    );
   });
 }

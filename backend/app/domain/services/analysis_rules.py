@@ -872,8 +872,11 @@ _CATEGORY_OCCASIONS: dict[str, set[str]] = {
     "accessories": {"casual", "office", "date"},
 }
 
-# Neutral color codes
-_NEUTRAL_COLOR_CODES = frozenset({"black", "white", "charcoal", "grey"})
+# Neutral color codes. Navy and beige carry the published NEUTRAL term
+# relationship, so they join the legacy neutral set used by scoring.
+_NEUTRAL_COLOR_CODES = frozenset(
+    {"black", "white", "charcoal", "grey", "navy", "beige"}
+)
 
 
 # ---------------------------------------------------------------------------

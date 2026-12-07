@@ -1,0 +1,64 @@
+{
+  "doc_id": "rule-hairstyle-feasibility-installed-style-work-and-wear-cycle",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Celegant Braiding Academy, Individual Braids; Celegant Braiding Academy, Locs Specialist; American Academy of Dermatology, Hairstyles That Pull; American Academy of Dermatology, How to Stop Damaging Your Hair",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "topic": "Maintenance effort",
+      "hairstyle": "Braids, extension twists, temporary twists and locs",
+      "assessment": "Confirm whether the goal is a removable set, an extension service, or an ongoing loc process. Ask who can install, maintain and take down the chosen method."
+    },
+    "effect": "Compare preparation and installation, scalp access for care, drying, service-specific refresh, and eventual removal separately. Added material introduces attachment, load and takedown questions. A loose own-hair alternative can avoid that added load where it meets the goal. Loc care includes stage-specific assessment and drying, and releasing a temporary arrangement of locs is separate from changing the loc structure."
+  },
+  "claims": [
+    {
+      "claim_id": "installed-style-work-and-wear-cycle",
+      "claim_type": "practical_guidance",
+      "statement": "Compare preparation and installation, scalp access for care, drying, service-specific refresh, and eventual removal separately. Added material introduces attachment, load and takedown questions. A loose own-hair alternative can avoid that added load where it meets the goal. Loc care includes stage-specific assessment and drying, and releasing a temporary arrangement of locs is separate from changing the loc structure.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.celegantbraidingacademy.com/certifications/knotless-box-braids/",
+          "locator": "Knotless and Regular curriculum, aftercare, refresh and takedown"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.celegantbraidingacademy.com/certifications/locs/",
+          "locator": "Module 3, Loc Maintenance Services and stage-specific home care"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/diseases/hair-loss/causes/hairstyles",
+          "locator": "Tips 1–6, style changes, added length, warning signs and wearing a covering"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/diseases/hair-loss/insider/stop-damage",
+          "locator": "Sections 1–8, gentle cleansing, swimming, detangling, hot tools and extensions"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Internal cross-family draft guidance for Braids, extension twists, temporary twists and locs",
+        "conditions": {
+          "topic": "Maintenance effort",
+          "hairstyle": "Braids, extension twists, temporary twists and locs",
+          "assessment": "Confirm whether the goal is a removable set, an extension service, or an ongoing loc process. Ask who can install, maintain and take down the chosen method."
+        }
+      },
+      "limitations": [
+        "Repeated pulling or an uncomfortable anchor warrants reconsidering the arrangement. Starting edge condition, processing history and extension suitability require direct assessment. Duration, effort, frequency and removability depend on the method and individual circumstances.",
+        "Source usage assessment for publication is pending. The cited material supports original internal drafting."
+      ],
+      "uncertainty": "Apply only where the starting observations and wearer constraints are established. Comparative effort and individual outcomes are uncertain."
+    }
+  ]
+}

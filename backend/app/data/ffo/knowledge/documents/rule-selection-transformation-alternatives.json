@@ -1,0 +1,114 @@
+{
+  "doc_id": "rule-selection-transformation-alternatives",
+  "doc_type": "rule",
+  "entity_kind": "garment",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Selection, transformation and alternatives",
+      "conditions": {
+        "evidence": "Use the scoped claims in this document."
+      }
+    },
+    "effect": "Present alternatives as conditional candidates, not equivalent replacements."
+  },
+  "claims": [
+    {
+      "claim_id": "alternatives-preserve-constraints",
+      "claim_type": "conditional_compatibility",
+      "statement": "An alternative is a candidate, not an equivalent. It must preserve the stated purpose, fit or measurement constraints and availability conditions, or disclose the differences.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rel-fit-slim-alternative-regular"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rel-silhouette-wide-alternative-straight"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rel-fit-oversized-alternative-loose"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Alternative selection",
+        "conditions": {
+          "conditions": "purpose, fit or measurement constraints and availability"
+        }
+      },
+      "limitations": [
+        "A candidate can solve one issue while creating another."
+      ],
+      "uncertainty": "The full constraint set may be incomplete."
+    },
+    {
+      "claim_id": "alternatives-have-tradeoffs",
+      "claim_type": "conditional_compatibility",
+      "statement": "Changing fit or silhouette to solve one issue can change volume, comfort, layering and visual effect. Report the trade-off rather than promising equivalence.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rel-fit-loose-alternative-relaxed"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rel-silhouette-straight-alternative-tapered"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-structured-silhouette"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Alternative trade-offs",
+        "conditions": {
+          "conditions": "changed fit, silhouette, volume, comfort or layering"
+        }
+      },
+      "limitations": [
+        "A change that helps one goal can work against another."
+      ],
+      "uncertainty": "The relative importance of trade-offs depends on the person and context."
+    },
+    {
+      "claim_id": "transformations-are-conditional",
+      "claim_type": "practical_guidance",
+      "statement": "Tucking, rolling, belting or layering can change visible line and effective fit, but does not change the garment's measured dimensions or guarantee a result.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-high-rise"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-bias-cut"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-yoke"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Garment transformation",
+        "conditions": {
+          "condition": "temporary styling change"
+        }
+      },
+      "limitations": [
+        "Transformations can alter comfort, coverage and proportions."
+      ],
+      "uncertainty": "The result depends on garment, body and styling execution."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

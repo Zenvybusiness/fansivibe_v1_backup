@@ -1,0 +1,33 @@
+{
+  "doc_id": "term-straight-hem",
+  "doc_type": "term",
+  "entity_kind": "garment_construction",
+  "canonical_id": "straight-hem",
+  "language": "en",
+  "payload": {
+    "name": "straight-hem",
+    "family": "hem",
+    "definition": "A hem finished on a generally level horizontal line.",
+    "applies_to": [
+      "tops",
+      "bottoms",
+      "outerwear"
+    ],
+    "visible_effects": [
+      "can create a level lower edge"
+    ],
+    "functional_effects": [
+      "appearance depends on fabric, pressing and garment shape"
+    ],
+    "limitations": [
+      "A straight hem is not a fit or length measurement."
+    ]
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

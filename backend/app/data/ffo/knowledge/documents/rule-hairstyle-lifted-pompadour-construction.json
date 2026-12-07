@@ -1,0 +1,54 @@
+{
+  "doc_id": "rule-hairstyle-lifted-pompadour-construction",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Wahl UK and Joth Davies, Pompadour; Wahl UK, Slick Pompadour",
+    "source_type": "INDUSTRY",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Lifted styles",
+      "hairstyle": "Pompadour, connected example",
+      "assessment": "Compare the dry side silhouette and check that the front and top have length for the backward sweep."
+    },
+    "effect": "A pompadour shapes a raised front into hair swept back across the top. The Wahl classic example blends the top into the sides, retains some perimeter weight and tapers at the neckline."
+  },
+  "claims": [
+    {
+      "claim_id": "lifted-pompadour-construction",
+      "claim_type": "construction",
+      "statement": "A pompadour shapes a raised front into hair swept back across the top. The Wahl classic example blends the top into the sides, retains some perimeter weight and tapers at the neckline.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.wahl.co.uk/content-hub/product-guides/how-to-pompadour/",
+          "locator": "Joth Davies, Steps 5–9 and 11–13, top connection, side blend and finish"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.wahl.co.uk/content-hub/mens-hair-trends-summer-2021-back-to-the-barbers/",
+          "locator": "Slick Pompadour, length and backward sweep"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Pompadour, connected example construction examples",
+        "conditions": {
+          "family": "Lifted styles",
+          "hairstyle": "Pompadour, connected example",
+          "assessment": "Compare the dry side silhouette and check that the front and top have length for the backward sweep."
+        }
+      },
+      "limitations": [
+        "Side fades change the outline of a variation. They do not define the swept, raised top.",
+        "Unlike a description based on back direction alone, this example depends on retained height. Neither crown height nor hold can be inferred from the name."
+      ],
+      "uncertainty": "Check the unstyled length and usable hold where growth patterns resist the sweep."
+    }
+  ]
+}

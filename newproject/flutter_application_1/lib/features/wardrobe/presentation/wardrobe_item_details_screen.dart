@@ -18,6 +18,12 @@ import 'package:fansivibe/shared/components/fansi_image_well.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 import 'package:fansivibe/shared/theme/fansivibe_radius.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
+import 'package:fansivibe/shared/color_guidance/color_guidance_models.dart';
+import 'package:fansivibe/shared/color_guidance/color_guidance_panel.dart';
+import 'package:fansivibe/shared/color_guidance/color_guidance_service.dart';
+import 'package:fansivibe/shared/garment_guidance/garment_guidance_models.dart';
+import 'package:fansivibe/shared/garment_guidance/garment_guidance_panel.dart';
+import 'package:fansivibe/shared/garment_guidance/garment_guidance_service.dart';
 import 'package:fansivibe/shared/utils/guest_mode.dart';
 
 /// Strict backend-UUID gate for wear capture (DEC-012, §10.2).
@@ -44,6 +50,8 @@ class WardrobeItemDetailsScreen extends StatefulWidget {
     this.mediaClient,
     this.photoGalleryPick,
     this.cacheManager,
+    this.colorGuidanceServiceFactory,
+    this.garmentGuidanceServiceFactory,
     super.key,
   });
 
@@ -54,6 +62,11 @@ class WardrobeItemDetailsScreen extends StatefulWidget {
   final Future<XFile?> Function(ImageSource source)? photoGalleryPick;
   final WardrobeCacheManager? cacheManager;
 
+  /// Optional color-guidance service factory. Production supplies none; the
+  /// K9.3 synthetic contract stays hidden until it is customer-eligible.
+  final ColorGuidanceService Function()? colorGuidanceServiceFactory;
+  final GarmentGuidanceService Function()? garmentGuidanceServiceFactory;
+
   @override
   State<WardrobeItemDetailsScreen> createState() =>
       _WardrobeItemDetailsScreenState();
@@ -63,6 +76,8 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
   late WardrobeRepository _repository;
   late final MediaClient _mediaClient;
   late final WardrobeCacheManager _cacheManager;
+  ColorGuidanceService? _colorGuidanceService;
+  GarmentGuidanceService? _garmentGuidanceService;
   WardrobeItemData? _item;
   bool _isLoading = true;
   bool _isEditing = false;
@@ -90,6 +105,8 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
     super.initState();
     _mediaClient = widget.mediaClient ?? MediaClient();
     _cacheManager = widget.cacheManager ?? WardrobeCacheManager.instance;
+    _colorGuidanceService = widget.colorGuidanceServiceFactory?.call();
+    _garmentGuidanceService = widget.garmentGuidanceServiceFactory?.call();
     // Signed-out screens read/edit/delete through the local repository —
     // same screen, zero API calls. Injected fakes without savedLocally keep
     // exercising the authenticated backend path (per guest_mode.dart contract).
@@ -122,6 +139,8 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
     if (widget.mediaClient == null) {
       _mediaClient.dispose();
     }
+    _colorGuidanceService?.dispose();
+    _garmentGuidanceService?.dispose();
     super.dispose();
   }
 
@@ -1029,6 +1048,54 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
             value: item.isFavorite ? 'Favorite' : 'Not favorite',
             valueColor: item.isFavorite ? FansivibeColors.accentGold : null,
           ),
+          if (_colorGuidanceService != null && item.color.isNotEmpty) ...[
+            const SizedBox(height: 24),
+            ColorGuidancePanel(
+              service: _colorGuidanceService!,
+              request: ColorGuidanceRequest(
+                items: [
+                  ColorGuidanceItem(
+                    color: item.color,
+                    itemId: _isBackendUuid(item.id) ? item.id : null,
+                    name: item.name,
+                    category: item.category,
+                    material: item.material,
+                    owned:
+                        _isBackendUuid(item.id) && AuthSession.isAuthenticated
+                        ? true
+                        : null,
+                  ),
+                ],
+                wantsAlternatives: AuthSession.isAuthenticated,
+              ),
+            ),
+          ],
+          if (_garmentGuidanceService != null) ...[
+            const SizedBox(height: 24),
+            GarmentGuidancePanel(
+              service: _garmentGuidanceService!,
+              request: GarmentGuidanceRequest(
+                items: [
+                  GarmentGuidanceItem(
+                    itemId: _isBackendUuid(item.id) ? item.id : null,
+                    name: item.name,
+                    category: item.category,
+                    color: item.color,
+                    material: item.material,
+                    fit: item.fit,
+                    fitConfidence: item.fitConfidence,
+                    owned:
+                        _isBackendUuid(item.id) && AuthSession.isAuthenticated,
+                    source: 'wardrobe',
+                  ),
+                ],
+                purpose: 'alternatives',
+                wantsAlternatives: AuthSession.isAuthenticated,
+                ownedOnly: AuthSession.isAuthenticated,
+                noPurchase: true,
+              ),
+            ),
+          ],
           const SizedBox(height: 12),
 
           // Actions (Wrap, not Row: the capture button below makes three

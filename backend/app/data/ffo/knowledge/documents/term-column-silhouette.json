@@ -1,0 +1,20 @@
+{
+  "doc_id": "term-column-silhouette",
+  "doc_type": "term",
+  "entity_kind": "silhouette",
+  "canonical_id": "column-silhouette",
+  "language": "en",
+  "payload": {
+    "name": "column",
+    "volume": "low to moderate",
+    "line": "continuous vertical",
+    "note": "A narrow, continuous outer line; not a body-shape judgment."
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

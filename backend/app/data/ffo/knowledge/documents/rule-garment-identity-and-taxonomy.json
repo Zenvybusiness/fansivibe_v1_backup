@@ -1,0 +1,110 @@
+{
+  "doc_id": "rule-garment-identity-and-taxonomy",
+  "doc_type": "rule",
+  "entity_kind": "garment",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Garment identity, wardrobe category and garment type",
+      "conditions": {
+        "evidence": "Use the scoped claims in this document."
+      }
+    },
+    "effect": "Separate what the item is from category, construction, fit, silhouette and size."
+  },
+  "claims": [
+    {
+      "claim_id": "category-is-not-garment-type",
+      "claim_type": "definition",
+      "statement": "A wardrobe category such as tops or bottoms is a storage and operational grouping, not a garment type, fit or silhouette. A shirt can be a top, but a top is not necessarily a shirt.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-top"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-shirt"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-fitted-top"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Garment identity",
+        "conditions": {
+          "distinction": "category versus garment type"
+        }
+      },
+      "limitations": [
+        "The same garment can be assigned to different category systems by different owners."
+      ],
+      "uncertainty": "The operational category mapping is outside this knowledge claim."
+    },
+    {
+      "claim_id": "identity-is-separate-from-attributes",
+      "claim_type": "definition",
+      "statement": "Garment type and subcategory identify what the item is. Construction, fit, silhouette, pattern and size must be recorded separately; one type can appear in many fits and silhouettes.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-trousers"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-slim-fit"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-wide-leg-jeans"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Garment identity",
+        "conditions": {
+          "distinction": "identity versus attributes"
+        }
+      },
+      "limitations": [
+        "A garment may have several construction and styling attributes at once."
+      ],
+      "uncertainty": "Subcategory granularity is not standardized across brands."
+    },
+    {
+      "claim_id": "one-piece-mapping-is-explicit",
+      "claim_type": "practical_guidance",
+      "statement": "One-piece garments and layered combinations cannot be reduced to the five wardrobe categories without an explicit owner mapping. Missing mapping is unknown, not a guessed category.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-top"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-jacket"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Garment identity",
+        "conditions": {
+          "condition": "one-piece or layered item"
+        }
+      },
+      "limitations": [
+        "Operational category systems may not represent every garment form."
+      ],
+      "uncertainty": "No one-piece operational category is established in this knowledge foundation."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

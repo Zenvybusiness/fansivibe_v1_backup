@@ -1,0 +1,59 @@
+{
+  "doc_id": "rule-hairstyle-braid-extension-care-and-takedown",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "American Academy of Dermatology Hairstyles That Pull; American Academy of Dermatology Extension Care; Celegant Braiding Academy Single Braids",
+    "source_type": "AUTHORITATIVE",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Braided styles",
+      "hairstyle": "Extension braid installation and removal planning",
+      "assessment": "Confirm attachment type, starting hair condition, edge comfort and whether the wearer wants added weight or length."
+    },
+    "effect": "Discuss extension amount, installation and takedown with a braider before choosing a style. Where the wearer's own hair can hold the pattern, compare a no-extension version or a shorter, lighter install. Keep scalp cleansing possible, and if the style hurts or pulls, loosen or change it."
+  },
+  "claims": [
+    {
+      "claim_id": "braid-extension-care-and-takedown",
+      "claim_type": "practical_guidance",
+      "statement": "Discuss extension amount, installation and takedown with a braider before choosing a style. Where the wearer's own hair can hold the pattern, compare a no-extension version or a shorter, lighter install. Keep scalp cleansing possible, and if the style hurts or pulls, loosen or change it.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/diseases/hair-loss/causes/hairstyles",
+          "locator": "Tips 1–5, looser styles, shorter braids or locs and discomfort"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.aad.org/public/diseases/hair-loss/insider/stop-damage/prevent-hair-damage-weave-extensions",
+          "locator": "See a professional stylist; Keep your natural hair clean"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.celegantbraidingacademy.com/certifications/knotless-box-braids/",
+          "locator": "Aftercare and takedown practice, styled variations module"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Extension braid installation and removal planning as internal draft construction and feasibility knowledge",
+        "conditions": {
+          "family": "Braided styles",
+          "hairstyle": "Extension braid installation and removal planning",
+          "assessment": "Confirm attachment type, starting hair condition, edge comfort and whether the wearer wants added weight or length."
+        }
+      },
+      "limitations": [
+        "A care plan depends on the attachment and hair condition. Confirm where the person's own ends sit before any removal involving cutting. Photos cannot establish tension, scalp health or extension suitability.",
+        "Source usage assessment is pending for release. References support original internal draft descriptions."
+      ],
+      "uncertainty": "Individual feasibility requires the stated starting conditions and observed or wearer-reported comfort."
+    }
+  ]
+}

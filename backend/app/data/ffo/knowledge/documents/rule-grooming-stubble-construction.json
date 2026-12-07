@@ -1,0 +1,91 @@
+{
+  "doc_id": "rule-grooming-stubble-construction",
+  "doc_type": "rule",
+  "entity_kind": "grooming",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K8A.1 professional and industry stubble guides; see claim evidence",
+    "source_type": "INDUSTRY",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Stubble and clean-shaven grooming",
+      "scope": "Regional length and edge construction"
+    },
+    "effect": "Keep stubble length, density and edging separate from the label used to name the look."
+  },
+  "claims": [
+    {
+      "claim_id": "stubble-family-construction",
+      "claim_type": "construction",
+      "statement": "Stubble is facial hair maintained at a deliberately short length rather than grown into a beard. Reviewed sources place light stubble around 1-2 mm, designer or medium stubble around 3-5 mm, and heavy stubble around 5-10 mm, with overlapping ranges.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://bookofbarbering.com/stubble-beard",
+          "locator": "Stubble lengths at a glance; Light, Designer and Heavy stubble sections"
+        },
+        {
+          "kind": "external",
+          "reference": "https://beardedcolonel.co.uk/beard-styles/stubble",
+          "locator": "The variations; Five o'clock shadow through Long stubble"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.jonnythebarber.com/blog/stubble-beard/",
+          "locator": "Trimmer guard length ranges"
+        }
+      ],
+      "support": "supported",
+      "limitations": [
+        "Sources overlap and guard labels vary; exact millimetres are not universal."
+      ],
+      "uncertainty": "The same length can be labelled differently between trimmers and references."
+    },
+    {
+      "claim_id": "designer-stubble-construction",
+      "claim_type": "construction",
+      "statement": "Designer stubble is stubble kept around 3 mm with a clean neckline and a natural cheek line; the designer label refers to deliberate edging rather than a unique length.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://bookofbarbering.com/stubble-beard",
+          "locator": "Designer stubble section; Stubble lengths at a glance"
+        },
+        {
+          "kind": "external",
+          "reference": "https://beardedcolonel.co.uk/beard-styles/stubble",
+          "locator": "Designer stubble paragraph"
+        }
+      ],
+      "support": "supported",
+      "limitations": [
+        "Guard labels and exact lengths vary."
+      ]
+    },
+    {
+      "claim_id": "clean-shaven-construction",
+      "claim_type": "construction",
+      "statement": "Clean shaven means no visible facial hair. It is produced by cutting facial hair at skin level, and visible stubble generally returns within about 24-48 hours.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://beardedcolonel.co.uk/beard-styles/clean-shaven/",
+          "locator": "What it is; How long a clean shave lasts"
+        },
+        {
+          "kind": "external",
+          "reference": "https://au.braun.com/en-au/male-grooming/face-shaving-tips/get-close-shave",
+          "locator": "Steps 5-6"
+        }
+      ],
+      "support": "supported",
+      "limitations": [
+        "Growth rate and hair-to-skin contrast affect how soon stubble becomes visible."
+      ]
+    }
+  ]
+}

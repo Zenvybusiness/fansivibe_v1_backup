@@ -1,0 +1,114 @@
+{
+  "doc_id": "rule-body-to-garment-relationship",
+  "doc_type": "rule",
+  "entity_kind": "fit",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Body measurements, garment measurements and ease",
+      "conditions": {
+        "evidence": "Use the scoped claims in this document."
+      }
+    },
+    "effect": "Compare body and garment data only on matching points, units and basis; keep ownership separate."
+  },
+  "claims": [
+    {
+      "claim_id": "body-and-garment-data-are-distinct",
+      "claim_type": "physical_requirement",
+      "statement": "Body measurements, garment measurements and ease are different data owned by different records. They must not be substituted or compared without matching basis, unit and measurement point.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-slim-fit"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-high-rise"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-regular-fit"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Body-to-garment comparison",
+        "conditions": {
+          "condition": "matching measurement basis, unit and point"
+        }
+      },
+      "limitations": [
+        "Module 2 owns personal measurements; product and wardrobe records own garment data."
+      ],
+      "uncertainty": "A missing measurement remains unknown rather than inferred."
+    },
+    {
+      "claim_id": "ease-is-an-allowance",
+      "claim_type": "definition",
+      "statement": "Ease is the allowance between body and garment at a measurement point. It is not a fit label, and its distribution changes mobility and visual volume.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-fitted-fit"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-loose-fit"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-oversized-fit"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Ease",
+        "conditions": {
+          "condition": "named measurement point"
+        }
+      },
+      "limitations": [
+        "Ease can be positive, zero or negative depending on the garment and desired effect."
+      ],
+      "uncertainty": "Actual ease is unknown without both measurement sets."
+    },
+    {
+      "claim_id": "body-shape-is-not-suitability",
+      "claim_type": "practical_guidance",
+      "statement": "Body shape, height and proportions are descriptive personal attributes. They do not determine which garment is suitable or attractive.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-a-line-silhouette"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-column-silhouette"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-boxy-silhouette"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Appearance and suitability",
+        "conditions": {
+          "condition": "personal attributes are descriptive, not prescriptive"
+        }
+      },
+      "limitations": [
+        "Personal preference, comfort and context can outweigh any general styling tendency."
+      ],
+      "uncertainty": "No universal body-to-garment suitability rule is established."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

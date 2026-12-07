@@ -1,0 +1,60 @@
+{
+  "doc_id": "term-grooming-goatee-with-moustache",
+  "doc_type": "term",
+  "entity_kind": "grooming",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K8A.1 curated draft grooming construction records; see individual claim evidence",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "canonical_id": "grooming-goatee-with-moustache",
+  "payload": {
+    "style": "Goatee with moustache",
+    "name": "Goatee with moustache",
+    "catalog_batch": "grooming-k8a1",
+    "catalog_classification": "independent",
+    "profile": {
+      "family": "goatee",
+      "construction_class": "trimmed",
+      "construction": {
+        "regions": {
+          "chin": {
+            "coverage": "full",
+            "length": "short"
+          },
+          "under_lip": {
+            "coverage": "full",
+            "length": "short"
+          },
+          "moustache": {
+            "coverage": "full",
+            "length": "short",
+            "connection": null
+          },
+          "cheeks": {
+            "coverage": "none"
+          }
+        },
+        "outline": "natural"
+      },
+      "variation_axes": [
+        "length",
+        "connection",
+        "moustache_style"
+      ],
+      "claim_references": [
+        {
+          "doc_id": "rule-grooming-goatee-construction",
+          "revision": 1,
+          "claim_id": "goatee-with-moustache-family",
+          "role": "construction",
+          "essential": true
+        }
+      ],
+      "terminology_uncertainty": "Connection between moustache and chin varies."
+    }
+  }
+}

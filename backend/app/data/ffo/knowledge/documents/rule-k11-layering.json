@@ -1,0 +1,67 @@
+{
+  "doc_id": "rule-k11-layering",
+  "doc_type": "rule",
+  "entity_kind": "outfit",
+  "language": "en",
+  "payload": {
+    "when": {"scope": "Layering intelligence"},
+    "effect": "Represent conditional base, intermediate, and outer layering, order, coverage, bulk, ease, movement, addition/removal, and practical feasibility without claiming thermal or safety guarantees.",
+    "layer_order": ["base", "intermediate", "outer"],
+    "layer_roles": ["base_layer", "intermediate_layer", "outer_layer"]
+  },
+  "claims": [
+    {
+      "claim_id": "layer-ordering-conditional",
+      "claim_type": "conditional_compatibility",
+      "statement": "A base layer can sit beneath an intermediate layer, which can sit beneath an outer layer, when ease, length, construction, collar, sleeve, hem, movement, occasion, and temperature permit.",
+      "evidence": [{"kind": "local", "doc_id": "rule-construction-and-anatomy"}],
+      "support": "limited",
+      "applicability": {"scope": "Layer ordering", "conditions": {"evidence": "ease and construction at each layer"}},
+      "limitations": ["A physical layer list does not establish feasibility.", "No weather-safety or thermal-protection claim."],
+      "uncertainty": "Required construction and environmental evidence can be missing."
+    },
+    {
+      "claim_id": "open-closed-layers",
+      "claim_type": "conditional_compatibility",
+      "statement": "Open and closed layers create different visual and practical combinations; closures, neckline, collar, sleeve, coverage, and intended emphasis matter when evidence exists.",
+      "evidence": [{"kind": "local", "doc_id": "term-zip-front"}, {"kind": "local", "doc_id": "term-single-breasted"}],
+      "support": "limited",
+      "applicability": {"scope": "Open/closed layers", "conditions": {"evidence": "closure and construction"}},
+      "limitations": ["Open does not mean warmer; closed does not mean comfortable."],
+      "uncertainty": "Conditional visual tendency only."
+    },
+    {
+      "claim_id": "length-hem-neckline-sleeve",
+      "claim_type": "conditional_compatibility",
+      "statement": "Neckline, collar, sleeve, cuff, hem, garment length, shoulder structure, and fabric edge relationships can affect visual or practical layering when relevant details are known.",
+      "evidence": [{"kind": "local", "doc_id": "rule-construction-and-anatomy"}, {"kind": "local", "doc_id": "term-raglan-sleeve"}],
+      "support": "limited",
+      "applicability": {"scope": "Layer boundaries", "conditions": {"evidence": "collar, neckline, sleeve, cuff, hem, length"}},
+      "limitations": ["No measurements are inferred."],
+      "uncertainty": "Unknown details remain unknown."
+    },
+    {
+      "claim_id": "bulk-ease-movement",
+      "claim_type": "practical_guidance",
+      "statement": "Fabric thickness, bulk, available garment ease, movement requirements, and temperature/ventilation considerations are conditional feasibility checks, not guarantees.",
+      "evidence": [{"kind": "local", "doc_id": "rule-comfort-movement-and-practicality"}],
+      "support": "limited",
+      "applicability": {"scope": "Physical layering feasibility", "conditions": {"evidence": "thickness, ease, activity, temperature, ventilation"}},
+      "limitations": ["Detailed weather and activity intelligence belongs to later occasion packages.", "Cotton, denim, wool, leather, or other materials do not prove comfort."],
+      "uncertainty": "Actual construction, body, and environment can change outcome."
+    },
+    {
+      "claim_id": "add-remove-layer-conditional",
+      "claim_type": "conditional_compatibility",
+      "statement": "Adding or removing a layer can alter coverage, proportion, ease, bulk, visible line, temperature, and practicality; preserved requirements must be rechecked across the complete outfit.",
+      "evidence": [{"kind": "local", "doc_id": "rule-selection-transformation-alternatives"}],
+      "support": "limited",
+      "applicability": {"scope": "Layer addition/removal", "conditions": {"preserve": "selected garments, occasion, style, practical restrictions"}},
+      "limitations": ["A layer change is not automatically an improvement."],
+      "uncertainty": "Trade-offs are contextual."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {"source": "K11.1 essential outfit knowledge synthesis; see claims", "source_type": "INFERRED", "confidence": null}
+}

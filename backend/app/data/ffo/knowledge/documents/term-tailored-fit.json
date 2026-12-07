@@ -1,0 +1,20 @@
+{
+  "doc_id": "term-tailored-fit",
+  "doc_type": "term",
+  "entity_kind": "fit",
+  "canonical_id": "tailored-fit",
+  "language": "en",
+  "payload": {
+    "name": "tailored fit",
+    "physical_fit": "shaped with structured ease",
+    "perceived_fit": "clean shaping",
+    "note": "Describes shaping and construction, not tightness."
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

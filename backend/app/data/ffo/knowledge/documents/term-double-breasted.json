@@ -1,0 +1,31 @@
+{
+  "doc_id": "term-double-breasted",
+  "doc_type": "term",
+  "entity_kind": "garment_construction",
+  "canonical_id": "double-breasted",
+  "language": "en",
+  "payload": {
+    "name": "double-breasted",
+    "family": "closure",
+    "definition": "A front closure with two parallel rows of buttons or fasteners and a wider overlap.",
+    "applies_to": [
+      "outerwear"
+    ],
+    "visible_effects": [
+      "can create a wider front panel and structured line"
+    ],
+    "functional_effects": [
+      "coverage and warmth depend on overlap, fabric and closure spacing"
+    ],
+    "limitations": [
+      "Double-breasted is not the same as oversized or formal."
+    ]
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

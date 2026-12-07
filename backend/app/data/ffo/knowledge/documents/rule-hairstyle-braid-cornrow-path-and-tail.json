@@ -1,0 +1,54 @@
+{
+  "doc_id": "rule-hairstyle-braid-cornrow-path-and-tail",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Celegant Braiding Academy Cornrows and Feed-Ins; Cosmetology Chapter 18 training handout",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Braided styles",
+      "hairstyle": "Cornrow direction, feed placement and hanging tail",
+      "assessment": "Map the proposed path from start to end and check whether each pickup can be made from inside the planned row."
+    },
+    "effect": "A cornrow picks up hair along a scalp-attached path. Once there is no more local hair to pick up, a free tail can continue from the row. Compare straight or curved paths and plan extension feed placement separately from the path and terminal length."
+  },
+  "claims": [
+    {
+      "claim_id": "braid-cornrow-path-and-tail",
+      "claim_type": "construction",
+      "statement": "A cornrow picks up hair along a scalp-attached path. Once there is no more local hair to pick up, a free tail can continue from the row. Compare straight or curved paths and plan extension feed placement separately from the path and terminal length.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.celegantbraidingacademy.com/certifications/cornrows-feed-in-braids/",
+          "locator": "Parting geometry and The Continuous Curve; The Invisible Feed-in"
+        },
+        {
+          "kind": "external",
+          "reference": "https://resources.finalsite.net/images/v1723244322/bcvttecpaus/uwaovlsxvsqguinjf5b9/Cos-Chapter18BraidingandBraidExtensions3_20_19.pdf",
+          "locator": "Chapter 18, PDF p. 5, Cornrows"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Cornrow direction, feed placement and hanging tail as internal draft construction and feasibility knowledge",
+        "conditions": {
+          "family": "Braided styles",
+          "hairstyle": "Cornrow direction, feed placement and hanging tail",
+          "assessment": "Map the proposed path from start to end and check whether each pickup can be made from inside the planned row."
+        }
+      },
+      "limitations": [
+        "Assess row width and feed amount against actual regional density and short perimeter sections. If the reference uses a longer extension tail, compare a shorter or own-hair finish before matching the added load.",
+        "Source usage assessment is pending for release. References support original internal draft descriptions."
+      ],
+      "uncertainty": "Individual feasibility requires the stated starting conditions and observed or wearer-reported comfort."
+    }
+  ]
+}

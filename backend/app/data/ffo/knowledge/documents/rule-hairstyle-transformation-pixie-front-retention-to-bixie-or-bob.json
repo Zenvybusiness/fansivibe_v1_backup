@@ -1,0 +1,61 @@
+{
+  "doc_id": "rule-hairstyle-transformation-pixie-front-retention-to-bixie-or-bob",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Courtney Bolt, Modern Salon; Rodney Cutler, Modern Salon; Sam Villa, Double Identity Fringe",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Pixie and short layered styles",
+      "starting": "Short pixie with separate front, side, crown and nape lengths",
+      "goal": "Longer fringe, an intermediate bixie shape, or a bob-like dry perimeter",
+      "assessment": "Compare dry fringe reach, hair around each ear, and whether crown and side lengths can meet the bob-like line. Check which nape hair contributes to the eventual perimeter."
+    },
+    "effect": "First trial a side sweep using current fringe reach. To gain more face framing, retain the front and top. A confined nape clean-up can be an intermediate option when nape bulk obscures the shape. Once the sides and crown approach the desired line, retain the nape sections that need to join it."
+  },
+  "claims": [
+    {
+      "claim_id": "pixie-front-retention-to-bixie-or-bob",
+      "claim_type": "practical_guidance",
+      "statement": "First trial a side sweep using current fringe reach. To gain more face framing, retain the front and top. A confined nape clean-up can be an intermediate option when nape bulk obscures the shape. Once the sides and crown approach the desired line, retain the nape sections that need to join it.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.modernsalon.com/articles/how-to-grow-out-a-pixie",
+          "locator": "Grow-out interview, front and top retention"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.modernsalon.com/news/time-to-grow-out-pixies-tips-to-avoid-a-mullet",
+          "locator": "Bob to Lob"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/double-identity-side-sweeping-fringe-and-chunky-textured-fringe-2-ways-to-cut-bangs",
+          "locator": "Side-Sweeping Fringe and What About Cowlicks"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Internal draft transformation comparison for Pixie and short layered styles",
+        "conditions": {
+          "family": "Pixie and short layered styles",
+          "starting": "Short pixie with separate front, side, crown and nape lengths",
+          "goal": "Longer fringe, an intermediate bixie shape, or a bob-like dry perimeter",
+          "assessment": "Compare dry fringe reach, hair around each ear, and whether crown and side lengths can meet the bob-like line. Check which nape hair contributes to the eventual perimeter."
+        }
+      },
+      "limitations": [
+        "The nape adjustment is case-specific. It removes length and can delay the target if those pieces are needed for the perimeter. The side sweep can keep some front softness while the full line remains out of reach.",
+        "Source usage assessment for release remains pending."
+      ],
+      "uncertainty": "This is a conditional pathway based on documented examples. Wearer preference, timing and individual results require separate assessment."
+    }
+  ]
+}

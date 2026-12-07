@@ -1,0 +1,71 @@
+{
+  "doc_id": "term-grooming-full-beard",
+  "doc_type": "term",
+  "entity_kind": "grooming",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K8A.1 curated draft grooming construction records; see individual claim evidence",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "canonical_id": "grooming-full-beard",
+  "payload": {
+    "style": "Full beard",
+    "name": "Full beard",
+    "catalog_batch": "grooming-k8a1",
+    "catalog_classification": "independent",
+    "profile": {
+      "family": "full_beard",
+      "construction_class": "grown",
+      "construction": {
+        "regions": {
+          "overall": {
+            "coverage": "full",
+            "length": "medium"
+          },
+          "cheeks": {
+            "coverage": "full",
+            "length": "medium"
+          },
+          "jawline": {
+            "coverage": "full",
+            "length": "medium"
+          },
+          "chin": {
+            "coverage": "full",
+            "length": "medium"
+          },
+          "moustache": {
+            "coverage": "full",
+            "length": "medium",
+            "connection": "connected"
+          },
+          "sideburns": {
+            "connection": "connected"
+          },
+          "neckline": {
+            "edge": "natural"
+          }
+        },
+        "outline": "natural"
+      },
+      "variation_axes": [
+        "length",
+        "coverage",
+        "edge",
+        "outline"
+      ],
+      "claim_references": [
+        {
+          "doc_id": "rule-grooming-beard-construction",
+          "revision": 1,
+          "claim_id": "full-beard-family",
+          "role": "construction",
+          "essential": true
+        }
+      ]
+    }
+  }
+}

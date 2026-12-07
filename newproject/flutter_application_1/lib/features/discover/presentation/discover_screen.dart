@@ -7,6 +7,8 @@ import 'package:fansivibe/features/discover/presentation/widgets/discover_widget
 import 'package:fansivibe/features/learning/domain/learning_service.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
+import 'package:fansivibe/shared/color_guidance/color_guidance_service.dart';
+import 'package:fansivibe/shared/garment_guidance/garment_guidance_service.dart';
 import 'package:fansivibe/shared/components/fansi_button.dart';
 import 'package:fansivibe/shared/utils/guest_mode.dart';
 import 'package:fansivibe/shared/utils/local_storage.dart';
@@ -30,6 +32,8 @@ class DiscoverScreen extends StatefulWidget {
     this.repository,
     this.wardrobeRepository,
     this.isEstablishedUser,
+    this.colorGuidanceServiceFactory,
+    this.garmentGuidanceServiceFactory,
   });
 
   /// Injectable for tests; when null the screen owns its own repository.
@@ -41,6 +45,11 @@ class DiscoverScreen extends StatefulWidget {
   /// Override for whether the user is considered an established user.
   /// When null, computes authoritative status dynamically via user/learning state.
   final bool? isEstablishedUser;
+
+  /// Optional color-guidance service factory. Production supplies none; the
+  /// K9.3 synthetic contract stays hidden until it is customer-eligible.
+  final ColorGuidanceService Function()? colorGuidanceServiceFactory;
+  final GarmentGuidanceService Function()? garmentGuidanceServiceFactory;
 
   @override
   State<DiscoverScreen> createState() => _DiscoverScreenState();
@@ -490,8 +499,9 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   Widget build(BuildContext context) {
     // Account identity is session-derived: never show a stored name
     // while signed out.
-    final displayName =
-        AuthSession.isAuthenticated ? UserSession.displayName : null;
+    final displayName = AuthSession.isAuthenticated
+        ? UserSession.displayName
+        : null;
 
     return Scaffold(
       backgroundColor: FansivibeColors.surface,
@@ -522,7 +532,9 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                           onNotificationTap: () {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
-                                content: Text('No new editorial notifications.'),
+                                content: Text(
+                                  'No new editorial notifications.',
+                                ),
                                 duration: Duration(seconds: 2),
                               ),
                             );
@@ -551,8 +563,8 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                           onClear: _clearSearch,
                           hintText:
                               _tab == _DiscoverTab.forYou && _isEstablishedUser
-                                  ? 'Search products, brands, styles...'
-                                  : 'Search outfits, styles, brands...',
+                              ? 'Search products, brands, styles...'
+                              : 'Search outfits, styles, brands...',
                         ),
 
                         const SizedBox(height: 20),
@@ -562,7 +574,8 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                           selectedTab: _tab == _DiscoverTab.trending
                               ? 'trending'
                               : 'forYou',
-                          onTrendingTap: () => _selectTab(_DiscoverTab.trending),
+                          onTrendingTap: () =>
+                              _selectTab(_DiscoverTab.trending),
                           onForYouTap: () => _selectTab(_DiscoverTab.forYou),
                         ),
 
@@ -604,7 +617,10 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     if (widget.repository != null && _failure != null) {
       return _buildErrorState(context, _failure!);
     }
-    if (widget.repository != null && _feedLoaded && _items.isEmpty && !_loading) {
+    if (widget.repository != null &&
+        _feedLoaded &&
+        _items.isEmpty &&
+        !_loading) {
       return _buildEmptyState(context);
     }
 
@@ -619,7 +635,8 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         EditorialSectionHeader(
           tag: 'SPOTLIGHT EDIT',
           title: 'Trending Now',
-          subtitle: 'Curated directives defining current global fashion discourse.',
+          subtitle:
+              'Curated directives defining current global fashion discourse.',
           onActionTap: () => context.pushNamed(RouteNames.dailyOutfit),
         ),
         const SizedBox(height: 14),
@@ -787,10 +804,8 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                   badge: 'CURATED',
                   imageAsset: 'assets/images/discover_look_urban_minimal.jpg',
                   isSaved: _savedLookIds.contains('look_urban_minimal'),
-                  onFavoriteToggle: () => _toggleSaveLook(
-                    'look_urban_minimal',
-                    'Urban Minimal',
-                  ),
+                  onFavoriteToggle: () =>
+                      _toggleSaveLook('look_urban_minimal', 'Urban Minimal'),
                   onTap: () => context.pushNamed(
                     RouteNames.lookDetails,
                     extra: 'textured_quiff',
@@ -850,10 +865,8 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                 imageAsset: 'assets/images/discover_item_wool_coat.jpg',
                 isSyntheticFixture: true,
                 isSaved: _savedLookIds.contains('item_wool_coat'),
-                onFavoriteToggle: () => _toggleSaveLook(
-                  'item_wool_coat',
-                  'Tailored Wool Coat',
-                ),
+                onFavoriteToggle: () =>
+                    _toggleSaveLook('item_wool_coat', 'Tailored Wool Coat'),
                 onTap: () => context.pushNamed(RouteNames.dailyOutfit),
               ),
             ),
@@ -866,10 +879,8 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                 imageAsset: 'assets/images/discover_item_samba.jpg',
                 isSyntheticFixture: true,
                 isSaved: _savedLookIds.contains('item_samba_archive'),
-                onFavoriteToggle: () => _toggleSaveLook(
-                  'item_samba_archive',
-                  'Samba OG Archive',
-                ),
+                onFavoriteToggle: () =>
+                    _toggleSaveLook('item_samba_archive', 'Samba OG Archive'),
                 onTap: () => context.pushNamed(RouteNames.dailyOutfit),
               ),
             ),
@@ -919,9 +930,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         decoration: BoxDecoration(
           color: FansivibeColors.surfaceContainerLow,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: Colors.redAccent.withValues(alpha: 0.2),
-          ),
+          border: Border.all(color: Colors.redAccent.withValues(alpha: 0.2)),
         ),
         child: Row(
           children: [
@@ -939,8 +948,10 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
             ),
             TextButton(
               onPressed: _loadTrendingIntelligence,
-              child: const Text('Retry',
-                  style: TextStyle(color: FansivibeColors.primary)),
+              child: const Text(
+                'Retry',
+                style: TextStyle(color: FansivibeColors.primary),
+              ),
             ),
           ],
         ),
@@ -948,8 +959,9 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     }
 
     if (_trendingResponse != null) {
-      final publishableItems =
-          _trendingResponse!.items.where((i) => i.publishable).toList();
+      final publishableItems = _trendingResponse!.items
+          .where((i) => i.publishable)
+          .toList();
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1100,13 +1112,16 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     // Produces a polished, production-quality, personalized fashion-commerce feed
     // based on real profile, style preferences, wardrobe, and interaction data.
     if (_isEstablishedUser) {
-      final repo = widget.repository ??
+      final repo =
+          widget.repository ??
           (AuthSession.isAuthenticated ? _repository : null);
       return EstablishedUserForYouFeed(
         repository: repo,
         wardrobeRepository: widget.wardrobeRepository,
         searchQuery: _searchQuery,
         onResetFilters: _resetAll,
+        colorGuidanceServiceFactory: widget.colorGuidanceServiceFactory,
+        garmentGuidanceServiceFactory: widget.garmentGuidanceServiceFactory,
       );
     }
 
@@ -1299,9 +1314,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         const SizedBox(height: 36),
 
         // 7. PREVIEW ARCHIVE
-        PreviewArchiveBox(
-          savedLooksCount: _savedLookIds.length,
-        ),
+        PreviewArchiveBox(savedLooksCount: _savedLookIds.length),
 
         const SizedBox(height: 32),
 
@@ -1470,10 +1483,7 @@ class _FilterSheet extends StatelessWidget {
                   color: FansivibeColors.textPrimary,
                 ),
               ),
-              TextButton(
-                onPressed: onClearAll,
-                child: const Text('Clear All'),
-              ),
+              TextButton(onPressed: onClearAll, child: const Text('Clear All')),
             ],
           ),
           const SizedBox(height: 16),
@@ -1632,7 +1642,8 @@ class TrendingEvidenceStatusCard extends StatelessWidget {
                 const SizedBox(height: 8),
                 _buildEvidenceDomainRow(
                   domain: 'Catalog Activity',
-                  status: '${response.catalogActivityStatus.toUpperCase()} (${response.observationCount} observations)',
+                  status:
+                      '${response.catalogActivityStatus.toUpperCase()} (${response.observationCount} observations)',
                   isAvailable: true,
                   color: const Color(0xFF2ECC71),
                 ),
@@ -1685,10 +1696,13 @@ class TrendingEvidenceStatusCard extends StatelessWidget {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('• ',
-                              style: TextStyle(
-                                  color: FansivibeColors.secondary,
-                                  fontSize: 12)),
+                          const Text(
+                            '• ',
+                            style: TextStyle(
+                              color: FansivibeColors.secondary,
+                              fontSize: 12,
+                            ),
+                          ),
                           Expanded(
                             child: Text(
                               lim,
@@ -1758,10 +1772,7 @@ class TrendingEvidenceStatusCard extends StatelessWidget {
 
 /// Prompt card for guests when viewing trend analytics requiring authentication.
 class TrendingGuestNoticeCard extends StatelessWidget {
-  const TrendingGuestNoticeCard({
-    required this.onSignInTap,
-    super.key,
-  });
+  const TrendingGuestNoticeCard({required this.onSignInTap, super.key});
 
   final VoidCallback onSignInTap;
 
@@ -1853,10 +1864,7 @@ class TrendingGuestNoticeCard extends StatelessWidget {
 
 /// One card in the catalog trend candidates grid adhering to 65/35 proportion rule.
 class TrendingCandidateCard extends StatelessWidget {
-  const TrendingCandidateCard({
-    required this.item,
-    super.key,
-  });
+  const TrendingCandidateCard({required this.item, super.key});
 
   final DiscoveryTrendItem item;
 
@@ -2003,4 +2011,3 @@ class TrendingCandidateCard extends StatelessWidget {
     );
   }
 }
-

@@ -1,0 +1,20 @@
+{
+  "doc_id": "term-wide-silhouette",
+  "doc_type": "term",
+  "entity_kind": "silhouette",
+  "canonical_id": "wide-silhouette",
+  "language": "en",
+  "payload": {
+    "name": "wide",
+    "volume": "moderate to high",
+    "line": "extended width",
+    "note": "Wide outer line; does not establish a loose waist or any fit."
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

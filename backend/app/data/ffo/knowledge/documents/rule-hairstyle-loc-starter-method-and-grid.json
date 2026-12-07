@@ -1,0 +1,54 @@
+{
+  "doc_id": "rule-hairstyle-loc-starter-method-and-grid",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Celegant Braiding Academy Locs Specialist; LOCERE Two Strand Twist Locs",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Twists and locs",
+      "hairstyle": "Starter loc method, part pattern and initial size",
+      "assessment": "Discuss usable regional length, density, how the hair holds a trial section, condition, size preference and maintenance commitment with a loctician."
+    },
+    "effect": "Comb coils wind one section, twist starts use two portions, and braid starts use a plaited base. The academy also documents crochet-assisted starts. Plan the section grid separately, using examples such as square, diamond and offset brick-lay. The number and size of sections are planning choices that are difficult to change later."
+  },
+  "claims": [
+    {
+      "claim_id": "loc-starter-method-and-grid",
+      "claim_type": "construction",
+      "statement": "Comb coils wind one section, twist starts use two portions, and braid starts use a plaited base. The academy also documents crochet-assisted starts. Plan the section grid separately, using examples such as square, diamond and offset brick-lay. The number and size of sections are planning choices that are difficult to change later.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.celegantbraidingacademy.com/certifications/locs/",
+          "locator": "Creation and Starter Locs and Loc Creation Methods curriculum"
+        },
+        {
+          "kind": "external",
+          "reference": "https://locere.com/blogs/education-center/guide-to-two-strand-twist-locs",
+          "locator": "Two Strand Twist Locs section, sectioning and formation"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Starter loc method, part pattern and initial size as internal draft construction and feasibility knowledge",
+        "conditions": {
+          "family": "Twists and locs",
+          "hairstyle": "Starter loc method, part pattern and initial size",
+          "assessment": "Discuss usable regional length, density, how the hair holds a trial section, condition, size preference and maintenance commitment with a loctician."
+        }
+      },
+      "limitations": [
+        "A trial section and professional assessment are needed for method-specific hold. The starter pattern and part size do not guarantee later diameter, appearance or a maturation timeline. Use the person's preferred terminology and confirm a genuine intention to start locs.",
+        "Source usage assessment is pending for release. References support original internal draft descriptions."
+      ],
+      "uncertainty": "Individual feasibility requires the stated starting conditions and observed or wearer-reported comfort."
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "doc_id": "rule-visual-effects-and-appearance",
+  "doc_type": "rule",
+  "entity_kind": "garment",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Visual effects, appearance and conditional styling",
+      "conditions": {
+        "evidence": "Use the scoped claims in this document."
+      }
+    },
+    "effect": "Describe visual effects as conditional observations, not judgments about a person."
+  },
+  "claims": [
+    {
+      "claim_id": "visual-effects-are-conditional",
+      "claim_type": "styling_tendency",
+      "statement": "Visual effects such as emphasis, continuity, elongation or volume are conditional observations, not guarantees about a body or attractiveness.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-black"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-white"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-column-silhouette"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Visual effect",
+        "conditions": {
+          "conditions": "garment, styling, body, viewpoint and lighting"
+        }
+      },
+      "limitations": [
+        "The same feature can produce different effects across outfits and viewers."
+      ],
+      "uncertainty": "The size and direction of a perceived effect remain unmeasured."
+    },
+    {
+      "claim_id": "compare-like-conditions",
+      "claim_type": "practical_guidance",
+      "statement": "A visual comparison is meaningful only when garment, fit, color, pattern, lighting, pose and viewpoint are held sufficiently constant.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-stripe"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-navy"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-black"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Visual comparison",
+        "conditions": {
+          "condition": "controlled comparison"
+        }
+      },
+      "limitations": [
+        "Photos and changing light can make a stable comparison difficult."
+      ],
+      "uncertainty": "Uncontrolled comparisons do not establish a styling rule."
+    },
+    {
+      "claim_id": "line-and-volume-have-multiple-causes",
+      "claim_type": "styling_tendency",
+      "statement": "Visible line and volume can be influenced by silhouette, construction and fabric drape, but no single feature determines the whole effect.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "term-draped-silhouette"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-structured-silhouette"
+        },
+        {
+          "kind": "local",
+          "doc_id": "term-bias-cut"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Line and volume",
+        "conditions": {
+          "conditions": "combined garment features and context"
+        }
+      },
+      "limitations": [
+        "Construction and fabric can reinforce or counteract each other."
+      ],
+      "uncertainty": "The relative contribution of each feature is not measured here."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

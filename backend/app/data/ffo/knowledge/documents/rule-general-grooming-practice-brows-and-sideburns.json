@@ -1,0 +1,167 @@
+{
+  "doc_id": "rule-general-grooming-practice-brows-and-sideburns",
+  "doc_type": "rule",
+  "entity_kind": "grooming",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K8B.2 synthesis of dermatology guidance, vocational standards, device instructions and local FFO evidence",
+    "source_type": "INFERRED",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "scope": "Local grooming with natural outline, arch or haircut preservation"
+    },
+    "effect": "Start with a visible existing outline and the smallest agreed change."
+  },
+  "claims": [
+    {
+      "claim_id": "arrange-brows-without-removal",
+      "claim_type": "practical_guidance",
+      "statement": "A clean soft brow brush or suitable small comb can arrange hairs temporarily and reveal the existing arch and outline for comparison. Keep natural asymmetry unless a change is requested.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://training.gov.au/TrainingComponentFiles/SHB/SHB_R4.1.pdf#page=201",
+          "locator": "SHBBFAS004 Provide lash and brow services — 1. Establish client priorities, 4. Shape eyebrows and Knowledge Evidence, pp. 201, 205–206"
+        },
+        {
+          "kind": "external",
+          "reference": "https://training.gov.au/TrainingComponentFiles/SHB/SHB_R4.1.pdf#page=1068",
+          "locator": "SHBHCUT013 Provide men's general grooming services — elements 1–4 and assessment conditions, pp. 1068–1072"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-general-grooming-brows"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Reversible brow arrangement or assessment",
+        "conditions": {
+          "requires": [
+            "visible brow",
+            "clean suitable brush or comb if arranging"
+          ],
+          "optional": "Arrangement is optional if the shape can already be assessed."
+        }
+      },
+      "limitations": [
+        "Vocational sources support assessing and tidying brows. Reversible home arrangement is a conservative synthesis; it does not promise symmetry or hold."
+      ]
+    },
+    {
+      "claim_id": "brow-trim-or-removal-is-precision-work",
+      "claim_type": "practical_guidance",
+      "statement": "Professional over-comb trimming shortens selected long brow hairs. Selective tweezing removes an individual hair. Confirm that the proposed hairs lie outside the protected outline for removal, or are specifically agreed for length-only trimming. A qualified brow practitioner can assess substantial reshaping or uncertain edges.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://training.gov.au/TrainingComponentFiles/SHB/SHB_R4.1.pdf#page=201",
+          "locator": "SHBBFAS004 Provide lash and brow services — 1. Establish client priorities, 4. Shape eyebrows and Knowledge Evidence, pp. 201, 205–206"
+        },
+        {
+          "kind": "external",
+          "reference": "https://training.gov.au/TrainingComponentFiles/SHB/SHB_R4.1.pdf#page=1068",
+          "locator": "SHBHCUT013 Provide men's general grooming services — elements 1–4 and assessment conditions, pp. 1068–1072"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-general-grooming-brows"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Localized brow length or stray-hair work",
+        "conditions": {
+          "requires": [
+            "clear view",
+            "agreed arch and outline",
+            "appropriate clean grooming scissors and a comb for trained trimming, or tweezers for agreed isolated removal",
+            "precision near the eyes"
+          ],
+          "alternative": "Arrange or leave the area unchanged when scope or precision is uncertain."
+        }
+      },
+      "limitations": [
+        "The training standard describes professional methods. It supplies no universal shape, photo measurements or home cutting procedure near the eye. Removed or shortened hair takes time to regrow."
+      ]
+    },
+    {
+      "claim_id": "sideburn-edge-keep-endpoint",
+      "claim_type": "practical_guidance",
+      "statement": "When length or hairstyle is protected, check each side in profile and limit local trimming to the agreed perimeter outside the retained endpoint and scalp-hair edge. An appropriate detail trimmer can refine a clearly visible boundary.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://training.gov.au/TrainingComponentFiles/SHB/SHB_R4.1.pdf#page=1068",
+          "locator": "SHBHCUT013 Provide men's general grooming services — elements 1–4 and assessment conditions, pp. 1068–1072"
+        },
+        {
+          "kind": "external",
+          "reference": "https://training.gov.au/TrainingComponentFiles/SHB/SHB_R4.1.pdf#page=1041",
+          "locator": "SHBHCUT009 Cut hair using freehand clipper techniques — outline facial hairline and sideburns"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-general-grooming-sideburns"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-grooming-trim-technique-and-tools"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Sideburn outline refinement without changing length or hairstyle",
+        "conditions": {
+          "requires": [
+            "visible sideburn edge",
+            "confirmed endpoint and intended width",
+            "compatible detail tool and adequate control"
+          ],
+          "alternative": "Keep a natural edge or use temporary arrangement where precision is insufficient."
+        }
+      },
+      "limitations": [
+        "Different endpoints need not be aligned. A guard used on retained hair can shorten it even if the outer boundary stays put."
+      ]
+    },
+    {
+      "claim_id": "maintain-join-or-gap",
+      "claim_type": "practical_guidance",
+      "statement": "Keep a chosen scalp-hair or facial-hair join intact during local cleanup. A graduated transition is relevant only where usable hair and continuity are visible and some length change is acceptable. A protected gap stays clear only within its agreed edges.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://training.gov.au/TrainingComponentFiles/SHB/SHB_R4.1.pdf#page=1041",
+          "locator": "SHBHCUT009 Cut hair using freehand clipper techniques — outline facial hairline and sideburns"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-general-grooming-sideburns"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-hair-beard-sideburn-transition"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Sideburn join or deliberate separation",
+        "conditions": {
+          "requires": [
+            "visible joins on the relevant side",
+            "customer agreement to natural edge, blend or gap"
+          ],
+          "preserve": "Skip graduation when length is fixed; preserve an existing gap when the customer wants it."
+        }
+      },
+      "limitations": [
+        "Sparse or hidden growth may prevent a continuous join. Local framing does not establish a predictable overall effect."
+      ]
+    }
+  ]
+}

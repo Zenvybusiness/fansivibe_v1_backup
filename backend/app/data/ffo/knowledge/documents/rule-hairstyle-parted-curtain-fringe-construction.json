@@ -1,0 +1,49 @@
+{
+  "doc_id": "rule-hairstyle-parted-curtain-fringe-construction",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Sam Villa, Rockstar Haircut Refresh",
+    "source_type": "INDUSTRY",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Parted styles",
+      "hairstyle": "Curtain fringe with a central opening",
+      "assessment": "Check the resting lengths by the centre and sides after the front dries."
+    },
+    "effect": "In the documented curtain-fringe variation, shorter front pieces near the centre extend into longer pieces on either side. The central part sets the opening, while the unequal lengths within each section shape the outward frame."
+  },
+  "claims": [
+    {
+      "claim_id": "parted-curtain-fringe-construction",
+      "claim_type": "construction",
+      "statement": "In the documented curtain-fringe variation, shorter front pieces near the centre extend into longer pieces on either side. The central part sets the opening, while the unequal lengths within each section shape the outward frame.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/rock-haircut-refresh",
+          "locator": "Refresh and Revitalize, curtain section, centre parting and short-to-long side sections"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Curtain fringe with a central opening construction examples",
+        "conditions": {
+          "family": "Parted styles",
+          "hairstyle": "Curtain fringe with a central opening",
+          "assessment": "Check the resting lengths by the centre and sides after the front dries."
+        }
+      },
+      "limitations": [
+        "A centre part can also be worn without a cut curtain fringe. The named construction here describes the front sections only.",
+        "Density, cowlicks and shrinkage change the apparent opening. A centred part does not guarantee equal sides."
+      ],
+      "uncertainty": "Inspect the dry opening before estimating coverage."
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "doc_id": "term-dart",
+  "doc_type": "term",
+  "entity_kind": "garment_construction",
+  "canonical_id": "dart",
+  "language": "en",
+  "payload": {
+    "name": "dart",
+    "family": "shaping",
+    "definition": "A stitched fold that removes or shapes fabric to create three-dimensional form.",
+    "applies_to": [
+      "tops",
+      "bottoms",
+      "outerwear"
+    ],
+    "visible_effects": [
+      "can create visible shaping lines"
+    ],
+    "functional_effects": [
+      "affects fit at the local area, not the whole garment"
+    ],
+    "limitations": [
+      "Dart placement and intake vary; the label does not specify tightness."
+    ]
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "doc_id": "rule-hairstyle-brushed-up-undercut-regions",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Khamis Maiouf, Book of Barbering brush-up examples; Beauty and Wellness Sector Skill Council, Assistant Barber handbook",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Lifted styles",
+      "hairstyle": "Brushed-up top with a disconnected undercut",
+      "region": "Front and top direction, ridge, temples, sides and back",
+      "assessment": "Check that the dry upper section can be directed upward and identify the boundary from both sides and behind."
+    },
+    "effect": "A brushed-up undercut combines an upward-directed top with shorter hair beneath it. In the disconnected example, the longer upper section stays distinct at the ridge rather than blending into the lower sides. The direction on top and the lower cut boundary are separate decisions."
+  },
+  "claims": [
+    {
+      "claim_id": "brushed-up-undercut-regions",
+      "claim_type": "construction",
+      "statement": "A brushed-up undercut combines an upward-directed top with shorter hair beneath it. In the disconnected example, the longer upper section stays distinct at the ridge rather than blending into the lower sides. The direction on top and the lower cut boundary are separate decisions.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://bookofbarbering.com/brush-up-hairstyle/",
+          "locator": "Key Takeaways; The Traditional Brush Up; Brush Up Undercut"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.bwssc.in/wp-content/uploads/2025/12/BWS_N0232_Assistant-Barber-Salon-Services-Basic-Training_v1.0_Participant_Handobook.pdf#page=26",
+          "locator": "Assistant Barber handbook, undercut disconnection and upper-temple section"
+        }
+      ],
+      "support": "supported",
+      "applicability": {
+        "scope": "Brushed-up top with a disconnected undercut construction and dry assessment",
+        "conditions": {
+          "family": "Lifted styles",
+          "hairstyle": "Brushed-up top with a disconnected undercut",
+          "region": "Front and top direction, ridge, temples, sides and back",
+          "assessment": "Check that the dry upper section can be directed upward and identify the boundary from both sides and behind."
+        }
+      },
+      "limitations": [
+        "A tapered or blended brush-up can retain upward direction with a softer join. Front lift need not become the front roll of a quiff or the continuous backward sweep of a pompadour.",
+        "Assess the crown as well as the front. Enough length to lift the front does not ensure that the entire top stays raised. Matte paste or clay and directed drying are optional finish tools."
+      ],
+      "uncertainty": "The source describes practitioner examples. No fixed length, fade level or daily hold is implied."
+    }
+  ]
+}

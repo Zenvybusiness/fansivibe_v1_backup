@@ -1,0 +1,92 @@
+{
+  "doc_id": "rule-grooming-sideburns-and-mutton-chops-construction",
+  "doc_type": "rule",
+  "entity_kind": "grooming",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "K8A.1 professional and industry sideburn guides; see claim evidence",
+    "source_type": "INDUSTRY",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Sideburn and mutton-chop grooming",
+      "scope": "Length, width, blending and chin/moustache shaving"
+    },
+    "effect": "Keep sideburn length and width separate from the presence of a beard or moustache connection."
+  },
+  "claims": [
+    {
+      "claim_id": "sideburns-family-construction",
+      "claim_type": "construction",
+      "statement": "Sideburns are the strip of hair in front of each ear running from the temple hairline toward the jaw; length, width and blending are the main construction choices.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://beardedcolonel.co.uk/beard-styles/sideburns",
+          "locator": "What are sideburns?"
+        },
+        {
+          "kind": "external",
+          "reference": "https://au.braun.com/en-au/male-grooming/facial-hair-styles/know-how-sideburns",
+          "locator": "Types of Sideburns"
+        }
+      ],
+      "support": "supported"
+    },
+    {
+      "claim_id": "extended-sideburns-construction",
+      "claim_type": "construction",
+      "statement": "Extended sideburns are a long, retro sideburn worn without a full beard; reviewed references place the ends below the earlobe toward the jaw while the cheeks and chin remain bare or lightly stubbled.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://wimpoleclinic.com/blog/how-to-style-sideburns",
+          "locator": "20. Extended retro sideburns"
+        },
+        {
+          "kind": "external",
+          "reference": "https://beardedcolonel.co.uk/beard-styles/sideburns",
+          "locator": "How long should sideburns be?; Sideburn styles"
+        }
+      ],
+      "support": "supported",
+      "limitations": [
+        "Sources do not define one precise endpoint; the reference categories overlap."
+      ]
+    },
+    {
+      "claim_id": "mutton-chops-construction",
+      "claim_type": "construction",
+      "statement": "Mutton chops are sideburns grown wide down the cheeks and along the jaw with the chin and moustache shaved; they are more than long sideburns.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/mutton-chops",
+          "locator": "What the heck are mutton chops?"
+        },
+        {
+          "kind": "external",
+          "reference": "https://beardedcolonel.co.uk/beard-styles/sideburns",
+          "locator": "Sideburn styles"
+        }
+      ],
+      "support": "supported"
+    },
+    {
+      "claim_id": "friendly-mutton-chops-construction",
+      "claim_type": "construction",
+      "statement": "Friendly mutton chops are mutton chops connected across the upper lip with a moustache while the chin remains shaved.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/mutton-chops",
+          "locator": "Don't forget about the friendly mutton chops"
+        }
+      ],
+      "support": "limited"
+    }
+  ]
+}

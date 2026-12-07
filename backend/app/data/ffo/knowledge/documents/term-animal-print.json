@@ -1,0 +1,23 @@
+{
+  "doc_id": "term-animal-print",
+  "doc_type": "term",
+  "entity_kind": "pattern",
+  "canonical_id": "animal-print",
+  "language": "en",
+  "payload": {
+    "name": "animal print",
+    "contrast": "variable",
+    "scale": "variable",
+    "direction": "variable",
+    "repeat": "often irregular",
+    "visual_weight": "depends on scale, color and realism",
+    "note": "A motif family; it does not identify the animal or the fiber."
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

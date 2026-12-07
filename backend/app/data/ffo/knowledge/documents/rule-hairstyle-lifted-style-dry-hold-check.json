@@ -1,0 +1,61 @@
+{
+  "doc_id": "rule-hairstyle-lifted-style-dry-hold-check",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "language": "en",
+  "provenance": {
+    "source": "Mandom/GATSBY, Quiff guide; Wahl UK and Joth Davies, Pompadour guide; Khamis Maiouf, Book of Barbering brush-up examples",
+    "source_type": "PROFESSIONAL",
+    "confidence": null
+  },
+  "payload": {
+    "when": {
+      "family": "Lifted styles",
+      "hairstyle": "Front-focused quiff, brushed-up top and raised backward pompadour",
+      "region": "Front roots, top and crown",
+      "assessment": "Check the dry front independently from the crown. Compare finger-set modest lift, brushed-up top and brush-directed backward sweep."
+    },
+    "effect": "Compare what the dry hair can hold before selecting a lifted finish. A finger-separated quiff can concentrate lift at the front. A brush-up distributes upward direction through more of the top. A pompadour relies on a raised front continuing into a backward sweep, so usable length and control matter beyond the hairline."
+  },
+  "claims": [
+    {
+      "claim_id": "lifted-style-dry-hold-check",
+      "claim_type": "practical_guidance",
+      "statement": "Compare what the dry hair can hold before selecting a lifted finish. A finger-separated quiff can concentrate lift at the front. A brush-up distributes upward direction through more of the top. A pompadour relies on a raised front continuing into a backward sweep, so usable length and control matter beyond the hairline.",
+      "evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.gatsbyglobal.com/en/technique/essential-guide-quiff-hairstyles-men-variations-styling/",
+          "locator": "Classic Quiff and The DIY Quiff Styling Process, fingers, drying and hold"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.wahl.co.uk/content-hub/product-guides/how-to-pompadour/",
+          "locator": "Pompadour steps 5–6 and 13, fringe-to-crown guide and combed finish"
+        },
+        {
+          "kind": "external",
+          "reference": "https://bookofbarbering.com/brush-up-hairstyle/",
+          "locator": "Brush Up Quiff and Brush Up Pompadour"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Front-focused quiff, brushed-up top and raised backward pompadour construction and dry assessment",
+        "conditions": {
+          "family": "Lifted styles",
+          "hairstyle": "Front-focused quiff, brushed-up top and raised backward pompadour",
+          "region": "Front roots, top and crown",
+          "assessment": "Check the dry front independently from the crown. Compare finger-set modest lift, brushed-up top and brush-directed backward sweep."
+        }
+      },
+      "limitations": [
+        "If the available length cannot support a backward sweep, compare modest front lift or follow the settled natural direction. A finger-set preview avoids heat and shows whether extra styling is needed.",
+        "Use drying and a brush to shape a more controlled finish only where acceptable. Clay, paste or pomade provide different separation and hold. Density and growth direction limit the result."
+      ],
+      "uncertainty": "No product, technique or length guarantees hold. Lower effort is relative to the desired finish and the person's routine."
+    }
+  ]
+}

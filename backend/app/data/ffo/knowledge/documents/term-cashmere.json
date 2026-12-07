@@ -1,0 +1,19 @@
+{
+  "doc_id": "term-cashmere",
+  "doc_type": "term",
+  "entity_kind": "material",
+  "canonical_id": "cashmere",
+  "language": "en",
+  "payload": {
+    "name": "cashmere",
+    "family": "natural",
+    "note": "A natural animal fiber; quality and warmth vary."
+  },
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

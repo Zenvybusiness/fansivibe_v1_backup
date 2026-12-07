@@ -393,6 +393,25 @@ def build_wardrobe_affinity_context(
     )
 
 
+def _normalize_color_value(value: object) -> str:
+    """Normalize raw/canonical color tokens for equality matching."""
+    return " ".join(
+        str(value or "").lower().replace("-", " ").replace("_", " ").split()
+    )
+
+
+def _exact_bridge_ids(
+    ffo_bridge: ProductFfoBridgeResult, entity_kinds: tuple[str, ...]
+) -> set[str]:
+    """Only this product's exact/equivalent concepts may score a preference."""
+    return {
+        _normalize_color_value(concept.canonical_id)
+        for concept in ffo_bridge.concepts
+        if concept.entity_kind in entity_kinds
+        and concept.mapping_kind in ("exact", "equivalent")
+    }
+
+
 def score_product_candidate(
     product: CatalogProductRecord,
     ffo_bridge: ProductFfoBridgeResult,
@@ -437,15 +456,18 @@ def score_product_candidate(
     else:
         neutrals.append("brand_preference")
 
-    # Color preference (+8.0 pts)
+    # Color preference (+8.0 pts). Raw and canonical tokens are compared
+    # after separator normalization; only exact/equivalent bridge mappings
+    # may contribute (approximate aliases must not fabricate a match).
     if prefs.preferred_colors:
-        prod_color = (product.color or "").strip().lower()
-        wanted_colors = {c.strip().lower() for c in prefs.preferred_colors}
-        bridge_colors = {
-            m.canonical_id.lower()
-            for m in ffo_bridge.concepts_for_kind("color")
+        prod_color = _normalize_color_value(product.color)
+        wanted_colors = {
+            _normalize_color_value(c) for c in prefs.preferred_colors
         }
-        if prod_color in wanted_colors or (bridge_colors & wanted_colors):
+        bridge_colors = _exact_bridge_ids(ffo_bridge, ("color",))
+        if prod_color and (
+            prod_color in wanted_colors or (bridge_colors & wanted_colors)
+        ):
             pref_score += 8.0
             reasons.append(f"Matches preferred color '{product.color}'")
     else:
@@ -454,14 +476,12 @@ def score_product_candidate(
     # Material preference (+6.0 pts)
     if prefs.preferred_materials:
         prod_mat = (product.material or "").strip().lower()
-        wanted_mats = {m.strip().lower() for m in prefs.preferred_materials}
-        bridge_mats = {
-            m.canonical_id.lower()
-            for m in ffo_bridge.concepts
-            if m.entity_kind in ("material", "textile")
+        wanted_mats = {
+            _normalize_color_value(m) for m in prefs.preferred_materials
         }
-        if (
-            any(w in prod_mat for w in wanted_mats)
+        bridge_mats = _exact_bridge_ids(ffo_bridge, ("material", "textile"))
+        if prod_mat and (
+            any(w in _normalize_color_value(prod_mat) for w in wanted_mats)
             or (bridge_mats & wanted_mats)
         ):
             pref_score += 6.0
@@ -471,26 +491,28 @@ def score_product_candidate(
 
     # Fit & Silhouette preference (+3.0 pts fit, +3.0 pts silhouette)
     if prefs.preferred_fits:
-        prod_fit = (product.fit or "").strip().lower()
-        wanted_fits = {f.strip().lower() for f in prefs.preferred_fits}
-        bridge_fits = {
-            m.canonical_id.lower()
-            for m in ffo_bridge.concepts_for_kind("fit")
+        prod_fit = _normalize_color_value(product.fit)
+        wanted_fits = {
+            _normalize_color_value(f) for f in prefs.preferred_fits
         }
-        if prod_fit in wanted_fits or (bridge_fits & wanted_fits):
+        bridge_fits = _exact_bridge_ids(ffo_bridge, ("fit",))
+        if prod_fit and (
+            prod_fit in wanted_fits or (bridge_fits & wanted_fits)
+        ):
             pref_score += 3.0
             reasons.append(f"Matches preferred fit '{product.fit}'")
     else:
         neutrals.append("fit_preference")
 
     if prefs.preferred_silhouettes:
-        prod_sil = (product.silhouette or "").strip().lower()
-        wanted_sils = {s.strip().lower() for s in prefs.preferred_silhouettes}
-        bridge_sils = {
-            m.canonical_id.lower()
-            for m in ffo_bridge.concepts_for_kind("silhouette")
+        prod_sil = _normalize_color_value(product.silhouette)
+        wanted_sils = {
+            _normalize_color_value(s) for s in prefs.preferred_silhouettes
         }
-        if prod_sil in wanted_sils or (bridge_sils & wanted_sils):
+        bridge_sils = _exact_bridge_ids(ffo_bridge, ("silhouette",))
+        if prod_sil and (
+            prod_sil in wanted_sils or (bridge_sils & wanted_sils)
+        ):
             pref_score += 3.0
             reasons.append(f"Matches preferred silhouette '{product.silhouette}'")
     else:
