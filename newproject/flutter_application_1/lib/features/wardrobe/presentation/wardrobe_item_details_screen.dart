@@ -32,6 +32,9 @@ import 'package:fansivibe/shared/garment_guidance/garment_guidance_service.dart'
 import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_models.dart';
 import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_panel.dart';
 import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_service.dart';
+import 'package:fansivibe/shared/occasion_guidance/occasion_guidance_models.dart';
+import 'package:fansivibe/shared/occasion_guidance/occasion_guidance_panel.dart';
+import 'package:fansivibe/shared/occasion_guidance/occasion_guidance_service.dart';
 import 'package:fansivibe/shared/utils/guest_mode.dart';
 
 /// Strict backend-UUID gate for wear capture (DEC-012, §10.2).
@@ -62,6 +65,7 @@ class WardrobeItemDetailsScreen extends StatefulWidget {
     this.garmentGuidanceServiceFactory,
     this.outfitGuidanceServiceFactory,
     this.aestheticGuidanceServiceFactory,
+    this.occasionGuidanceServiceFactory,
     super.key,
   });
 
@@ -79,6 +83,9 @@ class WardrobeItemDetailsScreen extends StatefulWidget {
   final OutfitGuidanceService Function()? outfitGuidanceServiceFactory;
   final AestheticGuidanceService Function()? aestheticGuidanceServiceFactory;
 
+  /// Optional K13 occasion-guidance service factory. Production supplies none.
+  final OccasionGuidanceService Function()? occasionGuidanceServiceFactory;
+
   @override
   State<WardrobeItemDetailsScreen> createState() =>
       _WardrobeItemDetailsScreenState();
@@ -92,6 +99,8 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
   GarmentGuidanceService? _garmentGuidanceService;
   OutfitGuidanceService? _outfitGuidanceService;
   AestheticGuidanceService? _aestheticGuidanceService;
+  OccasionGuidanceService? _occasionGuidanceService;
+  OccasionAvailabilityState? _occasionAvailability;
   WardrobeItemData? _item;
   bool _isLoading = true;
   bool _isEditing = false;
@@ -123,6 +132,7 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
     _garmentGuidanceService = widget.garmentGuidanceServiceFactory?.call();
     _outfitGuidanceService = widget.outfitGuidanceServiceFactory?.call();
     _aestheticGuidanceService = widget.aestheticGuidanceServiceFactory?.call();
+    _occasionGuidanceService = widget.occasionGuidanceServiceFactory?.call();
     // Signed-out screens read/edit/delete through the local repository —
     // same screen, zero API calls. Injected fakes without savedLocally keep
     // exercising the authenticated backend path (per guest_mode.dart contract).
@@ -164,6 +174,7 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
     _garmentGuidanceService?.dispose();
     _outfitGuidanceService?.dispose();
     _aestheticGuidanceService?.dispose();
+    _occasionGuidanceService?.dispose();
     super.dispose();
   }
 
@@ -1008,7 +1019,11 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
               isScrollControlled: true,
               showDragHandle: true,
               builder: (_) =>
-                  WardrobeItemCoach(item: item, repository: _repository),
+                  WardrobeItemCoach(
+            item: item,
+            repository: _repository,
+            occasionGuidanceServiceFactory: widget.occasionGuidanceServiceFactory,
+          ),
             ),
             label: const Text('Style this piece'),
             icon: const Icon(Icons.checkroom_outlined),
@@ -1209,6 +1224,83 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
                     ),
                 ],
                 pinnedItemIds: [if (_isBackendUuid(item.id)) item.id],
+              ),
+            ),
+          ],
+          if (_occasionGuidanceService != null) ...[
+            const SizedBox(height: 24),
+            Row(
+              children: [
+                const Text('Available right now?'),
+                const SizedBox(width: 12),
+                DropdownButton<OccasionAvailabilityState?>(
+                  value: _occasionAvailability,
+                  hint: const Text('Not specified'),
+                  items: const [
+                    DropdownMenuItem<OccasionAvailabilityState?>(
+                      value: null,
+                      child: Text('Not specified'),
+                    ),
+                    DropdownMenuItem<OccasionAvailabilityState?>(
+                      value: OccasionAvailabilityState.available,
+                      child: Text('Available now'),
+                    ),
+                    DropdownMenuItem<OccasionAvailabilityState?>(
+                      value: OccasionAvailabilityState.inLaundry,
+                      child: Text('In laundry'),
+                    ),
+                    DropdownMenuItem<OccasionAvailabilityState?>(
+                      value: OccasionAvailabilityState.needsRepair,
+                      child: Text('Needs repair'),
+                    ),
+                    DropdownMenuItem<OccasionAvailabilityState?>(
+                      value: OccasionAvailabilityState.unavailable,
+                      child: Text('Currently unavailable'),
+                    ),
+                  ],
+                  onChanged: (state) =>
+                      setState(() => _occasionAvailability = state),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            OccasionGuidancePanel(
+              service: _occasionGuidanceService!,
+              request: OccasionGuidanceRequest(
+                purpose: OccasionPurpose.garmentEvaluation,
+                sourceContext: 'wardrobe_item',
+                items: [
+                  if (!(_isBackendUuid(item.id) && AuthSession.isAuthenticated))
+                    OccasionTemporaryItem(
+                      itemId: _isBackendUuid(item.id) ? item.id : item.id,
+                      name: item.name,
+                      category: item.category,
+                      material: item.material,
+                      fit: item.fit,
+                      colors: [if (item.color.isNotEmpty) item.color],
+                      owned:
+                          _isBackendUuid(item.id) && AuthSession.isAuthenticated
+                          ? true
+                          : null,
+                      source: 'request',
+                    ),
+                ],
+                recordReferences: [
+                  if (_isBackendUuid(item.id) && AuthSession.isAuthenticated)
+                    OccasionRecordReference(
+                      kind: 'wardrobe',
+                      recordId: item.id,
+                    ),
+                ],
+                availabilityOverrides: [
+                  if (_occasionAvailability != null)
+                    OccasionAvailabilityOverride(
+                      itemId: item.id,
+                      availabilityState: _occasionAvailability!,
+                    ),
+                ],
+                selectedItemIds: [if (_isBackendUuid(item.id)) item.id],
+                preservedItemIds: [if (_isBackendUuid(item.id)) item.id],
               ),
             ),
           ],

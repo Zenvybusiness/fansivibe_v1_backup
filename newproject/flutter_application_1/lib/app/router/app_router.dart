@@ -9,6 +9,7 @@ import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/color_guidance/color_guidance_service.dart';
 import 'package:fansivibe/shared/garment_guidance/garment_guidance_service.dart';
 import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_service.dart';
+import 'package:fansivibe/shared/occasion_guidance/occasion_guidance_service.dart';
 import 'package:fansivibe/shared/utils/local_storage.dart';
 import 'package:fansivibe/app/router/auth_guard.dart';
 import 'package:fansivibe/shared/components/fansi_error_view.dart';
@@ -110,6 +111,7 @@ List<RouteBase> buildAppRoutes({
   GarmentGuidanceService Function()? isolatedGarmentGuidanceService,
   OutfitGuidanceService Function()? isolatedOutfitGuidanceService,
   AestheticGuidanceService Function()? isolatedAestheticGuidanceService,
+  OccasionGuidanceService Function()? isolatedOccasionGuidanceService,
 }) => [
   GoRoute(
     path: '/splash',
@@ -227,6 +229,8 @@ List<RouteBase> buildAppRoutes({
                   outfitGuidanceServiceFactory: isolatedOutfitGuidanceService,
                   aestheticGuidanceServiceFactory:
                       isolatedAestheticGuidanceService,
+                  occasionGuidanceServiceFactory:
+                      isolatedOccasionGuidanceService,
                 ),
               ),
               GoRoute(
@@ -263,6 +267,7 @@ List<RouteBase> buildAppRoutes({
               garmentGuidanceServiceFactory: isolatedGarmentGuidanceService,
               outfitGuidanceServiceFactory: isolatedOutfitGuidanceService,
               aestheticGuidanceServiceFactory: isolatedAestheticGuidanceService,
+              occasionGuidanceServiceFactory: isolatedOccasionGuidanceService,
             ),
             routes: [
               GoRoute(
@@ -331,7 +336,9 @@ List<RouteBase> buildAppRoutes({
                 builder: (context, state) {
                   // Optional event handoff from the event flow; absent on
                   // the direct stylist path (then all prefs are manual).
-                  final extra = state.extra as Map<String, String>?;
+                  final extra = state.extra is Map<String, String>
+                      ? state.extra as Map<String, String>
+                      : null;
                   return BuildOutfitScreen(
                     eventId: extra?['eventId'],
                     eventTitle: extra?['eventTitle'],
@@ -344,7 +351,9 @@ List<RouteBase> buildAppRoutes({
                     path: 'generation',
                     name: RouteNames.outfitGeneration,
                     builder: (context, state) {
-                      final data = state.extra as Map<String, String>?;
+                      final data = state.extra is Map<String, String>
+                          ? state.extra as Map<String, String>
+                          : null;
                       if (data == null) {
                         return _missingDataScreenWithText(
                           'Missing outfit preferences.',
@@ -406,6 +415,8 @@ List<RouteBase> buildAppRoutes({
                                 isolatedOutfitGuidanceService,
                             aestheticGuidanceServiceFactory:
                                 isolatedAestheticGuidanceService,
+                            occasionGuidanceServiceFactory:
+                                isolatedOccasionGuidanceService,
                           );
                         },
                       ),
@@ -684,6 +695,8 @@ List<RouteBase> buildAppRoutes({
                               isolatedOutfitGuidanceService,
                           aestheticGuidanceServiceFactory:
                               isolatedAestheticGuidanceService,
+                          occasionGuidanceServiceFactory:
+                              isolatedOccasionGuidanceService,
                         )
                       : _missingDataScreen();
                 },
@@ -741,6 +754,8 @@ List<RouteBase> buildAppRoutes({
                               isolatedOutfitGuidanceService,
                           aestheticGuidanceServiceFactory:
                               isolatedAestheticGuidanceService,
+                          occasionGuidanceServiceFactory:
+                              isolatedOccasionGuidanceService,
                         );
                       }
                       final look = state.extra as SavedLookItem?;
@@ -750,6 +765,8 @@ List<RouteBase> buildAppRoutes({
                             isolatedOutfitGuidanceService,
                         aestheticGuidanceServiceFactory:
                             isolatedAestheticGuidanceService,
+                        occasionGuidanceServiceFactory:
+                            isolatedOccasionGuidanceService,
                       );
                     },
                   ),

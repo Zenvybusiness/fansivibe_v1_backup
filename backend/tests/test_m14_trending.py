@@ -130,28 +130,21 @@ def test_api_requires_auth():
     assert client.get("/v1/trending").status_code == 401
 
 
-def test_api_feed_shape_and_no_fabrication():
+def test_api_feed_fail_closed_on_synthetic_only():
+    """K14.1 P0-1: default customer feed must not present the synthetic
+    test adapter as live trends. Only synthetic evidence exists, so the
+    feed is empty, stale-marked, and says insufficient_evidence."""
     response = client.get("/v1/trending", headers=HEADERS)
     assert response.status_code == 200
     body = response.json()
     assert body["region"] == "IN"
-    assert body["isStale"] is False
-    assert len(body["items"]) >= 1
-    item = body["items"][0]
-    assert item["trendId"].startswith("trend-")
-    assert item["confidence"] >= 0.55
-    assert len(item["provenance"]) >= 2
-    assert len(item["matchedProducts"]) >= 1
-    product = item["matchedProducts"][0]
-    assert product["priceInr"] == 1299.0
-    assert product["imageUrl"] is None  # unprovided stays null, never faked
-    assert product["productUrl"] is None
+    assert body["items"] == []
+    assert body["isStale"] is True
+    assert body["evidenceStatus"] == "insufficient_evidence"
+    assert body["syntheticExcluded"] >= 1
 
 
 def test_api_detail_and_404():
-    feed = client.get("/v1/trending", headers=HEADERS).json()
-    trend_id = feed["items"][0]["trendId"]
-    detail = client.get(f"/v1/trending/{trend_id}", headers=HEADERS)
-    assert detail.status_code == 200
-    assert detail.json()["trendId"] == trend_id
+    # Synthetic-only evidence: no trend is addressable on customer API.
+    assert client.get("/v1/trending/trend-oversized_denim_jacket", headers=HEADERS).status_code == 404
     assert client.get("/v1/trending/trend-nope", headers=HEADERS).status_code == 404

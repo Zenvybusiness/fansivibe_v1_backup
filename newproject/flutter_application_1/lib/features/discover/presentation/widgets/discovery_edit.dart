@@ -16,7 +16,11 @@ import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_models.dart';
 import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_panel.dart';
 import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_service.dart';
+import 'package:fansivibe/shared/occasion_guidance/occasion_guidance_models.dart';
+import 'package:fansivibe/shared/occasion_guidance/occasion_guidance_panel.dart';
+import 'package:fansivibe/shared/occasion_guidance/occasion_guidance_service.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
+import 'package:fansivibe/shared/utils/currency_formatter.dart';
 
 enum _Activity { battle, outfit, budget, reveal }
 
@@ -77,11 +81,15 @@ class DiscoveryEdit extends StatefulWidget {
     required this.repository,
     this.outfitGuidanceServiceFactory,
     this.aestheticGuidanceServiceFactory,
+    this.occasionGuidanceServiceFactory,
   });
 
   final DiscoverRepository repository;
   final OutfitGuidanceService Function()? outfitGuidanceServiceFactory;
   final AestheticGuidanceService Function()? aestheticGuidanceServiceFactory;
+
+  /// Optional K13 occasion-guidance service factory. Production supplies none.
+  final OccasionGuidanceService Function()? occasionGuidanceServiceFactory;
 
   @override
   State<DiscoveryEdit> createState() => _DiscoveryEditState();
@@ -117,6 +125,7 @@ class _DiscoveryEditState extends State<DiscoveryEdit> {
         repository: widget.repository,
         outfitGuidanceServiceFactory: widget.outfitGuidanceServiceFactory,
         aestheticGuidanceServiceFactory: widget.aestheticGuidanceServiceFactory,
+        occasionGuidanceServiceFactory: widget.occasionGuidanceServiceFactory,
         onReview: router == null
             ? null
             : () {
@@ -366,6 +375,7 @@ class _EditSheet extends StatefulWidget {
     this.initialOutfitPieces,
     this.outfitGuidanceServiceFactory,
     this.aestheticGuidanceServiceFactory,
+    this.occasionGuidanceServiceFactory,
   });
 
   final _Activity activity;
@@ -382,6 +392,9 @@ class _EditSheet extends StatefulWidget {
   final OutfitGuidanceService Function()? outfitGuidanceServiceFactory;
   final AestheticGuidanceService Function()? aestheticGuidanceServiceFactory;
 
+  /// Optional K13 occasion-guidance service factory. Production supplies none.
+  final OccasionGuidanceService Function()? occasionGuidanceServiceFactory;
+
   @override
   State<_EditSheet> createState() => _EditSheetState();
 }
@@ -393,6 +406,7 @@ class _EditSheetState extends State<_EditSheet> {
   late final Map<String, String> _pieces;
   OutfitGuidanceService? _outfitGuidanceService;
   AestheticGuidanceService? _aestheticGuidanceService;
+  OccasionGuidanceService? _occasionGuidanceService;
   bool _wearIntent = false;
   Future<CompleteLooksDiscoveryResult>? _draftExamples;
   Future<CompleteLooksDiscoveryResult>? _battleInspiration;
@@ -426,6 +440,7 @@ class _EditSheetState extends State<_EditSheet> {
     _activeActivity = widget.activity;
     _outfitGuidanceService = widget.outfitGuidanceServiceFactory?.call();
     _aestheticGuidanceService = widget.aestheticGuidanceServiceFactory?.call();
+    _occasionGuidanceService = widget.occasionGuidanceServiceFactory?.call();
     _reactionTarget = widget.reactionTarget;
     _pairIndex = styleBattles.indexWhere(
       (pair) => !widget.choices.containsKey(pair.id),
@@ -444,6 +459,7 @@ class _EditSheetState extends State<_EditSheet> {
     AuthSession.authVersion.removeListener(_authChanged);
     _outfitGuidanceService?.dispose();
     _aestheticGuidanceService?.dispose();
+    _occasionGuidanceService?.dispose();
     _cap.dispose();
     super.dispose();
   }
@@ -986,6 +1002,33 @@ class _EditSheetState extends State<_EditSheet> {
           ),
         ),
       ],
+      if (_occasionGuidanceService != null) ...[
+        const SizedBox(height: 12),
+        OccasionGuidancePanel(
+          service: _occasionGuidanceService!,
+          title: 'Dream Outfit Occasion Guidance',
+          subtitle: 'ILLUSTRATIVE DRAFT CHECK',
+          request: OccasionGuidanceRequest(
+            purpose: OccasionPurpose.completeOutfitEvaluation,
+            sourceContext: 'dream_outfit',
+            occasion: _pieces['Footwear'] == 'Brown loafers'
+                ? 'formal'
+                : 'casual',
+            items: [
+              for (final entry in _pieces.entries)
+                if (entry.value != 'Not selected yet' &&
+                    entry.value != 'No layer' &&
+                    entry.value != 'No accessory')
+                  OccasionTemporaryItem(
+                    name: entry.value,
+                    role: entry.key.toLowerCase(),
+                    category: entry.key.toLowerCase(),
+                    source: 'dream',
+                  ),
+            ],
+          ),
+        ),
+      ],
       if (_draftExamples != null)
         FutureBuilder<CompleteLooksDiscoveryResult>(
           future: _draftExamples,
@@ -1140,6 +1183,7 @@ class _EditSheetState extends State<_EditSheet> {
       initialOffers: offers,
       product: ForYouProductItem.fromRecommendation(item),
       aestheticGuidanceServiceFactory: widget.aestheticGuidanceServiceFactory,
+      occasionGuidanceServiceFactory: widget.occasionGuidanceServiceFactory,
     );
   }
 
@@ -1234,7 +1278,13 @@ class _EditSheetState extends State<_EditSheet> {
                   subtitle: Text(
                     '${item.category ?? 'Catalog item'} · Check retailer offers',
                   ),
-                  trailing: Text('₹${item.price!.toStringAsFixed(2)}'),
+                  trailing: Text(
+                    formatPriceOr(
+                      item.price,
+                      'Price on request',
+                      currency: item.currency,
+                    ),
+                  ),
                   onTap: () => _openOffers(item, result.cap),
                 ),
               for (final look in result.looks ?? const <CompleteLook>[])
@@ -1243,7 +1293,7 @@ class _EditSheetState extends State<_EditSheet> {
                     look.slots.values.map((item) => item.title).join(' · '),
                   ),
                   subtitle: Text(
-                    'Catalog subtotal ₹${verifiedLookSubtotal(look, result.cap)!.toStringAsFixed(2)} · Listed pieces only',
+                    'Catalog subtotal ${formatPriceOr(verifiedLookSubtotal(look, result.cap), 'unavailable', currency: look.currency)} · Listed pieces only',
                   ),
                 ),
             ],

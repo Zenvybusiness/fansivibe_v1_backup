@@ -13,6 +13,7 @@ from __future__ import annotations
 import hmac
 import json
 import time
+from dataclasses import replace
 from datetime import date, datetime, timezone
 from hashlib import sha256
 from typing import Annotated, Any, Literal

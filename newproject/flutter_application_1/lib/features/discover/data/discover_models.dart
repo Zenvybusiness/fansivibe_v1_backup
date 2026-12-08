@@ -166,15 +166,14 @@ class ForYouFeedPage extends LookFeedPage {
   /// the honest cold start (catalog order, not posed as personal).
   final bool personalized;
 
-  factory ForYouFeedPage.fromJson(Map<String, dynamic> json) =>
-      ForYouFeedPage(
-        items: (json['items'] as List)
-            .map((e) => LookSummary.fromJson(e as Map<String, dynamic>))
-            .toList(),
-        nextCursor: json['next_cursor'] as String?,
-        hasMore: json['has_more'] as bool,
-        personalized: json['personalized'] as bool,
-      );
+  factory ForYouFeedPage.fromJson(Map<String, dynamic> json) => ForYouFeedPage(
+    items: (json['items'] as List)
+        .map((e) => LookSummary.fromJson(e as Map<String, dynamic>))
+        .toList(),
+    nextCursor: json['next_cursor'] as String?,
+    hasMore: json['has_more'] as bool,
+    personalized: json['personalized'] as bool,
+  );
 
   @override
   Map<String, dynamic> toJson() => {
@@ -272,35 +271,34 @@ class ProductScoreBreakdown {
   final List<String> matchReasons;
   final List<String> neutralDimensions;
 
-  factory ProductScoreBreakdown.fromJson(Map<String, dynamic> json) =>
-      ProductScoreBreakdown(
-        preferenceMatch: (json['preferenceMatch'] as num?)?.toDouble() ?? 0.0,
-        styleProfileMatch:
-            (json['styleProfileMatch'] as num?)?.toDouble() ?? 0.0,
-        wardrobeComplementarity:
-            (json['wardrobeComplementarity'] as num?)?.toDouble() ?? 0.0,
-        budgetAvailability:
-            (json['budgetAvailability'] as num?)?.toDouble() ?? 0.0,
-        totalScore: (json['totalScore'] as num?)?.toDouble() ?? 0.0,
-        matchReasons: (json['matchReasons'] as List?)
-                ?.map((e) => e.toString())
-                .toList() ??
-            const [],
-        neutralDimensions: (json['neutralDimensions'] as List?)
-                ?.map((e) => e.toString())
-                .toList() ??
-            const [],
-      );
+  factory ProductScoreBreakdown.fromJson(
+    Map<String, dynamic> json,
+  ) => ProductScoreBreakdown(
+    preferenceMatch: (json['preferenceMatch'] as num?)?.toDouble() ?? 0.0,
+    styleProfileMatch: (json['styleProfileMatch'] as num?)?.toDouble() ?? 0.0,
+    wardrobeComplementarity:
+        (json['wardrobeComplementarity'] as num?)?.toDouble() ?? 0.0,
+    budgetAvailability: (json['budgetAvailability'] as num?)?.toDouble() ?? 0.0,
+    totalScore: (json['totalScore'] as num?)?.toDouble() ?? 0.0,
+    matchReasons:
+        (json['matchReasons'] as List?)?.map((e) => e.toString()).toList() ??
+        const [],
+    neutralDimensions:
+        (json['neutralDimensions'] as List?)
+            ?.map((e) => e.toString())
+            .toList() ??
+        const [],
+  );
 
   Map<String, dynamic> toJson() => {
-        'preferenceMatch': preferenceMatch,
-        'styleProfileMatch': styleProfileMatch,
-        'wardrobeComplementarity': wardrobeComplementarity,
-        'budgetAvailability': budgetAvailability,
-        'totalScore': totalScore,
-        'matchReasons': matchReasons,
-        'neutralDimensions': neutralDimensions,
-      };
+    'preferenceMatch': preferenceMatch,
+    'styleProfileMatch': styleProfileMatch,
+    'wardrobeComplementarity': wardrobeComplementarity,
+    'budgetAvailability': budgetAvailability,
+    'totalScore': totalScore,
+    'matchReasons': matchReasons,
+    'neutralDimensions': neutralDimensions,
+  };
 }
 
 /// Grounded explanation for a personalized product recommendation.
@@ -324,15 +322,16 @@ class ProductExplanation {
   factory ProductExplanation.fromJson(Map<String, dynamic> json) =>
       ProductExplanation(
         summary: json['summary'] as String? ?? '',
-        reasons: (json['reasons'] as List?)
+        reasons:
+            (json['reasons'] as List?)?.map((e) => e.toString()).toList() ??
+            const [],
+        positiveEvidence:
+            (json['positiveEvidence'] as List?)
                 ?.map((e) => e.toString())
                 .toList() ??
             const [],
-        positiveEvidence: (json['positiveEvidence'] as List?)
-                ?.map((e) => e.toString())
-                .toList() ??
-            const [],
-        neutralDimensions: (json['neutralDimensions'] as List?)
+        neutralDimensions:
+            (json['neutralDimensions'] as List?)
                 ?.map((e) => e.toString())
                 .toList() ??
             const [],
@@ -341,13 +340,13 @@ class ProductExplanation {
       );
 
   Map<String, dynamic> toJson() => {
-        'summary': summary,
-        'reasons': reasons,
-        'positiveEvidence': positiveEvidence,
-        'neutralDimensions': neutralDimensions,
-        'isSyntheticFixture': isSyntheticFixture,
-        'provenance': provenance,
-      };
+    'summary': summary,
+    'reasons': reasons,
+    'positiveEvidence': positiveEvidence,
+    'neutralDimensions': neutralDimensions,
+    'isSyntheticFixture': isSyntheticFixture,
+    'provenance': provenance,
+  };
 }
 
 /// One ranked personalized product recommendation item.
@@ -403,14 +402,12 @@ class ProductRecommendationItem {
         price: (json['price'] as num?)?.toDouble(),
         currency: json['currency'] as String? ?? '',
         availability: json['availability'] as bool?,
-        imageUrls: (json['imageUrls'] as List?)
-                ?.map((e) => e.toString())
-                .toList() ??
+        imageUrls:
+            (json['imageUrls'] as List?)?.map((e) => e.toString()).toList() ??
             const [],
         attributes: json['attributes'] as Map<String, dynamic>? ?? const {},
-        ffoConcepts: (json['ffoConcepts'] as List?)
-                ?.map((e) => e.toString())
-                .toList() ??
+        ffoConcepts:
+            (json['ffoConcepts'] as List?)?.map((e) => e.toString()).toList() ??
             const [],
         isSynthetic: json['isSynthetic'] as bool? ?? false,
         isFixture: json['isFixture'] as bool? ?? false,
@@ -429,24 +426,24 @@ class ProductRecommendationItem {
       );
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'brand': brand,
-        'category': category,
-        'subcategory': subcategory,
-        'price': price,
-        'currency': currency,
-        'availability': availability,
-        'imageUrls': imageUrls,
-        'attributes': attributes,
-        'ffoConcepts': ffoConcepts,
-        'isSynthetic': isSynthetic,
-        'isFixture': isFixture,
-        'score': score,
-        'rank': rank,
-        'scoreBreakdown': scoreBreakdown.toJson(),
-        'explanation': explanation.toJson(),
-      };
+    'id': id,
+    'title': title,
+    'brand': brand,
+    'category': category,
+    'subcategory': subcategory,
+    'price': price,
+    'currency': currency,
+    'availability': availability,
+    'imageUrls': imageUrls,
+    'attributes': attributes,
+    'ffoConcepts': ffoConcepts,
+    'isSynthetic': isSynthetic,
+    'isFixture': isFixture,
+    'score': score,
+    'rank': rank,
+    'scoreBreakdown': scoreBreakdown.toJson(),
+    'explanation': explanation.toJson(),
+  };
 }
 
 /// Summary of user personalization context applied to recommendation query.
@@ -466,22 +463,22 @@ class UserPersonalizationContextSummary {
   final String? styleType;
 
   factory UserPersonalizationContextSummary.fromJson(
-          Map<String, dynamic> json) =>
-      UserPersonalizationContextSummary(
-        isGuest: json['isGuest'] as bool? ?? (json['userId'] == null),
-        userId: json['userId'] as String?,
-        displayName: json['displayName'] as String?,
-        hasWardrobe: json['hasWardrobe'] as bool? ?? false,
-        styleType: json['styleType'] as String?,
-      );
+    Map<String, dynamic> json,
+  ) => UserPersonalizationContextSummary(
+    isGuest: json['isGuest'] as bool? ?? (json['userId'] == null),
+    userId: json['userId'] as String?,
+    displayName: json['displayName'] as String?,
+    hasWardrobe: json['hasWardrobe'] as bool? ?? false,
+    styleType: json['styleType'] as String?,
+  );
 
   Map<String, dynamic> toJson() => {
-        'isGuest': isGuest,
-        'userId': userId,
-        'displayName': displayName,
-        'hasWardrobe': hasWardrobe,
-        'styleType': styleType,
-      };
+    'isGuest': isGuest,
+    'userId': userId,
+    'displayName': displayName,
+    'hasWardrobe': hasWardrobe,
+    'styleType': styleType,
+  };
 }
 
 /// Paginated response envelope for personalized product recommendations.
@@ -510,9 +507,13 @@ class ForYouDiscoveryResponse {
 
   factory ForYouDiscoveryResponse.fromJson(Map<String, dynamic> json) =>
       ForYouDiscoveryResponse(
-        items: (json['items'] as List?)
-                ?.map((e) => ProductRecommendationItem.fromJson(
-                    e as Map<String, dynamic>))
+        items:
+            (json['items'] as List?)
+                ?.map(
+                  (e) => ProductRecommendationItem.fromJson(
+                    e as Map<String, dynamic>,
+                  ),
+                )
                 .toList() ??
             const [],
         totalCount: (json['totalCount'] as num?)?.toInt() ?? 0,
@@ -528,16 +529,16 @@ class ForYouDiscoveryResponse {
       );
 
   Map<String, dynamic> toJson() => {
-        'items': items.map((e) => e.toJson()).toList(),
-        'totalCount': totalCount,
-        'page': page,
-        'pageSize': pageSize,
-        'totalPages': totalPages,
-        'hasNext': hasNext,
-        'hasPrev': hasPrev,
-        'isPersonalized': isPersonalized,
-        'appliedContext': appliedContext.toJson(),
-      };
+    'items': items.map((e) => e.toJson()).toList(),
+    'totalCount': totalCount,
+    'page': page,
+    'pageSize': pageSize,
+    'totalPages': totalPages,
+    'hasNext': hasNext,
+    'hasPrev': hasPrev,
+    'isPersonalized': isPersonalized,
+    'appliedContext': appliedContext.toJson(),
+  };
 }
 
 /// Result of For You personalized discovery query.
@@ -598,45 +599,44 @@ class LookSlotItem {
   bool get isSyntheticFixture => isSynthetic || isFixture;
 
   factory LookSlotItem.fromJson(Map<String, dynamic> json) => LookSlotItem(
-        itemId: json['itemId'] as String,
-        source: json['source'] as String? ?? 'catalog',
-        title: json['title'] as String,
-        category: json['category'] as String,
-        brand: json['brand'] as String?,
-        subcategory: json['subcategory'] as String?,
-        color: json['color'] as String?,
-        material: json['material'] as String?,
-        fit: json['fit'] as String?,
-        silhouette: json['silhouette'] as String?,
-        price: (json['price'] as num?)?.toDouble(),
-        currency: json['currency'] as String? ?? '',
-        imageUrl: json['imageUrl'] as String?,
-        isSynthetic: json['isSynthetic'] as bool? ?? false,
-        isFixture: json['isFixture'] as bool? ?? false,
-        ffoConcepts: (json['ffoConcepts'] as List?)
-                ?.map((e) => e.toString())
-                .toList() ??
-            const [],
-      );
+    itemId: json['itemId'] as String,
+    source: json['source'] as String? ?? 'catalog',
+    title: json['title'] as String,
+    category: json['category'] as String,
+    brand: json['brand'] as String?,
+    subcategory: json['subcategory'] as String?,
+    color: json['color'] as String?,
+    material: json['material'] as String?,
+    fit: json['fit'] as String?,
+    silhouette: json['silhouette'] as String?,
+    price: (json['price'] as num?)?.toDouble(),
+    currency: json['currency'] as String? ?? '',
+    imageUrl: json['imageUrl'] as String?,
+    isSynthetic: json['isSynthetic'] as bool? ?? false,
+    isFixture: json['isFixture'] as bool? ?? false,
+    ffoConcepts:
+        (json['ffoConcepts'] as List?)?.map((e) => e.toString()).toList() ??
+        const [],
+  );
 
   Map<String, dynamic> toJson() => {
-        'itemId': itemId,
-        'source': source,
-        'title': title,
-        'category': category,
-        'brand': brand,
-        'subcategory': subcategory,
-        'color': color,
-        'material': material,
-        'fit': fit,
-        'silhouette': silhouette,
-        'price': price,
-        'currency': currency,
-        'imageUrl': imageUrl,
-        'isSynthetic': isSynthetic,
-        'isFixture': isFixture,
-        'ffoConcepts': ffoConcepts,
-      };
+    'itemId': itemId,
+    'source': source,
+    'title': title,
+    'category': category,
+    'brand': brand,
+    'subcategory': subcategory,
+    'color': color,
+    'material': material,
+    'fit': fit,
+    'silhouette': silhouette,
+    'price': price,
+    'currency': currency,
+    'imageUrl': imageUrl,
+    'isSynthetic': isSynthetic,
+    'isFixture': isFixture,
+    'ffoConcepts': ffoConcepts,
+  };
 }
 
 /// Scoring breakdown for complete look compatibility.
@@ -673,26 +673,24 @@ class CompleteLookScoreBreakdown {
         silhouetteFormality:
             (json['silhouetteFormality'] as num?)?.toDouble() ?? 0.0,
         totalScore: (json['totalScore'] as num?)?.toDouble() ?? 0.0,
-        reasons: (json['reasons'] as List?)
-                ?.map((e) => e.toString())
-                .toList() ??
+        reasons:
+            (json['reasons'] as List?)?.map((e) => e.toString()).toList() ??
             const [],
-        warnings: (json['warnings'] as List?)
-                ?.map((e) => e.toString())
-                .toList() ??
+        warnings:
+            (json['warnings'] as List?)?.map((e) => e.toString()).toList() ??
             const [],
       );
 
   Map<String, dynamic> toJson() => {
-        'categoryCompleteness': categoryCompleteness,
-        'colorHarmony': colorHarmony,
-        'materialConsistency': materialConsistency,
-        'styleConceptMatch': styleConceptMatch,
-        'silhouetteFormality': silhouetteFormality,
-        'totalScore': totalScore,
-        'reasons': reasons,
-        'warnings': warnings,
-      };
+    'categoryCompleteness': categoryCompleteness,
+    'colorHarmony': colorHarmony,
+    'materialConsistency': materialConsistency,
+    'styleConceptMatch': styleConceptMatch,
+    'silhouetteFormality': silhouetteFormality,
+    'totalScore': totalScore,
+    'reasons': reasons,
+    'warnings': warnings,
+  };
 }
 
 /// Grounded explanation for complete look.
@@ -718,35 +716,35 @@ class CompleteLookExplanation {
   factory CompleteLookExplanation.fromJson(Map<String, dynamic> json) =>
       CompleteLookExplanation(
         summary: json['summary'] as String? ?? '',
-        reasons: (json['reasons'] as List?)
+        reasons:
+            (json['reasons'] as List?)?.map((e) => e.toString()).toList() ??
+            const [],
+        positiveEvidence:
+            (json['positiveEvidence'] as List?)
                 ?.map((e) => e.toString())
                 .toList() ??
             const [],
-        positiveEvidence: (json['positiveEvidence'] as List?)
+        neutralDimensions:
+            (json['neutralDimensions'] as List?)
                 ?.map((e) => e.toString())
                 .toList() ??
             const [],
-        neutralDimensions: (json['neutralDimensions'] as List?)
-                ?.map((e) => e.toString())
-                .toList() ??
-            const [],
-        warnings: (json['warnings'] as List?)
-                ?.map((e) => e.toString())
-                .toList() ??
+        warnings:
+            (json['warnings'] as List?)?.map((e) => e.toString()).toList() ??
             const [],
         isSyntheticFixture: json['isSyntheticFixture'] as bool? ?? false,
         isWardrobeAware: json['isWardrobeAware'] as bool? ?? false,
       );
 
   Map<String, dynamic> toJson() => {
-        'summary': summary,
-        'reasons': reasons,
-        'positiveEvidence': positiveEvidence,
-        'neutralDimensions': neutralDimensions,
-        'warnings': warnings,
-        'isSyntheticFixture': isSyntheticFixture,
-        'isWardrobeAware': isWardrobeAware,
-      };
+    'summary': summary,
+    'reasons': reasons,
+    'positiveEvidence': positiveEvidence,
+    'neutralDimensions': neutralDimensions,
+    'warnings': warnings,
+    'isSyntheticFixture': isSyntheticFixture,
+    'isWardrobeAware': isWardrobeAware,
+  };
 }
 
 /// A complete assembled look.
@@ -788,16 +786,16 @@ class CompleteLook {
     final parsedSlots = <String, LookSlotItem>{};
     for (final entry in rawSlots.entries) {
       if (entry.value is Map) {
-        parsedSlots[entry.key.toString()] =
-            LookSlotItem.fromJson(Map<String, dynamic>.from(entry.value as Map));
+        parsedSlots[entry.key.toString()] = LookSlotItem.fromJson(
+          Map<String, dynamic>.from(entry.value as Map),
+        );
       }
     }
     return CompleteLook(
       lookId: json['lookId'] as String,
       slots: parsedSlots,
-      totalCatalogPrice:
-          (json['totalCatalogPrice'] as num?)?.toDouble() ?? 0.0,
-      currency: json['currency'] as String? ?? 'INR',
+      totalCatalogPrice: (json['totalCatalogPrice'] as num?)?.toDouble() ?? 0.0,
+      currency: json['currency'] as String? ?? '',
       compatibilityScore:
           (json['compatibilityScore'] as num?)?.toDouble() ?? 0.0,
       compatibilityBreakdown: CompleteLookScoreBreakdown.fromJson(
@@ -805,11 +803,13 @@ class CompleteLook {
             ? Map<String, dynamic>.from(json['compatibilityBreakdown'] as Map)
             : const {},
       ),
-      compatibilityReasons: (json['compatibilityReasons'] as List?)
+      compatibilityReasons:
+          (json['compatibilityReasons'] as List?)
               ?.map((e) => e.toString())
               .toList() ??
           const [],
-      unresolvedConstraints: (json['unresolvedConstraints'] as List?)
+      unresolvedConstraints:
+          (json['unresolvedConstraints'] as List?)
               ?.map((e) => e.toString())
               .toList() ??
           const [],
@@ -828,21 +828,21 @@ class CompleteLook {
   }
 
   Map<String, dynamic> toJson() => {
-        'lookId': lookId,
-        'slots': slots.map((k, v) => MapEntry(k, v.toJson())),
-        'totalCatalogPrice': totalCatalogPrice,
-        'currency': currency,
-        'compatibilityScore': compatibilityScore,
-        'compatibilityBreakdown': compatibilityBreakdown.toJson(),
-        'compatibilityReasons': compatibilityReasons,
-        'unresolvedConstraints': unresolvedConstraints,
-        'explanation': explanation.toJson(),
-        'isWardrobeAware': isWardrobeAware,
-        'wardrobeItemCount': wardrobeItemCount,
-        'catalogItemCount': catalogItemCount,
-        'containsSyntheticFixtures': containsSyntheticFixtures,
-        'bundlePurchasable': bundlePurchasable,
-      };
+    'lookId': lookId,
+    'slots': slots.map((k, v) => MapEntry(k, v.toJson())),
+    'totalCatalogPrice': totalCatalogPrice,
+    'currency': currency,
+    'compatibilityScore': compatibilityScore,
+    'compatibilityBreakdown': compatibilityBreakdown.toJson(),
+    'compatibilityReasons': compatibilityReasons,
+    'unresolvedConstraints': unresolvedConstraints,
+    'explanation': explanation.toJson(),
+    'isWardrobeAware': isWardrobeAware,
+    'wardrobeItemCount': wardrobeItemCount,
+    'catalogItemCount': catalogItemCount,
+    'containsSyntheticFixtures': containsSyntheticFixtures,
+    'bundlePurchasable': bundlePurchasable,
+  };
 }
 
 /// Response envelope for Complete Looks.
@@ -867,7 +867,8 @@ class CompleteLooksDiscoveryResponse {
 
   factory CompleteLooksDiscoveryResponse.fromJson(Map<String, dynamic> json) =>
       CompleteLooksDiscoveryResponse(
-        looks: (json['looks'] as List?)
+        looks:
+            (json['looks'] as List?)
                 ?.map((e) => CompleteLook.fromJson(e as Map<String, dynamic>))
                 .toList() ??
             const [],
@@ -881,14 +882,14 @@ class CompleteLooksDiscoveryResponse {
       );
 
   Map<String, dynamic> toJson() => {
-        'looks': looks.map((e) => e.toJson()).toList(),
-        'totalLooks': totalLooks,
-        'targetOccasion': targetOccasion,
-        'targetAesthetic': targetAesthetic,
-        'maxBudget': maxBudget,
-        'isWardrobeAware': isWardrobeAware,
-        'containsSyntheticFixtures': containsSyntheticFixtures,
-      };
+    'looks': looks.map((e) => e.toJson()).toList(),
+    'totalLooks': totalLooks,
+    'targetOccasion': targetOccasion,
+    'targetAesthetic': targetAesthetic,
+    'maxBudget': maxBudget,
+    'isWardrobeAware': isWardrobeAware,
+    'containsSyntheticFixtures': containsSyntheticFixtures,
+  };
 }
 
 /// Result of complete looks discovery query.
@@ -935,13 +936,13 @@ class DiscoveryTrendSignal {
       );
 
   Map<String, dynamic> toJson() => {
-        'metric': metric,
-        'kind': kind,
-        'available': available,
-        'value': value,
-        'unit': unit,
-        'detail': detail,
-      };
+    'metric': metric,
+    'kind': kind,
+    'available': available,
+    'value': value,
+    'unit': unit,
+    'detail': detail,
+  };
 }
 
 /// Grounded explanation for a trending candidate item.
@@ -963,18 +964,17 @@ class DiscoveryTrendItemExplanation {
         summary: json['summary'] as String? ?? '',
         evidenceType: json['evidenceType'] as String? ?? 'catalog_activity',
         demandSignalAvailable: json['demandSignalAvailable'] as bool? ?? false,
-        reasons: (json['reasons'] as List?)
-                ?.map((e) => e.toString())
-                .toList() ??
+        reasons:
+            (json['reasons'] as List?)?.map((e) => e.toString()).toList() ??
             const [],
       );
 
   Map<String, dynamic> toJson() => {
-        'summary': summary,
-        'evidenceType': evidenceType,
-        'demandSignalAvailable': demandSignalAvailable,
-        'reasons': reasons,
-      };
+    'summary': summary,
+    'evidenceType': evidenceType,
+    'demandSignalAvailable': demandSignalAvailable,
+    'reasons': reasons,
+  };
 }
 
 /// One concept observation item in the trending response.
@@ -1044,45 +1044,46 @@ class DiscoveryTrendItem {
         strength: (json['strength'] as num?)?.toDouble(),
         fixtureDerived: json['fixtureDerived'] as bool? ?? false,
         publishable: json['publishable'] as bool? ?? false,
-        reasons: (json['reasons'] as List?)
-                ?.map((e) => e.toString())
+        reasons:
+            (json['reasons'] as List?)?.map((e) => e.toString()).toList() ??
+            const [],
+        signals:
+            (json['signals'] as List?)
+                ?.map(
+                  (e) =>
+                      DiscoveryTrendSignal.fromJson(e as Map<String, dynamic>),
+                )
                 .toList() ??
             const [],
-        signals: (json['signals'] as List?)
-                ?.map((e) => DiscoveryTrendSignal.fromJson(
-                    e as Map<String, dynamic>))
-                .toList() ??
-            const [],
-        directDemandAvailable:
-            json['directDemandAvailable'] as bool? ?? false,
+        directDemandAvailable: json['directDemandAvailable'] as bool? ?? false,
         explanation: DiscoveryTrendItemExplanation.fromJson(
           json['explanation'] as Map<String, dynamic>? ?? const {},
         ),
       );
 
   Map<String, dynamic> toJson() => {
-        'concept': concept,
-        'canonicalName': canonicalName,
-        'category': category,
-        'evidenceType': evidenceType,
-        'catalogActivityStatus': catalogActivityStatus,
-        'observationCount': observationCount,
-        'distinctProducts': distinctProducts,
-        'distinctSources': distinctSources,
-        'firstObservedAt': firstObservedAt,
-        'lastObservedAt': lastObservedAt,
-        'catalogGrowth': catalogGrowth,
-        'priceChangeRatio': priceChangeRatio,
-        'inStockRatio': inStockRatio,
-        'confidence': confidence,
-        'strength': strength,
-        'fixtureDerived': fixtureDerived,
-        'publishable': publishable,
-        'reasons': reasons,
-        'signals': signals.map((e) => e.toJson()).toList(),
-        'directDemandAvailable': directDemandAvailable,
-        'explanation': explanation.toJson(),
-      };
+    'concept': concept,
+    'canonicalName': canonicalName,
+    'category': category,
+    'evidenceType': evidenceType,
+    'catalogActivityStatus': catalogActivityStatus,
+    'observationCount': observationCount,
+    'distinctProducts': distinctProducts,
+    'distinctSources': distinctSources,
+    'firstObservedAt': firstObservedAt,
+    'lastObservedAt': lastObservedAt,
+    'catalogGrowth': catalogGrowth,
+    'priceChangeRatio': priceChangeRatio,
+    'inStockRatio': inStockRatio,
+    'confidence': confidence,
+    'strength': strength,
+    'fixtureDerived': fixtureDerived,
+    'publishable': publishable,
+    'reasons': reasons,
+    'signals': signals.map((e) => e.toJson()).toList(),
+    'directDemandAvailable': directDemandAvailable,
+    'explanation': explanation.toJson(),
+  };
 }
 
 /// Read-only trend intelligence for discovery feed.
@@ -1117,49 +1118,45 @@ class DiscoveryTrendingResponse {
   final List<String> limitations;
   final List<DiscoveryTrendItem> items;
 
-  factory DiscoveryTrendingResponse.fromJson(Map<String, dynamic> json) =>
-      DiscoveryTrendingResponse(
-        windowStart: json['windowStart'] as String? ?? '',
-        windowEnd: json['windowEnd'] as String? ?? '',
-        generatedAt: json['generatedAt'] as String? ?? '',
-        demandTrendStatus: json['demandTrendStatus'] as String? ?? '',
-        evidenceType: json['evidenceType'] as String? ?? 'catalog_activity',
-        catalogActivityStatus:
-            json['catalogActivityStatus'] as String? ?? '',
-        directDemandAvailable:
-            json['directDemandAvailable'] as bool? ?? false,
-        sourceCoverage: (json['sourceCoverage'] as num?)?.toInt() ?? 0,
-        observationCount: (json['observationCount'] as num?)?.toInt() ?? 0,
-        insufficientEvidenceReason:
-            json['insufficientEvidenceReason'] as String?,
-        confidenceInterpretation:
-            json['confidenceInterpretation'] as String? ?? '',
-        limitations: (json['limitations'] as List?)
-                ?.map((e) => e.toString())
-                .toList() ??
-            const [],
-        items: (json['items'] as List?)
-                ?.map((e) => DiscoveryTrendItem.fromJson(
-                    e as Map<String, dynamic>))
-                .toList() ??
-            const [],
-      );
+  factory DiscoveryTrendingResponse.fromJson(
+    Map<String, dynamic> json,
+  ) => DiscoveryTrendingResponse(
+    windowStart: json['windowStart'] as String? ?? '',
+    windowEnd: json['windowEnd'] as String? ?? '',
+    generatedAt: json['generatedAt'] as String? ?? '',
+    demandTrendStatus: json['demandTrendStatus'] as String? ?? '',
+    evidenceType: json['evidenceType'] as String? ?? 'catalog_activity',
+    catalogActivityStatus: json['catalogActivityStatus'] as String? ?? '',
+    directDemandAvailable: json['directDemandAvailable'] as bool? ?? false,
+    sourceCoverage: (json['sourceCoverage'] as num?)?.toInt() ?? 0,
+    observationCount: (json['observationCount'] as num?)?.toInt() ?? 0,
+    insufficientEvidenceReason: json['insufficientEvidenceReason'] as String?,
+    confidenceInterpretation: json['confidenceInterpretation'] as String? ?? '',
+    limitations:
+        (json['limitations'] as List?)?.map((e) => e.toString()).toList() ??
+        const [],
+    items:
+        (json['items'] as List?)
+            ?.map((e) => DiscoveryTrendItem.fromJson(e as Map<String, dynamic>))
+            .toList() ??
+        const [],
+  );
 
   Map<String, dynamic> toJson() => {
-        'windowStart': windowStart,
-        'windowEnd': windowEnd,
-        'generatedAt': generatedAt,
-        'demandTrendStatus': demandTrendStatus,
-        'evidenceType': evidenceType,
-        'catalogActivityStatus': catalogActivityStatus,
-        'directDemandAvailable': directDemandAvailable,
-        'sourceCoverage': sourceCoverage,
-        'observationCount': observationCount,
-        'insufficientEvidenceReason': insufficientEvidenceReason,
-        'confidenceInterpretation': confidenceInterpretation,
-        'limitations': limitations,
-        'items': items.map((e) => e.toJson()).toList(),
-      };
+    'windowStart': windowStart,
+    'windowEnd': windowEnd,
+    'generatedAt': generatedAt,
+    'demandTrendStatus': demandTrendStatus,
+    'evidenceType': evidenceType,
+    'catalogActivityStatus': catalogActivityStatus,
+    'directDemandAvailable': directDemandAvailable,
+    'sourceCoverage': sourceCoverage,
+    'observationCount': observationCount,
+    'insufficientEvidenceReason': insufficientEvidenceReason,
+    'confidenceInterpretation': confidenceInterpretation,
+    'limitations': limitations,
+    'items': items.map((e) => e.toJson()).toList(),
+  };
 }
 
 /// Result of trending discovery query.
@@ -1200,15 +1197,15 @@ class DiscoveryEventItem {
   final String occurredAt;
 
   Map<String, dynamic> toJson() => {
-        'eventId': eventId,
-        'eventType': eventType,
-        'targetType': targetType,
-        'targetId': targetId,
-        'surface': surface,
-        if (position != null) 'position': position,
-        'metadata': metadata,
-        'occurredAt': occurredAt,
-      };
+    'eventId': eventId,
+    'eventType': eventType,
+    'targetType': targetType,
+    'targetId': targetId,
+    'surface': surface,
+    if (position != null) 'position': position,
+    'metadata': metadata,
+    'occurredAt': occurredAt,
+  };
 
   factory DiscoveryEventItem.fromJson(Map<String, dynamic> json) =>
       DiscoveryEventItem(
@@ -1234,9 +1231,9 @@ class DiscoveryEventsBatchRequest {
   final List<DiscoveryEventItem> events;
 
   Map<String, dynamic> toJson() => {
-        if (guestSessionId != null) 'guestSessionId': guestSessionId,
-        'events': events.map((e) => e.toJson()).toList(),
-      };
+    if (guestSessionId != null) 'guestSessionId': guestSessionId,
+    'events': events.map((e) => e.toJson()).toList(),
+  };
 }
 
 /// Per-event acknowledgement returned in an accepted batch response.
@@ -1259,10 +1256,10 @@ class DiscoveryEventAck {
       );
 
   Map<String, dynamic> toJson() => {
-        'eventId': eventId,
-        'status': status,
-        'replayed': replayed,
-      };
+    'eventId': eventId,
+    'status': status,
+    'replayed': replayed,
+  };
 }
 
 /// Ingestion response for POST /v1/discovery/events (HTTP 202 Accepted).
@@ -1278,17 +1275,19 @@ class DiscoveryEventsBatchResponse {
   factory DiscoveryEventsBatchResponse.fromJson(Map<String, dynamic> json) =>
       DiscoveryEventsBatchResponse(
         acceptedCount: (json['acceptedCount'] as num?)?.toInt() ?? 0,
-        events: (json['events'] as List?)
-                ?.map((e) =>
-                    DiscoveryEventAck.fromJson(e as Map<String, dynamic>))
+        events:
+            (json['events'] as List?)
+                ?.map(
+                  (e) => DiscoveryEventAck.fromJson(e as Map<String, dynamic>),
+                )
                 .toList() ??
             const [],
       );
 
   Map<String, dynamic> toJson() => {
-        'acceptedCount': acceptedCount,
-        'events': events.map((e) => e.toJson()).toList(),
-      };
+    'acceptedCount': acceptedCount,
+    'events': events.map((e) => e.toJson()).toList(),
+  };
 }
 
 /// Result of dispatching discovery telemetry events.
@@ -1329,11 +1328,11 @@ class RetailerSummary {
       );
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'slug': slug,
-        'domain': domain,
-      };
+    'id': id,
+    'name': name,
+    'slug': slug,
+    'domain': domain,
+  };
 }
 
 /// Product variant attributes associated with an offer (DISCOVERY-10B-3).
@@ -1365,13 +1364,13 @@ class ProductVariantSummary {
       );
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'sku': sku,
-        'gtin': gtin,
-        'size': size,
-        'color': color,
-        'attributes': attributes,
-      };
+    'id': id,
+    'sku': sku,
+    'gtin': gtin,
+    'size': size,
+    'color': color,
+    'attributes': attributes,
+  };
 }
 
 /// One verified commercial retailer offer for a canonical product (DISCOVERY-10B-3).
@@ -1410,7 +1409,8 @@ class ProductOfferItem {
       ProductOfferItem(
         id: json['id'] as String,
         retailer: RetailerSummary.fromJson(
-            json['retailer'] as Map<String, dynamic>),
+          json['retailer'] as Map<String, dynamic>,
+        ),
         price: (json['price'] as num).toDouble(),
         originalPrice: (json['originalPrice'] as num?)?.toDouble(),
         currency: json['currency'] as String? ?? '',
@@ -1420,7 +1420,8 @@ class ProductOfferItem {
         redirectUrl: json['redirectUrl'] as String? ?? '',
         variant: json['variant'] != null
             ? ProductVariantSummary.fromJson(
-                json['variant'] as Map<String, dynamic>)
+                json['variant'] as Map<String, dynamic>,
+              )
             : null,
         lastCheckedAt: json['lastCheckedAt'] as String?,
         isPriceFresh: json['isPriceFresh'] as bool? ?? true,
@@ -1428,20 +1429,20 @@ class ProductOfferItem {
       );
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'retailer': retailer.toJson(),
-        'price': price,
-        'originalPrice': originalPrice,
-        'currency': currency,
-        'availability': availability,
-        'inStock': inStock,
-        'productUrl': productUrl,
-        'redirectUrl': redirectUrl,
-        if (variant != null) 'variant': variant!.toJson(),
-        'lastCheckedAt': lastCheckedAt,
-        'isPriceFresh': isPriceFresh,
-        'freshnessStatus': freshnessStatus,
-      };
+    'id': id,
+    'retailer': retailer.toJson(),
+    'price': price,
+    'originalPrice': originalPrice,
+    'currency': currency,
+    'availability': availability,
+    'inStock': inStock,
+    'productUrl': productUrl,
+    'redirectUrl': redirectUrl,
+    if (variant != null) 'variant': variant!.toJson(),
+    'lastCheckedAt': lastCheckedAt,
+    'isPriceFresh': isPriceFresh,
+    'freshnessStatus': freshnessStatus,
+  };
 }
 
 /// Shopping comparison response containing verified retailer offers (DISCOVERY-10B-3).
@@ -1469,21 +1470,23 @@ class ProductOffersResponse {
         brand: json['brand'] as String?,
         isSyntheticFixture: json['isSyntheticFixture'] as bool? ?? false,
         offersCount: (json['offersCount'] as num?)?.toInt() ?? 0,
-        offers: (json['offers'] as List?)
-                ?.map((e) =>
-                    ProductOfferItem.fromJson(e as Map<String, dynamic>))
+        offers:
+            (json['offers'] as List?)
+                ?.map(
+                  (e) => ProductOfferItem.fromJson(e as Map<String, dynamic>),
+                )
                 .toList() ??
             const [],
       );
 
   Map<String, dynamic> toJson() => {
-        'productId': productId,
-        'title': title,
-        'brand': brand,
-        'isSyntheticFixture': isSyntheticFixture,
-        'offersCount': offersCount,
-        'offers': offers.map((e) => e.toJson()).toList(),
-      };
+    'productId': productId,
+    'title': title,
+    'brand': brand,
+    'isSyntheticFixture': isSyntheticFixture,
+    'offersCount': offersCount,
+    'offers': offers.map((e) => e.toJson()).toList(),
+  };
 }
 
 /// Result envelope for product offers requests.
@@ -1496,5 +1499,3 @@ class ProductOffersResult {
 
   bool get isSuccess => response != null;
 }
-
-

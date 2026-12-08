@@ -1,0 +1,94 @@
+{
+  "doc_id": "rule-k14-trend-fundamentals",
+  "doc_type": "rule",
+  "entity_kind": "trend",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Trend fundamentals, popularity, momentum and lifecycle definitions"
+    },
+    "effect": "Define a fashion trend as a time- and scope-bound assessment over observations, separate from the underlying fashion concept, and separate popularity, growth, momentum and persistence.",
+    "trend_assessment_schema": [
+      "trend_identity",
+      "resolved_fashion_concept_references",
+      "observation_period",
+      "geographic_scope",
+      "signal_references",
+      "observed_popularity",
+      "relative_popularity",
+      "growth",
+      "decline",
+      "momentum",
+      "persistence",
+      "lifecycle_stage",
+      "source_coverage",
+      "source_agreement",
+      "evidence_sufficiency",
+      "freshness",
+      "limitations",
+      "unknown_information"
+    ],
+    "non_equivalence_invariants": {
+      "fashion_concept_is_not_trend": true,
+      "popularity_is_not_growth": true,
+      "growth_is_not_sustained_momentum": true,
+      "single_observation_is_not_momentum": true,
+      "single_comparison_is_not_persistence": true,
+      "popularity_is_not_customer_suitability": true,
+      "assessment_may_be_insufficient_evidence": true
+    }
+  },
+  "claims": [
+    {
+      "claim_id": "trend-is-assessment-over-observations",
+      "claim_type": "definition",
+      "statement": "A fashion trend is a time- and scope-bound assessment derived from observations about a fashion concept; the concept itself (for example a garment type) is not evidence that it is currently trending.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-k11-occasion-lifestyle-practical"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Trend fundamentals",
+        "conditions": {
+          "applies_to": "all trend assessments"
+        }
+      },
+      "limitations": [
+        "An assessment exists only where observations exist; without observations the honest outcome is insufficient_evidence."
+      ],
+      "uncertainty": "Trend boundaries are inherently fuzzy; period and market scope must always be stated."
+    },
+    {
+      "claim_id": "popularity-growth-momentum-distinct",
+      "claim_type": "definition",
+      "statement": "Observed popularity (absolute level in a period), growth (change between periods), momentum (sustained directional change) and persistence (duration across periods) are distinct quantities and must never be reported interchangeably.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-k11-evidence-confidence"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Trend fundamentals",
+        "conditions": {
+          "applies_to": "all trend assessments"
+        }
+      },
+      "limitations": [
+        "A single observation cannot establish momentum; a single comparison cannot establish long-term persistence or seasonal recurrence."
+      ],
+      "uncertainty": "Growth computed from catalog activity is catalog growth only, never consumer demand growth."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K14.1 structured trend knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

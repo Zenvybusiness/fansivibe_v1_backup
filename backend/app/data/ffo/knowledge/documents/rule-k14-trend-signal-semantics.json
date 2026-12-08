@@ -1,0 +1,91 @@
+{
+  "doc_id": "rule-k14-trend-signal-semantics",
+  "doc_type": "rule",
+  "entity_kind": "trend",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Trend signal interpretation and non-implication invariants"
+    },
+    "effect": "Assign every observation exactly one signal kind with explicit interpretation boundaries, so unlike signals are never silently converted into one another.",
+    "signal_kinds": {
+      "catalog_activity": "Catalog listing counts, availability and observation activity. Catalog facts only.",
+      "catalog_availability": "Whether products are offered for sale. Availability, never popularity.",
+      "media_attention": "Editorial coverage, mentions and video attention. Attention, never adoption.",
+      "search_interest": "Relative search-interest index within a source, period and geography. Interest, never sales.",
+      "engagement": "Views, likes and interactions on media or products. Attention, never purchases.",
+      "direct_demand": "Genuinely authorized sales or purchase-velocity evidence only. Absent unless a source actually provides it.",
+      "observed_adoption": "Genuinely authorized evidence of actual adoption only. Never inferred from coverage or availability.",
+      "individual_preference": "One customer's behavior or stated preference. Never, by itself, a market trend.",
+      "wardrobe_ownership": "Items a customer owns. Personal inventory, never market evidence.",
+      "actual_wear": "Items a customer actually wears. Personal behavior, never market evidence."
+    },
+    "non_implication_invariants": {
+      "search_interest_does_not_imply_sales": true,
+      "views_do_not_imply_purchases": true,
+      "catalog_availability_does_not_imply_popularity": true,
+      "favorites_do_not_imply_ownership": true,
+      "editorial_coverage_does_not_imply_widespread_adoption": true,
+      "individual_behavior_does_not_establish_market_trend": true,
+      "synthetic_observations_never_establish_market_facts": true,
+      "incomparable_metrics_are_never_directly_combined": true
+    }
+  },
+  "claims": [
+    {
+      "claim_id": "signal-kinds-are-not-interchangeable",
+      "claim_type": "definition",
+      "statement": "Every trend observation carries exactly one signal kind (catalog activity, media attention, search interest, engagement, direct demand, observed adoption, individual preference, wardrobe ownership or actual wear), and a kind may only support assessments consistent with its meaning.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-k11-evidence-confidence"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-k11-occasion-lifestyle-practical"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Signal interpretation",
+        "conditions": {
+          "applies_to": "all trend observations and assessments"
+        }
+      },
+      "limitations": [
+        "Different sources use different scales, units, coverage and collection methods; values are comparable only within a declared source, metric, period and geography unless a validated normalization exists."
+      ],
+      "uncertainty": "Direct-demand and observed-adoption kinds remain unavailable until an authorized source genuinely provides them."
+    },
+    {
+      "claim_id": "synthetic-evidence-is-not-market-evidence",
+      "claim_type": "definition",
+      "statement": "Synthetic or fixture observations are test data with fixed provenance; they can exercise pipelines but can never establish popularity, growth, momentum or any other real market fact.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-k11-evidence-confidence"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Signal interpretation",
+        "conditions": {
+          "applies_to": "all synthetic or fixture observations"
+        }
+      },
+      "limitations": [
+        "Synthetic provenance must survive normalization and storage; removing the marker is a correctness defect."
+      ],
+      "uncertainty": "None regarding classification; the marker is deterministic."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K14.1 structured trend knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

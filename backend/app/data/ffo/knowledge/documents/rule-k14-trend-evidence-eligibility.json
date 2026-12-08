@@ -1,0 +1,67 @@
+{
+  "doc_id": "rule-k14-trend-evidence-eligibility",
+  "doc_type": "rule",
+  "entity_kind": "trend",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Trend evidence quality, uncertainty and customer eligibility"
+    },
+    "effect": "Separate static-knowledge eligibility from dynamic-observation sufficiency, and keep customer-facing trend claims fail-closed.",
+    "eligibility_questions": {
+      "static_knowledge": "Is the fashion/trend knowledge eligible for its intended use (review, publication, scope)?",
+      "dynamic_evidence": "Are the observations sufficient, current, authorized and geographically applicable to the proposed assessment?"
+    },
+    "evidence_requirements": [
+      "source_identity",
+      "source_attribution",
+      "observation_identity",
+      "observation_time_and_period",
+      "geographic_scope",
+      "signal_type",
+      "review_and_publication_status",
+      "usage_scope",
+      "withdrawal_state",
+      "limitations",
+      "synthetic_provenance"
+    ],
+    "non_equivalence_invariants": {
+      "published_concept_does_not_authorize_popularity_claim": true,
+      "authorized_observation_does_not_validate_every_conclusion": true,
+      "source_count_is_not_independent_corroboration": true,
+      "confidence_is_never_fabricated": true,
+      "eligibility_fails_closed": true
+    }
+  },
+  "claims": [
+    {
+      "claim_id": "two-eligibility-questions-are-separate",
+      "claim_type": "definition",
+      "statement": "Customer use of a trend claim requires both eligible static knowledge and sufficient, current, authorized, applicable dynamic observation evidence; neither alone is sufficient, and a published fashion concept never by itself authorizes a current popularity claim.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-k11-evidence-confidence"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Evidence and eligibility",
+        "conditions": {
+          "applies_to": "all customer-facing trend assessments"
+        }
+      },
+      "limitations": [
+        "Conflicting evidence and missing evidence are reported as limitations, never averaged away or hidden."
+      ],
+      "uncertainty": "Source reliability and independent agreement are assessed per source; raw source count is not corroboration."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K14.1 structured trend knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

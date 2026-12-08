@@ -1,0 +1,73 @@
+{
+  "doc_id": "rule-k14-trend-taxonomy-resolution",
+  "doc_type": "rule",
+  "entity_kind": "trend",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Trend taxonomy, identity and canonical concept resolution"
+    },
+    "effect": "Resolve a trend subject to existing canonical fashion concepts with an explicit resolution class, preserving original source terminology and never treating related concepts as equivalent.",
+    "resolution_classes": {
+      "exact": "Source terminology is the canonical identity itself.",
+      "alias": "Source terminology is a supported alias of exactly one canonical concept.",
+      "related": "A broader, narrower or related concept exists but is not the same concept; reported as relationship, never identity.",
+      "ambiguous": "Terminology matches more than one canonical concept; no identity may be asserted.",
+      "unresolved": "No canonical concept matches; the subject stays unresolved with original terminology preserved."
+    },
+    "supported_concept_families": [
+      "garment",
+      "fit",
+      "silhouette",
+      "color",
+      "pattern",
+      "material",
+      "textile",
+      "footwear",
+      "accessory",
+      "outfit",
+      "aesthetic",
+      "hair",
+      "grooming",
+      "occasion"
+    ],
+    "non_equivalence_invariants": {
+      "trend_identity_is_distinct_from_concept_identity": true,
+      "related_is_not_equivalent": true,
+      "slugification_is_not_canonical_identity": true,
+      "unresolved_stays_unresolved": true,
+      "concept_existence_does_not_imply_current_popularity": true
+    }
+  },
+  "claims": [
+    {
+      "claim_id": "trend-subject-resolves-to-canonical-concept",
+      "claim_type": "definition",
+      "statement": "A trend subject resolves to zero or more existing canonical fashion concepts with an explicit resolution class (exact, alias, related, ambiguous or unresolved); slugification alone never establishes canonical identity, and original source terminology is always preserved.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-k11-occasion-lifestyle-practical"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Trend taxonomy and identity",
+        "conditions": {
+          "applies_to": "all trend subjects across garment, fit, silhouette, color, pattern, material, footwear, accessory, outfit, aesthetic, hair, grooming and occasion families"
+        }
+      },
+      "limitations": [
+        "Multi-concept subjects resolve per concept; a combination is supported only where actual observations support the combination."
+      ],
+      "uncertainty": "Alias tables are incomplete; unresolved is an honest outcome, not an error to be guessed away."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K14.1 structured trend knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

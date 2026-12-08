@@ -1749,3 +1749,23 @@ Status: Accepted for offline synthetic verification only (2026-12-05).
 Bind exact document, revision, content and claim identity to a capability, purpose and applicability scope. Resolve essential and optional claim edges under separate simulated review, usage and release checks and the current synthetic withdrawal state. Limited-support claims may be exercised only for explicitly authorized conditional guidance. The projection omits unadmitted siblings and optional dependencies. DEC-032 and DEC-034 continue to govern their existing paths.
 
 Production authority, real publication, deployment and withdrawal service levels remain pending. Customer eligibility cannot be granted by this fixture boundary.
+
+---
+
+## DEC-037 — Foundation-first development strategy (K13.4R)
+
+Status: Accepted (2026-12-08).
+
+Work proceeds foundation-first: complete and verify each layer (contract, backend, shared client/service, screen wiring, tests) before building dependents. A later task may not silently redefine an accepted contract or skip verification of an earlier layer; gaps found downstream are fixed at the owning layer with focused tests, not papered over in presentation code. Offline verification (focused unit/widget tests, static analysis, focused backend tests) is sufficient to close a task; live database, browser, and production-activation verification are separate, explicitly gated steps (see K15).
+
+Extended (K13.5): the same foundation-first order applies product-wide — (1) User Model foundation (collection, understanding, storage, evidence, evolution of customer information); (2) fashion/appearance knowledge foundation (structured concepts, characteristics, relationships, evidence, essential coverage); (3) specialized domain intelligence (reusable evaluators per knowledge subject); (4) functional integration (backend services, APIs, Flutter features, customer interactions); (5) knowledge/data expansion (validated knowledge, visual references, examples, operational information, relationships; runs in parallel with functional work); (6) combined decision intelligence (Module 4: personalization, selection, ranking, conflict resolution, reasoning, alternatives, adaptive interactions); (7) overall quality (Module 5: complete connected-system customer value).
+
+Data roles stay distinct: user data describes the person; fashion data describes fashion/appearance; operational data supplies actual products, wardrobe items, prices, availability, weather, and market information. The User Model and fashion knowledge provide structured understanding; specialized evaluators provide domain intelligence; the combined decision engine provides customer-specific decision intelligence; backend services connect functionality; UI/UX delivers customer value. Knowledge expansion reuses existing compatible structures, access mechanisms, evaluators, and customer experiences — new knowledge does not automatically require a new feature, API, or evaluator; genuinely new concepts may require compatible extensions. Additional data must be validated, reviewed, and eligible before customer usage. Offline internal verification is not equivalent to production readiness, and essential security, correctness, and dependency blockers must not be deferred merely because live verification is planned for K15.
+
+---
+
+## DEC-038 — Trend semantic ownership: D6/D7 discipline is authoritative (K14.1)
+
+Status: Accepted (2026-12-08).
+
+Trend evidence semantics are owned by the D6/D7 discipline (`backend/app/domain/services/trends.py`): every observation carries exactly one signal kind; catalog activity, media attention, search interest, engagement, direct demand and observed adoption are never interchangeable; `DEMAND_SIGNAL_AVAILABLE` stays `False` until an authorized demand source is genuinely wired. The M14 stack (`backend/app/trending/`, `GET /v1/trending`) is subordinate: it must not present synthetic fixture evidence as live market trends. Its default customer behavior fails closed (empty feed, `evidenceStatus="insufficient_evidence"`); fixture evaluation remains available only to isolated tests via `load_test_adapter`/`build_trends`. Endpoints are preserved for compatibility; full API unification is assigned to K14.2/K14.3. Static trend methodology lives in draft corpus rules (`rule-k14-*`, accessed via `trend_access`); dynamic assessments never live in the corpus, and a published fashion concept never authorizes a current popularity claim. Trend subject identity resolves to canonical fashion concepts only through corpus resolution (`exact`/`alias`/`related`/`ambiguous`/`unresolved`) — slugification is not identity.

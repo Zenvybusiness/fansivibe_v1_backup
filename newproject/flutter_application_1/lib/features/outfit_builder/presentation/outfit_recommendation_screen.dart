@@ -13,6 +13,9 @@ import 'package:fansivibe/features/wardrobe/presentation/ensemble_wear_confirmat
 import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_models.dart';
 import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_panel.dart';
 import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_service.dart';
+import 'package:fansivibe/shared/occasion_guidance/occasion_guidance_models.dart';
+import 'package:fansivibe/shared/occasion_guidance/occasion_guidance_panel.dart';
+import 'package:fansivibe/shared/occasion_guidance/occasion_guidance_service.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/color_guidance/color_guidance_models.dart';
 import 'package:fansivibe/shared/color_guidance/color_guidance_panel.dart';
@@ -53,6 +56,7 @@ class OutfitRecommendationScreen extends StatefulWidget {
     this.garmentGuidanceServiceFactory,
     this.outfitGuidanceServiceFactory,
     this.aestheticGuidanceServiceFactory,
+    this.occasionGuidanceServiceFactory,
     super.key,
   });
 
@@ -80,6 +84,9 @@ class OutfitRecommendationScreen extends StatefulWidget {
   final OutfitGuidanceService Function()? outfitGuidanceServiceFactory;
   final AestheticGuidanceService Function()? aestheticGuidanceServiceFactory;
 
+  /// Optional K13 occasion-guidance service factory. Production supplies none.
+  final OccasionGuidanceService Function()? occasionGuidanceServiceFactory;
+
   @override
   State<OutfitRecommendationScreen> createState() =>
       _OutfitRecommendationScreenState();
@@ -104,6 +111,7 @@ class _OutfitRecommendationScreenState
   GarmentGuidanceService? _garmentGuidanceService;
   OutfitGuidanceService? _outfitGuidanceService;
   AestheticGuidanceService? _aestheticGuidanceService;
+  OccasionGuidanceService? _occasionGuidanceService;
 
   static final RegExp _uuidRegex = RegExp(
     r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
@@ -172,6 +180,7 @@ class _OutfitRecommendationScreenState
     _garmentGuidanceService = widget.garmentGuidanceServiceFactory?.call();
     _outfitGuidanceService = widget.outfitGuidanceServiceFactory?.call();
     _aestheticGuidanceService = widget.aestheticGuidanceServiceFactory?.call();
+    _occasionGuidanceService = widget.occasionGuidanceServiceFactory?.call();
     _rec = widget.recommendation;
     if (widget.candidates != null && widget.candidates!.isNotEmpty) {
       _candidates = List.from(widget.candidates!);
@@ -187,6 +196,7 @@ class _OutfitRecommendationScreenState
     _garmentGuidanceService?.dispose();
     _outfitGuidanceService?.dispose();
     _aestheticGuidanceService?.dispose();
+    _occasionGuidanceService?.dispose();
     super.dispose();
   }
 
@@ -584,6 +594,53 @@ class _OutfitRecommendationScreenState
                               occasion: rec.selectedOccasion.isEmpty
                                   ? null
                                   : rec.selectedOccasion,
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                        ],
+
+                        if (_occasionGuidanceService != null &&
+                            rec.components.isNotEmpty) ...[
+                          OccasionGuidancePanel(
+                            service: _occasionGuidanceService!,
+                            request: OccasionGuidanceRequest(
+                              purpose:
+                                  OccasionPurpose.completeOutfitEvaluation,
+                              sourceContext: 'outfit_builder',
+                              occasion: rec.selectedOccasion.isEmpty
+                                  ? null
+                                  : rec.selectedOccasion,
+                              items: [
+                                for (final component in rec.components)
+                                  if (!(AuthSession.isAuthenticated &&
+                                      _uuidRegex.hasMatch(component.id)))
+                                    OccasionTemporaryItem(
+                                      itemId: component.id,
+                                      name: component.name,
+                                      role: component.role,
+                                      category: component.category,
+                                      material: component.material,
+                                      colors: [
+                                        if (component.color.isNotEmpty)
+                                          component.color,
+                                      ],
+                                      owned: AuthSession.isAuthenticated
+                                          ? true
+                                          : null,
+                                      source: 'request',
+                                    ),
+                              ],
+                              recordReferences: [
+                                if (AuthSession.isAuthenticated)
+                                  for (final component in rec.components)
+                                    if (_uuidRegex.hasMatch(component.id))
+                                      OccasionRecordReference(
+                                        kind: 'wardrobe',
+                                        recordId: component.id,
+                                      ),
+                              ],
+                              selectedItemIds: _pinnedGarmentIds.toList(),
+                              preservedItemIds: _pinnedGarmentIds.toList(),
                             ),
                           ),
                           const SizedBox(height: 24),

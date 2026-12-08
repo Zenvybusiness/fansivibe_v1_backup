@@ -43,4 +43,9 @@ class TrendingFeed(BaseModel):
     region: str
     generatedAt: str
     isStale: bool = False
+    # K14.1 P0-1: synthetic fixture evidence is excluded from customer
+    # responses; when only synthetic evidence exists the feed is honestly
+    # empty with evidenceStatus="insufficient_evidence".
+    evidenceStatus: str = "insufficient_evidence"
+    syntheticExcluded: int = 0
     items: list[TrendItemSchema]

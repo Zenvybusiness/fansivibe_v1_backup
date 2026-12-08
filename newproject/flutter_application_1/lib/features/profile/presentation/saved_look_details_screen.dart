@@ -14,6 +14,9 @@ import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_models.dart';
 import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_panel.dart';
 import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_service.dart';
+import 'package:fansivibe/shared/occasion_guidance/occasion_guidance_models.dart';
+import 'package:fansivibe/shared/occasion_guidance/occasion_guidance_panel.dart';
+import 'package:fansivibe/shared/occasion_guidance/occasion_guidance_service.dart';
 import 'package:fansivibe/shared/components/fansi_badge.dart';
 import 'package:fansivibe/shared/components/fansi_button.dart';
 import 'package:fansivibe/shared/components/fansi_error_view.dart';
@@ -37,6 +40,7 @@ class SavedLookDetailsScreen extends StatefulWidget {
     this.wardrobeRepository,
     this.outfitGuidanceServiceFactory,
     this.aestheticGuidanceServiceFactory,
+    this.occasionGuidanceServiceFactory,
     super.key,
   });
 
@@ -55,6 +59,9 @@ class SavedLookDetailsScreen extends StatefulWidget {
   /// Optional K12 aesthetic-guidance service factory. Production supplies none.
   final AestheticGuidanceService Function()? aestheticGuidanceServiceFactory;
 
+  /// Optional K13 occasion-guidance service factory. Production supplies none.
+  final OccasionGuidanceService Function()? occasionGuidanceServiceFactory;
+
   @override
   State<SavedLookDetailsScreen> createState() => _SavedLookDetailsScreenState();
 }
@@ -64,6 +71,7 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
   late final WardrobeRepository _wardrobeRepository;
   OutfitGuidanceService? _outfitGuidanceService;
   AestheticGuidanceService? _aestheticGuidanceService;
+  OccasionGuidanceService? _occasionGuidanceService;
 
   static final RegExp _uuidRegex = RegExp(
     r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
@@ -80,12 +88,14 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
     _wardrobeRepository = widget.wardrobeRepository ?? WardrobeRepositoryImpl();
     _outfitGuidanceService = widget.outfitGuidanceServiceFactory?.call();
     _aestheticGuidanceService = widget.aestheticGuidanceServiceFactory?.call();
+    _occasionGuidanceService = widget.occasionGuidanceServiceFactory?.call();
   }
 
   @override
   void dispose() {
     _outfitGuidanceService?.dispose();
     _aestheticGuidanceService?.dispose();
+    _occasionGuidanceService?.dispose();
     super.dispose();
   }
 
@@ -800,6 +810,52 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
               const SizedBox(height: FansivibeSpacing.lg),
             ],
 
+            if (_occasionGuidanceService != null) ...[
+              Builder(
+                builder: (context) {
+                  final isOwnedSavedOutfit =
+                      AuthSession.isAuthenticated &&
+                      (look.sourceContext == 'outfit' ||
+                          look.sourceContext == 'daily');
+                  final useSavedLookRef =
+                      isOwnedSavedOutfit && _uuidRegex.hasMatch(look.id);
+                  final occasion = look.snapshot['occasionMatch'] as String? ??
+                      look.snapshot['occasion'] as String?;
+                  return OccasionGuidancePanel(
+                    service: _occasionGuidanceService!,
+                    request: OccasionGuidanceRequest(
+                      purpose: OccasionPurpose.completeOutfitEvaluation,
+                      sourceContext: 'saved_look',
+                      occasion: occasion,
+                      items: [
+                        if (!useSavedLookRef)
+                          for (final item
+                              in look.items ?? const <HydratedGarmentItem>[])
+                            OccasionTemporaryItem(
+                              itemId: item.id,
+                              name: item.name,
+                              category: item.category,
+                              material: item.material,
+                              fit: item.fit,
+                              colors: [if (item.color.isNotEmpty) item.color],
+                              owned: isOwnedSavedOutfit ? true : null,
+                              source: 'request',
+                            ),
+                      ],
+                      recordReferences: [
+                        if (useSavedLookRef)
+                          OccasionRecordReference(
+                            kind: 'saved_look',
+                            recordId: look.id,
+                          ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: FansivibeSpacing.lg),
+            ],
+
             FansiButton.tertiary(
               label: _isDeleting ? 'Removing…' : 'Remove from Saved Looks',
               onPressed: _isDeleting ? null : _handleDelete,
@@ -820,6 +876,7 @@ class SavedLookDetailsLoader extends StatefulWidget {
     this.repository,
     this.outfitGuidanceServiceFactory,
     this.aestheticGuidanceServiceFactory,
+    this.occasionGuidanceServiceFactory,
     super.key,
   });
 
@@ -827,6 +884,7 @@ class SavedLookDetailsLoader extends StatefulWidget {
   final SavedLooksRepository? repository;
   final OutfitGuidanceService Function()? outfitGuidanceServiceFactory;
   final AestheticGuidanceService Function()? aestheticGuidanceServiceFactory;
+  final OccasionGuidanceService Function()? occasionGuidanceServiceFactory;
 
   @override
   State<SavedLookDetailsLoader> createState() => _SavedLookDetailsLoaderState();
@@ -883,6 +941,7 @@ class _SavedLookDetailsLoaderState extends State<SavedLookDetailsLoader> {
       savedLooksRepository: _repository,
       outfitGuidanceServiceFactory: widget.outfitGuidanceServiceFactory,
       aestheticGuidanceServiceFactory: widget.aestheticGuidanceServiceFactory,
+      occasionGuidanceServiceFactory: widget.occasionGuidanceServiceFactory,
     );
   }
 }

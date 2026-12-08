@@ -1,0 +1,90 @@
+{
+  "doc_id": "rule-k14-trend-relevance-adaptation",
+  "doc_type": "rule",
+  "entity_kind": "trend",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Trend personal relevance, availability, adaptation and feedback boundaries"
+    },
+    "effect": "Separate general market assessment from market relevance, personal preference, appearance suitability, practical suitability, affordability and wardrobe adaptation.",
+    "relevance_layers": [
+      "general_market_assessment",
+      "market_relevance_to_customer",
+      "personal_preference",
+      "appearance_suitability",
+      "practical_suitability",
+      "affordability",
+      "wardrobe_adaptation"
+    ],
+    "non_equivalence_invariants": {
+      "availability_is_not_adoption": true,
+      "popularity_is_not_suitability": true,
+      "trend_browsing_does_not_create_permanent_preference": true,
+      "individual_preference_is_not_market_evidence": true,
+      "illustrative_image_is_not_popularity_evidence": true,
+      "adaptation_requires_customer_context": true
+    }
+  },
+  "claims": [
+    {
+      "claim_id": "personal-relevance-is-a-separate-assessment",
+      "claim_type": "definition",
+      "statement": "Whether a trend is relevant or suitable for a specific customer is a separate assessment requiring customer context (preference, appearance, lifestyle, budget and wardrobe); a general market trend assessment alone never establishes personal suitability.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-preferences-style-and-context"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-selection-transformation-alternatives"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Personal relevance and adaptation",
+        "conditions": {
+          "applies_to": "all customer-facing trend usage"
+        }
+      },
+      "limitations": [
+        "Availability of a product is neither adoption nor suitability; trend-inspired adaptation may use owned wardrobe items where they genuinely match the resolved concept."
+      ],
+      "uncertainty": "Temporary browsing or interaction signals are task-scoped and must not silently become permanent preferences."
+    },
+    {
+      "claim_id": "feedback-boundaries-for-trend-evolution",
+      "claim_type": "definition",
+      "statement": "Customer feedback (views, saves, try-ons, purchases, explicit confirmations or rejections) is individual preference evidence; it informs personal relevance under controlled policy and never by itself establishes or evolves a market trend.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-k11-feedback-history-learning"
+        },
+        {
+          "kind": "local",
+          "doc_id": "rule-k12-practical-aesthetic-adaptation"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Trend evolution and feedback",
+        "conditions": {
+          "applies_to": "all trend-related customer interactions"
+        }
+      },
+      "limitations": [
+        "Aggregate market evolution requires authorized market evidence; historical comparisons require preserved observation history with original timestamps."
+      ],
+      "uncertainty": "Feedback attribution and guest isolation follow the platform learning boundaries, not trend-local rules."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K14.1 structured trend knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

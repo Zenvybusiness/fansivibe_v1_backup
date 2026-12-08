@@ -5,16 +5,24 @@ import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
 import 'package:fansivibe/features/wardrobe/presentation/ensemble_wear_confirmation_sheet.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
+import 'package:fansivibe/shared/occasion_guidance/occasion_guidance_models.dart';
+import 'package:fansivibe/shared/occasion_guidance/occasion_guidance_panel.dart';
+import 'package:fansivibe/shared/occasion_guidance/occasion_guidance_service.dart';
 
 class WardrobeItemCoach extends StatefulWidget {
   const WardrobeItemCoach({
     super.key,
     required this.item,
     required this.repository,
+    this.occasionGuidanceServiceFactory,
   });
 
   final WardrobeItemData item;
   final WardrobeRepository repository;
+
+  /// Optional K13 occasion-guidance factory (Pack My Bag trip guidance).
+  /// Production supplies none, so the panel stays hidden fail-closed.
+  final OccasionGuidanceService Function()? occasionGuidanceServiceFactory;
 
   @override
   State<WardrobeItemCoach> createState() => _WardrobeItemCoachState();
@@ -26,6 +34,13 @@ class _WardrobeItemCoachState extends State<WardrobeItemCoach> {
   Future<List<TodayLook>?>? _results;
   bool _packing = false;
   int _days = 2;
+  bool _tripWork = false;
+  bool _tripDinner = false;
+  OccasionGuidanceService? _occasionGuidanceService;
+
+  static final RegExp _uuidRegex = RegExp(
+    r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+  );
   late Future<List<String?>> _notes;
   bool _saving = false;
   bool _confirmingWear = false;
@@ -36,6 +51,7 @@ class _WardrobeItemCoachState extends State<WardrobeItemCoach> {
   @override
   void initState() {
     super.initState();
+    _occasionGuidanceService = widget.occasionGuidanceServiceFactory?.call();
     _notes = _loadNotes();
     AuthSession.authVersion.addListener(_onAccountChanged);
   }
@@ -45,6 +61,7 @@ class _WardrobeItemCoachState extends State<WardrobeItemCoach> {
   @override
   void dispose() {
     AuthSession.authVersion.removeListener(_onAccountChanged);
+    _occasionGuidanceService?.dispose();
     _looks.dispose();
     super.dispose();
   }
@@ -188,6 +205,74 @@ class _WardrobeItemCoachState extends State<WardrobeItemCoach> {
             const Text(
               'Plan for rewearing pieces. Check your destination forecast and add activity-specific gear separately.',
             ),
+            Wrap(
+              spacing: 8,
+              children: [
+                FilterChip(
+                  label: const Text('Work occasion'),
+                  selected: _tripWork,
+                  onSelected: (v) => setState(() => _tripWork = v),
+                ),
+                FilterChip(
+                  label: const Text('Dinner occasion'),
+                  selected: _tripDinner,
+                  onSelected: (v) => setState(() => _tripDinner = v),
+                ),
+              ],
+            ),
+            if (_occasionGuidanceService != null)
+              OccasionGuidancePanel(
+                service: _occasionGuidanceService!,
+                title: 'Trip Guidance',
+                subtitle: 'OCCASIONS · DURATION · PRACTICALITY',
+                request: OccasionGuidanceRequest(
+                  purpose: OccasionPurpose.multiContextEvaluation,
+                  sourceContext: 'pack_my_bag',
+                  occasion: 'travel',
+                  tripDurationDays: _days,
+                  contexts: [
+                    const OccasionMultiContext(
+                      contextId: 'travel',
+                      occasion: 'travel',
+                      activity: 'travel',
+                    ),
+                    if (_tripWork)
+                      const OccasionMultiContext(
+                        contextId: 'work',
+                        occasion: 'work',
+                      ),
+                    if (_tripDinner)
+                      const OccasionMultiContext(
+                        contextId: 'dinner',
+                        occasion: 'dinner',
+                      ),
+                  ],
+                  items: [
+                    if (!(AuthSession.isAuthenticated &&
+                        _uuidRegex.hasMatch(widget.item.id)))
+                      OccasionTemporaryItem(
+                        itemId: widget.item.id,
+                        name: widget.item.name,
+                        category: widget.item.category,
+                        material: widget.item.material,
+                        fit: widget.item.fit,
+                        colors: [
+                          if (widget.item.color.isNotEmpty) widget.item.color,
+                        ],
+                        owned: AuthSession.isAuthenticated ? true : null,
+                        source: 'request',
+                      ),
+                  ],
+                  recordReferences: [
+                    if (AuthSession.isAuthenticated &&
+                        _uuidRegex.hasMatch(widget.item.id))
+                      OccasionRecordReference(
+                        kind: 'wardrobe',
+                        recordId: widget.item.id,
+                      ),
+                  ],
+                ),
+              ),
           ],
           if (_results != null)
             FutureBuilder<List<TodayLook>?>(

@@ -48,6 +48,34 @@ DIRECT_DEMAND = "direct_demand"
 SUPPORTING = "supporting"
 CATALOG_OPERATIONAL = "catalog_operational"
 
+# K14.1 shared signal semantics (contract only; engine behavior unchanged).
+# ``media_attention`` is owned by fashion_video_trends.MEDIA_ATTENTION_KIND.
+# Kinds are never interchangeable: search interest is not sales, views are
+# not purchases, catalog availability is not popularity, favorites are not
+# ownership, and individual behavior is not a market trend.
+SEARCH_INTEREST = "search_interest"
+ENGAGEMENT = "engagement"
+OBSERVED_ADOPTION = "observed_adoption"
+INDIVIDUAL_PREFERENCE = "individual_preference"
+WARDROBE_OWNERSHIP = "wardrobe_ownership"
+ACTUAL_WEAR = "actual_wear"
+
+SIGNAL_KINDS = (
+    DIRECT_DEMAND,
+    CATALOG_OPERATIONAL,
+    "media_attention",
+    SEARCH_INTEREST,
+    ENGAGEMENT,
+    OBSERVED_ADOPTION,
+    INDIVIDUAL_PREFERENCE,
+    WARDROBE_OWNERSHIP,
+    ACTUAL_WEAR,
+    SUPPORTING,
+)
+
+# Only genuinely authorized demand evidence may support demand assessments.
+DEMAND_KINDS = frozenset({DIRECT_DEMAND})
+
 # Lifecycle stages. ``rising``/``plateau``/``declining`` reuse the FFO trend
 # entity's advisory ``stage`` vocabulary; ``insufficient_evidence`` is our
 # explicit typed outcome and must never be rendered as a trend claim.

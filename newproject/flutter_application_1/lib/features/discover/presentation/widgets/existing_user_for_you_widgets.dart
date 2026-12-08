@@ -26,10 +26,14 @@ import 'package:fansivibe/shared/garment_guidance/garment_guidance_service.dart'
 import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_models.dart';
 import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_panel.dart';
 import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_service.dart';
+import 'package:fansivibe/shared/occasion_guidance/occasion_guidance_models.dart';
+import 'package:fansivibe/shared/occasion_guidance/occasion_guidance_panel.dart';
+import 'package:fansivibe/shared/occasion_guidance/occasion_guidance_service.dart';
 import 'package:fansivibe/shared/components/fansi_button.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 import 'package:fansivibe/shared/theme/fansivibe_radius.dart';
 import 'package:fansivibe/shared/theme/fansivibe_typography.dart';
+import 'package:fansivibe/shared/utils/currency_formatter.dart';
 import 'package:fansivibe/shared/utils/local_storage.dart';
 
 /// Data model representing a shoppable fashion product in the For You feed.
@@ -104,12 +108,11 @@ class ForYouProductItem {
     ProductRecommendationItem item, {
     bool isSaved = false,
   }) {
-    final currencySymbol = item.currency == 'INR'
-        ? '₹'
-        : (item.currency == 'USD' ? '\$' : '${item.currency} ');
-    final priceStr = item.price != null
-        ? '$currencySymbol${item.price!.toInt() == item.price ? item.price!.toInt().toString() : item.price!.toStringAsFixed(2)}'
-        : 'Price on request';
+    final priceStr = formatPriceOr(
+      item.price,
+      'Price on request',
+      currency: item.currency,
+    );
 
     final reasonsList = <String>[];
     if (item.explanation.summary.isNotEmpty) {
@@ -169,6 +172,7 @@ class EstablishedUserForYouFeed extends StatefulWidget {
     this.garmentGuidanceServiceFactory,
     this.outfitGuidanceServiceFactory,
     this.aestheticGuidanceServiceFactory,
+    this.occasionGuidanceServiceFactory,
   });
 
   final DiscoverRepository? repository;
@@ -184,6 +188,9 @@ class EstablishedUserForYouFeed extends StatefulWidget {
   final GarmentGuidanceService Function()? garmentGuidanceServiceFactory;
   final OutfitGuidanceService Function()? outfitGuidanceServiceFactory;
   final AestheticGuidanceService Function()? aestheticGuidanceServiceFactory;
+
+  /// Optional K13 occasion-guidance service factory. Production supplies none.
+  final OccasionGuidanceService Function()? occasionGuidanceServiceFactory;
 
   @override
   State<EstablishedUserForYouFeed> createState() =>
@@ -202,6 +209,7 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
   GarmentGuidanceService? _garmentGuidanceService;
   OutfitGuidanceService? _outfitGuidanceService;
   AestheticGuidanceService? _aestheticGuidanceService;
+  OccasionGuidanceService? _occasionGuidanceService;
   DiscoverFailure? _failure;
   List<ProductRecommendationItem> _apiRecommendations = [];
   int _currentPage = 1;
@@ -260,6 +268,7 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
     _garmentGuidanceService = widget.garmentGuidanceServiceFactory?.call();
     _outfitGuidanceService = widget.outfitGuidanceServiceFactory?.call();
     _aestheticGuidanceService = widget.aestheticGuidanceServiceFactory?.call();
+    _occasionGuidanceService = widget.occasionGuidanceServiceFactory?.call();
     if (widget.repository != null) {
       _fetchApiData();
     }
@@ -295,6 +304,7 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
     _garmentGuidanceService?.dispose();
     _outfitGuidanceService?.dispose();
     _aestheticGuidanceService?.dispose();
+    _occasionGuidanceService?.dispose();
     super.dispose();
   }
 
@@ -818,6 +828,7 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
       product: product,
       repository: widget.repository,
       aestheticGuidanceServiceFactory: widget.aestheticGuidanceServiceFactory,
+      occasionGuidanceServiceFactory: widget.occasionGuidanceServiceFactory,
     );
   }
 
@@ -1467,6 +1478,82 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
                     ),
               ],
               occasion: _selectedOccasion == 'all' ? null : _selectedOccasion,
+              maxBudget: _selectedMaxBudget,
+              budgetCurrency: _selectedMaxBudget != null ? 'INR' : null,
+            ),
+          ),
+        ],
+
+        if (_occasionGuidanceService != null &&
+            _apiCompleteLook != null &&
+            _apiCompleteLook!.slots.isNotEmpty) ...[
+          const SizedBox(height: 24),
+          OccasionGuidancePanel(
+            service: _occasionGuidanceService!,
+            request: OccasionGuidanceRequest(
+              purpose: OccasionPurpose.completeOutfitEvaluation,
+              sourceContext: 'complete_look',
+              occasion: _selectedOccasion == 'all' || _selectedOccasion == null
+                  ? null
+                  : _selectedOccasion,
+              items: [
+                for (final entry in _apiCompleteLook!.slots.entries)
+                  if (!(!entry.value.isSyntheticFixture &&
+                      _uuidRegex.hasMatch(entry.value.itemId) &&
+                      (entry.value.isCatalog ||
+                          (AuthSession.isAuthenticated &&
+                              entry.value.isWardrobe))))
+                    OccasionTemporaryItem(
+                      itemId: entry.value.isSyntheticFixture
+                          ? null
+                          : entry.value.itemId,
+                      name: entry.value.title,
+                      role: entry.key,
+                      category: entry.value.category,
+                      material: entry.value.material,
+                      colors: [
+                        if (entry.value.color != null &&
+                            entry.value.color!.isNotEmpty)
+                          entry.value.color!,
+                      ],
+                      owned:
+                          entry.value.isWardrobe &&
+                              !entry.value.isSyntheticFixture
+                          ? true
+                          : entry.value.isCatalog &&
+                                !entry.value.isSyntheticFixture
+                          ? false
+                          : null,
+                      price:
+                          entry.value.isCatalog &&
+                              !entry.value.isSyntheticFixture
+                          ? entry.value.price
+                          : null,
+                      currency:
+                          entry.value.isCatalog &&
+                              !entry.value.isSyntheticFixture
+                          ? entry.value.currency
+                          : null,
+                      requiresPurchase:
+                          entry.value.isCatalog &&
+                          !entry.value.isSyntheticFixture,
+                      source: entry.value.isSyntheticFixture
+                          ? 'illustrative'
+                          : 'request',
+                    ),
+              ],
+              recordReferences: [
+                for (final entry in _apiCompleteLook!.slots.entries)
+                  if (!entry.value.isSyntheticFixture &&
+                      _uuidRegex.hasMatch(entry.value.itemId) &&
+                      (entry.value.isCatalog ||
+                          (AuthSession.isAuthenticated &&
+                              entry.value.isWardrobe)))
+                    OccasionRecordReference(
+                      kind: entry.value.isWardrobe ? 'wardrobe' : 'catalog',
+                      recordId: entry.value.itemId,
+                    ),
+              ],
               maxBudget: _selectedMaxBudget,
               budgetCurrency: _selectedMaxBudget != null ? 'INR' : null,
             ),
@@ -3388,7 +3475,7 @@ class EnsembleCurationCard extends StatelessWidget {
                   ),
                   if (look.wardrobeItemCount > 0)
                     Text(
-                      '${look.wardrobeItemCount} owned piece${look.wardrobeItemCount > 1 ? 's' : ''} in your wardrobe (₹0)',
+                      '${look.wardrobeItemCount} owned piece${look.wardrobeItemCount > 1 ? 's' : ''} in your wardrobe',
                       style: TextStyle(
                         fontFamily: 'Inter',
                         fontSize: 11,
@@ -3398,7 +3485,8 @@ class EnsembleCurationCard extends StatelessWidget {
                 ],
               ),
               Text(
-                '₹${look.totalCatalogPrice.toInt()}',
+                formatPrice(look.totalCatalogPrice, currency: look.currency) ??
+                    '—',
                 style: const TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 18,
@@ -3478,8 +3566,8 @@ class EnsembleCurationCard extends StatelessWidget {
 
   Widget _buildApiSlotPiece(LookSlotItem item) {
     final priceStr = item.isWardrobe
-        ? 'OWNED (₹0)'
-        : (item.price != null ? '₹${item.price!.toInt()}' : 'N/A');
+        ? 'OWNED'
+        : (formatPrice(item.price, currency: item.currency) ?? 'N/A');
 
     return Container(
       decoration: BoxDecoration(

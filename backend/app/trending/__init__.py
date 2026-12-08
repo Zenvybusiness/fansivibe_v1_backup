@@ -5,9 +5,11 @@ from app.trending.domain import (
     Trend,
     TrendSignal,
     build_trends,
+    is_synthetic_signal,
     load_test_adapter,
     matched_products,
     normalize_term,
+    real_signals,
     score_trend,
 )
 
@@ -16,8 +18,10 @@ __all__ = [
     "Trend",
     "TrendSignal",
     "build_trends",
+    "is_synthetic_signal",
     "load_test_adapter",
     "matched_products",
     "normalize_term",
+    "real_signals",
     "score_trend",
 ]

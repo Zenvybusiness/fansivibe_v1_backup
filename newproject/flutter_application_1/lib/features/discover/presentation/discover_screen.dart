@@ -12,6 +12,7 @@ import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/color_guidance/color_guidance_service.dart';
 import 'package:fansivibe/shared/garment_guidance/garment_guidance_service.dart';
 import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_service.dart';
+import 'package:fansivibe/shared/occasion_guidance/occasion_guidance_service.dart';
 import 'package:fansivibe/shared/components/fansi_button.dart';
 import 'package:fansivibe/shared/utils/guest_mode.dart';
 import 'package:fansivibe/shared/components/curated_outfit_card.dart';
@@ -40,6 +41,7 @@ class DiscoverScreen extends StatefulWidget {
     this.garmentGuidanceServiceFactory,
     this.outfitGuidanceServiceFactory,
     this.aestheticGuidanceServiceFactory,
+    this.occasionGuidanceServiceFactory,
   });
 
   /// Injectable for tests; when null the screen owns its own repository.
@@ -58,6 +60,9 @@ class DiscoverScreen extends StatefulWidget {
   final GarmentGuidanceService Function()? garmentGuidanceServiceFactory;
   final OutfitGuidanceService Function()? outfitGuidanceServiceFactory;
   final AestheticGuidanceService Function()? aestheticGuidanceServiceFactory;
+
+  /// Optional K13 occasion-guidance service factory. Production supplies none.
+  final OccasionGuidanceService Function()? occasionGuidanceServiceFactory;
 
   @override
   State<DiscoverScreen> createState() => _DiscoverScreenState();
@@ -614,6 +619,8 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                               widget.outfitGuidanceServiceFactory,
                           aestheticGuidanceServiceFactory:
                               widget.aestheticGuidanceServiceFactory,
+                          occasionGuidanceServiceFactory:
+                              widget.occasionGuidanceServiceFactory,
                         ),
                         const SizedBox(height: 16),
 
@@ -1166,6 +1173,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         garmentGuidanceServiceFactory: widget.garmentGuidanceServiceFactory,
         outfitGuidanceServiceFactory: widget.outfitGuidanceServiceFactory,
         aestheticGuidanceServiceFactory: widget.aestheticGuidanceServiceFactory,
+        occasionGuidanceServiceFactory: widget.occasionGuidanceServiceFactory,
       );
     }
 

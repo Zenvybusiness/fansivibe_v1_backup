@@ -23,6 +23,9 @@ import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_service.d
 import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_models.dart';
 import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_panel.dart';
 import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_service.dart';
+import 'package:fansivibe/shared/occasion_guidance/occasion_guidance_models.dart';
+import 'package:fansivibe/shared/occasion_guidance/occasion_guidance_panel.dart';
+import 'package:fansivibe/shared/occasion_guidance/occasion_guidance_service.dart';
 import 'package:fansivibe/shared/components/fansi_button.dart';
 import 'package:fansivibe/shared/utils/guest_mode.dart';
 import 'package:fansivibe/shared/components/curated_outfit_card.dart';
@@ -74,6 +77,9 @@ class DailyOutfitScreen extends StatefulWidget {
   /// Optional K12 aesthetic-guidance service factory. Production supplies none.
   final AestheticGuidanceService Function()? aestheticGuidanceServiceFactory;
 
+  /// Optional K13 occasion-guidance service factory. Production supplies none.
+  final OccasionGuidanceService Function()? occasionGuidanceServiceFactory;
+
   const DailyOutfitScreen({
     super.key,
     this.todayLookRepository,
@@ -84,6 +90,7 @@ class DailyOutfitScreen extends StatefulWidget {
     this.garmentGuidanceServiceFactory,
     this.outfitGuidanceServiceFactory,
     this.aestheticGuidanceServiceFactory,
+    this.occasionGuidanceServiceFactory,
   });
 
   @override
@@ -139,6 +146,7 @@ class _DailyOutfitScreenState extends State<DailyOutfitScreen>
   GarmentGuidanceService? _garmentGuidanceService;
   OutfitGuidanceService? _outfitGuidanceService;
   AestheticGuidanceService? _aestheticGuidanceService;
+  OccasionGuidanceService? _occasionGuidanceService;
 
   static final RegExp _uuidRegex = RegExp(
     r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
@@ -154,6 +162,7 @@ class _DailyOutfitScreenState extends State<DailyOutfitScreen>
     _garmentGuidanceService = widget.garmentGuidanceServiceFactory?.call();
     _outfitGuidanceService = widget.outfitGuidanceServiceFactory?.call();
     _aestheticGuidanceService = widget.aestheticGuidanceServiceFactory?.call();
+    _occasionGuidanceService = widget.occasionGuidanceServiceFactory?.call();
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 2400),
@@ -234,6 +243,7 @@ class _DailyOutfitScreenState extends State<DailyOutfitScreen>
     _garmentGuidanceService?.dispose();
     _outfitGuidanceService?.dispose();
     _aestheticGuidanceService?.dispose();
+    _occasionGuidanceService?.dispose();
     super.dispose();
   }
 
@@ -760,6 +770,48 @@ class _DailyOutfitScreenState extends State<DailyOutfitScreen>
                                   ],
                                   selectedItemIds: look.selectedItemIds,
                                   occasion: look.occasion,
+                                ),
+                              ),
+                            ],
+                            if (_occasionGuidanceService != null &&
+                                look.components.isNotEmpty) ...[
+                              SizedBox(height: FansivibeSpacing.xxl),
+                              OccasionGuidancePanel(
+                                service: _occasionGuidanceService!,
+                                request: OccasionGuidanceRequest(
+                                  purpose:
+                                      OccasionPurpose.completeOutfitEvaluation,
+                                  sourceContext: 'today',
+                                  occasion: _occasionOverride ?? look.occasion,
+                                  items: [
+                                    for (final component in look.components)
+                                      if (!(AuthSession.isAuthenticated &&
+                                          _uuidRegex.hasMatch(component.id)))
+                                        OccasionTemporaryItem(
+                                          itemId: component.id,
+                                          name: component.name,
+                                          category: component.category,
+                                          material: component.material,
+                                          colors: [
+                                            if (component.color.isNotEmpty)
+                                              component.color,
+                                          ],
+                                          owned: AuthSession.isAuthenticated
+                                              ? true
+                                              : null,
+                                          source: 'request',
+                                        ),
+                                  ],
+                                  recordReferences: [
+                                    if (AuthSession.isAuthenticated)
+                                      for (final component in look.components)
+                                        if (_uuidRegex.hasMatch(component.id))
+                                          OccasionRecordReference(
+                                            kind: 'wardrobe',
+                                            recordId: component.id,
+                                          ),
+                                  ],
+                                  selectedItemIds: look.selectedItemIds,
                                 ),
                               ),
                             ],

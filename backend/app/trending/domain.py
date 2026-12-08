@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+import math
 import re
 
 # ponytail: alias table covers only demo vocabulary; expand from a
@@ -30,6 +31,14 @@ class TrendSignal:
     growth: float | None = None
     volume: float | None = None
     metadata: dict = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        # K14.1: explicit zero stays zero; missing stays None; non-finite
+        # metrics are rejected, never silently propagated into scores.
+        for name in ("growth", "volume"):
+            value = getattr(self, name)
+            if value is not None and not math.isfinite(value):
+                raise ValueError(f"TrendSignal.{name} must be finite or omitted")
 
 
 @dataclass(frozen=True)
@@ -161,6 +170,7 @@ def build_trends(
                         "source": s.source,
                         "source_identifier": s.source_identifier,
                         "observed_at": s.observed_at.isoformat(),
+                        "synthetic": is_synthetic_signal(s),
                     }
                     for s in group
                 ),
@@ -181,6 +191,21 @@ def matched_products(products: list, trend_id: str) -> list:
 TEST_SIGNALS: list = []
 TEST_PRODUCTS: list = []
 
+# Synthetic fixtures carry a FIXED observation time. They must never be
+# re-stamped with the request clock: a regenerated timestamp would fake
+# freshness for invented evidence (K14.1 P0-1).
+TEST_ADAPTER_OBSERVED_AT = datetime(2026, 1, 1, 2, 0, tzinfo=timezone.utc)
+
+
+def is_synthetic_signal(signal) -> bool:
+    """True when a signal is synthetic/fixture evidence, never market fact."""
+    return bool((getattr(signal, "metadata", None) or {}).get("synthetic"))
+
+
+def real_signals(signals: list) -> list:
+    """Customer-eligible partition: synthetic fixture signals excluded."""
+    return [s for s in signals if not is_synthetic_signal(s)]
+
 
 def _utc(year: int, month: int, day: int, hour: int = 2) -> datetime:
     return datetime(year, month, day, hour, tzinfo=timezone.utc)
@@ -188,7 +213,14 @@ def _utc(year: int, month: int, day: int, hour: int = 2) -> datetime:
 
 def load_test_adapter(now: datetime) -> tuple:
     """Deterministic adapter signals. Raises nothing; a failing real
-    provider must be caught by the caller so sibling sources survive."""
+    provider must be caught by the caller so sibling sources survive.
+
+    Isolated fixture evaluation only (tests): every signal is marked
+    synthetic and carries the fixed TEST_ADAPTER_OBSERVED_AT timestamp,
+    never the caller's clock. Customer paths must exclude these via
+    ``real_signals`` (K14.1 P0-1).
+    """
+    observed_at = TEST_ADAPTER_OBSERVED_AT
     signals = [
         TrendSignal(
             source="youtube_in",
@@ -196,9 +228,10 @@ def load_test_adapter(now: datetime) -> tuple:
             observed_term="oversized denim jacket",
             category="outerwear",
             region="IN",
-            observed_at=now,
+            observed_at=observed_at,
             growth=0.48,
             volume=120.0,
+            metadata={"synthetic": True, "fixture": True},
         ),
         TrendSignal(
             source="google_trends_in",
@@ -206,9 +239,10 @@ def load_test_adapter(now: datetime) -> tuple:
             observed_term="baggy denim jacket",
             category="outerwear",
             region="IN",
-            observed_at=now,
+            observed_at=observed_at,
             growth=0.52,
             volume=88.0,
+            metadata={"synthetic": True, "fixture": True},
         ),
     ]
     products = [
@@ -225,8 +259,12 @@ def load_test_adapter(now: datetime) -> tuple:
             product_url=None,
             affiliate_url=None,
             attributes={},
-            provenance={"source": "test_commerce", "note": "NOT CONNECTED fixture"},
-            observed_at=now,
+            provenance={
+                "source": "test_commerce",
+                "note": "NOT CONNECTED fixture",
+                "synthetic": True,
+            },
+            observed_at=observed_at,
         ),
     ]
     return (signals, products)

@@ -1,0 +1,87 @@
+{
+  "doc_id": "rule-k14-trend-temporal-geographic",
+  "doc_type": "rule",
+  "entity_kind": "trend",
+  "language": "en",
+  "payload": {
+    "when": {
+      "scope": "Trend temporal and geographic contracts"
+    },
+    "effect": "Separate observation time, observation window, retrieval time and assessment-generation time, and preserve geographic scope exactly as evidenced.",
+    "temporal_fields": [
+      "observed_at",
+      "observation_window",
+      "published_at",
+      "retrieved_at",
+      "assessment_generated_at"
+    ],
+    "geographic_scopes": [
+      "country",
+      "region",
+      "market",
+      "global",
+      "unknown"
+    ],
+    "non_equivalence_invariants": {
+      "retrieval_time_does_not_refresh_evidence": true,
+      "new_response_does_not_make_old_observation_fresh": true,
+      "unknown_geography_never_becomes_a_default_market": true,
+      "request_scope_does_not_establish_evidence_scope": true,
+      "single_period_does_not_establish_seasonal_recurrence": true,
+      "no_universal_freshness_threshold_is_assumed": true
+    }
+  },
+  "claims": [
+    {
+      "claim_id": "observation-time-is-not-retrieval-time",
+      "claim_type": "definition",
+      "statement": "Freshness and staleness derive from the source observation time and period, never from when the response was generated or the record was retrieved; unknown timestamps stay unknown.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-k11-evidence-confidence"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Temporal relevance",
+        "conditions": {
+          "applies_to": "all trend observations and assessments"
+        }
+      },
+      "limitations": [
+        "Where no valid freshness policy exists for a source, uncertainty is preserved and surfaced instead of inventing a threshold."
+      ],
+      "uncertainty": "Seasonal recurrence requires multiple comparable periods; one period never establishes it."
+    },
+    {
+      "claim_id": "geographic-scope-is-evidence-bound",
+      "claim_type": "definition",
+      "statement": "Geographic scope (country, region, market, global or unknown) describes where the underlying evidence was observed; selecting a market in a request scopes the query but does not change the evidence geography, and unknown geography is never replaced by an assumed market.",
+      "evidence": [
+        {
+          "kind": "local",
+          "doc_id": "rule-k11-occasion-lifestyle-practical"
+        }
+      ],
+      "support": "limited",
+      "applicability": {
+        "scope": "Geographic relevance",
+        "conditions": {
+          "applies_to": "all trend observations and assessments"
+        }
+      },
+      "limitations": [
+        "Local and global trends are distinct claims; evidence from one scope does not establish the other."
+      ],
+      "uncertainty": "Source geography may itself be approximate; it is preserved as reported, never sharpened."
+    }
+  ],
+  "status": "draft",
+  "version": 1,
+  "provenance": {
+    "source": "K14.1 structured trend knowledge synthesis; see claims",
+    "source_type": "INFERRED",
+    "confidence": null
+  }
+}

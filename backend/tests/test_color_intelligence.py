@@ -349,7 +349,7 @@ def test_knowledge_digests_match_current_baseline():
     documents = corpus.load_documents()
     published = [document for document in documents if document["status"] == "published"]
     assert corpus.content_digest(documents) == (
-        "24008fa69bbed2563fed2b72a6e01d7f6002115e65fdeaf8163dfc426d7d67c5"
+        "6836d8e7ac7ea78615930631030bc3f533e770b1a2afcc81993f45ec21fc9b98"
     )
     assert corpus.content_digest(published) == (
         "88bbc3eaf39acd884c823d75912418d4fed3846ae1b9eb6054661c2bee3e8083"

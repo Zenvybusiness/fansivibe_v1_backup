@@ -9,6 +9,10 @@ import 'package:fansivibe/features/discover/presentation/widgets/existing_user_f
 import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_models.dart';
 import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_panel.dart';
 import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_service.dart';
+import 'package:fansivibe/shared/occasion_guidance/occasion_guidance_models.dart';
+import 'package:fansivibe/shared/occasion_guidance/occasion_guidance_panel.dart';
+import 'package:fansivibe/shared/occasion_guidance/occasion_guidance_service.dart';
+import 'package:fansivibe/shared/utils/currency_formatter.dart';
 
 /// Modal bottom sheet for comparing verified multi-retailer commercial offers (DISCOVERY-10B-3).
 ///
@@ -26,6 +30,7 @@ class ProductOfferComparisonSheet extends StatefulWidget {
     this.onPurchaseTap,
     this.initialOffers,
     this.aestheticGuidanceServiceFactory,
+    this.occasionGuidanceServiceFactory,
     super.key,
   });
 
@@ -35,6 +40,9 @@ class ProductOfferComparisonSheet extends StatefulWidget {
   final void Function(ProductOfferItem offer, Uri redirectUri)? onPurchaseTap;
   final List<ProductOfferItem>? initialOffers;
   final AestheticGuidanceService Function()? aestheticGuidanceServiceFactory;
+
+  /// Optional K13 occasion-guidance service factory. Production supplies none.
+  final OccasionGuidanceService Function()? occasionGuidanceServiceFactory;
 
   @override
   State<ProductOfferComparisonSheet> createState() =>
@@ -48,6 +56,7 @@ class _ProductOfferComparisonSheetState
   List<ProductOfferItem> _offers = const [];
   bool _isSyntheticFixture = false;
   AestheticGuidanceService? _aestheticGuidanceService;
+  OccasionGuidanceService? _occasionGuidanceService;
 
   static final RegExp _uuidRegex = RegExp(
     r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
@@ -58,6 +67,7 @@ class _ProductOfferComparisonSheetState
     super.initState();
     _isSyntheticFixture = widget.product.isSyntheticFixture;
     _aestheticGuidanceService = widget.aestheticGuidanceServiceFactory?.call();
+    _occasionGuidanceService = widget.occasionGuidanceServiceFactory?.call();
     if (widget.initialOffers != null) {
       _offers = widget.initialOffers!;
     } else if (!_isSyntheticFixture && widget.repository != null) {
@@ -68,6 +78,7 @@ class _ProductOfferComparisonSheetState
   @override
   void dispose() {
     _aestheticGuidanceService?.dispose();
+    _occasionGuidanceService?.dispose();
     super.dispose();
   }
 
@@ -260,6 +271,15 @@ class _ProductOfferComparisonSheetState
                         request: _buildAestheticRequest(),
                       ),
                     ],
+                    if (_occasionGuidanceService != null) ...[
+                      const SizedBox(height: 16),
+                      OccasionGuidancePanel(
+                        service: _occasionGuidanceService!,
+                        title: 'Occasion Practical Guidance',
+                        subtitle: 'PRACTICAL FIT / BUDGET',
+                        request: _buildOccasionRequest(),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -299,6 +319,37 @@ class _ProductOfferComparisonSheetState
             kind: 'catalog',
             recordId: widget.product.id,
           ),
+      ],
+    );
+  }
+
+  OccasionGuidanceRequest _buildOccasionRequest() {
+    final useCatalogRef =
+        !_isSyntheticFixture && _uuidRegex.hasMatch(widget.product.id);
+    return OccasionGuidanceRequest(
+      purpose: OccasionPurpose.garmentEvaluation,
+      sourceContext: 'discovery_garment',
+      budgetScope: OccasionBudgetScope.individualItem,
+      items: [
+        if (!useCatalogRef)
+          OccasionTemporaryItem(
+            itemId: _isSyntheticFixture ? null : widget.product.id,
+            name: widget.product.title,
+            category: widget.product.category == 'All Picks'
+                ? null
+                : widget.product.category,
+            owned: false,
+            price: widget.product.rawPrice,
+            currency: widget.product.currency.trim().length >= 3
+                ? widget.product.currency.trim()
+                : null,
+            requiresPurchase: true,
+            source: _isSyntheticFixture ? 'illustrative' : 'request',
+          ),
+      ],
+      recordReferences: [
+        if (useCatalogRef)
+          OccasionRecordReference(kind: 'catalog', recordId: widget.product.id),
       ],
     );
   }
@@ -513,13 +564,17 @@ class _ProductOfferComparisonSheetState
   }
 
   Widget _buildOfferCard(BuildContext context, ProductOfferItem offer) {
-    final currencySymbol = offer.currency == 'INR'
-        ? '₹'
-        : (offer.currency == 'USD' ? '\$' : '${offer.currency} ');
-    final priceStr =
-        '$currencySymbol${offer.price.toInt() == offer.price ? offer.price.toInt().toString() : offer.price.toStringAsFixed(2)}';
+    final priceStr = formatPriceOr(
+      offer.price,
+      'Price on request',
+      currency: offer.currency,
+    );
     final originalPriceStr = offer.originalPrice != null
-        ? '$currencySymbol${offer.originalPrice!.toInt() == offer.originalPrice ? offer.originalPrice!.toInt().toString() : offer.originalPrice!.toStringAsFixed(2)}'
+        ? formatPriceOr(
+            offer.originalPrice,
+            'Price on request',
+            currency: offer.currency,
+          )
         : null;
 
     return Container(
@@ -741,6 +796,7 @@ Future<void> showProductOfferComparisonSheet({
   void Function(ProductOfferItem offer, Uri redirectUri)? onPurchaseTap,
   List<ProductOfferItem>? initialOffers,
   AestheticGuidanceService Function()? aestheticGuidanceServiceFactory,
+  OccasionGuidanceService Function()? occasionGuidanceServiceFactory,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -753,6 +809,7 @@ Future<void> showProductOfferComparisonSheet({
       onPurchaseTap: onPurchaseTap,
       initialOffers: initialOffers,
       aestheticGuidanceServiceFactory: aestheticGuidanceServiceFactory,
+      occasionGuidanceServiceFactory: occasionGuidanceServiceFactory,
     ),
   );
 }
