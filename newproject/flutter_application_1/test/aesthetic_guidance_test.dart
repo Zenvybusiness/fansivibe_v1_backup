@@ -21,6 +21,7 @@ import 'package:fansivibe/features/profile/data/saved_looks_repository.dart';
 import 'package:fansivibe/features/outfit_builder/data/outfit_repository.dart';
 import 'package:fansivibe/features/profile/data/saved_looks_models.dart';
 import 'package:fansivibe/features/profile/presentation/saved_look_details_screen.dart';
+import 'package:fansivibe/features/try_on/data/try_on_models.dart';
 import 'package:fansivibe/features/try_on/presentation/try_on_screen.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
@@ -878,6 +879,7 @@ void main() {
               outfitSource: 'today',
               garmentIds: const ['g1'],
               title: 'Try-On',
+              capabilities: TryOnCapabilities.fallback,
               wardrobeRepository: _FakeWardrobeRepo(const []),
             ),
           ),

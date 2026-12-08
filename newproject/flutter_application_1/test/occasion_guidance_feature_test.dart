@@ -14,6 +14,8 @@ import 'package:fansivibe/features/discover/data/discover_repository.dart';
 import 'package:fansivibe/features/discover/presentation/widgets/discovery_edit.dart';
 import 'package:fansivibe/features/discover/presentation/widgets/existing_user_for_you_widgets.dart';
 import 'package:fansivibe/features/discover/presentation/widgets/product_offer_comparison_sheet.dart';
+import 'package:fansivibe/features/events/data/event_models.dart';
+import 'package:fansivibe/features/events/data/events_repository.dart';
 import 'package:fansivibe/features/home/data/today_look_models.dart';
 import 'package:fansivibe/features/home/data/today_look_repository.dart';
 import 'package:fansivibe/features/home/presentation/daily_outfit_screen.dart';
@@ -200,6 +202,16 @@ class _FakeWardrobeRepository implements WardrobeRepository {
   final WardrobeItemData? item;
 
   @override
+  Future<List<WardrobeItemData>> listItems({
+    String? category,
+    String? color,
+    String? sortBy,
+    String? order,
+    int page = 1,
+    int pageSize = 20,
+  }) async => item == null ? const [] : [item!];
+
+  @override
   Future<WardrobeItemData?> getItem({required String itemId}) async => item;
 
   @override
@@ -247,6 +259,18 @@ class _FakeOutfitBuilderRepository implements OutfitBuilderRepository {
 }
 
 class _FakeSavedLooksRepository implements SavedLooksRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakeEventsRepository implements EventsRepository {
+  @override
+  Future<EventListPage?> listEvents({
+    int page = 1,
+    int pageSize = 20,
+    String? fromDate,
+  }) async => null;
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -557,6 +581,8 @@ void main() {
           ...buildAppRoutes(
             isolatedOccasionGuidanceService: () =>
                 OccasionGuidanceService(client: capture.client()),
+            isolatedWardrobeRepository: _FakeWardrobeRepository(),
+            isolatedEventsRepository: _FakeEventsRepository(),
           ),
         ],
       );
@@ -749,6 +775,7 @@ void main() {
                 repository: _FakeDiscoverRepository(
                   completeLooks: completeLooks,
                 ),
+                wardrobeRepository: _FakeWardrobeRepository(),
                 occasionGuidanceServiceFactory: () =>
                     OccasionGuidanceService(client: capture.client()),
               ),

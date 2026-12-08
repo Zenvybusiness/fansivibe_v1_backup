@@ -156,6 +156,16 @@ class _FakeWardrobeRepository implements WardrobeRepository {
   final WardrobeItemData? item;
 
   @override
+  Future<List<WardrobeItemData>> listItems({
+    String? category,
+    String? color,
+    String? sortBy,
+    String? order,
+    int page = 1,
+    int pageSize = 20,
+  }) async => item == null ? const [] : [item!];
+
+  @override
   Future<WardrobeItemData?> getItem({required String itemId}) async => item;
 
   @override
@@ -1259,6 +1269,7 @@ void main() {
                   repository: _FakeDiscoverRepository(
                     completeLooks: completeLooks,
                   ),
+                  wardrobeRepository: _FakeWardrobeRepository(),
                   outfitGuidanceServiceFactory: () =>
                       OutfitGuidanceService(client: client),
                 ),
