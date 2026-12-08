@@ -49,6 +49,7 @@ class SemanticIndex:
     entries: dict  # doc_id -> {"vector": tuple[float, ...], "doc_version": int}
     content_digest: str
     qualitative_ids: tuple[str, ...] = ()
+    receipt_snapshot_digest: str | None = None
 
 
 def doc_text(doc: dict) -> str:
@@ -61,6 +62,7 @@ def build_semantic_index(
     provider: EmbeddingProvider,
     *,
     qualitative_approvals: dict[str, corpus.QualitativeRuleApproval] | None = None,
+    receipt_snapshot_digest: str | None = None,
 ) -> SemanticIndex:
     """Embed eligible validated documents and stamp the full input."""
     by_id = {doc["doc_id"]: doc for doc in documents}
@@ -92,6 +94,7 @@ def build_semantic_index(
         content_digest=corpus.content_digest(documents),
         qualitative_ids=tuple(sorted(doc["doc_id"] for doc in rankable
                                      if not corpus.has_numeric_confidence(doc))),
+        receipt_snapshot_digest=receipt_snapshot_digest,
     )
 
 
@@ -210,6 +213,7 @@ def hybrid_retrieve(
     documents: list | None = None,
     published_only: bool = False,
     qualitative_approvals: dict[str, corpus.QualitativeRuleApproval] | None = None,
+    receipt_snapshot_digest: str | None = None,
 ) -> HybridPack:
     """Lexical (Phase 2C, untouched) + semantic candidate union.
 
@@ -256,6 +260,7 @@ def hybrid_retrieve(
             if index is None:
                 index = build_semantic_index(
                     eligible, provider, qualitative_approvals=qualitative_approvals,
+                    receipt_snapshot_digest=receipt_snapshot_digest,
                 )
             else:
                 if (
@@ -276,6 +281,8 @@ def hybrid_retrieve(
                                                if not corpus.has_numeric_confidence(doc)))
                 if index.qualitative_ids != qualitative_ids:
                     raise ValueError("semantic index is stale for these qualitative approvals")
+                if index.receipt_snapshot_digest != receipt_snapshot_digest:
+                    raise ValueError("semantic index is stale for these approval receipts")
             semantic_hits = [
                 (doc_id, score)
                 for doc_id, score in semantic_search(

@@ -28,6 +28,9 @@ import 'package:fansivibe/shared/color_guidance/color_guidance_panel.dart';
 import 'package:fansivibe/shared/color_guidance/color_guidance_service.dart';
 import 'package:fansivibe/shared/garment_guidance/garment_guidance_models.dart';
 import 'package:fansivibe/shared/garment_guidance/garment_guidance_panel.dart';
+import 'package:fansivibe/shared/trend_intelligence/trend_intelligence_models.dart';
+import 'package:fansivibe/shared/trend_intelligence/trend_intelligence_panel.dart';
+import 'package:fansivibe/shared/trend_intelligence/trend_intelligence_service.dart';
 import 'package:fansivibe/shared/garment_guidance/garment_guidance_service.dart';
 import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_models.dart';
 import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_panel.dart';
@@ -66,6 +69,7 @@ class WardrobeItemDetailsScreen extends StatefulWidget {
     this.outfitGuidanceServiceFactory,
     this.aestheticGuidanceServiceFactory,
     this.occasionGuidanceServiceFactory,
+    this.trendIntelligenceServiceFactory,
     super.key,
   });
 
@@ -86,6 +90,9 @@ class WardrobeItemDetailsScreen extends StatefulWidget {
   /// Optional K13 occasion-guidance service factory. Production supplies none.
   final OccasionGuidanceService Function()? occasionGuidanceServiceFactory;
 
+  /// Optional K14.3 trend-intelligence service factory. Production supplies none.
+  final TrendIntelligenceService Function()? trendIntelligenceServiceFactory;
+
   @override
   State<WardrobeItemDetailsScreen> createState() =>
       _WardrobeItemDetailsScreenState();
@@ -100,6 +107,7 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
   OutfitGuidanceService? _outfitGuidanceService;
   AestheticGuidanceService? _aestheticGuidanceService;
   OccasionGuidanceService? _occasionGuidanceService;
+  TrendIntelligenceService? _trendIntelligenceService;
   OccasionAvailabilityState? _occasionAvailability;
   WardrobeItemData? _item;
   bool _isLoading = true;
@@ -133,6 +141,7 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
     _outfitGuidanceService = widget.outfitGuidanceServiceFactory?.call();
     _aestheticGuidanceService = widget.aestheticGuidanceServiceFactory?.call();
     _occasionGuidanceService = widget.occasionGuidanceServiceFactory?.call();
+    _trendIntelligenceService = widget.trendIntelligenceServiceFactory?.call();
     // Signed-out screens read/edit/delete through the local repository —
     // same screen, zero API calls. Injected fakes without savedLocally keep
     // exercising the authenticated backend path (per guest_mode.dart contract).
@@ -175,6 +184,7 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
     _outfitGuidanceService?.dispose();
     _aestheticGuidanceService?.dispose();
     _occasionGuidanceService?.dispose();
+    _trendIntelligenceService?.dispose();
     super.dispose();
   }
 
@@ -1301,6 +1311,16 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
                 ],
                 selectedItemIds: [if (_isBackendUuid(item.id)) item.id],
                 preservedItemIds: [if (_isBackendUuid(item.id)) item.id],
+              ),
+            ),
+          ],
+          if (_trendIntelligenceService != null &&
+              item.name.trim().isNotEmpty) ...[
+            const SizedBox(height: 24),
+            TrendIntelligencePanel(
+              service: _trendIntelligenceService!,
+              request: TrendEvaluationRequest(
+                conceptQuery: item.name.trim(),
               ),
             ),
           ],

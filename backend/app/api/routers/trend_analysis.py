@@ -25,17 +25,44 @@ from datetime import datetime, timedelta, timezone
 from typing import Optional
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user_id, get_trend_repository
 from app.api.errors import database_failure, validation
+from app.api.rate_limit import ephemeral_rate_limit
 from app.api.schemas.trend_analysis import (
     TrendAnalysisResponse,
     TrendCandidateSchema,
     TrendSignalSchema,
 )
+from app.api.schemas.trend_evaluation import (
+    AvailabilityAdoptionSchema,
+    ConceptResolutionSchema,
+    EligibilitySchema,
+    EphemeralTrendEvaluationRequestSchema,
+    EvidenceAgreementSchema,
+    FreshnessSchema,
+    GeographicApplicabilitySchema,
+    LifecycleSchema,
+    PersonalRelevanceSchema,
+    RepositoryStatusSchema,
+    SeasonalApplicabilitySchema,
+    SignalSeriesSchema,
+    TrendEvaluationRequestSchema,
+    TrendEvaluationResponseSchema,
+    WindowMomentumSchema,
+)
+from app.application import trend_guidance as k14_service
 from app.application.trends import AnalyzeTrends, TrendConfig
+from app.infrastructure.db.repositories import (
+    MediaAttentionRepositorySQL,
+    SearchInterestRepositorySQL,
+    UserStateRepositorySQL,
+    WardrobeItemRepositorySQL,
+)
+from app.infrastructure.db.session import get_db
 from app.data.ffo.validation import trend_errors
 from app.domain.services.trends import (
     DEMAND_SIGNAL_AVAILABLE,
@@ -214,4 +241,319 @@ def get_trend_analysis(
         limitations=list(_LIMITATIONS),
         candidates=candidates,
         publishedCandidates=published_candidates,
+    )
+
+
+# ---------------------------------------------------------------------------
+# K14.3 Dormant Versioned Trend Evaluation API (fail-closed by default)
+# ---------------------------------------------------------------------------
+
+
+def get_trend_evaluation_gate() -> Optional[k14_service.TrendEvaluationGate]:
+    """Fail-closed by default: returns None -> 503 knowledge_unavailable.
+
+    Production activation is reserved for K15. Only an explicit FastAPI
+    dependency override in isolated internal tests may supply a gate.
+    """
+    return None
+
+
+def get_search_interest_repository(db: Session = Depends(get_db)) -> SearchInterestRepositorySQL:
+    return SearchInterestRepositorySQL(db)
+
+
+def get_media_attention_repository(db: Session = Depends(get_db)) -> MediaAttentionRepositorySQL:
+    return MediaAttentionRepositorySQL(db)
+
+
+def get_trend_user_state_repository(db: Session = Depends(get_db)) -> UserStateRepositorySQL:
+    return UserStateRepositorySQL(db)
+
+
+def get_trend_wardrobe_repository(db: Session = Depends(get_db)) -> WardrobeItemRepositorySQL:
+    return WardrobeItemRepositorySQL(db)
+
+
+def _unavailable_evaluation(status: str = "knowledge_unavailable") -> TrendEvaluationResponseSchema:
+    return TrendEvaluationResponseSchema(
+        contractVersion=k14_service.CONTRACT_VERSION,
+        resultType=k14_service.RESULT_TYPE,
+        status=status,
+        eligibility=EligibilitySchema(
+            staticKnowledgeCustomerEligible=False,
+            dynamicObservationsPresent=False,
+            internalEvaluationComplete=False,
+            customerEligible=False,
+            releaseAuthorized=False,
+            reasons=["k14_trend_evaluation_not_activated_in_production"],
+        ),
+        limitations=[
+            "K14.3 trend evaluation is dormant and fail-closed until K15 production authorization.",
+        ],
+    )
+
+
+def _to_evaluation_response(result: k14_service.TrendGuidanceResult) -> TrendEvaluationResponseSchema:
+    ev = result.evaluation
+    if ev is None:
+        return TrendEvaluationResponseSchema(
+            contractVersion=result.contract_version,
+            resultType=k14_service.RESULT_TYPE,
+            status="invalid_request",
+            windowStart=result.window_start.isoformat(),
+            windowEnd=result.window_end.isoformat(),
+            evaluatedAt=result.evaluation_time.isoformat(),
+            limitations=list(result.validation_errors or result.limitations),
+        )
+
+    return TrendEvaluationResponseSchema(
+        contractVersion=result.contract_version,
+        resultType=k14_service.RESULT_TYPE,
+        status="internal_evaluation",
+        evaluationVersion=ev.evaluation_version,
+        policyStatus=ev.policy_status,
+        windowStart=result.window_start.isoformat(),
+        windowEnd=result.window_end.isoformat(),
+        evaluatedAt=result.evaluation_time.isoformat(),
+        conceptResolution=ConceptResolutionSchema(
+            rawTerm=ev.concept_resolution.raw_term,
+            classification=ev.concept_resolution.classification,
+            canonicalIds=list(ev.concept_resolution.canonical_ids),
+        ),
+        signalAssessments=[
+            SignalSeriesSchema(
+                signalKind=s.signal_kind,
+                unit=s.unit,
+                isRelative=s.is_relative,
+                aggregationInterval=s.aggregation_interval,
+                geoScope=s.geo_scope,
+                sources=list(s.sources),
+                observationCount=s.observation_count,
+                presentCount=s.present_count,
+                missingCount=s.missing_count,
+                explicitZeroCount=s.explicit_zero_count,
+                latestValue=s.latest_value,
+                latestObservedAt=s.latest_observed_at.isoformat() if s.latest_observed_at else None,
+                meanValue=s.mean_value,
+                growthRatio=s.growth_ratio,
+                absoluteChange=s.absolute_change,
+                growthStatus=s.growth_status,
+                windowMomentum=[
+                    WindowMomentumSchema(
+                        windowName=w.window_name,
+                        windowDays=w.window_days,
+                        observationCount=w.observation_count,
+                        presentCount=w.present_count,
+                        direction=w.direction,
+                        growthRatio=w.growth_ratio,
+                        absoluteChange=w.absolute_change,
+                        reason=w.reason,
+                    )
+                    for w in s.window_momentum
+                ],
+                accelerationState=s.acceleration_state,
+                momentumDelta=s.momentum_delta,
+                sustainedPeriods=s.sustained_periods,
+                persistenceRatio=s.persistence_ratio,
+                isTemporarySpike=s.is_temporary_spike,
+                isDeclining=s.is_declining,
+                isDemandClaim=s.is_demand_claim,
+                nonImplicationNote=s.non_implication_note,
+            )
+            for s in ev.signal_assessments
+        ],
+        trendStrength=ev.trend_strength,
+        lifecycle=LifecycleSchema(
+            stage=ev.lifecycle.stage,
+            d6Stage=ev.lifecycle.d6_stage,
+            isTemporarySpike=ev.lifecycle.is_temporary_spike,
+            sustainedPeriods=ev.lifecycle.sustained_periods,
+            reasons=list(ev.lifecycle.reasons),
+        ),
+        freshness=FreshnessSchema(
+            status=ev.freshness.status,
+            freshestAgeHours=ev.freshness.freshest_age_hours,
+            oldestAgeHours=ev.freshness.oldest_age_hours,
+            referenceTimeSource=ev.freshness.reference_time_source,
+            futureDatedExcluded=ev.freshness.future_dated_excluded,
+            retrievalTimeIgnored=ev.freshness.retrieval_time_ignored,
+        ),
+        geographicApplicability=GeographicApplicabilitySchema(
+            observedGeographies=list(ev.geographic_applicability.observed_geographies),
+            requestedGeography=ev.geographic_applicability.requested_geography,
+            status=ev.geographic_applicability.status,
+            isRegionalOnly=ev.geographic_applicability.is_regional_only,
+            note=ev.geographic_applicability.note,
+        ),
+        seasonalApplicability=SeasonalApplicabilitySchema(
+            status=ev.seasonal_applicability.status,
+            observedSeasons=list(ev.seasonal_applicability.observed_seasons),
+            requestedSeason=ev.seasonal_applicability.requested_season,
+        ),
+        evidenceAgreement=EvidenceAgreementSchema(
+            coverageCount=ev.evidence_agreement.coverage_count,
+            distinctSources=ev.evidence_agreement.distinct_sources,
+            independentUnderlyingSources=ev.evidence_agreement.independent_underlying_sources,
+            agreementStatus=ev.evidence_agreement.agreement_status,
+            disagreements=list(ev.evidence_agreement.disagreements),
+            sufficiency=ev.evidence_agreement.sufficiency,
+            confidence=ev.evidence_agreement.confidence,
+            syntheticExcludedCount=ev.evidence_agreement.synthetic_excluded_count,
+        ),
+        availabilityAndAdoption=AvailabilityAdoptionSchema(
+            marketAvailability=ev.availability_and_adoption.market_availability,
+            observedAdoption=ev.availability_and_adoption.observed_adoption,
+            demandSignalAvailable=ev.availability_and_adoption.demand_signal_available,
+        ),
+        personalRelevance=PersonalRelevanceSchema(
+            relevanceStatus=ev.personal_relevance.relevance_status,
+            practicalFeasibility=ev.personal_relevance.practical_feasibility,
+            supportingReasons=list(ev.personal_relevance.supporting_reasons),
+            hardExclusions=list(ev.personal_relevance.hard_exclusions),
+            practicalConstraints=list(ev.personal_relevance.practical_constraints),
+            wardrobeCompatibility=ev.personal_relevance.wardrobe_compatibility,
+            appearanceCompatibility=ev.personal_relevance.appearance_compatibility,
+            styleAdaptationNotes=list(ev.personal_relevance.style_adaptation_notes),
+            missingInformation=list(ev.personal_relevance.missing_information),
+            userModelConsumption=[dict(x) for x in ev.personal_relevance.user_model_consumption],
+        ),
+        repositoryStatuses=[
+            RepositoryStatusSchema(
+                sourceName=r.source_name,
+                status=r.status,
+                observationCount=r.observation_count,
+                syntheticCount=r.synthetic_count,
+                detail=r.detail,
+            )
+            for r in result.repository_statuses
+        ],
+        provenanceClasses=list(result.provenance_classes),
+        personalContextSource=result.personal_context_source,
+        eligibility=EligibilitySchema(
+            staticKnowledgeCustomerEligible=ev.eligibility.static_knowledge_customer_eligible,
+            dynamicObservationsPresent=ev.eligibility.dynamic_observations_present,
+            internalEvaluationComplete=ev.eligibility.internal_evaluation_complete,
+            customerEligible=result.customer_eligible,
+            releaseAuthorized=result.release_authorized,
+            reasons=list(ev.eligibility.reasons),
+        ),
+        knowledgeRefs=[dict(r) for r in ev.knowledge_refs],
+        unknownInformation=list(ev.unknown_information),
+        limitations=list(result.limitations),
+    )
+
+
+def _run_evaluation(
+    *,
+    body: TrendEvaluationRequestSchema,
+    owner_id: Optional[UUID],
+    ephemeral_prefs: Optional[k14_service.EphemeralTrendPreferences],
+    trend_repo: Any,
+    search_repo: Any,
+    media_repo: Any,
+    user_state_repo: Any,
+    wardrobe_repo: Any,
+    gate: k14_service.TrendEvaluationGate,
+) -> TrendEvaluationResponseSchema:
+    req = k14_service.TrendEvaluationRequest(
+        concept_query=body.conceptQuery,
+        requested_geography=body.requestedGeography,
+        requested_season=body.requestedSeason,
+        occasion=body.occasion,
+        window_start=body.windowStart,
+        window_end=body.windowEnd,
+        window_days=body.windowDays,
+        include_personal_relevance=body.includePersonalRelevance,
+        ephemeral_preferences=ephemeral_prefs,
+    )
+    result = k14_service.evaluate_trend_guidance(
+        req,
+        trend_repository=trend_repo,
+        search_interest_repository=search_repo,
+        media_attention_repository=media_repo,
+        user_state_repository=user_state_repo,
+        wardrobe_repository=wardrobe_repo,
+        owner_id=owner_id,
+        gate=gate,
+    )
+    if result.validation_errors:
+        raise validation([{"field": "request", "error": e} for e in result.validation_errors])
+    return _to_evaluation_response(result)
+
+
+@router.post(
+    "/evaluation/v1",
+    response_model=TrendEvaluationResponseSchema,
+    responses={503: {"model": TrendEvaluationResponseSchema}},
+)
+def evaluate_trend_owner(
+    body: TrendEvaluationRequestSchema,
+    response: Response,
+    user_id: UUID = Depends(get_current_user_id),
+    trend_repo=Depends(get_trend_repository),
+    search_repo=Depends(get_search_interest_repository),
+    media_repo=Depends(get_media_attention_repository),
+    user_state_repo=Depends(get_trend_user_state_repository),
+    wardrobe_repo=Depends(get_trend_wardrobe_repository),
+    gate: Optional[k14_service.TrendEvaluationGate] = Depends(get_trend_evaluation_gate),
+) -> TrendEvaluationResponseSchema:
+    """Authenticated owner trend evaluation (dormant, fail-closed by default)."""
+    if gate is None or not gate.allow_internal_evaluation:
+        response.status_code = 503
+        return _unavailable_evaluation()
+    return _run_evaluation(
+        body=body,
+        owner_id=user_id,
+        ephemeral_prefs=None,
+        trend_repo=trend_repo,
+        search_repo=search_repo,
+        media_repo=media_repo,
+        user_state_repo=user_state_repo,
+        wardrobe_repo=wardrobe_repo,
+        gate=gate,
+    )
+
+
+@router.post(
+    "/evaluation/v1/ephemeral",
+    response_model=TrendEvaluationResponseSchema,
+    responses={503: {"model": TrendEvaluationResponseSchema}},
+    dependencies=[Depends(ephemeral_rate_limit)],
+)
+def evaluate_trend_ephemeral(
+    body: EphemeralTrendEvaluationRequestSchema,
+    response: Response,
+    trend_repo=Depends(get_trend_repository),
+    search_repo=Depends(get_search_interest_repository),
+    media_repo=Depends(get_media_attention_repository),
+    gate: Optional[k14_service.TrendEvaluationGate] = Depends(get_trend_evaluation_gate),
+) -> TrendEvaluationResponseSchema:
+    """Guest ephemeral trend evaluation (dormant, fail-closed by default, no persistence)."""
+    if gate is None or not gate.allow_internal_evaluation:
+        response.status_code = 503
+        return _unavailable_evaluation()
+    ephemeral_prefs = None
+    if body.ephemeralPreferences is not None:
+        ep = body.ephemeralPreferences
+        ephemeral_prefs = k14_service.EphemeralTrendPreferences(
+            preferred_categories=ep.preferredCategories,
+            excluded_categories=ep.excludedCategories,
+            preferred_aesthetics=ep.preferredAesthetics,
+            disliked_aesthetics=ep.dislikedAesthetics,
+            preferred_colors=ep.preferredColors,
+            disliked_colors=ep.dislikedColors,
+            max_budget=ep.maxBudget,
+            budget_currency=ep.budgetCurrency,
+            occasion=ep.occasion,
+        )
+    return _run_evaluation(
+        body=body,
+        owner_id=None,
+        ephemeral_prefs=ephemeral_prefs,
+        trend_repo=trend_repo,
+        search_repo=search_repo,
+        media_repo=media_repo,
+        user_state_repo=None,
+        wardrobe_repo=None,
+        gate=gate,
     )

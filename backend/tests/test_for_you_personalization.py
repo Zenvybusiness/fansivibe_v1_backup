@@ -805,6 +805,7 @@ def test_wardrobe_budget_availability_and_total_score_integrity() -> None:
             "preferred_categories": ["tops"],
             "preferred_colors": ["navy"],
             "max_price": 3000.0,
+            "currency": "INR",
         },
         settings={},
         flags={},

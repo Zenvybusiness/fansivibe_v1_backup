@@ -155,8 +155,15 @@ def test_disliked_and_excluded_values_do_not_add_new_ranking_effects() -> None:
             excluded_materials=("suede",),
         ),
     )
-    assert score_product_candidate(product, bridge, neutral) == score_product_candidate(
-        product, bridge, negative
+    from dataclasses import replace
+
+    neutral_score = score_product_candidate(product, bridge, neutral)
+    negative_score = score_product_candidate(product, bridge, negative)
+    assert replace(negative_score, match_reasons=neutral_score.match_reasons) == neutral_score
+    assert negative_score.match_reasons == (
+        "Matches preferred color 'black'",
+        "Matches soft disliked aesthetic 'minimalist' (soft preference noted; no arbitrary score penalty applied)",
+        "In stock and available",
     )
 
 

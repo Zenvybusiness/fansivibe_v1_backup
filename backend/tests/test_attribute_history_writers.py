@@ -43,7 +43,12 @@ def _history(db, owner):
     with db() as session:
         return session.execute(
             select(UserAttributeHistory).where(UserAttributeHistory.user_id == owner)
-            .order_by(UserAttributeHistory.profile_version_after, UserAttributeHistory.event_ordinal)
+            .order_by(
+                UserAttributeHistory.recorded_at,
+                UserAttributeHistory.profile_version_after,
+                UserAttributeHistory.event_ordinal,
+                UserAttributeHistory.id,
+            )
         ).scalars().all()
 
 
@@ -88,14 +93,19 @@ def test_authenticated_patch_clear_get_and_cascade(db, recording):
     assert all(row.event_kind == "submission" and row.evidence["confirmed_by_user"] is False for row in rows)
     assert all((row.profile_version_before, row.profile_version_after) == (0, 1) for row in rows)
 
-    # An identical scalar PATCH is a separate authenticated submission.
-    assert client.patch("/v1/users/me", headers=HEADERS, json={"styleProfile": {"faceShape": "oval"}}).status_code == 200
+    # An identical scalar PATCH is a no-op (no version bump or duplicate history);
+    # a changed scalar PATCH records a separate authenticated submission.
+    identical = client.patch("/v1/users/me", headers=HEADERS, json={"styleProfile": {"faceShape": "oval"}})
+    assert identical.status_code == 200
+    assert identical.json()["version"] == 1
+    assert len(_history(db, owner)) == 6
+    assert client.patch("/v1/users/me", headers=HEADERS, json={"styleProfile": {"faceShape": "square"}}).status_code == 200
     assert _history(db, owner)[-1].operation_key != rows[0].operation_key
     for _ in range(2):
         assert client.patch("/v1/users/me", headers=HEADERS, json={"styleProfile": {"faceShape": None}}).status_code == 200
     clear = _history(db, owner)[-1]
     assert (clear.event_kind, clear.previous_value, clear.candidate_value, clear.accepted_value) == (
-        "clear", "oval", None, None,
+        "clear", "square", None, None,
     )
     assert client.get("/v1/users/me", headers=HEADERS).status_code == 200
     first = client.patch("/v1/users/me", headers=HEADERS, json={"preferredOccasions": ["casual"]})

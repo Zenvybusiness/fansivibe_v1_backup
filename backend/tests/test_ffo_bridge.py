@@ -87,8 +87,15 @@ def test_customer_projection_preserves_shipped_product_mappings(monkeypatch) -> 
     monkeypatch.setattr(bridge, "_CORPUS_INDEX", internal)
     legacy = [map_product_attributes_to_ffo(case) for case in cases]
     assert len(cases) == 572
-    assert customer == legacy
+    assert [r.canonical_ids for r in customer] == [r.canonical_ids for r in legacy]
     assert [r.exact_canonical_ids for r in customer] == [r.exact_canonical_ids for r in legacy]
+    # Draft 'grunge' + reviewed 'rel-grunge-influenced-punk' are excluded from customer scope
+    # (staying 'approximate'), whereas internal scope sees the reviewed 'related' edge.
+    diffs = [(i, cases[i], customer[i], legacy[i]) for i in range(len(cases)) if customer[i] != legacy[i]]
+    assert len(diffs) == 1
+    assert diffs[0][1] == {"attributes": {"style_tags": ["grunge"]}}
+    assert diffs[0][2].concepts[0].mapping_kind == "approximate"
+    assert diffs[0][3].concepts[0].mapping_kind == "related"
 
 
 def test_exact_projection_excludes_legacy_approximations() -> None:

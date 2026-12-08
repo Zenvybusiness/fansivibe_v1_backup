@@ -28,6 +28,10 @@ import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart'
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/components/curated_outfit_card.dart';
+import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
+import 'package:fansivibe/shared/trend_intelligence/trend_intelligence_models.dart';
+import 'package:fansivibe/shared/trend_intelligence/trend_intelligence_panel.dart';
+import 'package:fansivibe/shared/trend_intelligence/trend_intelligence_service.dart';
 import 'package:fansivibe/shared/utils/guest_mode.dart';
 import 'package:fansivibe/shared/utils/user_session.dart';
 import 'package:fansivibe/shared/utils/local_storage.dart';
@@ -67,6 +71,9 @@ class HomeScreen extends StatefulWidget {
   /// Backend Style Journey history source (SJ2).
   final StyleJourneyRepository? styleJourneyRepository;
 
+  /// Optional K14.3 trend-intelligence service factory. Production supplies none.
+  final TrendIntelligenceService Function()? trendIntelligenceServiceFactory;
+
   const HomeScreen({
     super.key,
     this.onboardingData,
@@ -78,6 +85,7 @@ class HomeScreen extends StatefulWidget {
     this.discoverRepository,
     this.trendingRepository,
     this.styleJourneyRepository,
+    this.trendIntelligenceServiceFactory,
   });
 
   @override
@@ -117,6 +125,7 @@ class _HomeScreenState extends State<HomeScreen> {
   StyleJourneyHistoryResult? _historyResult;
   bool _historyLoading = false;
   int _historyGeneration = 0;
+  TrendIntelligenceService? _trendIntelligenceService;
 
   /// Account-scoped classification answer. Null until the learning-summary
   /// future resolves. This is a cache of the async server answer for the
@@ -149,6 +158,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _trendingRepository = widget.trendingRepository ?? TrendingRepositoryImpl();
     _styleJourneyRepository =
         widget.styleJourneyRepository ?? StyleJourneyRepositoryImpl();
+    _trendIntelligenceService ??= widget.trendIntelligenceServiceFactory?.call();
     if (AuthSession.isAuthenticated && !isGuestUser) {
       _fetchEvents(notify: false);
       _savedLooksRepository =
@@ -355,6 +365,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _curatedGeneration++;
     _trendingGeneration++;
     _historyGeneration++;
+    _trendIntelligenceService?.dispose();
     LearningService.instance.removeListener(_onLocalChanged);
     UserSession.savedWardrobeItemNotifier.removeListener(_onLocalChanged);
     AuthSession.authVersion.removeListener(_onAuthChanged);
@@ -1084,6 +1095,33 @@ class _HomeScreenState extends State<HomeScreen> {
                             onTrendingTap: () =>
                                 context.pushNamed(RouteNames.discover),
                           ),
+                          if (_trendIntelligenceService != null &&
+                              widget.trendingRepository != null &&
+                              _trendingItems != null &&
+                              _trendingItems!.isNotEmpty &&
+                              _trendingItems!.first.title.trim().isNotEmpty) ...[
+                            const SizedBox(height: 12),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: TextButton.icon(
+                                onPressed: () => _openHomeTrendSheet(
+                                  _trendingItems!.first.title.trim(),
+                                ),
+                                icon: const Icon(
+                                  Icons.insights_rounded,
+                                  size: 16,
+                                  color: FansivibeColors.primary,
+                                ),
+                                label: Text(
+                                  'Explore trend guidance: ${_trendingItems!.first.title.trim()}',
+                                  style: const TextStyle(
+                                    color: FansivibeColors.primary,
+                                    fontSize: 12.5,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                           const SizedBox(height: 28),
 
                           // 10. Style Journey (Progress visualization & streaks)
@@ -1097,6 +1135,27 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             );
           },
+        ),
+      ),
+    );
+  }
+
+  void _openHomeTrendSheet(String concept) {
+    final service = _trendIntelligenceService;
+    if (service == null || concept.trim().isEmpty) return;
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: FansivibeColors.surface,
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: SingleChildScrollView(
+            child: TrendIntelligencePanel(
+              service: service,
+              request: TrendEvaluationRequest(conceptQuery: concept),
+            ),
+          ),
         ),
       ),
     );

@@ -397,6 +397,7 @@ def test_customer_canonical_qualification_and_external_endpoints():
         assert corpus.resolve_concept(scoped, label) == corpus.resolve_concept(full, label)
     assert corpus.concept_relationship(scoped, "denim", "cotton") == "related"
     reviewed_edges = {
+        ("grunge", "punk"),
         ("leather-belt", "pleated-trousers"),
         ("quiet-luxury", "minimalist"),
         ("white-sneakers", "dark-denim-jeans"),
@@ -411,6 +412,20 @@ def test_customer_canonical_qualification_and_external_endpoints():
     for source, target in reviewed_edges:
         assert corpus.concept_relationship(full, source, target) == "related"
         assert corpus.concept_relationship(scoped, source, target) is None
+    # Reviewed relationships with external endpoints and draft relationships stay excluded from customer scope.
+    for source, target in (("minimalist", "modernism"), ("streetwear", "hip-hop")):
+        assert (source, target) in full["relationships"]
+        assert (source, target) not in scoped["relationships"]
+        assert corpus.concept_relationship(full, source, target) is None
+        assert corpus.concept_relationship(scoped, source, target) is None
+    draft_rels = [
+        doc for doc in full["by_id"].values()
+        if doc["doc_type"] == "relationship" and doc["status"] == "draft"
+    ]
+    assert draft_rels
+    for doc in draft_rels[:5]:
+        assert (doc["subject"], doc["object"]) not in scoped["relationships"]
+        assert corpus.concept_relationship(scoped, doc["subject"], doc["object"]) is None
 
     parent = _term(doc_id="term-jeans", canonical_id="jeans")
     relation = _term(

@@ -10,6 +10,7 @@ import pytest
 from sqlalchemy import event, text
 
 from app.application.users import ApplyAttributeAction
+from app.domain.attribute_history import AttributeHistoryOperation
 from app.infrastructure.db.models import UserState
 from app.infrastructure.db.repositories import AttributeHistoryRepositorySQL, UserStateRepositorySQL
 from app.main import app
@@ -165,7 +166,7 @@ def test_explicit_confirmation_is_durable_and_ambiguous_history_is_not(db, recor
     with db() as session:
         reloaded = UserStateRepositorySQL(session).get_profile(user_id=owner)
         assert reloaded is not None
-        face = reloaded.attribute_evidence["faceShape"]
+        face = reloaded.style_profile["_provenance_face_shape"]
         assert face["confirmed_by_user"] is True
         assert face["confirmation_method"] == "explicit"
 
@@ -203,14 +204,57 @@ def test_user_submission_and_facial_reprocessing_clear_explicit_confirmation(db,
             reconcile=lambda style: ("heart", dict(style.get("facial_profile") or {})),
             scalar_observations={"face_shape": "heart"},
             observation_source="vision",
+            reprocessing_operation=AttributeHistoryOperation(key=uuid4()),
         )
         session.commit()
     assert profile is not None
     refreshed = client.get("/v1/users/me", headers=HEADERS).json()
     face = refreshed["attributeEvidence"]["faceShape"]
-    assert face["value"] == "heart"
+    assert face["value"] == "square"
+    assert face["source"] == "user"
     assert face["confirmed_by_user"] is False
     assert face.get("confirmation_method") is None
+
+
+def test_reconcile_facial_profile_preserves_confirmed_and_updates_unprotected(db, recording):
+    owner = _seed_state(db, {
+        "face_shape": "oval",
+        "_provenance_face_shape": {
+            "value": "oval", "source": "scan", "status": "estimated",
+            "confidence": None, "observed_at": STAMP,
+        },
+        "skin_tone": "w01",
+    })
+    with db() as session:
+        repo = UserStateRepositorySQL(session)
+        profile = repo.reconcile_facial_profile(
+            user_id=owner,
+            reconcile=lambda style: ("heart", dict(style.get("facial_profile") or {})),
+            scalar_observations={"face_shape": "heart"},
+            observation_source="vision",
+            reprocessing_operation=AttributeHistoryOperation(key=uuid4()),
+        )
+        session.commit()
+    assert profile is not None
+    assert profile["face_shape"] == "heart"
+    assert profile["skin_tone"] == "w01"
+
+    assert client.post(
+        PATH, headers=HEADERS, json=_payload(value="heart", version=1),
+    ).status_code == 200
+    with db() as session:
+        repo = UserStateRepositorySQL(session)
+        protected = repo.reconcile_facial_profile(
+            user_id=owner,
+            reconcile=lambda style: (None, dict(style.get("facial_profile") or {})),
+            scalar_observations={"face_shape": "round"},
+            observation_source="vision",
+            reprocessing_operation=AttributeHistoryOperation(key=uuid4()),
+        )
+        session.commit()
+    assert protected is not None
+    assert protected["face_shape"] == "heart"
+    assert protected["_provenance_face_shape"]["confirmed_by_user"] is True
 
 
 def test_nested_consistency_preserves_outdated_geometry_and_distinguishes_patch(db, recording):

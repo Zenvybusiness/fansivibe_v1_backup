@@ -10,6 +10,7 @@ import 'package:fansivibe/shared/color_guidance/color_guidance_service.dart';
 import 'package:fansivibe/shared/garment_guidance/garment_guidance_service.dart';
 import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_service.dart';
 import 'package:fansivibe/shared/occasion_guidance/occasion_guidance_service.dart';
+import 'package:fansivibe/shared/trend_intelligence/trend_intelligence_service.dart';
 import 'package:fansivibe/shared/utils/local_storage.dart';
 import 'package:fansivibe/app/router/auth_guard.dart';
 import 'package:fansivibe/shared/components/fansi_error_view.dart';
@@ -64,7 +65,9 @@ import 'package:fansivibe/features/profile/presentation/subscription_screen.dart
 import 'package:fansivibe/features/profile/presentation/support_screen.dart';
 
 import 'package:fansivibe/features/stylist/presentation/stylist_history_screen.dart';
+import 'package:fansivibe/features/events/data/events_repository.dart';
 import 'package:fansivibe/features/stylist/presentation/stylist_screen.dart';
+import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
 import 'package:fansivibe/features/wardrobe/data/garment_models.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart';
 import 'package:fansivibe/features/wardrobe/presentation/add_wardrobe_category_screen.dart';
@@ -112,6 +115,9 @@ List<RouteBase> buildAppRoutes({
   OutfitGuidanceService Function()? isolatedOutfitGuidanceService,
   AestheticGuidanceService Function()? isolatedAestheticGuidanceService,
   OccasionGuidanceService Function()? isolatedOccasionGuidanceService,
+  TrendIntelligenceService Function()? isolatedTrendIntelligenceService,
+  WardrobeRepository? isolatedWardrobeRepository,
+  EventsRepository? isolatedEventsRepository,
 }) => [
   GoRoute(
     path: '/splash',
@@ -214,7 +220,11 @@ List<RouteBase> buildAppRoutes({
             name: RouteNames.home,
             builder: (context, state) {
               final extra = state.extra as Map<String, dynamic>?;
-              return HomeScreen(onboardingData: extra);
+              return HomeScreen(
+                onboardingData: extra,
+                trendIntelligenceServiceFactory:
+                    isolatedTrendIntelligenceService,
+              );
             },
             routes: [
               GoRoute(
@@ -268,6 +278,7 @@ List<RouteBase> buildAppRoutes({
               outfitGuidanceServiceFactory: isolatedOutfitGuidanceService,
               aestheticGuidanceServiceFactory: isolatedAestheticGuidanceService,
               occasionGuidanceServiceFactory: isolatedOccasionGuidanceService,
+              trendIntelligenceServiceFactory: isolatedTrendIntelligenceService,
             ),
             routes: [
               GoRoute(
@@ -291,7 +302,10 @@ List<RouteBase> buildAppRoutes({
           GoRoute(
             path: '/stylist',
             name: RouteNames.stylist,
-            builder: (context, state) => const StylistScreen(),
+            builder: (context, state) => StylistScreen(
+              wardrobeRepository: isolatedWardrobeRepository,
+              eventsRepository: isolatedEventsRepository,
+            ),
             routes: [
               GoRoute(
                 path: 'scan-outfit',
@@ -417,6 +431,8 @@ List<RouteBase> buildAppRoutes({
                                 isolatedAestheticGuidanceService,
                             occasionGuidanceServiceFactory:
                                 isolatedOccasionGuidanceService,
+                            trendIntelligenceServiceFactory:
+                                isolatedTrendIntelligenceService,
                           );
                         },
                       ),
@@ -697,6 +713,8 @@ List<RouteBase> buildAppRoutes({
                               isolatedAestheticGuidanceService,
                           occasionGuidanceServiceFactory:
                               isolatedOccasionGuidanceService,
+                          trendIntelligenceServiceFactory:
+                              isolatedTrendIntelligenceService,
                         )
                       : _missingDataScreen();
                 },

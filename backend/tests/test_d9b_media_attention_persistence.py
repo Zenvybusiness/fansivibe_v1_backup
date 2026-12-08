@@ -1070,7 +1070,10 @@ def test_current_head_and_0029_linear_chain() -> None:
     config.set_main_option("script_location", "alembic")
     script = ScriptDirectory.from_config(config)
 
-    assert tuple(script.get_heads()) == ("0032",)
+    heads = tuple(script.get_heads())
+    assert len(heads) == 1
+    chain = [rev.revision for rev in script.walk_revisions(base="0027", head=heads[0])]
+    assert "0029" in chain and "0028" in chain and "0027" in chain
     rev29 = script.get_revision("0029")
     assert rev29 is not None
     assert rev29.down_revision == "0028"

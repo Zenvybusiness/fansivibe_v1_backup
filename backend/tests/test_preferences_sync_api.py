@@ -121,8 +121,8 @@ def test_patch_replaces_and_empty_clears():
 
 
 def test_r36_append_preserves_synced_value():
-    """The UI-synced code survives the contracted R36 event feed (P1-2:
-    the synced value reaches the R36 path instead of being clobbered)."""
+    """The UI-synced code survives event creation (P0-2: creating an event
+    stores the event only and must not mutate confirmed preferredOccasions)."""
     assert _patch(["casual"]).status_code == 200
     future_date = (datetime.now(timezone.utc).date() + timedelta(days=30)).isoformat()
     created = client.post(
@@ -131,7 +131,7 @@ def test_r36_append_preserves_synced_value():
         json={"title": "Sync Gala", "eventType": "date", "eventDate": future_date},
     )
     assert created.status_code == 201
-    assert _prefs() == ["casual", "date"]
+    assert _prefs() == ["casual"]
 
 
 def test_synced_preference_is_consumed_by_today_derivation():

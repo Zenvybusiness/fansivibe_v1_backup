@@ -98,6 +98,7 @@ def test_get_profile_returns_empty_profile_for_fresh_user(db):
     body = resp.json()
     assert body["displayName"] == "Dev User"
     assert body["styleProfile"] == {
+        **{field: None for field in body["styleProfile"]},
         "faceShape": None,
         "skinTone": None,
         "bodyType": None,
@@ -106,6 +107,8 @@ def test_get_profile_returns_empty_profile_for_fresh_user(db):
         "styleType": None,
         "sourceRunId": None,
     }
+    assert len(body["styleProfile"]) == 47
+    assert all(value is None for value in body["styleProfile"].values())
     assert body["preferences"] == {}
     assert body["settings"] == {}
     assert body["flags"] == {}
@@ -147,7 +150,8 @@ def test_get_profile_returns_valid_profile(db):
     body = resp.json()
 
     assert body["displayName"] == "Dev User"
-    assert body["styleProfile"] == {
+    expected_style = {field: None for field in body["styleProfile"]}
+    expected_style.update({
         "faceShape": "Oval",
         "skinTone": "Warm Medium",
         "bodyType": "Athletic",
@@ -155,12 +159,15 @@ def test_get_profile_returns_valid_profile(db):
         "hairDensity": "dense",
         "styleType": "Modern Classic",
         "sourceRunId": body["styleProfile"]["sourceRunId"],
-    }
+    })
+    assert len(body["styleProfile"]) == 47
+    assert body["styleProfile"] == expected_style
     assert body["preferences"] == {"preferredOccasions": ["smart_casual", "business"]}
     assert body["settings"] == {}
     assert body["flags"] == {}
     assert body["version"] == 0
     assert set(body.keys()) == {
+        "learningControls",
         "displayName",
         "styleProfile",
         "preferences",
@@ -170,6 +177,13 @@ def test_get_profile_returns_valid_profile(db):
         "memorySummary",
         "facialProfile",
         "attributeEvidence",
+        "currentAppearanceOptions",
+        "bodyProportions",
+        "stylePreferenceOptions",
+        "lifestyleOptions",
+        "budgetCurrencyOptions",
+        "structuredGoals",
+        "structuredGoalSubjects",
     }
     assert set(body["attributeEvidence"]) == {
         "faceShape", "skinTone", "bodyType", "hairType", "hairDensity", "styleType"
@@ -199,15 +213,10 @@ def test_get_profile_is_owner_scoped(db):
     body = resp.json()
     assert body["attributeEvidence"]["faceShape"]["value"] == "Oval"
     assert body["displayName"] == "Dev User"
-    assert body["styleProfile"] == {
-        "faceShape": "Oval",
-        "skinTone": None,
-        "bodyType": None,
-        "hairType": None,
-        "hairDensity": None,
-        "styleType": None,
-        "sourceRunId": None,
-    }
+    expected_scoped_style = {field: None for field in body["styleProfile"]}
+    expected_scoped_style["faceShape"] = "Oval"
+    assert len(body["styleProfile"]) == 47
+    assert body["styleProfile"] == expected_scoped_style
 
 
 def test_attribute_evidence_read_patch_and_clear(db):
@@ -263,6 +272,8 @@ def test_attribute_evidence_read_patch_and_clear(db):
         "model_version": "model-1", "algorithm_version": "algorithm-1",
         "limitations": ["Limited lighting"], "evidence_quality": "limited",
         "confirmed_by_user": False, "confirmed_at": None,
+        "accepted_at": None, "capture_timestamp": None,
+        "confirmation_method": None, "measurement_method": None,
     }
     assert evidence["skinTone"]["status"] == "confirmed"
     assert evidence["skinTone"]["confirmed_at"] == timestamp

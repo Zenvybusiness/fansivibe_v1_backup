@@ -16,6 +16,9 @@ import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_service.d
 import 'package:fansivibe/shared/occasion_guidance/occasion_guidance_models.dart';
 import 'package:fansivibe/shared/occasion_guidance/occasion_guidance_panel.dart';
 import 'package:fansivibe/shared/occasion_guidance/occasion_guidance_service.dart';
+import 'package:fansivibe/shared/trend_intelligence/trend_intelligence_models.dart';
+import 'package:fansivibe/shared/trend_intelligence/trend_intelligence_panel.dart';
+import 'package:fansivibe/shared/trend_intelligence/trend_intelligence_service.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/color_guidance/color_guidance_models.dart';
 import 'package:fansivibe/shared/color_guidance/color_guidance_panel.dart';
@@ -57,6 +60,7 @@ class OutfitRecommendationScreen extends StatefulWidget {
     this.outfitGuidanceServiceFactory,
     this.aestheticGuidanceServiceFactory,
     this.occasionGuidanceServiceFactory,
+    this.trendIntelligenceServiceFactory,
     super.key,
   });
 
@@ -87,6 +91,9 @@ class OutfitRecommendationScreen extends StatefulWidget {
   /// Optional K13 occasion-guidance service factory. Production supplies none.
   final OccasionGuidanceService Function()? occasionGuidanceServiceFactory;
 
+  /// Optional K14.3 trend-intelligence service factory. Production supplies none.
+  final TrendIntelligenceService Function()? trendIntelligenceServiceFactory;
+
   @override
   State<OutfitRecommendationScreen> createState() =>
       _OutfitRecommendationScreenState();
@@ -112,6 +119,7 @@ class _OutfitRecommendationScreenState
   OutfitGuidanceService? _outfitGuidanceService;
   AestheticGuidanceService? _aestheticGuidanceService;
   OccasionGuidanceService? _occasionGuidanceService;
+  TrendIntelligenceService? _trendIntelligenceService;
 
   static final RegExp _uuidRegex = RegExp(
     r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
@@ -181,6 +189,7 @@ class _OutfitRecommendationScreenState
     _outfitGuidanceService = widget.outfitGuidanceServiceFactory?.call();
     _aestheticGuidanceService = widget.aestheticGuidanceServiceFactory?.call();
     _occasionGuidanceService = widget.occasionGuidanceServiceFactory?.call();
+    _trendIntelligenceService = widget.trendIntelligenceServiceFactory?.call();
     _rec = widget.recommendation;
     if (widget.candidates != null && widget.candidates!.isNotEmpty) {
       _candidates = List.from(widget.candidates!);
@@ -197,6 +206,7 @@ class _OutfitRecommendationScreenState
     _outfitGuidanceService?.dispose();
     _aestheticGuidanceService?.dispose();
     _occasionGuidanceService?.dispose();
+    _trendIntelligenceService?.dispose();
     super.dispose();
   }
 
@@ -641,6 +651,23 @@ class _OutfitRecommendationScreenState
                               ],
                               selectedItemIds: _pinnedGarmentIds.toList(),
                               preservedItemIds: _pinnedGarmentIds.toList(),
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                        ],
+
+                        if (_trendIntelligenceService != null &&
+                            (rec.selectedMood.trim().isNotEmpty ||
+                                rec.title.trim().isNotEmpty)) ...[
+                          TrendIntelligencePanel(
+                            service: _trendIntelligenceService!,
+                            request: TrendEvaluationRequest(
+                              conceptQuery: rec.selectedMood.trim().isNotEmpty
+                                  ? rec.selectedMood.trim()
+                                  : rec.title.trim(),
+                              occasion: rec.selectedOccasion.isEmpty
+                                  ? null
+                                  : rec.selectedOccasion,
                             ),
                           ),
                           const SizedBox(height: 24),

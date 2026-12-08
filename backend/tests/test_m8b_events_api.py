@@ -87,14 +87,10 @@ def _dev_user_id():
 def _prefs():
     Session = make_session()
     with Session() as session:
-        row = session.execute(
-            select(Users).where(
-                Users.auth_provider == "dev", Users.auth_subject == "dev-user"
-            )
-        ).scalar_one()
+        user_id = _dev_user_id()
         prefs = session.execute(
             text("SELECT preferences FROM user_state WHERE user_id = :id"),
-            {"id": str(row.id)},
+            {"id": str(user_id)},
         ).scalar_one()
         return dict(prefs or {})
 
@@ -277,11 +273,25 @@ def test_create_writes_no_learning_signal():
 # ---------------------------------------------------------------------------
 
 
-def test_r36_create_appends_new_type():
-    """P0-2: Creating an event does not mutate confirmed preferredOccasions."""
+def test_r36_create_preserves_confirmed_preferred_occasions():
+    """P0-2: Creating an event preserves confirmed preferredOccasions and keeps event context owner-scoped."""
     before = list(_preferred_occasions())
-    assert _create({"eventType": "party"}).status_code == 201
+    created = _create({"eventType": "party"})
+    assert created.status_code == 201
+    event_id = created.json()["id"]
+    assert created.json()["eventType"] == "party"
     assert _preferred_occasions() == before
+
+    # Event context remains available to supported consumers for the owner.
+    fetched = client.get(f"/v1/events/{event_id}", headers=HEADERS)
+    assert fetched.status_code == 200
+    assert fetched.json()["eventType"] == "party"
+
+    # Owner isolation remains intact.
+    _, foreign_id = _seed_foreign_event()
+    assert client.get(f"/v1/events/{foreign_id}", headers=HEADERS).status_code == 404
+    listed = client.get("/v1/events", headers=HEADERS).json()
+    assert [item["id"] for item in listed["items"]] == [event_id]
 
 
 def test_r36_create_no_duplicate_and_preserves_existing():

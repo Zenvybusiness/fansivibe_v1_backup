@@ -13,6 +13,9 @@ import 'package:fansivibe/shared/color_guidance/color_guidance_service.dart';
 import 'package:fansivibe/shared/garment_guidance/garment_guidance_service.dart';
 import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_service.dart';
 import 'package:fansivibe/shared/occasion_guidance/occasion_guidance_service.dart';
+import 'package:fansivibe/shared/trend_intelligence/trend_intelligence_models.dart';
+import 'package:fansivibe/shared/trend_intelligence/trend_intelligence_panel.dart';
+import 'package:fansivibe/shared/trend_intelligence/trend_intelligence_service.dart';
 import 'package:fansivibe/shared/components/fansi_button.dart';
 import 'package:fansivibe/shared/utils/guest_mode.dart';
 import 'package:fansivibe/shared/components/curated_outfit_card.dart';
@@ -42,6 +45,7 @@ class DiscoverScreen extends StatefulWidget {
     this.outfitGuidanceServiceFactory,
     this.aestheticGuidanceServiceFactory,
     this.occasionGuidanceServiceFactory,
+    this.trendIntelligenceServiceFactory,
   });
 
   /// Injectable for tests; when null the screen owns its own repository.
@@ -63,6 +67,9 @@ class DiscoverScreen extends StatefulWidget {
 
   /// Optional K13 occasion-guidance service factory. Production supplies none.
   final OccasionGuidanceService Function()? occasionGuidanceServiceFactory;
+
+  /// Optional K14.3 trend-intelligence service factory. Production supplies none.
+  final TrendIntelligenceService Function()? trendIntelligenceServiceFactory;
 
   @override
   State<DiscoverScreen> createState() => _DiscoverScreenState();
@@ -115,12 +122,14 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   bool _trendingLoading = false;
   DiscoverFailure? _trendingFailure;
   DiscoveryTrendingResponse? _trendingResponse;
+  TrendIntelligenceService? _trendIntelligenceService;
 
   @override
   void initState() {
     super.initState();
     _savedLookIds = Set<String>.from(LocalStorage.savedLookIds);
     _repository = widget.repository ?? DiscoverRepositoryImpl();
+    _trendIntelligenceService = widget.trendIntelligenceServiceFactory?.call();
 
     AuthSession.authVersion.addListener(_handleAuthVersionChanged);
 
@@ -135,6 +144,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   @override
   void dispose() {
     AuthSession.authVersion.removeListener(_handleAuthVersionChanged);
+    _trendIntelligenceService?.dispose();
     _searchController.dispose();
     super.dispose();
   }
@@ -1074,13 +1084,44 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
           spacing: gap,
           runSpacing: gap,
           children: items.map((item) {
+            final concept = item.canonicalName.trim().isNotEmpty
+                ? item.canonicalName.trim()
+                : item.concept.trim();
+            final canExplore =
+                _trendIntelligenceService != null && concept.isNotEmpty;
             return SizedBox(
               width: columnWidth,
-              child: TrendingCandidateCard(item: item),
+              child: TrendingCandidateCard(
+                item: item,
+                onExploreTrend: canExplore
+                    ? () => _openTrendIntelligenceSheet(concept)
+                    : null,
+              ),
             );
           }).toList(),
         );
       },
+    );
+  }
+
+  void _openTrendIntelligenceSheet(String concept) {
+    final service = _trendIntelligenceService;
+    if (service == null || concept.trim().isEmpty) return;
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: FansivibeColors.surface,
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: SingleChildScrollView(
+            child: TrendIntelligencePanel(
+              service: service,
+              request: TrendEvaluationRequest(conceptQuery: concept),
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -1916,9 +1957,14 @@ class TrendingGuestNoticeCard extends StatelessWidget {
 
 /// One card in the catalog trend candidates grid adhering to 65/35 proportion rule.
 class TrendingCandidateCard extends StatelessWidget {
-  const TrendingCandidateCard({required this.item, super.key});
+  const TrendingCandidateCard({
+    required this.item,
+    this.onExploreTrend,
+    super.key,
+  });
 
   final DiscoveryTrendItem item;
+  final VoidCallback? onExploreTrend;
 
   @override
   Widget build(BuildContext context) {
@@ -2052,6 +2098,33 @@ class TrendingCandidateCard extends StatelessWidget {
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
                       color: Color(0xFF2ECC71),
+                    ),
+                  ),
+                ],
+                if (onExploreTrend != null) ...[
+                  const SizedBox(height: 6),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      onPressed: onExploreTrend,
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        minimumSize: const Size(0, 28),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      icon: const Icon(
+                        Icons.insights_rounded,
+                        size: 14,
+                        color: FansivibeColors.primary,
+                      ),
+                      label: const Text(
+                        'Explore trend',
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 11.5,
+                          color: FansivibeColors.primary,
+                        ),
+                      ),
                     ),
                   ),
                 ],

@@ -224,11 +224,19 @@ def test_shipped_facial_styling_and_hairstyle_drafts_are_inspectable_but_unranke
     }
     docs = _docs()
     doc_ids = {doc["doc_id"] for doc in docs}
-    # Strip dependent profiles before removing rules they cite.
+    # Strip dependent profiles and later rules that cite removed draft rules.
     without_profiles = [
         doc for doc in docs if not (doc["doc_type"] == "term" and doc.get("entity_kind") == "hair")
     ]
-    baseline = [doc for doc in without_profiles if doc["doc_id"] not in expected_ids]
+    baseline = [
+        doc for doc in without_profiles
+        if doc["doc_id"] not in expected_ids
+        and not any(
+            ref.get("kind") == "local" and ref.get("doc_id") in expected_ids
+            for claim in doc.get("claims", [])
+            for ref in (claim.get("evidence") or ())
+        )
+    ]
     current_index = corpus.build_index(docs)
     rule_only_index = corpus.build_index(without_profiles)
     baseline_index = corpus.build_index(baseline)

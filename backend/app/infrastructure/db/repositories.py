@@ -505,16 +505,19 @@ class UserStateRepositorySQL:
                 boundary.rollback()
                 return style
             face_shape, facial_profile = update_values
+            observations = dict(scalar_observations or {})
+            observation_face_shape = observations.pop("face_shape", None)
+            effective_face_shape = face_shape if face_shape is not None else observation_face_shape
             if not self.update_style_profile(
                 user_id=user_id,
-                face_shape=face_shape,
+                face_shape=effective_face_shape,
                 facial_profile=facial_profile,
                 source_run_id=source_run_id,
                 expected_version=version,
                 source=observation_source,
                 _history_operation=reprocessing_operation,
                 _history_kind=AttributeEventKind.REPROCESSING if reprocessing_operation else None,
-                **(scalar_observations or {}),
+                **observations,
             ):
                 boundary.rollback()
                 return None
