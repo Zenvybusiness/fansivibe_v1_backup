@@ -1,5 +1,33 @@
 # Fansivibe Current State
 
+## Module 4 D0 — Combined Decision Intelligence Expected Quality Blueprint and Existing Architecture Investigation (Complete; read-only; no implementation)
+
+- **Scope:** Module 4 D0 read-only investigation. No production source changes; no evaluator changes; no knowledge changes; no commits/branches. Ponytail mode full.
+- **Baseline:** branch `main`, HEAD `ffc7c6b`; working tree clean (only new `docs/validation/module4/`); no untracked modifications. KP6 READY TO BRANCH checkpoint; shared baseline 489 docs / 66 published / 9 reviewed / 414 draft / 431 claims / 28 schemas; digests `88bbc3ea…8083` / `6836d8e7…9b98`; full digest verified matching. No reviewed shared checkpoint commit found; both founders require shared reviewed baseline before D1 implementation.
+- **Deliverables** in `docs/validation/module4/d0/`:
+  1. `D0_EXPECTED_DECISION_QUALITY_BLUEPRINT.md` — complete D0–D8 expected-quality syllabus (purpose, subject coverage, customer value, required info/knowledge/behavior, output, dependencies, acceptance, failure/uncertainty)
+  2. `D0_EXISTING_DECISION_ARCHITECTURE.md` — actual implemented architecture with file-level evidence (5 modules, 8-stage pipeline per task, ports, contracts, infrastructure, dormant)
+  3. `D0_DECISION_CAPABILITY_INVENTORY.csv` — existing functions, contracts, consumers, tests, activation status, restrictions
+  4. `D0_USER_MODEL_CONSUMPTION_MATRIX.csv` — all 7 User Model subjects and actual decision consumption
+  5. `D0_APPEARANCE_INTELLIGENCE_MATRIX.csv` — face, hair, beard, skin, body, combined appearance (collected/stored/resolved/knowledge/input/behavior/output/missing)
+  6. `D0_FASHION_KNOWLEDGE_CONSUMPTION_MATRIX.csv` — knowledge retrieval and evaluator usage (consumed/retrieved-unused/stored-not-retrieved/hard-coded/blocked)
+  7. `D0_FEATURE_DECISION_TRACE_MATRIX.csv` — Home, Discovery, AI Stylist, Wardrobe, Profile
+  8. `D0_EIGHT_STAGE_ARCHITECTURE_RECONCILIATION.md` — current vs proposed; duplication; smallest coherent architecture
+  9. `D0_EXPECTED_QUALITY_SCENARIOS.csv` — 20 scenarios incl. appearance, hair/beard, corrections, conflicts, goals, preferences, budget, occasion, maintenance, garment, outfit, wardrobe, context, explanations, rejection, alternatives, learning, cross-feature, unreviewed; current maturity; required D package
+  10. `D0_IMPLEMENTATION_GAP_REGISTER.csv` — M4-1…M4-8 + GAP-01…GAP-15; maturity classes; file evidence
+  11. `D0_MODULE3_COORDINATION_PLAN.md` — five-cycle (C1–C5) Module 3 prerequisites, shared contracts, paused work
+  12. `D0_D1_TO_D8_IMPLEMENTATION_ROADMAP.md` — per-package scope, reusable, missing, dependencies, work packages, files, tests, acceptance, restrictions; priority order
+  13. `D0_D1_EXECUTION_HANDOFF.md` — recommended first package D1.1 shared typed DecisionContext
+- **Key findings:**
+  - Eight-stage pipeline exists as task-split implementations; no single shared `DecisionContext` (exists only for hairstyle/grooming); no thin `Pipeline` orchestrator; weights are code constants
+  - D1 shared DecisionContext is first smallest safe package; D6 already implemented; D2/D3 partial; D4 partial; D5 advisory; D7 grounded-reasons; D8 dormant
+  - Appearance: face-shape boosts consumed; hair/beard corpus payload not consumed (M4-2, M4-1); skin/body display-only
+  - Fashion knowledge: hairstyle/grooming catalogs, outfit scoring, color/palette, occasion consumed; construction, footwear payload, accessory construction, claim evidence, formula/principle not consumed (M4-1…M4-8)
+  - Pilot gaps accounted: M4-1…M4-8 from KP5 + KP6
+  - All seven K8–K14 production gates dormant (None); `DEMAND_SIGNAL_AVAILABLE=False`; `FANSIVIBE_ATTRIBUTE_HISTORY_ENABLED=False`; no production TrustAnchor/receipt bundle; customer eligibility disabled
+  - Paused work preserved (KP6 register); no policy restrictions relaxed
+- **Verification:** `git diff --check` clean; CSV parse OK; only `docs/validation/module4/` added; no production source diff; authoritative corpus unchanged (489; digests verified matching); all 9 D packages; all 7 User Model subjects; all 5 features; all 8 stages; all 8 pilot gaps; no test run needed (documentation only); CURRENT_STATE updated
+
 ## KP6 - Final Representative Pilot Closure and Two-Founder Parallel Development Handoff (Complete; READY TO BRANCH)
 
 - **Deliverables** in `docs/validation/knowledge_expansion/pilot/kp6/`: `KP6_FINAL_SHARED_FOUNDATION_CLOSURE.md`, `KP6_FINAL_37_ENTRY_MATURITY_REGISTER.csv` (37: 28 staged · 6 identity-blocked · 2 decision principles · 1 overlap deferred), `KP6_FINAL_CLAIM_AND_EVIDENCE_REGISTER.csv` (62: 40 attached / 22 held; 11 claims with ≥1 full-inspected source, 44 excerpt-only, 7 no-evidence), `KP6_STAGED_BATCH_INTEGRITY_REGISTER.csv` (5 batches, 28 unique docs, no cross-batch overlap, shared binding `e6319031…`), `KP6_REMAINING_BLOCKERS_AND_OWNERSHIP.csv` (13), `KP6_CONSOLIDATED_CONSUMPTION_ASSESSMENT.md` (40 scenarios, strict R classes; R3 clarification documented without rewriting history), `KP6_MODULE3_KNOWLEDGE_EXPANSION_HANDOFF.md`, `KP6_MODULE4_DECISION_ENGINE_HANDOFF.md`, `KP6_FIVE_CYCLE_PARALLEL_EXECUTION_ROADMAP.md`, `KP6_SHARED_QUALITY_AND_RELEASE_ROADMAP.md`, `KP6_PAUSED_WORK_REGISTER.md`, `KP6_GIT_BASELINE_AND_COORDINATION_GUIDE.md` (main @ `a4e4380`, origin fansivibe_v1_backup), `KP6_BRANCHING_CHECKPOINT_SUMMARY.md`.
