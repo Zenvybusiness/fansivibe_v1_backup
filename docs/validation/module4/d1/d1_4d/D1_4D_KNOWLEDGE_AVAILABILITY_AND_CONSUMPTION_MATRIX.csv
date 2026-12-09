@@ -1,0 +1,9 @@
+domain,requested_concept,canonically_resolved,retrieved,available,eligible_for_decision,actually_read_by_evaluator,decision_factor_affected,explanation_influence,remaining_limitation
+color,navy,yes,yes,yes,no,no,none,none,dormant_k8_gate_and_product_uses_bridge_or_raw_string
+garment,dark-denim-jeans,yes,yes,yes,no,no,none,none,dormant_k10_gate_and_m4_1_garment_construction_unconsumed
+footwear,loafers,yes,yes,yes,no,no,none,none,dormant_k11_gate_and_m4_3_footwear_payload_unconsumed
+accessory,leather-belt,yes,yes,yes,no,no,none,none,dormant_k11_gate_and_m4_8_accessory_construction_unconsumed
+aesthetic,classic,yes,yes,yes,no,no,none,none,dormant_k12_gate_draft_only
+occasion,office,yes,yes,yes,no,no,none,none,dormant_k13_gate_draft_only
+outfit,complete-appearance-look,yes,yes,yes,no,no,none,none,dormant_k11_gate_and_m4_7_formula_unconsumed
+trend,quiet-luxury,yes,yes,yes,no,no,none,none,dormant_k14_gate_demand_signal_unavailable

@@ -1,0 +1,91 @@
+{
+  "package": "D1.4E",
+  "test_file": "backend/tests/test_cross_feature_consolidation.py",
+  "all_passed": true,
+  "scenarios": [
+    {
+      "id": "S1",
+      "name": "Appearance consistency",
+      "test": "test_scenario_1_and_2_appearance_and_preference_consistency",
+      "status": "passed",
+      "verified": "Confirmed face_shape='oval' overrides unconfirmed AI 'square' identically in Hairstyle and Grooming"
+    },
+    {
+      "id": "S2",
+      "name": "Preference consistency",
+      "test": "test_scenario_1_and_2_appearance_and_preference_consistency",
+      "status": "passed",
+      "verified": "style_type='classic', preferred_colors=('navy',), preferred_fits=('slim',) propagate across Product, Outfit, and AI Stylist summary"
+    },
+    {
+      "id": "S3",
+      "name": "Explicit correction",
+      "test": "test_scenario_3_and_4_explicit_correction_and_clear_propagation",
+      "status": "passed",
+      "verified": "After-correction context yields 'oval' in Hairstyle/Grooming while immutable before-context retains 'round'"
+    },
+    {
+      "id": "S4",
+      "name": "Explicit preference clear",
+      "test": "test_scenario_3_and_4_explicit_correction_and_clear_propagation",
+      "status": "passed",
+      "verified": "Cleared preferred_colors remains () and is omitted from AI Stylist summary despite legacy preferredColors=['red']"
+    },
+    {
+      "id": "S5",
+      "name": "Learning disabled",
+      "test": "test_discovery_look_feed_parity_and_learning_cutoff",
+      "status": "passed",
+      "verified": "LookFeed excludes saved_look_records when LearningControls(enabled=False) while preserving explicit preferred_colors"
+    },
+    {
+      "id": "S6",
+      "name": "Active learning cutoff & provenance",
+      "test": "test_discovery_look_feed_parity_and_learning_cutoff + test_scenario_6_preferred_item_ids_provenance_safeguard",
+      "status": "passed",
+      "verified": "LookFeed includes after-cutoff record and excludes before-cutoff record; unverified preferred_item_ids_source='explicit' restricted under cutoff"
+    },
+    {
+      "id": "S7",
+      "name": "Temporary occasion isolation",
+      "test": "test_scenario_7_and_8_temporary_context_isolation_and_budget",
+      "status": "passed",
+      "verified": "RequestContext(occasion='date') vs RequestContext(occasion='casual') isolated without mutating persistent preferred_occasions=('office',)"
+    },
+    {
+      "id": "S8",
+      "name": "Budget discrepancy preservation",
+      "test": "test_scenario_7_and_8_temporary_context_isolation_and_budget",
+      "status": "passed",
+      "verified": "OwnerContext max_budget=5000.0 preserved separately from RequestContext.request_budget_cap=2000.0"
+    },
+    {
+      "id": "S9",
+      "name": "Owner and guest isolation",
+      "test": "test_scenario_9_10_11_12_isolation_knowledge_sparse_reproducibility",
+      "status": "passed",
+      "verified": "OwnerIsolationError raised for cross-owner and guest persisted saved_look_records"
+    },
+    {
+      "id": "S10",
+      "name": "Knowledge restrictions",
+      "test": "test_scenario_9_10_11_12_isolation_knowledge_sparse_reproducibility",
+      "status": "passed",
+      "verified": "Draft FFO knowledge ineligible and unconsumed; all 7 K8-K14 gates dormant (active=False)"
+    },
+    {
+      "id": "S11",
+      "name": "Missing information / sparse profile",
+      "test": "test_scenario_9_10_11_12_isolation_knowledge_sparse_reproducibility",
+      "status": "passed",
+      "verified": "Sparse guest context omits Face/analysis and reports Wardrobe: empty. without fabrication"
+    },
+    {
+      "id": "S12",
+      "name": "Reproducibility & trace consolidation",
+      "test": "test_scenario_9_10_11_12_isolation_knowledge_sparse_reproducibility",
+      "status": "passed",
+      "verified": "CrossFeatureTraceRecord preserves identical ResolutionTrace field count and knowledge_consumed_by_evaluator=False"
+    }
+  ]
+}

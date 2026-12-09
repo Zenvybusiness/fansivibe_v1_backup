@@ -1,0 +1,12 @@
+field,source_contract,resolved_in_d1,projected_to_d2_3,consumed_in_real_d2_3,consumed_in_synthetic_d2_3,consumed_in_legacy,limitations
+hair_type,style_scalars,Yes,Yes,No (ineligible/unsupported),Boundary only,No,No inference to density
+hair_texture,current_hair_beard.CHOICES (fine/medium/coarse),Yes,Yes,No (ineligible/unsupported),Yes (allowed_textures),No,No inference from hair_color
+hair_density,style_scalars (sparse/medium/dense),Yes,Yes,No (ineligible/unsupported),Yes (allowed_densities),No,No inference from hair_type
+hair_length_category,current_hair_beard.CHOICES,Yes,Yes,No (ineligible/unsupported),Boundary only,No,Never converted to exact cm
+hair_length_cm,current_hair_beard (float),Yes,Yes,No (ineligible/unsupported),Yes (min_length_cm),No,General length only; no regional lengths
+hair_color,current_hair_beard.CHOICES,Yes,Yes,No,Boundary only,No,Never used to infer texture
+hairline_boundary_shape,current_hair_beard.CHOICES,Yes,Yes,No (APP-01/05/07),Yes (allowed_hairlines),No,Manual descriptor only (APP-01)
+hair_coverage_pattern,current_hair_beard.CHOICES,Yes,Yes,No (APP-05/07),Boundary only,No,No hair-loss diagnosis
+hair_growth_direction,current_hair_beard.CHOICES,Yes,Yes,No (APP-05/07),Yes (allowed_growth_directions),No,No invented direction rules
+cowlick_present,current_hair_beard (bool|None),Yes,Yes,No (APP-05/07),Yes (incompatible_cowlick),No,True vs False vs None strictly preserved
+current_hairstyle_id,current_hair_beard (str|None),Yes,Yes,Boundary (transformation),Yes (transformation_feasibility),No,No assumed haircut or growth timeline

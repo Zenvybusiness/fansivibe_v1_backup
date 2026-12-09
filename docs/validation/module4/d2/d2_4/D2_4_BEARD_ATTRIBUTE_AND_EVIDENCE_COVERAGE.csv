@@ -1,0 +1,9 @@
+field_name,represented_in_user_model,resolved_in_decision_context,projected_in_d24,evidence_and_uncertainty_preserved,consumed_by_legacy_grooming_rules,consumed_by_d24_dimensions,notes
+beard_present,Yes,Yes,Yes (BeardFieldState),"source, confirmed, explicit_correction, confidence, timestamp, stale, conflict",No,Yes (current_beard_state / density / coverage / length / transformation),Preserves True / False / None distinctly
+current_beard_style_id,Yes (BEARD_DETAILS),Yes,Yes (BeardFieldState),"Same + cleared status when beard_present=False",No,Projected & traced,Atomically cleared when beard_present=False
+beard_density,Yes (BEARD_DETAILS),Yes,Yes (BeardFieldState),"Same + cleared status when beard_present=False",No,Yes (density_feasibility under synthetic fixture),Never inferred from beard_color
+beard_length_category,Yes (BEARD_DETAILS),Yes,Yes (BeardFieldState),"Same + cleared status when beard_present=False",No,Yes (conflict check only),Never converted to exact cm
+beard_length_cm,Yes (BEARD_DETAILS),Yes,Yes (BeardFieldState),"Same + cleared status when beard_present=False",No,Yes (length_and_construction_feasibility under synthetic fixture),Manual cm preserved without fabrication
+beard_color,Yes (BEARD_DETAILS),Yes,Yes (BeardFieldState),"Same + cleared status when beard_present=False",No,Projected & traced,Never used to infer density
+beard_coverage_pattern,Yes (BEARD_DETAILS),Yes,Yes (BeardFieldState),"Same + cleared status when beard_present=False",No,Yes (coverage_and_connectedness_feasibility under synthetic fixture),General label never establishes regional map
+beard_growth_direction,Yes (BEARD_DETAILS),Yes,Yes (BeardFieldState),"Same + cleared status when beard_present=False",No,Yes (growth_related_feasibility under synthetic fixture),Never predicts future growth capability

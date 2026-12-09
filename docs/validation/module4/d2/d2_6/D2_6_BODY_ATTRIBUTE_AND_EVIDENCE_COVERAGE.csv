@@ -1,0 +1,17 @@
+field_name,category,unit,accepted_values_or_range,source_contract,validation_behavior,consumed_in_d26,legacy_decision_influence
+body_type,categorical,none,"slim, average, curvy, plus",_STYLE_SCALARS[body_type],Exact lowercase match; unsupported legacy flagged,Yes (information only),Completeness signal only
+body_shape,categorical,none,"rectangle, triangle, inverted_triangle, hourglass, oval",SKIN_BODY_CHOICES[bodyShape],Exact match; unsupported legacy flagged,Yes (information only),None
+height_cm,measurement,cm,finite > 0,SKIN_BODY_MEASUREMENTS / positive_cm,Invalid (<=0/bool/NaN) -> None; no clamping,Yes (info + shoulderWidthToHeight),None
+shoulder_width_cm,measurement,cm,finite > 0,SKIN_BODY_MEASUREMENTS / positive_cm,Invalid -> None; no clamping,Yes (info + shoulderWidthToHeight),None
+chest_circumference_cm,measurement,cm,finite > 0,SKIN_BODY_MEASUREMENTS / positive_cm,Invalid -> None; no clamping,Yes (info + chestToWaistCircumference),None
+waist_circumference_cm,measurement,cm,finite > 0,SKIN_BODY_MEASUREMENTS / positive_cm,Invalid -> None; no clamping,Yes (info + waistToHip & chestToWaist),None
+hip_circumference_cm,measurement,cm,finite > 0,SKIN_BODY_MEASUREMENTS / positive_cm,Invalid -> None; no clamping,Yes (info + waistToHipCircumference),None
+neck_circumference_cm,measurement,cm,finite > 0,SKIN_BODY_MEASUREMENTS / positive_cm,Invalid -> None; no clamping,Yes (information only),None
+upper_arm_circumference_cm,measurement,cm,finite > 0,SKIN_BODY_MEASUREMENTS / positive_cm,Invalid -> None; no clamping,Yes (information only),None
+thigh_circumference_cm,measurement,cm,finite > 0,SKIN_BODY_MEASUREMENTS / positive_cm,Invalid -> None; no clamping,Yes (information only),None
+inseam_cm,measurement,cm,finite > 0,SKIN_BODY_MEASUREMENTS / positive_cm,Invalid -> None; no clamping,Yes (information only),None
+arm_length_cm,measurement,cm,finite > 0,SKIN_BODY_MEASUREMENTS / positive_cm,Invalid -> None; no clamping,Yes (information only),None
+torso_length_cm,measurement,cm,finite > 0,SKIN_BODY_MEASUREMENTS / positive_cm,Invalid -> None; no clamping,Yes (information only),None
+torso_leg_proportion,categorical,none,"relatively_longer_torso, balanced, relatively_longer_legs, other",SKIN_BODY_CHOICES[torsoLegProportion],Exact match,Yes (information only),None
+shoulder_slope,categorical,none,"relatively_level, moderately_sloped, noticeably_sloped, other",SKIN_BODY_CHOICES[shoulderSlope],Exact match,Yes (information only),None
+usual_posture_appearance,categorical,none,"mostly_upright, shoulders_forward, variable, other",SKIN_BODY_CHOICES[usualPostureAppearance],Exact match; non-medical boundary,Yes (info + non-medical guard),None

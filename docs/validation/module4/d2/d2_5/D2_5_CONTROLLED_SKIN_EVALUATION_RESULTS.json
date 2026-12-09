@@ -1,0 +1,248 @@
+{
+  "scenarios": [
+    {
+      "scenario": "known_skin_tone_without_undertone",
+      "overall_status": "policy_blocked",
+      "classification": "real",
+      "authorization_scope": "none",
+      "test_only": false,
+      "customer_eligible": false,
+      "explanation_eligible": false,
+      "policy_blockers": [
+        "APP-08"
+      ],
+      "dimensions": {
+        "skin_tone_information": "supported_feasible",
+        "undertone_information": "unknown",
+        "surface_appearance_information": "supported_feasible",
+        "visible_texture_information": "supported_feasible",
+        "tone_evenness_information": "supported_feasible",
+        "non_medical_boundary": "policy_blocked",
+        "skin_color_relationship": "ineligible_knowledge",
+        "explicit_preference_alignment": "not_evaluated",
+        "evidence_and_uncertainty": "supported_feasible"
+      },
+      "consumed_personal_fields": [
+        "appearance.skin.skin_tone",
+        "appearance.skin.skin_surface_appearance",
+        "appearance.skin.skin_visible_texture",
+        "appearance.skin.skin_tone_evenness"
+      ],
+      "consumed_knowledge_fields": [],
+      "score_influence": false,
+      "ranking_influence": false,
+      "explanation_influence": false
+    },
+    {
+      "scenario": "unknown_skin_info",
+      "overall_status": "policy_blocked",
+      "classification": "real",
+      "authorization_scope": "none",
+      "test_only": false,
+      "customer_eligible": false,
+      "explanation_eligible": false,
+      "policy_blockers": [
+        "APP-08"
+      ],
+      "dimensions": {
+        "skin_tone_information": "unknown",
+        "undertone_information": "unknown",
+        "surface_appearance_information": "unknown",
+        "visible_texture_information": "unknown",
+        "tone_evenness_information": "unknown",
+        "non_medical_boundary": "policy_blocked",
+        "skin_color_relationship": "ineligible_knowledge",
+        "explicit_preference_alignment": "not_evaluated",
+        "evidence_and_uncertainty": "unknown"
+      },
+      "consumed_personal_fields": [],
+      "consumed_knowledge_fields": [],
+      "score_influence": false,
+      "ranking_influence": false,
+      "explanation_influence": false
+    },
+    {
+      "scenario": "conflicting_skin_tone_observation",
+      "overall_status": "conflicting_information",
+      "classification": "real",
+      "authorization_scope": "none",
+      "test_only": false,
+      "customer_eligible": false,
+      "explanation_eligible": false,
+      "policy_blockers": [
+        "APP-08"
+      ],
+      "dimensions": {
+        "skin_tone_information": "conflicting_information",
+        "undertone_information": "unknown",
+        "surface_appearance_information": "unknown",
+        "visible_texture_information": "unknown",
+        "tone_evenness_information": "unknown",
+        "non_medical_boundary": "policy_blocked",
+        "skin_color_relationship": "ineligible_knowledge",
+        "explicit_preference_alignment": "not_evaluated",
+        "evidence_and_uncertainty": "conflicting_information"
+      },
+      "consumed_personal_fields": [
+        "appearance.skin.skin_tone"
+      ],
+      "consumed_knowledge_fields": [],
+      "score_influence": false,
+      "ranking_influence": false,
+      "explanation_influence": false
+    },
+    {
+      "scenario": "stale_inferred_observation",
+      "overall_status": "policy_blocked",
+      "classification": "real",
+      "authorization_scope": "none",
+      "test_only": false,
+      "customer_eligible": false,
+      "explanation_eligible": false,
+      "policy_blockers": [
+        "APP-08"
+      ],
+      "dimensions": {
+        "skin_tone_information": "supported_feasible",
+        "undertone_information": "unknown",
+        "surface_appearance_information": "unknown",
+        "visible_texture_information": "unknown",
+        "tone_evenness_information": "unknown",
+        "non_medical_boundary": "policy_blocked",
+        "skin_color_relationship": "ineligible_knowledge",
+        "explicit_preference_alignment": "not_evaluated",
+        "evidence_and_uncertainty": "supported_feasible"
+      },
+      "consumed_personal_fields": [
+        "appearance.skin.skin_tone"
+      ],
+      "consumed_knowledge_fields": [],
+      "score_influence": false,
+      "ranking_influence": false,
+      "explanation_influence": false
+    },
+    {
+      "scenario": "app08_medical_query_blocked",
+      "overall_status": "policy_blocked",
+      "classification": "real",
+      "authorization_scope": "none",
+      "test_only": false,
+      "customer_eligible": false,
+      "explanation_eligible": false,
+      "policy_blockers": [
+        "APP-08",
+        "non_medical_boundary"
+      ],
+      "dimensions": {
+        "skin_tone_information": "supported_feasible",
+        "undertone_information": "unknown",
+        "surface_appearance_information": "unknown",
+        "visible_texture_information": "unknown",
+        "tone_evenness_information": "unknown",
+        "non_medical_boundary": "policy_blocked",
+        "skin_color_relationship": "policy_blocked",
+        "explicit_preference_alignment": "not_evaluated",
+        "evidence_and_uncertainty": "supported_feasible"
+      },
+      "consumed_personal_fields": [
+        "appearance.skin.skin_tone"
+      ],
+      "consumed_knowledge_fields": [],
+      "score_influence": false,
+      "ranking_influence": false,
+      "explanation_influence": false
+    },
+    {
+      "scenario": "draft_k9_color_rule_ineligible",
+      "overall_status": "policy_blocked",
+      "classification": "real",
+      "authorization_scope": "none",
+      "test_only": false,
+      "customer_eligible": false,
+      "explanation_eligible": false,
+      "policy_blockers": [
+        "APP-08"
+      ],
+      "dimensions": {
+        "skin_tone_information": "supported_feasible",
+        "undertone_information": "unknown",
+        "surface_appearance_information": "unknown",
+        "visible_texture_information": "unknown",
+        "tone_evenness_information": "unknown",
+        "non_medical_boundary": "policy_blocked",
+        "skin_color_relationship": "ineligible_knowledge",
+        "explicit_preference_alignment": "not_evaluated",
+        "evidence_and_uncertainty": "supported_feasible"
+      },
+      "consumed_personal_fields": [
+        "appearance.skin.skin_tone"
+      ],
+      "consumed_knowledge_fields": [],
+      "score_influence": false,
+      "ranking_influence": false,
+      "explanation_influence": false
+    },
+    {
+      "scenario": "missing_color_knowledge_unsupported",
+      "overall_status": "policy_blocked",
+      "classification": "real",
+      "authorization_scope": "none",
+      "test_only": false,
+      "customer_eligible": false,
+      "explanation_eligible": false,
+      "policy_blockers": [
+        "APP-08"
+      ],
+      "dimensions": {
+        "skin_tone_information": "supported_feasible",
+        "undertone_information": "unknown",
+        "surface_appearance_information": "unknown",
+        "visible_texture_information": "unknown",
+        "tone_evenness_information": "unknown",
+        "non_medical_boundary": "policy_blocked",
+        "skin_color_relationship": "unsupported_knowledge",
+        "explicit_preference_alignment": "not_evaluated",
+        "evidence_and_uncertainty": "supported_feasible"
+      },
+      "consumed_personal_fields": [
+        "appearance.skin.skin_tone"
+      ],
+      "consumed_knowledge_fields": [],
+      "score_influence": false,
+      "ranking_influence": false,
+      "explanation_influence": false
+    },
+    {
+      "scenario": "explicit_color_preference_independent_synthetic",
+      "overall_status": "supported_constraint",
+      "classification": "synthetic",
+      "authorization_scope": "synthetic_only",
+      "test_only": false,
+      "customer_eligible": false,
+      "explanation_eligible": false,
+      "policy_blockers": [],
+      "dimensions": {
+        "skin_tone_information": "supported_feasible",
+        "undertone_information": "supported_feasible",
+        "surface_appearance_information": "unknown",
+        "visible_texture_information": "unknown",
+        "tone_evenness_information": "unknown",
+        "non_medical_boundary": "supported_constraint",
+        "skin_color_relationship": "supported_compatible",
+        "explicit_preference_alignment": "supported_compatible",
+        "evidence_and_uncertainty": "supported_feasible"
+      },
+      "consumed_personal_fields": [
+        "appearance.skin.skin_tone",
+        "appearance.skin.skin_undertone",
+        "preferences.explicit_style_preferences.preferred_colors"
+      ],
+      "consumed_knowledge_fields": [
+        "synthetic:syn-neutral-01"
+      ],
+      "score_influence": false,
+      "ranking_influence": false,
+      "explanation_influence": false
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+attribute,operational_catalog,ffo_structured_field,ffo_qualitative_text,classification,eligible_for_evaluation,notes
+canonical_id,Mapping only (related/unmapped),Yes (22 hair-* docs),Yes,Draft FFO / Operational,No (draft),textured_quiff/classic_pompadour are related only; side_part/brushed_up_undercut unmapped
+hairstyle_family,No,Yes (payload.profile.family),Yes,Draft FFO,No (draft),e.g. lifted
+construction_type,No,Yes (payload.profile.construction_class),Yes,Draft FFO,No (draft),e.g. cut_and_finish
+hair_length_cm_threshold,No,Missing,Qualitative only,Missing representation,No,No numeric cm thresholds in FFO
+regional_length_requirements,No,Partial (variation_axes),Qualitative only,Missing numeric schema,No,General length cannot satisfy regional checks
+texture_requirements,No,Missing,Qualitative only,Missing representation,No,No structured allowed_textures in FFO
+density_and_volume,No,Partial (volume_placement),Qualitative only,Draft FFO / Missing thresholds,No (draft),No numeric density thresholds
+hairline_and_growth,No,Missing,Qualitative only (rule-hair-*),Draft FFO,No (draft),APP-01/05/07 blocked
+maintenance_minutes,Descriptive text only,Missing numeric minutes,Qualitative (rule-hairstyle-feasibility-*),Missing numeric schema,No,POL-18 inactive; never invent minutes
+transformation_requirements,No,Claim refs only,Qualitative (rule-hairstyle-transformation-*),Draft FFO,No (draft),POL-15 inactive
+visual_references,No,No (DEC-035 local),N/A,Paused (K7.7B.3),No,DEC-035 local visual refs internal-only

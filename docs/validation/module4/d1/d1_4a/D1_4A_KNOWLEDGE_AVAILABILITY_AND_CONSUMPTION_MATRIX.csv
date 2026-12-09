@@ -1,0 +1,9 @@
+requested_knowledge,domain,resolution_kind,resolved_identity,retrieved,available,eligible_for_decision,consumed_by_evaluator,notes
+textured_quiff,hair,operational_catalog,textured_quiff (related: hair-textured-quiff),Yes,Yes (operational catalog),Yes (operational),Yes (operational catalog only),Non-exact related FFO association preserved separately
+classic_pompadour,hair,operational_catalog,classic_pompadour (related: hair-classic-pompadour),Yes,Yes (operational catalog),Yes (operational),Yes (operational catalog only),Non-exact related FFO association preserved separately
+side_part,hair,operational_catalog,side_part (unmapped in FFO),Yes,Yes (operational catalog),Yes (operational),Yes (operational catalog only),Unmapped in FFO; operational catalog eligibility preserved
+brushed_up_undercut,hair,operational_catalog,brushed_up_undercut (unmapped in FFO),Yes,Yes (operational catalog),Yes (operational),Yes (operational catalog only),Unmapped in FFO; operational catalog eligibility preserved
+hair-textured-quiff,hair,exact_canonical,hair-textured-quiff,Yes,Yes (FFO corpus),False (draft_not_eligible),False,Draft FFO concept; unconsumed by legacy evaluator
+hair-classic-pompadour,hair,exact_canonical,hair-classic-pompadour,Yes,Yes (FFO corpus),False (draft_not_eligible),False,Draft FFO concept; unconsumed by legacy evaluator
+hair-caesar,hair,exact_canonical,hair-caesar,Yes,Yes (FFO corpus),False (draft_not_eligible),False,Draft staged FFO concept; customer_eligible=False
+rule-synthetic-d14a-hair,hair,rule_id,rule-synthetic-d14a-hair,Yes,Yes (synthetic test),Gate-dependent (fails closed without verified gate + snapshot),False,Synthetic verification fixture only; never consumed by evaluator

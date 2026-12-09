@@ -1,0 +1,21 @@
+field,supplied,resolved,adapted,actually_read,influences_candidate_generation,influences_filtering,influences_scoring_or_ranking,influences_explanation,represented_but_unconsumed
+wardrobe_items,Yes (boundary),Yes (owner-scoped),Yes (SimpleNamespace),Yes,Yes,No,Yes,Yes,No
+appearance.style_type,Yes,Yes,Yes (resolve_vibe_attributes),Yes,No,No,Yes (palette/fit/default_occasion),Yes,No
+preferences.preferred_occasions,Yes,Yes,Yes (resolve_effective_occasions),Yes,No,No,Yes (_occasion_points),Yes,No
+preferences.preferred_fits,Yes,Yes,Yes (resolve_effective_fit),Yes,No,No,Yes (_fit_points),Yes,No
+request.occasion,Yes,Yes,Yes (resolve_effective_occasions),Yes,No,No,Yes (_occasion_points),Yes,No
+request.dated_event_type,Yes,Yes,Yes (event_code),Yes,No,No,Yes (_occasion_points),Yes,No
+request.weather,Yes,Yes,Yes (weather_context),Yes,No,No,Yes (_weather_points),No,No
+explicit_color_palette / vibe.preferred_palette,Yes,Yes,Yes (preferred_palette),Yes,No,No,Yes (_palette_points),Yes,No
+preferred_item_ids,Yes,Yes,Yes (frozenset[str]),Yes,No,No,Yes (preference_points),Yes,No
+wardrobe_item.is_favorite,Yes,Yes (learning.allows_undated),Yes,Yes,No,No,Yes (favorite_points),Yes,No
+feedback_records + saved_look_records,Yes (boundary),Yes (LearningControls.allows),Yes (_InMemoryFeedbackRepo),Yes,No,No,Yes (feedback_points),Yes,No
+wear_records,Yes (boundary),Yes (LearningControls.allows),Yes (_InMemoryWearRepo),Yes,No,No,Yes (wear_points),Yes,No
+explicit_style_preferences.preferred_colors,Yes,Yes,No,No,No,No,No,No,Yes
+explicit_style_preferences.disliked_colors,Yes,Yes,No,No,No,No,No,No,Yes
+request.request_budget_cap,Yes,Yes,No,No,No,No,No,No,Yes
+appearance.skin.skin_tone,Yes,Yes,No,No,No,No,No,No,Yes
+appearance.body.body_type,Yes,Yes,No,No,No,No,No,No,Yes
+lifestyle.clothing_sizes,Yes,Yes,No,No,No,No,No,No,Yes
+goals.structured_goals,Yes,Yes,No,No,No,No,No,No,Yes
+history_learning.saved_look_ids,Yes,Yes (excluded under cutoff),No,No,No,No,No,No,Yes

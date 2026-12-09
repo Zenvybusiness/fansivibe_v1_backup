@@ -1,0 +1,51 @@
+{
+  "module": "Module 4 D2.4",
+  "outcome": "Outcome B — D2.4 INTERNAL BEARD AND GROOMING EVALUATION FOUNDATION COMPLETE — REAL CONSTRUCTION AND COMPATIBILITY EVALUATION BLOCKED",
+  "scenarios": [
+    {
+      "scenario_id": "S1_real_mode_fail_closed",
+      "journey": "beard",
+      "beard_present": null,
+      "overall_outcome": "policy_blocked",
+      "customer_eligible": false,
+      "score_influence": false,
+      "ranking_influence": false,
+      "explanation_influence": false
+    },
+    {
+      "scenario_id": "S2_beard_present_false_atomic_clear",
+      "journey": "beard",
+      "beard_present": false,
+      "beard_details_cleared": true,
+      "current_beard_state": "conditional_feasibility",
+      "transformation_feasibility": "unknown",
+      "future_candidates_excluded": false
+    },
+    {
+      "scenario_id": "S3_synthetic_constraints_and_regional_gaps",
+      "journey": "beard",
+      "beard_present": true,
+      "density_feasibility": "supported_constraint",
+      "coverage_and_connectedness_feasibility_general": "supported_feasible",
+      "coverage_and_connectedness_feasibility_regional": "unknown",
+      "length_and_construction_feasibility_regional": "unknown",
+      "maintenance_zero_vs_zero": "supported_feasible",
+      "maintenance_zero_vs_positive": "supported_constraint",
+      "maintenance_zero_without_demand": "policy_blocked"
+    },
+    {
+      "scenario_id": "S4_general_grooming_journey",
+      "journey": "grooming",
+      "requested_beard_style_applied": null,
+      "beard_dimensions_status": "not_evaluated",
+      "general_grooming_applicability": "policy_blocked"
+    },
+    {
+      "scenario_id": "S5_isolated_test_only_receipt",
+      "classification": "isolated_test_only",
+      "test_only": true,
+      "customer_eligible": false,
+      "authorization_scope": "isolated_test_only_receipt"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+field,source_contract,representation_kind,resolved_in_d1,projected_to_d2_2,consumed_in_real_d2_2,consumed_in_synthetic_d2_2,consumed_in_legacy,limitations
+face_shape,style_scalars / SharedFacialProfile,observed_categorical_descriptor,Yes,Yes,No (APP-04/KE5),Yes (when target),Yes (_BOOSTS/_GROOMING_BOOSTS),No G1 proportions
+forehead_height_category,current_hair_beard.CHOICES (short/medium/tall),observed_categorical_descriptor,Yes,Yes,No (APP-01/04 + draft K6),Yes (when target),No,Manual descriptor only; not measurement
+jawline_shape,current_hair_beard.CHOICES (rounded/angular/tapered/other),observed_categorical_descriptor,Yes,Yes,No (APP-03/04 + draft K6),Yes (when target),No,Manual descriptor only; not measurement
+chin_shape,current_hair_beard.CHOICES (rounded/pointed/square/other),observed_categorical_descriptor,Yes,Yes,No (APP-03/04 + draft K6),Yes (when target),No,Manual descriptor only; not measurement
+cheekbone_prominence,current_hair_beard.CHOICES (low/moderate/high),observed_categorical_descriptor,Yes,Yes,No (APP-02/04 + KE5),Yes (when target),No,Anatomical cheekbone width unsupported (APP-02)
+hairline_boundary_shape,current_hair_beard.CHOICES (straight/rounded/m_shaped/other),observed_categorical_descriptor,Yes,Yes,No (APP-01/04 + draft K6),Yes (when target),No,True hairline extraction unsupported (APP-01)
+facial_profile_subjects (ratios),SharedFacialProfile (MediaPipe),experimental_derived_ratio,Yes,Yes (FacialProportionSummary),No (APP-03),No,No (reuse gate only),Uncalibrated image-space proxies (experimental=True calibrated=False)
+anatomical_facial_measurements,None,unsupported_measurement,No,Empty tuple (),No,No,No,Not collected; never fabricated

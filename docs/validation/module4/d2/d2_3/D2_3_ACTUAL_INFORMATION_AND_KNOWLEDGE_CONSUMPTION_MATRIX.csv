@@ -1,0 +1,19 @@
+field_or_knowledge,represented,resolved,supplied_to_evaluator,actually_read,actually_evaluated,dimension_influenced,knowledge_field_consumed,score_influence,ranking_influence,explanation_influence,synthetic_only,isolated_receipt_only,authoritative_eligible
+appearance.face.face_shape,Yes,Yes,Yes,Yes,Yes,operational_face_shape_compatibility,catalog.bestFor (_BOOSTS),Legacy only,Legacy only,Legacy only,No,No,Legacy operational only
+appearance.face.forehead_height_category,Yes,Yes,Yes,Yes (D2.2),Conditional (test K6 / synthetic),detailed_facial_relationship,rule-hair-fringe-brow-coverage (test-only),No,No,No,Yes (fixture),Yes (test receipt),No (APP-01/04 + draft)
+appearance.hair.hair_texture,Yes,Yes,Yes,Yes,Synthetic only,texture_feasibility,synthetic.allowed_textures,No,No,No,Yes,No,No (draft FFO)
+appearance.hair.hair_density,Yes,Yes,Yes,Yes,Synthetic only,density_and_volume_feasibility,synthetic.allowed_densities,No,No,No,Yes,No,No (draft FFO)
+appearance.hair.hair_length_cm,Yes,Yes,Yes,Yes,Synthetic only,length_construction_feasibility,synthetic.min_length_cm,No,No,No,Yes,No,No (missing FFO schema)
+appearance.hair.hair_length_category,Yes,Yes,Yes,Yes (boundary),No (not converted to cm),evidence_and_uncertainty,None,No,No,No,No,No,No
+appearance.hair.hair_type,Yes,Yes,Yes,Yes (boundary),No,evidence_and_uncertainty,None,No,No,No,No,No,No
+appearance.hair.hair_color,Yes,Yes,Yes,Yes (boundary),No,evidence_and_uncertainty,None,No,No,No,No,No,No
+appearance.hair.hairline_boundary_shape,Yes,Yes,Yes,Yes,Synthetic only,hairline_and_growth_feasibility,synthetic.hairline_growth,No,No,No,Yes,No,No (APP-01/05/07)
+appearance.hair.hair_coverage_pattern,Yes,Yes,Yes,Yes (boundary),No,evidence_and_uncertainty,None,No,No,No,No,No,No
+appearance.hair.hair_growth_direction,Yes,Yes,Yes,Yes,Synthetic only,hairline_and_growth_feasibility,synthetic.hairline_growth,No,No,No,Yes,No,No (APP-05/07)
+appearance.hair.cowlick_present,Yes,Yes,Yes,Yes,Synthetic only,hairline_and_growth_feasibility,synthetic.hairline_growth,No,No,No,Yes,No,No (APP-05/07)
+appearance.hair.current_hairstyle_id,Yes,Yes,Yes,Yes,Synthetic only,transformation_feasibility,None,No,No,No,Yes,No,No (POL-15 / draft)
+lifestyle.available_daily_minutes,Yes (boundary),No,Yes,Yes,Synthetic only,maintenance_feasibility,synthetic.required_daily_minutes,No,No,No,Yes,No,No (POL-18)
+preferences.preferred_look_ids,Yes,Yes,Yes,Yes,Yes,preference_alignment,None,Legacy only,Legacy only,No,No,No,Legacy operational only
+preferences.excluded_look_ids,Yes,Yes,Yes,Yes,Yes,preference_alignment,None,Legacy filter,Legacy filter,No,No,No,Legacy operational only
+goals.structured_goals,Yes,Yes,Yes,Yes (boundary),No (POL-15),preference_alignment,None,No,No,No,No,No,No (POL-15)
+ffo.hair-* (22 docs),Yes,Yes (draft),Yes,Yes (gate check),No (draft_not_eligible),All construction dimensions,None,No,No,No,No,No,No (draft)
