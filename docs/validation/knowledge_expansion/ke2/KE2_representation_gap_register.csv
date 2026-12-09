@@ -1,0 +1,13 @@
+gap_id,gap,sheets_affected,mapping_status
+RG-01,Face characteristics have no FFO entity/record type; represented only distributed in KE6/KE7 docs,01_Face,Requires architecture decision (X1)
+RG-02,Palette has no entity record type (1 rule payload only),04_Colors_Palettes,Existing representation insufficient (X4)
+RG-03,Outfit formula has no record type; only rules + dynamic assembly,08_Outfits,Existing representation insufficient (X5)
+RG-04,Occasion scenario has no record type distinct from occasion term,10_Occasions_Lifestyle,Existing representation insufficient (X6)
+RG-05,Visual references/permissions have no FFO metadata path,16_Visuals,Collection-only metadata
+RG-06,"Domain attribute detail (construction zones, sole/heel, neckline…) absent as dedicated payload paths","02,03,05,06,07,09",Existing representation insufficient — KE4 transform or schema decision
+RG-07,Beard style vs grooming activity not distinguished by entity_kind,03_Beard_Grooming,Collection-only class field until X3 landing
+RG-08,Principle has no doc_type (carried inside rules),12_Principles,Requires architecture decision
+RG-09,Evidence registry fields (author/publication/section/role) absent; evidence is inline claim refs,15_Evidence,Collection-only registry + KE4 transform
+RG-10,Review metadata absent (0 reviewed claims); K15.3 receipts are separate governance artifacts,17_Review,Collection-only workflow; no eligibility conferred
+RG-11,Dangling relationship objects modernism/hip-hop: create vs external identity undecided (X8),14_Relationships,Requires architecture decision
+RG-12,Climate entity_kind exists in schemas but KE0 domain mapping was absent; assigned KE12 by X2,10_Occasions_Lifestyle,Supported through linked records (resolved by X2)

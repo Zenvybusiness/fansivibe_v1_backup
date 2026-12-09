@@ -1,0 +1,4 @@
+group,batch_id,path,status,records,exclusions
+A,5855f391319b9591,C:\Users\user\Desktop\fansiv2\fansivibe_v1_backup\docs\validation\knowledge_expansion\pilot\kp5\staging_A\5855f391319b9591,staged,4 (A) / 2 (B) records staged,
+B,4a47eb0c50985288,C:\Users\user\Desktop\fansiv2\fansivibe_v1_backup\docs\validation\knowledge_expansion\pilot\kp5\staging_B\4a47eb0c50985288,staged,2 records staged,
+C,,,not staged,8 records held,identity authorization gate (RG-02/03/AD-1/AD-8-class)

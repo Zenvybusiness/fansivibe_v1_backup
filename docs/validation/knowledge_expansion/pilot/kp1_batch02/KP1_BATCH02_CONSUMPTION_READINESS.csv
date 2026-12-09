@@ -1,0 +1,11 @@
+record,staged_field,access_mechanism,evaluator_consumption,explanation_use,module4_package,classification
+C1 fitted-top,payload.construction_notes,garment_access.concept_identity payload,not consumed by K10 finding,possible descriptive use,D3,access-exposed evaluator-unused
+C1 fitted-top,fit (existing),garment_access → K10 request inputs,directly consumed as item fit input,garment fit findings,D3,existing evaluator consumes
+C2 coat,payload.construction_notes/sleeve/length,garment_access.concept_identity,not consumed by K10 finding,possible descriptive,D3,access-exposed evaluator-unused
+C2 coat,layering role,K11 layer_order/roles rules,indirect via outfit composition,layering explanations,D3/D6,existing evaluator uses other structure
+C3 blouse,payload.construction_notes,garment_access.concept_identity,not consumed by K10 finding,possible descriptive,D3,access-exposed evaluator-unused
+C4 black,claims (undertone) + sidecar,claim_reference (internal),no color finding reads term claims,explanation evidence if wired,D7,evidence internal-only
+C5 charcoal,claims + sidecar,claim_reference,no color finding reads term claims,explanation evidence,D7,evidence internal-only
+C6 commuting,claims only,claim_reference,K13 uses payload (unchanged),explanation evidence,D5/D7,evidence internal-only
+C7 date,claims only,claim_reference,K13 uses payload (unchanged),explanation evidence,D5/D7,evidence internal-only
+C8 silk-tie,claims (construction),claim_reference,K11 subtype uses rule structure not term claims,explanation evidence,D3/D7,evidence internal-only

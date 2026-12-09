@@ -1,0 +1,69 @@
+{
+ "canonical_id": "canvas-tote",
+ "doc_id": "term-canvas-tote",
+ "doc_type": "term",
+ "entity_kind": "bag",
+ "language": "en",
+ "payload": {
+  "formality": "casual",
+  "material": "canvas",
+  "subcategory": "tote",
+  "use_case": "everyday carry"
+ },
+ "provenance": {
+  "confidence": 0.85,
+  "source": "FFO Seed v0.1 curation",
+  "source_type": "AUTHORITATIVE"
+ },
+ "published_at": "2026-09-21T00:00:00+00:00",
+ "retrieved_at": "2026-09-21T00:00:00+00:00",
+ "status": "draft",
+ "version": 1,
+ "claims": [
+  {
+   "claim_id": "draft-a-c3",
+   "claim_type": "construction",
+   "statement": "Tote bags share an open, roomy body with two parallel handles; structure ranges from unstructured open-top to reinforced boxy; canvas waterproofing depends on coating (cotton absorbs, poly resists).",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://canvelle.com/blogs/articles/types-of-tote-bags",
+     "locator": "Shape/closure + material sections"
+    },
+    {
+     "kind": "external",
+     "reference": "https://conniedinee.com/blogs/news/ultimate-guide-tote-bags",
+     "locator": "Definition + structured vs slouchy"
+    }
+   ],
+   "support": "limited",
+   "applicability": {
+    "scope": "Shape/closure + material sections"
+   },
+   "limitations": [
+    "Tote is a broad category"
+   ],
+   "uncertainty": "Design variation"
+  },
+  {
+   "claim_id": "draft-a-c4",
+   "claim_type": "observable_characteristic",
+   "statement": "Structured totes hold shape when empty; slouchy totes mold to the body and offer less organization.",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://conniedinee.com/blogs/news/ultimate-guide-tote-bags",
+     "locator": "Definition + structured vs slouchy"
+    }
+   ],
+   "support": "limited",
+   "applicability": {
+    "scope": "Structured vs slouchy section"
+   },
+   "limitations": [
+    "Neither universally better"
+   ],
+   "uncertainty": "Use-case dependent"
+  }
+ ]
+}

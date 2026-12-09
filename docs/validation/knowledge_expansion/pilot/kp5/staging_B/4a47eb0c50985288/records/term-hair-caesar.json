@@ -1,0 +1,130 @@
+{
+ "doc_id": "term-hair-caesar",
+ "doc_type": "term",
+ "entity_kind": "hair",
+ "status": "draft",
+ "version": 1,
+ "language": "en",
+ "provenance": {
+  "source": "K7.V8.1 curated revision-pinned draft construction records",
+  "source_type": "INFERRED",
+  "confidence": null
+ },
+ "canonical_id": "hair-caesar",
+ "payload": {
+  "style": "Caesar",
+  "name": "Caesar",
+  "catalog_batch": "short-crops-v81",
+  "catalog_classification": "independent",
+  "construction_notes": "Short even top (about 1-2 in) brushed forward into a straight-across fringe, usually well above the eyebrows; sides/back tapered or faded; fringe is the defining feature (line-up variant exists)",
+  "profile": {
+   "family": "crop",
+   "construction_class": "cut",
+   "construction": {
+    "regions": {
+     "top": {
+      "length": "compact",
+      "direction": "forward"
+     },
+     "fringe": {
+      "direction": "forward",
+      "arrangement": "defined_fringe"
+     },
+     "nape": {
+      "transition": null
+     }
+    }
+   },
+   "variation_axes": [
+    "regional_length",
+    "transition",
+    "perimeter",
+    "texture_arrangement"
+   ],
+   "claim_references": [
+    {
+     "doc_id": "rule-hairstyle-short-caesar-fringe",
+     "revision": 1,
+     "claim_id": "short-caesar-fringe",
+     "role": "construction",
+     "essential": true
+    },
+    {
+     "doc_id": "rule-hairstyle-crop-fringe-length-edge-feasibility",
+     "revision": 1,
+     "claim_id": "crop-fringe-length-edge-feasibility",
+     "role": "feasibility",
+     "essential": false
+    },
+    {
+     "doc_id": "rule-hair-fringe-brow-coverage",
+     "revision": 1,
+     "claim_id": "hair-fringe-brow-coverage",
+     "role": "visual_effect",
+     "essential": false
+    },
+    {
+     "doc_id": "rule-hairstyle-transformation-crop-to-quiff-to-backward-lift",
+     "revision": 1,
+     "claim_id": "crop-to-quiff-to-backward-lift",
+     "role": "transformation",
+     "essential": false
+    },
+    {
+     "doc_id": "rule-hairstyle-feasibility-outline-transition-and-top-upkeep",
+     "revision": 1,
+     "claim_id": "outline-transition-and-top-upkeep",
+     "role": "maintenance",
+     "essential": false
+    }
+   ]
+  }
+ },
+ "claims": [
+  {
+   "claim_id": "draft-b-c1",
+   "claim_type": "construction",
+   "statement": "Caesar: short even top ~1-2in brushed forward into a straight fringe well above eyebrows; the fringe is the defining feature; sides short tapered/faded; terminology overlaps French crop and line-up variants.",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://shunsalon.com/haircut-dictionary/caesar-cut",
+     "locator": "Definition + cut steps"
+    },
+    {
+     "kind": "external",
+     "reference": "https://citybarbersnyc.com/blog/caesar-haircut-guide/",
+     "locator": "Fringe as defining feature"
+    }
+   ],
+   "support": "limited",
+   "applicability": {
+    "scope": "Fringe defines the cut"
+   },
+   "limitations": [
+    "Exact lengths vary by barber"
+   ],
+   "uncertainty": "Shop practice varies"
+  },
+  {
+   "claim_id": "draft-b-c3",
+   "claim_type": "observable_characteristic",
+   "statement": "Forward-combed Caesar disguises a receding hairline.",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://citybarbersnyc.com/blog/caesar-haircut-guide/",
+     "locator": "Fringe as defining feature"
+    }
+   ],
+   "support": "limited",
+   "applicability": {
+    "scope": "Who It Suits section"
+   },
+   "limitations": [
+    "Hairline coverage is visual, not measured"
+   ],
+   "uncertainty": "Individual hairline varies"
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+scenario_id,classification,justification,changed_keys
+S1,R4,"Construction payload retrieved via garment_access identity; no evaluator reads construction_notes. Lifecycle demotion in View B noted, View A unchanged.",customer_eligible;payload;status
+S2,R4,Construction/length/sleeve exposed in identity payload; unused by evaluators.,payload
+S3,R4,Construction payload exposed; unused by evaluators.,payload
+S4,R4,Claim-only; claims retrievable internally via claim_reference; no explanation/evaluator consumes them.,
+S5,R4,Claim-only; payload equal; internal claim retrieval only.,customer_eligible;status
+S6,R4,Claims corroborate existing payload; no new decision input; internal retrieval only.,
+S7,R4,Claims only; payload equal; internal retrieval only.,
+S8,R4,Claims only; accessory construction has no schema field (RG-06); internal retrieval only.,customer_eligible;status
+S9,R4,Complete outfit evaluation identical; no changed knowledge field consumed.,
+S10,R4,Occasion evaluation identical; payload unchanged.,
+S11,R4,Occasion evaluation identical; payload unchanged.,
+S12,R4,Accessory resolution identical; construction not represented.,

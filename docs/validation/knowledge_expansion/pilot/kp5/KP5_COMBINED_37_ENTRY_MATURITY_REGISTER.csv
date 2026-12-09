@@ -1,0 +1,38 @@
+record,batch,researched,structured_collection,evidence_linked,technically_validated,draft_staged,internally_retrievable,actually_consumed,finding_change_demonstrated,professionally_reviewed,authorized_customer_release
+dark-denim-jeans,batch01,yes,yes,yes (2),yes,yes,yes,no,no,no,no
+jacket,batch01,yes,yes,yes (3),yes,yes,yes,no,no,no,no
+hair-buzz,batch01,yes,yes,partial (1 of 3),yes,yes,partial,no,no,no,no
+beige,batch01,yes,yes,yes (2),yes,yes,partial (claims),no,no,no,no
+daily-work,batch01,yes,yes,yes (2),yes,yes,partial (claims),no,no,no,no
+chelsea-boots,batch01,yes,yes,partial (2 of 3),yes,yes,yes,no,no,no,no
+fitted-top,batch02,yes,yes,yes (1),yes,yes,yes,no,no,no,no
+coat,batch02,yes,yes,yes (2),yes,yes,yes,no,no,no,no
+blouse,batch02,yes,yes,yes (1),yes,yes,yes,no,no,no,no
+black,batch02,yes,yes,yes (1),yes,yes,partial (claims),no,no,no,no
+charcoal,batch02,yes,yes,yes (1),yes,yes,partial (claims),no,no,no,no
+commuting,batch02,yes,yes,yes (1),yes,yes,partial (claims),no,no,no,no
+date,batch02,yes,yes,yes (1),yes,yes,partial (claims),no,no,no,no
+silk-tie,batch02,yes,yes,yes (1),yes,yes,partial (claims),no,no,no,no
+hair-brush-cut,batch03,yes,yes,yes (1 of 2),yes,yes,yes (payload),no,no,no,no
+hair-blunt-fringe-crop,batch03,yes,yes,yes (1),yes,yes,yes (payload),no,no,no,no
+hair-butch-cut,batch03,yes,yes,yes (1 of 3),yes,yes,yes (payload),no,no,no,no
+grooming-anchor-beard,batch03,yes,yes,yes (1 of 2),yes,yes,yes (payload),no,no,no,no
+grooming-chevron-moustache,batch03,yes,yes,yes (1 of 2),yes,yes,yes (payload),no,no,no,no
+grooming-chin-strap-beard,batch03,yes,yes,yes (1),yes,yes,yes (payload),no,no,no,no
+loafers,batch03,yes,yes,yes (1 of 2),yes,yes,yes (payload),no,no,no,no
+white-sneakers,batch03,yes,yes,yes (1 of 2),yes,yes,yes (payload),no,no,no,no
+leather-belt,kp5,yes,yes,yes (2),yes,yes,yes,no,no,no,no
+canvas-tote,kp5,yes,yes,yes (2),yes,yes,yes,no,no,no,no
+classic,kp5,yes,yes,yes (2),yes,yes,yes,no,no,no,no
+grunge,kp5,yes,yes,yes (2),yes,yes,yes,no,no,no,no
+hair-caesar,kp5,yes,yes,yes (2),yes,yes,yes,no,no,no,no
+grooming-balbo-beard,kp5,yes,yes,yes (1),yes,yes,yes,no,no,no,no
+grooming-anchor-beard (PILOT-01),kp5,yes (batch03),yes,yes,yes,yes (batch03),yes,no,no,no,no
+hair-long-layered,kp5,yes,yes,no (identity),partial,no (identity),no,no,no,no,no
+taupe,kp5,yes,yes,no (identity),partial,no (identity),no,no,no,no,no
+coastal_cool palette,kp5,yes,yes,no (identity),partial,no (identity),no,no,no,no,no
+formula: complete-appearance-look,kp5,yes,yes,no (identity),partial,no (identity),no,no,no,no,no
+formula: evidence-graded-outfit,kp5,yes,yes,n/a (principle),n/a,no (principle),no,no,no,no,no
+formula: feedback-adaptive-look,kp5,yes,yes,n/a (principle),n/a,no (principle),no,no,no,no,no
+formula: proportion-balanced-outfit,kp5,yes,yes,no (identity),partial,no (identity),no,no,no,no,no
+formula: core-garment-combination,kp5,yes,yes,no (identity),partial,no (identity),no,no,no,no,no

@@ -1,0 +1,44 @@
+{
+ "canonical_id": "fitted-top",
+ "doc_id": "term-fitted-top",
+ "doc_type": "term",
+ "entity_kind": "garment",
+ "language": "en",
+ "payload": {
+  "category": "tops",
+  "fit": "fitted",
+  "subcategory": "fitted top",
+  "construction_notes": "Cut close to the body contour via darts, princess seams or side panels; degree of ease depends on fabric stretch and use"
+ },
+ "provenance": {
+  "confidence": 0.85,
+  "source": "FFO Seed v0.1 curation",
+  "source_type": "AUTHORITATIVE"
+ },
+ "published_at": "2026-09-21T00:00:00+00:00",
+ "retrieved_at": "2026-09-21T00:00:00+00:00",
+ "status": "draft",
+ "version": 1,
+ "claims": [
+  {
+   "claim_id": "draft-b2-c1",
+   "claim_type": "construction",
+   "statement": "'Fitted' describes a garment cut close to the body contour; darts, seams and side panels are common shaping methods (not defining requirements), ease depends on fabric stretch, and the label does not predict physical fit.",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://www.mpattern.app/en/glossary/fitted",
+     "locator": "Fitted definition section"
+    }
+   ],
+   "support": "limited",
+   "applicability": {
+    "scope": "Waist/midriff shaping where applicable"
+   },
+   "limitations": [
+    "Style label is not a measurement; no body-shape suitability"
+   ],
+   "uncertainty": "Build/body variation"
+  }
+ ]
+}

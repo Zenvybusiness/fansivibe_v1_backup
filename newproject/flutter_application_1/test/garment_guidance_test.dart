@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,6 +23,8 @@ import 'package:fansivibe/shared/garment_guidance/garment_guidance_panel.dart';
 import 'package:fansivibe/shared/garment_guidance/garment_guidance_service.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 import 'package:fansivibe/shared/utils/local_storage.dart';
+
+import 'garment_fixture_loader.dart';
 
 const _question = {
   'question_id': 'alternatives_scope',
@@ -652,9 +653,7 @@ void main() {
 
   group('K10.5 backend contract fixtures', () {
     Future<GarmentGuidanceResult> load(String name) async {
-      final raw = await File(
-        'test/fixtures/garment_guidance/$name',
-      ).readAsString();
+      final raw = await loadGarmentFixture(name);
       return GarmentGuidanceResult.fromJson(
         Map<String, dynamic>.from(jsonDecode(raw) as Map),
       );

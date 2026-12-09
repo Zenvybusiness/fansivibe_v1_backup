@@ -1,0 +1,70 @@
+{
+ "canonical_id": "chelsea-boots",
+ "doc_id": "term-chelsea-boots",
+ "doc_type": "term",
+ "entity_kind": "footwear",
+ "language": "en",
+ "payload": {
+  "formality": "smart-casual",
+  "material": "leather",
+  "subcategory": "Chelsea boot",
+  "comfort": "Close-fitting ankle boot with elastic side gussets for easy pull-on; snug ankle fit (descriptive only, no medical claims)",
+  "sole_type": "Low heel with elastic side panels; pull-on construction (variants exist)"
+ },
+ "provenance": {
+  "confidence": 0.9,
+  "source": "FFO Seed v0.1 curation",
+  "source_type": "AUTHORITATIVE"
+ },
+ "published_at": "2026-09-21T00:00:00+00:00",
+ "retrieved_at": "2026-09-21T00:00:00+00:00",
+ "status": "draft",
+ "version": 1,
+ "claims": [
+  {
+   "claim_id": "draft-b8-c1",
+   "claim_type": "construction",
+   "statement": "Chelsea boots are close-fitting ankle-length boots with elastic side panels and typically a low heel; variants exist.",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://en.wikipedia.org/wiki/Chelsea_boot",
+     "locator": "Lead definition (search-inspected)"
+    }
+   ],
+   "support": "limited",
+   "applicability": {
+    "scope": "Lead definition"
+   },
+   "limitations": [
+    "Pointed-toe variants exist"
+   ],
+   "uncertainty": "Variant scope"
+  },
+  {
+   "claim_id": "draft-b8-c2",
+   "claim_type": "observable_characteristic",
+   "statement": "Elastic side panels enable pull-on wear with a snug ankle fit (descriptive only; no medical claims).",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://satra.com/bulletin/article.php?id=2950",
+     "locator": "Set characteristics (search-inspected; full text member-gated)"
+    },
+    {
+     "kind": "external",
+     "reference": "https://en.wikipedia.org/wiki/Chelsea_boot",
+     "locator": "Lead definition (search-inspected)"
+    }
+   ],
+   "support": "limited",
+   "applicability": {
+    "scope": "Set characteristics"
+   },
+   "limitations": [
+    "SATRA full text member-gated; search-inspected"
+   ],
+   "uncertainty": "Variant scope"
+  }
+ ]
+}

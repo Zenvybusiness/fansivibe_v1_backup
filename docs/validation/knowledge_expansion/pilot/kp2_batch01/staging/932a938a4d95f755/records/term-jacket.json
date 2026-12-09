@@ -1,0 +1,86 @@
+{
+ "doc_id": "term-jacket",
+ "doc_type": "term",
+ "entity_kind": "garment",
+ "canonical_id": "jacket",
+ "language": "en",
+ "payload": {
+  "category": "outerwear",
+  "subcategory": "jacket",
+  "taxonomy_level": "type",
+  "definition": "A lighter outer layer, usually opening at the front; warmth and protection vary.",
+  "sleeve": "Long or short sleeves, may be cuffed",
+  "length": "Typically waist-to-hip length; generally lighter and less insulating than a coat (varies by subtype)",
+  "neckline": "Collar and lapels may be present",
+  "construction_notes": "Sleeved upper-body garment; may include collar, lapels, pockets and back vents; typically heavier fabric"
+ },
+ "status": "draft",
+ "version": 1,
+ "provenance": {
+  "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+  "source_type": "INFERRED",
+  "confidence": null
+ },
+ "claims": [
+  {
+   "claim_id": "draft-b2-c1",
+   "claim_type": "definition",
+   "statement": "A jacket is a sleeved upper-body garment, typically of heavier fabric, that may include collar, lapels, pockets and back vents.",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://nomenclature.info/nom/2414",
+     "locator": "Definition paragraph"
+    }
+   ],
+   "support": "supported",
+   "applicability": {
+    "scope": "General category definition"
+   },
+   "limitations": [
+    "Subtype variation exists (see B2-C3)"
+   ],
+   "uncertainty": "Category scope"
+  },
+  {
+   "claim_id": "draft-b2-c2",
+   "claim_type": "observable_characteristic",
+   "statement": "Jacket sleeves vary in length and may be cuffed.",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://nomenclature.info/nom/2414",
+     "locator": "Definition paragraph"
+    }
+   ],
+   "support": "supported",
+   "applicability": {
+    "scope": "Sleeved garment definition"
+   },
+   "limitations": [
+    "none recorded"
+   ],
+   "uncertainty": "—"
+  },
+  {
+   "claim_id": "draft-b2-c3",
+   "claim_type": "definition",
+   "statement": "A jacket typically ends at waist/hip and is generally lighter and less insulating than a coat; the boundary varies by subtype.",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://www.apparelsearch.com/definitions/clothing/jacket.htm",
+     "locator": "Definition + What Makes a Jacket a Jacket (search-inspected)"
+    }
+   ],
+   "support": "limited",
+   "applicability": {
+    "scope": "Trade definition (search-inspected)"
+   },
+   "limitations": [
+    "Conventional boundary"
+   ],
+   "uncertainty": "Subtype scope"
+  }
+ ]
+}

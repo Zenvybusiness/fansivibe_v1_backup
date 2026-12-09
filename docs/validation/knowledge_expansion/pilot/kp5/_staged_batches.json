@@ -1,0 +1,12 @@
+{
+ "A": {
+  "batch_id": "5855f391319b9591",
+  "path": "C:\\Users\\user\\Desktop\\fansiv2\\fansivibe_v1_backup\\docs\\validation\\knowledge_expansion\\pilot\\kp5\\staging_A\\5855f391319b9591",
+  "status": "staged"
+ },
+ "B": {
+  "batch_id": "4a47eb0c50985288",
+  "path": "C:\\Users\\user\\Desktop\\fansiv2\\fansivibe_v1_backup\\docs\\validation\\knowledge_expansion\\pilot\\kp5\\staging_B\\4a47eb0c50985288",
+  "status": "staged"
+ }
+}

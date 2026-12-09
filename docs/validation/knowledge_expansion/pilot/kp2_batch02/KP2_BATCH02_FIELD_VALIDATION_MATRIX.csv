@@ -1,0 +1,25 @@
+record,field,existing_value,new_research_value,kp12_status,kp22_classification,evidence,note
+C1 fitted-top (term-fitted-top · published),fit + category + subcategory,fitted; tops; fitted top,preserved as-is,existing preserved,existing value preserved,corpus provenance,unchanged
+C1 fitted-top,construction,(absent),darts/seams/side panels; ease depends on stretch,newly collected supported,supported new value,EV-9020,payload.construction_notes
+C1 fitted-top,silhouette,(absent),UNKNOWN,explicit UNKNOWN,UNKNOWN,,not sourced; no fabrication
+C2 coat (term-coat · draft),definition,"heavier outer layer, often longer than jacket",preserved as-is,existing preserved,existing value preserved,corpus,unchanged
+C2 coat,construction,(absent),sleeves; center-front closure; worn over clothes; subtypes vary,newly collected supported,supported new value,EV-9021;EV-9022,payload.construction_notes
+C2 coat,length,(absent),may be long or short; generally longer/wider,newly collected supported,supported new value,EV-9023,payload.length
+C2 coat,sleeves,(absent),has sleeves,newly collected supported,supported new value,EV-9023,payload.sleeve
+C2 coat,material,(absent),UNKNOWN,explicit UNKNOWN,UNKNOWN,,subtype-specific; not collected
+C2 coat,formality,(absent),blocked RG-06,,unsupported representation (RG-06),no garment formality path,
+C3 blouse (term-blouse · draft),definition,lighter or more fluid construction than shirt,preserved as-is,existing preserved,existing value preserved,corpus,unchanged
+C3 blouse,construction,(absent),loose-fitting; gathered; collar/sleeves/ruffles possible; tailoring gives closer fit,newly collected supported,supported new value,EV-9024;EV-9025,payload.construction_notes
+C3 blouse,neckline_collar,(absent),UNKNOWN,explicit UNKNOWN,UNKNOWN,,variations not sourced specifically
+C3 blouse,pattern_ref,(absent),UNKNOWN,explicit UNKNOWN,UNKNOWN,,not sourced
+C4 black (term-black · draft),semantic_family + temperature + relationships,neutral; neutral; NEUTRAL,preserved as-is,corpus,existing value preserved,unchanged (no suitability inference),
+C4 black,undertone_relations,(absent),achromatic maximum darkness; #000000,collection-only linked,collection-only / claim-only,EV-9026;EV-9027,sidecar (no color transform path)
+C5 charcoal (term-charcoal · published),semantic_family + relationships,grey; NEUTRAL,preserved as-is,corpus,existing value preserved,unchanged,
+C5 charcoal,undertone_relations,(absent),dark off-gray with slight blue cast at ISCC-NBS swatch; varies,collection-only linked,collection-only / claim-only,EV-9028,sidecar; hex recorded as swatch only
+C6 commuting (term-occasion-commuting · draft),dress_requirements/practical payload,rich existing payload,corroborated (no replacement),existing corroborated,existing value corroborated,EV-9029;EV-9030,unchanged; claims carry evidence
+C6 commuting,formality,(absent),UNKNOWN,explicit UNKNOWN,UNKNOWN,,context dependent
+C7 date (term-occasion-date · draft),dress_requirements/practical payload,rich existing payload,corroborated (no replacement),existing corroborated,existing value corroborated,EV-9031;EV-9032,unchanged; claims carry evidence
+C7 date,formality,(absent),UNKNOWN,explicit UNKNOWN,UNKNOWN,,venue dependent
+C8 silk-tie (term-silk-tie · published),material + subcategory + formality,silk; tie; formal,preserved (materials fills same value),existing preserved,existing value preserved,corpus,no change in meaning
+C8 silk-tie,construction,(absent),bias cut; interlining; 3-fold standard; 5/7 variants,claim-only (no accessory construction transform),collection-only / claim-only,EV-9033;EV-9034,matrix only; focused verification needed before field ingestion
+C8 silk-tie,formality nuance,(formal),weave/motif dependent,claim-only,collection-only / claim-only,,no universal formality rule

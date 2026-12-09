@@ -1,0 +1,64 @@
+{
+ "doc_id": "term-grunge",
+ "doc_type": "term",
+ "entity_kind": "aesthetic",
+ "canonical_id": "grunge",
+ "language": "en",
+ "payload": {
+  "name": "Grunge"
+ },
+ "status": "draft",
+ "version": 1,
+ "provenance": {
+  "source": "K12.1 essential aesthetic taxonomy synthesis",
+  "source_type": "INFERRED",
+  "confidence": null
+ },
+ "claims": [
+  {
+   "claim_id": "draft-a-c7",
+   "claim_type": "historical_or_cultural",
+   "statement": "Grunge emerged from 1980s-90s Seattle music culture as a DIY, anti-fashion look (flannel, ripped denim, combat boots, thrift finds) later co-opted by the fashion industry.",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://www.encyclopedia.com/fashion/encyclopedias-almanacs-transcripts-and-maps/grunge-0",
+     "locator": "Cultural context + grunge fashion"
+    },
+    {
+     "kind": "external",
+     "reference": "https://www.nytimes.com/1992/11/15/style/grunge-a-success-story.html",
+     "locator": "Grunge-to-fashion timeline"
+    }
+   ],
+   "support": "limited",
+   "applicability": {
+    "scope": "Cultural context + grunge fashion sections"
+   },
+   "limitations": [
+    "Subculture membership debatable per source"
+   ],
+   "uncertainty": "Era scope"
+  },
+  {
+   "claim_id": "draft-a-c8",
+   "claim_type": "observable_characteristic",
+   "statement": "Iconic grunge items: ripped/faded jeans, flannel or wool shirts over graphic tees, combat-style boots, beanies; styled through layered disparate textures.",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://www.encyclopedia.com/fashion/encyclopedias-almanacs-transcripts-and-maps/grunge-0",
+     "locator": "Cultural context + grunge fashion"
+    }
+   ],
+   "support": "limited",
+   "applicability": {
+    "scope": "Grunge fashion paragraph"
+   },
+   "limitations": [
+    "Descriptive, not requirements"
+   ],
+   "uncertainty": "Individual variation"
+  }
+ ]
+}

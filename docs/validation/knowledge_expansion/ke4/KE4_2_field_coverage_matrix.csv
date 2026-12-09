@@ -1,0 +1,145 @@
+sheet,field_name,resolution_class,implementation_status,note
+(shared),collection_record_id,4. Collection-only metadata,Collection-only (sidecar),KE2 classification retained after schema re-inspection
+(shared),operation,4. Collection-only metadata,Collection-only (sidecar),KE2 classification retained after schema re-inspection
+(shared),existing_canonical_id,1. Direct import supported,Implemented and tested,KE2 classification retained after schema re-inspection
+(shared),proposed_new_identity,4. Collection-only metadata,Collection-only (sidecar),KE2 classification retained after schema re-inspection
+(shared),record_type,1. Direct import supported,Implemented and tested,KE2 classification retained after schema re-inspection
+(shared),domain,1. Direct import supported,Implemented and tested,KE2 classification retained after schema re-inspection
+(shared),display_name,1. Direct import supported,Implemented and tested,KE2 classification retained after schema re-inspection
+(shared),description,1. Direct import supported,Deferred (no transform path),KE2 classification retained after schema re-inspection
+(shared),family,1. Direct import supported,Deferred (no transform path),KE2 classification retained after schema re-inspection
+(shared),variant_of,1. Direct import supported,Implemented but not yet tested,KE2 classification retained after schema re-inspection
+(shared),aliases,1. Direct import supported,Implemented and tested,KE2 classification retained after schema re-inspection
+(shared),existing_version,1. Direct import supported,Implemented and tested,KE2 classification retained after schema re-inspection
+(shared),evidence_refs,2. Existing linked record supported,Implemented and tested,claims[].evidence via EV registry resolution
+(shared),related_records,2. Existing linked record supported,Deferred (no transform path),KE2 classification retained after schema re-inspection
+(shared),collection_status,4. Collection-only metadata,Collection-only (sidecar),workflow only
+(shared),validation_status,4. Collection-only metadata,Collection-only (sidecar),pre-ingestion KE4 gate input
+(shared),review_status,4. Collection-only metadata,Collection-only (sidecar),MUST be stripped/ignored for eligibility (AD-7)
+(shared),visual_ref_ids,3. Deterministic transformation supported,Deferred (no transform path),manifest pins via VisualAsset.claim_pins
+(shared),notes_unresolved,4. Collection-only metadata,Collection-only (sidecar),KE2 classification retained after schema re-inspection
+01_Face,um_attribute_ref,4. Collection-only metadata,Collection-only (sidecar),Module 2 attribute reference; personal data stays UM (AD-1)
+01_Face,characteristic_description,6. Requires architecture approval,Held by architecture decisions,AD-1: no face entity; linked-completion recommended
+01_Face,visual_effect,6. Requires architecture approval,Held by architecture decisions,AD-1
+01_Face,principle_refs,6. Requires architecture approval,Held by architecture decisions,AD-1 (link target pending)
+02_Hairstyles,construction,3. Deterministic transformation supported,Implemented and tested (KE4.2),term payload construction_notes/profile; garment_construction linked terms
+02_Hairstyles,current_length_req,3. Deterministic transformation supported,Implemented and tested (KE4.2),hair.length + profile feasibility text
+02_Hairstyles,target_length,3. Deterministic transformation supported,Implemented but not yet tested,hair.length (target) in profile
+02_Hairstyles,top_side_back,5. Existing representation insufficient,Held by representation limitations,no zone props; rule when.* text only
+02_Hairstyles,fringe,5. Existing representation insufficient,Held by representation limitations,no fringe prop (hair terms exist e.g. blunt-fringe as identity)
+02_Hairstyles,texture_compat,1. Direct import supported,Implemented and tested (KE4.2),hair.texture
+02_Hairstyles,density_compat,3. Deterministic transformation supported,Implemented but not yet tested,hair profile payload (no dedicated density prop)
+02_Hairstyles,growth_direction,5. Existing representation insufficient,Held by representation limitations,no prop
+02_Hairstyles,volume_distribution,1. Direct import supported,Implemented and tested (KE4.2),hair.volume
+02_Hairstyles,hairline_notes,3. Deterministic transformation supported,Implemented but not yet tested,rule when.* visible_zone text
+02_Hairstyles,maintenance,3. Deterministic transformation supported,Deferred (no transform path),hair.styling / profile maintenance text
+02_Hairstyles,styling_effort,5. Existing representation insufficient,Held by representation limitations,effort vocab unresolved; no prop
+02_Hairstyles,styling_products,5. Existing representation insufficient,Held by representation limitations,no prop
+02_Hairstyles,barber_instructions,5. Existing representation insufficient,Held by representation limitations,no prop; presentation-only today
+02_Hairstyles,adaptations_limitations,3. Deterministic transformation supported,Deferred (no transform path),payload limitations fields
+03_Beard_Grooming,record_class,4. Collection-only metadata,Collection-only (sidecar),workbook class field; FFO kind split deferred (RG-07)
+03_Beard_Grooming,construction,3. Deterministic transformation supported,Implemented and tested (KE4.2),term payload construction_notes/profile; garment_construction linked terms
+03_Beard_Grooming,density_growth,3. Deterministic transformation supported,Implemented but not yet tested,grooming profile payload
+03_Beard_Grooming,length,1. Direct import supported,Implemented but not yet tested,garment.length / hair.length
+03_Beard_Grooming,face_relationships,3. Deterministic transformation supported,Implemented but not yet tested,rule when.* inputs (face props as conditions)
+03_Beard_Grooming,maintenance_routine,3. Deterministic transformation supported,Deferred (no transform path),profile/payload text
+03_Beard_Grooming,instructions,2. Existing linked record supported,Deferred (no transform path),rule effect payloads via linked rules
+03_Beard_Grooming,constraints_adaptations,3. Deterministic transformation supported,Deferred (no transform path),limitations fields
+04_Colors_Palettes,record_class,4. Collection-only metadata,Collection-only (sidecar),workbook class field; FFO kind split deferred (RG-07)
+04_Colors_Palettes,color_family,1. Direct import supported,Implemented and tested (KE4.2),color.semantic_family
+04_Colors_Palettes,member_color_refs,3. Deterministic transformation supported,Implemented and tested,palette rule payload palettes{} entries (RG-02 resolved-as-payload)
+04_Colors_Palettes,member_roles,3. Deterministic transformation supported,Implemented but not yet tested,palette payload requires/limitations structure
+04_Colors_Palettes,undertone_relations,2. Existing linked record supported,Implemented but not yet tested,color rules when.* (limited; no visual refs)
+05_Garments,category,1. Direct import supported,Implemented and tested,garment/footwear schema category|subcategory
+05_Garments,construction,3. Deterministic transformation supported,Implemented and tested (KE4.2),term payload construction_notes/profile; garment_construction linked terms
+05_Garments,fit,1. Direct import supported,Implemented but not yet tested,garment.fit (linked fit term)
+05_Garments,silhouette,1. Direct import supported,Implemented but not yet tested,garment.silhouette
+05_Garments,neckline_collar,3. Deterministic transformation supported,Implemented and tested,neckline direct; collar → append to neckline/note pending AD/schema item
+05_Garments,sleeves,1. Direct import supported,Implemented but not yet tested,garment.sleeve
+05_Garments,length,1. Direct import supported,Implemented but not yet tested,garment.length / hair.length
+05_Garments,waist_rise,5. Existing representation insufficient,Held by representation limitations,no waist/rise prop in garment schema — schema extension proposal
+05_Garments,volume,5. Existing representation insufficient,Held by representation limitations,no volume prop on garment schema (hair.volume exists)
+05_Garments,textile_ref,2. Existing linked record supported,Implemented but not yet tested,textile terms via MADE_FROM/linked refs
+05_Garments,material_ref,1. Direct import supported,Implemented but not yet tested,garment.material / footwear.material / accessory.material
+05_Garments,pattern_ref,1. Direct import supported,Implemented but not yet tested,garment.pattern
+05_Garments,layering,2. Existing linked record supported,Implemented but not yet tested,LAYERED_WITH relationships + rule-k11-layering payload
+05_Garments,formality,1. Direct import supported,Implemented but not yet tested,footwear/accessory/bag schema formality; garment via linked occasion/user_style — per-domain note
+05_Garments,practical_care,5. Existing representation insufficient,Held by representation limitations,no care prop; stays collection-only until schema decision
+06_Footwear,category,1. Direct import supported,Implemented and tested,garment/footwear schema category|subcategory
+06_Footwear,construction,3. Deterministic transformation supported,Implemented and tested (KE4.2),term payload construction_notes/profile; garment_construction linked terms
+06_Footwear,materials,1. Direct import supported,Implemented but not yet tested,material prop (multi → list)
+06_Footwear,sole_heel,3. Deterministic transformation supported,Implemented and tested (KE4.2),sole_type direct; heel → sole_type note pending extension item
+06_Footwear,formality,1. Direct import supported,Implemented but not yet tested,footwear/accessory/bag schema formality; garment via linked occasion/user_style — per-domain note
+06_Footwear,comfort_practical,1. Direct import supported,Implemented and tested (KE4.2),footwear.comfort prop
+07_Accessories,category,1. Direct import supported,Implemented and tested,garment/footwear schema category|subcategory
+07_Accessories,construction,3. Deterministic transformation supported,Implemented and tested (KE4.2),term payload construction_notes/profile; garment_construction linked terms
+07_Accessories,materials,1. Direct import supported,Implemented but not yet tested,material prop (multi → list)
+07_Accessories,color_ref,2. Existing linked record supported,Implemented but not yet tested,linked color terms
+07_Accessories,scale,3. Deterministic transformation supported,Implemented but not yet tested,bag.size prop for bags; generic accessory → profile text
+07_Accessories,formality,1. Direct import supported,Implemented but not yet tested,footwear/accessory/bag schema formality; garment via linked occasion/user_style — per-domain note
+08_Outfits,formula_identity,3. Deterministic transformation supported,Deferred (no transform path),payload.formulas[].formula_id precedent
+08_Outfits,required_components,3. Deterministic transformation supported,Implemented and tested,formulas[].roles[required=true] + outfit schema slot props
+08_Outfits,optional_components,3. Deterministic transformation supported,Implemented and tested,formulas[].roles[required=false]
+08_Outfits,compatibility_conditions,2. Existing linked record supported,Implemented but not yet tested,linked K9/K10/K11 rules
+08_Outfits,layering,2. Existing linked record supported,Implemented but not yet tested,LAYERED_WITH relationships + rule-k11-layering payload
+08_Outfits,substitutions,3. Deterministic transformation supported,Implemented but not yet tested,formulas[].roles[].alternatives
+08_Outfits,adaptations,3. Deterministic transformation supported,Implemented but not yet tested,formulas[].conditions + rule-k11-refinement-transformation payload
+09_Aesthetics,substyle_of,3. Deterministic transformation supported,Implemented but not yet tested,payload.variant_of precedent
+09_Aesthetics,related_aesthetics,2. Existing linked record supported,Implemented but not yet tested,ASSOCIATED_WITH relationships sheet
+09_Aesthetics,characteristic_colors,5. Existing representation insufficient,Held by representation limitations,aesthetic schema has no such prop; relationships only
+09_Aesthetics,characteristic_materials,5. Existing representation insufficient,Held by representation limitations,same
+09_Aesthetics,characteristic_garments,5. Existing representation insufficient,Held by representation limitations,same
+09_Aesthetics,cultural_refs,2. Existing linked record supported,Implemented but not yet tested,culture terms (context/region/garments props)
+10_Occasions_Lifestyle,record_class,4. Collection-only metadata,Collection-only (sidecar),workbook class field; FFO kind split deferred (RG-07)
+10_Occasions_Lifestyle,dress_requirements,3. Deterministic transformation supported,Implemented and tested (KE4.2),term payload possible_dress_requirements
+10_Occasions_Lifestyle,formality,1. Direct import supported,Implemented but not yet tested,footwear/accessory/bag schema formality; garment via linked occasion/user_style — per-domain note
+10_Occasions_Lifestyle,practical_conditions,3. Deterministic transformation supported,Implemented and tested (KE4.2),term payload practical_requirements etc.
+10_Occasions_Lifestyle,climate_season_refs,2. Existing linked record supported,Implemented but not yet tested,climate terms (climate schema rich) via refs
+11_Trends,concept_ref,1. Direct import supported,Deferred (no transform path),KE2 classification retained after schema re-inspection
+11_Trends,signal_semantics,1. Direct import supported,Deferred (no transform path),KE2 classification retained after schema re-inspection
+11_Trends,source_category,1. Direct import supported,Deferred (no transform path),KE2 classification retained after schema re-inspection
+11_Trends,time_windows,1. Direct import supported,Deferred (no transform path),KE2 classification retained after schema re-inspection
+11_Trends,geography,1. Direct import supported,Deferred (no transform path),KE2 classification retained after schema re-inspection
+11_Trends,freshness_requirement,1. Direct import supported,Deferred (no transform path),KE2 classification retained after schema re-inspection
+12_Principles,principle_statement,3. Deterministic transformation supported,Implemented but not yet tested,rule payload when/effect (AD-5: no new doc_type)
+12_Principles,applies_to_refs,2. Existing linked record supported,Implemented but not yet tested,rule↔concept links
+12_Principles,exceptions,2. Existing linked record supported,Deferred (no transform path),rule exceptions/non-equivalence payload
+13_Rules,when_styling_variable,1. Direct import supported,Implemented and tested (KE4.2),payload.when.styling_variable
+13_Rules,when_visible_zone,1. Direct import supported,Implemented but not yet tested,payload.when.visible_zone
+13_Rules,when_comparison,1. Direct import supported,Implemented but not yet tested,payload.when.comparison
+13_Rules,required_inputs,3. Deterministic transformation supported,Implemented but not yet tested,payload.when.* extraction
+13_Rules,effect_finding,1. Direct import supported,Implemented and tested (KE4.2),payload.effect
+13_Rules,exceptions_non_equivalence,1. Direct import supported,Implemented but not yet tested,payload.non_equivalence_invariants
+14_Relationships,subject_ref,1. Direct import supported,Implemented and tested (KE4.2),relationship.subject
+14_Relationships,rel_type,1. Direct import supported,Implemented and tested (KE4.2),relationship.rel_type (registry)
+14_Relationships,object_ref,3. Deterministic transformation supported,Implemented and tested (KE4.2),relationship.object; EXTERNAL-flagged targets held (AD-8)
+14_Relationships,conditions,3. Deterministic transformation supported,Implemented but not yet tested,relationship conditions field
+15_Evidence,evidence_id,4. Collection-only metadata,Collection-only (sidecar),KE4-side registry key (AD-6)
+15_Evidence,source_title,3. Deterministic transformation supported,Implemented but not yet tested,evidence entry title/reference
+15_Evidence,author_org,4. Collection-only metadata,Collection-only (sidecar),registry-only field (RG-09)
+15_Evidence,source_type,3. Deterministic transformation supported,Deferred (no transform path),provenance.source_type vocab → evidence/provenance
+15_Evidence,publication_info,4. Collection-only metadata,Collection-only (sidecar),registry-only (RG-09)
+15_Evidence,locator,1. Direct import supported,Implemented and tested (KE4.2),evidence[].reference/doc_id
+15_Evidence,accessed_section,3. Deterministic transformation supported,Implemented and tested (KE4.2),evidence[].locator (section text)
+15_Evidence,linked_claims,2. Existing linked record supported,Implemented and tested (KE4.2),claims[].evidence inverse links
+15_Evidence,evidence_relationship,3. Deterministic transformation supported,Implemented but not yet tested,claim support field
+15_Evidence,limitations,3. Deterministic transformation supported,Implemented but not yet tested,claim limitations
+15_Evidence,claim_role,4. Collection-only metadata,Collection-only (sidecar),essential/supporting not in FFO (RG-09)
+16_Visuals,visual_ref_id,3. Deterministic transformation supported,Implemented and tested (KE4.2),VisualAsset.asset_id in manifest (RG-05)
+16_Visuals,related_record,3. Deterministic transformation supported,Implemented but not yet tested,VisualAsset.claim_pins/knowledge pin
+16_Visuals,asset_location,3. Deterministic transformation supported,Implemented but not yet tested,VisualAsset.file/original via visual_assets import
+16_Visuals,reference_type,3. Deterministic transformation supported,Implemented but not yet tested,PhotoSource/Provenance.source_type
+16_Visuals,view_angle,3. Deterministic transformation supported,Implemented but not yet tested,VisualAsset.viewpoint
+16_Visuals,creator,3. Deterministic transformation supported,Implemented but not yet tested,PhotoSource.creator / Provenance.creator
+16_Visuals,provenance_type,3. Deterministic transformation supported,Implemented but not yet tested,Provenance.source_type/source_or_tool
+16_Visuals,permission_internal,3. Deterministic transformation supported,Implemented but not yet tested,PhotoSource.internal_use / Provenance.internal_use
+16_Visuals,permission_commercial,3. Deterministic transformation supported,Implemented but not yet tested,PhotoSource.commercial_display
+16_Visuals,permission_publication,3. Deterministic transformation supported,Implemented but not yet tested,Provenance.publication
+16_Visuals,permission_training,3. Deterministic transformation supported,Implemented but not yet tested,PhotoSource.training / Provenance.training
+17_Review,review_record_id,4. Collection-only metadata,Collection-only (sidecar),REV-#### workflow only (AD-7)
+17_Review,target_ref,4. Collection-only metadata,Collection-only (sidecar),workflow link only
+17_Review,claim_ref,4. Collection-only metadata,Collection-only (sidecar),workflow link to doc_id#claim_id
+17_Review,reviewer,4. Collection-only metadata,Collection-only (sidecar),no FFO path; governance register external (RG-10)
+17_Review,review_date,4. Collection-only metadata,Implemented and tested (KE4.2),workflow only
+17_Review,review_outcome,4. Collection-only metadata,Collection-only (sidecar),workbook values confer NO eligibility (AD-7)
+17_Review,lifecycle_action_requested,4. Collection-only metadata,Collection-only (sidecar),request only; lifecycle via governance

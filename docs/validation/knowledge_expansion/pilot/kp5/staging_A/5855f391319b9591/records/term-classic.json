@@ -1,0 +1,61 @@
+{
+ "canonical_id": "classic",
+ "doc_id": "term-classic",
+ "doc_type": "term",
+ "entity_kind": "aesthetic",
+ "language": "en",
+ "payload": {
+  "name": "classic"
+ },
+ "provenance": {
+  "confidence": 0.85,
+  "source": "FFO Seed v0.1 curation",
+  "source_type": "AUTHORITATIVE"
+ },
+ "published_at": "2026-09-21T00:00:00+00:00",
+ "retrieved_at": "2026-09-21T00:00:00+00:00",
+ "status": "draft",
+ "version": 1,
+ "claims": [
+  {
+   "claim_id": "draft-a-c5",
+   "claim_type": "definition",
+   "statement": "Classic style: timeless tasteful essentials, tailored clean lines, mostly neutral/natural colors, quality fabrics, minimal embellishment, avoiding trend-driven pieces.",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://whatisshewearing.com/classic-style/",
+     "locator": "What is classic + characteristics"
+    }
+   ],
+   "support": "limited",
+   "applicability": {
+    "scope": "Characteristics list"
+   },
+   "limitations": [
+    "Editorial source"
+   ],
+   "uncertainty": "Style is an archetype, not a rule"
+  },
+  {
+   "claim_id": "draft-a-c6",
+   "claim_type": "historical_or_cultural",
+   "statement": "Classic style is associated with heritage East-Coast/English upper-class dressing and has been critiqued as an elitism marker, while being adapted across demographics.",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://www.myindyx.com/blog/your-guide-to-classic-style",
+     "locator": "Cultural context paragraph"
+    }
+   ],
+   "support": "limited",
+   "applicability": {
+    "scope": "Cultural context paragraph"
+   },
+   "limitations": [
+    "Editorial source"
+   ],
+   "uncertainty": "Cultural interpretation"
+  }
+ ]
+}

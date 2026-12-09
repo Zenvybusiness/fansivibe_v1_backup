@@ -1,0 +1,88 @@
+{
+ "doc_id": "term-grooming-balbo-beard",
+ "doc_type": "term",
+ "entity_kind": "grooming",
+ "status": "draft",
+ "version": 1,
+ "language": "en",
+ "provenance": {
+  "source": "K8A.1 curated draft grooming construction records; see individual claim evidence",
+  "source_type": "INFERRED",
+  "confidence": null
+ },
+ "canonical_id": "grooming-balbo-beard",
+ "payload": {
+  "style": "Balbo beard",
+  "name": "Balbo beard",
+  "catalog_batch": "grooming-k8a1",
+  "catalog_classification": "independent",
+  "profile": {
+   "family": "goatee",
+   "construction_class": "styled",
+   "construction": {
+    "regions": {
+     "chin": {
+      "coverage": "full",
+      "length": "short"
+     },
+     "under_lip": {
+      "coverage": "full",
+      "length": "short"
+     },
+     "moustache": {
+      "coverage": "full",
+      "length": "short",
+      "connection": "disconnected"
+     },
+     "cheeks": {
+      "coverage": "none"
+     }
+    },
+    "outline": "pointed"
+   },
+   "variation_axes": [
+    "coverage",
+    "connection",
+    "moustache_style"
+   ],
+   "claim_references": [
+    {
+     "doc_id": "rule-grooming-goatee-construction",
+     "revision": 1,
+     "claim_id": "balbo-construction",
+     "role": "construction",
+     "essential": true
+    }
+   ],
+   "terminology_uncertainty": "Moustache connection and width vary in common usage."
+  },
+  "construction_notes": "Disconnected moustache + chin/lower-jaw beard, soul patch often joining as an inverted T; cheeks and sideburns shaved; squarer fuller chin than anchor"
+ },
+ "claims": [
+  {
+   "claim_id": "draft-b-c4",
+   "claim_type": "construction",
+   "statement": "Balbo: disconnected moustache + defined chin beard (often soul patch, inverted T), shaved cheeks and no sideburns; squarer/fuller chin than anchor; gaps kept open at mouth corners.",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://gillette.com/en-us/shaving-tips/facial-hair-styles/balbo-beard",
+     "locator": "Definition + disconnection"
+    },
+    {
+     "kind": "external",
+     "reference": "https://markcutit.com/beards/balbo-beard/",
+     "locator": "Three-piece construction + anchor comparison"
+    }
+   ],
+   "support": "limited",
+   "applicability": {
+    "scope": "Definition + three-piece construction"
+   },
+   "limitations": [
+    "Proportions vary; soul patch optional"
+   ],
+   "uncertainty": "Variant scope"
+  }
+ ]
+}

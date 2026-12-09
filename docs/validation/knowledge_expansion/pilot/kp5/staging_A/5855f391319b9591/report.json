@@ -1,0 +1,436 @@
+{
+ "batch_id": "5855f391319b9591",
+ "workbook_sha256": "5855f391319b95916485cdd2c90d0e9bada089080681963a62e6f6ee73a23c4e",
+ "mapping_sha256": "aad8aec5471b3d53f10a12f6be9cde4cbb2869e066135bf62b2b5f258faf0f6c",
+ "base_binding": {
+  "manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
+  "corpus_full_digest": "6836d8e7ac7ea78615930631030bc3f533e770b1a2afcc81993f45ec21fc9b98"
+ },
+ "workbook": "docs\\validation\\knowledge_expansion\\pilot\\kp5\\KP5_GROUP_A_KNOWLEDGE_COLLECTION.xlsx",
+ "contract_errors": [],
+ "base_corpus": {
+  "documents": 489,
+  "published_digest": "88bbc3eaf39acd884c823d75912418d4fed3846ae1b9eb6054661c2bee3e8083",
+  "full_digest": "6836d8e7ac7ea78615930631030bc3f533e770b1a2afcc81993f45ec21fc9b98"
+ },
+ "records": [
+  {
+   "sheet": "07_Accessories",
+   "row": 2,
+   "collection_record_id": "KP5-A1",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "leather-belt",
+   "doc_id": "term-leather-belt",
+   "sidecar": {
+    "collection_record_id": "KP5-A1",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "KP5: formality is width/finish dependent (dress 28-32mm vs casual 35-50mm) -> recorded as claims, no universal value"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest",
+    "published/reviewed target: proposal staged as draft-only, never in place"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "07_Accessories",
+   "row": 3,
+   "collection_record_id": "KP5-A2",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "canvas-tote",
+   "doc_id": "term-canvas-tote",
+   "sidecar": {
+    "collection_record_id": "KP5-A2",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "KP5: target is term-canvas-tote (alias-tote-bag untouched); structure/capacity vary by design"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest",
+    "published/reviewed target: proposal staged as draft-only, never in place"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "09_Aesthetics",
+   "row": 2,
+   "collection_record_id": "KP5-A3",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "classic",
+   "doc_id": "term-classic",
+   "sidecar": {
+    "collection_record_id": "KP5-A3",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "KP5: characteristic_* fields held (RG-06); tendencies not universal rules"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest",
+    "published/reviewed target: proposal staged as draft-only, never in place"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "09_Aesthetics",
+   "row": 3,
+   "collection_record_id": "KP5-A4",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "grunge",
+   "doc_id": "term-grunge",
+   "sidecar": {
+    "collection_record_id": "KP5-A4",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "KP5: characteristic_* held; cultural context descriptive only"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 2,
+   "collection_record_id": "KP5-EV-9060",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KP5-EV-9060",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-9060",
+    "source_title": "Dress Belt vs Casual Belt: How to Tell",
+    "author_org": "Beltley",
+    "source_type": "INDUSTRY",
+    "locator": "https://www.beltley.com/blogs/blog/dress-belt-vs-casual-belt",
+    "accessed_section": "Width/leather/buckle comparison table",
+    "evidence_relationship": "supports",
+    "limitations": "KP5: search-indexed excerpt only; commercial interest noted; not promoted",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 3,
+   "collection_record_id": "KP5-EV-9061",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KP5-EV-9061",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-9061",
+    "source_title": "How to Wear a Men's Leather Belt",
+    "author_org": "Oswin Hyde",
+    "source_type": "INDUSTRY",
+    "locator": "https://www.oswinhyde.com/blogs/news/popular-belt-materials-which-one-is-best",
+    "accessed_section": "Materials table + formal vs casual",
+    "evidence_relationship": "supports",
+    "limitations": "KP5: search-indexed excerpt only; commercial interest noted; not promoted",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 4,
+   "collection_record_id": "KP5-EV-9062",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KP5-EV-9062",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-9062",
+    "source_title": "Types of Tote Bags: Styles, Shapes & Materials",
+    "author_org": "Canvelle",
+    "source_type": "INDUSTRY",
+    "locator": "https://canvelle.com/blogs/articles/types-of-tote-bags",
+    "accessed_section": "Shape/closure + material sections",
+    "evidence_relationship": "supports",
+    "limitations": "KP5: search-indexed excerpt only; commercial interest noted; not promoted",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 5,
+   "collection_record_id": "KP5-EV-9063",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KP5-EV-9063",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-9063",
+    "source_title": "Ultimate Guide to Tote Bags",
+    "author_org": "Connie Dinee",
+    "source_type": "INDUSTRY",
+    "locator": "https://conniedinee.com/blogs/news/ultimate-guide-tote-bags",
+    "accessed_section": "Definition + structured vs slouchy",
+    "evidence_relationship": "supports",
+    "limitations": "KP5: search-indexed excerpt only; commercial interest noted; not promoted",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 6,
+   "collection_record_id": "KP5-EV-9064",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KP5-EV-9064",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-9064",
+    "source_title": "Classic Style: The Ultimate Guide",
+    "author_org": "WhatIsSheWearing",
+    "source_type": "INDUSTRY",
+    "locator": "https://whatisshewearing.com/classic-style/",
+    "accessed_section": "What is classic + characteristics",
+    "evidence_relationship": "supports",
+    "limitations": "KP5: search-indexed excerpt only; commercial interest noted; not promoted",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 7,
+   "collection_record_id": "KP5-EV-9065",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KP5-EV-9065",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-9065",
+    "source_title": "Your Guide to Classic Style",
+    "author_org": "Indyx",
+    "source_type": "INDUSTRY",
+    "locator": "https://www.myindyx.com/blog/your-guide-to-classic-style",
+    "accessed_section": "Cultural context paragraph",
+    "evidence_relationship": "supports",
+    "limitations": "KP5: search-indexed excerpt only; commercial interest noted; not promoted",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 8,
+   "collection_record_id": "KP5-EV-9066",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KP5-EV-9066",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-9066",
+    "source_title": "Grunge | Encyclopedia.com (Encyclopedia of Clothing and Fashion)",
+    "author_org": "Encyclopedia.com",
+    "source_type": "AUTHORITATIVE",
+    "locator": "https://www.encyclopedia.com/fashion/encyclopedias-almanacs-transcripts-and-maps/grunge-0",
+    "accessed_section": "Cultural context + grunge fashion",
+    "evidence_relationship": "supports",
+    "limitations": "KP5: search-indexed excerpt only; commercial interest noted; not promoted",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 9,
+   "collection_record_id": "KP5-EV-9067",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KP5-EV-9067",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-9067",
+    "source_title": "Grunge: A Success Story",
+    "author_org": "The New York Times",
+    "source_type": "AUTHORITATIVE",
+    "locator": "https://www.nytimes.com/1992/11/15/style/grunge-a-success-story.html",
+    "accessed_section": "Grunge-to-fashion timeline",
+    "evidence_relationship": "supports",
+    "limitations": "KP5: search-indexed excerpt only; commercial interest noted; not promoted",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  }
+ ],
+ "claims": [
+  {
+   "collection_claim_ref": "A-C1",
+   "target_doc_id": "term-leather-belt",
+   "outcome": "attached",
+   "draft_claim_id": "draft-a-c1",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "A-C2",
+   "target_doc_id": "term-leather-belt",
+   "outcome": "attached",
+   "draft_claim_id": "draft-a-c2",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "A-C3",
+   "target_doc_id": "term-canvas-tote",
+   "outcome": "attached",
+   "draft_claim_id": "draft-a-c3",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "A-C4",
+   "target_doc_id": "term-canvas-tote",
+   "outcome": "attached",
+   "draft_claim_id": "draft-a-c4",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "A-C5",
+   "target_doc_id": "term-classic",
+   "outcome": "attached",
+   "draft_claim_id": "draft-a-c5",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "A-C6",
+   "target_doc_id": "term-classic",
+   "outcome": "attached",
+   "draft_claim_id": "draft-a-c6",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "A-C7",
+   "target_doc_id": "term-grunge",
+   "outcome": "attached",
+   "draft_claim_id": "draft-a-c7",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "A-C8",
+   "target_doc_id": "term-grunge",
+   "outcome": "attached",
+   "draft_claim_id": "draft-a-c8",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  }
+ ],
+ "snapshot_errors": {},
+ "summary": {
+  "update": 4,
+  "noop": 8
+ }
+}

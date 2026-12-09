@@ -1,0 +1,17 @@
+evidence_id,source,inspection_status_kp22,detail,role,suitability
+EV-9020,MPattern fitted glossary,search-indexed excerpt,not retried (no accessible full text found in prior attempt),supporting,Commercial glossary
+EV-9021,Encyclopedia of Clothing and Fashion - Coat,FULL relevant source content inspected,full page fetched this session,essential (C2),Authoritative encyclopedia
+EV-9022,Cambridge Dictionary - coat,search-indexed excerpt,full fetch returned HTTP 403; excerpt retained,supporting,Dictionary
+EV-9023,Oxford Advanced Learner's - coat,FULL relevant source content inspected,full page fetched this session,supporting,Dictionary
+EV-9024,Wikipedia - Blouse,search-indexed excerpt,direct fetch rate-limited (429); not retried,supporting,Tertiary
+EV-9025,Collins Dictionary - blouse,search-indexed excerpt,full fetch returned HTTP 403,supporting,Dictionary
+EV-9026,CAMEO - Black pigments,search-indexed excerpt,full fetch returned HTTP 403,supporting,Museum materials DB
+EV-9027,Getty AAT - black (color),search-indexed excerpt,not fetched this session,supporting,Vocabulary authority
+EV-9028,Wikipedia - Shades of gray,search-indexed excerpt,rate-limited source; not retried,supporting,Tertiary
+EV-9029,Cycling Weekly - commute wear,search-indexed excerpt,not fetched,supporting,Magazine
+EV-9030,NewCity commuter capsule,search-indexed excerpt,not fetched,supporting,Brand editorial
+EV-9031,VYB first-date guide,search-indexed excerpt,not fetched,supporting,Commercial editorial
+EV-9032,Silksilky date dress code,search-indexed excerpt,not fetched,supporting,Commercial editorial
+EV-9033,Sam Hober tie guide,search-indexed excerpt,not fetched,supporting,Manufacturer
+EV-9034,Rampley tie guide,search-indexed excerpt,not fetched,supporting,Retailer
+EV-9035-alt,"X-Rite Color Glossary (alternative, not ingested)",FULL relevant source content inspected,full page fetched this session; color-term definitions incl. black; recommend ingestion in next revision replacing excerpt-only black evidence,alternative,Color technology education

@@ -1,0 +1,11 @@
+record,required_views,required,reason
+hair-brush-cut,front,yes,top upright length reads from front
+hair-brush-cut,side,yes,taper transition
+hair-blunt-fringe-crop,front,yes,fringe line
+hair-blunt-fringe-crop,side,yes,fringe depth
+hair-butch-cut,front;side;back,yes,uniform length all over
+grooming-anchor-beard,front;profile,yes,jaw strips + moustache separation
+grooming-chevron-moustache,front,yes,inverted-V shape
+grooming-chin-strap-beard,front;profile,yes,continuity under chin
+loafers,side;top,yes,saddle/horsebit/apron
+white-sneakers,side;sole,yes,cupsole vs vulcanized foxing

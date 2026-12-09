@@ -1,0 +1,81 @@
+{
+ "views": {
+  "A_authoritative": "corpus index (unchanged)",
+  "B_isolated_proposal": "in-memory corpus-minus-replaced + staged drafts",
+  "C_customer_eligibility": "covered by tests 1-3"
+ },
+ "note": "lifecycle differences are isolated from View A; no production state changed",
+ "scenarios": {
+  "dark-denim-jeans": {
+   "authoritative": {
+    "status": "published",
+    "customer_eligible": true,
+    "payload_keys": [
+     "category",
+     "fit",
+     "material",
+     "subcategory"
+    ]
+   },
+   "isolated_proposal": {
+    "status": "draft",
+    "customer_eligible": false,
+    "payload_keys": [
+     "category",
+     "construction_notes",
+     "fit",
+     "material",
+     "subcategory"
+    ]
+   },
+   "lifecycle_differs": true,
+   "payload_differs": true
+  },
+  "beige": {
+   "authoritative": {
+    "status": "published",
+    "customer_eligible": true,
+    "payload_keys": [
+     "name",
+     "relationships",
+     "semantic_family"
+    ]
+   },
+   "isolated_proposal": {
+    "status": "draft",
+    "customer_eligible": false,
+    "payload_keys": [
+     "name",
+     "relationships",
+     "semantic_family"
+    ]
+   },
+   "lifecycle_differs": true,
+   "payload_differs": false
+  },
+  "chelsea-boots": {
+   "authoritative": {
+    "status": "published",
+    "customer_eligible": true,
+    "payload_keys": [
+     "formality",
+     "material",
+     "subcategory"
+    ]
+   },
+   "isolated_proposal": {
+    "status": "draft",
+    "customer_eligible": false,
+    "payload_keys": [
+     "comfort",
+     "formality",
+     "material",
+     "sole_type",
+     "subcategory"
+    ]
+   },
+   "lifecycle_differs": true,
+   "payload_differs": true
+  }
+ }
+}

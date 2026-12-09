@@ -1,0 +1,23 @@
+doc_id,change_kind,field_path,old_value,new_value,claim_id,substantive
+term-black,claim_added,claims[],,"Black is achromatic (no hue) at maximum darkness: objects absorb nearly all visible light; #000000 is the conventional digital coordinate, not a guarantee of te",draft-b2-c5,no (claim enrichment)
+term-black,lifecycle,status,draft,draft,,no (administrative/lifecycle)
+term-blouse,payload_field,payload.construction_notes,<absent>,"Loose-fitting upper garment, typically of lighter fabric than a shirt; may be gathered at waist or hips, with collar, sleeves, ruffles, embroidery or neck ties;",,yes
+term-blouse,claim_added,claims[],,"A blouse is a loose-fitting upper garment, usually lighter fabric than a shirt, often with collar/sleeves and possible ruffles or embroidery; today most commonl",draft-b2-c4,no (claim enrichment)
+term-blouse,lifecycle,status,draft,draft,,no (administrative/lifecycle)
+term-charcoal,claim_added,claims[],,"Charcoal is a dark off-gray associated with burnt wood; the ISCC-NBS swatch (#36454F) is an illustrative digital reference with a slight blue cast, and garment ",draft-b2-c6,no (claim enrichment)
+term-charcoal,lifecycle,status,published,draft,,no (administrative/lifecycle)
+term-coat,payload_field,payload.construction_notes,<absent>,"Outerwear garment with sleeves and center-front closure worn over other clothes; subtypes (chesterfield, crombie, loden, raincoat…) vary widely",,yes
+term-coat,payload_field,payload.length,<absent>,May be long or short; generally slightly longer and wider than ordinary wardrobe pieces,,yes
+term-coat,payload_field,payload.sleeve,<absent>,Has sleeves covering the arms,,yes
+term-coat,claim_added,claims[],,"A coat is an outerwear garment with sleeves and center-front closure worn over other clothes, typically for warmth or protection; styles and shapes vary widely ",draft-b2-c2,no (claim enrichment)
+term-coat,claim_added,claims[],,Coats have sleeves and may be long or short.,draft-b2-c3,no (claim enrichment)
+term-coat,lifecycle,status,draft,draft,,no (administrative/lifecycle)
+term-fitted-top,payload_field,payload.construction_notes,<absent>,"Cut close to the body contour via darts, princess seams or side panels; degree of ease depends on fabric stretch and use",,yes
+term-fitted-top,claim_added,claims[],,"'Fitted' describes a garment cut close to the body contour; darts, seams and side panels are common shaping methods (not defining requirements), ease depends on",draft-b2-c1,no (claim enrichment)
+term-fitted-top,lifecycle,status,published,draft,,no (administrative/lifecycle)
+term-occasion-commuting,claim_added,claims[],,"Commute clothing needs are mode-dependent (walking/transit vs cycling vs scooter): breathable layers, packable weather protection, secure pockets; not a univers",draft-b2-c7,no (claim enrichment)
+term-occasion-commuting,lifecycle,status,draft,draft,,no (administrative/lifecycle)
+term-occasion-date,claim_added,claims[],,Date attire is venue- and activity-dependent (casual café vs smart-casual dinner vs cocktail evening); no universal rule exists.,draft-b2-c8,no (claim enrichment)
+term-occasion-date,lifecycle,status,draft,draft,,no (administrative/lifecycle)
+term-silk-tie,claim_added,claims[],,Silk tie cloth is bias-cut and folded around an interlining; three-fold is standard with five/seven-fold variants; texture and formality depend on weave and mot,draft-b2-c9,no (claim enrichment)
+term-silk-tie,lifecycle,status,published,draft,,no (administrative/lifecycle)

@@ -1,0 +1,387 @@
+{
+ "batch_id": "feaee843da455741",
+ "workbook_sha256": "feaee843da455741d5506eb763e9180252b83541341c818ccd1d751cd7fb5e50",
+ "mapping_sha256": "aad8aec5471b3d53f10a12f6be9cde4cbb2869e066135bf62b2b5f258faf0f6c",
+ "base_binding": {
+  "manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
+  "corpus_full_digest": "6836d8e7ac7ea78615930631030bc3f533e770b1a2afcc81993f45ec21fc9b98"
+ },
+ "workbook": "docs\\validation\\knowledge_expansion\\pilot\\kp5\\KP5_GROUP_C_KNOWLEDGE_COLLECTION.xlsx",
+ "contract_errors": [],
+ "base_corpus": {
+  "documents": 489,
+  "published_digest": "88bbc3eaf39acd884c823d75912418d4fed3846ae1b9eb6054661c2bee3e8083",
+  "full_digest": "6836d8e7ac7ea78615930631030bc3f533e770b1a2afcc81993f45ec21fc9b98"
+ },
+ "records": [
+  {
+   "sheet": "02_Hairstyles",
+   "row": 2,
+   "collection_record_id": "KP5-C1",
+   "operation": "create",
+   "outcome": "hold",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KP5-C1",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "KP5: R2 identity approved in KP4 direction; canonical assignment requires governance. Layered construction rules referenced: rule-hairstyle-layered-shag-and-long-perimeter; rule-hair-face-framing-layer-endpoint"
+   },
+   "unsupported": [],
+   "errors": [
+    "create held: canonical identity assignment requires governance approval (non-synthetic identity)"
+   ],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "evidence ref not in batch registry: ['EV-9068']"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "04_Colors_Palettes",
+   "row": 2,
+   "collection_record_id": "KP5-C2",
+   "operation": "create",
+   "outcome": "hold",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KP5-C2",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "KP5: R3 direction approved; canonical assignment requires governance; no universal textile hex",
+    "record_class": "color"
+   },
+   "unsupported": [],
+   "errors": [
+    "create held: canonical identity assignment requires governance approval (non-synthetic identity)"
+   ],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "04_Colors_Palettes",
+   "row": 3,
+   "collection_record_id": "KP5-C3",
+   "operation": "create",
+   "outcome": "hold",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KP5-C3",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "KP5: R4 name directed; entry stages as rule payload update; no member-list field (requires text carries members)",
+    "record_class": "palette"
+   },
+   "unsupported": [],
+   "errors": [
+    "create held: canonical identity assignment requires governance approval (non-synthetic identity)",
+    "identity approval required for new payload entry (non-synthetic identity)"
+   ],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "08_Outfits",
+   "row": 2,
+   "collection_record_id": "KP5-C4",
+   "operation": "create",
+   "outcome": "hold",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KP5-C4",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "KP5: R5 formula from rule-k11-complete-appearance; classification reviewed: formula vs decision principle depending on source rule semantics; grouped update to rule-k11-outfit-templates"
+   },
+   "unsupported": [],
+   "errors": [
+    "create held: canonical identity assignment requires governance approval (non-synthetic identity)",
+    "identity approval required for new payload entry (non-synthetic identity)"
+   ],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "08_Outfits",
+   "row": 3,
+   "collection_record_id": "KP5-C5",
+   "operation": "create",
+   "outcome": "hold",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KP5-C5",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "KP5: R5 formula from rule-k11-evidence-confidence; classification reviewed: formula vs decision principle depending on source rule semantics; grouped update to rule-k11-outfit-templates"
+   },
+   "unsupported": [],
+   "errors": [
+    "create held: canonical identity assignment requires governance approval (non-synthetic identity)",
+    "identity approval required for new payload entry (non-synthetic identity)"
+   ],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "08_Outfits",
+   "row": 4,
+   "collection_record_id": "KP5-C6",
+   "operation": "create",
+   "outcome": "hold",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KP5-C6",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "KP5: R5 formula from rule-k11-feedback-history-learning; classification reviewed: formula vs decision principle depending on source rule semantics; grouped update to rule-k11-outfit-templates"
+   },
+   "unsupported": [],
+   "errors": [
+    "create held: canonical identity assignment requires governance approval (non-synthetic identity)",
+    "identity approval required for new payload entry (non-synthetic identity)"
+   ],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "08_Outfits",
+   "row": 5,
+   "collection_record_id": "KP5-C7",
+   "operation": "create",
+   "outcome": "hold",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KP5-C7",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "KP5: R5 formula from rule-k11-fit-silhouette-proportion; classification reviewed: formula vs decision principle depending on source rule semantics; grouped update to rule-k11-outfit-templates"
+   },
+   "unsupported": [],
+   "errors": [
+    "create held: canonical identity assignment requires governance approval (non-synthetic identity)",
+    "identity approval required for new payload entry (non-synthetic identity)"
+   ],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "08_Outfits",
+   "row": 6,
+   "collection_record_id": "KP5-C8",
+   "operation": "create",
+   "outcome": "hold",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KP5-C8",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "KP5: R5 formula from rule-k11-garment-combination; classification reviewed: formula vs decision principle depending on source rule semantics; grouped update to rule-k11-outfit-templates"
+   },
+   "unsupported": [],
+   "errors": [
+    "create held: canonical identity assignment requires governance approval (non-synthetic identity)",
+    "identity approval required for new payload entry (non-synthetic identity)"
+   ],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 2,
+   "collection_record_id": "KP5-EV-9072",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KP5-EV-9072",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-9072",
+    "source_title": "taupe (color) AAT",
+    "author_org": "Getty Research Institute",
+    "source_type": "AUTHORITATIVE",
+    "locator": "https://www.getty.edu/research/vocabularies/aat/300266275",
+    "accessed_section": "Descriptive note",
+    "evidence_relationship": "supports",
+    "limitations": "KP5: search-indexed excerpt only; commercial interest noted; not promoted",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 3,
+   "collection_record_id": "KP5-EV-9073",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KP5-EV-9073",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-9073",
+    "source_title": "Taupe",
+    "author_org": "Wikipedia contributors",
+    "source_type": "AUTHORITATIVE",
+    "locator": "https://en.wikipedia.org/wiki/Taupe",
+    "accessed_section": "Lead + description",
+    "evidence_relationship": "supports",
+    "limitations": "KP5: search-indexed excerpt only; commercial interest noted; not promoted",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 4,
+   "collection_record_id": "KP5-EV-9074",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KP5-EV-9074",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-9074",
+    "source_title": "Taupe definition",
+    "author_org": "Cambridge Dictionary",
+    "source_type": "AUTHORITATIVE",
+    "locator": "https://dictionary.cambridge.org/dictionary/english/taupe",
+    "accessed_section": "Noun/adjective senses",
+    "evidence_relationship": "supports",
+    "limitations": "KP5: search-indexed excerpt only; commercial interest noted; not promoted",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  }
+ ],
+ "staged": null,
+ "claims": [
+  {
+   "collection_claim_ref": "C-C1",
+   "target_doc_id": "hair-long-layered",
+   "outcome": "hold",
+   "draft_claim_id": null,
+   "reason": "disposition=hold (held by design)"
+  },
+  {
+   "collection_claim_ref": "C-C2",
+   "target_doc_id": "taupe",
+   "outcome": "hold",
+   "draft_claim_id": null,
+   "reason": "disposition=hold (held by design)"
+  },
+  {
+   "collection_claim_ref": "C-C3",
+   "target_doc_id": "coastal_cool",
+   "outcome": "hold",
+   "draft_claim_id": null,
+   "reason": "disposition=hold (held by design)"
+  },
+  {
+   "collection_claim_ref": "C-C4",
+   "target_doc_id": "complete-appearance-look",
+   "outcome": "hold",
+   "draft_claim_id": null,
+   "reason": "disposition=hold (held by design)"
+  },
+  {
+   "collection_claim_ref": "C-C5",
+   "target_doc_id": "evidence-graded-outfit",
+   "outcome": "hold",
+   "draft_claim_id": null,
+   "reason": "disposition=hold (held by design)"
+  },
+  {
+   "collection_claim_ref": "C-C6",
+   "target_doc_id": "feedback-adaptive-look",
+   "outcome": "hold",
+   "draft_claim_id": null,
+   "reason": "disposition=hold (held by design)"
+  },
+  {
+   "collection_claim_ref": "C-C7",
+   "target_doc_id": "proportion-balanced-outfit",
+   "outcome": "hold",
+   "draft_claim_id": null,
+   "reason": "disposition=hold (held by design)"
+  },
+  {
+   "collection_claim_ref": "C-C8",
+   "target_doc_id": "core-garment-combination",
+   "outcome": "hold",
+   "draft_claim_id": null,
+   "reason": "disposition=hold (held by design)"
+  }
+ ],
+ "snapshot_errors": {},
+ "summary": {
+  "hold": 8,
+  "noop": 3
+ }
+}

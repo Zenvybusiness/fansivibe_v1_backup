@@ -1,0 +1,463 @@
+[
+ {
+  "sheet": "02_Hairstyles",
+  "row": 2,
+  "collection_record_id": "KP3-D1",
+  "sidecar": {
+   "collection_record_id": "KP3-D1",
+   "operation": "update",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "notes_unresolved": "KP1.3: top length ranges CONFLICT across sources (1/4-1/2in vs 1/2-1in) -> exact length UNKNOWN; crew terminology overlaps"
+  }
+ },
+ {
+  "sheet": "02_Hairstyles",
+  "row": 3,
+  "collection_record_id": "KP3-D2",
+  "sidecar": {
+   "collection_record_id": "KP3-D2",
+   "operation": "update",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "notes_unresolved": "KP1.3: described for blunt bangs generally; crop-specific fade/sides NOT assumed (existing payload unchanged)"
+  }
+ },
+ {
+  "sheet": "02_Hairstyles",
+  "row": 4,
+  "collection_record_id": "KP3-D3",
+  "sidecar": {
+   "collection_record_id": "KP3-D3",
+   "operation": "update",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "notes_unresolved": "KP1.3: guard lengths CONFLICT across sources (#1-#4 vs #2-#4 vs uniform) -> exact length UNKNOWN; barber review required"
+  }
+ },
+ {
+  "sheet": "03_Beard_Grooming",
+  "row": 2,
+  "collection_record_id": "KP3-D4",
+  "sidecar": {
+   "collection_record_id": "KP3-D4",
+   "operation": "update",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "notes_unresolved": "KP1.3: face-shape suitability advice from sources is NOT adopted as rule (held); variant connection exists (thin connecting line)"
+  }
+ },
+ {
+  "sheet": "03_Beard_Grooming",
+  "row": 3,
+  "collection_record_id": "KP3-D5",
+  "sidecar": {
+   "collection_record_id": "KP3-D5",
+   "operation": "update",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "notes_unresolved": "KP1.3: growth-time claims CONFLICT (8-12 weeks vs 2-3 months) and are commercial-source only -> held, not a universal minimum"
+  }
+ },
+ {
+  "sheet": "03_Beard_Grooming",
+  "row": 4,
+  "collection_record_id": "KP3-D6",
+  "sidecar": {
+   "collection_record_id": "KP3-D6",
+   "operation": "update",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "notes_unresolved": "KP1.3: variants with moustache or broader coverage exist outside narrow-band geometry; face-shape suitability held"
+  }
+ },
+ {
+  "sheet": "06_Footwear",
+  "row": 2,
+  "collection_record_id": "KP3-D7",
+  "sidecar": {
+   "collection_record_id": "KP3-D7",
+   "operation": "update",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "notes_unresolved": "KP1.3: construction is claim-only (no footwear construction transform); existing suede/smart-casual preserved; no universal formality"
+  }
+ },
+ {
+  "sheet": "06_Footwear",
+  "row": 3,
+  "collection_record_id": "KP3-D8",
+  "sidecar": {
+   "collection_record_id": "KP3-D8",
+   "operation": "update",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "notes_unresolved": "KP1.3: construction claim-only; existing canvas/casual preserved; no universal comfort or occasion suitability"
+  }
+ },
+ {
+  "sheet": "15_Evidence",
+  "row": 2,
+  "collection_record_id": "KP3-EV-9040",
+  "sidecar": {
+   "collection_record_id": "KP3-EV-9040",
+   "operation": "create",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "evidence_id": "EV-9040",
+   "source_title": "Brush cut",
+   "author_org": "Wikipedia contributors",
+   "source_type": "AUTHORITATIVE",
+   "locator": "https://en.wikipedia.org/wiki/Brush_cut",
+   "accessed_section": "Lead + references (barbering textbooks cited)",
+   "evidence_relationship": "supports",
+   "limitations": "KP1.3: search-indexed excerpt only; commercial interest noted where applicable; not promoted to full verification",
+   "claim_role": "supporting"
+  }
+ },
+ {
+  "sheet": "15_Evidence",
+  "row": 3,
+  "collection_record_id": "KP3-EV-9041",
+  "sidecar": {
+   "collection_record_id": "KP3-EV-9041",
+   "operation": "create",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "evidence_id": "EV-9041",
+   "source_title": "Hudson's Guide: Men's Short Haircuts",
+   "author_org": "ftmguide.org",
+   "source_type": "INDUSTRY",
+   "locator": "https://www.ftmguide.org/haircuts.html",
+   "accessed_section": "Brush cut description",
+   "evidence_relationship": "supports",
+   "limitations": "KP1.3: search-indexed excerpt only; commercial interest noted where applicable; not promoted to full verification",
+   "claim_role": "supporting"
+  }
+ },
+ {
+  "sheet": "15_Evidence",
+  "row": 4,
+  "collection_record_id": "KP3-EV-9042",
+  "sidecar": {
+   "collection_record_id": "KP3-EV-9042",
+   "operation": "create",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "evidence_id": "EV-9042",
+   "source_title": "How to Style and Maintain a Blunt Fringe Haircut",
+   "author_org": "L'Oreal Paris",
+   "source_type": "INDUSTRY",
+   "locator": "https://www.lorealparisusa.com/beauty-magazine/hair-style/hairstyle-trends/blunt-bangs-guide",
+   "accessed_section": "What Are Blunt Bangs",
+   "evidence_relationship": "supports",
+   "limitations": "KP1.3: search-indexed excerpt only; commercial interest noted where applicable; not promoted to full verification",
+   "claim_role": "supporting"
+  }
+ },
+ {
+  "sheet": "15_Evidence",
+  "row": 5,
+  "collection_record_id": "KP3-EV-9043",
+  "sidecar": {
+   "collection_record_id": "KP3-EV-9043",
+   "operation": "create",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "evidence_id": "EV-9043",
+   "source_title": "Blunt Bangs",
+   "author_org": "ShunSalon",
+   "source_type": "INDUSTRY",
+   "locator": "https://shunsalon.com/haircut-dictionary/blunt-bangs",
+   "accessed_section": "Definition + cutting steps",
+   "evidence_relationship": "supports",
+   "limitations": "KP1.3: search-indexed excerpt only; commercial interest noted where applicable; not promoted to full verification",
+   "claim_role": "supporting"
+  }
+ },
+ {
+  "sheet": "15_Evidence",
+  "row": 6,
+  "collection_record_id": "KP3-EV-9044",
+  "sidecar": {
+   "collection_record_id": "KP3-EV-9044",
+   "operation": "create",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "evidence_id": "EV-9044",
+   "source_title": "Butch Haircut: Styles, Fades",
+   "author_org": "Book of Barbering",
+   "source_type": "INDUSTRY",
+   "locator": "https://bookofbarbering.com/butch-haircut/",
+   "accessed_section": "What Is A Butch Haircut + vs Buzz Cut",
+   "evidence_relationship": "supports",
+   "limitations": "KP1.3: search-indexed excerpt only; commercial interest noted where applicable; not promoted to full verification",
+   "claim_role": "supporting"
+  }
+ },
+ {
+  "sheet": "15_Evidence",
+  "row": 7,
+  "collection_record_id": "KP3-EV-9045",
+  "sidecar": {
+   "collection_record_id": "KP3-EV-9045",
+   "operation": "create",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "evidence_id": "EV-9045",
+   "source_title": "The Buzz Cut: Every Length and Style",
+   "author_org": "CADMEN Academy",
+   "source_type": "INDUSTRY",
+   "locator": "https://academy.cadmen.ca/post/barber-buzz-cut-guide",
+   "accessed_section": "The Butch Cut section",
+   "evidence_relationship": "supports",
+   "limitations": "KP1.3: search-indexed excerpt only; commercial interest noted where applicable; not promoted to full verification",
+   "claim_role": "supporting"
+  }
+ },
+ {
+  "sheet": "15_Evidence",
+  "row": 8,
+  "collection_record_id": "KP3-EV-9046",
+  "sidecar": {
+   "collection_record_id": "KP3-EV-9046",
+   "operation": "create",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "evidence_id": "EV-9046",
+   "source_title": "Anchor Beard: How To Shave and Maintain",
+   "author_org": "The Beard Club",
+   "source_type": "INDUSTRY",
+   "locator": "https://thebeardclub.com/blogs/beard-culture/anchor-beard",
+   "accessed_section": "What Is An Anchor Beard",
+   "evidence_relationship": "supports",
+   "limitations": "KP1.3: search-indexed excerpt only; commercial interest noted where applicable; not promoted to full verification",
+   "claim_role": "supporting"
+  }
+ },
+ {
+  "sheet": "15_Evidence",
+  "row": 9,
+  "collection_record_id": "KP3-EV-9047",
+  "sidecar": {
+   "collection_record_id": "KP3-EV-9047",
+   "operation": "create",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "evidence_id": "EV-9047",
+   "source_title": "Anchor Beard: Shape, Face Shapes and Upkeep",
+   "author_org": "Markcutit (barbers)",
+   "source_type": "INDUSTRY",
+   "locator": "https://markcutit.com/beards/anchor-beard/",
+   "accessed_section": "Reading the anchor + How we cut the anchor",
+   "evidence_relationship": "supports",
+   "limitations": "KP1.3: search-indexed excerpt only; commercial interest noted where applicable; not promoted to full verification",
+   "claim_role": "supporting"
+  }
+ },
+ {
+  "sheet": "15_Evidence",
+  "row": 10,
+  "collection_record_id": "KP3-EV-9048",
+  "sidecar": {
+   "collection_record_id": "KP3-EV-9048",
+   "operation": "create",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "evidence_id": "EV-9048",
+   "source_title": "How to Shape a Chevron Moustache",
+   "author_org": "Gillette",
+   "source_type": "INDUSTRY",
+   "locator": "https://www.gillette.co.uk/blog/facial-hair-styles/how-to-shave-chevron-moustache/",
+   "accessed_section": "Definition + shaping",
+   "evidence_relationship": "supports",
+   "limitations": "KP1.3: search-indexed excerpt only; commercial interest noted where applicable; not promoted to full verification",
+   "claim_role": "supporting"
+  }
+ },
+ {
+  "sheet": "15_Evidence",
+  "row": 11,
+  "collection_record_id": "KP3-EV-9049",
+  "sidecar": {
+   "collection_record_id": "KP3-EV-9049",
+   "operation": "create",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "evidence_id": "EV-9049",
+   "source_title": "The ultimate guide to the chevron moustache",
+   "author_org": "Booksy",
+   "source_type": "INDUSTRY",
+   "locator": "https://blog.booksy.com/en/barbers/the-chevron-moustache-guide-how-to-grow-style/",
+   "accessed_section": "Grow + trim sections",
+   "evidence_relationship": "supports",
+   "limitations": "KP1.3: search-indexed excerpt only; commercial interest noted where applicable; not promoted to full verification",
+   "claim_role": "supporting"
+  }
+ },
+ {
+  "sheet": "15_Evidence",
+  "row": 12,
+  "collection_record_id": "KP3-EV-9050",
+  "sidecar": {
+   "collection_record_id": "KP3-EV-9050",
+   "operation": "create",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "evidence_id": "EV-9050",
+   "source_title": "Chinstrap beard",
+   "author_org": "Wikipedia contributors",
+   "source_type": "AUTHORITATIVE",
+   "locator": "https://en.wikipedia.org/wiki/Chinstrap_beard",
+   "accessed_section": "Lead definition",
+   "evidence_relationship": "supports",
+   "limitations": "KP1.3: search-indexed excerpt only; commercial interest noted where applicable; not promoted to full verification",
+   "claim_role": "supporting"
+  }
+ },
+ {
+  "sheet": "15_Evidence",
+  "row": 13,
+  "collection_record_id": "KP3-EV-9051",
+  "sidecar": {
+   "collection_record_id": "KP3-EV-9051",
+   "operation": "create",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "evidence_id": "EV-9051",
+   "source_title": "Chin Strap Guide",
+   "author_org": "BeardStyles",
+   "source_type": "INDUSTRY",
+   "locator": "https://beardstyles.org/styles/chin-strap",
+   "accessed_section": "What a Chin Strap Is + route mapping",
+   "evidence_relationship": "supports",
+   "limitations": "KP1.3: search-indexed excerpt only; commercial interest noted where applicable; not promoted to full verification",
+   "claim_role": "supporting"
+  }
+ },
+ {
+  "sheet": "15_Evidence",
+  "row": 14,
+  "collection_record_id": "KP3-EV-9052",
+  "sidecar": {
+   "collection_record_id": "KP3-EV-9052",
+   "operation": "create",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "evidence_id": "EV-9052",
+   "source_title": "Chin strap: What It Is and How to Trim It",
+   "author_org": "ShunSalon",
+   "source_type": "INDUSTRY",
+   "locator": "https://shunsalon.com/face-shape/beards/chin-strap",
+   "accessed_section": "Definition + trimming",
+   "evidence_relationship": "supports",
+   "limitations": "KP1.3: search-indexed excerpt only; commercial interest noted where applicable; not promoted to full verification",
+   "claim_role": "supporting"
+  }
+ },
+ {
+  "sheet": "15_Evidence",
+  "row": 15,
+  "collection_record_id": "KP3-EV-9053",
+  "sidecar": {
+   "collection_record_id": "KP3-EV-9053",
+   "operation": "create",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "evidence_id": "EV-9053",
+   "source_title": "Loafer guide: models and constructions",
+   "author_org": "nss magazine",
+   "source_type": "INDUSTRY",
+   "locator": "https://www.nssmag.com/en/fashion/47551/how-to-choose-your-loafer",
+   "accessed_section": "Moccasin vs loafer + type sections",
+   "evidence_relationship": "supports",
+   "limitations": "KP1.3: search-indexed excerpt only; commercial interest noted where applicable; not promoted to full verification",
+   "claim_role": "supporting"
+  }
+ },
+ {
+  "sheet": "15_Evidence",
+  "row": 16,
+  "collection_record_id": "KP3-EV-9054",
+  "sidecar": {
+   "collection_record_id": "KP3-EV-9054",
+   "operation": "create",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "evidence_id": "EV-9054",
+   "source_title": "Men's Loafer Style Guide",
+   "author_org": "Cole Haan",
+   "source_type": "INDUSTRY",
+   "locator": "https://www.colehaan.com/pages/mens-loafer-style-guide",
+   "accessed_section": "Types + sole/material discussion",
+   "evidence_relationship": "supports",
+   "limitations": "KP1.3: search-indexed excerpt only; commercial interest noted where applicable; not promoted to full verification",
+   "claim_role": "supporting"
+  }
+ },
+ {
+  "sheet": "15_Evidence",
+  "row": 17,
+  "collection_record_id": "KP3-EV-9055",
+  "sidecar": {
+   "collection_record_id": "KP3-EV-9055",
+   "operation": "create",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "evidence_id": "EV-9055",
+   "source_title": "Cupsole vs Vulcanized Sneakers",
+   "author_org": "Grail",
+   "source_type": "INDUSTRY",
+   "locator": "https://www.grailbrand.com/blogs/journal/cupsole-vs-vulcanized",
+   "accessed_section": "Construction comparison",
+   "evidence_relationship": "supports",
+   "limitations": "KP1.3: search-indexed excerpt only; commercial interest noted where applicable; not promoted to full verification",
+   "claim_role": "supporting"
+  }
+ },
+ {
+  "sheet": "15_Evidence",
+  "row": 18,
+  "collection_record_id": "KP3-EV-9055B",
+  "sidecar": {
+   "collection_record_id": "KP3-EV-9055B",
+   "operation": "create",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "evidence_id": "EV-9055B",
+   "source_title": "Sneaker Construction 101 (PDF)",
+   "author_org": "Shoemakers Academy",
+   "source_type": "AUTHORITATIVE",
+   "locator": "https://shoemakersacademy.com/wp-content/uploads/2023/01/Sneaker_Construction_101.pdf",
+   "accessed_section": "Construction terms (cupsole, vulcanize, action leather)",
+   "evidence_relationship": "supports",
+   "limitations": "KP1.3: search-indexed excerpt only; commercial interest noted where applicable; not promoted to full verification",
+   "claim_role": "supporting"
+  }
+ }
+]

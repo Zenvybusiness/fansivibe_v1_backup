@@ -1,0 +1,145 @@
+sheet,field_name,data_type,meaning,existing_schema,existing_json_path,target_record_type,transformation,validation_requirement,runtime_consumer,mapping_status
+(shared),collection_record_id,text,KE2-local stable ID (KE2-COLL-####); never an FFO canonical_id,FFO envelope/term,collection-only,term,KE4 deterministic transform TBD,pattern KE2-COLL-####,KE4 ingestion key,Collection-only metadata
+(shared),operation,enum:operation,create new record or update existing,FFO envelope/term,collection-only,term,KE4 deterministic transform TBD,vocab check,KE4 routing,Collection-only metadata
+(shared),existing_canonical_id,text,current FFO canonical_id when operation=update,FFO envelope/term,term.canonical_id / doc_id,term,none,exists in canonical_entities.csv,evaluators,Directly supported
+(shared),proposed_new_identity,text,working label for create; canonical ID assigned only by KE4/governance,FFO envelope/term,NEW (no FFO path yet),term,KE4 deterministic transform TBD,no collision with existing IDs at intake,KE4,Collection-only metadata
+(shared),record_type,enum:record_type,term/rule/relationship/principle/evidence/visual/review/formula/palette/scenario,FFO envelope/term,doc_type,term,none,vocab check,corpus loader,Directly supported
+(shared),domain,enum:domain,KE domain of the record,FFO envelope/term,entity_kind (mapped),term,none,vocab check,domain evaluators,Directly supported
+(shared),display_name,text,human-readable name,FFO envelope/term,payload.name,term,none,non-empty at submission,Flutter presentation,Directly supported
+(shared),description,text,definition / descriptive summary,FFO envelope/term,payload.definition/note,term,none,length guidance only,explanations,Directly supported
+(shared),family,text/ref,parent family/category,FFO envelope/term,payload.family,term,none,resolves to record or vocab,candidate generation,Directly supported
+(shared),variant_of,ref,canonical ID this record is a variant of,FFO envelope/term,payload.variant_of,term,none,target exists or is in same batch,resolution,Directly supported
+(shared),aliases,text list,alternate names separated by ;,FFO envelope/term,alias docs (canonical_aliases.json),term,none,no collision with other canonical names,canonical resolution,Directly supported
+(shared),existing_version,integer,FFO version for update safety,FFO envelope/term,version,term,none,integer >=1,ingestion,Directly supported
+(shared),evidence_refs,ref list,"EV-#### IDs from 15_Evidence, separated by ;",FFO envelope/term,claims[].evidence,term,none,IDs exist in 15_Evidence sheet,eligibility,Directly supported
+(shared),related_records,ref list,"collection_record_id / canonical_id refs, separated by ;",FFO envelope/term,relationships (linked sheet),term,KE4 deterministic transform TBD,refs resolve in workbook or corpus,evaluators,Supported through linked records
+(shared),collection_status,enum:collection_status,workflow state of this row (confers NO eligibility),FFO envelope/term,collection-only,term,KE4 deterministic transform TBD,vocab check,workflow only,Collection-only metadata
+(shared),validation_status,enum:validation_status,technical validation outcome,FFO envelope/term,collection-only (pre-ingestion),term,KE4 deterministic transform TBD,vocab check,KE4 gate,Collection-only metadata
+(shared),review_status,enum:review_status,professional review state (confers NO eligibility by itself),FFO envelope/term,collection-only until governance acts,term,KE4 deterministic transform TBD,vocab check,governance,Collection-only metadata
+(shared),visual_ref_ids,ref list,"VIS-#### IDs from 16_Visuals, separated by ;",FFO envelope/term,none (metadata gap RG-05),term,none,IDs exist,presentation,Directly supported
+(shared),notes_unresolved,text,free-text caveats and open questions,FFO envelope/term,collection-only,term,KE4 deterministic transform TBD,none,KE3/KE4,Collection-only metadata
+01_Face,um_attribute_ref,ref,existing Module 2 appearance attribute this concept maps to,FFO term/rule via payload,NO FFO entity path (RG-01),01_Face,KE4 deterministic transform TBD,ref check,appearance evaluation (Module 4 D2),Existing representation insufficient
+01_Face,characteristic_description,text,general-knowledge description of the characteristic,FFO term/rule via payload,NO FFO path (RG-01),01_Face,KE4 deterministic transform TBD,,D2,Existing representation insufficient
+01_Face,visual_effect,text,general styling visual effect claimed,FFO term/rule via payload,NO FFO path (RG-01),01_Face,KE4 deterministic transform TBD,must be evidence-linked,D2/D7,Existing representation insufficient
+01_Face,principle_refs,ref list,12_Principles record IDs,FFO term/rule via payload,linked records,01_Face,KE4 deterministic transform TBD,refs exist,D2,Supported through linked records
+02_Hairstyles,construction,text,hair construction description,FFO term/rule via payload,payload.construction_notes (partial),02_Hairstyles,KE4 deterministic transform TBD,,K7 evaluator,Requires deterministic transformation
+02_Hairstyles,current_length_req,text,min current hair length,FFO term/rule via payload,profile (partial),02_Hairstyles,KE4 deterministic transform TBD,,K7,Requires deterministic transformation
+02_Hairstyles,target_length,text,resulting length,FFO term/rule via payload,profile (partial),02_Hairstyles,KE4 deterministic transform TBD,,K7,Requires deterministic transformation
+02_Hairstyles,top_side_back,text,zone characteristics,FFO term/rule via payload,NO dedicated path (RG-06),02_Hairstyles,KE4 deterministic transform TBD,,K7,Existing representation insufficient
+02_Hairstyles,fringe,text,fringe characteristics,FFO term/rule via payload,NO dedicated path (RG-06),02_Hairstyles,KE4 deterministic transform TBD,,K7,Existing representation insufficient
+02_Hairstyles,texture_compat,text list,compatible textures,FFO term/rule via payload,rules (when.*),02_Hairstyles,none,vocab when KE2-finalized,K7,Directly supported
+02_Hairstyles,density_compat,text list,compatible densities,FFO term/rule via payload,rules (when.*),02_Hairstyles,none,,K7,Directly supported
+02_Hairstyles,growth_direction,text,growth pattern notes,FFO term/rule via payload,NO dedicated path (RG-06),02_Hairstyles,KE4 deterministic transform TBD,,K7,Existing representation insufficient
+02_Hairstyles,volume_distribution,text,where volume sits,FFO term/rule via payload,NO dedicated path (RG-06),02_Hairstyles,KE4 deterministic transform TBD,,K7,Existing representation insufficient
+02_Hairstyles,hairline_notes,text,hairline interaction,FFO term/rule via payload,rules (when.*),02_Hairstyles,none,,K7,Directly supported
+02_Hairstyles,maintenance,text,upkeep requirements,FFO term/rule via payload,NO dedicated path (RG-06),02_Hairstyles,KE4 deterministic transform TBD,,K7,Existing representation insufficient
+02_Hairstyles,styling_effort,enum:effort,effort level,FFO term/rule via payload,NO dedicated path (RG-06),02_Hairstyles,KE4 deterministic transform TBD,vocab,K7,Existing representation insufficient
+02_Hairstyles,styling_products,text list,product types,FFO term/rule via payload,NO dedicated path (RG-06),02_Hairstyles,KE4 deterministic transform TBD,,K7,Existing representation insufficient
+02_Hairstyles,barber_instructions,text,cutting instructions,FFO term/rule via payload,NO dedicated path (RG-06),02_Hairstyles,KE4 deterministic transform TBD,,presentation,Existing representation insufficient
+02_Hairstyles,adaptations_limitations,text,variants and limits,FFO term/rule via payload,payload notes (partial),02_Hairstyles,KE4 deterministic transform TBD,,K7,Requires deterministic transformation
+03_Beard_Grooming,record_class,enum:beard_class,style vs activity vs attribute vs supporting,FFO term/rule via payload,NO kind split in FFO (RG-07),03_Beard_Grooming,KE4 deterministic transform TBD,vocab,K8 evaluator,Existing representation insufficient
+03_Beard_Grooming,construction,text,shape/construction,FFO term/rule via payload,rules (when.*) partial,03_Beard_Grooming,KE4 deterministic transform TBD,,K8,Requires deterministic transformation
+03_Beard_Grooming,density_growth,text,facial-hair requirements,FFO term/rule via payload,NO dedicated path (RG-06),03_Beard_Grooming,KE4 deterministic transform TBD,,K8,Existing representation insufficient
+03_Beard_Grooming,length,text,beard length,FFO term/rule via payload,NO dedicated path (RG-06),03_Beard_Grooming,KE4 deterministic transform TBD,,K8,Existing representation insufficient
+03_Beard_Grooming,face_relationships,text list,proportions/jawline relations,FFO term/rule via payload,rules (when.*),03_Beard_Grooming,none,,K8,Directly supported
+03_Beard_Grooming,maintenance_routine,text,routine requirements,FFO term/rule via payload,NO dedicated path (RG-06),03_Beard_Grooming,KE4 deterministic transform TBD,,K8,Existing representation insufficient
+03_Beard_Grooming,instructions,text,styling/grooming instructions,FFO term/rule via payload,rules (effect) partial,03_Beard_Grooming,KE4 deterministic transform TBD,,legacy journeys,Requires deterministic transformation
+03_Beard_Grooming,constraints_adaptations,text,practical limits,FFO term/rule via payload,limitations field,03_Beard_Grooming,none,,K8,Directly supported
+04_Colors_Palettes,record_class,enum:color_class,color vs palette,FFO term/rule via payload,NO palette entity (RG-02),04_Colors_Palettes,KE4 deterministic transform TBD,vocab,K9 evaluator,Existing representation insufficient
+04_Colors_Palettes,color_family,text,family grouping,FFO term/rule via payload,payload (partial),04_Colors_Palettes,KE4 deterministic transform TBD,,K9,Requires deterministic transformation
+04_Colors_Palettes,member_color_refs,ref list,canonical color IDs in palette,FFO term/rule via payload,NO palette path (RG-02),04_Colors_Palettes,KE4 deterministic transform TBD,refs exist,K9,Existing representation insufficient
+04_Colors_Palettes,member_roles,text list,dominant/accent/neutral per member,FFO term/rule via payload,NO palette path (RG-02),04_Colors_Palettes,KE4 deterministic transform TBD,count matches members,K9/explanations,Existing representation insufficient
+04_Colors_Palettes,undertone_relations,text list,skin undertone relations claimed,FFO term/rule via payload,rules (when.*) partial,04_Colors_Palettes,KE4 deterministic transform TBD,evidence required,K9,Requires deterministic transformation
+05_Garments,category,text,garment category,FFO term/rule via payload,payload.subcategory (partial),05_Garments,KE4 deterministic transform TBD,,K10,Requires deterministic transformation
+05_Garments,construction,text,garment construction,FFO term/rule via payload,payload.construction_notes (partial),05_Garments,KE4 deterministic transform TBD,,K10,Requires deterministic transformation
+05_Garments,fit,ref,fit concept ref,FFO term/rule via payload,fit terms (linked),05_Garments,KE4 deterministic transform TBD,ref exists,K10,Supported through linked records
+05_Garments,silhouette,ref,silhouette concept ref,FFO term/rule via payload,silhouette terms (linked),05_Garments,KE4 deterministic transform TBD,ref exists,K10,Supported through linked records
+05_Garments,neckline_collar,text,,FFO term/rule via payload,NO dedicated path (RG-06),05_Garments,KE4 deterministic transform TBD,,K10,Existing representation insufficient
+05_Garments,sleeves,text,,FFO term/rule via payload,NO dedicated path (RG-06),05_Garments,KE4 deterministic transform TBD,,K10,Existing representation insufficient
+05_Garments,length,text,,FFO term/rule via payload,NO dedicated path (RG-06),05_Garments,KE4 deterministic transform TBD,,K10,Existing representation insufficient
+05_Garments,waist_rise,text,,FFO term/rule via payload,NO dedicated path (RG-06),05_Garments,KE4 deterministic transform TBD,,K10,Existing representation insufficient
+05_Garments,volume,text,,FFO term/rule via payload,NO dedicated path (RG-06),05_Garments,KE4 deterministic transform TBD,,K10,Existing representation insufficient
+05_Garments,textile_ref,ref,linked textile term,FFO term/rule via payload,MADE_FROM relationships,05_Garments,none,ref exists,K10/K11,Directly supported
+05_Garments,material_ref,ref,,FFO term/rule via payload,linked terms,05_Garments,KE4 deterministic transform TBD,ref exists,K10,Supported through linked records
+05_Garments,pattern_ref,ref,,FFO term/rule via payload,linked terms,05_Garments,KE4 deterministic transform TBD,ref exists,K10/K12,Supported through linked records
+05_Garments,layering,text,layering behavior,FFO term/rule via payload,LAYERED_WITH rels (linked),05_Garments,KE4 deterministic transform TBD,,K11,Supported through linked records
+05_Garments,formality,text,,FFO term/rule via payload,NO dedicated path (RG-06),05_Garments,KE4 deterministic transform TBD,,K11/K13,Existing representation insufficient
+05_Garments,practical_care,text,usage + care notes,FFO term/rule via payload,NO dedicated path (RG-06),05_Garments,KE4 deterministic transform TBD,,K13,Existing representation insufficient
+06_Footwear,category,text,,FFO term/rule via payload,term identity (thin),06_Footwear,none,,K11,Directly supported
+06_Footwear,construction,text,,FFO term/rule via payload,NO dedicated path (RG-06),06_Footwear,KE4 deterministic transform TBD,,K11,Existing representation insufficient
+06_Footwear,materials,ref list,,FFO term/rule via payload,linked material terms,06_Footwear,KE4 deterministic transform TBD,refs exist,K11,Supported through linked records
+06_Footwear,sole_heel,text,,FFO term/rule via payload,NO dedicated path (RG-06),06_Footwear,KE4 deterministic transform TBD,,K11,Existing representation insufficient
+06_Footwear,formality,text,,FFO term/rule via payload,NO dedicated path (RG-06),06_Footwear,KE4 deterministic transform TBD,,K11/K13,Existing representation insufficient
+06_Footwear,comfort_practical,text,,FFO term/rule via payload,NO dedicated path (RG-06),06_Footwear,KE4 deterministic transform TBD,,K13,Existing representation insufficient
+07_Accessories,category,enum:accessory_category,bag/jewelry/eyewear/belt/watch/headwear/other,FFO term/rule via payload,entity_kind bag/jewelry/accessory (partial),07_Accessories,KE4 deterministic transform TBD,vocab,K11,Requires deterministic transformation
+07_Accessories,construction,text,,FFO term/rule via payload,NO dedicated path (RG-06),07_Accessories,KE4 deterministic transform TBD,,K11,Existing representation insufficient
+07_Accessories,materials,ref list,,FFO term/rule via payload,linked terms,07_Accessories,KE4 deterministic transform TBD,refs exist,K11,Supported through linked records
+07_Accessories,color_ref,ref,,FFO term/rule via payload,linked color terms,07_Accessories,KE4 deterministic transform TBD,ref exists,K11,Supported through linked records
+07_Accessories,scale,text,,FFO term/rule via payload,NO dedicated path (RG-06),07_Accessories,KE4 deterministic transform TBD,,K12/K11,Existing representation insufficient
+07_Accessories,formality,text,,FFO term/rule via payload,NO dedicated path (RG-06),07_Accessories,KE4 deterministic transform TBD,,K11/K13,Existing representation insufficient
+08_Outfits,formula_identity,text,proposed formula label (NOT a generated look),FFO term/rule via payload,NO formula entity (RG-03),08_Outfits,KE4 deterministic transform TBD,unique label,K11 (future),Existing representation insufficient
+08_Outfits,required_components,ref list,component refs/roles,FFO term/rule via payload,NO formula path (RG-03),08_Outfits,KE4 deterministic transform TBD,refs exist,K11 composition,Existing representation insufficient
+08_Outfits,optional_components,ref list,,FFO term/rule via payload,NO formula path (RG-03),08_Outfits,KE4 deterministic transform TBD,refs exist,K11,Existing representation insufficient
+08_Outfits,compatibility_conditions,ref list,color/material/fit conditions (refs to rules),FFO term/rule via payload,rules (linked),08_Outfits,KE4 deterministic transform TBD,rule refs exist,K11,Supported through linked records
+08_Outfits,layering,text,,FFO term/rule via payload,LAYERED_WITH rels,08_Outfits,none,,K11,Directly supported
+08_Outfits,substitutions,text list,allowed component substitutions,FFO term/rule via payload,NO formula path (RG-03),08_Outfits,KE4 deterministic transform TBD,,Module 4 D6,Existing representation insufficient
+08_Outfits,adaptations,ref list,context adaptations (occasion/aesthetic refs),FFO term/rule via payload,NO formula path (RG-03),08_Outfits,KE4 deterministic transform TBD,refs exist,K13,Existing representation insufficient
+09_Aesthetics,substyle_of,ref,parent aesthetic ref,FFO term/rule via payload,payload.variant_of (partial),09_Aesthetics,KE4 deterministic transform TBD,ref exists,K12,Requires deterministic transformation
+09_Aesthetics,related_aesthetics,ref list,ASSOCIATED_WITH refs (related ≠ alias),FFO term/rule via payload,relationships sheet,09_Aesthetics,none,refs exist,K12,Directly supported
+09_Aesthetics,characteristic_colors,ref list,,FFO term/rule via payload,NO dedicated path (RG-06),09_Aesthetics,KE4 deterministic transform TBD,refs exist,K12,Existing representation insufficient
+09_Aesthetics,characteristic_materials,ref list,,FFO term/rule via payload,linked terms,09_Aesthetics,KE4 deterministic transform TBD,refs exist,K12,Supported through linked records
+09_Aesthetics,characteristic_garments,ref list,,FFO term/rule via payload,NO dedicated path (RG-06),09_Aesthetics,KE4 deterministic transform TBD,refs exist,K12,Existing representation insufficient
+09_Aesthetics,cultural_refs,text list,,FFO term/rule via payload,culture terms (linked),09_Aesthetics,KE4 deterministic transform TBD,,K12,Supported through linked records
+10_Occasions_Lifestyle,record_class,enum:occasion_class,occasion/scenario/climate_condition/lifestyle,FFO term/rule via payload,occasion + climate entity_kinds (RG-04 scenario),10_Occasions_Lifestyle,none,vocab,K13,Directly supported
+10_Occasions_Lifestyle,dress_requirements,text,,FFO term/rule via payload,payload.possible_dress_requirements,10_Occasions_Lifestyle,none,,K13,Directly supported
+10_Occasions_Lifestyle,formality,text,,FFO term/rule via payload,NO dedicated path (RG-06),10_Occasions_Lifestyle,KE4 deterministic transform TBD,,K13,Existing representation insufficient
+10_Occasions_Lifestyle,practical_conditions,text,comfort/maintenance/prep/budget notes,FFO term/rule via payload,payload.practical_requirements (partial),10_Occasions_Lifestyle,KE4 deterministic transform TBD,,K13,Requires deterministic transformation
+10_Occasions_Lifestyle,climate_season_refs,ref list,linked climate-condition records (X2),FFO term/rule via payload,climate terms (linked),10_Occasions_Lifestyle,KE4 deterministic transform TBD,refs exist,K13 + garment/footwear relations,Supported through linked records
+11_Trends,concept_ref,ref,canonical FFO concept this trend evidence concerns,FFO term/rule via payload,trend_access resolution,11_Trends,none,ref exists (no slug identity),K14,Directly supported
+11_Trends,signal_semantics,text,signal kind meaning (D6/D7),FFO term/rule via payload,D6 signal kinds,11_Trends,none,vocab when finalized,K14,Directly supported
+11_Trends,source_category,text,search/media/catalog/social…,FFO term/rule via payload,observation contracts,11_Trends,none,,K14,Directly supported
+11_Trends,time_windows,text list,observation windows,FFO term/rule via payload,K14.2 windows (code),11_Trends,none,,K14,Directly supported
+11_Trends,geography,text,geo scope,FFO term/rule via payload,observation contracts,11_Trends,none,,K14,Directly supported
+11_Trends,freshness_requirement,text,max age semantics (provisional policy),FFO term/rule via payload,"K14.2 freshness (code, provisional)",11_Trends,none,,K14,Directly supported
+12_Principles,principle_statement,text,general principle text,FFO term/rule via payload,NO principle doc_type (RG-08) — rules carry principles today,12_Principles,KE4 deterministic transform TBD,evidence-linked,evaluators (via rules),Existing representation insufficient
+12_Principles,applies_to_refs,ref list,canonical refs,FFO term/rule via payload,linked records,12_Principles,KE4 deterministic transform TBD,refs exist,evaluators,Supported through linked records
+12_Principles,exceptions,text list,,FFO term/rule via payload,rules payload (partial),12_Principles,KE4 deterministic transform TBD,,evaluators,Requires deterministic transformation
+13_Rules,when_styling_variable,text,observed rule payload shape,FFO term/rule via payload,payload.when.styling_variable,13_Rules,none,,K8-K13 evaluators,Directly supported
+13_Rules,when_visible_zone,text,,FFO term/rule via payload,payload.when.visible_zone,13_Rules,none,,evaluators,Directly supported
+13_Rules,when_comparison,text,,FFO term/rule via payload,payload.when.comparison,13_Rules,none,,evaluators,Directly supported
+13_Rules,required_inputs,text list,User Model/product inputs,FFO term/rule via payload,payload.when (partial),13_Rules,KE4 deterministic transform TBD,,evaluators,Requires deterministic transformation
+13_Rules,effect_finding,text,supported finding,FFO term/rule via payload,payload.effect,13_Rules,none,,evaluators/explanations,Directly supported
+13_Rules,exceptions_non_equivalence,text list,,FFO term/rule via payload,payload.non_equivalence_invariants (6 rules),13_Rules,none,,evaluators,Directly supported
+14_Relationships,subject_ref,ref,canonical_id,FFO term/rule via payload,subject,14_Relationships,none,ref exists or external-flagged,bridge,Directly supported
+14_Relationships,rel_type,enum:rel_type,,FFO term/rule via payload,rel_type,14_Relationships,none,vocab,bridge,Directly supported
+14_Relationships,object_ref,ref,canonical_id or EXTERNAL: label,FFO term/rule via payload,object,14_Relationships,none,exists or EXTERNAL-flagged (modernism/hip-hop class),bridge,Directly supported
+14_Relationships,conditions,text,,FFO term/rule via payload,conditions (partial),14_Relationships,KE4 deterministic transform TBD,,bridge,Requires deterministic transformation
+15_Evidence,evidence_id,text,"EV-#### stable source ID (registry, not FFO)",FFO term/rule via payload,collection registry (RG-09),15_Evidence,none,unique in sheet,claims linkage,Directly supported
+15_Evidence,source_title,text,,FFO term/rule via payload,evidence[].doc_id/title (partial),15_Evidence,KE4 deterministic transform TBD,,claims,Requires deterministic transformation
+15_Evidence,author_org,text,,FFO term/rule via payload,NO path (RG-09),15_Evidence,KE4 deterministic transform TBD,,claims,Existing representation insufficient
+15_Evidence,source_type,enum:source_type,,FFO term/rule via payload,provenance.source_type,15_Evidence,none,vocab,eligibility,Directly supported
+15_Evidence,publication_info,text,,FFO term/rule via payload,NO path (RG-09),15_Evidence,KE4 deterministic transform TBD,,claims,Existing representation insufficient
+15_Evidence,locator,text,URL or local doc_id,FFO term/rule via payload,evidence[].doc_id / external locator,15_Evidence,none,resolves or flagged,claims,Directly supported
+15_Evidence,accessed_section,text,,FFO term/rule via payload,NO path (RG-09),15_Evidence,KE4 deterministic transform TBD,,claims,Existing representation insufficient
+15_Evidence,linked_claims,ref list,claim IDs (doc_id#claim_id),FFO term/rule via payload,claims[].evidence (inverse),15_Evidence,KE4 deterministic transform TBD,refs exist,claims,Supported through linked records
+15_Evidence,evidence_relationship,text,supports/contradicts/context,FFO term/rule via payload,claim support (partial),15_Evidence,KE4 deterministic transform TBD,,eligibility,Requires deterministic transformation
+15_Evidence,limitations,text,,FFO term/rule via payload,claim limitations (partial),15_Evidence,KE4 deterministic transform TBD,,claims,Requires deterministic transformation
+15_Evidence,claim_role,enum:claim_role,essential vs supporting (per claim link),FFO term/rule via payload,NO path (RG-09),15_Evidence,KE4 deterministic transform TBD,vocab,prioritization (KE3),Existing representation insufficient
+16_Visuals,visual_ref_id,text,VIS-#### collection ID,FFO term/rule via payload,NO FFO path (RG-05),16_Visuals,KE4 deterministic transform TBD,unique,presentation,Existing representation insufficient
+16_Visuals,related_record,ref,collection/canonical ID,FFO term/rule via payload,NO path (RG-05),16_Visuals,KE4 deterministic transform TBD,ref exists,presentation,Existing representation insufficient
+16_Visuals,asset_location,text,path/URL (metadata only in KE2),FFO term/rule via payload,NO path (RG-05),16_Visuals,KE4 deterministic transform TBD,,presentation,Existing representation insufficient
+16_Visuals,reference_type,enum:visual_type,photo/illustration/synthetic/other,FFO term/rule via payload,NO path (RG-05),16_Visuals,KE4 deterministic transform TBD,vocab,presentation,Existing representation insufficient
+16_Visuals,view_angle,text,front/side/back/profile/detail,FFO term/rule via payload,NO path (RG-05),16_Visuals,KE4 deterministic transform TBD,,presentation,Existing representation insufficient
+16_Visuals,creator,text,photographer/creator,FFO term/rule via payload,NO path (RG-05),16_Visuals,KE4 deterministic transform TBD,,rights,Existing representation insufficient
+16_Visuals,provenance_type,enum:visual_type,photographic/synthetic/illustration,FFO term/rule via payload,NO path (RG-05),16_Visuals,KE4 deterministic transform TBD,vocab,rights,Existing representation insufficient
+16_Visuals,permission_internal,enum:permission,yes/no/unknown,FFO term/rule via payload,NO path (RG-05),16_Visuals,KE4 deterministic transform TBD,vocab,internal use,Existing representation insufficient
+16_Visuals,permission_commercial,enum:permission,,FFO term/rule via payload,NO path (RG-05),16_Visuals,KE4 deterministic transform TBD,vocab,publication gate,Existing representation insufficient
+16_Visuals,permission_publication,enum:permission,,FFO term/rule via payload,NO path (RG-05),16_Visuals,KE4 deterministic transform TBD,vocab,publication gate,Existing representation insufficient
+16_Visuals,permission_training,enum:permission,,FFO term/rule via payload,NO path (RG-05),16_Visuals,KE4 deterministic transform TBD,vocab,training gate,Existing representation insufficient
+17_Review,review_record_id,text,REV-#### collection ID,FFO term/rule via payload,NO path (RG-10); K15.3 receipts separate,17_Review,KE4 deterministic transform TBD,unique,governance,Existing representation insufficient
+17_Review,target_ref,ref,collection/canonical ID,FFO term/rule via payload,claim review binding (future),17_Review,none,ref exists,governance,Directly supported
+17_Review,claim_ref,ref,doc_id#claim_id,FFO term/rule via payload,claims,17_Review,none,ref exists,governance,Directly supported
+17_Review,reviewer,text,qualified reviewer identity (KE3 register),FFO term/rule via payload,NO path (RG-10),17_Review,KE4 deterministic transform TBD,,governance,Existing representation insufficient
+17_Review,review_date,date,,FFO term/rule via payload,NO path (RG-10),17_Review,KE4 deterministic transform TBD,date,governance,Existing representation insufficient
+17_Review,review_outcome,enum:review_outcome,,FFO term/rule via payload,NO path (RG-10),17_Review,KE4 deterministic transform TBD,vocab,governance,Existing representation insufficient
+17_Review,lifecycle_action_requested,text,none/reviewed/published (request only),FFO term/rule via payload,status transitions via governance only,17_Review,none,,governance,Directly supported

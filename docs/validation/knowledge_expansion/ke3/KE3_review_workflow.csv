@@ -1,0 +1,9 @@
+stage_id,stage,activity,output_artifact,evidence_requirement,separation_of_duties,eligibility_effect,responsible,development_cycle
+R0,Assignment,Founder assigns record + claim classes,collection_record_id,KE2 completeness check,n/a (workflow),no eligibility effect,founder,2 Appearance foundation
+R1,Research,AI/human researcher extracts claims + evidence into KE2 workbook,15_Evidence entries linked per claim,source support check (Task F levels),researcher ≠ approver,none,researcher,1 Appearance foundation
+R2,Technical validation,Schema/vocab/ref checks (KE4 pre-ingestion rules),validation_status=pass,KE2 dictionary validation column,technical checker,none,founder/technical,1 Appearance foundation
+R3,Professional review,qualified reviewer inspects claims + evidence + version,17_Review record (REV-####),reviewer qualification on file (KE3 register TBD),reviewer ≠ usage approver preferred,none by itself,qualified reviewer (register pending),1 Appearance foundation
+R4,Correction loop,researcher corrects; version++ ; affected claims re-reviewed,correction reason recorded,delta vs prior version,original reviewer re-checks,invalidates prior review for changed claims only,researcher + reviewer,1 Appearance foundation
+R5,Usage decision (future),content-bound usage assessment per K15.3 receipts,"receipt bundle (governance artifact, NOT Excel)",TrustAnchor + actor separation rules,usage actor ≠ release actor ≠ reviewers,usage eligibility only,governance,3 Fashion foundation
+R6,Lifecycle decision,draft→reviewed→published per DEC-032,corpus status via governance,published-only customer policy,release authority,customer eligibility,governance,3 Fashion foundation
+R7,Release authorization,separate production release decision,release record (external to KE2),KE3 §J unresolved items,release actor,customer release,governance,5 Advanced integration

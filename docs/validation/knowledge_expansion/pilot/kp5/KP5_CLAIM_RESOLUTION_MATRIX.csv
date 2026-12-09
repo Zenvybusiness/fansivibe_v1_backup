@@ -1,0 +1,22 @@
+collection_claim_ref,outcome,review_required
+A-C1,attached,professional review
+A-C2,attached,professional review
+A-C3,attached,professional review
+A-C4,attached,professional review
+A-C5,attached,professional review
+A-C6,attached,professional review
+A-C7,attached,professional review
+A-C8,attached,professional review
+B-C1,attached,professional review
+B-C2,hold,n/a
+B-C3,attached,professional review
+B-C4,attached,professional review
+B-C5,hold,n/a
+C-C1,hold (identity),n/a
+C-C2,hold (identity),n/a
+C-C3,hold (identity),n/a
+C-C4,hold (identity),n/a
+C-C5,hold (identity; decision principle),n/a
+C-C6,hold (identity; decision principle),n/a
+C-C7,hold (identity),n/a
+C-C8,hold (identity),n/a

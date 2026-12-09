@@ -1,0 +1,326 @@
+[
+ {
+  "sheet": "02_Hairstyles",
+  "row": 2,
+  "collection_record_id": "KP1-B3",
+  "sidecar": {
+   "collection_record_id": "KP1-B3",
+   "operation": "update",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "notes_unresolved": "KP2.1 v2: guard-chart claim held for source quality (403 on full fetch); length UNKNOWN pending barber review"
+  }
+ },
+ {
+  "sheet": "04_Colors_Palettes",
+  "row": 2,
+  "collection_record_id": "KP1-B4",
+  "sidecar": {
+   "collection_record_id": "KP1-B4",
+   "operation": "update",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "notes_unresolved": "KP2.1 v2: shade-dependence qualified",
+   "record_class": "color"
+  }
+ },
+ {
+  "sheet": "05_Garments",
+  "row": 2,
+  "collection_record_id": "KP1-B1",
+  "sidecar": {
+   "collection_record_id": "KP1-B1",
+   "operation": "update",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "notes_unresolved": "KP2.1 v2: generality qualified after source review"
+  }
+ },
+ {
+  "sheet": "05_Garments",
+  "row": 3,
+  "collection_record_id": "KP1-B2",
+  "sidecar": {
+   "collection_record_id": "KP1-B2",
+   "operation": "update",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "notes_unresolved": "KP2.1 v2: length qualified (subtype variation)"
+  }
+ },
+ {
+  "sheet": "06_Footwear",
+  "row": 2,
+  "collection_record_id": "KP1-B8",
+  "sidecar": {
+   "collection_record_id": "KP1-B8",
+   "operation": "update",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "notes_unresolved": "KP1.1 batch01 collected; KP2.1 v2: variant qualifier added"
+  }
+ },
+ {
+  "sheet": "10_Occasions_Lifestyle",
+  "row": 2,
+  "collection_record_id": "KP1-B7",
+  "sidecar": {
+   "collection_record_id": "KP1-B7",
+   "operation": "update",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "notes_unresolved": "KP1.1 corroboration only; no values replaced (KP2.1: no-op)",
+   "record_class": "occasion"
+  }
+ },
+ {
+  "sheet": "15_Evidence",
+  "row": 2,
+  "collection_record_id": "KP1-EV-9001",
+  "sidecar": {
+   "collection_record_id": "KP1-EV-9001",
+   "operation": "create",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "evidence_id": "EV-9001",
+   "source_title": "Jeans (encyclopedia article)",
+   "author_org": "Wikipedia contributors",
+   "source_type": "AUTHORITATIVE",
+   "locator": "https://en.wikipedia.org/wiki/Jeans",
+   "accessed_section": "Lead + Fabrics/Rivets/Dyeing sections",
+   "linked_claims": [
+    "B1-C1",
+    "B1-C2"
+   ],
+   "evidence_relationship": "supports",
+   "limitations": "KP2.1: inspection level per evidence register; search-inspected items not promoted",
+   "claim_role": "supporting"
+  }
+ },
+ {
+  "sheet": "15_Evidence",
+  "row": 3,
+  "collection_record_id": "KP1-EV-9002",
+  "sidecar": {
+   "collection_record_id": "KP1-EV-9002",
+   "operation": "create",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "evidence_id": "EV-9002",
+   "source_title": "Nomenclature record: jacket (Parks Canada / CHIN)",
+   "author_org": "Parks Canada / Canadian Heritage Information Network",
+   "source_type": "AUTHORITATIVE",
+   "locator": "https://nomenclature.info/nom/2414",
+   "accessed_section": "Definition paragraph",
+   "linked_claims": [
+    "B2-C1",
+    "B2-C2"
+   ],
+   "evidence_relationship": "supports",
+   "limitations": "KP2.1: inspection level per evidence register; search-inspected items not promoted",
+   "claim_role": "supporting"
+  }
+ },
+ {
+  "sheet": "15_Evidence",
+  "row": 4,
+  "collection_record_id": "KP1-EV-9003",
+  "sidecar": {
+   "collection_record_id": "KP1-EV-9003",
+   "operation": "create",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "evidence_id": "EV-9003",
+   "source_title": "Jacket definition",
+   "author_org": "Apparel Search",
+   "source_type": "INDUSTRY",
+   "locator": "https://www.apparelsearch.com/definitions/clothing/jacket.htm",
+   "accessed_section": "Definition + What Makes a Jacket a Jacket (search-inspected)",
+   "linked_claims": [
+    "B2-C3"
+   ],
+   "evidence_relationship": "supports",
+   "limitations": "KP2.1: inspection level per evidence register; search-inspected items not promoted",
+   "claim_role": "supporting"
+  }
+ },
+ {
+  "sheet": "15_Evidence",
+  "row": 5,
+  "collection_record_id": "KP1-EV-9004",
+  "sidecar": {
+   "collection_record_id": "KP1-EV-9004",
+   "operation": "create",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "evidence_id": "EV-9004",
+   "source_title": "Ultimate Guide to Hair Clipper Guard Sizes",
+   "author_org": "Wahl USA",
+   "source_type": "INDUSTRY",
+   "locator": "https://wahlusa.com/how-to/haircutting/haircuts-101/guide-combs",
+   "accessed_section": "Guard chart (search-inspected; full fetch 403 in KP2.1)",
+   "linked_claims": [
+    "B3-C1"
+   ],
+   "evidence_relationship": "supports",
+   "limitations": "KP2.1: inspection level per evidence register; search-inspected items not promoted",
+   "claim_role": "supporting"
+  }
+ },
+ {
+  "sheet": "15_Evidence",
+  "row": 6,
+  "collection_record_id": "KP1-EV-9005",
+  "sidecar": {
+   "collection_record_id": "KP1-EV-9005",
+   "operation": "create",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "evidence_id": "EV-9005",
+   "source_title": "Buzz cut styles and guard lengths",
+   "author_org": "Booksy",
+   "source_type": "INDUSTRY",
+   "locator": "https://booksy.com/en-us/s/buzz-cut",
+   "accessed_section": "Definition + guard lengths (search-inspected)",
+   "linked_claims": [
+    "B3-C2"
+   ],
+   "evidence_relationship": "supports",
+   "limitations": "KP2.1: inspection level per evidence register; search-inspected items not promoted",
+   "claim_role": "supporting"
+  }
+ },
+ {
+  "sheet": "15_Evidence",
+  "row": 7,
+  "collection_record_id": "KP1-EV-9006",
+  "sidecar": {
+   "collection_record_id": "KP1-EV-9006",
+   "operation": "create",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "evidence_id": "EV-9006",
+   "source_title": "Beige (encyclopedia article)",
+   "author_org": "Wikipedia contributors",
+   "source_type": "AUTHORITATIVE",
+   "locator": "https://en.wikipedia.org/wiki/Beige",
+   "accessed_section": "Lead + color coordinates (search-inspected)",
+   "linked_claims": [
+    "B4-C1",
+    "B4-C2"
+   ],
+   "evidence_relationship": "supports",
+   "limitations": "KP2.1: inspection level per evidence register; search-inspected items not promoted",
+   "claim_role": "supporting"
+  }
+ },
+ {
+  "sheet": "15_Evidence",
+  "row": 8,
+  "collection_record_id": "KP1-EV-9007",
+  "sidecar": {
+   "collection_record_id": "KP1-EV-9007",
+   "operation": "create",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "evidence_id": "EV-9007",
+   "source_title": "Professional Dress 101",
+   "author_org": "Southern Utah University Career Center",
+   "source_type": "AUTHORITATIVE",
+   "locator": "https://www.suu.edu/careercenter/professional-closet/professional-dress-101.html",
+   "accessed_section": "Levels of Dress; Business Casual; Casual",
+   "linked_claims": [
+    "B7-C1"
+   ],
+   "evidence_relationship": "supports",
+   "limitations": "KP2.1: inspection level per evidence register; search-inspected items not promoted",
+   "claim_role": "supporting"
+  }
+ },
+ {
+  "sheet": "15_Evidence",
+  "row": 9,
+  "collection_record_id": "KP1-EV-9008",
+  "sidecar": {
+   "collection_record_id": "KP1-EV-9008",
+   "operation": "create",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "evidence_id": "EV-9008",
+   "source_title": "Dress code policy guide",
+   "author_org": "Indeed Employer Content Team",
+   "source_type": "INDUSTRY",
+   "locator": "https://www.indeed.com/hire/c/info/dress-code-policy",
+   "accessed_section": "Common types of dress codes (search-inspected)",
+   "linked_claims": [
+    "B7-C2"
+   ],
+   "evidence_relationship": "supports",
+   "limitations": "KP2.1: inspection level per evidence register; search-inspected items not promoted",
+   "claim_role": "supporting"
+  }
+ },
+ {
+  "sheet": "15_Evidence",
+  "row": 10,
+  "collection_record_id": "KP1-EV-9009",
+  "sidecar": {
+   "collection_record_id": "KP1-EV-9009",
+   "operation": "create",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "evidence_id": "EV-9009",
+   "source_title": "Chelsea boot (encyclopedia article)",
+   "author_org": "Wikipedia contributors",
+   "source_type": "AUTHORITATIVE",
+   "locator": "https://en.wikipedia.org/wiki/Chelsea_boot",
+   "accessed_section": "Lead definition (search-inspected)",
+   "linked_claims": [
+    "B8-C1",
+    "B8-C2"
+   ],
+   "evidence_relationship": "supports",
+   "limitations": "KP2.1: inspection level per evidence register; search-inspected items not promoted",
+   "claim_role": "supporting"
+  }
+ },
+ {
+  "sheet": "15_Evidence",
+  "row": 11,
+  "collection_record_id": "KP1-EV-9010",
+  "sidecar": {
+   "collection_record_id": "KP1-EV-9010",
+   "operation": "create",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "evidence_id": "EV-9010",
+   "source_title": "The iconic Chelsea boot",
+   "author_org": "SATRA Technology",
+   "source_type": "AUTHORITATIVE",
+   "locator": "https://satra.com/bulletin/article.php?id=2950",
+   "accessed_section": "Set characteristics (search-inspected; full text member-gated)",
+   "linked_claims": [
+    "B8-C3"
+   ],
+   "evidence_relationship": "supports",
+   "limitations": "KP2.1: inspection level per evidence register; search-inspected items not promoted",
+   "claim_role": "supporting"
+  }
+ }
+]

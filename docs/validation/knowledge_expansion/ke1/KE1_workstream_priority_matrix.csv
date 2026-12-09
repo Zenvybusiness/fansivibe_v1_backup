@@ -1,0 +1,30 @@
+gap_id,domain,classification,proposed_priority,responsible_workstream,development_cycle,module4_package,customer_journey
+GAP-001,KE5 Face,G01+G07,P0,Track A + Appearance Intelligence,1 Appearance foundation,n/a,"Hairstyle/Beard Studio, AI Stylist"
+GAP-002,KE6 Hairstyle,G02+G09+G10,P1,Track A + Track C + Governance,1 Appearance foundation,n/a,Hairstyle Studio
+GAP-003,KE6 Hairstyle,G01,P2,Track A,2 Appearance expansion,n/a,Hairstyle Studio
+GAP-004,KE7 Beard/Grooming,G07+G02,P0,Track A,1 Appearance foundation,n/a,"Beard Studio, Grooming"
+GAP-005,KE7 Beard/Grooming,G09+G10,P1,Governance + Track C,1 Appearance foundation,n/a,Beard Studio
+GAP-006,KE8 Color,G01+G02,P2,Track A,3 Fashion foundation,n/a,"Discovery, AI Stylist, Complete Looks"
+GAP-007,KE8 Color,G04+G05,P1,Track A,3 Fashion foundation,n/a,"Discovery, Complete Looks, AI Stylist"
+GAP-008,KE8 Color,G13+G16,P2,Appearance Intelligence + Track C,2 Appearance expansion,n/a,"AI Stylist, Home"
+GAP-009,KE9A Garments,G07+G02,P1,Track A,3 Fashion foundation,n/a,"Home, Discovery, Wardrobe, AI Stylist"
+GAP-010,KE9A Garments,G16 (not collection),P3,Module 4 D3,4 Complete outfit intelligence,D3/D6,"Wardrobe, AI Stylist"
+GAP-011,KE9B Footwear,G01+G02+G10,P1,Track A + Track C,3 Fashion foundation,n/a,"Complete Looks, AI Stylist, Home"
+GAP-012,KE9C Accessories,G01+G02,P2,Track A,3 Fashion foundation,n/a,"Complete Looks, Outfit Builder"
+GAP-013,KE9C Accessories,G12 limitation,P3,Track A (boundary),5 Advanced integration,n/a,AI Stylist
+GAP-014,KE10 Outfits,G07+G05,P1,Track A + Module 4 D6,4 Complete outfit intelligence,D3/D6,"Complete Looks, AI Stylist, Pack My Bag"
+GAP-015,KE10 Outfits,G14,P1,Module 4,4 Complete outfit intelligence,D3/D6,All recommendation surfaces
+GAP-016,KE11 Aesthetics,G01+G02,P2,Track A,3 Fashion foundation,n/a,"Discovery, Home, AI Stylist"
+GAP-017,KE11 Aesthetics,G01/G07,P2,Track A,3 Fashion foundation,n/a,Discovery
+GAP-018,KE11 Aesthetics,G01/G07,P3,Track A,3 Fashion foundation,n/a,Discovery
+GAP-019,KE12 Occasion,G02+G09+G15,P1,Governance + Track A,3 Fashion foundation,n/a,"Pack My Bag, AI Stylist, Home"
+GAP-020,KE12 Occasion,G07,P2,Track A,3 Fashion foundation,n/a,"Pack My Bag, Home"
+GAP-021,KE12 Occasion,G07,P2,Track A,3 Fashion foundation,n/a,cross-domain
+GAP-022,KE13 Trends,G16+G12,P3,Module 1/5 + providers,5 Advanced integration,n/a,"Home, Discovery"
+GAP-023,Cross-domain evidence,G08+G09,P0,Governance,1 Appearance foundation,n/a,all surfaces
+GAP-024,Cross-domain visuals,G10+G11,P1,Track C,1 Appearance foundation,n/a,"Hairstyle/Beard Studio, Complete Looks"
+GAP-025,Cross-domain attributes,G02+G03,P0,Track A (KE2),1 Appearance foundation,n/a,all
+GAP-026,Cross-domain runtime,G12+G14,P1,Module 4,4 Complete outfit intelligence,D3/D6,all recommendation surfaces
+GAP-027,Cross-domain User Model,G13,P1,Appearance Intelligence + Module 2,1 Appearance foundation,n/a,Hairstyle/Beard/AI Stylist
+GAP-028,KE6 Hairstyle runtime,G17 paused-workstream,P2,Track A,2 Appearance expansion,n/a,Hairstyle Studio (internal)
+GAP-029,KE12/KE13 constraint policy,G14 deferred policy,P3,Module 4,5 Advanced integration,D3/D6,"Pack My Bag, AI Stylist"

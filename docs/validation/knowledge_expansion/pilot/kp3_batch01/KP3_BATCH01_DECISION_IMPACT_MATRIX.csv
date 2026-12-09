@@ -1,0 +1,12 @@
+scenario_id,classification,justification,changed_keys
+S1,R4,"Payload retrieved via access layer; construction_notes not read by any garment evaluator. Lifecycle note: published→draft demotion removes it from published-only customer retrieval (R7 aspect) — a regression, not an improvement.",customer_eligible;payload;status
+S2,R4,Construction/sleeve/neckline/length exposed through identity payload; no evaluator consumes them.,payload
+S3,R5,Hair payload not retrieved by K7 pilot; pilot interpretations are code constants. UNKNOWN length/texture not fabricated.,payload
+S4,R3,Claim-only enrichment; payload unchanged; claims retrievable only via internal claim_reference; no color finding changes. Same published→draft demotion note.,customer_eligible;status
+S5,R3,Payload unchanged; claims retrievable internally; occasion findings identical between snapshots.,
+S6,R4,"Footwear resolution uses K11 subtype rules, not term payload; sole/comfort not consumed. Published→draft demotion note.",customer_eligible;payload;status
+S7,R3,Complete outfit evaluation identical (supported_with_conditions both).,
+S8,R3,Occasion evaluation identical (needs_information both).,
+S9,R3,Same canonical resolution; identity dict differs only because it embeds payload.,identity
+S10,R3,Same canonical resolution; identity embeds payload.,identity
+S11,R5,Corpus hair knowledge not consulted by the pilot adapter.,

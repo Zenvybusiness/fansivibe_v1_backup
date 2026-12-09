@@ -1,0 +1,19 @@
+record,field,existing_value,new_research_value,status,evidence
+hair-brush-cut,construction_notes,existing rich profile,upright top; tapered sides; waxable,supported new value,EV-9040;EV-9041
+hair-brush-cut,length (payload.length),absent,UNKNOWN,explicit UNKNOWN (conflicting sources),EV-9040;EV-9041
+hair-blunt-fringe-crop,construction_notes,existing rich profile,"blunt fringe one even line, no thinning",supported new value,EV-9042;EV-9043
+hair-blunt-fringe-crop,fringe zones,existing arrangement defined_fringe,preserved (no zone field),existing preserved / RG-06,
+hair-butch-cut,construction_notes,existing rich profile,"uniform clipper, outlined edges",supported new value,EV-9044;EV-9045
+hair-butch-cut,length (payload.length),absent,UNKNOWN,explicit UNKNOWN (guard numbers conflict),EV-9044;EV-9045
+grooming-anchor-beard,construction_notes,existing rich profile,pointed chin + jaw strips + separate moustache,supported new value,EV-9046;EV-9047
+grooming-anchor-beard,face-shape suitability,absent,UNKNOWN,held (unsupported),EV-9047
+grooming-chevron-moustache,construction_notes,existing rich profile,"inverted-V full moustache, lip-line edge",supported new value,EV-9048;EV-9049
+grooming-chevron-moustache,growth period,absent,UNKNOWN,held (conflicting commercial sources),EV-9048;EV-9049
+grooming-chin-strap-beard,construction_notes,existing rich profile,"continuous jaw band, no moustache",supported new value,EV-9050;EV-9051;EV-9052
+grooming-chin-strap-beard,face-shape suitability,absent,UNKNOWN,held,EV-9052
+loafers,sole_heel,absent,sole varies; low heel,supported new value,EV-9053;EV-9054
+loafers,construction,absent,slip-on moccasin-style upper,claim-only (no footwear construction transform),EV-9053;EV-9054
+loafers,formality/material,smart-casual; suede,preserved,existing preserved,
+white-sneakers,comfort_practical,absent,sole-construction-dependent cushioning,supported new value,EV-9055;EV-9055B
+white-sneakers,construction,absent,vulcanized vs cupsole,claim-only,EV-9055;EV-9055B
+white-sneakers,material/formality/color,canvas; casual; white,preserved,existing preserved,

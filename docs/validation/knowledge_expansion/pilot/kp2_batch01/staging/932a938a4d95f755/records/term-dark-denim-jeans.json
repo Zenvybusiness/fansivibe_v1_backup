@@ -1,0 +1,67 @@
+{
+ "canonical_id": "dark-denim-jeans",
+ "doc_id": "term-dark-denim-jeans",
+ "doc_type": "term",
+ "entity_kind": "garment",
+ "language": "en",
+ "payload": {
+  "category": "bottoms",
+  "fit": "slim",
+  "material": [
+   "denim"
+  ],
+  "subcategory": "dark denim jeans",
+  "construction_notes": "Five-pocket denim trouser; copper rivet reinforcement at pocket stress points; indigo-dyed denim cloth (traditional jeans construction; variants vary)"
+ },
+ "provenance": {
+  "confidence": 0.9,
+  "source": "FFO Seed v0.1 curation",
+  "source_type": "AUTHORITATIVE"
+ },
+ "published_at": "2026-09-21T00:00:00+00:00",
+ "retrieved_at": "2026-09-21T00:00:00+00:00",
+ "status": "draft",
+ "version": 1,
+ "claims": [
+  {
+   "claim_id": "draft-b1-c1",
+   "claim_type": "construction",
+   "statement": "Traditional jeans are five-pocket denim trousers with copper rivets reinforcing pocket stress points; construction varies by variant beyond this general pattern.",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://en.wikipedia.org/wiki/Jeans",
+     "locator": "Lead + Fabrics/Rivets/Dyeing sections"
+    }
+   ],
+   "support": "limited",
+   "applicability": {
+    "scope": "General jeans construction"
+   },
+   "limitations": [
+    "Variant-specific construction UNKNOWN"
+   ],
+   "uncertainty": "Variant scope"
+  },
+  {
+   "claim_id": "draft-b1-c2",
+   "claim_type": "observable_characteristic",
+   "statement": "Denim for jeans is traditionally indigo-dyed (now mostly synthetic indigo).",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://en.wikipedia.org/wiki/Jeans",
+     "locator": "Lead + Fabrics/Rivets/Dyeing sections"
+    }
+   ],
+   "support": "limited",
+   "applicability": {
+    "scope": "Indigo-dyed denim cloth"
+   },
+   "limitations": [
+    "Shade depth varies by product"
+   ],
+   "uncertainty": "Product variation"
+  }
+ ]
+}

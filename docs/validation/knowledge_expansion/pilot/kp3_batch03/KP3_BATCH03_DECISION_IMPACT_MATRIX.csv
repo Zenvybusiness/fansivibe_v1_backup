@@ -1,0 +1,11 @@
+scenario_id,classification,justification,changed_keys
+S1,R4,construction_notes exposed via access identity; K7 pilot uses code constants -> unused,payload
+S2,R4,construction_notes exposed via access identity; K7 pilot uses code constants -> unused,payload
+S3,R4,construction_notes exposed via access identity; K7 pilot uses code constants -> unused,payload
+S4,R4,construction_notes read by grooming_access; no customer finding consumes it,payload
+S5,R4,construction_notes read by grooming_access; no customer finding consumes it,payload
+S6,R4,construction_notes read by grooming_access; no customer finding consumes it,payload
+S7,R4,sole/comfort exposed in identity; K11 subtype rules ignore term payload; lifecycle demotion only in View B,customer_eligible;payload;status
+S8,R4,sole/comfort exposed in identity; K11 subtype rules ignore term payload; lifecycle demotion only in View B,customer_eligible;payload;status
+S9,R4,evaluator output identical; no knowledge field consumed,
+S10,R4,evaluator output identical; no knowledge field consumed,

@@ -1,0 +1,118 @@
+{
+ "doc_id": "term-hair-blunt-fringe-crop",
+ "doc_type": "term",
+ "entity_kind": "hair",
+ "status": "draft",
+ "version": 1,
+ "language": "en",
+ "provenance": {
+  "source": "K7.V8.1 curated revision-pinned draft construction records",
+  "source_type": "INFERRED",
+  "confidence": null
+ },
+ "canonical_id": "hair-blunt-fringe-crop",
+ "payload": {
+  "style": "Blunt fringe crop",
+  "name": "Blunt fringe crop",
+  "catalog_batch": "short-crops-v81",
+  "catalog_classification": "named_variation",
+  "construction_notes": "Blunt fringe: front hair cut straight across in one even line at/just below the brows with no thinning or point-cutting; weight concentrated at the bottom edge; defining characteristic is the fringe, not side/back treatment",
+  "profile": {
+   "family": "crop",
+   "construction_class": "cut",
+   "construction": {
+    "regions": {
+     "top": {
+      "length": "compact",
+      "direction": "forward"
+     },
+     "fringe": {
+      "arrangement": "defined_fringe",
+      "direction": "forward"
+     }
+    }
+   },
+   "variation_axes": [
+    "regional_length",
+    "transition",
+    "perimeter",
+    "texture_arrangement"
+   ],
+   "claim_references": [
+    {
+     "doc_id": "rule-hairstyle-french-crop-caesar-differentiation",
+     "revision": 1,
+     "claim_id": "french-crop-caesar-differentiation",
+     "role": "construction",
+     "essential": true
+    },
+    {
+     "doc_id": "rule-hairstyle-crop-fringe-length-edge-feasibility",
+     "revision": 1,
+     "claim_id": "crop-fringe-length-edge-feasibility",
+     "role": "feasibility",
+     "essential": false
+    },
+    {
+     "doc_id": "rule-hair-fringe-brow-coverage",
+     "revision": 1,
+     "claim_id": "hair-fringe-brow-coverage",
+     "role": "visual_effect",
+     "essential": false
+    },
+    {
+     "doc_id": "rule-hairstyle-transformation-crop-to-quiff-to-backward-lift",
+     "revision": 1,
+     "claim_id": "crop-to-quiff-to-backward-lift",
+     "role": "transformation",
+     "essential": false
+    },
+    {
+     "doc_id": "rule-hairstyle-short-caesar-fringe",
+     "revision": 1,
+     "claim_id": "short-caesar-fringe",
+     "role": "construction",
+     "essential": false
+    },
+    {
+     "doc_id": "rule-hairstyle-feasibility-outline-transition-and-top-upkeep",
+     "revision": 1,
+     "claim_id": "outline-transition-and-top-upkeep",
+     "role": "maintenance",
+     "essential": false
+    }
+   ]
+  },
+  "variant_of": {
+   "canonical_id": "hair-french-crop",
+   "revision": 1
+  }
+ },
+ "claims": [
+  {
+   "claim_id": "draft-b3-c3",
+   "claim_type": "construction",
+   "statement": "Blunt fringe: one even straight line across the forehead at brow level, no thinning; defining characteristic of the fringe; does not define side/back treatment.",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://www.lorealparisusa.com/beauty-magazine/hair-style/hairstyle-trends/blunt-bangs-guide",
+     "locator": "What Are Blunt Bangs"
+    },
+    {
+     "kind": "external",
+     "reference": "https://shunsalon.com/haircut-dictionary/blunt-bangs",
+     "locator": "Definition + cutting steps"
+    }
+   ],
+   "support": "limited",
+   "applicability": {
+    "scope": "General blunt-bangs definition"
+   },
+   "limitations": [
+    "Crop-specific details not sourced; fade not assumed"
+   ],
+   "uncertainty": "Style scope"
+  }
+ ]
+}

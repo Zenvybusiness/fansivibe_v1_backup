@@ -1,0 +1,44 @@
+{
+ "views": {
+  "A_authoritative": "corpus index",
+  "B_isolated_proposal": "staging records only",
+  "C_eligibility": "checked below"
+ },
+ "snapshot_A": {
+  "documents": 489,
+  "published": 66,
+  "full_digest": "6836d8e7ac7ea78615930631030bc3f533e770b1a2afcc81993f45ec21fc9b98"
+ },
+ "staging": {
+  "batch_id": "de370fcf6137573a",
+  "path": "C:\\Users\\user\\Desktop\\fansiv2\\fansivibe_v1_backup\\docs\\validation\\knowledge_expansion\\pilot\\kp2_batch02\\staging\\de370fcf6137573a",
+  "staged_documents": [
+   "term-black",
+   "term-blouse",
+   "term-charcoal",
+   "term-coat",
+   "term-fitted-top",
+   "term-occasion-commuting",
+   "term-occasion-date",
+   "term-silk-tie"
+  ],
+  "all_draft": true,
+  "staged_digest": "846f491fa83e8117c2239288dbd2d670f236588cf997560370b3dcb314249b8e"
+ },
+ "snapshot_B": {
+  "documents": 489,
+  "duplicate_ids": 0,
+  "snapshot_errors": {}
+ },
+ "per_doc_validation": {
+  "term-black": [],
+  "term-blouse": [],
+  "term-charcoal": [],
+  "term-coat": [],
+  "term-fitted-top": [],
+  "term-occasion-commuting": [],
+  "term-occasion-date": [],
+  "term-silk-tie": []
+ },
+ "batch01_staged_intact": true
+}

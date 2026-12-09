@@ -1,0 +1,145 @@
+source_module,group,operational_id,label,source_file,class
+app.domain.style_preferences,preferredAesthetics,athleisure,Athleisure,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredAesthetics,bohemian,Bohemian,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredAesthetics,bold,Bold,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredAesthetics,classic,Classic,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredAesthetics,edgy,Edgy,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredAesthetics,minimalist,Minimalist,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredAesthetics,natural,Natural,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredAesthetics,punk,Punk,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredAesthetics,quiet-luxury,Quiet Luxury,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredAesthetics,streetwear,Street Style,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredAesthetics,trendy,Trendy,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredAesthetics,y2k,Y2K,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,dislikedAesthetics,athleisure,Athleisure,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,dislikedAesthetics,bohemian,Bohemian,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,dislikedAesthetics,bold,Bold,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,dislikedAesthetics,classic,Classic,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,dislikedAesthetics,edgy,Edgy,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,dislikedAesthetics,minimalist,Minimalist,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,dislikedAesthetics,natural,Natural,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,dislikedAesthetics,punk,Punk,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,dislikedAesthetics,quiet-luxury,Quiet Luxury,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,dislikedAesthetics,streetwear,Street Style,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,dislikedAesthetics,trendy,Trendy,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,dislikedAesthetics,y2k,Y2K,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredColors,beige,Beige,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredColors,black,Black,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredColors,blush,Blush,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredColors,burgundy,Burgundy,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredColors,charcoal,Charcoal,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredColors,cream,Cream,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredColors,gold,Gold,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredColors,grey,Grey,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredColors,indigo,Indigo,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredColors,khaki,Khaki,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredColors,light_blue,Light Blue,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredColors,navy,Navy,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredColors,olive,Olive,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredColors,silver,Silver,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredColors,stone,Stone,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredColors,tan,Tan,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredColors,white,White,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,dislikedColors,beige,Beige,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,dislikedColors,black,Black,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,dislikedColors,blush,Blush,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,dislikedColors,burgundy,Burgundy,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,dislikedColors,charcoal,Charcoal,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,dislikedColors,cream,Cream,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,dislikedColors,gold,Gold,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,dislikedColors,grey,Grey,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,dislikedColors,indigo,Indigo,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,dislikedColors,khaki,Khaki,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,dislikedColors,light_blue,Light Blue,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,dislikedColors,navy,Navy,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,dislikedColors,olive,Olive,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,dislikedColors,silver,Silver,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,dislikedColors,stone,Stone,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,dislikedColors,tan,Tan,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,dislikedColors,white,White,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredMaterials,canvas,Canvas,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredMaterials,cashmere,Cashmere,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredMaterials,corduroy,Corduroy,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredMaterials,cotton,Cotton,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredMaterials,denim,Denim,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredMaterials,fleece,Fleece,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredMaterials,jersey,Jersey,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredMaterials,knit,Knit,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredMaterials,leather,Leather,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredMaterials,linen,Linen,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredMaterials,polyester,Polyester,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredMaterials,silk,Silk,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredMaterials,suede,Suede,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredMaterials,tweed,Tweed,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredMaterials,velvet,Velvet,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredMaterials,wool,Wool,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,excludedMaterials,canvas,Canvas,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,excludedMaterials,cashmere,Cashmere,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,excludedMaterials,corduroy,Corduroy,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,excludedMaterials,cotton,Cotton,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,excludedMaterials,denim,Denim,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,excludedMaterials,fleece,Fleece,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,excludedMaterials,jersey,Jersey,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,excludedMaterials,knit,Knit,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,excludedMaterials,leather,Leather,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,excludedMaterials,linen,Linen,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,excludedMaterials,polyester,Polyester,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,excludedMaterials,silk,Silk,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,excludedMaterials,suede,Suede,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,excludedMaterials,tweed,Tweed,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,excludedMaterials,velvet,Velvet,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,excludedMaterials,wool,Wool,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredPatterns,floral,Floral,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredPatterns,plaid,Plaid,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredPatterns,polka-dot,Polka Dot,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredPatterns,stripe,Stripe,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,dislikedPatterns,floral,Floral,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,dislikedPatterns,plaid,Plaid,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,dislikedPatterns,polka-dot,Polka Dot,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,dislikedPatterns,stripe,Stripe,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredGarmentCategories,accessories,Accessories,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredGarmentCategories,bottoms,Bottoms,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredGarmentCategories,footwear,Footwear,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredGarmentCategories,outerwear,Outerwear,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,preferredGarmentCategories,tops,Tops,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,excludedGarmentCategories,accessories,Accessories,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,excludedGarmentCategories,bottoms,Bottoms,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,excludedGarmentCategories,footwear,Footwear,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,excludedGarmentCategories,outerwear,Outerwear,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.style_preferences,excludedGarmentCategories,tops,Tops,backend/app/domain/style_preferences.py,operational_vocabulary
+app.domain.lifestyle,dailyRoutine,mostly_seated,Mostly seated,backend/app/domain/lifestyle.py,operational_vocabulary
+app.domain.lifestyle,dailyRoutine,mostly_standing,Mostly standing,backend/app/domain/lifestyle.py,operational_vocabulary
+app.domain.lifestyle,dailyRoutine,mixed,Mixed,backend/app/domain/lifestyle.py,operational_vocabulary
+app.domain.lifestyle,dailyRoutine,physically_active,Physically active,backend/app/domain/lifestyle.py,operational_vocabulary
+app.domain.lifestyle,dailyRoutine,variable,Variable,backend/app/domain/lifestyle.py,operational_vocabulary
+app.domain.lifestyle,dailyRoutine,other,Other,backend/app/domain/lifestyle.py,operational_vocabulary
+app.domain.lifestyle,workEnvironment,office,Office,backend/app/domain/lifestyle.py,operational_vocabulary
+app.domain.lifestyle,workEnvironment,remote,Remote,backend/app/domain/lifestyle.py,operational_vocabulary
+app.domain.lifestyle,workEnvironment,outdoor,Outdoor,backend/app/domain/lifestyle.py,operational_vocabulary
+app.domain.lifestyle,workEnvironment,customer_facing,Customer facing,backend/app/domain/lifestyle.py,operational_vocabulary
+app.domain.lifestyle,workEnvironment,industrial,Industrial,backend/app/domain/lifestyle.py,operational_vocabulary
+app.domain.lifestyle,workEnvironment,education,Education,backend/app/domain/lifestyle.py,operational_vocabulary
+app.domain.lifestyle,workEnvironment,variable,Variable,backend/app/domain/lifestyle.py,operational_vocabulary
+app.domain.lifestyle,workEnvironment,other,Other,backend/app/domain/lifestyle.py,operational_vocabulary
+app.domain.lifestyle,regularActivities,commuting,Commuting,backend/app/domain/lifestyle.py,operational_vocabulary
+app.domain.lifestyle,regularActivities,walking,Walking,backend/app/domain/lifestyle.py,operational_vocabulary
+app.domain.lifestyle,regularActivities,exercise,Exercise,backend/app/domain/lifestyle.py,operational_vocabulary
+app.domain.lifestyle,regularActivities,outdoor_activities,Outdoor activities,backend/app/domain/lifestyle.py,operational_vocabulary
+app.domain.lifestyle,regularActivities,social_events,Social events,backend/app/domain/lifestyle.py,operational_vocabulary
+app.domain.lifestyle,regularActivities,travel,Travel,backend/app/domain/lifestyle.py,operational_vocabulary
+app.domain.lifestyle,regularActivities,other,Other,backend/app/domain/lifestyle.py,operational_vocabulary
+app.domain.lifestyle,comfortRequirements,freedom_of_movement,Freedom of movement,backend/app/domain/lifestyle.py,operational_vocabulary
+app.domain.lifestyle,comfortRequirements,breathable_clothing,Breathable clothing,backend/app/domain/lifestyle.py,operational_vocabulary
+app.domain.lifestyle,comfortRequirements,lightweight_clothing,Lightweight clothing,backend/app/domain/lifestyle.py,operational_vocabulary
+app.domain.lifestyle,comfortRequirements,warmth,Warmth,backend/app/domain/lifestyle.py,operational_vocabulary
+app.domain.lifestyle,comfortRequirements,soft_fabrics,Soft fabrics,backend/app/domain/lifestyle.py,operational_vocabulary
+app.domain.lifestyle,comfortRequirements,non_restrictive_fit,Non-restrictive fit,backend/app/domain/lifestyle.py,operational_vocabulary
+app.domain.lifestyle,comfortRequirements,other,Other,backend/app/domain/lifestyle.py,operational_vocabulary
+app.domain.lifestyle,dressRequirements,casual,Casual,backend/app/domain/lifestyle.py,operational_vocabulary
+app.domain.lifestyle,dressRequirements,smart_casual,Smart casual,backend/app/domain/lifestyle.py,operational_vocabulary
+app.domain.lifestyle,dressRequirements,business_casual,Business casual,backend/app/domain/lifestyle.py,operational_vocabulary
+app.domain.lifestyle,dressRequirements,business_formal,Business formal,backend/app/domain/lifestyle.py,operational_vocabulary
+app.domain.lifestyle,dressRequirements,uniform_required,Uniform required,backend/app/domain/lifestyle.py,operational_vocabulary
+app.domain.lifestyle,dressRequirements,protective_clothing_required,Protective clothing required,backend/app/domain/lifestyle.py,operational_vocabulary
+app.domain.lifestyle,dressRequirements,modest_coverage,Modest coverage,backend/app/domain/lifestyle.py,operational_vocabulary
+app.domain.lifestyle,dressRequirements,other,Other,backend/app/domain/lifestyle.py,operational_vocabulary

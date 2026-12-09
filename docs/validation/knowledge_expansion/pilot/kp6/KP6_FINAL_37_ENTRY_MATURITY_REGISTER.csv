@@ -1,0 +1,38 @@
+pilot_assignment,batch_origin,primary_outcome,researched,staged,consumed,finding_change,reviewed,released,note
+dark-denim-jeans,batch01,Researched and successfully staged,yes,yes,no,no,no,no,
+jacket,batch01,Researched and successfully staged,yes,yes,no,no,no,no,
+hair-buzz,batch01,Researched and successfully staged,yes,yes,no,no,no,no,
+beige,batch01,Researched and successfully staged,yes,yes,no,no,no,no,
+daily-work,batch01,Researched and successfully staged,yes,yes,no,no,no,no,
+chelsea-boots,batch01,Researched and successfully staged,yes,yes,no,no,no,no,
+fitted-top,batch02,Researched and successfully staged,yes,yes,no,no,no,no,
+coat,batch02,Researched and successfully staged,yes,yes,no,no,no,no,
+blouse,batch02,Researched and successfully staged,yes,yes,no,no,no,no,
+black,batch02,Researched and successfully staged,yes,yes,no,no,no,no,
+charcoal,batch02,Researched and successfully staged,yes,yes,no,no,no,no,
+commuting,batch02,Researched and successfully staged,yes,yes,no,no,no,no,
+date,batch02,Researched and successfully staged,yes,yes,no,no,no,no,
+silk-tie,batch02,Researched and successfully staged,yes,yes,no,no,no,no,
+hair-brush-cut,batch03,Researched and successfully staged,yes,yes,no,no,no,no,
+hair-blunt-fringe-crop,batch03,Researched and successfully staged,yes,yes,no,no,no,no,
+hair-butch-cut,batch03,Researched and successfully staged,yes,yes,no,no,no,no,
+grooming-anchor-beard,batch03,Researched and successfully staged,yes,yes,no,no,no,no,
+grooming-chevron-moustache,batch03,Researched and successfully staged,yes,yes,no,no,no,no,
+grooming-chin-strap-beard,batch03,Researched and successfully staged,yes,yes,no,no,no,no,
+loafers,batch03,Researched and successfully staged,yes,yes,no,no,no,no,
+white-sneakers,batch03,Researched and successfully staged,yes,yes,no,no,no,no,
+leather-belt,kp5,Researched and successfully staged,yes,yes,no,no,no,no,
+canvas-tote,kp5,Researched and successfully staged,yes,yes,no,no,no,no,
+classic,kp5,Researched and successfully staged,yes,yes,no,no,no,no,
+grunge,kp5,Researched and successfully staged,yes,yes,no,no,no,no,
+hair-caesar,kp5,Researched and successfully staged,yes,yes,no,no,no,no,
+grooming-balbo-beard,kp5,Researched and successfully staged,yes,yes,no,no,no,no,
+grooming-anchor-beard (PILOT-01),kp5,Overlapping proposal reconciliation required,yes (batch03),yes (batch03),no,no,no,no,Batch03 anchor proposal staged for term-grooming-anchor-beard; PILOT-01 face assignment held; same authoritative document
+hair-long-layered,kp5,Identity authorization blocked,yes,no (identity),no,no,no,no,Real canonical/payload identity requires governance assignment
+taupe,kp5,Identity authorization blocked,yes,no (identity),no,no,no,no,Real canonical/payload identity requires governance assignment
+coastal_cool palette,kp5,Identity authorization blocked,yes,no (identity),no,no,no,no,Real canonical/payload identity requires governance assignment
+formula: complete-appearance-look,kp5,Identity authorization blocked,yes,no (identity),no,no,no,no,Real canonical/payload identity requires governance assignment
+formula: evidence-graded-outfit,kp5,Decision principle preserved in existing representation,yes,no (principle),no,no,no,no,Not forced into formulas[]; Module 4 D4/D6/D7 owns behavior
+formula: feedback-adaptive-look,kp5,Decision principle preserved in existing representation,yes,no (principle),no,no,no,no,Not forced into formulas[]; Module 4 D4/D6/D7 owns behavior
+formula: proportion-balanced-outfit,kp5,Identity authorization blocked,yes,no (identity),no,no,no,no,Real canonical/payload identity requires governance assignment
+formula: core-garment-combination,kp5,Identity authorization blocked,yes,no (identity),no,no,no,no,Real canonical/payload identity requires governance assignment

@@ -1,0 +1,10 @@
+record,collection_field,staged_payload_key,actual_schema_path,access_mechanism,evaluator_consumer,classification
+dark-denim-jeans,construction,construction_notes,payload.construction_notes,garment_access.concept_identity (payload exposed),none (no evaluator reads it),R4
+jacket,construction,construction_notes,payload.construction_notes,garment_access.concept_identity,none,R4
+jacket,sleeves,sleeve,payload.sleeve,garment_access.concept_identity,none,R4
+jacket,neckline_collar,neckline,payload.neckline,garment_access.concept_identity,none,R4
+jacket,length,length,payload.length,garment_access.concept_identity,none,R4
+hair-buzz,volume_distribution,volume,payload.volume,corpus resolver only,none (K7 pilot uses code constants),R5
+beige,undertone_relations,undertone,sidecar (linked rule refs),claims via claim_reference,none (no color finding reads term claims),R3/R2-limited
+chelsea-boots,sole_heel,sole_type,payload.sole_type,"outfit_access.resolve_footwear_concept (K11 subtype, not payload)",none,R5
+chelsea-boots,comfort_practical,comfort,payload.comfort,outfit_access.resolve_footwear_concept (K11 subtype),none,R5

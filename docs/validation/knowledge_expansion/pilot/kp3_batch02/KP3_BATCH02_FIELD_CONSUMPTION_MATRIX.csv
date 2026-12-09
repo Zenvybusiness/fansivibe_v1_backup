@@ -1,0 +1,11 @@
+record,field,staged_path,access_mechanism,evaluator_consumer,classification
+term-fitted-top,construction_notes,payload.construction_notes,garment_access.concept_identity,none,R4
+term-coat,construction_notes,payload.construction_notes,garment_access.concept_identity,none,R4
+term-coat,length,payload.length,garment_access.concept_identity,none,R4
+term-coat,sleeve,payload.sleeve,garment_access.concept_identity,none,R4
+term-blouse,construction_notes,payload.construction_notes,garment_access.concept_identity,none,R4
+term-black,claim (achromatic descriptor),claims[] (internal),claim_reference,none,R4
+term-charcoal,claim (swatch reference),claims[] (internal),claim_reference,none,R4
+term-occasion-commuting,claim (mode-dependent needs),claims[] (internal),claim_reference,none,R4
+term-occasion-date,claim (venue-dependent formality),claims[] (internal),claim_reference,none,R4
+term-silk-tie,claim (bias cut/interlining/folds),claims[] (internal),claim_reference,none (no construction schema field),R4/R6 representation

@@ -1,0 +1,50 @@
+{
+ "canonical_id": "white-sneakers",
+ "doc_id": "term-white-sneakers",
+ "doc_type": "term",
+ "entity_kind": "footwear",
+ "language": "en",
+ "payload": {
+  "color": "white",
+  "formality": "casual",
+  "material": "canvas",
+  "subcategory": "sneaker",
+  "comfort": "Cushioning and support vary by sole construction (vulcanized = thin/flexible, cupsole = thicker/structured); category alone does not establish comfort"
+ },
+ "provenance": {
+  "confidence": 0.9,
+  "source": "FFO Seed v0.1 curation",
+  "source_type": "AUTHORITATIVE"
+ },
+ "published_at": "2026-09-21T00:00:00+00:00",
+ "retrieved_at": "2026-09-21T00:00:00+00:00",
+ "status": "draft",
+ "version": 1,
+ "claims": [
+  {
+   "claim_id": "draft-b3-c13",
+   "claim_type": "construction",
+   "statement": "Sneaker comfort and support depend on sole construction: vulcanized (thin, flexible, low support) vs cupsole (thicker, structured, more cushioning room); category alone does not establish comfort.",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://www.grailbrand.com/blogs/journal/cupsole-vs-vulcanized",
+     "locator": "Construction comparison"
+    },
+    {
+     "kind": "external",
+     "reference": "https://shoemakersacademy.com/wp-content/uploads/2023/01/Sneaker_Construction_101.pdf",
+     "locator": "Construction terms (cupsole, vulcanize, action leather)"
+    }
+   ],
+   "support": "limited",
+   "applicability": {
+    "scope": "Applies to sneakers generally"
+   },
+   "limitations": [
+    "Construction is claim-only; material varies (canvas/leather)"
+   ],
+   "uncertainty": "Product variation"
+  }
+ ]
+}

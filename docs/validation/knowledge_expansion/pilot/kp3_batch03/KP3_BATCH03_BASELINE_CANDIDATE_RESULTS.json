@@ -1,0 +1,794 @@
+{
+ "snapshots": {
+  "A": {
+   "documents": 489,
+   "digest": "6836d8e7ac7ea78615930631030bc3f533e770b1a2afcc81993f45ec21fc9b98"
+  },
+  "B": {
+   "documents": 489,
+   "digest": "0f96825880e2b0f9f79b0bf7ae0403cc9ef8fbef85091a33271819894e12aa60"
+  }
+ },
+ "eligibility_view_C": {
+  "published_A": 66,
+  "demoted_in_view_B": [
+   "term-loafers",
+   "term-white-sneakers"
+  ],
+  "staged_statuses": {
+   "term-grooming-anchor-beard": "draft",
+   "term-grooming-chevron-moustache": "draft",
+   "term-grooming-chin-strap-beard": "draft",
+   "term-hair-blunt-fringe-crop": "draft",
+   "term-hair-brush-cut": "draft",
+   "term-hair-butch-cut": "draft",
+   "term-loafers": "draft",
+   "term-white-sneakers": "draft"
+  }
+ },
+ "scenarios": {
+  "S1": {
+   "evaluator": "garment_access.concept_identity",
+   "baseline": {
+    "aliases_count": 0,
+    "canonical_id": "hair-brush-cut",
+    "customer_eligible": false,
+    "doc_id": "term-hair-brush-cut",
+    "entity_kind": "hair",
+    "name": "Brush cut",
+    "payload": {
+     "catalog_batch": "short-crops-v81",
+     "catalog_classification": "independent",
+     "construction_notes": "Upright or slightly forward brushable top. No required level plane. Crew terminology overlaps.",
+     "name": "Brush cut",
+     "profile": "{'family': 'short', 'construction_class': 'cut_and_finish', 'construction': {'re",
+     "style": "Brush cut"
+    },
+    "related_count": 0,
+    "revision": 1,
+    "status": "draft"
+   },
+   "candidate": {
+    "aliases_count": 0,
+    "canonical_id": "hair-brush-cut",
+    "customer_eligible": false,
+    "doc_id": "term-hair-brush-cut",
+    "entity_kind": "hair",
+    "name": "Brush cut",
+    "payload": {
+     "catalog_batch": "short-crops-v81",
+     "catalog_classification": "independent",
+     "construction_notes": "Top and upper back/sides cut to one short length following head contour; lower sides/back tapered; top worn upright like brush bristles; may be waxed",
+     "name": "Brush cut",
+     "profile": "{'family': 'short', 'construction_class': 'cut_and_finish', 'construction': {'re",
+     "style": "Brush cut"
+    },
+    "related_count": 0,
+    "revision": 1,
+    "status": "draft"
+   },
+   "changed_keys": [
+    "payload"
+   ]
+  },
+  "S2": {
+   "evaluator": "garment_access.concept_identity",
+   "baseline": {
+    "aliases_count": 0,
+    "canonical_id": "hair-blunt-fringe-crop",
+    "customer_eligible": false,
+    "doc_id": "term-hair-blunt-fringe-crop",
+    "entity_kind": "hair",
+    "name": "Blunt fringe crop",
+    "payload": {
+     "catalog_batch": "short-crops-v81",
+     "catalog_classification": "named_variation",
+     "construction_notes": "A named edge variation with a more continuous fringe line. A blunt edge alone is not a Caesar or Edgar identifier.",
+     "name": "Blunt fringe crop",
+     "profile": "{'family': 'crop', 'construction_class': 'cut', 'construction': {'regions': {'to",
+     "style": "Blunt fringe crop",
+     "variant_of": "{'canonical_id': 'hair-french-crop', 'revision': 1}"
+    },
+    "related_count": 0,
+    "revision": 1,
+    "status": "draft"
+   },
+   "candidate": {
+    "aliases_count": 0,
+    "canonical_id": "hair-blunt-fringe-crop",
+    "customer_eligible": false,
+    "doc_id": "term-hair-blunt-fringe-crop",
+    "entity_kind": "hair",
+    "name": "Blunt fringe crop",
+    "payload": {
+     "catalog_batch": "short-crops-v81",
+     "catalog_classification": "named_variation",
+     "construction_notes": "Blunt fringe: front hair cut straight across in one even line at/just below the brows with no thinning or point-cutting; weight concentrated at the bottom edge; defining characteristic is the fringe, not side/back treatment",
+     "name": "Blunt fringe crop",
+     "profile": "{'family': 'crop', 'construction_class': 'cut', 'construction': {'regions': {'to",
+     "style": "Blunt fringe crop",
+     "variant_of": "{'canonical_id': 'hair-french-crop', 'revision': 1}"
+    },
+    "related_count": 0,
+    "revision": 1,
+    "status": "draft"
+   },
+   "changed_keys": [
+    "payload"
+   ]
+  },
+  "S3": {
+   "evaluator": "garment_access.concept_identity",
+   "baseline": {
+    "aliases_count": 0,
+    "canonical_id": "hair-butch-cut",
+    "customer_eligible": false,
+    "doc_id": "term-hair-butch-cut",
+    "entity_kind": "hair",
+    "name": "Butch cut",
+    "payload": {
+     "catalog_batch": "short-crops-v81",
+     "catalog_classification": "named_variation",
+     "construction_notes": "Close even outline with visible top surface. Relative comparison only. Burr and crew terminology can overlap.",
+     "name": "Butch cut",
+     "profile": "{'family': 'short', 'construction_class': 'cut', 'construction': {'regions': {'t",
+     "style": "Butch cut",
+     "variant_of": "{'canonical_id': 'hair-buzz', 'revision': 1}"
+    },
+    "related_count": 0,
+    "revision": 1,
+    "status": "draft"
+   },
+   "candidate": {
+    "aliases_count": 0,
+    "canonical_id": "hair-butch-cut",
+    "customer_eligible": false,
+    "doc_id": "term-hair-butch-cut",
+    "entity_kind": "hair",
+    "name": "Butch cut",
+    "payload": {
+     "catalog_batch": "short-crops-v81",
+     "catalog_classification": "named_variation",
+     "construction_notes": "Uniform clipper cut at short length all over (top, sides, back) with outlined edges; older term overlapping buzz and crew terminology depending on region and era",
+     "name": "Butch cut",
+     "profile": "{'family': 'short', 'construction_class': 'cut', 'construction': {'regions': {'t",
+     "style": "Butch cut",
+     "variant_of": "{'canonical_id': 'hair-buzz', 'revision': 1}"
+    },
+    "related_count": 0,
+    "revision": 1,
+    "status": "draft"
+   },
+   "changed_keys": [
+    "payload"
+   ]
+  },
+  "S4": {
+   "evaluator": "garment_access.concept_identity",
+   "baseline": {
+    "aliases_count": 0,
+    "canonical_id": "grooming-anchor-beard",
+    "customer_eligible": false,
+    "doc_id": "term-grooming-anchor-beard",
+    "entity_kind": "grooming",
+    "name": "Anchor beard",
+    "payload": {
+     "catalog_batch": "grooming-k8a1",
+     "catalog_classification": "independent",
+     "name": "Anchor beard",
+     "profile": "{'family': 'goatee', 'construction_class': 'styled', 'construction': {'regions':",
+     "style": "Anchor beard"
+    },
+    "related_count": 0,
+    "revision": 1,
+    "status": "draft"
+   },
+   "candidate": {
+    "aliases_count": 0,
+    "canonical_id": "grooming-anchor-beard",
+    "customer_eligible": false,
+    "doc_id": "term-grooming-anchor-beard",
+    "entity_kind": "grooming",
+    "name": "Anchor beard",
+    "payload": {
+     "catalog_batch": "grooming-k8a1",
+     "catalog_classification": "independent",
+     "construction_notes": "Pointed chin beard extending a thin strip along both jaw sides, worn with a separate (typically disconnected) moustache; cheeks and sideburns shaved; sits between Van Dyke (chin only) and chin strap (wider band)",
+     "name": "Anchor beard",
+     "profile": "{'family': 'goatee', 'construction_class': 'styled', 'construction': {'regions':",
+     "style": "Anchor beard"
+    },
+    "related_count": 0,
+    "revision": 1,
+    "status": "draft"
+   },
+   "changed_keys": [
+    "payload"
+   ]
+  },
+  "S5": {
+   "evaluator": "garment_access.concept_identity",
+   "baseline": {
+    "aliases_count": 0,
+    "canonical_id": "grooming-chevron-moustache",
+    "customer_eligible": false,
+    "doc_id": "term-grooming-chevron-moustache",
+    "entity_kind": "grooming",
+    "name": "Chevron moustache",
+    "payload": {
+     "catalog_batch": "grooming-k8a1",
+     "catalog_classification": "named_variation",
+     "name": "Chevron moustache",
+     "profile": "{'family': 'moustache', 'construction_class': 'grown', 'construction': {'regions",
+     "style": "Chevron moustache",
+     "variant_of": "{'canonical_id': 'grooming-natural-moustache', 'revision': 1}"
+    },
+    "related_count": 0,
+    "revision": 1,
+    "status": "draft"
+   },
+   "candidate": {
+    "aliases_count": 0,
+    "canonical_id": "grooming-chevron-moustache",
+    "customer_eligible": false,
+    "doc_id": "term-grooming-chevron-moustache",
+    "entity_kind": "grooming",
+    "name": "Chevron moustache",
+    "payload": {
+     "catalog_batch": "grooming-k8a1",
+     "catalog_classification": "named_variation",
+     "construction_notes": "Thick, full moustache with strong diagonals forming an inverted V; covers the upper lip; ends at or just past the mouth corners; bottom edge at or just above the lip line",
+     "name": "Chevron moustache",
+     "profile": "{'family': 'moustache', 'construction_class': 'grown', 'construction': {'regions",
+     "style": "Chevron moustache",
+     "variant_of": "{'canonical_id': 'grooming-natural-moustache', 'revision': 1}"
+    },
+    "related_count": 0,
+    "revision": 1,
+    "status": "draft"
+   },
+   "changed_keys": [
+    "payload"
+   ]
+  },
+  "S6": {
+   "evaluator": "garment_access.concept_identity",
+   "baseline": {
+    "aliases_count": 0,
+    "canonical_id": "grooming-chin-strap-beard",
+    "customer_eligible": false,
+    "doc_id": "term-grooming-chin-strap-beard",
+    "entity_kind": "grooming",
+    "name": "Chin strap beard",
+    "payload": {
+     "catalog_batch": "grooming-k8a1",
+     "catalog_classification": "independent",
+     "name": "Chin strap beard",
+     "profile": "{'family': 'goatee', 'construction_class': 'trimmed', 'construction': {'regions'",
+     "style": "Chin strap beard"
+    },
+    "related_count": 0,
+    "revision": 1,
+    "status": "draft"
+   },
+   "candidate": {
+    "aliases_count": 0,
+    "canonical_id": "grooming-chin-strap-beard",
+    "customer_eligible": false,
+    "doc_id": "term-grooming-chin-strap-beard",
+    "entity_kind": "grooming",
+    "name": "Chin strap beard",
+    "payload": {
+     "catalog_batch": "grooming-k8a1",
+     "catalog_classification": "independent",
+     "construction_notes": "Narrow continuous band from one sideburn along the jaw, under the chin, to the other sideburn; upper lip and soul patch clean (no moustache); cheeks above and neck below cleared; continuity and consistent width define it",
+     "name": "Chin strap beard",
+     "profile": "{'family': 'goatee', 'construction_class': 'trimmed', 'construction': {'regions'",
+     "style": "Chin strap beard"
+    },
+    "related_count": 0,
+    "revision": 1,
+    "status": "draft"
+   },
+   "changed_keys": [
+    "payload"
+   ]
+  },
+  "S7": {
+   "evaluator": "garment_access.concept_identity",
+   "baseline": {
+    "aliases_count": 0,
+    "canonical_id": "loafers",
+    "customer_eligible": true,
+    "doc_id": "term-loafers",
+    "entity_kind": "footwear",
+    "name": null,
+    "payload": {
+     "formality": "smart-casual",
+     "material": "suede",
+     "subcategory": "loafer"
+    },
+    "related_count": 0,
+    "revision": 1,
+    "status": "published"
+   },
+   "candidate": {
+    "aliases_count": 0,
+    "canonical_id": "loafers",
+    "customer_eligible": false,
+    "doc_id": "term-loafers",
+    "entity_kind": "footwear",
+    "name": null,
+    "payload": {
+     "formality": "smart-casual",
+     "material": "suede",
+     "sole_type": "Sole varies: thin leather sole (dressier) vs lug/rubber (casual); low heel typical; driving shoes may be sole-pebbled",
+     "subcategory": "loafer"
+    },
+    "related_count": 0,
+    "revision": 1,
+    "status": "draft"
+   },
+   "changed_keys": [
+    "customer_eligible",
+    "payload",
+    "status"
+   ]
+  },
+  "S8": {
+   "evaluator": "garment_access.concept_identity",
+   "baseline": {
+    "aliases_count": 1,
+    "aliases_statuses": {
+     "published": "published"
+    },
+    "canonical_id": "white-sneakers",
+    "customer_eligible": true,
+    "doc_id": "term-white-sneakers",
+    "entity_kind": "footwear",
+    "name": null,
+    "payload": {
+     "color": "white",
+     "formality": "casual",
+     "material": "canvas",
+     "subcategory": "sneaker"
+    },
+    "related_count": 1,
+    "related_statuses": {
+     "reviewed": "reviewed"
+    },
+    "revision": 1,
+    "status": "published"
+   },
+   "candidate": {
+    "aliases_count": 1,
+    "aliases_statuses": {
+     "published": "published"
+    },
+    "canonical_id": "white-sneakers",
+    "customer_eligible": false,
+    "doc_id": "term-white-sneakers",
+    "entity_kind": "footwear",
+    "name": null,
+    "payload": {
+     "color": "white",
+     "comfort": "Cushioning and support vary by sole construction (vulcanized = thin/flexible, cupsole = thicker/structured); category alone does not establish comfort",
+     "formality": "casual",
+     "material": "canvas",
+     "subcategory": "sneaker"
+    },
+    "related_count": 1,
+    "related_statuses": {
+     "reviewed": "reviewed"
+    },
+    "revision": 1,
+    "status": "draft"
+   },
+   "changed_keys": [
+    "customer_eligible",
+    "payload",
+    "status"
+   ]
+  },
+  "S9": {
+   "evaluator": "outfit_intelligence.evaluate_complete_outfit",
+   "baseline": {
+    "alternatives_count": 0,
+    "applicable_formula": {
+     "conditional_context": "['occasion', 'temperature', 'formality', 'aesthetic', 'practical restrictions']",
+     "evidence_refs": "[{'kind': 'local', 'doc_id': 'rule-k11-garment-combination'}]",
+     "formula_id": "everyday-separates",
+     "intended_purpose": "General separates-based daily direction.",
+     "name": "Everyday separates",
+     "permitted_substitutions": "{'top': ['conditionally matched top preserving direction'], 'bottom': ['conditio",
+     "practical_limitations": "['No ownership, availability, price, measurement, or physical-fit claim.']",
+     "roles": "[{'role': 'top', 'required': True, 'minimum': 1, 'maximum': None, 'alternatives'"
+    },
+    "blocked_count": 0,
+    "claim_references_count": 138,
+    "clarification_questions_count": 3,
+    "composition_roles_count": 3,
+    "composition_roles_statuses": {
+     "provided": "provided"
+    },
+    "conflicts_count": 0,
+    "context_findings_count": 2,
+    "context_findings_statuses": {
+     "supported_with_conditions": "supported_with_conditions"
+    },
+    "dimensions": {
+     "accessories": "{'status': 'needs_information', 'findings': ({'subject': 'accessories', 'status'",
+     "complete_appearance": "{'status': 'knowledge_unavailable', 'findings': ({'subject': 'complete_appearanc",
+     "evidence_confidence_limitations": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'evidence_confi",
+     "feedback_history_learning": "{'status': 'needs_information', 'findings': ({'subject': 'feedback_history_learn",
+     "fit_silhouette_proportion": "{'status': 'needs_information', 'findings': ({'subject': 'fit_silhouette_proport",
+     "footwear": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'footwear', 'st",
+     "garment_combination": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'garment_combin",
+     "layering": "{'status': 'needs_information', 'findings': ({'subject': 'layering', 'status': '",
+     "material_texture_pattern": "{'status': 'needs_information', 'findings': ({'subject': 'material_texture_patte",
+     "occasion_lifestyle_practical": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'occasion_lifes",
+     "outfit_color_coordination": "{'status': 'needs_information', 'findings': ({'subject': 'outfit_color_coordinat",
+     "outfit_fundamentals_composition": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'outfit_fundame",
+     "outfit_templates_formulas": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'outfit_templat",
+     "refinement_transformation_alternatives": "{'status': 'needs_information', 'findings': ({'subject': 'refinement_transformat",
+     "style_identity_aesthetic": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'style_identity",
+     "wardrobe_based_creation": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'wardrobe_based"
+    },
+    "evaluation_version": "k11.2.v1",
+    "evidence_references_count": 159,
+    "evidence_references_statuses": {
+     "draft": "draft",
+     "published": "published"
+    },
+    "information_consumption_count": 50,
+    "knowledge_eligibility": {
+     "customer_eligible": false,
+     "k11_1_draft_support_limited": true,
+     "no_customer_authorization_inferred": true,
+     "published": false,
+     "required_claims_available": true,
+     "stale_doc_ids": "[]",
+     "synthetic_internal": true,
+     "unavailable_claim_ids": "[]",
+     "unavailable_doc_ids": "[]",
+     "withdrawn_doc_ids": "[]"
+    },
+    "learning_boundary": {
+     "automatic_learning": false,
+     "durable_updates": 0,
+     "learning_controls_cutoff": "None",
+     "learning_controls_enabled": true,
+     "no_permanent_preference_inference": true,
+     "persisted": false,
+     "saved_does_not_equal_worn": true,
+     "temporary_only": true,
+     "worn_does_not_equal_liked": true,
+     "writes": 0
+    },
+    "limitations_count": 8,
+    "missing_required_roles_count": 0,
+    "optional_additions_count": 4,
+    "overall_status": "supported_with_conditions",
+    "personalization_findings_count": 5,
+    "personalization_findings_statuses": {
+     "supported_with_conditions": "supported_with_conditions",
+     "not_assessed": "not_assessed",
+     "needs_information": "needs_information"
+    },
+    "physical_feasibility_findings_count": 3,
+    "physical_feasibility_findings_statuses": {
+     "supported_with_conditions": "supported_with_conditions",
+     "needs_information": "needs_information"
+    },
+    "practical_suitability_findings_count": 4,
+    "practical_suitability_findings_statuses": {
+     "needs_information": "needs_information",
+     "supported_with_conditions": "supported_with_conditions"
+    },
+    "resolved_outfit_items_count": 3,
+    "summary": "Complete outfit supported with conditions or unknown optional details.",
+    "visual_coordination_findings_count": 11,
+    "visual_coordination_findings_statuses": {
+     "needs_information": "needs_information",
+     "not_assessed": "not_assessed",
+     "supported_with_conditions": "supported_with_conditions"
+    }
+   },
+   "candidate": {
+    "alternatives_count": 0,
+    "applicable_formula": {
+     "conditional_context": "['occasion', 'temperature', 'formality', 'aesthetic', 'practical restrictions']",
+     "evidence_refs": "[{'kind': 'local', 'doc_id': 'rule-k11-garment-combination'}]",
+     "formula_id": "everyday-separates",
+     "intended_purpose": "General separates-based daily direction.",
+     "name": "Everyday separates",
+     "permitted_substitutions": "{'top': ['conditionally matched top preserving direction'], 'bottom': ['conditio",
+     "practical_limitations": "['No ownership, availability, price, measurement, or physical-fit claim.']",
+     "roles": "[{'role': 'top', 'required': True, 'minimum': 1, 'maximum': None, 'alternatives'"
+    },
+    "blocked_count": 0,
+    "claim_references_count": 138,
+    "clarification_questions_count": 3,
+    "composition_roles_count": 3,
+    "composition_roles_statuses": {
+     "provided": "provided"
+    },
+    "conflicts_count": 0,
+    "context_findings_count": 2,
+    "context_findings_statuses": {
+     "supported_with_conditions": "supported_with_conditions"
+    },
+    "dimensions": {
+     "accessories": "{'status': 'needs_information', 'findings': ({'subject': 'accessories', 'status'",
+     "complete_appearance": "{'status': 'knowledge_unavailable', 'findings': ({'subject': 'complete_appearanc",
+     "evidence_confidence_limitations": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'evidence_confi",
+     "feedback_history_learning": "{'status': 'needs_information', 'findings': ({'subject': 'feedback_history_learn",
+     "fit_silhouette_proportion": "{'status': 'needs_information', 'findings': ({'subject': 'fit_silhouette_proport",
+     "footwear": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'footwear', 'st",
+     "garment_combination": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'garment_combin",
+     "layering": "{'status': 'needs_information', 'findings': ({'subject': 'layering', 'status': '",
+     "material_texture_pattern": "{'status': 'needs_information', 'findings': ({'subject': 'material_texture_patte",
+     "occasion_lifestyle_practical": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'occasion_lifes",
+     "outfit_color_coordination": "{'status': 'needs_information', 'findings': ({'subject': 'outfit_color_coordinat",
+     "outfit_fundamentals_composition": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'outfit_fundame",
+     "outfit_templates_formulas": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'outfit_templat",
+     "refinement_transformation_alternatives": "{'status': 'needs_information', 'findings': ({'subject': 'refinement_transformat",
+     "style_identity_aesthetic": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'style_identity",
+     "wardrobe_based_creation": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'wardrobe_based"
+    },
+    "evaluation_version": "k11.2.v1",
+    "evidence_references_count": 159,
+    "evidence_references_statuses": {
+     "draft": "draft",
+     "published": "published"
+    },
+    "information_consumption_count": 50,
+    "knowledge_eligibility": {
+     "customer_eligible": false,
+     "k11_1_draft_support_limited": true,
+     "no_customer_authorization_inferred": true,
+     "published": false,
+     "required_claims_available": true,
+     "stale_doc_ids": "[]",
+     "synthetic_internal": true,
+     "unavailable_claim_ids": "[]",
+     "unavailable_doc_ids": "[]",
+     "withdrawn_doc_ids": "[]"
+    },
+    "learning_boundary": {
+     "automatic_learning": false,
+     "durable_updates": 0,
+     "learning_controls_cutoff": "None",
+     "learning_controls_enabled": true,
+     "no_permanent_preference_inference": true,
+     "persisted": false,
+     "saved_does_not_equal_worn": true,
+     "temporary_only": true,
+     "worn_does_not_equal_liked": true,
+     "writes": 0
+    },
+    "limitations_count": 8,
+    "missing_required_roles_count": 0,
+    "optional_additions_count": 4,
+    "overall_status": "supported_with_conditions",
+    "personalization_findings_count": 5,
+    "personalization_findings_statuses": {
+     "supported_with_conditions": "supported_with_conditions",
+     "not_assessed": "not_assessed",
+     "needs_information": "needs_information"
+    },
+    "physical_feasibility_findings_count": 3,
+    "physical_feasibility_findings_statuses": {
+     "supported_with_conditions": "supported_with_conditions",
+     "needs_information": "needs_information"
+    },
+    "practical_suitability_findings_count": 4,
+    "practical_suitability_findings_statuses": {
+     "needs_information": "needs_information",
+     "supported_with_conditions": "supported_with_conditions"
+    },
+    "resolved_outfit_items_count": 3,
+    "summary": "Complete outfit supported with conditions or unknown optional details.",
+    "visual_coordination_findings_count": 11,
+    "visual_coordination_findings_statuses": {
+     "needs_information": "needs_information",
+     "not_assessed": "not_assessed",
+     "supported_with_conditions": "supported_with_conditions"
+    }
+   },
+   "changed_keys": []
+  },
+  "S10": {
+   "evaluator": "occasion_practical_intelligence.evaluate_occasion_practical",
+   "baseline": {
+    "actual_alternative_evaluations_count": 0,
+    "actual_information_consumed_count": 1,
+    "claim_references_count": 19,
+    "clarification_questions_count": 3,
+    "conditional_limitations_count": 2,
+    "conflicts_count": 0,
+    "contextual_information_scope": {
+     "one_time_event_does_not_confirm_preference": true,
+     "temporary_scope": true,
+     "user_state_mutated": false
+    },
+    "contextual_suitability_findings_count": 3,
+    "contextual_suitability_findings_statuses": {
+     "supported": "supported",
+     "needs_information": "needs_information"
+    },
+    "contract_version": "k13.2.v1",
+    "evaluation_purpose": "complete_outfit_evaluation",
+    "evidence_references_count": 36,
+    "evidence_references_statuses": {
+     "draft": "draft",
+     "published": "published"
+    },
+    "information_available_but_unused_count": 0,
+    "knowledge_eligibility_state": {
+     "customer_eligible": false,
+     "omitted_optional_subjects": "[]",
+     "synthetic_internal": true
+    },
+    "lower_evaluator_consumption": {
+     "k10": 0,
+     "k11": 0,
+     "k12": 0,
+     "k9": 0
+    },
+    "missing_information": {
+     "essential": "('current_weather', 'garment_items')",
+     "optional": "()"
+    },
+    "multi_context_findings": {
+     "active": false,
+     "contexts": "[]",
+     "trip_duration_days": "None"
+    },
+    "overall_status": "needs_information",
+    "practical_feasibility_findings_count": 5,
+    "practical_feasibility_findings_statuses": {
+     "needs_information": "needs_information",
+     "supported_with_conditions": "supported_with_conditions"
+    },
+    "preserved_item_identities_count": 0,
+    "relevant_requirements": {
+     "explicit_situational": "()",
+     "generic_conventions": "({'requirement_id': 'convention_date', 'source': 'generic_occasion_convention', ",
+     "personal_boundaries": "()",
+     "precedence_policy": "{'explicit_situational_requirements': ['explicit_host_requirement', 'explicit_em",
+     "recurring_requirements": "()",
+     "safety_requirements": "()",
+     "soft_preferences": "()",
+     "temporary_requirements": "()"
+    },
+    "resolved_occasion": {
+     "ambiguous": false,
+     "canonical_id": "date",
+     "identity": "{'doc_id': 'term-occasion-date', 'revision': 1, 'status': 'draft', 'customer_eli",
+     "mapping_kind": "direct",
+     "operational_code": "None",
+     "operational_vocabulary": "None",
+     "possible_interpretations": "('date',)",
+     "query": "date",
+     "resolution": "exact"
+    },
+    "subject_findings": {
+     "budget_and_affordability_intelligence": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'budget_and_aff",
+     "comfort_movement_and_functional_intelligence": "{'status': 'needs_information', 'findings': ({'subject': 'comfort_movement_and_f",
+     "contextual_evidence_uncertainty_and_evolution": "{'status': 'supported', 'findings': ({'subject': 'contextual_evidence_uncertaint",
+     "dress_code_intelligence": "{'status': 'needs_information', 'findings': ({'subject': 'dress_code_intelligenc",
+     "formality_and_situational_appropriateness": "{'status': 'needs_information', 'findings': ({'subject': 'formality_and_situatio",
+     "lifestyle_and_daily_routine_intelligence": "{'status': 'needs_information', 'findings': ({'subject': 'lifestyle_and_daily_ro",
+     "occasion_and_context_fundamentals": "{'status': 'supported', 'findings': ({'subject': 'occasion_and_context_fundament",
+     "occasion_taxonomy_and_relationships": "{'status': 'supported', 'findings': ({'subject': 'occasion_taxonomy_and_relation",
+     "personal_goals_preferences_and_adaptation": "{'status': 'needs_information', 'findings': ({'subject': 'personal_goals_prefere",
+     "practical_conflicts_tradeoffs_and_alternatives": "{'status': 'supported', 'findings': ({'subject': 'practical_conflicts_tradeoffs_",
+     "professional_and_workplace_intelligence": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'professional_a",
+     "social_festive_and_cultural_occasions": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'social_festive",
+     "time_effort_and_maintenance_intelligence": "{'status': 'needs_information', 'findings': ({'subject': 'time_effort_and_mainte",
+     "travel_and_multi_context_intelligence": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'travel_and_mul",
+     "wardrobe_availability_and_resource_intelligence": "{'status': 'needs_information', 'findings': ({'subject': 'wardrobe_availability_",
+     "weather_climate_and_seasonal_intelligence": "{'status': 'needs_information', 'findings': ({'subject': 'weather_climate_and_se"
+    },
+    "summary": "K13.2 evaluation (needs_information) for occasion 'date'.",
+    "user_model_consumption_count": 9
+   },
+   "candidate": {
+    "actual_alternative_evaluations_count": 0,
+    "actual_information_consumed_count": 1,
+    "claim_references_count": 19,
+    "clarification_questions_count": 3,
+    "conditional_limitations_count": 2,
+    "conflicts_count": 0,
+    "contextual_information_scope": {
+     "one_time_event_does_not_confirm_preference": true,
+     "temporary_scope": true,
+     "user_state_mutated": false
+    },
+    "contextual_suitability_findings_count": 3,
+    "contextual_suitability_findings_statuses": {
+     "supported": "supported",
+     "needs_information": "needs_information"
+    },
+    "contract_version": "k13.2.v1",
+    "evaluation_purpose": "complete_outfit_evaluation",
+    "evidence_references_count": 36,
+    "evidence_references_statuses": {
+     "draft": "draft",
+     "published": "published"
+    },
+    "information_available_but_unused_count": 0,
+    "knowledge_eligibility_state": {
+     "customer_eligible": false,
+     "omitted_optional_subjects": "[]",
+     "synthetic_internal": true
+    },
+    "lower_evaluator_consumption": {
+     "k10": 0,
+     "k11": 0,
+     "k12": 0,
+     "k9": 0
+    },
+    "missing_information": {
+     "essential": "('current_weather', 'garment_items')",
+     "optional": "()"
+    },
+    "multi_context_findings": {
+     "active": false,
+     "contexts": "[]",
+     "trip_duration_days": "None"
+    },
+    "overall_status": "needs_information",
+    "practical_feasibility_findings_count": 5,
+    "practical_feasibility_findings_statuses": {
+     "needs_information": "needs_information",
+     "supported_with_conditions": "supported_with_conditions"
+    },
+    "preserved_item_identities_count": 0,
+    "relevant_requirements": {
+     "explicit_situational": "()",
+     "generic_conventions": "({'requirement_id': 'convention_date', 'source': 'generic_occasion_convention', ",
+     "personal_boundaries": "()",
+     "precedence_policy": "{'explicit_situational_requirements': ['explicit_host_requirement', 'explicit_em",
+     "recurring_requirements": "()",
+     "safety_requirements": "()",
+     "soft_preferences": "()",
+     "temporary_requirements": "()"
+    },
+    "resolved_occasion": {
+     "ambiguous": false,
+     "canonical_id": "date",
+     "identity": "{'doc_id': 'term-occasion-date', 'revision': 1, 'status': 'draft', 'customer_eli",
+     "mapping_kind": "direct",
+     "operational_code": "None",
+     "operational_vocabulary": "None",
+     "possible_interpretations": "('date',)",
+     "query": "date",
+     "resolution": "exact"
+    },
+    "subject_findings": {
+     "budget_and_affordability_intelligence": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'budget_and_aff",
+     "comfort_movement_and_functional_intelligence": "{'status': 'needs_information', 'findings': ({'subject': 'comfort_movement_and_f",
+     "contextual_evidence_uncertainty_and_evolution": "{'status': 'supported', 'findings': ({'subject': 'contextual_evidence_uncertaint",
+     "dress_code_intelligence": "{'status': 'needs_information', 'findings': ({'subject': 'dress_code_intelligenc",
+     "formality_and_situational_appropriateness": "{'status': 'needs_information', 'findings': ({'subject': 'formality_and_situatio",
+     "lifestyle_and_daily_routine_intelligence": "{'status': 'needs_information', 'findings': ({'subject': 'lifestyle_and_daily_ro",
+     "occasion_and_context_fundamentals": "{'status': 'supported', 'findings': ({'subject': 'occasion_and_context_fundament",
+     "occasion_taxonomy_and_relationships": "{'status': 'supported', 'findings': ({'subject': 'occasion_taxonomy_and_relation",
+     "personal_goals_preferences_and_adaptation": "{'status': 'needs_information', 'findings': ({'subject': 'personal_goals_prefere",
+     "practical_conflicts_tradeoffs_and_alternatives": "{'status': 'supported', 'findings': ({'subject': 'practical_conflicts_tradeoffs_",
+     "professional_and_workplace_intelligence": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'professional_a",
+     "social_festive_and_cultural_occasions": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'social_festive",
+     "time_effort_and_maintenance_intelligence": "{'status': 'needs_information', 'findings': ({'subject': 'time_effort_and_mainte",
+     "travel_and_multi_context_intelligence": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'travel_and_mul",
+     "wardrobe_availability_and_resource_intelligence": "{'status': 'needs_information', 'findings': ({'subject': 'wardrobe_availability_",
+     "weather_climate_and_seasonal_intelligence": "{'status': 'needs_information', 'findings': ({'subject': 'weather_climate_and_se"
+    },
+    "summary": "K13.2 evaluation (needs_information) for occasion 'date'.",
+    "user_model_consumption_count": 9
+   },
+   "changed_keys": []
+  }
+ }
+}

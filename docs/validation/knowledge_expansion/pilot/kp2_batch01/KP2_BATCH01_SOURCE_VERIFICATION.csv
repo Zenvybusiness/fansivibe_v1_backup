@@ -1,0 +1,11 @@
+evidence_id,locator,inspection_level_kp1,kp21_verification_attempt,role,support,limitations
+EV-9001,https://en.wikipedia.org/wiki/Jeans,full-page (KP1.1 fetch),re-verified in KP2.1 as full-fetched,supporting,Tertiary; general jeans description only
+EV-9002,https://nomenclature.info/nom/2414,full-page (KP1.1 fetch),re-verified full-fetched,essential (B2-C1),Museum standard; general category
+EV-9003,https://www.apparelsearch.com/definitions/clothing/jacket.htm,search-indexed,full fetch not attempted this session (prior session had no fetch tool),supporting (B2-C3),Trade source; length boundary needs corroboration
+EV-9004,https://wahlusa.com/how-to/haircutting/haircuts-101/guide-combs,search-indexed,full fetch attempted → HTTP 403; guard chart remains search-only,essential (B3-C1) HELD,Manufacturer; guard numbering may vary across makers
+EV-9005,https://booksy.com/en-us/s/buzz-cut,search-indexed,not fetched,supporting (B3-C2),Editorial platform
+EV-9006,https://en.wikipedia.org/wiki/Beige,search-indexed,not fetched (wiki 429 earlier),supporting (B4-C1/C2),Tertiary; shade-dependent descriptions
+EV-9007,https://www.suu.edu/careercenter/professional-closet/professional-dress-101.html,full-page (KP1.1 fetch),re-verified full-fetched,supporting (B7-C1),US university guidance scope
+EV-9008,https://www.indeed.com/hire/c/info/dress-code-policy,search-indexed,not fetched,supporting (B7-C2),Commercial guidance
+EV-9009,https://en.wikipedia.org/wiki/Chelsea_boot,search-indexed,not fetched (wiki 429 earlier),supporting (B8-C1/C2),Tertiary; descriptive
+EV-9010,https://satra.com/bulletin/article.php?id=2950,search-indexed,full fetch attempted → member-gated login page only,supporting (B8-C3) HELD,Trade body; access restricted

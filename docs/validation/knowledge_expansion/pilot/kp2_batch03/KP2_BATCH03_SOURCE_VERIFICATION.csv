@@ -1,0 +1,18 @@
+evidence_id,source,inspection_status_kp23,detail,suitability
+EV-9040,Brush cut (Wikipedia; cites Trusty/Thorpe/Sherrow barbering texts),search-indexed excerpt,not retried (rate-limited earlier),supporting
+EV-9041,Hudson's Guide men's short haircuts,search-indexed excerpt,not fetched,supporting
+EV-9042,L'Oréal Paris blunt bangs guide,search-indexed excerpt,not fetched,supporting
+EV-9043,ShunSalon blunt bangs,search-indexed excerpt,not fetched,supporting
+EV-9044,Book of Barbering butch haircut,FULL relevant source content inspected,full page fetched this session; page internally conflicts (#1-#4 vs #2-#4),"professional barber author, commercial site"
+EV-9045,CADMEN Academy buzz guide,search-indexed excerpt,not fetched,supporting
+EV-9046,Beard Club anchor beard,search-indexed excerpt,not fetched,commercial
+EV-9047,Markcutit anchor beard (barbers),search-indexed excerpt,not fetched,commercial barber site
+EV-9048,Gillette chevron moustache,search-indexed excerpt,not fetched,manufacturer
+EV-9049,Booksy chevron guide,search-indexed excerpt,not fetched,supporting
+EV-9050,Chinstrap beard (Wikipedia),search-indexed excerpt,not fetched (rate-limited),tertiary
+EV-9051,BeardStyles chin strap,FULL relevant source content inspected,full page fetched this session; AI-generated illustrations disclosed by source,commercial AI-assisted
+EV-9052,ShunSalon chin strap,search-indexed excerpt,not fetched,supporting
+EV-9053,nss magazine loafer guide,search-indexed excerpt,not fetched,editorial
+EV-9054,Cole Haan loafer guide,search-indexed excerpt,not fetched,retailer
+EV-9055,Grail cupsole vs vulcanized,search-indexed excerpt,not fetched,commercial
+EV-9055B,Shoemakers Academy Sneaker Construction 101 (PDF),search-indexed excerpt,not fetched (PDF),educational

@@ -1,0 +1,7 @@
+record,researched,structured_collection,evidence_linked,technically_validated,draft_staged,internally_retrievable,actually_consumed,finding_change_demonstrated,professionally_reviewed,authorized_for_customer_release
+dark-denim-jeans,yes,yes,yes (2 claims),yes,yes,yes (payload),no,no,no,no
+jacket,yes,yes,yes (3 claims),yes,yes,yes (payload),no,no,no,no
+hair-buzz,yes,yes,partial (1 of 3 claims),yes,yes,partial (UNKNOWN fields),no,no,no,no
+beige,yes,yes,yes (2 claims),yes,yes,partial (claims internal only),no,no,no,no
+daily-work,yes,yes,yes (2 claims),yes,yes,partial (claims internal only),no,no,no,no
+chelsea-boots,yes,yes,partial (2 of 3 claims),yes,yes,yes (payload),no,no,no,no

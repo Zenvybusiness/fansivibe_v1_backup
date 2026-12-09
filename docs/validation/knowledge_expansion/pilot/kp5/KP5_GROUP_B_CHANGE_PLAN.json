@@ -1,0 +1,237 @@
+{
+ "batch_id": "4a47eb0c50985288",
+ "workbook_sha256": "4a47eb0c509852889c8842be1ed30516c4a14f3d2497e2aeaaba6a8a734aaf3a",
+ "mapping_sha256": "aad8aec5471b3d53f10a12f6be9cde4cbb2869e066135bf62b2b5f258faf0f6c",
+ "base_binding": {
+  "manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
+  "corpus_full_digest": "6836d8e7ac7ea78615930631030bc3f533e770b1a2afcc81993f45ec21fc9b98"
+ },
+ "workbook": "docs\\validation\\knowledge_expansion\\pilot\\kp5\\KP5_GROUP_B_KNOWLEDGE_COLLECTION.xlsx",
+ "contract_errors": [],
+ "base_corpus": {
+  "documents": 489,
+  "published_digest": "88bbc3eaf39acd884c823d75912418d4fed3846ae1b9eb6054661c2bee3e8083",
+  "full_digest": "6836d8e7ac7ea78615930631030bc3f533e770b1a2afcc81993f45ec21fc9b98"
+ },
+ "records": [
+  {
+   "sheet": "02_Hairstyles",
+   "row": 2,
+   "collection_record_id": "KP5-B1",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "hair-caesar",
+   "doc_id": "term-hair-caesar",
+   "sidecar": {
+    "collection_record_id": "KP5-B1",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "KP5: fringe/hairline structure recorded as claim text (no payload field); face-shape suitability not adopted"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "03_Beard_Grooming",
+   "row": 2,
+   "collection_record_id": "KP5-B2",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "grooming-balbo-beard",
+   "doc_id": "term-grooming-balbo-beard",
+   "sidecar": {
+    "collection_record_id": "KP5-B2",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "KP5: anchor-beard face assignment PILOT-01 held for overlap reconciliation with Batch03 staged proposal"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 2,
+   "collection_record_id": "KP5-EV-9068",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KP5-EV-9068",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-9068",
+    "source_title": "Caesar Cut: Who It Suits and What to Ask For",
+    "author_org": "ShunSalon",
+    "source_type": "INDUSTRY",
+    "locator": "https://shunsalon.com/haircut-dictionary/caesar-cut",
+    "accessed_section": "Definition + cut steps",
+    "evidence_relationship": "supports",
+    "limitations": "KP5: search-indexed excerpt only; commercial interest noted; not promoted",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 3,
+   "collection_record_id": "KP5-EV-9069",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KP5-EV-9069",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-9069",
+    "source_title": "The Caesar Haircut",
+    "author_org": "City Barbers NYC",
+    "source_type": "INDUSTRY",
+    "locator": "https://citybarbersnyc.com/blog/caesar-haircut-guide/",
+    "accessed_section": "Fringe as defining feature",
+    "evidence_relationship": "supports",
+    "limitations": "KP5: search-indexed excerpt only; commercial interest noted; not promoted",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 4,
+   "collection_record_id": "KP5-EV-9070",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KP5-EV-9070",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-9070",
+    "source_title": "Balbo Beard guide",
+    "author_org": "Gillette",
+    "source_type": "INDUSTRY",
+    "locator": "https://gillette.com/en-us/shaving-tips/facial-hair-styles/balbo-beard",
+    "accessed_section": "Definition + disconnection",
+    "evidence_relationship": "supports",
+    "limitations": "KP5: search-indexed excerpt only; commercial interest noted; not promoted",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 5,
+   "collection_record_id": "KP5-EV-9071",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KP5-EV-9071",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-9071",
+    "source_title": "Balbo Beard: What It Is and How to Wear It",
+    "author_org": "Markcutit (barbers)",
+    "source_type": "INDUSTRY",
+    "locator": "https://markcutit.com/beards/balbo-beard/",
+    "accessed_section": "Three-piece construction + anchor comparison",
+    "evidence_relationship": "supports",
+    "limitations": "KP5: search-indexed excerpt only; commercial interest noted; not promoted",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  }
+ ],
+ "staged": null,
+ "claims": [
+  {
+   "collection_claim_ref": "B-C1",
+   "target_doc_id": "term-hair-caesar",
+   "outcome": "attached",
+   "draft_claim_id": "draft-b-c1",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "B-C2",
+   "target_doc_id": "term-hair-caesar",
+   "outcome": "hold",
+   "draft_claim_id": null,
+   "reason": "disposition=hold (held by design)"
+  },
+  {
+   "collection_claim_ref": "B-C3",
+   "target_doc_id": "term-hair-caesar",
+   "outcome": "attached",
+   "draft_claim_id": "draft-b-c3",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "B-C4",
+   "target_doc_id": "term-grooming-balbo-beard",
+   "outcome": "attached",
+   "draft_claim_id": "draft-b-c4",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "B-C5",
+   "target_doc_id": "term-grooming-balbo-beard",
+   "outcome": "hold",
+   "draft_claim_id": null,
+   "reason": "disposition=hold (held by design)"
+  }
+ ],
+ "snapshot_errors": {},
+ "summary": {
+  "update": 2,
+  "noop": 4
+ }
+}

@@ -1,0 +1,27 @@
+doc_id,change_kind,field_path,old_value,new_value,claim_id,substantive
+term-beige,claim_added,claims[],,"Beige is a pale sandy fawn / light grayish-yellowish brown (standard hex #F5F5DC); warm-neutral at the standard shade, variants range warm to cool.",draft-b4-c1,no (claim enrichment)
+term-beige,claim_added,claims[],,Beige is used as a neutral/pale-warm color related to earth tones.,draft-b4-c2,no (claim enrichment)
+term-beige,lifecycle,status,published,draft,,no (administrative/lifecycle)
+term-chelsea-boots,payload_field,payload.comfort,<absent>,"Close-fitting ankle boot with elastic side gussets for easy pull-on; snug ankle fit (descriptive only, no medical claims)",,yes
+term-chelsea-boots,payload_field,payload.sole_type,<absent>,Low heel with elastic side panels; pull-on construction (variants exist),,yes
+term-chelsea-boots,claim_added,claims[],,Chelsea boots are close-fitting ankle-length boots with elastic side panels and typically a low heel; variants exist.,draft-b8-c1,no (claim enrichment)
+term-chelsea-boots,claim_added,claims[],,Elastic side panels enable pull-on wear with a snug ankle fit (descriptive only; no medical claims).,draft-b8-c2,no (claim enrichment)
+term-chelsea-boots,lifecycle,status,published,draft,,no (administrative/lifecycle)
+term-dark-denim-jeans,payload_field,payload.construction_notes,<absent>,Five-pocket denim trouser; copper rivet reinforcement at pocket stress points; indigo-dyed denim cloth (traditional jeans construction; variants vary),,yes
+term-dark-denim-jeans,claim_added,claims[],,Traditional jeans are five-pocket denim trousers with copper rivets reinforcing pocket stress points; construction varies by variant beyond this general pattern.,draft-b1-c1,no (claim enrichment)
+term-dark-denim-jeans,claim_added,claims[],,Denim for jeans is traditionally indigo-dyed (now mostly synthetic indigo).,draft-b1-c2,no (claim enrichment)
+term-dark-denim-jeans,lifecycle,status,published,draft,,no (administrative/lifecycle)
+term-hair-buzz,payload_field,payload.volume,<absent>,Minimal and uniform; no tapering in canonical uniform buzz,,yes
+term-hair-buzz,claim_added,claims[],,A buzz cut keeps the same or nearly same length all over the head with minimal styling; crew variants leave the top longer.,draft-b3-c2,no (claim enrichment)
+term-hair-buzz,lifecycle,status,draft,draft,,no (administrative/lifecycle)
+term-jacket,payload_field,payload.construction_notes,<absent>,"Sleeved upper-body garment; may include collar, lapels, pockets and back vents; typically heavier fabric",,yes
+term-jacket,payload_field,payload.length,<absent>,Typically waist-to-hip length; generally lighter and less insulating than a coat (varies by subtype),,yes
+term-jacket,payload_field,payload.neckline,<absent>,Collar and lapels may be present,,yes
+term-jacket,payload_field,payload.sleeve,<absent>,"Long or short sleeves, may be cuffed",,yes
+term-jacket,claim_added,claims[],,"A jacket is a sleeved upper-body garment, typically of heavier fabric, that may include collar, lapels, pockets and back vents.",draft-b2-c1,no (claim enrichment)
+term-jacket,claim_added,claims[],,Jacket sleeves vary in length and may be cuffed.,draft-b2-c2,no (claim enrichment)
+term-jacket,claim_added,claims[],,A jacket typically ends at waist/hip and is generally lighter and less insulating than a coat; the boundary varies by subtype.,draft-b2-c3,no (claim enrichment)
+term-jacket,lifecycle,status,draft,draft,,no (administrative/lifecycle)
+term-occasion-daily-work,claim_added,claims[],,"Work dress levels include business formal, business professional, business casual and casual (plus uniforms/smart casual by organizational culture).",draft-b7-c1,no (claim enrichment)
+term-occasion-daily-work,claim_added,claims[],,"Dress-code types vary by industry, activities, risks and culture; uniforms are common in retail, hospitality and healthcare.",draft-b7-c2,no (claim enrichment)
+term-occasion-daily-work,lifecycle,status,draft,draft,,no (administrative/lifecycle)

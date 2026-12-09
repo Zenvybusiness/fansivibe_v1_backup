@@ -1,0 +1,10 @@
+pilot_id,identity,kind,outcome,detail
+PILOT-08,hair-long-layered,new hair term,"held: canonical identity assignment requires governance approval (importer gate, not bypassed)",research prepared; isolated dry-run structure valid (holds at identity)
+PILOT-16,taupe,new color term,held: same identity gate,research prepared
+PILOT-15,coastal_cool palette,rule payload entry,held: non-synthetic payload identity + no member-list field,members carried in requires text only
+PILOT-28,complete-appearance-look,formula payload,held: identity gate,formula candidate
+PILOT-29,evidence-graded-outfit,decision principle,held: preserves rule representation (not forced into formulas[]),Module 4 D6/D7 owns behavior
+PILOT-30,feedback-adaptive-look,decision principle,"held: personalization principle, not pure formula",Module 4 D4/D6
+PILOT-31,proportion-balanced-outfit,formula payload,held: identity gate,formula candidate
+PILOT-32,core-garment-combination,formula payload,held: identity gate,formula candidate
+PILOT-01,term-grooming-anchor-beard,linked completion,held: overlaps Batch 03 staged proposal for same document -> controlled reconciliation required,no conflicting replacement created

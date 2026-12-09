@@ -1,0 +1,13 @@
+consumer,knowledge_in_use,runtime_maturity,trace_reference
+Home,legacy today-look; K14 panel factory null,dormant-integration,lib/shared/trend_intelligence; app_router.dart:112-118
+Discovery,legacy canonical_ids (incl. approximate),production-operational (legacy),K15.1 Task C; candidate_retrieval.py
+For You,exact_canonical_ids personalization,production-operational (legacy),personalization.py _exact_bridge_ids
+Complete Looks,operational catalog assembly,production-operational (legacy),complete_looks.py
+AI Stylist,legacy recommendation; K13/K14 panels dormant,dormant-integration,stylist screens; null factories
+Hairstyle,legacy + K6/K7 internal profiles,inspectable-internally,hairstyle_pilot*.py; K7 internal-only
+Beard/Grooming,legacy journeys; K8 guidance dormant,integrated-but-dormant,grooming routers gate None
+Wardrobe,owned items; K10 details panel dormant,integrated-but-dormant,wardrobe contracts
+Saved Looks,user-saved looks (not general knowledge),production-operational (user data),saved_looks.py
+Pack My Bag,legacy packing; K13 coach dormant,integrated-but-dormant,null factories
+Profile,Module 2 profile/preferences,production-operational (user data),users.py
+Fashion Reasoning,published-only customer evidence,production-operational (published subset),DEC-032

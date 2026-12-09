@@ -1,0 +1,78 @@
+{
+ "doc_id": "term-occasion-commuting",
+ "doc_type": "term",
+ "entity_kind": "occasion",
+ "canonical_id": "commuting",
+ "language": "en",
+ "status": "draft",
+ "version": 1,
+ "provenance": {
+  "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+  "source_type": "INFERRED",
+  "confidence": null
+ },
+ "payload": {
+  "name": "commuting",
+  "occasion_family": "travel_activity",
+  "purpose": "Daily transit between home and work or other recurring destinations.",
+  "typical_activities": [
+   "walking",
+   "public_transit",
+   "driving",
+   "cycling"
+  ],
+  "venue_or_environment": [
+   "outdoor_transit",
+   "indoor_transition"
+  ],
+  "expected_participants": [
+   "public",
+   "self"
+  ],
+  "possible_dress_requirements": [
+   "context_dependent_on_destination"
+  ],
+  "practical_requirements": [
+   "movement_freedom",
+   "weather_protection",
+   "removable_outer_layers",
+   "durable_footwear"
+  ],
+  "cultural_or_regional_context": null,
+  "conditional_characteristics": [
+   "No universal clothing requirement applies; actual suitability depends on explicit requirements, venue, weather, and personal boundaries."
+  ],
+  "unknown_by_default": [
+   "explicit_host_or_employer_dress_code",
+   "actual_weather_and_indoor_climate",
+   "customer_personal_boundaries"
+  ]
+ },
+ "claims": [
+  {
+   "claim_id": "draft-b2-c7",
+   "claim_type": "practical_guidance",
+   "statement": "Commute clothing needs are mode-dependent (walking/transit vs cycling vs scooter): breathable layers, packable weather protection, secure pockets; not a universal requirement.",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://www.cyclingweekly.com/group-tests/commuting-to-work-by-bike-what-to-wear-throughout-the-year-463755",
+     "locator": "Basics + layers + rain sections (search-inspected excerpt)"
+    },
+    {
+     "kind": "external",
+     "reference": "https://newcitybrand.com/blogs/news/functional-fashion-trends-urban-commuters",
+     "locator": "Commute-mode comparison table (search-inspected excerpt)"
+    }
+   ],
+   "support": "limited",
+   "applicability": {
+    "scope": "Cycling layering + mode table"
+   },
+   "limitations": [
+    "Commercial sources; individual constraints vary"
+   ],
+   "uncertainty": "Mode/region scope"
+  }
+ ]
+}

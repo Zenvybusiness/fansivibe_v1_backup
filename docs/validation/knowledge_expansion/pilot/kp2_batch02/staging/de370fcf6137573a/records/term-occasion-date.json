@@ -1,0 +1,80 @@
+{
+ "doc_id": "term-occasion-date",
+ "doc_type": "term",
+ "entity_kind": "occasion",
+ "canonical_id": "date",
+ "language": "en",
+ "status": "draft",
+ "version": 1,
+ "provenance": {
+  "source": "K13.1 essential occasion, lifestyle, and practical intelligence synthesis; see claims",
+  "source_type": "INFERRED",
+  "confidence": null
+ },
+ "payload": {
+  "name": "date",
+  "occasion_family": "social",
+  "purpose": "Intentional romantic or personal one-on-one outing.",
+  "typical_activities": [
+   "dining",
+   "walking",
+   "conversation",
+   "activity_dependent"
+  ],
+  "venue_or_environment": [
+   "restaurant",
+   "cafe",
+   "outdoor_walk",
+   "cultural_venue"
+  ],
+  "expected_participants": [
+   "partner_or_date"
+  ],
+  "possible_dress_requirements": [
+   "smart_casual",
+   "casual",
+   "cocktail_attire"
+  ],
+  "practical_requirements": [
+   "venue_appropriateness",
+   "personal_comfort",
+   "weather_exposure"
+  ],
+  "cultural_or_regional_context": null,
+  "conditional_characteristics": [
+   "No universal clothing requirement applies; actual suitability depends on explicit requirements, venue, weather, and personal boundaries."
+  ],
+  "unknown_by_default": [
+   "explicit_host_or_employer_dress_code",
+   "actual_weather_and_indoor_climate",
+   "customer_personal_boundaries"
+  ]
+ },
+ "claims": [
+  {
+   "claim_id": "draft-b2-c8",
+   "claim_type": "practical_guidance",
+   "statement": "Date attire is venue- and activity-dependent (casual café vs smart-casual dinner vs cocktail evening); no universal rule exists.",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://findvyb.com/blog/what-to-wear-on-a-first-date",
+     "locator": "Venue-to-formality mapping (search-inspected excerpt)"
+    },
+    {
+     "kind": "external",
+     "reference": "https://silksilky.com/blogs/silksilky-living/date-night-dress-code-casual-smart-casual-cocktail",
+     "locator": "Formality ladder + venue matching (search-inspected excerpt)"
+    }
+   ],
+   "support": "limited",
+   "applicability": {
+    "scope": "Venue mapping + formality ladder"
+   },
+   "limitations": [
+    "Commercial editorial; US-centric examples"
+   ],
+   "uncertainty": "Venue/culture scope"
+  }
+ ]
+}

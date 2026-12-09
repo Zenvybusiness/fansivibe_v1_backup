@@ -1,0 +1,12 @@
+scenario_id,domain,target,evaluator_function,controlled_inputs
+S1,KE9A,dark-denim-jeans,garment_access.concept_identity,label dark-denim-jeans; index A vs B
+S2,KE9A,jacket,garment_access.concept_identity,label jacket; index A vs B
+S3,KE6,hair-buzz,garment_access.concept_identity,label hair-buzz; index A vs B
+S4,KE8,beige,garment_access.concept_identity,label beige; index A vs B
+S5,KE12,daily-work,garment_access.concept_identity,label daily-work; index A vs B
+S6,KE9B,chelsea-boots,garment_access.concept_identity,label chelsea-boots; index A vs B
+S7,KE10/KE11,dark-denim-jeans + jacket,outfit_intelligence.evaluate_complete_outfit,"identical 3-item outfit, occasion daily-work, synthetic_internal=True; index A vs B"
+S8,KE12,daily-work,occasion_practical_intelligence.evaluate_occasion_practical,"occasion daily-work, synthetic_internal=True; index A vs B"
+S9,KE9B,chelsea-boots,outfit_access.resolve_footwear_concept,query 'chelsea boots'; index A vs B
+S10,KE8,beige,outfit_access.resolve_outfit_concept(color),"query 'beige', entity_kind=color; index A vs B"
+S11,KE6,hair-buzz,hairstyle_pilot interpretation lookup,code-constant check (corpus-independent)

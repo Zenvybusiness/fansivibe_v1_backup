@@ -1,0 +1,8 @@
+scenario_id,classification,justification,changed_keys
+S1,R4,no substantive knowledge consumed; lifecycle demotion only in View B where changed,customer_eligible;status
+S2,R4,no substantive knowledge consumed; lifecycle demotion only in View B where changed,customer_eligible;status
+S3,R4,no substantive knowledge consumed; lifecycle demotion only in View B where changed,customer_eligible;status
+S4,R4,no substantive knowledge consumed; lifecycle demotion only in View B where changed,
+S5,R4,payload/claims exposed through access layers; no evaluator consumes them; unchanged evaluator outputs,payload
+S6,R4,payload/claims exposed through access layers; no evaluator consumes them; unchanged evaluator outputs,payload
+S7,R4,payload/claims exposed through access layers; no evaluator consumes them; unchanged evaluator outputs,

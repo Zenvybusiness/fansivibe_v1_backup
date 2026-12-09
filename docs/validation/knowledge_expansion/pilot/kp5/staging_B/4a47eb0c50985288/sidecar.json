@@ -1,0 +1,112 @@
+[
+ {
+  "sheet": "02_Hairstyles",
+  "row": 2,
+  "collection_record_id": "KP5-B1",
+  "sidecar": {
+   "collection_record_id": "KP5-B1",
+   "operation": "update",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "notes_unresolved": "KP5: fringe/hairline structure recorded as claim text (no payload field); face-shape suitability not adopted"
+  }
+ },
+ {
+  "sheet": "03_Beard_Grooming",
+  "row": 2,
+  "collection_record_id": "KP5-B2",
+  "sidecar": {
+   "collection_record_id": "KP5-B2",
+   "operation": "update",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "notes_unresolved": "KP5: anchor-beard face assignment PILOT-01 held for overlap reconciliation with Batch03 staged proposal"
+  }
+ },
+ {
+  "sheet": "15_Evidence",
+  "row": 2,
+  "collection_record_id": "KP5-EV-9068",
+  "sidecar": {
+   "collection_record_id": "KP5-EV-9068",
+   "operation": "create",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "evidence_id": "EV-9068",
+   "source_title": "Caesar Cut: Who It Suits and What to Ask For",
+   "author_org": "ShunSalon",
+   "source_type": "INDUSTRY",
+   "locator": "https://shunsalon.com/haircut-dictionary/caesar-cut",
+   "accessed_section": "Definition + cut steps",
+   "evidence_relationship": "supports",
+   "limitations": "KP5: search-indexed excerpt only; commercial interest noted; not promoted",
+   "claim_role": "supporting"
+  }
+ },
+ {
+  "sheet": "15_Evidence",
+  "row": 3,
+  "collection_record_id": "KP5-EV-9069",
+  "sidecar": {
+   "collection_record_id": "KP5-EV-9069",
+   "operation": "create",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "evidence_id": "EV-9069",
+   "source_title": "The Caesar Haircut",
+   "author_org": "City Barbers NYC",
+   "source_type": "INDUSTRY",
+   "locator": "https://citybarbersnyc.com/blog/caesar-haircut-guide/",
+   "accessed_section": "Fringe as defining feature",
+   "evidence_relationship": "supports",
+   "limitations": "KP5: search-indexed excerpt only; commercial interest noted; not promoted",
+   "claim_role": "supporting"
+  }
+ },
+ {
+  "sheet": "15_Evidence",
+  "row": 4,
+  "collection_record_id": "KP5-EV-9070",
+  "sidecar": {
+   "collection_record_id": "KP5-EV-9070",
+   "operation": "create",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "evidence_id": "EV-9070",
+   "source_title": "Balbo Beard guide",
+   "author_org": "Gillette",
+   "source_type": "INDUSTRY",
+   "locator": "https://gillette.com/en-us/shaving-tips/facial-hair-styles/balbo-beard",
+   "accessed_section": "Definition + disconnection",
+   "evidence_relationship": "supports",
+   "limitations": "KP5: search-indexed excerpt only; commercial interest noted; not promoted",
+   "claim_role": "supporting"
+  }
+ },
+ {
+  "sheet": "15_Evidence",
+  "row": 5,
+  "collection_record_id": "KP5-EV-9071",
+  "sidecar": {
+   "collection_record_id": "KP5-EV-9071",
+   "operation": "create",
+   "collection_status": "collected",
+   "validation_status": "not-run",
+   "review_status": "not-reviewed",
+   "evidence_id": "EV-9071",
+   "source_title": "Balbo Beard: What It Is and How to Wear It",
+   "author_org": "Markcutit (barbers)",
+   "source_type": "INDUSTRY",
+   "locator": "https://markcutit.com/beards/balbo-beard/",
+   "accessed_section": "Three-piece construction + anchor comparison",
+   "evidence_relationship": "supports",
+   "limitations": "KP5: search-indexed excerpt only; commercial interest noted; not promoted",
+   "claim_role": "supporting"
+  }
+ }
+]

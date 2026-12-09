@@ -1,0 +1,420 @@
+{
+ "snapshots": {
+  "A": {
+   "documents": 489,
+   "published": 66,
+   "digest": "6836d8e7ac7ea78615930631030bc3f533e770b1a2afcc81993f45ec21fc9b98"
+  },
+  "B": {
+   "documents": 489,
+   "duplicate_ids": 0,
+   "digest": "49976ccb99dd79368c7ce121fc86de55be05b05dab4bced2792a5aa030e83941"
+  }
+ },
+ "view_C": {
+  "published_A": 66,
+  "demoted_in_view_B_only": [
+   "term-canvas-tote",
+   "term-classic",
+   "term-leather-belt"
+  ],
+  "staged_statuses": [
+   "draft"
+  ]
+ },
+ "scenarios": {
+  "S1": {
+   "target": "leather-belt",
+   "evaluator": "garment_access.concept_identity",
+   "baseline": {
+    "aliases_count": 0,
+    "canonical_id": "leather-belt",
+    "customer_eligible": true,
+    "doc_id": "term-leather-belt",
+    "entity_kind": "accessory",
+    "name": null,
+    "payload": {
+     "material": "leather",
+     "subcategory": "belt",
+     "use_case": "tailored outfits"
+    },
+    "related_count": 1,
+    "revision": 1,
+    "status": "published"
+   },
+   "candidate": {
+    "aliases_count": 0,
+    "canonical_id": "leather-belt",
+    "customer_eligible": false,
+    "doc_id": "term-leather-belt",
+    "entity_kind": "accessory",
+    "name": null,
+    "payload": {
+     "material": "leather",
+     "subcategory": "belt",
+     "use_case": "tailored outfits"
+    },
+    "related_count": 1,
+    "revision": 1,
+    "status": "draft"
+   },
+   "changed_keys": [
+    "customer_eligible",
+    "status"
+   ]
+  },
+  "S2": {
+   "target": "canvas-tote",
+   "evaluator": "garment_access.concept_identity",
+   "baseline": {
+    "aliases_count": 1,
+    "canonical_id": "canvas-tote",
+    "customer_eligible": true,
+    "doc_id": "term-canvas-tote",
+    "entity_kind": "bag",
+    "name": null,
+    "payload": {
+     "formality": "casual",
+     "material": "canvas",
+     "subcategory": "tote",
+     "use_case": "everyday carry"
+    },
+    "related_count": 0,
+    "revision": 1,
+    "status": "published"
+   },
+   "candidate": {
+    "aliases_count": 1,
+    "canonical_id": "canvas-tote",
+    "customer_eligible": false,
+    "doc_id": "term-canvas-tote",
+    "entity_kind": "bag",
+    "name": null,
+    "payload": {
+     "formality": "casual",
+     "material": "canvas",
+     "subcategory": "tote",
+     "use_case": "everyday carry"
+    },
+    "related_count": 0,
+    "revision": 1,
+    "status": "draft"
+   },
+   "changed_keys": [
+    "customer_eligible",
+    "status"
+   ]
+  },
+  "S3": {
+   "target": "classic",
+   "evaluator": "garment_access.concept_identity",
+   "baseline": {
+    "aliases_count": 0,
+    "canonical_id": "classic",
+    "customer_eligible": true,
+    "doc_id": "term-classic",
+    "entity_kind": "aesthetic",
+    "name": "classic",
+    "payload": {
+     "name": "classic"
+    },
+    "related_count": 2,
+    "revision": 1,
+    "status": "published"
+   },
+   "candidate": {
+    "aliases_count": 0,
+    "canonical_id": "classic",
+    "customer_eligible": false,
+    "doc_id": "term-classic",
+    "entity_kind": "aesthetic",
+    "name": "classic",
+    "payload": {
+     "name": "classic"
+    },
+    "related_count": 2,
+    "revision": 1,
+    "status": "draft"
+   },
+   "changed_keys": [
+    "customer_eligible",
+    "status"
+   ]
+  },
+  "S4": {
+   "target": "grunge",
+   "evaluator": "garment_access.concept_identity",
+   "baseline": {
+    "aliases_count": 0,
+    "canonical_id": "grunge",
+    "customer_eligible": false,
+    "doc_id": "term-grunge",
+    "entity_kind": "aesthetic",
+    "name": "Grunge",
+    "payload": {
+     "name": "Grunge"
+    },
+    "related_count": 1,
+    "revision": 1,
+    "status": "draft"
+   },
+   "candidate": {
+    "aliases_count": 0,
+    "canonical_id": "grunge",
+    "customer_eligible": false,
+    "doc_id": "term-grunge",
+    "entity_kind": "aesthetic",
+    "name": "Grunge",
+    "payload": {
+     "name": "Grunge"
+    },
+    "related_count": 1,
+    "revision": 1,
+    "status": "draft"
+   },
+   "changed_keys": []
+  },
+  "S5": {
+   "target": "hair-caesar",
+   "evaluator": "garment_access.concept_identity",
+   "baseline": {
+    "aliases_count": 0,
+    "canonical_id": "hair-caesar",
+    "customer_eligible": false,
+    "doc_id": "term-hair-caesar",
+    "entity_kind": "hair",
+    "name": "Caesar",
+    "payload": {
+     "catalog_batch": "short-crops-v81",
+     "catalog_classification": "independent",
+     "construction_notes": "Separate, straight, forward fringe in Wahl's example. The edge alone does not distinguish all crops.",
+     "name": "Caesar",
+     "profile": "{'family': 'crop', 'construction_class': 'cut', 'construction': {'regions': {'to",
+     "style": "Caesar"
+    },
+    "related_count": 0,
+    "revision": 1,
+    "status": "draft"
+   },
+   "candidate": {
+    "aliases_count": 0,
+    "canonical_id": "hair-caesar",
+    "customer_eligible": false,
+    "doc_id": "term-hair-caesar",
+    "entity_kind": "hair",
+    "name": "Caesar",
+    "payload": {
+     "catalog_batch": "short-crops-v81",
+     "catalog_classification": "independent",
+     "construction_notes": "Short even top (about 1-2 in) brushed forward into a straight-across fringe, usually well above the eyebrows; sides/back tapered or faded; fringe is the defining feature (line-up variant exists)",
+     "name": "Caesar",
+     "profile": "{'family': 'crop', 'construction_class': 'cut', 'construction': {'regions': {'to",
+     "style": "Caesar"
+    },
+    "related_count": 0,
+    "revision": 1,
+    "status": "draft"
+   },
+   "changed_keys": [
+    "payload"
+   ]
+  },
+  "S6": {
+   "target": "grooming-balbo-beard",
+   "evaluator": "garment_access.concept_identity",
+   "baseline": {
+    "aliases_count": 0,
+    "canonical_id": "grooming-balbo-beard",
+    "customer_eligible": false,
+    "doc_id": "term-grooming-balbo-beard",
+    "entity_kind": "grooming",
+    "name": "Balbo beard",
+    "payload": {
+     "catalog_batch": "grooming-k8a1",
+     "catalog_classification": "independent",
+     "name": "Balbo beard",
+     "profile": "{'family': 'goatee', 'construction_class': 'styled', 'construction': {'regions':",
+     "style": "Balbo beard"
+    },
+    "related_count": 0,
+    "revision": 1,
+    "status": "draft"
+   },
+   "candidate": {
+    "aliases_count": 0,
+    "canonical_id": "grooming-balbo-beard",
+    "customer_eligible": false,
+    "doc_id": "term-grooming-balbo-beard",
+    "entity_kind": "grooming",
+    "name": "Balbo beard",
+    "payload": {
+     "catalog_batch": "grooming-k8a1",
+     "catalog_classification": "independent",
+     "construction_notes": "Disconnected moustache + chin/lower-jaw beard, soul patch often joining as an inverted T; cheeks and sideburns shaved; squarer fuller chin than anchor",
+     "name": "Balbo beard",
+     "profile": "{'family': 'goatee', 'construction_class': 'styled', 'construction': {'regions':",
+     "style": "Balbo beard"
+    },
+    "related_count": 0,
+    "revision": 1,
+    "status": "draft"
+   },
+   "changed_keys": [
+    "payload"
+   ]
+  },
+  "S7": {
+   "target": "complete outfit with accessory items",
+   "evaluator": "outfit_intelligence.evaluate_complete_outfit",
+   "baseline": {
+    "alternatives_count": 0,
+    "applicable_formula": {
+     "conditional_context": "['occasion', 'temperature', 'formality', 'aesthetic', 'practical restrictions']",
+     "evidence_refs": "[{'kind': 'local', 'doc_id': 'rule-k11-garment-combination'}]",
+     "formula_id": "everyday-separates",
+     "intended_purpose": "General separates-based daily direction.",
+     "name": "Everyday separates",
+     "permitted_substitutions": "{'top': ['conditionally matched top preserving direction'], 'bottom': ['conditio",
+     "practical_limitations": "['No ownership, availability, price, measurement, or physical-fit claim.']",
+     "roles": "[{'role': 'top', 'required': True, 'minimum': 1, 'maximum': None, 'alternatives'"
+    },
+    "blocked_count": 0,
+    "claim_references_count": 138,
+    "clarification_questions_count": 3,
+    "composition_roles_count": 3,
+    "conflicts_count": 0,
+    "context_findings_count": 2,
+    "dimensions": {
+     "accessories": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'accessories', ",
+     "complete_appearance": "{'status': 'knowledge_unavailable', 'findings': ({'subject': 'complete_appearanc",
+     "evidence_confidence_limitations": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'evidence_confi",
+     "feedback_history_learning": "{'status': 'needs_information', 'findings': ({'subject': 'feedback_history_learn",
+     "fit_silhouette_proportion": "{'status': 'needs_information', 'findings': ({'subject': 'fit_silhouette_proport",
+     "footwear": "{'status': 'needs_information', 'findings': ({'subject': 'footwear', 'status': '",
+     "garment_combination": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'garment_combin",
+     "layering": "{'status': 'needs_information', 'findings': ({'subject': 'layering', 'status': '",
+     "material_texture_pattern": "{'status': 'needs_information', 'findings': ({'subject': 'material_texture_patte",
+     "occasion_lifestyle_practical": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'occasion_lifes",
+     "outfit_color_coordination": "{'status': 'needs_information', 'findings': ({'subject': 'outfit_color_coordinat",
+     "outfit_fundamentals_composition": "{'status': 'needs_information', 'findings': ({'subject': 'outfit_fundamentals_co",
+     "outfit_templates_formulas": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'outfit_templat",
+     "refinement_transformation_alternatives": "{'status': 'needs_information', 'findings': ({'subject': 'refinement_transformat",
+     "style_identity_aesthetic": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'style_identity",
+     "wardrobe_based_creation": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'wardrobe_based"
+    },
+    "evaluation_version": "k11.2.v1",
+    "evidence_references_count": 159,
+    "information_consumption_count": 50,
+    "knowledge_eligibility": {
+     "customer_eligible": false,
+     "k11_1_draft_support_limited": true,
+     "no_customer_authorization_inferred": true,
+     "published": false,
+     "required_claims_available": true,
+     "stale_doc_ids": "[]",
+     "synthetic_internal": true,
+     "unavailable_claim_ids": "[]",
+     "unavailable_doc_ids": "[]",
+     "withdrawn_doc_ids": "[]"
+    },
+    "learning_boundary": {
+     "automatic_learning": false,
+     "durable_updates": 0,
+     "learning_controls_cutoff": "None",
+     "learning_controls_enabled": true,
+     "no_permanent_preference_inference": true,
+     "persisted": false,
+     "saved_does_not_equal_worn": true,
+     "temporary_only": true,
+     "worn_does_not_equal_liked": true,
+     "writes": 0
+    },
+    "limitations_count": 8,
+    "missing_required_roles_count": 1,
+    "optional_additions_count": 5,
+    "overall_status": "needs_information",
+    "personalization_findings_count": 5,
+    "physical_feasibility_findings_count": 3,
+    "practical_suitability_findings_count": 4,
+    "resolved_outfit_items_count": 3,
+    "summary": "More verified information is needed.",
+    "visual_coordination_findings_count": 11
+   },
+   "candidate": {
+    "alternatives_count": 0,
+    "applicable_formula": {
+     "conditional_context": "['occasion', 'temperature', 'formality', 'aesthetic', 'practical restrictions']",
+     "evidence_refs": "[{'kind': 'local', 'doc_id': 'rule-k11-garment-combination'}]",
+     "formula_id": "everyday-separates",
+     "intended_purpose": "General separates-based daily direction.",
+     "name": "Everyday separates",
+     "permitted_substitutions": "{'top': ['conditionally matched top preserving direction'], 'bottom': ['conditio",
+     "practical_limitations": "['No ownership, availability, price, measurement, or physical-fit claim.']",
+     "roles": "[{'role': 'top', 'required': True, 'minimum': 1, 'maximum': None, 'alternatives'"
+    },
+    "blocked_count": 0,
+    "claim_references_count": 138,
+    "clarification_questions_count": 3,
+    "composition_roles_count": 3,
+    "conflicts_count": 0,
+    "context_findings_count": 2,
+    "dimensions": {
+     "accessories": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'accessories', ",
+     "complete_appearance": "{'status': 'knowledge_unavailable', 'findings': ({'subject': 'complete_appearanc",
+     "evidence_confidence_limitations": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'evidence_confi",
+     "feedback_history_learning": "{'status': 'needs_information', 'findings': ({'subject': 'feedback_history_learn",
+     "fit_silhouette_proportion": "{'status': 'needs_information', 'findings': ({'subject': 'fit_silhouette_proport",
+     "footwear": "{'status': 'needs_information', 'findings': ({'subject': 'footwear', 'status': '",
+     "garment_combination": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'garment_combin",
+     "layering": "{'status': 'needs_information', 'findings': ({'subject': 'layering', 'status': '",
+     "material_texture_pattern": "{'status': 'needs_information', 'findings': ({'subject': 'material_texture_patte",
+     "occasion_lifestyle_practical": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'occasion_lifes",
+     "outfit_color_coordination": "{'status': 'needs_information', 'findings': ({'subject': 'outfit_color_coordinat",
+     "outfit_fundamentals_composition": "{'status': 'needs_information', 'findings': ({'subject': 'outfit_fundamentals_co",
+     "outfit_templates_formulas": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'outfit_templat",
+     "refinement_transformation_alternatives": "{'status': 'needs_information', 'findings': ({'subject': 'refinement_transformat",
+     "style_identity_aesthetic": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'style_identity",
+     "wardrobe_based_creation": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'wardrobe_based"
+    },
+    "evaluation_version": "k11.2.v1",
+    "evidence_references_count": 159,
+    "information_consumption_count": 50,
+    "knowledge_eligibility": {
+     "customer_eligible": false,
+     "k11_1_draft_support_limited": true,
+     "no_customer_authorization_inferred": true,
+     "published": false,
+     "required_claims_available": true,
+     "stale_doc_ids": "[]",
+     "synthetic_internal": true,
+     "unavailable_claim_ids": "[]",
+     "unavailable_doc_ids": "[]",
+     "withdrawn_doc_ids": "[]"
+    },
+    "learning_boundary": {
+     "automatic_learning": false,
+     "durable_updates": 0,
+     "learning_controls_cutoff": "None",
+     "learning_controls_enabled": true,
+     "no_permanent_preference_inference": true,
+     "persisted": false,
+     "saved_does_not_equal_worn": true,
+     "temporary_only": true,
+     "worn_does_not_equal_liked": true,
+     "writes": 0
+    },
+    "limitations_count": 8,
+    "missing_required_roles_count": 1,
+    "optional_additions_count": 5,
+    "overall_status": "needs_information",
+    "personalization_findings_count": 5,
+    "physical_feasibility_findings_count": 3,
+    "practical_suitability_findings_count": 4,
+    "resolved_outfit_items_count": 3,
+    "summary": "More verified information is needed.",
+    "visual_coordination_findings_count": 11
+   },
+   "changed_keys": []
+  }
+ }
+}

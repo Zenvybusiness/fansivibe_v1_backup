@@ -1,0 +1,20 @@
+{
+ "snapshot_errors": {},
+ "per_doc_validation": {
+  "term-beige": [],
+  "term-chelsea-boots": [],
+  "term-dark-denim-jeans": [],
+  "term-hair-buzz": [],
+  "term-jacket": [],
+  "term-occasion-daily-work": []
+ },
+ "staged_doc_ids": [
+  "term-beige",
+  "term-chelsea-boots",
+  "term-dark-denim-jeans",
+  "term-hair-buzz",
+  "term-jacket",
+  "term-occasion-daily-work"
+ ],
+ "resolve_dark_denim": "ConceptResolution(raw_value='dark-denim-jeans', kind='exact', canonical_ids=('dark-denim-jeans',))"
+}

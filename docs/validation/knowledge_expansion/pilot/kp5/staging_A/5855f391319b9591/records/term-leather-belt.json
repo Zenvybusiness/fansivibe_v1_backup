@@ -1,0 +1,68 @@
+{
+ "canonical_id": "leather-belt",
+ "doc_id": "term-leather-belt",
+ "doc_type": "term",
+ "entity_kind": "accessory",
+ "language": "en",
+ "payload": {
+  "material": "leather",
+  "subcategory": "belt",
+  "use_case": "tailored outfits"
+ },
+ "provenance": {
+  "confidence": 0.85,
+  "source": "FFO Seed v0.1 curation",
+  "source_type": "AUTHORITATIVE"
+ },
+ "published_at": "2026-09-21T00:00:00+00:00",
+ "retrieved_at": "2026-09-21T00:00:00+00:00",
+ "status": "draft",
+ "version": 1,
+ "claims": [
+  {
+   "claim_id": "draft-a-c1",
+   "claim_type": "construction",
+   "statement": "Belt formality depends on width/finish: dress belts ~28-32mm smooth calfskin with small polished buckle; casual belts ~35-50mm textured/suede/braided with larger buckle.",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://www.beltley.com/blogs/blog/dress-belt-vs-casual-belt",
+     "locator": "Width/leather/buckle comparison table"
+    },
+    {
+     "kind": "external",
+     "reference": "https://www.oswinhyde.com/blogs/news/popular-belt-materials-which-one-is-best",
+     "locator": "Materials table + formal vs casual"
+    }
+   ],
+   "support": "limited",
+   "applicability": {
+    "scope": "Width ranges per commercial guides"
+   },
+   "limitations": [
+    "Numeric ranges vary slightly between sources"
+   ],
+   "uncertainty": "Brand variation"
+  },
+  {
+   "claim_id": "draft-a-c2",
+   "claim_type": "practical_guidance",
+   "statement": "Leather belt care and durability depend on leather type (full-grain durable; suede rain-sensitive; synthetic degrades).",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://www.oswinhyde.com/blogs/news/popular-belt-materials-which-one-is-best",
+     "locator": "Materials table + formal vs casual"
+    }
+   ],
+   "support": "limited",
+   "applicability": {
+    "scope": "Materials table"
+   },
+   "limitations": [
+    "Commercial retailer"
+   ],
+   "uncertainty": "Material grade variation"
+  }
+ ]
+}

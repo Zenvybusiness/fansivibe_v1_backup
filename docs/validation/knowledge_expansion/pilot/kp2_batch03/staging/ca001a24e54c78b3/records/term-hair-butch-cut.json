@@ -1,0 +1,103 @@
+{
+ "doc_id": "term-hair-butch-cut",
+ "doc_type": "term",
+ "entity_kind": "hair",
+ "status": "draft",
+ "version": 1,
+ "language": "en",
+ "provenance": {
+  "source": "K7.V8.1 curated revision-pinned draft construction records",
+  "source_type": "INFERRED",
+  "confidence": null
+ },
+ "canonical_id": "hair-butch-cut",
+ "payload": {
+  "style": "Butch cut",
+  "name": "Butch cut",
+  "catalog_batch": "short-crops-v81",
+  "catalog_classification": "named_variation",
+  "construction_notes": "Uniform clipper cut at short length all over (top, sides, back) with outlined edges; older term overlapping buzz and crew terminology depending on region and era",
+  "profile": {
+   "family": "short",
+   "construction_class": "cut",
+   "construction": {
+    "regions": {
+     "top": {
+      "length": "compact"
+     },
+     "sides": {
+      "length": "compact"
+     },
+     "back": {
+      "length": "compact"
+     }
+    }
+   },
+   "variation_axes": [
+    "regional_length",
+    "transition"
+   ],
+   "claim_references": [
+    {
+     "doc_id": "rule-hairstyle-short-buzz-crew-construction",
+     "revision": 1,
+     "claim_id": "short-buzz-crew-construction",
+     "role": "construction",
+     "essential": true
+    },
+    {
+     "doc_id": "rule-hairstyle-short-crown-whorl-assessment",
+     "revision": 1,
+     "claim_id": "short-crown-whorl-assessment",
+     "role": "feasibility",
+     "essential": false
+    },
+    {
+     "doc_id": "rule-hairstyle-feasibility-outline-transition-and-top-upkeep",
+     "revision": 1,
+     "claim_id": "outline-transition-and-top-upkeep",
+     "role": "maintenance",
+     "essential": false
+    },
+    {
+     "doc_id": "rule-hairstyle-transformation-short-top-retention-and-side-reconnection",
+     "revision": 1,
+     "claim_id": "short-top-retention-and-side-reconnection",
+     "role": "transformation",
+     "essential": false
+    }
+   ]
+  },
+  "variant_of": {
+   "canonical_id": "hair-buzz",
+   "revision": 1
+  }
+ },
+ "claims": [
+  {
+   "claim_id": "draft-b3-c4",
+   "claim_type": "construction",
+   "statement": "Butch cut: uniform short clipper cut all over with outlined edges; older term overlapping buzz/crew by region and era.",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://bookofbarbering.com/butch-haircut/",
+     "locator": "What Is A Butch Haircut + vs Buzz Cut"
+    },
+    {
+     "kind": "external",
+     "reference": "https://academy.cadmen.ca/post/barber-buzz-cut-guide",
+     "locator": "The Butch Cut section"
+    }
+   ],
+   "support": "limited",
+   "applicability": {
+    "scope": "Uniformity is the common thread"
+   },
+   "limitations": [
+    "Guard numbers vary by source and manufacturer"
+   ],
+   "uncertainty": "Terminology overlap"
+  }
+ ]
+}

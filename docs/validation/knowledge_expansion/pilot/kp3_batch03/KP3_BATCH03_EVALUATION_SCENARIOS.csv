@@ -1,0 +1,11 @@
+scenario_id,target,evaluator_function,changed_keys
+S1,hair-brush-cut,garment_access.concept_identity,payload
+S2,hair-blunt-fringe-crop,garment_access.concept_identity,payload
+S3,hair-butch-cut,garment_access.concept_identity,payload
+S4,grooming-anchor-beard,garment_access.concept_identity,payload
+S5,grooming-chevron-moustache,garment_access.concept_identity,payload
+S6,grooming-chin-strap-beard,garment_access.concept_identity,payload
+S7,loafers,garment_access.concept_identity,customer_eligible;payload;status
+S8,white-sneakers,garment_access.concept_identity,customer_eligible;payload;status
+S9,complete outfit (fitted top + dark-denim + loafers),outfit_intelligence.evaluate_complete_outfit,
+S10,occasion date evaluation,occasion_practical_intelligence.evaluate_occasion_practical,

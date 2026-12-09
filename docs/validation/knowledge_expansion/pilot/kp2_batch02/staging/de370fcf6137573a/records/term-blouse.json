@@ -1,0 +1,48 @@
+{
+ "doc_id": "term-blouse",
+ "doc_type": "term",
+ "entity_kind": "garment",
+ "canonical_id": "blouse",
+ "language": "en",
+ "payload": {
+  "category": "tops",
+  "subcategory": "blouse",
+  "taxonomy_level": "type",
+  "definition": "An upper-body garment with a lighter or more fluid construction than a typical shirt.",
+  "construction_notes": "Loose-fitting upper garment, typically of lighter fabric than a shirt; may be gathered at waist or hips, with collar, sleeves, ruffles, embroidery or neck ties; tailoring via darts/seams gives closer fit"
+ },
+ "status": "draft",
+ "version": 1,
+ "provenance": {
+  "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+  "source_type": "INFERRED",
+  "confidence": null
+ },
+ "claims": [
+  {
+   "claim_id": "draft-b2-c4",
+   "claim_type": "definition",
+   "statement": "A blouse is a loose-fitting upper garment, usually lighter fabric than a shirt, often with collar/sleeves and possible ruffles or embroidery; today most commonly a women's dress shirt.",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://en.wikipedia.org/wiki/Blouse",
+     "locator": "Lead + Description (search-inspected excerpt)"
+    },
+    {
+     "kind": "external",
+     "reference": "https://www.collinsdictionary.com/us/dictionary/english/blouse",
+     "locator": "Noun senses (search-inspected excerpt)"
+    }
+   ],
+   "support": "limited",
+   "applicability": {
+    "scope": "Lead + Description"
+   },
+   "limitations": [
+    "Usage is descriptive not a rule"
+   ],
+   "uncertainty": "Terminology scope"
+  }
+ ]
+}

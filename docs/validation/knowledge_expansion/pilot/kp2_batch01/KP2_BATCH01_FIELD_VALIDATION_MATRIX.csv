@@ -1,0 +1,22 @@
+record,field,kp1_status,kp21_classification,evidence,note
+B1 dark-denim-jeans,construction,collected,newly collected supported value,EV-9001,collection claim ref; FFO claim creation pending review
+B1 dark-denim-jeans,silhouette/length/pattern,UNKNOWN (not sourced for this record),explicit UNKNOWN,—,left blank; no fabrication
+B1 dark-denim-jeans,category/fit/material/subcategory,existing (preserved),existing preserved value,corpus provenance,unchanged
+B2 jacket,construction,collected,newly collected supported value,EV-9002,payload.construction_notes via importer
+B2 jacket,sleeves,collected,newly collected supported value,EV-9002,payload.sleeve
+B2 jacket,length,collected,newly collected supported value,EV-9003,payload.length (trade source; reviewer to confirm)
+B2 jacket,neckline_collar,collected,newly collected supported value,EV-9002,payload.neckline (collar merged — RG-06 note)
+B2 jacket,formality,blocked RG-06 (no garment prop),unsupported representation (RG-06),—,blank; sidecar note
+B3 hair-buzz,current_length_req,collected,newly collected supported value,EV-9004,payload.length (guard chart)
+B3 hair-buzz,texture_compat,UNKNOWN (B3-C3 unsupported),explicit UNKNOWN,EV-9004;EV-9005 searched,workbook UNKNOWN marker
+B3 hair-buzz,volume_distribution,collected (descriptive),newly collected supported value (descriptive/linked),EV-9005,payload.volume
+B3 hair-buzz,density/target/hairline,sidecar-only (no schema path),collection-only,—,RG-06
+B4 beige,undertone_relations,collected (linked),newly collected supported value (descriptive/linked),EV-9006,sidecar link; no suitability claim
+B4 beige,color_family,existing neutral (preserved),existing preserved value,corpus,unchanged
+B4 beige,temperature/hue coordinates,collection matrix only (no workbook field for coords),collection matrix only (no workbook field for coords),EV-9006,recorded in claim matrix B4-C1
+B7 daily-work,dress_requirements,"existing (preserved, corroborated)",existing preserved value,EV-9007;EV-9008,no values replaced
+B7 daily-work,practical_conditions,"existing (preserved, corroborated)",existing preserved value,EV-9007,no values replaced
+B7 daily-work,formality,blocked RG-06,unsupported representation (RG-06),—,blank
+B8 chelsea-boots,sole_heel,collected,newly collected supported value,EV-9009;EV-9010,payload.sole_type (low heel; heel split RG-06 note)
+B8 chelsea-boots,comfort_practical,collected (descriptive only),newly collected supported value (descriptive/linked),EV-9010,payload.comfort; no medical claims
+B8 chelsea-boots,formality/material/subcategory,existing (preserved),existing preserved value,corpus,unchanged

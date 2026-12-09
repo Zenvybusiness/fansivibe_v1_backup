@@ -1,0 +1,49 @@
+{
+ "canonical_id": "loafers",
+ "doc_id": "term-loafers",
+ "doc_type": "term",
+ "entity_kind": "footwear",
+ "language": "en",
+ "payload": {
+  "formality": "smart-casual",
+  "material": "suede",
+  "subcategory": "loafer",
+  "sole_type": "Sole varies: thin leather sole (dressier) vs lug/rubber (casual); low heel typical; driving shoes may be sole-pebbled"
+ },
+ "provenance": {
+  "confidence": 0.85,
+  "source": "FFO Seed v0.1 curation",
+  "source_type": "AUTHORITATIVE"
+ },
+ "published_at": "2026-09-21T00:00:00+00:00",
+ "retrieved_at": "2026-09-21T00:00:00+00:00",
+ "status": "draft",
+ "version": 1,
+ "claims": [
+  {
+   "claim_id": "draft-b3-c11",
+   "claim_type": "construction",
+   "statement": "Loafers: low-profile, laceless slip-on with exposed ankle; moccasin-style upper with separate sole and heel (unlike pure moccasin); subtypes include penny (saddle), horsebit, tassel.",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://www.nssmag.com/en/fashion/47551/how-to-choose-your-loafer",
+     "locator": "Moccasin vs loafer + type sections"
+    },
+    {
+     "kind": "external",
+     "reference": "https://www.colehaan.com/pages/mens-loafer-style-guide",
+     "locator": "Types + sole/material discussion"
+    }
+   ],
+   "support": "limited",
+   "applicability": {
+    "scope": "Sole/material/formality vary by model"
+   },
+   "limitations": [
+    "Construction is claim-only (no footwear construction transform)"
+   ],
+   "uncertainty": "Subtype scope"
+  }
+ ]
+}

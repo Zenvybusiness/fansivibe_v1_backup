@@ -1,0 +1,32 @@
+vocabulary,value,source,status
+operation,create,KE2 collection-only,existing (KE2)
+operation,update,KE2 collection-only,existing (KE2)
+record_type,term,corpus.py DOC_TYPES,existing
+record_type,rule,corpus.py DOC_TYPES,existing
+record_type,relationship,corpus.py DOC_TYPES,existing
+record_type,alias,corpus.py DOC_TYPES,existing
+record_type,principle,KE2 (12_Principles),unresolved: no FFO doc_type (RG-08)
+record_type,formula,KE2 (08_Outfits),unresolved: no formula record type (RG-03)
+record_type,palette,KE2 (04),unresolved: no palette entity (RG-02)
+record_type,scenario,KE2 (10),unresolved: no scenario record type (RG-04)
+domain,KE5..KE13 (11 values),KE roadmap,existing (KE2)
+status (FFO lifecycle),draft,corpus.py STATUSES,existing
+status (FFO lifecycle),reviewed,corpus.py STATUSES,existing
+status (FFO lifecycle),published,corpus.py STATUSES,existing
+status (FFO lifecycle),deprecated,corpus.py STATUSES,existing
+source_type,AUTHORITATIVE,corpus.py SOURCE_TYPES,existing
+source_type,INDUSTRY,corpus.py SOURCE_TYPES,existing
+source_type,(full enum in corpus.py),corpus.py SOURCE_TYPES,existing — copy verbatim into VOCAB at KE4
+collection_status,not-started/collected/validated/awaiting-evidence/awaiting-review,KE2 workflow (Task H),existing (KE2); confers no eligibility
+validation_status,not-run/pass/fail,KE2 workflow,existing (KE2)
+review_status,not-reviewed/in-review/reviewed/rejected,KE2 workflow; mirrors absence of claim reviews today,existing (KE2); confers no eligibility
+rel_type,ASSOCIATED_WITH/PAIRS_WITH/IS_A/COMPLEMENTS/MADE_FROM/LAYERED_WITH/PART_OF/INFLUENCED/INSPIRED_BY/POPULARIZED_BY (observed),62 corpus relationships,existing (observed set; full registry in relationship_types.json)
+beard_class,beard_style/moustache_style/grooming_activity/routine/supporting,KE2 (X3),KE2-existing; FFO kind split absent (RG-07)
+color_class,color/palette,KE2 (X4),KE2-existing; palette entity absent (RG-02)
+occasion_class,occasion/scenario/climate_condition/lifestyle,KE2 (X2/X6),KE2-existing; scenario absent (RG-04)
+accessory_category,bag/jewelry/eyewear/belt/watch/headwear/other,KE1/KE2 syllabus,partially unresolved vocab (eyewear/watch/headwear have no entities)
+effort,low/medium/high,KE2 proposed,"unresolved — KE2 proposal, validate in pilot"
+permission,yes/no/unknown,KE2 (X7),existing (KE2); unknown ≠ authorized
+visual_type,photograph/illustration/synthetic,KE2 (DEC-035),existing (KE2)
+review_outcome,accept/accept-with-changes/reject,KE2 proposed,unresolved — KE3 to finalize
+claim_role,essential/supporting,KE2 (Task F),unresolved in FFO (RG-09)

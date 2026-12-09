@@ -1,0 +1,9 @@
+record,field,access_mechanism,evaluator_consumption,module4_package
+hair-brush-cut,construction_notes,access-layer identity payload,not consumed (K7 uses code constants),D2/D3
+hair-blunt-fringe-crop,construction_notes,access-layer identity payload,not consumed,D2/D3
+hair-butch-cut,construction_notes,access-layer identity payload,not consumed,D2/D3
+grooming-anchor-beard,construction_notes,grooming_access reads construction_notes,"consumed at access level (K8 internal), no customer finding",D2/D3
+grooming-chevron-moustache,construction_notes,grooming_access,access-level only,D2/D3
+grooming-chin-strap-beard,construction_notes,grooming_access,access-level only,D2/D3
+loafers,sole_type,outfit_access K11 subtype resolution (ignores term payload),not consumed,D3
+white-sneakers,comfort,outfit_access K11 subtype resolution,not consumed,D3/D7

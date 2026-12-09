@@ -1,0 +1,145 @@
+field_id,sheet,field_name,label,meaning,applies_to,data_type,required_status,permitted_values,units,cardinality,unknown_handling,na_handling,validation,existing_ffo_path,runtime_consumer
+F-S01,(shared),collection_record_id,Collection record ID,KE2-local stable ID (KE2-COLL-####); never an FFO canonical_id,all domain sheets,text,required,,,single,blank=not yet collected,parent,pattern KE2-COLL-####,collection-only,KE4 ingestion key
+F-S02,(shared),operation,Operation,create new record or update existing,all domain sheets,enum:operation,required,see VOCAB,,single,blank invalid for submitted rows,n/a,vocab check,collection-only,KE4 routing
+F-S03,(shared),existing_canonical_id,Existing canonical ID,current FFO canonical_id when operation=update,all domain sheets,text,required-if-update,must exist in corpus,,single,UNKNOWN if unresolved,n/a,exists in canonical_entities.csv,term.canonical_id / doc_id,evaluators
+F-S04,(shared),proposed_new_identity,Proposed new identity,working label for create; canonical ID assigned only by KE4/governance,all domain sheets,text,required-if-create,slug-style label,,single,blank,n/a,no collision with existing IDs at intake,NEW (no FFO path yet),KE4
+F-S05,(shared),record_type,Record type,term/rule/relationship/principle/evidence/visual/review/formula/palette/scenario,all domain sheets,enum:record_type,required,,,single,,n/a,vocab check,doc_type,corpus loader
+F-S06,(shared),domain,Domain,KE domain of the record,all domain sheets,enum:domain,required,,,single,,n/a,vocab check,entity_kind (mapped),domain evaluators
+F-S07,(shared),display_name,Display name,human-readable name,all domain sheets,text,required,,,single,blank = GAP (footwear terms currently empty),n/a,non-empty at submission,payload.name,Flutter presentation
+F-S08,(shared),description,Description,definition / descriptive summary,all domain sheets,text,optional,,,single,UNKNOWN allowed,n/a,length guidance only,payload.definition/note,explanations
+F-S09,(shared),family,Family,parent family/category,all domain sheets,text/ref,optional,,,single,n/a,n/a,resolves to record or vocab,payload.family,candidate generation
+F-S10,(shared),variant_of,Variant of,canonical ID this record is a variant of,all domain sheets,ref,optional,,,single,n/a,n/a,target exists or is in same batch,payload.variant_of,resolution
+F-S11,(shared),aliases,Aliases,alternate names separated by ;,all domain sheets,text list,optional,,,multi,empty = none known (explicit),n/a,no collision with other canonical names,alias docs (canonical_aliases.json),canonical resolution
+F-S12,(shared),existing_version,Existing record version,FFO version for update safety,all domain sheets,integer,required-if-update,,,single,,n/a,integer >=1,version,ingestion
+F-S13,(shared),evidence_refs,Evidence references,"EV-#### IDs from 15_Evidence, separated by ;",all domain sheets,ref list,required,,,multi,blank = awaiting evidence (G08),n/a,IDs exist in 15_Evidence sheet,claims[].evidence,eligibility
+F-S14,(shared),related_records,Related records,"collection_record_id / canonical_id refs, separated by ;",all domain sheets,ref list,optional,,,multi,,n/a,refs resolve in workbook or corpus,relationships (linked sheet),evaluators
+F-S15,(shared),collection_status,Collection status,workflow state of this row (confers NO eligibility),all domain sheets,enum:collection_status,required,,,single,,n/a,vocab check,collection-only,workflow only
+F-S16,(shared),validation_status,Validation status,technical validation outcome,all domain sheets,enum:validation_status,required,,,single,,n/a,vocab check,collection-only (pre-ingestion),KE4 gate
+F-S17,(shared),review_status,Review status,professional review state (confers NO eligibility by itself),all domain sheets,enum:review_status,required,,,single,,n/a,vocab check,collection-only until governance acts,governance
+F-S18,(shared),visual_ref_ids,Visual references,"VIS-#### IDs from 16_Visuals, separated by ;",all domain sheets,ref list,optional,,,multi,blank = no visual (explicit),n/a,IDs exist,none (metadata gap RG-05),presentation
+F-S19,(shared),notes_unresolved,Notes / unresolved,free-text caveats and open questions,all domain sheets,text,optional,,,single,,n/a,none,collection-only,KE3/KE4
+F-Face-01,01_Face,um_attribute_ref,User Model attribute ref,existing Module 2 appearance attribute this concept maps to,01_Face,ref,required,must be existing UM field,,single,UNKNOWN if UM lacks field (G13),n/a,ref check,NO FFO entity path (RG-01),appearance evaluation (Module 4 D2)
+F-Face-02,01_Face,characteristic_description,Characteristic description,general-knowledge description of the characteristic,01_Face,text,required,,,single,,n/a,,NO FFO path (RG-01),D2
+F-Face-03,01_Face,visual_effect,Visual effect (general),general styling visual effect claimed,01_Face,text,required,,,single,,n/a,must be evidence-linked,NO FFO path (RG-01),D2/D7
+F-Face-04,01_Face,principle_refs,Principle refs,12_Principles record IDs,01_Face,ref list,optional,,,multi,,n/a,refs exist,linked records,D2
+F-Hairstyles-01,02_Hairstyles,construction,Construction,hair construction description,02_Hairstyles,text,required,,,single,UNKNOWN allowed,n/a,,payload.construction_notes (partial),K7 evaluator
+F-Hairstyles-02,02_Hairstyles,current_length_req,Current length required,min current hair length,02_Hairstyles,text,required,,,single,UNKNOWN,n/a,,profile (partial),K7
+F-Hairstyles-03,02_Hairstyles,target_length,Target length,resulting length,02_Hairstyles,text,required,,,single,UNKNOWN,n/a,,profile (partial),K7
+F-Hairstyles-04,02_Hairstyles,top_side_back,Top / side / back,zone characteristics,02_Hairstyles,text,optional,,,single,UNKNOWN per zone,n/a,,NO dedicated path (RG-06),K7
+F-Hairstyles-05,02_Hairstyles,fringe,Fringe,fringe characteristics,02_Hairstyles,text,optional,,,single,UNKNOWN,n/a,,NO dedicated path (RG-06),K7
+F-Hairstyles-06,02_Hairstyles,texture_compat,Texture compatibility,compatible textures,02_Hairstyles,text list,required,,,multi,UNKNOWN,n/a,vocab when KE2-finalized,rules (when.*),K7
+F-Hairstyles-07,02_Hairstyles,density_compat,Density compatibility,compatible densities,02_Hairstyles,text list,required,,,multi,UNKNOWN,n/a,,rules (when.*),K7
+F-Hairstyles-08,02_Hairstyles,growth_direction,Growth direction,growth pattern notes,02_Hairstyles,text,optional,,,single,UNKNOWN,n/a,,NO dedicated path (RG-06),K7
+F-Hairstyles-09,02_Hairstyles,volume_distribution,Volume distribution,where volume sits,02_Hairstyles,text,optional,,,single,UNKNOWN,n/a,,NO dedicated path (RG-06),K7
+F-Hairstyles-10,02_Hairstyles,hairline_notes,Hairline considerations,hairline interaction,02_Hairstyles,text,optional,,,single,UNKNOWN,n/a,,rules (when.*),K7
+F-Hairstyles-11,02_Hairstyles,maintenance,Maintenance,upkeep requirements,02_Hairstyles,text,required,,,single,UNKNOWN,n/a,,NO dedicated path (RG-06),K7
+F-Hairstyles-12,02_Hairstyles,styling_effort,Styling effort,effort level,02_Hairstyles,enum:effort,required,low/medium/high (proposed),,single,UNKNOWN,n/a,vocab,NO dedicated path (RG-06),K7
+F-Hairstyles-13,02_Hairstyles,styling_products,Styling products,product types,02_Hairstyles,text list,optional,,,multi,,n/a,,NO dedicated path (RG-06),K7
+F-Hairstyles-14,02_Hairstyles,barber_instructions,Barber instructions,cutting instructions,02_Hairstyles,text,optional,,,single,,n/a,,NO dedicated path (RG-06),presentation
+F-Hairstyles-15,02_Hairstyles,adaptations_limitations,Adaptations / limitations,variants and limits,02_Hairstyles,text,optional,,,single,,n/a,,payload notes (partial),K7
+F-Beard_Grooming-01,03_Beard_Grooming,record_class,Record class,style vs activity vs attribute vs supporting,03_Beard_Grooming,enum:beard_class,required,,,single,,n/a,vocab,NO kind split in FFO (RG-07),K8 evaluator
+F-Beard_Grooming-02,03_Beard_Grooming,construction,Construction,shape/construction,03_Beard_Grooming,text,required-if-style,,,single,UNKNOWN,n/a,,rules (when.*) partial,K8
+F-Beard_Grooming-03,03_Beard_Grooming,density_growth,Density / growth requirements,facial-hair requirements,03_Beard_Grooming,text,required-if-style,,,single,UNKNOWN,n/a,,NO dedicated path (RG-06),K8
+F-Beard_Grooming-04,03_Beard_Grooming,length,Length,beard length,03_Beard_Grooming,text,required-if-style,,,single,UNKNOWN,n/a,,NO dedicated path (RG-06),K8
+F-Beard_Grooming-05,03_Beard_Grooming,face_relationships,Face relationships,proportions/jawline relations,03_Beard_Grooming,text list,required-if-style,,,multi,UNKNOWN,n/a,,rules (when.*),K8
+F-Beard_Grooming-06,03_Beard_Grooming,maintenance_routine,Maintenance,routine requirements,03_Beard_Grooming,text,required,,,single,UNKNOWN,n/a,,NO dedicated path (RG-06),K8
+F-Beard_Grooming-07,03_Beard_Grooming,instructions,Instructions,styling/grooming instructions,03_Beard_Grooming,text,required-if-activity,,,single,,n/a,,rules (effect) partial,legacy journeys
+F-Beard_Grooming-08,03_Beard_Grooming,constraints_adaptations,Constraints / adaptations,practical limits,03_Beard_Grooming,text,optional,,,single,,n/a,,limitations field,K8
+F-Colors_Palettes-01,04_Colors_Palettes,record_class,Record class,color vs palette,04_Colors_Palettes,enum:color_class,required,,,single,,n/a,vocab,NO palette entity (RG-02),K9 evaluator
+F-Colors_Palettes-02,04_Colors_Palettes,color_family,Color family,family grouping,04_Colors_Palettes,text,required-if-color,,,single,UNKNOWN,n/a,,payload (partial),K9
+F-Colors_Palettes-03,04_Colors_Palettes,member_color_refs,Member colors (palette),canonical color IDs in palette,04_Colors_Palettes,ref list,required-if-palette,,,multi,,n/a,refs exist,NO palette path (RG-02),K9
+F-Colors_Palettes-04,04_Colors_Palettes,member_roles,Member roles,dominant/accent/neutral per member,04_Colors_Palettes,text list,optional,paired with member_color_refs order,,multi,,n/a,count matches members,NO palette path (RG-02),K9/explanations
+F-Colors_Palettes-05,04_Colors_Palettes,undertone_relations,Undertone relations,skin undertone relations claimed,04_Colors_Palettes,text list,optional,,,multi,UNKNOWN — no unsupported claims,n/a,evidence required,rules (when.*) partial,K9
+F-Garments-01,05_Garments,category,Category,garment category,05_Garments,text,required,,,single,,n/a,,payload.subcategory (partial),K10
+F-Garments-02,05_Garments,construction,Construction,garment construction,05_Garments,text,required,,,single,UNKNOWN,n/a,,payload.construction_notes (partial),K10
+F-Garments-03,05_Garments,fit,Fit,fit concept ref,05_Garments,ref,required,,,single,UNKNOWN,n/a,ref exists,fit terms (linked),K10
+F-Garments-04,05_Garments,silhouette,Silhouette,silhouette concept ref,05_Garments,ref,required,,,single,UNKNOWN,n/a,ref exists,silhouette terms (linked),K10
+F-Garments-05,05_Garments,neckline_collar,Neckline / collar,,05_Garments,text,optional,,,single,UNKNOWN,n/a,,NO dedicated path (RG-06),K10
+F-Garments-06,05_Garments,sleeves,Sleeves,,05_Garments,text,optional,,,single,UNKNOWN,n/a,,NO dedicated path (RG-06),K10
+F-Garments-07,05_Garments,length,Length,,05_Garments,text,optional,,,single,UNKNOWN,n/a,,NO dedicated path (RG-06),K10
+F-Garments-08,05_Garments,waist_rise,Waist / rise,,05_Garments,text,optional,,,single,UNKNOWN,n/a,,NO dedicated path (RG-06),K10
+F-Garments-09,05_Garments,volume,Volume,,05_Garments,text,optional,,,single,UNKNOWN,n/a,,NO dedicated path (RG-06),K10
+F-Garments-10,05_Garments,textile_ref,Textile ref,linked textile term,05_Garments,ref,optional,,,single,n/a,n/a,ref exists,MADE_FROM relationships,K10/K11
+F-Garments-11,05_Garments,material_ref,Material ref,,05_Garments,ref,optional,,,single,n/a,n/a,ref exists,linked terms,K10
+F-Garments-12,05_Garments,pattern_ref,Pattern ref,,05_Garments,ref,optional,,,single,n/a,n/a,ref exists,linked terms,K10/K12
+F-Garments-13,05_Garments,layering,Layering,layering behavior,05_Garments,text,optional,,,single,UNKNOWN,n/a,,LAYERED_WITH rels (linked),K11
+F-Garments-14,05_Garments,formality,Formality,,05_Garments,text,required,,,single,UNKNOWN,n/a,,NO dedicated path (RG-06),K11/K13
+F-Garments-15,05_Garments,practical_care,Practical / care,usage + care notes,05_Garments,text,optional,,,single,,n/a,,NO dedicated path (RG-06),K13
+F-Footwear-01,06_Footwear,category,Category,,06_Footwear,text,required,,,single,,n/a,,term identity (thin),K11
+F-Footwear-02,06_Footwear,construction,Construction,,06_Footwear,text,required,,,single,UNKNOWN,n/a,,NO dedicated path (RG-06),K11
+F-Footwear-03,06_Footwear,materials,Materials,,06_Footwear,ref list,optional,,,multi,,n/a,refs exist,linked material terms,K11
+F-Footwear-04,06_Footwear,sole_heel,Sole / heel,,06_Footwear,text,optional,,,single,UNKNOWN,n/a,,NO dedicated path (RG-06),K11
+F-Footwear-05,06_Footwear,formality,Formality,,06_Footwear,text,required,,,single,UNKNOWN,n/a,,NO dedicated path (RG-06),K11/K13
+F-Footwear-06,06_Footwear,comfort_practical,Comfort / practical,,06_Footwear,text,optional,,,single,UNKNOWN,n/a,,NO dedicated path (RG-06),K13
+F-Accessories-01,07_Accessories,category,Category,bag/jewelry/eyewear/belt/watch/headwear/other,07_Accessories,enum:accessory_category,required,,,single,,n/a,vocab,entity_kind bag/jewelry/accessory (partial),K11
+F-Accessories-02,07_Accessories,construction,Construction,,07_Accessories,text,required,,,single,UNKNOWN,n/a,,NO dedicated path (RG-06),K11
+F-Accessories-03,07_Accessories,materials,Materials,,07_Accessories,ref list,optional,,,multi,,n/a,refs exist,linked terms,K11
+F-Accessories-04,07_Accessories,color_ref,Color ref,,07_Accessories,ref,optional,,,single,n/a,n/a,ref exists,linked color terms,K11
+F-Accessories-05,07_Accessories,scale,Scale,,07_Accessories,text,optional,,,single,UNKNOWN,n/a,,NO dedicated path (RG-06),K12/K11
+F-Accessories-06,07_Accessories,formality,Formality,,07_Accessories,text,required,,,single,UNKNOWN,n/a,,NO dedicated path (RG-06),K11/K13
+F-Outfits-01,08_Outfits,formula_identity,Formula identity,proposed formula label (NOT a generated look),08_Outfits,text,required,,,single,,n/a,unique label,NO formula entity (RG-03),K11 (future)
+F-Outfits-02,08_Outfits,required_components,Required components,component refs/roles,08_Outfits,ref list,required,,,multi,,n/a,refs exist,NO formula path (RG-03),K11 composition
+F-Outfits-03,08_Outfits,optional_components,Optional components,,08_Outfits,ref list,optional,,,multi,,n/a,refs exist,NO formula path (RG-03),K11
+F-Outfits-04,08_Outfits,compatibility_conditions,Compatibility conditions,color/material/fit conditions (refs to rules),08_Outfits,ref list,required,,,multi,,n/a,rule refs exist,rules (linked),K11
+F-Outfits-05,08_Outfits,layering,Layering,,08_Outfits,text,optional,,,single,UNKNOWN,n/a,,LAYERED_WITH rels,K11
+F-Outfits-06,08_Outfits,substitutions,Substitutions,allowed component substitutions,08_Outfits,text list,optional,,,multi,,n/a,,NO formula path (RG-03),Module 4 D6
+F-Outfits-07,08_Outfits,adaptations,Adaptations,context adaptations (occasion/aesthetic refs),08_Outfits,ref list,optional,,,multi,,n/a,refs exist,NO formula path (RG-03),K13
+F-Aesthetics-01,09_Aesthetics,substyle_of,Substyle of,parent aesthetic ref,09_Aesthetics,ref,optional,,,single,n/a,n/a,ref exists,payload.variant_of (partial),K12
+F-Aesthetics-02,09_Aesthetics,related_aesthetics,Related aesthetics,ASSOCIATED_WITH refs (related ≠ alias),09_Aesthetics,ref list,optional,,,multi,,n/a,refs exist,relationships sheet,K12
+F-Aesthetics-03,09_Aesthetics,characteristic_colors,Characteristic colors,,09_Aesthetics,ref list,optional,,,multi,,n/a,refs exist,NO dedicated path (RG-06),K12
+F-Aesthetics-04,09_Aesthetics,characteristic_materials,Characteristic materials,,09_Aesthetics,ref list,optional,,,multi,,n/a,refs exist,linked terms,K12
+F-Aesthetics-05,09_Aesthetics,characteristic_garments,Characteristic garments/silhouettes/patterns,,09_Aesthetics,ref list,optional,,,multi,,n/a,refs exist,NO dedicated path (RG-06),K12
+F-Aesthetics-06,09_Aesthetics,cultural_refs,Cultural/historical refs,,09_Aesthetics,text list,optional,,,multi,,n/a,,culture terms (linked),K12
+F-Occasions_Lifestyle-01,10_Occasions_Lifestyle,record_class,Record class,occasion/scenario/climate_condition/lifestyle,10_Occasions_Lifestyle,enum:occasion_class,required,,,single,,n/a,vocab,occasion + climate entity_kinds (RG-04 scenario),K13
+F-Occasions_Lifestyle-02,10_Occasions_Lifestyle,dress_requirements,Dress requirements,,10_Occasions_Lifestyle,text,required-if-occasion,,,single,UNKNOWN,n/a,,payload.possible_dress_requirements,K13
+F-Occasions_Lifestyle-03,10_Occasions_Lifestyle,formality,Formality,,10_Occasions_Lifestyle,text,required,,,single,UNKNOWN,n/a,,NO dedicated path (RG-06),K13
+F-Occasions_Lifestyle-04,10_Occasions_Lifestyle,practical_conditions,Practical conditions,comfort/maintenance/prep/budget notes,10_Occasions_Lifestyle,text,required,,,single,UNKNOWN,n/a,,payload.practical_requirements (partial),K13
+F-Occasions_Lifestyle-05,10_Occasions_Lifestyle,climate_season_refs,Climate/season refs,linked climate-condition records (X2),10_Occasions_Lifestyle,ref list,optional,,,multi,,n/a,refs exist,climate terms (linked),K13 + garment/footwear relations
+F-Trends-01,11_Trends,concept_ref,Concept ref,canonical FFO concept this trend evidence concerns,11_Trends,ref,required,,,single,,n/a,ref exists (no slug identity),trend_access resolution,K14
+F-Trends-02,11_Trends,signal_semantics,Signal semantics,signal kind meaning (D6/D7),11_Trends,text,required,,,single,,n/a,vocab when finalized,D6 signal kinds,K14
+F-Trends-03,11_Trends,source_category,Source category,search/media/catalog/social…,11_Trends,text,required,,,single,,n/a,,observation contracts,K14
+F-Trends-04,11_Trends,time_windows,Time windows,observation windows,11_Trends,text list,required,,,multi,,n/a,,K14.2 windows (code),K14
+F-Trends-05,11_Trends,geography,Geography,geo scope,11_Trends,text,optional,,,single,UNKNOWN preserved,n/a,,observation contracts,K14
+F-Trends-06,11_Trends,freshness_requirement,Freshness requirement,max age semantics (provisional policy),11_Trends,text,required,,,single,,n/a,,"K14.2 freshness (code, provisional)",K14
+F-Principles-01,12_Principles,principle_statement,Principle statement,general principle text,12_Principles,text,required,,,single,,n/a,evidence-linked,NO principle doc_type (RG-08) — rules carry principles today,evaluators (via rules)
+F-Principles-02,12_Principles,applies_to_refs,Applies to,canonical refs,12_Principles,ref list,required,,,multi,,n/a,refs exist,linked records,evaluators
+F-Principles-03,12_Principles,exceptions,Exceptions,,12_Principles,text list,optional,,,multi,,n/a,,rules payload (partial),evaluators
+F-Rules-01,13_Rules,when_styling_variable,When: styling variable,observed rule payload shape,13_Rules,text,required,,,single,UNKNOWN input = needs_information,n/a,,payload.when.styling_variable,K8-K13 evaluators
+F-Rules-02,13_Rules,when_visible_zone,When: visible zone,,13_Rules,text,required,,,single,UNKNOWN,n/a,,payload.when.visible_zone,evaluators
+F-Rules-03,13_Rules,when_comparison,When: comparison,,13_Rules,text,required,,,single,UNKNOWN,n/a,,payload.when.comparison,evaluators
+F-Rules-04,13_Rules,required_inputs,Required inputs,User Model/product inputs,13_Rules,text list,required,,,multi,missing = needs_information (not fabricated),n/a,,payload.when (partial),evaluators
+F-Rules-05,13_Rules,effect_finding,Effect / finding,supported finding,13_Rules,text,required,,,single,,n/a,,payload.effect,evaluators/explanations
+F-Rules-06,13_Rules,exceptions_non_equivalence,Exceptions / non-equivalence,,13_Rules,text list,optional,,,multi,,n/a,,payload.non_equivalence_invariants (6 rules),evaluators
+F-Relationships-01,14_Relationships,subject_ref,Subject ref,canonical_id,14_Relationships,ref,required,,,single,,n/a,ref exists or external-flagged,subject,bridge
+F-Relationships-02,14_Relationships,rel_type,Relationship type,,14_Relationships,enum:rel_type,required,,,single,,n/a,vocab,rel_type,bridge
+F-Relationships-03,14_Relationships,object_ref,Object ref,canonical_id or EXTERNAL: label,14_Relationships,ref,required,,,single,,n/a,exists or EXTERNAL-flagged (modernism/hip-hop class),object,bridge
+F-Relationships-04,14_Relationships,conditions,Conditions,,14_Relationships,text,optional,,,single,UNKNOWN,n/a,,conditions (partial),bridge
+F-Evidence-01,15_Evidence,evidence_id,Evidence ID,"EV-#### stable source ID (registry, not FFO)",15_Evidence,text,required,unique,,single,,n/a,unique in sheet,collection registry (RG-09),claims linkage
+F-Evidence-02,15_Evidence,source_title,Source title,,15_Evidence,text,required,,,single,,n/a,,evidence[].doc_id/title (partial),claims
+F-Evidence-03,15_Evidence,author_org,Author / organization,,15_Evidence,text,optional,,,single,UNKNOWN,n/a,,NO path (RG-09),claims
+F-Evidence-04,15_Evidence,source_type,Source type,,15_Evidence,enum:source_type,required,,,single,,n/a,vocab,provenance.source_type,eligibility
+F-Evidence-05,15_Evidence,publication_info,Publication info,,15_Evidence,text,optional,,,single,UNKNOWN,n/a,,NO path (RG-09),claims
+F-Evidence-06,15_Evidence,locator,URL or source locator,URL or local doc_id,15_Evidence,text,required,,,single,,n/a,resolves or flagged,evidence[].doc_id / external locator,claims
+F-Evidence-07,15_Evidence,accessed_section,Section/page accessed,,15_Evidence,text,optional,,,single,UNKNOWN,n/a,,NO path (RG-09),claims
+F-Evidence-08,15_Evidence,linked_claims,Linked claims,claim IDs (doc_id#claim_id),15_Evidence,ref list,required,,,multi,,n/a,refs exist,claims[].evidence (inverse),claims
+F-Evidence-09,15_Evidence,evidence_relationship,Evidence relationship,supports/contradicts/context,15_Evidence,text,required,,,single,,n/a,,claim support (partial),eligibility
+F-Evidence-10,15_Evidence,limitations,Limitations,,15_Evidence,text,optional,,,single,,n/a,,claim limitations (partial),claims
+F-Evidence-11,15_Evidence,claim_role,Claim role,essential vs supporting (per claim link),15_Evidence,enum:claim_role,required,,,single,,n/a,vocab,NO path (RG-09),prioritization (KE3)
+F-Visuals-01,16_Visuals,visual_ref_id,Visual ref ID,VIS-#### collection ID,16_Visuals,text,required,,,single,,n/a,unique,NO FFO path (RG-05),presentation
+F-Visuals-02,16_Visuals,related_record,Related record,collection/canonical ID,16_Visuals,ref,required,,,single,,n/a,ref exists,NO path (RG-05),presentation
+F-Visuals-03,16_Visuals,asset_location,Asset location,path/URL (metadata only in KE2),16_Visuals,text,required,,,single,,n/a,,NO path (RG-05),presentation
+F-Visuals-04,16_Visuals,reference_type,Reference type,photo/illustration/synthetic/other,16_Visuals,enum:visual_type,required,,,single,,n/a,vocab,NO path (RG-05),presentation
+F-Visuals-05,16_Visuals,view_angle,View/angle,front/side/back/profile/detail,16_Visuals,text,optional,,,single,UNKNOWN,n/a,,NO path (RG-05),presentation
+F-Visuals-06,16_Visuals,creator,Creator,photographer/creator,16_Visuals,text,optional,,,single,UNKNOWN,n/a,,NO path (RG-05),rights
+F-Visuals-07,16_Visuals,provenance_type,Provenance type,photographic/synthetic/illustration,16_Visuals,enum:visual_type,required,,,single,,n/a,vocab,NO path (RG-05),rights
+F-Visuals-08,16_Visuals,permission_internal,Internal reference permission,yes/no/unknown,16_Visuals,enum:permission,required,unknown ≠ authorized,,single,UNKNOWN default,n/a,vocab,NO path (RG-05),internal use
+F-Visuals-09,16_Visuals,permission_commercial,Commercial permission,,16_Visuals,enum:permission,required,,,single,UNKNOWN default,n/a,vocab,NO path (RG-05),publication gate
+F-Visuals-10,16_Visuals,permission_publication,Publication permission,,16_Visuals,enum:permission,required,,,single,UNKNOWN default,n/a,vocab,NO path (RG-05),publication gate
+F-Visuals-11,16_Visuals,permission_training,Training permission,,16_Visuals,enum:permission,required,,,single,UNKNOWN default,n/a,vocab,NO path (RG-05),training gate
+F-Review-01,17_Review,review_record_id,Review record ID,REV-#### collection ID,17_Review,text,required,,,single,,n/a,unique,NO path (RG-10); K15.3 receipts separate,governance
+F-Review-02,17_Review,target_ref,Target record,collection/canonical ID,17_Review,ref,required,,,single,,n/a,ref exists,claim review binding (future),governance
+F-Review-03,17_Review,claim_ref,Claim ref,doc_id#claim_id,17_Review,ref,optional,,,single,,n/a,ref exists,claims,governance
+F-Review-04,17_Review,reviewer,Reviewer,qualified reviewer identity (KE3 register),17_Review,text,required,,,single,UNKNOWN until KE3,n/a,,NO path (RG-10),governance
+F-Review-05,17_Review,review_date,Review date,,17_Review,date,required,,,single,,n/a,date,NO path (RG-10),governance
+F-Review-06,17_Review,review_outcome,Review outcome,,17_Review,enum:review_outcome,required,,,single,,n/a,vocab,NO path (RG-10),governance
+F-Review-07,17_Review,lifecycle_action_requested,Lifecycle action requested,none/reviewed/published (request only),17_Review,text,optional,,,single,,n/a,,status transitions via governance only,governance

@@ -1,0 +1,13 @@
+scenario_id,domain,target,evaluator_function,controlled_inputs
+S1,KE9A,fitted-top,garment_access.concept_identity,same label; only snapshot differs
+S2,KE9A,coat,garment_access.concept_identity,same label; only snapshot differs
+S3,KE9A,blouse,garment_access.concept_identity,same label; only snapshot differs
+S4,KE8,black,garment_access.concept_identity,same label; only snapshot differs
+S5,KE8,charcoal,garment_access.concept_identity,same label; only snapshot differs
+S6,KE12,commuting,garment_access.concept_identity,same label; only snapshot differs
+S7,KE12,date,garment_access.concept_identity,same label; only snapshot differs
+S8,KE9C,silk-tie,garment_access.concept_identity,same label; only snapshot differs
+S9,KE10/KE11,outfit: fitted-top+coat+silk-tie,outfit_intelligence.evaluate_complete_outfit,identical items/occasion; only index differs
+S10,KE12,commuting occasion evaluation,occasion_practical_intelligence.evaluate_occasion_practical,identical occasion; only index differs
+S11,KE12,date occasion evaluation,occasion_practical_intelligence.evaluate_occasion_practical,identical occasion; only index differs
+S12,KE9C,silk-tie accessory resolution,outfit_access.resolve_accessory_concept,same query

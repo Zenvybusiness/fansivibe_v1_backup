@@ -1,0 +1,14 @@
+record,field,new_value,status,claim
+term-leather-belt,formality,not set (varies by width/finish),claim-only,A-C1
+term-leather-belt,material/subcategory/use_case,leather; belt; tailored outfits,existing preserved,
+term-canvas-tote,structure/capacity,not set,claim-only,A-C3;A-C4
+term-classic,characteristics,not set (RG-06),claim-only,A-C5;A-C6
+term-grunge,characteristics,not set (RG-06),claim-only,A-C7;A-C8
+term-hair-caesar,construction_notes,fringe/top description,supported new value,B-C1
+term-hair-caesar,fringe/hairline zones,absent,RG-06 claim-only,B-C1;B-C3
+term-grooming-balbo-beard,construction_notes,three-piece construction,supported new value,B-C4
+term-grooming-balbo-beard,face suitability,absent,held,B-C5
+hair-long-layered,all,none,identity blocked,C-C1
+taupe,all,none,identity blocked,C-C2
+coastal_cool,all,none,identity blocked (payload naming),C-C3
+formulas (5),all,none,identity blocked; 2 are decision principles,C-C4..C-C8

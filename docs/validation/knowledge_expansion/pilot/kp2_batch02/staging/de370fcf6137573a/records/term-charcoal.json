@@ -1,0 +1,45 @@
+{
+ "canonical_id": "charcoal",
+ "doc_id": "term-charcoal",
+ "doc_type": "term",
+ "entity_kind": "color",
+ "language": "en",
+ "payload": {
+  "name": "charcoal",
+  "relationships": [
+   "NEUTRAL"
+  ],
+  "semantic_family": "grey"
+ },
+ "provenance": {
+  "confidence": 0.9,
+  "source": "FFO Seed v0.1 curation",
+  "source_type": "AUTHORITATIVE"
+ },
+ "published_at": "2026-09-21T00:00:00+00:00",
+ "retrieved_at": "2026-09-21T00:00:00+00:00",
+ "status": "draft",
+ "version": 1,
+ "claims": [
+  {
+   "claim_id": "draft-b2-c6",
+   "claim_type": "observable_characteristic",
+   "statement": "Charcoal is a dark off-gray associated with burnt wood; the ISCC-NBS swatch (#36454F) is an illustrative digital reference with a slight blue cast, and garment shades vary warm to cool.",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://en.wikipedia.org/wiki/Shades_of_gray",
+     "locator": "Charcoal section + off-gray discussion (search-inspected excerpt)"
+    }
+   ],
+   "support": "limited",
+   "applicability": {
+    "scope": "Swatch reference only"
+   },
+   "limitations": [
+    "One swatch is not every garment"
+   ],
+   "uncertainty": "Swatch vs garment"
+  }
+ ]
+}

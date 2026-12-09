@@ -1,0 +1,70 @@
+{
+ "doc_id": "term-coat",
+ "doc_type": "term",
+ "entity_kind": "garment",
+ "canonical_id": "coat",
+ "language": "en",
+ "payload": {
+  "category": "outerwear",
+  "subcategory": "coat",
+  "taxonomy_level": "type",
+  "definition": "A heavier outer layer, often longer than a jacket; warmth and protection vary.",
+  "sleeve": "Has sleeves covering the arms",
+  "length": "May be long or short; generally slightly longer and wider than ordinary wardrobe pieces",
+  "construction_notes": "Outerwear garment with sleeves and center-front closure worn over other clothes; subtypes (chesterfield, crombie, loden, raincoat…) vary widely"
+ },
+ "status": "draft",
+ "version": 1,
+ "provenance": {
+  "source": "K10.1 essential garment and fit knowledge synthesis; see claims",
+  "source_type": "INFERRED",
+  "confidence": null
+ },
+ "claims": [
+  {
+   "claim_id": "draft-b2-c2",
+   "claim_type": "definition",
+   "statement": "A coat is an outerwear garment with sleeves and center-front closure worn over other clothes, typically for warmth or protection; styles and shapes vary widely (chesterfield, crombie, loden, raincoat…).",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://www.encyclopedia.com/fashion/encyclopedias-almanacs-transcripts-and-maps/coat",
+     "locator": "Lead paragraphs (search-inspected excerpt)"
+    },
+    {
+     "kind": "external",
+     "reference": "https://dictionary.cambridge.org/us/dictionary/english/coat",
+     "locator": "Clothing sense (search-inspected excerpt)"
+    }
+   ],
+   "support": "limited",
+   "applicability": {
+    "scope": "General coat category"
+   },
+   "limitations": [
+    "Subtype material/weight/weather suitability varies"
+   ],
+   "uncertainty": "Subtype scope"
+  },
+  {
+   "claim_id": "draft-b2-c3",
+   "claim_type": "observable_characteristic",
+   "statement": "Coats have sleeves and may be long or short.",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://www.oxfordlearnersdictionaries.com/us/definition/english/coat_1",
+     "locator": "Clothing definition (search-inspected excerpt)"
+    }
+   ],
+   "support": "supported",
+   "applicability": {
+    "scope": "Length/sleeve description"
+   },
+   "limitations": [
+    "None recorded"
+   ],
+   "uncertainty": "Subtype scope"
+  }
+ ]
+}

@@ -1,0 +1,1096 @@
+{
+ "snapshots": {
+  "A": {
+   "documents": 489,
+   "published": 66,
+   "digest": "6836d8e7ac7ea78615930631030bc3f533e770b1a2afcc81993f45ec21fc9b98"
+  },
+  "B": {
+   "documents": 489,
+   "published": 63,
+   "digest": "7b8c059d48cb4dec9acf79bc9afc39da80f83f2c141abb3553cc0d8ebe93917a"
+  }
+ },
+ "eligibility_view_C": {
+  "published_A": 66,
+  "published_B": 63,
+  "demoted_to_draft": [
+   "term-charcoal",
+   "term-fitted-top",
+   "term-silk-tie"
+  ],
+  "staged_customer_evidence": {
+   "term-black": false,
+   "term-blouse": false,
+   "term-charcoal": false,
+   "term-coat": false,
+   "term-fitted-top": false,
+   "term-occasion-commuting": false,
+   "term-occasion-date": false,
+   "term-silk-tie": false
+  }
+ },
+ "scenarios": {
+  "S1": {
+   "scenario_id": "S1",
+   "domain": "garment",
+   "target": "fitted-top",
+   "evaluator": "garment_access.concept_identity",
+   "baseline": {
+    "aliases_count": 0,
+    "canonical_id": "fitted-top",
+    "customer_eligible": true,
+    "doc_id": "term-fitted-top",
+    "entity_kind": "garment",
+    "name": null,
+    "payload": {
+     "category": "tops",
+     "fit": "fitted",
+     "subcategory": "fitted top"
+    },
+    "related_count": 1,
+    "related_statuses": {
+     "reviewed": "reviewed"
+    },
+    "revision": 1,
+    "status": "published"
+   },
+   "candidate": {
+    "aliases_count": 0,
+    "canonical_id": "fitted-top",
+    "customer_eligible": false,
+    "doc_id": "term-fitted-top",
+    "entity_kind": "garment",
+    "name": null,
+    "payload": {
+     "category": "tops",
+     "construction_notes": "Cut close to the body contour via darts, princess seams or side panels; degree of ease depends on fabric stretch and use",
+     "fit": "fitted",
+     "subcategory": "fitted top"
+    },
+    "related_count": 1,
+    "related_statuses": {
+     "reviewed": "reviewed"
+    },
+    "revision": 1,
+    "status": "draft"
+   },
+   "changed_keys": [
+    "customer_eligible",
+    "payload",
+    "status"
+   ],
+   "note": "same label; only snapshot differs"
+  },
+  "S2": {
+   "scenario_id": "S2",
+   "domain": "garment",
+   "target": "coat",
+   "evaluator": "garment_access.concept_identity",
+   "baseline": {
+    "aliases_count": 0,
+    "canonical_id": "coat",
+    "customer_eligible": false,
+    "doc_id": "term-coat",
+    "entity_kind": "garment",
+    "name": null,
+    "payload": {
+     "category": "outerwear",
+     "definition": "A heavier outer layer, often longer than a jacket; warmth and protection vary.",
+     "subcategory": "coat",
+     "taxonomy_level": "type"
+    },
+    "related_count": 1,
+    "related_statuses": {
+     "draft": "draft"
+    },
+    "revision": 1,
+    "status": "draft"
+   },
+   "candidate": {
+    "aliases_count": 0,
+    "canonical_id": "coat",
+    "customer_eligible": false,
+    "doc_id": "term-coat",
+    "entity_kind": "garment",
+    "name": null,
+    "payload": {
+     "category": "outerwear",
+     "construction_notes": "Outerwear garment with sleeves and center-front closure worn over other clothes; subtypes (chesterfield, crombie, loden, raincoat…) vary widely",
+     "definition": "A heavier outer layer, often longer than a jacket; warmth and protection vary.",
+     "length": "May be long or short; generally slightly longer and wider than ordinary wardrobe pieces",
+     "sleeve": "Has sleeves covering the arms",
+     "subcategory": "coat",
+     "taxonomy_level": "type"
+    },
+    "related_count": 1,
+    "related_statuses": {
+     "draft": "draft"
+    },
+    "revision": 1,
+    "status": "draft"
+   },
+   "changed_keys": [
+    "payload"
+   ],
+   "note": "same label; only snapshot differs"
+  },
+  "S3": {
+   "scenario_id": "S3",
+   "domain": "garment",
+   "target": "blouse",
+   "evaluator": "garment_access.concept_identity",
+   "baseline": {
+    "aliases_count": 0,
+    "canonical_id": "blouse",
+    "customer_eligible": false,
+    "doc_id": "term-blouse",
+    "entity_kind": "garment",
+    "name": null,
+    "payload": {
+     "category": "tops",
+     "definition": "An upper-body garment with a lighter or more fluid construction than a typical shirt.",
+     "subcategory": "blouse",
+     "taxonomy_level": "type"
+    },
+    "related_count": 1,
+    "related_statuses": {
+     "draft": "draft"
+    },
+    "revision": 1,
+    "status": "draft"
+   },
+   "candidate": {
+    "aliases_count": 0,
+    "canonical_id": "blouse",
+    "customer_eligible": false,
+    "doc_id": "term-blouse",
+    "entity_kind": "garment",
+    "name": null,
+    "payload": {
+     "category": "tops",
+     "construction_notes": "Loose-fitting upper garment, typically of lighter fabric than a shirt; may be gathered at waist or hips, with collar, sleeves, ruffles, embroidery or neck ties; tailoring via darts/seams gives closer fit",
+     "definition": "An upper-body garment with a lighter or more fluid construction than a typical shirt.",
+     "subcategory": "blouse",
+     "taxonomy_level": "type"
+    },
+    "related_count": 1,
+    "related_statuses": {
+     "draft": "draft"
+    },
+    "revision": 1,
+    "status": "draft"
+   },
+   "changed_keys": [
+    "payload"
+   ],
+   "note": "same label; only snapshot differs"
+  },
+  "S4": {
+   "scenario_id": "S4",
+   "domain": "color",
+   "target": "black",
+   "evaluator": "garment_access.concept_identity",
+   "baseline": {
+    "aliases_count": 0,
+    "canonical_id": "black",
+    "customer_eligible": false,
+    "doc_id": "term-black",
+    "entity_kind": "color",
+    "name": "black",
+    "payload": {
+     "name": "black",
+     "relationships": "['NEUTRAL']",
+     "semantic_family": "neutral",
+     "temperature": "neutral"
+    },
+    "related_count": 1,
+    "related_statuses": {
+     "draft": "draft"
+    },
+    "revision": 1,
+    "status": "draft"
+   },
+   "candidate": {
+    "aliases_count": 0,
+    "canonical_id": "black",
+    "customer_eligible": false,
+    "doc_id": "term-black",
+    "entity_kind": "color",
+    "name": "black",
+    "payload": {
+     "name": "black",
+     "relationships": "['NEUTRAL']",
+     "semantic_family": "neutral",
+     "temperature": "neutral"
+    },
+    "related_count": 1,
+    "related_statuses": {
+     "draft": "draft"
+    },
+    "revision": 1,
+    "status": "draft"
+   },
+   "changed_keys": [],
+   "note": "same label; only snapshot differs"
+  },
+  "S5": {
+   "scenario_id": "S5",
+   "domain": "color",
+   "target": "charcoal",
+   "evaluator": "garment_access.concept_identity",
+   "baseline": {
+    "aliases_count": 0,
+    "canonical_id": "charcoal",
+    "customer_eligible": true,
+    "doc_id": "term-charcoal",
+    "entity_kind": "color",
+    "name": "charcoal",
+    "payload": {
+     "name": "charcoal",
+     "relationships": "['NEUTRAL']",
+     "semantic_family": "grey"
+    },
+    "related_count": 4,
+    "related_statuses": {
+     "draft": "draft"
+    },
+    "revision": 1,
+    "status": "published"
+   },
+   "candidate": {
+    "aliases_count": 0,
+    "canonical_id": "charcoal",
+    "customer_eligible": false,
+    "doc_id": "term-charcoal",
+    "entity_kind": "color",
+    "name": "charcoal",
+    "payload": {
+     "name": "charcoal",
+     "relationships": "['NEUTRAL']",
+     "semantic_family": "grey"
+    },
+    "related_count": 4,
+    "related_statuses": {
+     "draft": "draft"
+    },
+    "revision": 1,
+    "status": "draft"
+   },
+   "changed_keys": [
+    "customer_eligible",
+    "status"
+   ],
+   "note": "same label; only snapshot differs"
+  },
+  "S6": {
+   "scenario_id": "S6",
+   "domain": "occasion",
+   "target": "commuting",
+   "evaluator": "garment_access.concept_identity",
+   "baseline": {
+    "aliases_count": 0,
+    "canonical_id": "commuting",
+    "customer_eligible": false,
+    "doc_id": "term-occasion-commuting",
+    "entity_kind": "occasion",
+    "name": "commuting",
+    "payload": {
+     "conditional_characteristics": "['No universal clothing requirement applies; actual suitability depends on explicit requirements, ve",
+     "cultural_or_regional_context": "None",
+     "expected_participants": "['public', 'self']",
+     "name": "commuting",
+     "occasion_family": "travel_activity",
+     "possible_dress_requirements": "['context_dependent_on_destination']",
+     "practical_requirements": "['movement_freedom', 'weather_protection', 'removable_outer_layers', 'durable_footwear']",
+     "purpose": "Daily transit between home and work or other recurring destinations.",
+     "typical_activities": "['walking', 'public_transit', 'driving', 'cycling']",
+     "unknown_by_default": "['explicit_host_or_employer_dress_code', 'actual_weather_and_indoor_climate', 'customer_personal_bou",
+     "venue_or_environment": "['outdoor_transit', 'indoor_transition']"
+    },
+    "related_count": 1,
+    "related_statuses": {
+     "draft": "draft"
+    },
+    "revision": 1,
+    "status": "draft"
+   },
+   "candidate": {
+    "aliases_count": 0,
+    "canonical_id": "commuting",
+    "customer_eligible": false,
+    "doc_id": "term-occasion-commuting",
+    "entity_kind": "occasion",
+    "name": "commuting",
+    "payload": {
+     "conditional_characteristics": "['No universal clothing requirement applies; actual suitability depends on explicit requirements, ve",
+     "cultural_or_regional_context": "None",
+     "expected_participants": "['public', 'self']",
+     "name": "commuting",
+     "occasion_family": "travel_activity",
+     "possible_dress_requirements": "['context_dependent_on_destination']",
+     "practical_requirements": "['movement_freedom', 'weather_protection', 'removable_outer_layers', 'durable_footwear']",
+     "purpose": "Daily transit between home and work or other recurring destinations.",
+     "typical_activities": "['walking', 'public_transit', 'driving', 'cycling']",
+     "unknown_by_default": "['explicit_host_or_employer_dress_code', 'actual_weather_and_indoor_climate', 'customer_personal_bou",
+     "venue_or_environment": "['outdoor_transit', 'indoor_transition']"
+    },
+    "related_count": 1,
+    "related_statuses": {
+     "draft": "draft"
+    },
+    "revision": 1,
+    "status": "draft"
+   },
+   "changed_keys": [],
+   "note": "same label; only snapshot differs"
+  },
+  "S7": {
+   "scenario_id": "S7",
+   "domain": "occasion",
+   "target": "date",
+   "evaluator": "garment_access.concept_identity",
+   "baseline": {
+    "aliases_count": 0,
+    "canonical_id": "date",
+    "customer_eligible": false,
+    "doc_id": "term-occasion-date",
+    "entity_kind": "occasion",
+    "name": "date",
+    "payload": {
+     "conditional_characteristics": "['No universal clothing requirement applies; actual suitability depends on explicit requirements, ve",
+     "cultural_or_regional_context": "None",
+     "expected_participants": "['partner_or_date']",
+     "name": "date",
+     "occasion_family": "social",
+     "possible_dress_requirements": "['smart_casual', 'casual', 'cocktail_attire']",
+     "practical_requirements": "['venue_appropriateness', 'personal_comfort', 'weather_exposure']",
+     "purpose": "Intentional romantic or personal one-on-one outing.",
+     "typical_activities": "['dining', 'walking', 'conversation', 'activity_dependent']",
+     "unknown_by_default": "['explicit_host_or_employer_dress_code', 'actual_weather_and_indoor_climate', 'customer_personal_bou",
+     "venue_or_environment": "['restaurant', 'cafe', 'outdoor_walk', 'cultural_venue']"
+    },
+    "related_count": 1,
+    "related_statuses": {
+     "draft": "draft"
+    },
+    "revision": 1,
+    "status": "draft"
+   },
+   "candidate": {
+    "aliases_count": 0,
+    "canonical_id": "date",
+    "customer_eligible": false,
+    "doc_id": "term-occasion-date",
+    "entity_kind": "occasion",
+    "name": "date",
+    "payload": {
+     "conditional_characteristics": "['No universal clothing requirement applies; actual suitability depends on explicit requirements, ve",
+     "cultural_or_regional_context": "None",
+     "expected_participants": "['partner_or_date']",
+     "name": "date",
+     "occasion_family": "social",
+     "possible_dress_requirements": "['smart_casual', 'casual', 'cocktail_attire']",
+     "practical_requirements": "['venue_appropriateness', 'personal_comfort', 'weather_exposure']",
+     "purpose": "Intentional romantic or personal one-on-one outing.",
+     "typical_activities": "['dining', 'walking', 'conversation', 'activity_dependent']",
+     "unknown_by_default": "['explicit_host_or_employer_dress_code', 'actual_weather_and_indoor_climate', 'customer_personal_bou",
+     "venue_or_environment": "['restaurant', 'cafe', 'outdoor_walk', 'cultural_venue']"
+    },
+    "related_count": 1,
+    "related_statuses": {
+     "draft": "draft"
+    },
+    "revision": 1,
+    "status": "draft"
+   },
+   "changed_keys": [],
+   "note": "same label; only snapshot differs"
+  },
+  "S8": {
+   "scenario_id": "S8",
+   "domain": "accessory",
+   "target": "silk-tie",
+   "evaluator": "garment_access.concept_identity",
+   "baseline": {
+    "aliases_count": 0,
+    "canonical_id": "silk-tie",
+    "customer_eligible": true,
+    "doc_id": "term-silk-tie",
+    "entity_kind": "accessory",
+    "name": null,
+    "payload": {
+     "formality": "formal",
+     "material": "silk",
+     "subcategory": "tie"
+    },
+    "related_count": 0,
+    "revision": 1,
+    "status": "published"
+   },
+   "candidate": {
+    "aliases_count": 0,
+    "canonical_id": "silk-tie",
+    "customer_eligible": false,
+    "doc_id": "term-silk-tie",
+    "entity_kind": "accessory",
+    "name": null,
+    "payload": {
+     "formality": "formal",
+     "material": "silk",
+     "subcategory": "tie"
+    },
+    "related_count": 0,
+    "revision": 1,
+    "status": "draft"
+   },
+   "changed_keys": [
+    "customer_eligible",
+    "status"
+   ],
+   "note": "same label; only snapshot differs"
+  },
+  "S9": {
+   "scenario_id": "S9",
+   "domain": "KE10/KE11",
+   "target": "fitted-top+coat+silk-tie outfit",
+   "evaluator": "outfit_intelligence.evaluate_complete_outfit",
+   "baseline": {
+    "alternatives_count": 0,
+    "applicable_formula": {
+     "conditional_context": "['temperature', 'ventilation', 'movement', 'occasion', 'weather conditional']",
+     "evidence_refs": "[{'kind': 'local', 'doc_id': 'rule-k11-layering'}]",
+     "formula_id": "layered-outfit",
+     "intended_purpose": "Conditional multi-layer composition.",
+     "name": "Layered outfit",
+     "permitted_substitutions": "{'intermediate_layer': ['conditionally matched layer preserving order and ease'], 'outer_layer': ['c",
+     "practical_limitations": "['Layer list does not prove thermal protection or comfort.']",
+     "roles": "[{'role': 'base_garment', 'required': True, 'minimum': 1, 'maximum': None, 'alternatives': (), 'cond"
+    },
+    "blocked_count": 0,
+    "claim_references_count": 138,
+    "clarification_questions_count": 3,
+    "composition_roles_count": 4,
+    "composition_roles_statuses": {
+     "provided": "provided",
+     "unknown": "unknown"
+    },
+    "conflicts_count": 0,
+    "context_findings_count": 2,
+    "context_findings_statuses": {
+     "supported_with_conditions": "supported_with_conditions"
+    },
+    "dimensions": {
+     "accessories": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'accessories', 'status': 'supported",
+     "complete_appearance": "{'status': 'knowledge_unavailable', 'findings': ({'subject': 'complete_appearance', 'status': 'knowl",
+     "evidence_confidence_limitations": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'evidence_confidence_limitations', ",
+     "feedback_history_learning": "{'status': 'needs_information', 'findings': ({'subject': 'feedback_history_learning', 'status': 'nee",
+     "fit_silhouette_proportion": "{'status': 'needs_information', 'findings': ({'subject': 'fit_silhouette_proportion', 'status': 'nee",
+     "footwear": "{'status': 'needs_information', 'findings': ({'subject': 'footwear', 'status': 'needs_information', ",
+     "garment_combination": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'garment_combination', 'status': 's",
+     "layering": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'layering', 'status': 'supported_wi",
+     "material_texture_pattern": "{'status': 'needs_information', 'findings': ({'subject': 'material_texture_pattern', 'status': 'need",
+     "occasion_lifestyle_practical": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'occasion_lifestyle_practical', 'st",
+     "outfit_color_coordination": "{'status': 'needs_information', 'findings': ({'subject': 'outfit_color_coordination', 'status': 'nee",
+     "outfit_fundamentals_composition": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'outfit_fundamentals_composition', ",
+     "outfit_templates_formulas": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'outfit_templates_formulas', 'statu",
+     "refinement_transformation_alternatives": "{'status': 'needs_information', 'findings': ({'subject': 'refinement_transformation_alternatives', '",
+     "style_identity_aesthetic": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'style_identity_aesthetic', 'status",
+     "wardrobe_based_creation": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'wardrobe_based_creation', 'status'"
+    },
+    "evaluation_version": "k11.2.v1",
+    "evidence_references_count": 159,
+    "evidence_references_statuses": {
+     "draft": "draft",
+     "published": "published"
+    },
+    "information_consumption_count": 50,
+    "knowledge_eligibility": {
+     "customer_eligible": false,
+     "k11_1_draft_support_limited": true,
+     "no_customer_authorization_inferred": true,
+     "published": false,
+     "required_claims_available": true,
+     "stale_doc_ids": "[]",
+     "synthetic_internal": true,
+     "unavailable_claim_ids": "[]",
+     "unavailable_doc_ids": "[]",
+     "withdrawn_doc_ids": "[]"
+    },
+    "learning_boundary": {
+     "automatic_learning": false,
+     "durable_updates": 0,
+     "learning_controls_cutoff": "None",
+     "learning_controls_enabled": true,
+     "no_permanent_preference_inference": true,
+     "persisted": false,
+     "saved_does_not_equal_worn": true,
+     "temporary_only": true,
+     "worn_does_not_equal_liked": true,
+     "writes": 0
+    },
+    "limitations_count": 8,
+    "missing_required_roles_count": 0,
+    "optional_additions_count": 3,
+    "overall_status": "supported_with_conditions",
+    "personalization_findings_count": 5,
+    "personalization_findings_statuses": {
+     "supported_with_conditions": "supported_with_conditions",
+     "not_assessed": "not_assessed",
+     "needs_information": "needs_information"
+    },
+    "physical_feasibility_findings_count": 3,
+    "physical_feasibility_findings_statuses": {
+     "supported_with_conditions": "supported_with_conditions",
+     "needs_information": "needs_information"
+    },
+    "practical_suitability_findings_count": 4,
+    "practical_suitability_findings_statuses": {
+     "supported_with_conditions": "supported_with_conditions",
+     "needs_information": "needs_information"
+    },
+    "resolved_outfit_items_count": 4,
+    "summary": "Complete outfit supported with conditions or unknown optional details.",
+    "visual_coordination_findings_count": 11,
+    "visual_coordination_findings_statuses": {
+     "needs_information": "needs_information",
+     "not_assessed": "not_assessed",
+     "supported_with_conditions": "supported_with_conditions"
+    }
+   },
+   "candidate": {
+    "alternatives_count": 0,
+    "applicable_formula": {
+     "conditional_context": "['temperature', 'ventilation', 'movement', 'occasion', 'weather conditional']",
+     "evidence_refs": "[{'kind': 'local', 'doc_id': 'rule-k11-layering'}]",
+     "formula_id": "layered-outfit",
+     "intended_purpose": "Conditional multi-layer composition.",
+     "name": "Layered outfit",
+     "permitted_substitutions": "{'intermediate_layer': ['conditionally matched layer preserving order and ease'], 'outer_layer': ['c",
+     "practical_limitations": "['Layer list does not prove thermal protection or comfort.']",
+     "roles": "[{'role': 'base_garment', 'required': True, 'minimum': 1, 'maximum': None, 'alternatives': (), 'cond"
+    },
+    "blocked_count": 0,
+    "claim_references_count": 138,
+    "clarification_questions_count": 3,
+    "composition_roles_count": 4,
+    "composition_roles_statuses": {
+     "provided": "provided",
+     "unknown": "unknown"
+    },
+    "conflicts_count": 0,
+    "context_findings_count": 2,
+    "context_findings_statuses": {
+     "supported_with_conditions": "supported_with_conditions"
+    },
+    "dimensions": {
+     "accessories": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'accessories', 'status': 'supported",
+     "complete_appearance": "{'status': 'knowledge_unavailable', 'findings': ({'subject': 'complete_appearance', 'status': 'knowl",
+     "evidence_confidence_limitations": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'evidence_confidence_limitations', ",
+     "feedback_history_learning": "{'status': 'needs_information', 'findings': ({'subject': 'feedback_history_learning', 'status': 'nee",
+     "fit_silhouette_proportion": "{'status': 'needs_information', 'findings': ({'subject': 'fit_silhouette_proportion', 'status': 'nee",
+     "footwear": "{'status': 'needs_information', 'findings': ({'subject': 'footwear', 'status': 'needs_information', ",
+     "garment_combination": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'garment_combination', 'status': 's",
+     "layering": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'layering', 'status': 'supported_wi",
+     "material_texture_pattern": "{'status': 'needs_information', 'findings': ({'subject': 'material_texture_pattern', 'status': 'need",
+     "occasion_lifestyle_practical": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'occasion_lifestyle_practical', 'st",
+     "outfit_color_coordination": "{'status': 'needs_information', 'findings': ({'subject': 'outfit_color_coordination', 'status': 'nee",
+     "outfit_fundamentals_composition": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'outfit_fundamentals_composition', ",
+     "outfit_templates_formulas": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'outfit_templates_formulas', 'statu",
+     "refinement_transformation_alternatives": "{'status': 'needs_information', 'findings': ({'subject': 'refinement_transformation_alternatives', '",
+     "style_identity_aesthetic": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'style_identity_aesthetic', 'status",
+     "wardrobe_based_creation": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'wardrobe_based_creation', 'status'"
+    },
+    "evaluation_version": "k11.2.v1",
+    "evidence_references_count": 159,
+    "evidence_references_statuses": {
+     "draft": "draft",
+     "published": "published"
+    },
+    "information_consumption_count": 50,
+    "knowledge_eligibility": {
+     "customer_eligible": false,
+     "k11_1_draft_support_limited": true,
+     "no_customer_authorization_inferred": true,
+     "published": false,
+     "required_claims_available": true,
+     "stale_doc_ids": "[]",
+     "synthetic_internal": true,
+     "unavailable_claim_ids": "[]",
+     "unavailable_doc_ids": "[]",
+     "withdrawn_doc_ids": "[]"
+    },
+    "learning_boundary": {
+     "automatic_learning": false,
+     "durable_updates": 0,
+     "learning_controls_cutoff": "None",
+     "learning_controls_enabled": true,
+     "no_permanent_preference_inference": true,
+     "persisted": false,
+     "saved_does_not_equal_worn": true,
+     "temporary_only": true,
+     "worn_does_not_equal_liked": true,
+     "writes": 0
+    },
+    "limitations_count": 8,
+    "missing_required_roles_count": 0,
+    "optional_additions_count": 3,
+    "overall_status": "supported_with_conditions",
+    "personalization_findings_count": 5,
+    "personalization_findings_statuses": {
+     "supported_with_conditions": "supported_with_conditions",
+     "not_assessed": "not_assessed",
+     "needs_information": "needs_information"
+    },
+    "physical_feasibility_findings_count": 3,
+    "physical_feasibility_findings_statuses": {
+     "supported_with_conditions": "supported_with_conditions",
+     "needs_information": "needs_information"
+    },
+    "practical_suitability_findings_count": 4,
+    "practical_suitability_findings_statuses": {
+     "supported_with_conditions": "supported_with_conditions",
+     "needs_information": "needs_information"
+    },
+    "resolved_outfit_items_count": 4,
+    "summary": "Complete outfit supported with conditions or unknown optional details.",
+    "visual_coordination_findings_count": 11,
+    "visual_coordination_findings_statuses": {
+     "needs_information": "needs_information",
+     "not_assessed": "not_assessed",
+     "supported_with_conditions": "supported_with_conditions"
+    }
+   },
+   "changed_keys": [],
+   "note": "identical items/occasion; only index differs"
+  },
+  "S10": {
+   "scenario_id": "S10",
+   "domain": "KE12",
+   "target": "commuting",
+   "evaluator": "occasion_practical_intelligence.evaluate_occasion_practical",
+   "baseline": {
+    "actual_alternative_evaluations_count": 0,
+    "actual_information_consumed_count": 1,
+    "claim_references_count": 19,
+    "clarification_questions_count": 3,
+    "conditional_limitations_count": 2,
+    "conflicts_count": 0,
+    "contextual_information_scope": {
+     "one_time_event_does_not_confirm_preference": true,
+     "temporary_scope": true,
+     "user_state_mutated": false
+    },
+    "contextual_suitability_findings_count": 3,
+    "contextual_suitability_findings_statuses": {
+     "supported": "supported",
+     "needs_information": "needs_information"
+    },
+    "contract_version": "k13.2.v1",
+    "evaluation_purpose": "complete_outfit_evaluation",
+    "evidence_references_count": 36,
+    "evidence_references_statuses": {
+     "draft": "draft",
+     "published": "published"
+    },
+    "information_available_but_unused_count": 0,
+    "knowledge_eligibility_state": {
+     "customer_eligible": false,
+     "omitted_optional_subjects": "[]",
+     "synthetic_internal": true
+    },
+    "lower_evaluator_consumption": {
+     "k10": 0,
+     "k11": 0,
+     "k12": 0,
+     "k9": 0
+    },
+    "missing_information": {
+     "essential": "('current_weather', 'garment_items')",
+     "optional": "()"
+    },
+    "multi_context_findings": {
+     "active": false,
+     "contexts": "[]",
+     "trip_duration_days": "None"
+    },
+    "overall_status": "needs_information",
+    "practical_feasibility_findings_count": 5,
+    "practical_feasibility_findings_statuses": {
+     "needs_information": "needs_information",
+     "supported_with_conditions": "supported_with_conditions"
+    },
+    "preserved_item_identities_count": 0,
+    "relevant_requirements": {
+     "explicit_situational": "()",
+     "generic_conventions": "()",
+     "personal_boundaries": "()",
+     "precedence_policy": "{'explicit_situational_requirements': ['explicit_host_requirement', 'explicit_employer_requirement',",
+     "recurring_requirements": "()",
+     "safety_requirements": "()",
+     "soft_preferences": "()",
+     "temporary_requirements": "()"
+    },
+    "resolved_occasion": {
+     "ambiguous": false,
+     "canonical_id": "commuting",
+     "identity": "{'doc_id': 'term-occasion-commuting', 'revision': 1, 'status': 'draft', 'customer_eligible': False, ",
+     "mapping_kind": "direct",
+     "operational_code": "None",
+     "operational_vocabulary": "None",
+     "possible_interpretations": "('commuting',)",
+     "query": "commuting",
+     "resolution": "exact"
+    },
+    "subject_findings": {
+     "budget_and_affordability_intelligence": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'budget_and_affordability_intellige",
+     "comfort_movement_and_functional_intelligence": "{'status': 'needs_information', 'findings': ({'subject': 'comfort_movement_and_functional_intelligen",
+     "contextual_evidence_uncertainty_and_evolution": "{'status': 'supported', 'findings': ({'subject': 'contextual_evidence_uncertainty_and_evolution', 's",
+     "dress_code_intelligence": "{'status': 'needs_information', 'findings': ({'subject': 'dress_code_intelligence', 'status': 'needs",
+     "formality_and_situational_appropriateness": "{'status': 'needs_information', 'findings': ({'subject': 'formality_and_situational_appropriateness'",
+     "lifestyle_and_daily_routine_intelligence": "{'status': 'needs_information', 'findings': ({'subject': 'lifestyle_and_daily_routine_intelligence',",
+     "occasion_and_context_fundamentals": "{'status': 'supported', 'findings': ({'subject': 'occasion_and_context_fundamentals', 'status': 'sup",
+     "occasion_taxonomy_and_relationships": "{'status': 'supported', 'findings': ({'subject': 'occasion_taxonomy_and_relationships', 'status': 's",
+     "personal_goals_preferences_and_adaptation": "{'status': 'needs_information', 'findings': ({'subject': 'personal_goals_preferences_and_adaptation'",
+     "practical_conflicts_tradeoffs_and_alternatives": "{'status': 'supported', 'findings': ({'subject': 'practical_conflicts_tradeoffs_and_alternatives', '",
+     "professional_and_workplace_intelligence": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'professional_and_workplace_intelli",
+     "social_festive_and_cultural_occasions": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'social_festive_and_cultural_occasi",
+     "time_effort_and_maintenance_intelligence": "{'status': 'needs_information', 'findings': ({'subject': 'time_effort_and_maintenance_intelligence',",
+     "travel_and_multi_context_intelligence": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'travel_and_multi_context_intellige",
+     "wardrobe_availability_and_resource_intelligence": "{'status': 'needs_information', 'findings': ({'subject': 'wardrobe_availability_and_resource_intelli",
+     "weather_climate_and_seasonal_intelligence": "{'status': 'needs_information', 'findings': ({'subject': 'weather_climate_and_seasonal_intelligence'"
+    },
+    "summary": "K13.2 evaluation (needs_information) for occasion 'commuting'.",
+    "user_model_consumption_count": 9
+   },
+   "candidate": {
+    "actual_alternative_evaluations_count": 0,
+    "actual_information_consumed_count": 1,
+    "claim_references_count": 19,
+    "clarification_questions_count": 3,
+    "conditional_limitations_count": 2,
+    "conflicts_count": 0,
+    "contextual_information_scope": {
+     "one_time_event_does_not_confirm_preference": true,
+     "temporary_scope": true,
+     "user_state_mutated": false
+    },
+    "contextual_suitability_findings_count": 3,
+    "contextual_suitability_findings_statuses": {
+     "supported": "supported",
+     "needs_information": "needs_information"
+    },
+    "contract_version": "k13.2.v1",
+    "evaluation_purpose": "complete_outfit_evaluation",
+    "evidence_references_count": 36,
+    "evidence_references_statuses": {
+     "draft": "draft",
+     "published": "published"
+    },
+    "information_available_but_unused_count": 0,
+    "knowledge_eligibility_state": {
+     "customer_eligible": false,
+     "omitted_optional_subjects": "[]",
+     "synthetic_internal": true
+    },
+    "lower_evaluator_consumption": {
+     "k10": 0,
+     "k11": 0,
+     "k12": 0,
+     "k9": 0
+    },
+    "missing_information": {
+     "essential": "('current_weather', 'garment_items')",
+     "optional": "()"
+    },
+    "multi_context_findings": {
+     "active": false,
+     "contexts": "[]",
+     "trip_duration_days": "None"
+    },
+    "overall_status": "needs_information",
+    "practical_feasibility_findings_count": 5,
+    "practical_feasibility_findings_statuses": {
+     "needs_information": "needs_information",
+     "supported_with_conditions": "supported_with_conditions"
+    },
+    "preserved_item_identities_count": 0,
+    "relevant_requirements": {
+     "explicit_situational": "()",
+     "generic_conventions": "()",
+     "personal_boundaries": "()",
+     "precedence_policy": "{'explicit_situational_requirements': ['explicit_host_requirement', 'explicit_employer_requirement',",
+     "recurring_requirements": "()",
+     "safety_requirements": "()",
+     "soft_preferences": "()",
+     "temporary_requirements": "()"
+    },
+    "resolved_occasion": {
+     "ambiguous": false,
+     "canonical_id": "commuting",
+     "identity": "{'doc_id': 'term-occasion-commuting', 'revision': 1, 'status': 'draft', 'customer_eligible': False, ",
+     "mapping_kind": "direct",
+     "operational_code": "None",
+     "operational_vocabulary": "None",
+     "possible_interpretations": "('commuting',)",
+     "query": "commuting",
+     "resolution": "exact"
+    },
+    "subject_findings": {
+     "budget_and_affordability_intelligence": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'budget_and_affordability_intellige",
+     "comfort_movement_and_functional_intelligence": "{'status': 'needs_information', 'findings': ({'subject': 'comfort_movement_and_functional_intelligen",
+     "contextual_evidence_uncertainty_and_evolution": "{'status': 'supported', 'findings': ({'subject': 'contextual_evidence_uncertainty_and_evolution', 's",
+     "dress_code_intelligence": "{'status': 'needs_information', 'findings': ({'subject': 'dress_code_intelligence', 'status': 'needs",
+     "formality_and_situational_appropriateness": "{'status': 'needs_information', 'findings': ({'subject': 'formality_and_situational_appropriateness'",
+     "lifestyle_and_daily_routine_intelligence": "{'status': 'needs_information', 'findings': ({'subject': 'lifestyle_and_daily_routine_intelligence',",
+     "occasion_and_context_fundamentals": "{'status': 'supported', 'findings': ({'subject': 'occasion_and_context_fundamentals', 'status': 'sup",
+     "occasion_taxonomy_and_relationships": "{'status': 'supported', 'findings': ({'subject': 'occasion_taxonomy_and_relationships', 'status': 's",
+     "personal_goals_preferences_and_adaptation": "{'status': 'needs_information', 'findings': ({'subject': 'personal_goals_preferences_and_adaptation'",
+     "practical_conflicts_tradeoffs_and_alternatives": "{'status': 'supported', 'findings': ({'subject': 'practical_conflicts_tradeoffs_and_alternatives', '",
+     "professional_and_workplace_intelligence": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'professional_and_workplace_intelli",
+     "social_festive_and_cultural_occasions": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'social_festive_and_cultural_occasi",
+     "time_effort_and_maintenance_intelligence": "{'status': 'needs_information', 'findings': ({'subject': 'time_effort_and_maintenance_intelligence',",
+     "travel_and_multi_context_intelligence": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'travel_and_multi_context_intellige",
+     "wardrobe_availability_and_resource_intelligence": "{'status': 'needs_information', 'findings': ({'subject': 'wardrobe_availability_and_resource_intelli",
+     "weather_climate_and_seasonal_intelligence": "{'status': 'needs_information', 'findings': ({'subject': 'weather_climate_and_seasonal_intelligence'"
+    },
+    "summary": "K13.2 evaluation (needs_information) for occasion 'commuting'.",
+    "user_model_consumption_count": 9
+   },
+   "changed_keys": [],
+   "note": "identical occasion; only index differs"
+  },
+  "S11": {
+   "scenario_id": "S11",
+   "domain": "KE12",
+   "target": "date",
+   "evaluator": "occasion_practical_intelligence.evaluate_occasion_practical",
+   "baseline": {
+    "actual_alternative_evaluations_count": 0,
+    "actual_information_consumed_count": 1,
+    "claim_references_count": 19,
+    "clarification_questions_count": 3,
+    "conditional_limitations_count": 2,
+    "conflicts_count": 0,
+    "contextual_information_scope": {
+     "one_time_event_does_not_confirm_preference": true,
+     "temporary_scope": true,
+     "user_state_mutated": false
+    },
+    "contextual_suitability_findings_count": 3,
+    "contextual_suitability_findings_statuses": {
+     "supported": "supported",
+     "needs_information": "needs_information"
+    },
+    "contract_version": "k13.2.v1",
+    "evaluation_purpose": "complete_outfit_evaluation",
+    "evidence_references_count": 36,
+    "evidence_references_statuses": {
+     "draft": "draft",
+     "published": "published"
+    },
+    "information_available_but_unused_count": 0,
+    "knowledge_eligibility_state": {
+     "customer_eligible": false,
+     "omitted_optional_subjects": "[]",
+     "synthetic_internal": true
+    },
+    "lower_evaluator_consumption": {
+     "k10": 0,
+     "k11": 0,
+     "k12": 0,
+     "k9": 0
+    },
+    "missing_information": {
+     "essential": "('current_weather', 'garment_items')",
+     "optional": "()"
+    },
+    "multi_context_findings": {
+     "active": false,
+     "contexts": "[]",
+     "trip_duration_days": "None"
+    },
+    "overall_status": "needs_information",
+    "practical_feasibility_findings_count": 5,
+    "practical_feasibility_findings_statuses": {
+     "needs_information": "needs_information",
+     "supported_with_conditions": "supported_with_conditions"
+    },
+    "preserved_item_identities_count": 0,
+    "relevant_requirements": {
+     "explicit_situational": "()",
+     "generic_conventions": "({'requirement_id': 'convention_date', 'source': 'generic_occasion_convention', 'category': 'dress_c",
+     "personal_boundaries": "()",
+     "precedence_policy": "{'explicit_situational_requirements': ['explicit_host_requirement', 'explicit_employer_requirement',",
+     "recurring_requirements": "()",
+     "safety_requirements": "()",
+     "soft_preferences": "()",
+     "temporary_requirements": "()"
+    },
+    "resolved_occasion": {
+     "ambiguous": false,
+     "canonical_id": "date",
+     "identity": "{'doc_id': 'term-occasion-date', 'revision': 1, 'status': 'draft', 'customer_eligible': False, 'cano",
+     "mapping_kind": "direct",
+     "operational_code": "None",
+     "operational_vocabulary": "None",
+     "possible_interpretations": "('date',)",
+     "query": "date",
+     "resolution": "exact"
+    },
+    "subject_findings": {
+     "budget_and_affordability_intelligence": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'budget_and_affordability_intellige",
+     "comfort_movement_and_functional_intelligence": "{'status': 'needs_information', 'findings': ({'subject': 'comfort_movement_and_functional_intelligen",
+     "contextual_evidence_uncertainty_and_evolution": "{'status': 'supported', 'findings': ({'subject': 'contextual_evidence_uncertainty_and_evolution', 's",
+     "dress_code_intelligence": "{'status': 'needs_information', 'findings': ({'subject': 'dress_code_intelligence', 'status': 'needs",
+     "formality_and_situational_appropriateness": "{'status': 'needs_information', 'findings': ({'subject': 'formality_and_situational_appropriateness'",
+     "lifestyle_and_daily_routine_intelligence": "{'status': 'needs_information', 'findings': ({'subject': 'lifestyle_and_daily_routine_intelligence',",
+     "occasion_and_context_fundamentals": "{'status': 'supported', 'findings': ({'subject': 'occasion_and_context_fundamentals', 'status': 'sup",
+     "occasion_taxonomy_and_relationships": "{'status': 'supported', 'findings': ({'subject': 'occasion_taxonomy_and_relationships', 'status': 's",
+     "personal_goals_preferences_and_adaptation": "{'status': 'needs_information', 'findings': ({'subject': 'personal_goals_preferences_and_adaptation'",
+     "practical_conflicts_tradeoffs_and_alternatives": "{'status': 'supported', 'findings': ({'subject': 'practical_conflicts_tradeoffs_and_alternatives', '",
+     "professional_and_workplace_intelligence": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'professional_and_workplace_intelli",
+     "social_festive_and_cultural_occasions": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'social_festive_and_cultural_occasi",
+     "time_effort_and_maintenance_intelligence": "{'status': 'needs_information', 'findings': ({'subject': 'time_effort_and_maintenance_intelligence',",
+     "travel_and_multi_context_intelligence": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'travel_and_multi_context_intellige",
+     "wardrobe_availability_and_resource_intelligence": "{'status': 'needs_information', 'findings': ({'subject': 'wardrobe_availability_and_resource_intelli",
+     "weather_climate_and_seasonal_intelligence": "{'status': 'needs_information', 'findings': ({'subject': 'weather_climate_and_seasonal_intelligence'"
+    },
+    "summary": "K13.2 evaluation (needs_information) for occasion 'date'.",
+    "user_model_consumption_count": 9
+   },
+   "candidate": {
+    "actual_alternative_evaluations_count": 0,
+    "actual_information_consumed_count": 1,
+    "claim_references_count": 19,
+    "clarification_questions_count": 3,
+    "conditional_limitations_count": 2,
+    "conflicts_count": 0,
+    "contextual_information_scope": {
+     "one_time_event_does_not_confirm_preference": true,
+     "temporary_scope": true,
+     "user_state_mutated": false
+    },
+    "contextual_suitability_findings_count": 3,
+    "contextual_suitability_findings_statuses": {
+     "supported": "supported",
+     "needs_information": "needs_information"
+    },
+    "contract_version": "k13.2.v1",
+    "evaluation_purpose": "complete_outfit_evaluation",
+    "evidence_references_count": 36,
+    "evidence_references_statuses": {
+     "draft": "draft",
+     "published": "published"
+    },
+    "information_available_but_unused_count": 0,
+    "knowledge_eligibility_state": {
+     "customer_eligible": false,
+     "omitted_optional_subjects": "[]",
+     "synthetic_internal": true
+    },
+    "lower_evaluator_consumption": {
+     "k10": 0,
+     "k11": 0,
+     "k12": 0,
+     "k9": 0
+    },
+    "missing_information": {
+     "essential": "('current_weather', 'garment_items')",
+     "optional": "()"
+    },
+    "multi_context_findings": {
+     "active": false,
+     "contexts": "[]",
+     "trip_duration_days": "None"
+    },
+    "overall_status": "needs_information",
+    "practical_feasibility_findings_count": 5,
+    "practical_feasibility_findings_statuses": {
+     "needs_information": "needs_information",
+     "supported_with_conditions": "supported_with_conditions"
+    },
+    "preserved_item_identities_count": 0,
+    "relevant_requirements": {
+     "explicit_situational": "()",
+     "generic_conventions": "({'requirement_id': 'convention_date', 'source': 'generic_occasion_convention', 'category': 'dress_c",
+     "personal_boundaries": "()",
+     "precedence_policy": "{'explicit_situational_requirements': ['explicit_host_requirement', 'explicit_employer_requirement',",
+     "recurring_requirements": "()",
+     "safety_requirements": "()",
+     "soft_preferences": "()",
+     "temporary_requirements": "()"
+    },
+    "resolved_occasion": {
+     "ambiguous": false,
+     "canonical_id": "date",
+     "identity": "{'doc_id': 'term-occasion-date', 'revision': 1, 'status': 'draft', 'customer_eligible': False, 'cano",
+     "mapping_kind": "direct",
+     "operational_code": "None",
+     "operational_vocabulary": "None",
+     "possible_interpretations": "('date',)",
+     "query": "date",
+     "resolution": "exact"
+    },
+    "subject_findings": {
+     "budget_and_affordability_intelligence": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'budget_and_affordability_intellige",
+     "comfort_movement_and_functional_intelligence": "{'status': 'needs_information', 'findings': ({'subject': 'comfort_movement_and_functional_intelligen",
+     "contextual_evidence_uncertainty_and_evolution": "{'status': 'supported', 'findings': ({'subject': 'contextual_evidence_uncertainty_and_evolution', 's",
+     "dress_code_intelligence": "{'status': 'needs_information', 'findings': ({'subject': 'dress_code_intelligence', 'status': 'needs",
+     "formality_and_situational_appropriateness": "{'status': 'needs_information', 'findings': ({'subject': 'formality_and_situational_appropriateness'",
+     "lifestyle_and_daily_routine_intelligence": "{'status': 'needs_information', 'findings': ({'subject': 'lifestyle_and_daily_routine_intelligence',",
+     "occasion_and_context_fundamentals": "{'status': 'supported', 'findings': ({'subject': 'occasion_and_context_fundamentals', 'status': 'sup",
+     "occasion_taxonomy_and_relationships": "{'status': 'supported', 'findings': ({'subject': 'occasion_taxonomy_and_relationships', 'status': 's",
+     "personal_goals_preferences_and_adaptation": "{'status': 'needs_information', 'findings': ({'subject': 'personal_goals_preferences_and_adaptation'",
+     "practical_conflicts_tradeoffs_and_alternatives": "{'status': 'supported', 'findings': ({'subject': 'practical_conflicts_tradeoffs_and_alternatives', '",
+     "professional_and_workplace_intelligence": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'professional_and_workplace_intelli",
+     "social_festive_and_cultural_occasions": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'social_festive_and_cultural_occasi",
+     "time_effort_and_maintenance_intelligence": "{'status': 'needs_information', 'findings': ({'subject': 'time_effort_and_maintenance_intelligence',",
+     "travel_and_multi_context_intelligence": "{'status': 'supported_with_conditions', 'findings': ({'subject': 'travel_and_multi_context_intellige",
+     "wardrobe_availability_and_resource_intelligence": "{'status': 'needs_information', 'findings': ({'subject': 'wardrobe_availability_and_resource_intelli",
+     "weather_climate_and_seasonal_intelligence": "{'status': 'needs_information', 'findings': ({'subject': 'weather_climate_and_seasonal_intelligence'"
+    },
+    "summary": "K13.2 evaluation (needs_information) for occasion 'date'.",
+    "user_model_consumption_count": 9
+   },
+   "changed_keys": [],
+   "note": "identical occasion; only index differs"
+  },
+  "S12": {
+   "scenario_id": "S12",
+   "domain": "KE9C",
+   "target": "silk-tie",
+   "evaluator": "outfit_access.resolve_accessory_concept",
+   "baseline": {
+    "canonical_id": "tie",
+    "canonical_ids_count": 1,
+    "customer_eligible": false,
+    "identity": {
+     "aliases": "['necktie', 'silk tie']",
+     "id": "tie",
+     "name": "Tie",
+     "reuse_canonical_id": "silk-tie"
+    },
+    "query": "silk tie",
+    "resolution": "alias",
+    "source": "k11"
+   },
+   "candidate": {
+    "canonical_id": "tie",
+    "canonical_ids_count": 1,
+    "customer_eligible": false,
+    "identity": {
+     "aliases": "['necktie', 'silk tie']",
+     "id": "tie",
+     "name": "Tie",
+     "reuse_canonical_id": "silk-tie"
+    },
+    "query": "silk tie",
+    "resolution": "alias",
+    "source": "k11"
+   },
+   "changed_keys": [],
+   "note": "same query"
+  }
+ }
+}

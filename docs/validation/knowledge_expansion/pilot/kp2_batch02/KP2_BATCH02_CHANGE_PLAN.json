@@ -1,0 +1,789 @@
+{
+ "batch_id": "de370fcf6137573a",
+ "workbook_sha256": "de370fcf6137573ac80e80fe91cced0c0a5dd94f02d628433b1fc74b7f3ed371",
+ "mapping_sha256": "aad8aec5471b3d53f10a12f6be9cde4cbb2869e066135bf62b2b5f258faf0f6c",
+ "base_binding": {
+  "manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
+  "corpus_full_digest": "6836d8e7ac7ea78615930631030bc3f533e770b1a2afcc81993f45ec21fc9b98"
+ },
+ "workbook": "docs\\validation\\knowledge_expansion\\pilot\\kp1_batch02\\KP1_BATCH02_KNOWLEDGE_COLLECTION.xlsx",
+ "contract_errors": [],
+ "base_corpus": {
+  "documents": 489,
+  "published_digest": "88bbc3eaf39acd884c823d75912418d4fed3846ae1b9eb6054661c2bee3e8083",
+  "full_digest": "6836d8e7ac7ea78615930631030bc3f533e770b1a2afcc81993f45ec21fc9b98"
+ },
+ "records": [
+  {
+   "sheet": "04_Colors_Palettes",
+   "row": 2,
+   "collection_record_id": "KP2-C4",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "black",
+   "doc_id": "term-black",
+   "sidecar": {
+    "collection_record_id": "KP2-C4",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "KP1.2: descriptive only; no universal suitability claim",
+    "record_class": "color"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "04_Colors_Palettes",
+   "row": 3,
+   "collection_record_id": "KP2-C5",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "charcoal",
+   "doc_id": "term-charcoal",
+   "sidecar": {
+    "collection_record_id": "KP2-C5",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "KP1.2: single hex is a swatch reference, not a garment specification",
+    "record_class": "color"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest",
+    "published/reviewed target: proposal staged as draft-only, never in place"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "05_Garments",
+   "row": 2,
+   "collection_record_id": "KP2-C1",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "fitted-top",
+   "doc_id": "term-fitted-top",
+   "sidecar": {
+    "collection_record_id": "KP2-C1",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "KP1.2: fit label ≠ physical fit; no body-shape suitability rule established"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest",
+    "published/reviewed target: proposal staged as draft-only, never in place"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "05_Garments",
+   "row": 3,
+   "collection_record_id": "KP2-C2",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "coat",
+   "doc_id": "term-coat",
+   "sidecar": {
+    "collection_record_id": "KP2-C2",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "KP1.2: not all coats are waterproof, warm or of one weight/material"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "05_Garments",
+   "row": 4,
+   "collection_record_id": "KP2-C3",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "blouse",
+   "doc_id": "term-blouse",
+   "sidecar": {
+    "collection_record_id": "KP2-C3",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "KP1.2: primarily (not exclusively) women's terminology; no formality/gender assumptions beyond sources"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "07_Accessories",
+   "row": 2,
+   "collection_record_id": "KP2-C8",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "silk-tie",
+   "doc_id": "term-silk-tie",
+   "sidecar": {
+    "collection_record_id": "KP2-C8",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "KP1.2: construction recorded in claims only (no accessory construction transform); formality varies by weave/motif"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest",
+    "published/reviewed target: proposal staged as draft-only, never in place"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "10_Occasions_Lifestyle",
+   "row": 2,
+   "collection_record_id": "KP2-C6",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "commuting",
+   "doc_id": "term-occasion-commuting",
+   "sidecar": {
+    "collection_record_id": "KP2-C6",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "KP1.2: existing practical payload corroborated; no values replaced",
+    "record_class": "occasion"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "10_Occasions_Lifestyle",
+   "row": 3,
+   "collection_record_id": "KP2-C7",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "date",
+   "doc_id": "term-occasion-date",
+   "sidecar": {
+    "collection_record_id": "KP2-C7",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "KP1.2: existing payload corroborated; no values replaced",
+    "record_class": "occasion"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 2,
+   "collection_record_id": "KP2-EV-9020",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KP2-EV-9020",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-9020",
+    "source_title": "Fitted glossary",
+    "author_org": "MPattern",
+    "source_type": "INDUSTRY",
+    "locator": "https://www.mpattern.app/en/glossary/fitted",
+    "accessed_section": "Fitted definition section",
+    "evidence_relationship": "supports",
+    "limitations": "KP1.2: inspection level per evidence register; excerpts not promoted to full verification",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 3,
+   "collection_record_id": "KP2-EV-9021",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KP2-EV-9021",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-9021",
+    "source_title": "Coat (Encyclopedia of Clothing and Fashion)",
+    "author_org": "Encyclopedia.com",
+    "source_type": "AUTHORITATIVE",
+    "locator": "https://www.encyclopedia.com/fashion/encyclopedias-almanacs-transcripts-and-maps/coat",
+    "accessed_section": "Lead paragraphs (search-inspected excerpt)",
+    "evidence_relationship": "supports",
+    "limitations": "KP1.2: inspection level per evidence register; excerpts not promoted to full verification",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 4,
+   "collection_record_id": "KP2-EV-9022",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KP2-EV-9022",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-9022",
+    "source_title": "Coat definition",
+    "author_org": "Cambridge Dictionary",
+    "source_type": "AUTHORITATIVE",
+    "locator": "https://dictionary.cambridge.org/us/dictionary/english/coat",
+    "accessed_section": "Clothing sense (search-inspected excerpt)",
+    "evidence_relationship": "supports",
+    "limitations": "KP1.2: inspection level per evidence register; excerpts not promoted to full verification",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 5,
+   "collection_record_id": "KP2-EV-9023",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KP2-EV-9023",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-9023",
+    "source_title": "coat noun",
+    "author_org": "Oxford Advanced Learner's Dictionary",
+    "source_type": "AUTHORITATIVE",
+    "locator": "https://www.oxfordlearnersdictionaries.com/us/definition/english/coat_1",
+    "accessed_section": "Clothing definition (search-inspected excerpt)",
+    "evidence_relationship": "supports",
+    "limitations": "KP1.2: inspection level per evidence register; excerpts not promoted to full verification",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 6,
+   "collection_record_id": "KP2-EV-9024",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KP2-EV-9024",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-9024",
+    "source_title": "Blouse (encyclopedia article)",
+    "author_org": "Wikipedia contributors",
+    "source_type": "AUTHORITATIVE",
+    "locator": "https://en.wikipedia.org/wiki/Blouse",
+    "accessed_section": "Lead + Description (search-inspected excerpt)",
+    "evidence_relationship": "supports",
+    "limitations": "KP1.2: inspection level per evidence register; excerpts not promoted to full verification",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 7,
+   "collection_record_id": "KP2-EV-9025",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KP2-EV-9025",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-9025",
+    "source_title": "Blouse definition",
+    "author_org": "Collins English Dictionary",
+    "source_type": "AUTHORITATIVE",
+    "locator": "https://www.collinsdictionary.com/us/dictionary/english/blouse",
+    "accessed_section": "Noun senses (search-inspected excerpt)",
+    "evidence_relationship": "supports",
+    "limitations": "KP1.2: inspection level per evidence register; excerpts not promoted to full verification",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 8,
+   "collection_record_id": "KP2-EV-9026",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KP2-EV-9026",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-9026",
+    "source_title": "Black pigments",
+    "author_org": "CAMEO Materials Database (MFA Boston)",
+    "source_type": "AUTHORITATIVE",
+    "locator": "https://cameo.mfa.org/wiki/Black_pigments",
+    "accessed_section": "Description + color coordinates (search-inspected excerpt)",
+    "evidence_relationship": "supports",
+    "limitations": "KP1.2: inspection level per evidence register; excerpts not promoted to full verification",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 9,
+   "collection_record_id": "KP2-EV-9027",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KP2-EV-9027",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-9027",
+    "source_title": "black (color) AAT record",
+    "author_org": "Getty Research Institute",
+    "source_type": "AUTHORITATIVE",
+    "locator": "https://www.getty.edu/vow/AATFullDisplay?subjectid=300130920",
+    "accessed_section": "Scope note (search-inspected excerpt)",
+    "evidence_relationship": "supports",
+    "limitations": "KP1.2: inspection level per evidence register; excerpts not promoted to full verification",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 10,
+   "collection_record_id": "KP2-EV-9028",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KP2-EV-9028",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-9028",
+    "source_title": "Shades of gray",
+    "author_org": "Wikipedia contributors",
+    "source_type": "AUTHORITATIVE",
+    "locator": "https://en.wikipedia.org/wiki/Shades_of_gray",
+    "accessed_section": "Charcoal section + off-gray discussion (search-inspected excerpt)",
+    "evidence_relationship": "supports",
+    "limitations": "KP1.2: inspection level per evidence register; excerpts not promoted to full verification",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 11,
+   "collection_record_id": "KP2-EV-9029",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KP2-EV-9029",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-9029",
+    "source_title": "What to wear on your commute",
+    "author_org": "Cycling Weekly",
+    "source_type": "INDUSTRY",
+    "locator": "https://www.cyclingweekly.com/group-tests/commuting-to-work-by-bike-what-to-wear-throughout-the-year-463755",
+    "accessed_section": "Basics + layers + rain sections (search-inspected excerpt)",
+    "evidence_relationship": "supports",
+    "limitations": "KP1.2: inspection level per evidence register; excerpts not promoted to full verification",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 12,
+   "collection_record_id": "KP2-EV-9030",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KP2-EV-9030",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-9030",
+    "source_title": "Functional fashion for urban commuters",
+    "author_org": "NewCity Brand",
+    "source_type": "INDUSTRY",
+    "locator": "https://newcitybrand.com/blogs/news/functional-fashion-trends-urban-commuters",
+    "accessed_section": "Commute-mode comparison table (search-inspected excerpt)",
+    "evidence_relationship": "supports",
+    "limitations": "KP1.2: inspection level per evidence register; excerpts not promoted to full verification",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 13,
+   "collection_record_id": "KP2-EV-9031",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KP2-EV-9031",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-9031",
+    "source_title": "What to wear on a first date",
+    "author_org": "VYB",
+    "source_type": "INDUSTRY",
+    "locator": "https://findvyb.com/blog/what-to-wear-on-a-first-date",
+    "accessed_section": "Venue-to-formality mapping (search-inspected excerpt)",
+    "evidence_relationship": "supports",
+    "limitations": "KP1.2: inspection level per evidence register; excerpts not promoted to full verification",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 14,
+   "collection_record_id": "KP2-EV-9032",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KP2-EV-9032",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-9032",
+    "source_title": "Date night dress code",
+    "author_org": "Silksilky",
+    "source_type": "INDUSTRY",
+    "locator": "https://silksilky.com/blogs/silksilky-living/date-night-dress-code-casual-smart-casual-cocktail",
+    "accessed_section": "Formality ladder + venue matching (search-inspected excerpt)",
+    "evidence_relationship": "supports",
+    "limitations": "KP1.2: inspection level per evidence register; excerpts not promoted to full verification",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 15,
+   "collection_record_id": "KP2-EV-9033",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KP2-EV-9033",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-9033",
+    "source_title": "Sam Hober tie guide",
+    "author_org": "Sam Hober (tie maker)",
+    "source_type": "INDUSTRY",
+    "locator": "https://samhober.com/pages/sam-hober-tie-guide",
+    "accessed_section": "Construction + interlining paragraphs (search-inspected excerpt)",
+    "evidence_relationship": "supports",
+    "limitations": "KP1.2: inspection level per evidence register; excerpts not promoted to full verification",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 16,
+   "collection_record_id": "KP2-EV-9034",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KP2-EV-9034",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-9034",
+    "source_title": "The complete guide to ties",
+    "author_org": "Rampley and Co",
+    "source_type": "INDUSTRY",
+    "locator": "https://www.rampleyandco.com/blogs/the-journal/the-complete-guide-to-ties",
+    "accessed_section": "Bias cut + interlining + folds (search-inspected excerpt)",
+    "evidence_relationship": "supports",
+    "limitations": "KP1.2: inspection level per evidence register; excerpts not promoted to full verification",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  }
+ ],
+ "staged": null,
+ "claims": [
+  {
+   "collection_claim_ref": "B2-C1",
+   "target_doc_id": "term-fitted-top",
+   "outcome": "attached",
+   "draft_claim_id": "draft-b2-c1",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "B2-C2",
+   "target_doc_id": "term-coat",
+   "outcome": "attached",
+   "draft_claim_id": "draft-b2-c2",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "B2-C3",
+   "target_doc_id": "term-coat",
+   "outcome": "attached",
+   "draft_claim_id": "draft-b2-c3",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "B2-C4",
+   "target_doc_id": "term-blouse",
+   "outcome": "attached",
+   "draft_claim_id": "draft-b2-c4",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "B2-C5",
+   "target_doc_id": "term-black",
+   "outcome": "attached",
+   "draft_claim_id": "draft-b2-c5",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "B2-C6",
+   "target_doc_id": "term-charcoal",
+   "outcome": "attached",
+   "draft_claim_id": "draft-b2-c6",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "B2-C7",
+   "target_doc_id": "term-occasion-commuting",
+   "outcome": "attached",
+   "draft_claim_id": "draft-b2-c7",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "B2-C8",
+   "target_doc_id": "term-occasion-date",
+   "outcome": "attached",
+   "draft_claim_id": "draft-b2-c8",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "B2-C9",
+   "target_doc_id": "term-silk-tie",
+   "outcome": "attached",
+   "draft_claim_id": "draft-b2-c9",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "B2-C10",
+   "target_doc_id": "term-silk-tie",
+   "outcome": "hold",
+   "draft_claim_id": null,
+   "reason": "disposition=hold (held by design)"
+  },
+  {
+   "collection_claim_ref": "B2-C11",
+   "target_doc_id": "term-black",
+   "outcome": "hold",
+   "draft_claim_id": null,
+   "reason": "disposition=hold (held by design)"
+  },
+  {
+   "collection_claim_ref": "B2-C12",
+   "target_doc_id": "term-coat",
+   "outcome": "hold",
+   "draft_claim_id": null,
+   "reason": "disposition=hold (held by design)"
+  }
+ ],
+ "snapshot_errors": {},
+ "summary": {
+  "update": 8,
+  "noop": 15
+ }
+}

@@ -1,0 +1,13 @@
+record,field,mapping_class,importer_support,evidence_need,blocker
+face entries (R1),face_relationships,3/collection,rule when.* text supported,"professional appearance sources",hairline/fringe/jawline = no payload field (RG-06)
+hair-long-layered,construction_notes,3,direct payload write,"barbering education",identity approval first
+hair-long-layered,texture; volume; length,1,direct payload props,"barbering education",identity approval first
+hair-long-layered,maintenance,3,sidecar only,"barbering education",RG-06 no field
+taupe,color_family,3,direct (semantic_family),"color terminology",identity approval first
+taupe,undertone_relations,2,sidecar/claims,"color terminology",no suitability rules allowed
+coastal_cool palette,member_color_refs,3,grouped payload entry (requires text),"color theory",palette has no member-list field (mapping gap)
+coastal_cool palette,member_roles,3,grouped payload entry,"color theory",same
+formulas (5),formula payload fields,3,grouped templates-rule update,"source rule claims",formula names need approval
+leather-belt,materials; formality; scale,1/3,direct + transform,"textile/menswear references",scale only for bags
+canvas-tote,materials; formality; scale,1/3,direct + transform,"textile references",target term not alias
+classic/grunge,substyle_of; related_aesthetics,2/3,transform/linked,"fashion history sources",characteristic_* props absent (RG-06)

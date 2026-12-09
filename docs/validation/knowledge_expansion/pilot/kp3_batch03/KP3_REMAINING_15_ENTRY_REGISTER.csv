@@ -1,0 +1,16 @@
+pilot_id,domain,identity,target_doc_id,target_status,blocking_decision
+PILOT-01,KE5 Face,grooming-anchor-beard (face-relationship completion),term-grooming-anchor-beard,draft,AD-1 face representation
+PILOT-02,KE5 Face,hair-caesar (hairline/fringe completion),term-hair-caesar,draft,AD-1 face representation
+PILOT-03,KE5 Face,grooming-balbo-beard (jawline completion),term-grooming-balbo-beard,draft,AD-1 face representation
+PILOT-08,KE6 Hairstyle,TO-CREATE representative longer style (identity TBD KE2),,,longer hairstyle identity
+PILOT-15,KE8 Color,rule-color-palette-vocabulary,rule-color-palette-vocabulary,draft,palette identity (AD-2)
+PILOT-16,KE8 Color,TO-CREATE missing color variant (identity TBD KE2),,,color variant identity
+PILOT-25,KE9C Accessory,leather-belt,term-leather-belt,published,accessory update path (supported: term update)
+PILOT-27,KE9C Accessory,canvas-tote,term-canvas-tote,published,accessory update path (supported: term update)
+PILOT-28,KE10 Outfit,rule-k11-complete-appearance,rule-k11-complete-appearance,draft,outfit formula identity (AD-3)
+PILOT-29,KE10 Outfit,rule-k11-evidence-confidence,rule-k11-evidence-confidence,draft,outfit formula identity (AD-3)
+PILOT-30,KE10 Outfit,rule-k11-feedback-history-learning,rule-k11-feedback-history-learning,draft,outfit formula identity (AD-3)
+PILOT-31,KE10 Outfit,rule-k11-fit-silhouette-proportion,rule-k11-fit-silhouette-proportion,draft,outfit formula identity (AD-3)
+PILOT-32,KE10 Outfit,rule-k11-garment-combination,rule-k11-garment-combination,draft,outfit formula identity (AD-3)
+PILOT-33,KE11 Aesthetic,classic,term-classic,published,aesthetic update path (supported: term update)
+PILOT-34,KE11 Aesthetic,grunge,term-grunge,draft,aesthetic update path (supported: term update)

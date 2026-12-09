@@ -1,0 +1,38 @@
+pilot_id,domain,identity,identity_status,workbook_sheet,mapping_status,note
+PILOT-01,KE5 Face,grooming-anchor-beard (face-relationship completion),existing-partial,01_Face,Existing representation insufficient (RG-01),collect as linked attribute completion on existing record
+PILOT-02,KE5 Face,hair-caesar (hairline/fringe completion),existing-partial,01_Face,Existing representation insufficient (RG-01),collect as linked attribute completion on existing record
+PILOT-03,KE5 Face,grooming-balbo-beard (jawline completion),existing-partial,01_Face,Existing representation insufficient (RG-01),collect as linked attribute completion on existing record
+PILOT-04,KE6 Hairstyle,hair-buzz,existing-partial,02_Hairstyles,Directly supported (update),existing record completion via update operation
+PILOT-05,KE6 Hairstyle,hair-brush-cut,existing-partial,02_Hairstyles,Directly supported (update),existing record completion via update operation
+PILOT-06,KE6 Hairstyle,hair-blunt-fringe-crop,existing-partial,02_Hairstyles,Directly supported (update),existing record completion via update operation
+PILOT-07,KE6 Hairstyle,hair-butch-cut,existing-partial,02_Hairstyles,Directly supported (update),existing record completion via update operation
+PILOT-08,KE6 Hairstyle,TO-CREATE representative longer style (identity TBD KE2),missing,02_Hairstyles,Requires architecture decision,new identity; canonical ID only via KE4/governance
+PILOT-09,KE7 Beard,grooming-anchor-beard,existing-partial,03_Beard_Grooming,Directly supported (update),existing record completion via update operation
+PILOT-10,KE7 Beard,grooming-chevron-moustache,existing-partial,03_Beard_Grooming,Directly supported (update),existing record completion via update operation
+PILOT-11,KE7 Beard,grooming-chin-strap-beard,existing-partial,03_Beard_Grooming,Directly supported (update),existing record completion via update operation
+PILOT-12,KE8 Color,beige,existing-complete-ish (published),04_Colors_Palettes,Directly supported (update),existing record completion via update operation
+PILOT-13,KE8 Color,black,existing-partial (draft),04_Colors_Palettes,Directly supported (update),existing record completion via update operation
+PILOT-14,KE8 Color,charcoal,existing-complete-ish (published),04_Colors_Palettes,Directly supported (update),existing record completion via update operation
+PILOT-15,KE8 Color,rule-color-palette-vocabulary,existing-rule-payload,04_Colors_Palettes,Existing representation insufficient (RG-02),palette construction from rule payload; entity type unresolved
+PILOT-16,KE8 Color,TO-CREATE missing color variant (identity TBD KE2),missing,04_Colors_Palettes,Requires architecture decision,new identity; canonical ID only via KE4/governance
+PILOT-17,KE9A Garment,dark-denim-jeans,existing-partial,05_Garments,Directly supported (update),existing record completion via update operation
+PILOT-18,KE9A Garment,fitted-top,existing-partial,05_Garments,Directly supported (update),existing record completion via update operation
+PILOT-19,KE9A Garment,jacket,existing-partial,05_Garments,Directly supported (update),existing record completion via update operation
+PILOT-20,KE9A Garment,coat,existing-partial,05_Garments,Directly supported (update),existing record completion via update operation
+PILOT-21,KE9A Garment,blouse,existing-partial,05_Garments,Directly supported (update),existing record completion via update operation
+PILOT-22,KE9B Footwear,chelsea-boots,"existing-partial (published, thin)",06_Footwear,Directly supported (update),existing record completion via update operation
+PILOT-23,KE9B Footwear,loafers,"existing-partial (published, thin)",06_Footwear,Directly supported (update),existing record completion via update operation
+PILOT-24,KE9B Footwear,white-sneakers,"existing-partial (published, thin)",06_Footwear,Directly supported (update),existing record completion via update operation
+PILOT-25,KE9C Accessory,leather-belt,"existing-partial (published, thin)",07_Accessories,Directly supported (update),existing record completion via update operation
+PILOT-26,KE9C Accessory,silk-tie,"existing-partial (published, thin)",07_Accessories,Directly supported (update),existing record completion via update operation
+PILOT-27,KE9C Accessory,canvas-tote,"existing-partial (published, thin)",07_Accessories,Directly supported (update),existing record completion via update operation
+PILOT-28,KE10 Outfit,rule-k11-complete-appearance,existing-rule,08_Outfits,Existing representation insufficient (RG-03),extract formula from existing rule; formula record type unresolved
+PILOT-29,KE10 Outfit,rule-k11-evidence-confidence,existing-rule,08_Outfits,Existing representation insufficient (RG-03),extract formula from existing rule; formula record type unresolved
+PILOT-30,KE10 Outfit,rule-k11-feedback-history-learning,existing-rule,08_Outfits,Existing representation insufficient (RG-03),extract formula from existing rule; formula record type unresolved
+PILOT-31,KE10 Outfit,rule-k11-fit-silhouette-proportion,existing-rule,08_Outfits,Existing representation insufficient (RG-03),extract formula from existing rule; formula record type unresolved
+PILOT-32,KE10 Outfit,rule-k11-garment-combination,existing-rule,08_Outfits,Existing representation insufficient (RG-03),extract formula from existing rule; formula record type unresolved
+PILOT-33,KE11 Aesthetic,classic,existing-partial,09_Aesthetics,Directly supported (update),existing record completion via update operation
+PILOT-34,KE11 Aesthetic,grunge,existing-partial,09_Aesthetics,Directly supported (update),existing record completion via update operation
+PILOT-35,KE12 Occasion,daily-work,existing-partial (draft),10_Occasions_Lifestyle,Directly supported (update),existing record completion via update operation
+PILOT-36,KE12 Occasion,commuting,existing-partial (draft),10_Occasions_Lifestyle,Directly supported (update),existing record completion via update operation
+PILOT-37,KE12 Occasion,date,existing-partial (draft),10_Occasions_Lifestyle,Directly supported (update),existing record completion via update operation

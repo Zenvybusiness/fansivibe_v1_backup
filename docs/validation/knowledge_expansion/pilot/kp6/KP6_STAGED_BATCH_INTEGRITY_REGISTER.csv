@@ -1,0 +1,6 @@
+batch,batch_id,documents,all_draft,base_binding,cross_batch_overlap,integrity_status
+batch01,932a938a4d95f755,6,yes,"e631903138b436e2… (shared, unchanged)",none (28 unique docs),verified
+batch02,de370fcf6137573a,8,yes,"e631903138b436e2… (shared, unchanged)",none (28 unique docs),verified
+batch03,ca001a24e54c78b3,8,yes,"e631903138b436e2… (shared, unchanged)",none (28 unique docs),verified
+kp5-A,5855f391319b9591,4,yes,"e631903138b436e2… (shared, unchanged)",none (28 unique docs),verified
+kp5-B,4a47eb0c50985288,2,yes,"e631903138b436e2… (shared, unchanged)",none (28 unique docs),verified

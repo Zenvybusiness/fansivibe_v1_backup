@@ -1,0 +1,95 @@
+{
+ "doc_id": "term-hair-buzz",
+ "doc_type": "term",
+ "entity_kind": "hair",
+ "status": "draft",
+ "version": 1,
+ "language": "en",
+ "provenance": {
+  "source": "K7.V8.1 curated revision-pinned draft construction records",
+  "source_type": "INFERRED",
+  "confidence": null
+ },
+ "canonical_id": "hair-buzz",
+ "payload": {
+  "style": "Uniform buzz",
+  "name": "Uniform buzz",
+  "catalog_batch": "short-crops-v81",
+  "catalog_classification": "supporting_family",
+  "construction_notes": "Supporting parent for the three close-length labels. No exact guard crosswalk.",
+  "profile": {
+   "family": "short",
+   "construction_class": "cut",
+   "construction": {
+    "regions": {
+     "top": {
+      "length": "compact"
+     },
+     "sides": {
+      "length": "compact"
+     },
+     "back": {
+      "length": "compact"
+     }
+    }
+   },
+   "variation_axes": [
+    "regional_length",
+    "transition"
+   ],
+   "claim_references": [
+    {
+     "doc_id": "rule-hairstyle-short-buzz-crew-construction",
+     "revision": 1,
+     "claim_id": "short-buzz-crew-construction",
+     "role": "construction",
+     "essential": true
+    },
+    {
+     "doc_id": "rule-hairstyle-short-crown-whorl-assessment",
+     "revision": 1,
+     "claim_id": "short-crown-whorl-assessment",
+     "role": "feasibility",
+     "essential": false
+    },
+    {
+     "doc_id": "rule-hairstyle-feasibility-outline-transition-and-top-upkeep",
+     "revision": 1,
+     "claim_id": "outline-transition-and-top-upkeep",
+     "role": "maintenance",
+     "essential": false
+    },
+    {
+     "doc_id": "rule-hairstyle-transformation-short-top-retention-and-side-reconnection",
+     "revision": 1,
+     "claim_id": "short-top-retention-and-side-reconnection",
+     "role": "transformation",
+     "essential": false
+    }
+   ]
+  },
+  "volume": "Minimal and uniform; no tapering in canonical uniform buzz"
+ },
+ "claims": [
+  {
+   "claim_id": "draft-b3-c2",
+   "claim_type": "definition",
+   "statement": "A buzz cut keeps the same or nearly same length all over the head with minimal styling; crew variants leave the top longer.",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://booksy.com/en-us/s/buzz-cut",
+     "locator": "Definition + guard lengths (search-inspected)"
+    }
+   ],
+   "support": "limited",
+   "applicability": {
+    "scope": "Uniform-length definition; variant scope noted"
+   },
+   "limitations": [
+    "Editorial source; barber review required"
+   ],
+   "uncertainty": "Variant scope"
+  }
+ ]
+}

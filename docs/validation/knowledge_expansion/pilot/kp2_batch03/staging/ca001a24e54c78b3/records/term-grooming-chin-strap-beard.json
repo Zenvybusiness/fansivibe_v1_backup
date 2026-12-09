@@ -1,0 +1,97 @@
+{
+ "doc_id": "term-grooming-chin-strap-beard",
+ "doc_type": "term",
+ "entity_kind": "grooming",
+ "status": "draft",
+ "version": 1,
+ "language": "en",
+ "provenance": {
+  "source": "K8A.1 curated draft grooming construction records; see individual claim evidence",
+  "source_type": "INFERRED",
+  "confidence": null
+ },
+ "canonical_id": "grooming-chin-strap-beard",
+ "payload": {
+  "style": "Chin strap beard",
+  "name": "Chin strap beard",
+  "catalog_batch": "grooming-k8a1",
+  "catalog_classification": "independent",
+  "profile": {
+   "family": "goatee",
+   "construction_class": "trimmed",
+   "construction": {
+    "regions": {
+     "jawline": {
+      "coverage": "full",
+      "length": "short"
+     },
+     "chin": {
+      "coverage": "partial",
+      "length": "short"
+     },
+     "sideburns": {
+      "coverage": "partial",
+      "length": "short",
+      "connection": "connected"
+     },
+     "cheeks": {
+      "coverage": "none"
+     },
+     "moustache": {
+      "coverage": "none"
+     },
+     "neckline": {
+      "coverage": "none"
+     }
+    },
+    "edge": "defined"
+   },
+   "variation_axes": [
+    "coverage",
+    "edge"
+   ],
+   "claim_references": [
+    {
+     "doc_id": "rule-grooming-beard-construction",
+     "revision": 1,
+     "claim_id": "chin-strap-construction",
+     "role": "construction",
+     "essential": true
+    }
+   ]
+  },
+  "construction_notes": "Narrow continuous band from one sideburn along the jaw, under the chin, to the other sideburn; upper lip and soul patch clean (no moustache); cheeks above and neck below cleared; continuity and consistent width define it"
+ },
+ "claims": [
+  {
+   "claim_id": "draft-b3-c10",
+   "claim_type": "construction",
+   "statement": "Chin strap: narrow continuous sideburn-to-sideburn jaw band; no moustache; cheeks/neck cleared; continuity and consistent width define the style.",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://en.wikipedia.org/wiki/Chinstrap_beard",
+     "locator": "Lead definition"
+    },
+    {
+     "kind": "external",
+     "reference": "https://beardstyles.org/styles/chin-strap",
+     "locator": "What a Chin Strap Is + route mapping"
+    },
+    {
+     "kind": "external",
+     "reference": "https://shunsalon.com/face-shape/beards/chin-strap",
+     "locator": "Definition + trimming"
+    }
+   ],
+   "support": "limited",
+   "applicability": {
+    "scope": "Narrow-band geometry; wider variants exist"
+   },
+   "limitations": [
+    "Variants with moustache/broader coverage differ"
+   ],
+   "uncertainty": "Variant scope"
+  }
+ ]
+}

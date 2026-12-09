@@ -1,0 +1,67 @@
+{
+ "A": {
+  "dry_run": {
+   "update": 4,
+   "noop": 8
+  },
+  "records": {
+   "KP5-A1": "update",
+   "KP5-A2": "update",
+   "KP5-A3": "update",
+   "KP5-A4": "update"
+  },
+  "claims": {
+   "A-C1": "attached",
+   "A-C2": "attached",
+   "A-C3": "attached",
+   "A-C4": "attached",
+   "A-C5": "attached",
+   "A-C6": "attached",
+   "A-C7": "attached",
+   "A-C8": "attached"
+  }
+ },
+ "B": {
+  "dry_run": {
+   "update": 2,
+   "noop": 4
+  },
+  "records": {
+   "KP5-B1": "update",
+   "KP5-B2": "update"
+  },
+  "claims": {
+   "B-C1": "attached",
+   "B-C2": "hold",
+   "B-C3": "attached",
+   "B-C4": "attached",
+   "B-C5": "hold"
+  }
+ },
+ "C": {
+  "dry_run": {
+   "hold": 8,
+   "noop": 3
+  },
+  "records": {
+   "KP5-C1": "hold",
+   "KP5-C2": "hold",
+   "KP5-C3": "hold",
+   "KP5-C4": "hold",
+   "KP5-C5": "hold",
+   "KP5-C6": "hold",
+   "KP5-C7": "hold",
+   "KP5-C8": "hold"
+  },
+  "claims": {
+   "C-C1": "hold",
+   "C-C2": "hold",
+   "C-C3": "hold",
+   "C-C4": "hold",
+   "C-C5": "hold",
+   "C-C6": "hold",
+   "C-C7": "hold",
+   "C-C8": "hold"
+  }
+ }
+}
