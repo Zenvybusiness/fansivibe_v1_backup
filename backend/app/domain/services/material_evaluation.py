@@ -736,6 +736,47 @@ def evaluate_material_practical_restrictions(
     return None, tuple(consumed_rules)
 
 
+def evaluate_contextual_material_requirements(
+    *,
+    candidate_id: str,
+    composition_state: MaterialCompositionState,
+    practical_restrictions: str | None,
+    verified_functional_features: Mapping[str, bool],
+) -> tuple[DimensionEvaluation, ...]:
+    """Evaluate each represented requirement independently using the D3 rules."""
+    normalized = _norm_key(practical_restrictions) or ""
+    requirements: dict[str, bool] = {}
+    if any(keyword in normalized for keyword in _MEDICAL_RESTRICTION_KEYWORDS):
+        requirements["medical"] = False
+    for token, _ in _PRACTICAL_MATERIAL_RESTRICTION_TOKENS:
+        if token in normalized:
+            requirements[token] = composition_state.is_100_percent_verified
+    if "cotton_only" in normalized or "pure_cotton" in normalized:
+        requirements["cotton_only"] = (
+            composition_state.is_100_percent_verified
+            and "cotton" in composition_state.composition_percentages
+        )
+    for token, feature, _ in _CAPABILITY_REQUIREMENT_TOKENS:
+        if token in normalized:
+            requirements[token] = verified_functional_features.get(feature) is True
+
+    results = []
+    for token, verified in requirements.items():
+        name = f"practical_restrictions:{candidate_id}:{token}"
+        result, _ = evaluate_material_practical_restrictions(
+            dimension=name,
+            composition_state=composition_state,
+            practical_restrictions=token,
+            verified_functional_features=verified_functional_features,
+        )
+        results.append(result if result is not None else DimensionEvaluation(
+            name, SUPPORTED_FEASIBLE if verified else UNKNOWN,
+            consumed_personal_fields=("lifestyle.practical_restrictions",),
+            reasons=("requirement_has_verified_support" if verified else "requirement_unverified",),
+        ))
+    return tuple(results)
+
+
 def evaluate_material_preference_alignment(
     *,
     dimension: str,

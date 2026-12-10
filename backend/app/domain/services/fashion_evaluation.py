@@ -37,7 +37,7 @@ Design boundaries (D3.1):
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from types import MappingProxyType
 from typing import Any, Literal
@@ -773,6 +773,8 @@ class FashionCandidateEvaluation:
     outfit_evaluation: OutfitEvaluationResult | None = None
     aesthetic_evaluation: AestheticEvaluationResult | None = None
     personalization_evaluation: PersonalizationEvaluationResult | None = None
+
+    request_occasion_suitability: DimensionEvaluation | None = None
 
     def as_dimension_map(self) -> Mapping[str, DimensionEvaluation]:
         return MappingProxyType(
@@ -2766,6 +2768,49 @@ def evaluate_fashion_candidates(
             decision_task=f"{combined_input.decision_task}:personalization",
         )
 
+        request_occasion_suitability = None
+        if (
+            personal.occasion
+            and candidate.source_kind == "ffo_concept"
+            and classification == "real"
+        ):
+            # Use the existing D3 occasion relationship without its preference or
+            # budget fallbacks. Only formality contributed to this finding.
+            bound_identity = _norm_str(candidate.canonical_id or candidate.subcategory)
+            formality_items = tuple(
+                item for item in matched_items
+                if bound_identity is not None
+                and bound_identity in (
+                    _norm_str(item.requested_concept), _norm_str(item.identity.canonical_id)
+                )
+                and item.identity.resolution_kind in ("exact", "equivalent")
+                and item.domain == CATEGORY_TO_KNOWLEDGE_DOMAIN[candidate.fashion_category]
+                and item.knowledge_source == "ffo_corpus"
+                and item.doc_type == "term"
+            )
+            occasion_result, _ = _evaluate_practical_suitability(
+                replace(
+                    personal,
+                    preferred_occasions=(),
+                    request_budget_cap=None,
+                    request_budget_currency=None,
+                    practical_restrictions=None,
+                ),
+                candidate,
+                formality_items,
+            )
+            if occasion_result.status == SUPPORTED_FEASIBLE:
+                formality_fields = tuple(
+                    field for field in occasion_result.consumed_knowledge_fields
+                    if field.endswith(".formality") and candidate.occasion != personal.occasion
+                )
+                request_occasion_suitability = replace(
+                    occasion_result,
+                    dimension="occasion_suitability",
+                    rule_id=formality_fields[0].rsplit(".", 1)[0] if formality_fields else None,
+                    consumed_knowledge_fields=formality_fields,
+                )
+
         evaluations.append(
             FashionCandidateEvaluation(
                 candidate_id=candidate.candidate_id,
@@ -2789,6 +2834,7 @@ def evaluate_fashion_candidates(
                 outfit_evaluation=outfit_eval,
                 aesthetic_evaluation=aesthetic_eval,
                 personalization_evaluation=personalization_eval,
+                request_occasion_suitability=request_occasion_suitability,
             )
         )
 

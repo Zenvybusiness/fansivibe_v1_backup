@@ -20,7 +20,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import datetime
 from types import MappingProxyType
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from uuid import UUID
 
 from app.ai.tools import _format_tips, _safe_subtitle
@@ -88,6 +88,16 @@ EXPLICIT_ITEM_ID_PROVENANCES: frozenset[str] = frozenset(
 )
 
 
+if TYPE_CHECKING:
+    from app.application.contextual_evaluation import ContextualEvaluation
+    from app.domain.ports.repositories import WardrobeItemRecord
+    from app.domain.services.combined_appearance_evaluation import (
+        CombinedAppearanceHarmonyResult,
+        CombinedAppearanceRequest,
+    )
+    from app.domain.services.fashion_evaluation import FashionCandidateInput, FashionEvaluationResult
+
+
 @dataclass(frozen=True)
 class SharedDecisionSession:
     """Immutable per-evaluation shared personal context + task-scoped runner.
@@ -146,6 +156,34 @@ class SharedDecisionSession:
         return ContextBuildResult(
             context=updated_ctx,
             trace=updated_trace,
+        )
+
+    def evaluate_contextual_fashion(
+        self,
+        candidates: Sequence[FashionCandidateInput],
+        *,
+        request_context: RequestContext | None = None,
+        evaluation_time: datetime | None = None,
+        wardrobe_items: Sequence[WardrobeItemRecord] = (),
+    ) -> tuple[FashionEvaluationResult, tuple[ContextualEvaluation, ...]]:
+        from app.application.contextual_evaluation import evaluate_contextual_fashion_internal
+
+        return evaluate_contextual_fashion_internal(
+            self, candidates, request_context=request_context,
+            evaluation_time=evaluation_time, wardrobe_items=wardrobe_items,
+        )
+
+    def evaluate_contextual_appearance(
+        self,
+        request: CombinedAppearanceRequest,
+        *,
+        request_context: RequestContext | None = None,
+        evaluation_time: datetime | None = None,
+    ) -> tuple[CombinedAppearanceHarmonyResult, tuple[ContextualEvaluation, ...]]:
+        from app.application.contextual_evaluation import evaluate_contextual_appearance_internal
+
+        return evaluate_contextual_appearance_internal(
+            self, request, request_context=request_context, evaluation_time=evaluation_time,
         )
 
     def evaluate_hairstyle(
@@ -259,6 +297,7 @@ class SharedDecisionSession:
         allow_test_only: bool = False,
         isolated_inspection: bool = False,
         evaluation_time: datetime | None = None,
+        operational_candidates_only: bool = False,
     ) -> ProductInternalEvaluationResult:
         return evaluate_product_personalization_internal(
             self.for_task_request(request_context, evaluation_time=evaluation_time),
@@ -276,6 +315,7 @@ class SharedDecisionSession:
             allow_test_only=allow_test_only,
             isolated_inspection=isolated_inspection,
             evaluation_time=evaluation_time,
+            operational_candidates_only=operational_candidates_only,
         )
 
     def evaluate_complete_looks(

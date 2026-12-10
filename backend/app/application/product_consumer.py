@@ -84,6 +84,7 @@ def evaluate_product_personalization_internal(
     expected_doc_version: int | None = None,
     usage_purpose: str = "decision_evaluation",
     evaluation_time: datetime | None = None,
+    operational_candidates_only: bool = False,
 ) -> ProductInternalEvaluationResult:
     """Internal-only application entry point for D1.4D product parity evaluation."""
     validate_pagination(page, page_size)
@@ -210,6 +211,17 @@ def evaluate_product_personalization_internal(
                 page_size=100,
             )
             items_accum.extend((c.product, c.ffo_bridge) for c in next_page.items)
+
+    if operational_candidates_only:
+        unique_operational = {}
+        for product, bridge in items_accum:
+            if product.is_synthetic or product.is_fixture:
+                continue
+            prior = unique_operational.get(product.id)
+            if prior is not None and prior[0] != product:
+                raise ValueError("conflicting records for the same catalog product")
+            unique_operational.setdefault(product.id, (product, bridge))
+        items_accum = list(unique_operational.values())
 
     consumer_result = evaluate_product_personalization_from_combined_input(
         combined_input,
