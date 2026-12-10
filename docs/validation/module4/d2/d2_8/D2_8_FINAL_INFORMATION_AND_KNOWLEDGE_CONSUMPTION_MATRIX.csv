@@ -1,0 +1,9 @@
+subject,field_or_rule_id,collected,represented,resolved,evaluator_read,info_state_assessed,evidence_assessed,legacy_compatibility,legacy_completeness,synthetic_exec,isolated_receipt_exec,authoritative_eligible_eval,cross_domain_eval,score_influence,ranking_influence,explanation_influence,status
+Face,face_shape,Yes,Yes,Yes,Yes,Yes,Yes,Yes (_BOOSTS/_GROOMING_BOOSTS),Yes,Yes,Yes (K6 test_only),0,Yes (face_hairstyle/face_beard),False,False,False,Legacy parity only; real D2 blocked
+Face,forehead_height_category / jawline / chin / cheekbones / hairline,Yes (G1),Yes,Yes,Yes,Yes,Yes,No,No,Yes,Yes (pilot target),0,Yes (face_hairstyle/face_beard),False,False,False,APP-01..04 + KE5 blocked
+Face,facial_profile_subjects,Yes (MediaPipe),Yes,Yes,Yes (boundary),Experimental only,Yes,No,No,No,No,0,No,False,False,False,Uncalibrated (APP-03)
+Hair,11_hair_attributes,Yes (M1/E2A/G2),Yes,Yes,Yes,Yes,Yes,No,No,Yes,No,0,No,False,False,False,KE6 draft-only; APP-05/07 blocked
+Beard,8_beard_attributes + beard_present,Yes (M1/G2),Yes,Yes (atomic clear),Yes,Yes,Yes,No,No,Yes,No,0,No,False,False,False,KE7 draft-only; APP-06/07 blocked
+Skin,5_skin_attributes,Yes (M1/G3/vision),Yes,Yes,Yes,Yes (INFORMATION_AVAILABLE),Yes,No,Yes (skin_tone completeness only),Yes,No,0,Yes (skin_color blocked),False,False,False,KE8 draft-only; APP-08 blocked
+Body,16_body_fields + 3_derived_proportions,Yes (M1/G3),Yes,Yes,Yes,Yes (INFORMATION_AVAILABLE),Yes,No,Yes (body_type completeness only),Yes,No,0,Yes (body_garment blocked),False,False,False,KE9A/K10 draft-only; POL-13/14 blocked
+Knowledge,KE5-KE9A_authoritative_ffo_rules,N/A,Yes (draft/published concepts),Yes (KnowledgeResolver),Yes (eligibility gate),N/A,Yes,No,No,N/A,Yes (test_only K6),0,No,False,False,False,0 authoritative FFO appearance rules consumed
