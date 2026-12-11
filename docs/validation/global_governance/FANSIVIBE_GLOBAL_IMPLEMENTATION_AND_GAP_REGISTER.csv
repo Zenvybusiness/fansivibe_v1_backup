@@ -1,0 +1,14 @@
+id,standard,capability,state,owner,priority,impact,resolution_criteria
+GG-01,G01/G10,Owner contracts,implemented in parts,M2/M3/M4,P1,Unsafe cross-module assumptions,Reuse narrower contracts and prove exact field reads
+GG-02,G02,RG-06 and class split,restricted,Architecture + M3/M4,P1,Meaning stays claim-only or collection-only,Show lost meaning and consumer dependency before authorizing schema
+GG-03,G03,Existing identity updates,implemented,M3 + KE4,P0,Reliable enrichment,"Exact resolution, current version and base digest"
+GG-04,G03,Governed real identity creation,requires implementation,Founders + architecture,P0,Blocks new IDs,"GG3 approved cross-domain allocation, collision, history and negative tests"
+GG-05,G04,Master Excel and importer,implemented,M3,P1,Repeatable collection,Preserve KE2–KE4 mapping and audit
+GG-06,G05/G06,Professional review register,requires implementation,Founders + reviewers,P1,Promotion backlog,"Credentials, capacity and scoped receipts"
+GG-07,G07,Reusable staging grant,proposed inactive,Founders A+B,P0,Per-batch approval continues,Record exact bounded grant and revocation
+GG-08,G08,A10 anchor and Group B,restricted,M3 + KE4 + founders,P0,KE5 technical closure held,D1/D14/D3/D4 exact authority and isolated A/B/C proof
+GG-09,G08/G12,Durable release history and rollback,future operations,Production governance,P1,Withdrawal and traceability,Authorized compatible version history and rollback drills
+GG-10,G09,Visual track,restricted,M3 visual + governance,P2,A15 deferred,"Exact identity, provenance and four separate rights"
+GG-11,G02/G05,A02 A07 A08,restricted,Architecture + reviewer + privacy,P1,Collection-only,D10/D11 and exact evidence protocol or retained holds
+GG-12,G10/G11,Actual consumption and customer outcomes,requires implementation,M4/M5 + M3,P1,Retrieval alone is insufficient,"Prove field reads, R1–R8 comparisons and consented outcome metrics"
+GG-13,G12,Knowledge Studio,future operations,Founders + governance,P3,Operational efficiency,"Measure need, then authorize scope and audit controls"

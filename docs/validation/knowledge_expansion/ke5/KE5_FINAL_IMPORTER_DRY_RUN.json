@@ -1,0 +1,142 @@
+{
+ "batch_id": "66f369cdbc9b376f",
+ "workbook_sha256": "66f369cdbc9b376f3d0f9b9445f14fc3d9674a463db2c80cd76c8682e0f7c3ac",
+ "mapping_sha256": "aad8aec5471b3d53f10a12f6be9cde4cbb2869e066135bf62b2b5f258faf0f6c",
+ "base_binding": {
+  "manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
+  "corpus_full_digest": "6836d8e7ac7ea78615930631030bc3f533e770b1a2afcc81993f45ec21fc9b98"
+ },
+ "workbook": "docs\\validation\\knowledge_expansion\\ke5\\KE5_FINAL_KNOWLEDGE_COLLECTION.xlsx",
+ "contract_errors": [],
+ "base_corpus": {
+  "documents": 489,
+  "published_digest": "88bbc3eaf39acd884c823d75912418d4fed3846ae1b9eb6054661c2bee3e8083",
+  "full_digest": "6836d8e7ac7ea78615930631030bc3f533e770b1a2afcc81993f45ec21fc9b98"
+ },
+ "records": [
+  {
+   "sheet": "03_Beard_Grooming",
+   "row": 2,
+   "collection_record_id": "KE5-F-R-anchor-beard-merged",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "grooming-anchor-beard",
+   "doc_id": "term-grooming-anchor-beard",
+   "sidecar": {
+    "collection_record_id": "KE5-F-R-anchor-beard-merged",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Reconciles ca001a24e54c78b3#KP3-D4; construction payload preserved; B3-C7 held; no competing proposal; no suitability."
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 2,
+   "collection_record_id": "KE5-F-EV-9046",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KE5-F-EV-9046",
+    "operation": "create",
+    "domain": "KE7",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Re-registered from KP2 Batch 03; full page inspected 2026-12-09; descriptive style guidance only; face-shape suitability excluded.",
+    "evidence_id": "EV-9046",
+    "source_title": "Anchor Beard: How To Shave and Maintain",
+    "author_org": "The Beard Club",
+    "source_type": "INDUSTRY",
+    "publication_info": "The Beard Club blog (undated)",
+    "locator": "https://thebeardclub.com/blogs/beard-culture/anchor-beard",
+    "accessed_section": "What Is An Anchor Beard",
+    "linked_claims": [
+     "b3-c6",
+     "anchor-visible-perimeter"
+    ],
+    "evidence_relationship": "supports",
+    "limitations": "Commercial grooming source; descriptive style guidance only; exact strip width varies; face-shape suitability statements excluded.",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 3,
+   "collection_record_id": "KE5-F-EV-9047",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KE5-F-EV-9047",
+    "operation": "create",
+    "domain": "KE7",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Re-registered from KP2 Batch 03; full page inspected 2026-12-09; face-shape suitability statements excluded.",
+    "evidence_id": "EV-9047",
+    "source_title": "Anchor Beard: Shape, Face Shapes and Upkeep",
+    "author_org": "Markcutit (barbers)",
+    "source_type": "INDUSTRY",
+    "publication_info": "Markcutit guide, reviewed 2026-10-03",
+    "locator": "https://markcutit.com/beards/anchor-beard/",
+    "accessed_section": "Reading the anchor + How we cut the anchor",
+    "linked_claims": [
+     "b3-c6",
+     "anchor-visible-perimeter"
+    ],
+    "evidence_relationship": "supports",
+    "limitations": "Barber-shop guide; descriptive construction guidance; face-shape suitability statements excluded.",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  }
+ ],
+ "staged": null,
+ "claims": [
+  {
+   "collection_claim_ref": "b3-c6",
+   "target_doc_id": "term-grooming-anchor-beard",
+   "outcome": "attached",
+   "draft_claim_id": "draft-b3-c6",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "anchor-visible-perimeter",
+   "target_doc_id": "term-grooming-anchor-beard",
+   "outcome": "attached",
+   "draft_claim_id": "draft-anchor-visible-perimeter",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  }
+ ],
+ "snapshot_errors": {},
+ "summary": {
+  "update": 1,
+  "noop": 2
+ }
+}

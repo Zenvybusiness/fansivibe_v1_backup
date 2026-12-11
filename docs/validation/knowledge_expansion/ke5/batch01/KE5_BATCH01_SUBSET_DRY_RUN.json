@@ -1,0 +1,843 @@
+{
+ "batch_id": "8d4e8a5473d097de",
+ "workbook_sha256": "8d4e8a5473d097de8bd8f20abc79be2f50983d7d02dd3793377b04ed5cb24c78",
+ "mapping_sha256": "aad8aec5471b3d53f10a12f6be9cde4cbb2869e066135bf62b2b5f258faf0f6c",
+ "base_binding": {
+  "manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
+  "corpus_full_digest": "6836d8e7ac7ea78615930631030bc3f533e770b1a2afcc81993f45ec21fc9b98"
+ },
+ "workbook": "docs\\validation\\knowledge_expansion\\ke5\\batch01\\KE5_BATCH01_SUPPORTED_SUBSET_V1.xlsx",
+ "contract_errors": [],
+ "base_corpus": {
+  "documents": 489,
+  "published_digest": "88bbc3eaf39acd884c823d75912418d4fed3846ae1b9eb6054661c2bee3e8083",
+  "full_digest": "6836d8e7ac7ea78615930631030bc3f533e770b1a2afcc81993f45ec21fc9b98"
+ },
+ "records": [
+  {
+   "sheet": "13_Rules",
+   "row": 2,
+   "collection_record_id": "KE5-B1-R-hair-fringe-brow-coverage",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "rule-hair-fringe-brow-coverage",
+   "doc_id": "rule-hair-fringe-brow-coverage",
+   "sidecar": {
+    "collection_record_id": "KE5-B1-R-hair-fringe-brow-coverage",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Update-only proposal; linked-completion route AD-1 pending; claim draft."
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "13_Rules",
+   "row": 3,
+   "collection_record_id": "KE5-B1-R-general-grooming-brows",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "rule-general-grooming-brows",
+   "doc_id": "rule-general-grooming-brows",
+   "sidecar": {
+    "collection_record_id": "KE5-B1-R-general-grooming-brows",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Update-only proposal; observation rule; no medical or age inference."
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "13_Rules",
+   "row": 4,
+   "collection_record_id": "KE5-B1-R-beard-edge-boundaries",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "rule-beard-edge-boundaries",
+   "doc_id": "rule-beard-edge-boundaries",
+   "sidecar": {
+    "collection_record_id": "KE5-B1-R-beard-edge-boundaries",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Update-only proposal; boundary descriptions only; no face-shape suitability."
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "13_Rules",
+   "row": 5,
+   "collection_record_id": "KE5-B1-R-beard-volume-placement",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "rule-beard-volume-placement",
+   "doc_id": "rule-beard-volume-placement",
+   "sidecar": {
+    "collection_record_id": "KE5-B1-R-beard-volume-placement",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Update-only proposal; no jawbone, weight or face-shape inference."
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "13_Rules",
+   "row": 6,
+   "collection_record_id": "KE5-B1-R-hair-part-placement",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "rule-hair-part-placement",
+   "doc_id": "rule-hair-part-placement",
+   "sidecar": {
+    "collection_record_id": "KE5-B1-R-hair-part-placement",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Update-only proposal; part and natural-fall descriptions only."
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "13_Rules",
+   "row": 7,
+   "collection_record_id": "KE5-B1-R-hair-crown-side-volume",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "rule-hair-crown-side-volume",
+   "doc_id": "rule-hair-crown-side-volume",
+   "sidecar": {
+    "collection_record_id": "KE5-B1-R-hair-crown-side-volume",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Update-only proposal; visible silhouette only; suitability excluded."
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "13_Rules",
+   "row": 8,
+   "collection_record_id": "KE5-B1-R-hair-face-framing-layer-endpoint",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "rule-hair-face-framing-layer-endpoint",
+   "doc_id": "rule-hair-face-framing-layer-endpoint",
+   "sidecar": {
+    "collection_record_id": "KE5-B1-R-hair-face-framing-layer-endpoint",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Update-only proposal; endpoint observation on released dry hair."
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "13_Rules",
+   "row": 9,
+   "collection_record_id": "KE5-B1-R-eyewear-rim-geometry",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "rule-eyewear-rim-geometry",
+   "doc_id": "rule-eyewear-rim-geometry",
+   "sidecar": {
+    "collection_record_id": "KE5-B1-R-eyewear-rim-geometry",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Update-only proposal; frame geometry only; face-shape suitability excluded."
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "13_Rules",
+   "row": 10,
+   "collection_record_id": "KE5-B1-R-eyewear-rim-prominence",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "rule-eyewear-rim-prominence",
+   "doc_id": "rule-eyewear-rim-prominence",
+   "sidecar": {
+    "collection_record_id": "KE5-B1-R-eyewear-rim-prominence",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Update-only proposal; material guidance only; no product-specific claim."
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "13_Rules",
+   "row": 11,
+   "collection_record_id": "KE5-B1-R-eyewear-visible-bridge-lines",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "rule-eyewear-visible-bridge-lines",
+   "doc_id": "rule-eyewear-visible-bridge-lines",
+   "sidecar": {
+    "collection_record_id": "KE5-B1-R-eyewear-visible-bridge-lines",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Update-only proposal; component description only; fit/comfort claims excluded."
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "13_Rules",
+   "row": 12,
+   "collection_record_id": "KE5-B1-R-eyewear-dispensing-fit",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "rule-eyewear-dispensing-fit",
+   "doc_id": "rule-eyewear-dispensing-fit",
+   "sidecar": {
+    "collection_record_id": "KE5-B1-R-eyewear-dispensing-fit",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Update-only proposal; qualitative checks only; no measurements or prescription recommendation."
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 2,
+   "collection_record_id": "KE5-B1-EV-9046",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KE5-B1-EV-9046",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Research-stage evidence registry row; no approval or eligibility implied.",
+    "evidence_id": "EV-9046",
+    "source_title": "Anchor Beard: How To Shave and Maintain",
+    "author_org": "The Beard Club",
+    "source_type": "INDUSTRY",
+    "publication_info": "The Beard Club blog (undated)",
+    "locator": "https://thebeardclub.com/blogs/beard-culture/anchor-beard",
+    "accessed_section": "What Is An Anchor Beard",
+    "evidence_relationship": "supports",
+    "limitations": "Re-registered from KP2 Batch 03; full page inspected 2026-12-09; commercial grooming source; descriptive style guidance only.",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 3,
+   "collection_record_id": "KE5-B1-EV-9047",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KE5-B1-EV-9047",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Research-stage evidence registry row; no approval or eligibility implied.",
+    "evidence_id": "EV-9047",
+    "source_title": "Anchor Beard: Shape, Face Shapes and Upkeep",
+    "author_org": "Markcutit (barbers)",
+    "source_type": "INDUSTRY",
+    "publication_info": "Markcutit guide, reviewed 2026-10-03",
+    "locator": "https://markcutit.com/beards/anchor-beard/",
+    "accessed_section": "Reading the anchor + How we cut the anchor",
+    "evidence_relationship": "supports",
+    "limitations": "Re-registered from KP2 Batch 03; full page inspected 2026-12-09; barber-shop guide; face-shape suitability statements excluded.",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 4,
+   "collection_record_id": "KE5-B1-EV-9101",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KE5-B1-EV-9101",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Research-stage evidence registry row; no approval or eligibility implied.",
+    "evidence_id": "EV-9101",
+    "source_title": "Milady Standard Cosmetology, Ch. 14: Principles of Hair Design",
+    "author_org": "Milady/Cengage",
+    "source_type": "PROFESSIONAL",
+    "publication_info": "Chapter PDF, 10 pages",
+    "locator": "https://resources.finalsite.net/images/v1723243834/bcvttecpaus/cxnyzezkvcdvghxmzjxg/Cos-Chapter14PrinciplesofHairDesign.pdf",
+    "accessed_section": "Face shapes; profiles; hair design principles; bang area",
+    "evidence_relationship": "supports",
+    "limitations": "Textbook chapter; face-shape suitability guidance excluded; full text inspected 2026-12-09.",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 5,
+   "collection_record_id": "KE5-B1-EV-9102",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KE5-B1-EV-9102",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Research-stage evidence registry row; no approval or eligibility implied.",
+    "evidence_id": "EV-9102",
+    "source_title": "Milady Standard Cosmetology, Ch. 16: Haircutting",
+    "author_org": "Milady/Cengage",
+    "source_type": "PROFESSIONAL",
+    "publication_info": "Chapter PDF, 15 pages",
+    "locator": "https://resources.finalsite.net/images/v1723243835/bcvttecpaus/sdgmkuhrwbdj4pd3mfxk/Cos-Chapter16-Haircutting.pdf",
+    "accessed_section": "Reference points; areas of the head; bang area",
+    "evidence_relationship": "context",
+    "limitations": "Textbook chapter; reference-point context only; not cited as a landmark definition; full text inspected 2026-12-09.",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 6,
+   "collection_record_id": "KE5-B1-EV-9103",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KE5-B1-EV-9103",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Research-stage evidence registry row; no approval or eligibility implied.",
+    "evidence_id": "EV-9103",
+    "source_title": "NZQA unit standard 27644: Demonstrate knowledge of make-up and design theory",
+    "author_org": "NZQA",
+    "source_type": "AUTHORITATIVE",
+    "publication_info": "Version 4, Level 3, 4 credits",
+    "locator": "https://www.nzqa.govt.nz/nqfdocs/units/pdf/27644.pdf",
+    "accessed_section": "Outcome 1, performance criteria 1.1-1.2",
+    "evidence_relationship": "context",
+    "limitations": "Assessment standard; descriptors only; no styling procedure; full text inspected 2026-12-09.",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 7,
+   "collection_record_id": "KE5-B1-EV-9104",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KE5-B1-EV-9104",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Research-stage evidence registry row; no approval or eligibility implied.",
+    "evidence_id": "EV-9104",
+    "source_title": "SEAC08 Hairdressing and Beauty syllabus 2025",
+    "author_org": "University of Malta",
+    "source_type": "AUTHORITATIVE",
+    "publication_info": "SEC syllabus, 53 pages",
+    "locator": "https://www.um.edu.mt/media/um/docs/directorates/matsec/syllabi/2025/seac/SyllabusSEAC08HairdressingandBeauty2025v3.pdf",
+    "accessed_section": "Finishing style according to face shape; cowlick and widow's peak; natural fall",
+    "evidence_relationship": "supports",
+    "limitations": "Assessment syllabus; suitability language excluded; full text inspected 2026-12-09.",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 8,
+   "collection_record_id": "KE5-B1-EV-9105",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KE5-B1-EV-9105",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Research-stage evidence registry row; no approval or eligibility implied.",
+    "evidence_id": "EV-9105",
+    "source_title": "Barbering Techniques for Hairstylists, 3.3: The Facial Hair Design Service",
+    "author_org": "BCcampus",
+    "source_type": "PROFESSIONAL",
+    "publication_info": "Open textbook, CC BY 4.0",
+    "locator": "https://opentextbc.ca/barberingtechniquesforhairstylists/chapter/the-facial-hair-design-service",
+    "accessed_section": "Facial hair design; beard design procedure; moustache and eyebrow trim",
+    "evidence_relationship": "supports",
+    "limitations": "Professional training text; full text inspected 2026-12-09.",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 9,
+   "collection_record_id": "KE5-B1-EV-9106",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KE5-B1-EV-9106",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Research-stage evidence registry row; no approval or eligibility implied.",
+    "evidence_id": "EV-9106",
+    "source_title": "OA Corner Part 6: Frame fitting basics",
+    "author_org": "ABDO (Association of British Dispensing Opticians)",
+    "source_type": "PROFESSIONAL",
+    "publication_info": "Dispensing Optics, 1 June 2021",
+    "locator": "https://www.abdo.org.uk/news/optical-assistant-corner-part-6/",
+    "accessed_section": "Ensuring a good fit is paramount; bridge fit; side length",
+    "evidence_relationship": "supports",
+    "limitations": "Professional association guidance; qualitative checks only; measurements not adopted; full text inspected 2026-12-09.",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 10,
+   "collection_record_id": "KE5-B1-EV-9107",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KE5-B1-EV-9107",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Research-stage evidence registry row; no approval or eligibility implied.",
+    "evidence_id": "EV-9107",
+    "source_title": "OA Corner Part 7: Frame styling factors",
+    "author_org": "ABDO",
+    "source_type": "PROFESSIONAL",
+    "publication_info": "Dispensing Optics, 1 July 2021",
+    "locator": "https://www.abdo.org.uk/news/oa-corner-part-7/",
+    "accessed_section": "Face shapes; frame shape descriptors",
+    "evidence_relationship": "context",
+    "limitations": "Professional association guidance; face-shape/frame suitability statements excluded; full text inspected 2026-12-09.",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 11,
+   "collection_record_id": "KE5-B1-EV-9108",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KE5-B1-EV-9108",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Research-stage evidence registry row; no approval or eligibility implied.",
+    "evidence_id": "EV-9108",
+    "source_title": "The Eyecare Provider's Basic Dispensing Handbook",
+    "author_org": "The Vision Council",
+    "source_type": "PROFESSIONAL",
+    "publication_info": "2020 dispensing guide, 27 pages",
+    "locator": "https://thevisioncouncil.org/sites/default/files/assets/media/Dispensing-Guide_2020.pdf",
+    "accessed_section": "Frame Selection; Frame Materials and Styles; Bridge Types; PD Measurements",
+    "evidence_relationship": "supports",
+    "limitations": "Industry dispensing handbook; fit measurement procedures not adopted; full text inspected 2026-12-09.",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 12,
+   "collection_record_id": "KE5-B1-EV-9109",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KE5-B1-EV-9109",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Research-stage evidence registry row; no approval or eligibility implied.",
+    "evidence_id": "EV-9109",
+    "source_title": "Digital anthropometry: head and face landmark definitions",
+    "author_org": "National Center for Biotechnology Information (PMC)",
+    "source_type": "AUTHORITATIVE",
+    "publication_info": "PMC4078131",
+    "locator": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4078131/",
+    "accessed_section": "Landmark definitions table and surrounding text",
+    "evidence_relationship": "supports",
+    "limitations": "Research article; landmark visibility varies by individual; full text inspected 2026-12-09.",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 13,
+   "collection_record_id": "KE5-B1-EV-9110",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KE5-B1-EV-9110",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Research-stage evidence registry row; no approval or eligibility implied.",
+    "evidence_id": "EV-9110",
+    "source_title": "Sleek and Chic Center Part",
+    "author_org": "Sam Villa",
+    "source_type": "INDUSTRY",
+    "publication_info": "Sam Villa hair tutorial",
+    "locator": "https://www.samvilla.com/blogs/hair-tutorials/sleek-and-chic-center-part",
+    "accessed_section": "Center part placement and natural fall",
+    "evidence_relationship": "supports",
+    "limitations": "Industry tutorial; commercial education context; descriptive steps only; full page inspected 2026-12-09.",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 14,
+   "collection_record_id": "KE5-B1-EV-9111",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KE5-B1-EV-9111",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Research-stage evidence registry row; no approval or eligibility implied.",
+    "evidence_id": "EV-9111",
+    "source_title": "Create Face-Framing Layers with Razor",
+    "author_org": "Sam Villa",
+    "source_type": "INDUSTRY",
+    "publication_info": "Sam Villa hair tutorial",
+    "locator": "https://www.samvilla.com/blogs/hair-tutorials/create-face-framing-layers-with-razor",
+    "accessed_section": "Face-framing section, endpoint and released length",
+    "evidence_relationship": "supports",
+    "limitations": "Industry tutorial; commercial education context; descriptive steps only; full page inspected 2026-12-09.",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 15,
+   "collection_record_id": "KE5-B1-EV-9112",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KE5-B1-EV-9112",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Research-stage evidence registry row; no approval or eligibility implied.",
+    "evidence_id": "EV-9112",
+    "source_title": "A Guide to the Anatomy of a Sunglass",
+    "author_org": "Mirage Occhiali",
+    "source_type": "INDUSTRY",
+    "publication_info": "Manufacturer journal, 11 May 2023",
+    "locator": "https://www.mirageocchiali.com/2023/05/11/a-guide-to-the-anatomy-of-a-sunglass",
+    "accessed_section": "Frame front; rim; bridge (saddle, keyhole, double)",
+    "evidence_relationship": "supports",
+    "limitations": "Manufacturer anatomy guide; component definitions only; full page inspected 2026-12-09.",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  }
+ ],
+ "staged": null,
+ "claims": [
+  {
+   "collection_claim_ref": "b1-fringe-length-brow-coverage",
+   "target_doc_id": "rule-hair-fringe-brow-coverage",
+   "outcome": "attached",
+   "draft_claim_id": "draft-b1-fringe-length-brow-coverage",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "b1-brow-visibility-context",
+   "target_doc_id": "rule-general-grooming-brows",
+   "outcome": "attached",
+   "draft_claim_id": "draft-b1-brow-visibility-context",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "b1-beard-perimeter-contrast",
+   "target_doc_id": "rule-beard-edge-boundaries",
+   "outcome": "attached",
+   "draft_claim_id": "draft-b1-beard-perimeter-contrast",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "b1-beard-volume-outline",
+   "target_doc_id": "rule-beard-volume-placement",
+   "outcome": "attached",
+   "draft_claim_id": "draft-b1-beard-volume-outline",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "b1-part-natural-fall",
+   "target_doc_id": "rule-hair-part-placement",
+   "outcome": "attached",
+   "draft_claim_id": "draft-b1-part-natural-fall",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "b1-crown-side-silhouette",
+   "target_doc_id": "rule-hair-crown-side-volume",
+   "outcome": "attached",
+   "draft_claim_id": "draft-b1-crown-side-silhouette",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "b1-face-framing-endpoint",
+   "target_doc_id": "rule-hair-face-framing-layer-endpoint",
+   "outcome": "attached",
+   "draft_claim_id": "draft-b1-face-framing-endpoint",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "b1-rim-contour-types",
+   "target_doc_id": "rule-eyewear-rim-geometry",
+   "outcome": "attached",
+   "draft_claim_id": "draft-b1-rim-contour-types",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "b1-rim-prominence-material",
+   "target_doc_id": "rule-eyewear-rim-prominence",
+   "outcome": "attached",
+   "draft_claim_id": "draft-b1-rim-prominence-material",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "b1-bridge-visible-lines",
+   "target_doc_id": "rule-eyewear-visible-bridge-lines",
+   "outcome": "attached",
+   "draft_claim_id": "draft-b1-bridge-visible-lines",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "b1-dispensing-fit-checks",
+   "target_doc_id": "rule-eyewear-dispensing-fit",
+   "outcome": "attached",
+   "draft_claim_id": "draft-b1-dispensing-fit-checks",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  }
+ ],
+ "snapshot_errors": {},
+ "summary": {
+  "update": 11,
+  "noop": 14
+ }
+}

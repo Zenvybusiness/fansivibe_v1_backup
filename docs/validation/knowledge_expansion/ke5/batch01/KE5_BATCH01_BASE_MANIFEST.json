@@ -1,0 +1,1963 @@
+{
+ "format": "ke4.2-base-binding/1",
+ "corpus_full_digest": "6836d8e7ac7ea78615930631030bc3f533e770b1a2afcc81993f45ec21fc9b98",
+ "records": {
+  "alias-baggy-jeans": {
+   "version": 1,
+   "digest": "01122e685936a73f2900107bad91a937bcb1acd7f088994a573509eb2c4eae64"
+  },
+  "alias-chelsea-boot": {
+   "version": 1,
+   "digest": "7ec2adbcb60e125422be8bc1ed808de3c403be3636181f590cc23bcf477a8664"
+  },
+  "alias-gray": {
+   "version": 1,
+   "digest": "b5b1a6ce770be620eefe00d1bff4d76aa31d930c5d108c56f2ddc10e6572c9a7"
+  },
+  "alias-loose-jeans": {
+   "version": 1,
+   "digest": "d63bfb0ea1af8c4741be47cfb71cc5842e755c4b79a6940734e8ccb0fac67e5f"
+  },
+  "alias-polka-dots": {
+   "version": 1,
+   "digest": "ba8af59819405c3b3d798c2638487b7bbf007272c0406d85611877cdcb01e7bc"
+  },
+  "alias-quiet-luxury-style": {
+   "version": 1,
+   "digest": "2d4004a0c53d079925907624d31b39de2e5dfb763bc7893f8b0a0b413cf90a26"
+  },
+  "alias-tote-bag": {
+   "version": 1,
+   "digest": "7feee965be9244276d11c7631afda2ca3d3c6bc16ffd9ce68d87f14184c73bc6"
+  },
+  "alias-trench": {
+   "version": 1,
+   "digest": "416169c0d2d6a95ce969d92a08cc254fc3ad939139d3c95ea5aee271da6536ff"
+  },
+  "alias-white-sneaker": {
+   "version": 1,
+   "digest": "a42ff2387756665907c0601068c45478d435f8b0c2dd6e69770c8649530bdea1"
+  },
+  "alias-wine": {
+   "version": 1,
+   "digest": "8752e5460a7efacabc3741f28269f25bd9f4d68e5359f1ed25ce16edd32c9064"
+  },
+  "alias-y2k-fashion": {
+   "version": 1,
+   "digest": "e3d772ed487a727ca397a4041f4add46dd782e03110f3c3b6dd6d45521b98002"
+  },
+  "rel-belt-complements-trousers": {
+   "version": 1,
+   "digest": "d25aea754375d46a2724cbec478f845bd308c49ff1675970e0d585ce732e0134"
+  },
+  "rel-color-beige-alternative-cream": {
+   "version": 1,
+   "digest": "69a184fd268d531386602a27f181d7141d8d6c8184c49884744e37d4876b8d12"
+  },
+  "rel-color-beige-alternative-stone": {
+   "version": 1,
+   "digest": "e6e3c6713a9f38a18c1ee3ec862fec2cbe8655393d6686b12f5004b5290e5bf2"
+  },
+  "rel-color-black-alternative-charcoal": {
+   "version": 1,
+   "digest": "d0389596603f96af64dc843b9760656b0fd2dfc62d32c09f4ba7ae1756b7aa88"
+  },
+  "rel-color-blush-pairs-charcoal": {
+   "version": 1,
+   "digest": "cb98446b1ea52eaaa88dd473a110750f5d5b77c85c4bb19be87925d9231ad766"
+  },
+  "rel-color-burgundy-pairs-charcoal": {
+   "version": 1,
+   "digest": "d8bbb67f35407d1a9b1b2f2fb9f4f1733f74c794ce443c11a8948ed936864f3f"
+  },
+  "rel-color-gold-pairs-olive": {
+   "version": 1,
+   "digest": "d9683bb1c4d7de4ea99276db630b913cc81b8c10fe8ef3c5eb3dda5c91b9331f"
+  },
+  "rel-color-indigo-pairs-cream": {
+   "version": 1,
+   "digest": "10aa22cc9ba1a2bcd30181fb9cf529dd79a45ce2cfa4041e5d4d60928c0ba915"
+  },
+  "rel-color-khaki-pairs-white": {
+   "version": 1,
+   "digest": "28b449d3163fd6ba7a8a4875f999c5c61ca6239ed5cd98d439f835ae2b8d375f"
+  },
+  "rel-color-light-blue-pairs-tan": {
+   "version": 1,
+   "digest": "6b73bf9b20fc85512844e8ed54e6ab0078478334fd0c4d4ef86eba0a02476529"
+  },
+  "rel-color-navy-alternative-charcoal": {
+   "version": 1,
+   "digest": "63cc6ed2b4725ed6c3fb74ab8706b33af91567f191f9d41289400780f8c09767"
+  },
+  "rel-color-navy-alternative-indigo": {
+   "version": 1,
+   "digest": "cdfde2adb976b458fb28d9e65228e862325399a9a333d84a61b96f1e3e0789fe"
+  },
+  "rel-color-navy-pairs-beige": {
+   "version": 1,
+   "digest": "5b40ddb0782d5a16a750eef733e5bbb510b45bfdd2142d8f071a6057355241a3"
+  },
+  "rel-color-olive-alternative-khaki": {
+   "version": 1,
+   "digest": "edd42a2f96a2ce767e389889a657461cb98e72c6374482bb60c9d3abdc651145"
+  },
+  "rel-color-olive-pairs-cream": {
+   "version": 1,
+   "digest": "8cd91a57675bbf7075e310ec18e568af0ab4d0069902e46e1033ae6af7025401"
+  },
+  "rel-color-silver-pairs-navy": {
+   "version": 1,
+   "digest": "d21631c89c326e6c6443d6fab13e52dd7201d4f58d23973c66e3f46e7051d189"
+  },
+  "rel-color-stone-pairs-burgundy": {
+   "version": 1,
+   "digest": "3838773339411aa72f2b1ec2071db53eb1fbc03ac9e968dda3ba800a3d5b13ff"
+  },
+  "rel-color-white-alternative-cream": {
+   "version": 1,
+   "digest": "fb4574e2ea42509177ac854ab730dd5e210d6aa43ef2620f1ba6a4e44b52175c"
+  },
+  "rel-denim-made-from-cotton": {
+   "version": 1,
+   "digest": "5fb8c0ae7ce5a6c6282dfadee5a72189352ebc78c9202bcff797c09b99726713"
+  },
+  "rel-fit-loose-alternative-relaxed": {
+   "version": 1,
+   "digest": "1e04e3668d3a4a98c2803e0e64bee97599db11d21a584f89036f0a684671c6f6"
+  },
+  "rel-fit-oversized-alternative-loose": {
+   "version": 1,
+   "digest": "02af541eb3ae5b5e5bd0b1aa43d7af3c18f878dcd8f2c4353381c1b5373df8b2"
+  },
+  "rel-fit-slim-alternative-regular": {
+   "version": 1,
+   "digest": "ca8e04377ab867b96edae764aae9a64b469abca007b081e592dcf3732c0c4692"
+  },
+  "rel-garment-blouse-is-a-top": {
+   "version": 1,
+   "digest": "2c19e65212318180cf1736625fb53e24ddaf37aaddfdabffdd1b18a878547f7a"
+  },
+  "rel-garment-coat-is-outerwear": {
+   "version": 1,
+   "digest": "6a57c3bd4cb1abbf366430a03209fcaf055762a4c90965e6efb3e674992939fe"
+  },
+  "rel-garment-jacket-is-outerwear": {
+   "version": 1,
+   "digest": "fdeec2d2292eea1ef2611ad981e1e4b02f4c419869a6f727deec7cc25b33f491"
+  },
+  "rel-garment-jeans-is-a-bottom": {
+   "version": 1,
+   "digest": "401d8aed6d59f737f0cdf90d6346bdd84d232caf17623f6217804deb65c53649"
+  },
+  "rel-garment-shirt-is-a-top": {
+   "version": 1,
+   "digest": "6fcb708c5186a846085d7a3046cb0e43c19dcd4b6a87ba19187f666392308d08"
+  },
+  "rel-garment-shorts-is-a-bottom": {
+   "version": 1,
+   "digest": "b2c3fdc7f83ff4a3b18c54007ec4fcb794c33b95ba08aa6624d054b18aede7e1"
+  },
+  "rel-garment-skirt-is-a-bottom": {
+   "version": 1,
+   "digest": "495cd9efbc48f5481b0c319115b07c4df1ab35de63f6311dbd9fa1d8c54112a1"
+  },
+  "rel-garment-sweater-is-a-top": {
+   "version": 1,
+   "digest": "4568569e78d4a787dc2a8f3733afd0181ffe5e892fe2e78003c054296d49c9a8"
+  },
+  "rel-garment-t-shirt-is-a-top": {
+   "version": 1,
+   "digest": "206d73bef626e59da741d1fd9860680c7a0ee4865b756831bda926c7691fed1d"
+  },
+  "rel-garment-trousers-is-a-bottom": {
+   "version": 1,
+   "digest": "756abb9fa71f034aa59af736341df3ab7fa0e9af66b19498c7a84bbb49f54fc2"
+  },
+  "rel-grunge-influenced-punk": {
+   "version": 1,
+   "digest": "6b8b642186f78fc65656d6a1d0eb431d0ca74d16e36118e6bae2c78b27a3d35a"
+  },
+  "rel-k11-base-intermediate-layered-with": {
+   "version": 1,
+   "digest": "4658041b8ba496d4d398aa3fc6c401dcdd384174d4611adb65d17bdca472f6f1"
+  },
+  "rel-k11-bottom-footwear-pairs-with": {
+   "version": 1,
+   "digest": "29fe313062b01939c54e61b7a645e01081881f548e65d8ca12000c36956ba4bc"
+  },
+  "rel-k11-intermediate-outer-layered-with": {
+   "version": 1,
+   "digest": "8ca243b488d054e10a39ee1527eebe7e28b1d6a58c8296a728d5a12ed73af47f"
+  },
+  "rel-k11-top-bottom-pairs-with": {
+   "version": 1,
+   "digest": "12785aa51f57d910aa6c143a19526c39de6af5d1c1bcaeb213499304800ccb9c"
+  },
+  "rel-k12-classic-complements-contemporary": {
+   "version": 1,
+   "digest": "7bf8fbf16fb2318f4f69ebef820484e1563583b5a9b401151b3fc886e07c50f2"
+  },
+  "rel-k12-classic-complements-sporty": {
+   "version": 1,
+   "digest": "32301c9f8da204574c6a6c145a5ca76abdcc470d9621242548db1a507d996885"
+  },
+  "rel-k12-minimalist-complements-streetwear": {
+   "version": 1,
+   "digest": "a268ba613826f51fbf6c081c1b7a80c81fecd53885879600cad5dc765eab5199"
+  },
+  "rel-k12-minimalist-contrasts-with-punk": {
+   "version": 1,
+   "digest": "4d095bae425f20f0cc64a44ffd5c55452423e927f379f550fc9b6b49d5f44a53"
+  },
+  "rel-k12-quiet-luxury-associated-with-minimalist": {
+   "version": 1,
+   "digest": "4de7e4c75a2978eef0419581c317e51071e71c124288b825ed251e15679321f9"
+  },
+  "rel-k12-traditional-inspired-associated-with-contemporary-fusion": {
+   "version": 1,
+   "digest": "6add95381b194bcf116dffdcd09f0cf40737f8c10e92606c85d56544c546df8b"
+  },
+  "rel-k13-commuting-associated-with-daily-work": {
+   "version": 1,
+   "digest": "34f13f92240faad602d6dbbadc29a1d182e47561ba32964c71a061e774403f2e"
+  },
+  "rel-k13-dinner-associated-with-date": {
+   "version": 1,
+   "digest": "1558d2ea14ef9f4e62d63330b4ae76f9631648f5ea9d1de899134d34603292dc"
+  },
+  "rel-k13-indian-fashion-common-in-festival": {
+   "version": 1,
+   "digest": "b6cf690a43a3043f85177a2f351aa2f8e66b83e5252c802bd2bf8c7eccb28b3a"
+  },
+  "rel-k13-interview-associated-with-office": {
+   "version": 1,
+   "digest": "50f2fc77463ce0b5d9c0398e3d7915ffcb50fadeb06dc65881cfe83fadb69ea6"
+  },
+  "rel-k13-meeting-part-of-daily-work": {
+   "version": 1,
+   "digest": "d1bf3dd116217300f500dc98bb679f5a31807cbf99bc027ba4ebe848a86be83e"
+  },
+  "rel-k13-outdoor-activity-suits-variable-weather": {
+   "version": 1,
+   "digest": "d91c6c9d661ee6034e458a361802959b206bb887d33a1f5f8a10fca9877ee0dc"
+  },
+  "rel-k13-presentation-part-of-daily-work": {
+   "version": 1,
+   "digest": "21ac542158f134830e6020c045821b9b342bf177ebb07c27c5747b745e3035ec"
+  },
+  "rel-k13-wedding-associated-with-ceremony": {
+   "version": 1,
+   "digest": "f86e5f723798300de2a91ac51270e402925fbe778fc50731d2e68bb1b45a6729"
+  },
+  "rel-minimalist-inspired-modernism": {
+   "version": 1,
+   "digest": "298a5ac3d497c97a96d1ef33d559f0c1f9cafb4ee09f3653f2beba44e6f901ce"
+  },
+  "rel-quiet-luxury-revived-minimalism": {
+   "version": 1,
+   "digest": "9e1201cfa05d9c1c3a30ea0db091338129782272a34b5b41d9ee4a4dd182482b"
+  },
+  "rel-silhouette-straight-alternative-tapered": {
+   "version": 1,
+   "digest": "3b95b926b8605a313cd9c3a4d6d985131b38881bd84a547a807b7c96d487cb81"
+  },
+  "rel-silhouette-wide-alternative-straight": {
+   "version": 1,
+   "digest": "6253857f3d3c94082cd9e977e75ceea810ceec06a606df5e0cdbb394a3b254fd"
+  },
+  "rel-sneakers-pair-denim": {
+   "version": 1,
+   "digest": "b5714f17db54370674160c587369aa0280b5ad4ff519aaf1bfdc1be66c4a1733"
+  },
+  "rel-streetwear-popularized-hiphop": {
+   "version": 1,
+   "digest": "a159fcf286e4e42c7c2e4dc19b343749c059530e84a8d99160c8ba194ecda6c5"
+  },
+  "rel-textile-canvas-made-from-cotton": {
+   "version": 1,
+   "digest": "d47ea7dc976f69ca66c730be3b7c2ef0eadefe5c33be7fde47d58da28c6ae488"
+  },
+  "rel-textile-corduroy-made-from-cotton": {
+   "version": 1,
+   "digest": "84e1d735d662a06ba7a43e0d96aef831f4ce694898264914f246b24f2eee0f24"
+  },
+  "rel-textile-jersey-made-from-cotton": {
+   "version": 1,
+   "digest": "46fa50ac34be4bd6b981e90110a2a116c959ae91a27c17a64dc06c1c04641fad"
+  },
+  "rel-trench-layered-oxford": {
+   "version": 1,
+   "digest": "22f20acddde0ecd5174657b9845d9fe406d8191164147f1fe555d06eb82ba511"
+  },
+  "rel-wide-leg-pairs-fitted-top": {
+   "version": 1,
+   "digest": "9193c6220156212ec9a7621ea93373c4aa47ca0ea31a480f850f739fb99d4fb9"
+  },
+  "rule-beard-edge-boundaries": {
+   "version": 1,
+   "digest": "4c2d3973116471cc10393a1648b254885beb96610741c65ad3c3453d294b17e4"
+  },
+  "rule-beard-moustache-lip-edge": {
+   "version": 1,
+   "digest": "d8471bef0b1ffc35f26b79cb0b9b218f2ef1f6657bf05576379be19ce13d17c5"
+  },
+  "rule-beard-volume-placement": {
+   "version": 1,
+   "digest": "8a88835267c8546402b6750cec4e1b20d5aac5c066bb632ab274c5f407034241"
+  },
+  "rule-body-to-garment-relationship": {
+   "version": 1,
+   "digest": "60859d26eb5a35b135a73e5c6c2f0ac3b999c6a62e87224e02c1148dfe498fa3"
+  },
+  "rule-color-appearance-coordination": {
+   "version": 1,
+   "digest": "ca120d8a23acff2fe1e6b6c1cd7982d86d6b87fc8cbf186faaf091bf0b5cb6ac"
+  },
+  "rule-color-context-occasion-practicality": {
+   "version": 1,
+   "digest": "0ecf04a1b27a9a75ef2071a023592666f8ce2721fe6c3aed8763c543fe6067dc"
+  },
+  "rule-color-evidence-uncertainty": {
+   "version": 1,
+   "digest": "34878bfbecfb13653295d8e38c432bd8066c9ded4322f555975a77ed72e454f0"
+  },
+  "rule-color-evolution-learning": {
+   "version": 1,
+   "digest": "2e69b287549c53ca7d15da7249844ebdad01c3f8e46e4036dde93f803d583ce3"
+  },
+  "rule-color-identity-and-fundamentals": {
+   "version": 1,
+   "digest": "fcf51019715d645830df9933e0271a0a052c78f8061a8ac4575bf17b50df0fa0"
+  },
+  "rule-color-material-finish-lighting": {
+   "version": 1,
+   "digest": "39e5c95818ae3ddfab09a32bd14239c1dbd6f3d3f71ec9d3e6f5a506f846abce"
+  },
+  "rule-color-outfit-composition": {
+   "version": 1,
+   "digest": "c54608ac7ada43b2eb697027e110a13651bd31b876ca5740676b6c1d9f2237b2"
+  },
+  "rule-color-palette-vocabulary": {
+   "version": 1,
+   "digest": "90b6cb5483d5a628197cddea259bbf0aef7912728e527e22ef85d8f7bceaac03"
+  },
+  "rule-color-personal-harmony": {
+   "version": 1,
+   "digest": "4a1462873226a4720d9cd1d6352208ca61cad7f4e9e8668e729e6cf0c68b6d5e"
+  },
+  "rule-color-preferences-style-identity": {
+   "version": 1,
+   "digest": "403801049d0772c7e21f224b976a171d1f08d1d6adfcc8c99cfae0da1bfac1b4"
+  },
+  "rule-color-relationships-and-combinations": {
+   "version": 1,
+   "digest": "abd92ebb62abf6f7c1845f6dfbe51edba22c0cbe174acfdc8d3aefdd364a1aa7"
+  },
+  "rule-color-transformations-alternatives": {
+   "version": 1,
+   "digest": "4ccbf9eb4b2cab3f2107df65d59205be28489ad73b59eceaf264bc12eab0017e"
+  },
+  "rule-color-visual-effects": {
+   "version": 1,
+   "digest": "e4cc1d97c0ed7c2db51f8b31e42f340fe200225a06d52bb106a9bbdca52972ce"
+  },
+  "rule-comfort-movement-and-practicality": {
+   "version": 1,
+   "digest": "60613ff076ae427dc8e8489133ef6abdc3b18f034440b96af3adef4123b56368"
+  },
+  "rule-construction-and-anatomy": {
+   "version": 1,
+   "digest": "885d73f2b3ffe87438a132ffbfc3a7b33c657095bc5b2fac73b37e48dbef61e6"
+  },
+  "rule-cropped-highrise-legline": {
+   "version": 1,
+   "digest": "ab452cf496dff26e945be43eefbed9a1cf2b7311b5c5cf06c3839a5513f2e8c1"
+  },
+  "rule-evidence-confidence-and-limitations": {
+   "version": 1,
+   "digest": "5d014af61e36611a1bc28af19120d7ea4edd4aee1a9a53d8fd0bf283c4e4f3e8"
+  },
+  "rule-eyewear-dispensing-fit": {
+   "version": 1,
+   "digest": "9c4922ca9907998bb3d6ccb3e80b6df85fc4143a03999f3ca47708de734e79f7"
+  },
+  "rule-eyewear-rim-geometry": {
+   "version": 1,
+   "digest": "55ff0af524eaa09535f82e826d38eecf2200f1f3ed6b6df638f98d04fd8c6f24"
+  },
+  "rule-eyewear-rim-prominence": {
+   "version": 1,
+   "digest": "9e82a0ef193ff5a80a5c0065e744c0e46293e703db8b8446327b9f0365ed0aa3"
+  },
+  "rule-eyewear-visible-bridge-lines": {
+   "version": 1,
+   "digest": "58d1e804d097c92533921a127be4921c5fa2680fb6dce0bbd7ae5fa1ffe33471"
+  },
+  "rule-fiber-fabric-and-material": {
+   "version": 1,
+   "digest": "a671d723732825ad520ce48b9ae2af71cabf27a603917855432efcade680027c"
+  },
+  "rule-fit-taxonomy": {
+   "version": 1,
+   "digest": "6d5fdce8f3f3b4e89ddcb0aba17d6a114a6d1926dc7a6158d1ae9f82137164b6"
+  },
+  "rule-fitted-wide-balanced": {
+   "version": 1,
+   "digest": "58ec01af02d7de5e47aae47110207cee16fc6d7dde02d86f27a7a03caf999c3d"
+  },
+  "rule-garment-identity-and-taxonomy": {
+   "version": 1,
+   "digest": "6a8357453dddd24bb4c9d0b41696d243466a7cc8bc5bfcafde206d688ea9fc23"
+  },
+  "rule-general-grooming-appearance-and-objectives": {
+   "version": 1,
+   "digest": "26c6785f62f1bf5238d336ef290df332b4445b3accb6c16845649b73ca849d4c"
+  },
+  "rule-general-grooming-brows": {
+   "version": 1,
+   "digest": "4113ce8f74006654d54faf74a095483c0074564ca086896627083e0f6b3fc184"
+  },
+  "rule-general-grooming-combined-appearance": {
+   "version": 1,
+   "digest": "138c1b21d08a8ae943356448c3a438b9121bee996b63df71be4dcdb0db7f78b1"
+  },
+  "rule-general-grooming-facial-and-neck-boundaries": {
+   "version": 1,
+   "digest": "1112d9b3536433d79357483061d0fa210f6560e34f56cacc279b440691074c16"
+  },
+  "rule-general-grooming-practice-brows-and-sideburns": {
+   "version": 1,
+   "digest": "f3d0e8813e39ba7a7467f7df8997febf25827699c01dd301281ca79de2ae7b45"
+  },
+  "rule-general-grooming-practice-face-and-neck": {
+   "version": 1,
+   "digest": "021fdb296962df6d9c8514c583dcaa21f556415b6cdc5a85000af62e2c26454a"
+  },
+  "rule-general-grooming-practice-products-and-comfort": {
+   "version": 1,
+   "digest": "6e78e6979b3fde6e0bbacc69411ca1ef520fbc7c77b576a2cb35139a2faa4c3e"
+  },
+  "rule-general-grooming-practice-routines-and-constraints": {
+   "version": 1,
+   "digest": "78df92f3ceacc032ff3d6a69cda4a16ef8426bc15c95df94c19136d389ed25aa"
+  },
+  "rule-general-grooming-practice-tools": {
+   "version": 1,
+   "digest": "6c5521cca4a4d79a501e0b80dbdde2db0a7737d74141a3f9bc8ad4215aaabb37"
+  },
+  "rule-general-grooming-sideburns": {
+   "version": 1,
+   "digest": "dcfbfd4e012de78abe05e20e2248a40965dacc9032d1e824d89384045c30d40a"
+  },
+  "rule-general-grooming-skin-comfort": {
+   "version": 1,
+   "digest": "ce9e42e3b53133230c829d6c381685bfd2d19f878ee6fc7c4caf00bc66f717fc"
+  },
+  "rule-grooming-beard-construction": {
+   "version": 1,
+   "digest": "08774527ea40f505550aca0390b882ee9505dc6768fe194c36119c268486d340"
+  },
+  "rule-grooming-constrained-alternatives": {
+   "version": 1,
+   "digest": "386d9aeb5285828db1846dd8b6410da57cd1a1981819c8a8824f16a08c22360d"
+  },
+  "rule-grooming-facial-visual-effects": {
+   "version": 1,
+   "digest": "cc439c749a0bce2eae2b8226edd871463b3a9c9aa914170948a36706e93a794e"
+  },
+  "rule-grooming-goatee-construction": {
+   "version": 1,
+   "digest": "f961215819d4918ef2c6d94e41023bacc92fb5579f69fd9d27213e8dc4c93b0e"
+  },
+  "rule-grooming-growth-requirements": {
+   "version": 2,
+   "digest": "0e00c4832ce4f3e50c64aae2ef1e9afa254366b6fb96c11f89a6bc10ecec273e"
+  },
+  "rule-grooming-growth-uncertainty": {
+   "version": 1,
+   "digest": "18cd33eee85c790e250e4db0d797bd6a83829e3cdbe6fc1e425ca4bbecba5b5c"
+  },
+  "rule-grooming-maintenance-practicality": {
+   "version": 1,
+   "digest": "0a307105ce6c553d3cb8aaf61833319f43c4088430173f7c3ccc1652483fbf5d"
+  },
+  "rule-grooming-maintenance-routine": {
+   "version": 1,
+   "digest": "e0dc14c4fb70cccb543ed03aacc1c6943b0c01a7ba6756c7ce178d971fe85308"
+  },
+  "rule-grooming-moustache-construction": {
+   "version": 1,
+   "digest": "0a49e7e33b90e7e228222bbc10ba16a575cf1d73404da4730199eae0a5d9f294"
+  },
+  "rule-grooming-sideburns-and-mutton-chops-construction": {
+   "version": 1,
+   "digest": "6f091e90ecf7de60c46da63806d8439830392a9035329aa8e681877434763ab3"
+  },
+  "rule-grooming-stubble-construction": {
+   "version": 1,
+   "digest": "0ca853d8a9119d2984736943edece59b03b67a2398697ee37cbd00c241be2516"
+  },
+  "rule-grooming-terminology-boundaries": {
+   "version": 1,
+   "digest": "bfea41567035babb3646a4d2d2b50e0d80b80c3215dd4acd563ef8383295b8d2"
+  },
+  "rule-grooming-transformations": {
+   "version": 2,
+   "digest": "0a2ff8ffb81c20159015b58cf34a9fe0763324863bb5cd0e9319480191153cc1"
+  },
+  "rule-grooming-trim-technique-and-tools": {
+   "version": 1,
+   "digest": "6d86c002ef59ac78245511ed96a08bf3b54517e428ad217aec05c7ec427341f3"
+  },
+  "rule-hair-beard-sideburn-transition": {
+   "version": 1,
+   "digest": "5ecab181163af12d4676d5c5604c42cb053a3949ce43165b4a0b59189de195bc"
+  },
+  "rule-hair-crown-side-volume": {
+   "version": 1,
+   "digest": "1c6a94aa8b6224be7913940b9dc17a47e8f2095bebd3167905029af61855865e"
+  },
+  "rule-hair-eyewear-fringe-rim-overlap": {
+   "version": 1,
+   "digest": "ff679526449d082092e6cb7264ea79e01d95eb35a0f6c9219b15d088b31cc61a"
+  },
+  "rule-hair-face-framing-layer-endpoint": {
+   "version": 1,
+   "digest": "47b54ef1a7a75428c577482e09419391dabc6b55413cef2b27106b343e819968"
+  },
+  "rule-hair-fringe-brow-coverage": {
+   "version": 1,
+   "digest": "d560af19bd06d718d3dd84bd1dbe1a4fc6509188b5e4edda17b2ec90e0eae3da"
+  },
+  "rule-hair-part-placement": {
+   "version": 1,
+   "digest": "efbaf60d67e706835b23eed0e0794d794ab5a5928b73d0f4dd9224ed441f1b30"
+  },
+  "rule-hairstyle-arranged-ponytail-and-bun": {
+   "version": 1,
+   "digest": "aace3b16a47d0d9b867b86e65f51978daf361945a3c301155cd592dbef739432"
+  },
+  "rule-hairstyle-bob-angle-versus-side-asymmetry": {
+   "version": 1,
+   "digest": "484e812176a8e60cdce6f3d9c6cf4c388258a7d6dd84596c69bf3858c1191c83"
+  },
+  "rule-hairstyle-bob-graduation-nape-weight": {
+   "version": 1,
+   "digest": "aaca266286d677227268482dc97f66b6d442e191ca315612669bfe5c4c14aa96"
+  },
+  "rule-hairstyle-bob-lob-curly-dry-endpoint": {
+   "version": 1,
+   "digest": "405b650a1d6649037f939bdcdcf317c50f0265ffd4768e7e951fd9732fc2dc36"
+  },
+  "rule-hairstyle-bob-lob-perimeter-variation": {
+   "version": 1,
+   "digest": "843db31292698f20b9f58a349952e4824903a3244e9a70caabc22cdae9bdd152"
+  },
+  "rule-hairstyle-braid-cornrow-path-and-tail": {
+   "version": 1,
+   "digest": "2847455d41fc71ae19d0d307d1f95572e48c0f43bfe63f4e974685fc1b8b4e7e"
+  },
+  "rule-hairstyle-braid-extension-care-and-takedown": {
+   "version": 1,
+   "digest": "2f4341f0a982de4de494d13bd31a385f9aa01c55ee312838469d7b922a534e18"
+  },
+  "rule-hairstyle-braid-french-dutch-crossing": {
+   "version": 1,
+   "digest": "18a573e3e99060e5da27eb808c28ea01174285dbf12d9d4240d08769b37962fb"
+  },
+  "rule-hairstyle-braid-individual-parting-grid": {
+   "version": 1,
+   "digest": "5581b7ca4d873f39f49cca759bb8128a6089b3ccb866108968610b26d54979fd"
+  },
+  "rule-hairstyle-braid-knotless-first-feed": {
+   "version": 1,
+   "digest": "1ae33aae2f262e369d6d59e6ba0da91b374326ea34135d12b0d6eb3d16f44494"
+  },
+  "rule-hairstyle-braided-cornrow-feed-in": {
+   "version": 1,
+   "digest": "069bb1ab01a1cbb783fac88a01609c8613b1b08d26cedb306448de423a4336b9"
+  },
+  "rule-hairstyle-brush-cut-upright-top": {
+   "version": 1,
+   "digest": "dc3c3e7c1f91b9d7c9da151be00f88ce2b611ee6a9ce339a82d16b6d58488c66"
+  },
+  "rule-hairstyle-brushed-up-undercut-regions": {
+   "version": 1,
+   "digest": "d8890ddbc5d8e649c20fea9704e969126c8ae4a5da7d76e8bbb182faa70b7ebf"
+  },
+  "rule-hairstyle-bun-wrap-twist-and-loop-anchors": {
+   "version": 1,
+   "digest": "e32bac09c6aaf87f37f35ddb9b0e22e56496fdc28e018704886a3c53f8afe1d2"
+  },
+  "rule-hairstyle-classic-natural-side-part-profile": {
+   "version": 1,
+   "digest": "11cb8cc20b3ce3e6f9698e7275e09d32248161f101e9215e3363658c219ed568"
+  },
+  "rule-hairstyle-crop-fringe-length-edge-feasibility": {
+   "version": 1,
+   "digest": "8dc0db420a85d36bcb523302e690b8d9c41265b1ca4e7196723ad230bc1c9f20"
+  },
+  "rule-hairstyle-crop-textured-top-construction": {
+   "version": 1,
+   "digest": "10b7f2602f9434461a51206a25978eda54df25beed391054301955b72dfdd2a5"
+  },
+  "rule-hairstyle-fade-placement-and-endpoint": {
+   "version": 1,
+   "digest": "7d003c84dd4665e3ab1bcb8eff0054d80b20e4eebc00b4cd7015bca1e86ee72e"
+  },
+  "rule-hairstyle-feasibility-daily-direction-reset-and-lift": {
+   "version": 1,
+   "digest": "054ab230ab6fdf908d0dbd1fc09e01c41529a6112e875b81e981c8828cac0312"
+  },
+  "rule-hairstyle-feasibility-dry-fringe-perimeter-and-layer-upkeep": {
+   "version": 1,
+   "digest": "aec6d90eeaea74600ecbc373a14bd6e502b023b9a3e3eb4d929816f8de4e644c"
+  },
+  "rule-hairstyle-feasibility-drying-tools-and-heat-budget": {
+   "version": 1,
+   "digest": "d3d07d4618b98e222ea73a1ea01a67d58aca625e862c74b3cfd3907b8c278854"
+  },
+  "rule-hairstyle-feasibility-humidity-and-activity-finish-check": {
+   "version": 1,
+   "digest": "21fdf7276f129b00cb99c75c396bc471a06322fc2d61ee1f0347e0831b078f33"
+  },
+  "rule-hairstyle-feasibility-installed-style-work-and-wear-cycle": {
+   "version": 1,
+   "digest": "e511afc6af3091331bfc3a77996b3561eff24cee7790e8ef473db7fa256b02f2"
+  },
+  "rule-hairstyle-feasibility-outline-transition-and-top-upkeep": {
+   "version": 1,
+   "digest": "0afb888228cf80225a2973fc02f2b2a3c6c5121d58bb888a1cfc3238d6561444"
+  },
+  "rule-hairstyle-feasibility-product-function-and-restyling": {
+   "version": 1,
+   "digest": "59d523cc76f80e2541517c16baeade5a5ef973839a108382220f48b1084bd1c7"
+  },
+  "rule-hairstyle-feasibility-regional-dry-reach-and-section-volume": {
+   "version": 1,
+   "digest": "2cfdf44fe8a0e50746d553b71d31662b01f71821ac1537cf5042a70214c99ef3"
+  },
+  "rule-hairstyle-feasibility-reversible-anchor-and-restyling-plan": {
+   "version": 1,
+   "digest": "bc1918f19229a027f201ff32894b25026c3a6d7d91121d4d938e9c7de91fdd0c"
+  },
+  "rule-hairstyle-feasibility-texture-aware-cleansing-and-refresh": {
+   "version": 1,
+   "digest": "8ab0ef8fe31fe128951691efe35fd34f2799be81b1d48fd60cff54006c391f79"
+  },
+  "rule-hairstyle-french-crop-caesar-differentiation": {
+   "version": 1,
+   "digest": "9f9c806781fb6471406ffbde793a6aa6a8f38022bd11dd773ec3d310b5ca39af"
+  },
+  "rule-hairstyle-layered-fine-perimeter-and-dense-underlayer": {
+   "version": 1,
+   "digest": "67e82dbbbf972c0eb9fb09cd4f2a1721d0265b89038a9a27325fdcfae51974db"
+  },
+  "rule-hairstyle-layered-long-front-guide-overdirection": {
+   "version": 1,
+   "digest": "885f011b50d3c75ec80085958be49edbcc8bc10a5e586720d7df27cd18e4d221"
+  },
+  "rule-hairstyle-layered-medium-shag-crown-fringe-join": {
+   "version": 1,
+   "digest": "6b575c5082f30c7b39d2865ad2df3a3f46792d24d7779bc98ff11137eab37891"
+  },
+  "rule-hairstyle-layered-shag-and-long-perimeter": {
+   "version": 1,
+   "digest": "3c952eb55c24a528de7d0355774048160f353c1dfae357e58b5ffcd0b378a8b3"
+  },
+  "rule-hairstyle-lifted-pompadour-construction": {
+   "version": 1,
+   "digest": "f3c75f32295bd451b442ee8e9b67aab731f144f44793b0955717b04e8553664b"
+  },
+  "rule-hairstyle-lifted-quiff-construction": {
+   "version": 1,
+   "digest": "e188a7edea15973bff9e40f0f05e22b21544c67606d3ce0321adf7deb7b23a0d"
+  },
+  "rule-hairstyle-lifted-style-dry-hold-check": {
+   "version": 1,
+   "digest": "a0e2fef901c8774c0ffbe45f9fc016e8f67328230da48682d78775e8172b3829"
+  },
+  "rule-hairstyle-loc-maintenance-arrangement-and-removal": {
+   "version": 1,
+   "digest": "1411babe91e2bbc59a423f6363c91ceaa38f7b78b9acae71120cd9d730c0f8a2"
+  },
+  "rule-hairstyle-loc-starter-method-and-grid": {
+   "version": 1,
+   "digest": "56e46797e63314a7108f304a841152e20327fc1ac9409f580a3ff32e05f565da"
+  },
+  "rule-hairstyle-natural-rounded-afro-perimeter-choice": {
+   "version": 1,
+   "digest": "c09f9e6c2467bd136c3f53789f6f52dec972ee3005cfdc4a19b19b1b42e0119d"
+  },
+  "rule-hairstyle-natural-rounded-curly-layer-layout": {
+   "version": 1,
+   "digest": "396d50323b0208c242ff1202c4bacb7605052748fea2faebfb0bbc74e99fe287"
+  },
+  "rule-hairstyle-natural-sculpted-tapered-afro": {
+   "version": 1,
+   "digest": "501d66f3a9e9438934e6076734320666a30bf2ce7de84d7dc2d4f6f15a94373b"
+  },
+  "rule-hairstyle-natural-texture-dry-shape": {
+   "version": 1,
+   "digest": "0035038529fd8c559213ea80319777eb9e822f04e7ad4c85c345ac8a8e14f32d"
+  },
+  "rule-hairstyle-natural-wave-curl-drying-arrangement": {
+   "version": 1,
+   "digest": "7d60d27ee5cfd21a7d380f7d515876cd2e50efc44c83afc3888152ff47e72fdd"
+  },
+  "rule-hairstyle-parted-curtain-fringe-construction": {
+   "version": 1,
+   "digest": "1e5be97d6b7c831d55b76523ab20bb32a37140a17de762154c20a66bb4598526"
+  },
+  "rule-hairstyle-parted-reversible-fringe-variation": {
+   "version": 1,
+   "digest": "4668d1267e447773a1a311faf723dd63efed08ea9e77e7fa526206198ccb1189"
+  },
+  "rule-hairstyle-pixie-connected-head-following-profile": {
+   "version": 1,
+   "digest": "3c30c9cdc9226490203959f901b8cb16aecdde6e8a5bd69862719d905bdb99ef"
+  },
+  "rule-hairstyle-pixie-growout-bixie-nape-bulk": {
+   "version": 1,
+   "digest": "498cc8b3f1a7d8115f252d8311b1a1a7fece59ca6bc74fbf8123e277cc90c16b"
+  },
+  "rule-hairstyle-pixie-long-fringe-sweep-and-ear": {
+   "version": 1,
+   "digest": "367e9f339a6fe5df83b2b538cde06bbe1d1dc9e6beb4cefab543a3dfd32995ee"
+  },
+  "rule-hairstyle-ponytail-anchor-and-regional-reach": {
+   "version": 1,
+   "digest": "8e89127e6deb31735a5a75739c85a6b6c523e278bf2bce3edeecfb53ddf4eda6"
+  },
+  "rule-hairstyle-short-buzz-crew-construction": {
+   "version": 1,
+   "digest": "6ab6b2476353a75e6ef439cdcad1b044831e7410e90bc227a46814522799a443"
+  },
+  "rule-hairstyle-short-caesar-fringe": {
+   "version": 1,
+   "digest": "e4171955022238fdc4684c8fff20851cfbe7ed5b51119e1c5fa536be5e5d99fc"
+  },
+  "rule-hairstyle-short-crop-batch-construction": {
+   "version": 1,
+   "digest": "ffd1c11261370ddf7357e025f488482e41c0f5a4a2c285e09ad6363e87d6775a"
+  },
+  "rule-hairstyle-short-crown-whorl-assessment": {
+   "version": 1,
+   "digest": "1bd16d320f88fb5e8fca1db2694bdfa7b37bf5bde549d3ca7cb5eb3338e81ca0"
+  },
+  "rule-hairstyle-short-textured-pixie-variation": {
+   "version": 1,
+   "digest": "410baf4de1fc04d624aa4cdeddee2c389d686226d71f71419e1c5886beffaa6c"
+  },
+  "rule-hairstyle-slick-back-front-to-crown-length": {
+   "version": 1,
+   "digest": "bd852922cade199fdc82d60a81dce2836c32e64050d17ef86f7b9f161b696690"
+  },
+  "rule-hairstyle-swept-back-finish-construction": {
+   "version": 1,
+   "digest": "23e53df9b8b58e7b20df28c302d743051be20cf6cd9e0459ab5c348269f45e19"
+  },
+  "rule-hairstyle-swept-connected-versus-disconnected": {
+   "version": 1,
+   "digest": "03a43a01386c1866589410a9cda5f2ea985b3292129067f6e2e66f58eaac965b"
+  },
+  "rule-hairstyle-transformation-bob-to-lob-and-perimeter-preserving-layers": {
+   "version": 1,
+   "digest": "ff5a85de042b19e7f2806aa9e61f46e1285a18cfdc5afca03b448e970e438c22"
+  },
+  "rule-hairstyle-transformation-crop-to-quiff-to-backward-lift": {
+   "version": 1,
+   "digest": "342a62898c72f3da5fe60c15eb7a67677bc7185ee49a382d2d6030028d4d2a23"
+  },
+  "rule-hairstyle-transformation-loose-hair-to-braids-or-removable-twists": {
+   "version": 1,
+   "digest": "d1ad9fc49638379d551c62fdc3b2c3317536d0fd69a0db9aabc277229ec6a679"
+  },
+  "rule-hairstyle-transformation-natural-outline-volume-before-cutting": {
+   "version": 1,
+   "digest": "0e7ca59549c0ace8eb9bd163957270cbb995038c30c5c2fc2d77dbd205c547f2"
+  },
+  "rule-hairstyle-transformation-part-to-sweep-without-cutting": {
+   "version": 1,
+   "digest": "2a4f9d34d468f0f29eeb6ba8d00dc8117bb166c38f1af054d41c3ce50930fd93"
+  },
+  "rule-hairstyle-transformation-partial-up-to-whole-anchor-or-bun": {
+   "version": 1,
+   "digest": "a2d0fb196715aa253d91c0b6ae53de8462e673e06d100b99c3d5ecd6d3381cee"
+  },
+  "rule-hairstyle-transformation-pixie-front-retention-to-bixie-or-bob": {
+   "version": 1,
+   "digest": "d02c98d347e1ee968505bc04ebb952696120a3e1c0e1b0c4438519c62fb0281d"
+  },
+  "rule-hairstyle-transformation-shag-and-long-layers-face-frame-choice": {
+   "version": 1,
+   "digest": "3b9e29ae16dbd55ab351050a6c5b98f15c1f7e2ea2236a3cc49787c1920ea210"
+  },
+  "rule-hairstyle-transformation-short-top-retention-and-side-reconnection": {
+   "version": 1,
+   "digest": "854724453b2180dd596583ab0e6e70178b29dc51dd5ec2e5f8d56c310c2e708b"
+  },
+  "rule-hairstyle-transformation-temporary-twist-or-loc-commitment": {
+   "version": 1,
+   "digest": "ba73663dc98441dfe2076a488c214637bc02c6eb1e27dad0ce91d654f4d93fa7"
+  },
+  "rule-hairstyle-twist-passion-extension-base": {
+   "version": 1,
+   "digest": "5479b7528417d6cc63b23a146b902fb031a66917c9f98e9d280d57127a13ecb4"
+  },
+  "rule-hairstyle-twist-row-versus-free-hanging": {
+   "version": 1,
+   "digest": "cee94ca3f66970852cd4f25daad147c87c4f75de0b879f5a54994bdca1d9a23c"
+  },
+  "rule-hairstyle-twists-and-starter-loc-distinction": {
+   "version": 1,
+   "digest": "1a2c01bb078461942984a320c9872d6d8280eda14644040c22ccda4a95878287"
+  },
+  "rule-hairstyle-updo-section-pins-and-partial-finish": {
+   "version": 1,
+   "digest": "fef7e3249813078923c4a3d60648f24863c890bc12282fc79b8498513a38012f"
+  },
+  "rule-history-feedback-and-learning": {
+   "version": 1,
+   "digest": "426844e58fcd2aa2e396b051131966ae050e98c37e61a700addeea4bb99ce89e"
+  },
+  "rule-k11-accessories": {
+   "version": 1,
+   "digest": "5682c182365fcdd85ec4d2950a933aff7272e90636c2d9a3a98158be3a1de20e"
+  },
+  "rule-k11-complete-appearance": {
+   "version": 1,
+   "digest": "86146ca95c1f2c8c77b8da436710a846f4315b80d6de5d376eee1ab701f6afcd"
+  },
+  "rule-k11-evidence-confidence": {
+   "version": 1,
+   "digest": "5c5f9a75931b5ddec5f38a52fffe6711c6365d1d557364f0512f3efdde036c78"
+  },
+  "rule-k11-feedback-history-learning": {
+   "version": 1,
+   "digest": "d5d64fc1ecc154e030ac9099f46abe01b767fcb3cff6dee4c27f9561125c6626"
+  },
+  "rule-k11-fit-silhouette-proportion": {
+   "version": 1,
+   "digest": "bf22d0269700374c0b8ea3cd38de66ff0c0c1043d76b977f1fe5fe950cd72e80"
+  },
+  "rule-k11-footwear": {
+   "version": 1,
+   "digest": "aafb01779a55b8dc9f3b034dd3d1aab76eacbef3e220ba1b1a9688a2c06a5c42"
+  },
+  "rule-k11-garment-combination": {
+   "version": 1,
+   "digest": "2436953bfdd4bb894e29939a667d2211f7916074b0ac61393fa43c5c27947e85"
+  },
+  "rule-k11-layering": {
+   "version": 1,
+   "digest": "a5ec81439110cf6c578ff4ed8f5d02a9da28e5ad11020b8e44511d31c24c79a3"
+  },
+  "rule-k11-material-texture-pattern": {
+   "version": 1,
+   "digest": "658b561b57689fbf9ca5c508806bb130b523b30a8b89ed916f92ba4f55315463"
+  },
+  "rule-k11-occasion-lifestyle-practical": {
+   "version": 1,
+   "digest": "4de0016545b16b6a05532acda0ce76793b1bdff11217e7dd0e2896f298103494"
+  },
+  "rule-k11-outfit-color-coordination": {
+   "version": 1,
+   "digest": "391a281ccbff4a2e7ac8a0f146713d39a38d35322c13202eaf7284cc1e3ce799"
+  },
+  "rule-k11-outfit-fundamentals": {
+   "version": 1,
+   "digest": "97f7f6c00e7f2fa81db955c41e037484b6ad959bd6bd67b1e0957e5da999be1f"
+  },
+  "rule-k11-outfit-templates": {
+   "version": 1,
+   "digest": "c32330301118cd087d89a4edee0a6afcf82337da53ae5ed02d559d2077db603f"
+  },
+  "rule-k11-refinement-transformation": {
+   "version": 1,
+   "digest": "b28097365905c5881c4529ba9d71849336ed6c5710582474099d746399d25270"
+  },
+  "rule-k11-style-identity-aesthetic": {
+   "version": 1,
+   "digest": "643453e43fcadcfc23e126057acf17ca88a563a05c98073e2e21c3ff2fbef187"
+  },
+  "rule-k11-wardrobe-based-creation": {
+   "version": 1,
+   "digest": "7a04809badf8412844fbb06fe4255dff9f2acde5e21ce6b429b062995daf7bfb"
+  },
+  "rule-k12-aesthetic-blending-contrast": {
+   "version": 1,
+   "digest": "fcd31f496b2ae676a03e24e311d379eb90536528fe7dc84c832e25dee2c56838"
+  },
+  "rule-k12-aesthetic-evidence-uncertainty": {
+   "version": 1,
+   "digest": "7901aaf751091399338152e28a9c8f12b738c9358960d5d34411d32a839e3b9d"
+  },
+  "rule-k12-aesthetic-preferences-boundaries": {
+   "version": 1,
+   "digest": "71d110807b805967362ef2eea018b750446eadc34757c25ce12ae5ccebbb2c4d"
+  },
+  "rule-k12-aesthetic-taxonomy": {
+   "version": 1,
+   "digest": "01eb2918bd89ed010fa0e3eef32bd9f0555f851316cd55d2ccda114cb63fcd3b"
+  },
+  "rule-k12-complete-appearance-aesthetic": {
+   "version": 1,
+   "digest": "584f0f82910ab0c04e25b6ea6754c8b13b29db672d4eeb9f368e3c4832a3bda3"
+  },
+  "rule-k12-desired-style-expression": {
+   "version": 1,
+   "digest": "316dcc821129c3c69f40f96a4f1c98028a87601d07a5185d854471d6c9d08f46"
+  },
+  "rule-k12-footwear-accessory-aesthetic": {
+   "version": 1,
+   "digest": "e8a2a873da4c04659ff814e0fa1cede26af99760c9575e0873cfcabcff7091d2"
+  },
+  "rule-k12-garment-aesthetic": {
+   "version": 1,
+   "digest": "43c9cfe45effc993df9107ef3d57ecbf3fba692018e7b17e4142328931203d5b"
+  },
+  "rule-k12-outfit-aesthetic": {
+   "version": 1,
+   "digest": "652a57307cd4d986d4fcd17ab5ef2eb1116eb9fb800e9efef32fb22e07605d4f"
+  },
+  "rule-k12-personal-style-identity": {
+   "version": 1,
+   "digest": "912344908725841ca88396428b4e2f20fecf1f4a1c90510c3c0f9b596edd9b59"
+  },
+  "rule-k12-practical-aesthetic-adaptation": {
+   "version": 1,
+   "digest": "2513bf2172b83ab71029085d7300332751c6eb041d766a6b1c4e44d71ee44756"
+  },
+  "rule-k12-style-aesthetic-fundamentals": {
+   "version": 1,
+   "digest": "0ca63acaee0ad0d8919df18ac46c899ee7076633fa037470008bfd588b45f3f9"
+  },
+  "rule-k12-style-consistency-coherence": {
+   "version": 1,
+   "digest": "6b5c073525fef989f9889bd3bbe9c73cd331951cb90dcbb19cd69f1a331062c6"
+  },
+  "rule-k12-style-feedback-history-evolution": {
+   "version": 1,
+   "digest": "3243f4d4adb8df47dd9113d8d80dd7dcce3f18a64b76b38123099266408450da"
+  },
+  "rule-k12-style-transformation": {
+   "version": 1,
+   "digest": "cf759e38c9e688005f2e903c60f977b9f8289d0a3b31d52ad2a23f133e09d4a9"
+  },
+  "rule-k12-visual-aesthetic-characteristics": {
+   "version": 1,
+   "digest": "98f9683f0114e081b932dfc1df1c86e45b6af67fc75ddded204cadd22d21207b"
+  },
+  "rule-k13-budget-affordability": {
+   "version": 1,
+   "digest": "6b1b935ef96d28215ff1fb8e351813aeea26eb9533bbebbe859d32873030733f"
+  },
+  "rule-k13-comfort-movement-functional": {
+   "version": 1,
+   "digest": "7526d549c4d56d749ab0295aab36426ec8b8ece1d95550eca49c3cddebd33a04"
+  },
+  "rule-k13-contextual-evidence-evolution": {
+   "version": 1,
+   "digest": "7b20d2b0bddfcf982ce4af7dbda54e7b9b94cee0c2fcfae8a24554cc68c05172"
+  },
+  "rule-k13-dress-code-intelligence": {
+   "version": 1,
+   "digest": "f2bc372a11609619a83314b9d4fc9c8ca278ac8161fa8f93fb223d86f21b4392"
+  },
+  "rule-k13-formality-appropriateness": {
+   "version": 1,
+   "digest": "ff3c3838ee0c336d2629cd595e006d5b5058596f7a353c4c2d62c4058836633f"
+  },
+  "rule-k13-lifestyle-daily-routine": {
+   "version": 1,
+   "digest": "0d34b70b7618106c75de6f156321d2be597f45aa644ed5ddb4fc369d53ca0ce0"
+  },
+  "rule-k13-occasion-context-fundamentals": {
+   "version": 1,
+   "digest": "93f355673ab7b8c8a5735481c3f22548c8c0cf5e8202a4e6ea1ed59e0317bca1"
+  },
+  "rule-k13-occasion-taxonomy-relationships": {
+   "version": 1,
+   "digest": "eefcc86e9f059913354f0047afd668e300b81ffb1a3fd9ed4833f14f6d3692f0"
+  },
+  "rule-k13-personal-goals-adaptation": {
+   "version": 1,
+   "digest": "6c00659311bfcb91073d3585c870e9d1e513370ed22e2bdc77dbb462d177e1c1"
+  },
+  "rule-k13-practical-conflicts-tradeoffs": {
+   "version": 1,
+   "digest": "04c9b2033b54b81beba6d475f03c223b6cb43bc7c11e6be4f13a918d0121f9d0"
+  },
+  "rule-k13-professional-workplace": {
+   "version": 1,
+   "digest": "396b2881b9322917cea08cce18ff88cd7a3118e84746e9ca16d6e3b0819f0242"
+  },
+  "rule-k13-social-festive-cultural": {
+   "version": 1,
+   "digest": "0565624977740dc812ff0b98c4641c70358323b7ab175f5a95a9e52ddfa1dca9"
+  },
+  "rule-k13-time-effort-maintenance": {
+   "version": 1,
+   "digest": "fe41eecdbefd2149ad0c62c7d0547aa7588f6b33d54085a33ee8fa184b41f5ef"
+  },
+  "rule-k13-travel-multi-context": {
+   "version": 1,
+   "digest": "761e7f3b4a428c5e5245719ac413722bde4ddce3f24108589a5c16c40a2d474a"
+  },
+  "rule-k13-wardrobe-availability-resources": {
+   "version": 1,
+   "digest": "a38f8fd6225841ca4f2da84eb393548842dcc321d2710c4d0498798311e62d05"
+  },
+  "rule-k13-weather-climate-seasonal": {
+   "version": 1,
+   "digest": "8124bfd5ee630e09d17282738a78c65e325117d825c661ff6b892497dcbc58d4"
+  },
+  "rule-k14-trend-evidence-eligibility": {
+   "version": 1,
+   "digest": "f12762a810233ee3a77c1593294d2d44c71090b85bb836fbf65e0ae760988055"
+  },
+  "rule-k14-trend-fundamentals": {
+   "version": 1,
+   "digest": "4f47704bd680578bbefc1d513748691ad5e77232d6ad240b2f71ad5f4672014a"
+  },
+  "rule-k14-trend-relevance-adaptation": {
+   "version": 1,
+   "digest": "06c8aa10520a0e4f92012168165ed3d9ad0bbe30bbad4570a8c755cd060dd94f"
+  },
+  "rule-k14-trend-signal-semantics": {
+   "version": 1,
+   "digest": "10e83576ddc8d9c4de6fad2e0c32604c6ecae519cf14e87a0e9a55ee6525bad1"
+  },
+  "rule-k14-trend-taxonomy-resolution": {
+   "version": 1,
+   "digest": "8d256b77c780e859d3c4df8e7b083f50bee957e2e6c82c450adb00563f0c9385"
+  },
+  "rule-k14-trend-temporal-geographic": {
+   "version": 1,
+   "digest": "b210af83e8cdb81aa247849b89e6e92091072c2ce36abda11fe2c79705fefc0a"
+  },
+  "rule-neckline-contrast-below-jaw": {
+   "version": 1,
+   "digest": "ac204cc08907e16ec4d4ac37870e6c1c96657bd254da33d62e31e5ad1cc2cfb2"
+  },
+  "rule-pattern-and-surface": {
+   "version": 1,
+   "digest": "f7a31228fa92a35032d8311be5b3e2f6e393238f02cb91a83a14724c9e3d444f"
+  },
+  "rule-preferences-style-and-context": {
+   "version": 1,
+   "digest": "f693196df50dbb8d733b81246541ec8d8f0ba5a3648d95c59fb6579f1330b320"
+  },
+  "rule-selection-transformation-alternatives": {
+   "version": 1,
+   "digest": "890c9063a807c415fec1d7c63001cb2204f0d19ad49d23b0626034a0a77e7105"
+  },
+  "rule-silhouette-and-proportion": {
+   "version": 1,
+   "digest": "45b6663c032dcd5a730c626a98488d61a2c909e1ba78d3f30346d6e645c19eeb"
+  },
+  "rule-size-physical-fit-evidence": {
+   "version": 1,
+   "digest": "1d6a5ce3f83ab979ad12dd02257d369316826077fdcead7a530ef717342f0bf5"
+  },
+  "rule-structured-tapered": {
+   "version": 1,
+   "digest": "09c63e660874f804f01b8de5f3052983da8e7a6853468b8321e671d447f8fdce"
+  },
+  "rule-visual-effects-and-appearance": {
+   "version": 1,
+   "digest": "59c4b379b1e9232be5ff281dea9fccd440a8b65955d3bd09d375a5b74aad82a9"
+  },
+  "term-a-line-silhouette": {
+   "version": 1,
+   "digest": "06045e0b1a16f4ffbb95d98d3a0c1037b70f96ab6c4ecd81abec9fc743d20101"
+  },
+  "term-animal-print": {
+   "version": 1,
+   "digest": "b9fb3f2e281cb92b047e5a7c27cf1845ff0269fe2bc616e732bbc329b8f95201"
+  },
+  "term-athleisure": {
+   "version": 1,
+   "digest": "bea11cdf69b07742a6aa22c72e4bbfff351195dcf781935acca2841a1c83b1bd"
+  },
+  "term-beige": {
+   "version": 1,
+   "digest": "396ec3817d8bb3c5ad202c084026d3b4fb0746232dab993e1572d28b70533cf0"
+  },
+  "term-bias-cut": {
+   "version": 1,
+   "digest": "1404b02750fc80163aa2d13f8964a9f1be07fd83d4d76184ff6a66de56f4d75e"
+  },
+  "term-black": {
+   "version": 1,
+   "digest": "71918d4479f160628f2cb3d0fa134d1b9d27754a159a1f911398f2ce3e65660c"
+  },
+  "term-blouse": {
+   "version": 1,
+   "digest": "a034a57311a7b657898cb6082b46cbc18e75d24fd19d484c906884b6f9c5b9a4"
+  },
+  "term-blush": {
+   "version": 1,
+   "digest": "71eff0a1804b568972cf8b91def51750425ea678a9d90de0d3d4e1101cd79924"
+  },
+  "term-bohemian": {
+   "version": 1,
+   "digest": "66bf5f81312b6297a1cc0e6eba66d0fd938d46b1bd68a90f58881be38234b8b1"
+  },
+  "term-bottom": {
+   "version": 1,
+   "digest": "1715106d3afe89c1c7c43ec55c0e4826abbea205fcadab9d62309ca63ae2624b"
+  },
+  "term-boxy-silhouette": {
+   "version": 1,
+   "digest": "556a870a50f40783a7a575637e4f3d11a87ccfcf21a21754acad48764f5afe2b"
+  },
+  "term-british-tailoring": {
+   "version": 1,
+   "digest": "5de015884a5fd9b70469243b1069da056be53f619fa622f07ed32536f2571b29"
+  },
+  "term-burgundy": {
+   "version": 1,
+   "digest": "36b782192a5496a5478f0766d642f7ecfdc91b6fce15c41f5d0525215c7c7e17"
+  },
+  "term-canvas-tote": {
+   "version": 1,
+   "digest": "ab6ee6af56f459a3d5fdb67487e01e796fa78ca9f744a0445324eeec84ed2648"
+  },
+  "term-canvas": {
+   "version": 1,
+   "digest": "305f689baf1ee2adb4113af582639921d514f129bb23285f89961d25201d8b0e"
+  },
+  "term-cashmere": {
+   "version": 1,
+   "digest": "25fe781201411b341d569a8e4955a16175d40d63f513fba66080ef610ea3fe16"
+  },
+  "term-charcoal": {
+   "version": 1,
+   "digest": "b7befc129055832803006ceb327b4c300f1381753baa32c240c262124ce89473"
+  },
+  "term-check": {
+   "version": 1,
+   "digest": "15d0f8a2d82180ada157395a2dab21dff84bf4cac7300f004d0af01ef2f9705e"
+  },
+  "term-chelsea-boots": {
+   "version": 1,
+   "digest": "795acc6b63acf3de550ececab76e432d12986627143c68be25b1229a1678fb57"
+  },
+  "term-chiffon": {
+   "version": 1,
+   "digest": "5ece53ef8b6732fae0fe4bf00a307ea35b8919b2e88fa2a5e3a5e05f3909e603"
+  },
+  "term-classic": {
+   "version": 1,
+   "digest": "742ff1db7558f7c7447dce6240d5678a26f1a7964fe52dc2ab40e52f475cb9c4"
+  },
+  "term-climate-cold": {
+   "version": 1,
+   "digest": "7a0eacc0fb76d815dad18269393c8de58eb1cdfbadd049c76b8b2395a2b85ac1"
+  },
+  "term-climate-hot": {
+   "version": 1,
+   "digest": "0d0988c4a5681a39ea5c85868cd9cf3423dc2fd82f9043cd19586cdfaae9489b"
+  },
+  "term-climate-humid": {
+   "version": 1,
+   "digest": "86c6288e339ebb7c34b48518f7ae88d95ab179ea061a3ad5fba8337a5479942b"
+  },
+  "term-climate-rain": {
+   "version": 1,
+   "digest": "6e562fc9088f6f23726f9b3b61fc88f527298a6f6d1c92dd3c16dcac21e69d2a"
+  },
+  "term-climate-variable": {
+   "version": 1,
+   "digest": "40f4221ed586c547851d89a18004b4b00621153e6180eea4fdafe4629d3ddf3b"
+  },
+  "term-climate-wind": {
+   "version": 1,
+   "digest": "7d524a2e06f5683f6d19bbd5c95f97b11bd01e57781aff319c31d608d990ea9d"
+  },
+  "term-coat": {
+   "version": 1,
+   "digest": "013d19f684dfdd7e2dc62e991075090e3f6dbe1b2acb2b9d372b59af195e9978"
+  },
+  "term-column-silhouette": {
+   "version": 1,
+   "digest": "f815f3c7e52168e35a9b5a70871e614d6e075bd3d601e1fb42bfe3c6cbd1bfa3"
+  },
+  "term-compression-fit": {
+   "version": 1,
+   "digest": "790e5c1e7465b4758bfca1389013fe139dbf9de5d8f88b8d2c3e41bd11e4675c"
+  },
+  "term-contemporary-fusion": {
+   "version": 1,
+   "digest": "9ca3a6eba2f472398938e26205ee94af5d49a49b6795595c78cd8116fc0c35ff"
+  },
+  "term-contemporary": {
+   "version": 1,
+   "digest": "1cf06d1865a445c49e4c33a11122d5f79ed5633baee8cd45deae346e1c15a904"
+  },
+  "term-corduroy": {
+   "version": 1,
+   "digest": "034d05d58f272d9f8f6ab241aea955dc0de3b5060798a55ce51eb7beba1db387"
+  },
+  "term-cotton": {
+   "version": 1,
+   "digest": "bcb090b280a53a0e7787f43a1e949bb55eab4be8eea3177b667bb6d5eee80f68"
+  },
+  "term-cream": {
+   "version": 1,
+   "digest": "25180f5c2161338e999d88851e020c7f897e44e88c6d02923fb4e5d7845866ee"
+  },
+  "term-cropped-silhouette": {
+   "version": 1,
+   "digest": "1eb0c0432abc67ad449e95395fa9de8d1824e9096ca753e21f904eb7dbc48809"
+  },
+  "term-curved-hem": {
+   "version": 1,
+   "digest": "6caaec93c409d24b0bc32314cbdeea81168ed94f8cdc5dbeec448e9f4150d7d1"
+  },
+  "term-dark-denim-jeans": {
+   "version": 1,
+   "digest": "686afca81020645246c61e0471dbaa7932ee898b7b8452341646abd87da603d5"
+  },
+  "term-dart": {
+   "version": 1,
+   "digest": "b85caec6bb2bc660e324b2c96477e094509d12510dd6edf5db7b74edc5fa8f9e"
+  },
+  "term-denim": {
+   "version": 1,
+   "digest": "6e44058a59d21ae6c838d2eefab4a04c99ec77c5b4ad76cef91307b2786e0ff7"
+  },
+  "term-double-breasted": {
+   "version": 1,
+   "digest": "e58ad3fe270284d551624978b7ef87062dcfed226cd5a8342cc45a98a2990282"
+  },
+  "term-draped-silhouette": {
+   "version": 1,
+   "digest": "7eb8e9ba61fe31a363201961160fe4d19f2d006833ad0dada0c41adfed34dfc0"
+  },
+  "term-drop-shoulder": {
+   "version": 1,
+   "digest": "84dc0dd16e15b401c05b5a3d68b8fe05cad4c31288fd88396039aa1d5b20602d"
+  },
+  "term-elastane": {
+   "version": 1,
+   "digest": "b4643d08a39ae183a4d85170fe7ec75c0df2938f01517ce01cca7393f12d2ad6"
+  },
+  "term-elongated-silhouette": {
+   "version": 1,
+   "digest": "0f5fdb787040c9ca9049989b617b485faac049c58df15d440eb48106588d1805"
+  },
+  "term-emerald": {
+   "version": 1,
+   "digest": "79da1ce88da42e7412dbc53c719cfad97782b0dbdafc7e89579f1e5b96488122"
+  },
+  "term-fitted-fit": {
+   "version": 1,
+   "digest": "871515ae148d899033b23c7f7b4fd2f17d6d07913dd1544f5b70b6c69cc555ad"
+  },
+  "term-fitted-top": {
+   "version": 1,
+   "digest": "daa1f6d7caf49edd3373d744ec421fd858eebd4a1b0be98b9667d25f1d94471f"
+  },
+  "term-flared-silhouette": {
+   "version": 1,
+   "digest": "bd6d6c25544f6d388ecbf58cc01dddf269aa4866bdb63bdcc60f2cd248b4ca0c"
+  },
+  "term-floral": {
+   "version": 1,
+   "digest": "8e4232eaaab464a0c884028bedc27525fff700e85865ab60d6552411bfe8c810"
+  },
+  "term-geometric": {
+   "version": 1,
+   "digest": "2e6a319a96eae2d9c2efed9befd9426db99c66ad1660b7580fed6b7491357444"
+  },
+  "term-gold-hoops": {
+   "version": 1,
+   "digest": "3c219fdab06384c51aa997555133309b3bb738d2516506a94bdceaf122ad2035"
+  },
+  "term-gold": {
+   "version": 1,
+   "digest": "064c2a5b5e0c73eef06f7172a044b0a1571b9ae8d379c8e4b7efb5674b062c79"
+  },
+  "term-grey": {
+   "version": 1,
+   "digest": "7c2779cd8989b9fd53867b7c8fb896232272bbd4fc03634bcff68d655d3ce24c"
+  },
+  "term-grooming-anchor-beard": {
+   "version": 1,
+   "digest": "96e48820bb3678b499b0192a09c701118a9ac085f257847a403bac13d822d4d1"
+  },
+  "term-grooming-balbo-beard": {
+   "version": 1,
+   "digest": "40e73d9e289167712b52b09f20bd667e31f9b6070bedf212fa09bb7383a457fc"
+  },
+  "term-grooming-bandholz-beard": {
+   "version": 1,
+   "digest": "d52ff5837cd24adaa9c0ea45a4ecaa6effff4ce013dd4fefa7ccaa2613ef6ff3"
+  },
+  "term-grooming-chevron-moustache": {
+   "version": 1,
+   "digest": "b28dadccdd44b721efbfa3da030f5f1aeb4d303b4058f86c0338c1ef6dfec528"
+  },
+  "term-grooming-chin-curtain-beard": {
+   "version": 1,
+   "digest": "a076654fd57615d8cac611f763c01e8169e3a9105fc970cd089ba273f7c9365a"
+  },
+  "term-grooming-chin-strap-beard": {
+   "version": 1,
+   "digest": "b9a3a6ae3a2bc9ac8cb87712da926c4872ffcefbf00e88be336e9648179f2733"
+  },
+  "term-grooming-circle-beard": {
+   "version": 1,
+   "digest": "c10e5b907e0b4ef0d2de585ef37e41e9fd1718184af15ec173fa47e77a2ef774"
+  },
+  "term-grooming-classic-goatee": {
+   "version": 1,
+   "digest": "72647f78dc2d916462370ac07f6ad9d8463003e1351acb4906ef3d525bc6cf4c"
+  },
+  "term-grooming-clean-shaven": {
+   "version": 1,
+   "digest": "fdd4467d3a0a06addcd4c44c45806778de6b91a277beeed25c60afef7efa12cf"
+  },
+  "term-grooming-designer-stubble": {
+   "version": 1,
+   "digest": "5a9d1592c07e1810b575ffec1dc27764a5f088d013045b949ae5307ea5b24c0e"
+  },
+  "term-grooming-ducktail-beard": {
+   "version": 1,
+   "digest": "b1420c2882a09f59856a6a8d3ff10782f50a8acc15c1e36845cfd4d4f651ee0a"
+  },
+  "term-grooming-english-moustache": {
+   "version": 1,
+   "digest": "1ec1d5a84b60cb724f53ef5d6e1a90d60881ff68f230e62e0d7bc8d3c8eedaf7"
+  },
+  "term-grooming-extended-goatee": {
+   "version": 1,
+   "digest": "108c6435a666e53db90a7117f5976d53bd4ba9d52f7b755f96a38e90f02f248c"
+  },
+  "term-grooming-extended-sideburns": {
+   "version": 1,
+   "digest": "74ca10f84dc203c79acd7cfaececdf41ede0394d9e4cfb2d00001ed44ade7e00"
+  },
+  "term-grooming-friendly-mutton-chops": {
+   "version": 1,
+   "digest": "9765d06c76b941806640ec19db0d2c91e66c08139eb197cc1467ae3cfb54d00a"
+  },
+  "term-grooming-full-beard": {
+   "version": 1,
+   "digest": "e937583fa77d57e63bc8aed511b5c052b71e2e72fac8d4411eb44e0d6f0e6701"
+  },
+  "term-grooming-garibaldi-beard": {
+   "version": 1,
+   "digest": "015fa040a83e690f98b10ef4336d7ac286b1893c49fbe1dedbd8bcb712bf94f4"
+  },
+  "term-grooming-goatee-with-moustache": {
+   "version": 1,
+   "digest": "97a9503ab40bdeec5b8c1bfe44159c18d89488fed958888651d8fd4116d9d1e4"
+  },
+  "term-grooming-handlebar-moustache": {
+   "version": 1,
+   "digest": "87eb52b1d925cb0779dadfd0c72cd9e790ccca07c1718e65a66acacb13422b7a"
+  },
+  "term-grooming-heavy-stubble": {
+   "version": 1,
+   "digest": "77b9748cc8f3dcb49ce003a6ff274177cda48b6fcb896c6983aee57aa54d5dd2"
+  },
+  "term-grooming-horseshoe-moustache": {
+   "version": 1,
+   "digest": "129bf2d2ff5379abbf0e224a81ff5be6c0944f620a255071395b460859d3dba8"
+  },
+  "term-grooming-light-stubble": {
+   "version": 1,
+   "digest": "fb8fc68e2268c95ec79360282bcdad359ad948e32df574daa2fa955521903e61"
+  },
+  "term-grooming-long-boxed-beard": {
+   "version": 1,
+   "digest": "1a39f0c8201e1c18ff992dbe1d5bc8fbad7bfd9b1337bb21a605e81090d17839"
+  },
+  "term-grooming-medium-stubble": {
+   "version": 1,
+   "digest": "3ff5227ce5652c7167c661618033bf74fa309bde144f957e98d2299f1cbcd154"
+  },
+  "term-grooming-mutton-chops": {
+   "version": 1,
+   "digest": "028d1b44df4594386130eb777a2033bf7a67b075cd62f594c81f2abfec14a2c8"
+  },
+  "term-grooming-natural-full-beard": {
+   "version": 1,
+   "digest": "36f4c40504c5a131780dbed4ae50b5ad36534e1d77802e449483653811754263"
+  },
+  "term-grooming-natural-moustache": {
+   "version": 1,
+   "digest": "4ba5f3dce33a9768b7a2c6480672da2bd09057c0f6fb237a53b0d1ed7c8cb27a"
+  },
+  "term-grooming-pencil-moustache": {
+   "version": 1,
+   "digest": "4e6ea715c8784dd3e005d8a7fef3bcf316e41f1344b370d9cc0306ae9a92834f"
+  },
+  "term-grooming-petite-goatee": {
+   "version": 1,
+   "digest": "7e8aca121dfe71d9e89836b5a9ace8896806856385b2c73b5e1058664d05dec6"
+  },
+  "term-grooming-rounded-beard": {
+   "version": 1,
+   "digest": "2e75cc9f16c0a9f8899dc4fde9cf97eab3e531d45f4bb5562ffb0a92d61d9a7b"
+  },
+  "term-grooming-short-boxed-beard": {
+   "version": 1,
+   "digest": "6d8226d7c6d7b7c39ddd6bfae3004dc2f241bc6c20b86eb3150e5fa7dc277c9f"
+  },
+  "term-grooming-sideburns": {
+   "version": 1,
+   "digest": "6f725d4c523e86de884dd9bdf7b6342755cfb95578c75c45a7b66c76d96da3ff"
+  },
+  "term-grooming-soul-patch": {
+   "version": 1,
+   "digest": "d51233c6d48d5d32144d3f5a8358148867964eedc1ed00ea0346c3ced2035e37"
+  },
+  "term-grooming-squared-beard": {
+   "version": 1,
+   "digest": "b6d42c989e7bf1e2dce206423410c6768671ea144c339d9c434fbe7d373a5f8f"
+  },
+  "term-grooming-stubble": {
+   "version": 1,
+   "digest": "d59522ca4ee49f30aa04cb8d1a5ba9b017dc1deee2c675c11e3979663357199e"
+  },
+  "term-grooming-van-dyke-beard": {
+   "version": 1,
+   "digest": "dd3fe65122030ab9f0b0dcdf48d02a7fe1b6c9f56dd4d5674b9dc20e1d38317f"
+  },
+  "term-grooming-verdi-beard": {
+   "version": 1,
+   "digest": "02732a262133f6ee7c762609edc2f1e3aab327af72342659828e8b82b51cc674"
+  },
+  "term-grooming-walrus-moustache": {
+   "version": 1,
+   "digest": "3567626b8b158a669d874c6aefcf4f900546fa01c185264c02ec17484f616d3f"
+  },
+  "term-grunge": {
+   "version": 1,
+   "digest": "3ef815a3112862bd17162b092ed14aa1499b40fc69fc2b128ba4f9841ddc4841"
+  },
+  "term-hair-blunt-fringe-crop": {
+   "version": 1,
+   "digest": "183655835dd53cc15a1c1e5fb9b6a931d301d8fc278ed7ed8e3af21da74eca14"
+  },
+  "term-hair-brush-cut": {
+   "version": 1,
+   "digest": "e559fdb2afafd958627e2984969a346071befe4490f98fec537a26935e6ff541"
+  },
+  "term-hair-burr-cut": {
+   "version": 1,
+   "digest": "f9fe8d445c2f1945d45cc6f52831c8419c85473ef08e680b3281b7b45738193e"
+  },
+  "term-hair-butch-cut": {
+   "version": 1,
+   "digest": "dab3b3b75f3f2d5c39b7393a423ebc2fd9f127c5bfcaa288a3590e118109553a"
+  },
+  "term-hair-buzz": {
+   "version": 1,
+   "digest": "55c70c8cc3d3b4fdaf213f5d7c4ad1f6cb8b2819fef8a0f809d48037a46e92b0"
+  },
+  "term-hair-caesar": {
+   "version": 1,
+   "digest": "c04d9e5ff85deaeabb469ff7aa4dd45f7e43bd19cf1e4ab6198cb7c7f129949b"
+  },
+  "term-hair-choppy-crop": {
+   "version": 1,
+   "digest": "97b163234936b7d35767fa5b090568cea90e5527985e0b78098302b1389cf8a0"
+  },
+  "term-hair-classic-pompadour": {
+   "version": 1,
+   "digest": "a171e523c020d706650a26ea0df98311113b0416e5b5f31296da25dc8138064a"
+  },
+  "term-hair-cornrows": {
+   "version": 1,
+   "digest": "67c0f3bd67b5ff6a139fac85b7eb911098513c6d62a6b377103b9ac6e0ca21b3"
+  },
+  "term-hair-crew-cut": {
+   "version": 1,
+   "digest": "3fc894a6f432105d0ed0bf04dabd27c7bc267269d763e999145f381bfe9658ee"
+  },
+  "term-hair-edgar": {
+   "version": 1,
+   "digest": "1780c87203dafe36e6805ed5961b90f1506c96bfdd87cd2902f19749cc060ba0"
+  },
+  "term-hair-flat-top": {
+   "version": 1,
+   "digest": "a6839df08f4c338238622022b6412c2ad51aee288cf2615f8a9141e937ec3d6d"
+  },
+  "term-hair-forward-curly-crop": {
+   "version": 1,
+   "digest": "33fe22c3a2bc9a391657d6f7da9119797bad26936ba8ccff141c1f3004f76b47"
+  },
+  "term-hair-french-crop": {
+   "version": 1,
+   "digest": "3c20ed3e3e6f3ee740dff299ba9d6926cff439b49982fdf389825aac7a8a096b"
+  },
+  "term-hair-graduated-bob": {
+   "version": 1,
+   "digest": "544ecbd290715f61eebb94a48f4c31e334ded64a43a14e9378695e939451dcc6"
+  },
+  "term-hair-high-and-tight": {
+   "version": 1,
+   "digest": "20359f29ea1fb5dc447bd911b05663fc15be8d35a6cd1f9bfddc4d33fc73ca4e"
+  },
+  "term-hair-induction-cut": {
+   "version": 1,
+   "digest": "99b47689850f5b71e86d585f9a6767e5b8cd5062ff6420bffafde28e50053cd9"
+  },
+  "term-hair-ivy-league": {
+   "version": 1,
+   "digest": "4f81305829ef567495f615f4a2ca45d10bcd21f1c5999bc872bf65e91377ae9d"
+  },
+  "term-hair-ponytail": {
+   "version": 1,
+   "digest": "002d0004afdd803057bfd9c500c8d931fe3447f7200cb682086af2d25f47407e"
+  },
+  "term-hair-textured-crop": {
+   "version": 1,
+   "digest": "b739279d3ccfcfd560befcddcabb9398721da129dedd19d4d634b2ed53a2b5e7"
+  },
+  "term-hair-textured-quiff": {
+   "version": 1,
+   "digest": "6f941984dad489bd86943110843e2620ca920d52b7ed4101dbf2b721222865b4"
+  },
+  "term-hair-two-strand-twists": {
+   "version": 1,
+   "digest": "610cc441c06b8f78857f5a7cb84a593fac7ed878c90f921d30bff1718899f13e"
+  },
+  "term-high-rise": {
+   "version": 1,
+   "digest": "ecebfcba149496968b49dcecdc97544a5fab2c6ee6a1fda2c193813907c7a3cc"
+  },
+  "term-houndstooth": {
+   "version": 1,
+   "digest": "84f1fd7fcab719f40b5dc362ad0731e8151d316b1f58d9b7a77643f4b2d0a7ba"
+  },
+  "term-indian-fashion": {
+   "version": 1,
+   "digest": "3e40d3954f706759addff1938f84b170d09585de2050a654be26faa58d733a61"
+  },
+  "term-indigo": {
+   "version": 1,
+   "digest": "8b779b6c6920187627e4ea6c8dcf3faee0766b8fb99bb1d64a3057238aa647ea"
+  },
+  "term-jacket": {
+   "version": 1,
+   "digest": "52fbeafb2d8adaa412c5bd57244a84f4e5e096af13ca137c6253a47c0e5092fd"
+  },
+  "term-japanese-streetwear": {
+   "version": 1,
+   "digest": "2f1a89d7f3f5dadf33d5c328c949a22c4b54409c0b4686b25bc0ac7819fd0ada"
+  },
+  "term-jeans": {
+   "version": 1,
+   "digest": "e8d56a82416f50e90eec438c8c3284d9e9a493ff358cfba9e56bb8a521bb36d6"
+  },
+  "term-jersey": {
+   "version": 1,
+   "digest": "35d2fd82561093f33731a0406d01264fe974ef4796c4ad9d47433b99b685ce8d"
+  },
+  "term-khaki": {
+   "version": 1,
+   "digest": "9814ae386b10b173bb9a01e5d499c1f79b573261062ad8459d7030cbb624cabf"
+  },
+  "term-knit": {
+   "version": 1,
+   "digest": "297ceffc5302bf7a2b3e509343715f07ae42e03af96ba4973f6da2811243c1a6"
+  },
+  "term-lace": {
+   "version": 1,
+   "digest": "38dd90b437d5c912f8ae8433d4e62fafe2c4bdede34ca255f288782519487953"
+  },
+  "term-leather-belt": {
+   "version": 1,
+   "digest": "ac65a1df9bde070113f07d815942d5b9cf4662cd92d7e2b03ee7d7bce2a57e84"
+  },
+  "term-leather-briefcase": {
+   "version": 1,
+   "digest": "c411f80d817828614da529d191c97cab47c1c3b16b1ac02b86aa44fafc789515"
+  },
+  "term-leather": {
+   "version": 1,
+   "digest": "d88249def3572ccabf6db2f05ca011d776f2f9798aff5de4948b72deefab024c"
+  },
+  "term-light-blue": {
+   "version": 1,
+   "digest": "a76acf70793f520de5c9d8835d92844a199dba5a494975d1da1c0b5001e6be55"
+  },
+  "term-linen": {
+   "version": 1,
+   "digest": "008b96f283eafa7b9fc64298ee91a8b753ab7109d498e4e25e628afa069ad721"
+  },
+  "term-loafers": {
+   "version": 1,
+   "digest": "1d8e117209e0caf1be5d8274c5a4d140da260c7e2c013a15e1f57afd01779ac8"
+  },
+  "term-loose-fit": {
+   "version": 1,
+   "digest": "daa4f495b5c90efbe401c30fe935697af35577050cbe03eeee5483117a1fc311"
+  },
+  "term-low-rise": {
+   "version": 1,
+   "digest": "e357a59194f863cc58d074a6a8db953ada3e734cf3a721174b499f590941aa17"
+  },
+  "term-mid-rise": {
+   "version": 1,
+   "digest": "460a404eab2290d04af20ff80e06f9c4d9291c2107c0bcff0f2abcb68803e67a"
+  },
+  "term-minimalist": {
+   "version": 1,
+   "digest": "a9855bff65b6ec66f2f465d2e7f363cb0eaf61a12747e8e4d9b9ae8b420b9cae"
+  },
+  "term-navy": {
+   "version": 1,
+   "digest": "c17b99c148476a25e9dfb33caea798b1abbd9bae9e4658fef765ca2647a8fa38"
+  },
+  "term-nylon": {
+   "version": 1,
+   "digest": "fad7422a58ff347b6a08a793d50b2e2289209d794076b9c4edf3b54e69480218"
+  },
+  "term-occasion-casual-outing": {
+   "version": 1,
+   "digest": "2d379211905c32c9d4857872279f4ace73a6c0b1bc4916acd3604979d91ef80e"
+  },
+  "term-occasion-celebration": {
+   "version": 1,
+   "digest": "a363d028c38b18bc40776265d79aff79926bb6f543c0fb3dc41ba0f810e310b3"
+  },
+  "term-occasion-ceremony": {
+   "version": 1,
+   "digest": "9743738f265aa5220b22ca1414062aa509832662377ab26b553a8b9e5a81651e"
+  },
+  "term-occasion-commuting": {
+   "version": 1,
+   "digest": "69836be37fe3ebc04ed33044be268dae5619c4039389bf44934b54c9b54fa4f7"
+  },
+  "term-occasion-daily-work": {
+   "version": 1,
+   "digest": "eb8cf46466f7ab877dba38e1d6f0c748b1ec65f149eed4ef2f0f9f00160b7dce"
+  },
+  "term-occasion-date": {
+   "version": 1,
+   "digest": "72f1d58facefde00facb80b5f48e3d88e5a8078dd0e0b0d4f9a1f99f0af9f690"
+  },
+  "term-occasion-dinner": {
+   "version": 1,
+   "digest": "d8a81a4674432aebcf84e9eeec4504c36d0964fd4e8ef9838cc2728713c27161"
+  },
+  "term-occasion-everyday": {
+   "version": 1,
+   "digest": "450c50c8d73e457a8d159ec4989c3654f899c7cdf1be6fbe4caa319cfd6ae6be"
+  },
+  "term-occasion-festival": {
+   "version": 1,
+   "digest": "aa072902101eda4cfd16c396239a3f50212327fc2fd056f5313ae325d45af675"
+  },
+  "term-occasion-formal-social-event": {
+   "version": 1,
+   "digest": "3a39939b0c6c92e8c208f665ec69e1845381af1d291e6efc478dd54f404ddd34"
+  },
+  "term-occasion-informal-gathering": {
+   "version": 1,
+   "digest": "b266bcc4ba68c08a50681dbb1ef67bf1856e424b73115fd3138d3e92b4e0c410"
+  },
+  "term-occasion-interview": {
+   "version": 1,
+   "digest": "d548bb93a2435fc4f114357551d0795563d7cb7d2bd787848c0df6fe9f0541b4"
+  },
+  "term-occasion-meeting": {
+   "version": 1,
+   "digest": "996aa2cb0ee21fcc89c1c8982744669b0c9a5283e1050df3eec2350417cf9243"
+  },
+  "term-occasion-office": {
+   "version": 1,
+   "digest": "7d0bc396a6f6ae8282eae20a94a6b8b9e617bd9987063856c988a43d666cab05"
+  },
+  "term-occasion-outdoor-activity": {
+   "version": 1,
+   "digest": "4fff59835cc51e0fe4b5f2cca952ab413d0745709051f6eefddf666ce4c489cc"
+  },
+  "term-occasion-party": {
+   "version": 1,
+   "digest": "cf75f8714e88f02d684678bee0dc7800d2fd4881dd26ac24b1112f226c8ca050"
+  },
+  "term-occasion-presentation": {
+   "version": 1,
+   "digest": "3af2f06abd6f23bb6094ab7b8784ec6791c154b8844d35ac3049a120edc51393"
+  },
+  "term-occasion-professional-event": {
+   "version": 1,
+   "digest": "d5434d601d0e130bfead89e736d0fb6809eb8fb01a812aef8d2700570fae3255"
+  },
+  "term-occasion-social-gathering": {
+   "version": 1,
+   "digest": "9e2cc02088274aaaed043feda81ccb70536a392af827949c0a5d5f98638c1be5"
+  },
+  "term-occasion-travel": {
+   "version": 1,
+   "digest": "f7448e22ada6c98407b94631a30d151f80866e78a4e5b7aa3d2461e162a099ed"
+  },
+  "term-occasion-wedding": {
+   "version": 1,
+   "digest": "085e161ccc64209ead3ede5bde119a4e4c47a18b317197960ea360d443a20547"
+  },
+  "term-occasion-workout": {
+   "version": 1,
+   "digest": "d93a004eb5d8ec0e2f171e3291edc568723cdc621d4e436bcf55c5cec85f82aa"
+  },
+  "term-olive": {
+   "version": 1,
+   "digest": "7b06d51024c4c5ee88410da211e9f27bcf89f6fab0d6e48d98fa67beae4e7cc3"
+  },
+  "term-outerwear": {
+   "version": 1,
+   "digest": "abdb5a90b4872610b00da224cd737c66f8c6a2fc31b9f9fc1f7757f3732e4cf9"
+  },
+  "term-oversized-fit": {
+   "version": 1,
+   "digest": "0a0b5204ccd0a6d67915b90888d7fbb25d5bbde2dd451aea62604581d3ca834f"
+  },
+  "term-oversized-silhouette": {
+   "version": 1,
+   "digest": "ffc17ebe57f6c1e1eb9aa539c97717279739e68377ca6c7e77a94f2f1636ff8e"
+  },
+  "term-oxford-shirt": {
+   "version": 1,
+   "digest": "d926b7553ea969b97cbc4027bbbd358213df576d9d3c87de8dccb514aac7ede2"
+  },
+  "term-plaid": {
+   "version": 1,
+   "digest": "930d884d3f080396c38683f71ecc912d91fd46179bdb7ea23e219274f8c3a6c2"
+  },
+  "term-pleat": {
+   "version": 1,
+   "digest": "b28b2ad97566a001a91aa7cbb04c90ecd5dce0bfbbea26abd94de00e2c223d95"
+  },
+  "term-pleated-trousers": {
+   "version": 1,
+   "digest": "a3d597c070bd498fa5424fcc5975b5e87088480f31020416b97c940a9fd70991"
+  },
+  "term-polka-dot": {
+   "version": 1,
+   "digest": "3fddc64066218bd8e756c0f1003417cd6ca5a0ff1649e2f125fa40ee4d2ab545"
+  },
+  "term-polyester": {
+   "version": 1,
+   "digest": "3795ca9edbc3f6f27ed411936555f4f84ecf31744dc0c63a87f7e10c18491066"
+  },
+  "term-poplin": {
+   "version": 1,
+   "digest": "bae2f94ded956e306a310e0df2810c46f189ca938486e51de7b0d31deefb88a9"
+  },
+  "term-preppy": {
+   "version": 1,
+   "digest": "e26b7975295438653d586ae836bc8a7d06474e0f6e1dd3c262963bd7bfcbc3ad"
+  },
+  "term-punk": {
+   "version": 1,
+   "digest": "0b403bea3af273acc35fa85415a712a6cabed7d6810a9d8a421a1835dc0f255d"
+  },
+  "term-quiet-luxury": {
+   "version": 1,
+   "digest": "823700d8d9fcaa3a089c6cdf5938fd61ab7a361c74fb07274ab57b2b97393cae"
+  },
+  "term-raglan-sleeve": {
+   "version": 1,
+   "digest": "765827e4b2d9a1e8495aabd3cf94693543e55307c24a509263463d648f87688c"
+  },
+  "term-regular-fit": {
+   "version": 1,
+   "digest": "9664150fdca99cfbe31606a0cad5d842082f725582b736582c30068b19b66376"
+  },
+  "term-relaxed-fit": {
+   "version": 1,
+   "digest": "3e1642ec3a30f6f9f1ac53a24b1bd0d17940c52812d383d639e034acee3deb8e"
+  },
+  "term-relaxed-silhouette": {
+   "version": 1,
+   "digest": "91d72d7cf46872062b8e157375b3ff47f9b8a00d385a9f307545c045b8c355a7"
+  },
+  "term-retro-inspired": {
+   "version": 1,
+   "digest": "3174241550e8922133ca738af0a70ddb02fc27d1cc434565265931a1c182c27b"
+  },
+  "term-romantic": {
+   "version": 1,
+   "digest": "64b1dd5cc0554f69210cf78b10d6d7a3180fa43d57edfc87f089511dfe817eb1"
+  },
+  "term-satin": {
+   "version": 1,
+   "digest": "a9b8b936ecaa3aa21f076bf4f02d788875baa717a77073249881c53060fae0c9"
+  },
+  "term-set-in-sleeve": {
+   "version": 1,
+   "digest": "e502f847eeec13f0589944fbd94cdb0d567dbe28bf45177ba133f6c224c9e371"
+  },
+  "term-shirt": {
+   "version": 1,
+   "digest": "1119c490a87ff663aada83e5af5058acd2b2610b0d2ebe6d7b4f893f20181e5d"
+  },
+  "term-shorts": {
+   "version": 1,
+   "digest": "241f0066a26b20b09b606b8701dbcc86ddd78ca7fb4757d74134bcf33f28e4f1"
+  },
+  "term-silk-tie": {
+   "version": 1,
+   "digest": "33effcfa0bb8632be923d17cf7d56d0ea84c50ec923584bf84998528425134c5"
+  },
+  "term-silk": {
+   "version": 1,
+   "digest": "0b443098743f9b620d0ddce33adc0411a4e60661b4bccd626ccf03dd22d4d2b7"
+  },
+  "term-silver": {
+   "version": 1,
+   "digest": "e32180a869776fe344c5efd55ffe535d437a56dbc3f1cc52239955f17b9a0dac"
+  },
+  "term-single-breasted": {
+   "version": 1,
+   "digest": "72656375584e3d70ec00ad6dc68d9455318a82f4e3093999c5ec4c2c0ed24bea"
+  },
+  "term-skirt": {
+   "version": 1,
+   "digest": "7474d37152ec04271e7487976347ca600874eeef83b45352036d389cfe384c60"
+  },
+  "term-slim-fit": {
+   "version": 1,
+   "digest": "60c90aa1d33e3437267e36152fa57062a64d70e5418f3c4da347e2ae3c19b168"
+  },
+  "term-solid": {
+   "version": 1,
+   "digest": "779b017585779c949528196b71d40023c7a5ab0edc0e1c52e3d7b1118833f3b1"
+  },
+  "term-sporty": {
+   "version": 1,
+   "digest": "d05bfa148a41fd704bf47c632604cb8d5f5661aceec363ab200392d68fc006b0"
+  },
+  "term-stone": {
+   "version": 1,
+   "digest": "21a83cee2a82918db7faa06e1afc3eba570c02d289123f848e5d53c532604f7f"
+  },
+  "term-straight-hem": {
+   "version": 1,
+   "digest": "1e5c9238256f4f8d667daf704450969fe567d1a83d0ee6c2afcefeb46e3b6c2a"
+  },
+  "term-straight-silhouette": {
+   "version": 1,
+   "digest": "221a4e3c571ce4dd8058134aeca8d2d17126f494023437f6f59f35f73bae03fa"
+  },
+  "term-streetwear": {
+   "version": 1,
+   "digest": "0945c8e7ba21722baef2a5f16c83ba3377b38950436f22655fe33c0326487d02"
+  },
+  "term-stripe": {
+   "version": 1,
+   "digest": "3bedc9b48dd8fcf1c99926d4eb285b40124f3416913ef4bad90724ebd67222ee"
+  },
+  "term-structured-silhouette": {
+   "version": 1,
+   "digest": "ceedd1b720e548fbbcc027b3ed423a05d775dc1de8308c05f4408031d843e37d"
+  },
+  "term-sweater": {
+   "version": 1,
+   "digest": "c55b8e3c397119c645ae0d3d5724b76c79c8c2c5a1d216d00459cb7c51b24d9f"
+  },
+  "term-t-shirt": {
+   "version": 1,
+   "digest": "a8860ef048084730206bae77687a8257b5f7b6ae494d135bbc03c42e5720bc6b"
+  },
+  "term-tailored-fit": {
+   "version": 1,
+   "digest": "3041ea3643e2fecafa0bbd082595cfb47d62f2571df9101669f57b636285e695"
+  },
+  "term-tan": {
+   "version": 1,
+   "digest": "56839ef4d9703e3ffb6ed0964d14b4f5c5687d37f96206b91259271447150cc6"
+  },
+  "term-tapered-silhouette": {
+   "version": 1,
+   "digest": "7adb05d87ed9d04178ae7dc8de63b0487aaa686fb83bf8d722d36bf271a85f88"
+  },
+  "term-top": {
+   "version": 1,
+   "digest": "64642407c1caa972e5befabec5bb4adf8b2f2004cb1424e6f6b40dbf852b4350"
+  },
+  "term-traditional-inspired": {
+   "version": 1,
+   "digest": "8f9703e7f2fcc1c59568fe823ac2c53631f23507a770aa6573930d09a2d9e6a8"
+  },
+  "term-trench-coat": {
+   "version": 1,
+   "digest": "6c8102dda396610290b29bd1fd339224468b5324f1cd917198ec43b238c4b279"
+  },
+  "term-trousers": {
+   "version": 1,
+   "digest": "64962eabab326324b3c873ee68ebd3515bc63ffac67763ef9ca3a98ebc4c1142"
+  },
+  "term-tweed": {
+   "version": 1,
+   "digest": "8f318c3bca4c8855ad5d428aa51aa25a467655c8ae0fafd2a618e19d32c3d5ca"
+  },
+  "term-twill": {
+   "version": 1,
+   "digest": "e7d32be2682daf49bdeec3665e51a0854c19efea16bdc5008829674a24919389"
+  },
+  "term-utility-workwear": {
+   "version": 1,
+   "digest": "77ec82eff56b4ad0764cb74030aab29492e72270ed7c7ad7bfd6bd409ffff7a8"
+  },
+  "term-velvet": {
+   "version": 1,
+   "digest": "a7cca5f9ae51fd35f336e506eb7604c0f0e222f8540fbeab2af7d449c0bbbb91"
+  },
+  "term-vintage-inspired": {
+   "version": 1,
+   "digest": "1124f72c748d4c3feade9beaca053acac9a6c56626d7ad7fb25cf02650c166fa"
+  },
+  "term-viscose": {
+   "version": 1,
+   "digest": "163032d661b66fba06dd7be57f3721bea5b13f036321d92cd9d9279805d83e40"
+  },
+  "term-wayfarer-sunglasses": {
+   "version": 1,
+   "digest": "ed5af4cfc874e2b4ef0405233cfbee9430d77771af7db2379479e804c420b6af"
+  },
+  "term-white-sneakers": {
+   "version": 1,
+   "digest": "83efbe1e60823a333c1762883066842e6060db6af37276643a83499180363f53"
+  },
+  "term-white": {
+   "version": 1,
+   "digest": "c41e5fdfcea2a9f7f0a3cd67ce24e5ea27d94678dcb3abba4c224ddc922ae244"
+  },
+  "term-wide-leg-jeans": {
+   "version": 1,
+   "digest": "30f39a3affac6795c60e37e8c4d853042eac215eff17f172b7b83e259f3f9182"
+  },
+  "term-wide-silhouette": {
+   "version": 1,
+   "digest": "da5524192a1bcb8528b76ad026a513bbb5ec7fd53a2ad434953f1c859bd77638"
+  },
+  "term-wool": {
+   "version": 1,
+   "digest": "8e6c02554c8763517561bf8567aba9ba8291be443660feee4a4026892cd09960"
+  },
+  "term-y2k": {
+   "version": 1,
+   "digest": "f485a8a8fd09c12a21f959ca59c508488a915f429aaa7613164b82461893fc76"
+  },
+  "term-yoke": {
+   "version": 1,
+   "digest": "7f135c2cf372dcec021a42f9b133a344fe2276934f58da2ed93d2561f7f26009"
+  },
+  "term-zip-front": {
+   "version": 1,
+   "digest": "2d07c3713dfc63442b34b13a995575c4b788c9a4c8b8e6b81751ea1b0462c257"
+  }
+ },
+ "manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30"
+}

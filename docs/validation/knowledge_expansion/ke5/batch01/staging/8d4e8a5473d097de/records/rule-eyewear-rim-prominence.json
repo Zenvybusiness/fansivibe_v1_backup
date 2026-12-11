@@ -1,0 +1,81 @@
+{
+ "doc_id": "rule-eyewear-rim-prominence",
+ "doc_type": "rule",
+ "entity_kind": "accessory",
+ "status": "draft",
+ "version": 1,
+ "language": "en",
+ "provenance": {
+  "source": "Warby Parker minimal frames (S12); Warby Parker geometric frames (S05)",
+  "source_type": "INDUSTRY",
+  "confidence": null
+ },
+ "payload": {
+  "when": {
+   "styling_variable": "Rim thickness, opacity and contrast",
+   "visible_zone": "Visible border around the lenses",
+   "visual_goal": "Make the frame border more or less conspicuous",
+   "comparison": "Compare frames of similar contour and front width under the same light. Change rim thickness or contrast separately where possible."
+  },
+  "effect": "A thicker rim or a rim that contrasts more strongly with its immediate background can make the lens border easier to see. A fine or low-contrast rim can leave a quieter outline. Plastic frames are often thicker than metal frames, but rim dimensions vary by model."
+ },
+ "claims": [
+  {
+   "claim_id": "eyewear-rim-prominence",
+   "claim_type": "styling_tendency",
+   "statement": "A thicker rim or a rim that contrasts more strongly with its immediate background can make the lens border easier to see. A fine or low-contrast rim can leave a quieter outline.",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://www.warbyparker.com/learn/stylish-minimal-eyeglass-frames-clean-timeless-looks",
+     "locator": "Materials and Shapes that Make Minimalist Frames Work; Key Takeaways"
+    },
+    {
+     "kind": "external",
+     "reference": "https://www.warbyparker.com/learn/geometric-eyeglass-frames-sharp-angles-bold-style",
+     "locator": "Why Geometric Eyeglass Frames Stand Out; Style Tips on material and colour"
+    }
+   ],
+   "support": "limited",
+   "applicability": {
+    "scope": "Visible styling comparison for visible border around the lenses",
+    "conditions": {
+     "styling_variable": "Rim thickness, opacity and contrast",
+     "visible_zone": "Visible border around the lenses",
+     "visual_goal": "Make the frame border more or less conspicuous",
+     "comparison": "Compare frames of similar contour and front width under the same light. Change rim thickness or contrast separately where possible."
+    }
+   },
+   "limitations": [
+    "Opacity, color contrast and thickness are separate variables. A thin high-contrast rim can still be conspicuous.",
+    "Glare, lens tint and lighting may obscure or accentuate the border. Border visibility does not establish where a viewer will look or how the frame fits."
+   ],
+   "uncertainty": "Retail examples vary multiple attributes and do not isolate effect magnitude."
+  },
+  {
+   "claim_id": "draft-b1-rim-prominence-material",
+   "claim_type": "observable_characteristic",
+   "statement": "A thicker rim or one contrasting more strongly with its background makes the lens border easier to see; a fine or low-contrast rim leaves a quieter outline; plastic frames are often thicker than metal frames, but dimensions vary by model.",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://thevisioncouncil.org/sites/default/files/assets/media/Dispensing-Guide_2020.pdf",
+     "locator": "Frame Selection; Frame Materials and Styles; Bridge Types; PD Measurements"
+    },
+    {
+     "kind": "external",
+     "reference": "https://www.abdo.org.uk/news/optical-assistant-corner-part-6/",
+     "locator": "Ensuring a good fit is paramount; bridge fit; side length"
+    }
+   ],
+   "support": "supported",
+   "applicability": {
+    "scope": "Similar contour and front width under the same light; change thickness or contrast separately where possible."
+   },
+   "limitations": [
+    "Material guidance only; no product-specific claim."
+   ],
+   "uncertainty": "Contrast depends on scene and skin tone."
+  }
+ ]
+}

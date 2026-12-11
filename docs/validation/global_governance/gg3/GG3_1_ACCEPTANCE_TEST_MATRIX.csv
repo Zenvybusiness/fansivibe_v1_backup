@@ -1,0 +1,18 @@
+test_id,phase,setup_and_action,expected_assertions
+P01,GG3.2,Create hairstyle and color using fixture operator grants and exact fixture allocations,One draft v1 per ID; stable canonical/document IDs; no authoritative write
+P02,GG3.2,Update exact pinned target; combine with authorized create in same workbook,Target ID/version and prior bindings preserved; both proposals commit together
+P03,GG3.2,Attach evidence-backed claim plus relationship referencing new term in same authorized batch,Exact claim and reference retrieved; evidence locators preserved; same-batch refs resolved
+P04,GG3.3,Repeat identical authorized batch,Same complete fingerprint and byte-identical verified output; no second commit
+P05,GG3.3,Select an explicitly authorized successor with an immutable predecessor,Exactly one effective record; both artifacts preserved
+P06,GG3.3,"Build A normal corpus, B isolated selected drafts, C customer/ranking projections","A unchanged; B exact internal retrieval; C unchanged, excluded drafts, no inferred evaluator influence"
+N01,GG3.2,"Missing bootstrap, unavailable trust or self-authored workbook or claims metadata",Hold before any stage write
+N02,GG3.2,"Expired, revoked, invalid or conflicting authorization and unauthorized operator/domain/op/type/allocation",Hold entire batch; no partial output
+N03,GG3.2,"Canonical ID, normalized scoped name or alias collision, ambiguous resolver or duplicate row/proposal",Hold; existing match cannot be minted as a new identity
+N04,GG3.2,"Invalid variant parent, stale full base or target revision/digest, unsupported populated field",Hold; no silent rebinding or fallback
+N05,GG3.2,"Unknown evidence, essential claim failure, unresolved relationship, explicit intentional hold",First three block batch; intentional optional hold is recorded and omitted
+N06,GG3.2,"Requested publication, approval or customer eligibility from workbook or fixture",No promotion or eligibility; unsupported operation blocked and authority cells ignored
+N07,GG3.3,Collision with selected staged candidate or unstaged reservation,Hold unless exact permitted successor relation selects one version
+N08,GG3.3,"Change claims bytes, mapping contents, binding, authorization or payload on retry",Distinct fingerprint; incompatible staged result cannot be reused
+N09,GG3.3,"Same path with altered hashes, missing manifest, interrupted temp or unsupported locking",Integrity hold; no visible partial batch and no overwrite
+N10,GG3.3,Two processes propose same ID under root lock; revoke before commit,At most one commit; second fails collision; revoked request never commits
+N11,GG3.3,Load historical batch and run legacy importer/lifecycle tests,"Historical paths, bytes and legacy expectations preserved; no legacy bypass of governed checks"

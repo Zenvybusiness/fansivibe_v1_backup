@@ -1,0 +1,10 @@
+item_id,knowledge_unit,domain,blocking_decision,disposition_and_note
+A02,proportions/width-length protocol,KE5 face,K5-D11,held: No validated observation protocol; no threshold or ideal proportion invented.
+A07,symmetry observation conditions,KE5 face,K5-D11,held: No validated pose/lighting protocol; no symmetry claim or threshold created.
+A08,visible skin appearance / self-reported comfort,KE5 skin,K5-D10,"held: Skin/privacy boundary unresolved; no medical, sensitivity, ethnicity, or diagnosis content."
+A11,caesar/balbo reconciliation,KE7 beard,K5-D4,held: Group B is already staged; no competing proposal created or touched.
+A13,jaw-neck boundary,KE6/KE7,Batch 01 edge integration,held: Batch 01 edge rule not yet integrated; overlap remains unresolved.
+A15,visual assets,all,K5-D8,"held: Visual rights/VisualManifest policy absent; no images collected, downloaded, or generated."
+A14,face-shape suitability,KE5 face,K5-D9,held: Module 4 D2 ownership; excluded from Module 3.
+A16,new identities,all,K5-D12,held: Identity governance closed; no IDs minted.
+anchor,anchor-beard reconciliation,KE7 beard,K5-D3,held: Existing staged anchor and old proposal preserved; no new anchor proposal.

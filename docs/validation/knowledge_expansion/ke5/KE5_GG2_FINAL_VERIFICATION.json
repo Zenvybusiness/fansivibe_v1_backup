@@ -1,0 +1,47 @@
+{
+  "view_A": {
+    "documents": 489,
+    "claims": 431,
+    "schemas": 28,
+    "full_digest": "6836d8e7ac7ea78615930631030bc3f533e770b1a2afcc81993f45ec21fc9b98",
+    "published_digest": "88bbc3eaf39acd884c823d75912418d4fed3846ae1b9eb6054661c2bee3e8083"
+  },
+  "view_B": {
+    "documents": 489,
+    "claims": 448,
+    "selected_draft_records": [
+      "rule-beard-edge-boundaries",
+      "rule-beard-volume-placement",
+      "rule-eyewear-dispensing-fit",
+      "rule-eyewear-rim-geometry",
+      "rule-eyewear-rim-prominence",
+      "rule-eyewear-visible-bridge-lines",
+      "rule-general-grooming-brows",
+      "rule-hair-crown-side-volume",
+      "rule-hair-face-framing-layer-endpoint",
+      "rule-hair-fringe-brow-coverage",
+      "rule-hair-part-placement",
+      "term-hair-caesar",
+      "term-grooming-balbo-beard",
+      "rule-hairstyle-transformation-shag-and-long-layers-face-frame-choice",
+      "term-grooming-anchor-beard"
+    ],
+    "R4": 15,
+    "demonstrated_R1_R2_R3": 0
+  },
+  "view_C": {
+    "published_digest_equal": true,
+    "canonical_projection_equal": true,
+    "selected_customer_eligible": 0
+  },
+  "preferred_anchor": "66f369cdbc9b376f",
+  "canonical_candidate_sha256": {
+    "rule-hairstyle-transformation-shag-and-long-layers-face-frame-choice": "56c5cfca106f812786143cade06f508a41642953488ad8469d2f26be0654e637",
+    "term-grooming-anchor-beard": "7c2c85f083d7619869fe00c292e9e682a460589e5806d98e9218a39cb5596507"
+  },
+  "staged_file_sha256": {
+    "rule-hairstyle-transformation-shag-and-long-layers-face-frame-choice": "23a927f403f7e1db929a63e298eb17389e534be659f3236785b37419af13a7d3",
+    "term-grooming-anchor-beard": "f720604c32bdbc7ee7aa1d1ffe4ae6251eb4457eb4de216c932c7e7807469f85"
+  },
+  "retrieval": "Exact isolated corpus document and nested claim lookup; separate anchor profile retrieval. Grooming rule-only exact claim accessor does not cover these two claim shapes."
+}

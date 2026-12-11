@@ -1,0 +1,13 @@
+target_doc_id,record_type,representation_path,operation,base_binding,expected_outcome,unsupported_populated_fields,approval_dependency,staging_status
+rule-hair-fringe-brow-coverage,rule,13_Rules when/effect fields,update,base v1 + manifest e631903138b436e2,update,none,AD-1 pending,staged 8d4e8a5473d097de (draft)
+rule-general-grooming-brows,rule,13_Rules when/effect fields,update,base v1 + manifest e631903138b436e2,update,none,AD-1 pending,staged 8d4e8a5473d097de (draft)
+term-grooming-anchor-beard,term,03_Beard_Grooming / construction_notes,update,base v1 + manifest e631903138b436e2,update,none,K5-D3 + AD-1 pending,not staged; K5-D3 pending
+rule-beard-edge-boundaries,rule,13_Rules when/effect fields,update,base v1 + manifest e631903138b436e2,update,none,AD-1 pending,staged 8d4e8a5473d097de (draft)
+rule-beard-volume-placement,rule,13_Rules when/effect fields,update,base v1 + manifest e631903138b436e2,update,none,AD-1 pending,staged 8d4e8a5473d097de (draft)
+rule-hair-part-placement,rule,13_Rules when/effect fields,update,base v1 + manifest e631903138b436e2,update,none,AD-1 pending,staged 8d4e8a5473d097de (draft)
+rule-hair-crown-side-volume,rule,13_Rules when/effect fields,update,base v1 + manifest e631903138b436e2,update,none,AD-1 pending,staged 8d4e8a5473d097de (draft)
+rule-hair-face-framing-layer-endpoint,rule,13_Rules when/effect fields,update,base v1 + manifest e631903138b436e2,update,none,AD-1 pending,staged 8d4e8a5473d097de (draft)
+rule-eyewear-rim-geometry,rule,13_Rules when/effect fields,update,base v1 + manifest e631903138b436e2,update,none,AD-1 pending,staged 8d4e8a5473d097de (draft)
+rule-eyewear-rim-prominence,rule,13_Rules when/effect fields,update,base v1 + manifest e631903138b436e2,update,none,AD-1 pending,staged 8d4e8a5473d097de (draft)
+rule-eyewear-visible-bridge-lines,rule,13_Rules when/effect fields,update,base v1 + manifest e631903138b436e2,update,none,AD-1 pending,staged 8d4e8a5473d097de (draft)
+rule-eyewear-dispensing-fit,rule,13_Rules when/effect fields,update,base v1 + manifest e631903138b436e2,update,none,AD-1 pending,staged 8d4e8a5473d097de (draft)

@@ -1,0 +1,96 @@
+{
+ "doc_id": "rule-hairstyle-transformation-shag-and-long-layers-face-frame-choice",
+ "doc_type": "rule",
+ "entity_kind": "hair",
+ "status": "draft",
+ "version": 1,
+ "language": "en",
+ "provenance": {
+  "source": "Sam Villa, Long Layers Through the Back; Sam Villa, Double Identity Fringe; Sam Villa, Curly Hair Cutting",
+  "source_type": "PROFESSIONAL",
+  "confidence": null
+ },
+ "payload": {
+  "when": {
+   "family": "Medium and long layered styles",
+   "starting": "Shag or long layered shape with an existing face frame",
+   "goal": "A retained-perimeter layered silhouette or a shorter face-frame endpoint",
+   "assessment": "Compare dry shortest fringe, crown and face-frame lengths with the front target and the longest back perimeter. Identify disconnected or shorter internal sections."
+  },
+  "effect": "Layered length can be described at the dry shortest fringe, crown or face-frame, and longest back perimeter. In a cut built from a front stationary guide, lower elevation with over-direction toward the front preserves rear length, while higher elevation shortens the layers and removes more back length. An existing fringe can be swept to either side to vary forehead coverage during grow-out; the bend point limits how short it can sit flat. Curly or wavy hair can shrink after drying, so compare the dry shape before choosing a shorter face-frame endpoint."
+ },
+ "claims": [
+  {
+   "claim_id": "shag-and-long-layers-face-frame-choice",
+   "claim_type": "practical_guidance",
+   "statement": "To move a shag toward a retained-perimeter shape, let the short crown or face-frame sections gain reach while preserving needed rear length. A moved part or pinned front can trial reduced forehead coverage during grow-out. For stronger framing now, a stylist can plan a local shorter front guide with the back length retained. Preview greater coverage with the existing front section if it reaches.",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://www.samvilla.com/blogs/hair-tutorials/easiest-method-for-cutting-long-layers-through-the-back-of-the-head",
+     "locator": "Fixed front guide and elevation"
+    },
+    {
+     "kind": "external",
+     "reference": "https://www.samvilla.com/blogs/hair-tutorials/double-identity-side-sweeping-fringe-and-chunky-textured-fringe-2-ways-to-cut-bangs",
+     "locator": "Side-Sweeping Fringe and What About Cowlicks"
+    },
+    {
+     "kind": "external",
+     "reference": "https://www.samvilla.com/blogs/hair-tutorials/how-to-cut-style-and-maintain-curly-hair",
+     "locator": "Consultation, dry shape check, and styling curls"
+    }
+   ],
+   "support": "limited",
+   "applicability": {
+    "scope": "Internal draft transformation comparison for Medium and long layered styles",
+    "conditions": {
+     "family": "Medium and long layered styles",
+     "starting": "Shag or long layered shape with an existing face frame",
+     "goal": "A retained-perimeter layered silhouette or a shorter face-frame endpoint",
+     "assessment": "Compare dry shortest fringe, crown and face-frame lengths with the front target and the longest back perimeter. Identify disconnected or shorter internal sections."
+    }
+   },
+   "limitations": [
+    "Growing out an existing short fringe differs from cutting a new short front guide. Removing front length changes dry coverage until it grows. The prior layer pattern and curl spring determine whether the planned sections can connect.",
+    "Source usage assessment for release remains pending."
+   ],
+   "uncertainty": "This is a conditional pathway based on documented examples. Wearer preference, timing and individual results require separate assessment."
+  },
+  {
+   "claim_id": "draft-a10-layered-lengths-dry-check",
+   "claim_type": "observable_characteristic",
+   "statement": "Layered length can be described at the dry shortest fringe, crown or face-frame, and longest back perimeter. In a cut built from a front stationary guide, lower elevation with over-direction toward the front preserves rear length, while higher elevation shortens the layers and removes more back length. An existing fringe can be swept to either side to vary forehead coverage during grow-out; the bend point limits how short it can sit flat. Curly or wavy hair can shrink after drying, so compare the dry shape before choosing a shorter face-frame endpoint.",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://resources.finalsite.net/images/v1723243835/bcvttecpaus/sdgmkuhrwbdj4pd3mfxk/Cos-Chapter16-Haircutting.pdf",
+     "locator": "Guidelines and overdirection; elevation; bang area; cutting curly hair"
+    },
+    {
+     "kind": "external",
+     "reference": "https://www.samvilla.com/blogs/hair-tutorials/easiest-method-for-cutting-long-layers-through-the-back-of-the-head",
+     "locator": "Step by step: stationary front guide, elevation, and over-direction"
+    },
+    {
+     "kind": "external",
+     "reference": "https://www.samvilla.com/blogs/hair-tutorials/double-identity-side-sweeping-fringe-and-chunky-textured-fringe-2-ways-to-cut-bangs",
+     "locator": "Side-Sweeping Fringe and What About Cowlicks"
+    },
+    {
+     "kind": "external",
+     "reference": "https://www.samvilla.com/blogs/hair-tutorials/how-to-cut-style-and-maintain-curly-hair",
+     "locator": "Before cutting: shrinkage and dry shape check; cutting techniques; long curly hair"
+    }
+   ],
+   "support": "supported",
+   "applicability": {
+    "scope": "Dry, settled medium-to-long layered hair; compare the shortest fringe, crown or face-frame, and longest back perimeter; note the elevation and over-direction used."
+   },
+   "limitations": [
+    "Sources are a professional textbook and trade demonstrations; no empirical evidence that one perimeter or face-frame choice is better. Curl shrinkage, density and prior layering limit transfer."
+   ],
+   "uncertainty": "Exact length change depends on elevation, over-direction, density, curl pattern and the prior layer pattern; the style name alone is not diagnostic."
+  }
+ ]
+}

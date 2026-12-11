@@ -1,0 +1,45 @@
+{
+  "stage": {
+    "batch_id": "66f369cdbc9b376f",
+    "path": "C:\\Users\\user\\Desktop\\fansiv2\\fansivibe_v1_backup\\docs\\validation\\knowledge_expansion\\ke5\\final\\staging\\66f369cdbc9b376f",
+    "status": "staged"
+  },
+  "retry": {
+    "batch_id": "66f369cdbc9b376f",
+    "path": "C:\\Users\\user\\Desktop\\fansiv2\\fansivibe_v1_backup\\docs\\validation\\knowledge_expansion\\ke5\\final\\staging\\66f369cdbc9b376f",
+    "status": "existing",
+    "previous_summary": {
+      "update": 1,
+      "noop": 2
+    }
+  },
+  "base_binding": {
+    "manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
+    "corpus_full_digest": "6836d8e7ac7ea78615930631030bc3f533e770b1a2afcc81993f45ec21fc9b98"
+  },
+  "summary": {
+    "update": 1,
+    "noop": 2
+  },
+  "claims": [
+    {
+      "collection_claim_ref": "b3-c6",
+      "target_doc_id": "term-grooming-anchor-beard",
+      "outcome": "attached",
+      "draft_claim_id": "draft-b3-c6",
+      "reason": "provisional draft claim (identity pending governance; not authoritative)"
+    },
+    {
+      "collection_claim_ref": "anchor-visible-perimeter",
+      "target_doc_id": "term-grooming-anchor-beard",
+      "outcome": "attached",
+      "draft_claim_id": "draft-anchor-visible-perimeter",
+      "reason": "provisional draft claim (identity pending governance; not authoritative)"
+    }
+  ],
+  "sha256": {
+    "records/term-grooming-anchor-beard.json": "f720604c32bdbc7ee7aa1d1ffe4ae6251eb4457eb4de216c932c7e7807469f85",
+    "report.json": "33f264bb995f241b7a42556b81eeac37f4c73c46d0a058b2cb9118491b2c93c6",
+    "sidecar.json": "10d91187a770dcd854ad3822b167a1386af80d358a4ed5d3c7dae181b803a0af"
+  }
+}

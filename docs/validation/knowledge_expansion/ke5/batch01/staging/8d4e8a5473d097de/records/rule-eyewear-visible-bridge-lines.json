@@ -1,0 +1,76 @@
+{
+ "doc_id": "rule-eyewear-visible-bridge-lines",
+ "doc_type": "rule",
+ "entity_kind": "accessory",
+ "status": "draft",
+ "version": 1,
+ "language": "en",
+ "provenance": {
+  "source": "Warby Parker nose bridge types (S16)",
+  "source_type": "INDUSTRY",
+  "confidence": null
+ },
+ "payload": {
+  "when": {
+   "styling_variable": "Single versus double visible bridge construction",
+   "visible_zone": "Central frame area between the lenses",
+   "visual_goal": "Compare one visible bridge line with two",
+   "comparison": "Compare clear frontal views at a similar frame height, rim contrast and lighting."
+  },
+  "effect": "The bridge spans the area between the lenses and rests on the nose. A single bridge presents one visible bridge line; a double bridge adds a second bar above the lower bridge. Keyhole and saddle bridges change the shape of the visible opening."
+ },
+ "claims": [
+  {
+   "claim_id": "eyewear-visible-bridge-lines",
+   "claim_type": "observable_characteristic",
+   "statement": "A double bridge can show a second line above the lower bridge between the lenses. Compare bridge lines separately from the width and outline of the frame.",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://www.warbyparker.com/learn/nose-bridge-types",
+     "locator": "Nose Bridge Types for Eyewear; Double Bridge"
+    }
+   ],
+   "support": "supported",
+   "applicability": {
+    "scope": "Visible styling comparison for central frame area between the lenses",
+    "conditions": {
+     "styling_variable": "Single versus double visible bridge construction",
+     "visible_zone": "Central frame area between the lenses",
+     "visual_goal": "Compare one visible bridge line with two",
+     "comparison": "Compare clear frontal views at a similar frame height, rim contrast and lighting."
+    }
+   },
+   "limitations": [
+    "Reflection, shadow and front hair may hide an upper bar. Treat obscured bridge detail as unassessed.",
+    "Visible bridge construction does not establish how contact or pressure is distributed on the wearer."
+   ],
+   "uncertainty": "The prominence of the upper line varies with its finish and visibility."
+  },
+  {
+   "claim_id": "draft-b1-bridge-visible-lines",
+   "claim_type": "observable_characteristic",
+   "statement": "A single bridge presents one visible bridge line; a double bridge adds a second bar above the lower bridge; keyhole and saddle bridges change the shape of the visible opening.",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://thevisioncouncil.org/sites/default/files/assets/media/Dispensing-Guide_2020.pdf",
+     "locator": "Frame Selection; Frame Materials and Styles; Bridge Types; PD Measurements"
+    },
+    {
+     "kind": "external",
+     "reference": "https://www.mirageocchiali.com/2023/05/11/a-guide-to-the-anatomy-of-a-sunglass",
+     "locator": "Frame front; rim; bridge (saddle, keyhole, double)"
+    }
+   ],
+   "support": "supported",
+   "applicability": {
+    "scope": "Clear frontal view at similar frame height, rim contrast and lighting."
+   },
+   "limitations": [
+    "Component description only; fit and comfort claims excluded."
+   ],
+   "uncertainty": "Bridge naming varies by manufacturer."
+  }
+ ]
+}

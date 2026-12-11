@@ -1,0 +1,97 @@
+{
+ "verification_date": "2026-12-10",
+ "strict_classifications": [
+  "R1",
+  "R2",
+  "R3",
+  "R4",
+  "R5",
+  "R6",
+  "R7",
+  "R8"
+ ],
+ "views": {
+  "A_authoritative": {
+   "documents": 489,
+   "published": 66,
+   "reviewed": 9,
+   "draft": 414,
+   "claims": 431,
+   "full_digest": "6836d8e7ac7ea78615930631030bc3f533e770b1a2afcc81993f45ec21fc9b98",
+   "published_digest": "88bbc3eaf39acd884c823d75912418d4fed3846ae1b9eb6054661c2bee3e8083",
+   "document_validation_errors": 0,
+   "snapshot_errors": {}
+  },
+  "B_isolated_batch01_staged_drafts": {
+   "documents": 489,
+   "published": 66,
+   "reviewed": 9,
+   "draft": 414,
+   "claims": 442,
+   "full_digest": "b5c8b4454341a3c900a68b6f9a35076c5792735948d7fa5021b9628819e073c1",
+   "published_digest": "88bbc3eaf39acd884c823d75912418d4fed3846ae1b9eb6054661c2bee3e8083",
+   "document_validation_errors": 0,
+   "snapshot_errors": {}
+  },
+  "C_eligibility": {
+   "customer_canonical_equal_A": true,
+   "all_staged_customer_eligible": false,
+   "all_staged_rankable": false
+  }
+ },
+ "customer_canonical_equal_A": true,
+ "lifecycle": {
+  "published_unchanged": true,
+  "reviewed_unchanged": true,
+  "draft_increase_expected": 0,
+  "claims_increase_expected": 11,
+  "replaced_count": 11,
+  "no_duplicate_doc_ids": true,
+  "published_digest_unchanged": true,
+  "staged_status_all_draft": true
+ },
+ "evaluator_reference_scan": {
+  "references": {
+   "rule-beard-edge-boundaries": [],
+   "rule-beard-volume-placement": [],
+   "rule-eyewear-dispensing-fit": [],
+   "rule-eyewear-rim-geometry": [],
+   "rule-eyewear-rim-prominence": [],
+   "rule-eyewear-visible-bridge-lines": [],
+   "rule-general-grooming-brows": [],
+   "rule-hair-crown-side-volume": [],
+   "rule-hair-face-framing-layer-endpoint": [],
+   "rule-hair-fringe-brow-coverage": [],
+   "rule-hair-part-placement": [],
+   "rule-hairstyle-transformation-shag-and-long-layers-face-frame-choice": [],
+   "term-grooming-anchor-beard": [],
+   "term-grooming-balbo-beard": [],
+   "term-hair-caesar": []
+  },
+  "direct_references_total": 0
+ },
+ "classification_counts_batch01": {
+  "R1": 0,
+  "R2": 0,
+  "R3": 0,
+  "R4": 11,
+  "R5": 0,
+  "R6": 0,
+  "R7": 0,
+  "R8": 0
+ },
+ "batch02": {
+  "staged": false,
+  "in_memory_candidate": "docs/validation/knowledge_expansion/ke5/batch02/KE5_BATCH02_LIFECYCLE_AND_CONSUMPTION_RESULTS.json",
+  "classification": "R4-in-memory-only"
+ },
+ "final_anchor_candidate": {
+  "staged": false,
+  "classification": "R4-in-memory-only",
+  "dry_run": {
+   "update": 1,
+   "noop": 2
+  }
+ },
+ "corpus_unchanged": true
+}

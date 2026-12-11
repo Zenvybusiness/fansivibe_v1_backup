@@ -1,0 +1,17 @@
+assignment_id,subjects,knowledge_unit,priority,progress_status,staged_docs,delivered,remaining,blocking_decision,next_batch_candidate
+KE5-A01,S01,Face-shape descriptive vocabulary,P1,complete_collection_only,0,"6 descriptors (oval, round, square, heart, diamond, oblong)","No FFO proposal; collection-only until AD-1",K5-D1,no
+KE5-A02,"S02,S03","Proportions/width-length observation protocol",P2,deferred_protocol,0,none,"Validated observation protocol; no claims",K5-D11,conditional
+KE5-A03,"S04,S07",Forehead/brow visible-zone refinements,P0,complete_draft_staged,"rule-hair-fringe-brow-coverage; rule-general-grooming-brows",2 rules + 2 claims,Review pairing and professional review,K5-D7,no
+KE5-A04,"S05,S11",Anchor-beard jaw/cheek/neck completion,P0,partial_rule_staged_anchor_deferred,rule-beard-edge-boundaries,"1 rule staged; anchor deferred; B3-C7 held","Anchor proposal; suitability remains Module 4",K5-D3,conditional
+KE5-A05,"S06,S05",Cheek/cheekbone visible descriptors,P1,draft_staged_claim_notes,rule-beard-volume-placement,"1 rule + claim; shaved-cheek note in limitation","No standalone collection-only row",K5-D7,no
+KE5-A06,S07,Landmark visibility vocabulary,P0,complete_collection_only,0,11 landmarks (trichion through stomion),"No FFO proposal; some points need palpation",K5-D1,no
+KE5-A07,S08,Symmetry observation conditions,P2,deferred_protocol,0,none,"Validated pose/lighting protocol",K5-D11,conditional
+KE5-A08,S09,"Visible skin appearance and self-reported comfort",P1,deferred_privacy_boundary,0,none,"Medical/privacy boundary and rule evidence review",K5-D10,conditional
+KE5-A09,S10,Hairline/fringe/growth visibility,P0,complete_draft_staged,"rule-hair-part-placement; rule-hair-crown-side-volume; rule-hair-face-framing-layer-endpoint",3 rules + 3 claims,Review pairing and professional review,K5-D7,no
+KE5-A10,S10,Hair-face frame-choice descriptors,P1,deferred_next_candidate,0,none,"Claim/effect refinement if supported; no face-improvement claim",none,yes
+KE5-A11,"S11,S10",Caesar/Balbo face-relationship claims,P0,deferred_reconciliation,0,none,"Reconcile with KP5 Group B batch 4a47eb0c50985288",K5-D4,conditional
+KE5-A12,"S12,S07",Eyewear rim/bridge/lens visibility,P1,complete_draft_staged,"rule-eyewear-rim-geometry; rule-eyewear-rim-prominence; rule-eyewear-visible-bridge-lines; rule-eyewear-dispensing-fit",4 rules + 4 claims,Review pairing; limited dispensing claim,K5-D7,no
+KE5-A13,S05,Jaw-neck transition descriptors,P1,deferred_overlap,0,none,"Wait for Batch 01 edge rule integration; avoid duplicate edge update",K5-D3,conditional
+KE5-A14,S01-S12,Face suitability or compatibility judgments,P0,excluded_module4,0,none,Owned by Module 4 D2; held claims stay held,K5-D9,no
+KE5-A15,S01-S12,Visual asset acquisition and rights,P2,deferred_visual_rights,0,none,"Rights policy and VisualManifest conversion",K5-D8,no
+KE5-A16,S10-S11,New identities (long layered etc.),P2,excluded_identity_gate,0,none,Identity governance; no IDs minted,K5-D12,no

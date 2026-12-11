@@ -1,0 +1,123 @@
+{
+ "doc_id": "rule-general-grooming-brows",
+ "doc_type": "rule",
+ "entity_kind": "grooming",
+ "status": "draft",
+ "version": 1,
+ "language": "en",
+ "provenance": {
+  "source": "K8B.1 synthesis of professional training standards, dermatology guidance and existing FFO evidence; see individual claims",
+  "source_type": "INFERRED",
+  "confidence": null
+ },
+ "payload": {
+  "when": {
+   "scope": "Brow observations, tidying and preservation",
+   "styling_variable": "Visible brow hair and adjacent forehead hair position",
+   "visible_zone": "Visible brow hair, brow outline and adjacent forehead",
+   "comparison": "Compare both brows in the same pose and lighting before and after any tidying, with any fringe or forehead hair held in the same position."
+  },
+  "effect": "Observe each brow's visible shape, density and direction. Tidying changes only the hair removed or redirected; hair falling across the brow can partly obscure its visible outline."
+ },
+ "claims": [
+  {
+   "claim_id": "observe-each-brow",
+   "claim_type": "observable_characteristic",
+   "statement": "Describe each visible brow's existing outline and arch, apparent density, relative length and arrangement, inner and outer boundaries, and isolated hairs outside the visible outline. Record apparent left-right differences independently of the desired shape.",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://training.gov.au/TrainingComponentFiles/SHB/SHB_R4.1.pdf#page=201",
+     "locator": "SHBBFAS004, pp. 201, 204–206: establish priorities, shape eyebrows, service records and referral"
+    },
+    {
+     "kind": "local",
+     "doc_id": "rule-hair-fringe-brow-coverage"
+    }
+   ],
+   "support": "limited",
+   "applicability": {
+    "scope": "Visible brow features at rest",
+    "conditions": {
+     "observation": "Compare both brows where visible, with similar lighting and expression."
+    }
+   },
+   "limitations": [
+    "Apparent density is not follicle density. Camera angle, expression, concealment and arrangement may affect apparent asymmetry. No exact photo measurements or universal proportions are supported."
+   ]
+  },
+  {
+   "claim_id": "preserve-arch-while-tidying",
+   "claim_type": "practical_guidance",
+   "statement": "When the customer wants tidying only, protect the existing arch and main outline. Consider only the isolated hairs or arrangement changes the customer identifies as in scope.",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://training.gov.au/TrainingComponentFiles/SHB/SHB_R4.1.pdf#page=201",
+     "locator": "SHBBFAS004, pp. 201, 204–206: establish priorities, shape eyebrows, service records and referral"
+    }
+   ],
+   "support": "limited",
+   "applicability": {
+    "scope": "Customer requests minimal brow tidying",
+    "conditions": {
+     "preservation": "Confirm the arch, inner and outer edges and any asymmetry the customer wishes to preserve."
+    }
+   },
+   "limitations": [
+    "The standard supports client-directed tidying. This preservation rule is a conservative application and supplies no face-shape or gender-specific template."
+   ]
+  },
+  {
+   "claim_id": "asymmetry-and-professional-scope",
+   "claim_type": "practical_guidance",
+   "statement": "Visible differences between brows can be retained. If substantial reshaping is requested or the intended edge is difficult to identify, a qualified brow practitioner can assess the result in person before changes are agreed.",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://training.gov.au/TrainingComponentFiles/SHB/SHB_R4.1.pdf#page=201",
+     "locator": "SHBBFAS004, pp. 201, 204–206: establish priorities, shape eyebrows, service records and referral"
+    },
+    {
+     "kind": "local",
+     "doc_id": "rule-hair-fringe-brow-coverage"
+    }
+   ],
+   "support": "limited",
+   "applicability": {
+    "scope": "Visible asymmetry, uncertain outline or proposed reshaping",
+    "conditions": {
+     "intent": "Confirm that the difference is visible in a comparable view and whether the customer wants any change."
+    }
+   },
+   "limitations": [
+    "The training standard supports consultation and referral; it establishes no brow ideal, symmetry threshold or universally desirable reshaping."
+   ]
+  },
+  {
+   "claim_id": "draft-b1-brow-visibility-context",
+   "claim_type": "observable_characteristic",
+   "statement": "Visible brow shape, density and direction can be observed directly; forehead hair falling across a brow can partly obscure its visible outline.",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://resources.finalsite.net/images/v1723243834/bcvttecpaus/cxnyzezkvcdvghxmzjxg/Cos-Chapter14PrinciplesofHairDesign.pdf",
+     "locator": "Face shapes; profiles; hair design principles; bang area"
+    },
+    {
+     "kind": "external",
+     "reference": "https://www.nzqa.govt.nz/nqfdocs/units/pdf/27644.pdf",
+     "locator": "Outcome 1, performance criteria 1.1-1.2"
+    }
+   ],
+   "support": "limited",
+   "applicability": {
+    "scope": "Same pose and lighting before and after tidying; fringe or forehead hair held in the same position."
+   },
+   "limitations": [
+    "Sources describe brow trimming procedure and design principles, not brow-shape judgment."
+   ],
+   "uncertainty": "No source links brow tidying to attractiveness or character."
+  }
+ ]
+}

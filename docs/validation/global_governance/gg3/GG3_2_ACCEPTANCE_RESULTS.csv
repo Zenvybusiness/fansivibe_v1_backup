@@ -1,0 +1,18 @@
+test_id,gg32_status,executable_evidence,remaining_gg33
+P01,Fixture covered,test_gg32_governed_mixed_batch_and_lifecycle,Operational authorization after GG3.3
+P02,Fixture covered,test_gg32_governed_mixed_batch_and_lifecycle,Locked cross-batch update checks
+P03,Fixture covered,test_gg32_governed_mixed_batch_and_lifecycle,Locked cross-batch linking
+P04,Fixture covered,test_gg32_governed_mixed_batch_and_lifecycle,Repeat under governed registry lock
+P05,Deferred,Explicit selection accepts unique draft references and denies replacement,Exact pin-bound successor and immutable predecessor
+P06,Fixture and historical checks,test_gg32_governed_mixed_batch_and_lifecycle and KE5 integrity replay,Combined new and historical overlays under lock
+N01,Fixture covered,test_gg32_workbook_and_claims_cannot_authorize,Validate live bootstrap fail-closed behavior
+N02,Fixture covered,test_gg32_authorization_fail_closed and test_gg32_revocation_rechecked_before_commit,Live operator and revocation state under lock
+N03,Fixture covered,test_gg32_batch_holds,Locked cross-batch collisions
+N04,Fixture covered,test_gg32_authorization_fail_closed and test_gg32_batch_holds,Base and registry drift under lock
+N05,Fixture covered,test_gg32_batch_holds and test_gg32_governed_mixed_batch_and_lifecycle,Cross-batch dependency integrity
+N06,Fixture covered,test_gg32_batch_holds and test_gg32_governed_mixed_batch_and_lifecycle,Combined lifecycle overlays
+N07,Partial fixture coverage,test_gg32_batch_holds,Locked reservations and supersession
+N08,Partial fixture coverage,test_gg32_input_binding_and_tampered_retry,Independently exercise changes to all fingerprint fields
+N09,Partial fixture coverage,test_gg32_input_binding_and_tampered_retry and test_gg32_failed_commit_leaves_no_partial_batch,Process interruption and restart recovery
+N10,Partial fixture coverage,test_gg32_revocation_rechecked_before_commit,Concurrent competing writer and real registry recheck
+N11,Legacy and historical checks,test_ffo_excel_import.py and test_kp31_lifecycle_isolation.py and KE5 integrity replay,Trusted historical registration under lock

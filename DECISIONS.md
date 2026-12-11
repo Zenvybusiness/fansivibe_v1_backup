@@ -1769,3 +1769,29 @@ Data roles stay distinct: user data describes the person; fashion data describes
 Status: Accepted (2026-12-08).
 
 Trend evidence semantics are owned by the D6/D7 discipline (`backend/app/domain/services/trends.py`): every observation carries exactly one signal kind; catalog activity, media attention, search interest, engagement, direct demand and observed adoption are never interchangeable; `DEMAND_SIGNAL_AVAILABLE` stays `False` until an authorized demand source is genuinely wired. The M14 stack (`backend/app/trending/`, `GET /v1/trending`) is subordinate: it must not present synthetic fixture evidence as live market trends. Its default customer behavior fails closed (empty feed, `evidenceStatus="insufficient_evidence"`); fixture evaluation remains available only to isolated tests via `load_test_adapter`/`build_trends`. Endpoints are preserved for compatibility; full API unification is assigned to K14.2/K14.3. Static trend methodology lives in draft corpus rules (`rule-k14-*`, accessed via `trend_access`); dynamic assessments never live in the corpus, and a published fashion concept never authorizes a current popularity claim. Trend subject identity resolves to canonical fashion concepts only through corpus resolution (`exact`/`alias`/`related`/`ambiguous`/`unresolved`) — slugification is not identity.
+
+
+---
+
+## DEC-039 — Exact KE5 closeout scope (GG2)
+
+The founder communicated that the required Founder A, Founder B and applicable owner approvals have been obtained. This records the communicated scope without attributing individual signatures, earlier approval dates or professional review.
+
+- K5-D1 authorizes descriptive linked completion using supported representations. Standalone facial entities, schema changes and personalized suitability are excluded.
+- K5-D14 authorizes isolated draft staging of A10 only from c68d68b990ff8583, one existing rule update, draft-a10-layered-lengths-dry-check and four linked evidence records. The previously recorded Batch 01 authority is preserved.
+- K5-D3 authorizes controlled reconciliation and isolated staging of merged anchor candidate 66f369cdbc9b376f. Preserve original ca001a24e54c78b3, construction, claim/evidence and the B3-C7 hold.
+- K5-D4 authorizes reconciling Caesar and Balbo by reuse of existing Group B 4a47eb0c50985288. Additive records, claims and staging are outside the scope.
+
+Professional review, publication, customer eligibility, production activation and real identity creation remain separately gated.
+
+## DEC-040 · GG3.2 fixture implementation authorization
+
+On 2026-12-10, the user communicated approval from both founders and the applicable shared-contract owners for the complete fixture-only scope in GG3_1_AUTHORIZATION_AND_IDENTITY_CONTRACT.md and GG3_1_IMPLEMENTATION_HANDOFF.md. This authorizes implementation and executable verification with isolated fixture grants and allocations. Real canonical identity allocation and operational staging require successful GG3.3 verification and separate operational authorization. Existing review, publication, customer eligibility, production and KE5 controls apply.
+
+## DEC-041 · GG3.3 fixture implementation authorization
+
+On 2026-12-10, the user confirmed approval from both founders and the applicable shared-contract owners for GG3.3 implementation and isolated executable verification. The scope covers protected offline registry loading and revocation, staging root locking and concurrent writers, cross-batch reservations and selection, pin-bound supersession, retry and manifest integrity, interruption recovery, and historical and customer lifecycle verification. Real registry activation, domain staging grants, exact real allocations, review, publication, customer eligibility and release remain separately gated.
+
+## DEC-042 · GG3-O2 launcher implementation authorization
+
+On 2026-12-10, the user confirmed approval from both founders and applicable shared-contract owners for the protected operational launcher implementation and isolated Windows tests. The approved scope covers protected bootstrap and steward-key verification, operator token and path checks, grants and revocation, authority-checked dry run and explicit commit, locking, input binding, audit, retry integrity and draft isolation. Installation, appointments, live grants, identity allocation and actual staging require separate authorization.

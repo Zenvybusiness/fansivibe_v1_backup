@@ -1,5 +1,93 @@
 # Fansivibe Current State
 
+## GG3.1 Governed Identity and Staging Design
+
+- Added the focused design, domain readiness, proposed offline authorization, acceptance test matrix and GG3.2/GG3.3 handoff in [GG3 governance](docs/validation/global_governance/gg3/GG3_1_IMPLEMENTATION_DESIGN.md). The design retains legacy KE4 artifacts and proposes full input binding, trusted exact allocations and atomic governed staging.
+- Verified main at 20b433cc23fe2ddf8e533a695e1e9e572cef11d9, both authoritative corpus digests, 489 documents/431 claims/28 schemas, and 16 staged record hashes. Selected GG2 overlay remains 15 unique drafts, 489 documents and 448 claims, with unchanged customer projection. Design only. GG3.2 and KE6 remain separately gated.
+
+## GG2 Authorized KE5 Technical Closure
+
+- Recorded founder-confirmed D1, Batch 02 D14, D3 staging and D4 reuse in DEC-039. Staged A10 c68d68b990ff8583 and merged anchor 66f369cdbc9b376f. Both retries returned existing with unchanged hashes. Preserved original anchor and Group B and completed A11 by reuse.
+- Verified 489 authoritative documents, 431 claims, 28 schemas and both digests. The isolated overlay selects 15 unique drafts and contains 448 claims. All 15 are R4 at exact corpus retrieval. Customer projection is unchanged. No demonstrated evaluator consumption.
+- Authorized KE5 technical scope closed. A10 applicability and Caesar B-C3 remain review flags. 52 tests passed with one expected duplicate-ZIP warning. GG3 and KE6 remain separate and unstarted.
+
+
+## GG2 KE5 Closeout Checkpoint (2026-12-10)
+
+- Read-only validation only. No D1, Batch 02 D14, D3 or D4 operation-level approval was found. A10 and merged anchor passed dry runs, remain unstaged, and retain their review or reconciliation holds. Original anchor, Group B and eleven Batch 01 drafts verified against 14 hashes and schemas. No new knowledge or approval recorded.
+- Corpus index verified at 489/66/9/414, 431 claims and 28 schemas, with both authoritative digests matching. Importer and lifecycle tests passed 52 with one expected duplicate-ZIP warning. KE5 closure is partial; GG3 and KE6 were not started. See the [GG2 handoff](docs/validation/knowledge_expansion/ke5/KE5_GG2_TO_GG3_HANDOFF.md).
+
+## GG1 Global Operating Standard and Approval Mapping (2026-12-10)
+
+- Added the G01-G12 standard, K5-D1-D14 mapping, proposed scope-bound staging grant, gap register, KE5-KE13 domain standard, phased operating roadmap and GG2 handoff in [global governance](docs/validation/global_governance/FANSIVIBE_GLOBAL_OPERATING_STANDARD.md).
+- Recorded six strategic directions as confirmed by both founders and communicated by the founder. Specific approvals remain pending where listed. The recorded first-batch K5-D14 scope is preserved. GG2 only proceeds within exact written authority; GG3 real-identity readiness and KE6 require separate scope.
+- Verified main, 489 documents (66 published/9 reviewed/414 draft), 431 claims, 28 schemas, both authoritative content digests, Batch 01/02 workbooks and original anchor hashes. Batch 02 remains unstaged. Documentation only; no operational authorization or knowledge change.
+
+## KE5 Final Supported Collection and Reconciliation Checkpoint (Partial; no new staging; no KE6)
+
+- **Authorization:** Latest clarification was **Founder A only**; no invented Founder B or joint approval. Joint `K5-D1`, `K5-D2`, `K5-D5`, `K5-D9`, `K5-D10`, `K5-D14`, plus shared `K5-D3/K5-D4` reconciliation confirmations, remain unverified. Only prior `K5-D14` first-batch scope is recorded. No contradictory instruction, extra scope, review, publication, identity, schema, visual, suitability, or production authorization assumed.
+- **Batch 02:** Still **not staged**. `K5-D1` + Batch 02 `K5-D14` absent; `K5-D7` only later review/publication. Known `payload.when` vs claim-conditions reconciliation remains; do not broaden claim or alter rule. Batch 02 candidate remains validated; no `batch02/staging/`.
+- **Final anchor candidate:** `KE5_FINAL_KNOWLEDGE_COLLECTION.xlsx`; claims `KE5_FINAL_CLAIMS_INPUT.csv`; evidence `KE5_FINAL_EVIDENCE_REGISTER.csv`; matrix `KE5_FINAL_CLAIM_EVIDENCE_MATRIX.csv`; dry run `KE5_FINAL_IMPORTER_DRY_RUN.json`. Single merged `term-grooming-anchor-beard` update prepared for `K5-D3`, **not staged**. Preserve `ca001a24e54c78b3#KP3-D4`, construction + profile + `draft-b3-c6` + `EV-9046/EV-9047`; `draft-b3-c6` exact match; add `draft-anchor-visible-perimeter`; hold `B3-C7`; no suitability/competing proposal. Final dry run `{'update':1,'noop':2}`; contract/snapshot `[]`/`{}`; unsupported `[]`; generated warning `review_status authority-claiming workbook value ignored (AD-7)`.
+- **A11/A13:** `KE5_FINAL_RECONCILIATION_REGISTER.csv`. A11 reuses immutable Group B `4a47eb0c50985288`; Caesar `term-hair-caesar`, Balbo `term-grooming-balbo-beard`; attached `draft-b-c1`, `draft-b-c3`, `draft-b-c4`; held `B-C2`, `B-C5`; `B-C3` wording flagged; no competing proposal or rewrite; `K5-D4`. A13 `rule-beard-edge-boundaries` already covers jaw-neck + neckline; no duplicate; no additive claim.
+- **A02/A07/A08:** `KE5_FINAL_COLLECTION_ONLY_NOTES.csv`. Safe/conditional collection-only protocol + visible-appearance/self-reported-comfort caveats; **no claims**; no protocol or privacy authorization invented; `K5-D11` protocol claims and `K5-D10` claims remain; A08 no medical/diagnostic/sensitivity/ethnicity; no images.
+- **A14/A15/A16:** A14 excluded `K5-D9`; Module 4 D2 suitability only; `B3-C7/B-C2/B-C5` held. A15 deferred `K5-D8`; no VisualManifest/rights; no visuals. A16 excluded `K5-D12`; no `hair-long-layered`, `taupe`, `coastal_cool`, formula or other identities.
+- **Final artifacts:** `KE5_FINAL_FOUNDER_APPROVAL_REGISTER.md`, `KE5_UPDATED_COLLECTION_PROGRESS.csv`, `KE5_FINAL_KNOWLEDGE_COLLECTION.xlsx`, `KE5_FINAL_STAGING_REGISTER.csv`, `KE5_FINAL_CONSUMPTION_VERIFICATION.md`, `KE5_FINAL_MODULE4_HANDOFF.md`, `KE5_FINAL_DEFERRED_WORK_REGISTER.csv`, `KE5_FINAL_COLLECTION_ONLY_NOTES.csv`, `KE5_FINAL_RECONCILIATION_REGISTER.csv`, `KE5_FINAL_LIFECYCLE_AND_CONSUMPTION_RESULTS.json`, `KE5_FINAL_CLOSURE_REPORT.md`, `KE5_KE6_READINESS_HANDOFF.md`. Source `final/` holds matching generated candidate + dry-run inputs; no duplicate proposal staged.
+- **Consumption:** View A `489/66/9/414/431`, full `6836d8e7…9b98`, published `88bbc3ea…8083`, 28 schemas. Batch 01 `R1=0,R2=0,R3=0,R4=11,R5=0,R6=0,R7=0,R8=0`; claims `431→442` in isolated in-memory View B; documents `489`, published/reviewed/draft `66/9/414`, no duplicate/lifecycle demotion; View C equals A. Batch 02 `R4-in-memory-only`, `431→432`, not staged. Final anchor `R4-in-memory-only`, not staged. No evaluator references/consumption; no output change. Strict `R1–R8`, not `R1/R4/R5` only.
+- **Validation run:** importer `48 passed + 1 expected warning`; lifecycle `4 passed`; final anchor `summary={'update':1,'noop':2}`; `corpus.validate_document=[]`; `validate_snapshot={}`; `list_schemas=28`; baseline digests + preserved hashes rechecked. No schema/corpus/production/evaluator/importer change; no review/receipt/TrustAnchor; no commit/push.
+
+## KE5 Founder Decision Register and Staging-Gate Correction (Complete; documentation only; no staging)
+
+- **Governance finding:** Accepted records DEC-032, DEC-033, DEC-034, AD-7, and the KE4 import contract permit isolated draft staging without professional review. K5-D7 gates review, publication, and customer eligibility, not staging. The Batch 02 handoff's reviewer check was a batch-local stricter condition; no policy amendment is required.
+- **Batch 02:** remains unstaged. Staging requires K5-D1 and a Batch 02-specific scope under K5-D14; K5-D7 review is a later gate. No `batch02/staging/` directory, no corpus write, no review, publication, or customer eligibility.
+- **Register:** `KE5_FINAL_FOUNDER_APPROVAL_REGISTER.md` consolidates K5-D1-D14 with exact proposed approval statements, Batch 02 readiness, what each decision unblocks, all 16 assignments and the anchor, and the final batch conclusion. Only K5-D14's first-batch scope is recorded; no other approval is invented.
+- **Corrections:** the blocker report, final plan, progress CSV, Batch 02 handoff, final report, staging register, consumption verification, and Module 4 handoff now distinguish staging from review.
+- **All 16:** A01/A06 complete collection-only; A03/A05/A09/A12 staged drafts; A04 rule staged/anchor deferred; A10 validated but unstaged (K5-D1 + Batch 02 scope); A02/A07 K5-D11; A08 K5-D10; A11 K5-D4; A13 K5-D3/edge integration; A14 excluded K5-D9; A15 deferred K5-D8; A16 excluded K5-D12; anchor held K5-D3.
+- **Validation:** importer 48 passed (1 expected warning); lifecycle 4 passed; corpus 489/66/9/414/431 and both digests unchanged; all KE5 CSVs parse; Batch 01/02 workbook and anchor hashes unchanged; `batch02/staging/` absent; `git diff --check` clean; CURRENT_STATE headings unique.
+
+## KE5.2 Batch 02 - A10 Layered Face-Frame Rule Refinement (Final; validated candidate; staging withheld; not ingested)
+
+- **Scope:** selected only **KE5-A10** for `rule-hairstyle-transformation-shag-and-long-layers-face-frame-choice`; the other remaining items are held or excluded (A02/A07 K5-D11; A08 K5-D10; A11 K5-D4; A13 Batch 01 integration; A15 K5-D8; A14/A16 excluded; anchor K5-D3). No Batch 01 work was repeated.
+- **Research:** revalidated Milady Standard Cosmetology Ch. 16 and three Sam Villa pages on 2026-12-10; evidence supports stationary guide, elevation/over-direction, side-sweep/bend point, and curl shrinkage. Appearance-improvement, face-shape suitability, medical, and visual content excluded.
+- **Collection outcome:** target `payload.effect` refined to dry length landmarks, front stationary guide, elevation/over-direction, fringe sweep, and dry curl check; existing `payload.when` and limited claim preserved; one new provisional supported claim `draft-a10-layered-lengths-dry-check` with four evidence records (EV-9102, EV-9113, EV-9114, EV-9115). No identity, schema, visual, review, publication, or eligibility change.
+- **Staging determination:** **not staged**. Staging requires K5-D1 and a Batch 02-specific scope under K5-D14; D14's recorded scope covers the first batch only. K5-D7 is a later review/publication gate, not a staging condition. No `batch02/staging/` directory and no corpus write. Candidate was exercised only in memory to verify lifecycle.
+- **Validation:** batch `c68d68b990ff8583`; workbook SHA-256 `c68d68b990ff8583...248566`; base manifest digest `e6319031...7ad1e30`; dry run `{'update': 1, 'noop': 4}`; candidate SHA-256 `56c5cfca...e637`; View A 489/66/9/414/431; View B 489/66/9/414/432; candidate draft, non-rankable, non-customer-eligible, no direct backend references, no evaluator invoked; classification R4 in-memory only. Corpus digests unchanged.
+- **Deliverables:** `batch02/` final validation report, staging register, consumption verification, Module 4 handoff, lifecycle JSON, plus root updated progress, blocker/decision report, and final remaining collection plan. K5-D1 and a Batch 02-specific scope remain open; K5-D7 review follows staging. A14/A16 excluded; A02/A07/A08/A11/A13/A15 deferred with owners/decisions; anchor K5-D3 held.
+- **Validation:** importer suite **48 passed**; lifecycle suite **4 passed**; `git diff --check` clean; Batch 01 workbook and staging tree unchanged (`7677913b...2c7`, `49888bb4...f21b`); master workbook, anchor proposal, batch02 workbook hashes unchanged. No review, publication, customer eligibility, or Module 4 change.
+
+## KE5.2 Batch 01 - Validation, Controlled Staging and Consumption Verification (Complete; 11 draft rules staged in isolation; no publication or eligibility)
+
+- **Scope:** Executed the seven first-batch assignments from `KE5_1_FIRST_COLLECTION_BATCH.md`: A01, A03, A04, A05, A06, A09, A12. Original research produced 12 proposed updates (11 rules, 1 anchor term) and collection-only items (6 face-shape descriptors, 11 landmarks, held `B3-C7`).
+- **Staged:** supported subset (11 rules) staged as batch `8d4e8a5473d097de` at `docs/validation/knowledge_expansion/ke5/batch01/staging/8d4e8a5473d097de`; 11 unique draft v1 rule records, 11 provisional claims (9 supported / 2 limited), 14 evidence sidecar rows. Subset workbook SHA-256 `8d4e8a5473d097de...c78`; claims input SHA-256 `76117f2c...5f52`; subset dry run `{'update': 11, 'noop': 14}`; staging rerun `existing` and byte-stable.
+- **Anchor:** K5-D3 unresolved, so `term-grooming-anchor-beard` was not staged. Old proposal in batch `ca001a24e54c78b3` is preserved byte-for-byte (`d8c9a78a...f4e9`); its profile equals authoritative exactly; `B3-C7` remains held. Do not create a competing anchor proposal without K5-D3.
+- **Integrity:** original workbook SHA-256 `7677913b...2c7` unchanged; 489 authoritative docs / 66 published / 9 reviewed / 414 draft / 431 claims; full digest `6836d8e7...9b98`; base manifest unchanged; no corpus write; existing staged batches and gates untouched.
+- **Isolation/consumption:** View A unchanged; View B 489 docs / 442 claims / no duplicates / no lifecycle demotion; View C customer-canonical projection equal to A and all staged drafts ineligible/non-rankable. 11/11 rules retrievable internally via `corpus.evidence_content`; no evaluator references; classification **R1-R3 = 0, R4 = 11, R5 = 0**. No decision improvement claimed.
+- **Findings:** all 11 rules have actual payload changes (not claim-only); 22/22 evidence refs have locators. Review gap: 0/11 staged claims currently satisfy `qualitative_rule_reviewed` statement/conditions pairing, so future review must reconcile them. Limited claims remain limited; source PDFs were cleaned and not re-fetched.
+- **Deliverables:** original 14 Batch 01 artifacts remain; added subset inputs/reports, isolated staging, `KE5_BATCH01_FINAL_VALIDATION_REPORT.md`, `KE5_BATCH01_STAGING_REGISTER.csv`, `KE5_BATCH01_CONSUMPTION_VERIFICATION.md`, `KE5_BATCH01_MODULE4_HANDOFF.md`, `KE5_BATCH01_LIFECYCLE_AND_CONSUMPTION_RESULTS.json`, `KE5_UPDATED_COLLECTION_PROGRESS.csv`, `KE5_NEXT_BATCH_ASSIGNMENTS.md`.
+- **Validation:** importer tests 48 passed and lifecycle tests 4 passed (writable `--basetemp`; default temp dir ACL-blocked); no production/schema/importer/evaluator/Flutter change. K5-D1 formal record, K5-D3, professional review (K5-D7), visuals (K5-D8), suitability (K5-D9), skin boundary (K5-D10) and identities (K5-D12) remain open. Next research batch not executed.
+
+## KE5.1 - Face Knowledge Foundation, Anchor Reconciliation and First-Batch Preparation (Complete; documentation only; nothing approved or staged)
+
+- **Scope:** Module 3 KE5.1. Read-only investigation + deliverables. No research collection, no staging, no corpus/schema/code/test/Flutter changes, no branches/commits. Ponytail mode full.
+- **Baseline:** branch `main`, HEAD `20b433c`; working tree clean except new `docs/validation/knowledge_expansion/ke5/`. Corpus verified via backend loader: 489 docs / 66 published / 9 reviewed / 414 draft / 431 claims / 28 schemas; full digest `6836d8e7…9b98` and published `88bbc3ea…8083` matched. No `knowledge-expansion`/`module4-decision-engine` branch exists; not created.
+- **Deliverables** in `docs/validation/knowledge_expansion/ke5/` (12):
+  1. `KE5_1_FACE_KNOWLEDGE_FOUNDATION_REPORT.md` (A–O)
+  2. `KE5_1_SUBJECT_COVERAGE_MATRIX.csv` (12 subjects)
+  3. `KE5_1_EXISTING_FACE_KNOWLEDGE_REGISTER.csv` (172 records / 238 claims: 98 hairstyle, 67 beard/grooming, 6 accessories/eyewear, 1 adjacent; 130 supported / 103 limited / 5 unknown; 171 draft + 1 published)
+  4. `KE5_1_USER_MODEL_KNOWLEDGE_CROSSWALK.csv` (14)
+  5. `KE5_1_REPRESENTATION_AND_MAPPING_MATRIX.csv` (28)
+  6. `KE5_1_ANCHOR_BEARD_RECONCILIATION_PLAN.md`
+  7. `KE5_1_EVIDENCE_AND_REVIEW_REQUIREMENTS.csv` (12)
+  8. `KE5_1_VISUAL_REQUIREMENTS.csv` (13; no images acquired)
+  9. `KE5_1_COLLECTION_ASSIGNMENTS.csv` (16, KE5-A01…A16)
+  10. `KE5_1_FIRST_COLLECTION_BATCH.md` (7 assignments / 12 proposal targets / 3 collection-only)
+  11. `KE5_1_MODULE4_KNOWLEDGE_HANDOFF.md`
+  12. `KE5_1_REMAINING_DECISIONS.md` (K5-D1…D14)
+- **Key findings:** facial knowledge exists but is distributed and unreviewed (200/431 corpus claims mention face topics); no standalone face entity (RG-01/AD-1 linked completion pending approval); no fringe/growth/zone/eyewear geometry payloads (RG-06); skin appearance and beard record_class collection-only; suitability remains Module 4 D2 (held claims `B3-C7`, `B-C2`, `B-C5` stay held).
+- **Anchor:** `term-grooming-anchor-beard` draft v1; batch `ca001a24e54c78b3` staged payload preserved; construction claim `draft-b3-c6` (EV-9046/EV-9047) carried forward; descriptive jaw/cheek/neck claims only; single merged proposal, no replacement/deletion, rebind at staging. Caesar/balbo (KP5 Group B `4a47eb0c50985288`) use the same pattern and are deferred (A11).
+- **First batch:** A01, A03–A06, A09, A12 (7 assignments) → 12 update proposals + collection-only sidecar notes; no identities, schema, suitability or visuals.
+- **Preserved:** staged batches `932a938a…`, `de370fcf…`, `ca001a24…`, `5855f391…`, `4a47eb0c…`; all K8–K14 gates `None`; Flutter factories `null`; `trendingRepository` uninjected; `DEMAND_SIGNAL_AVAILABLE=False`; `FANSIVIBE_ATTRIBUTE_HISTORY_ENABLED=False`; K7 internal-only; no TrustAnchor/receipt; migration baseline `0042`; K15.4R deferred.
+- **Verification:** all 7 CSVs parse (16/12/172/28/12/14/13 rows); corpus untouched (489; digests verified); `git diff --check` clean; no production diff; no test run needed (documentation only); no reviews/receipts/eligibility/publication.
+
 ## Module 4 D0 — Combined Decision Intelligence Expected Quality Blueprint and Existing Architecture Investigation (Complete; read-only; no implementation)
 
 - **Scope:** Module 4 D0 read-only investigation. No production source changes; no evaluator changes; no knowledge changes; no commits/branches. Ponytail mode full.
@@ -382,3 +470,33 @@
   - FFO corpus: 483 documents (66 published, 9 reviewed, 408 draft), 28 schemas, 0 validation errors.
   - Published digest: `88bbc3eaf39acd884c823d75912418d4fed3846ae1b9eb6054661c2bee3e8083`.
 - **Next**: Awaiting review before K13.4 (Flutter integration). Preserved K7-on-hold.
+
+## GG3.2 · Fixture-only governed staging
+
+DEC-040 records the approval communicated on 2026-12-10 from both founders and applicable shared-contract owners. The Excel importer supports trusted fixture-only scoped grants, bulk exact allocations, isolated candidate selection, full input binding and verified fixture commits. The mixed acceptance batch exercises a hairstyle variant, a color term, an exact existing color update and a same-batch relationship. The corpus baseline, all 16 historical staged hashes and the 15-draft KE5 lifecycle selection were verified. See docs/validation/global_governance/gg3/GG3_2_IMPLEMENTATION_REPORT.md and GG3_2_TO_GG3_3_HANDOFF.md. Operational staging and real canonical allocation require GG3.3 verification and separate authorization.
+
+Validation completed with 172 passing tests across importer, lifecycle isolation, corpus, hairstyle profiles and color knowledge. The intentional duplicate workbook member test emitted one ZIP warning. Git diff whitespace checks passed.
+
+## GG3.3 · Protected fixture staging and recovery
+
+DEC-041 records the communicated approval for isolated GG3.3 implementation and testing. The existing importer now has a protected Python fixture path with authenticated registry revisions, a root lock, immutable commit replay, cross-batch reservation and selection checks, exact successor pins, retry verification and interruption diagnostics. The normal CLI remains on the legacy path, outside protected fixture roots. The authoritative corpus, KE5 artifact hashes and published projection matched the baseline. See docs/validation/global_governance/gg3/GG3_3_FINAL_IMPLEMENTATION_REPORT.md and GG3_FINAL_OPERATIONAL_READINESS_REGISTER.csv. The registry installation, independent operator verification, real domain staging grants and exact real allocations retain their separate activation gates. KE6 data collection has not begun.
+
+The final GG3.3 regression run passed 211 tests with zero failures, including 39 GG3.3 scenarios. The intentional duplicate-workbook-member test emitted one ZIP warning. Git diff whitespace checks passed.
+
+## GG3-O and KE6.1 · Readiness and collection preparation
+
+The Windows fixture host reports local fixed NTFS storage. Fourteen selected protected-staging tests passed, including Windows cross-process locking, timeout, interruption recovery, registry revision, and historical replay. The intended live Windows principals, protected bootstrap, signed registry and staging root still require approved installation and effective-access verification. The legacy CLI supports base preparation and dry-run diagnostics. A narrow protected launcher remains necessary for real dry run and governed commit.
+
+The authoritative snapshot and both digests match, all 16 historical record hashes match, and the selected 15-record KE5 overlay preserves customer projection. KE6.1 reconciled 22 authoritative hair terms, the 100 K7.8B planning candidates, ten provisional exact identity proposals, and 32 assignments in four batches. The consolidated GG3 operational approval package and KE6.1 execution handoff record the remaining decisions. Real allocations, grants, staging and large-scale research have not begun.
+
+## KE6.2 R01 · External research and no-write diagnostic
+
+Researched eight existing short-family hairstyle assignments: Uniform buzz, induction, burr, butch, crew, Ivy League, brush and flat top. The R01 working workbook uses the Master Excel contract and contains eight exact existing updates and eight evidence rows. The matched claims CSV carries eight draft attachments and four declared holds. No canonical changes were proposed. The three buzz parent pins and the Ivy League crew parent pin remain at revision 1. The only structured payload change in the diagnostic is a qualified append to brush-cut construction notes.
+
+Legacy no-write diagnostic batch b60d2bdcf5e5d7c1 passed with eight updates, eight evidence no-ops, eight claim attachments and four deliberate holds. In-memory candidate validation preserved existing IDs, revisions, profiles and parent pins, with no customer eligibility change. The Master Excel matched its Git blob, the authoritative corpus counts and both digests matched, and all 16 historical staged hashes and the 15-draft KE5 customer projection matched. R02 through R04 remain pending. Real staging still requires the protected launcher and verified KE6 update authority. See docs/validation/knowledge_expansion/ke6/KE6_R01_RESEARCH_REPORT.md and KE6_R01_INGESTION_HANDOFF.md.
+
+## GG3-O2 · Protected Windows launcher implementation
+
+DEC-042 records the communicated approval for launcher implementation and isolated verification. The separate KE6 update-only launcher uses protected HKLM trust pins, an RSA-authenticated registry, a local pipe and Windows token SIDs, and the existing locked stage and retry protocol. It requires explicit confirmation of the authority-bound dry-run plan before commit. The review-only 22-record KE6 scope remains unsigned and inactive. R01 replayed exactly as b60d2bdcf5e5d7c1 and was not staged. The intended host bootstrap keys were absent or unreadable under the sandbox principal, and live launcher startup refused. Administrator provisioning, distinct live principal verification and an approved signed KE6 update grant remain required. See docs/validation/global_governance/gg3/GG3_O2_OPERATIONAL_LAUNCHER_HANDOFF.md.
+
+The final Windows regression passed 222 tests with zero failures, including 11 GG3-O2 launcher tests and the 211 existing cases. The single ZIP warning was expected from the duplicate-entry test. The same R01 diagnostic and repository integrity checks passed after implementation.

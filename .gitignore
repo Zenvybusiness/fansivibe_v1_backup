@@ -29,3 +29,10 @@ experiments/vton_catvton/cache/
 *.pth
 *.pkl
 
+# Local pytest temp dirs (disposable)
+.tmp-pytest/
+.tmp-pytest2/
+.tmp-gg3o3-pytest/
+.tmp-gg3o3-pytest-importer/
+.pytest_cache/
+backend/.pytest_cache/

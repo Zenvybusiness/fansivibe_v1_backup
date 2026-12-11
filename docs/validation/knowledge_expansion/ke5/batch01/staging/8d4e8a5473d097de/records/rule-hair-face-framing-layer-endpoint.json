@@ -1,0 +1,81 @@
+{
+ "doc_id": "rule-hair-face-framing-layer-endpoint",
+ "doc_type": "rule",
+ "entity_kind": "hair",
+ "status": "draft",
+ "version": 1,
+ "language": "en",
+ "provenance": {
+  "source": "Sam Villa face-framing layers (S02); Sam Villa V-shaped face-framing layers (S14)",
+  "source_type": "INDUSTRY",
+  "confidence": null
+ },
+ "payload": {
+  "when": {
+   "styling_variable": "Shortest visible endpoint of a face-framing section",
+   "visible_zone": "Side of the face from cheek to jaw",
+   "visual_goal": "Position the visible end of a face-framing section",
+   "comparison": "Compare released dry hair at a steady head angle with the same part and outer perimeter."
+  },
+  "effect": "Changing the resting length of the shortest face-framing section changes where its visible end sits beside the face. The endpoint becomes visible where the released section ends, whether near the cheekbone, jaw or below."
+ },
+ "claims": [
+  {
+   "claim_id": "hair-face-framing-layer-endpoint",
+   "claim_type": "construction",
+   "statement": "Changing the resting length of the shortest face-framing section changes where its visible end sits beside the face. Assess the endpoint after the section is released.",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://www.samvilla.com/blogs/hair-tutorials/create-face-framing-layers-with-razor",
+     "locator": "Written technique, cheekbone guide and temple stopping point"
+    },
+    {
+     "kind": "external",
+     "reference": "https://www.samvilla.com/blogs/hair-tutorials/simple-way-to-cut-v-shaped-face-framing-layers-for-long-hair",
+     "locator": "Step 2, selecting the shortest point by releasing a section; Step 3, connecting to the sides"
+    }
+   ],
+   "support": "supported",
+   "applicability": {
+    "scope": "Visible styling comparison for side of the face from cheek to jaw",
+    "conditions": {
+     "styling_variable": "Shortest visible endpoint of a face-framing section",
+     "visible_zone": "Side of the face from cheek to jaw",
+     "visual_goal": "Position the visible end of a face-framing section",
+     "comparison": "Compare released dry hair at a steady head angle with the same part and outer perimeter."
+    }
+   },
+   "limitations": [
+    "A guide held out from the head is a construction reference. Natural fall, curl shrinkage and density can move or hide the visible end.",
+    "A cheek-level or jaw-level endpoint does not establish where an observer will look."
+   ],
+   "uncertainty": "Assess the settled endpoint directly when wet length and dry fall differ."
+  },
+  {
+   "claim_id": "draft-b1-face-framing-endpoint",
+   "claim_type": "styling_tendency",
+   "statement": "Changing the resting length of the shortest face-framing section changes where its visible endpoint sits beside the face, near the cheekbone, jaw or below.",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://www.samvilla.com/blogs/hair-tutorials/create-face-framing-layers-with-razor",
+     "locator": "Face-framing section, endpoint and released length"
+    },
+    {
+     "kind": "external",
+     "reference": "https://resources.finalsite.net/images/v1723243834/bcvttecpaus/cxnyzezkvcdvghxmzjxg/Cos-Chapter14PrinciplesofHairDesign.pdf",
+     "locator": "Face shapes; profiles; hair design principles; bang area"
+    }
+   ],
+   "support": "supported",
+   "applicability": {
+    "scope": "Released dry hair; steady head angle; same part and outer perimeter."
+   },
+   "limitations": [
+    "Endpoint observation only; no claim about which endpoint suits a face."
+   ],
+   "uncertainty": "Layer blending affects how distinct the endpoint appears."
+  }
+ ]
+}

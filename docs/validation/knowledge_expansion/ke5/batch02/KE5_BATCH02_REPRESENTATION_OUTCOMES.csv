@@ -1,0 +1,2 @@
+target_doc_id,record_type,representation_path,operation,base_binding,expected_outcome,unsupported_populated_fields,approval_dependency,staging_status
+rule-hairstyle-transformation-shag-and-long-layers-face-frame-choice,rule,rule text,update,e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30,one draft update with one provisional claim; no identity change,none,K5-D1; K5-D14 (Batch 02 scope),not-staged-in-memory-R4

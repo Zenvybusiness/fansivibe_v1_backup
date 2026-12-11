@@ -1,0 +1,204 @@
+{
+ "batch_id": "c68d68b990ff8583",
+ "workbook_sha256": "c68d68b990ff8583ec0a5a1885570a4bd2ff859ab5048cf3658b48d77b248566",
+ "mapping_sha256": "aad8aec5471b3d53f10a12f6be9cde4cbb2869e066135bf62b2b5f258faf0f6c",
+ "base_binding": {
+  "manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
+  "corpus_full_digest": "6836d8e7ac7ea78615930631030bc3f533e770b1a2afcc81993f45ec21fc9b98"
+ },
+ "workbook": "docs\\validation\\knowledge_expansion\\ke5\\batch02\\KE5_BATCH02_KNOWLEDGE_COLLECTION.xlsx",
+ "contract_errors": [],
+ "base_corpus": {
+  "documents": 489,
+  "published_digest": "88bbc3eaf39acd884c823d75912418d4fed3846ae1b9eb6054661c2bee3e8083",
+  "full_digest": "6836d8e7ac7ea78615930631030bc3f533e770b1a2afcc81993f45ec21fc9b98"
+ },
+ "records": [
+  {
+   "sheet": "13_Rules",
+   "row": 2,
+   "collection_record_id": "KE5-B2-R-hair-style-shag-long-layers",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "rule-hairstyle-transformation-shag-and-long-layers-face-frame-choice",
+   "doc_id": "rule-hairstyle-transformation-shag-and-long-layers-face-frame-choice",
+   "sidecar": {
+    "collection_record_id": "KE5-B2-R-hair-style-shag-long-layers",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Update-only proposal; linked-completion route AD-1 pending; no face-improvement or suitability claim; claim is provisional."
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 2,
+   "collection_record_id": "KE5-B2-EV-9102",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KE5-B2-EV-9102",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Re-used from KE5 Batch 01 as EV-9102; source re-inspected for guideline, overdirection, elevation, bang-area, and curly-hair context.",
+    "evidence_id": "EV-9102",
+    "source_title": "Milady Standard Cosmetology, Ch. 16: Haircutting",
+    "author_org": "Milady/Cengage",
+    "source_type": "PROFESSIONAL",
+    "publication_info": "Milady Standard Cosmetology, Ch. 16",
+    "locator": "https://resources.finalsite.net/images/v1723243835/bcvttecpaus/sdgmkuhrwbdj4pd3mfxk/Cos-Chapter16-Haircutting.pdf",
+    "accessed_section": "Guidelines and overdirection; elevation; bang area; cutting curly hair",
+    "linked_claims": [
+     "a10-layered-lengths-dry-check"
+    ],
+    "evidence_relationship": "supports",
+    "limitations": "Textbook chapter; general haircutting principles and definitions; no empirical test of a specific face-frame endpoint and no suitability judgment.",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 3,
+   "collection_record_id": "KE5-B2-EV-9113",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KE5-B2-EV-9113",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Research-stage evidence registry row; no approval or eligibility implied.",
+    "evidence_id": "EV-9113",
+    "source_title": "How to cut long layers in the back of the head -- VIDEO",
+    "author_org": "Sam Villa",
+    "source_type": "INDUSTRY",
+    "publication_info": "Sam Villa blog, 2017-09-14",
+    "locator": "https://www.samvilla.com/blogs/hair-tutorials/easiest-method-for-cutting-long-layers-through-the-back-of-the-head",
+    "accessed_section": "Step by step: stationary front guide, elevation, and over-direction",
+    "linked_claims": [
+     "a10-layered-lengths-dry-check"
+    ],
+    "evidence_relationship": "supports",
+    "limitations": "Commercial education blog; demonstration of a technique, not an empirical study; no face-shape suitability or appearance-improvement conclusion.",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 4,
+   "collection_record_id": "KE5-B2-EV-9114",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KE5-B2-EV-9114",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Research-stage evidence registry row; no approval or eligibility implied.",
+    "evidence_id": "EV-9114",
+    "source_title": "Double Identity Side Sweeping Fringe and Chunky Textured Fringe | 2 Ways To Cut Bangs",
+    "author_org": "Sam Villa",
+    "source_type": "INDUSTRY",
+    "publication_info": "Sam Villa blog, 2014-08-03",
+    "locator": "https://www.samvilla.com/blogs/hair-tutorials/double-identity-side-sweeping-fringe-and-chunky-textured-fringe-2-ways-to-cut-bangs",
+    "accessed_section": "Side-Sweeping Fringe and What About Cowlicks",
+    "linked_claims": [
+     "a10-layered-lengths-dry-check"
+    ],
+    "evidence_relationship": "supports",
+    "limitations": "Commercial education blog; styling examples and technique description; appearance-improvement language excluded.",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 5,
+   "collection_record_id": "KE5-B2-EV-9115",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KE5-B2-EV-9115",
+    "operation": "create",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Research-stage evidence registry row; no approval or eligibility implied.",
+    "evidence_id": "EV-9115",
+    "source_title": "How to Cut Curly Hair: Techniques for Defined, Frizz-Free Results",
+    "author_org": "Sam Villa",
+    "source_type": "INDUSTRY",
+    "publication_info": "Sam Villa blog, updated page (original 2013-03-03)",
+    "locator": "https://www.samvilla.com/blogs/hair-tutorials/how-to-cut-style-and-maintain-curly-hair",
+    "accessed_section": "Before cutting: shrinkage and dry shape check; cutting techniques; long curly hair",
+    "linked_claims": [
+     "a10-layered-lengths-dry-check"
+    ],
+    "evidence_relationship": "supports",
+    "limitations": "Commercial education blog; technique guidance; no product or suitability recommendation adopted.",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  }
+ ],
+ "claims": [
+  {
+   "collection_claim_ref": "a10-layered-lengths-dry-check",
+   "target_doc_id": "rule-hairstyle-transformation-shag-and-long-layers-face-frame-choice",
+   "outcome": "attached",
+   "draft_claim_id": "draft-a10-layered-lengths-dry-check",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  }
+ ],
+ "snapshot_errors": {},
+ "summary": {
+  "update": 1,
+  "noop": 4
+ }
+}

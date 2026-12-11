@@ -1,0 +1,80 @@
+{
+ "status": "not-staged; candidate constructed and exercised in memory only",
+ "batch_id": "c68d68b990ff8583",
+ "workbook_sha256": "c68d68b990ff8583ec0a5a1885570a4bd2ff859ab5048cf3658b48d77b248566",
+ "base_manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
+ "dry_run_summary": {
+  "update": 1,
+  "noop": 4
+ },
+ "contract_errors": [],
+ "snapshot_errors": {},
+ "staging": {
+  "performed": false,
+  "reason": "existing Batch 02 handoff staging gate unmet: K5-D1 confirmation and reviewer check absent"
+ },
+ "candidate": {
+  "doc_id": "rule-hairstyle-transformation-shag-and-long-layers-face-frame-choice",
+  "doc_type": "rule",
+  "entity_kind": "hair",
+  "status": "draft",
+  "version": 1,
+  "proposal_sha256": "56c5cfca106f812786143cade06f508a41642953488ad8469d2f26be0654e637",
+  "payload_keys": [
+   "effect",
+   "when"
+  ],
+  "claim_ids": [
+   "shag-and-long-layers-face-frame-choice",
+   "draft-a10-layered-lengths-dry-check"
+  ],
+  "claim_count": 2,
+  "claims_added": [
+   "draft-a10-layered-lengths-dry-check"
+  ],
+  "status_changed": false,
+  "customer_eligible": false,
+  "rankable": false,
+  "evidence_content_retrieved": true
+ },
+ "views": {
+  "A_authoritative": {
+   "documents": 489,
+   "published": 66,
+   "reviewed": 9,
+   "draft": 414,
+   "claims": 431
+  },
+  "B_in_memory_candidate": {
+   "documents": 489,
+   "published": 66,
+   "reviewed": 9,
+   "draft": 414,
+   "claims": 432
+  }
+ },
+ "authoritative_full_digest": "6836d8e7ac7ea78615930631030bc3f533e770b1a2afcc81993f45ec21fc9b98",
+ "in_memory_candidate_full_digest": "44588a8c3c4599306b6faf6b2caf3b736505efc22aa5928ba1b475c68bd392ba",
+ "customer_evidence_ids_equal": true,
+ "target_customer_eligible_a": false,
+ "target_customer_eligible_b": false,
+ "target_rankable_a": false,
+ "target_rankable_b": false,
+ "direct_backend_app_python_references": [],
+ "retrieval": {
+  "baseline": {
+   "doc_id": "rule-hairstyle-transformation-shag-and-long-layers-face-frame-choice",
+   "claim_count": 1
+  },
+  "candidate": {
+   "doc_id": "rule-hairstyle-transformation-shag-and-long-layers-face-frame-choice",
+   "claim_count": 2
+  }
+ },
+ "consumption": {
+  "evaluator_invoked": false,
+  "classification": "R4-candidate-in-memory-only",
+  "explanation": "Candidate is retrievable through corpus.evidence_content in the in-memory index, is not customer evidence, not rankable, and has no direct backend/app Python reference. No evaluator or production runtime consumed it; no decision improvement is claimed."
+ },
+ "duplicate_ids": 0
+}

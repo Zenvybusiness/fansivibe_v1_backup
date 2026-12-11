@@ -1,0 +1,14 @@
+domain,class,actual_current_path,required_or_limiting_fields,first_scope
+Hairstyles,C,Term fixture branch exists; maps name and sparse construction detail,hair requires style; new profile/variant references require exact validation; RG-06 held,Minimal style mapping and one representative term fixture
+Beard and grooming,C,"Existing updates map name, construction_notes and variants",grooming requires style; closed profile and class split are not new fields,Second appearance fixture if approved; no new classification
+Colors,A,Synthetic color term create tested and staged in isolated fixtures,name mapped; semantic family where supported,Representative cross-domain create fixture
+Palettes,B,Synthetic grouped entry update of rule-color-palette-vocabulary,Member refs and entry ID; grouped path needs parent binding and duplicate-key check,Defer governed grouping until separately covered
+Garments,C,Sparse update mappings for category and construction,category and subcategory required; explicit subcategory mapping required for create,Defer transform outside initial slices
+Footwear,A,Synthetic term path maps category to payload.subcategory; current tests emphasize transforms,subcategory required and supported vocabulary must validate,Schema-capable; require explicit fixture before enabling
+Accessories,C,Sparse accessory updates; generic kind for KE9C,subcategory required but not emitted on create; bag/jewelry semantics need explicit existing kind mapping; RG-06 geometry held,No generic kind guessing; separate narrow slice
+Outfit formulas,B,Synthetic grouped entries in rule-k11-outfit-templates,formula_id plus defined roles/components; preserve grouped rule and base binding,Defer governed grouping until verified
+Aesthetics,A,Synthetic term path maps display name,name required; validate existing variant representation; require create fixture,Schema-capable; disabled until authorized and verified
+Occasions and lifestyle,A,Synthetic term path sets payload.name; occasion transform maps dress/practical requirements,name required; no personal lifestyle duplication,Schema-capable; disabled until authorized and verified
+Trends,D/E,11_Trends is collection-only in importer,"Trend schema needs trend_id, canonical_name and stage; existing trend evidence semantics remain DEC-038",No trend creation slice
+"Rules, principles, relationships",B,Existing rule/principle and relationship create and update branches,Rule when/effect; relationship subject/object/type must resolve in final selected snapshot,One evidence-linked reference fixture with supported schema
+Face (exclusion),D/E,01_Face held by RG-01/AD-1,No standalone entity; descriptive linked completion only,Excluded

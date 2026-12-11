@@ -17,6 +17,7 @@ from __future__ import annotations
 import collections
 import csv
 import hashlib
+import io
 import json
 import re
 import zipfile
@@ -24,9 +25,10 @@ from collections import defaultdict
 from copy import deepcopy
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlsplit
 from xml.etree import ElementTree as ET
 
-from app.data.ffo import corpus as ffo_corpus
+from app.data.ffo import SCHEMA_DIR, corpus as ffo_corpus, staging_governance as governance
 
 ROOT = Path(__file__).resolve().parents[4]
 KE2_DIR = ROOT / 'docs' / 'validation' / 'knowledge_expansion' / 'ke2'
@@ -137,7 +139,7 @@ def read_workbook(path: Path) -> dict:
         raise IngestError(f'workbook exceeds {MAX_FILE_BYTES} bytes')
     digest = canonical_digest(data)
     try:
-        zf = zipfile.ZipFile(path)
+        zf = zipfile.ZipFile(io.BytesIO(data))
     except zipfile.BadZipFile as exc:
         raise IngestError(f'malformed zip archive: {exc}') from exc
     names = zf.namelist()
@@ -294,7 +296,7 @@ def _is_na(v: str) -> bool:
     return bool(v) and v.strip().upper() in ('N/A', 'NA')
 
 
-def extract_records(wb: dict) -> list[dict]:
+def extract_records(wb: dict, *, require_complete_rows: bool = False) -> list[dict]:
     records = []
     for sheet in DOMAIN_SHEETS:
         data = wb['sheets'].get(sheet)
@@ -303,7 +305,7 @@ def extract_records(wb: dict) -> list[dict]:
         for row_no, rec in data['rows']:
             if all(not (v or '').strip() for v in rec.values()):
                 continue
-            if not (rec.get('collection_record_id') or '').strip():
+            if not require_complete_rows and not (rec.get('collection_record_id') or '').strip():
                 continue  # blank template row: no proposal
             records.append({'sheet': sheet, 'row': row_no, 'fields': rec})
     return records
@@ -490,7 +492,7 @@ DOMAIN_KIND = {'KE5': 'grooming', 'KE6': 'hair', 'KE7': 'grooming', 'KE8': 'colo
                'KE10': 'outfit', 'KE11': 'aesthetic', 'KE12': 'occasion', 'KE13': 'trend'}
 
 
-def plan_record(rec, fields, index: CorpusIndex, contract, batch_proposed, base_manifest=None):
+def plan_record(rec, fields, index: CorpusIndex, contract, batch_proposed, base_manifest=None, *, allocation=None):
     """Return outcome dict for one record (proposal doc may be None)."""
     sheet = rec['sheet']
     outcome = {'sheet': sheet, 'row': rec['row'],
@@ -596,6 +598,8 @@ def plan_record(rec, fields, index: CorpusIndex, contract, batch_proposed, base_
     if not proposed_id:
         outcome['errors'].append('create requires proposed_new_identity')
         return outcome
+    if allocation is not None:
+        proposed_id = allocation.scope.doc_id
     if not SYNTHETIC_ID.match(proposed_id or ''):
         outcome['errors'].append('create held: canonical identity assignment requires governance approval (non-synthetic identity)')
         return outcome
@@ -628,12 +632,20 @@ def plan_record(rec, fields, index: CorpusIndex, contract, batch_proposed, base_
         outcome['outcome'] = 'hold'
         return outcome
     doc = _new_doc('term', kind, proposed_id, fields)
-    doc['canonical_id'] = proposed_id
+    doc['canonical_id'] = allocation.canonical_id if allocation else proposed_id
     doc, notes = transform_termsheet(sheet, fields, doc)
     outcome['warnings'].extend(notes)
     if fields.get('display_name'):
         doc.setdefault('payload', {})['name'] = fields['display_name']
-    return _finish(doc)
+    if allocation and kind == 'hair':
+        payload = doc['payload']
+        payload['style'] = allocation.name
+        payload['profile'] = json.loads(allocation.hair_profile_json)
+        if allocation.parent:
+            canonical_id, revision = allocation.parent
+            payload['catalog_classification'] = 'named_variation'
+            payload['variant_of'] = {'canonical_id': canonical_id, 'revision': revision}
+    return _finish(doc, doc['canonical_id'] if allocation else None)
 
 
 def _group_payload_records(records, outcomes, index: CorpusIndex):
@@ -722,7 +734,8 @@ def validate_snapshot(snapshot_docs: list[dict]) -> dict[str, list[str]]:
     return {k: v for k, v in errors.items() if v}
 
 
-def apply_claims_csv(outcomes: list[dict], claims_rows: list[dict], registry: dict) -> list[dict]:
+def apply_claims_csv(outcomes: list[dict], claims_rows: list[dict], registry: dict, *,
+                     fixture_only: bool = False) -> list[dict]:
     """Attach explicitly-proposed draft claims to batch proposals (KE4.2 Task C).
 
     Claim IDs are deterministic provisional 'draft-<ref>' identities; rows
@@ -738,8 +751,17 @@ def apply_claims_csv(outcomes: list[dict], claims_rows: list[dict], registry: di
         ref = (row.get('collection_claim_ref') or '').strip()
         target = (row.get('target_doc_id') or '').strip()
         rec = {'collection_claim_ref': ref, 'target_doc_id': target, 'outcome': 'hold', 'draft_claim_id': None}
-        if (row.get('disposition') or 'attach').strip().lower() != 'attach':
-            rec['reason'] = f"disposition={row.get('disposition')} (held by design)"
+        disposition = (row.get('disposition') or 'attach').strip().lower()
+        if disposition != 'attach':
+            if fixture_only:
+                rec['outcome'] = 'omitted' if disposition == 'hold' else 'reject'
+                rec['reason'] = 'explicit optional hold' if disposition == 'hold' else 'invalid claim disposition'
+            else:
+                rec['reason'] = f"disposition={row.get('disposition')} (held by design)"
+            results.append(rec)
+            continue
+        if fixture_only and (not ref or not target or None in row or None in row.values()):
+            rec['reason'] = 'claim requires an exact reference, target and CSV shape'
             results.append(rec)
             continue
         out = by_doc.get(target)
@@ -789,8 +811,150 @@ def apply_claims_csv(outcomes: list[dict], claims_rows: list[dict], registry: di
     return results
 
 
+def _fixture_contract_inputs():
+    paths = [MAPPING_CSV, DICTIONARY_CSV, VOCAB_CSV, ffo_corpus._RELATIONSHIPS_PATH,
+             ffo_corpus._ALIASES_PATH, *sorted(SCHEMA_DIR.glob('*.schema.json'))]
+    return {path.name: canonical_digest(path.read_bytes()) for path in paths}
+
+
+def _fixture_operation(grant, rec, fields, allocations, index, selected):
+    domain = fields.get('domain')
+    sheet = rec['sheet']
+    operation = fields.get('operation')
+    record_class = fields.get('record_class') or ''
+    if not record_class:
+        record_class = fields.get('record_type') or ''
+    if sheet == '14_Relationships' and fields.get('conditions') not in (None, UNKNOWN):
+        raise governance.GovernanceError('relationship conditions require a scoped evidence claim')
+    if operation == 'create':
+        allocation = allocations.get((domain, sheet, fields.get('proposed_new_identity')))
+        if (allocation is None or allocation.scope.record_class != record_class
+                or allocation.scope.doc_type != fields.get('record_type')):
+            raise governance.GovernanceError('create requires a matching fixture allocation')
+        if sheet == '04_Colors_Palettes' and record_class != 'color':
+            raise governance.GovernanceError('grouped palette creation is outside fixture scope')
+        if allocation.scope.doc_type == 'term' and (
+            fields.get('display_name') != allocation.name
+            or set(fields.get('aliases') or ()) != set(allocation.aliases)
+            or fields.get('existing_canonical_id') or fields.get('variant_of')
+        ):
+            raise governance.GovernanceError('workbook identity differs from the allocation')
+        if sheet == '02_Hairstyles' and not (
+            fields.get('construction') and fields['construction'] != UNKNOWN
+        ):
+            raise governance.GovernanceError('hairstyle construction is required')
+        return allocation
+    dtype, target = index.find(fields.get('existing_canonical_id'))
+    if operation != 'update' or target is None:
+        raise governance.GovernanceError('update requires an exact existing target and grant')
+    kind = target['entity_kind']
+    expected_sheet = {
+        'KE5': '03_Beard_Grooming', 'KE6': '02_Hairstyles', 'KE7': '03_Beard_Grooming',
+        'KE8': '04_Colors_Palettes', 'KE9A': '05_Garments', 'KE9B': '06_Footwear',
+        'KE9C': '07_Accessories', 'KE11': '09_Aesthetics', 'KE12': '10_Occasions_Lifestyle',
+    }.get(domain)
+    if (kind != DOMAIN_KIND.get(domain) or (
+        (dtype == 'term' and sheet != expected_sheet)
+        or (dtype == 'relationship' and sheet != '14_Relationships')
+        or (dtype == 'rule' and sheet not in ('12_Principles', '13_Rules'))
+        or dtype not in ('term', 'relationship', 'rule')
+        or fields.get('record_type') != ('principle' if sheet == '12_Principles' else dtype)
+    ) or fields.get('aliases') or fields.get('variant_of') or fields.get('proposed_new_identity')):
+        raise governance.GovernanceError('update representation or identity edit is outside fixture scope')
+    scope = governance.Scope(domain, sheet, record_class, operation, dtype, kind, target['doc_id'])
+    if scope not in grant.scopes or target['doc_id'] in selected:
+        raise governance.GovernanceError('update scope missing or selected predecessor requires supersession')
+    if fields.get('display_name') and fields['display_name'] != target['payload'].get('name'):
+        raise governance.GovernanceError('existing identity rename requires separate reconciliation')
+    return None
+
+
+def _fixture_validate(outcomes, report, snapshot):
+    errors = []
+    attached = defaultdict(set)
+    for result in report.get('claims', ()):
+        if result['outcome'] == 'attached':
+            attached[result['target_doc_id']].add(result['draft_claim_id'])
+        elif result['outcome'] != 'omitted':
+            errors.append(f"claim {result['collection_claim_ref']} failed: {result['reason']}")
+    canonical_ids = {doc['canonical_id'] for doc in snapshot.values() if doc['doc_type'] == 'term'}
+
+    def evidence_valid(ref):
+        if ref['kind'] == 'local':
+            return ref['doc_id'] in snapshot
+        try:
+            url = urlsplit(ref['reference'])
+            return url.scheme in ('https', 'http') and url.hostname and ref['locator']
+        except ValueError:
+            return False
+
+    for outcome in outcomes:
+        doc = outcome.get('proposal')
+        if not doc or outcome['outcome'] not in ('create', 'update'):
+            if outcome['outcome'] == 'noop' and outcome['sheet'] == '15_Evidence' and outcome['errors']:
+                errors.extend(outcome['errors'])
+            continue
+        if doc['status'] != 'draft':
+            errors.append(f"{doc['doc_id']}: fixture proposals must be drafts")
+        if doc['doc_type'] == 'relationship' and not {doc['subject'], doc['object']} <= canonical_ids:
+            errors.append(f"{doc['doc_id']}: relationship requires two exact canonical endpoints")
+        claims = [c for c in doc.get('claims', ()) if c['claim_id'] in attached[doc['doc_id']]]
+        for claim in claims:
+            if not claim['evidence'] or not all(evidence_valid(ref) for ref in claim['evidence']):
+                errors.append(f"{doc['doc_id']}: attached claim requires resolved evidence and locators")
+        if outcome['outcome'] == 'create' and not any(
+            claim['support'] in ('supported', 'limited') and claim['statement']
+            and claim['applicability']['scope'] and any(claim['limitations'])
+            and claim['evidence'] and all(evidence_valid(ref) for ref in claim['evidence'])
+            for claim in claims
+        ):
+            errors.append(f"{doc['doc_id']}: essential scoped evidence-linked claim missing")
+    if not errors and all(o['outcome'] in ('create', 'update', 'noop') for o in outcomes):
+        try:
+            ffo_corpus.build_index(list(snapshot.values()))
+        except (ValueError, KeyError, TypeError) as exc:
+            errors.append(f'fixture overlay: {exc}')
+    return errors
+
+
+def _stage_fixture(authority, base_digest, report, outcomes, commit):
+    if (report['governance_errors']
+            or any(o['outcome'] not in ('create', 'update', 'noop') for o in outcomes)
+            or not any(o.get('proposal') for o in outcomes)):
+        return {'path': None, 'status': 'not-staged-blocking-outcomes-present'}
+    files = {}
+    filenames = set()
+    sidecar = []
+    for outcome in outcomes:
+        if outcome.get('proposal'):
+            doc_id = outcome['doc_id']
+            if SAFE_NAME.search(doc_id) or doc_id in ('.', '..') or doc_id.casefold() in filenames:
+                raise IngestError('unsafe or conflicting fixture record filename')
+            filenames.add(doc_id.casefold())
+            files[f'records/{doc_id}.json'] = governance.encode(outcome['proposal'])
+        if outcome['sidecar']:
+            sidecar.append({key: outcome[key] for key in ('sheet', 'row', 'collection_record_id', 'sidecar')})
+    files['sidecar.json'] = governance.encode(sidecar)
+    files['report.json'] = governance.encode({key: value for key, value in report.items()
+                                             if key not in ('staged', 'workbook')})
+    try:
+        return commit(authority, base_digest, report['batch_id'], files)
+    except (governance.GovernanceError, OSError) as exc:
+        report['governance_errors'].append(str(exc))
+        return {'path': None, 'status': 'not-staged-fixture-integrity-failure'}
+
+
 def run_import(workbook_path: Path, stage_dir: Path | None = None, base_manifest: dict | None = None,
-               claims_csv: Path | None = None) -> dict:
+               claims_csv: Path | None = None, *,
+               fixture_authority: governance.FixtureAuthority | None = None,
+               _fixture_commit=governance.commit_fixture) -> dict:
+    if fixture_authority is not None and type(fixture_authority) not in (
+        governance.FixtureAuthority, governance.OperationalUpdateAuthority
+    ):
+        raise IngestError('invalid fixture authority injection')
+    if type(fixture_authority) is governance.OperationalUpdateAuthority and _fixture_commit is governance.commit_fixture:
+        raise IngestError('operational planning requires the broker callback')
+    contract_inputs = _fixture_contract_inputs() if fixture_authority else None
     wb = read_workbook(workbook_path)
     contract = load_contract()
     contract_errors = check_contract(wb, contract)
@@ -813,7 +977,35 @@ def run_import(workbook_path: Path, stage_dir: Path | None = None, base_manifest
         report['records'] = []
         report['summary'] = {'fatal': 'workbook contract violated; no records processed'}
         return report
-    raw_records = extract_records(wb)
+    if fixture_authority:
+        try:
+            if base_manifest != build_base_manifest(docs):
+                raise governance.GovernanceError('current full base manifest required')
+            if stage_dir is not None and Path(stage_dir).absolute() != fixture_authority.output_root:
+                raise governance.GovernanceError('requested output is not the trusted fixture root')
+            allocations, effective, selected = governance.prepare(fixture_authority, docs, binding_key)
+        except (ValueError, TypeError, KeyError, OSError) as exc:
+            report['governance_errors'] = [str(exc)]
+            report['summary'] = {'fatal': 'fixture authorization or identity reconciliation failed'}
+            return report
+        claims_data = Path(claims_csv).read_bytes() if claims_csv is not None else None
+        report['plan'] = {
+            'format': ('gg3-o2-update-plan/1' if type(fixture_authority) is governance.OperationalUpdateAuthority
+                       else 'gg3.2-fixture-plan/1'),
+            'workbook': wb['sha256'],
+            'claims': canonical_digest(claims_data) if claims_data is not None else None,
+            'contract': contract_inputs, 'base_binding': binding_key,
+            'authority': fixture_authority.fingerprint(),
+        }
+        grant = fixture_authority.grant
+        report['authorization'] = {
+            'decision_ref': grant.decision_ref, 'registry_id': grant.registry_id,
+            'registry_revision': grant.registry_revision, 'grant_id': grant.grant_id,
+            'grant_revision': grant.grant_revision, 'authority': grant.authority,
+            'operator': grant.operator, 'revocation_ref': grant.revocation_ref,
+        }
+        report['batch_id'] = canonical_digest(governance.encode(report['plan']))
+    raw_records = extract_records(wb, require_complete_rows=bool(fixture_authority))
     seen_ids: set[str] = set()
     batch_proposed: set[str] = set()
     outcomes: list[dict] = []
@@ -826,6 +1018,11 @@ def run_import(workbook_path: Path, stage_dir: Path | None = None, base_manifest
                    'canonical_id': None, 'doc_id': None, 'proposal': None,
                    'sidecar': {}, 'unsupported': [], 'errors': list(errors), 'warnings': []}
         cid = fields.get('collection_record_id')
+        if fixture_authority and cid in (None, UNKNOWN):
+            outcome['errors'].append('populated fixture row requires a collection_record_id')
+            outcome['outcome'] = 'reject'
+            outcomes.append(outcome)
+            continue
         if cid in seen_ids:
             outcome['errors'].append(f'duplicate collection_record_id: {cid}')
             outcome['outcome'] = 'reject'
@@ -841,17 +1038,39 @@ def run_import(workbook_path: Path, stage_dir: Path | None = None, base_manifest
                     outcome['warnings'].append(f'{f}: authority-claiming value ignored (AD-7)')
             outcomes.append(outcome)
             continue
-        planned = plan_record(rec, fields, index, contract, batch_proposed, base_manifest)
+        allocation = None
+        if fixture_authority:
+            try:
+                allocation = _fixture_operation(
+                    fixture_authority.grant, rec, fields, allocations, index, selected)
+            except governance.GovernanceError as exc:
+                outcome['errors'].append(str(exc))
+                outcomes.append(outcome)
+                continue
+        planned = plan_record(rec, fields, index, contract, batch_proposed, base_manifest,
+                              allocation=allocation)
+        if allocation and planned['proposal']:
+            planned['identity_resolution'] = 'approved variant' if allocation.parent else 'new concept'
+            planned['sidecar']['reserved_aliases'] = list(allocation.aliases)
+        elif fixture_authority and planned['outcome'] == 'update':
+            planned['identity_resolution'] = 'existing-record update'
+            planned['proposal'].pop('published_at', None)
+
         planned['errors'] = outcome['errors'] + planned['errors']
         if outcome['errors'] and planned['outcome'] != 'reject':
             planned['outcome'] = 'hold'
         outcomes.append(planned)
-    outcomes = _group_payload_records(raw_records, outcomes, index)
+    if not fixture_authority:
+        outcomes = _group_payload_records(raw_records, outcomes, index)
     # evidence: unknown refs hold; explicit doc#claim refs attach deterministically
     registry = {}
+    governance_errors = []
     for rec in raw_records:
         if rec['sheet'] == '15_Evidence' and rec['_fields'].get('evidence_id'):
-            registry[rec['_fields']['evidence_id']] = rec['_fields']
+            evidence_id = rec['_fields']['evidence_id']
+            if fixture_authority and evidence_id in registry:
+                governance_errors.append(f'duplicate evidence ID: {evidence_id}')
+            registry[evidence_id] = rec['_fields']
     for rec, out in zip(raw_records, outcomes):
         refs = rec['_fields'].get('evidence_refs') or []
         unknown = [r for r in refs if r not in registry]
@@ -862,6 +1081,10 @@ def run_import(workbook_path: Path, stage_dir: Path | None = None, base_manifest
             out['warnings'].append(f'evidence ref not in batch registry: {unknown}')
         claim_refs = [r for r in (rec['_fields'].get('related_records') or []) if isinstance(r, str) and '#' in r]
         if claim_refs and out.get('proposal') is not None and refs:
+            if fixture_authority:
+                out['errors'].append('fixture claim attachments require the exact claims CSV contract')
+                out['outcome'] = 'hold'
+                continue
             proposal = out['proposal']
             claims = {c.get('claim_id'): c for c in (proposal.get('claims') or [])}
             for cref in claim_refs:
@@ -881,9 +1104,24 @@ def run_import(workbook_path: Path, stage_dir: Path | None = None, base_manifest
                     if entry not in ev_list:
                         ev_list.append(entry)
     if claims_csv is not None:
-        with Path(claims_csv).open(newline='', encoding='utf-8') as fh:
-            claim_rows = list(csv.DictReader(fh))
-        report['claims'] = apply_claims_csv(outcomes, claim_rows, registry)
+        if fixture_authority:
+            required = {'collection_claim_ref', 'target_doc_id', 'claim_type', 'statement',
+                        'support', 'evidence_ids', 'conditions', 'limitations', 'uncertainty',
+                        'disposition'}
+            claim_rows = []
+            try:
+                reader = csv.DictReader(io.StringIO(claims_data.decode('utf-8-sig'), newline=''), strict=True)
+                header = reader.fieldnames or []
+                if len(header) != len(required) or set(header) != required:
+                    governance_errors.append('invalid fixture claims CSV header')
+                else:
+                    claim_rows = list(reader)
+            except (UnicodeError, csv.Error):
+                governance_errors.append('invalid fixture claims CSV encoding or syntax')
+        else:
+            with Path(claims_csv).open(newline='', encoding='utf-8') as fh:
+                claim_rows = list(csv.DictReader(fh))
+        report['claims'] = apply_claims_csv(outcomes, claim_rows, registry, fixture_only=bool(fixture_authority))
     # visuals: attempt existing VisualAsset model validation (metadata-only rows hold honestly)
     try:
         from app.data.ffo.visual_references import VisualAsset
@@ -901,7 +1139,8 @@ def run_import(workbook_path: Path, stage_dir: Path | None = None, base_manifest
                 out['errors'].append(f'visual manifest validation failed: {type(exc).__name__}')
                 out['warnings'].append('visual row retained as collection-only metadata (manifest conversion incomplete)')
     # candidate-snapshot cross-validation
-    snapshot = {d['doc_id']: deepcopy(d) for d in docs if d.get('doc_id')}
+    snapshot_base = effective.values() if fixture_authority else docs
+    snapshot = {d['doc_id']: deepcopy(d) for d in snapshot_base if d.get('doc_id')}
     for out in outcomes:
         if out.get('proposal') is not None and out['proposal'].get('doc_id'):
             snapshot[out['proposal']['doc_id']] = out['proposal']
@@ -930,16 +1169,28 @@ def run_import(workbook_path: Path, stage_dir: Path | None = None, base_manifest
             for o in group[1:]:
                 o['errors'].append(f'multiple proposals for document {doc_id} in batch (conflict)')
                 o['outcome'] = 'conflict'
+    if fixture_authority:
+        governance_errors.extend(_fixture_validate(outcomes, report, snapshot))
+        if contract_inputs != _fixture_contract_inputs() or binding_key != build_base_manifest(
+            ffo_corpus.load_documents()
+        )['manifest_digest']:
+            governance_errors.append('contract or authoritative base changed during planning')
+        report['governance_errors'] = governance_errors
     counts = collections.Counter(o['outcome'] for o in outcomes)
     report['summary'] = dict(counts)
     report['records'] = [{k: v for k, v in o.items() if k != 'proposal'} | {'has_proposal': o.get('proposal') is not None} for o in outcomes]
     if stage_dir is not None:
-        report['staged'] = stage_batch(stage_dir, report, outcomes, wb)
+        if fixture_authority:
+            report['staged'] = _stage_fixture(fixture_authority, binding_key, report, outcomes, _fixture_commit)
+        else:
+            report['staged'] = stage_batch(stage_dir, report, outcomes, wb)
     return report
 
 
 def stage_batch(stage_dir: Path, report: dict, outcomes: list[dict], wb: dict) -> dict:
     stage_dir = Path(stage_dir).resolve()
+    if any((root / '.gg3.lock').exists() for root in (stage_dir, *stage_dir.parents)):
+        raise IngestError('legacy staging cannot write inside a protected staging root')
     corpus_dir = (ROOT / 'backend' / 'app' / 'data' / 'ffo' / 'knowledge').resolve()
     if stage_dir == corpus_dir or corpus_dir in stage_dir.parents:
         raise IngestError('staging directory must be outside the authoritative corpus tree')

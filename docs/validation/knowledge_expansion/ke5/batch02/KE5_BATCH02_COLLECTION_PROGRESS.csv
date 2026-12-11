@@ -1,0 +1,11 @@
+assignment_id,status,reason,next_action
+KE5-A10,candidate_validated_not_staged,"1 update, 4 evidence noop; claim attached; in-memory lifecycle R4; no staging","resolve K5-D1 and Batch 02 scope under K5-D14, then stage or defer; K5-D7 review follows staging"
+KE5-A02,held,K5-D11 observation protocol absent,await K5-D11
+KE5-A07,held,K5-D11 pose/lighting protocol absent,await K5-D11
+KE5-A08,held,K5-D10 skin/privacy boundary absent,await K5-D10
+KE5-A11,held,K5-D4; Group B staged proposal must be reconciled,await K5-D4
+KE5-A13,held,Batch 01 edge rule not integrated,await integration
+KE5-A15,held,K5-D8 visual rights/VisualManifest absent,await K5-D8
+KE5-A14,excluded,K5-D9 suitability ownership,do not start
+KE5-A16,excluded,K5-D12 identity governance,do not start
+anchor,held,K5-D3 anchor reconciliation,preserve existing proposals

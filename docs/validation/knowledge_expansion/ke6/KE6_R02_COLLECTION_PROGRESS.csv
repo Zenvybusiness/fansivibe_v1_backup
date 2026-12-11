@@ -1,0 +1,9 @@
+assignment_id,batch,term_id,status,claim_ref,evidence_ids,held,notes
+KE6-008,KE6-R02,term-hair-high-and-tight,completed_limited,ke6-r02-high-and-tight-construction,EV-6301;EV-6311,universal guard/fade-height/military thresholds,Encyclopedic + 1 inspected professional source; no universal thresholds; no staging.
+KE6-009,KE6-R02,term-hair-french-crop,completed,ke6-r02-french-crop-forward-fringe,EV-6303;EV-6304;EV-6305,,Forward fringe/top envelope supported by 3 inspected professional sources.
+KE6-010,KE6-R02,term-hair-caesar,partial_held,,EV-6306;EV-6304 (boundary context only),additive Caesar claim/competing enrichment (KE5 reconciliation constraint); B-C3 wording review,Preserved existing KE5 staged proposal; no R02 claim attached.
+KE6-011,KE6-R02,term-hair-textured-crop,completed,ke6-r02-textured-crop-separation,EV-6304;EV-6305;EV-6307,,Texture/finish separation supported; no universal product/fade/length threshold.
+KE6-012,KE6-R02,term-hair-blunt-fringe-crop,completed_limited,ke6-r02-blunt-fringe-edge,EV-6303;EV-6304;EV-6306,Caesar/Edgar boundary certainty,Blunt-edge boundary claim attached as limited.
+KE6-013,KE6-R02,term-hair-choppy-crop,completed_limited,ke6-r02-choppy-crop-broken-edge,EV-6304;EV-6305;EV-6307,standardized cut-method definition,Broken-edge descriptor attached as limited; no method/tool prescription.
+KE6-014,KE6-R02,term-hair-edgar,completed,ke6-r02-edgar-contrast-front,EV-6308;EV-6304;EV-6306,regional alias universal interchangeability,Blunt horizontal front + high-contrast sides supported; regional naming caveat.
+KE6-015,KE6-R02,term-hair-forward-curly-crop,completed,ke6-r02-forward-curly-crop-dry-check,EV-6303;EV-6309;EV-6304,shrinkage percentages/suitability claims,Dry resting-curl check supported as practical guidance; no suitability/percentage.

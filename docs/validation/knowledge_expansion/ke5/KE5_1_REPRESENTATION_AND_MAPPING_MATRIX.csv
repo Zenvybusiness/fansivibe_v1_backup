@@ -1,0 +1,29 @@
+row_id,knowledge_area,field_or_concept,ke2_source,ke4_status,ke5_allowed_now,importer_path,blocked_on,decision_ref,target_in_ke5_2
+RM-01,Face,characteristic_description,01_Face (KE2),6. Requires architecture approval (AD-1),collection-only metadata; claim text on linked KE6/KE7 records only,sidecar + claims attachment (requires same-batch target proposal),AD-1 approval; RG-01/X1,X1,linked descriptive claims in KE5.2; no standalone retrieval
+RM-02,Face,visual_effect,01_Face,6. Requires architecture approval (AD-1),claim text only,claims attachment,AD-1/X1,X1,effect wording in claims; no effect entity
+RM-03,Face,principle_refs,01_Face,6. Requires architecture approval (AD-1),reference names only; no ingest target,sidecar,AD-1/X1,X1,link targets identified after linked completions exist
+RM-04,Face,um_attribute_ref,01_Face,4. Collection-only metadata,collection-only,sidecar,none beyond AD-1,none,"UM field names recorded, never re-stored as knowledge"
+RM-05,Hairstyle,construction,02_Hairstyles,3. Deterministic transformation supported (tested),allowed (staged proposal),term payload construction_notes/profile; tested,none,none,KE6 batch 1
+RM-06,Hairstyle,current_length_req,02_Hairstyles,3. Supported (tested),allowed,hair.length + profile feasibility text,none,none,check length conflict handling
+RM-07,Hairstyle,target_length,02_Hairstyles,3. Implemented not tested,allowed in KE5.2 dry-run,hair.length (target) in profile,dry-run confirmation,none,test before batch 2
+RM-08,Hairstyle,texture_compat,02_Hairstyles,1. Direct import supported (tested),allowed,hair.texture,none,none,safe
+RM-09,Hairstyle,density_compat,02_Hairstyles,3. Implemented not tested,dry-run only,hair profile payload,dry-run confirmation,none,test first
+RM-10,Hairstyle,volume_distribution,02_Hairstyles,1. Direct import supported (tested),allowed,hair.volume,none,none,safe
+RM-11,Hairstyle,top_side_back,02_Hairstyles,5. Existing representation insufficient,held; claim text only,rule when.* visible_zone text,RG-06 schema/transform decision,X2/RG-06,describe visibility only; no zones payload
+RM-12,Hairstyle,fringe,02_Hairstyles,5. Existing representation insufficient,held; claim text only,rule when.* text or claim text; no fringe prop,RG-06 decision,RG-06,caesar/blunt-fringe claims only (KP4 R1)
+RM-13,Hairstyle,growth_direction,02_Hairstyles,5. Existing representation insufficient,held; claim text only,no prop; rule when.* text,RG-06 decision,RG-06,no growth-direction field
+RM-14,Hairstyle,hairline_notes,02_Hairstyles,3. Implemented not tested,allowed as rule when.* visible-zone text,rule when.* text,dry-run confirmation,none,keeps unknowns explicit
+RM-15,Hairstyle,styling_effort / styling_products / barber_instructions,02_Hairstyles,5. Existing representation insufficient,held,no props,RG-06/decision,RG-06,not needed for KE5.1 first batch
+RM-16,Hairstyle,maintenance / adaptations_limitations,02_Hairstyles,"3. Supported, deferred (no transform path)",collection text only for now,payload limitations fields,transform path,none,later batch
+RM-17,Beard/Grooming,construction,03_Beard_Grooming,3. Supported (tested),allowed,term payload construction_notes/profile,none,none,safe
+RM-18,Beard/Grooming,density_growth,03_Beard_Grooming,3. Implemented not tested,dry-run only,grooming profile payload,dry-run confirmation,none,test first
+RM-19,Beard/Grooming,length,03_Beard_Grooming,1. Direct import supported (untested),dry-run only,garment.length / hair.length,dry-run confirmation,none,test path
+RM-20,Beard/Grooming,face_relationships,03_Beard_Grooming,3. Supported (untested); rule when.* inputs,allowed as conditional text + claims; no face props,rule when/effect update + claim attachment (same-batch target required),canonical face props if RG-06/X1 changes,X1/RG-06,anchor reconciliation + balbo/caesar claims
+RM-21,Beard/Grooming,record_class,03_Beard_Grooming,4. Collection-only metadata,collection-only,sidecar,RG-07/X3,X3,do not split kinds in KE5.1
+RM-22,Beard/Grooming,instructions / constraints_adaptations,03_Beard_Grooming,"3. Supported, deferred",collection text only,rule effect/limitations,transform path,none,later batch
+RM-23,Eyewear,category / use_case,07_Accessories,Direct accessory payload path,reference only for published term; no new claims on published target,accessory term payload via staged draft proposal,none for fields; policy for published target,none,use draft rules for descriptors
+RM-24,Eyewear,frame/rim/bridge/lens geometry,07_Accessories,5. Existing representation insufficient (schema minimal),held; rule when/effect text + claims only,rule when/effect update + claims,RG-06 accessory construction decision,RG-06/M4-8,4 eyewear rules only
+RM-25,Skin,visible appearance descriptors,01_Face / 04_Colors_Palettes (undertone),No entity; undertone relations partial in rules,collection-only; no health claims,sidecar; color-rule when.* only,X1 if retrieval needed,X1,appearance only; no diagnosis
+RM-26,Skin,comfort/sensitivity (self-reported),rule-general-grooming-skin-comfort,Supported practical-guidance rule,reference/refine claims only; no inference,rule effect text + claims,none,none,already supported; no new medical content
+RM-27,Cross-domain,suitability-for-person,Module 4 D2 (not KE5),Excluded from knowledge collection,excluded,Module 4 evaluation only,Module 4 design,D2,"subjective claims held (B3-C7, B-C2, B-C5)"
+RM-28,Cross-domain,new face entity / standalone retrieval,RG-01,Rejected now (AD-1),not allowed,none,future schema decision,X1,revisit only if linked completion proves insufficient

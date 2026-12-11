@@ -1,0 +1,408 @@
+{
+ "batch_id": "8d4e8a5473d097de",
+ "verification_date": "2026-12-10",
+ "paths": {
+  "original_workbook": "docs\\validation\\knowledge_expansion\\ke5\\batch01\\KE5_BATCH01_KNOWLEDGE_COLLECTION.xlsx",
+  "subset_workbook": "docs\\validation\\knowledge_expansion\\ke5\\batch01\\KE5_BATCH01_SUPPORTED_SUBSET_V1.xlsx",
+  "claims_input": "docs\\validation\\knowledge_expansion\\ke5\\batch01\\KE5_BATCH01_CLAIMS_INPUT_SUPPORTED_SUBSET_V1.csv",
+  "staging": "docs\\validation\\knowledge_expansion\\ke5\\batch01\\staging\\8d4e8a5473d097de"
+ },
+ "hashes": {
+  "original_workbook_sha256": "7677913b8e9ebbf6a2f48876f74d8d903d0f0349ded8bba217b8f19ca49c62c7",
+  "subset_workbook_sha256": "8d4e8a5473d097de8bd8f20abc79be2f50983d7d02dd3793377b04ed5cb24c78",
+  "claims_input_sha256": "76117f2c0e2933477284efc76679877c02b0bee614d277481b0a7fe5734e5f52",
+  "staging_tree_sha256": "49888bb4f5fe254af3e3ad879874b6a30a8389c05cb5e95ad6c327e93364f21b",
+  "staging_report_sha256": "ce58faee6609edddcdb6c2677f9a25e30ca4af3627a83b250153076c78dec3a5",
+  "staging_sidecar_sha256": "b6f109bf93bfe6474e021e5ab3b8552e3592653c3dadf770385f5d8a46c7a4b9"
+ },
+ "views": {
+  "A_authoritative": {
+   "documents": 489,
+   "published": 66,
+   "reviewed": 9,
+   "draft": 414,
+   "claims": 431,
+   "full_digest": "6836d8e7ac7ea78615930631030bc3f533e770b1a2afcc81993f45ec21fc9b98",
+   "customer_canonical": {
+    "by_canonical": 54,
+    "aliases": 10,
+    "labels": 66,
+    "relationships": 1
+   }
+  },
+  "B_isolated": {
+   "documents": 489,
+   "published": 66,
+   "reviewed": 9,
+   "draft": 414,
+   "claims": 442,
+   "full_digest": "b5c8b4454341a3c900a68b6f9a35076c5792735948d7fa5021b9628819e073c1",
+   "customer_canonical": {
+    "by_canonical": 54,
+    "aliases": 10,
+    "labels": 66,
+    "relationships": 1
+   },
+   "duplicate_doc_ids": false,
+   "validation_errors": [],
+   "replaced_count": 11
+  },
+  "C_eligibility": {
+   "customer_canonical_equal_A": true,
+   "all_staged_customer_eligible": false,
+   "all_staged_rankable": false
+  }
+ },
+ "idempotency": {
+  "rerun_status": "existing",
+  "previous_summary": {
+   "update": 11,
+   "noop": 14
+  },
+  "staging_report_unchanged": true,
+  "staging_tree_sha256": "49888bb4f5fe254af3e3ad879874b6a30a8389c05cb5e95ad6c327e93364f21b"
+ },
+ "anchor": {
+  "doc_id": "term-grooming-anchor-beard",
+  "old_batch_id": "ca001a24e54c78b3",
+  "old_staged_proposal_sha256": "d8c9a78a374e2e63d970b75d56270a5addb70bce646a5ef4f70458236731f4e9",
+  "staged_in_batch": false,
+  "reason": "K5-D3 reconciliation approval absent",
+  "old_proposal_preserved": true
+ },
+ "rules": [
+  {
+   "doc_id": "rule-beard-edge-boundaries",
+   "status": "draft",
+   "version": 1,
+   "payload_fields_changed": [
+    "effect"
+   ],
+   "claim_ids": [
+    "beard-edge-boundaries",
+    "draft-b1-beard-perimeter-contrast"
+   ],
+   "new_claim_ids": [
+    "draft-b1-beard-perimeter-contrast"
+   ],
+   "new_claim_support": [
+    "supported"
+   ],
+   "evidence_refs": 2,
+   "external_refs": 2,
+   "locators_complete": true,
+   "review_pair_present": false,
+   "customer_eligible": false,
+   "rankable": false,
+   "retrievable_evidence_content": true,
+   "consumption_class": "R4",
+   "record_sha256": "c534a5cb030b0c13e191d8dfe4bc0f9bf2227c61f31519a399d636d7535b1e74"
+  },
+  {
+   "doc_id": "rule-beard-volume-placement",
+   "status": "draft",
+   "version": 1,
+   "payload_fields_changed": [
+    "effect"
+   ],
+   "claim_ids": [
+    "beard-volume-placement",
+    "draft-b1-beard-volume-outline"
+   ],
+   "new_claim_ids": [
+    "draft-b1-beard-volume-outline"
+   ],
+   "new_claim_support": [
+    "supported"
+   ],
+   "evidence_refs": 2,
+   "external_refs": 2,
+   "locators_complete": true,
+   "review_pair_present": false,
+   "customer_eligible": false,
+   "rankable": false,
+   "retrievable_evidence_content": true,
+   "consumption_class": "R4",
+   "record_sha256": "a6f91b6c6be51c7c4e770a964bc9e85834d12cb9cf7540defdb64335b3c3dae9"
+  },
+  {
+   "doc_id": "rule-eyewear-dispensing-fit",
+   "status": "draft",
+   "version": 1,
+   "payload_fields_changed": [
+    "effect"
+   ],
+   "claim_ids": [
+    "eyewear-dispensing-fit",
+    "draft-b1-dispensing-fit-checks"
+   ],
+   "new_claim_ids": [
+    "draft-b1-dispensing-fit-checks"
+   ],
+   "new_claim_support": [
+    "limited"
+   ],
+   "evidence_refs": 2,
+   "external_refs": 2,
+   "locators_complete": true,
+   "review_pair_present": false,
+   "customer_eligible": false,
+   "rankable": false,
+   "retrievable_evidence_content": true,
+   "consumption_class": "R4",
+   "record_sha256": "0231129deb122ed4596fc67f5ccb26af54b324e22b8a6096d2d398b7651e37f7"
+  },
+  {
+   "doc_id": "rule-eyewear-rim-geometry",
+   "status": "draft",
+   "version": 1,
+   "payload_fields_changed": [
+    "effect"
+   ],
+   "claim_ids": [
+    "eyewear-rim-geometry",
+    "draft-b1-rim-contour-types"
+   ],
+   "new_claim_ids": [
+    "draft-b1-rim-contour-types"
+   ],
+   "new_claim_support": [
+    "supported"
+   ],
+   "evidence_refs": 2,
+   "external_refs": 2,
+   "locators_complete": true,
+   "review_pair_present": false,
+   "customer_eligible": false,
+   "rankable": false,
+   "retrievable_evidence_content": true,
+   "consumption_class": "R4",
+   "record_sha256": "a747406d5714fa8e6e79c5138cb682455af0e807ceeefed830e953f05a7c1f8c"
+  },
+  {
+   "doc_id": "rule-eyewear-rim-prominence",
+   "status": "draft",
+   "version": 1,
+   "payload_fields_changed": [
+    "effect"
+   ],
+   "claim_ids": [
+    "eyewear-rim-prominence",
+    "draft-b1-rim-prominence-material"
+   ],
+   "new_claim_ids": [
+    "draft-b1-rim-prominence-material"
+   ],
+   "new_claim_support": [
+    "supported"
+   ],
+   "evidence_refs": 2,
+   "external_refs": 2,
+   "locators_complete": true,
+   "review_pair_present": false,
+   "customer_eligible": false,
+   "rankable": false,
+   "retrievable_evidence_content": true,
+   "consumption_class": "R4",
+   "record_sha256": "bc952216a564f4e1377513c11d4d90cf2a8f8dd5e109a1b917fbf3a7c6437081"
+  },
+  {
+   "doc_id": "rule-eyewear-visible-bridge-lines",
+   "status": "draft",
+   "version": 1,
+   "payload_fields_changed": [
+    "effect"
+   ],
+   "claim_ids": [
+    "eyewear-visible-bridge-lines",
+    "draft-b1-bridge-visible-lines"
+   ],
+   "new_claim_ids": [
+    "draft-b1-bridge-visible-lines"
+   ],
+   "new_claim_support": [
+    "supported"
+   ],
+   "evidence_refs": 2,
+   "external_refs": 2,
+   "locators_complete": true,
+   "review_pair_present": false,
+   "customer_eligible": false,
+   "rankable": false,
+   "retrievable_evidence_content": true,
+   "consumption_class": "R4",
+   "record_sha256": "fb81457fcfecb7f0986b208805bdf63c6d2e3e16a8d8f7d1c4e2901eed2d9714"
+  },
+  {
+   "doc_id": "rule-general-grooming-brows",
+   "status": "draft",
+   "version": 1,
+   "payload_fields_changed": [
+    "effect",
+    "when"
+   ],
+   "claim_ids": [
+    "observe-each-brow",
+    "preserve-arch-while-tidying",
+    "asymmetry-and-professional-scope",
+    "draft-b1-brow-visibility-context"
+   ],
+   "new_claim_ids": [
+    "draft-b1-brow-visibility-context"
+   ],
+   "new_claim_support": [
+    "limited"
+   ],
+   "evidence_refs": 2,
+   "external_refs": 2,
+   "locators_complete": true,
+   "review_pair_present": false,
+   "customer_eligible": false,
+   "rankable": false,
+   "retrievable_evidence_content": true,
+   "consumption_class": "R4",
+   "record_sha256": "fb1302fde54b6fa5831f1b93986813f0afcc2e0d47e8f86529b0c588a9fd5cd3"
+  },
+  {
+   "doc_id": "rule-hair-crown-side-volume",
+   "status": "draft",
+   "version": 1,
+   "payload_fields_changed": [
+    "effect"
+   ],
+   "claim_ids": [
+    "hair-crown-side-volume",
+    "draft-b1-crown-side-silhouette"
+   ],
+   "new_claim_ids": [
+    "draft-b1-crown-side-silhouette"
+   ],
+   "new_claim_support": [
+    "supported"
+   ],
+   "evidence_refs": 2,
+   "external_refs": 2,
+   "locators_complete": true,
+   "review_pair_present": false,
+   "customer_eligible": false,
+   "rankable": false,
+   "retrievable_evidence_content": true,
+   "consumption_class": "R4",
+   "record_sha256": "4429bf0af2efbd0464b228c95d8571f1b5d0b088f45a14fbe01b4a16ffc55587"
+  },
+  {
+   "doc_id": "rule-hair-face-framing-layer-endpoint",
+   "status": "draft",
+   "version": 1,
+   "payload_fields_changed": [
+    "effect"
+   ],
+   "claim_ids": [
+    "hair-face-framing-layer-endpoint",
+    "draft-b1-face-framing-endpoint"
+   ],
+   "new_claim_ids": [
+    "draft-b1-face-framing-endpoint"
+   ],
+   "new_claim_support": [
+    "supported"
+   ],
+   "evidence_refs": 2,
+   "external_refs": 2,
+   "locators_complete": true,
+   "review_pair_present": false,
+   "customer_eligible": false,
+   "rankable": false,
+   "retrievable_evidence_content": true,
+   "consumption_class": "R4",
+   "record_sha256": "ef41492c0dc31107136db239362fb0304cbebffb9266351e19db26fe1e04fd5b"
+  },
+  {
+   "doc_id": "rule-hair-fringe-brow-coverage",
+   "status": "draft",
+   "version": 1,
+   "payload_fields_changed": [
+    "effect",
+    "when"
+   ],
+   "claim_ids": [
+    "hair-fringe-brow-coverage",
+    "draft-b1-fringe-length-brow-coverage"
+   ],
+   "new_claim_ids": [
+    "draft-b1-fringe-length-brow-coverage"
+   ],
+   "new_claim_support": [
+    "supported"
+   ],
+   "evidence_refs": 2,
+   "external_refs": 2,
+   "locators_complete": true,
+   "review_pair_present": false,
+   "customer_eligible": false,
+   "rankable": false,
+   "retrievable_evidence_content": true,
+   "consumption_class": "R4",
+   "record_sha256": "b7aba315e8e435f7717fec064399afef5df22c02a78c7c510562c8022820c072"
+  },
+  {
+   "doc_id": "rule-hair-part-placement",
+   "status": "draft",
+   "version": 1,
+   "payload_fields_changed": [
+    "effect",
+    "when"
+   ],
+   "claim_ids": [
+    "hair-part-placement",
+    "draft-b1-part-natural-fall"
+   ],
+   "new_claim_ids": [
+    "draft-b1-part-natural-fall"
+   ],
+   "new_claim_support": [
+    "supported"
+   ],
+   "evidence_refs": 2,
+   "external_refs": 2,
+   "locators_complete": true,
+   "review_pair_present": false,
+   "customer_eligible": false,
+   "rankable": false,
+   "retrievable_evidence_content": true,
+   "consumption_class": "R4",
+   "record_sha256": "98359108715ad7adb8e50ceed24cb26198aa34061e51ab7934ffce1eaf6686d8"
+  }
+ ],
+ "retrieval": {
+  "method": "corpus.evidence_content + corpus.build_index",
+  "retrieved": 11,
+  "new_claims": 11,
+  "evidence_refs": 22,
+  "external_refs": 22,
+  "locators_complete": true,
+  "production_reasoning_scope": "published-only; staged drafts excluded",
+  "direct_evaluator_references": 0,
+  "review_pairs_present": 0,
+  "classification_counts": {
+   "R1": 0,
+   "R2": 0,
+   "R3": 0,
+   "R4": 11,
+   "R5": 0
+  }
+ },
+ "evidence": {
+  "supported_new_claims": 9,
+  "limited_new_claims": 2,
+  "limited_doc_ids": [
+   "rule-eyewear-dispensing-fit",
+   "rule-general-grooming-brows"
+  ],
+  "source_recheck": "limited claims retain existing evidence register; temp source PDFs cleaned, no re-fetch performed"
+ },
+ "tests": {
+  "importer": "48 passed",
+  "lifecycle": "4 passed"
+ }
+}

@@ -1,0 +1,81 @@
+{
+ "doc_id": "rule-hair-part-placement",
+ "doc_type": "rule",
+ "entity_kind": "hair",
+ "status": "draft",
+ "version": 1,
+ "language": "en",
+ "provenance": {
+  "source": "Sam Villa face-framing layers (S02); Sam Villa center-part guide (S15)",
+  "source_type": "INDUSTRY",
+  "confidence": null
+ },
+ "payload": {
+  "when": {
+   "styling_variable": "Placement of the part at the front hairline",
+   "visible_zone": "Visible hair division over the forehead",
+   "visual_goal": "Place the visible division centrally or off-centre",
+   "comparison": "Compare a centre and side part on the same settled dry hair with the head held level, crown lift held steady, and natural growth pattern noted."
+  },
+  "effect": "A centre part places the visible front hair division near the midline. A side part moves that division toward one side and redistributes the hair falling to either side. A natural growth pattern such as a cowlick or widow's peak can resist a chosen part or change the visible front hairline."
+ },
+ "claims": [
+  {
+   "claim_id": "hair-part-placement",
+   "claim_type": "construction",
+   "statement": "A centre part places the visible front hair division near the midline. A side part moves that division toward one side and redistributes the hair falling to either side of the opening.",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://www.samvilla.com/blogs/hair-tutorials/create-face-framing-layers-with-razor",
+     "locator": "Written technique, choosing a side part and finding the natural part"
+    },
+    {
+     "kind": "external",
+     "reference": "https://www.samvilla.com/blogs/hair-tutorials/sleek-and-chic-center-part",
+     "locator": "Opening discussion before the technique, redirecting hair from the natural part"
+    }
+   ],
+   "support": "supported",
+   "applicability": {
+    "scope": "Visible styling comparison for visible hair division over the forehead",
+    "conditions": {
+     "styling_variable": "Placement of the part at the front hairline",
+     "visible_zone": "Visible hair division over the forehead",
+     "visual_goal": "Place the visible division centrally or off-centre",
+     "comparison": "Compare a centre and side part on the same settled dry hair with the head held level and crown lift held steady."
+    }
+   },
+   "limitations": [
+    "Unequal density and growth direction can create different amounts of hair on each side even with a centred division.",
+    "Compare a reversible restyle when possible. A moved part does not guarantee symmetrical framing or a stable finish."
+   ],
+   "uncertainty": "Where a whorl or strong natural part redirects settled hair, the intended division may not hold."
+  },
+  {
+   "claim_id": "draft-b1-part-natural-fall",
+   "claim_type": "styling_tendency",
+   "statement": "A centre part places the visible front division near the midline; a side part shifts it toward one side and redistributes hair falling each side; a cowlick or widow's peak can resist a chosen part.",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://www.samvilla.com/blogs/hair-tutorials/sleek-and-chic-center-part",
+     "locator": "Center part placement and natural fall"
+    },
+    {
+     "kind": "external",
+     "reference": "https://www.um.edu.mt/media/um/docs/directorates/matsec/syllabi/2025/seac/SyllabusSEAC08HairdressingandBeauty2025v3.pdf",
+     "locator": "Finishing style according to face shape; cowlick and widow's peak; natural fall"
+    }
+   ],
+   "support": "supported",
+   "applicability": {
+    "scope": "Same settled dry hair, level head, crown lift held steady; natural growth pattern noted."
+   },
+   "limitations": [
+    "No suitability claim; part response depends on growth pattern and density."
+   ],
+   "uncertainty": "Descriptors of natural fall are qualitative."
+  }
+ ]
+}

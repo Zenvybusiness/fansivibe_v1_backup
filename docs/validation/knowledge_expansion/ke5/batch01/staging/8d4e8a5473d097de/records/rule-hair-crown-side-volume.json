@@ -1,0 +1,83 @@
+{
+ "doc_id": "rule-hair-crown-side-volume",
+ "doc_type": "rule",
+ "entity_kind": "hair",
+ "status": "draft",
+ "version": 1,
+ "language": "en",
+ "provenance": {
+  "source": "Vocational hairdressing guidance (K6.1 S01, S07, S08)",
+  "source_type": "PROFESSIONAL",
+  "confidence": null
+ },
+ "payload": {
+  "when": {
+   "styling_variable": "Crown lift and side fullness",
+   "visible_zone": "Top and lateral hair silhouette",
+   "comparison": "Compare dry styles from the same viewpoint with other framing elements and camera setup held steady."
+  },
+  "effect": "With the sides held close, added crown lift can give the hair silhouette more vertical emphasis. Retaining fullness at the sides can give its outline more lateral emphasis. Reducing both gives a closer-fitting silhouette."
+ },
+ "claims": [
+  {
+   "claim_id": "hair-crown-side-volume",
+   "claim_type": "styling_tendency",
+   "statement": "With the sides held close, added crown lift can give the hair silhouette more vertical emphasis. Retaining fullness at the sides can give its outline more lateral emphasis.",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://blendedlearning.bharatskills.gov.in/pluginfile.php/30120/mod_resource/content/1/Basic%20Cosmetology%20NSQF%2C%20Week-16.pdf",
+     "locator": "Printed p. 29, discussion of hairstyle and facial shape"
+    },
+    {
+     "kind": "external",
+     "reference": "https://www.education.gov.za/Portals/0/Documents/Manuals/Occupational%20Subjects/Year%203/Hairdressing%20Teacher%20Guide%20BARBERING%20Y3.pdf?ver=2022-03-18-115710-000#page=55",
+     "locator": "Printed pp. 55–56, face and head shape guidance"
+    },
+    {
+     "kind": "external",
+     "reference": "https://www.um.edu.mt/media/um/docs/directorates/matsec/syllabi/2025/seac/SyllabusSEAC08HairdressingandBeauty2025v3.pdf#page=38",
+     "locator": "Printed p. 37, finishing styles in the forward graduation unit"
+    }
+   ],
+   "support": "limited",
+   "applicability": {
+    "scope": "hair description for top and lateral hair silhouette",
+    "conditions": {
+     "comparison": "Compare dry styles from the same viewpoint with other framing elements and camera setup held steady."
+    }
+   },
+   "limitations": [
+    "Crown lift and lift at the front are separate. Hair length, texture and compression affect how much volume is visible.",
+    "S01 uses restrained top fullness in a broad-forehead example. S07 uses height in a heart-shaped example. These categories and aims have not been shown to be equivalent.",
+    "The comparison concerns the hair outline and supplies no anatomical measurement or face-shape prescription."
+   ],
+   "uncertainty": "The sources teach styling conventions. The perceptual effect and its magnitude have not been established in matched comparisons."
+  },
+  {
+   "claim_id": "draft-b1-crown-side-silhouette",
+   "claim_type": "styling_tendency",
+   "statement": "With sides held close, added crown lift gives the hair silhouette more vertical emphasis; retaining side fullness gives it more lateral emphasis; reducing both gives a closer-fitting silhouette.",
+   "evidence": [
+    {
+     "kind": "external",
+     "reference": "https://resources.finalsite.net/images/v1723243834/bcvttecpaus/cxnyzezkvcdvghxmzjxg/Cos-Chapter14PrinciplesofHairDesign.pdf",
+     "locator": "Face shapes; profiles; hair design principles; bang area"
+    },
+    {
+     "kind": "external",
+     "reference": "https://www.um.edu.mt/media/um/docs/directorates/matsec/syllabi/2025/seac/SyllabusSEAC08HairdressingandBeauty2025v3.pdf",
+     "locator": "Finishing style according to face shape; cowlick and widow's peak; natural fall"
+    }
+   ],
+   "support": "supported",
+   "applicability": {
+    "scope": "Same viewpoint, framing and camera setup held steady."
+   },
+   "limitations": [
+    "Visible silhouette only; no face-shape suitability."
+   ],
+   "uncertainty": "No numeric threshold for lift or fullness."
+  }
+ ]
+}

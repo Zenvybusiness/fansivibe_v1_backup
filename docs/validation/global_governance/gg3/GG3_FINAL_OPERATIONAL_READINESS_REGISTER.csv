@@ -1,0 +1,12 @@
+id,capability,verdict,activation_requirement
+A,Technical create and update,Implemented in isolated fixtures,Applicable mapping and domain grant
+B,Protected registry,Testable fixture reader and steward publisher,Independent deployable bootstrap with protected credentials or approved signature verifier and host controls
+C,Authorization enforcement,Fixture grant and security checks,Verified operator principal and current registry and revocation policy
+D,Concurrent staging,Windows local fixture locking and contention,Verify deployable target storage and independent principals
+E,Reservation consistency,Signed bulk reservations and immutable accepted identities,Apply scoped real allocations and conflict policies only when approved
+F,Reconciliation and supersession,Exact pinned draft successor mechanism,Specific reconciliation authority and preserved history
+G,Retry and recovery,Verified retry and local process termination recovery,Validate operational storage and recovery procedure before activation
+H,Cross-domain fixtures,Hairstyle color and relationship plus exact update,No additional domain representation approved
+I,Historical compatibility,Historical hashes and combined KE5 selection checked,Any future registration uses independently approved inventory
+J,Customer lifecycle isolation,Authoritative projection and fixture draft isolation,Separate TrustAnchor and use authorization
+K,Real activation,Not authorized,Separate registry activation domain staging grant and exact bulk real allocation authorization

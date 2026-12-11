@@ -1,0 +1,611 @@
+{
+ "batch_id": "452c388192c5d076",
+ "workbook_sha256": "452c388192c5d0760ba32722bf92cb713191795cfaa1fabcad41d9ba7f4c5e33",
+ "mapping_sha256": "aad8aec5471b3d53f10a12f6be9cde4cbb2869e066135bf62b2b5f258faf0f6c",
+ "base_binding": {
+  "manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
+  "corpus_full_digest": "6836d8e7ac7ea78615930631030bc3f533e770b1a2afcc81993f45ec21fc9b98"
+ },
+ "workbook": "docs\\validation\\knowledge_expansion\\ke6\\KE6_R02_KNOWLEDGE_COLLECTION.xlsx",
+ "contract_errors": [],
+ "base_corpus": {
+  "documents": 489,
+  "published_digest": "88bbc3eaf39acd884c823d75912418d4fed3846ae1b9eb6054661c2bee3e8083",
+  "full_digest": "6836d8e7ac7ea78615930631030bc3f533e770b1a2afcc81993f45ec21fc9b98"
+ },
+ "records": [
+  {
+   "sheet": "02_Hairstyles",
+   "row": 2,
+   "collection_record_id": "KE2-COLL-6301",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "hair-high-and-tight",
+   "doc_id": "term-hair-high-and-tight",
+   "sidecar": {
+    "collection_record_id": "KE2-COLL-6301",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Preserve high close sides/back with small retained top; keep recon as example only. Encyclopedic + one professional source inspected; no universal guard/height/regulation threshold."
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "02_Hairstyles",
+   "row": 3,
+   "collection_record_id": "KE2-COLL-6302",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "hair-french-crop",
+   "doc_id": "term-hair-french-crop",
+   "sidecar": {
+    "collection_record_id": "KE2-COLL-6302",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Preserve forward fringe/top envelope and existing French-crop/Caesar distinction; no universal fade requirement."
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "02_Hairstyles",
+   "row": 4,
+   "collection_record_id": "KE2-COLL-6303",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "hair-caesar",
+   "doc_id": "term-hair-caesar",
+   "sidecar": {
+    "collection_record_id": "KE2-COLL-6303",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "KE5 reconciliation applies: reuse existing staged proposal only; no competing/additive Caesar claim unless separately authorized; B-C3 wording remains flagged for later reconciliation review. No R02 claim attached."
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "02_Hairstyles",
+   "row": 5,
+   "collection_record_id": "KE2-COLL-6304",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "hair-textured-crop",
+   "doc_id": "term-hair-textured-crop",
+   "sidecar": {
+    "collection_record_id": "KE2-COLL-6304",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Preserve French-crop variant pin; distinguish texture/finish from cut structure; no universal fade/length threshold."
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "02_Hairstyles",
+   "row": 6,
+   "collection_record_id": "KE2-COLL-6305",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "hair-blunt-fringe-crop",
+   "doc_id": "term-hair-blunt-fringe-crop",
+   "sidecar": {
+    "collection_record_id": "KE2-COLL-6305",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Preserve French-crop variant pin; blunt edge alone does not identify Caesar or Edgar."
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "02_Hairstyles",
+   "row": 7,
+   "collection_record_id": "KE2-COLL-6306",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "hair-choppy-crop",
+   "doc_id": "term-hair-choppy-crop",
+   "sidecar": {
+    "collection_record_id": "KE2-COLL-6306",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Preserve French-crop variant pin; broken edge/separation is a working descriptor, not a new cutting method claim."
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "02_Hairstyles",
+   "row": 8,
+   "collection_record_id": "KE2-COLL-6307",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "hair-edgar",
+   "doc_id": "term-hair-edgar",
+   "sidecar": {
+    "collection_record_id": "KE2-COLL-6307",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Preserve provisional independent identity; record high-contrast/blunt-front example and regional naming caution."
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "02_Hairstyles",
+   "row": 9,
+   "collection_record_id": "KE2-COLL-6308",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "hair-forward-curly-crop",
+   "doc_id": "term-hair-forward-curly-crop",
+   "sidecar": {
+    "collection_record_id": "KE2-COLL-6308",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Preserve French-crop variant pin and texture-related scope; assess dry/resting curl endpoint before fringe/coverage decisions."
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 2,
+   "collection_record_id": "KE2-COLL-6321",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KE2-COLL-6321",
+    "operation": "create",
+    "domain": "KE6",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-6301",
+    "source_title": "High and tight",
+    "author_org": "Wikipedia contributors",
+    "source_type": "ENCYCLOPEDIC",
+    "publication_info": "last edited 2026-05-15",
+    "locator": "https://en.wikipedia.org/wiki/High_and_tight",
+    "accessed_section": "Lead, Styling and Variations sections (single article; sections not independent corroboration)",
+    "linked_claims": [
+     "ke6-r02-high-and-tight-construction"
+    ],
+    "evidence_relationship": "General reference corroborating construction envelope and variation caution",
+    "limitations": "Encyclopedic summary; not a professional barber-training source; regional/military naming varies.",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 3,
+   "collection_record_id": "KE2-COLL-6322",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KE2-COLL-6322",
+    "operation": "create",
+    "domain": "KE6",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-6303",
+    "source_title": "The French Crop: How to Get It and Style It",
+    "author_org": "CADMEN Barber Academy",
+    "source_type": "PROFESSIONAL",
+    "publication_info": "2026-06-02",
+    "locator": "https://academy.cadmen.ca/post/barber-french-crop-guide",
+    "accessed_section": "Defining feature, sides, styling at home and FAQ sections",
+    "linked_claims": [
+     "ke6-r02-french-crop-forward-fringe",
+     "ke6-r02-blunt-fringe-edge",
+     "ke6-r02-forward-curly-crop-dry-check"
+    ],
+    "evidence_relationship": "Primary professional source for forward fringe definition",
+    "limitations": "Single academy source; examples include fades/tapers but do not make them universal identity requirements.",
+    "claim_role": "primary"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 4,
+   "collection_record_id": "KE2-COLL-6323",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KE2-COLL-6323",
+    "operation": "create",
+    "domain": "KE6",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-6304",
+    "source_title": "Textured Crop vs French Crop: What to Ask Your Barber",
+    "author_org": "EMS Barbershop",
+    "source_type": "PROFESSIONAL",
+    "publication_info": "2026-12-10",
+    "locator": "https://emsbarbershop.com/textured-crop-vs-french-crop/",
+    "accessed_section": "What Is a Textured Crop?, What Is a French Crop?, key differences",
+    "linked_claims": [
+     "ke6-r02-french-crop-forward-fringe",
+     "ke6-r02-textured-crop-separation",
+     "ke6-r02-blunt-fringe-edge",
+     "ke6-r02-choppy-crop-broken-edge",
+     "ke6-r02-edgar-contrast-front",
+     "ke6-r02-forward-curly-crop-dry-check"
+    ],
+    "evidence_relationship": "Professional comparison source for crop distinctions",
+    "limitations": "Commercial barbershop guidance; length ranges are examples, not universal thresholds.",
+    "claim_role": "primary"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 5,
+   "collection_record_id": "KE2-COLL-6324",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KE2-COLL-6324",
+    "operation": "create",
+    "domain": "KE6",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-6305",
+    "source_title": "Textured Crop Haircut: The Spec Sheet",
+    "author_org": "Jonny The Barber",
+    "source_type": "PROFESSIONAL",
+    "publication_info": "2026-10-26",
+    "locator": "https://www.jonnythebarber.com/blog/textured-crop-haircut/",
+    "accessed_section": "Definition, family tree and textured-vs-blunt distinctions",
+    "linked_claims": [
+     "ke6-r02-french-crop-forward-fringe",
+     "ke6-r02-textured-crop-separation",
+     "ke6-r02-choppy-crop-broken-edge"
+    ],
+    "evidence_relationship": "Supporting professional source for texture/finish distinction",
+    "limitations": "Single-shop terminology and styling preferences; not a universal standard.",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 6,
+   "collection_record_id": "KE2-COLL-6325",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KE2-COLL-6325",
+    "operation": "create",
+    "domain": "KE6",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-6306",
+    "source_title": "The Caesar Cut: Still One of the Most Practical Men's Haircuts",
+    "author_org": "CADMEN Barber Academy",
+    "source_type": "PROFESSIONAL",
+    "publication_info": "2026-06-02",
+    "locator": "https://academy.cadmen.ca/post/barber-caesar-cut-guide",
+    "accessed_section": "What the Caesar Cut Is, modern updates and FAQ sections",
+    "linked_claims": [
+     "ke6-r02-blunt-fringe-edge",
+     "ke6-r02-edgar-contrast-front"
+    ],
+    "evidence_relationship": "Boundary/context source; no Caesar claim attached",
+    "limitations": "Used for Caesar/crop boundary context only; KE5 reconciliation forbids additive Caesar claim attachment without separate authorization.",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 7,
+   "collection_record_id": "KE2-COLL-6326",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KE2-COLL-6326",
+    "operation": "create",
+    "domain": "KE6",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-6307",
+    "source_title": "Textured Crop: 14 Fade and Taper Looks With Photos",
+    "author_org": "HairstyleAtlas",
+    "source_type": "EDITORIAL",
+    "publication_info": "2026-12-09",
+    "locator": "https://hairstyleatlas.com/blog/textured-crop-haircut",
+    "accessed_section": "Definition and comparison sections (textured crop vs French/Caesar framing)",
+    "linked_claims": [
+     "ke6-r02-textured-crop-separation",
+     "ke6-r02-choppy-crop-broken-edge"
+    ],
+    "evidence_relationship": "Secondary corroboration only",
+    "limitations": "Editorial/SEO guide; used only as secondary corroboration of visible finish distinction.",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 8,
+   "collection_record_id": "KE2-COLL-6327",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KE2-COLL-6327",
+    "operation": "create",
+    "domain": "KE6",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-6308",
+    "source_title": "The Edgar Cut: What It Is and How It's Done",
+    "author_org": "CADMEN Barber Academy",
+    "source_type": "PROFESSIONAL",
+    "publication_info": "2026-06-02",
+    "locator": "https://academy.cadmen.ca/post/barber-edgar-cut-explained",
+    "accessed_section": "Defining characteristics, execution and FAQ",
+    "linked_claims": [
+     "ke6-r02-edgar-contrast-front"
+    ],
+    "evidence_relationship": "Primary professional source for Edgar definition",
+    "limitations": "Single academy source; regional naming and texture variants vary.",
+    "claim_role": "primary"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 9,
+   "collection_record_id": "KE2-COLL-6328",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KE2-COLL-6328",
+    "operation": "create",
+    "domain": "KE6",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-6309",
+    "source_title": "The French Crop Haircut: 21 Best Styles For Men",
+    "author_org": "Barber's Take",
+    "source_type": "PROFESSIONAL",
+    "publication_info": "2026-11-06",
+    "locator": "https://www.barberstake.com/blog/french-crop-haircut/",
+    "accessed_section": "Fringe definition, density/shrinkage and curly/texture variation guidance",
+    "linked_claims": [
+     "ke6-r02-forward-curly-crop-dry-check"
+    ],
+    "evidence_relationship": "Supporting professional/editorial source for curly fringe/shrinkage caution",
+    "limitations": "Editorial format with barber review; style examples are not universal requirements.",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 10,
+   "collection_record_id": "KE2-COLL-6329",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KE2-COLL-6329",
+    "operation": "create",
+    "domain": "KE6",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-6311",
+    "source_title": "The High and Tight Haircut: What It Is, Who It Suits, How to Ask",
+    "author_org": "Jonny The Barber",
+    "source_type": "PROFESSIONAL",
+    "publication_info": "2026-09-03",
+    "locator": "https://www.jonnythebarber.com/blog/high-and-tight-haircut",
+    "accessed_section": "What it is, variations, how to ask sections",
+    "linked_claims": [
+     "ke6-r02-high-and-tight-construction"
+    ],
+    "evidence_relationship": "Primary professional source for high-and-tight construction envelope",
+    "limitations": "Single-shop guidance; guard lengths/examples vary by source. No universal military/regulation standard.",
+    "claim_role": "primary"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  }
+ ],
+ "staged": null,
+ "claims": [
+  {
+   "collection_claim_ref": "ke6-r02-high-and-tight-construction",
+   "target_doc_id": "term-hair-high-and-tight",
+   "outcome": "attached",
+   "draft_claim_id": "draft-ke6-r02-high-and-tight-construction",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "ke6-r02-french-crop-forward-fringe",
+   "target_doc_id": "term-hair-french-crop",
+   "outcome": "attached",
+   "draft_claim_id": "draft-ke6-r02-french-crop-forward-fringe",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "ke6-r02-textured-crop-separation",
+   "target_doc_id": "term-hair-textured-crop",
+   "outcome": "attached",
+   "draft_claim_id": "draft-ke6-r02-textured-crop-separation",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "ke6-r02-blunt-fringe-edge",
+   "target_doc_id": "term-hair-blunt-fringe-crop",
+   "outcome": "attached",
+   "draft_claim_id": "draft-ke6-r02-blunt-fringe-edge",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "ke6-r02-choppy-crop-broken-edge",
+   "target_doc_id": "term-hair-choppy-crop",
+   "outcome": "attached",
+   "draft_claim_id": "draft-ke6-r02-choppy-crop-broken-edge",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "ke6-r02-edgar-contrast-front",
+   "target_doc_id": "term-hair-edgar",
+   "outcome": "attached",
+   "draft_claim_id": "draft-ke6-r02-edgar-contrast-front",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "ke6-r02-forward-curly-crop-dry-check",
+   "target_doc_id": "term-hair-forward-curly-crop",
+   "outcome": "attached",
+   "draft_claim_id": "draft-ke6-r02-forward-curly-crop-dry-check",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  }
+ ],
+ "snapshot_errors": {},
+ "summary": {
+  "update": 8,
+  "noop": 9
+ }
+}

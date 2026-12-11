@@ -1,0 +1,38 @@
+{
+  "stage": {
+    "batch_id": "c68d68b990ff8583",
+    "path": "C:\\Users\\user\\Desktop\\fansiv2\\fansivibe_v1_backup\\docs\\validation\\knowledge_expansion\\ke5\\batch02\\staging\\c68d68b990ff8583",
+    "status": "staged"
+  },
+  "retry": {
+    "batch_id": "c68d68b990ff8583",
+    "path": "C:\\Users\\user\\Desktop\\fansiv2\\fansivibe_v1_backup\\docs\\validation\\knowledge_expansion\\ke5\\batch02\\staging\\c68d68b990ff8583",
+    "status": "existing",
+    "previous_summary": {
+      "update": 1,
+      "noop": 4
+    }
+  },
+  "base_binding": {
+    "manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
+    "corpus_full_digest": "6836d8e7ac7ea78615930631030bc3f533e770b1a2afcc81993f45ec21fc9b98"
+  },
+  "summary": {
+    "update": 1,
+    "noop": 4
+  },
+  "claims": [
+    {
+      "collection_claim_ref": "a10-layered-lengths-dry-check",
+      "target_doc_id": "rule-hairstyle-transformation-shag-and-long-layers-face-frame-choice",
+      "outcome": "attached",
+      "draft_claim_id": "draft-a10-layered-lengths-dry-check",
+      "reason": "provisional draft claim (identity pending governance; not authoritative)"
+    }
+  ],
+  "sha256": {
+    "records/rule-hairstyle-transformation-shag-and-long-layers-face-frame-choice.json": "23a927f403f7e1db929a63e298eb17389e534be659f3236785b37419af13a7d3",
+    "report.json": "0ad8ce40dac0eedfca9ddbdde6abe1fa526b579d04796d124b2dedb917b37891",
+    "sidecar.json": "147f05619b94eab42d9690f6beb5e2a17a5a498a53fff3c377da9192b0c2b5cd"
+  }
+}

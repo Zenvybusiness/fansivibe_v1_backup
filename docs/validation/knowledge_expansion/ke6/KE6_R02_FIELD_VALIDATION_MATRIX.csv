@@ -1,0 +1,9 @@
+canonical_id,doc_id,version,construction_route,claim_input,named_parent,parent_revision,unmapped_structured_fields,expected_diagnostic,evidence_refs
+hair-high-and-tight,term-hair-high-and-tight,1,leave unchanged,ke6-r02-high-and-tight-construction,,,all structured fields left blank; no guard/height thresholds,update; claim attach; not-reviewed,
+hair-french-crop,term-hair-french-crop,1,leave unchanged,ke6-r02-french-crop-forward-fringe,,,all structured fields left blank,update; claim attach; not-reviewed,
+hair-caesar,term-hair-caesar,1,leave unchanged,,,,all structured fields left blank; KE5 reuse constraint,update (notes/evidence context only); no claim attach; KE5 reuse constraint,
+hair-textured-crop,term-hair-textured-crop,1,leave unchanged,ke6-r02-textured-crop-separation,hair-french-crop,1,all structured fields left blank,update; claim attach; not-reviewed,
+hair-blunt-fringe-crop,term-hair-blunt-fringe-crop,1,leave unchanged,ke6-r02-blunt-fringe-edge,hair-french-crop,1,all structured fields left blank,update; claim attach; not-reviewed,
+hair-choppy-crop,term-hair-choppy-crop,1,leave unchanged,ke6-r02-choppy-crop-broken-edge,hair-french-crop,1,all structured fields left blank,update; claim attach; not-reviewed,
+hair-edgar,term-hair-edgar,1,leave unchanged,ke6-r02-edgar-contrast-front,,,all structured fields left blank,update; claim attach; not-reviewed,
+hair-forward-curly-crop,term-hair-forward-curly-crop,1,leave unchanged,ke6-r02-forward-curly-crop-dry-check,hair-french-crop,1,all structured fields left blank,update; claim attach; not-reviewed,

@@ -1,0 +1,612 @@
+{
+ "batch_id": "b60d2bdcf5e5d7c1",
+ "workbook_sha256": "b60d2bdcf5e5d7c1e3d629ab2809a8da0d1e2f405d0dc6564a81b7f598bc6888",
+ "mapping_sha256": "aad8aec5471b3d53f10a12f6be9cde4cbb2869e066135bf62b2b5f258faf0f6c",
+ "base_binding": {
+  "manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
+  "corpus_full_digest": "6836d8e7ac7ea78615930631030bc3f533e770b1a2afcc81993f45ec21fc9b98"
+ },
+ "workbook": "docs\\validation\\knowledge_expansion\\ke6\\KE6_R01_KNOWLEDGE_COLLECTION.xlsx",
+ "contract_errors": [],
+ "base_corpus": {
+  "documents": 489,
+  "published_digest": "88bbc3eaf39acd884c823d75912418d4fed3846ae1b9eb6054661c2bee3e8083",
+  "full_digest": "6836d8e7ac7ea78615930631030bc3f533e770b1a2afcc81993f45ec21fc9b98"
+ },
+ "records": [
+  {
+   "sheet": "02_Hairstyles",
+   "row": 2,
+   "collection_record_id": "KE2-COLL-6201",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "hair-buzz",
+   "doc_id": "term-hair-buzz",
+   "sidecar": {
+    "collection_record_id": "KE2-COLL-6201",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Preserve the supporting family and distinguish broad buzz terminology from uniform construction."
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "02_Hairstyles",
+   "row": 3,
+   "collection_record_id": "KE2-COLL-6202",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "hair-induction-cut",
+   "doc_id": "term-hair-induction-cut",
+   "sidecar": {
+    "collection_record_id": "KE2-COLL-6202",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Keep hair-buzz@1. Hold exact guard and a universal distinction from burr."
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "02_Hairstyles",
+   "row": 4,
+   "collection_record_id": "KE2-COLL-6203",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "hair-burr-cut",
+   "doc_id": "term-hair-burr-cut",
+   "sidecar": {
+    "collection_record_id": "KE2-COLL-6203",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Keep hair-buzz@1. Record the label conflict without an alias or merge."
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "02_Hairstyles",
+   "row": 5,
+   "collection_record_id": "KE2-COLL-6204",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "hair-butch-cut",
+   "doc_id": "term-hair-butch-cut",
+   "sidecar": {
+    "collection_record_id": "KE2-COLL-6204",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Keep hair-buzz@1. Preserve uniform profile. Optional local perimeter taper is claim-only."
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "02_Hairstyles",
+   "row": 6,
+   "collection_record_id": "KE2-COLL-6205",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "hair-crew-cut",
+   "doc_id": "term-hair-crew-cut",
+   "sidecar": {
+    "collection_record_id": "KE2-COLL-6205",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Compare front-to-crown change and dry top shape. Keep Ivy League as its existing named variant."
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "02_Hairstyles",
+   "row": 7,
+   "collection_record_id": "KE2-COLL-6206",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "hair-ivy-league",
+   "doc_id": "term-hair-ivy-league",
+   "sidecar": {
+    "collection_record_id": "KE2-COLL-6206",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Keep hair-crew-cut@1. Princeton is an unresolved terminology overlap."
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "02_Hairstyles",
+   "row": 8,
+   "collection_record_id": "KE2-COLL-6207",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "hair-brush-cut",
+   "doc_id": "term-hair-brush-cut",
+   "sidecar": {
+    "collection_record_id": "KE2-COLL-6207",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Add the documented contour-following example to construction notes. Keep profile unchanged."
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "02_Hairstyles",
+   "row": 9,
+   "collection_record_id": "KE2-COLL-6208",
+   "operation": "update",
+   "outcome": "update",
+   "canonical_id": "hair-flat-top",
+   "doc_id": "term-hair-flat-top",
+   "sidecar": {
+    "collection_record_id": "KE2-COLL-6208",
+    "operation": "update",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "notes_unresolved": "Add the pre-cut preparation claim. Hold exact plane settings, dry-hold thresholds and suitability."
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "review_status: authority-claiming workbook value ignored (AD-7)",
+    "version+base-digest verified against prepared binding manifest"
+   ],
+   "has_proposal": true
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 2,
+   "collection_record_id": "KE2-COLL-6291",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KE2-COLL-6291",
+    "operation": "create",
+    "domain": "KE6",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-6201",
+    "source_title": "Buzz Cut Variations: What Each One Is and How They Differ",
+    "author_org": "CADMEN Barber Academy",
+    "source_type": "PROFESSIONAL",
+    "publication_info": "2026-06-02",
+    "locator": "https://academy.cadmen.ca/blogs/b/barbershop-buzz-cut-variations",
+    "accessed_section": "Opening taxonomy and The Induction Cut, The Butch Cut, The Crew Cut Buzz and The Burr Cut",
+    "linked_claims": [
+     "ke6-r01-buzz-naming",
+     "ke6-r01-induction-shave-boundary",
+     "ke6-r01-burr-label-boundary",
+     "ke6-r01-butch-perimeter",
+     "ke6-r01-induction-burr-alias",
+     "ke6-r01-butch-fixed-guide"
+    ],
+    "evidence_relationship": "Supporting source or terminology comparison; see per-claim limitations",
+    "limitations": "Single academy terminology and example guard system; no universal crosswalk",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 3,
+   "collection_record_id": "KE2-COLL-6292",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KE2-COLL-6292",
+    "operation": "create",
+    "domain": "KE6",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-6202",
+    "source_title": "Buzz Cut Guide: Lengths (#1–#8), Styles and the Best Length for You",
+    "author_org": "Moe’s Barbershop",
+    "source_type": "PROFESSIONAL",
+    "locator": "https://www.moesbarbershop.ca/blog/buzz-cut-guide",
+    "accessed_section": "What’s the shortest buzz cut? and Buzz cut styles: Induction cut, Butch cut, Fade buzz, Burr cut, Crew cut",
+    "linked_claims": [
+     "ke6-r01-buzz-naming",
+     "ke6-r01-burr-label-boundary",
+     "ke6-r01-butch-perimeter",
+     "ke6-r01-crew-guard-overlap",
+     "ke6-r01-butch-fixed-guide"
+    ],
+    "evidence_relationship": "Supporting source or terminology comparison; see per-claim limitations",
+    "limitations": "One shop uses overlapping guard examples for induction; retail recommendations excluded",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 4,
+   "collection_record_id": "KE2-COLL-6293",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KE2-COLL-6293",
+    "operation": "create",
+    "domain": "KE6",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-6203",
+    "source_title": "Types of Haircuts Part 2",
+    "author_org": "All Star Training, Inc.",
+    "source_type": "PROFESSIONAL",
+    "publication_info": "2015",
+    "locator": "https://allstarce.com/wp-content/uploads/2015/06/Types-of-Haircuts-Part-2-rev.pdf",
+    "accessed_section": "Printed pp. 20–21, Induction Cut and Ivy League Cut, or Princeton",
+    "linked_claims": [
+     "ke6-r01-induction-shave-boundary",
+     "ke6-r01-ivy-princeton-usage",
+     "ke6-r01-induction-burr-alias",
+     "ke6-r01-ivy-princeton-alias"
+    ],
+    "evidence_relationship": "Supporting source or terminology comparison; see per-claim limitations",
+    "limitations": "Terminology from one dated training handout; guard and length figures remain source-specific",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 5,
+   "collection_record_id": "KE2-COLL-6294",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KE2-COLL-6294",
+    "operation": "create",
+    "domain": "KE6",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-6204",
+    "source_title": "Hudson’s Guide: Men’s Short Haircuts and the Barber Shop",
+    "author_org": "Hudson’s FTM Resource Guide",
+    "source_type": "COMMUNITY",
+    "locator": "https://ftmguide.org/haircuts.html",
+    "accessed_section": "Haircut terminology: Brush cut, Burr (also known as an induction cut), and Butch",
+    "linked_claims": [
+     "ke6-r01-burr-label-boundary",
+     "ke6-r01-butch-perimeter",
+     "ke6-r01-brush-contour",
+     "ke6-r01-induction-burr-alias"
+    ],
+    "evidence_relationship": "Supporting source or terminology comparison; see per-claim limitations",
+    "limitations": "Comparative terminology only. Professional articles provide the primary evidence",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 6,
+   "collection_record_id": "KE2-COLL-6295",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KE2-COLL-6295",
+    "operation": "create",
+    "domain": "KE6",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-6205",
+    "source_title": "Brush Cut Haircut: What It Is & How to Do It",
+    "author_org": "Wahl USA",
+    "source_type": "INDUSTRY",
+    "locator": "https://wahlusa.com/how-to/haircutting/mens-haircuts/brush-cut",
+    "accessed_section": "What Is the Difference Between a Brush Cut, Buzz Cut and Crew Cut? and How to Style a Brush Cut",
+    "linked_claims": [
+     "ke6-r01-crew-guard-overlap",
+     "ke6-r01-brush-contour"
+    ],
+    "evidence_relationship": "Supporting source or terminology comparison; see per-claim limitations",
+    "limitations": "Brand examples, not universal lengths or product requirements",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 7,
+   "collection_record_id": "KE2-COLL-6296",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KE2-COLL-6296",
+    "operation": "create",
+    "domain": "KE6",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-6206",
+    "source_title": "Ultimate Guide to Hair Clipper Guard Sizes",
+    "author_org": "Wahl USA",
+    "source_type": "INDUSTRY",
+    "locator": "https://wahlusa.com/how-to/haircutting/haircuts-101/guide-combs",
+    "accessed_section": "Your Guide to Haircut Numbers and Haircut Lengths to Try (Brush Cut)",
+    "linked_claims": [
+     "ke6-r01-crew-guard-overlap",
+     "ke6-r01-butch-fixed-guide"
+    ],
+    "evidence_relationship": "Supporting source or terminology comparison; see per-claim limitations",
+    "limitations": "Illustrated guard examples are specific to source and tools",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 8,
+   "collection_record_id": "KE2-COLL-6297",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KE2-COLL-6297",
+    "operation": "create",
+    "domain": "KE6",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-6207",
+    "source_title": "The Ivy League Cut: What It Is, Who It Works For, and How to Ask for It",
+    "author_org": "CADMEN Barber Academy",
+    "source_type": "PROFESSIONAL",
+    "publication_info": "2026-06-02",
+    "locator": "https://academy.cadmen.ca/post/barbershop-ivy-league-haircut",
+    "accessed_section": "What the Ivy League Cut Is, naming comparison, and How to Style an Ivy League Cut",
+    "linked_claims": [
+     "ke6-r01-ivy-princeton-usage",
+     "ke6-r01-ivy-princeton-alias"
+    ],
+    "evidence_relationship": "Supporting source or terminology comparison; see per-claim limitations",
+    "limitations": "Naming distinctions are source-specific; suitability statements excluded",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  },
+  {
+   "sheet": "15_Evidence",
+   "row": 9,
+   "collection_record_id": "KE2-COLL-6298",
+   "operation": "create",
+   "outcome": "noop",
+   "canonical_id": null,
+   "doc_id": null,
+   "sidecar": {
+    "collection_record_id": "KE2-COLL-6298",
+    "operation": "create",
+    "domain": "KE6",
+    "collection_status": "collected",
+    "validation_status": "not-run",
+    "review_status": "not-reviewed",
+    "evidence_id": "EV-6208",
+    "source_title": "Flat-top course overview",
+    "author_org": "British Barbers’ Association",
+    "source_type": "PROFESSIONAL",
+    "locator": "https://britishbarbers.com/elearning/course-detail?id=18",
+    "accessed_section": "Public course overview, pre-cut preparation and Techniques Covered",
+    "linked_claims": [
+     "ke6-r01-flat-top-preparation",
+     "ke6-r01-flat-top-material-rule"
+    ],
+    "evidence_relationship": "Supporting source or terminology comparison; see per-claim limitations",
+    "limitations": "Scope limited to preparation and listed methods; no texture or wear-duration rule inferred",
+    "claim_role": "supporting"
+   },
+   "unsupported": [],
+   "errors": [],
+   "warnings": [
+    "collection-only sheet: retained in staging sidecar, no FFO proposal",
+    "review_status: authority-claiming value ignored (AD-7)"
+   ],
+   "has_proposal": false
+  }
+ ],
+ "staged": null,
+ "claims": [
+  {
+   "collection_claim_ref": "ke6-r01-buzz-naming",
+   "target_doc_id": "term-hair-buzz",
+   "outcome": "attached",
+   "draft_claim_id": "draft-ke6-r01-buzz-naming",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "ke6-r01-induction-shave-boundary",
+   "target_doc_id": "term-hair-induction-cut",
+   "outcome": "attached",
+   "draft_claim_id": "draft-ke6-r01-induction-shave-boundary",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "ke6-r01-burr-label-boundary",
+   "target_doc_id": "term-hair-burr-cut",
+   "outcome": "attached",
+   "draft_claim_id": "draft-ke6-r01-burr-label-boundary",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "ke6-r01-butch-perimeter",
+   "target_doc_id": "term-hair-butch-cut",
+   "outcome": "attached",
+   "draft_claim_id": "draft-ke6-r01-butch-perimeter",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "ke6-r01-crew-guard-overlap",
+   "target_doc_id": "term-hair-crew-cut",
+   "outcome": "attached",
+   "draft_claim_id": "draft-ke6-r01-crew-guard-overlap",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "ke6-r01-ivy-princeton-usage",
+   "target_doc_id": "term-hair-ivy-league",
+   "outcome": "attached",
+   "draft_claim_id": "draft-ke6-r01-ivy-princeton-usage",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "ke6-r01-brush-contour",
+   "target_doc_id": "term-hair-brush-cut",
+   "outcome": "attached",
+   "draft_claim_id": "draft-ke6-r01-brush-contour",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "ke6-r01-flat-top-preparation",
+   "target_doc_id": "term-hair-flat-top",
+   "outcome": "attached",
+   "draft_claim_id": "draft-ke6-r01-flat-top-preparation",
+   "reason": "provisional draft claim (identity pending governance; not authoritative)"
+  },
+  {
+   "collection_claim_ref": "ke6-r01-induction-burr-alias",
+   "target_doc_id": "term-hair-burr-cut",
+   "outcome": "hold",
+   "draft_claim_id": null,
+   "reason": "disposition=hold (held by design)"
+  },
+  {
+   "collection_claim_ref": "ke6-r01-butch-fixed-guide",
+   "target_doc_id": "term-hair-butch-cut",
+   "outcome": "hold",
+   "draft_claim_id": null,
+   "reason": "disposition=hold (held by design)"
+  },
+  {
+   "collection_claim_ref": "ke6-r01-ivy-princeton-alias",
+   "target_doc_id": "term-hair-ivy-league",
+   "outcome": "hold",
+   "draft_claim_id": null,
+   "reason": "disposition=hold (held by design)"
+  },
+  {
+   "collection_claim_ref": "ke6-r01-flat-top-material-rule",
+   "target_doc_id": "term-hair-flat-top",
+   "outcome": "hold",
+   "draft_claim_id": null,
+   "reason": "disposition=hold (held by design)"
+  }
+ ],
+ "snapshot_errors": {},
+ "summary": {
+  "update": 8,
+  "noop": 8
+ }
+}

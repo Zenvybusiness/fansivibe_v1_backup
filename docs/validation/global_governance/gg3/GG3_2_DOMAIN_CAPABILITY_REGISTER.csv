@@ -1,0 +1,15 @@
+domain,governed_create,governed_update,fixture_evidence,remaining
+Hairstyles,Fixture term and named variation,Exact supported target,Style family construction claim pins and variant checked in mixed batch,Live grant and lifecycle verification
+Colors,Fixture color term,Exact supported target,New color and version-bound beige update checked in mixed batch,Live grant and lifecycle verification
+Relationships,Fixture hair or color relationship,Exact supported target,Hair IS_A relationship to an existing parent and same-batch new term checked,Color edge coverage and locked cross-batch verification
+Beard and grooming,Deferred,Exact supported mapping only,Legacy grooming transforms,Governed domain fixture before activation
+Garments,Deferred,Exact supported mapping only,Legacy garment transforms,Governed domain fixture before activation
+Footwear,Deferred,Exact supported mapping only,Legacy footwear transform,Governed domain fixture before activation
+Accessories,Deferred,Exact supported mapping only,Legacy accessory transform,Governed domain fixture before activation
+Aesthetics,Deferred,Exact supported mapping only,Legacy aesthetic transform,Governed domain fixture before activation
+Occasions and lifestyle,Deferred,Exact supported mapping only,Legacy occasion transform,Governed domain fixture before activation
+Rules and principles,Deferred,Exact supported target,Legacy rule updates,Governed domain fixture before activation
+Palettes and outfit formulas,Deferred,Deferred,Legacy synthetic grouping preserved,Exact grouped identity and parent binding
+Trends,Excluded,Excluded,Collection metadata only,Separate trend governance
+Face,Excluded,Excluded,No standalone entity,Existing linked completion path
+Aliases,Reserved labels only,Identity edits deferred,Collision check and sidecar reservation,Separate alias allocation and routing

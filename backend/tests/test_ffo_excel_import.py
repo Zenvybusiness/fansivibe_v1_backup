@@ -1,6 +1,9 @@
 """KE4.1 focused tests for the offline Excel-to-FFO importer (synthetic data only)."""
 
 import copy
+from dataclasses import replace
+from datetime import datetime, timedelta, timezone
+import json
 import zipfile
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -9,6 +12,7 @@ import pytest
 
 from app.data.ffo import corpus as ffo_corpus
 from app.data.ffo import excel_import as xi
+from app.data.ffo import staging_governance as gg
 
 REAL_WORKBOOK = xi.ROOT / 'docs/validation/knowledge_expansion/ke2/Fansivibe_Knowledge_Master.xlsx'
 
@@ -765,3 +769,287 @@ def test_aesthetic_transform_values(tmp_path, contract, corpus_docs):
     assert by_id(report, 'KE2-COLL-AE1')['outcome'] == 'update', by_id(report, 'KE2-COLL-AE1')
     doc = _staged_doc(stage, 'term-classic')
     assert doc['payload']['variant_of'] == 'classic'
+
+# GG3.2 fixture-only governed staging.
+
+
+@pytest.fixture
+def governed_case(tmp_path, contract, corpus_docs):
+    root = tmp_path / 'governed'
+    hair = gg.Scope('KE6', '02_Hairstyles', 'term', 'create', 'term', 'hair', 'test-gg3-hair-doc')
+    color = gg.Scope('KE8', '04_Colors_Palettes', 'color', 'create', 'term', 'color', 'test-gg3-color-doc')
+    relation = gg.Scope('KE6', '14_Relationships', 'relationship', 'create',
+                        'relationship', 'hair', 'test-gg3-relation')
+    update = gg.Scope('KE8', '04_Colors_Palettes', 'color', 'update',
+                      'term', 'color', 'term-beige')
+    parent = _doc_for(corpus_docs, canonical='hair-buzz')
+    profile = copy.deepcopy(parent['payload']['profile'])
+    profile['construction']['regions']['top']['length'] = 'retained'
+    allocations = (
+        gg.Allocation(hair, 'Workshop shape request', 'test-gg3-hair', 'Workshop fixture cut',
+                      ('Workshop alternate cut',), parent=('hair-buzz', parent['version']),
+                      family='short', hair_profile_json=json.dumps(profile)),
+        gg.Allocation(color, 'Workshop shade request', 'test-gg3-color', 'Workshop fixture shade'),
+        gg.Allocation(relation, 'Workshop edge', None, 'Workshop fixture relationship'),
+    )
+    binding = _manifest()
+    now = datetime.now(timezone.utc)
+    grant = gg.FixtureGrant(
+        'fixtures', 1, 'gg32-test-grant', 1, 'DEC-040/test', 'fixture-steward',
+        'fixture-operator', binding['manifest_digest'], str(root), now - timedelta(days=1),
+        now + timedelta(days=1), 'fixture-revocation', (hair, color, relation, update), allocations)
+    access = gg.FixtureAuthority('fixtures', 'fixture-steward', 'fixture-operator', root, grant)
+    shared = {'collection_status': 'collected', 'validation_status': 'not-run', 'review_status': 'reviewed'}
+    hair_row = _row(hair.sheet, contract, collection_record_id='GG3-H', operation='create',
+                    record_type='term', domain='KE6', proposed_new_identity=allocations[0].proposed_label,
+                    display_name=allocations[0].name, aliases=allocations[0].aliases[0],
+                    construction='Retained top with compact sides in this fixture.', evidence_refs='EV-32', **shared)
+    color_row = _row(color.sheet, contract, collection_record_id='GG3-C', operation='create',
+                     record_type='term', record_class='color', domain='KE8',
+                     proposed_new_identity=allocations[1].proposed_label, display_name=allocations[1].name,
+                     color_family='neutral', **shared)
+    relationship_row = _row(relation.sheet, contract, collection_record_id='GG3-R', operation='create',
+                            record_type='relationship', domain='KE6',
+                            proposed_new_identity=allocations[2].proposed_label,
+                            subject_ref='test-gg3-hair', object_ref='hair-buzz', rel_type='IS_A', **shared)
+    update_row = _update_row(color.sheet, contract, corpus_docs, 'GG3-U', {'canonical': 'beige'},
+                             domain='KE8', record_type='term', record_class='color', color_family='neutral')
+    ev = _row('15_Evidence', contract, collection_record_id='GG3-E', operation='create',
+              evidence_id='EV-32', source_title='Fixture source', source_type='INDUSTRY',
+              locator='https://example.org/fixture', accessed_section='Fixture observations', **shared)
+    sheets = full_sheets(contract, {hair.sheet: [hair_row], color.sheet: [color_row, update_row],
+                                   relation.sheet: [relationship_row], '15_Evidence': [ev]})
+    claim_rows = [
+        [f'gg3-{tail}', scope.doc_id, kind, 'Fixture observation.', 'limited', 'EV-32',
+         'Controlled fixture condition', 'Fixture-only evidence', 'Limited sample', 'attach']
+        for tail, scope, kind in (('hair', hair, 'construction'), ('color', color, 'definition'),
+                                  ('relation', relation, 'definition'))
+    ]
+    claim_rows.append(['withheld', hair.doc_id, 'definition', 'Withheld.', 'limited',
+                       '', '', '', '', 'hold'])
+
+    def run(*, authority=access, manifest=binding, output=root, workbook=None):
+        if workbook is None:
+            workbook = build_workbook(tmp_path / 'gg3.xlsx', sheets)
+        claim_file = _claims_file(tmp_path, claim_rows)
+        return xi.run_import(workbook, stage_dir=output, base_manifest=manifest,
+                             claims_csv=claim_file, fixture_authority=authority)
+
+    return run, access, sheets, claim_rows
+
+
+def test_gg32_governed_mixed_batch_and_lifecycle(governed_case, corpus_docs, tmp_path):
+    run, access, sheets, _ = governed_case
+    workbook = build_workbook(tmp_path / 'fixed.xlsx', sheets)
+    report = run(workbook=workbook)
+    assert report['summary'] == {'create': 3, 'update': 1, 'noop': 1}, [
+        (row['collection_record_id'], row['errors']) for row in report['records']
+    ]
+    assert report['governance_errors'] == [], report
+    assert report['staged']['status'] == 'staged'
+    batch = Path(report['staged']['path'])
+    files_before = {p.relative_to(batch): p.read_bytes() for p in batch.rglob('*') if p.is_file()}
+    assert run(workbook=workbook)['staged']['status'] == 'existing'
+    assert files_before == {p.relative_to(batch): p.read_bytes() for p in batch.rglob('*') if p.is_file()}
+    staged = {d['doc_id']: d for d in ffo_corpus.load_documents(batch / 'records')}
+    hair = staged['test-gg3-hair-doc']
+    assert hair['canonical_id'] == 'test-gg3-hair'
+    assert hair['payload']['style'] == 'Workshop fixture cut'
+    assert hair['payload']['profile']['family'] == 'short'
+    assert hair['payload']['construction_notes'].startswith('Retained top')
+    assert hair['payload']['variant_of'] == {'canonical_id': 'hair-buzz', 'revision': 1}
+    claim, = hair['claims']
+    assert claim['applicability']['scope'] == 'Controlled fixture condition'
+    assert claim['limitations'] == ['Fixture-only evidence']
+    assert claim['evidence'] == [{'kind': 'external', 'reference': 'https://example.org/fixture',
+                                  'locator': 'Fixture observations'}]
+    assert staged['test-gg3-color-doc']['canonical_id'] == 'test-gg3-color'
+    assert staged['test-gg3-color-doc']['payload']['semantic_family'] == 'neutral'
+    assert staged['test-gg3-relation']['subject'] == hair['canonical_id']
+    assert staged['test-gg3-relation']['object'] == 'hair-buzz'
+    assert next(c for c in report['claims'] if c['collection_claim_ref'] == 'withheld')['outcome'] == 'omitted'
+    base = {d['doc_id']: d for d in corpus_docs}
+    assert staged['term-beige']['version'] == base['term-beige']['version']
+    assert staged['term-beige']['canonical_id'] == base['term-beige']['canonical_id']
+    assert all(d['version'] == 1 for key, d in staged.items() if key.startswith('test-'))
+    assert all(d['status'] == 'draft' for d in staged.values())
+    authoritative = ffo_corpus.build_index(corpus_docs)
+    candidate = ffo_corpus.build_index(list((base | staged).values()))
+    assert ffo_corpus.resolve_concept(authoritative, 'test-gg3-hair').kind == 'unknown'
+    assert ffo_corpus.resolve_concept(candidate, 'Workshop fixture cut', entity_kind='hair').canonical_ids == (
+        'test-gg3-hair',)
+    assert candidate['by_id'][hair['doc_id']] == hair
+    assert not any(ffo_corpus.is_customer_evidence(d, candidate) for d in staged.values())
+    # Candidate selection never replaces the authoritative input to the customer index.
+    view_c = ffo_corpus.customer_canonical_index(ffo_corpus.build_index(ffo_corpus.load_documents()))
+    assert view_c == ffo_corpus.customer_canonical_index(authoritative)
+    assert ffo_corpus.content_digest(ffo_corpus.load_documents()) == ffo_corpus.content_digest(corpus_docs)
+
+
+@pytest.mark.parametrize('case', ['revoked', 'expired', 'unverified-operator', 'format', 'allocation',
+                                  'wrong-type', 'wrong-domain', 'wrong-operation', 'wrong-root', 'stale-base'])
+def test_gg32_authorization_fail_closed(governed_case, case, tmp_path):
+    run, access, _, _ = governed_case
+    grant = access.grant
+    manifest = _manifest()
+    output = access.output_root
+    if case == 'unverified-operator':
+        access = replace(access, authenticated_operator='unknown')
+    if case == 'wrong-root':
+        output = tmp_path / 'untrusted'
+    if case == 'stale-base':
+        manifest = dict(manifest, records={})
+    changes = {
+        'revoked': {'revoked': True},
+        'expired': {'valid_until': grant.valid_from},
+        'format': {'format': 'unknown/1'},
+        'allocation': {'allocations': grant.allocations[:1]},
+        'wrong-type': {'scopes': (*grant.scopes[:-1], replace(grant.scopes[-1], doc_type='rule'))},
+        'wrong-domain': {'scopes': (*grant.scopes[:-1], replace(grant.scopes[-1], domain='KE6'))},
+        'wrong-operation': {'scopes': (*grant.scopes[:-1], replace(grant.scopes[-1], operation='publish'))},
+    }
+    access = replace(access, grant=replace(grant, **changes.get(case, {})))
+    report = run(authority=access, manifest=manifest, output=output)
+    assert report['staged'] is None or report['staged']['path'] is None, report
+    assert not access.output_root.exists()
+    assert not output.exists()
+
+
+@pytest.mark.parametrize('case', ['canonical', 'document', 'alias', 'normalized-reservation',
+                                  'selected', 'duplicate-proposal', 'variant', 'unsupported',
+                                  'stale-target', 'unknown-evidence', 'unsupported-claim',
+                                  'bad-relationship', 'publication', 'unknown-construction',
+                                  'missing-row-id', 'selected-create-id', 'ambiguous'])
+def test_gg32_batch_holds(governed_case, case, corpus_docs):
+    run, access, sheets, claims = governed_case
+    grant = access.grant
+    hair, color, relation = grant.allocations
+    if case == 'canonical':
+        hair = replace(hair, canonical_id=color.canonical_id)
+    elif case == 'document':
+        hair = replace(hair, scope=replace(hair.scope, doc_id='term-hair-buzz'))
+    elif case == 'alias':
+        color = replace(color, aliases=('WINE',))
+    elif case == 'normalized-reservation':
+        color = replace(color, name='workshop_fixture-cut')
+    elif case == 'selected':
+        selected = copy.deepcopy(_doc_for(corpus_docs, canonical='beige'))
+        selected['status'] = 'draft'
+        access = replace(access, selected_drafts=(gg.encode(selected),))
+    elif case == 'selected-create-id':
+        selected = copy.deepcopy(_doc_for(corpus_docs, canonical='beige'))
+        selected.update(doc_id=color.scope.doc_id, canonical_id='test-selected-color', status='draft')
+        selected['payload']['name'] = 'Selected fixture color'
+        selected.pop('claims', None)
+        access = replace(access, selected_drafts=(gg.encode(selected),))
+    elif case == 'ambiguous':
+        candidates = []
+        for suffix in ('one', 'two'):
+            selected = copy.deepcopy(_doc_for(corpus_docs, canonical='beige'))
+            selected.update(doc_id=f'test-selected-{suffix}', canonical_id=f'test-selected-{suffix}',
+                            status='draft')
+            selected['payload']['name'] = color.name
+            selected.pop('claims', None)
+            candidates.append(gg.encode(selected))
+        access = replace(access, selected_drafts=tuple(candidates))
+    elif case == 'unknown-construction':
+        sheets[hair.scope.sheet][0]['construction'] = 'UNKNOWN'
+    elif case == 'missing-row-id':
+        sheets[hair.scope.sheet][0]['collection_record_id'] = ''
+    elif case == 'duplicate-proposal':
+        rows = sheets[hair.scope.sheet]
+        rows.append(dict(rows[0], collection_record_id='GG3-H2'))
+    elif case == 'variant':
+        hair = replace(hair, parent=('hair-buzz', 999))
+    elif case == 'unsupported':
+        sheets[hair.scope.sheet][0]['fringe'] = 'unsupported example'
+    elif case == 'stale-target':
+        sheets[color.scope.sheet][1]['existing_version'] = '999'
+    elif case == 'unknown-evidence':
+        claims[0][5] = 'UNKNOWN-EVIDENCE'
+    elif case == 'unsupported-claim':
+        claims[0][4] = 'unknown'
+    elif case == 'bad-relationship':
+        sheets[relation.scope.sheet][0]['object_ref'] = 'EXTERNAL: unverified'
+    elif case == 'publication':
+        sheets[color.scope.sheet][1]['operation'] = 'publish'
+    access = replace(access, grant=replace(grant, allocations=(hair, color, relation),
+                                           scopes=(hair.scope, color.scope, relation.scope, grant.scopes[-1])))
+    report = run(authority=access)
+    assert report['staged'] is None or report['staged']['path'] is None, report
+    assert not access.output_root.exists()
+    if case == 'alias':
+        assert 'existing alias' in report['governance_errors'][0]
+    if case == 'ambiguous':
+        assert 'ambiguous' in report['governance_errors'][0]
+    if case == 'selected-create-id':
+        assert 'allocated ID collides' in report['governance_errors'][0]
+
+
+def test_gg32_workbook_and_claims_cannot_authorize(governed_case):
+    run, access, _, claims = governed_case
+    claims[0].append('approval=DEC-040/test')
+    report = run(authority=None)
+    assert by_id(report, 'GG3-H')['outcome'] == 'hold'
+    assert not access.output_root.exists()
+
+
+def test_gg32_input_binding_and_tampered_retry(governed_case, tmp_path):
+    run, access, sheets, claims = governed_case
+    workbook = build_workbook(tmp_path / 'fixed.xlsx', sheets)
+    first = run(workbook=workbook)
+    assert first['staged']['status'] == 'staged', first
+    claims[0][6] = 'Revised fixture condition'
+    second = run(workbook=workbook)
+    assert second['staged']['status'] == 'staged', second
+    assert first['batch_id'] != second['batch_id']
+    record = Path(second['staged']['path']) / 'records' / 'test-gg3-hair-doc.json'
+    record.write_bytes(b'corrupted fixture')
+    failed = run(workbook=workbook)
+    assert failed['staged']['status'] == 'not-staged-fixture-integrity-failure'
+    assert record.read_bytes() == b'corrupted fixture'
+    revoked = replace(access, grant=replace(access.grant, revoked=True))
+    assert run(authority=revoked, workbook=workbook)['staged'] is None
+    (Path(first['staged']['path']) / 'manifest.json').unlink()
+    original_claim = 'Controlled fixture condition'
+    claims[0][6] = original_claim
+    assert run(workbook=workbook)['staged']['status'] == 'not-staged-fixture-integrity-failure'
+
+
+def test_gg32_failed_commit_leaves_no_partial_batch(governed_case, monkeypatch):
+    run, access, _, _ = governed_case
+    write_bytes = Path.write_bytes
+
+    def interrupted(path, data):
+        if path.name == 'manifest.json':
+            raise OSError('fixture interruption')
+        return write_bytes(path, data)
+
+    monkeypatch.setattr(Path, 'write_bytes', interrupted)
+    report = run()
+    assert report['staged']['status'] == 'not-staged-fixture-integrity-failure', report
+    assert list(access.output_root.iterdir()) == []
+
+def test_gg32_revocation_rechecked_before_commit(governed_case, monkeypatch):
+    run, access, _, _ = governed_case
+    verify = gg.FixtureAuthority.verify
+    write_bytes = Path.write_bytes
+    revoked = False
+
+    def fixture_revocation(path, data):
+        nonlocal revoked
+        result = write_bytes(path, data)
+        if path.name == 'manifest.json':
+            revoked = True
+        return result
+
+    def verify_current(authority, base_digest):
+        if revoked:
+            authority = replace(authority, grant=replace(authority.grant, revoked=True))
+        return verify(authority, base_digest)
+
+    monkeypatch.setattr(Path, 'write_bytes', fixture_revocation)
+    monkeypatch.setattr(gg.FixtureAuthority, 'verify', verify_current)
+    result = run()
+    assert revoked and result['staged']['status'] == 'not-staged-fixture-integrity-failure', result
+    assert list(access.output_root.iterdir()) == []
