@@ -1,0 +1,595 @@
+{
+  "scenarios": [
+    {
+      "scenario": "known_body_type_and_shape",
+      "overall_status": "policy_blocked",
+      "classification": "real",
+      "customer_eligible": false,
+      "usage_eligible": false,
+      "explanation_eligible": false,
+      "policy_blockers": [
+        "POL-14",
+        "POL-13"
+      ],
+      "dimensions": {
+        "body_type_and_shape_information": "information_available",
+        "measurement_information": "unknown",
+        "derived_proportion_information": "unknown",
+        "torso_leg_appearance": "unknown",
+        "shoulder_appearance": "unknown",
+        "posture_appearance_and_non_medical_boundary": "unknown",
+        "physical_garment_fit_feasibility": "policy_blocked",
+        "silhouette_relationship_evaluation": "policy_blocked",
+        "explicit_fit_preference_alignment": "not_evaluated",
+        "evidence_and_uncertainty": "information_available",
+        "policy_restrictions": "policy_blocked"
+      },
+      "consumed_personal_fields": [
+        "appearance.body.body_type",
+        "appearance.body.body_shape"
+      ],
+      "derived_proportion_provenance": {
+        "waistToHipCircumference": {
+          "value": null,
+          "method": null,
+          "status": "missing_input",
+          "numerator": "waist_circumference_cm",
+          "denominator": "hip_circumference_cm"
+        },
+        "chestToWaistCircumference": {
+          "value": null,
+          "method": null,
+          "status": "missing_input",
+          "numerator": "chest_circumference_cm",
+          "denominator": "waist_circumference_cm"
+        },
+        "shoulderWidthToHeight": {
+          "value": null,
+          "method": null,
+          "status": "missing_input",
+          "numerator": "shoulder_width_cm",
+          "denominator": "height_cm"
+        }
+      },
+      "score_influence": false,
+      "ranking_influence": false,
+      "explanation_influence": false
+    },
+    {
+      "scenario": "unknown_body_type_and_shape",
+      "overall_status": "policy_blocked",
+      "classification": "real",
+      "customer_eligible": false,
+      "usage_eligible": false,
+      "explanation_eligible": false,
+      "policy_blockers": [
+        "POL-14",
+        "POL-13"
+      ],
+      "dimensions": {
+        "body_type_and_shape_information": "unknown",
+        "measurement_information": "unknown",
+        "derived_proportion_information": "unknown",
+        "torso_leg_appearance": "unknown",
+        "shoulder_appearance": "unknown",
+        "posture_appearance_and_non_medical_boundary": "unknown",
+        "physical_garment_fit_feasibility": "policy_blocked",
+        "silhouette_relationship_evaluation": "policy_blocked",
+        "explicit_fit_preference_alignment": "not_evaluated",
+        "evidence_and_uncertainty": "unknown",
+        "policy_restrictions": "policy_blocked"
+      },
+      "consumed_personal_fields": [],
+      "derived_proportion_provenance": {
+        "waistToHipCircumference": {
+          "value": null,
+          "method": null,
+          "status": "missing_input",
+          "numerator": "waist_circumference_cm",
+          "denominator": "hip_circumference_cm"
+        },
+        "chestToWaistCircumference": {
+          "value": null,
+          "method": null,
+          "status": "missing_input",
+          "numerator": "chest_circumference_cm",
+          "denominator": "waist_circumference_cm"
+        },
+        "shoulderWidthToHeight": {
+          "value": null,
+          "method": null,
+          "status": "missing_input",
+          "numerator": "shoulder_width_cm",
+          "denominator": "height_cm"
+        }
+      },
+      "score_influence": false,
+      "ranking_influence": false,
+      "explanation_influence": false
+    },
+    {
+      "scenario": "unsupported_legacy_body_type",
+      "overall_status": "policy_blocked",
+      "classification": "real",
+      "customer_eligible": false,
+      "usage_eligible": false,
+      "explanation_eligible": false,
+      "policy_blockers": [
+        "POL-14",
+        "POL-13"
+      ],
+      "dimensions": {
+        "body_type_and_shape_information": "unknown",
+        "measurement_information": "unknown",
+        "derived_proportion_information": "unknown",
+        "torso_leg_appearance": "unknown",
+        "shoulder_appearance": "unknown",
+        "posture_appearance_and_non_medical_boundary": "unknown",
+        "physical_garment_fit_feasibility": "policy_blocked",
+        "silhouette_relationship_evaluation": "policy_blocked",
+        "explicit_fit_preference_alignment": "not_evaluated",
+        "evidence_and_uncertainty": "unknown",
+        "policy_restrictions": "policy_blocked"
+      },
+      "consumed_personal_fields": [],
+      "derived_proportion_provenance": {
+        "waistToHipCircumference": {
+          "value": null,
+          "method": null,
+          "status": "missing_input",
+          "numerator": "waist_circumference_cm",
+          "denominator": "hip_circumference_cm"
+        },
+        "chestToWaistCircumference": {
+          "value": null,
+          "method": null,
+          "status": "missing_input",
+          "numerator": "chest_circumference_cm",
+          "denominator": "waist_circumference_cm"
+        },
+        "shoulderWidthToHeight": {
+          "value": null,
+          "method": null,
+          "status": "missing_input",
+          "numerator": "shoulder_width_cm",
+          "denominator": "height_cm"
+        }
+      },
+      "score_influence": false,
+      "ranking_influence": false,
+      "explanation_influence": false
+    },
+    {
+      "scenario": "valid_measurements_and_derived_proportions",
+      "overall_status": "policy_blocked",
+      "classification": "real",
+      "customer_eligible": false,
+      "usage_eligible": false,
+      "explanation_eligible": false,
+      "policy_blockers": [
+        "POL-14",
+        "POL-13"
+      ],
+      "dimensions": {
+        "body_type_and_shape_information": "unknown",
+        "measurement_information": "information_available",
+        "derived_proportion_information": "information_available",
+        "torso_leg_appearance": "unknown",
+        "shoulder_appearance": "unknown",
+        "posture_appearance_and_non_medical_boundary": "unknown",
+        "physical_garment_fit_feasibility": "policy_blocked",
+        "silhouette_relationship_evaluation": "policy_blocked",
+        "explicit_fit_preference_alignment": "not_evaluated",
+        "evidence_and_uncertainty": "information_available",
+        "policy_restrictions": "policy_blocked"
+      },
+      "consumed_personal_fields": [
+        "appearance.body.chest_circumference_cm",
+        "appearance.body.height_cm",
+        "appearance.body.hip_circumference_cm",
+        "appearance.body.shoulder_width_cm",
+        "appearance.body.waist_circumference_cm"
+      ],
+      "derived_proportion_provenance": {
+        "waistToHipCircumference": {
+          "value": 0.8333333333333334,
+          "method": "manual_cm_ratio_v1",
+          "status": "available",
+          "numerator": "waist_circumference_cm",
+          "denominator": "hip_circumference_cm"
+        },
+        "chestToWaistCircumference": {
+          "value": 1.225,
+          "method": "manual_cm_ratio_v1",
+          "status": "available",
+          "numerator": "chest_circumference_cm",
+          "denominator": "waist_circumference_cm"
+        },
+        "shoulderWidthToHeight": {
+          "value": 0.25,
+          "method": "manual_cm_ratio_v1",
+          "status": "available",
+          "numerator": "shoulder_width_cm",
+          "denominator": "height_cm"
+        }
+      },
+      "score_influence": false,
+      "ranking_influence": false,
+      "explanation_influence": false
+    },
+    {
+      "scenario": "invalid_zero_denominator_measurement",
+      "overall_status": "policy_blocked",
+      "classification": "real",
+      "customer_eligible": false,
+      "usage_eligible": false,
+      "explanation_eligible": false,
+      "policy_blockers": [
+        "POL-14",
+        "POL-13"
+      ],
+      "dimensions": {
+        "body_type_and_shape_information": "unknown",
+        "measurement_information": "information_available",
+        "derived_proportion_information": "unknown",
+        "torso_leg_appearance": "unknown",
+        "shoulder_appearance": "unknown",
+        "posture_appearance_and_non_medical_boundary": "unknown",
+        "physical_garment_fit_feasibility": "policy_blocked",
+        "silhouette_relationship_evaluation": "policy_blocked",
+        "explicit_fit_preference_alignment": "not_evaluated",
+        "evidence_and_uncertainty": "information_available",
+        "policy_restrictions": "policy_blocked"
+      },
+      "consumed_personal_fields": [
+        "appearance.body.waist_circumference_cm"
+      ],
+      "derived_proportion_provenance": {
+        "waistToHipCircumference": {
+          "value": null,
+          "method": null,
+          "status": "missing_input",
+          "numerator": "waist_circumference_cm",
+          "denominator": "hip_circumference_cm"
+        },
+        "chestToWaistCircumference": {
+          "value": null,
+          "method": null,
+          "status": "missing_input",
+          "numerator": "chest_circumference_cm",
+          "denominator": "waist_circumference_cm"
+        },
+        "shoulderWidthToHeight": {
+          "value": null,
+          "method": null,
+          "status": "missing_input",
+          "numerator": "shoulder_width_cm",
+          "denominator": "height_cm"
+        }
+      },
+      "score_influence": false,
+      "ranking_influence": false,
+      "explanation_influence": false
+    },
+    {
+      "scenario": "torso_leg_shoulder_and_non_medical_posture",
+      "overall_status": "policy_blocked",
+      "classification": "real",
+      "customer_eligible": false,
+      "usage_eligible": false,
+      "explanation_eligible": false,
+      "policy_blockers": [
+        "POL-14",
+        "POL-13"
+      ],
+      "dimensions": {
+        "body_type_and_shape_information": "unknown",
+        "measurement_information": "unknown",
+        "derived_proportion_information": "unknown",
+        "torso_leg_appearance": "information_available",
+        "shoulder_appearance": "information_available",
+        "posture_appearance_and_non_medical_boundary": "information_available",
+        "physical_garment_fit_feasibility": "policy_blocked",
+        "silhouette_relationship_evaluation": "policy_blocked",
+        "explicit_fit_preference_alignment": "not_evaluated",
+        "evidence_and_uncertainty": "information_available",
+        "policy_restrictions": "policy_blocked"
+      },
+      "consumed_personal_fields": [
+        "appearance.body.torso_leg_proportion",
+        "appearance.body.shoulder_slope",
+        "appearance.body.usual_posture_appearance"
+      ],
+      "derived_proportion_provenance": {
+        "waistToHipCircumference": {
+          "value": null,
+          "method": null,
+          "status": "missing_input",
+          "numerator": "waist_circumference_cm",
+          "denominator": "hip_circumference_cm"
+        },
+        "chestToWaistCircumference": {
+          "value": null,
+          "method": null,
+          "status": "missing_input",
+          "numerator": "chest_circumference_cm",
+          "denominator": "waist_circumference_cm"
+        },
+        "shoulderWidthToHeight": {
+          "value": null,
+          "method": null,
+          "status": "missing_input",
+          "numerator": "shoulder_width_cm",
+          "denominator": "height_cm"
+        }
+      },
+      "score_influence": false,
+      "ranking_influence": false,
+      "explanation_influence": false
+    },
+    {
+      "scenario": "medical_posture_request_blocked",
+      "overall_status": "policy_blocked",
+      "classification": "real",
+      "customer_eligible": false,
+      "usage_eligible": false,
+      "explanation_eligible": false,
+      "policy_blockers": [
+        "non_medical_boundary"
+      ],
+      "dimensions": {
+        "body_type_and_shape_information": "unknown",
+        "measurement_information": "unknown",
+        "derived_proportion_information": "unknown",
+        "torso_leg_appearance": "unknown",
+        "shoulder_appearance": "unknown",
+        "posture_appearance_and_non_medical_boundary": "policy_blocked",
+        "physical_garment_fit_feasibility": "policy_blocked",
+        "silhouette_relationship_evaluation": "policy_blocked",
+        "explicit_fit_preference_alignment": "not_evaluated",
+        "evidence_and_uncertainty": "information_available",
+        "policy_restrictions": "policy_blocked"
+      },
+      "consumed_personal_fields": [
+        "appearance.body.usual_posture_appearance"
+      ],
+      "derived_proportion_provenance": {
+        "waistToHipCircumference": {
+          "value": null,
+          "method": null,
+          "status": "missing_input",
+          "numerator": "waist_circumference_cm",
+          "denominator": "hip_circumference_cm"
+        },
+        "chestToWaistCircumference": {
+          "value": null,
+          "method": null,
+          "status": "missing_input",
+          "numerator": "chest_circumference_cm",
+          "denominator": "waist_circumference_cm"
+        },
+        "shoulderWidthToHeight": {
+          "value": null,
+          "method": null,
+          "status": "missing_input",
+          "numerator": "shoulder_width_cm",
+          "denominator": "height_cm"
+        }
+      },
+      "score_influence": false,
+      "ranking_influence": false,
+      "explanation_influence": false
+    },
+    {
+      "scenario": "unapproved_scope_without_keywords_blocked",
+      "overall_status": "policy_blocked",
+      "classification": "real",
+      "customer_eligible": false,
+      "usage_eligible": false,
+      "explanation_eligible": false,
+      "policy_blockers": [
+        "non_medical_boundary"
+      ],
+      "dimensions": {
+        "body_type_and_shape_information": "unknown",
+        "measurement_information": "unknown",
+        "derived_proportion_information": "unknown",
+        "torso_leg_appearance": "unknown",
+        "shoulder_appearance": "unknown",
+        "posture_appearance_and_non_medical_boundary": "policy_blocked",
+        "physical_garment_fit_feasibility": "policy_blocked",
+        "silhouette_relationship_evaluation": "policy_blocked",
+        "explicit_fit_preference_alignment": "not_evaluated",
+        "evidence_and_uncertainty": "unknown",
+        "policy_restrictions": "policy_blocked"
+      },
+      "consumed_personal_fields": [],
+      "derived_proportion_provenance": {
+        "waistToHipCircumference": {
+          "value": null,
+          "method": null,
+          "status": "missing_input",
+          "numerator": "waist_circumference_cm",
+          "denominator": "hip_circumference_cm"
+        },
+        "chestToWaistCircumference": {
+          "value": null,
+          "method": null,
+          "status": "missing_input",
+          "numerator": "chest_circumference_cm",
+          "denominator": "waist_circumference_cm"
+        },
+        "shoulderWidthToHeight": {
+          "value": null,
+          "method": null,
+          "status": "missing_input",
+          "numerator": "shoulder_width_cm",
+          "denominator": "height_cm"
+        }
+      },
+      "score_influence": false,
+      "ranking_influence": false,
+      "explanation_influence": false
+    },
+    {
+      "scenario": "size_label_without_dimensions_blocked",
+      "overall_status": "policy_blocked",
+      "classification": "real",
+      "customer_eligible": false,
+      "usage_eligible": false,
+      "explanation_eligible": false,
+      "policy_blockers": [
+        "POL-14",
+        "POL-13"
+      ],
+      "dimensions": {
+        "body_type_and_shape_information": "unknown",
+        "measurement_information": "information_available",
+        "derived_proportion_information": "unknown",
+        "torso_leg_appearance": "unknown",
+        "shoulder_appearance": "unknown",
+        "posture_appearance_and_non_medical_boundary": "unknown",
+        "physical_garment_fit_feasibility": "policy_blocked",
+        "silhouette_relationship_evaluation": "policy_blocked",
+        "explicit_fit_preference_alignment": "supported_compatible",
+        "evidence_and_uncertainty": "information_available",
+        "policy_restrictions": "policy_blocked"
+      },
+      "consumed_personal_fields": [
+        "appearance.body.waist_circumference_cm",
+        "preferences.preferred_fits"
+      ],
+      "derived_proportion_provenance": {
+        "waistToHipCircumference": {
+          "value": null,
+          "method": null,
+          "status": "missing_input",
+          "numerator": "waist_circumference_cm",
+          "denominator": "hip_circumference_cm"
+        },
+        "chestToWaistCircumference": {
+          "value": null,
+          "method": null,
+          "status": "missing_input",
+          "numerator": "chest_circumference_cm",
+          "denominator": "waist_circumference_cm"
+        },
+        "shoulderWidthToHeight": {
+          "value": null,
+          "method": null,
+          "status": "missing_input",
+          "numerator": "shoulder_width_cm",
+          "denominator": "height_cm"
+        }
+      },
+      "score_influence": false,
+      "ranking_influence": false,
+      "explanation_influence": false
+    },
+    {
+      "scenario": "contradictory_and_stale_observation",
+      "overall_status": "conflicting_information",
+      "classification": "real",
+      "customer_eligible": false,
+      "usage_eligible": false,
+      "explanation_eligible": false,
+      "policy_blockers": [
+        "POL-14",
+        "POL-13"
+      ],
+      "dimensions": {
+        "body_type_and_shape_information": "conflicting_information",
+        "measurement_information": "unknown",
+        "derived_proportion_information": "unknown",
+        "torso_leg_appearance": "unknown",
+        "shoulder_appearance": "unknown",
+        "posture_appearance_and_non_medical_boundary": "unknown",
+        "physical_garment_fit_feasibility": "policy_blocked",
+        "silhouette_relationship_evaluation": "policy_blocked",
+        "explicit_fit_preference_alignment": "not_evaluated",
+        "evidence_and_uncertainty": "conflicting_information",
+        "policy_restrictions": "policy_blocked"
+      },
+      "consumed_personal_fields": [
+        "appearance.body.body_type"
+      ],
+      "derived_proportion_provenance": {
+        "waistToHipCircumference": {
+          "value": null,
+          "method": null,
+          "status": "missing_input",
+          "numerator": "waist_circumference_cm",
+          "denominator": "hip_circumference_cm"
+        },
+        "chestToWaistCircumference": {
+          "value": null,
+          "method": null,
+          "status": "missing_input",
+          "numerator": "chest_circumference_cm",
+          "denominator": "waist_circumference_cm"
+        },
+        "shoulderWidthToHeight": {
+          "value": null,
+          "method": null,
+          "status": "missing_input",
+          "numerator": "shoulder_width_cm",
+          "denominator": "height_cm"
+        }
+      },
+      "score_influence": false,
+      "ranking_influence": false,
+      "explanation_influence": false
+    },
+    {
+      "scenario": "isolated_synthetic_generic_comparison_ok",
+      "overall_status": "supported_constraint",
+      "classification": "synthetic",
+      "customer_eligible": false,
+      "usage_eligible": false,
+      "explanation_eligible": false,
+      "policy_blockers": [],
+      "dimensions": {
+        "body_type_and_shape_information": "unknown",
+        "measurement_information": "information_available",
+        "derived_proportion_information": "unknown",
+        "torso_leg_appearance": "unknown",
+        "shoulder_appearance": "unknown",
+        "posture_appearance_and_non_medical_boundary": "unknown",
+        "physical_garment_fit_feasibility": "supported_feasible",
+        "silhouette_relationship_evaluation": "supported_compatible",
+        "explicit_fit_preference_alignment": "not_evaluated",
+        "evidence_and_uncertainty": "information_available",
+        "policy_restrictions": "supported_constraint"
+      },
+      "consumed_personal_fields": [
+        "appearance.body.waist_circumference_cm"
+      ],
+      "derived_proportion_provenance": {
+        "waistToHipCircumference": {
+          "value": null,
+          "method": null,
+          "status": "missing_input",
+          "numerator": "waist_circumference_cm",
+          "denominator": "hip_circumference_cm"
+        },
+        "chestToWaistCircumference": {
+          "value": null,
+          "method": null,
+          "status": "missing_input",
+          "numerator": "chest_circumference_cm",
+          "denominator": "waist_circumference_cm"
+        },
+        "shoulderWidthToHeight": {
+          "value": null,
+          "method": null,
+          "status": "missing_input",
+          "numerator": "shoulder_width_cm",
+          "denominator": "height_cm"
+        }
+      },
+      "score_influence": false,
+      "ranking_influence": false,
+      "explanation_influence": false
+    }
+  ]
+}

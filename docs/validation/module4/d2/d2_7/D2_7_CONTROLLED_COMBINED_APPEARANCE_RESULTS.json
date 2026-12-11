@@ -1,0 +1,193 @@
+{
+  "hairstyle_only": {
+    "overall_status": "policy_blocked",
+    "unrequested_dimensions": [
+      "face",
+      "grooming",
+      "skin",
+      "body"
+    ],
+    "policy_restrictions": [
+      "APP-01",
+      "APP-04",
+      "APP-05",
+      "APP-07",
+      "POL-18"
+    ],
+    "combined_customer_eligible": false,
+    "any_synthetic": false,
+    "cross_domain_relationships": [
+      {
+        "id": "face-hairstyle:textured_quiff",
+        "type": "face_hairstyle",
+        "status": "policy_blocked",
+        "is_synthetic": false
+      },
+      {
+        "id": "face-hairstyle:classic_pompadour",
+        "type": "face_hairstyle",
+        "status": "policy_blocked",
+        "is_synthetic": false
+      },
+      {
+        "id": "face-hairstyle:side_part",
+        "type": "face_hairstyle",
+        "status": "policy_blocked",
+        "is_synthetic": false
+      },
+      {
+        "id": "face-hairstyle:brushed_up_undercut",
+        "type": "face_hairstyle",
+        "status": "policy_blocked",
+        "is_synthetic": false
+      }
+    ],
+    "score_influence": false,
+    "ranking_influence": false,
+    "explanation_influence": false
+  },
+  "general_grooming_without_beard": {
+    "overall_status": "policy_blocked",
+    "unrequested_dimensions": [
+      "face",
+      "hairstyle",
+      "skin",
+      "body"
+    ],
+    "policy_restrictions": [
+      "APP-01..04",
+      "POL-18",
+      "POL-15",
+      "APP-08"
+    ],
+    "combined_customer_eligible": false,
+    "any_synthetic": false,
+    "cross_domain_relationships": [
+      {
+        "id": "face_general_grooming:structured_goatee",
+        "type": "face_general_grooming",
+        "status": "policy_blocked",
+        "is_synthetic": false
+      },
+      {
+        "id": "face_general_grooming:classic_stubble",
+        "type": "face_general_grooming",
+        "status": "policy_blocked",
+        "is_synthetic": false
+      },
+      {
+        "id": "face_general_grooming:full_beard",
+        "type": "face_general_grooming",
+        "status": "policy_blocked",
+        "is_synthetic": false
+      },
+      {
+        "id": "face_general_grooming:goatee_with_mustache",
+        "type": "face_general_grooming",
+        "status": "policy_blocked",
+        "is_synthetic": false
+      }
+    ],
+    "score_influence": false,
+    "ranking_influence": false,
+    "explanation_influence": false
+  },
+  "full_real_mode_with_medical_posture_and_hair_beard": {
+    "overall_status": "policy_blocked",
+    "unrequested_dimensions": [
+      "face"
+    ],
+    "policy_restrictions": [
+      "APP-01",
+      "APP-04",
+      "APP-05",
+      "APP-07",
+      "POL-18",
+      "APP-01..04",
+      "APP-06",
+      "POL-15",
+      "APP-08",
+      "non_medical_boundary"
+    ],
+    "combined_customer_eligible": false,
+    "any_synthetic": false,
+    "cross_domain_relationships": [
+      {
+        "id": "face-hairstyle:textured_quiff",
+        "type": "face_hairstyle",
+        "status": "policy_blocked",
+        "is_synthetic": false
+      },
+      {
+        "id": "face_beard:full_beard",
+        "type": "face_beard",
+        "status": "policy_blocked",
+        "is_synthetic": false
+      },
+      {
+        "id": "rel-hair-beard-harmony",
+        "type": "hair_beard_harmony",
+        "status": "unsupported_knowledge",
+        "is_synthetic": false
+      },
+      {
+        "id": "skin-color:navy",
+        "type": "skin_color",
+        "status": "ineligible_knowledge",
+        "is_synthetic": false
+      },
+      {
+        "id": "body-garment:navy_oxford_shirt",
+        "type": "body_garment",
+        "status": "policy_blocked",
+        "is_synthetic": false
+      }
+    ],
+    "score_influence": false,
+    "ranking_influence": false,
+    "explanation_influence": false
+  },
+  "isolated_synthetic_hair_beard": {
+    "overall_status": "supported_constraint",
+    "unrequested_dimensions": [
+      "face",
+      "skin",
+      "body"
+    ],
+    "policy_restrictions": [
+      "APP-01",
+      "APP-04",
+      "APP-05",
+      "APP-07",
+      "POL-18",
+      "APP-01..04",
+      "APP-06",
+      "POL-15"
+    ],
+    "combined_customer_eligible": false,
+    "any_synthetic": true,
+    "cross_domain_relationships": [
+      {
+        "id": "face-hairstyle:textured_quiff",
+        "type": "face_hairstyle",
+        "status": "policy_blocked",
+        "is_synthetic": false
+      },
+      {
+        "id": "face_beard:full_beard",
+        "type": "face_beard",
+        "status": "policy_blocked",
+        "is_synthetic": false
+      },
+      {
+        "id": "rel-hair-beard-harmony",
+        "type": "hair_beard_harmony",
+        "status": "supported_incompatible",
+        "is_synthetic": true
+      }
+    ],
+    "score_influence": false,
+    "ranking_influence": false,
+    "explanation_influence": false
+  }
+}

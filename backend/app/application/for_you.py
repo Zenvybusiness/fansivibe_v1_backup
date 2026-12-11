@@ -134,24 +134,40 @@ class PersonalizeForYou:
             else stored.preferred_occasions
         )
         merged_colors = (
-            explicit_prefs.preferred_colors
-            if (explicit_prefs and explicit_prefs.preferred_colors)
-            else stored.preferred_colors
+            explicit_style.preferred_colors
+            if (explicit_style is not None and explicit_style.preferred_colors is not None)
+            else (
+                explicit_prefs.preferred_colors
+                if (explicit_prefs and explicit_prefs.preferred_colors)
+                else stored.preferred_colors
+            )
         )
         merged_disliked_colors = (
-            explicit_prefs.disliked_colors
-            if (explicit_prefs and explicit_prefs.disliked_colors)
-            else stored.disliked_colors
+            explicit_style.disliked_colors
+            if (explicit_style is not None and explicit_style.disliked_colors is not None)
+            else (
+                explicit_prefs.disliked_colors
+                if (explicit_prefs and explicit_prefs.disliked_colors)
+                else stored.disliked_colors
+            )
         )
         merged_materials = (
-            explicit_prefs.preferred_materials
-            if (explicit_prefs and explicit_prefs.preferred_materials)
-            else stored.preferred_materials
+            explicit_style.preferred_materials
+            if (explicit_style is not None and explicit_style.preferred_materials is not None)
+            else (
+                explicit_prefs.preferred_materials
+                if (explicit_prefs and explicit_prefs.preferred_materials)
+                else stored.preferred_materials
+            )
         )
         merged_excluded_materials = (
-            explicit_prefs.excluded_materials
-            if (explicit_prefs and explicit_prefs.excluded_materials)
-            else stored.excluded_materials
+            explicit_style.excluded_materials
+            if (explicit_style is not None and explicit_style.excluded_materials is not None)
+            else (
+                explicit_prefs.excluded_materials
+                if (explicit_prefs and explicit_prefs.excluded_materials)
+                else stored.excluded_materials
+            )
         )
         merged_fits = (
             explicit_prefs.preferred_fits

@@ -471,47 +471,52 @@ class _ExistingUserHeroCardState extends State<ExistingUserHeroCard> {
                     children: [
                       // Match badge (backend score only; hidden when zero)
                       if (matchScore > 0)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.5),
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                              color: FansivibeColors.outlineVariant.withValues(
-                                alpha: 0.4,
-                              ),
-                              width: 1,
+                        Flexible(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 6,
                             ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                '$matchScore% STYLE MATCH',
-                                style: FansivibeTypography.labelSmallWithFamily
-                                    .copyWith(
-                                      color: FansivibeColors.primary,
-                                      fontWeight: FontWeight.w700,
-                                      letterSpacing: 1.0,
-                                      fontSize: 10,
-                                    ),
-                              ),
-                              SizedBox(
-                                width: 0,
-                                height: 0,
-                                child: Opacity(
-                                  opacity: 0.0,
-                                  child: Text('$matchScore%'),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.5),
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: FansivibeColors.outlineVariant.withValues(
+                                  alpha: 0.4,
                                 ),
+                                width: 1,
                               ),
-                            ],
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    '$matchScore% STYLE MATCH',
+                                    style: FansivibeTypography.labelSmallWithFamily
+                                        .copyWith(
+                                          color: FansivibeColors.primary,
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: 1.0,
+                                          fontSize: 10,
+                                        ),
+                                  ),
+                                ),
+                                SizedBox(
+                                  width: 0,
+                                  height: 0,
+                                  child: Opacity(
+                                    opacity: 0.0,
+                                    child: Text('$matchScore%'),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         )
                       else
                         const Spacer(),
+                      const SizedBox(width: 8),
                       // Favorite & Save action pills
                       Row(
                         mainAxisSize: MainAxisSize.min,
@@ -686,30 +691,27 @@ class _ExistingUserHeroCardState extends State<ExistingUserHeroCard> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Semantics(
-                            button: true,
-                            label: 'Why this works',
-                            child: InkWell(
-                              onTap: () => _showWhyThisWorks(context),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 4,
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      'WHY THIS WORKS →',
-                                      style: FansivibeTypography
-                                          .labelSmallWithFamily
-                                          .copyWith(
-                                            color: FansivibeColors.primary,
-                                            fontWeight: FontWeight.w700,
-                                            letterSpacing: 1.2,
-                                            fontSize: 11,
-                                          ),
-                                    ),
-                                  ],
+                          Flexible(
+                            child: Semantics(
+                              button: true,
+                              label: 'Why this works',
+                              child: InkWell(
+                                onTap: () => _showWhyThisWorks(context),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 4,
+                                  ),
+                                  child: Text(
+                                    'WHY THIS WORKS →',
+                                    style: FansivibeTypography
+                                        .labelSmallWithFamily
+                                        .copyWith(
+                                          color: FansivibeColors.primary,
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: 1.2,
+                                          fontSize: 11,
+                                        ),
+                                  ),
                                 ),
                               ),
                             ),
@@ -1093,13 +1095,15 @@ class ExistingUserAiInsightCard extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      'EXPLORE RECOMMENDATION →',
-                      style: FansivibeTypography.labelSmallWithFamily.copyWith(
-                        color: FansivibeColors.primary,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1.2,
-                        fontSize: 10,
+                    Flexible(
+                      child: Text(
+                        'EXPLORE RECOMMENDATION →',
+                        style: FansivibeTypography.labelSmallWithFamily.copyWith(
+                          color: FansivibeColors.primary,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.2,
+                          fontSize: 10,
+                        ),
                       ),
                     ),
                   ],
@@ -1871,33 +1875,41 @@ class ExistingUserTrending extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.local_fire_department_rounded,
-                  size: 15,
-                  color: FansivibeColors.primary,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  'TRENDING NOW',
-                  style: FansivibeTypography.labelSmallWithFamily.copyWith(
-                    color: FansivibeColors.secondary,
-                    letterSpacing: 1.5,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 10,
+            Flexible(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.local_fire_department_rounded,
+                    size: 15,
+                    color: FansivibeColors.primary,
                   ),
-                ),
-              ],
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      'TRENDING NOW',
+                      style: FansivibeTypography.labelSmallWithFamily.copyWith(
+                        color: FansivibeColors.secondary,
+                        letterSpacing: 1.5,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 10,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-            Text(
-              rightLabel,
-              style: FansivibeTypography.labelSmallWithFamily.copyWith(
-                color: FansivibeColors.primary,
-                letterSpacing: 1.2,
-                fontWeight: FontWeight.w600,
-                fontSize: 10,
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                rightLabel,
+                textAlign: TextAlign.right,
+                style: FansivibeTypography.labelSmallWithFamily.copyWith(
+                  color: FansivibeColors.primary,
+                  letterSpacing: 1.2,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 10,
+                ),
               ),
             ),
           ],
@@ -2103,43 +2115,51 @@ class ExistingUserStyleJourney extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'STYLE JOURNEY',
-                style: FansivibeTypography.labelSmallWithFamily.copyWith(
-                  color: FansivibeColors.primary,
-                  letterSpacing: 1.5,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 11,
+              Flexible(
+                child: Text(
+                  'STYLE JOURNEY',
+                  style: FansivibeTypography.labelSmallWithFamily.copyWith(
+                    color: FansivibeColors.primary,
+                    letterSpacing: 1.5,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 11,
+                  ),
                 ),
               ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'CURRENT SCORE',
-                    style: FansivibeTypography.labelSmallWithFamily.copyWith(
-                      color: FansivibeColors.secondary,
-                      letterSpacing: 1.2,
-                      fontSize: 10,
-                    ),
-                  ),
-                  if (onRefreshHistory != null && !isHistoryLoading) ...[
-                    const SizedBox(width: 6),
-                    InkWell(
-                      key: const Key('style_journey_refresh_button'),
-                      onTap: onRefreshHistory,
-                      borderRadius: BorderRadius.circular(12),
-                      child: const Padding(
-                        padding: EdgeInsets.all(4),
-                        child: Icon(
-                          Icons.refresh_rounded,
-                          size: 16,
+              const SizedBox(width: 8),
+              Flexible(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        'CURRENT SCORE',
+                        textAlign: TextAlign.right,
+                        style: FansivibeTypography.labelSmallWithFamily.copyWith(
                           color: FansivibeColors.secondary,
+                          letterSpacing: 1.2,
+                          fontSize: 10,
                         ),
                       ),
                     ),
+                    if (onRefreshHistory != null && !isHistoryLoading) ...[
+                      const SizedBox(width: 6),
+                      InkWell(
+                        key: const Key('style_journey_refresh_button'),
+                        onTap: onRefreshHistory,
+                        borderRadius: BorderRadius.circular(12),
+                        child: const Padding(
+                          padding: EdgeInsets.all(4),
+                          child: Icon(
+                            Icons.refresh_rounded,
+                            size: 16,
+                            color: FansivibeColors.secondary,
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ],
           ),

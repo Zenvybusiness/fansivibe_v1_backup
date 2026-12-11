@@ -1,0 +1,8 @@
+work_id,category,description,blocker,owning_module,target_phase
+REAL-APP-01,Module 3 Knowledge,Full-source inspection K4 review and publication of KE5-KE8 and KE9A appearance rules,Draft-only corpus; 0 K4 reviews,Module 3,Parallel KE5-KE9A
+REAL-APP-02,Module 2 Personal Info,Reliable facial geometry calibration and EXT-07 validation for facial_profile_subjects,APP-03 / EXT-07 pending,Module 2,M2 / K15
+REAL-APP-03,Module 2 Personal Info,Regional hair/beard coverage connectedness and length observations,Fields absent in User Model,Module 2,M2
+REAL-APP-04,Policy Governance,Joint approval of APP-01..08 POL-13..15 POL-17..19 and KP4 R1,Founder/governance approval pending,Governance,Pre-activation
+REAL-APP-05,Trust & Release,Configure production TrustAnchor and signed non-test-only K15.3 receipt bundles,No production TrustAnchor,Module 3 / Ops,K15
+REAL-APP-06,First Real Pilot,Execute bounded pilot rule-hair-fringe-brow-coverage with real published receipt,Blocked on REAL-APP-01/04/05,Module 4,Post-D2 pilot
+REAL-APP-07,Production Verification,Run DB-backed API HTTP auth browser and Flutter E2E tests with FANSIVIBE_TEST_DATABASE_URL,Environment & wiring not enabled,Module 5 / K15,K15

@@ -1,6 +1,6 @@
 import 'dart:io';
-import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import 'package:fansivibe/features/media/data/media_client.dart';
@@ -32,8 +32,18 @@ class WardrobeCacheManager {
   static WardrobeCacheManager get instance =>
       _instance ??= WardrobeCacheManager();
 
+  @visibleForTesting
+  static void resetForTest({String? cacheDirectoryPath}) {
+    _instance = cacheDirectoryPath == null
+        ? null
+        : WardrobeCacheManager(cacheDirectoryPath: cacheDirectoryPath);
+  }
+
   /// L1 memory cache keyed by objectKey or content hash.
   final Map<String, Uint8List> _memoryCache = {};
+
+  @visibleForTesting
+  String get cacheDirectoryPath => _cacheDir;
 
   String get _cacheDir {
     if (_cacheDirectoryPath != null) return _cacheDirectoryPath;

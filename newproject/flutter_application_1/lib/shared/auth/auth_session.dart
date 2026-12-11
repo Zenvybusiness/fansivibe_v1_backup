@@ -75,7 +75,12 @@ class AuthSession {
         _clearPreferenceMirrors();
       } else {
         LocalStorage.clearCatalogFavoriteMirror();
-        LearningService.instance.clearGuestBehavioralMirrors();
+        LocalStorage.clearWeatherContext();
+        LocalStorage.userProfile = {};
+        LocalStorage.displayName = null;
+        LocalStorage.vibe = null;
+        LocalStorage.settings = {};
+        LearningService.instance.clearGuestProfileMirrors();
       }
       WardrobeCacheManager.instance.clear();
       LocalStorage.activeTryOnJob = null;
@@ -148,6 +153,7 @@ class AuthSession {
     LocalStorage.userProfile = profile;
     LocalStorage.displayName = null;
     LocalStorage.vibe = null;
+    LocalStorage.settings = {};
     LearningService.instance.clearAuthenticatedProfileMirrors();
   }
 

@@ -158,4 +158,16 @@ Prompt 60 remains **deferred**. Prior **V3B** evidence is preserved strictly wit
 - **D. Representative AI appearance quality:** **NOT READY / DEFERRED** — Prompt 60 is deferred; representative human fixtures, hair/beard/body extraction, skin-tone reference, and live selective review quality remain unverified.
 - **E. Attribute history and privacy readiness:** **GATED / NOT ACTIVATED** — `0042` schema and safeguards exist locally, but `EXT-04/05/09` and `POL-01–06` remain separately authorized and disabled in production.
 - **F. Production readiness:** **NOT PRODUCTION-READY** — Deterministic `0041` verification alone does not establish live AI appearance quality, `0042` history/retention/erasure readiness, or the remaining open POL/APP/browser items.
+
+---
+
+## 10. WP-U7 Consolidated Closure Addendum (2026-12-11, Alembic `0042`)
+
+*(Preserves §1–§9 above as the historical V-Final F `0041` record; supersedes only the `0041` browser/accessibility/test-count items resolved in WP-U1..WP-U7.)*
+
+- **Independent Implementation Scope:** **CLOSED** (`module4-decision-engine` at `2791734`).
+  - Reconciled WP-U6 facial journey requirements (`JOURNEY_REQUIRED_SUBJECTS`: `hairstyle` = 4-subject core; `initial`/`beard`/`grooming` = `("face_shape",)`), freshness thresholds (`180d` `FANSIVIBE_FACIAL_PROFILE_MAX_AGE_DAYS` vs `24h` `REVIEW_MAX_AGE` for E2C/E3C observations vs persistent manual/confirmed attributes), and 6-scalar history scope (`FANSIVIBE_ATTRIBUTE_HISTORY_ENABLED=false`).
+  - Fixed `UpdatePreferences` no-op provenance version bump (`users.py`) and all 7 `HomeScreen` `1.75x`/`2.0x` `RenderFlex` overflows (`first_time_home_widgets.dart`, `existing_user_home_widgets.dart`, `home_accessibility_regression_test.dart`).
+  - Consolidated verification: 39-file backend `0042` PostgreSQL suite (**525 passed, 2 skipped, 0 failed**), 31-file Flutter suite (**307 passed, 0 failed**), `flutter analyze --no-pub` on 21 Dart files (**0 issues**), and Brave CDP `0042` `HomeScreen` `1.75x` (`28px`) verification (**0 overflows, 38-table baseline restored**), building on WP-U5c's `G1–G7` and WP-U1b's `B1–B7` browser passes.
+- **Full Production & Cross-Module Scope:** **DEFERRED / GATED** — `EXT-04/05/09` (`FANSIVIBE_VERIFY_HISTORY_MIGRATION=1` gated), `APP-01..08` & `EXT-07` (Module 3), `POL-09/13/14/15/17/18/19` & `SharedDecisionSession` / D12 (Module 4), and external `AnalysisRuns.result` / media / WAL / backup erasure & retention scheduling remain open.
 - **G. Readiness to proceed to the next major module:** **YES, WITH DOCUMENTED CARRY-FORWARD ITEMS** — Development can proceed to the next major module while carrying forward: (1) Prompt 60 / EXT-07 representative AI appearance evaluation, (2) EXT-04/05/09 & POL-01–06 history activation/retention/erasure governance, (3) the 7 remaining browser verification items in §6, and (4) open Decision Engine policy decisions (POL-09/15/17/18/19/20, APP-04/07/08, and the 4 unsupported temporary context contracts).

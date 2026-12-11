@@ -474,10 +474,12 @@ class FacialProfileService:
             now_iso=now_iso,
         )
         if image_bytes:
-            mp_profile, _ = self.run_mediapipe_safe(
+            mp_profile, mp_reason = self.run_mediapipe_safe(
                 image_bytes=image_bytes,
                 source_run_id=source_run_id,
             )
+            if mp_reason == "ambiguous_subject":
+                raise AppearanceAnalysisError("ambiguous_subject")
             if mp_profile is not None:
                 merged = self.merge_profiles(merged, mp_profile)
         return merged
@@ -510,11 +512,13 @@ class FacialProfileService:
                 now_iso=now_iso,
             ))
         if image_bytes:
-            measured, _ = self.run_mediapipe_safe(
+            measured, mp_reason = self.run_mediapipe_safe(
                 image_bytes=image_bytes,
                 user_id=user_id,
                 source_run_id=source_run_id,
             )
+            if mp_reason == "ambiguous_subject":
+                raise AppearanceAnalysisError("ambiguous_subject")
             if measured is not None:
                 candidates.append(measured)
 

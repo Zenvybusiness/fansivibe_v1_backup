@@ -1,0 +1,481 @@
+{
+  "scenarios": {
+    "guest_oval": {
+      "legacy": {
+        "status": "ok",
+        "appearance": {
+          "faceShape": "oval",
+          "skinTone": "w02",
+          "bodyType": "slim",
+          "styleType": "classic"
+        },
+        "confidence": 1.0,
+        "needs_more_data": false,
+        "top": {
+          "id": "textured_quiff",
+          "name": "Textured Quiff",
+          "matchScore": 1.0,
+          "reasons": [
+            "Strongest match for your oval face shape (+0.06 face-shape fit).",
+            "Oval face shapes benefit from volume on top, which the quiff provides naturally",
+            "Textured finish softens the structured silhouette for a modern, approachable look"
+          ]
+        },
+        "alternatives": [
+          {
+            "id": "classic_pompadour",
+            "name": "Classic Pompadour",
+            "matchScore": 0.87,
+            "reasons": [
+              "Provides elegant volume that elongates and balances facial features",
+              "Clean sides keep the silhouette sharp and intentional",
+              "Pairs naturally with structured, tailored wardrobe pieces"
+            ]
+          },
+          {
+            "id": "side_part",
+            "name": "Side Part",
+            "matchScore": 0.87,
+            "reasons": [
+              "Strongest match for your oval face shape (+0.05 face-shape fit).",
+              "Creates asymmetry that adds visual interest to symmetrical face shapes",
+              "Tapered sides prevent the silhouette from feeling too wide",
+              "Easy to transition from professional to casual settings"
+            ]
+          },
+          {
+            "id": "brushed_up_undercut",
+            "name": "Brushed Up Undercut",
+            "matchScore": 0.82,
+            "reasons": [
+              "Strongest match for your oval face shape (+0.04 face-shape fit).",
+              "High contrast silhouette makes a strong style statement",
+              "Undercut keeps the look clean and low-maintenance on the sides",
+              "Brushed-up top adds height that complements oval face proportions"
+            ]
+          }
+        ]
+      },
+      "integrated": {
+        "status": "ok",
+        "appearance": {
+          "faceShape": "oval",
+          "skinTone": "w02",
+          "bodyType": "slim",
+          "styleType": "classic"
+        },
+        "confidence": 1.0,
+        "needs_more_data": false,
+        "top": {
+          "id": "textured_quiff",
+          "name": "Textured Quiff",
+          "matchScore": 1.0,
+          "reasons": [
+            "Strongest match for your oval face shape (+0.06 face-shape fit).",
+            "Oval face shapes benefit from volume on top, which the quiff provides naturally",
+            "Textured finish softens the structured silhouette for a modern, approachable look"
+          ]
+        },
+        "alternatives": [
+          {
+            "id": "classic_pompadour",
+            "name": "Classic Pompadour",
+            "matchScore": 0.87,
+            "reasons": [
+              "Provides elegant volume that elongates and balances facial features",
+              "Clean sides keep the silhouette sharp and intentional",
+              "Pairs naturally with structured, tailored wardrobe pieces"
+            ]
+          },
+          {
+            "id": "side_part",
+            "name": "Side Part",
+            "matchScore": 0.87,
+            "reasons": [
+              "Strongest match for your oval face shape (+0.05 face-shape fit).",
+              "Creates asymmetry that adds visual interest to symmetrical face shapes",
+              "Tapered sides prevent the silhouette from feeling too wide",
+              "Easy to transition from professional to casual settings"
+            ]
+          },
+          {
+            "id": "brushed_up_undercut",
+            "name": "Brushed Up Undercut",
+            "matchScore": 0.82,
+            "reasons": [
+              "Strongest match for your oval face shape (+0.04 face-shape fit).",
+              "High contrast silhouette makes a strong style statement",
+              "Undercut keeps the look clean and low-maintenance on the sides",
+              "Brushed-up top adds height that complements oval face proportions"
+            ]
+          }
+        ]
+      },
+      "exact_parity": true,
+      "consumed_fields": [
+        "faceShape",
+        "skinTone",
+        "bodyType",
+        "styleType",
+        "sourceRunId",
+        "preferredLookIds",
+        "excludedLookIds"
+      ],
+      "decision_factors_affected": [
+        "completeness",
+        "face_shape_boost"
+      ]
+    },
+    "guest_round": {
+      "legacy": {
+        "status": "ok",
+        "appearance": {
+          "faceShape": "round",
+          "skinTone": "w02",
+          "bodyType": "slim",
+          "styleType": "classic"
+        },
+        "confidence": 0.75,
+        "needs_more_data": false,
+        "top": {
+          "id": "classic_pompadour",
+          "name": "Classic Pompadour",
+          "matchScore": 0.99,
+          "reasons": [
+            "Strongest match for your round face shape (+0.12 face-shape fit).",
+            "Provides elegant volume that elongates and balances facial features",
+            "Clean sides keep the silhouette sharp and intentional",
+            "Pairs naturally with structured, tailored wardrobe pieces"
+          ]
+        },
+        "alternatives": [
+          {
+            "id": "textured_quiff",
+            "name": "Textured Quiff",
+            "matchScore": 0.94,
+            "reasons": [
+              "Oval face shapes benefit from volume on top, which the quiff provides naturally",
+              "Textured finish softens the structured silhouette for a modern, approachable look"
+            ]
+          },
+          {
+            "id": "side_part",
+            "name": "Side Part",
+            "matchScore": 0.84,
+            "reasons": [
+              "Strongest match for your round face shape (+0.02 face-shape fit).",
+              "Creates asymmetry that adds visual interest to symmetrical face shapes",
+              "Tapered sides prevent the silhouette from feeling too wide",
+              "Easy to transition from professional to casual settings"
+            ]
+          },
+          {
+            "id": "brushed_up_undercut",
+            "name": "Brushed Up Undercut",
+            "matchScore": 0.78,
+            "reasons": [
+              "High contrast silhouette makes a strong style statement",
+              "Undercut keeps the look clean and low-maintenance on the sides",
+              "Brushed-up top adds height that complements oval face proportions"
+            ]
+          }
+        ]
+      },
+      "integrated": {
+        "status": "ok",
+        "appearance": {
+          "faceShape": "round",
+          "skinTone": "w02",
+          "bodyType": "slim",
+          "styleType": "classic"
+        },
+        "confidence": 0.75,
+        "needs_more_data": false,
+        "top": {
+          "id": "classic_pompadour",
+          "name": "Classic Pompadour",
+          "matchScore": 0.99,
+          "reasons": [
+            "Strongest match for your round face shape (+0.12 face-shape fit).",
+            "Provides elegant volume that elongates and balances facial features",
+            "Clean sides keep the silhouette sharp and intentional",
+            "Pairs naturally with structured, tailored wardrobe pieces"
+          ]
+        },
+        "alternatives": [
+          {
+            "id": "textured_quiff",
+            "name": "Textured Quiff",
+            "matchScore": 0.94,
+            "reasons": [
+              "Oval face shapes benefit from volume on top, which the quiff provides naturally",
+              "Textured finish softens the structured silhouette for a modern, approachable look"
+            ]
+          },
+          {
+            "id": "side_part",
+            "name": "Side Part",
+            "matchScore": 0.84,
+            "reasons": [
+              "Strongest match for your round face shape (+0.02 face-shape fit).",
+              "Creates asymmetry that adds visual interest to symmetrical face shapes",
+              "Tapered sides prevent the silhouette from feeling too wide",
+              "Easy to transition from professional to casual settings"
+            ]
+          },
+          {
+            "id": "brushed_up_undercut",
+            "name": "Brushed Up Undercut",
+            "matchScore": 0.78,
+            "reasons": [
+              "High contrast silhouette makes a strong style statement",
+              "Undercut keeps the look clean and low-maintenance on the sides",
+              "Brushed-up top adds height that complements oval face proportions"
+            ]
+          }
+        ]
+      },
+      "exact_parity": true,
+      "consumed_fields": [
+        "faceShape",
+        "skinTone",
+        "bodyType",
+        "styleType",
+        "sourceRunId",
+        "preferredLookIds",
+        "excludedLookIds"
+      ],
+      "decision_factors_affected": [
+        "completeness",
+        "face_shape_boost"
+      ]
+    },
+    "guest_unknown_face": {
+      "legacy": {
+        "status": "ok",
+        "appearance": {
+          "faceShape": "",
+          "skinTone": "w02",
+          "bodyType": "slim",
+          "styleType": "classic"
+        },
+        "confidence": 0.72,
+        "needs_more_data": true,
+        "top": {
+          "id": "textured_quiff",
+          "name": "Textured Quiff",
+          "matchScore": 0.94,
+          "reasons": [
+            "Oval face shapes benefit from volume on top, which the quiff provides naturally",
+            "Textured finish softens the structured silhouette for a modern, approachable look"
+          ]
+        },
+        "alternatives": [
+          {
+            "id": "classic_pompadour",
+            "name": "Classic Pompadour",
+            "matchScore": 0.87,
+            "reasons": [
+              "Provides elegant volume that elongates and balances facial features",
+              "Clean sides keep the silhouette sharp and intentional",
+              "Pairs naturally with structured, tailored wardrobe pieces"
+            ]
+          },
+          {
+            "id": "side_part",
+            "name": "Side Part",
+            "matchScore": 0.82,
+            "reasons": [
+              "Creates asymmetry that adds visual interest to symmetrical face shapes",
+              "Tapered sides prevent the silhouette from feeling too wide",
+              "Easy to transition from professional to casual settings"
+            ]
+          },
+          {
+            "id": "brushed_up_undercut",
+            "name": "Brushed Up Undercut",
+            "matchScore": 0.78,
+            "reasons": [
+              "High contrast silhouette makes a strong style statement",
+              "Undercut keeps the look clean and low-maintenance on the sides",
+              "Brushed-up top adds height that complements oval face proportions"
+            ]
+          }
+        ]
+      },
+      "integrated": {
+        "status": "ok",
+        "appearance": {
+          "faceShape": "",
+          "skinTone": "w02",
+          "bodyType": "slim",
+          "styleType": "classic"
+        },
+        "confidence": 0.72,
+        "needs_more_data": true,
+        "top": {
+          "id": "textured_quiff",
+          "name": "Textured Quiff",
+          "matchScore": 0.94,
+          "reasons": [
+            "Oval face shapes benefit from volume on top, which the quiff provides naturally",
+            "Textured finish softens the structured silhouette for a modern, approachable look"
+          ]
+        },
+        "alternatives": [
+          {
+            "id": "classic_pompadour",
+            "name": "Classic Pompadour",
+            "matchScore": 0.87,
+            "reasons": [
+              "Provides elegant volume that elongates and balances facial features",
+              "Clean sides keep the silhouette sharp and intentional",
+              "Pairs naturally with structured, tailored wardrobe pieces"
+            ]
+          },
+          {
+            "id": "side_part",
+            "name": "Side Part",
+            "matchScore": 0.82,
+            "reasons": [
+              "Creates asymmetry that adds visual interest to symmetrical face shapes",
+              "Tapered sides prevent the silhouette from feeling too wide",
+              "Easy to transition from professional to casual settings"
+            ]
+          },
+          {
+            "id": "brushed_up_undercut",
+            "name": "Brushed Up Undercut",
+            "matchScore": 0.78,
+            "reasons": [
+              "High contrast silhouette makes a strong style statement",
+              "Undercut keeps the look clean and low-maintenance on the sides",
+              "Brushed-up top adds height that complements oval face proportions"
+            ]
+          }
+        ]
+      },
+      "exact_parity": true,
+      "consumed_fields": [
+        "faceShape",
+        "skinTone",
+        "bodyType",
+        "styleType",
+        "sourceRunId",
+        "preferredLookIds",
+        "excludedLookIds"
+      ],
+      "decision_factors_affected": [
+        "completeness"
+      ]
+    },
+    "auth_preferred_excluded_saved": {
+      "legacy": {
+        "status": "ok",
+        "appearance": {
+          "faceShape": "round",
+          "skinTone": "w02",
+          "bodyType": "slim",
+          "styleType": "classic"
+        },
+        "confidence": 0.6,
+        "needs_more_data": false,
+        "top": {
+          "id": "classic_pompadour",
+          "name": "Classic Pompadour",
+          "matchScore": 0.99,
+          "reasons": [
+            "Strongest match for your round face shape (+0.12 face-shape fit).",
+            "Provides elegant volume that elongates and balances facial features",
+            "Clean sides keep the silhouette sharp and intentional",
+            "Pairs naturally with structured, tailored wardrobe pieces"
+          ]
+        },
+        "alternatives": [
+          {
+            "id": "textured_quiff",
+            "name": "Textured Quiff",
+            "matchScore": 0.97,
+            "reasons": [
+              "Oval face shapes benefit from volume on top, which the quiff provides naturally",
+              "Textured finish softens the structured silhouette for a modern, approachable look"
+            ]
+          },
+          {
+            "id": "side_part",
+            "name": "Side Part",
+            "matchScore": 0.87,
+            "reasons": [
+              "Strongest match for your round face shape (+0.02 face-shape fit).",
+              "Creates asymmetry that adds visual interest to symmetrical face shapes",
+              "Tapered sides prevent the silhouette from feeling too wide",
+              "Easy to transition from professional to casual settings"
+            ]
+          }
+        ]
+      },
+      "integrated": {
+        "status": "ok",
+        "appearance": {
+          "faceShape": "round",
+          "skinTone": "w02",
+          "bodyType": "slim",
+          "styleType": "classic"
+        },
+        "confidence": 0.6,
+        "needs_more_data": false,
+        "top": {
+          "id": "classic_pompadour",
+          "name": "Classic Pompadour",
+          "matchScore": 0.99,
+          "reasons": [
+            "Strongest match for your round face shape (+0.12 face-shape fit).",
+            "Provides elegant volume that elongates and balances facial features",
+            "Clean sides keep the silhouette sharp and intentional",
+            "Pairs naturally with structured, tailored wardrobe pieces"
+          ]
+        },
+        "alternatives": [
+          {
+            "id": "textured_quiff",
+            "name": "Textured Quiff",
+            "matchScore": 0.97,
+            "reasons": [
+              "Oval face shapes benefit from volume on top, which the quiff provides naturally",
+              "Textured finish softens the structured silhouette for a modern, approachable look"
+            ]
+          },
+          {
+            "id": "side_part",
+            "name": "Side Part",
+            "matchScore": 0.87,
+            "reasons": [
+              "Strongest match for your round face shape (+0.02 face-shape fit).",
+              "Creates asymmetry that adds visual interest to symmetrical face shapes",
+              "Tapered sides prevent the silhouette from feeling too wide",
+              "Easy to transition from professional to casual settings"
+            ]
+          }
+        ]
+      },
+      "exact_parity": true,
+      "consumed_fields": [
+        "faceShape",
+        "skinTone",
+        "bodyType",
+        "styleType",
+        "sourceRunId",
+        "preferredLookIds",
+        "excludedLookIds",
+        "saved_looks"
+      ],
+      "decision_factors_affected": [
+        "completeness",
+        "face_shape_boost",
+        "exclusion_filter",
+        "preference_boost",
+        "saved_look_boost"
+      ]
+    }
+  }
+}

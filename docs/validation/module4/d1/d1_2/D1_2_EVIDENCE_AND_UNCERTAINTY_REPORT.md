@@ -1,0 +1,9 @@
+# D1.2 — Evidence, Confidence, Conflict, and Freshness Report
+
+1. **Confirmed vs Inferred:** User-protected attributes (`confirmed_by_user=True`, `source in {"user", "manual_correction"}`, or `entry_method="explicit_correction"`) are never overwritten by contradictory vision/image observations. Unconfirmed observations selected when manual data is missing retain their actual status (`estimated` / `inferred`) and `confirmed_by_user=False` — never auto-confirmed.
+2. **Confirmation vs Explicit Correction:** Confirmed in D1.1 that `explicit_corrections` previously included `confirmed_by_user=True` regardless of event kind. Corrected in `decision_context.py` and `context_builder.py` so `explicit_corrections` only captures actual correction events (`entry_method == "explicit_correction"`, `source == "manual_correction"`, or `event_kind == "correction"`).
+3. **Unknown Confidence:** Missing confidence remains `None` (never fabricated or defaulted to a number).
+4. **Conflict Handling:** When a stored/protected value differs from a usable run-scoped observation, `ContextBuilder` preserves the stored/protected value, sets `has_conflict=True` on both `AttributeEvidenceSnapshot` and `FieldResolutionTrace`, and records `alternate_value` and `alternate_source` in `FieldResolutionTrace`.
+5. **Freshness / Staleness:**
+   - Appearance attributes: `status == "outdated"` or `is_stale=True` is preserved; when `evaluation_time` and `appearance_max_age_days > 0` are supplied and `confirmed_by_user is not True`, `(evaluation_time - observed_at) > timedelta(days=appearance_max_age_days)` sets `is_stale=True` (matching `FacialProfileService._is_outdated`).
+   - Weather: when `evaluation_time` and `weather_max_age_seconds` are supplied, `age_seconds > max_age or age_seconds < 0 or forecast_age_seconds > max_age or period_mismatch` sets `is_stale=True` in `FieldResolutionTrace` (matching `occasion_practical_guidance.py`).

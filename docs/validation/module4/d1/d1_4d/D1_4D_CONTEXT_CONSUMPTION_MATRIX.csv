@@ -1,0 +1,32 @@
+field,subject,collected_or_supplied,resolved,adapted,actually_read_by_evaluator,influences_eligibility,influences_scoring,influences_ranking,influences_explanation,represented_not_consumed
+appearance.style_type,personal_baseline,yes,yes,yes,yes,no,yes,yes,yes,no
+preferences.style_type,personal_baseline,yes,yes,yes,yes,no,yes,yes,yes,no
+appearance.skin.skin_tone,appearance,yes,yes,no,no,no,no,no,no,yes
+appearance.body.body_type,appearance,yes,yes,no,no,no,no,no,no,yes
+lifestyle.clothing_sizes,appearance,yes,yes,no,no,no,no,no,no,yes
+goals.structured_goals,goals,yes,yes,no,no,no,no,no,no,yes
+goals.appearance_goals,goals,yes,yes,no,no,no,no,no,no,yes
+preferences.explicit_style_preferences.preferred_colors,preferences,yes,yes,yes,yes,no,yes,yes,yes,no
+preferences.explicit_style_preferences.disliked_colors,preferences,yes,yes,yes,no,no,no,no,no,yes
+preferences.explicit_style_preferences.preferred_materials,preferences,yes,yes,yes,yes,no,yes,yes,yes,no
+preferences.explicit_style_preferences.excluded_materials,preferences,yes,yes,yes,no,no,no,no,no,yes
+preferences.explicit_style_preferences.preferred_aesthetics,preferences,yes,yes,yes,yes,no,yes,yes,yes,no
+preferences.explicit_style_preferences.disliked_aesthetics,preferences,yes,yes,yes,yes,no,no,no,yes,no
+preferences.preferred_fits,preferences,yes,yes,yes,yes,no,yes,yes,yes,no
+preferences.preferred_occasions,preferences,yes,yes,yes,yes,no,yes,yes,yes,no
+preferences.preferred_patterns,preferences,yes,yes,no,no,no,no,no,no,yes
+preferences.disliked_patterns,preferences,yes,yes,no,no,no,no,no,no,yes
+preferences.preferred_garment_categories,preferences,yes,yes,no,no,no,no,no,no,yes
+preferences.excluded_garment_categories,preferences,yes,yes,no,no,no,no,no,no,yes
+preferences.preferred_categories (legacy/explicit),preferences,yes,yes,yes,yes,no,yes,yes,yes,no
+preferences.excluded_categories (legacy/explicit),preferences,yes,yes,yes,yes,yes,no,no,no,no
+preferences.preferred_brands (legacy/explicit),preferences,yes,yes,yes,yes,no,yes,yes,yes,no
+preferences.excluded_brands (legacy/explicit),preferences,yes,yes,yes,yes,yes,no,no,no,no
+preferences.preferred_silhouettes (legacy/explicit),preferences,yes,yes,yes,yes,no,yes,yes,yes,no
+preferences.max_price / currency (legacy/explicit),lifestyle_context,yes,yes,yes,yes,yes,yes,yes,yes,no
+preferences.min_price (legacy/explicit),lifestyle_context,yes,yes,yes,no,yes,no,no,no,no
+lifestyle.owner_context.max_budget,lifestyle_context,yes,yes,no,no,no,no,no,no,yes
+request.request_budget_cap,lifestyle_context,yes,yes,no,no,no,no,no,no,yes
+wardrobe_items (category_counts),lifestyle_context,yes,yes,yes,yes,no,yes,yes,yes,no
+wardrobe_items (frequent_colors/favorite_colors),lifestyle_context,yes,yes,yes,yes,no,yes,yes,yes,no
+wardrobe_items (frequent_materials),lifestyle_context,yes,yes,yes,no,no,no,no,no,yes

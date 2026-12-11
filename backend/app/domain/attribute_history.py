@@ -316,10 +316,51 @@ def query_owner_history(
     scoped.sort(key=lambda record: (record.recorded_at, record.id), reverse=True)
     projected: list[AttributeHistoryView] = []
     for record in scoped:
+        if (
+            record.event_kind == AttributeEventKind.CLEAR
+            and record.outcome == AttributeOutcome.ACCEPTED
+        ):
+            cleared.add(record.attribute_key)
+            continue
         view = project_attribute_history(record, cleared_attribute_keys=cleared)
         if view is not None:
             projected.append(view)
     return projected[offset : offset + limit]
+
+
+class AttributeChangeClassification(StrEnum):
+    INITIAL_ACCEPTED = "initial_accepted"
+    EXPLICIT_DECLARATION = "explicit_declaration"
+    CONFIRMATION = "confirmation"
+    CORRECTION = "correction"
+    PHYSICAL_CHANGE = "physical_change"
+    UNCHANGED_REOBSERVATION = "unchanged_reobservation"
+
+
+def classify_history_view(view: AttributeHistoryView) -> AttributeChangeClassification:
+    """Distinguish corrections, confirmations, declarations, and physical changes (POL-01)."""
+    if view.event_kind == AttributeEventKind.CORRECTION:
+        return AttributeChangeClassification.CORRECTION
+    if view.event_kind == AttributeEventKind.CONFIRMATION:
+        return AttributeChangeClassification.CONFIRMATION
+    if view.previous_value is None:
+        return AttributeChangeClassification.INITIAL_ACCEPTED
+    if view.event_kind == AttributeEventKind.SUBMISSION:
+        return AttributeChangeClassification.EXPLICIT_DECLARATION
+    if view.accepted_value != view.previous_value:
+        return AttributeChangeClassification.PHYSICAL_CHANGE
+    return AttributeChangeClassification.UNCHANGED_REOBSERVATION
+
+
+ACCEPTED_HISTORY_RETENTION_DAYS = 365
+BEHAVIORAL_EVIDENCE_RETENTION_DAYS = 90
+DIAGNOSTIC_RETENTION_MAX_DAYS = 30
+
+
+def _ensure_utc(stamp: datetime, *, label: str) -> datetime:
+    if stamp.tzinfo is None or stamp.utcoffset() is None:
+        raise ValueError(f"{label} must be timezone-aware")
+    return stamp.astimezone(timezone.utc)
 
 
 def retention_eligible(
@@ -334,5 +375,32 @@ def retention_eligible(
         return False
     if record.recorded_at.tzinfo is None:
         return False
-    age = now - record.recorded_at
+    age = _ensure_utc(now, label="now") - _ensure_utc(record.recorded_at, label="recorded_at")
     return age.total_seconds() >= duration_days * 86400
+
+
+def accepted_history_retention_eligible(
+    record: AttributeHistoryRecord, *, now: datetime, duration_days: int = ACCEPTED_HISTORY_RETENTION_DAYS
+) -> bool:
+    """POL-05: accepted scalar attribute history retention (365 days default)."""
+    return retention_eligible(record, now=now, duration_days=duration_days)
+
+
+def behavioral_evidence_retention_eligible(
+    observed_at: datetime, *, now: datetime, duration_days: int = BEHAVIORAL_EVIDENCE_RETENTION_DAYS
+) -> bool:
+    """POL-05: behavioral learning evidence eligibility (rolling 90 days default)."""
+    if duration_days <= 0:
+        return False
+    age = _ensure_utc(now, label="now") - _ensure_utc(observed_at, label="observed_at")
+    return age.total_seconds() >= duration_days * 86400
+
+
+def diagnostic_retention_eligible(
+    recorded_at: datetime, *, now: datetime, max_days: int = DIAGNOSTIC_RETENTION_MAX_DAYS
+) -> bool:
+    """POL-02/POL-05: minimal diagnostic record retention (maximum 30 days)."""
+    if not 1 <= max_days <= DIAGNOSTIC_RETENTION_MAX_DAYS:
+        raise ValueError(f"diagnostic retention must be between 1 and {DIAGNOSTIC_RETENTION_MAX_DAYS} days")
+    age = _ensure_utc(now, label="now") - _ensure_utc(recorded_at, label="recorded_at")
+    return age.total_seconds() >= max_days * 86400

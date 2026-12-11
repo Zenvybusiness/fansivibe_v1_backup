@@ -1,0 +1,46 @@
+{
+  "real_mode_quiff": {
+    "overall_outcome": "policy_blocked",
+    "classification": "real",
+    "customer_eligible": false,
+    "dimensions": {
+      "operational_face_shape_compatibility": "supported_compatible",
+      "detailed_facial_relationship": "policy_blocked",
+      "texture_feasibility": "ineligible_knowledge",
+      "density_and_volume_feasibility": "ineligible_knowledge",
+      "length_construction_feasibility": "ineligible_knowledge",
+      "hairline_and_growth_feasibility": "policy_blocked",
+      "transformation_feasibility": "ineligible_knowledge",
+      "maintenance_feasibility": "policy_blocked",
+      "preference_alignment": "not_evaluated",
+      "evidence_and_uncertainty": "conditional_feasibility"
+    }
+  },
+  "synthetic_mode_quiff": {
+    "overall_outcome": "supported_constraint",
+    "classification": "synthetic",
+    "authorization_scope": "synthetic_only",
+    "customer_eligible": false,
+    "dimensions": {
+      "operational_face_shape_compatibility": "supported_compatible",
+      "detailed_facial_relationship": "policy_blocked",
+      "texture_feasibility": "supported_constraint",
+      "density_and_volume_feasibility": "supported_feasible",
+      "length_construction_feasibility": "supported_constraint",
+      "hairline_and_growth_feasibility": "supported_constraint",
+      "transformation_feasibility": "unknown",
+      "maintenance_feasibility": "supported_constraint",
+      "preference_alignment": "not_evaluated",
+      "evidence_and_uncertainty": "conditional_feasibility"
+    },
+    "consumed_personal_fields": [
+      "appearance.face.face_shape",
+      "appearance.hair.hair_texture",
+      "appearance.hair.hair_density",
+      "appearance.hair.hair_length_cm",
+      "appearance.hair.cowlick_present",
+      "appearance.hair.current_hairstyle_id",
+      "lifestyle.available_daily_minutes"
+    ]
+  }
+}
