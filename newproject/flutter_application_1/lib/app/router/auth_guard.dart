@@ -1,3 +1,5 @@
+import 'package:flutter/widgets.dart';
+
 /// Declarative router authentication guard (21.2, M1).
 ///
 /// Pure redirect decision — no network, no storage I/O on navigation:
@@ -31,6 +33,12 @@
 /// every session transition (`AuthSession.authVersion` is the router's
 /// `refreshListenable`), so a fresh sign-in or a logout/expiry moves
 /// immediately even when the user stays on the same route.
+
+/// Root navigator key shared with [GoRouter] so post-auth conversion can
+/// present its dialog on the active navigator after [authRedirect] moves
+/// away from `/sign-in` or `/create-account`.
+final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
+
 String? authRedirect(
   String location, {
   required bool isAuthenticated,

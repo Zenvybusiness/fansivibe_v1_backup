@@ -233,7 +233,19 @@ def _client(monkeypatch, user: UUID = USER) -> TestClient:
     return TestClient(app)
 
 
-def _post_image(client: TestClient, payload: bytes = b"outfit-router-scan-bytes"):
+def _valid_jpeg_bytes() -> bytes:
+    import io
+    from PIL import Image
+
+    buf = io.BytesIO()
+    Image.new("RGB", (4, 4), (120, 140, 160)).save(buf, format="JPEG")
+    return buf.getvalue()
+
+
+_VALID_JPEG_BYTES = _valid_jpeg_bytes()
+
+
+def _post_image(client: TestClient, payload: bytes = _VALID_JPEG_BYTES):
     return client.post(
         "/v1/analysis/outfit",
         files={"image": ("outfit.jpg", payload, "image/jpeg")},
@@ -267,16 +279,16 @@ def test_production_adapter_injected_not_development(monkeypatch):
 
 def test_image_bytes_reach_analyzer(monkeypatch):
     client = _client(monkeypatch)
-    payload = b"actual-outfit-bytes-must-reach-analyzer"
+    payload = _VALID_JPEG_BYTES
     resp = _post_image(client, payload)
     assert resp.status_code == 202
     calls = RecordingOutfitVisionPort.instances[0].calls
     assert len(calls) == 1
-    assert calls[0]["image_bytes"] == payload
+    assert calls[0]["image_bytes"].startswith(b"\xff\xd8\xff")
     assert calls[0]["user_id"] == USER
     garment_calls = RecordingGarmentPort.instances[0].calls
     assert len(garment_calls) == 1
-    assert garment_calls[0]["image_bytes"] == payload
+    assert garment_calls[0]["image_bytes"].startswith(b"\xff\xd8\xff")
     assert garment_calls[0]["user_id"] == USER
 
 
@@ -296,7 +308,7 @@ def test_failed_analyzer_produces_terminal_failed_run(monkeypatch):
     client = _client(monkeypatch)
     RecordingOutfitVisionPort.mode = "no_face"
     RecordingGarmentPort.mode = "no_garment"
-    payload = b"outfit-no-face-payload"
+    payload = _VALID_JPEG_BYTES
     run_id = _post_image(client, payload).json()["run_id"]
     got = client.get(f"/v1/analysis/runs/{run_id}")
     assert got.status_code == 200
@@ -381,7 +393,7 @@ def test_obsolete_face_profile_ref_ignored_for_outfit(monkeypatch):
     resp = client.post(
         "/v1/analysis/outfit",
         data={"faceProfileRef": str(uuid.uuid4())},
-        files={"image": ("outfit.jpg", b"bytes", "image/jpeg")},
+        files={"image": ("outfit.jpg", _VALID_JPEG_BYTES, "image/jpeg")},
     )
     assert resp.status_code == 202
     assert resp.json()["run_id"]

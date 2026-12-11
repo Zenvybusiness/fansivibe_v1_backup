@@ -277,6 +277,7 @@ class PersonalizationResolvedInputBoundary:
     excluded_feedback_signals: tuple[Mapping[str, Any], ...]
     signal_outcomes: tuple[SignalResolutionOutcome, ...]
     wardrobe_affinity: WardrobeAffinityContext
+    preferred_fits_by_category: Mapping[str, str] | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "attribute_evidence", _freeze_value(self.attribute_evidence))
@@ -448,6 +449,7 @@ def build_personalization_input(
         excluded_garment_categories=_norm_optional_group(prefs.excluded_garment_categories),
         style_type=_norm_raw(prefs.style_type),
         preferred_fits=_norm_optional_group(prefs.preferred_fits),
+        preferred_fits_by_category=getattr(prefs, "preferred_fits_by_category", None),
         preferred_occasions=_norm_optional_group(prefs.preferred_occasions),
         preferred_look_ids=frozenset(
             k for k in (_norm_raw(x) for x in prefs.preferred_look_ids) if k
@@ -1439,6 +1441,14 @@ def _evaluate_explicit_preferences(
         if cand_fits & _token_set(personal.preferred_fits):
             _add_unique(pos_matches, "preferred_fit")
             _add_unique(notes, "preferred_fit_does_not_establish_physical_fit")
+    if cand_fits and personal.preferred_fits_by_category and candidate.garment_category:
+        cand_cat_key = _norm_raw(candidate.garment_category)
+        cat_fit = personal.preferred_fits_by_category.get(cand_cat_key or "")
+        if cat_fit:
+            _add_unique(consumed, "preferences.preferred_fits_by_category")
+            if _norm_token(cat_fit) in cand_fits or _norm_raw(cat_fit) in cand_fits:
+                _add_unique(pos_matches, "preferred_fit_by_category")
+                _add_unique(notes, "preferred_fit_does_not_establish_physical_fit")
 
     # 7. Aesthetics & Style Identity (D3.7 + vibe_mapping)
     prev_dis_count = len(dislike_matches)

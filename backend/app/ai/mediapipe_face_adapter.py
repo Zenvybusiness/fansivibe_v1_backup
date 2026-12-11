@@ -26,8 +26,9 @@ import math
 from pathlib import Path
 from typing import Any, Callable, Optional
 from uuid import UUID
+import warnings
 
-from PIL import Image, UnidentifiedImageError
+from PIL import Image, ImageFile, ImageOps, UnidentifiedImageError
 
 from app.ai.vision_appearance_adapter import AppearanceAnalysisError
 from app.domain.facial_interpretation import (
@@ -162,15 +163,48 @@ def validate_landmarks(landmarks: Any) -> list[Any]:
 
 
 def decode_rgb_image(image_bytes: bytes) -> tuple[Any, int, int]:
-    """Decode and validate image bytes into an RGB PIL Image."""
+    """Decode and validate image bytes into an EXIF-oriented RGB PIL Image."""
     if not isinstance(image_bytes, (bytes, bytearray)) or len(image_bytes) == 0:
         raise AppearanceAnalysisError("invalid_image")
+    prev_max = Image.MAX_IMAGE_PIXELS
+    prev_trunc = ImageFile.LOAD_TRUNCATED_IMAGES
     try:
-        with Image.open(BytesIO(bytes(image_bytes))) as img:
-            rgb = img.convert("RGB")
-            width, height = rgb.size
-    except (UnidentifiedImageError, OSError, ValueError) as exc:
+        Image.MAX_IMAGE_PIXELS = 12_000_000
+        ImageFile.LOAD_TRUNCATED_IMAGES = False
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", Image.DecompressionBombWarning)
+            with Image.open(BytesIO(bytes(image_bytes))) as img:
+                w, h = img.size
+                if w <= 0 or h <= 0 or w * h > 12_000_000 or w > 4096 or h > 4096:
+                    raise AppearanceAnalysisError("invalid_image")
+                img.load()
+                try:
+                    transposed = ImageOps.exif_transpose(img)
+                except Exception:
+                    transposed = img.copy()
+                if transposed.mode == "RGBA":
+                    bg = Image.new("RGB", transposed.size, (245, 245, 245))
+                    bg.paste(transposed, mask=transposed.split()[3])
+                    rgb = bg
+                elif transposed.mode != "RGB":
+                    rgb = transposed.convert("RGB")
+                else:
+                    rgb = transposed.copy()
+                rgb.info = {}
+                width, height = rgb.size
+    except AppearanceAnalysisError:
+        raise
+    except (
+        UnidentifiedImageError,
+        OSError,
+        ValueError,
+        Image.DecompressionBombError,
+        Image.DecompressionBombWarning,
+    ) as exc:
         raise AppearanceAnalysisError("invalid_image") from exc
+    finally:
+        Image.MAX_IMAGE_PIXELS = prev_max
+        ImageFile.LOAD_TRUNCATED_IMAGES = prev_trunc
     if width <= 0 or height <= 0:
         raise AppearanceAnalysisError("invalid_image")
     return rgb, width, height

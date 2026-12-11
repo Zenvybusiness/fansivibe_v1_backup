@@ -469,11 +469,13 @@ def _maintenance(
     lifestyle = context.lifestyle
     owner = lifestyle.owner_context
     preference = lifestyle.maintenance_preference
+    request_minutes = context.request.request_styling_minutes
     fields = tuple(
         field for field, value in (
             ("lifestyle.maintenance_preference", preference),
             ("lifestyle.owner_context.daily_styling_minutes", owner.daily_styling_minutes),
             ("lifestyle.owner_context.weekly_maintenance_minutes", owner.weekly_maintenance_minutes),
+            ("request.request_styling_minutes", request_minutes),
         ) if value is not None
     )
     if preference == "low" and any(_label(item.maintenance_effort) == "high" for item in items):
@@ -481,7 +483,11 @@ def _maintenance(
             "maintenance_feasibility", CONDITIONAL_FEASIBILITY,
             "verified_effort_conflicts_with_qualitative_preference", "lifestyle.maintenance_preference",
         )
-    if owner.daily_styling_minutes is not None or owner.weekly_maintenance_minutes is not None:
+    if (
+        request_minutes is not None
+        or owner.daily_styling_minutes is not None
+        or owner.weekly_maintenance_minutes is not None
+    ):
         return DimensionEvaluation(
             "maintenance_feasibility", POLICY_BLOCKED,
             policy_blockers=("POL-18",), consumed_personal_fields=fields,

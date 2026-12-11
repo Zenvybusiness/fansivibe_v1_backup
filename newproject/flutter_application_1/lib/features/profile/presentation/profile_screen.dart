@@ -934,33 +934,37 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               style: const TextStyle(fontSize: 1),
                             ),
                           ),
-                        Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              _displayInitials,
-                              style: const TextStyle(
-                                fontFamily: FansivibeTypography.displayFamily,
-                                fontStyle: FontStyle.italic,
-                                fontWeight: FontWeight.w400,
-                                fontSize: 32,
-                                color: FansivibeColors.primary,
-                                letterSpacing: 1.0,
-                              ),
-                            ),
-                            const SizedBox(height: 1),
-                            Text(
-                              'STYLE ID',
-                              style: TextStyle(
-                                fontSize: 8,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 2.2,
-                                color: FansivibeColors.primary.withValues(
-                                  alpha: 0.75,
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                _displayInitials,
+                                style: const TextStyle(
+                                  fontFamily: FansivibeTypography.displayFamily,
+                                  fontStyle: FontStyle.italic,
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: 32,
+                                  color: FansivibeColors.primary,
+                                  letterSpacing: 1.0,
                                 ),
                               ),
-                            ),
-                          ],
+                              const SizedBox(height: 1),
+                              Text(
+                                'STYLE ID',
+                                style: TextStyle(
+                                  fontSize: 8,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 2.2,
+                                  color: FansivibeColors.primary.withValues(
+                                    alpha: 0.75,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     )
@@ -1039,8 +1043,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         const SizedBox(height: 18),
 
         // Edit Profile & Share Buttons
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 12,
+          runSpacing: 10,
           children: [
             GestureDetector(
               onTap: () => context.pushNamed(RouteNames.profileSettings),
@@ -1066,19 +1072,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       color: FansivibeColors.primary,
                     ),
                     SizedBox(width: 6),
-                    Text(
-                      'Edit Profile',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.white,
+                    Flexible(
+                      child: Text(
+                        'Edit Profile',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
             ),
-            const SizedBox(width: 12),
             GestureDetector(
               onTap: () {
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -1114,12 +1121,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       color: Colors.white,
                     ),
                     SizedBox(width: 6),
-                    Text(
-                      'Share',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.white,
+                    Flexible(
+                      child: Text(
+                        'Share',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ],
@@ -1318,22 +1327,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: const [
-              Text(
-                'Style Progress',
-                style: TextStyle(
-                  fontFamily: FansivibeTypography.displayFamily,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.white,
+              Expanded(
+                child: Text(
+                  'Style Progress',
+                  style: TextStyle(
+                    fontFamily: FansivibeTypography.displayFamily,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.white,
+                  ),
                 ),
               ),
-              Text(
-                'CURRENT STATE',
-                style: TextStyle(
-                  fontSize: 9.5,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.3,
-                  color: Color(0xFF8A8580),
+              SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  'CURRENT STATE',
+                  textAlign: TextAlign.end,
+                  style: TextStyle(
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.3,
+                    color: Color(0xFF8A8580),
+                  ),
                 ),
               ),
             ],
@@ -1343,7 +1358,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
           Container(
             width: double.infinity,
-            height: 96,
+            constraints: const BoxConstraints(minHeight: 96),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
               color: const Color(0xFF101010),
@@ -1478,22 +1493,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
-              'Achievements',
-              style: TextStyle(
-                fontFamily: FansivibeTypography.displayFamily,
-                fontSize: 18,
-                fontWeight: FontWeight.w500,
-                color: Colors.white,
+            const Expanded(
+              child: Text(
+                'Achievements',
+                style: TextStyle(
+                  fontFamily: FansivibeTypography.displayFamily,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.white,
+                ),
               ),
             ),
-            Text(
-              '$count OF 4 UNLOCKED',
-              style: const TextStyle(
-                fontSize: 9.5,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.3,
-                color: Color(0xFF8A8580),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                '$count OF 4 UNLOCKED',
+                textAlign: TextAlign.end,
+                style: const TextStyle(
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1.3,
+                  color: Color(0xFF8A8580),
+                ),
               ),
             ),
           ],
@@ -1585,24 +1606,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
-              'Saved Looks',
-              style: TextStyle(
-                fontFamily: FansivibeTypography.displayFamily,
-                fontSize: 18,
-                fontWeight: FontWeight.w500,
-                color: Colors.white,
+            const Expanded(
+              child: Text(
+                'Saved Looks',
+                style: TextStyle(
+                  fontFamily: FansivibeTypography.displayFamily,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.white,
+                ),
               ),
             ),
-            GestureDetector(
-              onTap: () => context.goNamed(RouteNames.discover),
-              child: const Text(
-                'EXPLORE LOOKS',
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.3,
-                  color: FansivibeColors.primary,
+            const SizedBox(width: 8),
+            Flexible(
+              child: GestureDetector(
+                onTap: () => context.goNamed(RouteNames.discover),
+                child: const Text(
+                  'EXPLORE LOOKS',
+                  textAlign: TextAlign.end,
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.3,
+                    color: FansivibeColors.primary,
+                  ),
                 ),
               ),
             ),
@@ -1679,12 +1706,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       children: [
                         Icon(Icons.add, size: 14, color: Color(0xFF131313)),
                         SizedBox(width: 5),
-                        Text(
-                          'Curate First Outfit',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF131313),
+                        Flexible(
+                          child: Text(
+                            'Curate First Outfit',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF131313),
+                            ),
                           ),
                         ),
                       ],
@@ -1781,34 +1811,40 @@ class _ProfileScreenState extends State<ProfileScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
-              'Style DNA',
-              style: TextStyle(
-                fontFamily: FansivibeTypography.displayFamily,
-                fontSize: 18,
-                fontWeight: FontWeight.w500,
-                color: Colors.white,
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: isAssessed
-                      ? FansivibeColors.primary.withValues(alpha: 0.5)
-                      : Colors.white.withValues(alpha: 0.15),
+            const Expanded(
+              child: Text(
+                'Style DNA',
+                style: TextStyle(
+                  fontFamily: FansivibeTypography.displayFamily,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.white,
                 ),
               ),
-              child: Text(
-                isAssessed ? 'ASSESSED' : 'PENDING ASSESSMENT',
-                style: TextStyle(
-                  fontSize: 8.5,
-                  letterSpacing: 1.0,
-                  fontWeight: FontWeight.w700,
-                  color: isAssessed
-                      ? FansivibeColors.primary
-                      : const Color(0xFF8A8580),
+            ),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: isAssessed
+                        ? FansivibeColors.primary.withValues(alpha: 0.5)
+                        : Colors.white.withValues(alpha: 0.15),
+                  ),
+                ),
+                child: Text(
+                  isAssessed ? 'ASSESSED' : 'PENDING ASSESSMENT',
+                  textAlign: TextAlign.end,
+                  style: TextStyle(
+                    fontSize: 8.5,
+                    letterSpacing: 1.0,
+                    fontWeight: FontWeight.w700,
+                    color: isAssessed
+                        ? FansivibeColors.primary
+                        : const Color(0xFF8A8580),
+                  ),
                 ),
               ),
             ),
@@ -1982,13 +2018,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         color: Color(0xFF131313),
                       ),
                       SizedBox(width: 8),
-                      Text(
-                        'DISCOVER MY STYLE DNA',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.2,
-                          color: Color(0xFF131313),
+                      Flexible(
+                        child: Text(
+                          'DISCOVER MY STYLE DNA',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1.2,
+                            color: Color(0xFF131313),
+                          ),
                         ),
                       ),
                     ],
@@ -2401,30 +2440,40 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ],
               ),
             ),
+            const SizedBox(width: 8),
             if (isPillSubtitle)
-              Container(
-                margin: const EdgeInsets.only(right: 6),
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF222222),
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: Text(
-                  subtitle,
-                  style: const TextStyle(
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.0,
-                    color: Color(0xFF8A8580),
+              Flexible(
+                child: Container(
+                  margin: const EdgeInsets.only(right: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF222222),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: Text(
+                    subtitle,
+                    textAlign: TextAlign.end,
+                    style: const TextStyle(
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.0,
+                      color: Color(0xFF8A8580),
+                    ),
                   ),
                 ),
               )
             else
-              Text(
-                subtitle,
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  color: Color(0xFF8A8580),
+              Flexible(
+                child: Text(
+                  subtitle,
+                  textAlign: TextAlign.end,
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    color: Color(0xFF8A8580),
+                  ),
                 ),
               ),
             const SizedBox(width: 4),

@@ -35,7 +35,17 @@ EPH_OUTFIT = "/v1/analysis/outfit/ephemeral"
 EPH_GROOM = "/v1/analysis/grooming/ephemeral"
 EPH_GARMENT = "/v1/analysis/garment/ephemeral"
 
-JPEG = ("face.jpg", b"ephemeral-scan-bytes", "image/jpeg")
+def _valid_jpeg_bytes() -> bytes:
+    import io
+    from PIL import Image
+
+    buf = io.BytesIO()
+    Image.new("RGB", (4, 4), (120, 140, 160)).save(buf, format="JPEG")
+    return buf.getvalue()
+
+
+_VALID_JPEG_BYTES = _valid_jpeg_bytes()
+JPEG = ("face.jpg", _VALID_JPEG_BYTES, "image/jpeg")
 
 
 # --- stubs ------------------------------------------------------------------
@@ -347,7 +357,8 @@ def test_adapter_receives_transient_key_seed_never_a_user(monkeypatch):
     client = _client(monkeypatch)
     _post_image(client, EPH_HAIR)
     call = StubAppearancePort.instances[0].calls[0]
-    assert call["image_bytes"] == b"ephemeral-scan-bytes"
+    assert call["image_bytes"].startswith(b"\xff\xd8\xff")
+    assert call["media_ref"]["sizeBytes"] == len(_VALID_JPEG_BYTES)
     # Transient UUID seed: parseable, used for the media key only.
     seed = str(call["user_id"])
     uuid.UUID(seed)

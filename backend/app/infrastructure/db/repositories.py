@@ -10,7 +10,7 @@ from dataclasses import replace
 from datetime import date, datetime, time, timedelta, timezone
 import hashlib
 import json
-from typing import Any, Callable, Optional
+from typing import Any, Callable, Literal, Optional
 from uuid import UUID, uuid4
 
 from sqlalchemy import Boolean, Float, Text, and_, cast, delete, func, or_, select, text, update
@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session
 
 from app.config.settings import get_settings
 from app.domain.attribute_history import (
+    ACCEPTED_HISTORY_RETENTION_DAYS,
     AttributeHistoryCollision, AttributeHistoryEvent, AttributeHistoryOperation,
     AttributeHistoryRecord, AttributeHistoryRunUnavailable,
     AttributeEventKind, AttributeHistoryEvidence, AttributeOutcome, ScalarHistoryDecision,
@@ -375,6 +376,71 @@ class AttributeHistoryRepositorySQL:
     def _record(row) -> AttributeHistoryRecord:
         return AttributeHistoryRecord.model_validate_json(json.dumps(dict(row), default=str))
 
+    def purge_expired_history(
+        self,
+        *,
+        user_id: UUID,
+        now: datetime,
+        duration_days: int = ACCEPTED_HISTORY_RETENTION_DAYS,
+    ) -> int:
+        """Delete owner-scoped attribute history older than ``duration_days`` (POL-05).
+
+        Never modifies ``UserState`` or user-saved content.
+        """
+        if now.tzinfo is None or now.utcoffset() is None:
+            raise ValueError("now must be timezone-aware")
+        if duration_days <= 0:
+            raise ValueError("duration_days must be positive")
+        cutoff = now.astimezone(timezone.utc) - timedelta(days=duration_days)
+        table = UserAttributeHistory.__table__
+        result = self._session.execute(
+            delete(table).where(table.c.user_id == user_id, table.c.recorded_at <= cutoff)
+        )
+        return int(getattr(result, "rowcount", 0) or 0)
+
+    def erase_attribute_history(
+        self,
+        *,
+        user_id: UUID,
+        attribute_key: str,
+        mode: Literal["history_only", "full_attribute"] = "history_only",
+    ) -> int:
+        """Permanently delete owner-scoped history for one scalar attribute (POL-04).
+
+        ``history_only`` deletes history rows without modifying ``UserState``.
+        ``full_attribute`` also removes the current scalar, its provenance, and
+        any ``facial_profile`` face-shape subject while preserving unrelated data.
+        """
+        if attribute_key not in STYLE_PROFILE_DB_KEYS:
+            raise ValueError("unsupported scalar attribute")
+        if mode not in ("history_only", "full_attribute"):
+            raise ValueError("unsupported erasure mode")
+        table = UserAttributeHistory.__table__
+        result = self._session.execute(
+            delete(table).where(
+                table.c.user_id == user_id,
+                table.c.attribute_key == attribute_key,
+            )
+        )
+        deleted_count = int(getattr(result, "rowcount", 0) or 0)
+        if mode == "full_attribute":
+            base_style = func.coalesce(UserState.style_profile, cast({}, JSONB))
+            style_expr = base_style.op("#-")(cast([attribute_key], ARRAY(Text))).op("#-")(
+                cast([f"_provenance_{attribute_key}"], ARRAY(Text))
+            )
+            if attribute_key == "face_shape":
+                style_expr = UserStateRepositorySQL._without_facial_shape(style_expr)
+            self._session.execute(
+                update(UserState)
+                .where(UserState.user_id == user_id)
+                .values(
+                    style_profile=style_expr,
+                    version=UserState.version + 1,
+                    updated_at=func.now(),
+                )
+            )
+        return deleted_count
+
 
 class UserStateRepositorySQL:
     def __init__(self, session: Session) -> None:
@@ -397,7 +463,8 @@ class UserStateRepositorySQL:
             raise AttributeHistoryCollision("history operation already applied")
 
     def _append_accepted_history(
-        self, user_id: UUID, operation: AttributeHistoryOperation, kind: AttributeEventKind,
+        self, user_id: UUID, operation: AttributeHistoryOperation,
+        kind: AttributeEventKind | dict[str, AttributeEventKind],
         before: tuple[int, dict], candidates: dict[str, str | None],
         evidence: dict[str, AttributeHistoryEvidence],
     ) -> None:
@@ -406,7 +473,11 @@ class UserStateRepositorySQL:
         decisions = [
             ScalarHistoryDecision(
                 attribute_key=key,
-                event_kind=AttributeEventKind.CLEAR if candidate is None else kind,
+                event_kind=(
+                    AttributeEventKind.CLEAR
+                    if candidate is None
+                    else (kind[key] if isinstance(kind, dict) else kind)
+                ),
                 outcome=AttributeOutcome.ACCEPTED,
                 previous_value=previous.get(key),
                 candidate_value=candidate,
@@ -959,14 +1030,9 @@ class UserStateRepositorySQL:
                         review_confirmed_beard_clear=review_confirmed_beard_clear,
                     ),
                 }
-                review_args = (
-                    {"record_history": False}
-                    if review_confirmed_beard_clear is not None else {}
-                )
                 updated = self._update_profile_json(
                     user_id=user_id, style_profile=style_profile,
                     preferences=preferences, settings=settings, commit=False,
-                    **review_args,
                 )
                 self._session.commit()
                 return updated
@@ -1072,15 +1138,30 @@ class UserStateRepositorySQL:
                 row_exists = rowcount > 0
             if rowcount > 0 and operation is not None and before is not None:
                 evidence = {}
+                kinds: dict[str, AttributeEventKind] = {}
                 for key, value in candidates.items():
                     if value is not None:
-                        observed = style_patch.get(f"_provenance_{key}", {}).get("observed_at")
+                        prov = style_patch.get(f"_provenance_{key}") or {}
+                        observed = prov.get("observed_at")
+                        analyzed = prov.get("analysis_timestamp")
+                        source = prov.get("source") or "user"
+                        kinds[key] = (
+                            AttributeEventKind.SUBMISSION
+                            if source == "user"
+                            else AttributeEventKind.OBSERVATION
+                        )
                         evidence[key] = AttributeHistoryEvidence(
-                            source="user", confirmed_by_user=False,
-                            observed_at=datetime.fromisoformat(observed) if observed else None,
+                            source=source,
+                            status=prov.get("status"),
+                            confirmed_by_user=bool(prov.get("confirmed_by_user", False)),
+                            observed_at=datetime.fromisoformat(observed) if isinstance(observed, str) else None,
+                            analysis_timestamp=datetime.fromisoformat(analyzed) if isinstance(analyzed, str) else None,
+                            model_version=prov.get("model_version"),
+                            algorithm_version=prov.get("algorithm_version"),
+                            evidence_quality=prov.get("evidence_quality"),
                         )
                 self._append_accepted_history(
-                    user_id, operation, AttributeEventKind.SUBMISSION, before, candidates, evidence
+                    user_id, operation, kinds, before, candidates, evidence
                 )
             if commit:
                 self._session.commit()

@@ -1018,7 +1018,8 @@ class ScanOutfitBanner extends StatelessWidget {
               borderRadius: BorderRadius.circular(28),
               child: Container(
                 width: double.infinity,
-                height: 52,
+                constraints: const BoxConstraints(minHeight: 52),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
                     colors: [
@@ -1047,13 +1048,16 @@ class ScanOutfitBanner extends StatelessWidget {
                       color: Colors.black,
                     ),
                     const SizedBox(width: 8),
-                    const Text(
-                      'SCAN MY OUTFIT',
-                      style: TextStyle(
-                        color: Colors.black,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 13,
-                        letterSpacing: 1.5,
+                    const Flexible(
+                      child: Text(
+                        'SCAN MY OUTFIT',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: Colors.black,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 13,
+                          letterSpacing: 1.5,
+                        ),
                       ),
                     ),
                   ],
@@ -1104,43 +1108,45 @@ class StyleScoreCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Header: STYLE SCORE • Baseline | (i) Uncalibrated
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            runSpacing: 4,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'STYLE SCORE',
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.95),
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1.2,
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              runSpacing: 4,
+              children: [
+                Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 4,
+                  runSpacing: 2,
+                  children: [
+                    Text(
+                      'STYLE SCORE',
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.95),
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.2,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 4),
-                  Container(
-                    width: 3,
-                    height: 3,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF8A8580),
-                      shape: BoxShape.circle,
+                    Container(
+                      width: 3,
+                      height: 3,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFF8A8580),
+                        shape: BoxShape.circle,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 4),
-                  const Text(
-                    'Baseline',
-                    style: TextStyle(
-                      color: Color(0xFF8A8580),
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w400,
+                    const Text(
+                      'Baseline',
+                      style: TextStyle(
+                        color: Color(0xFF8A8580),
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w400,
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: const [
@@ -1161,6 +1167,7 @@ class StyleScoreCard extends StatelessWidget {
                 ],
               ),
             ],
+            ),
           ),
           const SizedBox(height: 16),
 

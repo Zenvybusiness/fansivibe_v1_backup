@@ -348,6 +348,7 @@ class PreferencesSnapshot:
     excluded_garment_categories: tuple[str, ...] | None = None
     style_type: str | None = None
     preferred_fits: tuple[str, ...] | None = None
+    preferred_fits_by_category: Mapping[str, str] | None = None
     preferred_occasions: tuple[str, ...] | None = None
     excluded_look_ids: frozenset[str] = field(default_factory=frozenset)
     preferred_look_ids: frozenset[str] = field(default_factory=frozenset)
@@ -357,6 +358,12 @@ class PreferencesSnapshot:
     def __post_init__(self) -> None:
         object.__setattr__(self, "excluded_look_ids", frozenset(self.excluded_look_ids))
         object.__setattr__(self, "preferred_look_ids", frozenset(self.preferred_look_ids))
+        if self.preferred_fits_by_category is not None:
+            object.__setattr__(
+                self,
+                "preferred_fits_by_category",
+                MappingProxyType(dict(self.preferred_fits_by_category)),
+            )
 
     def to_hairstyle_preferences(self) -> HairstylePreferences:
         return HairstylePreferences(
@@ -401,15 +408,69 @@ class RequestContext:
     dated_event_time: str | None = None
     request_budget_cap: float | None = None
     request_budget_currency: str | None = None
+    request_styling_minutes: int | None = None
     dress_requirement_override: tuple[str, ...] | None = None
     request_timestamp: datetime | None = None
 
     def __post_init__(self) -> None:
+        if self.occasion is not None:
+            if not isinstance(self.occasion, str):
+                raise ValueError("occasion must be a string or None")
+            clean_occasion = self.occasion.strip()
+            object.__setattr__(self, "occasion", clean_occasion or None)
+
+        if self.activity is not None:
+            if not isinstance(self.activity, str):
+                raise ValueError("activity must be a string or None")
+            clean_activity = (
+                self.activity.strip().lower().replace("-", "_").replace(" ", "_")
+            )
+            object.__setattr__(self, "activity", clean_activity or None)
+
+        if self.request_budget_cap is not None:
+            if (
+                isinstance(self.request_budget_cap, bool)
+                or not isinstance(self.request_budget_cap, (int, float))
+                or not isfinite(self.request_budget_cap)
+                or self.request_budget_cap < 0
+                or self.request_budget_cap > 1_000_000
+            ):
+                raise ValueError(
+                    "request_budget_cap must be a finite number between 0 and 1000000"
+                )
+            object.__setattr__(self, "request_budget_cap", float(self.request_budget_cap))
+
+        if self.request_budget_currency is not None:
+            if not isinstance(self.request_budget_currency, str):
+                raise ValueError("request_budget_currency must be a string or None")
+            clean_currency = self.request_budget_currency.strip().upper()
+            object.__setattr__(self, "request_budget_currency", clean_currency or None)
+
+        if self.request_styling_minutes is not None:
+            if (
+                isinstance(self.request_styling_minutes, bool)
+                or not isinstance(self.request_styling_minutes, int)
+                or self.request_styling_minutes < 0
+                or self.request_styling_minutes > 1440
+            ):
+                raise ValueError(
+                    "request_styling_minutes must be an integer between 0 and 1440"
+                )
+
         if self.dress_requirement_override is not None:
+            if isinstance(self.dress_requirement_override, (str, bytes)):
+                raise ValueError("dress_requirement_override must be a sequence of strings")
+            normalized_dress: list[str] = []
+            for item in self.dress_requirement_override:
+                if not isinstance(item, str):
+                    raise ValueError("dress_requirement_override entries must be strings")
+                clean_item = item.strip().lower().replace("-", "_").replace(" ", "_")
+                if clean_item:
+                    normalized_dress.append(clean_item)
             object.__setattr__(
                 self,
                 "dress_requirement_override",
-                tuple(self.dress_requirement_override),
+                tuple(sorted(dict.fromkeys(normalized_dress))),
             )
 
 
@@ -784,22 +845,23 @@ class DecisionContext:
         )
 
         explicit_style = ExplicitStylePreferences.from_preferences(prefs)
+        raw_fits_by_cat = prefs.get("preferred_fits_by_category")
+        fits_by_cat: dict[str, str] | None = None
+        if isinstance(raw_fits_by_cat, Mapping):
+            fits_by_cat = {
+                str(k).strip().lower(): str(v).strip().lower()
+                for k, v in raw_fits_by_cat.items()
+                if isinstance(k, str) and k.strip() and isinstance(v, str) and v.strip()
+            }
         preferences_snapshot = PreferencesSnapshot(
             explicit_style_preferences=explicit_style,
-            preferred_patterns=_clean_str_tuple(
-                explicit_prefs_raw.get("preferredPatterns")
-            ),
-            disliked_patterns=_clean_str_tuple(
-                explicit_prefs_raw.get("dislikedPatterns")
-            ),
-            preferred_garment_categories=_clean_str_tuple(
-                explicit_prefs_raw.get("preferredGarmentCategories")
-            ),
-            excluded_garment_categories=_clean_str_tuple(
-                explicit_prefs_raw.get("excludedGarmentCategories")
-            ),
+            preferred_patterns=explicit_style.preferred_patterns,
+            disliked_patterns=explicit_style.disliked_patterns,
+            preferred_garment_categories=explicit_style.preferred_garment_categories,
+            excluded_garment_categories=explicit_style.excluded_garment_categories,
             style_type=style_type,
             preferred_fits=_clean_str_tuple(prefs.get("preferred_fits")),
+            preferred_fits_by_category=fits_by_cat,
             preferred_occasions=_clean_str_tuple(prefs.get("preferred_occasions")),
             excluded_look_ids=frozenset(excluded_look_ids),
             preferred_look_ids=frozenset(preferred_look_ids),
@@ -811,12 +873,17 @@ class DecisionContext:
 
         owner_ctx = OwnerContext.from_preferences(dict(prefs))
         frozen_sizes: tuple[Mapping[str, Any], ...] | None = None
+        raw_sizes = (
+            prefs.get("clothing_sizes")
+            if isinstance(prefs.get("clothing_sizes"), (list, tuple))
+            else sp.get("clothing_sizes")
+        )
         if clothing_sizes is not None:
             frozen_sizes = tuple(_freeze_value(s) for s in clothing_sizes)
-        elif isinstance(sp.get("clothing_sizes"), (list, tuple)):
+        elif isinstance(raw_sizes, (list, tuple)):
             frozen_sizes = tuple(
                 _freeze_value(s)
-                for s in sp["clothing_sizes"]
+                for s in raw_sizes
                 if isinstance(s, Mapping)
             )
 

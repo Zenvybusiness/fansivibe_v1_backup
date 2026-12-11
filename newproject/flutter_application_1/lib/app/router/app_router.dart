@@ -815,6 +815,7 @@ List<RouteBase> buildAppRoutes({
 ];
 
 final GoRouter appRouter = GoRouter(
+  navigatorKey: rootNavigatorKey,
   initialLocation: '/entry',
   routes: appRoutes,
   observers: [cameraRouteObserver],

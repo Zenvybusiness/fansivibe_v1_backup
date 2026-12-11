@@ -384,6 +384,19 @@ class LearningService extends ChangeNotifier implements LearningRepository {
     if (_loaded) unawaited(_persist());
   }
 
+  /// Clears guest profile/behavioral mirrors on Guest -> Auth sign-in
+  /// while preserving [preferredOccasions] and `local-*` wardrobe items
+  /// so [handlePostAuthConversion] can offer Merge / Keep / Discard.
+  void clearGuestProfileMirrors() {
+    _discardStoredSignals = true;
+    _model = UserModel(
+      wardrobe: _model.wardrobe,
+      preferredOccasions: _model.preferredOccasions,
+    );
+    notifyListeners();
+    if (_loaded) unawaited(_persist());
+  }
+
   /// Local labels carry no trusted server timestamps and cannot cross a reset.
   void syncBehavioralMirrors({required bool allowLocalSignals}) {
     _allowLocalSignals = allowLocalSignals;
@@ -412,6 +425,19 @@ class LearningService extends ChangeNotifier implements LearningRepository {
       signalType: 'analysis_updated',
       signalLabel: 'Face analysis saved',
     );
+  }
+
+  /// Mirrors an accepted face profile without recording a learning signal.
+  void syncFace(FaceProfile? face) {
+    if (_model.face?.faceShape == face?.faceShape &&
+        _model.face?.skinTone == face?.skinTone &&
+        _model.face?.bodyType == face?.bodyType &&
+        _model.face?.hairType == face?.hairType &&
+        _model.face?.hairDensity == face?.hairDensity &&
+        _model.face?.styleType == face?.styleType) {
+      return;
+    }
+    _mutate(() => _model = _model.copyWith(face: face));
   }
 
   @override

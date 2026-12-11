@@ -1284,9 +1284,9 @@ def _evaluate_physical_feasibility(
 
         if synthetic_spec.required_size_label is not None:
             known_sizes = {
-                _norm_str(entry.get("size"))
+                _norm_str(entry.get("sizeLabel") or entry.get("size"))
                 for entry in personal.clothing_sizes
-                if isinstance(entry, Mapping) and entry.get("size")
+                if isinstance(entry, Mapping) and (entry.get("sizeLabel") or entry.get("size"))
             }
             if not known_sizes:
                 return (

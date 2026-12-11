@@ -23,6 +23,10 @@ from app.application.garment_extraction import (
     prepare_candidate_crops,
     validate_and_normalize_garment_image,
 )
+from app.application.image_validation import (
+    validate_and_normalize_upload,
+    validate_upload_metadata,
+)
 from app.application.learning import mark_styled_today
 from app.application.media import build_media_ref, read_image_bytes
 from app.ai.vision_appearance_adapter import AppearanceAnalysisError
@@ -254,6 +258,18 @@ def _scan_observation(profile: AppearanceProfile, run_id: str) -> AppearanceProf
     )
 
 
+def _verify_single_subject(image_bytes: bytes) -> None:
+    """Fail closed when MediaPipe detects multiple faces in the image.
+
+    Zero detected faces (``no_face_detected``) does NOT reject hair/body
+    analysis by itself; only ``ambiguous_subject`` (>1 face) blocks
+    person-specific observations from review and persistence.
+    """
+    _, mp_reason = FacialProfileService().run_mediapipe_safe(image_bytes=image_bytes)
+    if mp_reason == "ambiguous_subject":
+        raise AppearanceAnalysisError("ambiguous_subject")
+
+
 def _include_image_observations(snapshot: dict, profile: AppearanceProfile | None) -> None:
     """Attach evidence to this run only. Accepted UserState values are edited separately."""
     if profile is None:
@@ -283,12 +299,7 @@ class CreateBodyAppearanceRun:
         self._adapter_id = adapter_id
 
     def __call__(self, *, user_id: UUID, image: object, idempotency_key: str | None) -> UUID:
-        _validate_ephemeral_image(image)
-        content = read_image_bytes(image)
-        try:
-            normalized = validate_and_normalize_garment_image(content, image.content_type)
-        except GarmentImageValidationError as exc:
-            raise validation([{"field": "image", "error": exc.reason}]) from exc
+        content, normalized = validate_and_normalize_upload(image)
         media = build_media_ref(
             user_id=user_id, content_type=image.content_type, content=content,
             analyzer=self._adapter_id,
@@ -323,6 +334,7 @@ class CreateBodyAppearanceRun:
             raise
 
         try:
+            _verify_single_subject(normalized.rgb_bytes)
             observations = self._analyze_body(image_bytes=normalized.vlm_bytes)
         except AppearanceAnalysisError as exc:
             self._runs.fail(
@@ -392,23 +404,8 @@ class CreateOutfitRun:
     def __call__(
         self, *, user_id: UUID, image: any, idempotency_key: Optional[str] = None
     ) -> UUID:
-        # Validate image content-type
+        content, normalized = validate_and_normalize_upload(image)
         content_type = getattr(image, "content_type", None)
-        if content_type not in {"image/jpeg", "image/png", "image/webp"}:
-            raise validation(
-                [{"field": "image", "error": "unsupported media type, must be JPEG, PNG or WebP"}]
-            )
-
-        # Size validation uses the declared size so oversized payloads are
-        # rejected before their bytes are read into memory.
-        size_bytes = getattr(image, "size", None)
-        if size_bytes is not None and size_bytes > 20 * 1024 * 1024:
-            raise validation(
-                [{"field": "image", "error": f"image too large ({size_bytes} bytes), max 20 MB"}]
-            )
-
-        # Construct MediaRef from the actual received bytes (real SHA-256).
-        content = read_image_bytes(image)
         media_ref = build_media_ref(
             user_id=user_id,
             content_type=content_type,
@@ -468,8 +465,9 @@ class CreateOutfitRun:
         hairstyle_result = None
         try:
             profile = self._appearance_port.analyze(
-                media_ref=media_ref, user_id=user_id, image_bytes=content
+                media_ref=media_ref, user_id=user_id, image_bytes=normalized.vlm_bytes
             )
+            _verify_single_subject(normalized.rgb_bytes)
             appearance_profile = _scan_observation(profile, str(run_id))
             if not appearance_profile.faceShape:
                 raise AppearanceAnalysisError("no_face_detected")
@@ -490,7 +488,7 @@ class CreateOutfitRun:
                 self._garment_port.analyze(
                     media_ref=garment_media_ref,
                     user_id=user_id,
-                    image_bytes=content,
+                    image_bytes=normalized.vlm_bytes,
                 ),
                 sourceRunId=str(run_id),
             )
@@ -536,7 +534,7 @@ class CreateOutfitRun:
                     recorded_facial_result = FacialProfileService(
                         user_state=self._user_state
                     ).analyze_and_persist(
-                        user_id=user_id, journey="initial", image_bytes=content,
+                        user_id=user_id, journey="initial", image_bytes=normalized.rgb_bytes,
                         appearance_profile=appearance_profile, source_run_id=str(run_id),
                         appearance_source=getattr(self._appearance_port, "adapter_id", "unknown"),
                         include_scalar_observations=True,
@@ -627,7 +625,7 @@ class CreateOutfitRun:
                     fp, fp_assessment = facial_service.analyze_and_persist(
                         user_id=user_id,
                         journey="initial",
-                        image_bytes=content,
+                        image_bytes=normalized.rgb_bytes,
                         appearance_profile=appearance_profile,
                         source_run_id=str(run_id),
                         appearance_source=getattr(
@@ -637,7 +635,7 @@ class CreateOutfitRun:
                     )
                 else:
                     fp = facial_service.analyze_ephemeral(
-                        image_bytes=content,
+                        image_bytes=normalized.rgb_bytes,
                         appearance_profile=appearance_profile,
                         source_run_id=str(run_id),
                         appearance_source=getattr(
@@ -708,25 +706,8 @@ class CreateHairstyleImageRun:
     def __call__(
         self, *, user_id: UUID, image: any, idempotency_key: Optional[str] = None
     ) -> UUID:
-        # Validate image content-type
+        content, normalized = validate_and_normalize_upload(image)
         content_type = getattr(image, "content_type", None)
-        if content_type not in {"image/jpeg", "image/png", "image/webp"}:
-            raise validation(
-                [{"field": "image", "error": "unsupported media type, must be JPEG, PNG or WebP"}]
-            )
-
-        # Size validation uses the declared size so oversized payloads are
-        # rejected before their bytes are read into memory.
-        size_bytes = getattr(image, "size", None)
-        if size_bytes is not None and size_bytes > 20 * 1024 * 1024:
-            raise validation(
-                [{"field": "image", "error": f"image too large ({size_bytes} bytes), max 20 MB"}]
-            )
-
-        # Construct MediaRef from the actual received bytes (real SHA-256).
-        # The analyzer identity is recorded as run provenance (STEP 10.4);
-        # unknown ports report "unknown" rather than a fabricated identity.
-        content = read_image_bytes(image)
         media_ref = build_media_ref(
             user_id=user_id,
             content_type=content_type,
@@ -779,8 +760,9 @@ class CreateHairstyleImageRun:
         # typed analyzer failures carry their contract reason into the run.
         try:
             appearance_profile = self._appearance_port.analyze(
-                media_ref=media_ref, user_id=user_id, image_bytes=content
+                media_ref=media_ref, user_id=user_id, image_bytes=normalized.vlm_bytes
             )
+            _verify_single_subject(normalized.rgb_bytes)
         except AppearanceAnalysisError as exc:
             self._runs.fail(
                 run_id=run_id,
@@ -850,7 +832,7 @@ class CreateHairstyleImageRun:
                 fp, fp_assessment = facial_service.analyze_and_persist(
                     user_id=user_id,
                     journey="hairstyle",
-                    image_bytes=content,
+                    image_bytes=normalized.rgb_bytes,
                     appearance_profile=appearance_profile,
                     source_run_id=str(run_id),
                     appearance_source=getattr(
@@ -862,7 +844,7 @@ class CreateHairstyleImageRun:
                 has_shared_face = fp.face_shape.is_usable()
             else:
                 fp = facial_service.analyze_ephemeral(
-                    image_bytes=content,
+                    image_bytes=normalized.rgb_bytes,
                     appearance_profile=appearance_profile,
                     source_run_id=str(run_id),
                     appearance_source=getattr(
@@ -1442,16 +1424,7 @@ def _validate_ephemeral_image(image: any) -> None:
     → 422; unreadable/empty bytes → 422 via ``read_image_bytes``. Bytes
     are hashed and discarded by the caller, never stored or logged.
     """
-    content_type = getattr(image, "content_type", None)
-    if content_type not in _EPHEMERAL_IMAGE_TYPES:
-        raise validation(
-            [{"field": "image", "error": "unsupported media type, must be JPEG, PNG or WebP"}]
-        )
-    size_bytes = getattr(image, "size", None)
-    if size_bytes is not None and size_bytes > _EPHEMERAL_MAX_IMAGE_BYTES:
-        raise validation(
-            [{"field": "image", "error": f"image too large ({size_bytes} bytes), max 20 MB"}]
-        )
+    validate_upload_metadata(image, max_file_bytes=_EPHEMERAL_MAX_IMAGE_BYTES)
 
 
 def _ephemeral_analyzer_failure(reason: object) -> ApiError:
@@ -1489,8 +1462,7 @@ class EphemeralHairstyleAnalysis:
         self._enrich = enrich or enrich_hairstyle_result
 
     def __call__(self, *, image: any) -> dict:
-        _validate_ephemeral_image(image)
-        content = read_image_bytes(image)
+        content, normalized = validate_and_normalize_upload(image)
         ephemeral_id = _ephemeral_correlation_id()
         media_ref = build_media_ref(
             user_id=UUID(ephemeral_id),
@@ -1502,8 +1474,9 @@ class EphemeralHairstyleAnalysis:
             appearance_profile = self._appearance_port.analyze(
                 media_ref=media_ref,
                 user_id=UUID(ephemeral_id),
-                image_bytes=content,
+                image_bytes=normalized.vlm_bytes,
             )
+            _verify_single_subject(normalized.rgb_bytes)
         except AppearanceAnalysisError as exc:
             raise _ephemeral_analyzer_failure(exc.reason)
         except Exception:
@@ -1522,7 +1495,7 @@ class EphemeralHairstyleAnalysis:
         _include_image_observations(snapshot, appearance_profile)
         try:
             fp = FacialProfileService().analyze_ephemeral(
-                image_bytes=content,
+                image_bytes=normalized.rgb_bytes,
                 appearance_profile=appearance_profile,
                 source_run_id=ephemeral_id,
                 appearance_source=getattr(
@@ -1557,8 +1530,7 @@ class EphemeralOutfitAnalysis:
         self._garment_port = garment_port
 
     def __call__(self, *, image: any) -> dict:
-        _validate_ephemeral_image(image)
-        content = read_image_bytes(image)
+        content, normalized = validate_and_normalize_upload(image)
         ephemeral_id = _ephemeral_correlation_id()
         user_id = UUID(ephemeral_id)
         media_ref = build_media_ref(
@@ -1578,12 +1550,14 @@ class EphemeralOutfitAnalysis:
         appearance_reason = None
         hairstyle_result = None
         try:
+            analyzed_profile = self._appearance_port.analyze(
+                media_ref=media_ref,
+                user_id=user_id,
+                image_bytes=normalized.vlm_bytes,
+            )
+            _verify_single_subject(normalized.rgb_bytes)
             appearance_profile = _scan_observation(
-                self._appearance_port.analyze(
-                    media_ref=media_ref,
-                    user_id=user_id,
-                    image_bytes=content,
-                ),
+                analyzed_profile,
                 ephemeral_id,
             )
             if not (getattr(appearance_profile, "faceShape", "") or "").strip():
@@ -1605,7 +1579,7 @@ class EphemeralOutfitAnalysis:
                 self._garment_port.analyze(
                     media_ref=garment_media_ref,
                     user_id=user_id,
-                    image_bytes=content,
+                    image_bytes=normalized.vlm_bytes,
                 ),
                 sourceRunId=ephemeral_id,
             )
@@ -1631,7 +1605,7 @@ class EphemeralOutfitAnalysis:
         if appearance_profile is not None:
             try:
                 fp = FacialProfileService().analyze_ephemeral(
-                    image_bytes=content,
+                    image_bytes=normalized.rgb_bytes,
                     appearance_profile=appearance_profile,
                     source_run_id=ephemeral_id,
                     appearance_source=getattr(

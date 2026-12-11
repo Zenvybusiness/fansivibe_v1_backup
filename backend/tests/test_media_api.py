@@ -1312,9 +1312,15 @@ class TestConcurrencyAndAdvisoryLocking:
 
     @pytest.fixture
     def pg_db_url(self) -> str:
+        from tests.db_safety import UnsafeTestDatabaseError, verify_isolated_test_target
+
         url = os.environ.get("FANSIVIBE_TEST_DATABASE_URL", "")
         if not url:
             pytest.skip("FANSIVIBE_TEST_DATABASE_URL not set; genuine multi-session PostgreSQL concurrency tests skipped.")
+        try:
+            verify_isolated_test_target(url)
+        except UnsafeTestDatabaseError as exc:
+            pytest.fail(str(exc), pytrace=False)
         return url
 
     def test_concurrent_upload_authorizations_enforce_atomic_rate_limit(

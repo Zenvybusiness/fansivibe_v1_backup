@@ -56,6 +56,7 @@ from app.domain.services.decision_context import (
 from app.domain.skin_body_observations import SkinBodyObservations
 from app.domain.skin_body_profile import (
     CHOICES as SKIN_BODY_CHOICES,
+    FIELDS as SKIN_BODY_FIELDS,
     MEASUREMENTS as BODY_MEASUREMENTS,
     body_proportions as compute_body_proportions,
     positive_cm,
@@ -183,6 +184,9 @@ _SKIN_BODY_WIRE_MAP: dict[str, str] = {
     "torso_leg_proportion": "torsoLegProportion",
     "shoulder_slope": "shoulderSlope",
     "usual_posture_appearance": "usualPostureAppearance",
+}
+_BODY_MEASUREMENT_WIRE_MAP: dict[str, str] = {
+    db_key: wire_key for wire_key, db_key in SKIN_BODY_FIELDS.items() if db_key in BODY_MEASUREMENTS
 }
 
 
@@ -666,7 +670,8 @@ class ContextBuilder:
         )
 
         resolved_body_measurements = {
-            m_key: resolve_attr(m_key) for m_key in sorted(BODY_MEASUREMENTS)
+            m_key: resolve_attr(m_key, wire=_BODY_MEASUREMENT_WIRE_MAP.get(m_key))
+            for m_key in sorted(BODY_MEASUREMENTS)
         }
         derived_proportions = compute_body_proportions(resolved_body_measurements)
         body = BodyProfileSnapshot(
@@ -693,8 +698,10 @@ class ContextBuilder:
             body_proportions=derived_proportions or None,
         )
 
-        style_type = _clean_optional_str(
-            (legacy_appearance.styleType if legacy_appearance else None) or sp.get("style_type")
+        style_type = resolve_attr(
+            "style_type",
+            wire="styleType",
+            legacy_val=legacy_appearance.styleType if legacy_appearance else None,
         )
         appearance_snapshot = AppearanceSnapshot(
             display_name=_clean_optional_str(display_name),
@@ -737,17 +744,24 @@ class ContextBuilder:
             appearance_goals=_clean_optional_str(prefs.get("appearance_goals")),
             structured_goals=structured_goals,
         )
+        goals_cleared = goals_snapshot.appearance_goals is None and goals_snapshot.structured_goals == ()
+        goals_has_explicit = bool(goals_snapshot.appearance_goals or goals_snapshot.structured_goals)
         if goals_snapshot.appearance_goals is not None or goals_snapshot.structured_goals is not None:
             unresolved_policies.append("POL-15")
+        selected_goal_value: Any = goals_snapshot.appearance_goals
+        if selected_goal_value is None and goals_snapshot.structured_goals:
+            selected_goal_value = tuple(
+                g.desired_outcome or g.category for g in goals_snapshot.structured_goals
+            )
         trace_fields["goals"] = FieldResolutionTrace(
             attribute_id="goals",
-            selected_value=goals_snapshot.appearance_goals,
+            selected_value=selected_goal_value,
             selected_source="preferences" if goals_snapshot.appearance_goals or goals_snapshot.structured_goals is not None else "none",
             precedence_rule="owner_authored_preserved_without_ranking_promotion",
-            selection_reason="explicit_goals_preserved",
-            status="explicit" if (goals_snapshot.appearance_goals or goals_snapshot.structured_goals) else "unknown",
+            selection_reason="explicitly_cleared" if goals_cleared else ("explicit_goals_preserved" if goals_has_explicit else "unset"),
+            status="cleared" if goals_cleared else ("explicit" if goals_has_explicit else "unknown"),
             is_unknown=goals_snapshot.appearance_goals is None and goals_snapshot.structured_goals is None,
-            is_explicitly_cleared=goals_snapshot.structured_goals == (),
+            is_explicitly_cleared=goals_cleared,
             unresolved_policy="POL-15" if (goals_snapshot.appearance_goals or goals_snapshot.structured_goals) else None,
         )
 
@@ -758,14 +772,23 @@ class ContextBuilder:
             else {}
         )
         explicit_style = ExplicitStylePreferences.from_preferences(prefs)
+        raw_fits_by_cat = prefs.get("preferred_fits_by_category")
+        fits_by_cat: dict[str, str] | None = None
+        if isinstance(raw_fits_by_cat, Mapping):
+            fits_by_cat = {
+                str(k).strip().lower(): str(v).strip().lower()
+                for k, v in raw_fits_by_cat.items()
+                if isinstance(k, str) and k.strip() and isinstance(v, str) and v.strip()
+            }
         preferences_snapshot = PreferencesSnapshot(
             explicit_style_preferences=explicit_style,
-            preferred_patterns=_clean_str_tuple(explicit_prefs_raw.get("preferredPatterns")),
-            disliked_patterns=_clean_str_tuple(explicit_prefs_raw.get("dislikedPatterns")),
-            preferred_garment_categories=_clean_str_tuple(explicit_prefs_raw.get("preferredGarmentCategories")),
-            excluded_garment_categories=_clean_str_tuple(explicit_prefs_raw.get("excludedGarmentCategories")),
+            preferred_patterns=explicit_style.preferred_patterns,
+            disliked_patterns=explicit_style.disliked_patterns,
+            preferred_garment_categories=explicit_style.preferred_garment_categories,
+            excluded_garment_categories=explicit_style.excluded_garment_categories,
             style_type=style_type,
             preferred_fits=_clean_str_tuple(prefs.get("preferred_fits")),
+            preferred_fits_by_category=fits_by_cat,
             preferred_occasions=_clean_str_tuple(prefs.get("preferred_occasions")),
             excluded_look_ids=frozenset(excluded_look_ids),
             preferred_look_ids=frozenset(preferred_look_ids),
@@ -797,11 +820,16 @@ class ContextBuilder:
         # Subject 4: Persistent lifestyle & Temporary request context
         owner_ctx = OwnerContext.from_preferences(dict(prefs))
         frozen_sizes: tuple[Mapping[str, Any], ...] | None = None
+        raw_sizes = (
+            prefs.get("clothing_sizes")
+            if isinstance(prefs.get("clothing_sizes"), (list, tuple))
+            else sp.get("clothing_sizes")
+        )
         if clothing_sizes is not None:
             frozen_sizes = tuple(_freeze_value(s) for s in clothing_sizes)
-        elif isinstance(sp.get("clothing_sizes"), (list, tuple)):
+        elif isinstance(raw_sizes, (list, tuple)):
             frozen_sizes = tuple(
-                _freeze_value(s) for s in sp["clothing_sizes"] if isinstance(s, Mapping)
+                _freeze_value(s) for s in raw_sizes if isinstance(s, Mapping)
             )
         lifestyle_snapshot = PersistentLifestyleContext(
             owner_context=owner_ctx,
@@ -815,6 +843,36 @@ class ContextBuilder:
                 else (len(wardrobe_item_ids) if wardrobe_item_ids is not None else None)
             ),
         )
+        for ls_name, ls_val, ls_pol in (
+            ("lifestyle.daily_routine", owner_ctx.daily_routine, "POL-17"),
+            ("lifestyle.work_environment", owner_ctx.work_environment, "POL-17"),
+            ("lifestyle.regular_activities", owner_ctx.regular_activities, "POL-17"),
+            ("lifestyle.comfort_requirements", owner_ctx.comfort_requirements, "POL-17"),
+            ("lifestyle.dress_requirements", owner_ctx.dress_requirements, "POL-17"),
+            ("lifestyle.lifestyle_note", owner_ctx.lifestyle_note, "POL-17"),
+            ("practical.min_budget", owner_ctx.min_budget, "POL-09"),
+            ("practical.max_budget", owner_ctx.max_budget, "POL-09"),
+            ("practical.budget_currency", owner_ctx.budget_currency, "POL-09"),
+            ("practical.daily_styling_minutes", owner_ctx.daily_styling_minutes, "POL-17"),
+            ("practical.weekly_maintenance_minutes", owner_ctx.weekly_maintenance_minutes, "POL-17"),
+            ("practical.practical_restrictions", lifestyle_snapshot.practical_restrictions, "POL-17"),
+            ("practical.maintenance_preference", lifestyle_snapshot.maintenance_preference, "POL-17"),
+        ):
+            is_cleared = ls_val == ()
+            is_set = ls_val is not None and not is_cleared
+            if is_set and ls_pol not in unresolved_policies:
+                unresolved_policies.append(ls_pol)
+            trace_fields[ls_name] = FieldResolutionTrace(
+                attribute_id=ls_name,
+                selected_value=ls_val,
+                selected_source="preferences" if ls_val is not None else "none",
+                precedence_rule="explicit_clear_empty_tuple_vs_none_unset",
+                selection_reason="explicitly_cleared" if is_cleared else ("explicit_value" if is_set else "unset"),
+                status="cleared" if is_cleared else ("explicit" if is_set else "unknown"),
+                is_unknown=ls_val is None,
+                is_explicitly_cleared=is_cleared,
+                unresolved_policy=ls_pol if is_set else None,
+            )
 
         req = cls.resolve_request_context(
             request_context or RequestContext(),
@@ -1046,6 +1104,7 @@ class ContextBuilder:
             ("request.dated_event_time", resolved_req.dated_event_time, "request_dated_event_time"),
             ("request.request_budget_cap", resolved_req.request_budget_cap, "request_budget_cap"),
             ("request.request_budget_currency", resolved_req.request_budget_currency, "request_budget_currency"),
+            ("request.request_styling_minutes", resolved_req.request_styling_minutes, "request_styling_minutes"),
             ("request.dress_requirement_override", resolved_req.dress_requirement_override, "request_dress_requirement_override"),
             (
                 "request.request_timestamp",
@@ -1057,14 +1116,18 @@ class ContextBuilder:
         )
         for attr_id, val, rule in task_entries:
             if val is not None:
+                is_cleared = val == ()
                 trace_fields[attr_id] = FieldResolutionTrace(
                     attribute_id=attr_id,
                     selected_value=val,
                     selected_source="request_context",
                     precedence_rule=rule,
-                    selection_reason="task_scoped_request_context",
-                    status="explicit",
+                    selection_reason=(
+                        "explicitly_cleared" if is_cleared else "task_scoped_request_context"
+                    ),
+                    status="cleared" if is_cleared else "explicit",
                     is_unknown=False,
+                    is_explicitly_cleared=is_cleared,
                 )
         return resolved_req
 
