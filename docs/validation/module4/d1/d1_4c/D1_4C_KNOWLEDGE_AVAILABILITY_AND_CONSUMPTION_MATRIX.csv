@@ -1,0 +1,10 @@
+domain,requested_concept,canonical_id,resolution_kind,knowledge_source,lifecycle_status,eligible_for_decision_eval,customer_eligible,gate_active,consumed_by_evaluator,decision_factor_affected,limitations
+color,navy,navy,exact,ffo_corpus,published,True,False,False,False,none,palette_structured_member_lists_not_in_corpus
+garment,dark-denim-jeans,dark-denim-jeans,exact,ffo_corpus,published,True,False,False,False,none,m4_1_garment_construction_unused
+footwear,loafers,loafers,exact,ffo_corpus,published,True,False,False,False,none,m4_3_footwear_payload_unused_by_k11_subtypes
+accessory,leather-belt,leather-belt,exact,ffo_corpus,published,True,False,False,False,none,m4_8_accessory_construction_unrepresentable_in_schema
+accessory,tote-bag,canvas-tote,narrower,ffo_corpus,published,True,False,False,False,none,m4_8_accessory_construction_unrepresentable_in_schema
+outfit,complete-appearance-look,None,unknown,ffo_corpus,unknown,False,False,False,False,none,concept_unresolved
+aesthetic,classic,classic,exact,ffo_corpus,published,True,False,False,False,none,k12_aesthetic_visual_characteristics_draft_only
+occasion,office,office,exact,ffo_corpus,draft,False,False,False,False,none,draft_not_eligible
+garment,nonexistent-garment-xyz,None,unknown,ffo_corpus,unknown,False,False,False,False,none,concept_unresolved

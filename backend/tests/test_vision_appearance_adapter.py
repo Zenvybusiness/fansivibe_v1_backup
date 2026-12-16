@@ -649,6 +649,14 @@ def _knowledge():
     return CatalogKnowledgeSource()
 
 
+def _valid_jpeg_bytes() -> bytes:
+    from PIL import Image
+
+    buf = io.BytesIO()
+    Image.new("RGB", (4, 4), (100, 120, 140)).save(buf, format="JPEG")
+    return buf.getvalue()
+
+
 def _image(payload: bytes):
     class MockImage:
         pass
@@ -676,7 +684,7 @@ def test_production_adapter_end_to_end_through_use_case():
         user_state=user_state,
         learning_signal=learning_signal,
     )
-    run_id = use_case(user_id=USER, image=_image(MARKER))
+    run_id = use_case(user_id=USER, image=_image(_valid_jpeg_bytes()))
     record = runs.get_for_user(user_id=USER, run_id=run_id)
     assert record is not None
     assert record.run_type == "hairstyle"
@@ -744,7 +752,7 @@ def test_image_estimates_cannot_restore_clears_or_override_manual_values(initial
         ))
         if initial_scan else CreateHairstyleImageRun(**args)
     )
-    run_id = use_case(user_id=USER, image=_image(MARKER))
+    run_id = use_case(user_id=USER, image=_image(_valid_jpeg_bytes()))
     record = runs.get_for_user(user_id=USER, run_id=run_id)
     assert record.status == "completed"
     observations = record.result["hairBeardObservations"]
@@ -775,7 +783,7 @@ def test_adapter_no_face_fails_run_with_reason():
         user_state=FakeUserState(),
         learning_signal=None,
     )
-    run_id = use_case(user_id=USER, image=_image(MARKER))
+    run_id = use_case(user_id=USER, image=_image(_valid_jpeg_bytes()))
     record = runs.get_for_user(user_id=USER, run_id=run_id)
     assert record is not None
     assert record.status == "failed"

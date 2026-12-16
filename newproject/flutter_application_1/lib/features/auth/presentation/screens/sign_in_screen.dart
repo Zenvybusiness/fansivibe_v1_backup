@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:fansivibe/app/router/auth_guard.dart';
 import 'package:fansivibe/app/router/route_names.dart';
 import 'package:fansivibe/features/auth/auth.dart';
 import 'package:fansivibe/features/auth/presentation/post_auth_flow.dart';
@@ -133,13 +134,16 @@ class _SignInScreenState extends State<SignInScreen>
       password: password,
     );
 
-    if (!mounted) return;
-    setState(() => _submitting = false);
-
     if (result.isAuthenticated) {
+      if (mounted) {
+        setState(() => _submitting = false);
+      }
       _handleAuthSuccess(result.displayName);
       return;
     }
+
+    if (!mounted) return;
+    setState(() => _submitting = false);
 
     setState(() {
       _authError = switch (result.status) {
@@ -168,7 +172,14 @@ class _SignInScreenState extends State<SignInScreen>
     // through the shared conversion (pending-intent return, default
     // /home) so both auth doors behave identically.
     UserSession.isReturningUser = true;
-    unawaited(handlePostAuthConversion(context));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final targetContext =
+          rootNavigatorKey.currentState?.overlay?.context ??
+          (mounted ? context : null);
+      if (targetContext != null && targetContext.mounted) {
+        unawaited(handlePostAuthConversion(targetContext));
+      }
+    });
   }
 
   void _onNavigateToCreateAccount() {

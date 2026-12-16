@@ -31,7 +31,9 @@ forces ``analyzer_unavailable`` without network I/O):
 - ``FANSIVIBE_VISION_TIMEOUT_S`` (default ``20.0``)
 - ``FANSIVIBE_VISION_SKIN_REFERENCE`` (optional approved JSON code-to-reference map)
 
-Adapter identity: ``ADAPTER_ID = "ollama-vision-v1"`` — recorded in the
+Adapter identity: ``ADAPTER_ID = "ollama-vision-v1"
+PROMPT_VERSION = "appearance-prompt-v2-clarified"
+LEGACY_PROMPT_VERSION = "appearance-prompt-v1"`` — recorded in the
 run's MediaRef ``analyzer`` field by the use case. Never "development-hash",
 "mock", or "fallback".
 """
@@ -53,16 +55,32 @@ from app.domain.facial_profile import (
     normalize_facial_shape,
 )
 from app.domain.ports.appearance_analysis import AppearanceAnalysisPort
-from app.domain.hair_beard_observations import HairBeardObservations, prompt_rules
+from app.domain.hair_beard_observations import (
+    ASSESSABILITY_PROMPT_VERSION,
+    FOCUSED_PROMPT_VERSION,
+    HairBeardObservations,
+    PROMPT_VERSION as HAIR_BEARD_PROMPT_VERSION,
+    assessability_prompt_rules,
+    focused_prompt_rules,
+    legacy_prompt_rules,
+    prompt_rules,
+)
 from app.domain.skin_body_observations import (
+    BODY_CLARIFIED_PROMPT_VERSION,
+    BODY_LEGACY_PROMPT_VERSION,
     CaptureScope,
     SkinBodyObservations,
     approved_reference,
+    body_prompt_rules,
+    clarified_prompt_rules,
     prompt_rules as skin_body_prompt_rules,
 )
 from app.domain.value_objects import AppearanceProfile
 
 ADAPTER_ID = "ollama-vision-v1"
+PROMPT_VERSION = "appearance-prompt-v2-clarified"
+LEGACY_PROMPT_VERSION = "appearance-prompt-v1"
+PRODUCTION_PROMPT_VERSION = LEGACY_PROMPT_VERSION
 
 # Special model verdicts (not face shapes).
 _NO_FACE_TOKEN = "no_face"
@@ -86,16 +104,27 @@ class AppearanceAnalysisError(Exception):
         self.reason = reason
 
 
-def _prompt() -> str:
+def _prompt(variant: str = "legacy") -> str:
+    if variant == "legacy":
+        return (
+            "Look at the face in this photo. Reply with STRICT JSON only, no other text:\n"
+            '{"face_shape": "<label>", "confidence": <number 0-1>}\n'
+            "Rules:\n"
+            '- <label> is exactly one of: oval, round, square, heart, diamond, rectangular.\n'
+            "- confidence is how certain you are about the face shape, 0 to 1.\n"
+            '- If no human face is clearly visible, reply {"face_shape": "no_face", "confidence": 0}.\n'
+            "- If multiple faces are visible and you cannot safely pick the subject, "
+            'reply {"face_shape": "ambiguous", "confidence": 0}.'
+        ) + legacy_prompt_rules()
     return (
         "Look at the face in this photo. Reply with STRICT JSON only, no other text:\n"
-        '{"face_shape": "<label>", "confidence": <number 0-1>}\n'
+        '{"face_shape": "<label>", "confidence": <number 0-1>, "hair_beard": {...}}\n'
         "Rules:\n"
         '- <label> is exactly one of: oval, round, square, heart, diamond, rectangular.\n'
         "- confidence is how certain you are about the face shape, 0 to 1.\n"
-        '- If no human face is clearly visible, reply {"face_shape": "no_face", "confidence": 0}.\n'
+        '- If no human face is clearly visible, reply {"face_shape": "no_face", "confidence": 0} and omit "hair_beard".\n'
         "- If multiple faces are visible and you cannot safely pick the subject, "
-        'reply {"face_shape": "ambiguous", "confidence": 0}.'
+        'reply {"face_shape": "ambiguous", "confidence": 0} and omit "hair_beard".'
     ) + prompt_rules()
 
 
@@ -184,6 +213,8 @@ class OllamaVisionAppearanceAdapter(AppearanceAnalysisPort):
         timeout_s: Optional[float] = None,
         chat_fn: Optional[Callable[..., dict]] = None,
         skin_reference: Mapping[str, str] | None = None,
+        prompt_variant: str = "legacy",
+        body_prompt_variant: str = "legacy",
     ) -> None:
         from app.config.settings import get_settings
 
@@ -202,6 +233,20 @@ class OllamaVisionAppearanceAdapter(AppearanceAnalysisPort):
             getattr(settings, "vision_skin_reference", None)
             if skin_reference is None else skin_reference
         )
+        if prompt_variant not in {"clarified", "legacy"}:
+            raise ValueError(f"Unsupported prompt_variant: {prompt_variant}")
+        if body_prompt_variant not in {"clarified", "legacy"}:
+            raise ValueError(f"Unsupported body_prompt_variant: {body_prompt_variant}")
+        self._prompt_variant = prompt_variant
+        self._prompt_version = (
+            PROMPT_VERSION if prompt_variant == "clarified" else LEGACY_PROMPT_VERSION
+        )
+        self._body_prompt_variant = body_prompt_variant
+        self._body_prompt_version = (
+            BODY_CLARIFIED_PROMPT_VERSION
+            if body_prompt_variant == "clarified"
+            else BODY_LEGACY_PROMPT_VERSION
+        )
 
     def analyze(
         self,
@@ -212,8 +257,14 @@ class OllamaVisionAppearanceAdapter(AppearanceAnalysisPort):
         capture_scope: CaptureScope = "face",
     ) -> AppearanceProfile:
         """Measure appearance from the supplied image bytes."""
+        sb_rules = (
+            clarified_prompt_rules(capture_scope, self._skin_reference)
+            if self._prompt_variant == "clarified"
+            else skin_body_prompt_rules(capture_scope, self._skin_reference)
+        )
         decoded = self._request_image(
-            image_bytes, _prompt() + skin_body_prompt_rules(capture_scope, self._skin_reference),
+            image_bytes,
+            _prompt(self._prompt_variant) + sb_rules,
         )
         face_shape = _normalize_face_shape(decoded.get("face_shape"))
         confidence = _parse_confidence(decoded.get("confidence"))
@@ -238,23 +289,91 @@ class OllamaVisionAppearanceAdapter(AppearanceAnalysisPort):
             hair_beard_observations=HairBeardObservations.parse(
                 decoded.get("hair_beard"), source=self.adapter_id,
                 model_version=self._model, analysis_timestamp=analyzed_at,
+                prompt_version=self._prompt_version,
             ),
             skin_body_observations=SkinBodyObservations.parse(
                 decoded.get("skin_body"), scope=capture_scope, skin_reference=self._skin_reference,
                 source=self.adapter_id, model_version=self._model, analysis_timestamp=analyzed_at,
+                prompt_version=self._prompt_version,
             ),
         )
 
-    def analyze_body(self, *, image_bytes: bytes) -> SkinBodyObservations | None:
+    def analyze_hair_beard_candidate(
+        self,
+        *,
+        image_bytes: bytes,
+        variant: str = "focused",
+    ) -> dict[str, object]:
+        """Isolated development helper for comparing focused/assessability prompts."""
+        if variant not in {"focused", "assessability"}:
+            raise ValueError(f"Unsupported candidate variant: {variant}")
+        prompt = (
+            focused_prompt_rules()
+            if variant == "focused"
+            else assessability_prompt_rules()
+        )
+        prompt_ver = (
+            FOCUSED_PROMPT_VERSION
+            if variant == "focused"
+            else ASSESSABILITY_PROMPT_VERSION
+        )
+        decoded = self._request_image(image_bytes, prompt)
+        subject = decoded.get("subject")
+        analyzed_at = datetime.now(timezone.utc)
+        if subject in {"none", "multiple"}:
+            return {
+                "subject": subject,
+                "prompt_version": prompt_ver,
+                "observations": None,
+                "assessability": {},
+                "raw": decoded,
+            }
+        if variant == "focused":
+            obs = HairBeardObservations.parse(
+                decoded.get("hair_beard"),
+                source=self.adapter_id,
+                model_version=self._model,
+                analysis_timestamp=analyzed_at,
+                prompt_version=prompt_ver,
+            )
+            return {
+                "subject": subject,
+                "prompt_version": prompt_ver,
+                "observations": obs,
+                "assessability": {},
+                "raw": decoded,
+            }
+        obs, assessability = HairBeardObservations.parse_assessability(
+            decoded.get("hair_beard"),
+            source=self.adapter_id,
+            model_version=self._model,
+            analysis_timestamp=analyzed_at,
+            prompt_version=prompt_ver,
+        )
+        return {
+            "subject": subject,
+            "prompt_version": prompt_ver,
+            "observations": obs,
+            "assessability": assessability,
+            "raw": decoded,
+        }
+
+    def analyze_body(
+        self,
+        *,
+        image_bytes: bytes,
+        prompt_variant: str | None = None,
+    ) -> SkinBodyObservations | None:
         """Evaluate a dedicated full-body capture without requiring a face estimate."""
+        variant = prompt_variant or self._body_prompt_variant
+        prompt_ver = (
+            BODY_CLARIFIED_PROMPT_VERSION
+            if variant == "clarified"
+            else BODY_LEGACY_PROMPT_VERSION
+        )
         decoded = self._request_image(
             image_bytes,
-            'Return only JSON with "subject": "single" for exactly one unambiguous '
-            'person, otherwise "unusable"; "lighting": "usable" or "unusable"; '
-            'and optional "skin_body". Assess only the clothed silhouette. '
-            "A readable face or exposed skin is unnecessary. Omit estimates for "
-            "multiple people, obscured or face-only captures, or poor lighting."
-            + skin_body_prompt_rules("full_body", None),
+            body_prompt_rules(variant),
         )
         if decoded.get("subject") != "single" or decoded.get("lighting") != "usable":
             return None
@@ -262,7 +381,46 @@ class OllamaVisionAppearanceAdapter(AppearanceAnalysisPort):
             decoded.get("skin_body"), scope="full_body", skin_reference=None,
             source=self.adapter_id, model_version=self._model,
             analysis_timestamp=datetime.now(timezone.utc),
+            prompt_version=prompt_ver,
         )
+
+    def analyze_body_candidate(
+        self,
+        *,
+        image_bytes: bytes,
+        variant: str = "clarified",
+    ) -> dict[str, object]:
+        """Isolated development helper for comparing legacy vs clarified body prompts."""
+        if variant not in {"legacy", "clarified"}:
+            raise ValueError(f"Unsupported body candidate variant: {variant}")
+        prompt_ver = (
+            BODY_CLARIFIED_PROMPT_VERSION
+            if variant == "clarified"
+            else BODY_LEGACY_PROMPT_VERSION
+        )
+        decoded = self._request_image(image_bytes, body_prompt_rules(variant))
+        subject = decoded.get("subject")
+        lighting = decoded.get("lighting")
+        obs = (
+            SkinBodyObservations.parse(
+                decoded.get("skin_body"),
+                scope="full_body",
+                skin_reference=None,
+                source=self.adapter_id,
+                model_version=self._model,
+                analysis_timestamp=datetime.now(timezone.utc),
+                prompt_version=prompt_ver,
+            )
+            if subject == "single" and lighting == "usable"
+            else None
+        )
+        return {
+            "subject": subject,
+            "lighting": lighting,
+            "prompt_version": prompt_ver,
+            "observations": obs,
+            "raw": decoded,
+        }
 
     def _request_image(self, image_bytes: bytes | None, prompt: str) -> dict:
         if image_bytes is None:

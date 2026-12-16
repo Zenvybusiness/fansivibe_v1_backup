@@ -29,7 +29,15 @@ def apply_hair_beard_review(
     run = runs.get_for_user(user_id=user_id, run_id=run_id)
     if run is None:
         raise not_found()
-    observations = (run.result or {}).get("hairBeardObservations")
+    result = run.result or {}
+    subject_assoc = result.get("subjectAssociation")
+    appearance_err = result.get("appearance_error")
+    if (
+        (isinstance(subject_assoc, dict) and subject_assoc.get("status") == "ambiguous_subject")
+        or (isinstance(appearance_err, dict) and appearance_err.get("reason") == "ambiguous_subject")
+    ):
+        raise validation([{"field": "hairBeardReview.runId", "error": "Ambiguous subject observations are not eligible for review"}])
+    observations = result.get("hairBeardObservations")
     if run.status != "completed" or run.run_type not in {"outfit", "hairstyle"} or not isinstance(observations, dict):
         raise validation([{"field": "hairBeardReview.runId", "error": "No eligible image observations"}])
 

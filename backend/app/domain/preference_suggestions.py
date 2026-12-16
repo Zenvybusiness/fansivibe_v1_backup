@@ -2,7 +2,7 @@
 
 from collections import defaultdict
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from uuid import UUID, uuid5
 
 from app.domain.services.personalization import normalize_preferences
@@ -15,7 +15,12 @@ MAX_TRANSITIONS = 500
 MAX_SUGGESTIONS = 12
 POLICY_VERSION = "e7b-v1"
 DISMISSALS_KEY = "dismissed_style_suggestions"
+PROVENANCE_KEY = "style_preference_provenance"
 GROUPS = {positive: negative for positive, negative, _ in PAIRS}
+ALL_GROUPS = {
+    **GROUPS,
+    **{negative: positive for positive, negative, _ in PAIRS},
+}
 
 
 @dataclass(frozen=True)
@@ -135,3 +140,89 @@ def suggest(
          for (group, value), times in support.items() if len(times) >= MIN_TARGETS),
         key=lambda item: (-item.distinctTargets, item.group, item.value),
     )
+
+
+def read_preference_provenance(preferences: dict) -> dict[str, dict[str, dict]]:
+    """Return a copy of stored per-value explicit-preference provenance."""
+    raw = preferences.get(PROVENANCE_KEY)
+    if not isinstance(raw, dict):
+        return {}
+    out: dict[str, dict[str, dict]] = {}
+    for group, entries in raw.items():
+        if isinstance(group, str) and isinstance(entries, dict):
+            group_entries = {
+                val: dict(meta)
+                for val, meta in entries.items()
+                if isinstance(val, str) and isinstance(meta, dict)
+            }
+            if group_entries:
+                out[group] = group_entries
+    return out
+
+
+def record_suggestion_provenance(
+    preferences: dict,
+    *,
+    group: str,
+    value: str,
+    suggestion_id: UUID,
+    accepted_at: datetime,
+) -> dict[str, dict[str, dict]]:
+    """Record per-value acceptance provenance for an accepted E7B suggestion (POL-20)."""
+    stamp = accepted_at.astimezone(timezone.utc).isoformat()
+    provenance = read_preference_provenance(preferences)
+    group_entries = dict(provenance.get(group) or {})
+    group_entries[value] = {
+        "source": "accepted_suggestion",
+        "suggestion_id": str(suggestion_id),
+        "accepted_at": stamp,
+        "updated_at": stamp,
+    }
+    provenance[group] = group_entries
+    return provenance
+
+
+def reconcile_manual_preference_provenance(
+    preferences: dict,
+    merged: dict[str, list[str]],
+    *,
+    now: datetime,
+) -> dict[str, dict[str, dict]]:
+    """Update per-value provenance after a manual PATCH (POL-20).
+
+    - Newly added values get ``direct_declaration`` (or ``user_correction`` if
+      moved from the opposite polarity group).
+    - Existing values keep their prior provenance (e.g. ``accepted_suggestion``).
+    - Removed values are pruned from that group's provenance.
+    """
+    stamp = now.astimezone(timezone.utc).isoformat()
+    prior_groups = current_groups(preferences)
+    provenance = read_preference_provenance(preferences)
+    for group, values in merged.items():
+        if not isinstance(values, list):
+            continue
+        existing = dict(provenance.get(group) or {})
+        prior_set = set(prior_groups.get(group, ()))
+        opposite = ALL_GROUPS.get(group)
+        opposite_prior = set(prior_groups.get(opposite, ())) if opposite else set()
+        updated_group: dict[str, dict] = {}
+        for val in values:
+            if val in existing:
+                updated_group[val] = existing[val]
+            elif val in prior_set:
+                updated_group[val] = {
+                    "source": "manual_edit",
+                    "accepted_at": stamp,
+                    "updated_at": stamp,
+                }
+            else:
+                updated_group[val] = {
+                    "source": "user_correction" if val in opposite_prior else "direct_declaration",
+                    "accepted_at": stamp,
+                    "updated_at": stamp,
+                }
+        if updated_group:
+            provenance[group] = updated_group
+        else:
+            provenance.pop(group, None)
+    return provenance

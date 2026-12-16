@@ -451,7 +451,7 @@ def test_outfit_run_creates_with_development_adapter():
     class MockImage:
         content_type = "image/jpeg"
         size = 1_000_000  # 1 MB, under 20 MB limit
-        file = io.BytesIO(b"fake-image-bytes-for-outfit-scan")
+        file = io.BytesIO(_DEFAULT_VALID_JPEG)
 
     run_id = use_case(user_id=USER, image=MockImage())
     record = runs.get_for_user(user_id=USER, run_id=run_id)
@@ -493,7 +493,7 @@ def test_outfit_run_profile_updated_with_image_attributes():
     class MockImage:
         content_type = "image/jpeg"
         size = 1_000_000
-        file = io.BytesIO(b"fake-image-bytes-for-outfit-scan")
+        file = io.BytesIO(_DEFAULT_VALID_JPEG)
 
     run_id = use_case(user_id=USER, image=MockImage())
     record = runs.get_for_user(user_id=USER, run_id=run_id)
@@ -551,7 +551,7 @@ def test_outfit_run_person_profile_never_populated_with_garment_observations():
     class MockImage:
         content_type = "image/jpeg"
         size = 1_000_000
-        file = io.BytesIO(b"fake-image-bytes-for-outfit-scan")
+        file = io.BytesIO(_DEFAULT_VALID_JPEG)
 
     run_id = use_case(user_id=USER, image=MockImage())
     record = runs.get_for_user(user_id=USER, run_id=run_id)
@@ -596,7 +596,7 @@ def test_outfit_run_learning_signal_emitted():
     class MockImage:
         content_type = "image/jpeg"
         size = 1_000_000
-        file = io.BytesIO(b"fake-image-bytes-for-outfit-scan")
+        file = io.BytesIO(_DEFAULT_VALID_JPEG)
 
     run_id = use_case(user_id=USER, image=MockImage())
     record = runs.get_for_user(user_id=USER, run_id=run_id)
@@ -626,7 +626,7 @@ def test_outfit_recommendation_failure_writes_no_profile_or_signals():
         side_effect=RuntimeError("recommendation failed"),
     ):
         run_id = use_case(
-            user_id=USER, image=_image_with_bytes(b"outfit-recommendation-fail")
+            user_id=USER, image=_image_with_bytes(_DEFAULT_VALID_JPEG)
         )
 
     record = runs.get_for_user(user_id=USER, run_id=run_id)
@@ -657,7 +657,7 @@ def test_outfit_run_with_development_adapter_full_structure():
     class MockImage:
         content_type = "image/jpeg"
         size = 1_000_000
-        file = io.BytesIO(b"fake-image-bytes-for-outfit-scan")
+        file = io.BytesIO(_DEFAULT_VALID_JPEG)
 
     run_id = use_case(user_id=USER, image=MockImage())
     record = runs.get_for_user(user_id=USER, run_id=run_id)
@@ -716,7 +716,7 @@ def test_outfit_run_keeps_appearance_when_garment_fails():
         learning_signal=None,
     )
 
-    run_id = use_case(user_id=USER, image=_image_with_bytes(b"outfit-partial-garment"))
+    run_id = use_case(user_id=USER, image=_image_with_bytes(_DEFAULT_VALID_JPEG))
     record = runs.get_for_user(user_id=USER, run_id=run_id)
     assert record is not None
     assert record.status == "completed"
@@ -748,7 +748,7 @@ def test_outfit_run_keeps_garment_when_appearance_fails():
         learning_signal=learning_signal,
     )
 
-    run_id = use_case(user_id=USER, image=_image_with_bytes(b"outfit-partial-face"))
+    run_id = use_case(user_id=USER, image=_image_with_bytes(_DEFAULT_VALID_JPEG))
     record = runs.get_for_user(user_id=USER, run_id=run_id)
     assert record is not None
     assert record.status == "completed"
@@ -779,7 +779,7 @@ def test_outfit_run_generic_appearance_failure_is_not_detection_negative():
         learning_signal=None,
     )
 
-    run_id = use_case(user_id=USER, image=_image_with_bytes(b"outfit-provider-down"))
+    run_id = use_case(user_id=USER, image=_image_with_bytes(_DEFAULT_VALID_JPEG))
     record = runs.get_for_user(user_id=USER, run_id=run_id)
     assert record is not None
     assert record.status == "completed"
@@ -803,7 +803,7 @@ def test_outfit_run_both_branches_fail_is_terminal():
         learning_signal=None,
     )
 
-    run_id = use_case(user_id=USER, image=_image_with_bytes(b"outfit-both-fail"))
+    run_id = use_case(user_id=USER, image=_image_with_bytes(_DEFAULT_VALID_JPEG))
     record = runs.get_for_user(user_id=USER, run_id=run_id)
     assert record is not None
     assert record.status == "failed"
@@ -834,7 +834,7 @@ def test_outfit_run_with_sparse_profile_sets_needs_more_data():
     class MockImage:
         content_type = "image/jpeg"
         size = 1_000_000
-        file = io.BytesIO(b"fake-image-bytes-for-outfit-scan")
+        file = io.BytesIO(_DEFAULT_VALID_JPEG)
 
     run_id = use_case(user_id=USER, image=MockImage())
     record = runs.get_for_user(user_id=USER, run_id=run_id)
@@ -1019,7 +1019,7 @@ def test_recommendation_deterministic_with_image_appearance_profile():
     class MockImage:
         content_type = "image/jpeg"
         size = 1_000_000
-        file = io.BytesIO(b"fake-image-bytes-for-outfit-scan")
+        file = io.BytesIO(_DEFAULT_VALID_JPEG)
 
     # Two runs with different image keys should produce different (deterministic) profiles
     # but each run should be internally deterministic
@@ -1086,6 +1086,17 @@ def test_confidence_deterministic_regardless_of_source():
 # hairstyle image path creates a hairstyle-typed run (never via
 # CreateOutfitRun), and error payloads carry no image bytes.
 # ============================================================================
+
+
+def _valid_jpeg_bytes(color: tuple[int, int, int] = (120, 140, 160)) -> bytes:
+    from PIL import Image
+
+    buf = io.BytesIO()
+    Image.new("RGB", (4, 4), color).save(buf, format="JPEG")
+    return buf.getvalue()
+
+
+_DEFAULT_VALID_JPEG = _valid_jpeg_bytes()
 
 
 def _image_with_bytes(payload: bytes, content_type: str = "image/jpeg", size=None):
@@ -1217,9 +1228,9 @@ def test_same_bytes_same_hash_different_bytes_differ():
         learning_signal=None,
         garment_port=StubGarmentPort(),
     )
-    run_a = use_case(user_id=USER, image=_image_with_bytes(b"same-bytes"))
-    run_b = use_case(user_id=USER, image=_image_with_bytes(b"same-bytes"))
-    run_c = use_case(user_id=USER, image=_image_with_bytes(b"other-bytes"))
+    run_a = use_case(user_id=USER, image=_image_with_bytes(_valid_jpeg_bytes((10, 20, 30))))
+    run_b = use_case(user_id=USER, image=_image_with_bytes(_valid_jpeg_bytes((10, 20, 30))))
+    run_c = use_case(user_id=USER, image=_image_with_bytes(_valid_jpeg_bytes((40, 50, 60))))
     hash_a = runs.get_for_user(user_id=USER, run_id=run_a).input_media["contentHash"]
     hash_b = runs.get_for_user(user_id=USER, run_id=run_b).input_media["contentHash"]
     hash_c = runs.get_for_user(user_id=USER, run_id=run_c).input_media["contentHash"]
@@ -1231,7 +1242,7 @@ def test_outfit_media_ref_content_hash_is_real_sha256():
     from app.application.analysis import CreateOutfitRun
     from app.ai.appearance_adapter import DevelopmentAppearanceAnalysisAdapter
 
-    payload = b"real-bytes-for-hash-check"
+    payload = _valid_jpeg_bytes((15, 25, 35))
     runs = FakeRuns()
     use_case = CreateOutfitRun(
         runs=runs,
@@ -1259,7 +1270,7 @@ def test_outfit_media_ref_content_hash_is_real_sha256():
 def test_hairstyle_image_run_creates_hairstyle_typed_run():
     from app.application.analysis import CreateHairstyleImageRun
 
-    payload = b"hairstyle-scan-bytes"
+    payload = _valid_jpeg_bytes((25, 35, 45))
     runs = FakeRuns()
     user_state = FakeUserState(None)
     learning_signal = FakeLearningSignal()
@@ -1317,7 +1328,7 @@ def test_hairstyle_image_run_empty_face_shape_fails_honestly():
         user_state=user_state,
         learning_signal=None,
     )
-    run_id = use_case(user_id=USER, image=_image_with_bytes(b"no-face-bytes"))
+    run_id = use_case(user_id=USER, image=_image_with_bytes(_DEFAULT_VALID_JPEG))
     record = runs.get_for_user(user_id=USER, run_id=run_id)
     assert record is not None
     assert record.run_type == "hairstyle"
@@ -1986,14 +1997,23 @@ def _11_13_db(migrated_db: str):
     from sqlalchemy import text
 
     from tests.conftest import _TRUNCATE, make_session
+    from tests.db_safety import (
+        validate_isolated_test_url,
+        verify_app_session_target,
+        verify_isolated_db_connection,
+    )
 
+    expected_url = validate_isolated_test_url(migrated_db)
+    verify_app_session_target(expected_url)
     _time_mod.time = lambda: _dt.now(_tz.utc).timestamp()
     Session = make_session(migrated_db)
     with Session() as session:
+        verify_isolated_db_connection(session.connection(), expected_url)
         session.execute(text(_TRUNCATE))
         session.commit()
     yield Session
     with Session() as session:
+        verify_isolated_db_connection(session.connection(), expected_url)
         session.execute(text(_TRUNCATE))
         session.commit()
 
@@ -2063,7 +2083,7 @@ def test_11_13_outfit_run_persists_typed_signals_db(_11_13_db):
         class MockImage:
             content_type = "image/jpeg"
             size = 1_000_000
-            file = io.BytesIO(b"lifecycle-probe-bytes")
+            file = io.BytesIO(_DEFAULT_VALID_JPEG)
 
         run_id = use_case(user_id=uid, image=MockImage())
         record = AnalysisRunRepositorySQL(session).get_for_user(
@@ -2111,7 +2131,7 @@ def test_11_13_hairstyle_image_run_persists_typed_signal_db(_11_13_db):
             user_state=UserStateRepositorySQL(session),
             learning_signal=LearningSignalRepositorySQL(session),
         )
-        run_id = use_case(user_id=uid, image=_image_with_bytes(b"hair-bytes"))
+        run_id = use_case(user_id=uid, image=_image_with_bytes(_DEFAULT_VALID_JPEG))
         rows = _11_13_signal_rows(session, uid)
         assert [(r[0], r[1]) for r in rows] == [
             ("analysis_updated", "analysis_updated")
@@ -2383,7 +2403,7 @@ def test_b3a1_outfit_run_persistence_outcome_saved():
         learning_signal=learning_signal,
     )
 
-    run_id = use_case(user_id=USER, image=_image_with_bytes(b"valid-outfit-image"))
+    run_id = use_case(user_id=USER, image=_image_with_bytes(_DEFAULT_VALID_JPEG))
     record = runs.get_for_user(user_id=USER, run_id=run_id)
     assert record is not None
     assert record.status == "completed"
@@ -2411,7 +2431,7 @@ def test_b3a1_outfit_run_persistence_outcome_cas_failure():
         learning_signal=learning_signal,
     )
 
-    run_id = use_case(user_id=USER, image=_image_with_bytes(b"cas-conflict-image"))
+    run_id = use_case(user_id=USER, image=_image_with_bytes(_DEFAULT_VALID_JPEG))
     record = runs.get_for_user(user_id=USER, run_id=run_id)
     assert record is not None
     assert record.status == "completed"
@@ -2441,7 +2461,7 @@ def test_b3a1_outfit_run_persistence_outcome_db_exception():
         learning_signal=learning_signal,
     )
 
-    run_id = use_case(user_id=USER, image=_image_with_bytes(b"db-error-image"))
+    run_id = use_case(user_id=USER, image=_image_with_bytes(_DEFAULT_VALID_JPEG))
     record = runs.get_for_user(user_id=USER, run_id=run_id)
     assert record is not None
     assert record.status == "completed"
@@ -2466,7 +2486,7 @@ def test_b3a1_outfit_run_persistence_outcome_missing_appearance():
         learning_signal=learning_signal,
     )
 
-    run_id = use_case(user_id=USER, image=_image_with_bytes(b"no-face-image"))
+    run_id = use_case(user_id=USER, image=_image_with_bytes(_DEFAULT_VALID_JPEG))
     record = runs.get_for_user(user_id=USER, run_id=run_id)
     assert record is not None
     assert record.status == "completed"
@@ -2488,7 +2508,7 @@ def test_b3a1_ephemeral_outfit_analysis_persistence_outcome_not_applicable():
         garment_port=StubGarmentPort(),
     )
 
-    snapshot = use_case(image=_image_with_bytes(b"guest-ephemeral-image"))
+    snapshot = use_case(image=_image_with_bytes(_DEFAULT_VALID_JPEG))
     assert snapshot is not None
     assert snapshot["profile_persistence"] == "not_applicable"
     assert "appearance" in snapshot
@@ -2507,7 +2527,7 @@ def test_b3a1_outfit_run_persistence_outcome_unknown_when_no_user_state():
         learning_signal=None,
     )
 
-    run_id = use_case(user_id=USER, image=_image_with_bytes(b"no-user-state-image"))
+    run_id = use_case(user_id=USER, image=_image_with_bytes(_DEFAULT_VALID_JPEG))
     record = runs.get_for_user(user_id=USER, run_id=run_id)
     assert record is not None
     assert record.status == "completed"

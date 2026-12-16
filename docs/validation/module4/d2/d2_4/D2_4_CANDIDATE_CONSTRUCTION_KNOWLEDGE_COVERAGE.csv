@@ -1,0 +1,9 @@
+concept_or_field,operational_catalog_field,ffo_structured_field,qualitative_text_or_rule,lifecycle_status,customer_eligible,d24_handling
+structured_goatee,catalog.id/bestFor/maintenance,term-grooming-classic-goatee (related),stylingTips / description,draft (confidence=null),No,Non-exact related mapping; canonical construction not transferred
+classic_stubble,catalog.id/bestFor/maintenance,term-grooming-stubble (related),stylingTips / description,draft (confidence=null),No,Non-exact related mapping; canonical construction not transferred
+full_beard,catalog.id/bestFor/maintenance,term-grooming-full-beard (related),rule-grooming-beard-construction,draft (confidence=null),No,Non-exact related mapping; FFO construction ineligible
+goatee_with_mustache,catalog.id/bestFor/maintenance,term-grooming-goatee-with-moustache (related),rule-grooming-goatee-construction,draft (confidence=null),No,Non-exact related mapping; FFO construction ineligible
+grooming-full-beard,None,term-grooming-full-beard.payload.profile,rule-grooming-beard-construction,draft (confidence=null),No,Retrieved in FFO index; blocked as ineligible_knowledge
+grooming-anchor-beard,None,term-grooming-anchor-beard.payload.profile,rule-grooming-goatee-construction,draft (confidence=null),No,Retrieved in FFO index; deferred anchor-beard overlap preserved
+grooming-balbo-beard,None,term-grooming-balbo-beard.payload.profile,rule-grooming-goatee-construction,draft (confidence=null),No,Retrieved in FFO index; blocked as ineligible_knowledge
+general_grooming_rules,None,None,rule-general-grooming-* (11+ docs),draft (confidence=null),No,Blocked on APP-08 / draft status in real mode

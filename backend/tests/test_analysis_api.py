@@ -108,7 +108,12 @@ def test_image_upload_reaches_production_image_run(db, monkeypatch):
         "app.api.routers.analysis.OllamaVisionAppearanceAdapter",
         RecordingVisionPort,
     )
-    payload = b"real-scan-bytes-for-api-test"
+    from PIL import Image
+    import io as _io
+
+    _buf = _io.BytesIO()
+    Image.new("RGB", (4, 4), (120, 140, 160)).save(_buf, format="JPEG")
+    payload = _buf.getvalue()
     resp = client.post(
         "/v1/analysis/hairstyle",
         files={"image": ("face.jpg", payload, "image/jpeg")},
@@ -117,8 +122,8 @@ def test_image_upload_reaches_production_image_run(db, monkeypatch):
     assert resp.status_code == 202
     run_id = resp.json()["run_id"]
     assert run_id
-    # The actual received bytes reached the production analyzer.
-    assert seen["image_bytes"] == payload
+    # Normalized JPEG bytes reached the production analyzer.
+    assert seen["image_bytes"].startswith(b"\xff\xd8\xff")
 
     got = client.get(f"/v1/analysis/runs/{run_id}", headers=HEADERS)
     assert got.status_code == 200
@@ -171,9 +176,14 @@ def test_hairstyle_image_does_not_route_through_outfit(db, monkeypatch):
         "app.api.routers.analysis.OllamaVisionAppearanceAdapter",
         RecordingVisionPort,
     )
+    from PIL import Image
+    import io as _io
+
+    _buf = _io.BytesIO()
+    Image.new("RGB", (4, 4), (120, 140, 160)).save(_buf, format="JPEG")
     resp = client.post(
         "/v1/analysis/hairstyle",
-        files={"image": ("face.jpg", b"fakebytes", "image/jpeg")},
+        files={"image": ("face.jpg", _buf.getvalue(), "image/jpeg")},
         headers=HEADERS,
     )
     assert resp.status_code == 202
@@ -204,10 +214,15 @@ def test_hairstyle_image_ignores_obsolete_ref(db, monkeypatch):
         "app.api.routers.analysis.OllamaVisionAppearanceAdapter",
         RecordingVisionPort,
     )
+    from PIL import Image
+    import io as _io
+
+    _buf = _io.BytesIO()
+    Image.new("RGB", (4, 4), (120, 140, 160)).save(_buf, format="JPEG")
     resp = client.post(
         "/v1/analysis/hairstyle",
         data={},
-        files={"image": ("face.jpg", b"fakebytes", "image/jpeg")},
+        files={"image": ("face.jpg", _buf.getvalue(), "image/jpeg")},
         headers=HEADERS,
     )
     assert resp.status_code == 202
@@ -231,9 +246,14 @@ def test_hairstyle_image_failed_analyzer_marks_run_failed(db, monkeypatch):
         "app.api.routers.analysis.OllamaVisionAppearanceAdapter",
         FailingVisionPort,
     )
+    from PIL import Image
+    import io as _io
+
+    _buf = _io.BytesIO()
+    Image.new("RGB", (4, 4), (120, 140, 160)).save(_buf, format="JPEG")
     resp = client.post(
         "/v1/analysis/hairstyle",
-        files={"image": ("face.jpg", b"no-face-bytes", "image/jpeg")},
+        files={"image": ("face.jpg", _buf.getvalue(), "image/jpeg")},
         headers=HEADERS,
     )
     assert resp.status_code == 202
@@ -426,14 +446,19 @@ def test_create_outfit_run_success_db(db, monkeypatch):
         RecordingOutfitGarmentPort,
     )
 
-    image_bytes = b"\xff\xd8\xff\xe0\x00\x10JFIF" + b"\x00" * 50
+    from PIL import Image
+    import io as _io
+
+    _buf = _io.BytesIO()
+    Image.new("RGB", (4, 4), (120, 140, 160)).save(_buf, format="JPEG")
+    image_bytes = _buf.getvalue()
     files = {"image": ("outfit.jpg", image_bytes, "image/jpeg")}
     resp = client.post("/v1/analysis/outfit", files=files, headers=HEADERS)
     assert resp.status_code == 202
     body = resp.json()
     assert "run_id" in body
     run_id = body["run_id"]
-    assert seen["image_bytes"] == image_bytes
+    assert seen["image_bytes"].startswith(b"\xff\xd8\xff")
 
     # Verify GET /v1/analysis/runs/{run_id}
     got = client.get(f"/v1/analysis/runs/{run_id}", headers=HEADERS)
@@ -504,7 +529,12 @@ def test_create_outfit_run_does_not_use_development_adapter(db, monkeypatch):
         "app.api.routers.analysis.OllamaVisionGarmentAdapter",
         RecordingOutfitGarmentPort,
     )
-    image_bytes = b"\xff\xd8\xff\xe0\x00\x10JFIF" + b"\x00" * 50
+    from PIL import Image
+    import io as _io
+
+    _buf = _io.BytesIO()
+    Image.new("RGB", (4, 4), (120, 140, 160)).save(_buf, format="JPEG")
+    image_bytes = _buf.getvalue()
     resp = client.post(
         "/v1/analysis/outfit",
         files={"image": ("outfit.jpg", image_bytes, "image/jpeg")},
@@ -548,9 +578,14 @@ def test_create_outfit_failed_analyzer_marks_run_failed(db, monkeypatch):
         "app.api.routers.analysis.OllamaVisionGarmentAdapter",
         FailingOutfitGarmentPort,
     )
+    from PIL import Image
+    import io as _io
+
+    _buf = _io.BytesIO()
+    Image.new("RGB", (4, 4), (120, 140, 160)).save(_buf, format="JPEG")
     resp = client.post(
         "/v1/analysis/outfit",
-        files={"image": ("outfit.jpg", b"outfit-no-face-bytes", "image/jpeg")},
+        files={"image": ("outfit.jpg", _buf.getvalue(), "image/jpeg")},
         headers=HEADERS,
     )
     assert resp.status_code == 202

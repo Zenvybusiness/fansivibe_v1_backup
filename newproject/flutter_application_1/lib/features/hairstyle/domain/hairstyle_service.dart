@@ -505,7 +505,7 @@ class HairstyleService extends ChangeNotifier {
     required String title,
   }) async {
     final idempotencyKey =
-        '${DateTime.now().microsecondsSinceEpoch}-${_random.nextInt(1 << 32)}';
+        '${DateTime.now().microsecondsSinceEpoch}-${_random.nextInt(0xffffffff)}';
     _lastIdempotencyKey = idempotencyKey;
     _lastSavedSignalCommitted = false;
     final ok = await _client.saveLook(

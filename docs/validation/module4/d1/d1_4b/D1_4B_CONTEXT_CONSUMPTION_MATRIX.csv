@@ -1,0 +1,23 @@
+field,collected_or_supplied,resolved_by_context_builder,adapted_to_evaluator,actually_read,influences_scoring,influences_exclusion,influences_explanation,influences_confidence_or_completeness_only,metadata_passthrough,represented_but_unconsumed,notes
+appearance.face.face_shape,Yes,Yes,Yes (AppearanceProfile.faceShape),Yes,Yes (_GROOMING_BOOSTS),No,Yes (_face_match_reason),Yes (_completeness),No,No,Canonicalized via _FACE_SHAPE_ALIASES
+appearance.skin.skin_tone,Yes,Yes,Yes (AppearanceProfile.skinTone),Yes,No,No,No,Yes (_completeness),No,No,Contributes to completeness and needs_more_data only
+appearance.body.body_type,Yes,Yes,Yes (AppearanceProfile.bodyType),Yes,No,No,No,Yes (_completeness),No,No,Contributes to completeness and needs_more_data only
+appearance.style_type,Yes,Yes,Yes (AppearanceProfile.styleType),Yes,No,No,No,Yes (_completeness),No,No,Contributes to completeness and needs_more_data only
+appearance.source_run_id,Yes,Yes,Yes (AppearanceProfile.sourceRunId),Yes,No,No,No,No,Yes,No,Passed through to GroomingResult.appearance
+appearance.beard.beard_present,Yes,Yes,No,No,No,No,No,No,No,Yes,Preserves True/False/None; False atomically clears all 7 BEARD_DETAILS
+appearance.beard.current_beard_style_id,Yes,Yes,No,No,No,No,No,No,No,Yes,Cleared when beard_present=False; not read by grooming_rules
+appearance.beard.beard_density,Yes,Yes,No,No,No,No,No,No,No,Yes,Cleared when beard_present=False; not read by grooming_rules
+appearance.beard.beard_color,Yes,Yes,No,No,No,No,No,No,No,Yes,Cleared when beard_present=False; not read by grooming_rules
+appearance.beard.beard_length_category,Yes,Yes,No,No,No,No,No,No,No,Yes,Cleared when beard_present=False; not read by grooming_rules
+appearance.beard.beard_length_cm,Yes,Yes,No,No,No,No,No,No,No,Yes,Cleared when beard_present=False; not read by grooming_rules
+appearance.beard.beard_coverage_pattern,Yes,Yes,No,No,No,No,No,No,No,Yes,Cleared when beard_present=False; not read by grooming_rules
+appearance.beard.beard_growth_direction,Yes,Yes,No,No,No,No,No,No,No,Yes,Cleared when beard_present=False; not read by grooming_rules
+preferences.preferred_look_ids,Yes,Yes,Yes (HairstylePreferences.preferredLookIds),Yes,Yes (+0.03 boost),No,No,No,No,No,Explicit preference preserved under learning controls
+preferences.excluded_look_ids,Yes,Yes,Yes (HairstylePreferences.excludedLookIds),Yes,No,Yes (hard filter),No,No,No,No,Drops excluded candidate IDs
+history_learning.saved_look_ids,Yes,Yes,Yes (merged into preferredLookIds when eligible),Yes,Yes (+0.03 boost),No,No,No,No,No,Gated by E7C learning.enabled and excluded under active cutoff without timestamps
+requested_beard_style (beard journey),Yes,No (journey input),Yes (preferredLookIds),Yes,Yes (+0.03 boost),No,No,No,No,No,Applied for beard journey only; ignored for general grooming
+goals.structured_goals,Yes,Yes,No,No,No,No,No,No,No,Yes,Represented in DecisionContext; unconsumed by grooming_rules
+preferences.explicit_style_preferences,Yes,Yes,No,No,No,No,No,No,No,Yes,Represented in DecisionContext; unconsumed by grooming_rules
+history_learning.feedback_signals,Yes,Yes,No,No,No,No,No,No,No,Yes,Filtered by E7C in ContextBuilder; unconsumed by grooming_rules
+request.occasion / request.weather,Yes,Yes,No,No,No,No,No,No,No,Yes,Represented in DecisionContext; unconsumed by grooming_rules
+knowledge.catalog_knowledge_version,Yes,Yes,Yes (knowledge_version),No,No,No,No,No,Yes,No,Metadata passthrough

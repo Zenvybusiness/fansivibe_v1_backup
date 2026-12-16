@@ -1,0 +1,21 @@
+{
+  "package": "D1.5",
+  "test_file": "backend/tests/test_cross_feature_consolidation.py",
+  "all_passed": true,
+  "scenarios": [
+    {"id": "S1", "name": "Appearance consistency", "test": "test_scenario_1_and_2_appearance_and_preference_consistency", "status": "passed"},
+    {"id": "S2", "name": "Preference consistency", "test": "test_scenario_1_and_2_appearance_and_preference_consistency", "status": "passed"},
+    {"id": "S3", "name": "Explicit correction propagation", "test": "test_scenario_3_and_4_explicit_correction_and_clear_propagation", "status": "passed"},
+    {"id": "S4", "name": "Explicit preference clear", "test": "test_scenario_3_and_4_explicit_correction_and_clear_propagation", "status": "passed"},
+    {"id": "S5", "name": "Learning disabled", "test": "test_discovery_look_feed_parity_and_learning_cutoff", "status": "passed"},
+    {"id": "S6", "name": "Active learning cutoff & provenance", "test": "test_discovery_look_feed_parity_and_learning_cutoff + test_scenario_6_preferred_item_ids_provenance_safeguard", "status": "passed"},
+    {"id": "S7", "name": "Temporary occasion isolation", "test": "test_scenario_7_and_8_temporary_context_isolation_and_budget", "status": "passed"},
+    {"id": "S8", "name": "Budget discrepancy preservation", "test": "test_scenario_7_and_8_temporary_context_isolation_and_budget", "status": "passed"},
+    {"id": "S9", "name": "Owner and guest isolation", "test": "test_scenario_9_10_11_12_isolation_knowledge_sparse_reproducibility", "status": "passed"},
+    {"id": "S10", "name": "Knowledge restrictions", "test": "test_scenario_9_10_11_12_isolation_knowledge_sparse_reproducibility", "status": "passed"},
+    {"id": "S11", "name": "Missing information / sparse profile", "test": "test_scenario_9_10_11_12_isolation_knowledge_sparse_reproducibility", "status": "passed"},
+    {"id": "S12", "name": "Reproducibility & trace consolidation", "test": "test_scenario_9_10_11_12_isolation_knowledge_sparse_reproducibility", "status": "passed"},
+    {"id": "S13", "name": "Task-request trace re-isolation & weather freshness (D1.5)", "test": "test_task_request_trace_reisolation_and_weather_freshness", "status": "passed"},
+    {"id": "S14", "name": "AI Stylist outfit-tool parity (D1.5)", "test": "test_ai_stylist_context_summary_and_tool_parity", "status": "passed"}
+  ]
+}

@@ -1,0 +1,13 @@
+field_or_knowledge,collection_exists,storage_or_source,shared_representation,actual_resolution,derived_use,supplied_to_d26,actually_read_d26,consumption_type,existing_completeness_influence,existing_scoring_or_ranking_influence,authoritative_eligible_influence
+appearance.body.body_type,Yes,style_profile + legacy,BodyProfileSnapshot.body_type,ContextBuilder (_STYLE_SCALARS),None,Yes,Yes,information_state_only,Yes (analysis_rules completeness),None,None
+appearance.body.body_shape,Yes,style_profile + SkinBodyObservations,BodyProfileSnapshot.body_shape,ContextBuilder (SKIN_BODY_CHOICES),None,Yes,Yes,information_state_only,None,None,None
+appearance.body.11_measurements_cm,Yes,style_profile,BodyProfileSnapshot.*_cm,ContextBuilder (positive_cm),compute_body_proportions,Yes,Yes,information_state_and_synthetic_only,None,None,None
+appearance.body.body_proportions,Derived,computed on read,BodyProfileSnapshot.body_proportions,compute_body_proportions (manual_cm_ratio_v1),N/A,Yes,Yes,information_state_only,None,None,None
+appearance.body.torso_leg_proportion,Yes,style_profile,BodyProfileSnapshot.torso_leg_proportion,ContextBuilder (SKIN_BODY_CHOICES),None,Yes,Yes,information_state_only,None,None,None
+appearance.body.shoulder_slope,Yes,style_profile,BodyProfileSnapshot.shoulder_slope,ContextBuilder (SKIN_BODY_CHOICES),None,Yes,Yes,information_state_only,None,None,None
+appearance.body.usual_posture_appearance,Yes,style_profile,BodyProfileSnapshot.usual_posture_appearance,ContextBuilder (SKIN_BODY_CHOICES),None,Yes,Yes,information_state_and_non_medical_guard,None,None,None
+preferences.preferred_fits,Yes,preferences,PreferencesSnapshot.preferred_fits,ContextBuilder,None,Yes,Yes,explicit_preference_alignment,None,Yes (Outfit/Product),None
+lifestyle.clothing_sizes,Yes,preferences.clothing_sizes,LifestyleSnapshot.clothing_sizes,ContextBuilder (normalize_size),None,Yes,Yes,contextual_label_only,None,None,None
+ffo.garment.rule-body-to-garment-relationship,N/A,FFO corpus (draft),ResolvedKnowledgeItem,KnowledgeResolver,None,Yes,Yes,fail_closed_ineligible,None,None,None
+ffo.garment.rule-size-physical-fit-evidence,N/A,FFO corpus (draft),ResolvedKnowledgeItem,KnowledgeResolver,None,Yes,Yes,fail_closed_ineligible,None,None,None
+ffo.garment.rule-silhouette-and-proportion,N/A,FFO corpus (draft),ResolvedKnowledgeItem,KnowledgeResolver,None,Yes,Yes,fail_closed_ineligible,None,None,None

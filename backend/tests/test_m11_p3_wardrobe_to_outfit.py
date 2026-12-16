@@ -20,13 +20,16 @@ and are not duplicated here.
 
 from __future__ import annotations
 
+from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 
 pytestmark = pytest.mark.usefixtures("db")
 
+from app.infrastructure.db.models import MediaUploadAuthorization, Users  # noqa: E402
 from app.main import app  # noqa: E402
 
 client = TestClient(app)
@@ -46,6 +49,7 @@ GARMENT_TOP = {
     "color": "navy",
     "material": "cotton",
     "imageRef": {
+        "uploadId": "00000000-0000-0000-0000-000000000001",
         "key": "users/dev/scans/run-1/input.jpg",
         "contentHash": "abc123",
         "sourceRunId": "run-1",
@@ -57,6 +61,7 @@ GARMENT_BOTTOM = {
     "color": "black",
     "material": "cotton",
     "imageRef": {
+        "uploadId": "00000000-0000-0000-0000-000000000002",
         "key": "users/dev/scans/run-2/input.jpg",
         "contentHash": "def456",
         "sourceRunId": "run-2",
@@ -80,7 +85,50 @@ def _generate() -> object:
     return client.post("/v1/outfits/generate", json=PREFS, headers=HEADERS)
 
 
-def test_garment_shaped_items_persist_reload_and_drive_generation():
+def _seed_media(db, upload_ids: tuple[str, ...]) -> None:
+    # Ensure the dev user row exists via an authenticated read first.
+    _reload()
+    now = datetime.now(timezone.utc)
+    with db() as session:
+        user_id = session.scalar(select(Users.id).where(Users.auth_provider == "dev"))
+        assert user_id is not None
+        for idx, raw_id in enumerate(upload_ids):
+            uid = UUID(raw_id)
+            if session.scalar(
+                select(MediaUploadAuthorization.upload_id).where(MediaUploadAuthorization.upload_id == uid)
+            ) is None:
+                session.add(
+                    MediaUploadAuthorization(
+                        user_id=user_id,
+                        idempotency_key=f"m11-p3-{raw_id}",
+                        upload_id=uid,
+                        key_version="v1",
+                        request_fingerprint=f"fp-{raw_id}",
+                        staging_key=f"staging/users/{user_id}/wardrobe/{raw_id}.webp",
+                        content_type="image/webp",
+                        size_bytes=128,
+                        created_at=now - timedelta(hours=1),
+                        expires_at=now + timedelta(hours=24),
+                        status="published",
+                        canonical_key=f"users/{user_id}/wardrobe/{raw_id}/attempts/{raw_id}.webp",
+                        canonical_sha256=chr(ord("a") + idx) * 64,
+                        canonical_size_bytes=128,
+                        canonical_width=512,
+                        canonical_height=512,
+                        completed_at=now,
+                    )
+                )
+        session.commit()
+
+
+def test_garment_shaped_items_persist_reload_and_drive_generation(db):
+    _seed_media(
+        db,
+        (
+            GARMENT_TOP["imageRef"]["uploadId"],
+            GARMENT_BOTTOM["imageRef"]["uploadId"],
+        ),
+    )
     top = _create(GARMENT_TOP)
     bottom = _create(GARMENT_BOTTOM)
 
@@ -113,7 +161,14 @@ def test_garment_shaped_items_persist_reload_and_drive_generation():
     assert "top_" not in resp.text and "acc_" not in resp.text
 
 
-def test_deleted_item_id_never_appears_in_generated_outfit():
+def test_deleted_item_id_never_appears_in_generated_outfit(db):
+    _seed_media(
+        db,
+        (
+            GARMENT_TOP["imageRef"]["uploadId"],
+            GARMENT_BOTTOM["imageRef"]["uploadId"],
+        ),
+    )
     top = _create(GARMENT_TOP)
     bottom = _create(GARMENT_BOTTOM)
     doomed = _create(

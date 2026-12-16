@@ -1,0 +1,13 @@
+domain,knowledge_item,source,lifecycle_status,retrieved,customer_eligible,consumed_by_legacy_evaluator,consumed_by_d2_1_real_pilot,consumed_by_d2_1_synthetic_pilot,blocking_reason
+hair,HAIRSTYLE_LOOKS (4 items),catalog,operational,Yes,Yes,Yes (scoreSeed/_BOOSTS),Yes (aesthetic_compatibility + maintenance text),Yes,Construction attributes absent in catalog
+hair,hair-textured-quiff,ffo_corpus,draft,Yes,No,No,No (ineligible_knowledge),No,Draft-only; K7 internal-only (DEC-035); no receipt bundle
+hair,hair-classic-pompadour,ffo_corpus,draft,Yes,No,No,No (ineligible_knowledge),No,Draft-only; K7 internal-only (DEC-035); no receipt bundle
+hair,side_part / brushed_up_undercut,catalog,operational,Yes,Yes (catalog),Yes (catalog),No (unsupported_knowledge),No,Unmapped in FFO; no canonical hair entity
+grooming,GROOMING_LOOKS (4 items),catalog,operational,Yes,Yes,Yes (scoreSeed/_GROOMING_BOOSTS),Yes (aesthetic_compatibility + maintenance text),Yes,Construction attributes absent in catalog
+grooming,grooming-full-beard,ffo_corpus,draft,Yes,No,No,No (ineligible_knowledge),No,Draft-only; K8 gate dormant (None); no receipt bundle
+grooming,grooming-classic-goatee,ffo_corpus,draft,Yes,No,No,No (ineligible_knowledge),No,Draft-only; K8 gate dormant (None); no receipt bundle
+grooming,grooming-stubble,ffo_corpus,draft,Yes,No,No,No (ineligible_knowledge),No,Draft-only; K8 gate dormant (None); no receipt bundle
+grooming,grooming-goatee-with-moustache,ffo_corpus,draft,Yes,No,No,No (ineligible_knowledge),No,Draft-only; K8 gate dormant (None); no receipt bundle
+face,KE5 face entities,ffo_corpus,missing,No,No,No,No (not_evaluated),No,0 canonical face entities in FFO (KE5); APP-01..04 open
+skin,future skin entities,ffo_corpus,missing/draft,No,No,No,No (boundary only),No,APP-08 open; non-medical boundaries
+body,future body entities,ffo_corpus,draft/missing,No,No,No,No (boundary only),No,POL-13/14 open

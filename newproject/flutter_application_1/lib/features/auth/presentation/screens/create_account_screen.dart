@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:fansivibe/app/router/auth_guard.dart';
 import 'package:fansivibe/app/router/route_names.dart';
 import 'package:fansivibe/features/auth/auth.dart';
 import 'package:fansivibe/features/auth/presentation/post_auth_flow.dart';
@@ -172,13 +173,16 @@ class _CreateAccountScreenState extends State<CreateAccountScreen>
       idempotencyKey: newAuthIdempotencyKey(),
     );
 
-    if (!mounted) return;
-    setState(() => _submitting = false);
-
     if (result.isAuthenticated) {
+      if (mounted) {
+        setState(() => _submitting = false);
+      }
       _handleAuthSuccess(result.displayName ?? displayName);
       return;
     }
+
+    if (!mounted) return;
+    setState(() => _submitting = false);
 
     setState(() {
       _emailTaken = result.status == AuthStatus.emailTaken;
@@ -206,7 +210,14 @@ class _CreateAccountScreenState extends State<CreateAccountScreen>
     // device data exists, then navigates. No manual guest-flag juggling:
     // `isGuestUser` flips false through `AuthSession` alone.
     LocalStorage.onboardingComplete = true;
-    unawaited(handlePostAuthConversion(context));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final targetContext =
+          rootNavigatorKey.currentState?.overlay?.context ??
+          (mounted ? context : null);
+      if (targetContext != null && targetContext.mounted) {
+        unawaited(handlePostAuthConversion(targetContext));
+      }
+    });
   }
 
   void _onNavigateToSignIn() {

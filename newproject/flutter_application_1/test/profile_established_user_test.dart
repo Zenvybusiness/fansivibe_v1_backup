@@ -171,12 +171,12 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       LocalStorage.init(prefs: await SharedPreferences.getInstance());
       LearningService.instance.resetForTest();
-      UserSession.displayName = 'Alex Rivera';
-      UserSession.hasSavedWardrobeItem = false;
-      UserSession.isReturningUser = true;
       AuthSession.resetForTest();
       // Auth boundary: the established account UI requires a session.
       await AuthSession.saveSession('established-test-token');
+      UserSession.displayName = 'Alex Rivera';
+      UserSession.hasSavedWardrobeItem = false;
+      UserSession.isReturningUser = true;
     });
 
     tearDown(() async {

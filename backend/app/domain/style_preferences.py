@@ -36,7 +36,7 @@ FIELDS = tuple(
 
 @dataclass(frozen=True)
 class ExplicitStylePreferences:
-    """The six explicit groups with unknown and explicitly-cleared kept apart.
+    """The ten explicit groups (E5A + G4) with unknown and explicitly-cleared kept apart.
 
     ``None`` means the owner never set the group. An empty tuple means the
     owner explicitly cleared it. Consumers must not fall back to legacy or
@@ -49,6 +49,10 @@ class ExplicitStylePreferences:
     disliked_colors: tuple[str, ...] | None = None
     preferred_materials: tuple[str, ...] | None = None
     excluded_materials: tuple[str, ...] | None = None
+    preferred_patterns: tuple[str, ...] | None = None
+    disliked_patterns: tuple[str, ...] | None = None
+    preferred_garment_categories: tuple[str, ...] | None = None
+    excluded_garment_categories: tuple[str, ...] | None = None
 
     @classmethod
     def from_preferences(cls, preferences: object) -> "ExplicitStylePreferences":
@@ -77,6 +81,10 @@ class ExplicitStylePreferences:
             disliked_colors=group("dislikedColors"),
             preferred_materials=group("preferredMaterials"),
             excluded_materials=group("excludedMaterials"),
+            preferred_patterns=group("preferredPatterns"),
+            disliked_patterns=group("dislikedPatterns"),
+            preferred_garment_categories=group("preferredGarmentCategories"),
+            excluded_garment_categories=group("excludedGarmentCategories"),
         )
 
 

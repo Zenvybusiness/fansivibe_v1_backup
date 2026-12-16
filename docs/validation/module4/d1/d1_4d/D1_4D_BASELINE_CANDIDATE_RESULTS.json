@@ -1,0 +1,83 @@
+{
+  "product_authenticated": {
+    "legacy_ids": [
+      "aaaaaaaa-0000-0000-0000-000000000001",
+      "cccccccc-0000-0000-0000-000000000003",
+      "bbbbbbbb-0000-0000-0000-000000000002"
+    ],
+    "integrated_ids": [
+      "aaaaaaaa-0000-0000-0000-000000000001",
+      "cccccccc-0000-0000-0000-000000000003",
+      "bbbbbbbb-0000-0000-0000-000000000002"
+    ],
+    "legacy_scores": [
+      97.0,
+      73.0,
+      40.0
+    ],
+    "integrated_scores": [
+      97.0,
+      73.0,
+      40.0
+    ],
+    "parity_exact": true
+  },
+  "product_guest": {
+    "legacy_ids": [
+      "aaaaaaaa-0000-0000-0000-000000000001",
+      "cccccccc-0000-0000-0000-000000000003",
+      "ffffffff-0000-0000-0000-000000000006",
+      "bbbbbbbb-0000-0000-0000-000000000002",
+      "dddddddd-0000-0000-0000-000000000004",
+      "eeeeeeee-0000-0000-0000-000000000005"
+    ],
+    "integrated_ids": [
+      "aaaaaaaa-0000-0000-0000-000000000001",
+      "cccccccc-0000-0000-0000-000000000003",
+      "ffffffff-0000-0000-0000-000000000006",
+      "bbbbbbbb-0000-0000-0000-000000000002",
+      "dddddddd-0000-0000-0000-000000000004",
+      "eeeeeeee-0000-0000-0000-000000000005"
+    ],
+    "legacy_scores": [
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      10.0,
+      5.0
+    ],
+    "integrated_scores": [
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      10.0,
+      5.0
+    ],
+    "parity_exact": true
+  },
+  "complete_looks": {
+    "legacy_look_ids": [
+      "look_ce7365f764e675a0",
+      "look_d7b99dc1ba6bbba2",
+      "look_3e1b30833292cbb8"
+    ],
+    "integrated_look_ids": [
+      "look_ce7365f764e675a0",
+      "look_d7b99dc1ba6bbba2",
+      "look_3e1b30833292cbb8"
+    ],
+    "legacy_scores": [
+      83.0,
+      83.0,
+      78.0
+    ],
+    "integrated_scores": [
+      83.0,
+      83.0,
+      78.0
+    ],
+    "parity_exact": true
+  }
+}

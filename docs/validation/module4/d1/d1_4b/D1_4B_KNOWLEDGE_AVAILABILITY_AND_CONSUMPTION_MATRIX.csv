@@ -1,0 +1,14 @@
+requested_knowledge,source,identity_resolution_kind,mapping_kind,canonical_id,lifecycle_status,eligible,customer_eligible,claims_available,relationships_available,consumed_by_evaluator,decision_factor_affected
+structured_goatee,operational_catalog,operational_mapping,related,grooming-classic-goatee,operational_catalog,True,True,0,0,True,candidate_generation_and_scoring
+classic_stubble,operational_catalog,operational_mapping,related,grooming-stubble,operational_catalog,True,True,0,0,True,candidate_generation_and_scoring
+full_beard,operational_catalog,operational_mapping,related,grooming-full-beard,operational_catalog,True,True,0,0,True,candidate_generation_and_scoring
+goatee_with_mustache,operational_catalog,operational_mapping,related,grooming-goatee-with-moustache,operational_catalog,True,True,0,0,True,candidate_generation_and_scoring
+unknown_beard,operational_catalog,unknown,,None,unknown,False,False,0,0,False,none
+grooming-full-beard,ffo_corpus,exact,,grooming-full-beard,draft,False,False,0,0,False,none
+grooming-classic-goatee,ffo_corpus,exact,,grooming-classic-goatee,draft,False,False,0,0,False,none
+grooming-stubble,ffo_corpus,exact,,grooming-stubble,draft,False,False,0,0,False,none
+grooming-goatee-with-moustache,ffo_corpus,exact,,grooming-goatee-with-moustache,draft,False,False,0,0,False,none
+grooming-balbo-beard,ffo_corpus,exact,,grooming-balbo-beard,draft,False,False,0,0,False,none
+grooming-anchor-beard,ffo_corpus,exact,,grooming-anchor-beard,draft,False,False,0,0,False,none
+rule-grooming-beard-construction,ffo_corpus,exact,,rule-grooming-beard-construction,draft,False,False,11,0,False,none
+rule-general-grooming-brows,ffo_corpus,exact,,rule-general-grooming-brows,draft,False,False,3,0,False,none

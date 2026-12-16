@@ -1,0 +1,60 @@
+{
+  "package": "D2.8",
+  "reconciled_artifacts": {
+    "D2.1": {
+      "file": "docs/validation/module4/d2/d2_1/D2_1_CONTROLLED_EVALUATION_SCENARIO_RESULTS.json",
+      "executed_scenario_count": 9,
+      "evaluator": "evaluate_hairstyle_feasibility_pilot / evaluate_grooming_feasibility_pilot",
+      "test_linkage": "backend/tests/test_appearance_evaluation.py"
+    },
+    "D2.2": {
+      "file": "docs/validation/module4/d2/d2_2/D2_2_CONTROLLED_FACIAL_EVALUATION_RESULTS.json",
+      "executed_scenario_count": 10,
+      "evaluator": "evaluate_facial_relationships_pilot",
+      "test_linkage": "backend/tests/test_face_evaluation.py"
+    },
+    "D2.3": {
+      "file": "docs/validation/module4/d2/d2_3/D2_3_CONTROLLED_HAIRSTYLE_EVALUATION_RESULTS.json",
+      "executed_scenario_count": 2,
+      "notes": "Contains 2 top-level result groups (real_mode_quiff: 4 dims/summary, synthetic_mode_quiff: 6 dims/summary)",
+      "evaluator": "evaluate_hairstyle_intelligence",
+      "test_linkage": "backend/tests/test_hairstyle_evaluation.py"
+    },
+    "D2.4": {
+      "file": "docs/validation/module4/d2/d2_4/D2_4_CONTROLLED_GROOMING_EVALUATION_RESULTS.json",
+      "executed_scenario_count": 5,
+      "evaluator": "evaluate_grooming_intelligence",
+      "test_linkage": "backend/tests/test_grooming_evaluation.py"
+    },
+    "D2.5": {
+      "file": "docs/validation/module4/d2/d2_5/D2_5_CONTROLLED_SKIN_EVALUATION_RESULTS.json",
+      "executed_scenario_count": 8,
+      "evaluator": "evaluate_skin_appearance_intelligence",
+      "test_linkage": "backend/tests/test_skin_evaluation.py"
+    },
+    "D2.6": {
+      "file": "docs/validation/module4/d2/d2_6/D2_6_CONTROLLED_BODY_EVALUATION_RESULTS.json",
+      "executed_scenario_count": 11,
+      "evaluator": "evaluate_body_appearance_intelligence",
+      "test_linkage": "backend/tests/test_body_evaluation.py"
+    },
+    "D2.7": {
+      "file": "docs/validation/module4/d2/d2_7/D2_7_CONTROLLED_COMBINED_APPEARANCE_RESULTS.json",
+      "executed_scenario_count": 4,
+      "scenario_ids": [
+        "hairstyle_only",
+        "general_grooming_without_beard",
+        "full_real_mode_with_medical_posture_and_hair_beard",
+        "isolated_synthetic_hair_beard"
+      ],
+      "notes": "D2.7 final report omitted exact count; verified 4 executable scenario groups in JSON artifact.",
+      "evaluator": "evaluate_combined_appearance_harmony",
+      "test_linkage": "backend/tests/test_combined_appearance_evaluation.py"
+    }
+  },
+  "d2_8_new_executable_verification": {
+    "precomputed_face_binding_mismatch_scenarios": 3,
+    "mixed_authorization_non_widening_scenarios": 2,
+    "test_linkage": "backend/tests/test_combined_appearance_evaluation.py"
+  }
+}

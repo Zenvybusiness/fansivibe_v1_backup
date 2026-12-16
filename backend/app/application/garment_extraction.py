@@ -30,6 +30,16 @@ from sqlalchemy import and_, case, or_, select, text
 from sqlalchemy.orm import Session
 
 from app.api.errors import ApiError, conflict, not_found, validation
+from app.application.image_validation import (
+    ALLOWED_IMAGE_MIME_TYPES as ALLOWED_EXTRACTION_MIME_TYPES,
+    ImageValidationError,
+    MAX_IMAGE_BYTES as MAX_EXTRACTION_IMAGE_BYTES,
+    MAX_INPUT_EDGE,
+    MAX_INPUT_PIXELS,
+    VLM_MAX_EDGE,
+    detect_magic_mime,
+    validate_and_normalize_image,
+)
 from app.application.wardrobe import AddWardrobeItem
 from app.domain.ports.repositories import (
     AnalysisRunRecord,
@@ -48,11 +58,6 @@ from app.infrastructure.db.models import AnalysisRuns, MediaUploadAuthorization,
 
 logger = logging.getLogger("fansivibe.garment_extraction")
 
-ALLOWED_EXTRACTION_MIME_TYPES = frozenset({"image/jpeg", "image/png", "image/webp"})
-MAX_EXTRACTION_IMAGE_BYTES = 20 * 1024 * 1024  # 20 MB
-MAX_INPUT_PIXELS = 12_000_000
-MAX_INPUT_EDGE = 4096
-VLM_MAX_EDGE = 1920
 CROP_MAX_EDGE = 1280
 MAX_CROP_BYTES = 2 * 1024 * 1024  # 2 MB canonical WebP ceiling
 
@@ -330,7 +335,7 @@ async def _acquire_save_run_lock(
                     _SAVE_RUN_LOCKS[lock_key] = (cur[0], waiters - 1)
 
 
-class GarmentImageValidationError(Exception):
+class GarmentImageValidationError(ImageValidationError):
     """Raised when an uploaded garment extraction image fails validation."""
 
     def __init__(
@@ -340,10 +345,10 @@ class GarmentImageValidationError(Exception):
         reason: str = "invalid_image",
         is_signature_error: bool = False,
     ) -> None:
-        super().__init__(message)
+        super().__init__(
+            message, reason=reason, is_signature_error=is_signature_error
+        )
         self.message = message
-        self.reason = reason
-        self.is_signature_error = is_signature_error
 
 
 class CropExtractionError(Exception):
@@ -373,130 +378,28 @@ class CroppedGarmentAsset:
     crop_box_px: tuple[int, int, int, int]
 
 
-def detect_magic_mime(raw_bytes: bytes) -> str | None:
-    """Detect real image MIME type from magic bytes."""
-    if len(raw_bytes) < 12:
-        return None
-    if raw_bytes[:3] == b"\xff\xd8\xff":
-        return "image/jpeg"
-    if raw_bytes[:8] == b"\x89PNG\r\n\x1a\n":
-        return "image/png"
-    if raw_bytes[:4] == b"RIFF" and raw_bytes[8:12] == b"WEBP":
-        return "image/webp"
-    return None
-
-
 def validate_and_normalize_garment_image(
     raw_bytes: bytes,
     content_type: str | None,
 ) -> ValidatedGarmentImage:
     """Validate uploaded bytes, verify signature/bounds, transpose EXIF, and strip metadata."""
-    if not raw_bytes:
-        raise GarmentImageValidationError(
-            "Image payload is empty.",
-            reason="invalid_image",
-            is_signature_error=True,
-        )
-    if len(raw_bytes) > MAX_EXTRACTION_IMAGE_BYTES:
-        raise GarmentImageValidationError(
-            f"Image too large ({len(raw_bytes)} bytes), max 20 MB.",
-            reason="oversized_image",
-            is_signature_error=True,
-        )
-    if content_type not in ALLOWED_EXTRACTION_MIME_TYPES:
-        raise GarmentImageValidationError(
-            "Unsupported media type, must be JPEG, PNG or WebP.",
-            reason="unsupported_format",
-            is_signature_error=True,
-        )
-
-    detected_mime = detect_magic_mime(raw_bytes)
-    if detected_mime is None or detected_mime != content_type:
-        raise GarmentImageValidationError(
-            "Image file signature is invalid or does not match declared media type.",
-            reason="invalid_image",
-            is_signature_error=True,
-        )
-
-    prev_max = Image.MAX_IMAGE_PIXELS
-    prev_trunc = ImageFile.LOAD_TRUNCATED_IMAGES
-    try:
-        Image.MAX_IMAGE_PIXELS = MAX_INPUT_PIXELS
-        ImageFile.LOAD_TRUNCATED_IMAGES = False
-        with warnings.catch_warnings():
-            warnings.simplefilter("error", Image.DecompressionBombWarning)
-            with Image.open(io.BytesIO(raw_bytes)) as img:
-                fmt = (img.format or "").upper()
-                expected_fmt = {
-                    "image/jpeg": "JPEG",
-                    "image/png": "PNG",
-                    "image/webp": "WEBP",
-                }[content_type]
-                if fmt != expected_fmt:
-                    raise GarmentImageValidationError(
-                        f"Decoded format {fmt or 'unknown'} does not match {content_type}.",
-                        reason="invalid_image",
-                    )
-                w, h = img.size
-                if w <= 0 or h <= 0:
-                    raise GarmentImageValidationError(
-                        "Image has invalid zero dimensions.",
-                        reason="invalid_image",
-                    )
-                if w * h > MAX_INPUT_PIXELS or w > MAX_INPUT_EDGE or h > MAX_INPUT_EDGE:
-                    raise GarmentImageValidationError(
-                        f"Image dimensions {w}x{h} exceed safety bounds (12MP, 4096px).",
-                        reason="oversized_image",
-                    )
-                img.load()
-                try:
-                    transposed = ImageOps.exif_transpose(img)
-                except Exception:
-                    transposed = img.copy()
-
-                if transposed.mode in ("RGBA", "LA") or (
-                    transposed.mode == "P" and "transparency" in transposed.info
-                ):
-                    normalized = transposed.convert("RGBA")
-                else:
-                    normalized = transposed.convert("RGB")
-                normalized.info = {}
-
-                vlm_img = normalized.copy()
-                if max(vlm_img.size) > VLM_MAX_EDGE:
-                    vlm_img.thumbnail((VLM_MAX_EDGE, VLM_MAX_EDGE), Image.Resampling.LANCZOS)
-
-                vlm_buf = io.BytesIO()
-                if vlm_img.mode == "RGBA":
-                    # Composite on neutral background for VLM consistency
-                    bg = Image.new("RGB", vlm_img.size, (245, 245, 245))
-                    bg.paste(vlm_img, mask=vlm_img.split()[3])
-                    bg.save(vlm_buf, format="JPEG", quality=88)
-                else:
-                    vlm_img.save(vlm_buf, format="JPEG", quality=88)
-
-                return ValidatedGarmentImage(
-                    pil_image=normalized,
-                    vlm_bytes=vlm_buf.getvalue(),
-                    original_format=fmt,
-                    width=normalized.size[0],
-                    height=normalized.size[1],
-                )
-    except GarmentImageValidationError:
-        raise
-    except (Image.DecompressionBombError, Image.DecompressionBombWarning) as exc:
-        raise GarmentImageValidationError(
-            f"Image rejected by decompression-bomb guard: {exc}",
-            reason="oversized_image",
-        ) from exc
-    except Exception as exc:
-        raise GarmentImageValidationError(
-            "Image could not be decoded as a valid JPEG, PNG, or WebP.",
-            reason="invalid_image",
-        ) from exc
-    finally:
-        Image.MAX_IMAGE_PIXELS = prev_max
-        ImageFile.LOAD_TRUNCATED_IMAGES = prev_trunc
+    validated = validate_and_normalize_image(
+        raw_bytes,
+        content_type,
+        max_file_bytes=MAX_EXTRACTION_IMAGE_BYTES,
+        max_pixels=MAX_INPUT_PIXELS,
+        max_edge=MAX_INPUT_EDGE,
+        vlm_max_edge=VLM_MAX_EDGE,
+        allowed_mime_types=ALLOWED_EXTRACTION_MIME_TYPES,
+        error_cls=GarmentImageValidationError,
+    )
+    return ValidatedGarmentImage(
+        pil_image=validated.pil_image,
+        vlm_bytes=validated.vlm_bytes,
+        original_format=validated.original_format,
+        width=validated.oriented_width,
+        height=validated.oriented_height,
+    )
 
 
 def crop_garment_candidate(

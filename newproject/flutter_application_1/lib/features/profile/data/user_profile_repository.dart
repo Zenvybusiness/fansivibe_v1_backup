@@ -130,23 +130,52 @@ class UserProfileRepositoryImpl
     'maintenancePreference': 'maintenance_preference',
     'maxBudget': 'max_budget',
   };
+  static UserProfile? _sharedSessionProfile;
+  static int? _sharedProfileAuthVersion;
+  static String? _sharedProfileToken;
+  static int _sharedCacheEpoch = 0;
+
   UserProfile? _sessionProfile;
   int? _profileAuthVersion;
   String? _profileToken;
+  int _instanceSharedEpoch = -1;
 
   UserProfile? get _cachedProfile {
-    if (_profileAuthVersion != AuthSession.authVersion.value ||
-        _profileToken != AuthSession.token) {
+    final authVersion = AuthSession.authVersion.value;
+    final token = AuthSession.token;
+    if (_sharedProfileAuthVersion != authVersion || _sharedProfileToken != token) {
+      _sharedSessionProfile = null;
+      _sharedProfileAuthVersion = authVersion;
+      _sharedProfileToken = token;
+      _sharedCacheEpoch++;
+    }
+    if (_profileAuthVersion != authVersion || _profileToken != token) {
       _sessionProfile = null;
       _requiresActionRefresh = false;
+      _profileAuthVersion = authVersion;
+      _profileToken = token;
+    }
+    if (_instanceSharedEpoch != _sharedCacheEpoch) {
+      _sessionProfile =
+          AuthSession.isAuthenticated && !isGuestUser ? _sharedSessionProfile : null;
+      _instanceSharedEpoch = _sharedCacheEpoch;
     }
     return _sessionProfile;
   }
 
   set _cachedProfile(UserProfile? profile) {
+    final authVersion = AuthSession.authVersion.value;
+    final token = AuthSession.token;
     _sessionProfile = profile;
-    _profileAuthVersion = AuthSession.authVersion.value;
-    _profileToken = AuthSession.token;
+    _profileAuthVersion = authVersion;
+    _profileToken = token;
+    if (AuthSession.isAuthenticated && !isGuestUser) {
+      _sharedSessionProfile = profile;
+      _sharedProfileAuthVersion = authVersion;
+      _sharedProfileToken = token;
+      _sharedCacheEpoch++;
+      _instanceSharedEpoch = _sharedCacheEpoch;
+    }
     final learning = profile?.learningControls;
     if (AuthSession.isAuthenticated &&
         !isGuestUser &&
@@ -395,12 +424,17 @@ class UserProfileRepositoryImpl
       return (status: 0, profile: null);
     }
     final authVersion = AuthSession.authVersion.value;
+    final token = AuthSession.token;
     final response = await _client.updateStructuredGoal(
       expectedVersion: expectedVersion,
       edit: edit,
     );
     final updated = response.profile;
-    if (updated == null || authVersion != AuthSession.authVersion.value) {
+    if (updated == null ||
+        authVersion != AuthSession.authVersion.value ||
+        token != AuthSession.token ||
+        !AuthSession.isAuthenticated ||
+        isGuestUser) {
       return (status: response.status, profile: null);
     }
     final minimumVersion = _cachedProfile?.version ?? expectedVersion;
@@ -414,7 +448,7 @@ class UserProfileRepositoryImpl
     }
     return (
       status: response.status,
-      profile: _acceptUpdate(updated, authVersion),
+      profile: _acceptUpdate(updated, authVersion, expectedToken: token),
     );
   }
 
@@ -427,12 +461,17 @@ class UserProfileRepositoryImpl
       return (status: 0, profile: null);
     }
     final authVersion = AuthSession.authVersion.value;
+    final token = AuthSession.token;
     final response = await _client.updateStylePreferences(
       expectedVersion: expectedVersion,
       preferences: preferences,
     );
     final updated = response.profile;
-    if (updated == null || authVersion != AuthSession.authVersion.value) {
+    if (updated == null ||
+        authVersion != AuthSession.authVersion.value ||
+        token != AuthSession.token ||
+        !AuthSession.isAuthenticated ||
+        isGuestUser) {
       return (status: response.status, profile: null);
     }
     final minimumVersion = _cachedProfile?.version ?? expectedVersion;
@@ -443,7 +482,7 @@ class UserProfileRepositoryImpl
     }
     return (
       status: response.status,
-      profile: _acceptUpdate(updated, authVersion),
+      profile: _acceptUpdate(updated, authVersion, expectedToken: token),
     );
   }
 
@@ -451,8 +490,14 @@ class UserProfileRepositoryImpl
   Future<PreferenceSuggestionBatch?> fetchPreferenceSuggestions() async {
     if (!AuthSession.isAuthenticated || isGuestUser) return null;
     final account = AuthSession.authVersion.value;
+    final token = AuthSession.token;
     final batch = await _client.getPreferenceSuggestions();
-    return account == AuthSession.authVersion.value ? batch : null;
+    return account == AuthSession.authVersion.value &&
+            token == AuthSession.token &&
+            AuthSession.isAuthenticated &&
+            !isGuestUser
+        ? batch
+        : null;
   }
 
   @override
@@ -465,12 +510,16 @@ class UserProfileRepositoryImpl
       return (status: 0, profile: null);
     }
     final account = AuthSession.authVersion.value;
+    final token = AuthSession.token;
     final result = await _client.reviewPreferenceSuggestion(
       suggestion: suggestion,
       action: action,
       expectedVersion: expectedVersion,
     );
-    if (account != AuthSession.authVersion.value) {
+    if (account != AuthSession.authVersion.value ||
+        token != AuthSession.token ||
+        !AuthSession.isAuthenticated ||
+        isGuestUser) {
       return (status: 0, profile: null);
     }
     final profile = result.profile;
@@ -484,7 +533,10 @@ class UserProfileRepositoryImpl
             (values is! List || !values.contains(suggestion.value)))) {
       return (status: 409, profile: null);
     }
-    return (status: 200, profile: _acceptUpdate(profile, account));
+    return (
+      status: 200,
+      profile: _acceptUpdate(profile, account, expectedToken: token),
+    );
   }
 
   @override
@@ -530,12 +582,17 @@ class UserProfileRepositoryImpl
       return (status: 0, profile: null);
     }
     final authVersion = AuthSession.authVersion.value;
+    final token = AuthSession.token;
     final result = await _client.updatePracticalConstraints(
       expectedVersion: expectedVersion,
       constraints: constraints,
     );
     final accepted = result.profile;
-    if (accepted == null || authVersion != AuthSession.authVersion.value) {
+    if (accepted == null ||
+        authVersion != AuthSession.authVersion.value ||
+        token != AuthSession.token ||
+        !AuthSession.isAuthenticated ||
+        isGuestUser) {
       return (status: result.status, profile: null);
     }
     if (!accepted.hasServerVersion ||
@@ -546,7 +603,7 @@ class UserProfileRepositoryImpl
     }
     return (
       status: result.status,
-      profile: _acceptUpdate(accepted, authVersion),
+      profile: _acceptUpdate(accepted, authVersion, expectedToken: token),
     );
   }
 
@@ -559,12 +616,17 @@ class UserProfileRepositoryImpl
       return (status: 0, profile: null);
     }
     final authVersion = AuthSession.authVersion.value;
+    final token = AuthSession.token;
     final response = await _client.updateLifestyle(
       expectedVersion: expectedVersion,
       lifestyle: lifestyle,
     );
     final updated = response.profile;
-    if (updated == null || authVersion != AuthSession.authVersion.value) {
+    if (updated == null ||
+        authVersion != AuthSession.authVersion.value ||
+        token != AuthSession.token ||
+        !AuthSession.isAuthenticated ||
+        isGuestUser) {
       return (status: response.status, profile: null);
     }
     final minimumVersion = _cachedProfile?.version ?? expectedVersion;
@@ -575,16 +637,21 @@ class UserProfileRepositoryImpl
     }
     return (
       status: response.status,
-      profile: _acceptUpdate(updated, authVersion),
+      profile: _acceptUpdate(updated, authVersion, expectedToken: token),
     );
   }
 
   @override
   Future<bool> deleteAccount() async {
     if (!AuthSession.isAuthenticated || isGuestUser) return false;
+    final authVersion = AuthSession.authVersion.value;
+    final token = AuthSession.token;
     final deleted = await _client.deleteAccount();
     if (!deleted) return false;
-    clearCache();
+    if (authVersion == AuthSession.authVersion.value &&
+        token == AuthSession.token) {
+      clearCache();
+    }
     return true;
   }
 
@@ -613,9 +680,15 @@ class UserProfileRepositoryImpl
     );
   }
 
-  UserProfile? _acceptUpdate(UserProfile? updated, int authVersion) {
+  UserProfile? _acceptUpdate(
+    UserProfile? updated,
+    int authVersion, {
+    String? expectedToken,
+  }) {
     if (updated == null ||
         authVersion != AuthSession.authVersion.value ||
+        (expectedToken != null && expectedToken != AuthSession.token) ||
+        !AuthSession.isAuthenticated ||
         isGuestUser) {
       return null;
     }
@@ -656,9 +729,10 @@ class UserProfileRepositoryImpl
     }
 
     final authVersion = AuthSession.authVersion.value;
+    final token = AuthSession.token;
     try {
       final updated = await _client.updateProfile(styleType: cleanStyle);
-      return _acceptUpdate(updated, authVersion);
+      return _acceptUpdate(updated, authVersion, expectedToken: token);
     } catch (e) {
       debugPrint('UserProfileRepositoryImpl: updateStyleType error: $e');
     }
@@ -691,9 +765,10 @@ class UserProfileRepositoryImpl
     }
 
     final authVersion = AuthSession.authVersion.value;
+    final token = AuthSession.token;
     try {
       final updated = await _client.updateProfile(settings: settingsPatch);
-      return _acceptUpdate(updated, authVersion);
+      return _acceptUpdate(updated, authVersion, expectedToken: token);
     } catch (e) {
       debugPrint('UserProfileRepositoryImpl: updateSettings error: $e');
     }
@@ -716,11 +791,12 @@ class UserProfileRepositoryImpl
     }
 
     final authVersion = AuthSession.authVersion.value;
+    final token = AuthSession.token;
     try {
       final updated = await _client.updateProfile(
         preferredOccasions: occasions,
       );
-      return _acceptUpdate(updated, authVersion);
+      return _acceptUpdate(updated, authVersion, expectedToken: token);
     } catch (e) {
       debugPrint(
         'UserProfileRepositoryImpl: updatePreferredOccasions error: $e',
@@ -761,6 +837,7 @@ class UserProfileRepositoryImpl
     }
 
     final authVersion = AuthSession.authVersion.value;
+    final token = AuthSession.token;
     try {
       final expectedVersion = patch['expectedVersion'];
       if (writesCurrentAppearance && expectedVersion is! int) return null;
@@ -780,7 +857,7 @@ class UserProfileRepositoryImpl
                   updated.version < cached.version))) {
         return null;
       }
-      return _acceptUpdate(updated, authVersion);
+      return _acceptUpdate(updated, authVersion, expectedToken: token);
     } catch (e) {
       debugPrint('UserProfileRepositoryImpl: updateStyleAttributes error: $e');
     }
@@ -797,6 +874,7 @@ class UserProfileRepositoryImpl
       return null;
     }
     final authVersion = AuthSession.authVersion.value;
+    final token = AuthSession.token;
     final updated = await _client.updateProfile(
       preferences: {
         'expectedVersion': expectedVersion,
@@ -814,7 +892,7 @@ class UserProfileRepositoryImpl
         updated.version < expectedVersion) {
       return null;
     }
-    return _acceptUpdate(updated, authVersion);
+    return _acceptUpdate(updated, authVersion, expectedToken: token);
   }
 
   Future<UserProfile?> reviewSkinBody({
@@ -826,6 +904,7 @@ class UserProfileRepositoryImpl
       return null;
     }
     final authVersion = AuthSession.authVersion.value;
+    final token = AuthSession.token;
     final updated = await _client.updateProfile(
       preferences: {
         'expectedVersion': expectedVersion,
@@ -839,7 +918,7 @@ class UserProfileRepositoryImpl
         updated.version < expectedVersion) {
       return null;
     }
-    return _acceptUpdate(updated, authVersion);
+    return _acceptUpdate(updated, authVersion, expectedToken: token);
   }
 
   @override
@@ -867,9 +946,10 @@ class UserProfileRepositoryImpl
     }
 
     final authVersion = AuthSession.authVersion.value;
+    final token = AuthSession.token;
     try {
       final updated = await _client.updateProfile(preferences: clean);
-      return _acceptUpdate(updated, authVersion);
+      return _acceptUpdate(updated, authVersion, expectedToken: token);
     } catch (e) {
       debugPrint('UserProfileRepositoryImpl: updatePreferenceFields error: $e');
     }
@@ -1018,16 +1098,19 @@ class UserProfileRepositoryImpl
   }) async {
     if (!AuthSession.isAuthenticated || isGuestUser) return null;
     final authVersion = AuthSession.authVersion.value;
+    final token = AuthSession.token;
     final state = await _client.getFacialProfile(journey: journey);
     if (state == null ||
         authVersion != AuthSession.authVersion.value ||
+        token != AuthSession.token ||
+        !AuthSession.isAuthenticated ||
         isGuestUser) {
       return null;
     }
     final faceShape = state.profile.canonicalFaceShape;
     if (faceShape != null && faceShape.isNotEmpty) {
       final current = LearningService.instance.face;
-      LearningService.instance.setFace(
+      LearningService.instance.syncFace(
         current == null
             ? FaceProfile(faceShape: faceShape)
             : FaceProfile(

@@ -1,15 +1,19 @@
 """Internal evidence read over the existing ledgers and current saved looks."""
 
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
-from sqlalchemy import and_, select
+from sqlalchemy import and_, cast, delete, func, select, update
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Session, load_only
+from sqlalchemy import Text
 
+from app.domain.attribute_history import BEHAVIORAL_EVIDENCE_RETENTION_DAYS
 from app.domain.behavioral_evidence import BehavioralEvidence
+from app.domain.learning_controls import KEY as LEARNING_KEY, LearningControls
 from app.domain.preference_suggestions import MAX_TRANSITIONS, FavoriteTransition
 from app.domain.style_preferences import catalog
-from app.infrastructure.db.models import DiscoveryEvent, FeedbackEvents, Product, SavedLooks
+from app.infrastructure.db.models import DiscoveryEvent, FeedbackEvents, LearningSignals, Product, SavedLooks, UserState
 
 
 def _canonical_id(value: str | None, group: str) -> str | None:
@@ -174,3 +178,102 @@ class BehavioralEvidenceReader:
         )
         evidence.sort(key=lambda item: (item.observed_at, item.id, item.source), reverse=True)
         return evidence[:limit]
+
+    def purge_expired_behavioral_evidence(
+        self,
+        *,
+        owner_id: UUID,
+        now: datetime,
+        duration_days: int = BEHAVIORAL_EVIDENCE_RETENTION_DAYS,
+    ) -> dict[str, int]:
+        """Delete expired behavioral learning records (POL-05, rolling 90 days).
+
+        Never deletes ``SavedLooks``, ``WardrobeItems``, or explicit preferences.
+        """
+        if not isinstance(owner_id, UUID):
+            raise ValueError("An authenticated owner UUID is required.")
+        if now.tzinfo is None or now.utcoffset() is None:
+            raise ValueError("now must be timezone-aware")
+        if duration_days <= 0:
+            raise ValueError("duration_days must be positive")
+        cutoff = now.astimezone(timezone.utc) - timedelta(days=duration_days)
+        discovery_res = self._session.execute(
+            delete(DiscoveryEvent).where(
+                DiscoveryEvent.user_id == owner_id,
+                DiscoveryEvent.guest_session_id.is_(None),
+                DiscoveryEvent.client_occurred_at <= cutoff,
+            )
+        )
+        feedback_res = self._session.execute(
+            delete(FeedbackEvents).where(
+                FeedbackEvents.user_id == owner_id,
+                FeedbackEvents.occurred_at <= cutoff,
+            )
+        )
+        signals_res = self._session.execute(
+            delete(LearningSignals).where(
+                LearningSignals.user_id == owner_id,
+                LearningSignals.occurred_at <= cutoff,
+            )
+        )
+        return {
+            "discovery_events": int(getattr(discovery_res, "rowcount", 0) or 0),
+            "feedback_events": int(getattr(feedback_res, "rowcount", 0) or 0),
+            "learning_signals": int(getattr(signals_res, "rowcount", 0) or 0),
+        }
+
+    def erase_behavioral_evidence(
+        self,
+        *,
+        owner_id: UUID,
+        now: datetime | None = None,
+    ) -> dict[str, int]:
+        """Permanently erase owner-scoped behavioral evidence (POL-04/POL-20).
+
+        Deletes discovery events, feedback events, and learning signals while
+        advancing the learning cutoff so shared ``SavedLooks`` and delayed
+        offline events cannot re-enter learning. Preserves ``SavedLooks`` and
+        ``explicit_style_preferences``.
+        """
+        if not isinstance(owner_id, UUID):
+            raise ValueError("An authenticated owner UUID is required.")
+        stamp = (now or datetime.now(timezone.utc))
+        if stamp.tzinfo is None or stamp.utcoffset() is None:
+            raise ValueError("now must be timezone-aware")
+        stamp = stamp.astimezone(timezone.utc)
+
+        discovery_res = self._session.execute(
+            delete(DiscoveryEvent).where(
+                DiscoveryEvent.user_id == owner_id,
+                DiscoveryEvent.guest_session_id.is_(None),
+            )
+        )
+        feedback_res = self._session.execute(
+            delete(FeedbackEvents).where(FeedbackEvents.user_id == owner_id)
+        )
+        signals_res = self._session.execute(
+            delete(LearningSignals).where(LearningSignals.user_id == owner_id)
+        )
+        prefs = self._session.scalar(
+            select(UserState.preferences).where(UserState.user_id == owner_id).with_for_update()
+        )
+        if prefs is not None:
+            current = LearningControls.from_preferences(prefs)
+            cutoff = max(current.cutoff, stamp) if current.cutoff is not None else stamp
+            updated_control = LearningControls(current.enabled, cutoff).to_storage()
+            self._session.execute(
+                update(UserState)
+                .where(UserState.user_id == owner_id)
+                .values(
+                    preferences=func.coalesce(UserState.preferences, cast({}, JSONB)).op("||")(
+                        cast({LEARNING_KEY: updated_control}, JSONB)
+                    ),
+                    version=UserState.version + 1,
+                    updated_at=func.now(),
+                )
+            )
+        return {
+            "discovery_events": int(getattr(discovery_res, "rowcount", 0) or 0),
+            "feedback_events": int(getattr(feedback_res, "rowcount", 0) or 0),
+            "learning_signals": int(getattr(signals_res, "rowcount", 0) or 0),
+        }

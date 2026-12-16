@@ -1,0 +1,20 @@
+gap_id,category,summary,assigned_owner,dependencies,required_order
+M4-1,Knowledge consumption,Garment/grooming construction payloads exposed but unconsumed by evaluators,Module 4 D3,KE7/KE8 + K8/K10 gates,After D2
+M4-2,Knowledge consumption,Hair corpus payload (construction_notes/family/axes) unused; _BOOSTS constants used,Module 4 D2,KE6 hair batch + K7/K8,First D2 package
+M4-3,Knowledge consumption,Footwear term payload ignored by K11 subtype resolution,Module 4 D3,KE7/KE8 footwear + K11,After D2
+M4-4,Knowledge consumption,FFO claim references unconsumed by explanation paths,Module 4 D7,Professional review + claim evidence,After D2-D6
+M4-5,Knowledge consumption,Occasion claims redundant; occasion is advisory scoring only,Module 4 D5,K13 gate + POL-17/18,After D4
+M4-6,Knowledge lifecycle,Draft proposals isolated in 5 staging batches (28 docs); non-customer-eligible,Module 3 + Joint governance,Review & approval workflow,Ongoing
+M4-7,Knowledge representation,Outfit formula vs decision principle split (5 formulas vs 2 principles),Module 4 D6 / D7,Module 3 formula formalization,Before D6
+M4-8,Knowledge representation,Accessory construction (belt width/tie folds) unrepresentable (RG-06),Module 3 + Joint architecture,Schema extension decision,Before D3 accessory
+GAP-02,Shared decision quality,No unified 8-stage Pipeline orchestrator; per-task composition only,Module 4 D8,D2-D7,D8
+GAP-03,Shared decision quality,Scoring weights are code constants rather than config-driven,Module 4 D4 / D6,Policy approval,D4 / D6
+GAP-08,Policy restrictions,Disliked/excluded E5A & G4 preferences not hard-filtered (POL-17/18/19),Module 4 D4 + Joint governance,POL-17/18/19 decision,Before D4
+GAP-09,User Model coverage,OwnerContext lifestyle (E6A) not consumed by evaluators,Module 4 D5,E6B/E6C authorization,D5
+GAP-11,Production activation,All 7 K8-K14 production guidance gates dormant (None),Joint governance + Module 4 D8,Production TrustAnchor & review bundle,D8
+GAP-12,Evidence & review,No production TrustAnchor / CODEOWNERS / CI receipt provenance,Joint governance,Professional review cycle,Before D8
+GAP-13,Policy restrictions,Structured goals (POL-15) preserved in context only; no scoring consumer,Module 4 D4,POL-15 decision,Before D4
+GAP-14,Appearance intelligence,Skin/body attributes stored only; no scoring/filtering/prompt consumer (APP-08),Module 4 D2,APP-08 + non-medical bounds,D2
+GAP-15,Appearance intelligence,Detailed face-shape geometry (G1/E2C) unconsumed (APP-01..04),Module 4 D2,APP-01..04 + KE5 face entities,D2
+GAP-DB,Database verification,68 DB-backed API tests skipped (FANSIVIBE_TEST_DATABASE_URL unset),Module 4 D8 / QA,Isolated test PostgreSQL DB,Before production activation
+GAP-UI,Browser verification,Flutter UI & real customer workflow persistence unverified in D1,Module 5 / QA,Isolated DB + browser QA,Before production activation

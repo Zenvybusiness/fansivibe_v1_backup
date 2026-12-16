@@ -1,0 +1,14 @@
+field,supplied_to_context_builder,resolved_or_preserved,adapted_to_legacy,read_by_evaluator,influenced_scoring_or_selection,influenced_explanation,classification
+face_shape,Yes,Yes (with user_correction precedence & normalization),AppearanceProfile.faceShape,Yes (_face_shape & _completeness),Yes (_BOOSTS & completeness),Yes (_face_match_reason),Consumed
+skin_tone,Yes,Yes (normalized against _STYLE_SCALARS),AppearanceProfile.skinTone,Yes (_completeness),Yes (completeness / confidence / needs_more_data),No,Consumed (completeness only)
+body_type,Yes,Yes (normalized against _STYLE_SCALARS),AppearanceProfile.bodyType,Yes (_completeness),Yes (completeness / confidence / needs_more_data),No,Consumed (completeness only)
+style_type,Yes,Yes,AppearanceProfile.styleType,Yes (_completeness),Yes (completeness / confidence / needs_more_data),No,Consumed (completeness only)
+source_run_id,Yes,Yes,AppearanceProfile.sourceRunId,Yes (copied to result.appearance),No,No,Passthrough only
+preferred_look_ids,Yes,Yes,HairstylePreferences.preferredLookIds,Yes (score_candidates),Yes (+0.03 preference_boost),No,Consumed
+excluded_look_ids,Yes,Yes,HairstylePreferences.excludedLookIds,Yes (filter_candidates),Yes (hard exclusion),No,Consumed
+saved_look_ids,Yes,Yes (gated by owner & learning_controls.enabled),PersonalizationContext.saved_looks,Yes (score_candidates),Yes (+0.03 saved_look_boost),No,Consumed (when learning enabled)
+hair_profile_attributes,Yes,Yes (HairProfileSnapshot),Not adapted,No,No,No,Represented but not consumed
+structured_goals,Yes,Yes (GoalsSnapshot),Not adapted,No,No,No,Represented but not consumed
+explicit_style_preferences,Yes,Yes (PreferencesSnapshot),Not adapted,No,No,No,Represented but not consumed
+feedback_signals,Yes,Yes (E7C filtered in HistoryAndLearningSnapshot),Not adapted,No,No,No,Represented but not consumed
+request_context_occasion_weather,Yes,Yes (RequestContext),Not adapted,No,No,No,Represented but not consumed

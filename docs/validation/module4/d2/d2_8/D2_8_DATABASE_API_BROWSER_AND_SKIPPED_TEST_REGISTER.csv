@@ -1,0 +1,9 @@
+test_file,skipped_count,skip_reason,required_environment,affected_feature,limits_internal_d2,blocks_customer_readiness,required_future_verification
+backend/tests/test_c09_style_profile_merge.py (lines 451 831),2,FANSIVIBE_TEST_DATABASE_URL is not set — refusing to TRUNCATE the authoritative database,Isolated PostgreSQL test database,Profile style_profile merge persistence,No,Yes,Database-backed integration (K15)
+backend/tests/test_complete_looks.py,1,FANSIVIBE_TEST_DATABASE_URL is not set,Isolated PostgreSQL test database,Complete Looks DB integration,No,Yes,Database-backed integration (K15)
+backend/tests/test_for_you_personalization.py,19,FANSIVIBE_TEST_DATABASE_URL is not set,Isolated PostgreSQL test database,Discovery For You DB personalization,No,Yes,Database-backed integration & HTTP auth (K15)
+backend/tests/test_m11_p3_wardrobe_to_outfit.py (lines 83 116),2,FANSIVIBE_TEST_DATABASE_URL is not set,Isolated PostgreSQL test database,Wardrobe to Outfit DB integration,No,Yes,Database-backed integration (K15)
+backend/tests/test_m12_p1_for_you.py,11,FANSIVIBE_TEST_DATABASE_URL is not set,Isolated PostgreSQL test database,Discovery M12 For You DB integration,No,Yes,Database-backed integration (K15)
+backend/tests/test_m9_today_look_api.py,35,FANSIVIBE_TEST_DATABASE_URL is not set,Isolated PostgreSQL test database,Home Today's Look API DB integration,No,Yes,Database-backed integration & HTTP auth (K15)
+backend/tests/test_d5_observations.py (from backend/),12,FANSIVIBE_TEST_DATABASE_URL is not set,Isolated PostgreSQL test database,Discovery product observations DB persistence,No,Yes,Database-backed integration (K15)
+Browser / Flutter / Live AI (unexecuted in D2.8),N/A,Not part of offline Module 4 D2 internal verification,Running backend + DB + Flutter + Chrome/device,End-to-end customer UI & live AI enrichment,No,Yes,Browser workflow + Flutter integration + Live AI + Production release (K15)

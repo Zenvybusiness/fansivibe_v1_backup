@@ -408,7 +408,7 @@ class GroomingService extends ChangeNotifier {
     final account = AuthSession.authVersion.value;
     final token = AuthSession.token;
     final idempotencyKey =
-        '${DateTime.now().microsecondsSinceEpoch}-${_random.nextInt(1 << 32)}';
+        '${DateTime.now().microsecondsSinceEpoch}-${_random.nextInt(0xffffffff)}';
     final ok = await _client.saveGroomingLook(
       lookId: recommendation.id,
       title: title,

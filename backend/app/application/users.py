@@ -27,7 +27,11 @@ from app.domain import skin_body_profile as skin_body
 from app.domain.structured_goals import apply_goal_edit
 from app.domain.style_preferences import STORAGE_KEY, merge_preferences
 from app.domain.learning_controls import REMOVALS_KEY
-from app.domain.preference_suggestions import removed_preferences
+from app.domain.preference_suggestions import (
+    PROVENANCE_KEY,
+    reconcile_manual_preference_provenance,
+    removed_preferences,
+)
 from app.domain.lifestyle import STORAGE_KEY as LIFESTYLE_KEY, merge_lifestyle
 from app.domain.practical_constraints import BUDGET_KEYS, validate_budget
 from app.domain.ports.repositories import (
@@ -592,12 +596,18 @@ class UpdatePreferences:
             if record.version != expected_version:
                 raise conflict("stale_profile")
             if style_preferences:
-                preferences_patch[STORAGE_KEY] = merge_preferences(
-                    record.preferences.get(STORAGE_KEY), style_preferences,
+                existing_prefs = record.preferences.get(STORAGE_KEY)
+                merged_prefs = merge_preferences(
+                    existing_prefs, style_preferences,
                 )
-                removed = removed_preferences(record.preferences, preferences_patch[STORAGE_KEY])
-                if removed:
-                    preferences_patch[REMOVALS_KEY] = removed
+                if merged_prefs != (existing_prefs or {}):
+                    preferences_patch[STORAGE_KEY] = merged_prefs
+                    preferences_patch[PROVENANCE_KEY] = reconcile_manual_preference_provenance(
+                        record.preferences, merged_prefs, now=datetime.now(timezone.utc),
+                    )
+                    removed = removed_preferences(record.preferences, merged_prefs)
+                    if removed:
+                        preferences_patch[REMOVALS_KEY] = removed
             if lifestyle is not None:
                 current_lifestyle = record.preferences.get(LIFESTYLE_KEY)
                 merged_lifestyle = merge_lifestyle(current_lifestyle, lifestyle)

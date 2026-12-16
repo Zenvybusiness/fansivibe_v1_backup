@@ -9,8 +9,9 @@ from app.api.errors import conflict, not_found
 from app.domain.ports.repositories import UserProfileRecord
 from app.domain.learning_controls import LearningControls
 from app.domain.preference_suggestions import (
-    DISMISSALS_KEY, FRESHNESS, GROUPS, MAX_SUGGESTIONS, MAX_TRANSITIONS,
-    FavoriteTransition, PreferenceSuggestion, candidate_id, current_groups, dismissals, suggest,
+    DISMISSALS_KEY, FRESHNESS, GROUPS, MAX_SUGGESTIONS, MAX_TRANSITIONS, PROVENANCE_KEY,
+    FavoriteTransition, PreferenceSuggestion, candidate_id, current_groups, dismissals,
+    record_suggestion_provenance, suggest,
 )
 from app.domain.style_preferences import STORAGE_KEY, catalog, merge_preferences
 
@@ -76,10 +77,20 @@ class PreferenceSuggestions:
             raise conflict("suggestion_unavailable")
 
         if action == "accept":
-            patch = {STORAGE_KEY: merge_preferences(
-                profile.preferences.get(STORAGE_KEY),
-                {group: [*current_groups(profile.preferences)[group], value]},
-            )}
+            accepted_at = self._clock()
+            patch = {
+                STORAGE_KEY: merge_preferences(
+                    profile.preferences.get(STORAGE_KEY),
+                    {group: [*current_groups(profile.preferences)[group], value]},
+                ),
+                PROVENANCE_KEY: record_suggestion_provenance(
+                    profile.preferences,
+                    group=group,
+                    value=value,
+                    suggestion_id=suggestion_id,
+                    accepted_at=accepted_at,
+                ),
+            }
         else:
             dismissed[group] = sorted({*dismissed.get(group, []), value})
             patch = {DISMISSALS_KEY: dismissed}

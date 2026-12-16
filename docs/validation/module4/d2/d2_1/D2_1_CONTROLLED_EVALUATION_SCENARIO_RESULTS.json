@@ -1,0 +1,151 @@
+{
+  "scenarios": [
+    {
+      "scenario": "hair_real_knowledge_ineligible",
+      "domain": "hair",
+      "candidate_id": "textured_quiff",
+      "is_synthetic": false,
+      "aesthetic": "supported_compatible",
+      "physical": "ineligible_knowledge",
+      "maintenance": "policy_blocked",
+      "transformation": "ineligible_knowledge",
+      "actual_reads": [
+        "appearance.face.face_shape"
+      ],
+      "score_influence": false,
+      "ranking_influence": false
+    },
+    {
+      "scenario": "hair_synthetic_feasible",
+      "domain": "hair",
+      "candidate_id": "textured_quiff",
+      "is_synthetic": true,
+      "aesthetic": "supported_compatible",
+      "physical": "supported_feasible",
+      "maintenance": "supported_feasible",
+      "transformation": "not_evaluated",
+      "actual_reads": [
+        "appearance.face.face_shape",
+        "appearance.hair.hair_length_cm",
+        "appearance.hair.hair_density",
+        "appearance.hair.hair_texture",
+        "lifestyle.available_daily_minutes"
+      ],
+      "score_influence": false,
+      "ranking_influence": false
+    },
+    {
+      "scenario": "hair_synthetic_short_length_and_zero_mins",
+      "domain": "hair",
+      "candidate_id": "textured_quiff",
+      "is_synthetic": true,
+      "aesthetic": "supported_compatible",
+      "physical": "supported_constraint",
+      "maintenance": "supported_constraint",
+      "transformation": "unknown",
+      "actual_reads": [
+        "appearance.face.face_shape",
+        "appearance.hair.hair_length_cm",
+        "appearance.hair.hair_density",
+        "appearance.hair.hair_texture",
+        "lifestyle.available_daily_minutes"
+      ],
+      "score_influence": false,
+      "ranking_influence": false
+    },
+    {
+      "scenario": "hair_synthetic_unknown_inputs",
+      "domain": "hair",
+      "candidate_id": "textured_quiff",
+      "is_synthetic": true,
+      "aesthetic": "supported_compatible",
+      "physical": "unknown",
+      "maintenance": "unknown",
+      "transformation": "not_evaluated",
+      "actual_reads": [
+        "appearance.face.face_shape"
+      ],
+      "score_influence": false,
+      "ranking_influence": false
+    },
+    {
+      "scenario": "grooming_real_knowledge_ineligible",
+      "domain": "grooming",
+      "candidate_id": "full_beard",
+      "is_synthetic": false,
+      "aesthetic": "supported_compatible",
+      "physical": "ineligible_knowledge",
+      "maintenance": "policy_blocked",
+      "transformation": "ineligible_knowledge",
+      "actual_reads": [
+        "appearance.face.face_shape"
+      ],
+      "score_influence": false,
+      "ranking_influence": false
+    },
+    {
+      "scenario": "grooming_synthetic_beard_present_true",
+      "domain": "grooming",
+      "candidate_id": "full_beard",
+      "is_synthetic": true,
+      "aesthetic": "supported_compatible",
+      "physical": "supported_feasible",
+      "maintenance": "policy_blocked",
+      "transformation": "not_evaluated",
+      "actual_reads": [
+        "appearance.face.face_shape",
+        "appearance.beard.beard_present",
+        "appearance.beard.beard_coverage_pattern",
+        "appearance.beard.beard_length_cm"
+      ],
+      "score_influence": false,
+      "ranking_influence": false
+    },
+    {
+      "scenario": "grooming_synthetic_beard_present_false_atomic_clear",
+      "domain": "grooming",
+      "candidate_id": "full_beard",
+      "is_synthetic": true,
+      "aesthetic": "supported_compatible",
+      "physical": "conditional_feasibility",
+      "maintenance": "policy_blocked",
+      "transformation": "unknown",
+      "actual_reads": [
+        "appearance.face.face_shape",
+        "appearance.beard.beard_present"
+      ],
+      "score_influence": false,
+      "ranking_influence": false
+    },
+    {
+      "scenario": "grooming_synthetic_beard_present_none",
+      "domain": "grooming",
+      "candidate_id": "full_beard",
+      "is_synthetic": true,
+      "aesthetic": "supported_compatible",
+      "physical": "unknown",
+      "maintenance": "policy_blocked",
+      "transformation": "unknown",
+      "actual_reads": [
+        "appearance.face.face_shape"
+      ],
+      "score_influence": false,
+      "ranking_influence": false
+    },
+    {
+      "scenario": "grooming_general_journey_no_beard_req",
+      "domain": "grooming",
+      "candidate_id": "full_beard",
+      "is_synthetic": false,
+      "aesthetic": "supported_compatible",
+      "physical": "not_evaluated",
+      "maintenance": "policy_blocked",
+      "transformation": "not_evaluated",
+      "actual_reads": [
+        "appearance.face.face_shape"
+      ],
+      "score_influence": false,
+      "ranking_influence": false
+    }
+  ]
+}

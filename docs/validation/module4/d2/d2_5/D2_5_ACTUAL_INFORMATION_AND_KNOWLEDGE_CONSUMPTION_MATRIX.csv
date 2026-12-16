@@ -1,0 +1,13 @@
+attribute_or_field,category,represented,resolved,supplied,actually_read,used_for,relationship_evaluation_used,legacy_completeness,legacy_scoring,ranking,explanation,classification
+appearance.skin.skin_tone,personal,Yes,Yes,Yes,Yes,Information-state & synthetic-only fixture check,Synthetic-only,Yes (hairstyle/grooming completeness only),No (zero candidate score delta),No,No,real (info-state & legacy completeness) / synthetic
+appearance.skin.skin_undertone,personal,Yes,Yes,Yes,Yes,Information-state & synthetic-only fixture check,Synthetic-only,No,No,No,No,real (info-state) / synthetic
+appearance.skin.skin_surface_appearance,personal,Yes,Yes,Yes,Yes,Information-state only (neutral non-medical),No,No,No,No,No,real (info-state)
+appearance.skin.skin_visible_texture,personal,Yes,Yes,Yes,Yes,Information-state only (neutral non-medical),No,No,No,No,No,real (info-state)
+appearance.skin.skin_tone_evenness,personal,Yes,Yes,Yes,Yes,Information-state only (neutral non-medical),No,No,No,No,No,real (info-state)
+preferences.explicit_style_preferences.preferred_colors,personal,Yes,Yes,Yes,Yes,Independent explicit preference alignment,No (independent of skin compatibility),No,Yes (E5B product/discovery),Yes (E5B),Yes (E5B),real
+preferences.explicit_style_preferences.disliked_colors,personal,Yes,Yes,Yes,Yes,Independent explicit preference alignment,No (independent of skin compatibility),No,No,No,No,real
+goals.structured_goals,personal,Yes,Yes,Yes,Yes,Blocked inspection (POL-15),No,No,No,No,No,real (blocked)
+preferences.appearance_boundaries,personal,Yes,Yes,Yes,Yes,Blocked inspection (POL-19),No,No,No,No,No,real (blocked)
+rule-color-appearance-coordination,knowledge,Yes,Yes,Yes,Yes,Eligibility gate / isolated test-only inspection,No (blocked APP-08),No,No,No,No,real (draft ineligible) / isolated_test_only
+rule-color-personal-harmony,knowledge,Yes,Yes,Yes,Yes,Eligibility gate (draft excluded),No,No,No,No,No,real (draft ineligible)
+synthetic:syn-color-*,synthetic,Yes,Yes,Optional,Yes (when injected),Isolated mechanic verification only,Synthetic-only,No,No,No,No,synthetic

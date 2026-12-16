@@ -1,0 +1,210 @@
+{
+  "scenarios": [
+    {
+      "scenario": "complete_wardrobe_full_signals",
+      "legacy": {
+        "recommendation": {
+          "title": "Office Outfit",
+          "match_score": 0.73,
+          "component_ids": [
+            "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa1",
+            "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb1",
+            "dddddddd-dddd-dddd-dddd-ddddddddddd1",
+            "cccccccc-cccc-cccc-cccc-ccccccccccc1",
+            "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeee1"
+          ],
+          "reasons": [
+            "Picked for a Office occasion",
+            "Covers 5 categories: tops, bottoms, outerwear, footwear, accessories",
+            "Matches your preferred fit",
+            "Uses an item you selected",
+            "Similar to outfits you've liked",
+            "Previously worn combination"
+          ],
+          "selected_occasion": "office",
+          "selected_color_palette": "monochrome"
+        },
+        "empty_reason": null
+      },
+      "integrated": {
+        "recommendation": {
+          "title": "Office Outfit",
+          "match_score": 0.73,
+          "component_ids": [
+            "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa1",
+            "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb1",
+            "dddddddd-dddd-dddd-dddd-ddddddddddd1",
+            "cccccccc-cccc-cccc-cccc-ccccccccccc1",
+            "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeee1"
+          ],
+          "reasons": [
+            "Picked for a Office occasion",
+            "Covers 5 categories: tops, bottoms, outerwear, footwear, accessories",
+            "Matches your preferred fit",
+            "Uses an item you selected",
+            "Similar to outfits you've liked",
+            "Previously worn combination"
+          ],
+          "selected_occasion": "office",
+          "selected_color_palette": "monochrome"
+        },
+        "empty_reason": null,
+        "candidate_count": 10,
+        "winner": {
+          "top_ids": [
+            "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa1"
+          ],
+          "bottom_ids": [
+            "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb1"
+          ],
+          "outerwear_ids": [
+            "dddddddd-dddd-dddd-dddd-ddddddddddd1"
+          ],
+          "footwear_ids": [
+            "cccccccc-cccc-cccc-cccc-ccccccccccc1"
+          ],
+          "accessory_ids": [
+            "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeee1"
+          ],
+          "compatibility": 55.0,
+          "preference": 5.0,
+          "favorite": 0.0,
+          "feedback": 2.0,
+          "wear": 1.0,
+          "weather": 10.0,
+          "score": 73.0
+        },
+        "alternatives": [
+          {
+            "top_ids": [
+              "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa2"
+            ],
+            "bottom_ids": [
+              "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb1"
+            ],
+            "outerwear_ids": [
+              "dddddddd-dddd-dddd-dddd-ddddddddddd1"
+            ],
+            "footwear_ids": [
+              "cccccccc-cccc-cccc-cccc-ccccccccccc1"
+            ],
+            "accessory_ids": [
+              "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeee1"
+            ],
+            "compatibility": 50.0,
+            "preference": 0.0,
+            "favorite": 5.0,
+            "feedback": 2.0,
+            "wear": 0.0,
+            "weather": 10.0,
+            "score": 67.0
+          },
+          {
+            "top_ids": [
+              "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa1"
+            ],
+            "bottom_ids": [
+              "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb1"
+            ],
+            "outerwear_ids": [
+              "dddddddd-dddd-dddd-dddd-ddddddddddd1"
+            ],
+            "footwear_ids": [
+              "cccccccc-cccc-cccc-cccc-ccccccccccc1"
+            ],
+            "accessory_ids": [],
+            "compatibility": 48.0,
+            "preference": 5.0,
+            "favorite": 0.0,
+            "feedback": 2.0,
+            "wear": 1.0,
+            "weather": 10.0,
+            "score": 66.0
+          }
+        ]
+      },
+      "exact_recommendation_parity": true
+    },
+    {
+      "scenario": "empty_wardrobe",
+      "legacy": {
+        "recommendation": null,
+        "empty_reason": "empty_wardrobe"
+      },
+      "integrated": {
+        "recommendation": null,
+        "empty_reason": "empty_wardrobe",
+        "candidate_count": 0
+      },
+      "exact_parity": true
+    },
+    {
+      "scenario": "missing_required_category",
+      "legacy": {
+        "recommendation": null,
+        "empty_reason": "missing_required_category"
+      },
+      "integrated": {
+        "recommendation": null,
+        "empty_reason": "missing_required_category",
+        "candidate_count": 0
+      },
+      "exact_parity": true
+    },
+    {
+      "scenario": "minimal_wardrobe",
+      "legacy": {
+        "recommendation": {
+          "title": "Today's Outfit",
+          "match_score": 0.34,
+          "component_ids": [
+            "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa1",
+            "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb1"
+          ],
+          "reasons": [
+            "Covers 2 categories: tops, bottoms"
+          ],
+          "selected_occasion": "",
+          "selected_color_palette": ""
+        },
+        "empty_reason": null
+      },
+      "integrated": {
+        "recommendation": {
+          "title": "Today's Outfit",
+          "match_score": 0.34,
+          "component_ids": [
+            "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa1",
+            "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb1"
+          ],
+          "reasons": [
+            "Covers 2 categories: tops, bottoms"
+          ],
+          "selected_occasion": "",
+          "selected_color_palette": ""
+        },
+        "empty_reason": null,
+        "candidate_count": 1,
+        "winner": {
+          "top_ids": [
+            "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa1"
+          ],
+          "bottom_ids": [
+            "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb1"
+          ],
+          "outerwear_ids": [],
+          "footwear_ids": [],
+          "accessory_ids": [],
+          "compatibility": 34.0,
+          "preference": 0.0,
+          "favorite": 0.0,
+          "feedback": 0.0,
+          "wear": 0.0,
+          "weather": 0.0,
+          "score": 34.0
+        }
+      },
+      "exact_recommendation_parity": true
+    }
+  ]
+}

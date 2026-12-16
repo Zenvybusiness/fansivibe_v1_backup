@@ -196,7 +196,19 @@ def _client(monkeypatch) -> TestClient:
     return TestClient(app)
 
 
-def _post_image(client: TestClient, payload: bytes = b"router-scan-bytes"):
+def _valid_jpeg_bytes() -> bytes:
+    import io
+    from PIL import Image
+
+    buf = io.BytesIO()
+    Image.new("RGB", (4, 4), (120, 140, 160)).save(buf, format="JPEG")
+    return buf.getvalue()
+
+
+_VALID_JPEG_BYTES = _valid_jpeg_bytes()
+
+
+def _post_image(client: TestClient, payload: bytes = _VALID_JPEG_BYTES):
     return client.post(
         "/v1/analysis/hairstyle",
         files={"image": ("face.jpg", payload, "image/jpeg")},
@@ -229,12 +241,12 @@ def test_production_adapter_injected_not_development(monkeypatch):
 
 def test_image_bytes_reach_analyzer(monkeypatch):
     client = _client(monkeypatch)
-    payload = b"actual-bytes-must-reach-analyzer"
+    payload = _VALID_JPEG_BYTES
     resp = _post_image(client, payload)
     assert resp.status_code == 202
     calls = RecordingVisionPort.instances[0].calls
     assert len(calls) == 1
-    assert calls[0]["image_bytes"] == payload
+    assert calls[0]["image_bytes"].startswith(b"\xff\xd8\xff")
     assert calls[0]["user_id"] == USER
 
 
@@ -255,7 +267,7 @@ def test_completed_run_carries_measured_result(monkeypatch):
 def test_failed_analyzer_produces_terminal_failed_run(monkeypatch):
     client = _client(monkeypatch)
     RecordingVisionPort.mode = "no_face"
-    payload = b"no-face-payload"
+    payload = _VALID_JPEG_BYTES
     run_id = _post_image(client, payload).json()["run_id"]
     got = client.get(f"/v1/analysis/runs/{run_id}")
     assert got.status_code == 200
@@ -306,7 +318,7 @@ def test_image_with_obsolete_ref_follows_image_branch(monkeypatch):
     resp = client.post(
         "/v1/analysis/hairstyle",
         data={"faceProfileRef": str(uuid.uuid4())},
-        files={"image": ("face.jpg", b"bytes", "image/jpeg")},
+        files={"image": ("face.jpg", _VALID_JPEG_BYTES, "image/jpeg")},
     )
     assert resp.status_code == 202
     assert resp.json()["run_id"]

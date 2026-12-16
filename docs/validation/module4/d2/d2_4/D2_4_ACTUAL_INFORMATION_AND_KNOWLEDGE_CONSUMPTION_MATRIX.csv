@@ -1,0 +1,21 @@
+attribute_or_field,category,represented,resolved,supplied,actually_read,actually_evaluated,dimension_influenced,knowledge_field_consumed,legacy_score_influence,legacy_ranking_influence,legacy_explanation_influence,classification
+appearance.face.face_shape,personal,Yes,Yes,Yes,Yes,Yes,operational_face_shape_compatibility,catalog.bestFor / _GROOMING_BOOSTS,Yes (legacy),Yes (legacy),Yes (legacy),real
+appearance.beard.beard_present,personal,Yes,Yes,Yes,Yes,Yes,current_beard_state / length / transformation,synthetic / atomic_clear,No,No,No,real / synthetic
+appearance.beard.current_beard_style_id,personal,Yes,Yes,Yes,Yes,No (traced only),evidence_and_uncertainty,None,No,No,No,real
+appearance.beard.beard_density,personal,Yes,Yes,Yes,Yes,Yes (synthetic only),density_feasibility,synthetic.required_density,No,No,No,synthetic
+appearance.beard.beard_length_category,personal,Yes,Yes,Yes,Yes,Conflict check only,length_and_construction_feasibility,None,No,No,No,real
+appearance.beard.beard_length_cm,personal,Yes,Yes,Yes,Yes,Yes (synthetic only),length_and_construction_feasibility,synthetic.min_length_cm,No,No,No,synthetic
+appearance.beard.beard_color,personal,Yes,Yes,Yes,Yes,No (traced only),evidence_and_uncertainty,None,No,No,No,real
+appearance.beard.beard_coverage_pattern,personal,Yes,Yes,Yes,Yes,Yes (synthetic only),coverage_and_connectedness_feasibility,synthetic.required_coverage,No,No,No,synthetic
+appearance.beard.beard_growth_direction,personal,Yes,Yes,Yes,Yes,Yes (synthetic only),growth_related_feasibility,synthetic.required_growth_direction,No,No,No,synthetic
+preferences.preferred_look_ids,personal,Yes,Yes,Yes,Yes,Yes,explicit_preference_alignment,None,Yes (legacy),Yes (legacy),Yes (legacy),real
+preferences.excluded_look_ids,personal,Yes,Yes,Yes,Yes,Yes,explicit_preference_alignment,None,Yes (legacy),Yes (legacy),Yes (legacy),real
+history_learning.saved_look_ids,personal,Yes,Yes,Yes,Yes (D1.4B E7C gated),Yes (legacy preferred_look_ids when learning enabled & cutoff None),explicit_preference_alignment (via legacy preferredLookIds),None,Yes (legacy when permitted; excluded fail-closed under active cutoff),Yes (legacy when permitted),Yes (legacy when permitted),real
+history_learning.saved_look_records,personal,Yes (boundary),Yes,Yes,Yes (D1.4B E7C gated),Yes (legacy preferred_look_ids when learning.allows(created_at)),explicit_preference_alignment (via legacy preferredLookIds),None,Yes (legacy when permitted),Yes (legacy when permitted),Yes (legacy when permitted),real
+appearance.skin.skin_tone,personal,Yes,Yes,Yes,Yes (D1.4B legacy completeness only),No (legacy completeness/confidence only; zero skin suitability evaluation),None (legacy completeness only),None,No (completeness/confidence only; zero candidate score delta),No,No,real (legacy completeness only)
+appearance.body.body_type,personal,Yes,Yes,Yes,Yes (D1.4B legacy completeness only),No (legacy completeness/confidence only; zero body evaluation),None (legacy completeness only),None,No (completeness/confidence only; zero candidate score delta),No,No,real (legacy completeness only)
+appearance.style_type,personal,Yes,Yes,Yes,Yes (D1.4B legacy completeness only),No (legacy completeness/confidence only; zero style-type FFO evaluation),None (legacy completeness only),None,No (completeness/confidence only; zero candidate score delta),No,No,real (legacy completeness only)
+goals.structured_goals,personal,Yes,Yes,Yes,Yes,Blocked (POL-15),explicit_preference_alignment,None,No,No,No,real
+maintenance.available_daily_minutes,personal,Explicit boundary,Yes,Optional,Yes,Yes (synthetic only),maintenance_feasibility,synthetic.required_daily_minutes,No,No,No,synthetic
+rule-grooming-facial-visual-effects,knowledge,Yes,Yes,Yes,Yes,Isolated test-only / blocked,detailed_facial_relationship,rule.claims,No,No,No,isolated_test_only / blocked
+term-grooming-*,knowledge,Yes,Yes,Yes,Yes,Blocked (draft),construction dimensions,None,No,No,No,real (ineligible)

@@ -124,6 +124,8 @@ class _TokenScopedFakeWardrobeRepository implements WardrobeRepository {
 }
 
 void main() {
+  late Directory isolatedCacheDir;
+
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     LocalStorage.init(prefs: await SharedPreferences.getInstance());
@@ -133,6 +135,12 @@ void main() {
     LearningService.instance.removeLocalItems(
       LearningService.instance.wardrobe.map((e) => e.id).toSet(),
     );
+    isolatedCacheDir = Directory.systemTemp.createTempSync(
+      'wardrobe_auth_isolation_cache_',
+    );
+    WardrobeCacheManager.resetForTest(
+      cacheDirectoryPath: isolatedCacheDir.path,
+    );
     WardrobeCacheManager.instance.clear();
   });
 
@@ -140,6 +148,10 @@ void main() {
     AuthSession.resetForTest();
     await AuthSession.clearSession();
     WardrobeCacheManager.instance.clear();
+    WardrobeCacheManager.resetForTest();
+    if (isolatedCacheDir.existsSync()) {
+      isolatedCacheDir.deleteSync(recursive: true);
+    }
   });
 
   test(
@@ -323,7 +335,7 @@ void main() {
         downloadUrl: null,
       );
       final defaultCacheDir = Directory(
-        '${Directory.systemTemp.path}/fansivibe_media_cache',
+        WardrobeCacheManager.instance.cacheDirectoryPath,
       );
       defaultCacheDir.createSync(recursive: true);
       final cachedFile = File('${defaultCacheDir.path}/user_a_key.webp');

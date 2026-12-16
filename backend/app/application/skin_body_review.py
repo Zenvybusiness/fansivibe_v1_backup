@@ -18,6 +18,13 @@ def apply_skin_body_review(
     if run is None:
         raise not_found()
     result = run.result or {}
+    subject_assoc = result.get("subjectAssociation")
+    appearance_err = result.get("appearance_error")
+    if (
+        (isinstance(subject_assoc, dict) and subject_assoc.get("status") == "ambiguous_subject")
+        or (isinstance(appearance_err, dict) and appearance_err.get("reason") == "ambiguous_subject")
+    ):
+        raise validation([{"field": "skinBodyReview.runId", "error": "Ambiguous subject observations are not eligible for review"}])
     observations = result.get("skinBodyObservations")
     kind = result.get("analysisKind")
     if (

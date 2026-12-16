@@ -1,0 +1,916 @@
+{
+  "guest_oval": {
+    "journey": "beard",
+    "exact_snapshot_parity": true,
+    "legacy": {
+      "appearance": {
+        "faceShape": "oval",
+        "skinTone": "w02",
+        "bodyType": "slim",
+        "styleType": "smart_casual",
+        "sourceRunId": "ephemeral-1"
+      },
+      "confidence": 0.9,
+      "needs_more_data": false,
+      "recommendations": {
+        "top": {
+          "id": "structured_goatee",
+          "name": "Structured Goatee",
+          "description": "Frames the chin for oval faces. Keep edges clean, oil daily, trim every 3-4 days.",
+          "matchScore": 0.98,
+          "reasons": [
+            "Strongest match for your oval face shape (+0.06 face-shape fit).",
+            "Strong jawline complement for oval face shapes",
+            "Clean geometric shape reads intentional and polished",
+            "Daily oiling keeps the skin and hair healthy"
+          ],
+          "stylingTips": "Maintain medium-long length (10-15mm), define the cheek line at mid-cheek, use rectangular or wayfarer frames in dark acetate.",
+          "maintenance": "Medium \u2022 Trim every 3-4 days",
+          "bestFor": "Oval, Heart, and Diamond face shapes",
+          "icon": null
+        },
+        "alternatives": [
+          {
+            "id": "classic_stubble",
+            "name": "Classic Stubble",
+            "description": "Low-maintenance 3mm stubble that reads professional and rugged.",
+            "matchScore": 0.9,
+            "reasons": [
+              "Strongest match for your oval face shape (+0.05 face-shape fit).",
+              "3mm stubble reads professional and rugged",
+              "Requires minimal daily maintenance",
+              "Suits most face shapes with even growth"
+            ],
+            "stylingTips": "Use a 3mm guard trim, keep the neckline just above the Adam's apple.",
+            "maintenance": "Low \u2022 3mm guard trim",
+            "bestFor": "Oval, Round, and Square face shapes",
+            "icon": null
+          },
+          {
+            "id": "full_beard",
+            "name": "Full Beard",
+            "description": "A full beard that provides strong facial framing. Best for oval and square face shapes with dense growth.",
+            "matchScore": 0.83,
+            "reasons": [
+              "Strongest match for your oval face shape (+0.08 face-shape fit).",
+              "Provides strong facial framing for oval face shapes",
+              "Adds density to patchy areas on square faces",
+              "Reads as authoritative and grounded"
+            ],
+            "stylingTips": "Comb daily with a boar-bristle brush, trim the neckline and cheeks every 1-2 weeks for a polished look.",
+            "maintenance": "High \u2022 Trim every 1-2 weeks",
+            "bestFor": "Oval, Square, and Diamond face shapes",
+            "icon": null
+          },
+          {
+            "id": "goatee_with_mustache",
+            "name": "Goatee with Mustache",
+            "description": "Combined goatee and mustache style that balances facial features. Suits rectangular and heart face shapes.",
+            "matchScore": 0.71,
+            "reasons": [
+              "Balances broader foreheads on heart face shapes",
+              "Adds width to narrow chins on rectangular faces",
+              "Creates facial symmetry through central focus"
+            ],
+            "stylingTips": "Trim the goatee to 5-7mm, shape the mustache to lie flat, clean the cheek lines daily for a neat appearance.",
+            "maintenance": "Medium \u2022 Trim every 3-5 days",
+            "bestFor": "Rectangular and Heart face shapes",
+            "icon": null
+          }
+        ]
+      }
+    },
+    "integrated": {
+      "appearance": {
+        "faceShape": "oval",
+        "skinTone": "w02",
+        "bodyType": "slim",
+        "styleType": "smart_casual",
+        "sourceRunId": "ephemeral-1"
+      },
+      "confidence": 0.9,
+      "needs_more_data": false,
+      "recommendations": {
+        "top": {
+          "id": "structured_goatee",
+          "name": "Structured Goatee",
+          "description": "Frames the chin for oval faces. Keep edges clean, oil daily, trim every 3-4 days.",
+          "matchScore": 0.98,
+          "reasons": [
+            "Strongest match for your oval face shape (+0.06 face-shape fit).",
+            "Strong jawline complement for oval face shapes",
+            "Clean geometric shape reads intentional and polished",
+            "Daily oiling keeps the skin and hair healthy"
+          ],
+          "stylingTips": "Maintain medium-long length (10-15mm), define the cheek line at mid-cheek, use rectangular or wayfarer frames in dark acetate.",
+          "maintenance": "Medium \u2022 Trim every 3-4 days",
+          "bestFor": "Oval, Heart, and Diamond face shapes",
+          "icon": null
+        },
+        "alternatives": [
+          {
+            "id": "classic_stubble",
+            "name": "Classic Stubble",
+            "description": "Low-maintenance 3mm stubble that reads professional and rugged.",
+            "matchScore": 0.9,
+            "reasons": [
+              "Strongest match for your oval face shape (+0.05 face-shape fit).",
+              "3mm stubble reads professional and rugged",
+              "Requires minimal daily maintenance",
+              "Suits most face shapes with even growth"
+            ],
+            "stylingTips": "Use a 3mm guard trim, keep the neckline just above the Adam's apple.",
+            "maintenance": "Low \u2022 3mm guard trim",
+            "bestFor": "Oval, Round, and Square face shapes",
+            "icon": null
+          },
+          {
+            "id": "full_beard",
+            "name": "Full Beard",
+            "description": "A full beard that provides strong facial framing. Best for oval and square face shapes with dense growth.",
+            "matchScore": 0.83,
+            "reasons": [
+              "Strongest match for your oval face shape (+0.08 face-shape fit).",
+              "Provides strong facial framing for oval face shapes",
+              "Adds density to patchy areas on square faces",
+              "Reads as authoritative and grounded"
+            ],
+            "stylingTips": "Comb daily with a boar-bristle brush, trim the neckline and cheeks every 1-2 weeks for a polished look.",
+            "maintenance": "High \u2022 Trim every 1-2 weeks",
+            "bestFor": "Oval, Square, and Diamond face shapes",
+            "icon": null
+          },
+          {
+            "id": "goatee_with_mustache",
+            "name": "Goatee with Mustache",
+            "description": "Combined goatee and mustache style that balances facial features. Suits rectangular and heart face shapes.",
+            "matchScore": 0.71,
+            "reasons": [
+              "Balances broader foreheads on heart face shapes",
+              "Adds width to narrow chins on rectangular faces",
+              "Creates facial symmetry through central focus"
+            ],
+            "stylingTips": "Trim the goatee to 5-7mm, shape the mustache to lie flat, clean the cheek lines daily for a neat appearance.",
+            "maintenance": "Medium \u2022 Trim every 3-5 days",
+            "bestFor": "Rectangular and Heart face shapes",
+            "icon": null
+          }
+        ]
+      }
+    }
+  },
+  "guest_round": {
+    "journey": "beard",
+    "exact_snapshot_parity": true,
+    "legacy": {
+      "appearance": {
+        "faceShape": "round",
+        "skinTone": "w02",
+        "bodyType": "slim",
+        "styleType": "classic",
+        "sourceRunId": "ephemeral-2"
+      },
+      "confidence": 0.65,
+      "needs_more_data": false,
+      "recommendations": {
+        "top": {
+          "id": "structured_goatee",
+          "name": "Structured Goatee",
+          "description": "Frames the chin for oval faces. Keep edges clean, oil daily, trim every 3-4 days.",
+          "matchScore": 0.92,
+          "reasons": [
+            "Strong jawline complement for oval face shapes",
+            "Clean geometric shape reads intentional and polished",
+            "Daily oiling keeps the skin and hair healthy"
+          ],
+          "stylingTips": "Maintain medium-long length (10-15mm), define the cheek line at mid-cheek, use rectangular or wayfarer frames in dark acetate.",
+          "maintenance": "Medium \u2022 Trim every 3-4 days",
+          "bestFor": "Oval, Heart, and Diamond face shapes",
+          "icon": null
+        },
+        "alternatives": [
+          {
+            "id": "classic_stubble",
+            "name": "Classic Stubble",
+            "description": "Low-maintenance 3mm stubble that reads professional and rugged.",
+            "matchScore": 0.89,
+            "reasons": [
+              "Strongest match for your round face shape (+0.04 face-shape fit).",
+              "3mm stubble reads professional and rugged",
+              "Requires minimal daily maintenance",
+              "Suits most face shapes with even growth"
+            ],
+            "stylingTips": "Use a 3mm guard trim, keep the neckline just above the Adam's apple.",
+            "maintenance": "Low \u2022 3mm guard trim",
+            "bestFor": "Oval, Round, and Square face shapes",
+            "icon": null
+          },
+          {
+            "id": "full_beard",
+            "name": "Full Beard",
+            "description": "A full beard that provides strong facial framing. Best for oval and square face shapes with dense growth.",
+            "matchScore": 0.75,
+            "reasons": [
+              "Provides strong facial framing for oval face shapes",
+              "Adds density to patchy areas on square faces",
+              "Reads as authoritative and grounded"
+            ],
+            "stylingTips": "Comb daily with a boar-bristle brush, trim the neckline and cheeks every 1-2 weeks for a polished look.",
+            "maintenance": "High \u2022 Trim every 1-2 weeks",
+            "bestFor": "Oval, Square, and Diamond face shapes",
+            "icon": null
+          },
+          {
+            "id": "goatee_with_mustache",
+            "name": "Goatee with Mustache",
+            "description": "Combined goatee and mustache style that balances facial features. Suits rectangular and heart face shapes.",
+            "matchScore": 0.71,
+            "reasons": [
+              "Balances broader foreheads on heart face shapes",
+              "Adds width to narrow chins on rectangular faces",
+              "Creates facial symmetry through central focus"
+            ],
+            "stylingTips": "Trim the goatee to 5-7mm, shape the mustache to lie flat, clean the cheek lines daily for a neat appearance.",
+            "maintenance": "Medium \u2022 Trim every 3-5 days",
+            "bestFor": "Rectangular and Heart face shapes",
+            "icon": null
+          }
+        ]
+      }
+    },
+    "integrated": {
+      "appearance": {
+        "faceShape": "round",
+        "skinTone": "w02",
+        "bodyType": "slim",
+        "styleType": "classic",
+        "sourceRunId": "ephemeral-2"
+      },
+      "confidence": 0.65,
+      "needs_more_data": false,
+      "recommendations": {
+        "top": {
+          "id": "structured_goatee",
+          "name": "Structured Goatee",
+          "description": "Frames the chin for oval faces. Keep edges clean, oil daily, trim every 3-4 days.",
+          "matchScore": 0.92,
+          "reasons": [
+            "Strong jawline complement for oval face shapes",
+            "Clean geometric shape reads intentional and polished",
+            "Daily oiling keeps the skin and hair healthy"
+          ],
+          "stylingTips": "Maintain medium-long length (10-15mm), define the cheek line at mid-cheek, use rectangular or wayfarer frames in dark acetate.",
+          "maintenance": "Medium \u2022 Trim every 3-4 days",
+          "bestFor": "Oval, Heart, and Diamond face shapes",
+          "icon": null
+        },
+        "alternatives": [
+          {
+            "id": "classic_stubble",
+            "name": "Classic Stubble",
+            "description": "Low-maintenance 3mm stubble that reads professional and rugged.",
+            "matchScore": 0.89,
+            "reasons": [
+              "Strongest match for your round face shape (+0.04 face-shape fit).",
+              "3mm stubble reads professional and rugged",
+              "Requires minimal daily maintenance",
+              "Suits most face shapes with even growth"
+            ],
+            "stylingTips": "Use a 3mm guard trim, keep the neckline just above the Adam's apple.",
+            "maintenance": "Low \u2022 3mm guard trim",
+            "bestFor": "Oval, Round, and Square face shapes",
+            "icon": null
+          },
+          {
+            "id": "full_beard",
+            "name": "Full Beard",
+            "description": "A full beard that provides strong facial framing. Best for oval and square face shapes with dense growth.",
+            "matchScore": 0.75,
+            "reasons": [
+              "Provides strong facial framing for oval face shapes",
+              "Adds density to patchy areas on square faces",
+              "Reads as authoritative and grounded"
+            ],
+            "stylingTips": "Comb daily with a boar-bristle brush, trim the neckline and cheeks every 1-2 weeks for a polished look.",
+            "maintenance": "High \u2022 Trim every 1-2 weeks",
+            "bestFor": "Oval, Square, and Diamond face shapes",
+            "icon": null
+          },
+          {
+            "id": "goatee_with_mustache",
+            "name": "Goatee with Mustache",
+            "description": "Combined goatee and mustache style that balances facial features. Suits rectangular and heart face shapes.",
+            "matchScore": 0.71,
+            "reasons": [
+              "Balances broader foreheads on heart face shapes",
+              "Adds width to narrow chins on rectangular faces",
+              "Creates facial symmetry through central focus"
+            ],
+            "stylingTips": "Trim the goatee to 5-7mm, shape the mustache to lie flat, clean the cheek lines daily for a neat appearance.",
+            "maintenance": "Medium \u2022 Trim every 3-5 days",
+            "bestFor": "Rectangular and Heart face shapes",
+            "icon": null
+          }
+        ]
+      }
+    }
+  },
+  "guest_square": {
+    "journey": "beard",
+    "exact_snapshot_parity": true,
+    "legacy": {
+      "appearance": {
+        "faceShape": "square",
+        "skinTone": "w02",
+        "bodyType": "average",
+        "styleType": "classic",
+        "sourceRunId": "ephemeral-3"
+      },
+      "confidence": 0.7,
+      "needs_more_data": false,
+      "recommendations": {
+        "top": {
+          "id": "structured_goatee",
+          "name": "Structured Goatee",
+          "description": "Frames the chin for oval faces. Keep edges clean, oil daily, trim every 3-4 days.",
+          "matchScore": 0.94,
+          "reasons": [
+            "Strongest match for your square face shape (+0.02 face-shape fit).",
+            "Strong jawline complement for oval face shapes",
+            "Clean geometric shape reads intentional and polished",
+            "Daily oiling keeps the skin and hair healthy"
+          ],
+          "stylingTips": "Maintain medium-long length (10-15mm), define the cheek line at mid-cheek, use rectangular or wayfarer frames in dark acetate.",
+          "maintenance": "Medium \u2022 Trim every 3-4 days",
+          "bestFor": "Oval, Heart, and Diamond face shapes",
+          "icon": null
+        },
+        "alternatives": [
+          {
+            "id": "classic_stubble",
+            "name": "Classic Stubble",
+            "description": "Low-maintenance 3mm stubble that reads professional and rugged.",
+            "matchScore": 0.9,
+            "reasons": [
+              "Strongest match for your square face shape (+0.05 face-shape fit).",
+              "3mm stubble reads professional and rugged",
+              "Requires minimal daily maintenance",
+              "Suits most face shapes with even growth"
+            ],
+            "stylingTips": "Use a 3mm guard trim, keep the neckline just above the Adam's apple.",
+            "maintenance": "Low \u2022 3mm guard trim",
+            "bestFor": "Oval, Round, and Square face shapes",
+            "icon": null
+          },
+          {
+            "id": "full_beard",
+            "name": "Full Beard",
+            "description": "A full beard that provides strong facial framing. Best for oval and square face shapes with dense growth.",
+            "matchScore": 0.82,
+            "reasons": [
+              "Strongest match for your square face shape (+0.07 face-shape fit).",
+              "Provides strong facial framing for oval face shapes",
+              "Adds density to patchy areas on square faces",
+              "Reads as authoritative and grounded"
+            ],
+            "stylingTips": "Comb daily with a boar-bristle brush, trim the neckline and cheeks every 1-2 weeks for a polished look.",
+            "maintenance": "High \u2022 Trim every 1-2 weeks",
+            "bestFor": "Oval, Square, and Diamond face shapes",
+            "icon": null
+          },
+          {
+            "id": "goatee_with_mustache",
+            "name": "Goatee with Mustache",
+            "description": "Combined goatee and mustache style that balances facial features. Suits rectangular and heart face shapes.",
+            "matchScore": 0.71,
+            "reasons": [
+              "Balances broader foreheads on heart face shapes",
+              "Adds width to narrow chins on rectangular faces",
+              "Creates facial symmetry through central focus"
+            ],
+            "stylingTips": "Trim the goatee to 5-7mm, shape the mustache to lie flat, clean the cheek lines daily for a neat appearance.",
+            "maintenance": "Medium \u2022 Trim every 3-5 days",
+            "bestFor": "Rectangular and Heart face shapes",
+            "icon": null
+          }
+        ]
+      }
+    },
+    "integrated": {
+      "appearance": {
+        "faceShape": "square",
+        "skinTone": "w02",
+        "bodyType": "average",
+        "styleType": "classic",
+        "sourceRunId": "ephemeral-3"
+      },
+      "confidence": 0.7,
+      "needs_more_data": false,
+      "recommendations": {
+        "top": {
+          "id": "structured_goatee",
+          "name": "Structured Goatee",
+          "description": "Frames the chin for oval faces. Keep edges clean, oil daily, trim every 3-4 days.",
+          "matchScore": 0.94,
+          "reasons": [
+            "Strongest match for your square face shape (+0.02 face-shape fit).",
+            "Strong jawline complement for oval face shapes",
+            "Clean geometric shape reads intentional and polished",
+            "Daily oiling keeps the skin and hair healthy"
+          ],
+          "stylingTips": "Maintain medium-long length (10-15mm), define the cheek line at mid-cheek, use rectangular or wayfarer frames in dark acetate.",
+          "maintenance": "Medium \u2022 Trim every 3-4 days",
+          "bestFor": "Oval, Heart, and Diamond face shapes",
+          "icon": null
+        },
+        "alternatives": [
+          {
+            "id": "classic_stubble",
+            "name": "Classic Stubble",
+            "description": "Low-maintenance 3mm stubble that reads professional and rugged.",
+            "matchScore": 0.9,
+            "reasons": [
+              "Strongest match for your square face shape (+0.05 face-shape fit).",
+              "3mm stubble reads professional and rugged",
+              "Requires minimal daily maintenance",
+              "Suits most face shapes with even growth"
+            ],
+            "stylingTips": "Use a 3mm guard trim, keep the neckline just above the Adam's apple.",
+            "maintenance": "Low \u2022 3mm guard trim",
+            "bestFor": "Oval, Round, and Square face shapes",
+            "icon": null
+          },
+          {
+            "id": "full_beard",
+            "name": "Full Beard",
+            "description": "A full beard that provides strong facial framing. Best for oval and square face shapes with dense growth.",
+            "matchScore": 0.82,
+            "reasons": [
+              "Strongest match for your square face shape (+0.07 face-shape fit).",
+              "Provides strong facial framing for oval face shapes",
+              "Adds density to patchy areas on square faces",
+              "Reads as authoritative and grounded"
+            ],
+            "stylingTips": "Comb daily with a boar-bristle brush, trim the neckline and cheeks every 1-2 weeks for a polished look.",
+            "maintenance": "High \u2022 Trim every 1-2 weeks",
+            "bestFor": "Oval, Square, and Diamond face shapes",
+            "icon": null
+          },
+          {
+            "id": "goatee_with_mustache",
+            "name": "Goatee with Mustache",
+            "description": "Combined goatee and mustache style that balances facial features. Suits rectangular and heart face shapes.",
+            "matchScore": 0.71,
+            "reasons": [
+              "Balances broader foreheads on heart face shapes",
+              "Adds width to narrow chins on rectangular faces",
+              "Creates facial symmetry through central focus"
+            ],
+            "stylingTips": "Trim the goatee to 5-7mm, shape the mustache to lie flat, clean the cheek lines daily for a neat appearance.",
+            "maintenance": "Medium \u2022 Trim every 3-5 days",
+            "bestFor": "Rectangular and Heart face shapes",
+            "icon": null
+          }
+        ]
+      }
+    }
+  },
+  "guest_rectangular": {
+    "journey": "beard",
+    "exact_snapshot_parity": true,
+    "legacy": {
+      "appearance": {
+        "faceShape": "rectangular",
+        "skinTone": "w02",
+        "bodyType": "slim",
+        "styleType": "classic",
+        "sourceRunId": "ephemeral-4"
+      },
+      "confidence": 0.85,
+      "needs_more_data": false,
+      "recommendations": {
+        "top": {
+          "id": "structured_goatee",
+          "name": "Structured Goatee",
+          "description": "Frames the chin for oval faces. Keep edges clean, oil daily, trim every 3-4 days.",
+          "matchScore": 0.92,
+          "reasons": [
+            "Strong jawline complement for oval face shapes",
+            "Clean geometric shape reads intentional and polished",
+            "Daily oiling keeps the skin and hair healthy"
+          ],
+          "stylingTips": "Maintain medium-long length (10-15mm), define the cheek line at mid-cheek, use rectangular or wayfarer frames in dark acetate.",
+          "maintenance": "Medium \u2022 Trim every 3-4 days",
+          "bestFor": "Oval, Heart, and Diamond face shapes",
+          "icon": null
+        },
+        "alternatives": [
+          {
+            "id": "classic_stubble",
+            "name": "Classic Stubble",
+            "description": "Low-maintenance 3mm stubble that reads professional and rugged.",
+            "matchScore": 0.85,
+            "reasons": [
+              "3mm stubble reads professional and rugged",
+              "Requires minimal daily maintenance",
+              "Suits most face shapes with even growth"
+            ],
+            "stylingTips": "Use a 3mm guard trim, keep the neckline just above the Adam's apple.",
+            "maintenance": "Low \u2022 3mm guard trim",
+            "bestFor": "Oval, Round, and Square face shapes",
+            "icon": null
+          },
+          {
+            "id": "goatee_with_mustache",
+            "name": "Goatee with Mustache",
+            "description": "Combined goatee and mustache style that balances facial features. Suits rectangular and heart face shapes.",
+            "matchScore": 0.78,
+            "reasons": [
+              "Strongest match for your rectangular face shape (+0.07 face-shape fit).",
+              "Balances broader foreheads on heart face shapes",
+              "Adds width to narrow chins on rectangular faces",
+              "Creates facial symmetry through central focus"
+            ],
+            "stylingTips": "Trim the goatee to 5-7mm, shape the mustache to lie flat, clean the cheek lines daily for a neat appearance.",
+            "maintenance": "Medium \u2022 Trim every 3-5 days",
+            "bestFor": "Rectangular and Heart face shapes",
+            "icon": null
+          },
+          {
+            "id": "full_beard",
+            "name": "Full Beard",
+            "description": "A full beard that provides strong facial framing. Best for oval and square face shapes with dense growth.",
+            "matchScore": 0.75,
+            "reasons": [
+              "Provides strong facial framing for oval face shapes",
+              "Adds density to patchy areas on square faces",
+              "Reads as authoritative and grounded"
+            ],
+            "stylingTips": "Comb daily with a boar-bristle brush, trim the neckline and cheeks every 1-2 weeks for a polished look.",
+            "maintenance": "High \u2022 Trim every 1-2 weeks",
+            "bestFor": "Oval, Square, and Diamond face shapes",
+            "icon": null
+          }
+        ]
+      }
+    },
+    "integrated": {
+      "appearance": {
+        "faceShape": "rectangular",
+        "skinTone": "w02",
+        "bodyType": "slim",
+        "styleType": "classic",
+        "sourceRunId": "ephemeral-4"
+      },
+      "confidence": 0.85,
+      "needs_more_data": false,
+      "recommendations": {
+        "top": {
+          "id": "structured_goatee",
+          "name": "Structured Goatee",
+          "description": "Frames the chin for oval faces. Keep edges clean, oil daily, trim every 3-4 days.",
+          "matchScore": 0.92,
+          "reasons": [
+            "Strong jawline complement for oval face shapes",
+            "Clean geometric shape reads intentional and polished",
+            "Daily oiling keeps the skin and hair healthy"
+          ],
+          "stylingTips": "Maintain medium-long length (10-15mm), define the cheek line at mid-cheek, use rectangular or wayfarer frames in dark acetate.",
+          "maintenance": "Medium \u2022 Trim every 3-4 days",
+          "bestFor": "Oval, Heart, and Diamond face shapes",
+          "icon": null
+        },
+        "alternatives": [
+          {
+            "id": "classic_stubble",
+            "name": "Classic Stubble",
+            "description": "Low-maintenance 3mm stubble that reads professional and rugged.",
+            "matchScore": 0.85,
+            "reasons": [
+              "3mm stubble reads professional and rugged",
+              "Requires minimal daily maintenance",
+              "Suits most face shapes with even growth"
+            ],
+            "stylingTips": "Use a 3mm guard trim, keep the neckline just above the Adam's apple.",
+            "maintenance": "Low \u2022 3mm guard trim",
+            "bestFor": "Oval, Round, and Square face shapes",
+            "icon": null
+          },
+          {
+            "id": "goatee_with_mustache",
+            "name": "Goatee with Mustache",
+            "description": "Combined goatee and mustache style that balances facial features. Suits rectangular and heart face shapes.",
+            "matchScore": 0.78,
+            "reasons": [
+              "Strongest match for your rectangular face shape (+0.07 face-shape fit).",
+              "Balances broader foreheads on heart face shapes",
+              "Adds width to narrow chins on rectangular faces",
+              "Creates facial symmetry through central focus"
+            ],
+            "stylingTips": "Trim the goatee to 5-7mm, shape the mustache to lie flat, clean the cheek lines daily for a neat appearance.",
+            "maintenance": "Medium \u2022 Trim every 3-5 days",
+            "bestFor": "Rectangular and Heart face shapes",
+            "icon": null
+          },
+          {
+            "id": "full_beard",
+            "name": "Full Beard",
+            "description": "A full beard that provides strong facial framing. Best for oval and square face shapes with dense growth.",
+            "matchScore": 0.75,
+            "reasons": [
+              "Provides strong facial framing for oval face shapes",
+              "Adds density to patchy areas on square faces",
+              "Reads as authoritative and grounded"
+            ],
+            "stylingTips": "Comb daily with a boar-bristle brush, trim the neckline and cheeks every 1-2 weeks for a polished look.",
+            "maintenance": "High \u2022 Trim every 1-2 weeks",
+            "bestFor": "Oval, Square, and Diamond face shapes",
+            "icon": null
+          }
+        ]
+      }
+    }
+  },
+  "guest_unknown_face": {
+    "journey": "grooming",
+    "exact_snapshot_parity": true,
+    "legacy": {
+      "appearance": {
+        "faceShape": "",
+        "skinTone": "w02",
+        "bodyType": "slim",
+        "styleType": "classic",
+        "sourceRunId": "ephemeral-5"
+      },
+      "confidence": 0.73,
+      "needs_more_data": true,
+      "recommendations": {
+        "top": {
+          "id": "structured_goatee",
+          "name": "Structured Goatee",
+          "description": "Frames the chin for oval faces. Keep edges clean, oil daily, trim every 3-4 days.",
+          "matchScore": 0.92,
+          "reasons": [
+            "Strong jawline complement for oval face shapes",
+            "Clean geometric shape reads intentional and polished",
+            "Daily oiling keeps the skin and hair healthy"
+          ],
+          "stylingTips": "Maintain medium-long length (10-15mm), define the cheek line at mid-cheek, use rectangular or wayfarer frames in dark acetate.",
+          "maintenance": "Medium \u2022 Trim every 3-4 days",
+          "bestFor": "Oval, Heart, and Diamond face shapes",
+          "icon": null
+        },
+        "alternatives": [
+          {
+            "id": "classic_stubble",
+            "name": "Classic Stubble",
+            "description": "Low-maintenance 3mm stubble that reads professional and rugged.",
+            "matchScore": 0.85,
+            "reasons": [
+              "3mm stubble reads professional and rugged",
+              "Requires minimal daily maintenance",
+              "Suits most face shapes with even growth"
+            ],
+            "stylingTips": "Use a 3mm guard trim, keep the neckline just above the Adam's apple.",
+            "maintenance": "Low \u2022 3mm guard trim",
+            "bestFor": "Oval, Round, and Square face shapes",
+            "icon": null
+          },
+          {
+            "id": "full_beard",
+            "name": "Full Beard",
+            "description": "A full beard that provides strong facial framing. Best for oval and square face shapes with dense growth.",
+            "matchScore": 0.75,
+            "reasons": [
+              "Provides strong facial framing for oval face shapes",
+              "Adds density to patchy areas on square faces",
+              "Reads as authoritative and grounded"
+            ],
+            "stylingTips": "Comb daily with a boar-bristle brush, trim the neckline and cheeks every 1-2 weeks for a polished look.",
+            "maintenance": "High \u2022 Trim every 1-2 weeks",
+            "bestFor": "Oval, Square, and Diamond face shapes",
+            "icon": null
+          },
+          {
+            "id": "goatee_with_mustache",
+            "name": "Goatee with Mustache",
+            "description": "Combined goatee and mustache style that balances facial features. Suits rectangular and heart face shapes.",
+            "matchScore": 0.71,
+            "reasons": [
+              "Balances broader foreheads on heart face shapes",
+              "Adds width to narrow chins on rectangular faces",
+              "Creates facial symmetry through central focus"
+            ],
+            "stylingTips": "Trim the goatee to 5-7mm, shape the mustache to lie flat, clean the cheek lines daily for a neat appearance.",
+            "maintenance": "Medium \u2022 Trim every 3-5 days",
+            "bestFor": "Rectangular and Heart face shapes",
+            "icon": null
+          }
+        ]
+      }
+    },
+    "integrated": {
+      "appearance": {
+        "faceShape": "",
+        "skinTone": "w02",
+        "bodyType": "slim",
+        "styleType": "classic",
+        "sourceRunId": "ephemeral-5"
+      },
+      "confidence": 0.73,
+      "needs_more_data": true,
+      "recommendations": {
+        "top": {
+          "id": "structured_goatee",
+          "name": "Structured Goatee",
+          "description": "Frames the chin for oval faces. Keep edges clean, oil daily, trim every 3-4 days.",
+          "matchScore": 0.92,
+          "reasons": [
+            "Strong jawline complement for oval face shapes",
+            "Clean geometric shape reads intentional and polished",
+            "Daily oiling keeps the skin and hair healthy"
+          ],
+          "stylingTips": "Maintain medium-long length (10-15mm), define the cheek line at mid-cheek, use rectangular or wayfarer frames in dark acetate.",
+          "maintenance": "Medium \u2022 Trim every 3-4 days",
+          "bestFor": "Oval, Heart, and Diamond face shapes",
+          "icon": null
+        },
+        "alternatives": [
+          {
+            "id": "classic_stubble",
+            "name": "Classic Stubble",
+            "description": "Low-maintenance 3mm stubble that reads professional and rugged.",
+            "matchScore": 0.85,
+            "reasons": [
+              "3mm stubble reads professional and rugged",
+              "Requires minimal daily maintenance",
+              "Suits most face shapes with even growth"
+            ],
+            "stylingTips": "Use a 3mm guard trim, keep the neckline just above the Adam's apple.",
+            "maintenance": "Low \u2022 3mm guard trim",
+            "bestFor": "Oval, Round, and Square face shapes",
+            "icon": null
+          },
+          {
+            "id": "full_beard",
+            "name": "Full Beard",
+            "description": "A full beard that provides strong facial framing. Best for oval and square face shapes with dense growth.",
+            "matchScore": 0.75,
+            "reasons": [
+              "Provides strong facial framing for oval face shapes",
+              "Adds density to patchy areas on square faces",
+              "Reads as authoritative and grounded"
+            ],
+            "stylingTips": "Comb daily with a boar-bristle brush, trim the neckline and cheeks every 1-2 weeks for a polished look.",
+            "maintenance": "High \u2022 Trim every 1-2 weeks",
+            "bestFor": "Oval, Square, and Diamond face shapes",
+            "icon": null
+          },
+          {
+            "id": "goatee_with_mustache",
+            "name": "Goatee with Mustache",
+            "description": "Combined goatee and mustache style that balances facial features. Suits rectangular and heart face shapes.",
+            "matchScore": 0.71,
+            "reasons": [
+              "Balances broader foreheads on heart face shapes",
+              "Adds width to narrow chins on rectangular faces",
+              "Creates facial symmetry through central focus"
+            ],
+            "stylingTips": "Trim the goatee to 5-7mm, shape the mustache to lie flat, clean the cheek lines daily for a neat appearance.",
+            "maintenance": "Medium \u2022 Trim every 3-5 days",
+            "bestFor": "Rectangular and Heart face shapes",
+            "icon": null
+          }
+        ]
+      }
+    }
+  },
+  "auth_preferred_excluded_saved": {
+    "journey": "beard",
+    "exact_snapshot_parity": true,
+    "legacy": {
+      "appearance": {
+        "faceShape": "oval",
+        "skinTone": "w02",
+        "bodyType": "slim",
+        "styleType": "classic",
+        "sourceRunId": "run-auth-1"
+      },
+      "confidence": 0.85,
+      "needs_more_data": false,
+      "recommendations": {
+        "top": {
+          "id": "classic_stubble",
+          "name": "Classic Stubble",
+          "description": "Low-maintenance 3mm stubble that reads professional and rugged.",
+          "matchScore": 0.93,
+          "reasons": [
+            "Strongest match for your oval face shape (+0.05 face-shape fit).",
+            "3mm stubble reads professional and rugged",
+            "Requires minimal daily maintenance",
+            "Suits most face shapes with even growth"
+          ],
+          "stylingTips": "Use a 3mm guard trim, keep the neckline just above the Adam's apple.",
+          "maintenance": "Low \u2022 3mm guard trim",
+          "bestFor": "Oval, Round, and Square face shapes",
+          "icon": null
+        },
+        "alternatives": [
+          {
+            "id": "full_beard",
+            "name": "Full Beard",
+            "description": "A full beard that provides strong facial framing. Best for oval and square face shapes with dense growth.",
+            "matchScore": 0.86,
+            "reasons": [
+              "Strongest match for your oval face shape (+0.08 face-shape fit).",
+              "Provides strong facial framing for oval face shapes",
+              "Adds density to patchy areas on square faces",
+              "Reads as authoritative and grounded"
+            ],
+            "stylingTips": "Comb daily with a boar-bristle brush, trim the neckline and cheeks every 1-2 weeks for a polished look.",
+            "maintenance": "High \u2022 Trim every 1-2 weeks",
+            "bestFor": "Oval, Square, and Diamond face shapes",
+            "icon": null
+          },
+          {
+            "id": "goatee_with_mustache",
+            "name": "Goatee with Mustache",
+            "description": "Combined goatee and mustache style that balances facial features. Suits rectangular and heart face shapes.",
+            "matchScore": 0.71,
+            "reasons": [
+              "Balances broader foreheads on heart face shapes",
+              "Adds width to narrow chins on rectangular faces",
+              "Creates facial symmetry through central focus"
+            ],
+            "stylingTips": "Trim the goatee to 5-7mm, shape the mustache to lie flat, clean the cheek lines daily for a neat appearance.",
+            "maintenance": "Medium \u2022 Trim every 3-5 days",
+            "bestFor": "Rectangular and Heart face shapes",
+            "icon": null
+          }
+        ]
+      }
+    },
+    "integrated": {
+      "appearance": {
+        "faceShape": "oval",
+        "skinTone": "w02",
+        "bodyType": "slim",
+        "styleType": "classic",
+        "sourceRunId": "run-auth-1"
+      },
+      "confidence": 0.85,
+      "needs_more_data": false,
+      "recommendations": {
+        "top": {
+          "id": "classic_stubble",
+          "name": "Classic Stubble",
+          "description": "Low-maintenance 3mm stubble that reads professional and rugged.",
+          "matchScore": 0.93,
+          "reasons": [
+            "Strongest match for your oval face shape (+0.05 face-shape fit).",
+            "3mm stubble reads professional and rugged",
+            "Requires minimal daily maintenance",
+            "Suits most face shapes with even growth"
+          ],
+          "stylingTips": "Use a 3mm guard trim, keep the neckline just above the Adam's apple.",
+          "maintenance": "Low \u2022 3mm guard trim",
+          "bestFor": "Oval, Round, and Square face shapes",
+          "icon": null
+        },
+        "alternatives": [
+          {
+            "id": "full_beard",
+            "name": "Full Beard",
+            "description": "A full beard that provides strong facial framing. Best for oval and square face shapes with dense growth.",
+            "matchScore": 0.86,
+            "reasons": [
+              "Strongest match for your oval face shape (+0.08 face-shape fit).",
+              "Provides strong facial framing for oval face shapes",
+              "Adds density to patchy areas on square faces",
+              "Reads as authoritative and grounded"
+            ],
+            "stylingTips": "Comb daily with a boar-bristle brush, trim the neckline and cheeks every 1-2 weeks for a polished look.",
+            "maintenance": "High \u2022 Trim every 1-2 weeks",
+            "bestFor": "Oval, Square, and Diamond face shapes",
+            "icon": null
+          },
+          {
+            "id": "goatee_with_mustache",
+            "name": "Goatee with Mustache",
+            "description": "Combined goatee and mustache style that balances facial features. Suits rectangular and heart face shapes.",
+            "matchScore": 0.71,
+            "reasons": [
+              "Balances broader foreheads on heart face shapes",
+              "Adds width to narrow chins on rectangular faces",
+              "Creates facial symmetry through central focus"
+            ],
+            "stylingTips": "Trim the goatee to 5-7mm, shape the mustache to lie flat, clean the cheek lines daily for a neat appearance.",
+            "maintenance": "Medium \u2022 Trim every 3-5 days",
+            "bestFor": "Rectangular and Heart face shapes",
+            "icon": null
+          }
+        ]
+      }
+    }
+  }
+}

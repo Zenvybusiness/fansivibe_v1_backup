@@ -684,24 +684,21 @@ def test_patch_noop_version_and_missing_state_postgresql(monkeypatch):
     from sqlalchemy.orm import Session
 
     from app.api.deps import get_current_user_id
-    from app.config.settings import _DEFAULT_DATABASE_URL
     from app.infrastructure.db.models import Users, UserState
     from app.infrastructure.db.session import get_db
     from app.main import app
     from tests.conftest import TEST_DATABASE_URL
+    from tests.db_safety import UnsafeTestDatabaseError, verify_isolated_test_target
 
     if not TEST_DATABASE_URL:
         pytest.skip(
             "FANSIVIBE_TEST_DATABASE_URL is unset. An isolated PostgreSQL test "
             "database with the current schema is required."
         )
-    url = make_url(TEST_DATABASE_URL)
-    if (
-        url.get_backend_name() != "postgresql"
-        or not url.database
-        or url.database == make_url(_DEFAULT_DATABASE_URL).database
-    ):
-        pytest.fail("FANSIVIBE_TEST_DATABASE_URL must identify isolated PostgreSQL.")
+    try:
+        url = verify_isolated_test_target(TEST_DATABASE_URL)
+    except UnsafeTestDatabaseError as exc:
+        pytest.fail(str(exc), pytrace=False)
 
     engine = create_engine(url)
     try:

@@ -1,0 +1,237 @@
+{
+  "package": "D2.2",
+  "outcome": "Outcome B",
+  "scenarios": [
+    {
+      "scenario": "S01_real_policy_blocked",
+      "changed_input": "default APP-01/04 policy gate",
+      "applicable_evaluation": "face_hairstyle_construction:textured_quiff:forehead_height_category",
+      "actual_evaluated_outcome": "policy_blocked",
+      "actual_consumed_fields": [],
+      "actual_knowledge_used": [],
+      "classification": "real",
+      "synthetic_classification": "real_evaluation",
+      "original_evidence_state": {
+        "status": "estimated",
+        "source": "style_profile",
+        "confirmed_by_user": false,
+        "explicit_correction": false,
+        "confidence": null,
+        "observation_timestamp": null
+      },
+      "policy_boundary": [
+        "APP-01",
+        "APP-04"
+      ],
+      "legacy_ranking_unchanged": true
+    },
+    {
+      "scenario": "S02_real_draft_k6_ineligible",
+      "changed_input": "requires_app_policies=() with draft rule-hair-fringe-brow-coverage",
+      "applicable_evaluation": "face_hairstyle_construction:textured_quiff:forehead_height_category",
+      "actual_evaluated_outcome": "ineligible_knowledge",
+      "actual_consumed_fields": [],
+      "actual_knowledge_used": [],
+      "classification": "real",
+      "synthetic_classification": "real_evaluation",
+      "original_evidence_state": {
+        "status": "estimated",
+        "source": "style_profile",
+        "confirmed_by_user": false,
+        "explicit_correction": false,
+        "confidence": null,
+        "observation_timestamp": null
+      },
+      "policy_boundary": [],
+      "legacy_ranking_unchanged": true
+    },
+    {
+      "scenario": "S03_synthetic_forehead_compatible",
+      "changed_input": "forehead_height_category=tall (synthetic)",
+      "applicable_evaluation": "face_hairstyle_construction:textured_quiff:forehead_height_category",
+      "actual_evaluated_outcome": "supported_compatible",
+      "actual_consumed_fields": [
+        "appearance.face.forehead_height_category"
+      ],
+      "actual_knowledge_used": [
+        "synthetic:syn-fh-1.forehead_height_category"
+      ],
+      "classification": "synthetic",
+      "synthetic_classification": "isolated_synthetic_fixture",
+      "original_evidence_state": {
+        "status": "estimated",
+        "source": "style_profile",
+        "confirmed_by_user": false,
+        "explicit_correction": false,
+        "confidence": null,
+        "observation_timestamp": null
+      },
+      "policy_boundary": [],
+      "legacy_ranking_unchanged": true
+    },
+    {
+      "scenario": "S04_synthetic_forehead_incompatible",
+      "changed_input": "forehead_height_category=short (synthetic)",
+      "applicable_evaluation": "face_hairstyle_construction:textured_quiff:forehead_height_category",
+      "actual_evaluated_outcome": "supported_incompatible",
+      "actual_consumed_fields": [
+        "appearance.face.forehead_height_category"
+      ],
+      "actual_knowledge_used": [
+        "synthetic:syn-fh-2.forehead_height_category"
+      ],
+      "classification": "synthetic",
+      "synthetic_classification": "isolated_synthetic_fixture",
+      "original_evidence_state": {
+        "status": "estimated",
+        "source": "style_profile",
+        "confirmed_by_user": false,
+        "explicit_correction": false,
+        "confidence": null,
+        "observation_timestamp": null
+      },
+      "policy_boundary": [],
+      "legacy_ranking_unchanged": true
+    },
+    {
+      "scenario": "S05_synthetic_jawline_compatible",
+      "changed_input": "jawline_shape=angular (synthetic)",
+      "applicable_evaluation": "face_beard_construction:full_beard:jawline_shape",
+      "actual_evaluated_outcome": "supported_compatible",
+      "actual_consumed_fields": [
+        "appearance.face.jawline_shape"
+      ],
+      "actual_knowledge_used": [
+        "synthetic:syn-jaw-1.jawline_shape"
+      ],
+      "classification": "synthetic",
+      "synthetic_classification": "isolated_synthetic_fixture",
+      "original_evidence_state": {
+        "status": "estimated",
+        "source": "style_profile",
+        "confirmed_by_user": false,
+        "explicit_correction": false,
+        "confidence": null,
+        "observation_timestamp": null
+      },
+      "policy_boundary": [],
+      "legacy_ranking_unchanged": true
+    },
+    {
+      "scenario": "S06_synthetic_chin_compatible",
+      "changed_input": "chin_shape=square (synthetic)",
+      "applicable_evaluation": "face_beard_construction:full_beard:chin_shape",
+      "actual_evaluated_outcome": "supported_compatible",
+      "actual_consumed_fields": [
+        "appearance.face.chin_shape"
+      ],
+      "actual_knowledge_used": [
+        "synthetic:syn-chin-1.chin_shape"
+      ],
+      "classification": "synthetic",
+      "synthetic_classification": "isolated_synthetic_fixture",
+      "original_evidence_state": {
+        "status": "estimated",
+        "source": "style_profile",
+        "confirmed_by_user": false,
+        "explicit_correction": false,
+        "confidence": null,
+        "observation_timestamp": null
+      },
+      "policy_boundary": [],
+      "legacy_ranking_unchanged": true
+    },
+    {
+      "scenario": "S07_synthetic_cheekbone_compatible",
+      "changed_input": "cheekbone_prominence=high (synthetic)",
+      "applicable_evaluation": "facial_contour_visual_balance:textured_quiff:cheekbone_prominence",
+      "actual_evaluated_outcome": "supported_compatible",
+      "actual_consumed_fields": [
+        "appearance.face.cheekbone_prominence"
+      ],
+      "actual_knowledge_used": [
+        "synthetic:syn-cheek-1.cheekbone_prominence"
+      ],
+      "classification": "synthetic",
+      "synthetic_classification": "isolated_synthetic_fixture",
+      "original_evidence_state": {
+        "status": "estimated",
+        "source": "style_profile",
+        "confirmed_by_user": false,
+        "explicit_correction": false,
+        "confidence": null,
+        "observation_timestamp": null
+      },
+      "policy_boundary": [],
+      "legacy_ranking_unchanged": true
+    },
+    {
+      "scenario": "S08_synthetic_hairline_compatible",
+      "changed_input": "hairline_boundary_shape=m_shaped (synthetic)",
+      "applicable_evaluation": "face_hairstyle_construction:textured_quiff:hairline_boundary_shape",
+      "actual_evaluated_outcome": "supported_compatible",
+      "actual_consumed_fields": [
+        "appearance.face.hairline_boundary_shape"
+      ],
+      "actual_knowledge_used": [
+        "synthetic:syn-hl-1.hairline_boundary_shape"
+      ],
+      "classification": "synthetic",
+      "synthetic_classification": "isolated_synthetic_fixture",
+      "original_evidence_state": {
+        "status": "estimated",
+        "source": "style_profile",
+        "confirmed_by_user": false,
+        "explicit_correction": false,
+        "confidence": null,
+        "observation_timestamp": null
+      },
+      "policy_boundary": [],
+      "legacy_ranking_unchanged": true
+    },
+    {
+      "scenario": "S09_missing_attribute_unknown",
+      "changed_input": "forehead_height_category=None (synthetic)",
+      "applicable_evaluation": "face_hairstyle_construction:textured_quiff:forehead_height_category",
+      "actual_evaluated_outcome": "unknown",
+      "actual_consumed_fields": [],
+      "actual_knowledge_used": [],
+      "classification": "synthetic",
+      "synthetic_classification": "isolated_synthetic_fixture",
+      "original_evidence_state": {
+        "status": "unknown",
+        "source": "none",
+        "confirmed_by_user": false,
+        "explicit_correction": false,
+        "confidence": null,
+        "observation_timestamp": null
+      },
+      "policy_boundary": [],
+      "legacy_ranking_unchanged": true
+    },
+    {
+      "scenario": "S10_conflicting_observation_preserved",
+      "changed_input": "confirmed angular vs ai_vision rounded",
+      "applicable_evaluation": "face_beard_construction:full_beard:jawline_shape",
+      "actual_evaluated_outcome": "conflicting_information",
+      "actual_consumed_fields": [
+        "appearance.face.jawline_shape"
+      ],
+      "actual_knowledge_used": [
+        "synthetic:syn-conf-1"
+      ],
+      "classification": "synthetic",
+      "synthetic_classification": "isolated_synthetic_fixture",
+      "original_evidence_state": {
+        "status": "confirmed",
+        "source": "user",
+        "confirmed_by_user": true,
+        "explicit_correction": false,
+        "confidence": null,
+        "observation_timestamp": null
+      },
+      "policy_boundary": [],
+      "legacy_ranking_unchanged": true
+    }
+  ]
+}

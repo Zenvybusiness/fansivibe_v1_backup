@@ -1,0 +1,13 @@
+field_group,represented_in_decision_context,resolved_by_context_builder,adapted_by_consumers,read_by_evaluator,influences_decision,influences_explanation,unconsumed_consumers
+owner_scope,true,true,"Hairstyle,Grooming,Outfit,Product,CompleteLooks,LookFeed","Hairstyle,Grooming,Outfit,Product,CompleteLooks,LookFeed","Hairstyle,Grooming,Outfit,Product,CompleteLooks,LookFeed","None",None
+face_shape,true,true,"Hairstyle,Grooming,AIStylistSummary","Hairstyle,Grooming,AIStylistSummary","Hairstyle,Grooming","Hairstyle,Grooming","Outfit,Product,CompleteLooks,LookFeed"
+skin_tone_and_body_type,true,true,"Hairstyle,Grooming,AIStylistSummary","Hairstyle,Grooming,AIStylistSummary","None (legacy pass-through)","None","Outfit,Product,CompleteLooks,LookFeed"
+style_type,true,true,"Hairstyle,Grooming,Outfit,Product,Home,AIStylistSummary","Hairstyle,Grooming,Outfit,Product,Home,AIStylistSummary","Outfit,Product,Home","Outfit,Product,Home","CompleteLooks,LookFeed"
+explicit_colors_materials_aesthetics,true,true,"Product,AIStylistSummary","Product,AIStylistSummary","Product (preferred_colors, preferred_materials)","Product,AIStylistSummary","Hairstyle,Grooming,Outfit,CompleteLooks,LookFeed"
+disliked_colors_and_excluded_materials,true,true,"Product,AIStylistSummary","AIStylistSummary","None","AIStylistSummary","Hairstyle,Grooming,Outfit,Product,CompleteLooks,LookFeed"
+preferred_fits_and_occasions,true,true,"Outfit,Product,Home","Outfit,Product,Home","Outfit,Product,Home","Outfit,Product,Home","Hairstyle,Grooming,CompleteLooks,LookFeed"
+structured_goals,true,true,"AIStylistSummary (appearance_goals)","AIStylistSummary","None","AIStylistSummary","Hairstyle,Grooming,Outfit,Product,CompleteLooks,LookFeed"
+persistent_lifestyle_and_budget,true,true,"AIStylistSummary","AIStylistSummary","None","AIStylistSummary","Hairstyle,Grooming,Outfit,Product,CompleteLooks,LookFeed"
+request_occasion_and_weather,true,true,"Outfit,Home","Outfit,Home","Outfit,Home","Outfit,Home","Hairstyle,Grooming,Product,CompleteLooks,LookFeed"
+learning_controls_and_saved_looks,true,true,"Hairstyle,Grooming,Outfit,Product,LookFeed","Hairstyle,Grooming,Outfit,Product,LookFeed","Hairstyle,Grooming,Outfit,Product,LookFeed","Hairstyle,Grooming,Outfit","CompleteLooks"
+ffo_knowledge_payloads,true,true,"KnowledgeResolver (all 6 consumers)","None","None","None","All (K8-K14 gates dormant)"

@@ -1,0 +1,8 @@
+domain,knowledge_item,source,lifecycle_status,retrieved,customer_eligible,rankable,consumed_in_real_d2_2,consumed_in_test_k6_fixture,consumed_in_synthetic_d2_2,blocking_reason
+face,KE5 standalone face entities,ffo_corpus,missing (0 entities),No,No,No,No (unsupported_knowledge),No,No,Linked-completion route (KP4 R1) pending; 0 face entities
+hair,rule-hair-fringe-brow-coverage,ffo_corpus,draft (confidence=null),Yes,No,No,No (ineligible_knowledge),Yes (isolated test-only receipt),No,Draft-only; DEC-032/033/034; APP-01/04
+hair,rule-hair-crown-side-volume,ffo_corpus,draft (confidence=null),Yes,No,No,No (ineligible_knowledge),No,No,Draft-only; APP-04
+hair,rule-hair-face-framing-layer-endpoint,ffo_corpus,draft (confidence=null),Yes,No,No,No (ineligible_knowledge),No,No,Draft-only; APP-04
+grooming,rule-grooming-facial-visual-effects,ffo_corpus,draft (confidence=null),Yes,No,No,No (ineligible_knowledge),No,No,Draft-only; K8 dormant; APP-03/04
+accessory,rule-eyewear-dispensing-fit,ffo_corpus,draft (confidence=null),Yes,No,No,No (boundary only),No,No,Draft-only; eyewear fitting deferred to D3/KE9C
+catalog,HAIRSTYLE_LOOKS / GROOMING_LOOKS (_BOOSTS / _GROOMING_BOOSTS),catalog,operational,Yes,Yes (legacy),Yes (legacy),No (preserved separate),No,No,Legacy operational compatibility only
