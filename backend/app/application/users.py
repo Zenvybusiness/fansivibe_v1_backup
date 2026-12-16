@@ -25,6 +25,11 @@ from app.domain.current_hair_beard import (
 )
 from app.domain import skin_body_profile as skin_body
 from app.domain.structured_goals import apply_goal_edit
+from app.domain.style_progress import (
+    GOAL_STATUSES,
+    find_goal_by_id,
+    validate_goal_transition,
+)
 from app.domain.style_preferences import STORAGE_KEY, merge_preferences
 from app.domain.learning_controls import REMOVALS_KEY
 from app.domain.preference_suggestions import (
@@ -35,6 +40,10 @@ from app.domain.preference_suggestions import (
 from app.domain.lifestyle import STORAGE_KEY as LIFESTYLE_KEY, merge_lifestyle
 from app.domain.practical_constraints import BUDGET_KEYS, validate_budget
 from app.domain.ports.repositories import (
+    StyleChallengeRepository,
+    StylePreparationTaskRepository,
+    StyleRealWorldActionRepository,
+    StyleRoutineRepository,
     UserProfileRecord,
     UserStateRepository,
     scalar_attribute_provenance,
@@ -325,9 +334,17 @@ class UpdatePreferences:
     def __init__(
         self, *, user_state: UserStateRepository,
         current_style_choices: dict[str, dict[str, str]] | None = None,
+        tasks: StylePreparationTaskRepository | None = None,
+        routines: StyleRoutineRepository | None = None,
+        challenges: StyleChallengeRepository | None = None,
+        actions: StyleRealWorldActionRepository | None = None,
     ) -> None:
         self._user_state = user_state
         self._current_style_choices = current_style_choices or {}
+        self._tasks = tasks
+        self._routines = routines
+        self._challenges = challenges
+        self._actions = actions
 
     def __call__(
         self,
@@ -590,7 +607,17 @@ class UpdatePreferences:
             or lifestyle is not None
             or practical_constraints is not None
         ):
-            record = self._user_state.get_profile(user_id=user_id)
+            if structured_goal_edit is not None:
+                # Serialize goal edits/removals with concurrent preparation-task
+                # creation on the same owner's UserState row.
+                lock_profile = getattr(self._user_state, "get_profile_for_update", None)
+                record = (
+                    lock_profile(user_id=user_id)
+                    if callable(lock_profile)
+                    else self._user_state.get_profile(user_id=user_id)
+                )
+            else:
+                record = self._user_state.get_profile(user_id=user_id)
             if record is None:
                 raise not_found()
             if record.version != expected_version:
@@ -618,8 +645,56 @@ class UpdatePreferences:
                     record.preferences, clothing_sizes=clothing_sizes, preferred_fits=preferred_fits,
                 ))
             if structured_goal_edit is not None:
+                existing_goals = record.preferences.get("structured_goals") or []
+                action = structured_goal_edit.get("action")
+                if action == "create":
+                    next_status = (structured_goal_edit.get("fields") or {}).get("status", "planned")
+                    if next_status not in GOAL_STATUSES:
+                        raise validation([{"field": "status", "error": "unsupported goal status"}])
+                elif action == "edit":
+                    fields = structured_goal_edit.get("fields") or {}
+                    if "status" in fields and fields["status"] is not None:
+                        target_goal = find_goal_by_id(existing_goals, structured_goal_edit["goalId"])
+                        if target_goal is not None:
+                            validate_goal_transition(
+                                target_goal.get("status", "planned"),
+                                fields["status"],
+                            )
+                elif action == "remove" and (
+                    self._tasks is not None
+                    or self._routines is not None
+                    or self._challenges is not None
+                    or self._actions is not None
+                ):
+                    goal_uuid = UUID(str(structured_goal_edit["goalId"]))
+                    if find_goal_by_id(existing_goals, goal_uuid) is not None:
+                        if self._tasks is not None:
+                            linked_tasks = self._tasks.list_for_user(
+                                user_id=user_id,
+                                goal_id=goal_uuid,
+                                include_archived=True,
+                            )
+                            if linked_tasks:
+                                raise conflict("goal_has_preparation_tasks")
+                        if self._routines is not None:
+                            linked_routines = self._routines.list_for_user(
+                                user_id=user_id,
+                                include_archived=True,
+                            )
+                            if any(r.goal_id == goal_uuid for r in linked_routines):
+                                raise conflict("goal_has_routines")
+                        if self._challenges is not None:
+                            linked_challenges = self._challenges.list_for_user(user_id=user_id)
+                            if any(c.goal_id == goal_uuid and c.status != "withdrawn" for c in linked_challenges):
+                                raise conflict("goal_has_challenges")
+                        if self._actions is not None:
+                            linked_actions = self._actions.list_for_user(
+                                user_id=user_id, include_withdrawn=False
+                            )
+                            if any(a.goal_id == goal_uuid for a in linked_actions):
+                                raise conflict("goal_has_actions")
                 preferences_patch["structured_goals"] = apply_goal_edit(
-                    record.preferences.get("structured_goals") or [], structured_goal_edit,
+                    existing_goals, structured_goal_edit,
                 )
 
         now_iso = datetime.now(timezone.utc).isoformat()

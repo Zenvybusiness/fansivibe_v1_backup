@@ -268,6 +268,8 @@ class OutfitRecommendation:
     selected_occasion: str
     selected_mood: str
     selected_color_palette: str
+    occasion_explanation: Optional[dict] = None
+    ranking_points: Optional[float] = field(default=None, compare=False)
 
 
 @dataclass(frozen=True)
@@ -1842,6 +1844,522 @@ class TryOnJobRepository(Protocol):
     ) -> Optional[str]:
         """Find a valid non-expired Genlook imageId owned by the same user with matching consent & digest."""
         ...
+
+
+@dataclass(frozen=True)
+class StylePreparationTaskRecord:
+    """Owner-scoped preparation task row linked to a StructuredGoal."""
+
+    id: UUID
+    user_id: UUID
+    goal_id: UUID
+    title: str
+    description: Optional[str]
+    lifecycle_state: str
+    is_completed: bool
+    completed_at: Optional[datetime]
+    source: str
+    linked_resource_id: Optional[str]
+    linked_resource_type: Optional[str]
+    linked_resource_revision: Optional[str]
+    sort_order: int
+    version: int
+    idempotency_key: Optional[str]
+    created_at: datetime
+    updated_at: datetime
+
+
+@runtime_checkable
+class StylePreparationTaskRepository(Protocol):
+    """Owner-scoped repository for Style Progress preparation tasks (H05.5-B)."""
+
+    def list_for_user(
+        self,
+        *,
+        user_id: UUID,
+        goal_id: Optional[UUID] = None,
+        include_archived: bool = False,
+    ) -> list[StylePreparationTaskRecord]:
+        ...
+
+    def get_for_user(
+        self,
+        *,
+        user_id: UUID,
+        task_id: UUID,
+    ) -> Optional[StylePreparationTaskRecord]:
+        ...
+
+    def get_by_idempotency_key(
+        self,
+        *,
+        user_id: UUID,
+        idempotency_key: str,
+    ) -> Optional[StylePreparationTaskRecord]:
+        ...
+
+    def create(
+        self,
+        *,
+        user_id: UUID,
+        goal_id: UUID,
+        title: str,
+        description: Optional[str],
+        source: str,
+        linked_resource_id: Optional[str],
+        linked_resource_type: Optional[str],
+        linked_resource_revision: Optional[str],
+        sort_order: int,
+        idempotency_key: Optional[str],
+    ) -> StylePreparationTaskRecord:
+        ...
+
+    def update(
+        self,
+        *,
+        user_id: UUID,
+        task_id: UUID,
+        expected_version: int,
+        title: Optional[str] = None,
+        description: Optional[str] = None,
+        description_set: bool = False,
+        lifecycle_state: Optional[str] = None,
+        is_completed: Optional[bool] = None,
+        completed_at: Optional[datetime] = None,
+        completed_at_set: bool = False,
+        sort_order: Optional[int] = None,
+    ) -> Optional[StylePreparationTaskRecord]:
+        """Update task if `(user_id, task_id, expected_version)` matches; return None on conflict/missing."""
+        ...
+
+
+@dataclass(frozen=True)
+class StyleRoutineRecord:
+    """Authoritative owner-scoped routine row (`style_routines`)."""
+
+    id: UUID
+    user_id: UUID
+    goal_id: Optional[UUID]
+    linked_resource_id: Optional[str]
+    linked_resource_type: Optional[str]
+    linked_resource_revision: Optional[str]
+    title: str
+    description: Optional[str]
+    domain: str
+    source: str
+    explicitly_accepted: bool
+    lifecycle_state: str
+    timezone: str
+    current_schedule_revision: int
+    schedule_revisions: list[dict[str, Any]]
+    pause_periods: list[dict[str, Any]]
+    started_on: date
+    version: int
+    idempotency_key: Optional[str]
+    created_at: datetime
+    updated_at: datetime
+
+
+@dataclass(frozen=True)
+class StyleRoutineCheckInRecord:
+    """Authoritative owner-scoped routine check-in row (`style_routine_check_ins`)."""
+
+    id: UUID
+    user_id: UUID
+    routine_id: UUID
+    scheduled_date: date
+    schedule_revision: int
+    status: str
+    completed_at: Optional[datetime]
+    corrected_at: Optional[datetime]
+    correction_reason: Optional[str]
+    version: int
+    idempotency_key: Optional[str]
+    created_at: datetime
+    updated_at: datetime
+
+
+@runtime_checkable
+class StyleRoutineRepository(Protocol):
+    """Owner-scoped routine persistence for H05.5-C Style Progress."""
+
+    def list_for_user(
+        self,
+        *,
+        user_id: UUID,
+        include_archived: bool = False,
+    ) -> list[StyleRoutineRecord]:
+        ...
+
+    def get_for_user(
+        self,
+        *,
+        user_id: UUID,
+        routine_id: UUID,
+    ) -> Optional[StyleRoutineRecord]:
+        ...
+
+    def get_for_update(
+        self,
+        *,
+        user_id: UUID,
+        routine_id: UUID,
+    ) -> Optional[StyleRoutineRecord]:
+        ...
+
+    def get_by_idempotency_key(
+        self,
+        *,
+        user_id: UUID,
+        idempotency_key: str,
+    ) -> Optional[StyleRoutineRecord]:
+        ...
+
+    def create(
+        self,
+        *,
+        user_id: UUID,
+        goal_id: Optional[UUID],
+        linked_resource_id: Optional[str],
+        linked_resource_type: Optional[str],
+        linked_resource_revision: Optional[str],
+        title: str,
+        description: Optional[str],
+        domain: str,
+        source: str,
+        explicitly_accepted: bool,
+        timezone_name: str,
+        schedule_revisions: list[dict[str, Any]],
+        started_on: date,
+        idempotency_key: Optional[str],
+    ) -> StyleRoutineRecord:
+        ...
+
+    def update(
+        self,
+        *,
+        user_id: UUID,
+        routine_id: UUID,
+        expected_version: int,
+        title: Optional[str] = None,
+        description: Optional[str] = None,
+        description_set: bool = False,
+        domain: Optional[str] = None,
+        goal_id: Optional[UUID] = None,
+        goal_id_set: bool = False,
+        lifecycle_state: Optional[str] = None,
+        timezone_name: Optional[str] = None,
+        current_schedule_revision: Optional[int] = None,
+        schedule_revisions: Optional[list[dict[str, Any]]] = None,
+        pause_periods: Optional[list[dict[str, Any]]] = None,
+    ) -> Optional[StyleRoutineRecord]:
+        ...
+
+
+@runtime_checkable
+class StyleRoutineCheckInRepository(Protocol):
+    """Owner-scoped routine check-in persistence for H05.5-C Style Progress."""
+
+    def list_for_routine(
+        self,
+        *,
+        user_id: UUID,
+        routine_id: UUID,
+        limit: Optional[int] = None,
+        offset: int = 0,
+    ) -> list[StyleRoutineCheckInRecord]:
+        ...
+
+    def list_for_user(
+        self,
+        *,
+        user_id: UUID,
+    ) -> list[StyleRoutineCheckInRecord]:
+        ...
+
+    def get_for_date(
+        self,
+        *,
+        user_id: UUID,
+        routine_id: UUID,
+        scheduled_date: date,
+    ) -> Optional[StyleRoutineCheckInRecord]:
+        ...
+
+    def get_by_idempotency_key(
+        self,
+        *,
+        user_id: UUID,
+        idempotency_key: str,
+    ) -> Optional[StyleRoutineCheckInRecord]:
+        ...
+
+    def upsert_check_in(
+        self,
+        *,
+        user_id: UUID,
+        routine_id: UUID,
+        scheduled_date: date,
+        schedule_revision: int,
+        status: str,
+        completed_at: Optional[datetime],
+        corrected_at: Optional[datetime],
+        correction_reason: Optional[str],
+        idempotency_key: Optional[str],
+    ) -> StyleRoutineCheckInRecord:
+        ...
+
+
+@dataclass(frozen=True)
+class StyleChallengeRecord:
+    """Owner-scoped style challenge instance (H05.5-D)."""
+
+    id: UUID
+    user_id: UUID
+    challenge_key: str
+    challenge_revision: int
+    title: str
+    domain: str
+    status: str
+    explicitly_accepted: bool
+    goal_id: Optional[UUID]
+    linked_resource_id: Optional[str]
+    linked_resource_type: Optional[str]
+    linked_resource_revision: Optional[str]
+    activities_state: list[dict[str, Any]]
+    progress_completed: int
+    progress_total: int
+    customer_confirmation_note: Optional[str]
+    accepted_at: Optional[datetime]
+    paused_at: Optional[datetime]
+    completed_at: Optional[datetime]
+    withdrawn_at: Optional[datetime]
+    version: int
+    idempotency_key: Optional[str]
+    created_at: datetime
+    updated_at: datetime
+
+
+@runtime_checkable
+class StyleChallengeRepository(Protocol):
+    """Owner-scoped challenge persistence for H05.5-D."""
+
+    def list_for_user(self, *, user_id: UUID) -> list[StyleChallengeRecord]:
+        ...
+
+    def get_for_user(
+        self, *, user_id: UUID, challenge_id: UUID, for_update: bool = False
+    ) -> Optional[StyleChallengeRecord]:
+        ...
+
+    def get_by_idempotency_key(
+        self, *, user_id: UUID, idempotency_key: str
+    ) -> Optional[StyleChallengeRecord]:
+        ...
+
+    def create(
+        self,
+        *,
+        user_id: UUID,
+        challenge_key: str,
+        challenge_revision: int,
+        title: str,
+        domain: str,
+        status: str,
+        explicitly_accepted: bool,
+        goal_id: Optional[UUID],
+        linked_resource_id: Optional[str],
+        linked_resource_type: Optional[str],
+        linked_resource_revision: Optional[str],
+        activities_state: list[dict[str, Any]],
+        progress_completed: int,
+        progress_total: int,
+        accepted_at: Optional[datetime],
+        withdrawn_at: Optional[datetime],
+        idempotency_key: Optional[str],
+    ) -> StyleChallengeRecord:
+        ...
+
+    def update(
+        self,
+        *,
+        user_id: UUID,
+        challenge_id: UUID,
+        expected_version: int,
+        status: Optional[str] = None,
+        explicitly_accepted: Optional[bool] = None,
+        activities_state: Optional[list[dict[str, Any]]] = None,
+        progress_completed: Optional[int] = None,
+        customer_confirmation_note: Optional[str] = None,
+        accepted_at: Optional[datetime] = None,
+        paused_at: Optional[datetime] = None,
+        completed_at: Optional[datetime] = None,
+        withdrawn_at: Optional[datetime] = None,
+    ) -> Optional[StyleChallengeRecord]:
+        ...
+
+
+@dataclass(frozen=True)
+class StyleRealWorldActionRecord:
+    """Customer-reported real-world appearance action (H05.5-D)."""
+
+    id: UUID
+    user_id: UUID
+    action_type: str
+    title: str
+    goal_id: Optional[UUID]
+    challenge_id: Optional[UUID]
+    decision_id: Optional[str]
+    linked_resource_id: Optional[str]
+    linked_resource_type: Optional[str]
+    linked_resource_revision: Optional[str]
+    occurred_on: Optional[date]
+    date_precision: str
+    approximate_period: Optional[str]
+    explicitly_confirmed: bool
+    source: str
+    lifecycle_state: str
+    correction_reason: Optional[str]
+    corrected_at: Optional[datetime]
+    withdrawn_at: Optional[datetime]
+    recorded_at: datetime
+    version: int
+    idempotency_key: Optional[str]
+    created_at: datetime
+    updated_at: datetime
+
+
+@runtime_checkable
+class StyleRealWorldActionRepository(Protocol):
+    """Owner-scoped real-world action persistence for H05.5-D."""
+
+    def list_for_user(
+        self, *, user_id: UUID, include_withdrawn: bool = True
+    ) -> list[StyleRealWorldActionRecord]:
+        ...
+
+    def get_for_user(
+        self, *, user_id: UUID, action_id: UUID, for_update: bool = False
+    ) -> Optional[StyleRealWorldActionRecord]:
+        ...
+
+    def get_by_idempotency_key(
+        self, *, user_id: UUID, idempotency_key: str
+    ) -> Optional[StyleRealWorldActionRecord]:
+        ...
+
+    def create(
+        self,
+        *,
+        user_id: UUID,
+        action_type: str,
+        title: str,
+        goal_id: Optional[UUID],
+        challenge_id: Optional[UUID],
+        decision_id: Optional[str],
+        linked_resource_id: Optional[str],
+        linked_resource_type: Optional[str],
+        linked_resource_revision: Optional[str],
+        occurred_on: Optional[date],
+        date_precision: str,
+        approximate_period: Optional[str],
+        explicitly_confirmed: bool,
+        source: str,
+        idempotency_key: Optional[str],
+    ) -> StyleRealWorldActionRecord:
+        ...
+
+    def update(
+        self,
+        *,
+        user_id: UUID,
+        action_id: UUID,
+        expected_version: int,
+        title: Optional[str] = None,
+        occurred_on: Optional[date] = None,
+        date_precision: Optional[str] = None,
+        approximate_period: Optional[str] = None,
+        clear_occurred_on: bool = False,
+        lifecycle_state: Optional[str] = None,
+        correction_reason: Optional[str] = None,
+        corrected_at: Optional[datetime] = None,
+        withdrawn_at: Optional[datetime] = None,
+    ) -> Optional[StyleRealWorldActionRecord]:
+        ...
+
+
+@dataclass(frozen=True)
+class StyleOutcomeRecordData:
+    """Voluntary customer-reported outcome associated with an action (H05.5-D)."""
+
+    id: UUID
+    user_id: UUID
+    action_id: UUID
+    outcome: str
+    feedback_note: Optional[str]
+    purpose: str
+    provenance: str
+    lifecycle_state: str
+    correction_reason: Optional[str]
+    corrected_at: Optional[datetime]
+    withdrawn_at: Optional[datetime]
+    recorded_at: datetime
+    version: int
+    idempotency_key: Optional[str]
+    created_at: datetime
+    updated_at: datetime
+
+
+@runtime_checkable
+class StyleOutcomeRepository(Protocol):
+    """Owner-scoped outcome reflection persistence for H05.5-D."""
+
+    def list_for_user(self, *, user_id: UUID) -> list[StyleOutcomeRecordData]:
+        ...
+
+    def get_for_user(
+        self, *, user_id: UUID, outcome_id: UUID, for_update: bool = False
+    ) -> Optional[StyleOutcomeRecordData]:
+        ...
+
+    def get_active_for_action(
+        self, *, user_id: UUID, action_id: UUID
+    ) -> Optional[StyleOutcomeRecordData]:
+        ...
+
+    def get_by_idempotency_key(
+        self, *, user_id: UUID, idempotency_key: str
+    ) -> Optional[StyleOutcomeRecordData]:
+        ...
+
+    def create(
+        self,
+        *,
+        user_id: UUID,
+        action_id: UUID,
+        outcome: str,
+        feedback_note: Optional[str],
+        purpose: str,
+        provenance: str,
+        idempotency_key: Optional[str],
+    ) -> StyleOutcomeRecordData:
+        ...
+
+    def update(
+        self,
+        *,
+        user_id: UUID,
+        outcome_id: UUID,
+        expected_version: int,
+        outcome: Optional[str] = None,
+        feedback_note: Optional[str] = None,
+        lifecycle_state: Optional[str] = None,
+        correction_reason: Optional[str] = None,
+        corrected_at: Optional[datetime] = None,
+        withdrawn_at: Optional[datetime] = None,
+    ) -> Optional[StyleOutcomeRecordData]:
+        ...
+
 
 
 

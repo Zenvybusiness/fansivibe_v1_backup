@@ -298,3 +298,95 @@ class ChatWithImage:
                 ),
             ],
         )
+
+
+def home_outfit_guard(record, task: str) -> AssistantReply | None:
+    """Withhold unverifiable combinations, including after a profile change."""
+    from app.domain.style_preferences import ExplicitStylePreferences
+
+    prefs = record.preferences or {}
+    explicit = ExplicitStylePreferences.from_preferences(prefs)
+    if (explicit.excluded_garment_categories or explicit.excluded_materials
+            or explicit.disliked_colors or explicit.disliked_patterns or explicit.disliked_aesthetics
+            or any(prefs.get(key) for key in (
+                "dislikes", "excluded_brands", "brand_exclusions", "avoid_brands",
+                "avoid_categories", "avoid_materials", "excluded_materials",
+                "excludedBrands", "avoidCategories", "avoidMaterials", "brandExclusions",
+            ))):
+        return AssistantReply(intent="outfit", text=(
+            "I can’t verify every saved exclusion against these pieces. "
+            "Review the garment details in Wardrobe before combining them."
+        ))
+    from app.domain.owner_context import OwnerContext
+    budget = OwnerContext.from_preferences(prefs)
+    if task == "outfit" and (
+        any(prefs.get(k) is not None for k in ("min_budget", "minBudget", "maxBudget"))
+        or (prefs.get("max_budget") is not None
+            and (budget.max_budget is None or budget.budget_currency != "INR"))
+    ):
+        return AssistantReply(intent="outfit", text=(
+            "I can’t verify your full spending constraints here. Try Build with Your Wardrobe for an owned-only outfit."
+        ))
+    return None
+
+
+def hairstyle_ideas(record, face) -> AssistantReply:
+    from app.ai.tools import recommend_hairstyle
+    from app.domain.ports.repositories import scalar_attribute_provenance
+    from app.models.schemas import FaceData
+
+    proof = scalar_attribute_provenance(record.style_profile, "face_shape") or {}
+    explicit = proof.get("source") in ("user", "user_explicit") or (
+        proof.get("confirmed_by_user") is True and proof.get("confirmation_method") == "explicit"
+    )
+    if (not explicit or not (proof.get("observed_at") or proof.get("confirmed_at"))
+            or not face or not face.faceShape):
+        return AssistantReply(intent="hairstyle", text="Confirm your face shape in the guided hairstyle workflow first.")
+    cards = recommend_hairstyle(UserContext(face=FaceData(
+        faceShape=face.faceShape, styleType=face.styleType,
+    )))
+    return AssistantReply(
+        intent="hairstyle",
+        text="Ideas based on face shape. Check length, texture, density and upkeep with your stylist before cutting.",
+        cards=[card.model_copy(update={"score": None}) for card in cards],
+    )
+
+
+def general_outfit(record, occasion, repository) -> AssistantReply:
+    """Use the existing complete-look assembler. Catalogue IDs are never saved as owned IDs."""
+    from app.application.candidate_retrieval import RetrieveProductCandidates
+    from app.application.complete_looks import AssembleCompleteLooks
+
+    from app.domain.owner_context import OwnerContext
+
+    budget = OwnerContext.from_preferences(record.preferences or {})
+    style = (record.style_profile or {}).get("style_type")
+    if not style or not occasion:
+        return AssistantReply(intent="outfit", text="Choose an occasion and style in the guided outfit builder.")
+    result = AssembleCompleteLooks(RetrieveProductCandidates(repository))(
+        target_occasion="office" if occasion == "business" else occasion,
+        target_aesthetic=style, allow_wardrobe=False, include_synthetic=False, limit=3,
+        max_budget=budget.max_budget, budget_currency=budget.budget_currency,
+    )
+    cards = []
+    for look in result.looks:
+        pieces = list(look.slots.values())
+        if budget.max_budget is not None and (
+            look.currency != budget.budget_currency or look.purchase_subtotal is None
+            or look.purchase_subtotal > budget.max_budget
+        ):
+            continue
+        if (not pieces or look.contains_synthetic_fixtures or look.unresolved_constraints
+                or any(p.is_fixture or p.is_synthetic or p.source != "catalog" for p in pieces)):
+            continue
+        cards.append(SuggestionCard(
+            kind="outfit", referenceId=look.look_id, componentIds=[str(p.item_id) for p in pieces],
+            title=f"{occasion.title()} option {len(cards) + 1}",
+            subtitle=" · ".join(look.compatibility_reasons[:2]) or "Catalogue inspiration",
+            items=[p.title for p in pieces],
+        ))
+    return AssistantReply(
+        intent="outfit", cards=cards,
+        text=("Catalogue ideas for your style and occasion. These pieces aren’t marked as owned."
+              if cards else "No verified catalogue combination is available. Try Build with Your Wardrobe."),
+    )
