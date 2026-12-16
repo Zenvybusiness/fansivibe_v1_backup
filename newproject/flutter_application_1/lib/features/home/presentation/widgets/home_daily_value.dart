@@ -58,72 +58,137 @@ class DailyValue extends StatelessWidget {
               ),
             );
           }
-          return FractionallySizedBox(
-            heightFactor: .86,
-            child: SafeArea(
-              child: ListView(
-                padding: const EdgeInsets.all(20),
-                children: [
-                  LookDetails(
-                    look: look,
-                    title: look.title,
-                    source: 'From your wardrobe',
+          final colors = Theme.of(sheet).colorScheme;
+          final compactViewport =
+              MediaQuery.textScalerOf(sheet).scale(16) > 22 ||
+              MediaQuery.sizeOf(sheet).height < 600;
+          final detailsWidget = LookDetails(
+            look: look,
+            title: look.title,
+            source: 'From your wardrobe',
+          );
+          final actionsWidget = Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (daily.error != null) ...[
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Text(
+                    daily.error!,
+                    style: Theme.of(
+                      sheet,
+                    ).textTheme.bodyMedium?.copyWith(color: colors.error),
                   ),
-                  const SizedBox(height: 16),
-                  if (daily.checked && !daily.saving)
-                    OutlinedButton(
-                      onPressed: () {
-                        if (daily.customer().epoch != epoch ||
-                            !identical(daily.result?.look, look)) {
-                          return;
-                        }
-                        Navigator.pop(sheet);
-                        context.pushNamed(
-                          RouteNames.dailyOutfit,
-                          extra: (
-                            look: look,
-                            epoch: epoch,
-                            savedId: daily.savedId,
-                          ),
-                        );
-                      },
-                      child: const Text('Try This Look'),
-                    ),
-                  if (daily.error != null) Text(daily.error!),
-                  if (daily.checking || daily.saving)
-                    const LinearProgressIndicator()
-                  else if (!daily.checked)
-                    TextButton(
-                      onPressed: () => daily.check(look),
-                      child: const Text('Retry saved status'),
-                    )
-                  else
-                    FilledButton(
-                      onPressed: () async {
-                        await daily.toggle(look);
-                        if (context.mounted &&
-                            daily.customer().epoch == epoch &&
-                            daily.error == null) {
-                          onChanged();
-                        }
-                      },
-                      child: Text(
-                        daily.savedId == null
-                            ? 'Save Look'
-                            : 'Remove from Saved Looks',
+                ),
+              ],
+              if (daily.checking || daily.saving)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 8),
+                  child: LinearProgressIndicator(),
+                )
+              else if (!daily.checked)
+                SizedBox(
+                  width: double.infinity,
+                  child: TextButton(
+                    onPressed: () => daily.check(look),
+                    child: const Text('Retry saved status'),
+                  ),
+                )
+              else if (compactViewport) ...[
+                OutlinedButton(
+                  onPressed: () {
+                    if (daily.customer().epoch != epoch ||
+                        !identical(daily.result?.look, look)) {
+                      return;
+                    }
+                    Navigator.pop(sheet);
+                    context.pushNamed(
+                      RouteNames.dailyOutfit,
+                      extra: (look: look, epoch: epoch, savedId: daily.savedId),
+                    );
+                  },
+                  child: const Text('Try This Look'),
+                ),
+                const SizedBox(height: 10),
+                FilledButton(
+                  onPressed: () async {
+                    await daily.toggle(look);
+                    if (context.mounted &&
+                        daily.customer().epoch == epoch &&
+                        daily.error == null) {
+                      onChanged();
+                    }
+                  },
+                  child: Text(
+                    daily.savedId == null
+                        ? 'Save Look'
+                        : 'Remove from Saved Looks',
+                  ),
+                ),
+              ] else
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () {
+                          if (daily.customer().epoch != epoch ||
+                              !identical(daily.result?.look, look)) {
+                            return;
+                          }
+                          Navigator.pop(sheet);
+                          context.pushNamed(
+                            RouteNames.dailyOutfit,
+                            extra: (
+                              look: look,
+                              epoch: epoch,
+                              savedId: daily.savedId,
+                            ),
+                          );
+                        },
+                        child: const Text('Try This Look'),
                       ),
                     ),
-                  TextButton(
-                    onPressed: () {
-                      Navigator.pop(sheet);
-                      context.pushNamed(
-                        RouteNames.buildOutfit,
-                        extra: <String, String>{
-                          'preferredItemId': look.selectedItemIds.first,
-                          if (look.occasion != null) 'occasion': look.occasion!,
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: FilledButton(
+                        onPressed: () async {
+                          await daily.toggle(look);
+                          if (context.mounted &&
+                              daily.customer().epoch == epoch &&
+                              daily.error == null) {
+                            onChanged();
+                          }
                         },
-                      );
-                    },
+                        child: Text(
+                          daily.savedId == null
+                              ? 'Save Look'
+                              : 'Remove from Saved Looks',
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              const SizedBox(height: 6),
+              Wrap(
+                alignment: WrapAlignment.spaceEvenly,
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  TextButton(
+                    onPressed: look.selectedItemIds.isEmpty
+                        ? null
+                        : () {
+                            Navigator.pop(sheet);
+                            context.pushNamed(
+                              RouteNames.buildOutfit,
+                              extra: <String, String>{
+                                'preferredItemId': look.selectedItemIds.first,
+                                if (look.occasion != null)
+                                  'occasion': look.occasion!,
+                              },
+                            );
+                          },
                     child: const Text('Build around one piece'),
                   ),
                   TextButton(
@@ -135,6 +200,42 @@ class DailyValue extends StatelessWidget {
                   ),
                 ],
               ),
+            ],
+          );
+
+          return FractionallySizedBox(
+            heightFactor: .88,
+            child: SafeArea(
+              top: false,
+              child: compactViewport
+                  ? SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          detailsWidget,
+                          const SizedBox(height: 20),
+                          Divider(height: 1, color: colors.outlineVariant),
+                          const SizedBox(height: 16),
+                          actionsWidget,
+                        ],
+                      ),
+                    )
+                  : Column(
+                      children: [
+                        Expanded(
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+                            child: detailsWidget,
+                          ),
+                        ),
+                        Divider(height: 1, color: colors.outlineVariant),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+                          child: actionsWidget,
+                        ),
+                      ],
+                    ),
             ),
           );
         },

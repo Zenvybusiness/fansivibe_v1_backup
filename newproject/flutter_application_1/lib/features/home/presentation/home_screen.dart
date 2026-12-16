@@ -1360,43 +1360,46 @@ class _HomeScreenState extends State<HomeScreen> {
             heightFactor: .86,
             child: SafeArea(
               child: StatefulBuilder(
-                builder: (context, refresh) => ListView(
+                builder: (context, refresh) => SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                  children: [
-                    LookDetails(look:look,title:title,source:source),
-                    const SizedBox(height: 20),
-                    FansiButton.primary(
-                      label: 'Try This Look',
-                      onPressed: () {
-                        Navigator.pop(sheet);
-                        this.context.pushNamed(
-                          RouteNames.dailyOutfit,
-                          extra: look.occasion,
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 8),
-                    FansiButton.secondary(
-                      label: _findMatchingSavedLook(look) != null
-                          ? 'Remove from Saved Looks'
-                          : 'Save Look',
-                      onPressed: _isSavingTodayLook || _isLoadingSavedLooks
-                          ? null
-                          : () async {
-                              final save = _toggleTodayLookSave(look);
-                              refresh(() {});
-                              await save;
-                              if (context.mounted) refresh(() {});
-                            },
-                    ),
-                    FansiButton.tertiary(
-                      label: 'Change Style',
-                      onPressed: () {
-                        Navigator.pop(sheet);
-                        this.context.pushNamed(RouteNames.buildOutfit);
-                      },
-                    ),
-                  ],
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      LookDetails(look: look, title: title, source: source),
+                      const SizedBox(height: 20),
+                      FansiButton.primary(
+                        label: 'Try This Look',
+                        onPressed: () {
+                          Navigator.pop(sheet);
+                          this.context.pushNamed(
+                            RouteNames.dailyOutfit,
+                            extra: look.occasion,
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 8),
+                      FansiButton.secondary(
+                        label: _findMatchingSavedLook(look) != null
+                            ? 'Remove from Saved Looks'
+                            : 'Save Look',
+                        onPressed: _isSavingTodayLook || _isLoadingSavedLooks
+                            ? null
+                            : () async {
+                                final save = _toggleTodayLookSave(look);
+                                refresh(() {});
+                                await save;
+                                if (context.mounted) refresh(() {});
+                              },
+                      ),
+                      FansiButton.tertiary(
+                        label: 'Change Style',
+                        onPressed: () {
+                          Navigator.pop(sheet);
+                          this.context.pushNamed(RouteNames.buildOutfit);
+                        },
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
