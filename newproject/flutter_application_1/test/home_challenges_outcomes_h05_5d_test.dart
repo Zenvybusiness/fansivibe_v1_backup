@@ -492,8 +492,8 @@ void main() {
     // Switch to Goals tab, accept challenge, report action
     await tester.tap(find.text('Goals'));
     await tester.pumpAndSettle();
-    expect(find.text('Style Challenges'), findsOneWidget);
-    expect(find.text('Real-World Actions & Outcomes'), findsOneWidget);
+    expect(find.text('STYLE CHALLENGES'), findsOneWidget);
+    expect(find.text('REAL-WORLD ACTIONS & OUTCOMES'), findsOneWidget);
 
     await controller.reportRealWorldAction(
       actionType: HomeActionType.woreSelectedOutfit,

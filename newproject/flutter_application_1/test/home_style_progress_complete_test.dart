@@ -630,8 +630,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Overview shows routine activity & routes topNext 'stylist' with editable draft
-      expect(find.textContaining('1 active routines'), findsOneWidget);
+      // Overview routes stylist next action
+      expect(find.text('0 of 1 done'), findsOneWidget);
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
       expect(navigated, hasLength(1));
@@ -650,7 +650,7 @@ void main() {
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
       expect(
-        find.text('Please enter what you want to achieve.'),
+        find.text('Describe your goal first.'),
         findsOneWidget,
       );
       await tester.tap(find.text('Cancel'));
@@ -669,7 +669,7 @@ void main() {
         find.byType(TextField).first,
         'Got textured crop trim at studio',
       );
-      await tester.tap(find.text('Save changes'));
+      await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
       expect(port.lastActionEditTitle, 'Got textured crop trim at studio');
 
@@ -682,15 +682,17 @@ void main() {
       // Habits: historical check-in correction & wardrobe maintenance link
       await tester.tap(find.text('Habits'));
       await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Show details'));
+      await tester.pumpAndSettle();
       expect(
-        find.textContaining('Recent check-ins: 2026-12-09 (completed)'),
+        find.text('2026-12-09 · completed'),
         findsOneWidget,
       );
 
       await tester.tap(find.text('Correct past date'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).last, 'Forgot to log');
-      await tester.tap(find.text('Save correction'));
+      await tester.tap(find.text('Apply'));
       await tester.pumpAndSettle();
       expect(port.lastCheckInAction, 'correct_complete');
       expect(port.lastCheckInReason, 'Forgot to log');
@@ -704,6 +706,10 @@ void main() {
       await tester.tap(find.text('None'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Wardrobe item').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(DropdownButtonFormField<String?>).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Navy Blazer').last);
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('routine-save-button')));
       await tester.pumpAndSettle();

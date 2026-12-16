@@ -426,12 +426,12 @@ void main() {
     expect(find.text('Overview'), findsWidgets);
     await tester.tap(find.widgetWithText(ChoiceChip, 'Goals'));
     await tester.pumpAndSettle();
-    expect(find.text('No goals yet. Start with something you want to work toward.'), findsOneWidget);
+    expect(find.text('No goals yet'), findsOneWidget);
 
     await tester.tap(find.text('New goal'));
     await tester.pumpAndSettle();
     await tester.enterText(
-      find.byType(TextField),
+      find.byType(TextField).first,
       'Build capsule wardrobe',
     );
     await tester.tap(find.text('Save'));
@@ -440,7 +440,7 @@ void main() {
     expect(find.text('Build capsule wardrobe'), findsOneWidget);
     expect(find.text('Goal saved.'), findsOneWidget);
 
-    await tester.tap(find.text('Add preparation task'));
+    await tester.tap(find.text('Add step'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Audit neutral shirts');
     await tester.tap(find.text('Add'));

@@ -278,10 +278,7 @@ void main() {
     // Switch to Habits tab
     await tester.tap(find.text('Habits'));
     await tester.pumpAndSettle();
-    expect(
-      find.text('No persistent routines yet. Add one you choose to follow.'),
-      findsOneWidget,
-    );
+    expect(find.text('No routines yet'), findsOneWidget);
 
     // Create routine
     await tester.tap(find.byKey(const ValueKey('home-add-routine-button')));
@@ -294,12 +291,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Evening wash'), findsOneWidget);
-    expect(find.text('Current streak 0 · Longest 0'), findsOneWidget);
+    expect(find.text('Streak 0'), findsOneWidget);
+    expect(find.text('Best 0'), findsOneWidget);
 
     // Check in today
     await tester.tap(find.text('Check in today'));
     await tester.pumpAndSettle();
-    expect(find.text('Current streak 1 · Longest 1'), findsOneWidget);
+    expect(find.text('Streak 1'), findsOneWidget);
+    expect(find.text('Best 1'), findsOneWidget);
     expect(find.text('Undo today'), findsOneWidget);
 
     // Pause & resume
@@ -310,7 +309,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Active'), findsOneWidget);
 
-    // Archive removes from active list
+    // Expand details & archive removes from active list
+    await tester.tap(find.byTooltip('Show details'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Archive'));
     await tester.pumpAndSettle();
     expect(find.text('Evening wash'), findsNothing);

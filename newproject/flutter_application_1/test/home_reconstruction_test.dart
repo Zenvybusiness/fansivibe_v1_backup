@@ -418,7 +418,10 @@ void main() {
     await t.tap(find.text('Build an Outfit'));
     await t.pumpAndSettle();
     expect(find.byType(AssistantScreen), findsOneWidget);
-    expect(t.widget<AssistantScreen>(find.byType(AssistantScreen)).request!.occasion, 'office');
+    expect(
+      t.widget<AssistantScreen>(find.byType(AssistantScreen)).request!.occasion,
+      'office',
+    );
   });
   for (final pair in [
     ('Find Hairstyle', StylistTask.hair),
@@ -492,7 +495,10 @@ void main() {
     addTearDown(t.view.resetViewInsets);
     await t.pumpAndSettle();
     expect(find.text('CURRENT INTENTION'), findsNothing);
-    expect(find.text('Hair for a wedding'), findsOneWidget); // only in draft input
+    expect(
+      find.text('Hair for a wedding'),
+      findsOneWidget,
+    ); // only in draft input
     expect(t.takeException(), isNull);
   });
   testWidgets('S05 exact sheet save and remove', (t) async {
@@ -597,7 +603,6 @@ void main() {
     ('Explore Style', '/discover'),
     ('Create an Event', '/stylist/events/add'),
     ('Analysis history', '/stylist/analysis-history'),
-    ('Build with your wardrobe', '/assistant'),
     ('Build with Your Wardrobe', '/assistant'),
     ('Saved Looks', '/profile/saved-looks'),
   ]) {
@@ -677,6 +682,64 @@ void main() {
       expect(handoff.look, same(look));
       expect(handoff.savedId, 'saved-id');
       expect(find.text('Winter neutrals'), findsWidgets);
+    },
+  );
+
+  testWidgets(
+    'H06-R2 removes duplicate wardrobe entry across new, partial, and returning states',
+    (t) async {
+      Future<void> verifyNoDuplicate({
+        required Fixture fixture,
+        bool guest = false,
+      }) async {
+        await mount(t, fixture, guest: guest);
+        await reveal(t, 'Build with Your Wardrobe');
+        expect(find.text('Build with Your Wardrobe'), findsOneWidget);
+        await reveal(t, 'Personal Style Space');
+        expect(find.text('Personal Style Space'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(Card),
+            matching: find.text('Wardrobe'),
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('Build with your wardrobe'), findsNothing);
+        expect(find.text('Three recorded pieces, one favorite.'), findsNothing);
+        expect(find.text('Choose pieces you already own'), findsNothing);
+        expect(t.takeException(), isNull);
+      }
+
+      // 1. New-user (guest) state
+      await verifyNoDuplicate(
+        fixture: Fixture()..wardrobeReady = false,
+        guest: true,
+      );
+
+      // 2. Partial-profile state
+      await verifyNoDuplicate(
+        fixture: Fixture()
+          ..adapt = (c) => c.copyWith(confirmedFacts: {'faceShape': face}),
+      );
+
+      // 3. Returning-user state + visual capture + Personal Style Space Wardrobe nav
+      await verifyNoDuplicate(fixture: Fixture());
+      await Scrollable.ensureVisible(
+        t.element(find.text('Personal Style Space')),
+        alignment: 0.2,
+      );
+      await t.pumpAndSettle();
+      await shot(t, 'personal-style-space');
+
+      final router = GoRouter.of(t.element(find.byType(HomeFoundationScreen)));
+      await t.tap(
+        find.descendant(of: find.byType(Card), matching: find.text('Wardrobe')),
+      );
+      await t.pumpAndSettle();
+      expect(
+        router.routerDelegate.currentConfiguration.last.matchedLocation,
+        '/wardrobe',
+      );
     },
   );
 }

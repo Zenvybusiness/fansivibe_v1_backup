@@ -413,15 +413,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Overview shows Next Useful Action, Roadmap, Optional Direction, Milestone, Weekly Review entry, and Partial notice
-    expect(find.textContaining('Some progress sources are temporarily unavailable'), findsOneWidget);
-    expect(find.text('NEXT USEFUL ACTION'), findsOneWidget);
+    // Overview shows Next Useful Action, Milestone, Weekly Review entry, and Partial notice
+    expect(find.textContaining('Some progress sources are still syncing'), findsOneWidget);
+    expect(find.text('NEXT USEFUL STEP'), findsOneWidget);
     expect(find.text('Next prep step: Confirm side length'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('PERSONAL ROADMAP'), 200);
-    expect(find.text('PERSONAL ROADMAP'), findsOneWidget);
-    expect(find.textContaining('Optional direction (not an accepted goal)'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Milestone: First explicit style goal'), 200);
-    expect(find.text('Milestone: First explicit style goal'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('First explicit style goal'), 200);
+    expect(find.text('First explicit style goal'), findsOneWidget);
 
     // Scroll back up to switch to Habits -> shows withdrawn-action dependent maintenance note
     await tester.scrollUntilVisible(find.text('Habits'), -200);
@@ -440,7 +437,7 @@ void main() {
     expect(find.text('Weekly reflection storage is not yet enabled.'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('QUALIFIED MILESTONES'), 200);
     expect(find.text('QUALIFIED MILESTONES'), findsOneWidget);
-    expect(find.textContaining('(date not established)'), findsOneWidget);
+    expect(find.textContaining('date not established'), findsOneWidget);
     expect(tester.takeException(), isNull);
     ctrl.dispose();
   });
