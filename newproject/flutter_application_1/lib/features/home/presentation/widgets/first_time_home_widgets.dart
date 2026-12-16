@@ -1,11 +1,9 @@
+import 'package:fansivibe/shared/components/fansi_editorial.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-import 'package:fansivibe/app/router/route_names.dart';
 import 'package:fansivibe/features/home/data/home_recommendation_models.dart';
 import 'package:fansivibe/features/home/data/home_vibe_mapping.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
-import 'package:fansivibe/shared/theme/fansivibe_radius.dart';
 import 'package:fansivibe/shared/theme/fansivibe_typography.dart';
 
 /// Curated look recommendation model for first-time users.
@@ -267,135 +265,13 @@ class FirstTimeHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Top navigation/branding row
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          runSpacing: 8,
-          children: [
-            Text(
-              'F A N S I V I B E',
-              style: FansivibeTypography.labelMediumWithFamily.copyWith(
-                color: FansivibeColors.onSurface.withValues(alpha: 0.9),
-                letterSpacing: 3.0,
-                fontSize: 11.5,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Notification bell with badge dot
-                Semantics(
-                  button: true,
-                  label: 'Notifications',
-                  child: InkWell(
-                    onTap: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: const Text('No new notifications'),
-                          backgroundColor:
-                              FansivibeColors.surfaceContainerHighest,
-                          behavior: SnackBarBehavior.floating,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: FansivibeRadius.smBorder,
-                          ),
-                          duration: const Duration(seconds: 2),
-                        ),
-                      );
-                    },
-                    borderRadius: BorderRadius.circular(20),
-                    child: Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: FansivibeColors.surfaceContainerLow,
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.08),
-                        ),
-                      ),
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          Icon(
-                            Icons.notifications_none_rounded,
-                            size: 19,
-                            color: FansivibeColors.onSurface.withValues(
-                              alpha: 0.9,
-                            ),
-                          ),
-                          Positioned(
-                            top: 8,
-                            right: 9,
-                            child: Container(
-                              width: 6,
-                              height: 6,
-                              decoration: const BoxDecoration(
-                                color: FansivibeColors.primary,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                // Profile Avatar Button
-                Semantics(
-                  button: true,
-                  label: 'Profile',
-                  child: InkWell(
-                    onTap: () => context.goNamed(RouteNames.profile),
-                    borderRadius: BorderRadius.circular(20),
-                    child: Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: FansivibeColors.primary.withValues(alpha: 0.15),
-                        border: Border.all(
-                          color: FansivibeColors.primary.withValues(alpha: 0.4),
-                          width: 1.2,
-                        ),
-                      ),
-                      child: ClipOval(
-                        child: Image.asset(
-                          'assets/images/profile_avatar.png',
-                          width: 36,
-                          height: 36,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) => Center(
-                            child: Text(
-                              (name != null && name.isNotEmpty)
-                                  ? name[0].toUpperCase()
-                                  : 'A',
-                              style: FansivibeTypography.titleLargeWithFamily
-                                  .copyWith(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w700,
-                                    color: FansivibeColors.primary,
-                                  ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-        const SizedBox(height: 22),
-        // Greeting Headline
+        const FansiBrandHeader(),
+        const SizedBox(height: 8),
         Text(
           greetingText,
           style: FansivibeTypography.displayLargeWithFamily.copyWith(
             fontSize: 30,
-            fontWeight: FontWeight.w400,
+            fontWeight: FontWeight.w700,
             color: FansivibeColors.onSurface,
             height: 1.15,
             letterSpacing: -0.3,
@@ -403,7 +279,7 @@ class FirstTimeHeader extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          "Let's build your style\nprofile.",
+          "Ready to style something today?",
           style: FansivibeTypography.bodyLargeWithFamily.copyWith(
             fontSize: 15,
             color: FansivibeColors.secondary,
@@ -1019,7 +895,10 @@ class ScanOutfitBanner extends StatelessWidget {
               child: Container(
                 width: double.infinity,
                 constraints: const BoxConstraints(minHeight: 52),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
                     colors: [
@@ -1068,7 +947,7 @@ class ScanOutfitBanner extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          'GET INSTANT AI FEEDBACK IN UNDER 2 SECONDS',
+          'GET STYLING FEEDBACK ON A PHOTO',
           style: TextStyle(
             color: const Color(0xFF8A8580),
             fontSize: 9.5,
@@ -1147,26 +1026,26 @@ class StyleScoreCard extends StatelessWidget {
                     ),
                   ],
                 ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: const [
-                  Icon(
-                    Icons.info_outline_rounded,
-                    size: 12,
-                    color: Color(0xFF8A8580),
-                  ),
-                  SizedBox(width: 4),
-                  Text(
-                    'Uncalibrated',
-                    style: TextStyle(
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: const [
+                    Icon(
+                      Icons.info_outline_rounded,
+                      size: 12,
                       color: Color(0xFF8A8580),
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w500,
                     ),
-                  ),
-                ],
-              ),
-            ],
+                    SizedBox(width: 4),
+                    Text(
+                      'Uncalibrated',
+                      style: TextStyle(
+                        color: Color(0xFF8A8580),
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 16),

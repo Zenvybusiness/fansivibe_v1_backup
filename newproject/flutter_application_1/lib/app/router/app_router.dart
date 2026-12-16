@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:fansivibe/app/router/route_names.dart';
 import 'package:fansivibe/app/router/router_shell.dart';
+import 'package:fansivibe/app/router/home_foundation_binding.dart';
+import 'package:fansivibe/features/home/domain/home_experience.dart';
+import 'package:fansivibe/core/config/app_config.dart';
 import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_service.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/color_guidance/color_guidance_service.dart';
@@ -18,6 +21,7 @@ import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 import 'package:fansivibe/features/onboarding/presentation/screens/splash_screen.dart';
 import 'package:fansivibe/features/onboarding/presentation/screens/entry_screen.dart';
 import 'package:fansivibe/features/assistant/presentation/assistant_screen.dart';
+import 'package:fansivibe/features/assistant/domain/assistant_service.dart';
 import 'package:fansivibe/features/knowledge/presentation/fashion_reasoning_screen.dart';
 import 'package:fansivibe/features/onboarding/presentation/screens/vibe_select_screen.dart';
 import 'package:fansivibe/features/onboarding/presentation/screens/camera_permission_screen.dart';
@@ -46,6 +50,7 @@ import 'package:fansivibe/features/hairstyle/presentation/face_scan_screen.dart'
 import 'package:fansivibe/features/hairstyle/presentation/hairstyle_details_screen.dart';
 import 'package:fansivibe/features/hairstyle/presentation/hairstyle_result_screen.dart';
 import 'package:fansivibe/features/home/presentation/daily_outfit_screen.dart';
+import 'package:fansivibe/features/home/today_look.dart' show DailyLookHandoff;
 import 'package:fansivibe/features/home/presentation/home_screen.dart';
 import 'package:fansivibe/features/try_on/presentation/try_on_screen.dart';
 import 'package:fansivibe/features/outfit_builder/presentation/build_outfit_screen.dart';
@@ -109,6 +114,9 @@ final List<RouteBase> appRoutes = buildAppRoutes();
 
 /// The app supplies no guidance factories. Isolated fixtures can inject them.
 List<RouteBase> buildAppRoutes({
+  bool adaptiveHomeEnabled = AppConfig.adaptiveHomeEnabled,
+  Widget Function()? isolatedHomeFoundation,
+  AssistantService? isolatedAssistantService,
   GroomingService Function()? isolatedGroomingService,
   ColorGuidanceService Function()? isolatedColorGuidanceService,
   GarmentGuidanceService Function()? isolatedGarmentGuidanceService,
@@ -180,17 +188,51 @@ List<RouteBase> buildAppRoutes({
   GoRoute(
     path: '/create-account',
     name: RouteNames.createAccount,
-    builder: (context, state) => const CreateAccountScreen(),
+    builder: (context, state) => const CreateAccountScreen(
+      initialShowEmailForm: true, compactEntry: true,
+    ),
   ),
   GoRoute(
     path: '/sign-in',
     name: RouteNames.signIn,
-    builder: (context, state) => const SignInScreen(),
+    builder: (context, state) => const SignInScreen(
+      initialShowEmailForm: true, compactEntry: true,
+    ),
   ),
   GoRoute(
     path: '/assistant',
     name: RouteNames.assistant,
     builder: (context, state) {
+      if (state.extra case final StylistRequest request) {
+        return ValueListenableBuilder<int>(
+          valueListenable: AuthSession.authVersion,
+          builder: (_, epoch, _) => AssistantScreen(
+            key: ValueKey(epoch),
+            service: isolatedAssistantService,
+            request: epoch == request.epoch ? request : null,
+          ),
+        );
+      }
+      if (state.extra case final HomeStylistHandoff handoff) {
+        return ValueListenableBuilder<int>(
+          valueListenable: AuthSession.authVersion,
+          builder: (_, epoch, _) => AssistantScreen(
+            key: ValueKey(epoch),
+            initialDraft: epoch == handoff.authEpoch
+                ? handoff.buildEditableDraft()
+                : null,
+          ),
+        );
+      }
+      if (state.extra case final HomeStylistDraft draft) {
+        return ValueListenableBuilder<int>(
+          valueListenable: AuthSession.authVersion,
+          builder: (_, epoch, _) => AssistantScreen(
+            key: ValueKey(epoch),
+            initialDraft: epoch == draft.epoch ? draft.text : null,
+          ),
+        );
+      }
       final extra = state.extra as Map<String, dynamic>?;
       final query =
           extra?['initialQuery'] as String? ??
@@ -219,6 +261,10 @@ List<RouteBase> buildAppRoutes({
             path: '/home',
             name: RouteNames.home,
             builder: (context, state) {
+              if (adaptiveHomeEnabled) {
+                return isolatedHomeFoundation?.call() ??
+                    buildHomeFoundation(isolatedWardrobeRepository);
+              }
               final extra = state.extra as Map<String, dynamic>?;
               return HomeScreen(
                 onboardingData: extra,
@@ -231,6 +277,9 @@ List<RouteBase> buildAppRoutes({
                 path: 'daily-outfit',
                 name: RouteNames.dailyOutfit,
                 builder: (context, state) => DailyOutfitScreen(
+                  initialLook: state.extra is DailyLookHandoff
+                      ? state.extra as DailyLookHandoff
+                      : null,
                   initialOccasion: state.extra is String
                       ? state.extra as String
                       : null,
@@ -816,7 +865,7 @@ List<RouteBase> buildAppRoutes({
 
 final GoRouter appRouter = GoRouter(
   navigatorKey: rootNavigatorKey,
-  initialLocation: '/entry',
+  initialLocation: '/splash',
   routes: appRoutes,
   observers: [cameraRouteObserver],
   // Re-evaluates the guard the moment the session flips (sign-in

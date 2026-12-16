@@ -473,3 +473,6 @@ class TodayLookResult {
   /// How the request failed, when neither [available] nor [noneAvailable].
   final TodayLookFailure? failure;
 }
+
+/// In-memory navigation only. Never persist a private outfit in a URL.
+typedef DailyLookHandoff = ({TodayLook look, int epoch, String? savedId});

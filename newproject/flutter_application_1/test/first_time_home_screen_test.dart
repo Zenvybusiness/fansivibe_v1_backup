@@ -1,3 +1,4 @@
+import 'package:fansivibe/features/home/presentation/widgets/home_quick_actions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -22,10 +23,16 @@ GoRouter _testRouter(Widget home) {
   );
 }
 
-Widget _wrap(Widget home) {
+Widget _wrap(Widget home, {double textScale = 1}) {
   return MaterialApp.router(
     theme: FansivibeTheme.darkTheme,
     routerConfig: _testRouter(home),
+    builder: (context, child) => MediaQuery(
+      data: MediaQuery.of(
+        context,
+      ).copyWith(textScaler: TextScaler.linear(textScale)),
+      child: child!,
+    ),
   );
 }
 
@@ -45,17 +52,15 @@ void main() {
   });
 
   group('FirstTimeHomeScreen — New User Home (Homes.pdf architecture)', () {
-    testWidgets('renders all core sections according to Homes.pdf', (
+    testWidgets('renders a useful first-time Home without simulated progress', (
       WidgetTester tester,
     ) async {
-      await tester.pumpWidget(
-        _wrapNewHome(vibe: 'minimalist'),
-      );
+      await tester.pumpWidget(_wrapNewHome(vibe: 'minimalist'));
       await tester.pumpAndSettle();
 
       // 1. Branding & Greeting
-      expect(find.text('F A N S I V I B E'), findsOneWidget);
-      expect(find.text("Let's build your style\nprofile."), findsOneWidget);
+      expect(find.text('Fansivibe'), findsOneWidget);
+      expect(find.text("Ready to style something today?"), findsOneWidget);
 
       // 2. Today's Look card
       expect(find.text("TODAY'S LOOK"), findsOneWidget);
@@ -65,51 +70,32 @@ void main() {
       expect(find.text('TRY THIS LOOK'), findsOneWidget);
       expect(find.text('CHANGE STYLE'), findsOneWidget);
 
-      // 3. Scan My Outfit banner
-      expect(find.text('SCAN MY OUTFIT'), findsAtLeastNWidgets(1));
+      for (final text in [
+        'Build an Outfit',
+        'Style an Event',
+        'Ask Stylist',
+        'Add a garment',
+        'Find outfit inspiration',
+        'Find My Hairstyle',
+        'Build My Wardrobe',
+      ]) {
+        expect(find.text(text), findsOneWidget);
+      }
       expect(
-        find.text('GET INSTANT AI FEEDBACK IN UNDER 2 SECONDS'),
+        find.descendant(
+          of: find.byType(HomeQuickActions),
+          matching: find.text('Scan My Outfit'),
+        ),
         findsOneWidget,
       );
-
-      // 4. Style Score card
-      expect(find.text('STYLE SCORE'), findsOneWidget);
-      expect(find.text('Baseline'), findsOneWidget);
-      expect(find.text('Uncalibrated'), findsOneWidget);
-      expect(find.text('0'), findsOneWidget);
-      expect(find.text('Your score starts here'), findsOneWidget);
-      expect(
-        find.text('0 days (First scan activates streak)'),
-        findsOneWidget,
-      );
-      expect(find.text('READY'), findsOneWidget);
-
-      // 5. AI Stylist Discovery
-      expect(
-        find.text('Want to discover more about your style?'),
-        findsOneWidget,
-      );
-      expect(find.text('Find My Hairstyle'), findsOneWidget);
-      expect(find.text('Build My Wardrobe'), findsOneWidget);
-
-      // 6. Style Journey & AI Insight
-      expect(find.text('AI INSIGHT'), findsOneWidget);
-      expect(find.text('Your Style Journey'), findsOneWidget);
-      expect(find.text('Style preferences selected'), findsOneWidget);
-      expect(find.text('First outfit scan'), findsOneWidget);
-      expect(find.text('First wardrobe item added'), findsOneWidget);
-      expect(
-        find.text('Unlock dynamic score & trend radar'),
-        findsOneWidget,
-      );
+      expect(find.text('STYLE SCORE'), findsNothing);
+      expect(find.text('0 days (First scan activates streak)'), findsNothing);
     });
 
     testWidgets('reflects the selected style direction (classic)', (
       WidgetTester tester,
     ) async {
-      await tester.pumpWidget(
-        _wrapNewHome(vibe: 'classic'),
-      );
+      await tester.pumpWidget(_wrapNewHome(vibe: 'classic'));
       await tester.pumpAndSettle();
 
       expect(find.text('Timeless Tailored'), findsOneWidget);
@@ -130,12 +116,13 @@ void main() {
     testWidgets('Scan My Outfit navigates to scan outfit flow', (
       WidgetTester tester,
     ) async {
-      await tester.pumpWidget(
-        _wrapNewHome(vibe: 'trendy'),
-      );
+      await tester.pumpWidget(_wrapNewHome(vibe: 'trendy'));
       await tester.pumpAndSettle();
 
-      final scanBanner = find.text('SCAN MY OUTFIT').first;
+      final scanBanner = find.descendant(
+        of: find.byType(HomeQuickActions),
+        matching: find.text('Scan My Outfit'),
+      );
       final scrollable = find.byType(SingleChildScrollView).first;
       await tester.dragUntilVisible(
         scanBanner,
@@ -154,9 +141,7 @@ void main() {
     testWidgets('TRY THIS LOOK navigates to daily outfit', (
       WidgetTester tester,
     ) async {
-      await tester.pumpWidget(
-        _wrapNewHome(vibe: 'minimalist'),
-      );
+      await tester.pumpWidget(_wrapNewHome(vibe: 'minimalist'));
       await tester.pumpAndSettle();
 
       final tryButton = find.text('TRY THIS LOOK');
@@ -178,9 +163,7 @@ void main() {
     testWidgets('CHANGE STYLE navigates to vibe selection', (
       WidgetTester tester,
     ) async {
-      await tester.pumpWidget(
-        _wrapNewHome(vibe: 'minimalist'),
-      );
+      await tester.pumpWidget(_wrapNewHome(vibe: 'minimalist'));
       await tester.pumpAndSettle();
 
       final changeButton = find.text('CHANGE STYLE');
@@ -202,9 +185,7 @@ void main() {
     testWidgets('Find My Hairstyle navigates to hairstyle scan', (
       WidgetTester tester,
     ) async {
-      await tester.pumpWidget(
-        _wrapNewHome(vibe: 'minimalist'),
-      );
+      await tester.pumpWidget(_wrapNewHome(vibe: 'minimalist'));
       await tester.pumpAndSettle();
 
       final hairstyleTile = find.text('Find My Hairstyle');
@@ -226,9 +207,7 @@ void main() {
     testWidgets('Build My Wardrobe navigates to wardrobe flow', (
       WidgetTester tester,
     ) async {
-      await tester.pumpWidget(
-        _wrapNewHome(vibe: 'minimalist'),
-      );
+      await tester.pumpWidget(_wrapNewHome(vibe: 'minimalist'));
       await tester.pumpAndSettle();
 
       final wardrobeTile = find.text('Build My Wardrobe');
@@ -255,9 +234,7 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      await tester.pumpWidget(
-        _wrapNewHome(vibe: 'bold'),
-      );
+      await tester.pumpWidget(_wrapNewHome(vibe: 'bold'));
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
@@ -276,12 +253,10 @@ void main() {
       await AuthSession.clearSession();
     });
 
-    testWidgets('renders user name in greeting and completed preference step', (
+    testWidgets('renders the account name and honest initial look', (
       WidgetTester tester,
     ) async {
-      await tester.pumpWidget(
-        _wrapNewHome(displayName: 'Alex'),
-      );
+      await tester.pumpWidget(_wrapNewHome(displayName: 'Alex'));
       await tester.pumpAndSettle();
 
       // Greeting with name
@@ -289,29 +264,28 @@ void main() {
       expect(find.text("TODAY'S LOOK"), findsOneWidget);
       expect(find.text('INITIAL LOOK'), findsOneWidget);
 
-      // Score starts at 0 uncalibrated
-      expect(find.text('0'), findsOneWidget);
-      expect(find.text('Baseline'), findsOneWidget);
-      expect(find.text('Uncalibrated'), findsOneWidget);
-
-      // Preferences are selected
-      expect(find.text('Style preferences selected'), findsOneWidget);
+      expect(find.text('Uncalibrated'), findsNothing);
+      expect(find.text('Relaxed Streetwear'), findsOneWidget);
     });
 
-    testWidgets('renders on phone-sized viewport without overflow', (
+    testWidgets('fits supported phone widths with 130% text size', (
       WidgetTester tester,
     ) async {
-      tester.view.physicalSize = const Size(360, 640);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
       await tester.pumpWidget(
-        _wrapNewHome(displayName: 'Alex'),
+        _wrap(const FirstTimeHomeScreen(displayName: 'Alex'), textScale: 1.3),
       );
-      await tester.pumpAndSettle();
-
-      expect(tester.takeException(), isNull);
+      for (final width in [320.0, 360.0, 390.0, 412.0, 430.0]) {
+        tester.view.physicalSize = Size(width, 760);
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('Ask Stylist').first);
+        await tester.pumpAndSettle();
+        expect(find.text('Ask Stylist'), findsWidgets);
+        expect(tester.takeException(), isNull, reason: 'Width: $width');
+      }
     });
 
     testWidgets('signed out with stale local name shows generic greeting', (

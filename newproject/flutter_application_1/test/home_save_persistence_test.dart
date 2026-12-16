@@ -337,28 +337,25 @@ Widget _buildHomeApp(_FakePersistedSavedLooksBackend backend) {
   return FansivibeApp(router: router);
 }
 
-Finder _heroHeartFilled() => find.descendant(
-  of: find.bySemanticsLabel('Favorite'),
-  matching: find.byIcon(Icons.favorite_rounded),
-);
+Finder _remove() => find.text('Remove from Saved Looks');
+Finder _save() => find.text('Save Look');
 
-Finder _heroHeartOutline() => find.descendant(
-  of: find.bySemanticsLabel('Favorite'),
-  matching: find.byIcon(Icons.favorite_border_rounded),
-);
+Future<void> _details(WidgetTester tester) async {
+  await tester.ensureVisible(find.text('View Look'));
+  await tester.tap(find.text('View Look'));
+  await tester.pumpAndSettle();
+  expect(find.text('Camel Overcoat'), findsOneWidget);
+  expect(find.text('Grey Knit'), findsOneWidget);
+  await tester.ensureVisible(find.text('Change Style'));
+  await tester.pumpAndSettle();
+}
 
-Finder _heroBookmarkFilled() => find.descendant(
-  of: find.bySemanticsLabel('Save'),
-  matching: find.byIcon(Icons.bookmark_rounded),
-);
-
-Finder _heroBookmarkOutline() => find.descendant(
-  of: find.bySemanticsLabel('Save'),
-  matching: find.byIcon(Icons.bookmark_border_rounded),
-);
+Future<void> _toggle(WidgetTester tester) async {
+  await tester.tap(_save().evaluate().isEmpty ? _remove() : _save());
+}
 
 void main() {
-  group('Home Save / Heart Persistence (H1)', () {
+  group('Home daily save persistence (H1)', () {
     late _FakePersistedSavedLooksBackend backend;
 
     setUp(() async {
@@ -379,28 +376,26 @@ void main() {
     testWidgets('1 & 2. Save and unsave an outfit from Home', (tester) async {
       await tester.pumpWidget(_buildHomeApp(backend));
       await tester.pumpAndSettle();
+      await _details(tester);
 
-      expect(_heroHeartOutline(), findsOneWidget);
-      expect(_heroBookmarkOutline(), findsOneWidget);
+      expect(_save(), findsOneWidget);
       expect(backend.rowsFor('user-a-token'), isEmpty);
 
-      // Tap heart to save
-      await tester.tap(find.bySemanticsLabel('Favorite'));
+      // Tap Save Look to save
+      await _toggle(tester);
       await tester.pumpAndSettle();
 
       expect(backend.saveCalls, 1);
       expect(backend.rowsFor('user-a-token').length, 1);
-      expect(_heroHeartFilled(), findsOneWidget);
-      expect(_heroBookmarkFilled(), findsOneWidget);
+      expect(_remove(), findsOneWidget);
 
-      // Tap heart again to unsave
-      await tester.tap(find.bySemanticsLabel('Favorite'));
+      // Tap Save Look again to unsave
+      await _toggle(tester);
       await tester.pumpAndSettle();
 
       expect(backend.deleteCalls, 1);
       expect(backend.rowsFor('user-a-token'), isEmpty);
-      expect(_heroHeartOutline(), findsOneWidget);
-      expect(_heroBookmarkOutline(), findsOneWidget);
+      expect(_save(), findsOneWidget);
     });
 
     testWidgets(
@@ -408,63 +403,51 @@ void main() {
       (tester) async {
         await tester.pumpWidget(_buildHomeApp(backend));
         await tester.pumpAndSettle();
+        await _details(tester);
 
         // Save on Home
-        await tester.tap(find.bySemanticsLabel('Favorite'));
+        await _toggle(tester);
         await tester.pumpAndSettle();
-        expect(_heroHeartFilled(), findsOneWidget);
+        expect(_remove(), findsOneWidget);
 
         // Navigate away to Build Outfit and return
-        await tester.drag(
-          find.byType(SingleChildScrollView).first,
-          const Offset(0, -300),
-        );
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('SWAP ITEM'));
+        await tester.tap(find.text('Change Style'));
         await tester.pumpAndSettle();
         expect(find.text('Build Outfit'), findsWidgets);
-
         await tester.tap(find.byTooltip('Back'));
         await tester.pumpAndSettle();
-
-        await tester.drag(
-          find.byType(SingleChildScrollView).first,
-          const Offset(0, 300),
-        );
-        await tester.pumpAndSettle();
-
-        expect(_heroHeartFilled(), findsOneWidget);
-        expect(_heroBookmarkFilled(), findsOneWidget);
+        await _details(tester);
+        expect(_remove(), findsOneWidget);
       },
     );
 
-    testWidgets('4. Reload Home restores persisted heart state', (
-      tester,
-    ) async {
+    testWidgets('4. Reload Home restores persisted save state', (tester) async {
       await tester.pumpWidget(_buildHomeApp(backend));
       await tester.pumpAndSettle();
+      await _details(tester);
 
-      await tester.tap(find.bySemanticsLabel('Favorite'));
+      await _toggle(tester);
       await tester.pumpAndSettle();
-      expect(_heroHeartFilled(), findsOneWidget);
+      expect(_remove(), findsOneWidget);
 
       // Unmount and mount a fresh HomeScreen (reload)
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump();
       await tester.pumpWidget(_buildHomeApp(backend));
       await tester.pumpAndSettle();
+      await _details(tester);
 
-      expect(_heroHeartFilled(), findsOneWidget);
-      expect(_heroBookmarkFilled(), findsOneWidget);
+      expect(_remove(), findsOneWidget);
     });
 
-    testWidgets('5. Application restart restores persisted heart state', (
+    testWidgets('5. Application restart restores persisted save state', (
       tester,
     ) async {
       await tester.pumpWidget(_buildHomeApp(backend));
       await tester.pumpAndSettle();
+      await _details(tester);
 
-      await tester.tap(find.bySemanticsLabel('Favorite'));
+      await _toggle(tester);
       await tester.pumpAndSettle();
       expect(backend.rowsFor('user-a-token').length, 1);
 
@@ -481,9 +464,9 @@ void main() {
 
       await tester.pumpWidget(_buildHomeApp(backend));
       await tester.pumpAndSettle();
+      await _details(tester);
 
-      expect(_heroHeartFilled(), findsOneWidget);
-      expect(_heroBookmarkFilled(), findsOneWidget);
+      expect(_remove(), findsOneWidget);
     });
 
     testWidgets(
@@ -492,13 +475,14 @@ void main() {
         backend.saveGate = Completer<void>();
         await tester.pumpWidget(_buildHomeApp(backend));
         await tester.pumpAndSettle();
+        await _details(tester);
 
         // Tap 3 times rapidly while save is in flight
-        await tester.tap(find.bySemanticsLabel('Favorite'));
+        await _toggle(tester);
         await tester.pump();
-        await tester.tap(find.bySemanticsLabel('Favorite'));
+        await _toggle(tester);
         await tester.pump();
-        await tester.tap(find.bySemanticsLabel('Save'));
+        await _toggle(tester);
         await tester.pump();
 
         expect(backend.saveCalls, 1);
@@ -507,15 +491,15 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(backend.rowsFor('user-a-token').length, 1);
-        expect(_heroHeartFilled(), findsOneWidget);
+        expect(_remove(), findsOneWidget);
 
         // Tap 3 times rapidly while delete is in flight
         backend.deleteGate = Completer<void>();
-        await tester.tap(find.bySemanticsLabel('Favorite'));
+        await _toggle(tester);
         await tester.pump();
-        await tester.tap(find.bySemanticsLabel('Favorite'));
+        await _toggle(tester);
         await tester.pump();
-        await tester.tap(find.bySemanticsLabel('Save'));
+        await _toggle(tester);
         await tester.pump();
 
         expect(backend.deleteCalls, 1);
@@ -524,7 +508,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(backend.rowsFor('user-a-token'), isEmpty);
-        expect(_heroHeartOutline(), findsOneWidget);
+        expect(_save(), findsOneWidget);
       },
     );
 
@@ -533,35 +517,36 @@ void main() {
     ) async {
       await tester.pumpWidget(_buildHomeApp(backend));
       await tester.pumpAndSettle();
+      await _details(tester);
 
-      // Failed save keeps heart outlined
+      // Failed save keeps Save Look available
       backend.failNextSave = true;
-      await tester.tap(find.bySemanticsLabel('Favorite'));
+      await _toggle(tester);
       await tester.pumpAndSettle();
 
-      expect(_heroHeartOutline(), findsOneWidget);
+      expect(_save(), findsOneWidget);
       expect(backend.rowsFor('user-a-token'), isEmpty);
       expect(
         find.text('Couldn\'t save this look. Please try again.'),
         findsOneWidget,
       );
 
-      // Succeed save, then fail unsave -> heart remains filled
+      // Succeed save, then fail unsave -> Remove remains available
       ScaffoldMessenger.of(
         tester.element(find.byType(HomeScreen)),
       ).clearSnackBars();
-      await tester.tap(find.bySemanticsLabel('Favorite'));
+      await _toggle(tester);
       await tester.pumpAndSettle();
-      expect(_heroHeartFilled(), findsOneWidget);
+      expect(_remove(), findsOneWidget);
 
       ScaffoldMessenger.of(
         tester.element(find.byType(HomeScreen)),
       ).clearSnackBars();
       backend.failNextDelete = true;
-      await tester.tap(find.bySemanticsLabel('Favorite'));
+      await _toggle(tester);
       await tester.pumpAndSettle();
 
-      expect(_heroHeartFilled(), findsOneWidget);
+      expect(_remove(), findsOneWidget);
       expect(backend.rowsFor('user-a-token').length, 1);
       expect(
         find.text('Couldn\'t remove saved look. Please try again.'),
@@ -569,49 +554,54 @@ void main() {
       );
     });
 
-    testWidgets('8. Auth expiry clears session and resets Home heart state', (
+    testWidgets('8. Auth expiry clears session and resets Home save state', (
       tester,
     ) async {
       await tester.pumpWidget(_buildHomeApp(backend));
       await tester.pumpAndSettle();
+      await _details(tester);
 
       var expiredCount = 0;
       AuthSession.onSessionExpired = () => expiredCount++;
 
       backend.expireAuthOnNextSave = true;
-      await tester.tap(find.bySemanticsLabel('Favorite'));
+      await _toggle(tester);
       await tester.pumpAndSettle();
 
       expect(expiredCount, 1);
       expect(AuthSession.isAuthenticated, isFalse);
-      expect(_heroHeartFilled(), findsNothing);
-      expect(_heroBookmarkFilled(), findsNothing);
+      expect(_remove(), findsNothing);
     });
 
-    testWidgets('9. Account switching isolates saved heart state per user', (
+    testWidgets('9. Account switching isolates saved state per user', (
       tester,
     ) async {
       await tester.pumpWidget(_buildHomeApp(backend));
       await tester.pumpAndSettle();
+      await _details(tester);
 
       // User A saves Today's Look
-      await tester.tap(find.bySemanticsLabel('Favorite'));
+      await _toggle(tester);
       await tester.pumpAndSettle();
-      expect(_heroHeartFilled(), findsOneWidget);
+      expect(_remove(), findsOneWidget);
 
+      Navigator.pop(tester.element(_remove()));
+      await tester.pumpAndSettle();
       // Switch to User B
       await AuthSession.saveSession('user-b-token');
       await tester.pumpAndSettle();
+      await _details(tester);
 
-      expect(_heroHeartOutline(), findsOneWidget);
-      expect(_heroBookmarkOutline(), findsOneWidget);
+      expect(_save(), findsOneWidget);
 
+      Navigator.pop(tester.element(_save()));
+      await tester.pumpAndSettle();
       // Switch back to User A -> User A's saved heart is restored
       await AuthSession.saveSession('user-a-token');
       await tester.pumpAndSettle();
+      await _details(tester);
 
-      expect(_heroHeartFilled(), findsOneWidget);
-      expect(_heroBookmarkFilled(), findsOneWidget);
+      expect(_remove(), findsOneWidget);
     });
 
     testWidgets('10. Saved Looks screen and Home remain consistent', (
@@ -652,12 +642,15 @@ void main() {
 
       await tester.pumpWidget(FansivibeApp(router: router));
       await tester.pumpAndSettle();
+      await _details(tester);
 
       // Save from Home
-      await tester.tap(find.bySemanticsLabel('Favorite'));
+      await _toggle(tester);
       await tester.pumpAndSettle();
-      expect(_heroHeartFilled(), findsOneWidget);
+      expect(_remove(), findsOneWidget);
 
+      Navigator.pop(tester.element(_remove()));
+      await tester.pumpAndSettle();
       // Navigate to Saved Looks -> saved outfit appears
       await tester.tap(find.text('Go Saved Looks'));
       await tester.pumpAndSettle();
@@ -678,8 +671,8 @@ void main() {
       // Return to Home -> Home heart is now unsaved
       await tester.tap(find.byIcon(Icons.arrow_back_rounded));
       await tester.pumpAndSettle();
-      expect(_heroHeartOutline(), findsOneWidget);
-      expect(_heroBookmarkOutline(), findsOneWidget);
+      await _details(tester);
+      expect(_save(), findsOneWidget);
     });
   });
 }

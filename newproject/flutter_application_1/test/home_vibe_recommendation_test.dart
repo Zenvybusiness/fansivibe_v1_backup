@@ -146,7 +146,7 @@ class _FakeTrendingRepo implements TrendingRepository {
 
 TodayLook _sampleTodayLook({String? vibe, String? imageUrl}) {
   return TodayLook.fromJson({
-    'title': 'Tailored Neutral Edit',
+    'title': 'Tailored Neutral Edit · $vibe',
     'occasion': 'office',
     'description': 'Clean layers matched to your wardrobe.',
     'matchScore': 88,
@@ -255,7 +255,7 @@ void main() {
     );
 
     testWidgets(
-      'HomeScreen TodayLook displays truthful provenance badge and vibe image',
+      'HomeScreen TodayLook uses server provenance and does not invent a vibe image',
       (tester) async {
         LocalStorage.vibe = 'classic';
         final todayRepo = _CountingTodayLookRepo(
@@ -283,7 +283,11 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('PERSONALIZED • CLASSIC'), findsOneWidget);
+        expect(
+          find.text('From your wardrobe · Personalized · office'),
+          findsOneWidget,
+        );
+        expect(find.text('Tailored Neutral Edit · classic'), findsOneWidget);
         expect(find.text('CURATED #140'), findsNothing);
       },
     );
@@ -316,10 +320,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(
-        find.textContaining('No today\'s look available right now.'),
-        findsOneWidget,
-      );
+      expect(find.text('No daily look available'), findsOneWidget);
     });
 
     testWidgets(
@@ -470,12 +471,20 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(todayRepo.calls, 1);
-        expect(find.text('PERSONALIZED • MINIMALIST'), findsOneWidget);
+        expect(
+          find.text('From your wardrobe · Personalized · office'),
+          findsOneWidget,
+        );
+        expect(find.text('Tailored Neutral Edit · minimalist'), findsOneWidget);
 
         LocalStorage.vibe = 'bold';
         await tester.pumpAndSettle();
         expect(todayRepo.calls, 2);
-        expect(find.text('PERSONALIZED • BOLD'), findsOneWidget);
+        expect(
+          find.text('From your wardrobe · Personalized · office'),
+          findsOneWidget,
+        );
+        expect(find.text('Tailored Neutral Edit · bold'), findsOneWidget);
       },
     );
 

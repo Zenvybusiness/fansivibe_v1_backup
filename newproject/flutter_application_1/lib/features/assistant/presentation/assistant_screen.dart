@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../shared/stylist_request.dart';
+import '../../../shared/auth/auth_session.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
@@ -28,6 +30,8 @@ class AssistantScreen extends StatefulWidget {
     this.service,
     this.pickImage,
     this.initialQuery,
+    this.initialDraft,
+    this.request,
   });
 
   /// Injectable for tests; when null the screen owns its own service.
@@ -39,6 +43,10 @@ class AssistantScreen extends StatefulWidget {
 
   /// Optional initial query (e.g. from the AI Stylist quick ask bar).
   final String? initialQuery;
+
+  /// An editable handoff draft. Only explicit Send submits it.
+  final String? initialDraft;
+  final StylistRequest? request;
 
   @override
   State<AssistantScreen> createState() => _AssistantScreenState();
@@ -66,8 +74,19 @@ class _AssistantScreenState extends State<AssistantScreen> {
         widget.service ??
         (AssistantService()..attachLearning(LearningService.instance));
     _service.addListener(_onServiceChanged);
+    _input.text = widget.initialDraft ?? '';
 
-    if (widget.initialQuery != null && widget.initialQuery!.trim().isNotEmpty) {
+    final request = widget.request;
+    if (request != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted &&
+            AuthSession.isAuthenticated &&
+            request.claim(AuthSession.authVersion.value)) {
+          _service.sendRequested(request);
+        }
+      });
+    } else if (widget.initialQuery != null &&
+        widget.initialQuery!.trim().isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
           _service.send(widget.initialQuery!.trim());
@@ -271,10 +290,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
       return;
     }
     if (route == RouteNames.fashionReasoning && isGuestUser) {
-      promptGuestSignIn(
-        context,
-        action: 'Sign in to use Fashion Reasoning.',
-      );
+      promptGuestSignIn(context, action: 'Sign in to use Fashion Reasoning.');
       return;
     }
     context.goNamed(route);
@@ -293,10 +309,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
       return;
     }
     if (route == RouteNames.fashionReasoning && isGuestUser) {
-      promptGuestSignIn(
-        context,
-        action: 'Sign in to use Fashion Reasoning.',
-      );
+      promptGuestSignIn(context, action: 'Sign in to use Fashion Reasoning.');
       return;
     }
     context.goNamed(route);
@@ -436,6 +449,22 @@ class _AssistantScreenState extends State<AssistantScreen> {
                       },
                     ),
             ),
+            if (_service.failedRequest case final failed?)
+              Wrap(
+                children: [
+                  TextButton(
+                    onPressed: _service.retryRequested,
+                    child: const Text('Retry request'),
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      _input.text = failed.text;
+                      _service.discardFailed();
+                    },
+                    child: const Text('Edit request'),
+                  ),
+                ],
+              ),
             _buildInputBar(),
           ],
         ),

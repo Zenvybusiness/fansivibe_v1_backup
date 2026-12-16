@@ -39,32 +39,24 @@ void main() {
         await AuthSession.saveSession('test_jwt_token');
         expect(AuthSession.isAuthenticated, isTrue);
 
-        final router = GoRouter(
-          initialLocation: '/home',
-          routes: appRoutes,
-        );
+        final router = GoRouter(initialLocation: '/home', routes: appRoutes);
 
         // When navigating to /home with onboarding_complete extra (as AccountCreationScreen does)
         await tester.pumpWidget(_buildAppWithRouter(router));
         router.goNamed(
           RouteNames.home,
-          extra: {
-            'onboarding_complete': true,
-            'display_name': 'Alex',
-          },
+          extra: {'onboarding_complete': true, 'display_name': 'Alex'},
         );
         await tester.pumpAndSettle();
 
         // Must render FirstTimeHomeScreen with Alex's greeting matching Homes.pdf
         expect(find.byType(FirstTimeHomeScreen), findsOneWidget);
         expect(find.textContaining('Alex'), findsOneWidget);
-        expect(find.text("Let's build your style\nprofile."), findsOneWidget);
-        expect(find.text("TODAY'S LOOK"), findsOneWidget);
-        expect(find.text('INITIAL LOOK'), findsOneWidget);
-        expect(find.text('SCAN MY OUTFIT'), findsAtLeastNWidgets(1));
-        expect(find.text('STYLE SCORE'), findsOneWidget);
-        expect(find.text('0'), findsOneWidget);
-        expect(find.text('Your score starts here'), findsOneWidget);
+        expect(find.text('Set style preferences'), findsOneWidget);
+        expect(find.text('Editorial outfit example'), findsOneWidget);
+        expect(find.text('Scan My Outfit'), findsWidgets);
+        expect(find.text('STYLE SCORE'), findsNothing);
+        expect(find.text('Your score starts here'), findsNothing);
       },
     );
 
@@ -76,24 +68,18 @@ void main() {
         LocalStorage.vibe = 'Relaxed Streetwear';
         expect(AuthSession.isAuthenticated, isFalse);
 
-        final router = GoRouter(
-          initialLocation: '/home',
-          routes: appRoutes,
-        );
+        final router = GoRouter(initialLocation: '/home', routes: appRoutes);
 
         await tester.pumpWidget(_buildAppWithRouter(router));
-        router.goNamed(
-          RouteNames.home,
-          extra: {'vibe': 'Relaxed Streetwear'},
-        );
+        router.goNamed(RouteNames.home, extra: {'vibe': 'Relaxed Streetwear'});
         await tester.pumpAndSettle();
 
         // Only two Home experiences exist: guests see the New User Home.
         // (HomeScreen stays in the tree as the /home route shell that
         // selects the experience; FirstTimeHomeScreen is the experience.)
         expect(find.byType(FirstTimeHomeScreen), findsOneWidget);
-        expect(find.text("Let's build your style\nprofile."), findsOneWidget);
-        expect(find.text("TODAY'S LOOK"), findsOneWidget);
+        expect(find.text('Editorial outfit example'), findsOneWidget);
+        expect(find.text('Personal daily look · Sign in'), findsOneWidget);
         expect(find.text('CURATED RECOMMENDATION'), findsOneWidget);
         expect(find.text('Relaxed Streetwear'), findsOneWidget);
       },
@@ -107,10 +93,7 @@ void main() {
         LocalStorage.onboardingComplete = true;
         LocalStorage.displayName = 'Jordan';
 
-        final router = GoRouter(
-          initialLocation: '/home',
-          routes: appRoutes,
-        );
+        final router = GoRouter(initialLocation: '/home', routes: appRoutes);
 
         // Cold start or tab switch without extra
         await tester.pumpWidget(_buildAppWithRouter(router));
@@ -118,7 +101,7 @@ void main() {
 
         expect(find.byType(FirstTimeHomeScreen), findsOneWidget);
         expect(find.textContaining('Jordan'), findsOneWidget);
-        expect(find.text("Let's build your style\nprofile."), findsOneWidget);
+        expect(find.text('Editorial outfit example'), findsOneWidget);
       },
     );
 
@@ -131,10 +114,7 @@ void main() {
         // proof exists: neither Home experience may be invented from it.
         UserSession.hasSavedWardrobeItem = true;
 
-        final router = GoRouter(
-          initialLocation: '/home',
-          routes: appRoutes,
-        );
+        final router = GoRouter(initialLocation: '/home', routes: appRoutes);
 
         await tester.pumpWidget(_buildAppWithRouter(router));
         await tester.pumpAndSettle();
@@ -142,9 +122,7 @@ void main() {
         expect(find.byType(FirstTimeHomeScreen), findsNothing);
         expect(find.text('Quick Actions'), findsNothing);
         expect(
-          find.text(
-            "Couldn't load your Home. Please check your connection.",
-          ),
+          find.text("Couldn't load your Home. Please check your connection."),
           findsOneWidget,
         );
         expect(find.text('Try Again'), findsOneWidget);
@@ -158,24 +136,19 @@ void main() {
         // History built live in this onboarding flow belongs to this user.
         UserSession.hasSavedWardrobeItem = true;
 
-        final router = GoRouter(
-          initialLocation: '/home',
-          routes: appRoutes,
-        );
+        final router = GoRouter(initialLocation: '/home', routes: appRoutes);
 
         await tester.pumpWidget(_buildAppWithRouter(router));
         router.goNamed(
           RouteNames.home,
-          extra: {
-            'display_name': 'ReturningUser',
-            'is_login': true,
-          },
+          extra: {'display_name': 'ReturningUser', 'is_login': true},
         );
         await tester.pumpAndSettle();
 
         expect(find.byType(FirstTimeHomeScreen), findsNothing);
         expect(find.byType(HomeScreen), findsOneWidget);
-        expect(find.text('Quick Actions'), findsOneWidget);
+        expect(find.text('Build an Outfit'), findsOneWidget);
+        expect(find.text('Weekly style recap in Wardrobe'), findsOneWidget);
       },
     );
 
@@ -188,18 +161,12 @@ void main() {
         // learning_summary Q/R).
         await AuthSession.saveSession('test_jwt_token');
 
-        final router = GoRouter(
-          initialLocation: '/home',
-          routes: appRoutes,
-        );
+        final router = GoRouter(initialLocation: '/home', routes: appRoutes);
 
         await tester.pumpWidget(_buildAppWithRouter(router));
         router.goNamed(
           RouteNames.home,
-          extra: {
-            'display_name': 'ReturningUser',
-            'is_login': true,
-          },
+          extra: {'display_name': 'ReturningUser', 'is_login': true},
         );
         await tester.pumpAndSettle();
 

@@ -298,6 +298,8 @@ class SuggestionCard {
     required this.title,
     required this.subtitle,
     this.score,
+    this.referenceId,
+    this.componentIds = const [],
     this.items = const [],
     this.action,
   });
@@ -308,6 +310,8 @@ class SuggestionCard {
   final int? score;
   final List<String> items;
   final String? action;
+  final String? referenceId;
+  final List<String> componentIds;
 
   factory SuggestionCard.fromJson(Map<String, dynamic> json) => SuggestionCard(
     kind: json['kind'] as String? ?? 'tip',
@@ -318,6 +322,8 @@ class SuggestionCard {
         .map((e) => e as String)
         .toList(),
     action: json['action'] as String?,
+    referenceId: json['referenceId'] as String?,
+    componentIds: (json['componentIds'] as List?)?.cast<String>() ?? const [],
   );
 
   Map<String, dynamic> toJson() => {
@@ -327,6 +333,8 @@ class SuggestionCard {
     'score': score,
     'items': items,
     'action': action,
+    if (referenceId != null) 'referenceId': referenceId,
+    if (componentIds.isNotEmpty) 'componentIds': componentIds,
   };
 }
 
@@ -523,7 +531,11 @@ class AssistantMessage {
 
 /// Snapshot of the user model sent with every assistant request.
 class AssistantUserContext {
+  final String? homeTask;
+  final String? homeOccasion;
   const AssistantUserContext({
+    this.homeTask,
+    this.homeOccasion,
     this.wardrobe = const [],
     this.face,
     this.savedLooks = const [],

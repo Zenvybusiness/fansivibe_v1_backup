@@ -31,6 +31,12 @@ abstract final class AppConfig {
     defaultValue: false,
   );
 
+  /// Controlled development opt-in. Release-mode and production builds
+  /// retain the existing Home even if the define is accidentally supplied.
+  static const bool adaptiveHomeEnabled =
+      !isProduction && !bool.fromEnvironment('dart.vm.product') &&
+      bool.fromEnvironment('FANSIVIBE_HOME_2', defaultValue: false);
+
   /// Production reasoning request deadline (Phase 3AL timeout hierarchy).
   ///
   /// Ollama runs with a 60s inference limit, backend handler has a 65s deadline,
