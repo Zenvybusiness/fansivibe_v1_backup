@@ -1,0 +1,38 @@
+[
+  {
+    "subject": "hair-bro-flow",
+    "predicate": "independent_identity",
+    "object": null,
+    "status": "proposed"
+  },
+  {
+    "subject": "hair-brushed-back-layered",
+    "predicate": "comparison",
+    "object": "hair-bro-flow",
+    "status": "evaluated: similar backward movement; not proven the same identity"
+  },
+  {
+    "subject": "hair-long-swept-back",
+    "predicate": "comparison",
+    "object": "hair-bro-flow",
+    "status": "evaluated: longer-flow retention overlaps; prior slick-back hold remains"
+  },
+  {
+    "subject": "hair-natural-swept-back",
+    "predicate": "styling_variation",
+    "object": "swept family",
+    "status": "rule only; no new term"
+  },
+  {
+    "subject": "hair-wet-look-swept-back",
+    "predicate": "styling_variation",
+    "object": "swept family",
+    "status": "rule only; no new term"
+  },
+  {
+    "subject": "hair-disconnected-slick-back",
+    "predicate": "preserved",
+    "object": "KE6_CONSOLIDATED_CREATE_ALLOCATIONS.json",
+    "status": "previously prepared create record preserved"
+  }
+]

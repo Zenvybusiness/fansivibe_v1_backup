@@ -1,0 +1,24 @@
+term_doc_id,term_name,rule_doc_id,claim_id,evidence_id,source,section
+term-grooming-full-beard,Full beard,rule-grooming-beard-construction,full-beard-family,EV-KE7U-01,https://www.beards.org/full_beard.php,about the full beard; growing a full beard
+term-grooming-natural-full-beard,Natural full beard,rule-grooming-beard-construction,natural-full-beard-construction,EV-KE7U-02,https://www.beards.org/full_beard.php,growing a full beard
+term-grooming-short-boxed-beard,Short boxed beard,rule-grooming-beard-construction,boxed-beard-construction,EV-KE7U-03,https://livebearded.com/blogs/do-better/massive-beard-trim-long-boxed-beard-style,How Long Does It Take To Grow a Boxed Beard?; Boxed or Square Beard Style
+term-grooming-rounded-beard,Rounded beard,rule-grooming-beard-construction,rounded-beard-construction,EV-KE7U-04,https://www.beardbrand.com/blogs/urbanbeardsman/beard-styles,SHORT ROUNDED BEARD
+term-grooming-ducktail-beard,Ducktail beard,rule-grooming-beard-construction,ducktail-beard-construction,EV-KE7U-05,https://livebearded.com/blogs/do-better/massive-beard-trim-long-boxed-beard-style,Pro Tip: Boxed vs. Ducktail
+term-grooming-garibaldi-beard,Garibaldi beard,rule-grooming-beard-construction,garibaldi-beard-construction,EV-KE7U-06,https://www.gillette.co.uk/blog/facial-hair-styles/garibaldi-beard/,The Garibaldi Beard; How to Care for Your Garibaldi Beard
+term-grooming-chin-curtain-beard,Chin curtain beard,rule-grooming-beard-construction,chin-curtain-construction,EV-KE7U-07,https://www.beards.org/chin_curtain.php,about the chin curtain; growing a chin curtain
+term-grooming-chin-strap-beard,Chin strap beard,rule-grooming-beard-construction,chin-strap-construction,EV-KE7U-08,https://beardedcolonel.co.uk/beard-styles/chin-strap/,At a glance; What a chin strap is
+term-grooming-anchor-beard,Anchor beard,rule-grooming-goatee-construction,anchor-construction,EV-KE7U-09,https://www.beardbrand.com/blogs/urbanbeardsman/goatee-styles,Anchor Beard section
+term-grooming-balbo-beard,Balbo beard,rule-grooming-goatee-construction,balbo-construction,EV-KE7U-10,https://www.beards.org/balbo.php,about the balbo
+term-grooming-circle-beard,Circle beard,rule-grooming-goatee-construction,circle-beard-construction,EV-KE7U-11,https://www.beardbrand.com/blogs/urbanbeardsman/goatee-styles,Circle Beard section
+term-grooming-classic-goatee,Classic goatee,rule-grooming-goatee-construction,classic-goatee-construction,EV-KE7U-12,https://www.beardbrand.com/blogs/urbanbeardsman/goatee-styles,What is a goatee; Goatee section
+term-grooming-van-dyke-beard,Van Dyke beard,rule-grooming-goatee-construction,van-dyke-construction,EV-KE7U-13,https://www.beardbrand.com/blogs/urbanbeardsman/goatee-styles,Goatee vs Van Dyke; Van Dyke Goatee section
+term-grooming-mutton-chops,Mutton chops,rule-grooming-sideburns-and-mutton-chops-construction,mutton-chops-construction,EV-KE7U-14,https://www.beardbrand.com/blogs/urbanbeardsman/mutton-chops,What the heck are mutton chops?
+term-grooming-sideburns,Sideburns,rule-grooming-sideburns-and-mutton-chops-construction,sideburns-family-construction,EV-KE7U-15,https://beardedcolonel.co.uk/beard-styles/sideburns,What are sideburns?
+term-grooming-natural-moustache,Natural moustache,rule-grooming-moustache-construction,natural-moustache-family,EV-KE7U-16,https://www.beardbrand.com/blogs/urbanbeardsman/mustache-styles,NATURAL MUSTACHE STYLES
+term-grooming-chevron-moustache,Chevron moustache,rule-grooming-moustache-construction,chevron-moustache-construction,EV-KE7U-17,https://www.beardbrand.com/blogs/urbanbeardsman/mustache-styles,CHEVRON MUSTACHE
+term-grooming-handlebar-moustache,Handlebar moustache,rule-grooming-moustache-construction,handlebar-moustache-construction,EV-KE7U-18,https://www.beardbrand.com/blogs/urbanbeardsman/mustache-styles,THE HANDLEBAR MUSTACHE
+term-grooming-horseshoe-moustache,Horseshoe moustache,rule-grooming-moustache-construction,horseshoe-moustache-construction,EV-KE7U-19,https://www.beardbrand.com/blogs/urbanbeardsman/mustache-styles,THE HORSESHOE MUSTACHE
+term-grooming-walrus-moustache,Walrus moustache,rule-grooming-moustache-construction,walrus-moustache-construction,EV-KE7U-20,https://www.beardbrand.com/blogs/urbanbeardsman/mustache-styles,THE WALRUS MUSTACHE
+term-grooming-stubble,Stubble,rule-grooming-stubble-construction,stubble-family-construction,EV-KE7U-21,https://bookofbarbering.com/stubble-beard,"Stubble lengths at a glance; Light, Designer and Heavy stubble sections"
+term-grooming-designer-stubble,Designer stubble,rule-grooming-stubble-construction,designer-stubble-construction,EV-KE7U-22,https://bookofbarbering.com/stubble-beard,Designer stubble section; Stubble lengths at a glance
+term-grooming-clean-shaven,Clean shaven,rule-grooming-stubble-construction,clean-shaven-construction,EV-KE7U-23,https://beardedcolonel.co.uk/beard-styles/clean-shaven/,What it is; How long a clean shave lasts

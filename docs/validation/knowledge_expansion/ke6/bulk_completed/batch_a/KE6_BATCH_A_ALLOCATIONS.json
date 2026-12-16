@@ -1,0 +1,16 @@
+[
+  {
+    "doc_id": "term-hair-passion-twists",
+    "canonical_id": "hair-passion-twists",
+    "name": "Passion twists",
+    "proposed_label": "Passion twists",
+    "aliases": [],
+    "status": "reserved",
+    "parent": [
+      "hair-two-strand-twists",
+      1
+    ],
+    "family": "twists_and_locs",
+    "hair_profile_json": "{\"claim_references\":[{\"claim_id\":\"twist-row-versus-free-hanging\",\"doc_id\":\"rule-hairstyle-twist-row-versus-free-hanging\",\"essential\":true,\"revision\":1,\"role\":\"construction\"},{\"claim_id\":\"twist-passion-extension-base\",\"doc_id\":\"rule-hairstyle-twist-passion-extension-base\",\"essential\":false,\"revision\":1,\"role\":\"alternative\"}],\"construction\":{\"finish\":\"loose\",\"section_geometry\":\"individual_sections\",\"tail_arrangement\":\"free_hanging\",\"technique\":\"two_strand_twist\"},\"construction_class\":\"temporary_arrangement\",\"family\":\"twists_and_locs\",\"variation_axes\":[\"section_geometry\",\"extension_use\",\"finish\"]}"
+  }
+]

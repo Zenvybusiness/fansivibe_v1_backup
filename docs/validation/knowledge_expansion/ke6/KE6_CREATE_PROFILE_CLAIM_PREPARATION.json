@@ -1,0 +1,564 @@
+[
+  {
+    "candidate_id": "hair-classic-side-part",
+    "candidate_doc_id": "term-hair-classic-side-part",
+    "display_name": "Classic side part",
+    "classification": "independent proposed",
+    "profile": {
+      "family": "parted",
+      "construction_class": "cut_and_finish",
+      "construction": {
+        "part_placement": "side",
+        "regions": {
+          "front": {
+            "length": "retained"
+          },
+          "sides": {
+            "length": "compact"
+          }
+        }
+      },
+      "variation_axes": [
+        "part_placement",
+        "regional_length"
+      ],
+      "claim_references": [
+        {
+          "doc_id": "rule-hairstyle-classic-natural-side-part-profile",
+          "revision": 1,
+          "claim_id": "classic-natural-side-part-profile",
+          "role": "construction",
+          "essential": true
+        }
+      ]
+    },
+    "draft_claim": {
+      "claim_ref": "KE6-create-prep-KE6-026",
+      "claim_type": "construction",
+      "statement": "In the documented tapered side-part construction, retained front length can sweep sideways over shorter sides. The part follows the natural split.",
+      "support": "limited",
+      "conditions": "Within the documented construction example only.",
+      "limitations": "Example. Operational card represents one tapered build.",
+      "source_rule_claim": {
+        "doc_id": "rule-hairstyle-classic-natural-side-part-profile",
+        "revision": 1,
+        "claim_id": "classic-natural-side-part-profile"
+      },
+      "existing_evidence": [
+        {
+          "kind": "external",
+          "reference": "https://wahlusa.com/how-to/haircutting/mens-haircuts/side-part",
+          "locator": "What is a Side Part?; Steps 1–3, natural fall and retained top length"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/sleek-and-chic-center-part",
+          "locator": "Natural-part redirection discussion and centre-part styling example"
+        }
+      ]
+    },
+    "hold": "candidate-level essential claims and profile require steward review before allocation",
+    "status": "unallocated preparation; no operational create approved"
+  },
+  {
+    "candidate_id": "hair-middle-part-curtains",
+    "candidate_doc_id": "term-hair-middle-part-curtains",
+    "display_name": "Middle-part curtains",
+    "classification": "independent proposed",
+    "profile": {
+      "family": "parted",
+      "construction_class": "cut_and_finish",
+      "construction": {
+        "part_placement": "center",
+        "regions": {
+          "fringe": {
+            "arrangement": "defined_fringe"
+          }
+        }
+      },
+      "variation_axes": [
+        "part_placement",
+        "regional_length"
+      ],
+      "claim_references": [
+        {
+          "doc_id": "rule-hairstyle-parted-curtain-fringe-construction",
+          "revision": 1,
+          "claim_id": "parted-curtain-fringe-construction",
+          "role": "construction",
+          "essential": true
+        }
+      ]
+    },
+    "draft_claim": {
+      "claim_ref": "KE6-create-prep-KE6-030",
+      "claim_type": "construction",
+      "statement": "The cited curtains construction uses a central opening with shorter inner front pieces and longer outer sections to form the two panels.",
+      "support": "limited",
+      "conditions": "Within the documented construction example only.",
+      "limitations": "Example. Central part without fringe panels is broader.",
+      "source_rule_claim": {
+        "doc_id": "rule-hairstyle-parted-curtain-fringe-construction",
+        "revision": 1,
+        "claim_id": "parted-curtain-fringe-construction"
+      },
+      "existing_evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/rock-haircut-refresh",
+          "locator": "Refresh and Revitalize, curtain section, centre parting and short-to-long side sections"
+        }
+      ]
+    },
+    "hold": "candidate-level essential claims and profile require steward review before allocation",
+    "status": "unallocated preparation; no operational create approved"
+  },
+  {
+    "candidate_id": "hair-classic-slick-back",
+    "candidate_doc_id": "term-hair-classic-slick-back",
+    "display_name": "Classic slick-back",
+    "classification": "independent proposed",
+    "profile": {
+      "family": "swept",
+      "construction_class": "cut_and_finish",
+      "construction": {
+        "direction": "backward",
+        "regions": {
+          "front": {
+            "length": "retained"
+          },
+          "top": {
+            "connection": "blended"
+          }
+        }
+      },
+      "variation_axes": [
+        "regional_length",
+        "finish"
+      ],
+      "claim_references": [
+        {
+          "doc_id": "rule-hairstyle-slick-back-front-to-crown-length",
+          "revision": 1,
+          "claim_id": "slick-back-front-to-crown-length",
+          "role": "construction",
+          "essential": true
+        }
+      ]
+    },
+    "draft_claim": {
+      "claim_ref": "KE6-create-prep-KE6-034",
+      "claim_type": "construction",
+      "statement": "The documented graduated slick-back preserves the greatest reach at the front and blends a backward-directed top into the back.",
+      "support": "limited",
+      "conditions": "Within the documented construction example only.",
+      "limitations": "Example. Transition independent.",
+      "source_rule_claim": {
+        "doc_id": "rule-hairstyle-slick-back-front-to-crown-length",
+        "revision": 1,
+        "claim_id": "slick-back-front-to-crown-length"
+      },
+      "existing_evidence": [
+        {
+          "kind": "external",
+          "reference": "https://wahlusa.com/how-to/haircutting/mens-haircuts/slick-back",
+          "locator": "Steps 2–5, back and sides, top length, neckline and brushing back"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.reuzel.com/blogs/news/the-vanguard",
+          "locator": "The Vanguard, Build it, straight and wave-retaining drying options"
+        }
+      ]
+    },
+    "hold": "candidate-level essential claims and profile require steward review before allocation",
+    "status": "unallocated preparation; no operational create approved"
+  },
+  {
+    "candidate_id": "hair-rounded-afro",
+    "candidate_doc_id": "term-hair-rounded-afro",
+    "display_name": "Rounded Afro",
+    "classification": "independent proposed",
+    "profile": {
+      "family": "natural_texture",
+      "construction_class": "cut",
+      "construction": {
+        "regions": {
+          "sides": {
+            "length": "retained"
+          }
+        }
+      },
+      "variation_axes": [
+        "perimeter",
+        "transition"
+      ],
+      "claim_references": [
+        {
+          "doc_id": "rule-hairstyle-natural-rounded-afro-perimeter-choice",
+          "revision": 1,
+          "claim_id": "natural-rounded-afro-perimeter-choice",
+          "role": "construction",
+          "essential": true
+        }
+      ]
+    },
+    "draft_claim": {
+      "claim_ref": "KE6-create-prep-KE6-041",
+      "claim_type": "construction",
+      "statement": "In the cited rounded Afro constructions, side fullness can carry the rounded body while the lower-edge transition is chosen separately.",
+      "support": "limited",
+      "conditions": "Within the documented construction example only.",
+      "limitations": "Example. Compare taper separately.",
+      "source_rule_claim": {
+        "doc_id": "rule-hairstyle-natural-rounded-afro-perimeter-choice",
+        "revision": 1,
+        "claim_id": "natural-rounded-afro-perimeter-choice"
+      },
+      "existing_evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.marieclaire.co.uk/beauty/hair/these-runway-approved-haircuts-are-perfect-for-curly-and-afro-textured-hair",
+          "locator": "Rounded Afros, Cox's quoted guidance on middle fullness and perimeter refinement"
+        },
+        {
+          "kind": "external",
+          "reference": "https://andis.com/BarberStylistEducation/VideoDetail?EduItemID=1468",
+          "locator": "Sculpted Tapered Afro, written construction description"
+        }
+      ]
+    },
+    "hold": "candidate-level essential claims and profile require steward review before allocation",
+    "status": "unallocated preparation; no operational create approved"
+  },
+  {
+    "candidate_id": "hair-rounded-curly-cut",
+    "candidate_doc_id": "term-hair-rounded-curly-cut",
+    "display_name": "Rounded curly cut",
+    "classification": "independent proposed",
+    "profile": {
+      "family": "natural_texture",
+      "construction_class": "cut",
+      "construction": {
+        "regions": {
+          "top": {
+            "length": "retained"
+          },
+          "sides": {
+            "length": "retained"
+          }
+        }
+      },
+      "variation_axes": [
+        "internal_layers",
+        "perimeter"
+      ],
+      "claim_references": [
+        {
+          "doc_id": "rule-hairstyle-natural-rounded-curly-layer-layout",
+          "revision": 1,
+          "claim_id": "natural-rounded-curly-layer-layout",
+          "role": "construction",
+          "essential": true
+        }
+      ]
+    },
+    "draft_claim": {
+      "claim_ref": "KE6-create-prep-KE6-045",
+      "claim_type": "construction",
+      "statement": "The cited rounded curly cut uses top and side layers for the overall body, with the lower outline refined independently after release.",
+      "support": "limited",
+      "conditions": "Within the documented construction example only.",
+      "limitations": "Example. Use dry release and document local bounce.",
+      "source_rule_claim": {
+        "doc_id": "rule-hairstyle-natural-rounded-curly-layer-layout",
+        "revision": 1,
+        "claim_id": "natural-rounded-curly-layer-layout"
+      },
+      "existing_evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/how-to-enhance-curls-volume-with-the-round-curly-cut",
+          "locator": "How To Enhance Curl Patterns with a Haircut; Teresa’s Top Cutting Tips, steps 3–4"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/how-to-cut-style-and-maintain-curly-hair",
+          "locator": "Consultation and dry shape checks"
+        }
+      ]
+    },
+    "hold": "candidate-level essential claims and profile require steward review before allocation",
+    "status": "unallocated preparation; no operational create approved"
+  },
+  {
+    "candidate_id": "hair-classic-pixie",
+    "candidate_doc_id": "term-hair-classic-pixie",
+    "display_name": "Classic pixie",
+    "classification": "independent proposed",
+    "profile": {
+      "family": "pixie",
+      "construction_class": "cut",
+      "construction": {
+        "regions": {
+          "crown": {
+            "connection": "blended"
+          },
+          "sides": {
+            "connection": "blended"
+          }
+        }
+      },
+      "variation_axes": [
+        "regional_length",
+        "transition"
+      ],
+      "claim_references": [
+        {
+          "doc_id": "rule-hairstyle-pixie-connected-head-following-profile",
+          "revision": 1,
+          "claim_id": "pixie-connected-head-following-profile",
+          "role": "construction",
+          "essential": true
+        }
+      ]
+    },
+    "draft_claim": {
+      "claim_ref": "KE6-create-prep-KE6-051",
+      "claim_type": "construction",
+      "statement": "The documented connected pixie follows the head at the back and sides and blends corners around a crown-guided top.",
+      "support": "limited",
+      "conditions": "Within the documented construction example only.",
+      "limitations": "Example. Connected form is one example.",
+      "source_rule_claim": {
+        "doc_id": "rule-hairstyle-pixie-connected-head-following-profile",
+        "revision": 1,
+        "claim_id": "pixie-connected-head-following-profile"
+      },
+      "existing_evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.modernsalon.com/articles/how-to-cut-a-flattering-pixie-haircut-step-by-step-with-adrian-sandoval",
+          "locator": "Step-by-Step: How to Cut a Pixie, steps 1–5"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/pages/textured-pixie",
+          "locator": "Cutting, one-sided undercut and retained front hairline"
+        }
+      ]
+    },
+    "hold": "candidate-level essential claims and profile require steward review before allocation",
+    "status": "unallocated preparation; no operational create approved"
+  },
+  {
+    "candidate_id": "hair-blunt-bob",
+    "candidate_doc_id": "term-hair-blunt-bob",
+    "display_name": "Blunt bob",
+    "classification": "independent proposed",
+    "profile": {
+      "family": "bob_and_lob",
+      "construction_class": "cut",
+      "construction": {
+        "regions": {
+          "nape": {
+            "length": null
+          }
+        }
+      },
+      "variation_axes": [
+        "perimeter",
+        "internal_layers"
+      ],
+      "claim_references": [
+        {
+          "doc_id": "rule-hairstyle-bob-graduation-nape-weight",
+          "revision": 1,
+          "claim_id": "bob-graduation-nape-weight",
+          "role": "construction",
+          "essential": true
+        }
+      ]
+    },
+    "draft_claim": {
+      "claim_ref": "KE6-create-prep-KE6-058",
+      "claim_type": "construction",
+      "statement": "A visible outside line is shared by the cited graduated and layered bob builds. This evidence does not establish the candidate’s distinct blunt construction.",
+      "support": "unknown",
+      "conditions": "Within the documented construction example only.",
+      "limitations": "Example. Blunt line may coexist with graduation; use lifted detail if claiming one length.",
+      "source_rule_claim": {
+        "doc_id": "rule-hairstyle-bob-graduation-nape-weight",
+        "revision": 1,
+        "claim_id": "bob-graduation-nape-weight"
+      },
+      "existing_evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/bob-haircuts",
+          "locator": "Graduated Bob, steps 1–5; Layered Bob, steps 1–6"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/3-ways-to-cut-a-one-length-bob",
+          "locator": "Opening one-length perimeter discussion"
+        }
+      ]
+    },
+    "hold": "comparative evidence only; obtain distinct blunt identity support",
+    "status": "unallocated preparation; no operational create approved"
+  },
+  {
+    "candidate_id": "hair-long-layered",
+    "candidate_doc_id": "term-hair-long-layered",
+    "display_name": "Long layered cut",
+    "classification": "independent proposed",
+    "profile": {
+      "family": "medium_and_long_layered",
+      "construction_class": "cut",
+      "construction": {
+        "regions": {
+          "back": {
+            "length": "retained"
+          }
+        }
+      },
+      "variation_axes": [
+        "regional_length",
+        "internal_layers"
+      ],
+      "claim_references": [
+        {
+          "doc_id": "rule-hairstyle-layered-long-front-guide-overdirection",
+          "revision": 1,
+          "claim_id": "layered-long-front-guide-overdirection",
+          "role": "construction",
+          "essential": true
+        }
+      ]
+    },
+    "draft_claim": {
+      "claim_ref": "KE6-create-prep-KE6-070",
+      "claim_type": "construction",
+      "statement": "With the cited fixed front guide, bringing rear sections forward can keep more rear length. Elevation changes the rear layer result.",
+      "support": "limited",
+      "conditions": "Within the documented construction example only.",
+      "limitations": "Example. Specific front-guide technique is one option.",
+      "source_rule_claim": {
+        "doc_id": "rule-hairstyle-layered-long-front-guide-overdirection",
+        "revision": 1,
+        "claim_id": "layered-long-front-guide-overdirection"
+      },
+      "existing_evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/easiest-method-for-cutting-long-layers-through-the-back-of-the-head",
+          "locator": "Step-by-step, steps 1–5, stationary front guide and elevation"
+        }
+      ]
+    },
+    "hold": "prior PILOT-08 / K5-D12 hold; separate decision required",
+    "status": "unallocated preparation; no operational create approved"
+  },
+  {
+    "candidate_id": "hair-box-braids",
+    "candidate_doc_id": "term-hair-box-braids",
+    "display_name": "Box braids",
+    "classification": "independent proposed",
+    "profile": {
+      "family": "braids",
+      "construction_class": "temporary_installation",
+      "construction": {
+        "section_geometry": "individual_sections"
+      },
+      "variation_axes": [
+        "section_geometry",
+        "extension_use"
+      ],
+      "claim_references": [
+        {
+          "doc_id": "rule-hairstyle-braid-individual-parting-grid",
+          "revision": 1,
+          "claim_id": "braid-individual-parting-grid",
+          "role": "construction",
+          "essential": true
+        }
+      ]
+    },
+    "draft_claim": {
+      "claim_ref": "KE6-create-prep-KE6-077",
+      "claim_type": "construction",
+      "statement": "A box-part example uses roughly square independent sections, with each braid supported from its own part. Added hair is optional in the cited individual-braid constructions.",
+      "support": "limited",
+      "conditions": "Within the documented construction example only.",
+      "limitations": "Example. Box can be used broadly; record root method and part geometry.",
+      "source_rule_claim": {
+        "doc_id": "rule-hairstyle-braid-individual-parting-grid",
+        "revision": 1,
+        "claim_id": "braid-individual-parting-grid"
+      },
+      "existing_evidence": [
+        {
+          "kind": "external",
+          "reference": "https://resources.finalsite.net/images/v1723244322/bcvttecpaus/uwaovlsxvsqguinjf5b9/Cos-Chapter18BraidingandBraidExtensions3_20_19.pdf",
+          "locator": "Chapter 18, PDF p. 5, Single braids and Cornrows"
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.celegantbraidingacademy.com/certifications/knotless-box-braids/",
+          "locator": "Regular Braids curriculum and practice requirements, triangle or crescent parting"
+        }
+      ]
+    },
+    "hold": "candidate-level essential claims and profile require steward review before allocation",
+    "status": "unallocated preparation; no operational create approved"
+  },
+  {
+    "candidate_id": "hair-classic-bun",
+    "candidate_doc_id": "term-hair-classic-bun",
+    "display_name": "Classic bun",
+    "classification": "independent proposed",
+    "profile": {
+      "family": "tied_and_arranged",
+      "construction_class": "temporary_arrangement",
+      "construction": {
+        "anchor_placement": "single_anchor"
+      },
+      "variation_axes": [
+        "anchor_placement",
+        "tail_arrangement"
+      ],
+      "claim_references": [
+        {
+          "doc_id": "rule-hairstyle-arranged-ponytail-and-bun",
+          "revision": 1,
+          "claim_id": "arranged-ponytail-and-bun",
+          "role": "construction",
+          "essential": true
+        }
+      ]
+    },
+    "draft_claim": {
+      "claim_ref": "KE6-create-prep-KE6-094",
+      "claim_type": "construction",
+      "statement": "In the documented twisted-bun example, gathered length is wrapped into a secured shape instead of leaving a free tail. Anchor position and end treatment can vary.",
+      "support": "limited",
+      "conditions": "Within the documented construction example only.",
+      "limitations": "Example. Scoped classic wrap; other bun mechanisms vary.",
+      "source_rule_claim": {
+        "doc_id": "rule-hairstyle-arranged-ponytail-and-bun",
+        "revision": 1,
+        "claim_id": "arranged-ponytail-and-bun"
+      },
+      "existing_evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/braids-upstyles-guide",
+          "locator": "Ponytail Hairstyles: Twisted Bun Updo, low ponytail base, rope twists and pinned wrap"
+        }
+      ]
+    },
+    "hold": "candidate-level essential claims and profile require steward review before allocation",
+    "status": "unallocated preparation; no operational create approved"
+  }
+]

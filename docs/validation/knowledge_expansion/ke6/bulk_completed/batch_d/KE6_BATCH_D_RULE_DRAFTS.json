@@ -1,0 +1,394 @@
+[
+  {
+    "doc_id": "rule-hairstyle-tapered-afro-temple-neckline",
+    "doc_type": "rule",
+    "entity_kind": "hair",
+    "status": "draft",
+    "version": 1,
+    "language": "en",
+    "provenance": {
+      "source": "https://www.bruhn.nl/en/tools/hairstyle-finder",
+      "source_type": "PROFESSIONAL",
+      "confidence": null
+    },
+    "payload": {
+      "when": {
+        "family": "Natural texture styles",
+        "hairstyle": "Tapered Afro",
+        "assessment": "Compare retained Afro fullness with the shortened temple and neckline regions."
+      },
+      "effect": "A tapered Afro retains natural Afro fullness while shortening the temple and neckline regions. Exact taper height, length and transition vary."
+    },
+    "claims": [
+      {
+        "claim_id": "tapered-afro-temple-neckline",
+        "claim_type": "construction",
+        "statement": "A tapered Afro keeps Afro fullness and shortens the temple and neckline regions.",
+        "evidence": [
+          {
+            "kind": "external",
+            "reference": "https://www.bruhn.nl/en/tools/hairstyle-finder",
+            "locator": "Hairstyle finder - tapered Afro"
+          }
+        ],
+        "support": "limited",
+        "applicability": {
+          "scope": "Tapered Afro",
+          "conditions": {
+            "family": "Natural texture styles",
+            "hairstyle": "Tapered Afro",
+            "assessment": "Compare retained Afro fullness with the shortened temple and neckline regions."
+          }
+        },
+        "limitations": [
+          "Tool-brand hairstyle finder supplied by the user; not independently inspected.",
+          "No universal taper height or guard."
+        ],
+        "uncertainty": "The source does not establish exact regional lengths."
+      }
+    ]
+  },
+  {
+    "doc_id": "rule-hairstyle-curly-fringe-front-reference",
+    "doc_type": "rule",
+    "entity_kind": "hair",
+    "status": "draft",
+    "version": 1,
+    "language": "en",
+    "provenance": {
+      "source": "https://connectedhair.com/en/course/curly-taper-crop",
+      "source_type": "PROFESSIONAL",
+      "confidence": null
+    },
+    "payload": {
+      "when": {
+        "family": "Natural texture styles",
+        "hairstyle": "Curly fringe with surrounding taper",
+        "assessment": "Check the retained front curl length against the top and taper."
+      },
+      "effect": "Retained front curl length is a reference for shaping the top and surrounding taper. Fringe direction, length and taper placement remain variable."
+    },
+    "claims": [
+      {
+        "claim_id": "curly-fringe-front-reference",
+        "claim_type": "construction",
+        "statement": "Retained front curl length guides the top and taper; fringe direction, length and taper placement vary.",
+        "evidence": [
+          {
+            "kind": "external",
+            "reference": "https://connectedhair.com/en/course/curly-taper-crop",
+            "locator": "Curly taper crop course"
+          }
+        ],
+        "support": "limited",
+        "applicability": {
+          "scope": "Curly fringe with surrounding taper",
+          "conditions": {
+            "family": "Natural texture styles",
+            "hairstyle": "Curly fringe with surrounding taper",
+            "assessment": "Check the retained front curl length against the top and taper."
+          }
+        },
+        "limitations": [
+          "Course source supplied by the user; not independently inspected.",
+          "Fringe direction, length and taper placement are variable."
+        ],
+        "uncertainty": "Suitability and exact lengths are not established."
+      }
+    ]
+  },
+  {
+    "doc_id": "rule-hairstyle-curly-side-weight-graduation",
+    "doc_type": "rule",
+    "entity_kind": "hair",
+    "status": "draft",
+    "version": 1,
+    "language": "en",
+    "provenance": {
+      "source": "https://connectedhair.com/en/course/taper-fade-on-curly-hair",
+      "source_type": "PROFESSIONAL",
+      "confidence": null
+    },
+    "payload": {
+      "when": {
+        "family": "Natural texture styles",
+        "hairstyle": "Curly cut with graduated sides",
+        "assessment": "Compare side weight after graduation with the supported curl on top."
+      },
+      "effect": "Graduated sides reduce weight while top construction preserves and supports natural curls."
+    },
+    "claims": [
+      {
+        "claim_id": "curly-side-weight-graduation",
+        "claim_type": "construction",
+        "statement": "Graduated sides reduce weight while the top preserves natural curl support.",
+        "evidence": [
+          {
+            "kind": "external",
+            "reference": "https://connectedhair.com/en/course/taper-fade-on-curly-hair",
+            "locator": "Taper fade on curly hair course"
+          }
+        ],
+        "support": "limited",
+        "applicability": {
+          "scope": "Curly cut with graduated sides",
+          "conditions": {
+            "family": "Natural texture styles",
+            "hairstyle": "Curly cut with graduated sides",
+            "assessment": "Compare side weight after graduation with the supported curl on top."
+          }
+        },
+        "limitations": [
+          "Course source supplied by the user; not independently inspected.",
+          "No universal graduation height."
+        ],
+        "uncertainty": "The minimum length for support is not established."
+      }
+    ]
+  },
+  {
+    "doc_id": "rule-hairstyle-curly-shag-natural-pattern",
+    "doc_type": "rule",
+    "entity_kind": "hair",
+    "status": "draft",
+    "version": 1,
+    "language": "en",
+    "provenance": {
+      "source": "https://hairinmotioneducation.com/Education?category=guest-artists",
+      "source_type": "PROFESSIONAL",
+      "confidence": null
+    },
+    "payload": {
+      "when": {
+        "family": "Natural texture styles",
+        "hairstyle": "Curly shag",
+        "assessment": "Follow the natural curl pattern when planning the layered shag silhouette."
+      },
+      "effect": "A curly shag works with the natural curl pattern to establish a layered shag silhouette; no universal lengths or angles are imposed."
+    },
+    "claims": [
+      {
+        "claim_id": "curly-shag-natural-pattern",
+        "claim_type": "construction",
+        "statement": "A curly shag follows the natural curl pattern for a layered silhouette without universal lengths or angles.",
+        "evidence": [
+          {
+            "kind": "external",
+            "reference": "https://hairinmotioneducation.com/Education?category=guest-artists",
+            "locator": "Guest artist education - curly shag"
+          }
+        ],
+        "support": "limited",
+        "applicability": {
+          "scope": "Curly shag",
+          "conditions": {
+            "family": "Natural texture styles",
+            "hairstyle": "Curly shag",
+            "assessment": "Follow the natural curl pattern when planning the layered shag silhouette."
+          }
+        },
+        "limitations": [
+          "Education listing supplied by the user; not independently inspected.",
+          "No universal length or angle."
+        ],
+        "uncertainty": "Layer placement relative to curl pattern is not quantified."
+      }
+    ]
+  },
+  {
+    "doc_id": "rule-hairstyle-layered-curl-movement-overdirection",
+    "doc_type": "rule",
+    "entity_kind": "hair",
+    "status": "draft",
+    "version": 1,
+    "language": "en",
+    "provenance": {
+      "source": "https://www.samvilla.com/pages/soft-shag",
+      "source_type": "PROFESSIONAL",
+      "confidence": null
+    },
+    "payload": {
+      "when": {
+        "family": "Natural texture styles",
+        "hairstyle": "Layered curl movement (curly shag, natural wavy layers)",
+        "assessment": "Evaluate disconnected layering and overdirection against the actual curl pattern before applying."
+      },
+      "effect": "Disconnected layering and overdirection can retain length and weight while supporting movement. Applicability to men's curly shag and natural wavy layers is evaluated, not assumed."
+    },
+    "claims": [
+      {
+        "claim_id": "layered-curl-movement-overdirection",
+        "claim_type": "construction",
+        "statement": "Disconnected layering and overdirection can retain length and weight while supporting movement.",
+        "evidence": [
+          {
+            "kind": "external",
+            "reference": "https://www.samvilla.com/pages/soft-shag",
+            "locator": "Soft shag education"
+          }
+        ],
+        "support": "limited",
+        "applicability": {
+          "scope": "Layered curl movement (curly shag, natural wavy layers)",
+          "conditions": {
+            "family": "Natural texture styles",
+            "hairstyle": "Layered curl movement (curly shag, natural wavy layers)",
+            "assessment": "Evaluate disconnected layering and overdirection against the actual curl pattern before applying."
+          }
+        },
+        "limitations": [
+          "Brand education source supplied by the user; not independently inspected.",
+          "Applicability is candidate-specific."
+        ],
+        "uncertainty": "The amount of overdirection is not established."
+      }
+    ]
+  },
+  {
+    "doc_id": "rule-hairstyle-wash-and-go-routine",
+    "doc_type": "rule",
+    "entity_kind": "hair",
+    "status": "draft",
+    "version": 1,
+    "language": "en",
+    "provenance": {
+      "source": "https://www.aveda.com/how-to-video-style-long-natural-coily-hair",
+      "source_type": "PROFESSIONAL",
+      "confidence": null
+    },
+    "payload": {
+      "when": {
+        "family": "Natural texture styles",
+        "hairstyle": "Wash-and-go care routine",
+        "assessment": "Treat this as a care and styling routine, not a haircut identity."
+      },
+      "effect": "Cleansing, conditioning, detangling and curl-defining styling constitute a routine, not a separate haircut identity."
+    },
+    "claims": [
+      {
+        "claim_id": "wash-and-go-routine",
+        "claim_type": "construction",
+        "statement": "Wash-and-go is a care and styling routine, not a separate haircut identity.",
+        "evidence": [
+          {
+            "kind": "external",
+            "reference": "https://www.aveda.com/how-to-video-style-long-natural-coily-hair",
+            "locator": "Wash-and-go styling video"
+          }
+        ],
+        "support": "limited",
+        "applicability": {
+          "scope": "Wash-and-go care routine",
+          "conditions": {
+            "family": "Natural texture styles",
+            "hairstyle": "Wash-and-go care routine",
+            "assessment": "Treat this as a care and styling routine, not a haircut identity."
+          }
+        },
+        "limitations": [
+          "Brand tutorial supplied by the user; not independently inspected.",
+          "Product and technique vary."
+        ],
+        "uncertainty": "No outcome guarantee is established."
+      }
+    ]
+  },
+  {
+    "doc_id": "rule-hairstyle-twist-out-temporary-technique",
+    "doc_type": "rule",
+    "entity_kind": "hair",
+    "status": "draft",
+    "version": 1,
+    "language": "en",
+    "provenance": {
+      "source": "https://www.aveda.co.uk/curly-hair-how-to-guide",
+      "source_type": "PROFESSIONAL",
+      "confidence": null
+    },
+    "payload": {
+      "when": {
+        "family": "Twists and locs",
+        "hairstyle": "Twist-out",
+        "assessment": "Treat as a temporary setting technique over an existing cut."
+      },
+      "effect": "A twist-out is a temporary styling technique rather than a distinct haircut."
+    },
+    "claims": [
+      {
+        "claim_id": "twist-out-temporary-technique",
+        "claim_type": "construction",
+        "statement": "A twist-out is a temporary styling technique, not a distinct haircut.",
+        "evidence": [
+          {
+            "kind": "external",
+            "reference": "https://www.aveda.co.uk/curly-hair-how-to-guide",
+            "locator": "Curly hair how-to guide"
+          }
+        ],
+        "support": "limited",
+        "applicability": {
+          "scope": "Twist-out",
+          "conditions": {
+            "family": "Twists and locs",
+            "hairstyle": "Twist-out",
+            "assessment": "Treat as a temporary setting technique over an existing cut."
+          }
+        },
+        "limitations": [
+          "Brand guide supplied by the user; not independently inspected.",
+          "Set time and product vary."
+        ],
+        "uncertainty": "Definition and durability vary with hair type."
+      }
+    ]
+  },
+  {
+    "doc_id": "rule-hairstyle-curly-coily-maintenance",
+    "doc_type": "rule",
+    "entity_kind": "hair",
+    "status": "draft",
+    "version": 1,
+    "language": "en",
+    "provenance": {
+      "source": "https://www.aad.org/public/everyday-care/hair-scalp-care/hair/curly-hair-care",
+      "source_type": "PROFESSIONAL",
+      "confidence": null
+    },
+    "payload": {
+      "when": {
+        "family": "Natural texture styles",
+        "hairstyle": "Curly or coily hair maintenance",
+        "assessment": "Review cleansing, moisturizing and detangling habits before styling."
+      },
+      "effect": "Moisturizing care, wet detangling and avoiding dry brushing can help manage dryness, tangling and breakage."
+    },
+    "claims": [
+      {
+        "claim_id": "curly-coily-maintenance",
+        "claim_type": "construction",
+        "statement": "Moisturizing, wet detangling and avoiding dry brushing can help with dryness, tangling and breakage.",
+        "evidence": [
+          {
+            "kind": "external",
+            "reference": "https://www.aad.org/public/everyday-care/hair-scalp-care/hair/curly-hair-care",
+            "locator": "Curly hair care guidance"
+          }
+        ],
+        "support": "limited",
+        "applicability": {
+          "scope": "Curly or coily hair maintenance",
+          "conditions": {
+            "family": "Natural texture styles",
+            "hairstyle": "Curly or coily hair maintenance",
+            "assessment": "Review cleansing, moisturizing and detangling habits before styling."
+          }
+        },
+        "limitations": [
+          "Dermatology association guidance supplied by the user; not independently inspected.",
+          "Individual hair and scalp needs vary; no medical advice."
+        ],
+        "uncertainty": "No specific product or frequency is established."
+      }
+    ]
+  }
+]

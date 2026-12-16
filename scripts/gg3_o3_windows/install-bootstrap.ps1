@@ -1,10 +1,11 @@
-﻿param([Parameter(Mandatory=$true)][string]$ConfigPath,[Parameter(Mandatory=$true)][string]$ReceiptKeyFile)
+param([Parameter(Mandatory=$true)][string]$ConfigPath,[Parameter(Mandatory=$true)][string]$ReceiptKeyFile)
 $ErrorActionPreference='Stop'
 Import-Module (Join-Path $PSScriptRoot 'GG3O3.Package.psm1') -Force
 $cfg = Read-Config $ConfigPath
 $principal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
-Need $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator) 'run install-bootstrap.ps1 as Administrator'
+Need ($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) 'run install-bootstrap.ps1 as Administrator'
 Need (Test-Path -LiteralPath $ReceiptKeyFile) "receipt key file not found: $ReceiptKeyFile"
+Assert-SignedRegistry $cfg $cfg.RegistryPath
 $bytes = [IO.File]::ReadAllBytes($ReceiptKeyFile)
 Need ($bytes.Length -ge 32) 'receipt key must be at least 32 bytes'
 $v1='HKLM:\SOFTWARE\Fansivibe\KnowledgeIngestion\v1'

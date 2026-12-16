@@ -1,0 +1,25 @@
+syllabus_id,candidate,row_action,parent_canonical_id,parent_doc_id,parent_version,parent_digest,family,parent_family,family_match,profile_present,support,male_scope,binding_status
+KE6-079,Feed-in braids,Existing profile enrichment,hair-cornrows,term-hair-cornrows,1,,braids,braids,True,True,limited,retain,proposed
+KE6-083,Crown braid,Variant representation,hair-cornrows,term-hair-cornrows,1,,braids,braids,True,False,limited,retain,proposed
+KE6-085,Fulani braids,Variant representation,hair-cornrows,term-hair-cornrows,1,,braids,braids,True,False,unknown,retain,proposed
+KE6-043,High-top Afro,Variant representation,,,,,natural_texture,short,False,False,unknown,retain,unresolved
+KE6-047,Curly fringe,Existing profile enrichment,,,,,natural_texture,crop,False,False,limited,retain,unresolved
+KE6-061,Asymmetrical bob,Variant representation,hair-graduated-bob,term-hair-graduated-bob,1,,bob_and_lob,bob_and_lob,True,False,unknown,defer_low,proposed
+KE6-062,French bob,Variant representation,hair-graduated-bob,term-hair-graduated-bob,1,,bob_and_lob,bob_and_lob,True,False,unknown,defer_low,proposed
+KE6-063,Layered bob,Variant representation,hair-graduated-bob,term-hair-graduated-bob,1,,bob_and_lob,bob_and_lob,True,False,unknown,defer_low,proposed
+KE6-064,Curly bob,Variant representation,hair-graduated-bob,term-hair-graduated-bob,1,,bob_and_lob,bob_and_lob,True,False,unknown,defer_low,proposed
+KE6-032,Side-swept fringe,Existing profile enrichment,,,,,parted,crop,False,False,limited,retain,unresolved
+KE6-017,Classic quiff,Variant representation,hair-textured-quiff,term-hair-textured-quiff,1,,lifted,lifted,True,False,limited,retain,proposed
+KE6-018,Modern pompadour,Variant representation,hair-classic-pompadour,term-hair-classic-pompadour,1,,lifted,lifted,True,True,limited,retain,proposed
+KE6-021,Brushed-up undercut,Variant representation,hair-textured-quiff,term-hair-textured-quiff,1,,lifted,lifted,True,True,limited,retain,proposed
+KE6-095,Top knot,Variant representation,hair-ponytail,term-hair-ponytail,1,,tied_and_arranged,tied_and_arranged,True,False,limited,retain,proposed
+KE6-088,Senegalese twists,Variant representation,hair-two-strand-twists,term-hair-two-strand-twists,1,,twists_and_locs,twists_and_locs,True,False,unknown,retain,proposed
+KE6-089,Passion twists,Variant representation,hair-two-strand-twists,term-hair-two-strand-twists,1,,twists_and_locs,twists_and_locs,True,False,limited,retain,proposed
+KE6-090,Marley twists,Variant representation,hair-two-strand-twists,term-hair-two-strand-twists,1,,twists_and_locs,twists_and_locs,True,False,unknown,retain,proposed
+KE6-087,Flat twists,New knowledge collection,hair-two-strand-twists,term-hair-two-strand-twists,1,,twists_and_locs,twists_and_locs,True,True,limited,retain,proposed
+KE6-091,Starter locs,New knowledge collection,hair-two-strand-twists,term-hair-two-strand-twists,1,,twists_and_locs,twists_and_locs,True,False,limited,retain,proposed
+KE6-050,Defined twist-out,Supporting record (no new hairstyle),,,,,natural_texture,twists_and_locs,False,False,limited,retain,unresolved
+KE6-020,Brushed-up hairstyle,Variant representation,hair-textured-quiff,term-hair-textured-quiff,1,,lifted,lifted;short,True,False,unknown,retain,proposed
+KE6-024,Spiky hairstyle,Variant representation,hair-textured-quiff,term-hair-textured-quiff,1,,lifted,short;lifted,True,False,unknown,retain,proposed
+KE6-097,Half-up half-down,Variant representation,hair-ponytail,term-hair-ponytail,1,,tied_and_arranged,tied_and_arranged,True,False,limited,retain,proposed
+KE6-099,Pinned updo,Variant representation,hair-ponytail,term-hair-ponytail,1,,tied_and_arranged,tied_and_arranged,True,False,limited,review,proposed

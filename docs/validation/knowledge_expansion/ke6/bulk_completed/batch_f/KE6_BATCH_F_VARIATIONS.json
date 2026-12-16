@@ -1,0 +1,50 @@
+[
+  {
+    "variation": "anchor_position",
+    "values": [
+      "high (top knot)",
+      "low rear"
+    ],
+    "status": "attribute",
+    "source": "https://www.beardbrand.com/blogs/urbanbeardsman/5-ways-to-wear-a-man-bun",
+    "note": "High and low anchors treated as variation attributes on the same bun arrangement; no automatic identity split."
+  },
+  {
+    "variation": "gathered_section",
+    "values": [
+      "whole length",
+      "upper section only"
+    ],
+    "status": "attribute",
+    "sources": [
+      "https://barbersurgeonsguild.com/es/magazine/how-to-style-long-hair-for-men/",
+      "https://www.allthingshair.com/en-us/mens-hairstyles/asian-men-hairstyles/asian-man-bun-looks-half-bun/"
+    ],
+    "note": "Half-up styles gather an upper section while the remainder hangs; fraction is a design choice, not a fixed rule."
+  },
+  {
+    "variation": "secured_form",
+    "values": [
+      "knot",
+      "wrapped bun",
+      "looped bun",
+      "twisted bun"
+    ],
+    "status": "attribute",
+    "sources": [
+      "https://www.beardbrand.com/blogs/urbanbeardsman/5-ways-to-wear-a-man-bun",
+      "https://thelonghairs.us/blogs/library/twisted-bun?constraint=educate"
+    ],
+    "note": "Twist/wrap changes arrangement without changing haircut identity."
+  },
+  {
+    "variation": "haircut_construction",
+    "values": [
+      "all-one-length",
+      "undercut with retained top"
+    ],
+    "status": "attribute",
+    "source": "https://www.hair.com/man-bun.html",
+    "note": "Undercut top retention is a cut property distinct from the temporary tied arrangement."
+  }
+]

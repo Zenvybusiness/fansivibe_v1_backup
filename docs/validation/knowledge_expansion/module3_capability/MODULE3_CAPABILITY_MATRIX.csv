@@ -1,0 +1,65 @@
+domain,representation,status,mechanism,evidence_or_reference
+KE7,term_create,amendment_required,No CREATE_SHAPES entry for KE7,staging_governance.CREATE_SHAPES
+KE7,term_update,supported_dev,Fixture mode admits grooming term updates on 03_Beard_Grooming,test_module3_dev_capability.py
+KE7,construction_profile_and_attributes,supported_partial,construction -> payload.construction_notes; density/length remain sidecar (closed profile),excel_import.transform_termsheet
+KE7,variants,denied,Update rejects variant_of; no allocation fields for grooming,test_identity_edits_stay_denied
+KE7,aliases,denied,No alias create shape; update rejects aliases,GG3_2_DOMAIN_CAPABILITY_REGISTER.csv
+KE7,rules_principles,update_supported_dev / create_amendment_required,Existing grooming rules updatable; rule create only KE6 hair shape,test_domain_update_kinds_supported
+KE7,relationships,amendment_required,Create only KE6/KE8; update target has no entity_kind,staging_governance._fixture_operation
+KE7,evidence_and_claims,supported_dev,15_Evidence registry + exact claims CSV on an update,excel_import.apply_claims_csv
+KE8,term_create,supported_dev,CREATE_SHAPES color term,staging_governance.CREATE_SHAPES
+KE8,term_update,supported_dev,Fixture and operational color term updates,test_ffo_excel_import.py
+KE8,construction_profile_and_attributes,supported_partial,color_family -> semantic_family; other fields per contract,excel_import.DIRECT_PAYLOAD
+KE8,variants_aliases,denied,No variant/alias create shape,GG3_2_DOMAIN_CAPABILITY_REGISTER.csv
+KE8,rules_principles,update_supported_dev / create_amendment_required,Color rules exist; rule create only KE6 hair shape,corpus document counts
+KE8,relationships,supported_dev,"Hair/color relationship create shape, 14_Relationships",staging_governance.CREATE_SHAPES
+KE8,evidence_and_claims,supported_dev,Evidence registry + claims CSV,test_ffo_excel_import.py
+KE9A,term_create,amendment_required,No CREATE_SHAPES entry for KE9A; 136 inventory candidates preserved,KE9A_150_CANDIDATE_RECONCILIATION.csv
+KE9A,term_update,supported_dev,Garment term updates staged in batch 72ff7a4d,dev_knowledge registry
+KE9A,construction_profile_and_attributes,supported_dev,"Garment and garment_construction kinds accepted; construction -> construction_notes",test_domain_update_kinds_supported
+KE9A,variants_aliases,denied,Update rejects variant_of/aliases; no allocation fields,test_identity_edits_stay_denied
+KE9A,rules_principles,update_supported_dev / create_amendment_required,Existing garment and construction rules updatable; create not authorized,test_domain_update_kinds_supported
+KE9A,relationships,amendment_required,No KE9A relationship create shape,staging_governance.CREATE_SHAPES
+KE9A,evidence_and_claims,supported_dev,15_Evidence registry + claims CSV,KE9A_U1_CLAIMS_INPUT.csv
+KE9B,term_create,amendment_required,No CREATE_SHAPES entry for KE9B,staging_governance.CREATE_SHAPES
+KE9B,term_update,supported_dev,Fixture mode admits footwear term updates on 06_Footwear,excel_import.DOMAIN_TERM_SHEET
+KE9B,construction_profile_and_attributes,supported_partial,materials -> material; sole_heel -> sole_type; formality/comfort,excel_import.transform_termsheet
+KE9B,variants_aliases,denied,No variant/alias create shape,GG3_2_DOMAIN_CAPABILITY_REGISTER.csv
+KE9B,rules_principles,update_supported_dev / create_amendment_required,Existing footwear rule updatable,corpus document counts
+KE9B,relationships,amendment_required,No KE9B relationship create shape,staging_governance.CREATE_SHAPES
+KE9B,evidence_and_claims,supported_dev,Evidence registry + claims CSV,excel_import.apply_claims_csv
+KE9C,term_create,amendment_required,No CREATE_SHAPES entry for KE9C,staging_governance.CREATE_SHAPES
+KE9C,term_update,supported_dev,Accessory term updates on 07_Accessories,test_ffo_excel_import.py
+KE9C,construction_profile_and_attributes,supported_partial,formality and materials; bag scale -> size,excel_import.transform_termsheet
+KE9C,variants_aliases,denied,No variant/alias create shape,GG3_2_DOMAIN_CAPABILITY_REGISTER.csv
+KE9C,rules_principles,update_supported_dev / create_amendment_required,Existing accessory rules updatable,corpus document counts
+KE9C,relationships,amendment_required,No KE9C relationship create shape,staging_governance.CREATE_SHAPES
+KE9C,evidence_and_claims,supported_dev,Evidence registry + claims CSV,excel_import.apply_claims_csv
+KE10,term_create,amendment_required,No CREATE_SHAPES entry for KE10,staging_governance.CREATE_SHAPES
+KE10,term_update,supported_contract_no_target,Outfit terms on 08_Outfits (formula rows stay grouped; no outfit term exists yet),excel_import.DOMAIN_TERM_SHEET
+KE10,construction_profile_and_attributes,supported_partial,Grouped formula updates target rule-k11-outfit-templates,excel_import._group_payload_records
+KE10,variants_aliases,denied,No variant/alias create shape,GG3_2_DOMAIN_CAPABILITY_REGISTER.csv
+KE10,rules_principles,update_supported_dev / create_amendment_required,Existing outfit rules updatable,corpus document counts
+KE10,relationships,amendment_required,No KE10 relationship create shape,staging_governance.CREATE_SHAPES
+KE10,evidence_and_claims,supported_dev,Evidence registry + claims CSV,excel_import.apply_claims_csv
+KE11,term_create,amendment_required,No CREATE_SHAPES entry for KE11,staging_governance.CREATE_SHAPES
+KE11,term_update,supported_dev,Aesthetic term updates on 09_Aesthetics,test_ffo_excel_import.py
+KE11,construction_profile_and_attributes,supported_partial,display_name -> name; substyle_of -> variant_of (create path only),excel_import.DIRECT_PAYLOAD
+KE11,variants_aliases,denied,Update rejects variant_of; no allocation fields,test_identity_edits_stay_denied
+KE11,rules_principles,update_supported_dev / create_amendment_required,Existing aesthetic rules updatable,corpus document counts
+KE11,relationships,amendment_required,No KE11 relationship create shape,staging_governance.CREATE_SHAPES
+KE11,evidence_and_claims,supported_dev,Evidence registry + claims CSV,excel_import.apply_claims_csv
+KE12,term_create,amendment_required,No CREATE_SHAPES entry for KE12,staging_governance.CREATE_SHAPES
+KE12,term_update,supported_dev,Occasion term updates on 10_Occasions_Lifestyle,test_domain_update_kinds_supported
+KE12,construction_profile_and_attributes,supported_partial,dress_requirements and practical_conditions,excel_import.transform_termsheet
+KE12,variants_aliases,denied,No variant/alias create shape,GG3_2_DOMAIN_CAPABILITY_REGISTER.csv
+KE12,rules_principles,update_supported_dev / create_amendment_required,Existing occasion rules updatable,corpus document counts
+KE12,relationships,amendment_required,No KE12 relationship create shape,staging_governance.CREATE_SHAPES
+KE12,evidence_and_claims,supported_dev,Evidence registry + claims CSV,excel_import.apply_claims_csv
+KE13,term_create,excluded,11_Trends is collection-only; separate trend governance,GG3_2_DOMAIN_CAPABILITY_REGISTER.csv
+KE13,term_update,excluded,11_Trends rows are retained as sidecar noops,excel_import.run_import
+KE13,construction_profile_and_attributes,excluded,No trend create slice,GG3_1_DOMAIN_CREATE_READINESS.csv
+KE13,variants_aliases,excluded,No trend create slice,GG3_1_DOMAIN_CREATE_READINESS.csv
+KE13,rules_principles,update_supported_dev / create_amendment_required,Existing trend rules updatable; create not authorized,corpus document counts
+KE13,relationships,excluded,No trend create slice,GG3_1_DOMAIN_CREATE_READINESS.csv
+KE13,evidence_and_claims,collection_only,Trend rows and evidence retained in sidecar,excel_import.run_import

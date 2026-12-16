@@ -1,0 +1,101 @@
+unit_id,unit_type,candidate,doc_id,representation,supporting_ref,notes
+KE8-C01,color,black,term-black,existing_term,,Existing color identity reused.
+KE8-C02,color,white,term-white,existing_term,,Existing color identity reused.
+KE8-C03,color,navy,term-navy,existing_term,,Existing color identity reused.
+KE8-C04,color,charcoal,term-charcoal,existing_term,,Existing color identity reused.
+KE8-C05,color,grey,term-grey,existing_term,,Existing color identity reused.
+KE8-C06,color,beige,term-beige,existing_term,,Existing color identity reused.
+KE8-C07,color,burgundy,term-burgundy,existing_term,,Existing color identity reused.
+KE8-C08,color,olive,term-olive,existing_term,,Existing color identity reused.
+KE8-C09,color,khaki,term-khaki,existing_term,,Existing color identity reused.
+KE8-C10,color,cream,term-cream,existing_term,,Existing color identity reused.
+KE8-C11,color,light blue,term-light-blue,existing_term,,Existing color identity reused.
+KE8-C12,color,blush,term-blush,existing_term,,Existing color identity reused.
+KE8-C13,color,tan,term-tan,existing_term,,Existing color identity reused.
+KE8-C14,color,silver,term-silver,existing_term,,Existing color identity reused.
+KE8-C15,color,gold,term-gold,existing_term,,Existing color identity reused.
+KE8-C16,color,indigo,term-indigo,existing_term,,Existing color identity reused.
+KE8-C17,color,stone,term-stone,existing_term,,Existing color identity reused.
+KE8-C18,color,emerald,term-emerald,existing_term,,Existing color identity reused.
+KE8-C19,color,gray,term-grey,alias_or_approximate_variation,,Resolved by name to grey; alias documents are not a supported create shape.
+KE8-C20,color,wine,term-burgundy,alias_or_approximate_variation,,Resolved by name to burgundy; alias documents are not a supported create shape.
+KE8-C21,color,onyx,term-black,alias_or_approximate_variation,,Resolved by name to black; alias documents are not a supported create shape.
+KE8-C22,color,ivory,term-cream,alias_or_approximate_variation,,Resolved by name to cream; alias documents are not a supported create shape.
+KE8-C23,color,midnight blue,term-navy,alias_or_approximate_variation,,Resolved by name to navy; alias documents are not a supported create shape.
+KE8-C24,color,graphite,term-charcoal,alias_or_approximate_variation,,Resolved by name to charcoal; alias documents are not a supported create shape.
+KE8-C25,color,oxblood,term-burgundy,alias_or_approximate_variation,,Resolved by name to burgundy; alias documents are not a supported create shape.
+KE8-C26,color,army green,term-olive,alias_or_approximate_variation,,Resolved by name to olive; alias documents are not a supported create shape.
+KE8-C27,color,powder blue,term-light-blue,alias_or_approximate_variation,,Resolved by name to light_blue; alias documents are not a supported create shape.
+KE8-C28,color,dusty pink,term-blush,alias_or_approximate_variation,,Resolved by name to blush; alias documents are not a supported create shape.
+KE8-C29,color,camel,term-tan,alias_or_approximate_variation,,Resolved by name to tan; alias documents are not a supported create shape.
+KE8-C30,color,denim blue,term-indigo,alias_or_approximate_variation,,Resolved by name to indigo; alias documents are not a supported create shape.
+KE8-C31,color,greige,term-stone,alias_or_approximate_variation,,Resolved by name to stone; alias documents are not a supported create shape.
+KE8-C32,color,jewel green,term-emerald,alias_or_approximate_variation,,Resolved by name to emerald; alias documents are not a supported create shape.
+KE8-C33,color,ash grey,term-grey,alias_or_approximate_variation,,Resolved by name to grey; alias documents are not a supported create shape.
+KE8-C34,color,off-white,term-cream,alias_or_approximate_variation,,Resolved by name to cream; alias documents are not a supported create shape.
+KE8-C35,color,sky blue,term-light-blue,alias_or_approximate_variation,,Resolved by name to light_blue; alias documents are not a supported create shape.
+KE8-C36,color,cognac,term-tan,alias_or_approximate_variation,,Resolved by name to tan; alias documents are not a supported create shape.
+KE8-C37,color,metallic grey,term-silver,alias_or_approximate_variation,,Resolved by name to silver; alias documents are not a supported create shape.
+KE8-C38,color,metallic yellow,term-gold,alias_or_approximate_variation,,Resolved by name to gold; alias documents are not a supported create shape.
+KE8-C39,color,oatmeal,term-beige,alias_or_approximate_variation,,Resolved by name to beige; alias documents are not a supported create shape.
+KE8-C40,color,ecru,term-cream,alias_or_approximate_variation,,Resolved by name to cream; alias documents are not a supported create shape.
+KE8-C41,color,moss,term-olive,alias_or_approximate_variation,,Resolved by name to olive; alias documents are not a supported create shape.
+KE8-C42,color,forest green,term-emerald,alias_or_approximate_variation,,Resolved by name to emerald; alias documents are not a supported create shape.
+KE8-C43,color,gunmetal,term-charcoal,alias_or_approximate_variation,,Resolved by name to charcoal; alias documents are not a supported create shape.
+KE8-C44,color,pearl,term-white,alias_or_approximate_variation,,Resolved by name to white; alias documents are not a supported create shape.
+KE8-C45,color,champagne,term-gold,alias_or_approximate_variation,,Resolved by name to gold; alias documents are not a supported create shape.
+KE8-C46,color,rose gold,term-gold,alias_or_approximate_variation,,Resolved by name to gold; alias documents are not a supported create shape.
+KE8-C47,color,taupe,term-stone,alias_or_approximate_variation,,Resolved by name to stone; alias documents are not a supported create shape.
+KE8-C48,color,chocolate,term-tan,alias_or_approximate_variation,,Resolved by name to tan; alias documents are not a supported create shape.
+KE8-C49,color,Sage,term-color-sage,imported_term,,Imported in U2 after the KE8 operational record-class correction.
+KE8-C50,color,Terra Cotta,term-color-terra-cotta,imported_term,,Imported in U2 after the KE8 operational record-class correction.
+KE8-C51,color,Rust,term-color-rust,imported_term,,Imported in U2 after the KE8 operational record-class correction.
+KE8-C52,color,Mustard Gold,term-color-mustard-gold,imported_term,,Imported in U2 after the KE8 operational record-class correction.
+KE8-C53,color,Lavender,term-color-lavender,imported_term,,Imported in U2 after the KE8 operational record-class correction.
+KE8-C54,color,Plum,term-color-plum,imported_term,,Imported in U2 after the KE8 operational record-class correction.
+KE8-C55,color,Teal,term-color-teal,imported_term,,Imported in U2 after the KE8 operational record-class correction.
+KE8-C56,color,Coral,term-color-coral,imported_term,,Imported in U2 after the KE8 operational record-class correction.
+KE8-C57,color,Chocolate Brown,term-color-chocolate-brown,imported_term,,Imported in U2 after the KE8 operational record-class correction.
+KE8-C58,color,Sand,term-color-sand,imported_term,,Imported in U2 after the KE8 operational record-class correction.
+KE8-C59,color,Slate,term-color-slate,imported_term,,Imported in U2 after the KE8 operational record-class correction.
+KE8-C60,color,Rose Dawn,term-color-rose-dawn,imported_term,,Imported in U2 after the KE8 operational record-class correction.
+KE8-P01,palette,beige-alternative-cream,rel-color-beige-alternative-cream,existing_relationship,,Existing color relationship reused.
+KE8-P02,palette,beige-alternative-stone,rel-color-beige-alternative-stone,existing_relationship,,Existing color relationship reused.
+KE8-P03,palette,black-alternative-charcoal,rel-color-black-alternative-charcoal,existing_relationship,,Existing color relationship reused.
+KE8-P04,palette,blush-pairs-charcoal,rel-color-blush-pairs-charcoal,existing_relationship,,Existing color relationship reused.
+KE8-P05,palette,burgundy-pairs-charcoal,rel-color-burgundy-pairs-charcoal,existing_relationship,,Existing color relationship reused.
+KE8-P06,palette,gold-pairs-olive,rel-color-gold-pairs-olive,existing_relationship,,Existing color relationship reused.
+KE8-P07,palette,indigo-pairs-cream,rel-color-indigo-pairs-cream,existing_relationship,,Existing color relationship reused.
+KE8-P08,palette,khaki-pairs-white,rel-color-khaki-pairs-white,existing_relationship,,Existing color relationship reused.
+KE8-P09,palette,light-blue-pairs-tan,rel-color-light-blue-pairs-tan,existing_relationship,,Existing color relationship reused.
+KE8-P10,palette,navy-alternative-charcoal,rel-color-navy-alternative-charcoal,existing_relationship,,Existing color relationship reused.
+KE8-P11,palette,navy-alternative-indigo,rel-color-navy-alternative-indigo,existing_relationship,,Existing color relationship reused.
+KE8-P12,palette,navy-pairs-beige,rel-color-navy-pairs-beige,existing_relationship,,Existing color relationship reused.
+KE8-P13,palette,olive-alternative-khaki,rel-color-olive-alternative-khaki,existing_relationship,,Existing color relationship reused.
+KE8-P14,palette,olive-pairs-cream,rel-color-olive-pairs-cream,existing_relationship,,Existing color relationship reused.
+KE8-P15,palette,silver-pairs-navy,rel-color-silver-pairs-navy,existing_relationship,,Existing color relationship reused.
+KE8-P16,palette,stone-pairs-burgundy,rel-color-stone-pairs-burgundy,existing_relationship,,Existing color relationship reused.
+KE8-P17,palette,white-alternative-cream,rel-color-white-alternative-cream,existing_relationship,,Existing color relationship reused.
+KE8-P18,palette,black-contrasts-with-cream,rel-color-black-contrasts-with-cream,imported_relationship,,Imported in U1.
+KE8-P19,palette,burgundy-pairs-with-beige,rel-color-burgundy-pairs-with-beige,imported_relationship,,Imported in U1.
+KE8-P20,palette,burgundy-pairs-with-blush,rel-color-burgundy-pairs-with-blush,imported_relationship,,Imported in U1.
+KE8-P21,palette,charcoal-pairs-with-grey,rel-color-charcoal-pairs-with-grey,imported_relationship,,Imported in U1.
+KE8-P22,palette,cream-pairs-with-grey,rel-color-cream-pairs-with-grey,imported_relationship,,Imported in U1.
+KE8-P23,palette,emerald-complements-burgundy,rel-color-emerald-complements-burgundy,imported_relationship,,Imported in U1.
+KE8-P24,palette,gold-pairs-with-navy,rel-color-gold-pairs-with-navy,imported_relationship,,Imported in U1.
+KE8-P25,palette,indigo-complements-gold,rel-color-indigo-complements-gold,imported_relationship,,Imported in U1.
+KE8-P26,palette,light_blue-pairs-with-silver,rel-color-light_blue-pairs-with-silver,imported_relationship,,Imported in U1.
+KE8-P27,palette,navy-complements-tan,rel-color-navy-complements-tan,imported_relationship,,Imported in U1.
+KE8-P28,palette,olive-pairs-with-tan,rel-color-olive-pairs-with-tan,imported_relationship,,Imported in U1.
+KE8-P29,palette,stone-pairs-with-white,rel-color-stone-pairs-with-white,imported_relationship,,Imported in U1.
+KE8-P30,palette,palette-monochrome,rule-color-palette-vocabulary,existing_rule_claim,palette-monochrome,Palette vocabulary/coordination already supported by this rule claim.
+KE8-P31,palette,palette-warm,rule-color-palette-vocabulary,existing_rule_claim,palette-warm,Palette vocabulary/coordination already supported by this rule claim.
+KE8-P32,palette,palette-cool,rule-color-palette-vocabulary,existing_rule_claim,palette-cool,Palette vocabulary/coordination already supported by this rule claim.
+KE8-P33,palette,palette-earth-tones,rule-color-palette-vocabulary,existing_rule_claim,palette-earth-tones,Palette vocabulary/coordination already supported by this rule claim.
+KE8-P34,palette,palette-pastel,rule-color-palette-vocabulary,existing_rule_claim,palette-pastel,Palette vocabulary/coordination already supported by this rule claim.
+KE8-P35,palette,palette-high-contrast,rule-color-palette-vocabulary,existing_rule_claim,palette-high-contrast,Palette vocabulary/coordination already supported by this rule claim.
+KE8-P36,palette,palette-neutral-anchor,rule-color-palette-vocabulary,existing_rule_claim,palette-neutral-anchor,Palette vocabulary/coordination already supported by this rule claim.
+KE8-P37,palette,relationship-principles,rule-color-relationships-and-combinations,existing_rule_claim,relationship-principles,Palette vocabulary/coordination already supported by this rule claim.
+KE8-P38,palette,neutral-anchor-conditional,rule-color-relationships-and-combinations,existing_rule_claim,neutral-anchor-conditional,Palette vocabulary/coordination already supported by this rule claim.
+KE8-P39,palette,warm-cool-not-incompatible,rule-color-relationships-and-combinations,existing_rule_claim,warm-cool-not-incompatible,Palette vocabulary/coordination already supported by this rule claim.
+KE8-P40,palette,muted-saturated-conditional,rule-color-relationships-and-combinations,existing_rule_claim,muted-saturated-conditional,Palette vocabulary/coordination already supported by this rule claim.

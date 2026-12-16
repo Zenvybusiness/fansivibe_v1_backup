@@ -33,7 +33,57 @@ CREATE_SHAPES = {
     ("KE8", "04_Colors_Palettes", "term", "color"),
     ("KE6", "14_Relationships", "relationship", "hair"),
     ("KE8", "14_Relationships", "relationship", "color"),
+    ("KE6", "13_Rules", "rule", "hair"),
+    ("KE6", "12_Principles", "principle", "hair"),
 }
+
+OPERATIONAL_RECORD_CLASS = {"term": "term", "relationship": "relationship", "rule": "rule", "principle": "principle"}
+
+
+def _operational_record_class(domain, sheet, doc_type):
+    if (domain, sheet, doc_type) == ("KE8", "04_Colors_Palettes", "term"):
+        return "color"
+    return OPERATIONAL_RECORD_CLASS[doc_type]
+
+
+def _operational_shapes(operation):
+    return frozenset((d, s, _operational_record_class(d, s, dt), operation, dt, ek)
+                     for d, s, dt, ek in CREATE_SHAPES)
+
+
+OPERATIONAL_CREATE_SHAPES = _operational_shapes("create")
+OPERATIONAL_UPDATE_SHAPES = _operational_shapes("update")
+
+
+def _operational_create_ok(scope, allocation):
+    shape = (scope.domain, scope.sheet, scope.record_class, scope.operation, scope.doc_type, scope.entity_kind)
+    if shape not in OPERATIONAL_CREATE_SHAPES or allocation.status != "reserved":
+        return False
+    if scope.doc_type == "term":
+        if allocation.canonical_id is None or not scope.doc_id.startswith("term-"):
+            return False
+        if scope.sheet == "02_Hairstyles":
+            return (scope.doc_id.startswith("term-hair-") and allocation.canonical_id.startswith("hair-")
+                    and bool(allocation.family) and bool(allocation.hair_profile_json))
+        return True
+    if scope.doc_type in ("rule", "principle"):
+        return scope.doc_id.startswith("rule-") and allocation.canonical_id is None
+    if scope.doc_type == "relationship":
+        return allocation.canonical_id is None and bool(scope.doc_id)
+    return False
+
+
+def _operational_update_ok(scope):
+    shape = (scope.domain, scope.sheet, scope.record_class, scope.operation, scope.doc_type, scope.entity_kind)
+    if shape not in OPERATIONAL_UPDATE_SHAPES:
+        return False
+    if scope.doc_type == "term":
+        return scope.doc_id.startswith("term-hair-") if scope.sheet == "02_Hairstyles" else scope.doc_id.startswith("term-")
+    if scope.doc_type in ("rule", "principle"):
+        return scope.doc_id.startswith("rule-")
+    if scope.doc_type == "relationship":
+        return bool(scope.doc_id)
+    return False
 
 
 @dataclass(frozen=True)
@@ -149,17 +199,24 @@ class OperationalUpdateAuthority(FixtureAuthority):
         if not root.is_absolute() or root.resolve() != root or str(root) != self.grant.root:
             raise GovernanceError("operational output differs from the protected root")
         grant = self._verify_grant(base_digest, "gg3-o2-update-grant/1")
-        expected = ("KE6", "02_Hairstyles", "term", "update", "term", "hair")
-        if (grant.allocations or not self.registry_binding
-                or any((s.domain, s.sheet, s.record_class, s.operation, s.doc_type, s.entity_kind) != expected
-                       or not s.doc_id.startswith("term-hair-") for s in grant.scopes)):
-            raise GovernanceError("operational authority is limited to exact KE6 existing-term updates")
+        if not self.registry_binding:
+            raise GovernanceError("operational authority requires a registry binding")
+        if grant.allocations:
+            allocated = {a.scope for a in grant.allocations}
+            by_scope = {a.scope: a for a in grant.allocations}
+            if (len(allocated) != len(grant.allocations) or allocated != set(grant.scopes)
+                    or not all(_operational_create_ok(s, by_scope[s]) for s in grant.scopes)):
+                raise GovernanceError("operational create authority requires exact supported allocations")
+            return grant
+        if any(not _operational_update_ok(s) for s in grant.scopes):
+            raise GovernanceError("operational authority is limited to exact supported record updates")
         return grant
 
 
 def prepare(authorization, docs, base_digest):
     """Reconcile only the explicit trusted fixture selection and allocations."""
     grant = authorization.verify(base_digest)
+    operational = type(authorization) is OperationalUpdateAuthority
     by_id = {doc["doc_id"]: doc for doc in docs}
     selected = {}
     for raw in authorization.selected_drafts:
@@ -172,10 +229,13 @@ def prepare(authorization, docs, base_digest):
             "canonical_id", "version", "doc_type", "entity_kind"
         )):
             raise GovernanceError("selected draft does not preserve its exact base identity")
-        if not base and (not FIXTURE_ID.fullmatch(doc_id) or (
-            doc.get("canonical_id") and not FIXTURE_ID.fullmatch(doc["canonical_id"])
-        )):
-            raise GovernanceError("new selected candidates must have fixture identities")
+        if not base:
+            operational_pin = (operational and isinstance(doc_id, str) and doc_id.startswith("term-hair-")
+                               and (not doc.get("canonical_id") or str(doc["canonical_id"]).startswith("hair-")))
+            if not operational_pin and (not FIXTURE_ID.fullmatch(doc_id) or (
+                doc.get("canonical_id") and not FIXTURE_ID.fullmatch(doc["canonical_id"])
+            )):
+                raise GovernanceError("new selected candidates must have fixture identities")
         selected[doc_id] = doc
     effective = {**by_id, **selected}
     authoritative = corpus.build_index(docs)
@@ -191,9 +251,25 @@ def prepare(authorization, docs, base_digest):
         ids = {scope.doc_id}
         if allocation.canonical_id is not None:
             ids.add(allocation.canonical_id)
+        if operational:
+            if scope.doc_type == "term":
+                if scope.sheet == "02_Hairstyles":
+                    identity_ok = (scope.doc_id.startswith("term-hair-")
+                                   and allocation.canonical_id is not None
+                                   and allocation.canonical_id.startswith("hair-")
+                                   and not any(FIXTURE_ID.fullmatch(key) for key in ids))
+                else:
+                    identity_ok = (scope.doc_id.startswith("term-")
+                                   and allocation.canonical_id is not None
+                                   and not any(FIXTURE_ID.fullmatch(key) for key in ids))
+            else:
+                prefix_ok = scope.doc_id.startswith("rule-") if scope.doc_type in ("rule", "principle") else bool(scope.doc_id)
+                identity_ok = prefix_ok and not any(FIXTURE_ID.fullmatch(key) for key in ids)
+        else:
+            identity_ok = all(isinstance(key, str) and FIXTURE_ID.fullmatch(key) for key in ids)
         if (shape not in CREATE_SHAPES or allocation.status != "reserved"
                 or (scope.doc_type == "term") != (allocation.canonical_id is not None)
-                or not all(isinstance(key, str) and FIXTURE_ID.fullmatch(key) for key in ids)
+                or not identity_ok
                 or not isinstance(allocation.aliases, tuple)
                 or (scope.entity_kind != "hair" or scope.doc_type != "term")
                 and (allocation.family is not None or allocation.parent is not None or allocation.hair_profile_json is not None)):

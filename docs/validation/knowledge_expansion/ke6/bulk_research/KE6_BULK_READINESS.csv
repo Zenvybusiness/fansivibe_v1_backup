@@ -1,0 +1,67 @@
+﻿syllabus_id,candidate,origin,support,profile_schema_valid,suggested_scope,state,related_identities
+KE6-070,Long layers,existing_rule,limited,False,retain,research_only,hair-long-layered
+KE6-067,Modern shag,prior_research,limited,False,retain,research_only,
+KE6-068,Wolf cut,prior_research,limited,False,retain,research_only,
+KE6-069,Butterfly cut,prior_research,limited,False,review_defer,research_only,
+KE6-072,Feathered layers,prior_research,limited,False,retain,research_only,
+KE6-073,U-shaped layered cut,prior_research,unknown,False,retain,research_only,
+KE6-074,V-shaped layered cut,prior_research,limited,False,retain,research_only,
+KE6-078,Knotless braids,prior_research,limited,False,retain,research_only,hair-box-braids
+KE6-079,Feed-in braids,prior_research,limited,True,retain,research_only,hair-cornrows
+KE6-083,Crown braid,prior_research,limited,False,retain,research_only,hair-cornrows
+KE6-084,Waterfall braid,prior_research,limited,False,retain,research_only,
+KE6-085,Fulani braids,prior_research,unknown,False,retain,research_only,hair-cornrows;hair-box-braids
+KE6-042,Tapered Afro,prior_research,limited,True,retain,research_only,hair-rounded-afro
+KE6-043,High-top Afro,prior_research,unknown,False,retain,research_only,hair-rounded-afro;hair-flat-top
+KE6-046,Curly shag,prior_research,limited,False,retain,research_only,hair-rounded-curly-cut
+KE6-047,Curly fringe,prior_research,limited,False,retain,research_only,hair-forward-curly-crop;hair-rounded-curly-cut
+KE6-048,Natural wavy layers,prior_research,limited,False,retain,research_only,hair-rounded-curly-cut
+KE6-052,Long pixie,prior_research,limited,False,review_defer,research_only,
+KE6-053,Textured pixie,prior_research,limited,False,review_defer,research_only,
+KE6-054,Asymmetrical pixie,prior_research,limited,False,review_defer,research_only,
+KE6-055,Undercut pixie,prior_research,limited,False,review_defer,research_only,
+KE6-057,Short feathered layers,prior_research,unknown,False,review_defer,research_only,
+KE6-061,Asymmetrical bob,prior_research,unknown,False,review_defer,research_only,hair-graduated-bob
+KE6-062,French bob,prior_research,unknown,False,review_defer,research_only,hair-graduated-bob
+KE6-063,Layered bob,prior_research,unknown,False,review_defer,research_only,hair-graduated-bob
+KE6-064,Curly bob,prior_research,unknown,False,review_defer,research_only,hair-graduated-bob
+KE6-029,Hard-part hairstyle,prior_research,limited,False,retain,research_only,hair-classic-side-part
+KE6-031,Off-center curtains,prior_research,limited,False,retain,research_only,hair-middle-part-curtains
+KE6-032,Side-swept fringe,prior_research,limited,False,retain,research_only,hair-middle-part-curtains;hair-french-crop
+KE6-033,Deep side-part hairstyle,prior_research,limited,False,retain,research_only,hair-classic-side-part
+KE6-035,Disconnected slick-back,prior_research,limited,True,retain,research_only,hair-classic-slick-back
+KE6-036,Natural swept-back,prior_research,limited,True,retain,research_only,hair-classic-slick-back
+KE6-037,Brushed-back layered hairstyle,prior_research,limited,False,retain,research_only,hair-classic-slick-back
+KE6-040,Long swept-back hairstyle,prior_research,limited,True,retain,research_only,hair-classic-slick-back
+KE6-017,Classic quiff,prior_research,limited,False,retain,research_only,hair-textured-quiff
+KE6-018,Modern pompadour,prior_research,limited,True,retain,research_only,hair-classic-pompadour
+KE6-021,Brushed-up undercut,prior_research,limited,True,retain,research_only,hair-textured-quiff
+KE6-095,Top knot,fresh_web,limited,False,retain,research_only,hair-classic-bun;hair-ponytail
+KE6-096,Chignon,prior_research,limited,False,review_defer,research_only,hair-classic-bun
+KE6-100,Double buns,prior_research,limited,False,retain,research_only,hair-classic-bun
+KE6-088,Senegalese twists,prior_research,unknown,False,retain,research_only,hair-two-strand-twists
+KE6-089,Passion twists,prior_research,limited,False,retain,research_only,hair-two-strand-twists
+KE6-090,Marley twists,prior_research,unknown,False,retain,research_only,hair-two-strand-twists
+KE6-080,French braid,existing_rule,limited,True,retain,research_only,
+KE6-081,Dutch braid,existing_rule,limited,True,retain,research_only,
+KE6-082,Fishtail braid,fresh_web,limited,False,retain,research_only,
+KE6-022,Faux hawk,fresh_web,limited,False,retain,research_only,
+KE6-023,Mohawk,fresh_web,limited,False,retain,research_only,
+KE6-025,Ducktail hairstyle,fresh_web,limited,False,retain,research_only,
+KE6-066,Classic shag,existing_rule,limited,False,retain,research_only,
+KE6-075,Layered mullet,fresh_web,limited,False,retain,research_only,
+KE6-087,Flat twists,existing_rule,limited,True,retain,research_only,hair-two-strand-twists
+KE6-091,Starter locs,existing_rule,limited,False,retain,research_only,hair-two-strand-twists
+KE6-056,Bixie,existing_rule,limited,False,review_defer,research_only,
+KE6-098,French twist,existing_rule,unknown,False,review_defer,research_only,
+KE6-044,Short natural coils,existing_rule,limited,False,retain,research_only,hair-rounded-afro
+KE6-049,Wash-and-go curl arrangement,prior_research,limited,False,retain,research_only,
+KE6-050,Defined twist-out,prior_research,limited,False,retain,research_only,hair-two-strand-twists
+KE6-020,Brushed-up hairstyle,existing_rule,unknown,False,retain,research_only,hair-textured-quiff;hair-brush-cut
+KE6-024,Spiky hairstyle,existing_rule,unknown,False,retain,research_only,hair-brush-cut;hair-textured-quiff
+KE6-038,Bro flow,existing_rule,unknown,False,retain,research_only,hair-classic-slick-back
+KE6-039,Wet-look swept-back,existing_rule,unknown,False,retain,research_only,hair-classic-slick-back
+KE6-097,Half-up half-down,fresh_web,limited,False,retain,research_only,hair-classic-bun;hair-ponytail
+KE6-099,Pinned updo,existing_rule,limited,False,review_defer,research_only,hair-ponytail
+KE6-071,Face-framing layers,existing_rule,limited,False,retain,research_only,
+KE6-092,Mature locs,existing_rule,limited,False,retain,research_only,

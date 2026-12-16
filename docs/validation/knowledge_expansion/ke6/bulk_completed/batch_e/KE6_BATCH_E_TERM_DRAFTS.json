@@ -1,0 +1,156 @@
+[
+  {
+    "doc_id": "term-hair-shag",
+    "doc_type": "term",
+    "entity_kind": "hair",
+    "status": "draft",
+    "version": 1,
+    "language": "en",
+    "provenance": {
+      "source": "User-supplied Sam Villa / Bangstyle shag education",
+      "source_type": "PROFESSIONAL",
+      "confidence": null
+    },
+    "canonical_id": "hair-shag",
+    "payload": {
+      "style": "Shag",
+      "name": "Shag",
+      "catalog_classification": "independent",
+      "construction_notes": "Internal layering and weight removal encourage texture and movement; disconnected layering and overdirection can retain perimeter length and weight. Presented as the classic construction, not a universal fixed formula.",
+      "profile": {
+        "family": "medium_and_long_layered",
+        "construction_class": "cut_and_finish",
+        "construction": {
+          "regions": {
+            "top": {
+              "arrangement": "separated"
+            },
+            "perimeter": {
+              "length": "retained"
+            }
+          }
+        },
+        "variation_axes": [
+          "internal_layers",
+          "perimeter",
+          "volume",
+          "fringe_direction"
+        ],
+        "claim_references": [
+          {
+            "doc_id": "rule-hairstyle-shag-internal-layering-movement",
+            "revision": 1,
+            "claim_id": "shag-internal-layering-movement",
+            "role": "construction",
+            "essential": true
+          },
+          {
+            "doc_id": "rule-hairstyle-shag-disconnected-overdirection",
+            "revision": 1,
+            "claim_id": "shag-disconnected-overdirection",
+            "role": "construction",
+            "essential": false
+          }
+        ]
+      }
+    }
+  },
+  {
+    "doc_id": "term-hair-wolf-cut",
+    "doc_type": "term",
+    "entity_kind": "hair",
+    "status": "draft",
+    "version": 1,
+    "language": "en",
+    "provenance": {
+      "source": "User-supplied Sam Villa / American Salon / L'Oreal wolf-cut findings",
+      "source_type": "PROFESSIONAL",
+      "confidence": null
+    },
+    "canonical_id": "hair-wolf-cut",
+    "payload": {
+      "style": "Wolf cut",
+      "name": "Wolf cut",
+      "catalog_classification": "proposed",
+      "construction_notes": "A shag-mullet hybrid using multiple layers, natural texture and movement; relative front, crown and rear lengths are design variables.",
+      "profile": {
+        "family": "medium_and_long_layered",
+        "construction_class": "cut_and_finish",
+        "construction": {
+          "regions": {
+            "top": {
+              "arrangement": "separated"
+            },
+            "back": {
+              "length": "retained"
+            },
+            "sides": {
+              "length": "compact"
+            }
+          }
+        },
+        "variation_axes": [
+          "internal_layers",
+          "perimeter",
+          "volume"
+        ],
+        "claim_references": [
+          {
+            "doc_id": "rule-hairstyle-wolf-cut-layered-hybrid",
+            "revision": 1,
+            "claim_id": "wolf-cut-layered-hybrid",
+            "role": "construction",
+            "essential": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "doc_id": "term-hair-shullet",
+    "doc_type": "term",
+    "entity_kind": "hair",
+    "status": "draft",
+    "version": 1,
+    "language": "en",
+    "provenance": {
+      "source": "User-supplied Sam Villa / American Salon mullet findings",
+      "source_type": "PROFESSIONAL",
+      "confidence": null
+    },
+    "canonical_id": "hair-shullet",
+    "payload": {
+      "style": "Shullet (layered mullet)",
+      "name": "Shullet (layered mullet)",
+      "catalog_classification": "proposed",
+      "construction_notes": "Retains rear length while shortening and shaping the ear-area sections with added internal texture; no universal dimensions.",
+      "profile": {
+        "family": "medium_and_long_layered",
+        "construction_class": "cut_and_finish",
+        "construction": {
+          "regions": {
+            "back": {
+              "length": "retained"
+            },
+            "sides": {
+              "length": "compact"
+            }
+          }
+        },
+        "variation_axes": [
+          "internal_layers",
+          "perimeter"
+        ],
+        "claim_references": [
+          {
+            "doc_id": "rule-hairstyle-layered-mullet-rear-ear",
+            "revision": 1,
+            "claim_id": "layered-mullet-rear-ear",
+            "role": "construction",
+            "essential": true
+          }
+        ]
+      }
+    }
+  }
+]

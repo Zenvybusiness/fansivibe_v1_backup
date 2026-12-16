@@ -487,9 +487,21 @@ def _new_doc(doc_type, entity_kind, proposed_id, fields):
             'payload': {}}
 
 
-DOMAIN_KIND = {'KE5': 'grooming', 'KE6': 'hair', 'KE7': 'grooming', 'KE8': 'color',
-               'KE9A': 'garment', 'KE9B': 'footwear', 'KE9C': 'accessory',
-               'KE10': 'outfit', 'KE11': 'aesthetic', 'KE12': 'occasion', 'KE13': 'trend'}
+# Primary entity kind per domain (used for creates). Updates may target any
+# kind the domain legitimately owns, e.g. a construction term in KE9A.
+DOMAIN_KINDS = {
+    'KE5': ('grooming',), 'KE6': ('hair',), 'KE7': ('grooming',), 'KE8': ('color',),
+    'KE9A': ('garment', 'garment_construction'), 'KE9B': ('footwear',),
+    'KE9C': ('accessory', 'bag', 'jewelry'), 'KE10': ('outfit',),
+    'KE11': ('aesthetic',), 'KE12': ('occasion',), 'KE13': ('trend',),
+}
+DOMAIN_KIND = {domain: kinds[0] for domain, kinds in DOMAIN_KINDS.items()}
+DOMAIN_TERM_SHEET = {
+    'KE5': '03_Beard_Grooming', 'KE6': '02_Hairstyles', 'KE7': '03_Beard_Grooming',
+    'KE8': '04_Colors_Palettes', 'KE9A': '05_Garments', 'KE9B': '06_Footwear',
+    'KE9C': '07_Accessories', 'KE10': '08_Outfits', 'KE11': '09_Aesthetics',
+    'KE12': '10_Occasions_Lifestyle', 'KE13': '11_Trends',
+}
 
 
 def plan_record(rec, fields, index: CorpusIndex, contract, batch_proposed, base_manifest=None, *, allocation=None):
@@ -600,7 +612,7 @@ def plan_record(rec, fields, index: CorpusIndex, contract, batch_proposed, base_
         return outcome
     if allocation is not None:
         proposed_id = allocation.scope.doc_id
-    if not SYNTHETIC_ID.match(proposed_id or ''):
+    if allocation is None and not SYNTHETIC_ID.match(proposed_id or ''):
         outcome['errors'].append('create held: canonical identity assignment requires governance approval (non-synthetic identity)')
         return outcome
     if proposed_id in batch_proposed:
@@ -848,12 +860,8 @@ def _fixture_operation(grant, rec, fields, allocations, index, selected):
     if operation != 'update' or target is None:
         raise governance.GovernanceError('update requires an exact existing target and grant')
     kind = target['entity_kind']
-    expected_sheet = {
-        'KE5': '03_Beard_Grooming', 'KE6': '02_Hairstyles', 'KE7': '03_Beard_Grooming',
-        'KE8': '04_Colors_Palettes', 'KE9A': '05_Garments', 'KE9B': '06_Footwear',
-        'KE9C': '07_Accessories', 'KE11': '09_Aesthetics', 'KE12': '10_Occasions_Lifestyle',
-    }.get(domain)
-    if (kind != DOMAIN_KIND.get(domain) or (
+    expected_sheet = DOMAIN_TERM_SHEET.get(domain)
+    if (kind not in DOMAIN_KINDS.get(domain, ()) or (
         (dtype == 'term' and sheet != expected_sheet)
         or (dtype == 'relationship' and sheet != '14_Relationships')
         or (dtype == 'rule' and sheet not in ('12_Principles', '13_Rules'))

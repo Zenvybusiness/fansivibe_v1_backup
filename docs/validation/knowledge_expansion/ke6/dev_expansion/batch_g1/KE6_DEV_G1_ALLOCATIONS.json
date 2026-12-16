@@ -1,0 +1,282 @@
+[
+  {
+    "doc_id": "term-hair-natural-swept-back",
+    "canonical_id": "hair-natural-swept-back",
+    "name": "Natural swept-back",
+    "proposed_label": "Natural swept-back",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": "swept",
+    "hair_profile_json": "{\"claim_references\":[{\"claim_id\":\"swept-back-finish-construction\",\"doc_id\":\"rule-hairstyle-swept-back-finish-construction\",\"essential\":true,\"revision\":1,\"role\":\"construction\"}],\"construction\":{\"direction\":\"backward\",\"finish\":\"loose\"},\"construction_class\":\"cut_and_finish\",\"family\":\"swept\",\"variation_axes\":[\"finish\",\"regional_length\"]}",
+    "scope": {
+      "domain": "KE6",
+      "sheet": "02_Hairstyles",
+      "record_class": "term",
+      "operation": "create",
+      "doc_type": "term",
+      "entity_kind": "hair",
+      "doc_id": "term-hair-natural-swept-back"
+    }
+  },
+  {
+    "doc_id": "rule-hairstyle-classic-quiff-front-lift",
+    "canonical_id": null,
+    "name": "Classic Quiff Front Lift",
+    "proposed_label": "Classic Quiff Front Lift",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "scope": {
+      "domain": "KE6",
+      "sheet": "13_Rules",
+      "record_class": "rule",
+      "operation": "create",
+      "doc_type": "rule",
+      "entity_kind": "hair",
+      "doc_id": "rule-hairstyle-classic-quiff-front-lift"
+    }
+  },
+  {
+    "doc_id": "rule-hairstyle-off-center-curtain-parting",
+    "canonical_id": null,
+    "name": "Off-Center Curtain Parting",
+    "proposed_label": "Off-Center Curtain Parting",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "scope": {
+      "domain": "KE6",
+      "sheet": "13_Rules",
+      "record_class": "rule",
+      "operation": "create",
+      "doc_type": "rule",
+      "entity_kind": "hair",
+      "doc_id": "rule-hairstyle-off-center-curtain-parting"
+    }
+  },
+  {
+    "doc_id": "rule-hairstyle-side-swept-fringe-direction",
+    "canonical_id": null,
+    "name": "Side-Swept Fringe Direction",
+    "proposed_label": "Side-Swept Fringe Direction",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "scope": {
+      "domain": "KE6",
+      "sheet": "13_Rules",
+      "record_class": "rule",
+      "operation": "create",
+      "doc_type": "rule",
+      "entity_kind": "hair",
+      "doc_id": "rule-hairstyle-side-swept-fringe-direction"
+    }
+  },
+  {
+    "doc_id": "rule-hairstyle-deep-side-part-weight",
+    "canonical_id": null,
+    "name": "Deep Side-Part Weight",
+    "proposed_label": "Deep Side-Part Weight",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "scope": {
+      "domain": "KE6",
+      "sheet": "13_Rules",
+      "record_class": "rule",
+      "operation": "create",
+      "doc_type": "rule",
+      "entity_kind": "hair",
+      "doc_id": "rule-hairstyle-deep-side-part-weight"
+    }
+  },
+  {
+    "doc_id": "rule-hairstyle-brushed-back-layer-flow",
+    "canonical_id": null,
+    "name": "Brushed-Back Layer Flow",
+    "proposed_label": "Brushed-Back Layer Flow",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "scope": {
+      "domain": "KE6",
+      "sheet": "13_Rules",
+      "record_class": "rule",
+      "operation": "create",
+      "doc_type": "rule",
+      "entity_kind": "hair",
+      "doc_id": "rule-hairstyle-brushed-back-layer-flow"
+    }
+  },
+  {
+    "doc_id": "rule-hairstyle-natural-wavy-layer-movement",
+    "canonical_id": null,
+    "name": "Natural Wavy Layer Movement",
+    "proposed_label": "Natural Wavy Layer Movement",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "scope": {
+      "domain": "KE6",
+      "sheet": "13_Rules",
+      "record_class": "rule",
+      "operation": "create",
+      "doc_type": "rule",
+      "entity_kind": "hair",
+      "doc_id": "rule-hairstyle-natural-wavy-layer-movement"
+    }
+  },
+  {
+    "doc_id": "rule-hairstyle-butterfly-layered-face-frame",
+    "canonical_id": null,
+    "name": "Butterfly Layered Face Frame",
+    "proposed_label": "Butterfly Layered Face Frame",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "scope": {
+      "domain": "KE6",
+      "sheet": "13_Rules",
+      "record_class": "rule",
+      "operation": "create",
+      "doc_type": "rule",
+      "entity_kind": "hair",
+      "doc_id": "rule-hairstyle-butterfly-layered-face-frame"
+    }
+  },
+  {
+    "doc_id": "rule-hairstyle-feathered-layer-ends",
+    "canonical_id": null,
+    "name": "Feathered Layer Ends",
+    "proposed_label": "Feathered Layer Ends",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "scope": {
+      "domain": "KE6",
+      "sheet": "13_Rules",
+      "record_class": "rule",
+      "operation": "create",
+      "doc_type": "rule",
+      "entity_kind": "hair",
+      "doc_id": "rule-hairstyle-feathered-layer-ends"
+    }
+  },
+  {
+    "doc_id": "rule-hairstyle-v-shaped-long-layer-convergence",
+    "canonical_id": null,
+    "name": "V-Shaped Long Layer Convergence",
+    "proposed_label": "V-Shaped Long Layer Convergence",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "scope": {
+      "domain": "KE6",
+      "sheet": "13_Rules",
+      "record_class": "rule",
+      "operation": "create",
+      "doc_type": "rule",
+      "entity_kind": "hair",
+      "doc_id": "rule-hairstyle-v-shaped-long-layer-convergence"
+    }
+  },
+  {
+    "doc_id": "rule-hairstyle-crown-braid-perimeter-path",
+    "canonical_id": null,
+    "name": "Crown Braid Perimeter Path",
+    "proposed_label": "Crown Braid Perimeter Path",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "scope": {
+      "domain": "KE6",
+      "sheet": "13_Rules",
+      "record_class": "rule",
+      "operation": "create",
+      "doc_type": "rule",
+      "entity_kind": "hair",
+      "doc_id": "rule-hairstyle-crown-braid-perimeter-path"
+    }
+  },
+  {
+    "doc_id": "rule-hairstyle-waterfall-braid-dropped-strand",
+    "canonical_id": null,
+    "name": "Waterfall Braid Dropped Strand",
+    "proposed_label": "Waterfall Braid Dropped Strand",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "scope": {
+      "domain": "KE6",
+      "sheet": "13_Rules",
+      "record_class": "rule",
+      "operation": "create",
+      "doc_type": "rule",
+      "entity_kind": "hair",
+      "doc_id": "rule-hairstyle-waterfall-braid-dropped-strand"
+    }
+  },
+  {
+    "doc_id": "rule-hairstyle-chignon-nape-roll",
+    "canonical_id": null,
+    "name": "Chignon Nape Roll",
+    "proposed_label": "Chignon Nape Roll",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "scope": {
+      "domain": "KE6",
+      "sheet": "13_Rules",
+      "record_class": "rule",
+      "operation": "create",
+      "doc_type": "rule",
+      "entity_kind": "hair",
+      "doc_id": "rule-hairstyle-chignon-nape-roll"
+    }
+  },
+  {
+    "doc_id": "rule-hairstyle-double-bun-symmetry",
+    "canonical_id": null,
+    "name": "Double Bun Symmetry",
+    "proposed_label": "Double Bun Symmetry",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "scope": {
+      "domain": "KE6",
+      "sheet": "13_Rules",
+      "record_class": "rule",
+      "operation": "create",
+      "doc_type": "rule",
+      "entity_kind": "hair",
+      "doc_id": "rule-hairstyle-double-bun-symmetry"
+    }
+  }
+]

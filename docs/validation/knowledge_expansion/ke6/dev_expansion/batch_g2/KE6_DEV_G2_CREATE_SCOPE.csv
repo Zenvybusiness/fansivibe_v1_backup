@@ -1,0 +1,7 @@
+domain,sheet,record_class,operation,doc_type,entity_kind,doc_id
+KE6,02_Hairstyles,term,create,term,hair,term-hair-high-top-afro
+KE6,02_Hairstyles,term,create,term,hair,term-hair-fulani-braids
+KE6,02_Hairstyles,term,create,term,hair,term-hair-senegalese-twists
+KE6,02_Hairstyles,term,create,term,hair,term-hair-marley-twists
+KE6,13_Rules,rule,create,rule,hair,rule-hairstyle-natural-side-part-placement
+KE6,13_Rules,rule,create,rule,hair,rule-hairstyle-comb-over-directional-family

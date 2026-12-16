@@ -1,0 +1,806 @@
+[
+  {
+    "scope": {
+      "domain": "KE6",
+      "sheet": "02_Hairstyles",
+      "record_class": "term",
+      "operation": "create",
+      "doc_type": "term",
+      "entity_kind": "hair",
+      "doc_id": "term-hair-modern-pompadour"
+    },
+    "proposed_label": "Modern pompadour",
+    "canonical_id": "hair-modern-pompadour",
+    "name": "Modern pompadour",
+    "aliases": [],
+    "status": "reserved",
+    "parent": [
+      "hair-classic-pompadour",
+      1
+    ],
+    "family": "lifted",
+    "hair_profile_json": "{\"claim_references\":[{\"claim_id\":\"lifted-pompadour-construction\",\"doc_id\":\"rule-hairstyle-lifted-pompadour-construction\",\"essential\":true,\"revision\":1,\"role\":\"construction\"}],\"construction\":{\"regions\":{\"front\":{\"direction\":\"upward\",\"volume\":\"lifted\"},\"top\":{\"direction\":\"backward\"}},\"volume_placement\":\"front\"},\"construction_class\":\"cut_and_finish\",\"family\":\"lifted\",\"variation_axes\":[\"regional_length\",\"transition\",\"finish\"]}",
+    "doc_id": "term-hair-modern-pompadour"
+  },
+  {
+    "scope": {
+      "domain": "KE6",
+      "sheet": "02_Hairstyles",
+      "record_class": "term",
+      "operation": "create",
+      "doc_type": "term",
+      "entity_kind": "hair",
+      "doc_id": "term-hair-brushed-up-undercut"
+    },
+    "proposed_label": "Brushed-up undercut",
+    "canonical_id": "hair-brushed-up-undercut",
+    "name": "Brushed-up undercut",
+    "aliases": [],
+    "status": "reserved",
+    "parent": [
+      "hair-textured-quiff",
+      1
+    ],
+    "family": "lifted",
+    "hair_profile_json": "{\"claim_references\":[{\"claim_id\":\"brushed-up-undercut-regions\",\"doc_id\":\"rule-hairstyle-brushed-up-undercut-regions\",\"essential\":true,\"revision\":1,\"role\":\"construction\"}],\"construction\":{\"regions\":{\"sides\":{\"connection\":\"disconnected\",\"length\":\"compact\"},\"top\":{\"direction\":\"upward\",\"length\":\"retained\"}}},\"construction_class\":\"cut_and_finish\",\"family\":\"lifted\",\"variation_axes\":[\"regional_length\",\"transition\",\"finish\"]}",
+    "doc_id": "term-hair-brushed-up-undercut"
+  },
+  {
+    "scope": {
+      "domain": "KE6",
+      "sheet": "02_Hairstyles",
+      "record_class": "term",
+      "operation": "create",
+      "doc_type": "term",
+      "entity_kind": "hair",
+      "doc_id": "term-hair-feed-in-braids"
+    },
+    "proposed_label": "Feed-in braids",
+    "canonical_id": "hair-feed-in-braids",
+    "name": "Feed-in braids",
+    "aliases": [],
+    "status": "reserved",
+    "parent": [
+      "hair-cornrows",
+      1
+    ],
+    "family": "braids",
+    "hair_profile_json": "{\"claim_references\":[{\"claim_id\":\"braided-cornrow-feed-in\",\"doc_id\":\"rule-hairstyle-braided-cornrow-feed-in\",\"essential\":true,\"revision\":1,\"role\":\"construction\"}],\"construction\":{\"anchor_placement\":\"along_row\",\"direction\":\"along_row\",\"section_geometry\":\"scalp_following_rows\",\"technique\":\"scalp_attached_braid\"},\"construction_class\":\"temporary_installation\",\"family\":\"braids\",\"variation_axes\":[\"section_geometry\",\"extension_use\",\"tail_arrangement\"]}",
+    "doc_id": "term-hair-feed-in-braids"
+  },
+  {
+    "scope": {
+      "domain": "KE6",
+      "sheet": "02_Hairstyles",
+      "record_class": "term",
+      "operation": "create",
+      "doc_type": "term",
+      "entity_kind": "hair",
+      "doc_id": "term-hair-flat-twists"
+    },
+    "proposed_label": "Flat twists",
+    "canonical_id": "hair-flat-twists",
+    "name": "Flat twists",
+    "aliases": [],
+    "status": "reserved",
+    "parent": [
+      "hair-two-strand-twists",
+      1
+    ],
+    "family": "twists_and_locs",
+    "hair_profile_json": "{\"claim_references\":[{\"claim_id\":\"twist-row-versus-free-hanging\",\"doc_id\":\"rule-hairstyle-twist-row-versus-free-hanging\",\"essential\":true,\"revision\":1,\"role\":\"construction\"}],\"construction\":{\"anchor_placement\":\"along_row\",\"direction\":\"along_row\",\"section_geometry\":\"scalp_following_rows\",\"technique\":\"two_strand_twist\"},\"construction_class\":\"temporary_arrangement\",\"family\":\"twists_and_locs\",\"variation_axes\":[\"section_geometry\",\"tail_arrangement\"]}",
+    "doc_id": "term-hair-flat-twists"
+  },
+  {
+    "scope": {
+      "domain": "KE6",
+      "sheet": "02_Hairstyles",
+      "record_class": "term",
+      "operation": "create",
+      "doc_type": "term",
+      "entity_kind": "hair",
+      "doc_id": "term-hair-french-braid"
+    },
+    "proposed_label": "French braid",
+    "canonical_id": "hair-french-braid",
+    "name": "French braid",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": "braids",
+    "hair_profile_json": "{\"claim_references\":[{\"claim_id\":\"braid-french-dutch-crossing\",\"doc_id\":\"rule-hairstyle-braid-french-dutch-crossing\",\"essential\":true,\"revision\":1,\"role\":\"construction\"}],\"construction\":{\"anchor_placement\":\"along_row\",\"direction\":\"along_row\",\"section_geometry\":\"scalp_following_rows\",\"technique\":\"scalp_attached_braid\"},\"construction_class\":\"temporary_installation\",\"family\":\"braids\",\"variation_axes\":[\"section_geometry\",\"tail_arrangement\"]}",
+    "doc_id": "term-hair-french-braid"
+  },
+  {
+    "scope": {
+      "domain": "KE6",
+      "sheet": "02_Hairstyles",
+      "record_class": "term",
+      "operation": "create",
+      "doc_type": "term",
+      "entity_kind": "hair",
+      "doc_id": "term-hair-dutch-braid"
+    },
+    "proposed_label": "Dutch braid",
+    "canonical_id": "hair-dutch-braid",
+    "name": "Dutch braid",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": "braids",
+    "hair_profile_json": "{\"claim_references\":[{\"claim_id\":\"braid-french-dutch-crossing\",\"doc_id\":\"rule-hairstyle-braid-french-dutch-crossing\",\"essential\":true,\"revision\":1,\"role\":\"construction\"}],\"construction\":{\"anchor_placement\":\"along_row\",\"direction\":\"along_row\",\"section_geometry\":\"scalp_following_rows\",\"technique\":\"scalp_attached_braid\"},\"construction_class\":\"temporary_installation\",\"family\":\"braids\",\"variation_axes\":[\"section_geometry\",\"tail_arrangement\"]}",
+    "doc_id": "term-hair-dutch-braid"
+  },
+  {
+    "scope": {
+      "domain": "KE6",
+      "sheet": "02_Hairstyles",
+      "record_class": "term",
+      "operation": "create",
+      "doc_type": "term",
+      "entity_kind": "hair",
+      "doc_id": "term-hair-tapered-afro"
+    },
+    "proposed_label": "Tapered Afro",
+    "canonical_id": "hair-tapered-afro",
+    "name": "Tapered Afro",
+    "aliases": [],
+    "status": "reserved",
+    "parent": [
+      "hair-rounded-afro",
+      1
+    ],
+    "family": "natural_texture",
+    "hair_profile_json": "{\"claim_references\":[{\"claim_id\":\"natural-sculpted-tapered-afro\",\"doc_id\":\"rule-hairstyle-natural-sculpted-tapered-afro\",\"essential\":true,\"revision\":1,\"role\":\"construction\"}],\"construction\":{\"regions\":{\"sides\":{\"transition\":\"tapered\"},\"top\":{\"length\":\"retained\"}}},\"construction_class\":\"cut_and_finish\",\"family\":\"natural_texture\",\"variation_axes\":[\"transition\",\"regional_length\",\"volume\"]}",
+    "doc_id": "term-hair-tapered-afro"
+  },
+  {
+    "scope": {
+      "domain": "KE6",
+      "sheet": "02_Hairstyles",
+      "record_class": "term",
+      "operation": "create",
+      "doc_type": "term",
+      "entity_kind": "hair",
+      "doc_id": "term-hair-disconnected-slick-back"
+    },
+    "proposed_label": "Disconnected slick-back",
+    "canonical_id": "hair-disconnected-slick-back",
+    "name": "Disconnected slick-back",
+    "aliases": [],
+    "status": "reserved",
+    "parent": [
+      "hair-classic-slick-back",
+      1
+    ],
+    "family": "swept",
+    "hair_profile_json": "{\"claim_references\":[{\"claim_id\":\"swept-connected-versus-disconnected\",\"doc_id\":\"rule-hairstyle-swept-connected-versus-disconnected\",\"essential\":true,\"revision\":1,\"role\":\"construction\"}],\"construction\":{\"regions\":{\"sides\":{\"connection\":\"disconnected\",\"length\":\"compact\"},\"top\":{\"direction\":\"backward\",\"length\":\"retained\"}}},\"construction_class\":\"cut_and_finish\",\"family\":\"swept\",\"variation_axes\":[\"regional_length\",\"transition\",\"finish\"]}",
+    "doc_id": "term-hair-disconnected-slick-back"
+  },
+  {
+    "scope": {
+      "domain": "KE6",
+      "sheet": "02_Hairstyles",
+      "record_class": "term",
+      "operation": "create",
+      "doc_type": "term",
+      "entity_kind": "hair",
+      "doc_id": "term-hair-passion-twists"
+    },
+    "proposed_label": "Passion twists",
+    "canonical_id": "hair-passion-twists",
+    "name": "Passion twists",
+    "aliases": [],
+    "status": "reserved",
+    "parent": [
+      "hair-two-strand-twists",
+      1
+    ],
+    "family": "twists_and_locs",
+    "hair_profile_json": "{\"claim_references\":[{\"claim_id\":\"twist-row-versus-free-hanging\",\"doc_id\":\"rule-hairstyle-twist-row-versus-free-hanging\",\"essential\":true,\"revision\":1,\"role\":\"construction\"},{\"claim_id\":\"twist-passion-extension-base\",\"doc_id\":\"rule-hairstyle-twist-passion-extension-base\",\"essential\":false,\"revision\":1,\"role\":\"alternative\"}],\"construction\":{\"finish\":\"loose\",\"section_geometry\":\"individual_sections\",\"tail_arrangement\":\"free_hanging\",\"technique\":\"two_strand_twist\"},\"construction_class\":\"temporary_arrangement\",\"family\":\"twists_and_locs\",\"variation_axes\":[\"section_geometry\",\"extension_use\",\"finish\"]}",
+    "doc_id": "term-hair-passion-twists"
+  },
+  {
+    "scope": {
+      "domain": "KE6",
+      "sheet": "02_Hairstyles",
+      "record_class": "term",
+      "operation": "create",
+      "doc_type": "term",
+      "entity_kind": "hair",
+      "doc_id": "term-hair-mohawk"
+    },
+    "proposed_label": "Mohawk",
+    "canonical_id": "hair-mohawk",
+    "name": "Mohawk",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": "lifted",
+    "hair_profile_json": "{\"claim_references\":[{\"claim_id\":\"draft-cons-rule-hairstyle-mohawk-central-band\",\"doc_id\":\"rule-hairstyle-mohawk-central-band\",\"essential\":true,\"revision\":1,\"role\":\"construction\"}],\"construction\":{\"regions\":{\"sides\":{\"length\":\"compact\"},\"top\":{\"length\":\"retained\"}}},\"construction_class\":\"cut_and_finish\",\"family\":\"lifted\",\"variation_axes\":[\"regional_length\",\"transition\"]}",
+    "doc_id": "term-hair-mohawk"
+  },
+  {
+    "scope": {
+      "domain": "KE6",
+      "sheet": "02_Hairstyles",
+      "record_class": "term",
+      "operation": "create",
+      "doc_type": "term",
+      "entity_kind": "hair",
+      "doc_id": "term-hair-faux-hawk"
+    },
+    "proposed_label": "Faux hawk",
+    "canonical_id": "hair-faux-hawk",
+    "name": "Faux hawk",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": "lifted",
+    "hair_profile_json": "{\"claim_references\":[{\"claim_id\":\"draft-cons-rule-hairstyle-faux-hawk-gradual-transition\",\"doc_id\":\"rule-hairstyle-faux-hawk-gradual-transition\",\"essential\":true,\"revision\":1,\"role\":\"construction\"}],\"construction\":{\"regions\":{\"sides\":{\"connection\":\"blended\",\"length\":\"compact\"},\"top\":{\"volume\":\"lifted\"}}},\"construction_class\":\"cut_and_finish\",\"family\":\"lifted\",\"variation_axes\":[\"volume\",\"transition\",\"regional_length\"]}",
+    "doc_id": "term-hair-faux-hawk"
+  },
+  {
+    "scope": {
+      "domain": "KE6",
+      "sheet": "02_Hairstyles",
+      "record_class": "term",
+      "operation": "create",
+      "doc_type": "term",
+      "entity_kind": "hair",
+      "doc_id": "term-hair-hard-part"
+    },
+    "proposed_label": "Hard part",
+    "canonical_id": "hair-hard-part",
+    "name": "Hard part",
+    "aliases": [],
+    "status": "reserved",
+    "parent": [
+      "hair-classic-side-part",
+      1
+    ],
+    "family": "parted",
+    "hair_profile_json": "{\"claim_references\":[{\"claim_id\":\"draft-cons-rule-hairstyle-hard-part-shaved-division\",\"doc_id\":\"rule-hairstyle-hard-part-shaved-division\",\"essential\":true,\"revision\":1,\"role\":\"construction\"},{\"claim_id\":\"classic-natural-side-part-profile\",\"doc_id\":\"rule-hairstyle-classic-natural-side-part-profile\",\"essential\":false,\"revision\":1,\"role\":\"alternative\"}],\"construction\":{\"part_placement\":\"side\",\"regions\":{\"top\":{\"length\":\"retained\"}}},\"construction_class\":\"cut_and_finish\",\"family\":\"parted\",\"variation_axes\":[\"part_placement\",\"regional_length\"]}",
+    "doc_id": "term-hair-hard-part"
+  },
+  {
+    "scope": {
+      "domain": "KE6",
+      "sheet": "02_Hairstyles",
+      "record_class": "term",
+      "operation": "create",
+      "doc_type": "term",
+      "entity_kind": "hair",
+      "doc_id": "term-hair-bro-flow"
+    },
+    "proposed_label": "Bro flow",
+    "canonical_id": "hair-bro-flow",
+    "name": "Bro flow",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": "swept",
+    "hair_profile_json": "{\"claim_references\":[{\"claim_id\":\"draft-cons-rule-hairstyle-bro-flow-layered-movement\",\"doc_id\":\"rule-hairstyle-bro-flow-layered-movement\",\"essential\":true,\"revision\":1,\"role\":\"construction\"},{\"claim_id\":\"draft-cons-rule-hairstyle-flow-longer-side-and-rear-retention\",\"doc_id\":\"rule-hairstyle-flow-longer-side-and-rear-retention\",\"essential\":false,\"revision\":1,\"role\":\"construction\"}],\"construction\":{\"direction\":\"backward\",\"finish\":\"loose\",\"regions\":{\"back\":{\"length\":\"retained\"},\"sides\":{\"length\":\"retained\"}}},\"construction_class\":\"cut_and_finish\",\"family\":\"swept\",\"variation_axes\":[\"regional_length\",\"internal_layers\",\"finish\"]}",
+    "doc_id": "term-hair-bro-flow"
+  },
+  {
+    "scope": {
+      "domain": "KE6",
+      "sheet": "02_Hairstyles",
+      "record_class": "term",
+      "operation": "create",
+      "doc_type": "term",
+      "entity_kind": "hair",
+      "doc_id": "term-hair-shag"
+    },
+    "proposed_label": "Shag",
+    "canonical_id": "hair-shag",
+    "name": "Shag",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": "medium_and_long_layered",
+    "hair_profile_json": "{\"claim_references\":[{\"claim_id\":\"layered-shag-and-long-perimeter\",\"doc_id\":\"rule-hairstyle-layered-shag-and-long-perimeter\",\"essential\":true,\"revision\":1,\"role\":\"construction\"},{\"claim_id\":\"draft-cons-rule-hairstyle-shag-disconnected-overdirection\",\"doc_id\":\"rule-hairstyle-shag-disconnected-overdirection\",\"essential\":false,\"revision\":1,\"role\":\"construction\"}],\"construction\":{\"regions\":{\"perimeter\":{\"length\":\"retained\"},\"top\":{\"arrangement\":\"separated\"}}},\"construction_class\":\"cut_and_finish\",\"family\":\"medium_and_long_layered\",\"variation_axes\":[\"internal_layers\",\"perimeter\",\"volume\",\"fringe_direction\"]}",
+    "doc_id": "term-hair-shag"
+  },
+  {
+    "scope": {
+      "domain": "KE6",
+      "sheet": "02_Hairstyles",
+      "record_class": "term",
+      "operation": "create",
+      "doc_type": "term",
+      "entity_kind": "hair",
+      "doc_id": "term-hair-wolf-cut"
+    },
+    "proposed_label": "Wolf cut",
+    "canonical_id": "hair-wolf-cut",
+    "name": "Wolf cut",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": "medium_and_long_layered",
+    "hair_profile_json": "{\"claim_references\":[{\"claim_id\":\"draft-cons-rule-hairstyle-wolf-cut-layered-hybrid\",\"doc_id\":\"rule-hairstyle-wolf-cut-layered-hybrid\",\"essential\":true,\"revision\":1,\"role\":\"construction\"}],\"construction\":{\"regions\":{\"back\":{\"length\":\"retained\"},\"sides\":{\"length\":\"compact\"},\"top\":{\"arrangement\":\"separated\"}}},\"construction_class\":\"cut_and_finish\",\"family\":\"medium_and_long_layered\",\"variation_axes\":[\"internal_layers\",\"perimeter\",\"volume\"]}",
+    "doc_id": "term-hair-wolf-cut"
+  },
+  {
+    "scope": {
+      "domain": "KE6",
+      "sheet": "02_Hairstyles",
+      "record_class": "term",
+      "operation": "create",
+      "doc_type": "term",
+      "entity_kind": "hair",
+      "doc_id": "term-hair-shullet"
+    },
+    "proposed_label": "Shullet (layered mullet)",
+    "canonical_id": "hair-shullet",
+    "name": "Shullet (layered mullet)",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": "medium_and_long_layered",
+    "hair_profile_json": "{\"claim_references\":[{\"claim_id\":\"draft-cons-rule-hairstyle-layered-mullet-rear-ear\",\"doc_id\":\"rule-hairstyle-layered-mullet-rear-ear\",\"essential\":true,\"revision\":1,\"role\":\"construction\"}],\"construction\":{\"regions\":{\"back\":{\"length\":\"retained\"},\"sides\":{\"length\":\"compact\"}}},\"construction_class\":\"cut_and_finish\",\"family\":\"medium_and_long_layered\",\"variation_axes\":[\"internal_layers\",\"perimeter\"]}",
+    "doc_id": "term-hair-shullet"
+  },
+  {
+    "scope": {
+      "domain": "KE6",
+      "sheet": "13_Rules",
+      "record_class": "rule",
+      "operation": "create",
+      "doc_type": "rule",
+      "entity_kind": "hair",
+      "doc_id": "rule-hairstyle-mohawk-central-band"
+    },
+    "proposed_label": "Mohawk Central Band",
+    "canonical_id": null,
+    "name": "Mohawk Central Band",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "doc_id": "rule-hairstyle-mohawk-central-band"
+  },
+  {
+    "scope": {
+      "domain": "KE6",
+      "sheet": "13_Rules",
+      "record_class": "rule",
+      "operation": "create",
+      "doc_type": "rule",
+      "entity_kind": "hair",
+      "doc_id": "rule-hairstyle-faux-hawk-gradual-transition"
+    },
+    "proposed_label": "Faux Hawk Gradual Transition",
+    "canonical_id": null,
+    "name": "Faux Hawk Gradual Transition",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "doc_id": "rule-hairstyle-faux-hawk-gradual-transition"
+  },
+  {
+    "scope": {
+      "domain": "KE6",
+      "sheet": "13_Rules",
+      "record_class": "rule",
+      "operation": "create",
+      "doc_type": "rule",
+      "entity_kind": "hair",
+      "doc_id": "rule-hairstyle-hard-part-shaved-division"
+    },
+    "proposed_label": "Hard Part Shaved Division",
+    "canonical_id": null,
+    "name": "Hard Part Shaved Division",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "doc_id": "rule-hairstyle-hard-part-shaved-division"
+  },
+  {
+    "scope": {
+      "domain": "KE6",
+      "sheet": "13_Rules",
+      "record_class": "rule",
+      "operation": "create",
+      "doc_type": "rule",
+      "entity_kind": "hair",
+      "doc_id": "rule-hairstyle-bro-flow-layered-movement"
+    },
+    "proposed_label": "Bro Flow Layered Movement",
+    "canonical_id": null,
+    "name": "Bro Flow Layered Movement",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "doc_id": "rule-hairstyle-bro-flow-layered-movement"
+  },
+  {
+    "scope": {
+      "domain": "KE6",
+      "sheet": "13_Rules",
+      "record_class": "rule",
+      "operation": "create",
+      "doc_type": "rule",
+      "entity_kind": "hair",
+      "doc_id": "rule-hairstyle-flow-longer-side-and-rear-retention"
+    },
+    "proposed_label": "Flow Longer Side And Rear Retention",
+    "canonical_id": null,
+    "name": "Flow Longer Side And Rear Retention",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "doc_id": "rule-hairstyle-flow-longer-side-and-rear-retention"
+  },
+  {
+    "scope": {
+      "domain": "KE6",
+      "sheet": "13_Rules",
+      "record_class": "rule",
+      "operation": "create",
+      "doc_type": "rule",
+      "entity_kind": "hair",
+      "doc_id": "rule-hairstyle-wet-look-slick-back-finish"
+    },
+    "proposed_label": "Wet Look Slick Back Finish",
+    "canonical_id": null,
+    "name": "Wet Look Slick Back Finish",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "doc_id": "rule-hairstyle-wet-look-slick-back-finish"
+  },
+  {
+    "scope": {
+      "domain": "KE6",
+      "sheet": "13_Rules",
+      "record_class": "rule",
+      "operation": "create",
+      "doc_type": "rule",
+      "entity_kind": "hair",
+      "doc_id": "rule-hairstyle-natural-matte-swept-back-finish"
+    },
+    "proposed_label": "Natural Matte Swept Back Finish",
+    "canonical_id": null,
+    "name": "Natural Matte Swept Back Finish",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "doc_id": "rule-hairstyle-natural-matte-swept-back-finish"
+  },
+  {
+    "scope": {
+      "domain": "KE6",
+      "sheet": "13_Rules",
+      "record_class": "rule",
+      "operation": "create",
+      "doc_type": "rule",
+      "entity_kind": "hair",
+      "doc_id": "rule-hairstyle-curly-fringe-front-reference"
+    },
+    "proposed_label": "Curly Fringe Front Reference",
+    "canonical_id": null,
+    "name": "Curly Fringe Front Reference",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "doc_id": "rule-hairstyle-curly-fringe-front-reference"
+  },
+  {
+    "scope": {
+      "domain": "KE6",
+      "sheet": "13_Rules",
+      "record_class": "rule",
+      "operation": "create",
+      "doc_type": "rule",
+      "entity_kind": "hair",
+      "doc_id": "rule-hairstyle-curly-side-weight-graduation"
+    },
+    "proposed_label": "Curly Side Weight Graduation",
+    "canonical_id": null,
+    "name": "Curly Side Weight Graduation",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "doc_id": "rule-hairstyle-curly-side-weight-graduation"
+  },
+  {
+    "scope": {
+      "domain": "KE6",
+      "sheet": "13_Rules",
+      "record_class": "rule",
+      "operation": "create",
+      "doc_type": "rule",
+      "entity_kind": "hair",
+      "doc_id": "rule-hairstyle-curly-shag-natural-pattern"
+    },
+    "proposed_label": "Curly Shag Natural Pattern",
+    "canonical_id": null,
+    "name": "Curly Shag Natural Pattern",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "doc_id": "rule-hairstyle-curly-shag-natural-pattern"
+  },
+  {
+    "scope": {
+      "domain": "KE6",
+      "sheet": "13_Rules",
+      "record_class": "rule",
+      "operation": "create",
+      "doc_type": "rule",
+      "entity_kind": "hair",
+      "doc_id": "rule-hairstyle-layered-curl-movement-overdirection"
+    },
+    "proposed_label": "Layered Curl Movement Overdirection",
+    "canonical_id": null,
+    "name": "Layered Curl Movement Overdirection",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "doc_id": "rule-hairstyle-layered-curl-movement-overdirection"
+  },
+  {
+    "scope": {
+      "domain": "KE6",
+      "sheet": "13_Rules",
+      "record_class": "rule",
+      "operation": "create",
+      "doc_type": "rule",
+      "entity_kind": "hair",
+      "doc_id": "rule-hairstyle-wash-and-go-routine"
+    },
+    "proposed_label": "Wash And Go Routine",
+    "canonical_id": null,
+    "name": "Wash And Go Routine",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "doc_id": "rule-hairstyle-wash-and-go-routine"
+  },
+  {
+    "scope": {
+      "domain": "KE6",
+      "sheet": "13_Rules",
+      "record_class": "rule",
+      "operation": "create",
+      "doc_type": "rule",
+      "entity_kind": "hair",
+      "doc_id": "rule-hairstyle-twist-out-temporary-technique"
+    },
+    "proposed_label": "Twist Out Temporary Technique",
+    "canonical_id": null,
+    "name": "Twist Out Temporary Technique",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "doc_id": "rule-hairstyle-twist-out-temporary-technique"
+  },
+  {
+    "scope": {
+      "domain": "KE6",
+      "sheet": "13_Rules",
+      "record_class": "rule",
+      "operation": "create",
+      "doc_type": "rule",
+      "entity_kind": "hair",
+      "doc_id": "rule-hairstyle-curly-coily-maintenance"
+    },
+    "proposed_label": "Curly Coily Maintenance",
+    "canonical_id": null,
+    "name": "Curly Coily Maintenance",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "doc_id": "rule-hairstyle-curly-coily-maintenance"
+  },
+  {
+    "scope": {
+      "domain": "KE6",
+      "sheet": "13_Rules",
+      "record_class": "rule",
+      "operation": "create",
+      "doc_type": "rule",
+      "entity_kind": "hair",
+      "doc_id": "rule-hairstyle-shag-disconnected-overdirection"
+    },
+    "proposed_label": "Shag Disconnected Overdirection",
+    "canonical_id": null,
+    "name": "Shag Disconnected Overdirection",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "doc_id": "rule-hairstyle-shag-disconnected-overdirection"
+  },
+  {
+    "scope": {
+      "domain": "KE6",
+      "sheet": "13_Rules",
+      "record_class": "rule",
+      "operation": "create",
+      "doc_type": "rule",
+      "entity_kind": "hair",
+      "doc_id": "rule-hairstyle-wolf-cut-layered-hybrid"
+    },
+    "proposed_label": "Wolf Cut Layered Hybrid",
+    "canonical_id": null,
+    "name": "Wolf Cut Layered Hybrid",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "doc_id": "rule-hairstyle-wolf-cut-layered-hybrid"
+  },
+  {
+    "scope": {
+      "domain": "KE6",
+      "sheet": "13_Rules",
+      "record_class": "rule",
+      "operation": "create",
+      "doc_type": "rule",
+      "entity_kind": "hair",
+      "doc_id": "rule-hairstyle-mens-long-layers-razor"
+    },
+    "proposed_label": "Mens Long Layers Razor",
+    "canonical_id": null,
+    "name": "Mens Long Layers Razor",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "doc_id": "rule-hairstyle-mens-long-layers-razor"
+  },
+  {
+    "scope": {
+      "domain": "KE6",
+      "sheet": "13_Rules",
+      "record_class": "rule",
+      "operation": "create",
+      "doc_type": "rule",
+      "entity_kind": "hair",
+      "doc_id": "rule-hairstyle-layered-mullet-rear-ear"
+    },
+    "proposed_label": "Layered Mullet Rear Ear",
+    "canonical_id": null,
+    "name": "Layered Mullet Rear Ear",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "doc_id": "rule-hairstyle-layered-mullet-rear-ear"
+  },
+  {
+    "scope": {
+      "domain": "KE6",
+      "sheet": "13_Rules",
+      "record_class": "rule",
+      "operation": "create",
+      "doc_type": "rule",
+      "entity_kind": "hair",
+      "doc_id": "rule-hairstyle-layered-haircut-maintenance"
+    },
+    "proposed_label": "Layered Haircut Maintenance",
+    "canonical_id": null,
+    "name": "Layered Haircut Maintenance",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "doc_id": "rule-hairstyle-layered-haircut-maintenance"
+  },
+  {
+    "scope": {
+      "domain": "KE6",
+      "sheet": "13_Rules",
+      "record_class": "rule",
+      "operation": "create",
+      "doc_type": "rule",
+      "entity_kind": "hair",
+      "doc_id": "rule-hairstyle-high-anchor-top-knot"
+    },
+    "proposed_label": "High Anchor Top Knot",
+    "canonical_id": null,
+    "name": "High Anchor Top Knot",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "doc_id": "rule-hairstyle-high-anchor-top-knot"
+  },
+  {
+    "scope": {
+      "domain": "KE6",
+      "sheet": "13_Rules",
+      "record_class": "rule",
+      "operation": "create",
+      "doc_type": "rule",
+      "entity_kind": "hair",
+      "doc_id": "rule-hairstyle-half-up-partial-gather"
+    },
+    "proposed_label": "Half Up Partial Gather",
+    "canonical_id": null,
+    "name": "Half Up Partial Gather",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "doc_id": "rule-hairstyle-half-up-partial-gather"
+  },
+  {
+    "scope": {
+      "domain": "KE6",
+      "sheet": "13_Rules",
+      "record_class": "rule",
+      "operation": "create",
+      "doc_type": "rule",
+      "entity_kind": "hair",
+      "doc_id": "rule-hairstyle-half-up-bun-construction"
+    },
+    "proposed_label": "Half Up Bun Construction",
+    "canonical_id": null,
+    "name": "Half Up Bun Construction",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "doc_id": "rule-hairstyle-half-up-bun-construction"
+  },
+  {
+    "scope": {
+      "domain": "KE6",
+      "sheet": "13_Rules",
+      "record_class": "rule",
+      "operation": "create",
+      "doc_type": "rule",
+      "entity_kind": "hair",
+      "doc_id": "rule-hairstyle-undercut-bun-construction-boundary"
+    },
+    "proposed_label": "Undercut Bun Construction Boundary",
+    "canonical_id": null,
+    "name": "Undercut Bun Construction Boundary",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "doc_id": "rule-hairstyle-undercut-bun-construction-boundary"
+  }
+]

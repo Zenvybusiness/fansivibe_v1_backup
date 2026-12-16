@@ -1,0 +1,394 @@
+[
+  {
+    "doc_id": "rule-hairstyle-shag-internal-layering-movement",
+    "doc_type": "rule",
+    "entity_kind": "hair",
+    "status": "draft",
+    "version": 1,
+    "language": "en",
+    "provenance": {
+      "source": "https://www.samvilla.com/pages/soft-shag",
+      "source_type": "PROFESSIONAL",
+      "confidence": null
+    },
+    "payload": {
+      "when": {
+        "family": "Layered styles",
+        "hairstyle": "Shag",
+        "assessment": "Check internal layering and weight removal against the perimeter."
+      },
+      "effect": "Internal layering and weight removal encourage texture and movement in shag constructions."
+    },
+    "claims": [
+      {
+        "claim_id": "shag-internal-layering-movement",
+        "claim_type": "construction",
+        "statement": "Internal layering and weight removal encourage texture and movement.",
+        "evidence": [
+          {
+            "kind": "external",
+            "reference": "https://www.samvilla.com/pages/soft-shag",
+            "locator": "Soft shag education"
+          }
+        ],
+        "support": "limited",
+        "applicability": {
+          "scope": "Shag",
+          "conditions": {
+            "family": "Layered styles",
+            "hairstyle": "Shag",
+            "assessment": "Check internal layering and weight removal against the perimeter."
+          }
+        },
+        "limitations": [
+          "Brand education supplied by the user; not independently inspected.",
+          "No universal layer count or angle."
+        ],
+        "uncertainty": "Amount of weight removal is not established."
+      }
+    ]
+  },
+  {
+    "doc_id": "rule-hairstyle-shag-disconnected-overdirection",
+    "doc_type": "rule",
+    "entity_kind": "hair",
+    "status": "draft",
+    "version": 1,
+    "language": "en",
+    "provenance": {
+      "source": "https://www.bangstyle.com/posts/haircut-tips-shag-sam-villa-education-1866",
+      "source_type": "PROFESSIONAL",
+      "confidence": null
+    },
+    "payload": {
+      "when": {
+        "family": "Layered styles",
+        "hairstyle": "Shag",
+        "assessment": "Evaluate disconnected layering and overdirection where the perimeter should keep length and weight."
+      },
+      "effect": "Disconnected layering and overdirection can retain perimeter length and weight in particular shag constructions."
+    },
+    "claims": [
+      {
+        "claim_id": "shag-disconnected-overdirection",
+        "claim_type": "construction",
+        "statement": "Disconnected layering and overdirection can retain perimeter length and weight.",
+        "evidence": [
+          {
+            "kind": "external",
+            "reference": "https://www.bangstyle.com/posts/haircut-tips-shag-sam-villa-education-1866",
+            "locator": "Shag haircut tips - Sam Villa education"
+          }
+        ],
+        "support": "limited",
+        "applicability": {
+          "scope": "Shag",
+          "conditions": {
+            "family": "Layered styles",
+            "hairstyle": "Shag",
+            "assessment": "Evaluate disconnected layering and overdirection where the perimeter should keep length and weight."
+          }
+        },
+        "limitations": [
+          "Editorial summary supplied by the user; not independently inspected.",
+          "Applies to particular constructions."
+        ],
+        "uncertainty": "Which constructions benefit is not established."
+      }
+    ]
+  },
+  {
+    "doc_id": "rule-hairstyle-wolf-cut-layered-hybrid",
+    "doc_type": "rule",
+    "entity_kind": "hair",
+    "status": "draft",
+    "version": 1,
+    "language": "en",
+    "provenance": {
+      "source": "https://www.samvilla.com/blogs/hair-tutorials/wolf-cut",
+      "source_type": "PROFESSIONAL",
+      "confidence": null
+    },
+    "payload": {
+      "when": {
+        "family": "Layered styles",
+        "hairstyle": "Wolf cut",
+        "assessment": "Check multiple layers, natural texture and movement, then set relative front, crown and rear lengths as design variables."
+      },
+      "effect": "A wolf cut is a shag-mullet hybrid using multiple layers, natural texture and movement; relative front, crown and rear lengths are design variables."
+    },
+    "claims": [
+      {
+        "claim_id": "wolf-cut-layered-hybrid",
+        "claim_type": "construction",
+        "statement": "A wolf cut is a shag-mullet hybrid with multiple layers and variable relative lengths.",
+        "evidence": [
+          {
+            "kind": "external",
+            "reference": "https://www.samvilla.com/blogs/hair-tutorials/wolf-cut",
+            "locator": "Wolf cut tutorial"
+          }
+        ],
+        "support": "limited",
+        "applicability": {
+          "scope": "Wolf cut",
+          "conditions": {
+            "family": "Layered styles",
+            "hairstyle": "Wolf cut",
+            "assessment": "Check multiple layers, natural texture and movement, then set relative front, crown and rear lengths as design variables."
+          }
+        },
+        "limitations": [
+          "Brand tutorial supplied by the user; not independently inspected.",
+          "Relative lengths are design variables."
+        ],
+        "uncertainty": "A distinct identity versus hybrid relationship is not settled."
+      }
+    ]
+  },
+  {
+    "doc_id": "rule-hairstyle-wolf-cut-mens-adaptation",
+    "doc_type": "rule",
+    "entity_kind": "hair",
+    "status": "draft",
+    "version": 1,
+    "language": "en",
+    "provenance": {
+      "source": "https://www.lorealparisusa.com/beauty-magazine/hair-style/hairstyle-trends/wolfcut-men",
+      "source_type": "PROFESSIONAL",
+      "confidence": null
+    },
+    "payload": {
+      "when": {
+        "family": "Layered styles",
+        "hairstyle": "Wolf cut (men's)",
+        "assessment": "Confirm the men's adaptation uses the same hybrid construction rather than a different one."
+      },
+      "effect": "The men's wolf cut follows the same layered shag-mullet hybrid construction with variable relative lengths."
+    },
+    "claims": [
+      {
+        "claim_id": "wolf-cut-mens-adaptation",
+        "claim_type": "construction",
+        "statement": "The men's wolf cut follows the same layered shag-mullet hybrid construction.",
+        "evidence": [
+          {
+            "kind": "external",
+            "reference": "https://www.lorealparisusa.com/beauty-magazine/hair-style/hairstyle-trends/wolfcut-men",
+            "locator": "Wolf cut for men editorial"
+          }
+        ],
+        "support": "limited",
+        "applicability": {
+          "scope": "Wolf cut (men's)",
+          "conditions": {
+            "family": "Layered styles",
+            "hairstyle": "Wolf cut (men's)",
+            "assessment": "Confirm the men's adaptation uses the same hybrid construction rather than a different one."
+          }
+        },
+        "limitations": [
+          "Magazine source supplied by the user; not independently inspected.",
+          "No men-specific deviation established."
+        ],
+        "uncertainty": "The men's adaptation is not independently constructed here."
+      }
+    ]
+  },
+  {
+    "doc_id": "rule-hairstyle-mens-long-layers-razor",
+    "doc_type": "rule",
+    "entity_kind": "hair",
+    "status": "draft",
+    "version": 1,
+    "language": "en",
+    "provenance": {
+      "source": "https://connectedhair.com/en/course/long-layers-with-a-razor-josh-lamonaca",
+      "source_type": "PROFESSIONAL",
+      "confidence": null
+    },
+    "payload": {
+      "when": {
+        "family": "Layered styles",
+        "hairstyle": "Men's long layers",
+        "assessment": "Round top layers reduce corner weight, back layering creates movement and face framing is integrated with retained overall length."
+      },
+      "effect": "A men's long-layered cut uses round top layers to reduce corner weight, back layering for movement and integrated face framing while retaining overall length."
+    },
+    "claims": [
+      {
+        "claim_id": "mens-long-layers-razor",
+        "claim_type": "construction",
+        "statement": "Men's long layers use round top layers, back layering and integrated face framing while retaining length.",
+        "evidence": [
+          {
+            "kind": "external",
+            "reference": "https://connectedhair.com/en/course/long-layers-with-a-razor-josh-lamonaca",
+            "locator": "Long layers with a razor - Josh Lamonaca"
+          }
+        ],
+        "support": "limited",
+        "applicability": {
+          "scope": "Men's long layers",
+          "conditions": {
+            "family": "Layered styles",
+            "hairstyle": "Men's long layers",
+            "assessment": "Round top layers reduce corner weight, back layering creates movement and face framing is integrated with retained overall length."
+          }
+        },
+        "limitations": [
+          "Professional course source supplied by the user; not independently inspected.",
+          "No universal length or layer count."
+        ],
+        "uncertainty": "Suitability thresholds are not established."
+      }
+    ]
+  },
+  {
+    "doc_id": "rule-hairstyle-layered-mullet-rear-ear",
+    "doc_type": "rule",
+    "entity_kind": "hair",
+    "status": "draft",
+    "version": 1,
+    "language": "en",
+    "provenance": {
+      "source": "https://www.samvilla.com/blogs/hair-tutorials/hybrid-haircuts",
+      "source_type": "PROFESSIONAL",
+      "confidence": null
+    },
+    "payload": {
+      "when": {
+        "family": "Layered styles",
+        "hairstyle": "Layered mullet",
+        "assessment": "Check retained rear length with shortened ear-area sections and internal texture."
+      },
+      "effect": "A layered mullet retains rear length while shortening and shaping ear-area sections and adding internal texture; no universal dimensions."
+    },
+    "claims": [
+      {
+        "claim_id": "layered-mullet-rear-ear",
+        "claim_type": "construction",
+        "statement": "A layered mullet retains rear length, shortens ear sections and adds internal texture.",
+        "evidence": [
+          {
+            "kind": "external",
+            "reference": "https://www.samvilla.com/blogs/hair-tutorials/hybrid-haircuts",
+            "locator": "Hybrid haircuts"
+          }
+        ],
+        "support": "limited",
+        "applicability": {
+          "scope": "Layered mullet",
+          "conditions": {
+            "family": "Layered styles",
+            "hairstyle": "Layered mullet",
+            "assessment": "Check retained rear length with shortened ear-area sections and internal texture."
+          }
+        },
+        "limitations": [
+          "Brand tutorial supplied by the user; not independently inspected.",
+          "No universal dimensions."
+        ],
+        "uncertainty": "Regional ratios are design variables."
+      }
+    ]
+  },
+  {
+    "doc_id": "rule-hairstyle-face-framing-feathered-technique",
+    "doc_type": "rule",
+    "entity_kind": "hair",
+    "status": "draft",
+    "version": 1,
+    "language": "en",
+    "provenance": {
+      "source": "https://connectedhair.com/en/course/long-layers-with-a-razor-josh-lamonaca",
+      "source_type": "PROFESSIONAL",
+      "confidence": null
+    },
+    "payload": {
+      "when": {
+        "family": "Layered styles",
+        "hairstyle": "Face-framing and feathered layers",
+        "assessment": "Treat as construction techniques or variation attributes rather than independent identities."
+      },
+      "effect": "Face framing and feathered layers are construction techniques or variation attributes, not independent hairstyle identities."
+    },
+    "claims": [
+      {
+        "claim_id": "face-framing-feathered-technique",
+        "claim_type": "construction",
+        "statement": "Face framing and feathered layers are construction techniques, not stand-alone identities.",
+        "evidence": [
+          {
+            "kind": "external",
+            "reference": "https://connectedhair.com/en/course/long-layers-with-a-razor-josh-lamonaca",
+            "locator": "Long layers with a razor - Josh Lamonaca"
+          }
+        ],
+        "support": "limited",
+        "applicability": {
+          "scope": "Face-framing and feathered layers",
+          "conditions": {
+            "family": "Layered styles",
+            "hairstyle": "Face-framing and feathered layers",
+            "assessment": "Treat as construction techniques or variation attributes rather than independent identities."
+          }
+        },
+        "limitations": [
+          "Course source supplied by the user; not independently inspected.",
+          "Treatment is technique-level."
+        ],
+        "uncertainty": "How it combines with an identity is not fully established."
+      }
+    ]
+  },
+  {
+    "doc_id": "rule-hairstyle-layered-haircut-maintenance",
+    "doc_type": "rule",
+    "entity_kind": "hair",
+    "status": "draft",
+    "version": 1,
+    "language": "en",
+    "provenance": {
+      "source": "https://academy.cadmen.ca/post/barber-mens-layers",
+      "source_type": "PROFESSIONAL",
+      "confidence": null
+    },
+    "payload": {
+      "when": {
+        "family": "Layered styles",
+        "hairstyle": "Layered haircut maintenance",
+        "assessment": "Refresh internal layers as hair grows to restore movement and reduce accumulated weight."
+      },
+      "effect": "Internal layers change as hair grows; refreshing them can restore movement and reduce accumulated weight. Intervals depend on individual growth and desired appearance."
+    },
+    "claims": [
+      {
+        "claim_id": "layered-haircut-maintenance",
+        "claim_type": "construction",
+        "statement": "Refreshing internal layers restores movement and reduces accumulated weight as hair grows.",
+        "evidence": [
+          {
+            "kind": "external",
+            "reference": "https://academy.cadmen.ca/post/barber-mens-layers",
+            "locator": "Barber - men's layers"
+          }
+        ],
+        "support": "limited",
+        "applicability": {
+          "scope": "Layered haircut maintenance",
+          "conditions": {
+            "family": "Layered styles",
+            "hairstyle": "Layered haircut maintenance",
+            "assessment": "Refresh internal layers as hair grows to restore movement and reduce accumulated weight."
+          }
+        },
+        "limitations": [
+          "Barber academy source supplied by the user; not independently inspected.",
+          "Intervals depend on individual growth and preference."
+        ],
+        "uncertainty": "No fixed maintenance interval is established."
+      }
+    ]
+  }
+]

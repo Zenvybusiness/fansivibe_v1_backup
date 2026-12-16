@@ -1,0 +1,122 @@
+[
+  {
+    "doc_id": "term-hair-high-top-afro",
+    "canonical_id": "hair-high-top-afro",
+    "name": "High-top Afro",
+    "proposed_label": "High-top Afro",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": "natural_texture",
+    "hair_profile_json": "{\"claim_references\":[{\"claim_id\":\"natural-rounded-afro-perimeter-choice\",\"doc_id\":\"rule-hairstyle-natural-rounded-afro-perimeter-choice\",\"essential\":true,\"revision\":1,\"role\":\"construction\"}],\"construction\":{\"regions\":{\"back\":{\"transition\":\"faded\"},\"sides\":{\"length\":\"compact\",\"transition\":\"faded\"},\"top\":{\"direction\":\"upward\",\"length\":\"retained\",\"volume\":\"lifted\"}}},\"construction_class\":\"cut_and_finish\",\"family\":\"natural_texture\",\"variation_axes\":[\"regional_length\",\"volume\",\"transition\"]}",
+    "scope": {
+      "domain": "KE6",
+      "sheet": "02_Hairstyles",
+      "record_class": "term",
+      "operation": "create",
+      "doc_type": "term",
+      "entity_kind": "hair",
+      "doc_id": "term-hair-high-top-afro"
+    }
+  },
+  {
+    "doc_id": "term-hair-fulani-braids",
+    "canonical_id": "hair-fulani-braids",
+    "name": "Fulani braids",
+    "proposed_label": "Fulani braids",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": "braids",
+    "hair_profile_json": "{\"claim_references\":[{\"claim_id\":\"braid-cornrow-path-and-tail\",\"doc_id\":\"rule-hairstyle-braid-cornrow-path-and-tail\",\"essential\":true,\"revision\":1,\"role\":\"construction\"}],\"construction\":{\"part_placement\":\"center\",\"regions\":{\"back\":{\"arrangement\":\"free_hanging\"},\"sides\":{\"direction\":\"along_row\"},\"top\":{\"direction\":\"backward\"}},\"section_geometry\":\"scalp_following_rows\",\"tail_arrangement\":\"free_hanging\",\"technique\":\"scalp_attached_braid\"},\"construction_class\":\"temporary_installation\",\"family\":\"braids\",\"variation_axes\":[\"part_placement\",\"section_geometry\",\"tail_arrangement\",\"extension_use\"]}",
+    "scope": {
+      "domain": "KE6",
+      "sheet": "02_Hairstyles",
+      "record_class": "term",
+      "operation": "create",
+      "doc_type": "term",
+      "entity_kind": "hair",
+      "doc_id": "term-hair-fulani-braids"
+    }
+  },
+  {
+    "doc_id": "term-hair-senegalese-twists",
+    "canonical_id": "hair-senegalese-twists",
+    "name": "Senegalese twists",
+    "proposed_label": "Senegalese twists",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": "twists_and_locs",
+    "hair_profile_json": "{\"claim_references\":[{\"claim_id\":\"twist-row-versus-free-hanging\",\"doc_id\":\"rule-hairstyle-twist-row-versus-free-hanging\",\"essential\":true,\"revision\":1,\"role\":\"construction\"}],\"construction\":{\"finish\":\"defined\",\"section_geometry\":\"individual_sections\",\"tail_arrangement\":\"free_hanging\",\"technique\":\"two_strand_twist\"},\"construction_class\":\"temporary_installation\",\"family\":\"twists_and_locs\",\"variation_axes\":[\"extension_use\",\"section_geometry\",\"finish\"]}",
+    "scope": {
+      "domain": "KE6",
+      "sheet": "02_Hairstyles",
+      "record_class": "term",
+      "operation": "create",
+      "doc_type": "term",
+      "entity_kind": "hair",
+      "doc_id": "term-hair-senegalese-twists"
+    }
+  },
+  {
+    "doc_id": "term-hair-marley-twists",
+    "canonical_id": "hair-marley-twists",
+    "name": "Marley twists",
+    "proposed_label": "Marley twists",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": "twists_and_locs",
+    "hair_profile_json": "{\"claim_references\":[{\"claim_id\":\"twist-row-versus-free-hanging\",\"doc_id\":\"rule-hairstyle-twist-row-versus-free-hanging\",\"essential\":true,\"revision\":1,\"role\":\"construction\"}],\"construction\":{\"finish\":\"loose\",\"section_geometry\":\"individual_sections\",\"tail_arrangement\":\"free_hanging\",\"technique\":\"two_strand_twist\"},\"construction_class\":\"temporary_installation\",\"family\":\"twists_and_locs\",\"variation_axes\":[\"texture_arrangement\",\"extension_use\",\"section_geometry\"]}",
+    "scope": {
+      "domain": "KE6",
+      "sheet": "02_Hairstyles",
+      "record_class": "term",
+      "operation": "create",
+      "doc_type": "term",
+      "entity_kind": "hair",
+      "doc_id": "term-hair-marley-twists"
+    }
+  },
+  {
+    "doc_id": "rule-hairstyle-natural-side-part-placement",
+    "canonical_id": null,
+    "name": "Natural Side Part Placement",
+    "proposed_label": "Natural Side Part Placement",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "scope": {
+      "domain": "KE6",
+      "sheet": "13_Rules",
+      "record_class": "rule",
+      "operation": "create",
+      "doc_type": "rule",
+      "entity_kind": "hair",
+      "doc_id": "rule-hairstyle-natural-side-part-placement"
+    }
+  },
+  {
+    "doc_id": "rule-hairstyle-comb-over-directional-family",
+    "canonical_id": null,
+    "name": "Comb-Over Directional Family",
+    "proposed_label": "Comb-Over Directional Family",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "scope": {
+      "domain": "KE6",
+      "sheet": "13_Rules",
+      "record_class": "rule",
+      "operation": "create",
+      "doc_type": "rule",
+      "entity_kind": "hair",
+      "doc_id": "rule-hairstyle-comb-over-directional-family"
+    }
+  }
+]

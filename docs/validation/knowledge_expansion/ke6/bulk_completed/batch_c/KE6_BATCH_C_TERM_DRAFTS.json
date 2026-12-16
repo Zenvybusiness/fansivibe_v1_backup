@@ -1,0 +1,59 @@
+[
+  {
+    "doc_id": "term-hair-bro-flow",
+    "doc_type": "term",
+    "entity_kind": "hair",
+    "status": "draft",
+    "version": 1,
+    "language": "en",
+    "provenance": {
+      "source": "User-supplied external findings: Barber's Take flow guide; Golden Scissors flow guide",
+      "source_type": "PROFESSIONAL",
+      "confidence": null
+    },
+    "canonical_id": "hair-bro-flow",
+    "payload": {
+      "style": "Bro flow",
+      "name": "Bro flow",
+      "catalog_classification": "independent",
+      "construction_notes": "Layered construction with natural sideward/backward movement and retained volume; longer flow keeps side length at the ears and rear length near the collar.",
+      "profile": {
+        "family": "swept",
+        "construction_class": "cut_and_finish",
+        "construction": {
+          "direction": "backward",
+          "finish": "loose",
+          "regions": {
+            "sides": {
+              "length": "retained"
+            },
+            "back": {
+              "length": "retained"
+            }
+          }
+        },
+        "variation_axes": [
+          "regional_length",
+          "internal_layers",
+          "finish"
+        ],
+        "claim_references": [
+          {
+            "doc_id": "rule-hairstyle-bro-flow-layered-movement",
+            "revision": 1,
+            "claim_id": "bro-flow-layered-movement",
+            "role": "construction",
+            "essential": true
+          },
+          {
+            "doc_id": "rule-hairstyle-flow-longer-side-and-rear-retention",
+            "revision": 1,
+            "claim_id": "flow-longer-side-and-rear-retention",
+            "role": "construction",
+            "essential": false
+          }
+        ]
+      }
+    }
+  }
+]

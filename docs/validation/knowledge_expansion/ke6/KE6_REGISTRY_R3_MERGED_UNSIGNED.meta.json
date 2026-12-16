@@ -1,0 +1,26 @@
+{
+  "body_sha256": "69ac0ea84226ff5ccf932599c38882be8fa469e937c6469d415d9a747eb0bd76",
+  "revision": 3,
+  "selection_pins": 2,
+  "grants": [
+    {
+      "grant_id": "KE6-HAIR-STAGING-G1",
+      "registry_revision": 3,
+      "scopes": 21,
+      "allocations": 0
+    },
+    {
+      "grant_id": "KE6-HAIR-STAGING-CREATE-G1",
+      "registry_revision": 3,
+      "scopes": 7,
+      "allocations": 7
+    },
+    {
+      "grant_id": "KE6-HAIR-STAGING-CREATE-B2-G1",
+      "registry_revision": 3,
+      "scopes": 8,
+      "allocations": 8
+    }
+  ],
+  "note": "Selection pins use the live batch ID; digests reproduced from the deterministic isolated validation of the same sealed records."
+}

@@ -1,0 +1,296 @@
+[
+  {
+    "doc_id": "rule-hairstyle-high-anchor-top-knot",
+    "doc_type": "rule",
+    "entity_kind": "hair",
+    "status": "draft",
+    "version": 1,
+    "language": "en",
+    "provenance": {
+      "source": "https://www.beardbrand.com/blogs/urbanbeardsman/5-ways-to-wear-a-man-bun",
+      "source_type": "PROFESSIONAL",
+      "confidence": null
+    },
+    "payload": {
+      "when": {
+        "family": "Tied and arranged styles",
+        "hairstyle": "Top knot (high-anchor man bun)",
+        "assessment": "Gather the hair at the proposed high anchor and check reach, tension and comfort before securing."
+      },
+      "effect": "Hair is gathered at a high anchor position and secured into a knot or bun. The high anchor is a variation of the underlying bun arrangement, not automatically a separate haircut."
+    },
+    "claims": [
+      {
+        "claim_id": "high-anchor-top-knot",
+        "claim_type": "construction",
+        "statement": "A top knot gathers hair at a high anchor and secures it into a knot or bun; the anchor is a variation of the bun arrangement.",
+        "evidence": [
+          {
+            "kind": "external",
+            "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/5-ways-to-wear-a-man-bun",
+            "locator": "5 Ways to Wear a Man Bun - high anchor"
+          }
+        ],
+        "support": "limited",
+        "applicability": {
+          "scope": "Top knot (high-anchor man bun)",
+          "conditions": {
+            "family": "Tied and arranged styles",
+            "hairstyle": "Top knot (high-anchor man bun)",
+            "assessment": "Gather the hair at the proposed high anchor and check reach, tension and comfort before securing."
+          }
+        },
+        "limitations": [
+          "Brand editorial supplied by the user; not independently inspected.",
+          "No fixed minimum length or universal suitability."
+        ],
+        "uncertainty": "Anchor height, knot form and hold vary."
+      }
+    ]
+  },
+  {
+    "doc_id": "rule-hairstyle-half-up-partial-gather",
+    "doc_type": "rule",
+    "entity_kind": "hair",
+    "status": "draft",
+    "version": 1,
+    "language": "en",
+    "provenance": {
+      "source": "https://barbersurgeonsguild.com/es/magazine/how-to-style-long-hair-for-men/",
+      "source_type": "PROFESSIONAL",
+      "confidence": null
+    },
+    "payload": {
+      "when": {
+        "family": "Tied and arranged styles",
+        "hairstyle": "Half-up half-down",
+        "assessment": "Separate the upper section and check how much remains free before securing."
+      },
+      "effect": "The upper section is gathered and secured while the remaining hair hangs freely; the gathered fraction is a design choice."
+    },
+    "claims": [
+      {
+        "claim_id": "half-up-partial-gather",
+        "claim_type": "construction",
+        "statement": "Half-up half-down gathers and secures the upper section while the remaining hair hangs freely.",
+        "evidence": [
+          {
+            "kind": "external",
+            "reference": "https://barbersurgeonsguild.com/es/magazine/how-to-style-long-hair-for-men/",
+            "locator": "How to Style Long Hair for Men - half-up"
+          }
+        ],
+        "support": "limited",
+        "applicability": {
+          "scope": "Half-up half-down",
+          "conditions": {
+            "family": "Tied and arranged styles",
+            "hairstyle": "Half-up half-down",
+            "assessment": "Separate the upper section and check how much remains free before securing."
+          }
+        },
+        "limitations": [
+          "Editorial source supplied by the user; not independently inspected.",
+          "Section size and position vary; no universal fraction."
+        ],
+        "uncertainty": "How much to gather and where to anchor is not fixed."
+      }
+    ]
+  },
+  {
+    "doc_id": "rule-hairstyle-half-up-bun-construction",
+    "doc_type": "rule",
+    "entity_kind": "hair",
+    "status": "draft",
+    "version": 1,
+    "language": "en",
+    "provenance": {
+      "source": "https://www.allthingshair.com/en-us/mens-hairstyles/asian-men-hairstyles/asian-man-bun-looks-half-bun/",
+      "source_type": "PROFESSIONAL",
+      "confidence": null
+    },
+    "payload": {
+      "when": {
+        "family": "Tied and arranged styles",
+        "hairstyle": "Half-up bun",
+        "assessment": "Separate an upper section, then check the gathered length for a twist or wrap before securing."
+      },
+      "effect": "A half-up bun separates an upper section, gathers it, twists or wraps the length and secures it; the remaining length stays loose."
+    },
+    "claims": [
+      {
+        "claim_id": "half-up-bun-construction",
+        "claim_type": "construction",
+        "statement": "A half-up bun gathers an upper section, twists or wraps and secures it, leaving the rest loose.",
+        "evidence": [
+          {
+            "kind": "external",
+            "reference": "https://www.allthingshair.com/en-us/mens-hairstyles/asian-men-hairstyles/asian-man-bun-looks-half-bun/",
+            "locator": "Asian Man Bun and Half Bun - construction"
+          }
+        ],
+        "support": "limited",
+        "applicability": {
+          "scope": "Half-up bun",
+          "conditions": {
+            "family": "Tied and arranged styles",
+            "hairstyle": "Half-up bun",
+            "assessment": "Separate an upper section, then check the gathered length for a twist or wrap before securing."
+          }
+        },
+        "limitations": [
+          "Editorial source supplied by the user; not independently inspected.",
+          "Upper section size and bun form vary."
+        ],
+        "uncertainty": "The required upper-section length is not established."
+      }
+    ]
+  },
+  {
+    "doc_id": "rule-hairstyle-bun-anchor-position-variation",
+    "doc_type": "rule",
+    "entity_kind": "hair",
+    "status": "draft",
+    "version": 1,
+    "language": "en",
+    "provenance": {
+      "source": "https://www.beardbrand.com/blogs/urbanbeardsman/5-ways-to-wear-a-man-bun",
+      "source_type": "PROFESSIONAL",
+      "confidence": null
+    },
+    "payload": {
+      "when": {
+        "family": "Tied and arranged styles",
+        "hairstyle": "Low bun and anchor variation",
+        "assessment": "Compare a lower rear anchor with a higher anchor on the same underlying arrangement."
+      },
+      "effect": "Hair can be gathered toward a lower rear anchor and secured. High and low anchor positions are variation attributes rather than automatically independent haircut identities."
+    },
+    "claims": [
+      {
+        "claim_id": "bun-anchor-position-variation",
+        "claim_type": "construction",
+        "statement": "High and low bun anchor positions are variation attributes, not automatically independent identities.",
+        "evidence": [
+          {
+            "kind": "external",
+            "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/5-ways-to-wear-a-man-bun",
+            "locator": "5 Ways to Wear a Man Bun - anchor positions"
+          }
+        ],
+        "support": "limited",
+        "applicability": {
+          "scope": "Low bun and anchor variation",
+          "conditions": {
+            "family": "Tied and arranged styles",
+            "hairstyle": "Low bun and anchor variation",
+            "assessment": "Compare a lower rear anchor with a higher anchor on the same underlying arrangement."
+          }
+        },
+        "limitations": [
+          "Brand editorial supplied by the user; not independently inspected.",
+          "No fixed anchor height or rear position."
+        ],
+        "uncertainty": "When an anchor change becomes a different identity is not established."
+      }
+    ]
+  },
+  {
+    "doc_id": "rule-hairstyle-undercut-bun-construction-boundary",
+    "doc_type": "rule",
+    "entity_kind": "hair",
+    "status": "draft",
+    "version": 1,
+    "language": "en",
+    "provenance": {
+      "source": "https://www.hair.com/man-bun.html",
+      "source_type": "PROFESSIONAL",
+      "confidence": null
+    },
+    "payload": {
+      "when": {
+        "family": "Tied and arranged styles",
+        "hairstyle": "Undercut bun",
+        "assessment": "Confirm which upper length can be gathered independently of the shorter surrounding hair."
+      },
+      "effect": "Retained upper length can be gathered independently of shorter surrounding hair. The haircut construction (retained top over shorter sides) is distinct from the temporary tied arrangement."
+    },
+    "claims": [
+      {
+        "claim_id": "undercut-bun-construction-boundary",
+        "claim_type": "construction",
+        "statement": "An undercut bun gathers retained upper length independently of shorter surrounding hair; the cut is distinct from the arrangement.",
+        "evidence": [
+          {
+            "kind": "external",
+            "reference": "https://www.hair.com/man-bun.html",
+            "locator": "How to Style a Man Bun - undercut"
+          }
+        ],
+        "support": "limited",
+        "applicability": {
+          "scope": "Undercut bun",
+          "conditions": {
+            "family": "Tied and arranged styles",
+            "hairstyle": "Undercut bun",
+            "assessment": "Confirm which upper length can be gathered independently of the shorter surrounding hair."
+          }
+        },
+        "limitations": [
+          "Brand editorial supplied by the user; not independently inspected.",
+          "Short-side extent and retained top length vary."
+        ],
+        "uncertainty": "No fixed retained-length requirement is established."
+      }
+    ]
+  },
+  {
+    "doc_id": "rule-hairstyle-twisted-bun-temporary-technique",
+    "doc_type": "rule",
+    "entity_kind": "hair",
+    "status": "draft",
+    "version": 1,
+    "language": "en",
+    "provenance": {
+      "source": "https://thelonghairs.us/blogs/library/twisted-bun?constraint=educate",
+      "source_type": "PROFESSIONAL",
+      "confidence": null
+    },
+    "payload": {
+      "when": {
+        "family": "Tied and arranged styles",
+        "hairstyle": "Twisted bun",
+        "assessment": "Compare a plain gathered bun with the same gathered length twisted before securing."
+      },
+      "effect": "Twisting gathered hair before securing creates a different arrangement without necessarily changing haircut identity."
+    },
+    "claims": [
+      {
+        "claim_id": "twisted-bun-temporary-technique",
+        "claim_type": "construction",
+        "statement": "Twisting gathered hair before securing changes the arrangement, not the haircut identity.",
+        "evidence": [
+          {
+            "kind": "external",
+            "reference": "https://thelonghairs.us/blogs/library/twisted-bun?constraint=educate",
+            "locator": "Advanced Twisted Bun Tutorial"
+          }
+        ],
+        "support": "limited",
+        "applicability": {
+          "scope": "Twisted bun",
+          "conditions": {
+            "family": "Tied and arranged styles",
+            "hairstyle": "Twisted bun",
+            "assessment": "Compare a plain gathered bun with the same gathered length twisted before securing."
+          }
+        },
+        "limitations": [
+          "Brand tutorial supplied by the user; not independently inspected.",
+          "Twist direction and number of turns vary."
+        ],
+        "uncertainty": "The source does not establish twist durability across hair types."
+      }
+    ]
+  }
+]

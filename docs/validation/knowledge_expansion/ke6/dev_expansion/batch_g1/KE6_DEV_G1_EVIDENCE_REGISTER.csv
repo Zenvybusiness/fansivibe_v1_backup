@@ -1,0 +1,23 @@
+collection_record_id,operation,existing_canonical_id,proposed_new_identity,record_type,domain,display_name,description,family,variant_of,aliases,existing_version,evidence_refs,related_records,collection_status,validation_status,review_status,visual_ref_ids,notes_unresolved,evidence_id,source_title,author_org,source_type,publication_info,locator,accessed_section,linked_claims,evidence_relationship,limitations,claim_role
+KE6-DEVG1-E01,create,,,,,,,,,,,,,collected,not-run,not-reviewed,,,EV-DEVG1-01,CADMEN - Natural swept-back,CADMEN,PROFESSIONAL,,https://academy.cadmen.ca/post/barbershop-slick-back-haircut,"Classic Full Sides and finish, lines 11–24",,,,
+KE6-DEVG1-E02,create,,,,,,,,,,,,,collected,not-run,not-reviewed,,,EV-DEVG1-02,CADMEN - Classic quiff,CADMEN,PROFESSIONAL,,https://academy.cadmen.ca/post/barber-pompadour-style-guide,"Definition, sides and comparison FAQ",,,,
+KE6-DEVG1-E03,create,,,,,,,,,,,,,collected,not-run,not-reviewed,,,EV-DEVG1-03,"CADMEN
+Hair.com / L’Oréal - Off-center curtains","CADMEN
+Hair.com / L’Oréal",PROFESSIONAL,,"https://academy.cadmen.ca/post/mens-medium-length-hair-tips
+https://www.hair.com/types-of-bangs.html","Common Medium Length Styles, lines 15–19
+Curtain Bangs and Faux Side-Swept Bangs, lines 167–169, 231–233",,,,
+KE6-DEVG1-E04,create,,,,,,,,,,,,,collected,not-run,not-reviewed,,,EV-DEVG1-04,Hair.com / L’Oréal - Side-swept fringe,Hair.com / L’Oréal,PROFESSIONAL,,https://www.hair.com/types-of-bangs.html,"Curtain Bangs and Faux Side-Swept Bangs, lines 167–169, 231–233",,,,
+KE6-DEVG1-E05,create,,,,,,,,,,,,,collected,not-run,not-reviewed,,,EV-DEVG1-05,Hair.com / L’Oréal - Deep side-part hairstyle,Hair.com / L’Oréal,PROFESSIONAL,,https://www.hair.com/deep-side-part.html,"Definition and styling, lines 99–114",,,,
+KE6-DEVG1-E06,create,,,,,,,,,,,,,collected,not-run,not-reviewed,,,EV-DEVG1-06,Forma - Brushed-back layered hairstyle,Forma,PROFESSIONAL,,https://www.forma.hair/cuts/layered-swept-back-flow,"Commercial app style example, lines 9–23; low authority",,,,
+KE6-DEVG1-E07,create,,,,,,,,,,,,,collected,not-run,not-reviewed,,,EV-DEVG1-07,Sam Villa - Natural wavy layers,Sam Villa,PROFESSIONAL,,https://www.samvilla.com/blogs/hair-tutorials/layering-face-framing,Guides and perimeter sections; Professional worked example,,,,
+KE6-DEVG1-E08,create,,,,,,,,,,,,,collected,not-run,not-reviewed,,,EV-DEVG1-08,Spoleti Salon - Butterfly cut,Spoleti Salon,PROFESSIONAL,,https://spoletisalon.com/blog/butterfly-haircut-guide,"Definition, density, styling and maintenance, lines 66–208",,,,
+KE6-DEVG1-E09,create,,,,,,,,,,,,,collected,not-run,not-reviewed,,,EV-DEVG1-09,Sam Villa - Feathered layers,Sam Villa,PROFESSIONAL,,https://www.samvilla.com/blogs/hair-tutorials/fall-2024-cut-color-style-trends,"Soft Layering, lines 103–107",,,,
+KE6-DEVG1-E10,create,,,,,,,,,,,,,collected,not-run,not-reviewed,,,EV-DEVG1-10,Sam Villa - V-shaped layered cut,Sam Villa,PROFESSIONAL,,https://www.samvilla.com/blogs/hair-tutorials/cutting-a-v-shape-into-long-hair,Introduction and technique summary,,,,
+KE6-DEVG1-E11,create,,,,,,,,,,,,,collected,not-run,not-reviewed,,,EV-DEVG1-11,Hair.com / L’Oréal - Crown braid,Hair.com / L’Oréal,PROFESSIONAL,,https://www.hair.com/ultimate-hair-glossary.html,Styling glossary,,,,
+KE6-DEVG1-E12,create,,,,,,,,,,,,,collected,not-run,not-reviewed,,,EV-DEVG1-12,ICM CBQ - Waterfall braid,ICM CBQ,PROFESSIONAL,,https://www.icm.education/cbq-units/style-finish-hair-using-range-of-techniques,"Waterfall effect, lines 571–572",,,,
+KE6-DEVG1-E13,create,,,,,,,,,,,,,collected,not-run,not-reviewed,,,EV-DEVG1-13,Hair.com / L’Oréal - Chignon,Hair.com / L’Oréal,PROFESSIONAL,,https://www.hair.com/ultimate-hair-glossary.html,Styling glossary,,,,
+KE6-DEVG1-E14,create,,,,,,,,,,,,,collected,not-run,not-reviewed,,,EV-DEVG1-14,"Hair.com / L’Oréal
+Hair.com / L’Oréal - Double buns","Hair.com / L’Oréal
+Hair.com / L’Oréal",PROFESSIONAL,,"https://www.hair.com/ultimate-hair-glossary.html
+https://www.hair.com/how-to-style-perfect-bun.html","Styling glossary
+Double buns and half buns examples",,,,

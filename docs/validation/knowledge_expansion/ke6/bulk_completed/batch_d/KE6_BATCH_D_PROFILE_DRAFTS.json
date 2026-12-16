@@ -1,0 +1,72 @@
+{
+  "hair-curly-fringe": {
+    "family": "natural_texture",
+    "construction_class": "cut_and_finish",
+    "construction": {
+      "regions": {
+        "fringe": {
+          "arrangement": "defined_fringe"
+        },
+        "sides": {
+          "transition": "tapered"
+        }
+      }
+    },
+    "variation_axes": [
+      "fringe_direction",
+      "regional_length",
+      "transition"
+    ],
+    "claim_references": [
+      {
+        "doc_id": "rule-hairstyle-curly-fringe-front-reference",
+        "revision": 1,
+        "claim_id": "curly-fringe-front-reference",
+        "role": "construction",
+        "essential": true
+      },
+      {
+        "doc_id": "rule-hairstyle-curly-side-weight-graduation",
+        "revision": 1,
+        "claim_id": "curly-side-weight-graduation",
+        "role": "construction",
+        "essential": false
+      }
+    ]
+  },
+  "hair-curly-shag": {
+    "family": "natural_texture",
+    "construction_class": "cut_and_finish",
+    "construction": {
+      "regions": {
+        "top": {
+          "arrangement": "separated"
+        },
+        "sides": {
+          "length": "retained"
+        }
+      }
+    },
+    "variation_axes": [
+      "internal_layers",
+      "perimeter",
+      "volume"
+    ],
+    "claim_references": [
+      {
+        "doc_id": "rule-hairstyle-curly-shag-natural-pattern",
+        "revision": 1,
+        "claim_id": "curly-shag-natural-pattern",
+        "role": "construction",
+        "essential": true
+      },
+      {
+        "doc_id": "rule-hairstyle-layered-curl-movement-overdirection",
+        "revision": 1,
+        "claim_id": "layered-curl-movement-overdirection",
+        "role": "construction",
+        "essential": false
+      }
+    ]
+  }
+}

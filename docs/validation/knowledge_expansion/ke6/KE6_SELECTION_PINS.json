@@ -1,0 +1,16 @@
+﻿[
+    {
+        "batch":  "32b8540801c5d2935ceddc16450bded6784c3b14a7935369b46502765eb44b31",
+        "doc_id":  "term-hair-rounded-afro",
+        "canonical_id":  "hair-rounded-afro",
+        "version":  1,
+        "digest":  "0bd39efc897401138f76bd241c4c7087b65d6b2951f871f1785247a9d4f991d6"
+    },
+    {
+        "batch":  "32b8540801c5d2935ceddc16450bded6784c3b14a7935369b46502765eb44b31",
+        "doc_id":  "term-hair-classic-slick-back",
+        "canonical_id":  "hair-classic-slick-back",
+        "version":  1,
+        "digest":  "cd17b3c84ce77a2ca5bf7c61a8eae0b4e6879b06366331606ed7497886bad83b"
+    }
+]

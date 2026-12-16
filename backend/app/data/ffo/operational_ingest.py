@@ -79,8 +79,8 @@ def _authority(installation, registry, binding, operator, requested_grant, selec
         grant = ps._grant(entry)
         if (grant.grant_id in grants or grant.registry_id != installation.registry_id
                 or grant.registry_revision != installation.revision or grant.authority != installation.steward_sid
-                or grant.root != str(installation.root) or grant.allocations):
-            raise gg.GovernanceError("grant outside installed update-only registry")
+                or grant.root != str(installation.root)):
+            raise gg.GovernanceError("grant outside installed registry")
         grants[grant.grant_id] = grant
     grant = grants.get(requested_grant)
     if grant is None:

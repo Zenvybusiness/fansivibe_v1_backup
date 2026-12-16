@@ -1,0 +1,154 @@
+[
+  {
+    "doc_id": "term-hair-mohawk",
+    "doc_type": "term",
+    "entity_kind": "hair",
+    "status": "draft",
+    "version": 1,
+    "language": "en",
+    "provenance": {
+      "source": "KE6 batch B",
+      "source_type": "PROFESSIONAL",
+      "confidence": null
+    },
+    "canonical_id": "hair-mohawk",
+    "payload": {
+      "style": "Mohawk",
+      "name": "Mohawk",
+      "catalog_classification": "independent",
+      "construction_notes": "Central strip retained from front toward the back with short sides; band width, height, finish and side length vary.",
+      "profile": {
+        "family": "lifted",
+        "construction_class": "cut_and_finish",
+        "construction": {
+          "regions": {
+            "top": {
+              "length": "retained"
+            },
+            "sides": {
+              "length": "compact"
+            }
+          }
+        },
+        "variation_axes": [
+          "regional_length",
+          "transition"
+        ],
+        "claim_references": [
+          {
+            "doc_id": "rule-hairstyle-mohawk-central-band",
+            "revision": 1,
+            "claim_id": "mohawk-central-band",
+            "role": "construction",
+            "essential": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "doc_id": "term-hair-faux-hawk",
+    "doc_type": "term",
+    "entity_kind": "hair",
+    "status": "draft",
+    "version": 1,
+    "language": "en",
+    "provenance": {
+      "source": "KE6 batch B",
+      "source_type": "PROFESSIONAL",
+      "confidence": null
+    },
+    "canonical_id": "hair-faux-hawk",
+    "payload": {
+      "style": "Faux hawk",
+      "name": "Faux hawk",
+      "catalog_classification": "independent",
+      "construction_notes": "Raised peaked top with shorter sides joined by a gradual transition; exact height and side length vary.",
+      "profile": {
+        "family": "lifted",
+        "construction_class": "cut_and_finish",
+        "construction": {
+          "regions": {
+            "top": {
+              "volume": "lifted"
+            },
+            "sides": {
+              "length": "compact",
+              "connection": "blended"
+            }
+          }
+        },
+        "variation_axes": [
+          "volume",
+          "transition",
+          "regional_length"
+        ],
+        "claim_references": [
+          {
+            "doc_id": "rule-hairstyle-faux-hawk-gradual-transition",
+            "revision": 1,
+            "claim_id": "faux-hawk-gradual-transition",
+            "role": "construction",
+            "essential": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "doc_id": "term-hair-hard-part",
+    "doc_type": "term",
+    "entity_kind": "hair",
+    "status": "draft",
+    "version": 1,
+    "language": "en",
+    "provenance": {
+      "source": "Existing KE6 side-part construction rule; hair.com hard-part page returned 403",
+      "source_type": "INFERRED",
+      "confidence": null
+    },
+    "canonical_id": "hair-hard-part",
+    "payload": {
+      "style": "Hard part",
+      "name": "Hard part",
+      "catalog_classification": "named_variation",
+      "construction_notes": "Clipped or shaved division rather than a combed part; regrowth can obscure the line.",
+      "profile": {
+        "family": "parted",
+        "construction_class": "cut_and_finish",
+        "construction": {
+          "part_placement": "side",
+          "regions": {
+            "top": {
+              "length": "retained"
+            }
+          }
+        },
+        "variation_axes": [
+          "part_placement",
+          "regional_length"
+        ],
+        "claim_references": [
+          {
+            "doc_id": "rule-hairstyle-hard-part-shaved-division",
+            "revision": 1,
+            "claim_id": "hard-part-shaved-division",
+            "role": "construction",
+            "essential": true
+          },
+          {
+            "doc_id": "rule-hairstyle-classic-natural-side-part-profile",
+            "revision": 1,
+            "claim_id": "classic-natural-side-part-profile",
+            "role": "alternative",
+            "essential": false
+          }
+        ]
+      },
+      "variant_of": {
+        "canonical_id": "hair-classic-side-part",
+        "revision": 1
+      }
+    }
+  }
+]

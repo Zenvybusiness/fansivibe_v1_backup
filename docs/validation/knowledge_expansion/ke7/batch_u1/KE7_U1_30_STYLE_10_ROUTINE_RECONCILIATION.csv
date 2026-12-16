@@ -1,0 +1,41 @@
+unit_id,unit_type,candidate,canonical_id,doc_id,family,representation,improved_in_u1,supporting_rule,notes
+KE7-S01,beard_or_moustache_style,Full beard,grooming-full-beard,term-grooming-full-beard,full_beard,existing_term,yes,,Existing identity and profile reused.
+KE7-S02,beard_or_moustache_style,Natural full beard,grooming-natural-full-beard,term-grooming-natural-full-beard,full_beard,existing_term,yes,,Existing identity and profile reused.
+KE7-S03,beard_or_moustache_style,Short boxed beard,grooming-short-boxed-beard,term-grooming-short-boxed-beard,full_beard,existing_term,yes,,Existing identity and profile reused.
+KE7-S04,beard_or_moustache_style,Long boxed beard,grooming-long-boxed-beard,term-grooming-long-boxed-beard,full_beard,existing_term,no,,Existing identity and profile reused.
+KE7-S05,beard_or_moustache_style,Rounded beard,grooming-rounded-beard,term-grooming-rounded-beard,full_beard,existing_term,yes,,Existing identity and profile reused.
+KE7-S06,beard_or_moustache_style,Squared beard,grooming-squared-beard,term-grooming-squared-beard,full_beard,existing_term,no,,Existing identity and profile reused.
+KE7-S07,beard_or_moustache_style,Ducktail beard,grooming-ducktail-beard,term-grooming-ducktail-beard,full_beard,existing_term,yes,,Existing identity and profile reused.
+KE7-S08,beard_or_moustache_style,Garibaldi beard,grooming-garibaldi-beard,term-grooming-garibaldi-beard,full_beard,existing_term,yes,,Existing identity and profile reused.
+KE7-S09,beard_or_moustache_style,Verdi beard,grooming-verdi-beard,term-grooming-verdi-beard,full_beard,existing_term,no,,Existing identity and profile reused.
+KE7-S10,beard_or_moustache_style,Bandholz beard,grooming-bandholz-beard,term-grooming-bandholz-beard,full_beard,existing_term,no,,Existing identity and profile reused.
+KE7-S11,beard_or_moustache_style,Chin curtain beard,grooming-chin-curtain-beard,term-grooming-chin-curtain-beard,full_beard,existing_term,yes,,Existing identity and profile reused.
+KE7-S12,beard_or_moustache_style,Chin strap beard,grooming-chin-strap-beard,term-grooming-chin-strap-beard,goatee,existing_term,yes,,Existing identity and profile reused.
+KE7-S13,beard_or_moustache_style,Anchor beard,grooming-anchor-beard,term-grooming-anchor-beard,goatee,existing_term,yes,,Existing identity and profile reused.
+KE7-S14,beard_or_moustache_style,Balbo beard,grooming-balbo-beard,term-grooming-balbo-beard,goatee,existing_term,yes,,Existing identity and profile reused.
+KE7-S15,beard_or_moustache_style,Circle beard,grooming-circle-beard,term-grooming-circle-beard,goatee,existing_term,yes,,Existing identity and profile reused.
+KE7-S16,beard_or_moustache_style,Classic goatee,grooming-classic-goatee,term-grooming-classic-goatee,goatee,existing_term,yes,,Existing identity and profile reused.
+KE7-S17,beard_or_moustache_style,Extended goatee,grooming-extended-goatee,term-grooming-extended-goatee,goatee,existing_term,no,,Existing identity and profile reused.
+KE7-S18,beard_or_moustache_style,Goatee with moustache,grooming-goatee-with-moustache,term-grooming-goatee-with-moustache,goatee,existing_term,no,,Existing identity and profile reused.
+KE7-S19,beard_or_moustache_style,Van Dyke beard,grooming-van-dyke-beard,term-grooming-van-dyke-beard,goatee,existing_term,yes,,Existing identity and profile reused.
+KE7-S20,beard_or_moustache_style,Petite goatee,grooming-petite-goatee,term-grooming-petite-goatee,goatee,existing_term,no,,Existing identity and profile reused.
+KE7-S21,beard_or_moustache_style,Mutton chops,grooming-mutton-chops,term-grooming-mutton-chops,mutton_chops,existing_term,yes,,Existing identity and profile reused.
+KE7-S22,beard_or_moustache_style,Friendly mutton chops,grooming-friendly-mutton-chops,term-grooming-friendly-mutton-chops,mutton_chops,existing_term,no,,Existing identity and profile reused.
+KE7-S23,beard_or_moustache_style,Sideburns,grooming-sideburns,term-grooming-sideburns,sideburns,existing_term,yes,,Existing identity and profile reused.
+KE7-S24,beard_or_moustache_style,Extended sideburns,grooming-extended-sideburns,term-grooming-extended-sideburns,sideburns,existing_term,no,,Existing identity and profile reused.
+KE7-S25,beard_or_moustache_style,Natural moustache,grooming-natural-moustache,term-grooming-natural-moustache,moustache,existing_term,yes,,Existing identity and profile reused.
+KE7-S26,beard_or_moustache_style,Chevron moustache,grooming-chevron-moustache,term-grooming-chevron-moustache,moustache,existing_term,yes,,Existing identity and profile reused.
+KE7-S27,beard_or_moustache_style,Handlebar moustache,grooming-handlebar-moustache,term-grooming-handlebar-moustache,moustache,existing_term,yes,,Existing identity and profile reused.
+KE7-S28,beard_or_moustache_style,English moustache,grooming-english-moustache,term-grooming-english-moustache,moustache,existing_term,no,,Existing identity and profile reused.
+KE7-S29,beard_or_moustache_style,Horseshoe moustache,grooming-horseshoe-moustache,term-grooming-horseshoe-moustache,moustache,existing_term,yes,,Existing identity and profile reused.
+KE7-S30,beard_or_moustache_style,Walrus moustache,grooming-walrus-moustache,term-grooming-walrus-moustache,moustache,existing_term,yes,,Existing identity and profile reused.
+KE7-R01,grooming_routine,Cleansing face and beard,,rule-grooming-maintenance-routine,,existing_rule_claim,no,cleanse-gentle-and-rinse,Routine already covered by the cited rule claim.
+KE7-R02,grooming_routine,Detangling before trimming,,rule-grooming-maintenance-routine,,existing_rule_claim,no,detangle-before-trim,Routine already covered by the cited rule claim.
+KE7-R03,grooming_routine,Conditioning and beard oil,,rule-grooming-maintenance-routine,,existing_rule_claim,no,conditioning-softens-not-grows,Routine already covered by the cited rule claim.
+KE7-R04,grooming_routine,Guarded length trimming,,rule-grooming-trim-technique-and-tools,,existing_rule_claim,no,start-longer-and-step-down,Routine already covered by the cited rule claim.
+KE7-R05,grooming_routine,Neckline definition,,rule-grooming-trim-technique-and-tools,,existing_rule_claim,no,neckline-landmark-not-universal,Routine already covered by the cited rule claim.
+KE7-R06,grooming_routine,Cheek-line choice,,rule-grooming-trim-technique-and-tools,,existing_rule_claim,no,cheek-line-natural-default,Routine already covered by the cited rule claim.
+KE7-R07,grooming_routine,Moustache lip-line trim,,rule-grooming-trim-technique-and-tools,,existing_rule_claim,no,moustache-lip-line-trim,Routine already covered by the cited rule claim.
+KE7-R08,grooming_routine,Sideburn blending,,rule-grooming-trim-technique-and-tools,,existing_rule_claim,no,sideburn-blend-technique,Routine already covered by the cited rule claim.
+KE7-R09,grooming_routine,Tool cleaning and seating,,rule-grooming-trim-technique-and-tools,,existing_rule_claim,no,clean-and-seat-tools,Routine already covered by the cited rule claim.
+KE7-R10,grooming_routine,Sensitive-skin product testing,,rule-grooming-maintenance-practicality,,existing_rule_claim,no,sensitive-skin-gentle-and-test,Routine already covered by the cited rule claim.

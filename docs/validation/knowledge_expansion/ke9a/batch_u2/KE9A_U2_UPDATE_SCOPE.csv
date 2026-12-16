@@ -1,0 +1,8 @@
+domain,sheet,record_class,operation,doc_type,entity_kind,doc_id
+KE9A,05_Garments,term,update,term,garment_construction,term-yoke
+KE9A,05_Garments,term,update,term,garment_construction,term-set-in-sleeve
+KE9A,05_Garments,term,update,term,garment_construction,term-high-rise
+KE9A,05_Garments,term,update,term,garment_construction,term-low-rise
+KE9A,05_Garments,term,update,term,garment_construction,term-pleat
+KE9A,05_Garments,term,update,term,garment_construction,term-double-breasted
+KE9A,05_Garments,term,update,term,garment_construction,term-single-breasted

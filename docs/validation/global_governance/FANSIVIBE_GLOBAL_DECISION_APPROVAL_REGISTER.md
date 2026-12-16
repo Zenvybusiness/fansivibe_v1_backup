@@ -56,3 +56,11 @@ DEC-041 records the approval communicated on 2026-12-10 from both founders and a
 ## GG3-O2 · Communicated implementation approval
 
 DEC-042 records the fixture-tested launcher implementation approval communicated on 2026-12-10. Protected installation, principal appointments, the live KE6 grant and actual staging retain separate approval and host verification requirements.
+
+## GG3-O3 · Communicated operational approval and Amendment A1
+
+DEC-043 records the approval communicated on 2026-12-12 from both founders and the applicable shared-contract owners for the exact 21-record KE6 bulk-update installation and protected dry-run (registry `KE6-HAIR-STAGING` r1, grant `KE6-HAIR-STAGING-G1` r1). Amendment A1, communicated 2026-12-12, records joint approval to replace the steward appointment `DESKTOP-44O4PBE\shankar` with the dedicated restricted local account `DESKTOP-44O4PBE\fansivibe_steward`. Recorded under the DEC-039/040/041/042 convention without individual signature attribution. Actual staging, publication, customer eligibility, release and Git commits remain separately gated by the exact protected dry-run plan ID.
+
+## Development knowledge overlay - DEC-045
+
+DEC-045 records the requesting founder's 2026-12-14 approval, subject to any other required founder approvals, for a development-only FFO knowledge overlay populated from sealed GG3.2 fixture batches and an authorized development representation of the 21 committed KE6 updates. Overlay records remain drafts and are never loaded by production, staging, customer, published-corpus or eligibility paths. No production registry activation, publication, protected-batch modification or Git commit is authorized. The authoritative corpus and all production gates remain unchanged.

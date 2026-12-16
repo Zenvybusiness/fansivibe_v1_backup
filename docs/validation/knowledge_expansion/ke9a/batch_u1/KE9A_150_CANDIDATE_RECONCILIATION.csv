@@ -1,0 +1,151 @@
+candidate_id,candidate,category,representation,doc_id,proposed_canonical_id,improved_in_u1,notes
+KE9A-001,T-shirt,upper_body,existing_identity,term-t-shirt,,yes,Existing garment identity reused.
+KE9A-002,Oxford shirt,upper_body,existing_identity,term-oxford-shirt,,yes,Existing garment identity reused.
+KE9A-003,Dress shirt,upper_body,unsupported_create,,garment-dress-shirt,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-004,Polo shirt,upper_body,unsupported_create,,garment-polo-shirt,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-005,Henley shirt,upper_body,unsupported_create,,garment-henley-shirt,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-006,Flannel shirt,upper_body,unsupported_create,,garment-flannel-shirt,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-007,Denim shirt,upper_body,unsupported_create,,garment-denim-shirt,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-008,Chambray shirt,upper_body,unsupported_create,,garment-chambray-shirt,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-009,Camp-collar shirt,upper_body,unsupported_create,,garment-camp-collar-shirt,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-010,Cuban-collar shirt,upper_body,unsupported_create,,garment-cuban-collar-shirt,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-011,Rugby shirt,upper_body,unsupported_create,,garment-rugby-shirt,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-012,Long-sleeve tee,upper_body,unsupported_create,,garment-long-sleeve-tee,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-013,Tank top,upper_body,unsupported_create,,garment-tank-top,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-014,Muscle tee,upper_body,unsupported_create,,garment-muscle-tee,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-015,Sweatshirt,upper_body,unsupported_create,,garment-sweatshirt,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-016,Hoodie,upper_body,unsupported_create,,garment-hoodie,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-017,Zip-up hoodie,upper_body,unsupported_create,,garment-zip-up-hoodie,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-018,Track jacket,upper_body,unsupported_create,,garment-track-jacket,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-019,Bomber jacket,upper_body,unsupported_create,,garment-bomber-jacket,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-020,Denim jacket,upper_body,unsupported_create,,garment-denim-jacket,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-021,Trucker jacket,upper_body,unsupported_create,,garment-trucker-jacket,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-022,Leather jacket,upper_body,unsupported_create,,garment-leather-jacket,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-023,Biker jacket,upper_body,unsupported_create,,garment-biker-jacket,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-024,Harrington jacket,upper_body,unsupported_create,,garment-harrington-jacket,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-025,Varsity jacket,upper_body,unsupported_create,,garment-varsity-jacket,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-026,Coach jacket,upper_body,unsupported_create,,garment-coach-jacket,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-027,Field jacket,upper_body,unsupported_create,,garment-field-jacket,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-028,Shirt,upper_body,existing_identity,term-shirt,,yes,Existing garment identity reused.
+KE9A-029,Western shirt,upper_body,unsupported_create,,garment-western-shirt,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-030,Hawaiian shirt,upper_body,unsupported_create,,garment-hawaiian-shirt,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-031,Cardigan,knitwear,unsupported_create,,garment-cardigan,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-032,Crewneck sweater,knitwear,unsupported_create,,garment-crewneck-sweater,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-033,V-neck sweater,knitwear,unsupported_create,,garment-v-neck-sweater,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-034,Turtleneck,knitwear,unsupported_create,,garment-turtleneck,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-035,Mock-neck sweater,knitwear,unsupported_create,,garment-mock-neck-sweater,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-036,Shawl-collar cardigan,knitwear,unsupported_create,,garment-shawl-collar-cardigan,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-037,Quarter-zip pullover,knitwear,unsupported_create,,garment-quarter-zip-pullover,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-038,Cable-knit sweater,knitwear,unsupported_create,,garment-cable-knit-sweater,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-039,Fair Isle sweater,knitwear,unsupported_create,,garment-fair-isle-sweater,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-040,Aran sweater,knitwear,unsupported_create,,garment-aran-sweater,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-041,Sweater vest,knitwear,unsupported_create,,garment-sweater-vest,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-042,Sweater,knitwear,existing_identity,term-sweater,,yes,Existing garment identity reused.
+KE9A-043,Trench coat,outerwear,existing_identity,term-trench-coat,,yes,Existing garment identity reused.
+KE9A-044,Overcoat,outerwear,unsupported_create,,garment-overcoat,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-045,Peacoat,outerwear,unsupported_create,,garment-peacoat,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-046,Parka,outerwear,unsupported_create,,garment-parka,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-047,Puffer jacket,outerwear,unsupported_create,,garment-puffer-jacket,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-048,Windbreaker,outerwear,unsupported_create,,garment-windbreaker,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-049,Raincoat,outerwear,unsupported_create,,garment-raincoat,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-050,Cape,outerwear,unsupported_create,,garment-cape,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-051,Poncho,outerwear,unsupported_create,,garment-poncho,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-052,Anorak,outerwear,unsupported_create,,garment-anorak,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-053,Duffle coat,outerwear,unsupported_create,,garment-duffle-coat,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-054,Topcoat,outerwear,unsupported_create,,garment-topcoat,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-055,Coat,outerwear,existing_identity,term-coat,,yes,Existing garment identity reused.
+KE9A-056,Jacket,outerwear,existing_identity,term-jacket,,yes,Existing garment identity reused.
+KE9A-057,Waistcoat,outerwear,unsupported_create,,garment-waistcoat,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-058,Smoking jacket,outerwear,unsupported_create,,garment-smoking-jacket,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-059,Outerwear,outerwear,existing_identity,term-outerwear,,yes,Existing garment identity reused.
+KE9A-060,Bathrobe,outerwear,unsupported_create,,garment-bathrobe,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-061,Wetsuit,outerwear,unsupported_create,,garment-wetsuit,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-062,Rash guard,outerwear,unsupported_create,,garment-rash-guard,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-063,Blazer,tailoring,unsupported_create,,garment-blazer,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-064,Sport coat,tailoring,unsupported_create,,garment-sport-coat,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-065,Suit jacket,tailoring,unsupported_create,,garment-suit-jacket,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-066,Double-breasted jacket,tailoring,unsupported_create,,garment-double-breasted-jacket,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-067,Dinner jacket,tailoring,unsupported_create,,garment-dinner-jacket,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-068,Morning coat,tailoring,unsupported_create,,garment-morning-coat,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-069,Nehru jacket,tailoring,unsupported_create,,garment-nehru-jacket,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-070,Bandhgala,tailoring,unsupported_create,,garment-bandhgala,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-071,Sherwani,tailoring,unsupported_create,,garment-sherwani,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-072,Kurta,tailoring,unsupported_create,,garment-kurta,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-073,Tuxedo jacket,tailoring,unsupported_create,,garment-tuxedo-jacket,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-074,Tailored vest,tailoring,unsupported_create,,garment-tailored-vest,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-075,Boiler suit,tailoring,unsupported_create,,garment-boiler-suit,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-076,Jumpsuit,tailoring,unsupported_create,,garment-jumpsuit,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-077,Apron,tailoring,unsupported_create,,garment-apron,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-078,Jeans,lower_body,existing_identity,term-jeans,,yes,Existing garment identity reused.
+KE9A-079,Dark denim jeans,lower_body,existing_identity,term-dark-denim-jeans,,no,Existing garment identity reused.
+KE9A-080,Wide-leg jeans,lower_body,existing_identity,term-wide-leg-jeans,,yes,Existing garment identity reused.
+KE9A-081,Straight-leg jeans,lower_body,unsupported_create,,garment-straight-leg-jeans,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-082,Slim jeans,lower_body,unsupported_create,,garment-slim-jeans,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-083,Skinny jeans,lower_body,unsupported_create,,garment-skinny-jeans,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-084,Relaxed jeans,lower_body,unsupported_create,,garment-relaxed-jeans,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-085,Bootcut jeans,lower_body,unsupported_create,,garment-bootcut-jeans,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-086,Tapered jeans,lower_body,unsupported_create,,garment-tapered-jeans,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-087,Baggy jeans,lower_body,unsupported_create,,garment-baggy-jeans,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-088,Chinos,lower_body,unsupported_create,,garment-chinos,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-089,Dress trousers,lower_body,unsupported_create,,garment-dress-trousers,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-090,Pleated trousers,lower_body,existing_identity,term-pleated-trousers,,yes,Existing garment identity reused.
+KE9A-091,Cargo trousers,lower_body,unsupported_create,,garment-cargo-trousers,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-092,Joggers,lower_body,unsupported_create,,garment-joggers,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-093,Sweatpants,lower_body,unsupported_create,,garment-sweatpants,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-094,Track pants,lower_body,unsupported_create,,garment-track-pants,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-095,Linen trousers,lower_body,unsupported_create,,garment-linen-trousers,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-096,Corduroy trousers,lower_body,unsupported_create,,garment-corduroy-trousers,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-097,Leather trousers,lower_body,unsupported_create,,garment-leather-trousers,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-098,Chino shorts,lower_body,unsupported_create,,garment-chino-shorts,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-099,Denim shorts,lower_body,unsupported_create,,garment-denim-shorts,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-100,Cargo shorts,lower_body,unsupported_create,,garment-cargo-shorts,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-101,Athletic shorts,lower_body,unsupported_create,,garment-athletic-shorts,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-102,Board shorts,lower_body,unsupported_create,,garment-board-shorts,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-103,Overalls,lower_body,unsupported_create,,garment-overalls,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-104,Trousers,lower_body,existing_identity,term-trousers,,yes,Existing garment identity reused.
+KE9A-105,Kilt,lower_body,unsupported_create,,garment-kilt,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-106,Sarong,lower_body,unsupported_create,,garment-sarong,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-107,Shorts,lower_body,existing_identity,term-shorts,,yes,Existing garment identity reused.
+KE9A-108,Running top,activewear,unsupported_create,,garment-running-top,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-109,Compression shirt,activewear,unsupported_create,,garment-compression-shirt,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-110,Cycling jersey,activewear,unsupported_create,,garment-cycling-jersey,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-111,Base-layer top,activewear,unsupported_create,,garment-base-layer-top,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-112,Thermal top,activewear,unsupported_create,,garment-thermal-top,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-113,Running shorts,activewear,unsupported_create,,garment-running-shorts,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-114,Compression tights,activewear,unsupported_create,,garment-compression-tights,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-115,Mens leggings,activewear,unsupported_create,,garment-mens-leggings,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-116,Gym hoodie,activewear,unsupported_create,,garment-gym-hoodie,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-117,Tennis polo,activewear,unsupported_create,,garment-tennis-polo,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-118,Dashiki,traditional,unsupported_create,,garment-dashiki,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-119,Agbada,traditional,unsupported_create,,garment-agbada,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-120,Kaftan,traditional,unsupported_create,,garment-kaftan,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-121,Djellaba,traditional,unsupported_create,,garment-djellaba,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-122,Thobe,traditional,unsupported_create,,garment-thobe,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-123,Shalwar kameez,traditional,unsupported_create,,garment-shalwar-kameez,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-124,Dhoti,traditional,unsupported_create,,garment-dhoti,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-125,Lungi,traditional,unsupported_create,,garment-lungi,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-126,Hakama,traditional,unsupported_create,,garment-hakama,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-127,Happi coat,traditional,unsupported_create,,garment-happi-coat,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-128,Yukata,traditional,unsupported_create,,garment-yukata,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-129,Kimono,traditional,unsupported_create,,garment-kimono,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-130,Guayabera,traditional,unsupported_create,,garment-guayabera,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-131,Barong Tagalog,traditional,unsupported_create,,garment-barong-tagalog,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-132,Huipil,traditional,unsupported_create,,garment-huipil,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-133,Undershirt,underlayer_and_other,unsupported_create,,garment-undershirt,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-134,A-shirt,underlayer_and_other,unsupported_create,,garment-a-shirt,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-135,Boxer shorts,underlayer_and_other,unsupported_create,,garment-boxer-shorts,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-136,Briefs,underlayer_and_other,unsupported_create,,garment-briefs,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-137,Trunks,underlayer_and_other,unsupported_create,,garment-trunks,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-138,Long johns,underlayer_and_other,unsupported_create,,garment-long-johns,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-139,Union suit,underlayer_and_other,unsupported_create,,garment-union-suit,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-140,Swim trunks,underlayer_and_other,unsupported_create,,garment-swim-trunks,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-141,Speedo,underlayer_and_other,unsupported_create,,garment-speedo,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-142,Swim brief,underlayer_and_other,unsupported_create,,garment-swim-brief,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-143,Pajama top,underlayer_and_other,unsupported_create,,garment-pajama-top,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-144,Pajama bottoms,underlayer_and_other,unsupported_create,,garment-pajama-bottoms,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-145,Nightshirt,underlayer_and_other,unsupported_create,,garment-nightshirt,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-146,Thermal bottoms,underlayer_and_other,unsupported_create,,garment-thermal-bottoms,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-147,Lab coat,underlayer_and_other,unsupported_create,,garment-lab-coat,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-148,Chef jacket,underlayer_and_other,unsupported_create,,garment-chef-jacket,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-149,Scrubs top,underlayer_and_other,unsupported_create,,garment-scrubs-top,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.
+KE9A-150,Scrubs trousers,underlayer_and_other,unsupported_create,,garment-scrubs-trousers,no,Collection preserved; KE9A garment create shape is not supported by the current fixture/operational contract.

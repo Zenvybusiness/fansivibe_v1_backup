@@ -1,5 +1,284 @@
 # Fansivibe Current State
 
+## Module 3 - TEMPORARILY PAUSED checkpoint (2026-12-16; development only, not completed)
+
+**Status: temporarily paused, not completed.** Fashion Knowledge Expansion is halted
+on request. No new collection or implementation was started for this checkpoint.
+The authoritative corpus, production eligibility and protected staging safeguards
+are unchanged: base digest `e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30`,
+489 authoritative documents, published digest `88bbc3ea...8083`, full digest
+`6836d8e7...9b98`, 54 customer-visible terms. The production path does not load the
+development overlay.
+
+### Completed knowledge collection (development overlay, all drafts)
+
+`python backend/scripts/dev_knowledge.py --root dev_knowledge verify` -> ok: 10 batches,
+156 overlay documents (90 creates, 66 updates), merged development index 579
+(489 base + 90 new overlay identities, 66 updates replacing their base view),
+all `draft`, customer boundary unchanged for overlay-only identities.
+
+| # | Batch ID | Records | Content |
+| ---: | --- | ---: | --- |
+| 1 | `5e861d5971dcc8c0e6bb96e2dc657117b633b223db770de38d852e9c6e8d89bf` | 7 | Live parent hairstyle terms |
+| 2 | `d3abd0d1f8f658a73f654bb4bbcd888e9abead77ba70121d5856dec3bd5509f3` | 39 | Consolidated acceptance: 16 terms, 23 rules |
+| 3 | `ee7184cde24b7d510631199a9f351a839ab7905595b5612486348b0a059f3e01` | 21 | Development representation of the committed 21 term updates |
+| 4 | `b0b33d69571b20d7006176d550f6b34ff1c2efc572fbee67753c7230145835b5` | 14 | G1: natural swept-back term + 13 rules |
+| 5 | `745f20049101f4a13d165d753ee70f1e91c25583f2367ee6869ab6923c9eaf73` | 6 | G2: 4 identity terms + 2 terminology/construction rules |
+| 6 | `5975f7ed68904fc1021f1e56596804d24867a5257675ca4bfe970d772d432c35` | 23 | KE7 U1: beard/moustache term updates with evidence claims |
+| 7 | `e575f106338c62d8ac3d6cbc0cc71d966c10b6a66edc67ef8c698098435169c7` | 12 | KE8 U1: source-backed color palette relationships |
+| 8 | `08b01452aa7186616d852e758c2e3fd5c9a3d2a98eefe4c5257443da46986717` | 12 | KE8 U2: color terms after the record-class correction |
+| 9 | `72ff7a4dfe3eb8a109fdcf8f1b52d567669e072bdc3e31e04f24bc239add37eb` | 15 | KE9A U1: garment term updates (construction/fit claims) |
+| 10 | `365629f85a5edb1d4c1c39b17d62a9da187400d1a3fb70d7b51d266cbcd3d994` | 7 | KE9A U2: garment construction term updates |
+
+Governance: DEC-045 (development-only FFO knowledge overlay). Storage:
+`dev_knowledge/` (registry, sealed batches, records, reports, sidecars);
+validation packages in `docs/validation/knowledge_expansion/`.
+
+### Current ingestion capabilities
+
+- Supported (development overlay): term updates, domain rule updates and
+  evidence/claims for the mapped domains via `excel_import.DOMAIN_KINDS` /
+  `DOMAIN_TERM_SHEET`; KE9A `garment`/`garment_construction` updates on
+  `05_Garments`; KE10 present in the update mapping (KE13 collection-only).
+- Supported creates (`CREATE_SHAPES`, unchanged): KE6 hair terms and
+  rule/principle creates, KE8 color terms, KE6/KE8 relationships.
+- Denied: identity edits (aliases, `variant_of`, proposed new identity) on
+  updates; creates for the remaining domains, aliases and variants.
+- Tooling: `backend/scripts/dev_knowledge.py`
+  (`validate`, `stage-fixture`, `import-batch`, `verify`, `stats`, `get`, `search`).
+
+### KE9A garment completion status
+
+Partial. U1 improved 15 existing garment terms; U2 improved 7 construction terms
+(22 total). The 150-candidate men's inventory reconciles to 14 existing garment
+identities (13 improved in U1) and 136 unsupported creates whose collection data
+is preserved but whose identity documents do not exist. KE9A is not complete:
+garment/rule/relationship creates stay blocked. KE9B footwear was not started.
+
+### Remaining fashion knowledge domains
+
+KE9B footwear, KE9C accessories, KE10 outfit formulas, KE11 aesthetics,
+KE12 occasions and lifestyle, KE13 trends (collection-only).
+
+### Remaining governance approvals and technical blockers
+
+- Governance amendment A1 (term creates), A2 (rule creates), A3a/A3b
+  (relationship creates/updates) is proposed in
+  `MODULE3_GOVERNANCE_AMENDMENT_PROPOSAL.md` and is **not applied**; it awaits
+  explicit approval.
+- Professional review, publication, customer eligibility and production
+  activation remain separate gates (not started).
+- Technical: create shapes for the remaining domains; 136 KE9A inventory
+  candidates without stored identities; alias and variant creates unsupported;
+  staged-parent bindings need approved selection pins; visual dataset excluded;
+  body-shape suitability stays Module 4.
+- Shared development knowledge access (customer/shared release) is pending a
+  separate review and release decision. Module 4 integration is pending: the
+  overlay is not consumed by Module 4; handoff notes exist in
+  `docs/validation/knowledge_expansion/`.
+
+### Exact instructions to resume
+
+1. Read this checkpoint, `DECISIONS.md` DEC-045 and
+   `docs/validation/knowledge_expansion/module3_capability/MODULE3_CAPABILITY_REPORT.md`.
+2. Run `python backend/scripts/dev_knowledge.py --root dev_knowledge verify` and
+   `stats`; expect 10 batches, 156 records, 579 merged, base 489, all draft.
+3. Run the focused regression:
+   `python -m pytest backend/tests/test_module3_dev_capability.py backend/tests/test_gg3_o2_operational_ingest.py backend/tests/test_ffo_excel_import.py -q --basetemp=$env:TEMP\...`
+   then `backend/tests/test_gg33_protected_staging.py` with a basetemp strictly
+   under the system temp root (a repo-local basetemp fails the protected-path check).
+4. Pick the next domain from the remaining list (KE9B was next) and collect only
+   after obtaining the needed governance approvals.
+5. Keep every record a draft in the overlay; do not touch the authoritative
+   corpus, protected staging or production eligibility.
+6. Re-check overlay counts after each import, then update this checkpoint.
+
+## Module 3 development capability expansion and KE9A U2 (2026-12-15; development only)
+
+- Mapped KE7-KE13 against the existing master Excel contract, FFO schemas, `staging_governance.py`, `excel_import.py` and `dev_knowledge.py` in `docs/validation/knowledge_expansion/module3_capability/MODULE3_CAPABILITY_MATRIX.csv`. Term updates, domain rule updates and evidence/claims are supported in development; term/rule/relationship creates for the remaining domains, aliases and variants are not.
+- Bounded code change: `excel_import.DOMAIN_KINDS` declares each domain's real entity kinds and `DOMAIN_TERM_SHEET` maps each domain to its sheet. The KE9A `garment` vs `garment_construction` mismatch is resolved for updates; identity edits stay denied. `CREATE_SHAPES` was not changed.
+- Governance amendment A1-A3 (term creates, rule creates, relationship creates/updates) is proposed in `MODULE3_GOVERNANCE_AMENDMENT_PROPOSAL.md` and awaits explicit approval. It is not applied.
+- New `backend/tests/test_module3_dev_capability.py`: domain entity-kind support/rejection, identity-edit denial, overlay duplicate and invalid-dependency rejection, customer/production isolation, and 100/1,000-record bulk fixture indexing (0.65 s / 5.19 s). Combined with the existing importer suite: 104 passed.
+- KE9A U2 (batch `365629f8…d994`): 7 updates to existing construction terms (`yoke`, `set-in-sleeve`, `high-rise`, `low-rise`, `pleat`, `double-breasted`, `single-breasted`) with 7 source-backed `limited` claims from fetched sources. Staged `{update: 7, noop: 7}` in system temp, imported into the overlay.
+- Overlay now: 10 batches, 156 draft records (90 creates, 66 updates), merged development index 579. Authoritative corpus unchanged at 489 documents; published digest `88bbc3ea…8083`, full digest `6836d8e7…9b98`, 54 customer-visible terms.
+- No protected registry activation, live staging, publication, eligibility change or Git commit. KE9B footwear collection was not started.
+
+## KE6 tied-and-arranged collection drafts (2026-12-13; no live ingestion)
+
+- From user-supplied findings: 1 term draft (`term-hair-man-bun` / `hair-man-bun`, independent tied arrangement with anchor variation), 6 new rule drafts (high-anchor top knot, half-up partial gather, half-up bun construction, bun anchor variation, undercut-bun cut/arrangement boundary, twisted-bun technique), 3 profile drafts (man bun, half-up, half-up bun), 4 variation records, 6 evaluations and 6 evidence rows in `bulk_completed\batch_f\`. All 7 documents and 3 profiles validate.
+- Top knot, low bun and twisted bun are variation/technique records, not separate identities. Half-up styles are profiles + rules. Undercut distinguished as haircut construction versus temporary arrangement. Reused stored bun, ponytail, partial-up and feasibility rules. Chignon, double buns, French twist and pinned updo deferred. No fixed minimum lengths or universal suitability claims.
+- Sources supplied by the user, not independently inspected; support `limited`. Batch F is the final scheduled family collection batch before consolidation. No infrastructure change, registry activation, live staging or Git commit.
+
+## KE6 medium-and-long collection drafts (2026-12-13; no live ingestion)
+
+- From user-supplied findings: 3 term drafts (shag, wolf cut, shullet/layered mullet), 8 new rule drafts (shag internal layering, shag disconnected overdirection, wolf-cut hybrid, men's wolf-cut adaptation, men's long layers razor construction, layered mullet rear/ear, face-framing/feathered technique, layered maintenance), 7 evaluations and 9 evidence rows in `bulk_completed\batch_e\`. All 11 documents validate.
+- Shag prepared as the classic identity; modern shag not separated without evidence. Wolf cut proposed as a shag-mullet hybrid; separate-identity versus hybrid relationship left open. Men's long layers profile uses male-specific professional evidence; **PILOT-08 Identity hold retained, not cleared**. Layered mullet distinguished by retained rear length and shortened ear area. Face framing and feathered layers are technique rules, not identities. Butterfly, U-shaped and V-shaped cuts deferred.
+- Sources supplied by the user, not independently inspected; titles unresolved; support `limited`. No infrastructure change, registry activation, live staging or Git commit.
+
+## KE6 natural/curly/Afro collection drafts (2026-12-13; no live ingestion)
+
+- From user-supplied findings: 8 new rule drafts (tapered-Afro temple/neckline, curly fringe front reference, curly side-weight graduation, curly shag natural pattern, layered curl movement, wash-and-go routine, twist-out temporary technique, curly/coily maintenance), 2 profile drafts (curly fringe, curly shag), 5 evaluations and 9 evidence rows in `bulk_completed\batch_d\`. All 8 rule documents and both profiles validate.
+- No new term identities: wash-and-go and twist-out are routine/technique; curly shag/fringe profiles are held on staged-parent selection pins; high-top Afro and short natural coils remain held (the Andis lead was not verified); tapered Afro prepared variant preserved.
+- Sources supplied by the user, not independently inspected; titles unresolved; support `limited`. No infrastructure change, registry activation, live staging or Git commit.
+
+## KE6 swept-back collection drafts (2026-12-13; no live ingestion)
+
+- From user-supplied external findings: 1 Bro flow term draft (independent, layered backward/sideward movement, retained side/rear length), 4 rule drafts (bro-flow movement, longer-flow retention, wet-look high-shine finish, natural/matte finish), 6 relationship entries and 5 evidence rows in `bulk_completed\batch_c\`. All 5 documents pass `knowledge_document` validation.
+- Natural/wet-look swept-back are represented as finish rules, not new terms. Brushed-back layered and long swept-back were compared with Bro flow but not established as the same identity; the long swept-back prior hold remains. The disconnected slick-back create record is preserved.
+- Sources were supplied by the user and were not independently inspected; titles are unresolved and source types unverified. Support stays `limited`. No infrastructure change, registry activation, live staging or Git commit.
+
+## GG3 centralized operational capability mapping (2026-12-13)
+
+- Replaced the KE6-only operational shape checks with a centralized mapping derived from the master-contract `CREATE_SHAPES`: KE6 hair terms, KE8 color terms, KE6/KE8 relationships, and KE6 rules/principles, for both create and update. Unknown shapes stay denied.
+- Exact allocations remain required (allocation scopes == grant scopes, reserved, real non-fixture IDs); hair term allocations still require family and profile. Rule/principle/relationship allocations require no canonical ID, matching the planner contract.
+- Verified across domains at the authority/prepare layer: KE6 rule, KE8 color term and KE6 relationship allocations are admitted; existing term update/create tests still pass (operational 28/28 full run; 3 new cross-domain cases pass).
+- Batch B: 4 rule drafts validate and are admitted/prepared; 3 term drafts validate. Relationship drafts remain informal proposals without a `rel_type` or canonical endpoint documents, so they are not record-valid.
+- Not done: 100-record and 1,000-record bulk fixture runs; end-to-end KE8 ingestion with a real KE8 workbook. No registry activation, live staging or Git commit.
+
+## GG3 operational authority: KE6 rule creates admitted (2026-12-13)
+
+- `OperationalUpdateAuthority` now validates an exact allowlist instead of one hardcoded shape: KE6 hair term creates, plus KE6 rule/principle creates on 13_Rules/12_Principles (`CREATE_SHAPES` extended). `prepare` admits real `rule-*` IDs under the operational authority while fixture IDs stay separated.
+- Batch B acceptance: all 4 rule drafts validate against the schema and are admitted/prepared in an isolated authority check.
+- Operational suite 28/28 (new exact rule-allocation test).
+- Not yet done: relationship/alias record admission, non-KE6 operational shapes, ordered-batch dependency validation, 100/1,000-record fixture verification. No registry activation, live staging or Git commit.
+
+## KE6 knowledge collection batches A/B (2026-12-13; 1 new validated proposal)
+
+- Batch A (braids/twists): completed `term-hair-passion-twists` as a variant of `hair-two-strand-twists@1` with a representable `finish=loose` specialization; populated workbook/claims/allocations in `bulk_completed\batch_a\` and isolated-validated (batch `44b86928...33be`, staged, retry existing). Other family candidates held on evidence, staged-parent pin approval, or construction-vocabulary limits.
+- Batch B (short/lifted/parted, 10 candidates): 0 new records. Blocked by missing evidence for a distinguishing construction (classic quiff), missing identity/profile (faux hawk, mohawk, ducktail), staged-parent pin approval (hard-part, off-center curtains, deep side-part), insufficient evidence (brushed-up, spiky), and representation limits (side-swept fringe is a temporary styling effect). No external claim was upgraded.
+- Nine completed proposals preserved. No registry activation, live staging, publication, eligibility change or Git commit.
+
+## KE6 consolidated 8-record create package and registry r3 (2026-12-13; not live)
+
+- Consolidated batch: the 6 prior create proposals plus tapered Afro (parent rounded Afro) and disconnected slick-back (parent classic slick-back), justified by construction specialization (not family alone). Isolated validation with two staged-parent selection pins: batch `3f8c01480c52c325afedc1883d6303e66272133748843607886af6a9092f73b6`, dry run authorized, commit `staged`, retry `existing`.
+- Bounded code change: `prepare` admits real-ID selected drafts only under the operational authority; `Assert-SignedRegistry` validates expected selection pins via `SelectionPinsPath`. Operational suite 27/27.
+- Registry r3 body `KE6_REGISTRY_R3_MERGED_UNSIGNED.json` (SHA-256 `69ac0ea84226ff5ccf932599c38882be8fa469e937c6469d415d9a747eb0bd76`) keeps the update grant, the seven-create grant and adds the 8-create grant at revision 3, with 2 selection pins. `KE6_R3_CONFIG_PROPOSED.psd1` verifies 8 scopes, 8 allocations and 2 pins.
+- Selection pin digests were reproduced from the deterministic isolated validation of the same sealed records (batch id in the pin is the live `32b85408...`); steward/admin should confirm them against the sealed manifest before signing.
+- Coverage if authorized: 28 -> 36 of 100. No live staging, publication, eligibility change or Git commit.
+
+## KE6 bulk expansion continuation (2026-12-13; next package prepared, not live)
+
+- Reevaluated the 22 candidates that reference the seven now-stored create identities: 4 are profile-complete but cannot bind because staged parents are not authoritative (a signed registry selection pin would be required), 14 lack profiles and 4 are insufficient-evidence holds. See `bulk_completed\KE6_STAGED_PARENT_REEVALUATION.csv`.
+- Consolidated next package remains 6 create records and 0 updates, grouped as one create grant: feed-in braids, modern pompadour, brushed-up undercut, flat twists (variants) and French braid, Dutch braid (independent). The populated workbook/claims/allocations/scope are in `bulk_completed\` and were validated in an isolated protected root (batch `529636bd...a491`, dry run authorized, commit staged, retry existing).
+- Coverage: 28/100 stored now; the package would raise it to 34/100 if authorized. No live staging was performed.
+- Minimum authorization: steward review of the 6 claims/profiles, a founder/governance decision approving the create grant and reserving the 6 identities, steward signing, admin installation, then operator dry-run and exact plan approval. Staged-parent bindings additionally need approved selection pins.
+- No publication, customer eligibility change or Git commit.
+
+## GG3-O3 KE6 seven-record create batch committed (2026-12-13; draft staging only)
+
+- Approved plan `32b8540801c5d2935ceddc16450bded6784c3b14a7935369b46502765eb44b31` committed through `.\gg3o3.ps1 -Role Operator -Action Commit -PlanId <id>` (non-elevated, exit 0). Stored at `C:\ProgramData\Fansivibe\KnowledgeIngestion\staging\root\32b8540801c5d2935ceddc16450bded6784c3b14a7935369b46502765eb44b31`, status `staged`.
+- Seven draft hairstyle creates and seven attached claims; summary `{create: 7, noop: 12}`; 0 contract/governance/snapshot errors. Identities: classic side part, middle-part curtains, classic slick-back, rounded Afro, rounded curly cut, box braids, classic bun.
+- Retry returned `existing` with the same batch ID (no duplicate). The broker verified the sealed manifest, commit receipt and every stored file on replay; the previous 21-update batch replayed intact. Base binding unchanged (`e6319031...1e30`; corpus 489 documents, published digest unchanged).
+- Coverage: 28 of the 100 candidates now stored (2 authoritative + 19 prior staged + 7 new staged); 72 not stored; 28 live staged records across two batches. All new records are drafts, not published or customer-usable.
+- No publication, customer eligibility change or Git commit. Operator access regression did not reproduce; no ACL change was made.
+
+## KE6 bulk completion (2026-12-12; 6 proposed creations, 0 ready updates)
+
+- Completed identity mapping from the existing corpus for 24 of 66 rows; 20 have a family-compatible parent binding with exact parent version and manifest digest (17 variant-action, 1 enrichment, 2 new-collection). 42 rows still have no resolvable parent.
+- Profiles: 10 supplied, all 10 valid; 56 rows have no profile and cannot be completed without inventing construction attributes.
+- Generated populated ingestion files for the 6 mechanically valid creations (`bulk_completed\KE6_BULK_CREATE_WORKBOOK.xlsx`, claims, allocations, scope) and validated them in an isolated protected root: batch `529636bd...a491`, dry run authorized, commit `staged`, retry `existing`. The 6 identities are proposals only and are not reserved or authorized.
+- Preserved 15 insufficient-evidence holds; no `limited` claim upgraded. Men's scope: 9 defer, 4 review, 53 retain.
+- Remaining blockers: steward review, evidence metadata, 56 missing profiles, pending-parent variants, enrichment merge semantics, create-identity governance, male-scope decisions.
+- The 21-update batch and seven-record creation package are unchanged. No live staging, publication, eligibility change or Git commit.
+
+## KE6 bulk research validation (2026-12-12; no rows ingestible)
+
+- Validated the three supplied bulk CSVs (66 dataset rows, 90 provenance rows). Result: 0 ready, 66 blocked. Every row is `research_only` with no proposed canonical/doc ID and no parent identity, so no update or create target exists.
+- Profiles: 10 rows carry a profile; all 10 pass hair schema, controlled family and rule-reference existence. 56 rows have no profile. Variant rows without a resolved parent: 42.
+- Evidence: 15 `unknown` holds preserved; provenance has 7 freshly inspected sources, 48 prior-register and 35 existing-rule references, with `source_type` blank for 83 of 90. 16 dataset source URLs are absent from provenance.
+- Men's scope triage: 9 defer as low relevance, 4 review as possibly unisex, 53 retain.
+- Required authorization scope: none (0 update, 0 create). The 21-update batch and 7-record creation package are unchanged. No staging, publication or Git commit.
+- Artifacts: `KE6_BULK_VALIDATION_REPORT.md`, `KE6_BULK_ROW_DISPOSITIONS.csv`, `KE6_BULK_HOLD_REGISTER.csv`.
+
+## KE6 existing knowledge export (2026-12-12)
+
+- Created `KE6_EXISTING_KNOWLEDGE_REFERENCE.zip` (129 entries, ~210 KB) with 22 hair term JSON records, 76 hair rule records, `hair.schema.json`, controlled vocabulary, hair variants plus hair-relevant aliases (0 alias entries matched; term payload aliases remain in the term files), 24 KE6-R01..R04 research/evidence files, and the hairstyle identity/version digest manifest with the final identity register.
+- Not exported: the 21 previously staged updates (protected staging root, no operator read, no broker export action) and the registry/receipt key/certificate/bootstrap/writer credentials. No code, permission or infrastructure change.
+
+## GG3-O3 KE6 DEC-044 activation prep and bulk handoff (2026-12-12; live dry-run blocked)
+
+- Smallest grant-selection correction added: `Assert-SignedRegistry` and `gg3_registry_tool.py verify` select the grant by ID from a multi-grant registry. Verified against the merged r2 body with a disposable key: create grant PASS and update grant PASS. Also fixed `make-packet` stripping binary signature bytes.
+- Merged r2 body prepared (`KE6_REGISTRY_R2_MERGED_UNSIGNED.json`, SHA-256 `39320d61...0435`) retaining the update grant and the create grant; create-only r2 remains `aee7adec...b013`. `Compare-ConfigBaseline` now allows the create branch while still requiring the baseline input hashes; `InputHashes` pins the create scope, workbook and claims (`HASH_OK` for all four runtime inputs).
+- Exact signing/activation commands in `KE6_DEC044_ACTIVATION_COMMANDS.md`. The protected dry-run was not executed: it needs steward signing and an elevated install first; no batch ID is claimed.
+- Bulk handoff: `KE6_BULK_RESEARCH_HANDOFF.md` and `KE6_BULK_INGESTION_DATASET_TEMPLATE.csv` (66 targets, 23 batches) list the missing information per candidate for external collection. No records were completed this turn; 43 held and 23 missing remain, and 21 stored candidates are unchanged.
+- No live staging, publication, eligibility change or Git commit.
+
+## GG3-O3 KE6 finalization, reconciliation and expansion plan (2026-12-12; approval boundary)
+
+- Source metadata resolved from live pages for 14 of 17 evidence URLs (Wahl, Sam Villa, Reuzel, Marie Claire, Modern Salon, Celegant); 3 unresolved (andis.com JS page, finalsite PDF, celegant short page). Titles/sites recorded in `KE6_CREATE_STEWARD_REVIEW_TABLE.md`; authors and source types remain unverified and no limited claim was upgraded.
+- Operator input selection checked: `KE6_CREATE_CONFIG_PROPOSED.psd1` points `UpdateWorkbookPath`/`ClaimsCsvPath` at the create workbook/claims, not the update-only inputs.
+- Registry bodies: create-only r2 `aee7adec...b013` (wrapper-compatible) and merged update+create r2 `39320d61...0435` (needs grant-by-ID selection before install). Existing sealed batches remain valid via the receipt key.
+- Inventory reconciled for the 100 candidates: 100 names collected; 21 stored = 19 live staged updates + 2 authoritative (caesar, blunt-fringe-crop); 79 not stored. Corpus: 489 records (66 published, 414 draft, 9 reviewed), 21 live staged records. The apparent 21/19/1/2 mismatch is unit mixing (batch size vs list matches vs row category vs stored docs).
+- Bulk plan `KE6_EXPANSION_RESEARCH_BATCHES.csv` / `KE6_EXPANSION_RESEARCH_PLAN.md`: 66 targets (43 held, 23 missing) in 15 batches; actions: 42 variant representation, 12 new collection, 8 profile enrichment, 3 supporting, 1 evidence improvement.
+- No signing, installation, creation, staging, publication, eligibility change or Git commit.
+
+## GG3-O3 KE6 create wrapper support and consolidated package (2026-12-12; approval boundary)
+
+- Added the bounded create pass-through to the existing Windows wrapper: `GG3O3.Package.psm1` (`Assert-ScopeCsv` create shape, `Get-AllocationObjects`, `Assert-SignedRegistry` create kind and field-wise allocation check), `prepare_windows_package.ps1` (`--kind create --allocation-json`), and the install path via `CreateKind` in the config (`install-acls.ps1`, `verify-install.ps1`, `gg3o3.ps1` reuse `Assert-ScopeCsv`/`Assert-SignedRegistry`). No second ingestion system.
+- Wrapper verified with a disposable fixture key: `PASS update: scopes=21 allocations=0 revision=1`; `PASS create: scopes=7 allocations=7 revision=2`.
+- Exact create branch body built from `KE6_CREATE_CONFIG_PROPOSED.psd1`: SHA-256 `aee7adec14772f87d7cbf7c675a8b76beaef07972c1204465db2c0e1f3b0d013` (create grant only; final r2 body merges the rebuilt update grant). Steward review table `KE6_CREATE_STEWARD_REVIEW_TABLE.md`; consolidated procedure and DEC-044 proposal in `KE6_CREATE_AUTHORIZATION_AND_DECISIONS.md`.
+- 100-candidate coverage inventory `KE6_100_CANDIDATE_COVERAGE_INVENTORY.csv` / summary: 100 collected names, 21 actually stored (19 live staged updates + 2 authoritative), 79 not stored; categories: 19 live staged update, 1 existing authoritative, 5 existing variant/alias, 43 evidence/identity hold, 23 missing knowledge, 7 new create candidate, 2 deferred male relevance. Long layered stays in the future backlog, not excluded.
+- Validation: operational 27, GG3.3 protected staging 39, FFO excel import 80; PS wrapper update+create PASS. Preserved: 21-update batch, receipt key, certificate, accounts, audit records. No signing, installation, creation, publication, eligibility or Git commit.
+
+## GG3-O3 KE6 create package under male-customer scope (2026-12-12; nothing created)
+
+- Male-only scope applied: 7 candidates retained for steward review (classic side part, middle-part curtains, classic slick-back, rounded Afro, rounded curly cut, box braids, classic bun); deferred: classic pixie and blunt bob (low male relevance), long layered cut (unisex but held on PILOT-08/K5-D12 identity). Nothing renamed or reclassified.
+- Prepared `create_package\KE6_CREATE_WORKBOOK.xlsx` and `KE6_CREATE_CLAIMS_INPUT.csv` and validated them end to end in an isolated protected root against the real corpus: batch `4cd294d2...0ac3`, 7 creates, 7 attached claims, commit `staged`, retry `existing`. The create branch body is `KE6_CREATE_REGISTRY_BODY_UNSIGNED.json` (sha256 `7aeeb112...4b74`); proposal and procedure in `KE6_CREATE_AUTHORIZATION_AND_DECISIONS.md`.
+- Registry transition verified: r2 can hold the rebuilt update grant and the create grant; existing sealed batches stay readable with the same receipt key; replaying an old plan under changed authority is refused with no duplicate batch.
+- Blunt bob: one focused search found strong blunt/one-length construction sources (Milady, Pivot Point, training.gov.au SHBHCUT002, Sam Villa, American Salon); deferred for male scope. Long layered: hold was the missing canonical longer-style identity plus K5-D12; smallest decision is approve/reject the independent term create.
+- Validation: operational 27, GG3.3 protected staging 39, FFO excel import 80. The 21-update staging batch and KE5 selections are untouched. No signing, installation, creation, publication, eligibility or Git commit.
+
+## GG3-O3 operational create path and KE6 create readiness (2026-12-12; no creation executed)
+
+- Extended the existing governed ingestion (no new system): `OperationalUpdateAuthority.verify` now accepts either exact KE6 update scopes or an exact KE6 term-create grant (allocations == scopes, reserved, real `term-hair-*`/`hair-*`, profile and family present, no mixed grants). `prepare` admits real IDs only under the operational authority, keeping `test-`/`synthetic-` fixture separation. `excel_import` now lets an exact allocation satisfy the non-synthetic create identity check. `operational_ingest._authority` no longer rejects allocations; `gg3_registry_tool.py` gained `--kind create` and `--allocation-json`.
+- Readiness of the ten candidates: 8 ready pending steward review (side part, middle-part curtains, slick-back, rounded Afro, rounded curly cut, pixie, box braids, classic bun; identity/alias clear, family valid, rule claim present, claim support limited). 2 held: blunt bob (claim support unknown; distinct blunt construction not established), long layered cut (prior PILOT-08/K5-D12 hold, separate decision). All ten still need steward review of their essential claim and profile.
+- Prepared `KE6_CREATE_SCOPE_READY.csv` + `KE6_CREATE_ALLOCATIONS_READY.json` (8) and `KE6_CREATE_SCOPE_HELD.csv` + `KE6_CREATE_READINESS.md` (all ten). The 8-allocation body built cleanly and `prepare` accepted it against the live corpus with zero collisions. Reusable workflow in `KE6_OPERATIONAL_CREATE_WORKFLOW.md`.
+- Validation: operational suite 25/25, GG3.3 protected staging 39/39, FFO excel import 80/80 (all with a writable `--basetemp`). The 21-update staging batch and KE5 selections were not touched. No creation, publication, eligibility or Git commit.
+
+## GG3-O3 KE6 protected staging committed (2026-12-12; draft staging only, not published)
+
+- Approved plan `2d7660b160ccdf099524f0781c8d04fde346e8193aced2a5ddb517793a2dd811` committed through `.\gg3o3.ps1 -Role Operator -Action Commit -PlanId <id>` (non-elevated, exit 0). Batch stored at `C:\ProgramData\Fansivibe\KnowledgeIngestion\staging\root\2d7660b160ccdf099524f0781c8d04fde346e8193aced2a5ddb517793a2dd811`, status `staged`.
+- Result: 21 hairstyle updates (21 proposal records), 24 evidence no-ops, 21 claims attached (one per updated doc), 4 declared optional holds (`ke6-r01-induction-burr-alias`, `ke6-r01-butch-fixed-guide`, `ke6-r01-ivy-princeton-alias`, `ke6-r01-flat-top-material-rule`), 0 contract/governance/snapshot errors. Grant `KE6-HAIR-STAGING-G1` r1, registry `KE6-HAIR-STAGING` r1, DEC-043.
+- Auth: commit/manifest are HMAC-sealed with the writer-only receipt key; batch id equals SHA-256 of the canonical plan, and the dry-run, commit and retry plan bytes are identical. Retry returned `existing` with the same id, so a repeat creates no duplicates.
+- Unchanged: post-commit base manifest still `e6319031…1e30`; corpus 489 docs, published digest `88bbc3e…e8083` unchanged. No create records. Nothing published, no eligibility, no Git commit.
+- Remaining work: (1) the ten create candidates (see `KE6_CONSOLIDATED_INGESTION_CLOSURE.md` "Bulk create candidates") need a separately approved exact create-grant branch with allocations, a validated closed profile with pinned rule claims, and at least one scoped locator-backed claim each before staging; (2) shared development knowledge access (customer/shared release) stays a separate review and release decision after isolated draft verification.
+
+## GG3-O3 official operator dry-run succeeded (2026-12-12; awaiting plan approval)
+
+- Live broker running as `DESKTOP-44O4PBE\fansivibe_writer` (PID 2908, pipe `Fansivibe.KnowledgeIngestion.v1`). Installed ACL fix (`Get-Acl -Path` for `Registry::`) and client `_pipe_owner` fix are both in place; installed `windows_ingest_broker.py` SHA256 `D2E344FC…` matches the repo.
+- `_verify_server` now checks the pipe owner SID via `_pipe_owner(pipe)` against the registry-pinned `WriterSid` instead of `OpenProcess`; no process-ACL widening. Broker not restarted during this step.
+- Official non-elevated run `C:\ProgramData\Fansivibe\gg3o3_prep\tools\gg3o3.ps1 -Role Operator -Action DryRun` exits 0: `batch_id = 2d7660b160ccdf099524f0781c8d04fde346e8193aced2a5ddb517793a2dd811`; summary `{update: 21, noop: 24}`; `contract_errors`, `governance_errors`, `snapshot_errors` all empty; `staged: null`; base digest `e6319031…1e30`. Identical to the earlier repo-side run.
+- No wrapper change was required: `CodeRoot` resolves to `...\KnowledgeIngestion\code\backend` and the installed runner/emitter are readable by the operator. The earlier line-40 `Access is denied` was from the pre-copy/pre-ACL state and no longer reproduces.
+- Validation: broker suite 15/15 with `--basetemp`. No staging, publication, commit, or account/password/cert/receipt-key/scope change.
+- Next: await explicit approval of the exact protected `batch_id` before any `commit`.
+
+## GG3-O3 bootstrap ACL inspection fix and operator preflight (2026-12-12; installed runtime sync pending)
+
+- Exact live root cause: `ACL_SCRIPT` called `Get-Acl -LiteralPath` for the HKLM bootstrap. The PowerShell registry provider rejects `-LiteralPath` for registry security descriptors even when the key is readable (`ItemNotFoundException`, or `$null` on denied access). `Require-Acl` now uses `Get-Acl -Path` only for `Registry::` paths and still uses `-LiteralPath` for NTFS paths, with an explicit `$null` check that reports `ACL_READ`.
+- The installed `v1Client` descriptor is readable and protected with owner `BUILTIN\Administrators`, full control for Administrators/SYSTEM, and `ReadKey` (`0x20019`) for operator `user`. The writer bootstrap uses the same `ReadKey` grant, so value reads and security-descriptor reads share the required `READ_CONTROL` permission.
+- The writer startup probe no longer loses the ACL cause. `_check_acl` now returns `ACL_TIMEOUT`, `ACL_POWERSHELL`, or the safe `ACL_*` code emitted by `ACL_SCRIPT` (`ACL_READ`, `ACL_OWNER`, `ACL_INHERITS`, `ACL_MODIFY`, `ACL_READERS`, `ACL_PROVIDER`, `ACL_VOLUME`, `ACL_REPARSE`, `ACL_REPARSE_PARENT`) without leaking stderr, paths, or ACL text.
+- Local ACL inspection found the parent-traversal check rejected legitimate `BUILTIN\Users` `Write` plus inherited `CREATOR OWNER` `GenericAll` with `InheritOnly`. Parent checks now use mask `0x100D0040` and skip inherit-only ACEs; the real `C:\ProgramData` and `C:\ProgramData\Fansivibe` ACLs pass that contract. This is a local validation, not a writer-identity live pass.
+- Operator access denied was not an ACL-contract gap: the operator client needs only the installed runner, base emitter, and HKLM `v1Client` pin. It deliberately does not read the protected registry file, staging parent, or staging root, so no operator read was granted on those paths. `Invoke-OperatorRun` now runs `Test-OperatorClient` before emitting inputs; the stale prepared script that touched protected paths is replaced by the elevated `Install` sync.
+- Added `Test-OperatorClient` and its operator preflight suite, plus broker regression tests for registry `Get-Acl -Path`, the parent mask/InheritOnly rule, and safe ACL reason reporting. The preflight suite also asserts `Invoke-OperatorRun` does not read the protected registry, staging, or install paths.
+- Validation: broker suite 15/15 with a writable `--basetemp` (the default temp dir is ACL-denied); live operator `v1Client` ACL probe passes; operator preflight 8/8; batch-logon 9/9; all three PowerShell scripts parse; `git diff --check` clean. The installed `code` copy still contains the stale `Get-Acl -LiteralPath` and must be refreshed by elevated `Admin -Action Install` before the writer task is restarted. No account, password, certificate, receipt key, registry content, staging, publication, or commit change.
+- Prepared tools already match the repo hashes (`gg3o3.ps1`, `gg3o3_common.ps1`, `install-writer-task.ps1`, `verify-install.ps1`); only the installed `code` copy is stale. `Admin -Action Install` will refresh it before `StartTask`.
+- Next: elevated `Admin -Action Install` (which also syncs prepared tools), then `Admin -Action StartTask`; if the task still fails, return the reported `ACL_*` code and hex task result. Then non-elevated `Operator -Action DryRun`; stop at the protected `batch_id` for separate approval.
+
+## GG3-O3 broker startup and prepared-tool sync (2026-12-12; live dry-run still blocked)
+
+- Live install/ACL/bootstrap/task exists. The previous task exit was reproduced as the system interpreter's isolated-mode (`-I`) import failure; the three pinned packages are now installed system-wide and the runner `--help` passes.
+- `gg3o3.ps1` now: syncs corrected scripts to `gg3o3_prep\tools` on `Install`; exposes `Admin -Action SyncTools`; stops stale broker processes; reports hex task result plus result-code hints; and preflights the operator's installed-runner client without bypassing ACLs.
+- `install-writer-task.ps1` now grants/verifies the writer batch-logon right, runs a one-time writer-identity `serve` probe with captured stderr and a 15s timeout, then registers the battery-independent on-demand task.
+- Prepared `gg3o3_prep\tools\gg3o3.ps1` is stale (8799 bytes / hash `704794E9...` vs repo 11668 bytes / hash `DDF1EA8E...`) and the prepared tools lacked `install-writer-task.ps1`/`verify-install.ps1`; `PinnedTools` now includes both and `Install` copies the corrected set. Prepared `gg3o3_common.ps1` is also older than repo and will be refreshed by the same sync.
+- Validation: scripts parse; batch-logon tests previously 9/9; frozen inputs, 21-row scope, base digest and grant window unchanged; no account/password/cert/receipt-key/registry/ACL change; nothing staged/published/committed; no plan ID because this session cannot elevate.
+- Next elevated step: run the single admin block in `KE6_STEWARD_APPOINTMENT_AMENDMENT_A1.md` (system deps are already installed), then non-elevated operator DryRun; return the protected `batch_id` for separate approval.
+
+## GG3-O3 KE6 Bulk Update - Operational Preparation (2026-12-12)
+
+- Recorded DEC-043 and completed `KE6_BULK_UPDATE_FOUNDER_APPROVAL.md` and `scripts/gg3_o3_windows/gg3o3_config.psd1` for registry `KE6-HAIR-STAGING` r1 / grant `KE6-HAIR-STAGING-G1` r1 (steward `shankar`, writer `fansivibe_writer`, operator `user`). No staging performed.
+- Verified the four frozen inputs against their pinned SHA-256 hashes, reproduced base manifest digest `e6319031…1e30`, built the canonical unsigned grant body (21 scopes, body `ced92f12…08e5`), and ran the GG3-O2/GG3.3 launcher suites: 50 passed. Prior dry-run remains 21 update / 24 no-op / 21 attached / 4 held, zero contract or snapshot errors.
+- Pending live actions: elevated administrator (create writer account `DESKTOP-44O4PBE\fansivibe_writer`, prep dir, HKLM receipt key, install code/ACLs/bootstrap/writer task), steward session (certificate, modulus, signed packet), then protected `dry-run`. Commit stays blocked until separate approval of the exact protected plan ID.
+
 ## GG3.1 Governed Identity and Staging Design
 
 - Added the focused design, domain readiness, proposed offline authorization, acceptance test matrix and GG3.2/GG3.3 handoff in [GG3 governance](docs/validation/global_governance/gg3/GG3_1_IMPLEMENTATION_DESIGN.md). The design retains legacy KE4 artifacts and proposes full input binding, trusted exact allocations and atomic governed staging.
@@ -500,3 +779,85 @@ Legacy no-write diagnostic batch b60d2bdcf5e5d7c1 passed with eight updates, eig
 DEC-042 records the communicated approval for launcher implementation and isolated verification. The separate KE6 update-only launcher uses protected HKLM trust pins, an RSA-authenticated registry, a local pipe and Windows token SIDs, and the existing locked stage and retry protocol. It requires explicit confirmation of the authority-bound dry-run plan before commit. The review-only 22-record KE6 scope remains unsigned and inactive. R01 replayed exactly as b60d2bdcf5e5d7c1 and was not staged. The intended host bootstrap keys were absent or unreadable under the sandbox principal, and live launcher startup refused. Administrator provisioning, distinct live principal verification and an approved signed KE6 update grant remain required. See docs/validation/global_governance/gg3/GG3_O2_OPERATIONAL_LAUNCHER_HANDOFF.md.
 
 The final Windows regression passed 222 tests with zero failures, including 11 GG3-O2 launcher tests and the 211 existing cases. The single ZIP warning was expected from the duplicate-entry test. The same R01 diagnostic and repository integrity checks passed after implementation.
+
+## KE6.2 R02-R04 · Final consolidated preparation (no-write; nothing staged)
+
+Prepared the consolidated KE6 final dataset from the merged R01-R04 research output: 21 controlled existing-term updates (15 R01/R02 + 6 R03/R04), 10 provisional independent identity candidates, and 24 evidence no-ops (17 existing + 7 new EV-6401..EV-6407). The 6 R03/R04 hairstyle updates (Textured quiff, Classic pompadour, Graduated bob, Cornrows, Two-strand twists, Ponytail) add evidence and notes only: inspection of the six term records confirmed every research finding is already encoded in the v1 profile, so no structured payload change was proposed.
+
+Packaging correctness: the raw merged workbook is hard-rejected by the importer's relationship-target guard (absolute `Target="/xl/..."` paths); the regenerated copy normalizes all 20 such targets to relative paths before validation.
+
+No-write diagnostic on the permanent workbook passed with exit 0, contract errors `[]`, summary `{update: 21, hold: 10, noop: 24}`, and snapshot errors `{}`. All 21 updates verified against the re-emitted binding manifest (digest `e6319031...` unchanged, base corpus 489 docs). The 10 create candidates held at the legacy identity gate (`canonical identity assignment requires governance approval (non-synthetic identity)`) exactly as intended, with no ID minted. Claims: 25 total, 21 attached, 4 held by design (induction/burr alias, butch fixed guide, ivy/princeton alias, flat-top material rule). Evidence rows remain staging-sidecar only.
+
+Consolidated coverage register: 101 rows — classification A 13, B 4, C 8, D 10, E 4, F 42, G 20; 42 original holds retained after bounded research; 20 excluded preserved. Nothing was staged, allocated, published or made customer-eligible. Real staging still requires the protected launcher and verified KE6 update authority. Repository HEAD drifted from the recorded baseline (`20b433c`..) to `9ddee83` but the authoritative corpus digests are unchanged, so the base binding remains valid. See docs/validation/knowledge_expansion/ke6/KE6_FINAL_IMPORTER_DRY_RUN.json, KE6_R03_R04_VERIFICATION.csv, KE6_FINAL_CLAIMS_INPUT.csv, KE6_FINAL_EVIDENCE_REGISTER.csv, KE6_FINAL_COVERAGE_AND_GAPS.csv and KE6_FINAL_IDENTITY_REGISTER.csv.
+
+## KE6 consolidated operational closure
+
+Verified final collection and claims hashes, 21 genuine claim-bearing updates and unchanged corpus and historical staging. Prepared an update-only workbook and an unsigned 21-record exact scope. The closure report records O3 count, signing and ACL corrections required before installation, exact operator commands, and the ten provisional bulk creates. No live signing, privileges, allocations or staging were performed.
+
+## KE6 bulk update operational activation · pending live appointments and provisioning
+
+Corrected the GG3-O3 package to require the exact 21-record scope, verify the signed installed grant and trust pins, apply the broker leaf and parent permission rules, and register its writer task for on-demand use under the approved dedicated credential. The steward signing procedure uses the broker's domain prefix and pinned certificate. The isolated package, signing and ACL policy checks passed with disposable credentials, and 11 launcher tests passed. The pinned workbook, claims, base binding, 16 historical hashes and KE5 customer projection reverified. The founder sign-off record and Windows commands are in KE6_BULK_UPDATE_FOUNDER_APPROVAL.md. Ten separate candidate profiles and claims were prepared from existing evidence, with schema and pin checks. No live installation, appointment, grant, allocation or staging occurred.
+
+## KE6 GG3-O3 install wrapper correction (pre-install; nothing installed)
+
+Corrected the earlier install commands into one role-separated orchestrator, `scripts/gg3_o3_windows/gg3o3.ps1` (`-Role Admin|Steward|Operator`, `-Action ...`) plus `gg3o3_common.ps1`. Shared prep is `C:\ProgramData\Fansivibe\gg3o3_prep` with `tools\`, `inputs\`, `signing\`, `admin\`; the prepared config is `signing\gg3o3_config.psd1`. Fixes applied: one canonical config path; receipt key created once and reused; `SeBatchLogonRight` via secedit with `*<SID>` preservation and re-export check; admin install compares the steward-writable config against the trusted repo baseline (except the modulus) and enforces the grant window; live ACL checks (including HKLM v1/v1Client boundary) run before starting the task; task registration unregisters on retry. `Assert-ScopeCsv` now accepts optional config-supplied hash/count (KE6 defaults unchanged) and `gg3_registry_tool.py verify` receives the configured scope count. Pinned input hashes added to the config and example. Admin runs from the repo; steward and operator run from `gg3o3_prep\tools`. Operator dry-run/commit is non-elevated, verifies pinned input bytes and the base digest, and commit requires an explicit `-PlanId`.
+
+Validation: all scripts parse; the config (29 keys) and example parse; `Assert-ScopeCsv` with config returns the 21 pinned rows; modulus seal and baseline compare were exercised (mismatch fails as intended). No installation, writer account, receipt key, task, signing, staging or commit was performed. Next manual step: elevated `.\gg3o3.ps1 -Role Admin -Action Provision`, then steward sign, admin install/start, operator dry-run; return the protected plan ID for separate approval.
+
+## GG3-O3 batch-logon verifier correction (pre-install; no policy rewrite)
+
+Live Provision created `fansivibe_writer` but failed verification because secedit re-exported the right as the account name (`fansivibe_writer`) while the verifier matched only the literal `*SID`. `Grant-SeBatchLogonRight` now normalizes every entry (bare local name, computer-qualified name, raw SID, leading-`*` SID) to a resolved SID and compares SID sets. Existing values (including deny rights) are preserved; when the target SID is already present in any representation the function returns without rewriting policy; the post-configure re-export is verified by SID and still fails closed. Added `scripts/gg3_o3_windows/tests/gg3o3_batch_logon.Tests.ps1`; on the live host it passes all checks, including the observed `fansivibe_writer,*S-1-5-32-544,*S-1-5-32-551,*S-1-5-32-559` export resolving to the writer SID. Writer account, password and receipt key were not touched. No installation, signing or staging performed.
+
+## GG3-O3 steward appointment amendment A1 (proposed; approval gate)
+
+The appointed steward `DESKTOP-44O4PBE\shankar` cannot authenticate (Windows error 1326), including from standalone Command Prompt. Prepared amendment A1 to replace it with dedicated restricted local account `DESKTOP-44O4PBE\fansivibe_steward`, subject to recorded Founder A, Founder B and applicable shared-contract owner approval. The repo config steward is updated; prep ACLs reconcile on the next `Provision -ResetConfig`; `steward_signing_procedure.ps1` now refuses to sign unless the grant validity window is active. Writer account, password and receipt key, operator, registry/grant revisions, validity window, the exact 21-record scope and all four frozen input hashes are unchanged. `shankar` is untouched. The signed body's steward/authority SID (and therefore its digest) changes only when regenerated at signing, which is expected for this amendment and is not a frozen dataset hash. Nothing was signed, installed, staged or committed. See docs/validation/knowledge_expansion/ke6/KE6_STEWARD_APPOINTMENT_AMENDMENT_A1.md.
+
+## GG3-O3 Amendment A1 approval gate (2026-12-12)
+
+Founder approval of Amendment A1 was communicated on 2026-12-12 and is recorded under the DEC-039/040/041/042 convention without individual signature attribution. Verification of the remaining approvals found no recorded Founder B or applicable shared-contract owner approval for A1; consistent with the KE5 precedent, the single founder instruction is not treated as joint approval. The gate is therefore open and execution is blocked: the steward account was not created, the prepared config was not reseeded, no certificate was created, nothing was signed, installed, started or dry-run, and nothing was staged, published or committed. The existing writer account (`S-1-5-21-3572715991-871206363-73740502-1007`, enabled), receipt key and operator are untouched; `shankar` is untouched. Re-verified: the grant window is active (2026-12-12 to 2026-12-19), the four frozen hashes match and the scope remains 21 rows. `fansivibe_steward` does not yet exist. See docs/validation/knowledge_expansion/ke6/KE6_STEWARD_APPOINTMENT_AMENDMENT_A1.md.
+
+## GG3-O3 Amendment A1 joint approval recorded; execution blocked (2026-12-12)
+
+Joint approval of Amendment A1 by both founders and the applicable shared-contract owners was communicated on 2026-12-12 and is recorded in DEC-043, the KE6 founder approval record, the global decision approval register and KE6_STEWARD_APPOINTMENT_AMENDMENT_A1.md. The effective steward is `DESKTOP-44O4PBE\fansivibe_steward`. Execution could not start in this session: it is non-elevated, `fansivibe_steward` does not exist, the prepared config still predates A1, the signing packet is absent, the protected install root is absent and the broker task is unregistered. No account was created, no ACL was changed, no certificate was created, nothing was signed, installed, started or dry-run, and there is no protected plan ID. Writer account and receipt key remain untouched; `shankar` is untouched. Re-verified: grant window active, four frozen hashes match, scope 21 rows. Manual administrator and steward commands are in KE6_STEWARD_APPOINTMENT_AMENDMENT_A1.md. Nothing was staged, published or committed.
+
+## GG3-O3 live install completed; broker startup blocked by missing system-site dependencies (2026-12-12)
+
+The live administrator/steward work completed: the effective steward account exists, the certificate was created and the signed registry verified, the HKLM bootstrap was written, the install tree and ACLs were applied, and the writer task was registered. The install root `C:\ProgramData\Fansivibe\KnowledgeIngestion` now contains protected `code`, `config`, `registry` and `staging`; SYSTEM/Administrators have full control and the operator plus `fansivibe_writer` have read/execute.
+
+Admin `-Action StartTask` did not leave a running broker: the task moved through Queued to Ready with no `python.exe` process. The battery settings (`DisallowStartIfOnBatteries`/`StopIfGoingOnBatteries`) explain the initial queueing but not the exit. Root cause: the task runs the configured system interpreter `C:\Program Files\Python313\python.exe` with `-I` (which implies `-E -s -P`), but `fastapi`, `pydantic` and `jsonschema` are installed only in the operator's per-user site `C:\Users\user\AppData\Roaming\Python\Python313\site-packages`. Isolated mode disables that site, so the installed runner exits at import time. Reproduced the exact installed runner under `-I`: exit 1 importing `app/models/schemas.py` (missing `pydantic`); after adding a temporary target containing `fastapi==0.141.1`, `pydantic==2.13.4` and `jsonschema==4.26.0`, the same runner's `--help` exits 0.
+
+Corrections prepared: `install-writer-task.ps1` now refuses to register unless the installed runner imports successfully under `-I`, and registers a battery-independent, unlimited-runtime, on-demand task (with `-Force`); `gg3o3.ps1` `StartTask` now stops a stale instance, starts the task, waits up to 30 seconds for the `Fansivibe.KnowledgeIngestion.v1` pipe plus a matching `python.exe`, verifies the process owner is `fansivibe_writer`, and on failure reports task state, `LastTaskResult` and recent TaskScheduler events. TaskScheduler/Operational logging is disabled on this host, so historical events are unavailable.
+
+Validation: both edited scripts parse; the batch-logon normalization checks pass 9/9; scripts were not started and no dry-run or plan ID exists because this session cannot elevate. Next: from an elevated PowerShell, install the three pinned packages into the system interpreter, re-register the task with the existing writer credential, start it, then run the operator dry-run. No account, password, certificate, signed registry, receipt key, ACL or frozen hash was changed; `shankar` was not modified; nothing was staged, published or committed. See `scripts/gg3_o3_windows/README.md` and KE6_STEWARD_APPOINTMENT_AMENDMENT_A1.md.
+
+## KE6 consolidated 39-create package isolated validation (2026-12-14)
+
+Built a consolidated package of 16 term creates and 23 rule creates (39 total) from Batches A–F plus the eight consolidated terms, after deduping man-bun to `hair-classic-bun` and dropping seven duplicate rule drafts. Replaying the exact live 7-create package in a disposable installation reproduced both live r3 parent pin digests (rounded-afro `0bd39ef...`, classic-slick-back `cd17b3c...`) and yielded the classic-side-part parent digest `340892bf...`; hard-part is therefore included as a conditional variant pending a steward-installed side-part pin. The consolidated package then dry-ran and committed in isolation with `{create: 39, noop: 35}`, no errors, 39 claims attached, all profile and evidence references resolved, and all 39 records schema/index valid. Coverage after the live 7 creates plus this package is 44/100 candidates stored (43 without hard-part). No live grant, registry revision, signing, staging, publishing or activation was performed; the base digest remains `e6319031...`. Artifacts, validation IDs, live selection pins, record digests and minimum steward actions are in `docs/validation/knowledge_expansion/ke6/bulk_completed/consolidated/KE6_CONSOLIDATED_FULL_REPORT.md`.
+
+## Development knowledge overlay (DEC-045, 2026-12-14)
+
+The existing file-backed FFO corpus, the KE4.1 Excel importer, and the GG3.2 fixture authority provide a development-only workflow without a new broker, database, certificate system, or governance framework. DEC-045 records the requesting founder's approval, subject to any other required founder approvals, for a persistent draft overlay outside the authoritative corpus. The overlay is `dev_knowledge/` with `registry.json` and immutable sealed batch directories; `backend/scripts/dev_knowledge.py` reuses the existing fixture staging, corpus validation and indexing code.
+
+Imported and verified: `5e861d59...` (7 parent terms), `d3abd0d1...` (39 acceptance records: 16 terms + 23 rules), and `ee7184cd...` (21-term development representation of the committed KE6 updates, staged from the approved frozen inputs with base digest `e6319031...`, 21 claims attached, 4 omitted). All three batch manifests and every record hash verify; 67 overlay documents are drafts; there are 46 new overlay terms/rules and 21 updates. The merged development index is 535 documents (489 authoritative + 46 new; 21 updates replace their development view). Overlay-only identities do not enter the base customer canonical index (54 customer terms), no application code references the overlay, and the environment remains development. The 21-update representation was produced without reading or modifying the protected live batch.
+
+G1 expansion batch `b0b33d69...` adds 14 source-backed development records: `term-hair-natural-swept-back` plus 13 supporting construction rules (classic quiff, off-center curtains, side-swept fringe, deep side part, brushed-back layers, natural wavy layers, butterfly cut, feathered layers, V-shaped layers, crown braid, waterfall braid, chignon, double buns). The batch was staged with the existing `OperationalUpdateAuthority` checks under the DEC-045 development boundary and base digest `e6319031...`, then imported. The overlay now holds 81 draft documents in four batches: 60 creates (24 terms, 36 rules) and 21 updates. The merged development index is 549 documents; production remains 489 and 54 customer terms. Updated 100-candidate coverage: 45 term documents stored (including natural swept-back, later reclassified as provisional), 13 additional candidates represented by G1 rules, 58 with a term or G1 rule; remaining categories are 5 unknown-support holds, 4 alias/terminology holds, 12 low-relevance deferrals, 11 broader-category/finish deferrals and 10 with no new G1 representation. Production coverage remains 28/100. Files are under `docs/validation/knowledge_expansion/ke6/dev_expansion/batch_g1/` (`KE6_G1_UPDATED_100_COVERAGE.csv`, `KE6_G1_COVERAGE_SUMMARY.md`, workbook, claims, allocations, scope, evidence register).
+
+G2 expansion batch `745f2004...` adds 6 source-backed records: identity terms `term-hair-high-top-afro`, `term-hair-fulani-braids`, `term-hair-senegalese-twists`, `term-hair-marley-twists`, plus terminology/construction rules `rule-hairstyle-natural-side-part-placement` and `rule-hairstyle-comb-over-directional-family`. Staged `{create: 6, noop: 6}` with 6 claims attached, 0 omitted, base digest `e6319031...`, decision DEC-045, registry label `KE6-DEV-HAIR`. The overlay now holds 87 draft documents in five batches: 66 creates (28 terms, 38 rules) and 21 updates; merged development index 555. Final 100-candidate reconciliation: 48 complete hairstyle identities, 1 provisional finish variation (natural swept-back, not counted as identity), 15 new G1/G2 supporting rules, 13 existing supporting rules, 12 low-relevance deferrals, 2 alias/low-relevance bob deferrals, 8 broader-category/finish deferrals and 1 unknown-support hold (U-shaped layered cut). Supporting rules are not counted as complete identities; production coverage remains 28/100. The ten prior G1-untouched candidates all have existing supporting rules. G2 files are under `docs/validation/knowledge_expansion/ke6/dev_expansion/batch_g2/` including `KE6_G2_FINAL_100_RECONCILIATION.csv` and `KE6_G2_COMPLETION_ASSESSMENT.md`.
+
+Relationship and principle creates are supported by the fixture create shapes; alias creates are not, and evidence remains claim/sidecar data. No production registry was activated, nothing was published, no protected live batch was modified, and no Git commit was made.
+
+## KE7 U1 beard and grooming knowledge expansion (2026-12-14)
+
+KE7 U1 (`5975f7ed...`) imported 23 updates to existing grooming term records, each with one source-backed claim and evidence row, staged `{update: 23, noop: 23}` under the DEC-045 development boundary. No new term or rule was created: the 38 existing grooming terms and 29 grooming rules already provide the identities and routine coverage. The 30 selected beard/moustache candidates all reconcile to existing term IDs; 20 of the 30 were improved. The 10 planned routines (cleansing, detangling, conditioning/oil, guarded trimming, neckline, cheek line, moustache lip line, sideburn blending, tool care, sensitive-skin testing) are covered by existing rule claims. The overlay now holds 110 draft documents in six batches: 66 creates and 44 updates; the merged development index remains 555. KE7 relationship, term and rule creates are blocked by the current fixture create shapes (no KE7 entry); collection data is preserved and no relationship was forced. Production remains 489 documents and 54 customer terms. Files are under `docs/validation/knowledge_expansion/ke7/batch_u1/`, including `KE7_U1_30_STYLE_10_ROUTINE_RECONCILIATION.csv` and `KE7_U1_COMPLETION_ASSESSMENT.md`.
+
+## KE8 U1 color and palette knowledge expansion (2026-12-14)
+
+KE8 U1 (`e575f106...`) imported 12 source-backed color-relationship records, each with one limited-support claim and evidence row, staged `{create: 12, noop: 12}` under the DEC-045 development boundary. The 12 new color term collection rows (sage, terra cotta, rust, mustard gold, lavender, plum, teal, coral, chocolate brown, sand, slate, rose dawn) are preserved with claims and evidence but blocked: `04_Colors_Palettes` requires `record_class=color`, while the operational create-shape check expects `record_class=term` for a KE8 color term scope; no scope satisfies both. The palette-only batch was staged and imported. Final 60-color/40-palette reconciliation: 18 existing color terms, 30 alias/approximate variations resolved by name, 12 blocked color creates; 17 existing color relationships, 12 imported relationships and 11 existing palette rule claims. The overlay now holds 122 draft documents in seven batches: 78 creates and 44 updates; merged development index 567. Production remains 489 documents and 54 customer terms. Alias documents remain unsupported; personal color harmony stays unresolved; no visual collection was performed. Files are under `docs/validation/knowledge_expansion/ke8/batch_u1/`, including `KE8_U1_60_COLOR_40_PALETTE_RECONCILIATION.csv` and `KE8_U1_COMPLETION_ASSESSMENT.md`.
+
+## KE8 U2 color create compatibility and prepared import (2026-12-14)
+
+Resolved the KE8 U1 color-term blocker with one isolated correction: `staging_governance._operational_record_class` now maps a KE8 `04_Colors_Palettes` term to operational `record_class=color`, matching the existing Excel contract; allocation, schema, identity, authorization and development-only checks are unchanged. The targeted operational-shape regression now uses the color record class and passes (3 passed for rule, color-term and relationship). Imported the 12 prepared color terms as batch `08b01452...` with `{create: 12, noop: 12}`, 12 claims attached, base digest `e6319031...`. The overlay now holds 134 draft documents in eight batches: 90 creates and 44 updates; merged development index 579. The 60-color/40-palette reconciliation now records 18 existing color terms, 30 alias/approximate variations, 12 imported color terms, 17 existing color relationships, 12 imported relationships and 11 existing palette rule claims. Alias documents remain unsupported; personal color harmony remains unresolved; no visual collection was performed. Production remains 489 documents and 54 customer terms. See `docs/validation/knowledge_expansion/ke8/batch_u1/KE8_U2_COMPLETION_ASSESSMENT.md`.
+
+## KE9A U1 men's garment knowledge expansion (2026-12-14)
+
+KE9A U1 (`72ff7a4d...`) imported 15 updates to existing garment terms with source-backed construction, fit, drape or proportion claims, staged `{update: 15, noop: 15}` under the DEC-045 development boundary. No new garment term, rule or relationship was created: the governance registers already defer Garments, and `staging_governance.CREATE_SHAPES` has no KE9A entry, so no importer contract mismatch was found and no compatibility correction was applied. The 150-candidate men's inventory reconciles 14 existing garment identities and 136 preserved unsupported-create candidates; 13 of the 14 existing identities were improved. Construction-term updates remain blocked because KE9A rows expect `entity_kind=garment` while construction terms use `garment_construction`. The overlay now holds 149 draft documents in nine batches: 90 creates and 59 updates; merged development index 579. Production remains 489 documents and 54 customer terms. Files are under `docs/validation/knowledge_expansion/ke9a/batch_u1/`, including `KE9A_150_CANDIDATE_RECONCILIATION.csv` and `KE9A_U1_COMPLETION_ASSESSMENT.md`.

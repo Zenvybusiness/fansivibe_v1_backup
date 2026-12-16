@@ -1,0 +1,108 @@
+[
+  {
+    "doc_id": "term-hair-modern-pompadour",
+    "canonical_id": "hair-modern-pompadour",
+    "name": "Modern pompadour",
+    "proposed_label": "Modern pompadour",
+    "aliases": [],
+    "status": "reserved",
+    "parent": [
+      "hair-classic-pompadour",
+      1
+    ],
+    "family": "lifted",
+    "hair_profile_json": "{\"claim_references\":[{\"claim_id\":\"lifted-pompadour-construction\",\"doc_id\":\"rule-hairstyle-lifted-pompadour-construction\",\"essential\":true,\"revision\":1,\"role\":\"construction\"}],\"construction\":{\"regions\":{\"front\":{\"direction\":\"upward\",\"volume\":\"lifted\"},\"top\":{\"direction\":\"backward\"}},\"volume_placement\":\"front\"},\"construction_class\":\"cut_and_finish\",\"family\":\"lifted\",\"variation_axes\":[\"regional_length\",\"transition\",\"finish\"]}"
+  },
+  {
+    "doc_id": "term-hair-brushed-up-undercut",
+    "canonical_id": "hair-brushed-up-undercut",
+    "name": "Brushed-up undercut",
+    "proposed_label": "Brushed-up undercut",
+    "aliases": [],
+    "status": "reserved",
+    "parent": [
+      "hair-textured-quiff",
+      1
+    ],
+    "family": "lifted",
+    "hair_profile_json": "{\"claim_references\":[{\"claim_id\":\"brushed-up-undercut-regions\",\"doc_id\":\"rule-hairstyle-brushed-up-undercut-regions\",\"essential\":true,\"revision\":1,\"role\":\"construction\"}],\"construction\":{\"regions\":{\"sides\":{\"connection\":\"disconnected\",\"length\":\"compact\"},\"top\":{\"direction\":\"upward\",\"length\":\"retained\"}}},\"construction_class\":\"cut_and_finish\",\"family\":\"lifted\",\"variation_axes\":[\"regional_length\",\"transition\",\"finish\"]}"
+  },
+  {
+    "doc_id": "term-hair-feed-in-braids",
+    "canonical_id": "hair-feed-in-braids",
+    "name": "Feed-in braids",
+    "proposed_label": "Feed-in braids",
+    "aliases": [],
+    "status": "reserved",
+    "parent": [
+      "hair-cornrows",
+      1
+    ],
+    "family": "braids",
+    "hair_profile_json": "{\"claim_references\":[{\"claim_id\":\"braided-cornrow-feed-in\",\"doc_id\":\"rule-hairstyle-braided-cornrow-feed-in\",\"essential\":true,\"revision\":1,\"role\":\"construction\"}],\"construction\":{\"anchor_placement\":\"along_row\",\"direction\":\"along_row\",\"section_geometry\":\"scalp_following_rows\",\"technique\":\"scalp_attached_braid\"},\"construction_class\":\"temporary_installation\",\"family\":\"braids\",\"variation_axes\":[\"section_geometry\",\"extension_use\",\"tail_arrangement\"]}"
+  },
+  {
+    "doc_id": "term-hair-flat-twists",
+    "canonical_id": "hair-flat-twists",
+    "name": "Flat twists",
+    "proposed_label": "Flat twists",
+    "aliases": [],
+    "status": "reserved",
+    "parent": [
+      "hair-two-strand-twists",
+      1
+    ],
+    "family": "twists_and_locs",
+    "hair_profile_json": "{\"claim_references\":[{\"claim_id\":\"twist-row-versus-free-hanging\",\"doc_id\":\"rule-hairstyle-twist-row-versus-free-hanging\",\"essential\":true,\"revision\":1,\"role\":\"construction\"}],\"construction\":{\"anchor_placement\":\"along_row\",\"direction\":\"along_row\",\"section_geometry\":\"scalp_following_rows\",\"technique\":\"two_strand_twist\"},\"construction_class\":\"temporary_arrangement\",\"family\":\"twists_and_locs\",\"variation_axes\":[\"section_geometry\",\"tail_arrangement\"]}"
+  },
+  {
+    "doc_id": "term-hair-french-braid",
+    "canonical_id": "hair-french-braid",
+    "name": "French braid",
+    "proposed_label": "French braid",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": "braids",
+    "hair_profile_json": "{\"claim_references\":[{\"claim_id\":\"braid-french-dutch-crossing\",\"doc_id\":\"rule-hairstyle-braid-french-dutch-crossing\",\"essential\":true,\"revision\":1,\"role\":\"construction\"}],\"construction\":{\"anchor_placement\":\"along_row\",\"direction\":\"along_row\",\"section_geometry\":\"scalp_following_rows\",\"technique\":\"scalp_attached_braid\"},\"construction_class\":\"temporary_installation\",\"family\":\"braids\",\"variation_axes\":[\"section_geometry\",\"tail_arrangement\"]}"
+  },
+  {
+    "doc_id": "term-hair-dutch-braid",
+    "canonical_id": "hair-dutch-braid",
+    "name": "Dutch braid",
+    "proposed_label": "Dutch braid",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": "braids",
+    "hair_profile_json": "{\"claim_references\":[{\"claim_id\":\"braid-french-dutch-crossing\",\"doc_id\":\"rule-hairstyle-braid-french-dutch-crossing\",\"essential\":true,\"revision\":1,\"role\":\"construction\"}],\"construction\":{\"anchor_placement\":\"along_row\",\"direction\":\"along_row\",\"section_geometry\":\"scalp_following_rows\",\"technique\":\"scalp_attached_braid\"},\"construction_class\":\"temporary_installation\",\"family\":\"braids\",\"variation_axes\":[\"section_geometry\",\"tail_arrangement\"]}"
+  },
+  {
+    "doc_id": "term-hair-tapered-afro",
+    "canonical_id": "hair-tapered-afro",
+    "name": "Tapered Afro",
+    "proposed_label": "Tapered Afro",
+    "aliases": [],
+    "status": "reserved",
+    "parent": [
+      "hair-rounded-afro",
+      1
+    ],
+    "family": "natural_texture",
+    "hair_profile_json": "{\"claim_references\":[{\"claim_id\":\"natural-sculpted-tapered-afro\",\"doc_id\":\"rule-hairstyle-natural-sculpted-tapered-afro\",\"essential\":true,\"revision\":1,\"role\":\"construction\"}],\"construction\":{\"regions\":{\"sides\":{\"transition\":\"tapered\"},\"top\":{\"length\":\"retained\"}}},\"construction_class\":\"cut_and_finish\",\"family\":\"natural_texture\",\"variation_axes\":[\"transition\",\"regional_length\",\"volume\"]}"
+  },
+  {
+    "doc_id": "term-hair-disconnected-slick-back",
+    "canonical_id": "hair-disconnected-slick-back",
+    "name": "Disconnected slick-back",
+    "proposed_label": "Disconnected slick-back",
+    "aliases": [],
+    "status": "reserved",
+    "parent": [
+      "hair-classic-slick-back",
+      1
+    ],
+    "family": "swept",
+    "hair_profile_json": "{\"claim_references\":[{\"claim_id\":\"swept-connected-versus-disconnected\",\"doc_id\":\"rule-hairstyle-swept-connected-versus-disconnected\",\"essential\":true,\"revision\":1,\"role\":\"construction\"}],\"construction\":{\"regions\":{\"sides\":{\"connection\":\"disconnected\",\"length\":\"compact\"},\"top\":{\"direction\":\"backward\",\"length\":\"retained\"}}},\"construction_class\":\"cut_and_finish\",\"family\":\"swept\",\"variation_axes\":[\"regional_length\",\"transition\",\"finish\"]}"
+  }
+]

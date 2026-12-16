@@ -1,0 +1,242 @@
+[
+  {
+    "doc_id": "rel-color-emerald-complements-burgundy",
+    "canonical_id": null,
+    "name": "Emerald and Burgundy Complementary",
+    "proposed_label": "Emerald and Burgundy Complementary",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "scope": {
+      "domain": "KE8",
+      "sheet": "14_Relationships",
+      "record_class": "relationship",
+      "operation": "create",
+      "doc_type": "relationship",
+      "entity_kind": "color",
+      "doc_id": "rel-color-emerald-complements-burgundy"
+    }
+  },
+  {
+    "doc_id": "rel-color-navy-complements-tan",
+    "canonical_id": null,
+    "name": "Navy and Tan Complementary",
+    "proposed_label": "Navy and Tan Complementary",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "scope": {
+      "domain": "KE8",
+      "sheet": "14_Relationships",
+      "record_class": "relationship",
+      "operation": "create",
+      "doc_type": "relationship",
+      "entity_kind": "color",
+      "doc_id": "rel-color-navy-complements-tan"
+    }
+  },
+  {
+    "doc_id": "rel-color-indigo-complements-gold",
+    "canonical_id": null,
+    "name": "Indigo and Gold Complementary",
+    "proposed_label": "Indigo and Gold Complementary",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "scope": {
+      "domain": "KE8",
+      "sheet": "14_Relationships",
+      "record_class": "relationship",
+      "operation": "create",
+      "doc_type": "relationship",
+      "entity_kind": "color",
+      "doc_id": "rel-color-indigo-complements-gold"
+    }
+  },
+  {
+    "doc_id": "rel-color-burgundy-pairs-with-blush",
+    "canonical_id": null,
+    "name": "Burgundy and Blush Analogous",
+    "proposed_label": "Burgundy and Blush Analogous",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "scope": {
+      "domain": "KE8",
+      "sheet": "14_Relationships",
+      "record_class": "relationship",
+      "operation": "create",
+      "doc_type": "relationship",
+      "entity_kind": "color",
+      "doc_id": "rel-color-burgundy-pairs-with-blush"
+    }
+  },
+  {
+    "doc_id": "rel-color-light_blue-pairs-with-silver",
+    "canonical_id": null,
+    "name": "Light Blue and Silver Analogous",
+    "proposed_label": "Light Blue and Silver Analogous",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "scope": {
+      "domain": "KE8",
+      "sheet": "14_Relationships",
+      "record_class": "relationship",
+      "operation": "create",
+      "doc_type": "relationship",
+      "entity_kind": "color",
+      "doc_id": "rel-color-light_blue-pairs-with-silver"
+    }
+  },
+  {
+    "doc_id": "rel-color-charcoal-pairs-with-grey",
+    "canonical_id": null,
+    "name": "Charcoal and Grey Tonal",
+    "proposed_label": "Charcoal and Grey Tonal",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "scope": {
+      "domain": "KE8",
+      "sheet": "14_Relationships",
+      "record_class": "relationship",
+      "operation": "create",
+      "doc_type": "relationship",
+      "entity_kind": "color",
+      "doc_id": "rel-color-charcoal-pairs-with-grey"
+    }
+  },
+  {
+    "doc_id": "rel-color-cream-pairs-with-grey",
+    "canonical_id": null,
+    "name": "Cream and Grey Neutral",
+    "proposed_label": "Cream and Grey Neutral",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "scope": {
+      "domain": "KE8",
+      "sheet": "14_Relationships",
+      "record_class": "relationship",
+      "operation": "create",
+      "doc_type": "relationship",
+      "entity_kind": "color",
+      "doc_id": "rel-color-cream-pairs-with-grey"
+    }
+  },
+  {
+    "doc_id": "rel-color-stone-pairs-with-white",
+    "canonical_id": null,
+    "name": "Stone and White Neutral",
+    "proposed_label": "Stone and White Neutral",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "scope": {
+      "domain": "KE8",
+      "sheet": "14_Relationships",
+      "record_class": "relationship",
+      "operation": "create",
+      "doc_type": "relationship",
+      "entity_kind": "color",
+      "doc_id": "rel-color-stone-pairs-with-white"
+    }
+  },
+  {
+    "doc_id": "rel-color-gold-pairs-with-navy",
+    "canonical_id": null,
+    "name": "Gold and Navy Accent",
+    "proposed_label": "Gold and Navy Accent",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "scope": {
+      "domain": "KE8",
+      "sheet": "14_Relationships",
+      "record_class": "relationship",
+      "operation": "create",
+      "doc_type": "relationship",
+      "entity_kind": "color",
+      "doc_id": "rel-color-gold-pairs-with-navy"
+    }
+  },
+  {
+    "doc_id": "rel-color-burgundy-pairs-with-beige",
+    "canonical_id": null,
+    "name": "Burgundy and Beige Accent",
+    "proposed_label": "Burgundy and Beige Accent",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "scope": {
+      "domain": "KE8",
+      "sheet": "14_Relationships",
+      "record_class": "relationship",
+      "operation": "create",
+      "doc_type": "relationship",
+      "entity_kind": "color",
+      "doc_id": "rel-color-burgundy-pairs-with-beige"
+    }
+  },
+  {
+    "doc_id": "rel-color-black-contrasts-with-cream",
+    "canonical_id": null,
+    "name": "Black and Cream High Contrast",
+    "proposed_label": "Black and Cream High Contrast",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "scope": {
+      "domain": "KE8",
+      "sheet": "14_Relationships",
+      "record_class": "relationship",
+      "operation": "create",
+      "doc_type": "relationship",
+      "entity_kind": "color",
+      "doc_id": "rel-color-black-contrasts-with-cream"
+    }
+  },
+  {
+    "doc_id": "rel-color-olive-pairs-with-tan",
+    "canonical_id": null,
+    "name": "Olive and Tan Earth",
+    "proposed_label": "Olive and Tan Earth",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "scope": {
+      "domain": "KE8",
+      "sheet": "14_Relationships",
+      "record_class": "relationship",
+      "operation": "create",
+      "doc_type": "relationship",
+      "entity_kind": "color",
+      "doc_id": "rel-color-olive-pairs-with-tan"
+    }
+  }
+]

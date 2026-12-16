@@ -1,0 +1,19 @@
+{
+  "body_sha256": "39320d61b9206f23964c8955f48803133fa54fd5f330c67f869243c8455e0435",
+  "revision": 2,
+  "grants": [
+    {
+      "grant_id": "KE6-HAIR-STAGING-G1",
+      "registry_revision": 2,
+      "scopes": 21,
+      "allocations": 0
+    },
+    {
+      "grant_id": "KE6-HAIR-STAGING-CREATE-G1",
+      "registry_revision": 2,
+      "scopes": 7,
+      "allocations": 7
+    }
+  ],
+  "note": "Update grant rebuilt from the prepared config; admin must confirm it equals the installed r1 grant before signing."
+}

@@ -8,6 +8,7 @@ import ctypes
 from ctypes import wintypes as w
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -24,53 +25,62 @@ $ErrorActionPreference = 'Stop'
 $p = [Console]::In.ReadToEnd() | ConvertFrom-Json
 $systemOwners = @('S-1-5-18', 'S-1-5-32-544')
 $trustedInstaller = 'S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464'
-function Require-Acl($where, $allow, $changeMask, $readers, $protected) {
-    $acl = Get-Acl -LiteralPath $where
+function Require-Acl($label, $where, $allow, $changeMask, $readers, $protected, $effectiveOnly = $false) {
+    try {
+        # The registry provider rejects -LiteralPath for security descriptors
+        # even when the caller has read access. File paths still use it.
+        if ($where.StartsWith('Registry::')) { $acl = Get-Acl -Path $where -ErrorAction Stop }
+        else { $acl = Get-Acl -LiteralPath $where -ErrorAction Stop }
+    } catch { throw "ACL_READ:$label" }
+    if (-not $acl) { throw "ACL_READ:$label" }
     $owner = $acl.GetOwner([System.Security.Principal.SecurityIdentifier]).Value
-    if ($owner -notin $allow -and $owner -ne $trustedInstaller) { throw 'Untrusted path or registry owner' }
-    if ($protected -and -not $acl.AreAccessRulesProtected) { throw 'Protected boundary inherits access rules' }
+    if ($owner -notin $allow -and $owner -ne $trustedInstaller) { throw "ACL_OWNER:$label" }
+    if ($protected -and -not $acl.AreAccessRulesProtected) { throw "ACL_INHERITS:$label" }
     foreach ($rule in $acl.GetAccessRules($true,$true,[System.Security.Principal.SecurityIdentifier])) {
         if ($rule.AccessControlType -ne 'Allow') { continue }
+        if ($effectiveOnly -and (($rule.PropagationFlags -band [System.Security.AccessControl.PropagationFlags]::InheritOnly) -ne 0)) { continue }
         $sid = $rule.IdentityReference.Value
         $flags = if ($where.StartsWith('Registry::')) { [int]$rule.RegistryRights } else { [int]$rule.FileSystemRights }
         if (($flags -band $changeMask) -ne 0 -and $sid -notin $allow -and $sid -ne $trustedInstaller) {
-            throw 'Unexpected principal has modification rights on protected installation'
+            throw "ACL_MODIFY:$label"
         }
         if ($readers -and ($flags -band 1) -ne 0 -and $sid -notin $readers) {
-            throw 'Unexpected principal can read writer credentials'
+            throw "ACL_READERS:$label"
         }
     }
 }
 $bootstrap = 'Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Fansivibe\KnowledgeIngestion\v1'
 if ($p.client) {
-    Require-Acl ($bootstrap + 'Client') $systemOwners 0x500D0026 $null $true
+    Require-Acl 'client' ($bootstrap + 'Client') $systemOwners 0x500D0026 $null $true
     exit 0
 }
 # Registry write-key, delete, change-permissions, take-ownership and generic write/all.
-Require-Acl $bootstrap $systemOwners 0x500D0026 ($systemOwners + $p.writer) $true
+Require-Acl 'bootstrap' $bootstrap $systemOwners 0x500D0026 ($systemOwners + $p.writer) $true
 if (-not $p.registry) { exit 0 }
 foreach ($file in @($p.registry,$p.root,$p.code)) {
-    $item = Get-Item -LiteralPath $file -Force
-    if ($item.PSDrive.Provider.Name -ne 'FileSystem') { throw 'Non-filesystem installation path' }
+    if ($file -eq $p.registry) { $label = 'registry'; $owners = $systemOwners + $p.steward }
+    elseif ($file -eq $p.root) { $label = 'root'; $owners = $systemOwners + $p.writer }
+    else { $label = 'code'; $owners = $systemOwners }
+    try { $item = Get-Item -LiteralPath $file -Force -ErrorAction Stop } catch { throw "ACL_READ:$label" }
+    if ($item.PSDrive.Provider.Name -ne 'FileSystem') { throw "ACL_PROVIDER:$label" }
     $drive = [IO.DriveInfo]::new($item.PSDrive.Root)
-    if ($drive.DriveType -ne 'Fixed' -or $drive.DriveFormat -ne 'NTFS') { throw 'Local fixed NTFS required' }
+    if ($drive.DriveType -ne 'Fixed' -or $drive.DriveFormat -ne 'NTFS') { throw "ACL_VOLUME:$label" }
     $itemPath = $item.FullName
-    if ($itemPath -eq $p.registry) { $owners = $systemOwners + $p.steward }
-    elseif ($itemPath -eq $p.root) { $owners = $systemOwners + $p.writer }
-    else { $owners = $systemOwners }
     # Data/append, attributes, delete, change ACL/owner, generic write/all.
-    Require-Acl $itemPath $owners 0x500D0156 $null $true
+    Require-Acl $label $itemPath $owners 0x500D0156 $null $true
     $parent = Split-Path -Parent $itemPath
     while ($parent) {
-        $parentItem = Get-Item -LiteralPath $parent -Force
-        if (($parentItem.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw 'Reparse point in installation path' }
-        # Parent DeleteChild, Delete, WriteDac and WriteOwner can replace the boundary.
-        Require-Acl $parent $systemOwners 0x500D0040 $null $false
+        try { $parentItem = Get-Item -LiteralPath $parent -Force -ErrorAction Stop } catch { throw 'ACL_READ:parent' }
+        if (($parentItem.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw 'ACL_REPARSE_PARENT:parent' }
+        # GenericWrite on a parent can create siblings but cannot delete or replace
+        # the protected child. DeleteChild, Delete, WriteDac and WriteOwner can.
+        # Inherit-only ACEs do not apply to the parent itself.
+        Require-Acl 'parent' $parent $systemOwners 0x100D0040 $null $false $true
         $next = Split-Path -Parent $parent
         if ($next -eq $parent) { break }
         $parent = $next
     }
-    if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw 'Installation boundary is a reparse point' }
+    if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw "ACL_REPARSE:$label" }
 }
 """
 
@@ -133,18 +143,31 @@ def _sid(*, pipe=None, process=None):
                 raise SystemExit("could not revert Windows caller impersonation")
 
 
+def _acl_reason(stderr):
+    reasons = re.findall(r"ACL_[A-Z_]+(?::[a-z]+)?", stderr or "")
+    return reasons[-1] if reasons else "ACL_UNKNOWN"
+
+
 def _check_acl(values):
     kernel, _ = _native()
     buffer = ctypes.create_unicode_buffer(32768)
     size = _function(kernel, "GetSystemDirectoryW", [w.LPWSTR, w.UINT], w.UINT)(buffer, len(buffer))
     _require(0 < size < len(buffer))
     powershell = Path(buffer.value) / "WindowsPowerShell/v1.0/powershell.exe"
-    completed = subprocess.run(
-        [str(powershell), "-NoLogo", "-NoProfile", "-NonInteractive", "-Command", ACL_SCRIPT],
-        input=json.dumps(values), text=True, capture_output=True, timeout=25,
-    )
+    try:
+        completed = subprocess.run(
+            [str(powershell), "-NoLogo", "-NoProfile", "-NonInteractive", "-Command", ACL_SCRIPT],
+            input=json.dumps(values), text=True, capture_output=True, timeout=25,
+        )
+    except subprocess.TimeoutExpired:
+        raise gg.GovernanceError("installed Windows ACL or local NTFS verification failed (ACL_TIMEOUT)") from None
+    except OSError:
+        raise gg.GovernanceError("installed Windows ACL or local NTFS verification failed (ACL_POWERSHELL)") from None
     if completed.returncode:
-        raise gg.GovernanceError("installed Windows ACL or local NTFS verification failed")
+        raise gg.GovernanceError(
+            "installed Windows ACL or local NTFS verification failed "
+            f"({_acl_reason(completed.stderr)})"
+        )
 
 
 def _installation():
@@ -230,6 +253,29 @@ def _connect():
         raise
 
 
+def _pipe_owner(pipe):
+    kernel, adv = _native()
+    owner = w.LPVOID()
+    descriptor = w.LPVOID()
+    get_info = _function(adv, "GetSecurityInfo", [
+        w.HANDLE, ctypes.c_int, w.DWORD, ctypes.POINTER(w.LPVOID),
+        ctypes.POINTER(w.LPVOID), ctypes.POINTER(w.LPVOID),
+        ctypes.POINTER(w.LPVOID), ctypes.POINTER(w.LPVOID)], w.DWORD)
+    _require(get_info(pipe, 1, 0x1, ctypes.byref(owner), None, None, None,
+                      ctypes.byref(descriptor)) == 0)
+    try:
+        text = w.LPWSTR()
+        convert = _function(adv, "ConvertSidToStringSidW",
+                            [w.LPVOID, ctypes.POINTER(w.LPWSTR)])
+        _require(convert(owner, ctypes.byref(text)))
+        try:
+            return text.value
+        finally:
+            _function(kernel, "LocalFree", [w.LPVOID], w.LPVOID)(text)
+    finally:
+        _function(kernel, "LocalFree", [w.LPVOID], w.LPVOID)(descriptor)
+
+
 def _verify_server(pipe):
     import winreg
 
@@ -239,21 +285,10 @@ def _verify_server(pipe):
         expected, kind = winreg.QueryValueEx(key, "WriterSid")
     if kind != winreg.REG_SZ or not operation.SID.fullmatch(expected):
         raise gg.GovernanceError("invalid pinned Windows broker principal")
-    kernel, _ = _native()
-    get_pid = _function(kernel, "GetNamedPipeServerProcessId", [w.HANDLE, ctypes.POINTER(w.ULONG)])
-    pid = w.ULONG()
-    _require(get_pid(pipe, ctypes.byref(pid)))
-    process = _function(kernel, "OpenProcess", [w.DWORD,w.BOOL,w.DWORD], w.HANDLE)(0x1000, False, pid)
-    _require(process)
-    try:
-        if _sid(process=process) != expected:
-            raise gg.GovernanceError("connected Windows broker principal differs from the installation pin")
-        current = w.ULONG()
-        _require(get_pid(pipe, ctypes.byref(current)))
-        if current.value != pid.value:
-            raise gg.GovernanceError("connected Windows broker changed during authentication")
-    finally:
-        _function(kernel, "CloseHandle", [w.HANDLE])(process)
+    # Operators cannot open the writer process, but READ_CONTROL on the pipe
+    # lets them verify the creator SID without widening process access.
+    if _pipe_owner(pipe) != expected:
+        raise gg.GovernanceError("connected Windows broker principal differs from the installation pin")
 
 
 def _serve():

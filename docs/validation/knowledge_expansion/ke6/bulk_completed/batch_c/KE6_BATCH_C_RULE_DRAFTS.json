@@ -1,0 +1,198 @@
+[
+  {
+    "doc_id": "rule-hairstyle-bro-flow-layered-movement",
+    "doc_type": "rule",
+    "entity_kind": "hair",
+    "status": "draft",
+    "version": 1,
+    "language": "en",
+    "provenance": {
+      "source": "https://www.barberstake.com/blog/flow-hairstyles/",
+      "source_type": "PROFESSIONAL",
+      "confidence": null
+    },
+    "payload": {
+      "when": {
+        "family": "Swept styles",
+        "hairstyle": "Bro flow with layered backward/sideward movement",
+        "assessment": "Check the dry natural fall, layer placement and retained volume before deciding the outline."
+      },
+      "effect": "Bro flow is a layered construction with natural sideward and backward movement and retained volume. It is not a single fixed cut."
+    },
+    "claims": [
+      {
+        "claim_id": "bro-flow-layered-movement",
+        "claim_type": "construction",
+        "statement": "Bro flow uses layered construction with natural sideward/backward movement and retained volume.",
+        "evidence": [
+          {
+            "kind": "external",
+            "reference": "https://www.barberstake.com/blog/flow-hairstyles/",
+            "locator": "Flow hairstyles - bro flow construction"
+          }
+        ],
+        "support": "limited",
+        "applicability": {
+          "scope": "Bro flow with layered backward/sideward movement",
+          "conditions": {
+            "family": "Swept styles",
+            "hairstyle": "Bro flow with layered backward/sideward movement",
+            "assessment": "Check the dry natural fall, layer placement and retained volume before deciding the outline."
+          }
+        },
+        "limitations": [
+          "One barber-focused editorial source supplied by the user; not independently inspected.",
+          "Exact layer counts, lengths and finish are not fixed."
+        ],
+        "uncertainty": "The source does not establish universal lengths or suitability."
+      }
+    ]
+  },
+  {
+    "doc_id": "rule-hairstyle-flow-longer-side-and-rear-retention",
+    "doc_type": "rule",
+    "entity_kind": "hair",
+    "status": "draft",
+    "version": 1,
+    "language": "en",
+    "provenance": {
+      "source": "https://www.goldenscissors.london/blog/flow-haircut-men/",
+      "source_type": "PROFESSIONAL",
+      "confidence": null
+    },
+    "payload": {
+      "when": {
+        "family": "Swept styles",
+        "hairstyle": "Longer flow with retained side and rear length",
+        "assessment": "Check side length around the ears and rear length near the collar; confirm long layers allow movement."
+      },
+      "effect": "Longer flow retains side length around the ears and rear length near the collar; long layers allow the hair to move."
+    },
+    "claims": [
+      {
+        "claim_id": "flow-longer-side-and-rear-retention",
+        "claim_type": "construction",
+        "statement": "Longer flow retains side and rear length, with long layers allowing movement.",
+        "evidence": [
+          {
+            "kind": "external",
+            "reference": "https://www.goldenscissors.london/blog/flow-haircut-men/",
+            "locator": "Flow haircut for men - longer flow construction"
+          }
+        ],
+        "support": "limited",
+        "applicability": {
+          "scope": "Longer flow with retained side and rear length",
+          "conditions": {
+            "family": "Swept styles",
+            "hairstyle": "Longer flow with retained side and rear length",
+            "assessment": "Check side length around the ears and rear length near the collar; confirm long layers allow movement."
+          }
+        },
+        "limitations": [
+          "One salon editorial source supplied by the user; not independently inspected.",
+          "No universal length, layer or texture requirement."
+        ],
+        "uncertainty": "Minimum length and suitability are not established."
+      }
+    ]
+  },
+  {
+    "doc_id": "rule-hairstyle-wet-look-slick-back-finish",
+    "doc_type": "rule",
+    "entity_kind": "hair",
+    "status": "draft",
+    "version": 1,
+    "language": "en",
+    "provenance": {
+      "source": "https://www.reuzel.com/blogs/news/the-slick-is-back-how-high-shine-slicked-back-hair-took-over-mens-style-again",
+      "source_type": "PROFESSIONAL",
+      "confidence": null
+    },
+    "payload": {
+      "when": {
+        "family": "Swept styles",
+        "hairstyle": "Wet-look slicked-back finish",
+        "assessment": "Compare the same dry haircut finished with high-shine pomade on towel-dried hair and combed backward."
+      },
+      "effect": "A wet-look slick-back is a finish: high-shine pomade on towel-dried hair, combed backward for a polished look. It does not change the underlying haircut."
+    },
+    "claims": [
+      {
+        "claim_id": "wet-look-slick-back-finish",
+        "claim_type": "construction",
+        "statement": "A wet-look slick-back is a high-shine pomade finish on towel-dried hair combed backward.",
+        "evidence": [
+          {
+            "kind": "external",
+            "reference": "https://www.reuzel.com/blogs/news/the-slick-is-back-how-high-shine-slicked-back-hair-took-over-mens-style-again",
+            "locator": "The Slick Is Back - high-shine slicked-back styling"
+          }
+        ],
+        "support": "limited",
+        "applicability": {
+          "scope": "Wet-look slicked-back finish",
+          "conditions": {
+            "family": "Swept styles",
+            "hairstyle": "Wet-look slicked-back finish",
+            "assessment": "Compare the same dry haircut finished with high-shine pomade on towel-dried hair and combed backward."
+          }
+        },
+        "limitations": [
+          "One product-brand source supplied by the user; not independently inspected.",
+          "Finish and hold depend on product and hair type."
+        ],
+        "uncertainty": "The source does not establish a specific product amount or hold."
+      }
+    ]
+  },
+  {
+    "doc_id": "rule-hairstyle-natural-matte-swept-back-finish",
+    "doc_type": "rule",
+    "entity_kind": "hair",
+    "status": "draft",
+    "version": 1,
+    "language": "en",
+    "provenance": {
+      "source": "https://academy.cadmen.ca/blogs/b/barbershop-slicked-back-hair",
+      "source_type": "PROFESSIONAL",
+      "confidence": null
+    },
+    "payload": {
+      "when": {
+        "family": "Swept styles",
+        "hairstyle": "Natural or matte swept-back finish",
+        "assessment": "Compare matte product results with the same underlying swept-back haircut."
+      },
+      "effect": "Matte styling products can produce a textured swept-back finish without changing the underlying haircut."
+    },
+    "claims": [
+      {
+        "claim_id": "natural-matte-swept-back-finish",
+        "claim_type": "construction",
+        "statement": "Matte products can give a textured swept-back finish without a different haircut.",
+        "evidence": [
+          {
+            "kind": "external",
+            "reference": "https://academy.cadmen.ca/blogs/b/barbershop-slicked-back-hair",
+            "locator": "Slicked-back hair - matte versus shine finish"
+          }
+        ],
+        "support": "limited",
+        "applicability": {
+          "scope": "Natural or matte swept-back finish",
+          "conditions": {
+            "family": "Swept styles",
+            "hairstyle": "Natural or matte swept-back finish",
+            "assessment": "Compare matte product results with the same underlying swept-back haircut."
+          }
+        },
+        "limitations": [
+          "One barber-academy source supplied by the user; not independently inspected.",
+          "Does not establish a separate identity."
+        ],
+        "uncertainty": "Finish appearance varies with product and hair type."
+      }
+    ]
+  }
+]

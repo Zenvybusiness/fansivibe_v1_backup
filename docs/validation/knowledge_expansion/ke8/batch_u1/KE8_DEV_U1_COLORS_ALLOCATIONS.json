@@ -1,0 +1,242 @@
+[
+  {
+    "doc_id": "term-color-sage",
+    "canonical_id": "color-sage",
+    "name": "Sage",
+    "proposed_label": "Sage",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "scope": {
+      "domain": "KE8",
+      "sheet": "04_Colors_Palettes",
+      "record_class": "color",
+      "operation": "create",
+      "doc_type": "term",
+      "entity_kind": "color",
+      "doc_id": "term-color-sage"
+    }
+  },
+  {
+    "doc_id": "term-color-terra-cotta",
+    "canonical_id": "color-terra-cotta",
+    "name": "Terra Cotta",
+    "proposed_label": "Terra Cotta",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "scope": {
+      "domain": "KE8",
+      "sheet": "04_Colors_Palettes",
+      "record_class": "color",
+      "operation": "create",
+      "doc_type": "term",
+      "entity_kind": "color",
+      "doc_id": "term-color-terra-cotta"
+    }
+  },
+  {
+    "doc_id": "term-color-rust",
+    "canonical_id": "color-rust",
+    "name": "Rust",
+    "proposed_label": "Rust",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "scope": {
+      "domain": "KE8",
+      "sheet": "04_Colors_Palettes",
+      "record_class": "color",
+      "operation": "create",
+      "doc_type": "term",
+      "entity_kind": "color",
+      "doc_id": "term-color-rust"
+    }
+  },
+  {
+    "doc_id": "term-color-mustard-gold",
+    "canonical_id": "color-mustard-gold",
+    "name": "Mustard Gold",
+    "proposed_label": "Mustard Gold",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "scope": {
+      "domain": "KE8",
+      "sheet": "04_Colors_Palettes",
+      "record_class": "color",
+      "operation": "create",
+      "doc_type": "term",
+      "entity_kind": "color",
+      "doc_id": "term-color-mustard-gold"
+    }
+  },
+  {
+    "doc_id": "term-color-lavender",
+    "canonical_id": "color-lavender",
+    "name": "Lavender",
+    "proposed_label": "Lavender",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "scope": {
+      "domain": "KE8",
+      "sheet": "04_Colors_Palettes",
+      "record_class": "color",
+      "operation": "create",
+      "doc_type": "term",
+      "entity_kind": "color",
+      "doc_id": "term-color-lavender"
+    }
+  },
+  {
+    "doc_id": "term-color-plum",
+    "canonical_id": "color-plum",
+    "name": "Plum",
+    "proposed_label": "Plum",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "scope": {
+      "domain": "KE8",
+      "sheet": "04_Colors_Palettes",
+      "record_class": "color",
+      "operation": "create",
+      "doc_type": "term",
+      "entity_kind": "color",
+      "doc_id": "term-color-plum"
+    }
+  },
+  {
+    "doc_id": "term-color-teal",
+    "canonical_id": "color-teal",
+    "name": "Teal",
+    "proposed_label": "Teal",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "scope": {
+      "domain": "KE8",
+      "sheet": "04_Colors_Palettes",
+      "record_class": "color",
+      "operation": "create",
+      "doc_type": "term",
+      "entity_kind": "color",
+      "doc_id": "term-color-teal"
+    }
+  },
+  {
+    "doc_id": "term-color-coral",
+    "canonical_id": "color-coral",
+    "name": "Coral",
+    "proposed_label": "Coral",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "scope": {
+      "domain": "KE8",
+      "sheet": "04_Colors_Palettes",
+      "record_class": "color",
+      "operation": "create",
+      "doc_type": "term",
+      "entity_kind": "color",
+      "doc_id": "term-color-coral"
+    }
+  },
+  {
+    "doc_id": "term-color-chocolate-brown",
+    "canonical_id": "color-chocolate-brown",
+    "name": "Chocolate Brown",
+    "proposed_label": "Chocolate Brown",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "scope": {
+      "domain": "KE8",
+      "sheet": "04_Colors_Palettes",
+      "record_class": "color",
+      "operation": "create",
+      "doc_type": "term",
+      "entity_kind": "color",
+      "doc_id": "term-color-chocolate-brown"
+    }
+  },
+  {
+    "doc_id": "term-color-sand",
+    "canonical_id": "color-sand",
+    "name": "Sand",
+    "proposed_label": "Sand",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "scope": {
+      "domain": "KE8",
+      "sheet": "04_Colors_Palettes",
+      "record_class": "color",
+      "operation": "create",
+      "doc_type": "term",
+      "entity_kind": "color",
+      "doc_id": "term-color-sand"
+    }
+  },
+  {
+    "doc_id": "term-color-slate",
+    "canonical_id": "color-slate",
+    "name": "Slate",
+    "proposed_label": "Slate",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "scope": {
+      "domain": "KE8",
+      "sheet": "04_Colors_Palettes",
+      "record_class": "color",
+      "operation": "create",
+      "doc_type": "term",
+      "entity_kind": "color",
+      "doc_id": "term-color-slate"
+    }
+  },
+  {
+    "doc_id": "term-color-rose-dawn",
+    "canonical_id": "color-rose-dawn",
+    "name": "Rose Dawn",
+    "proposed_label": "Rose Dawn",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": null,
+    "hair_profile_json": null,
+    "scope": {
+      "domain": "KE8",
+      "sheet": "04_Colors_Palettes",
+      "record_class": "color",
+      "operation": "create",
+      "doc_type": "term",
+      "entity_kind": "color",
+      "doc_id": "term-color-rose-dawn"
+    }
+  }
+]

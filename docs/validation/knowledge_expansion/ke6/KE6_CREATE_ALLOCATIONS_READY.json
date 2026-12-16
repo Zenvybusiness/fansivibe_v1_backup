@@ -1,0 +1,79 @@
+[
+  {
+    "doc_id": "term-hair-classic-side-part",
+    "canonical_id": "hair-classic-side-part",
+    "name": "Classic side part",
+    "proposed_label": "Classic side part",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": "parted",
+    "hair_profile_json": "{\"claim_references\":[{\"claim_id\":\"classic-natural-side-part-profile\",\"doc_id\":\"rule-hairstyle-classic-natural-side-part-profile\",\"essential\":true,\"revision\":1,\"role\":\"construction\"}],\"construction\":{\"part_placement\":\"side\",\"regions\":{\"front\":{\"length\":\"retained\"},\"sides\":{\"length\":\"compact\"}}},\"construction_class\":\"cut_and_finish\",\"family\":\"parted\",\"variation_axes\":[\"part_placement\",\"regional_length\"]}"
+  },
+  {
+    "doc_id": "term-hair-middle-part-curtains",
+    "canonical_id": "hair-middle-part-curtains",
+    "name": "Middle-part curtains",
+    "proposed_label": "Middle-part curtains",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": "parted",
+    "hair_profile_json": "{\"claim_references\":[{\"claim_id\":\"parted-curtain-fringe-construction\",\"doc_id\":\"rule-hairstyle-parted-curtain-fringe-construction\",\"essential\":true,\"revision\":1,\"role\":\"construction\"}],\"construction\":{\"part_placement\":\"center\",\"regions\":{\"fringe\":{\"arrangement\":\"defined_fringe\"}}},\"construction_class\":\"cut_and_finish\",\"family\":\"parted\",\"variation_axes\":[\"part_placement\",\"regional_length\"]}"
+  },
+  {
+    "doc_id": "term-hair-classic-slick-back",
+    "canonical_id": "hair-classic-slick-back",
+    "name": "Classic slick-back",
+    "proposed_label": "Classic slick-back",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": "swept",
+    "hair_profile_json": "{\"claim_references\":[{\"claim_id\":\"slick-back-front-to-crown-length\",\"doc_id\":\"rule-hairstyle-slick-back-front-to-crown-length\",\"essential\":true,\"revision\":1,\"role\":\"construction\"}],\"construction\":{\"direction\":\"backward\",\"regions\":{\"front\":{\"length\":\"retained\"},\"top\":{\"connection\":\"blended\"}}},\"construction_class\":\"cut_and_finish\",\"family\":\"swept\",\"variation_axes\":[\"regional_length\",\"finish\"]}"
+  },
+  {
+    "doc_id": "term-hair-rounded-afro",
+    "canonical_id": "hair-rounded-afro",
+    "name": "Rounded Afro",
+    "proposed_label": "Rounded Afro",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": "natural_texture",
+    "hair_profile_json": "{\"claim_references\":[{\"claim_id\":\"natural-rounded-afro-perimeter-choice\",\"doc_id\":\"rule-hairstyle-natural-rounded-afro-perimeter-choice\",\"essential\":true,\"revision\":1,\"role\":\"construction\"}],\"construction\":{\"regions\":{\"sides\":{\"length\":\"retained\"}}},\"construction_class\":\"cut\",\"family\":\"natural_texture\",\"variation_axes\":[\"perimeter\",\"transition\"]}"
+  },
+  {
+    "doc_id": "term-hair-rounded-curly-cut",
+    "canonical_id": "hair-rounded-curly-cut",
+    "name": "Rounded curly cut",
+    "proposed_label": "Rounded curly cut",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": "natural_texture",
+    "hair_profile_json": "{\"claim_references\":[{\"claim_id\":\"natural-rounded-curly-layer-layout\",\"doc_id\":\"rule-hairstyle-natural-rounded-curly-layer-layout\",\"essential\":true,\"revision\":1,\"role\":\"construction\"}],\"construction\":{\"regions\":{\"sides\":{\"length\":\"retained\"},\"top\":{\"length\":\"retained\"}}},\"construction_class\":\"cut\",\"family\":\"natural_texture\",\"variation_axes\":[\"internal_layers\",\"perimeter\"]}"
+  },
+  {
+    "doc_id": "term-hair-box-braids",
+    "canonical_id": "hair-box-braids",
+    "name": "Box braids",
+    "proposed_label": "Box braids",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": "braids",
+    "hair_profile_json": "{\"claim_references\":[{\"claim_id\":\"braid-individual-parting-grid\",\"doc_id\":\"rule-hairstyle-braid-individual-parting-grid\",\"essential\":true,\"revision\":1,\"role\":\"construction\"}],\"construction\":{\"section_geometry\":\"individual_sections\"},\"construction_class\":\"temporary_installation\",\"family\":\"braids\",\"variation_axes\":[\"section_geometry\",\"extension_use\"]}"
+  },
+  {
+    "doc_id": "term-hair-classic-bun",
+    "canonical_id": "hair-classic-bun",
+    "name": "Classic bun",
+    "proposed_label": "Classic bun",
+    "aliases": [],
+    "status": "reserved",
+    "parent": null,
+    "family": "tied_and_arranged",
+    "hair_profile_json": "{\"claim_references\":[{\"claim_id\":\"arranged-ponytail-and-bun\",\"doc_id\":\"rule-hairstyle-arranged-ponytail-and-bun\",\"essential\":true,\"revision\":1,\"role\":\"construction\"}],\"construction\":{\"anchor_placement\":\"single_anchor\"},\"construction_class\":\"temporary_arrangement\",\"family\":\"tied_and_arranged\",\"variation_axes\":[\"anchor_placement\",\"tail_arrangement\"]}"
+  }
+]

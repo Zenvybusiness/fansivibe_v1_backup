@@ -1,0 +1,4 @@
+domain,sheet,record_class,operation,doc_type,entity_kind,doc_id
+KE6,02_Hairstyles,term,create,term,hair,term-hair-classic-pixie
+KE6,02_Hairstyles,term,create,term,hair,term-hair-blunt-bob
+KE6,02_Hairstyles,term,create,term,hair,term-hair-long-layered

@@ -1,0 +1,151 @@
+{
+  "hair-man-bun": {
+    "family": "tied_and_arranged",
+    "construction_class": "temporary_arrangement",
+    "construction": {
+      "anchor_placement": "single_anchor",
+      "direction": "upward"
+    },
+    "variation_axes": [
+      "anchor_placement",
+      "finish",
+      "regional_length"
+    ],
+    "claim_references": [
+      {
+        "doc_id": "rule-hairstyle-bun-wrap-twist-and-loop-anchors",
+        "revision": 1,
+        "claim_id": "bun-wrap-twist-and-loop-anchors",
+        "role": "construction",
+        "essential": true
+      },
+      {
+        "doc_id": "rule-hairstyle-high-anchor-top-knot",
+        "revision": 1,
+        "claim_id": "high-anchor-top-knot",
+        "role": "alternative",
+        "essential": false
+      },
+      {
+        "doc_id": "rule-hairstyle-bun-anchor-position-variation",
+        "revision": 1,
+        "claim_id": "bun-anchor-position-variation",
+        "role": "alternative",
+        "essential": false
+      },
+      {
+        "doc_id": "rule-hairstyle-twisted-bun-temporary-technique",
+        "revision": 1,
+        "claim_id": "twisted-bun-temporary-technique",
+        "role": "alternative",
+        "essential": false
+      },
+      {
+        "doc_id": "rule-hairstyle-ponytail-anchor-and-regional-reach",
+        "revision": 1,
+        "claim_id": "ponytail-anchor-and-regional-reach",
+        "role": "feasibility",
+        "essential": false
+      },
+      {
+        "doc_id": "rule-hairstyle-feasibility-reversible-anchor-and-restyling-plan",
+        "revision": 1,
+        "claim_id": "reversible-anchor-and-restyling-plan",
+        "role": "maintenance",
+        "essential": false
+      },
+      {
+        "doc_id": "rule-hairstyle-transformation-partial-up-to-whole-anchor-or-bun",
+        "revision": 1,
+        "claim_id": "partial-up-to-whole-anchor-or-bun",
+        "role": "transformation",
+        "essential": false
+      }
+    ]
+  },
+  "hair-half-up": {
+    "family": "tied_and_arranged",
+    "construction_class": "temporary_arrangement",
+    "construction": {
+      "anchor_placement": "single_anchor"
+    },
+    "variation_axes": [
+      "anchor_placement",
+      "finish",
+      "regional_length"
+    ],
+    "claim_references": [
+      {
+        "doc_id": "rule-hairstyle-half-up-partial-gather",
+        "revision": 1,
+        "claim_id": "half-up-partial-gather",
+        "role": "construction",
+        "essential": true
+      },
+      {
+        "doc_id": "rule-hairstyle-transformation-partial-up-to-whole-anchor-or-bun",
+        "revision": 1,
+        "claim_id": "partial-up-to-whole-anchor-or-bun",
+        "role": "transformation",
+        "essential": false
+      },
+      {
+        "doc_id": "rule-hairstyle-updo-section-pins-and-partial-finish",
+        "revision": 1,
+        "claim_id": "updo-section-pins-and-partial-finish",
+        "role": "alternative",
+        "essential": false
+      },
+      {
+        "doc_id": "rule-hairstyle-ponytail-anchor-and-regional-reach",
+        "revision": 1,
+        "claim_id": "ponytail-anchor-and-regional-reach",
+        "role": "feasibility",
+        "essential": false
+      }
+    ]
+  },
+  "hair-half-up-bun": {
+    "family": "tied_and_arranged",
+    "construction_class": "temporary_arrangement",
+    "construction": {
+      "anchor_placement": "single_anchor",
+      "finish": "defined"
+    },
+    "variation_axes": [
+      "anchor_placement",
+      "finish",
+      "regional_length"
+    ],
+    "claim_references": [
+      {
+        "doc_id": "rule-hairstyle-half-up-bun-construction",
+        "revision": 1,
+        "claim_id": "half-up-bun-construction",
+        "role": "construction",
+        "essential": true
+      },
+      {
+        "doc_id": "rule-hairstyle-half-up-partial-gather",
+        "revision": 1,
+        "claim_id": "half-up-partial-gather",
+        "role": "alternative",
+        "essential": false
+      },
+      {
+        "doc_id": "rule-hairstyle-bun-anchor-position-variation",
+        "revision": 1,
+        "claim_id": "bun-anchor-position-variation",
+        "role": "alternative",
+        "essential": false
+      },
+      {
+        "doc_id": "rule-hairstyle-transformation-partial-up-to-whole-anchor-or-bun",
+        "revision": 1,
+        "claim_id": "partial-up-to-whole-anchor-or-bun",
+        "role": "transformation",
+        "essential": false
+      }
+    ]
+  }
+}

@@ -1,4 +1,4 @@
-﻿@{
+@{
   # REQUIRED explicit approved values (no invented approvals/principals)
   RegistryId = '<GG3-KE6-REGISTRY-ID>'
   RegistryRevision = 1
@@ -17,7 +17,7 @@
 
   # Protected installed paths (absolute, local NTFS, outside repo/corpus)
   InstallRoot = 'C:\ProgramData\Fansivibe\KnowledgeIngestion'
-  CodeRoot    = 'C:\ProgramData\Fansivibe\KnowledgeIngestion\app'
+  CodeRoot    = 'C:\ProgramData\Fansivibe\KnowledgeIngestion\code\backend'
   RegistryPath = 'C:\ProgramData\Fansivibe\KnowledgeIngestion\registry\ke6_r01_update.registry.json'
   RootPath    = 'C:\ProgramData\Fansivibe\KnowledgeIngestion\staging\root'
   ConfigPath  = 'C:\ProgramData\Fansivibe\KnowledgeIngestion\config\bootstrap.json' # staging only; actual bootstrap is HKLM binary+string values
@@ -26,10 +26,29 @@
   StewardRsaModulusHex = '<APPROVED_RSA_MODULUS_HEX_LOWERCASE_NO_0X>'
 
   # Inputs
-  ScopeCsvPath = '<ABSOLUTE_PATH_TO_GG3_O2_PROPOSED_KE6_UPDATE_SCOPE.csv>'
+  ScopeCsvPath = '<ABSOLUTE_PATH_TO_KE6_FINAL_PROPOSED_UPDATE_SCOPE.csv>'
+  UpdateWorkbookPath = '<ABSOLUTE_PATH_TO_UPDATE_ONLY_XLSX>'
+  ClaimsCsvPath = '<ABSOLUTE_PATH_TO_CLAIMS_CSV>'
+  CollectionWorkbookPath = '<ABSOLUTE_PATH_TO_KNOWLEDGE_COLLECTION_XLSX>'
   SignedRegistryPacketPath = '<ABSOLUTE_PATH_TO_STEWARD_SIGNED_REGISTRY_PACKET_JSON>'
 
+  # Optional pinned expectation set (used by the wrapper for provisioning and operator checks).
+  ScopeCsvSha256 = '<SCOPE_CSV_SHA256_LOWERCASE>'
+  ScopeRowCount = 21
+  InputFiles = @(
+    '<SCOPE_CSV_FILENAME>'
+    '<UPDATE_ONLY_XLSX_FILENAME>'
+    '<CLAIMS_CSV_FILENAME>'
+    '<COLLECTION_XLSX_FILENAME>'
+  )
+  InputHashes = @{
+    '<SCOPE_CSV_FILENAME>' = '<SCOPE_CSV_SHA256_LOWERCASE>'
+    '<UPDATE_ONLY_XLSX_FILENAME>' = '<UPDATE_ONLY_XLSX_SHA256_LOWERCASE>'
+    '<CLAIMS_CSV_FILENAME>' = '<CLAIMS_CSV_SHA256_LOWERCASE>'
+    '<COLLECTION_XLSX_FILENAME>' = '<COLLECTION_XLSX_SHA256_LOWERCASE>'
+  }
+
   # Runtime
-  PythonExe = 'python'
+  PythonExe = '<ABSOLUTE_PROTECTED_PYTHON_EXE>'
   TaskName = 'Fansivibe Knowledge Ingestion Broker'
 }

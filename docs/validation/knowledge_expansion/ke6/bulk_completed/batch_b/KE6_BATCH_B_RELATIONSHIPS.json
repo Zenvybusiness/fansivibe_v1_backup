@@ -1,0 +1,20 @@
+[
+  {
+    "subject": "hair-hard-part",
+    "predicate": "variant_of",
+    "object": "hair-classic-side-part",
+    "status": "parent is staged; needs approved registry selection pin"
+  },
+  {
+    "subject": "hair-faux-hawk",
+    "predicate": "comparison",
+    "object": "hair-mohawk",
+    "status": "not a parent binding"
+  },
+  {
+    "subject": "rule-hairstyle-quiff-front-lift-and-tapered-sides",
+    "predicate": "applies_to",
+    "object": "hair-textured-quiff",
+    "status": "rule reference for the existing term; no new quiff term"
+  }
+]

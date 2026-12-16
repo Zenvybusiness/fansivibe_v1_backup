@@ -1,0 +1,7 @@
+existing_canonical_id,existing_version,findings_already_encoded,new_evidence_ids,proposed_payload_change,importer_outcome,payload_unchanged
+hair-textured-quiff,1,yes,EV-6401,"Evidence and notes only; v1 profile already encodes front lift + rearward sweep + separated top; no structural change",update,true
+hair-classic-pompadour,1,yes,EV-6402;EV-6403,"Evidence and notes only; v1 profile already encodes elevation + backward top/crown + blended sides + tapered nape; no structural change",update,true
+hair-graduated-bob,1,yes,EV-6404,"Evidence and notes only; v1 profile already encodes nape graduation and side join; no structural change",update,true
+hair-cornrows,1,yes,EV-6405;EV-6406,"Evidence and notes only; v1 profile already encodes scalp-following rows along the part path; no structural change",update,true
+hair-two-strand-twists,1,yes,EV-6405;EV-6406,"Evidence and notes only; v1 profile already encodes two-section twist distinct from three-section braid; no structural change",update,true
+hair-ponytail,1,yes,EV-6407,"Evidence and notes only; v1 profile already encodes single-anchor free-hanging tail; no structural change",update,true

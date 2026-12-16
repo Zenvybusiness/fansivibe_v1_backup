@@ -1,0 +1,97 @@
+{
+  "batch1": "5e861d5971dcc8c0e6bb96e2dc657117b633b223db770de38d852e9c6e8d89bf",
+  "batch2": "d3abd0d1f8f658a73f654bb4bbcd888e9abead77ba70121d5856dec3bd5509f3",
+  "preload_summary": {
+    "create": 7,
+    "noop": 12
+  },
+  "consolidated_summary": {
+    "create": 39,
+    "noop": 35
+  },
+  "selection_pins": [
+    {
+      "batch": "5e861d5971dcc8c0e6bb96e2dc657117b633b223db770de38d852e9c6e8d89bf",
+      "doc_id": "term-hair-rounded-afro",
+      "canonical_id": "hair-rounded-afro",
+      "version": 1,
+      "digest": "0bd39efc897401138f76bd241c4c7087b65d6b2951f871f1785247a9d4f991d6"
+    },
+    {
+      "batch": "5e861d5971dcc8c0e6bb96e2dc657117b633b223db770de38d852e9c6e8d89bf",
+      "doc_id": "term-hair-classic-slick-back",
+      "canonical_id": "hair-classic-slick-back",
+      "version": 1,
+      "digest": "cd17b3c84ce77a2ca5bf7c61a8eae0b4e6879b06366331606ed7497886bad83b"
+    },
+    {
+      "batch": "5e861d5971dcc8c0e6bb96e2dc657117b633b223db770de38d852e9c6e8d89bf",
+      "doc_id": "term-hair-classic-side-part",
+      "canonical_id": "hair-classic-side-part",
+      "version": 1,
+      "digest": "340892bfdbc3844da9bfdb0f592a22d3da7081bd3ef1276bbb6c3a53bfafdc81"
+    }
+  ],
+  "records": 39,
+  "ids": [
+    "rule-hairstyle-bro-flow-layered-movement",
+    "rule-hairstyle-curly-coily-maintenance",
+    "rule-hairstyle-curly-fringe-front-reference",
+    "rule-hairstyle-curly-shag-natural-pattern",
+    "rule-hairstyle-curly-side-weight-graduation",
+    "rule-hairstyle-faux-hawk-gradual-transition",
+    "rule-hairstyle-flow-longer-side-and-rear-retention",
+    "rule-hairstyle-half-up-bun-construction",
+    "rule-hairstyle-half-up-partial-gather",
+    "rule-hairstyle-hard-part-shaved-division",
+    "rule-hairstyle-high-anchor-top-knot",
+    "rule-hairstyle-layered-curl-movement-overdirection",
+    "rule-hairstyle-layered-haircut-maintenance",
+    "rule-hairstyle-layered-mullet-rear-ear",
+    "rule-hairstyle-mens-long-layers-razor",
+    "rule-hairstyle-mohawk-central-band",
+    "rule-hairstyle-natural-matte-swept-back-finish",
+    "rule-hairstyle-shag-disconnected-overdirection",
+    "rule-hairstyle-twist-out-temporary-technique",
+    "rule-hairstyle-undercut-bun-construction-boundary",
+    "rule-hairstyle-wash-and-go-routine",
+    "rule-hairstyle-wet-look-slick-back-finish",
+    "rule-hairstyle-wolf-cut-layered-hybrid",
+    "term-hair-bro-flow",
+    "term-hair-brushed-up-undercut",
+    "term-hair-disconnected-slick-back",
+    "term-hair-dutch-braid",
+    "term-hair-faux-hawk",
+    "term-hair-feed-in-braids",
+    "term-hair-flat-twists",
+    "term-hair-french-braid",
+    "term-hair-hard-part",
+    "term-hair-modern-pompadour",
+    "term-hair-mohawk",
+    "term-hair-passion-twists",
+    "term-hair-shag",
+    "term-hair-shullet",
+    "term-hair-tapered-afro",
+    "term-hair-wolf-cut"
+  ],
+  "dry_run_errors": [],
+  "commit_errors": [],
+  "staged": {
+    "batch_id": "d3abd0d1f8f658a73f654bb4bbcd888e9abead77ba70121d5856dec3bd5509f3",
+    "path": "C:\\Users\\user\\AppData\\Local\\Temp\\opencode\\ke6_validation\\staging\\d3abd0d1f8f658a73f654bb4bbcd888e9abead77ba70121d5856dec3bd5509f3",
+    "status": "staged"
+  },
+  "live_selection_batch": "32b8540801c5d2935ceddc16450bded6784c3b14a7935369b46502765eb44b31",
+  "live_selection_pins_file": "KE6_CONSOLIDATED_FULL_SELECTION_PINS.json",
+  "note": "The selection_pins array above uses the disposable isolated preload batch ID. The returned live package pins are in the separate file and use the live 7-create batch ID.",
+  "negative_check": {
+    "case": "omit classic-side-part selection pin",
+    "result": "batch aborted",
+    "summary": {
+      "fatal": "fixture authorization or identity reconciliation failed"
+    },
+    "governance_errors": [
+      "variant parent revision or family does not match"
+    ]
+  }
+}

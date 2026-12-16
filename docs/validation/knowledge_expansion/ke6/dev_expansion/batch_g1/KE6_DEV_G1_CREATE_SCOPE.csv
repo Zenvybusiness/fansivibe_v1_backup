@@ -1,0 +1,15 @@
+domain,sheet,record_class,operation,doc_type,entity_kind,doc_id
+KE6,02_Hairstyles,term,create,term,hair,term-hair-natural-swept-back
+KE6,13_Rules,rule,create,rule,hair,rule-hairstyle-classic-quiff-front-lift
+KE6,13_Rules,rule,create,rule,hair,rule-hairstyle-off-center-curtain-parting
+KE6,13_Rules,rule,create,rule,hair,rule-hairstyle-side-swept-fringe-direction
+KE6,13_Rules,rule,create,rule,hair,rule-hairstyle-deep-side-part-weight
+KE6,13_Rules,rule,create,rule,hair,rule-hairstyle-brushed-back-layer-flow
+KE6,13_Rules,rule,create,rule,hair,rule-hairstyle-natural-wavy-layer-movement
+KE6,13_Rules,rule,create,rule,hair,rule-hairstyle-butterfly-layered-face-frame
+KE6,13_Rules,rule,create,rule,hair,rule-hairstyle-feathered-layer-ends
+KE6,13_Rules,rule,create,rule,hair,rule-hairstyle-v-shaped-long-layer-convergence
+KE6,13_Rules,rule,create,rule,hair,rule-hairstyle-crown-braid-perimeter-path
+KE6,13_Rules,rule,create,rule,hair,rule-hairstyle-waterfall-braid-dropped-strand
+KE6,13_Rules,rule,create,rule,hair,rule-hairstyle-chignon-nape-roll
+KE6,13_Rules,rule,create,rule,hair,rule-hairstyle-double-bun-symmetry

@@ -1,0 +1,36 @@
+{
+  "body_sha256": "7e0e4c135975df43d4e9c95bde02f0029361f99975677e344cc169a998cc65b1",
+  "base_sha256": "39320d61b9206f23964c8955f48803133fa54fd5f330c67f869243c8455e0435",
+  "revision": 3,
+  "selection_pins": 3,
+  "selection_batch": "32b8540801c5d2935ceddc16450bded6784c3b14a7935369b46502765eb44b31",
+  "new_grant": {
+    "grant_id": "KE6-HAIR-STAGING-CREATE-B3-G1",
+    "decision_ref": "DEC-046-PENDING",
+    "scopes": 39,
+    "allocations": 39,
+    "terms": 16,
+    "rules": 23
+  },
+  "grants": [
+    {
+      "grant_id": "KE6-HAIR-STAGING-G1",
+      "registry_revision": 3,
+      "scopes": 21,
+      "allocations": 0
+    },
+    {
+      "grant_id": "KE6-HAIR-STAGING-CREATE-G1",
+      "registry_revision": 3,
+      "scopes": 7,
+      "allocations": 7
+    },
+    {
+      "grant_id": "KE6-HAIR-STAGING-CREATE-B3-G1",
+      "registry_revision": 3,
+      "scopes": 39,
+      "allocations": 39
+    }
+  ],
+  "note": "Unsigned canonical body. Steward signs after approval; existing grants and batches are preserved."
+}

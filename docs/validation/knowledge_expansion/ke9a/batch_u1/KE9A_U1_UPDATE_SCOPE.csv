@@ -1,0 +1,16 @@
+domain,sheet,record_class,operation,doc_type,entity_kind,doc_id
+KE9A,05_Garments,term,update,term,garment,term-shirt
+KE9A,05_Garments,term,update,term,garment,term-oxford-shirt
+KE9A,05_Garments,term,update,term,garment,term-t-shirt
+KE9A,05_Garments,term,update,term,garment,term-sweater
+KE9A,05_Garments,term,update,term,garment,term-fitted-top
+KE9A,05_Garments,term,update,term,garment,term-jacket
+KE9A,05_Garments,term,update,term,garment,term-coat
+KE9A,05_Garments,term,update,term,garment,term-outerwear
+KE9A,05_Garments,term,update,term,garment,term-trench-coat
+KE9A,05_Garments,term,update,term,garment,term-jeans
+KE9A,05_Garments,term,update,term,garment,term-wide-leg-jeans
+KE9A,05_Garments,term,update,term,garment,term-pleated-trousers
+KE9A,05_Garments,term,update,term,garment,term-trousers
+KE9A,05_Garments,term,update,term,garment,term-shorts
+KE9A,05_Garments,term,update,term,garment,term-top

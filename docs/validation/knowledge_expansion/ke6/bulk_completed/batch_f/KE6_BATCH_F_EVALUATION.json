@@ -1,0 +1,37 @@
+[
+  {
+    "candidate": "Top knot",
+    "decision": "variation, no separate term",
+    "reason": "High anchor is an anchor-position variation of the bun arrangement."
+  },
+  {
+    "candidate": "Half-up half-down",
+    "decision": "profile + rule, no separate term",
+    "reason": "Partial gather of an upper section; existing partial-up transformation applies."
+  },
+  {
+    "candidate": "Half-up bun",
+    "decision": "profile + rule, no separate term",
+    "reason": "Partial gather with a secured bun; construction variation of tied arrangements."
+  },
+  {
+    "candidate": "Low bun",
+    "decision": "variation, no separate term",
+    "reason": "Lower rear anchor is an anchor-position variation."
+  },
+  {
+    "candidate": "Undercut bun",
+    "decision": "rule; cut-versus-arrangement boundary",
+    "reason": "Retained top is a haircut construction; the bun itself is temporary."
+  },
+  {
+    "candidate": "Twisted bun",
+    "decision": "rule; technique",
+    "reason": "Twisting changes the arrangement, not the identity."
+  },
+  {
+    "candidate": "Chignon, double buns, French twist, pinned updo",
+    "decision": "deferred",
+    "reason": "Men's product relevance or construction evidence insufficient in this batch."
+  }
+]

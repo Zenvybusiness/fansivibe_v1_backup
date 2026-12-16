@@ -2,7 +2,7 @@ param([Parameter(Mandatory=$true)][string]$ConfigPath)
 $ErrorActionPreference='Stop'
 Import-Module (Join-Path $PSScriptRoot 'GG3O3.Package.psm1') -Force
 $cfg = Read-Config $ConfigPath
-$rows = Assert-ScopeCsv $cfg.ScopeCsvPath
+$rows = Assert-ScopeCsv -Path $cfg.ScopeCsvPath -Config $cfg
 $tool = Join-Path $PSScriptRoot 'gg3_registry_tool.py'
 $py = $cfg.PythonExe
 
@@ -19,8 +19,7 @@ Need (Test-Path -LiteralPath $cfg.RegistryPath) 'signed registry packet missing 
 Need (Test-Path -LiteralPath (Join-Path $cfg.CodeRoot 'scripts\knowledge_ingest_operational.py')) 'installed runner missing'
 
 Write-Host '== Registry packet verification =='
-& $py $tool verify --packet $cfg.SignedRegistryPacketPath --modulus-hex $cfg.StewardRsaModulusHex --expect-root $cfg.RootPath --expect-registry-id $cfg.RegistryId --expect-revision $cfg.RegistryRevision --expect-grant-id $cfg.GrantId --expect-base-digest $cfg.BaseDigest --expect-scope-count 22 --expect-scope-csv $cfg.ScopeCsvPath
-if($LASTEXITCODE -ne 0){ throw 'registry packet verification failed' }
+Assert-SignedRegistry $cfg $cfg.RegistryPath
 
 Write-Host '== HKLM bootstrap contract =='
 $v1='HKLM:\SOFTWARE\Fansivibe\KnowledgeIngestion\v1'
@@ -40,6 +39,9 @@ Need ($j.format -eq 'gg3-o2-installed-windows/1') 'Configuration.format mismatch
 Need ($j.writer_sid -eq $cfg._WriterSid) 'Configuration.writer_sid mismatch'
 Need ($j.steward_sid -eq $cfg._StewardSid) 'Configuration.steward_sid mismatch'
 Need ($j.registry -eq $cfg.RegistryPath) 'Configuration.registry mismatch'
+Need ($j.registry_id -eq $cfg.RegistryId) 'Configuration.registry_id mismatch'
+Need ($j.rsa_modulus_hex -ceq $cfg.StewardRsaModulusHex) 'Configuration public key mismatch'
+Need ((@($j.operators) -join ',') -ceq ($cfg._OperatorSids -join ',')) 'Configuration operator mismatch'
 Need ($j.root -eq $cfg.RootPath) 'Configuration.root mismatch'
 Need ([int]$j.revision -eq [int]$cfg.RegistryRevision) 'Configuration.revision mismatch'
 

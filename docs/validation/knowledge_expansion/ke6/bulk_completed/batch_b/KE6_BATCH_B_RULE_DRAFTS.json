@@ -1,0 +1,197 @@
+[
+  {
+    "doc_id": "rule-hairstyle-mohawk-central-band",
+    "doc_type": "rule",
+    "entity_kind": "hair",
+    "status": "draft",
+    "version": 1,
+    "language": "en",
+    "provenance": {
+      "source": "https://www.londonschoolofbarbering.com/mohawk/",
+      "source_type": "PROFESSIONAL",
+      "confidence": null
+    },
+    "payload": {
+      "when": {
+        "family": "Lifted styles",
+        "hairstyle": "Mohawk with a retained central band",
+        "assessment": "Check the retained centre strip and the side contrast in the usual dry state."
+      },
+      "effect": "A mohawk retains a central strip from the front toward the back with short or shaved sides. Band width, height, number of strips, finish and exact side length vary."
+    },
+    "claims": [
+      {
+        "claim_id": "mohawk-central-band",
+        "claim_type": "construction",
+        "statement": "A mohawk retains a central strip with short or shaved sides; band width, height and finish vary.",
+        "evidence": [
+          {
+            "kind": "external",
+            "reference": "https://www.londonschoolofbarbering.com/mohawk/",
+            "locator": "Opening description: strip down the centre with sides fully shaved; key takeaways and variations"
+          }
+        ],
+        "support": "limited",
+        "applicability": {
+          "scope": "Mohawk with a retained central band",
+          "conditions": {
+            "family": "Lifted styles",
+            "hairstyle": "Mohawk with a retained central band",
+            "assessment": "Check the retained centre strip and the side contrast in the usual dry state."
+          }
+        },
+        "limitations": [
+          "One barber-school overview. Band width, height and finish are not fixed.",
+          "A faux hawk is a separate milder form, not the same construction."
+        ],
+        "uncertainty": "Exact band dimensions and suitable length are not established by the source."
+      }
+    ]
+  },
+  {
+    "doc_id": "rule-hairstyle-faux-hawk-gradual-transition",
+    "doc_type": "rule",
+    "entity_kind": "hair",
+    "status": "draft",
+    "version": 1,
+    "language": "en",
+    "provenance": {
+      "source": "https://www.londonschoolofbarbering.com/mohawk/",
+      "source_type": "PROFESSIONAL",
+      "confidence": null
+    },
+    "payload": {
+      "when": {
+        "family": "Lifted styles",
+        "hairstyle": "Faux hawk with a gradual top-to-side transition",
+        "assessment": "Compare the dry top-to-side join and whether the sides are trimmed rather than fully shaved."
+      },
+      "effect": "A faux hawk trims the sides without fully shaving them and makes a gradual transition between the long top and short sides; a small central spike is common but not required."
+    },
+    "claims": [
+      {
+        "claim_id": "faux-hawk-gradual-transition",
+        "claim_type": "construction",
+        "statement": "A faux hawk uses trimmed sides and a gradual transition to a raised top rather than fully shaved sides.",
+        "evidence": [
+          {
+            "kind": "external",
+            "reference": "https://www.londonschoolofbarbering.com/mohawk/",
+            "locator": "A milder alternative is the faux hawk; a faux hawk trims the sides without fully shaving them"
+          }
+        ],
+        "support": "limited",
+        "applicability": {
+          "scope": "Faux hawk with a gradual top-to-side transition",
+          "conditions": {
+            "family": "Lifted styles",
+            "hairstyle": "Faux hawk with a gradual top-to-side transition",
+            "assessment": "Compare the dry top-to-side join and whether the sides are trimmed rather than fully shaved."
+          }
+        },
+        "limitations": [
+          "One barber-school overview. Exact height, side length and finish are not fixed.",
+          "Terminology overlaps with mohawk and spiky styles."
+        ],
+        "uncertainty": "The source does not establish a universal peak height or side length."
+      }
+    ]
+  },
+  {
+    "doc_id": "rule-hairstyle-quiff-front-lift-and-tapered-sides",
+    "doc_type": "rule",
+    "entity_kind": "hair",
+    "status": "draft",
+    "version": 1,
+    "language": "en",
+    "provenance": {
+      "source": "https://academy.cadmen.ca/post/barber-quiff-style-guide",
+      "source_type": "PROFESSIONAL",
+      "confidence": null
+    },
+    "payload": {
+      "when": {
+        "family": "Lifted styles",
+        "hairstyle": "Quiff with faded or tapered sides",
+        "assessment": "Check the dry front lift and sweep, textured finish and the chosen side fade position."
+      },
+      "effect": "A quiff rises from the front hairline and sweeps back over the top with a textured, low-sheen finish. The sides are faded or tapered, and the fade position varies. Top length matters for feasibility but is not a fixed requirement."
+    },
+    "claims": [
+      {
+        "claim_id": "quiff-front-lift-and-tapered-sides",
+        "claim_type": "construction",
+        "statement": "A quiff concentrates upward-and-back volume at the front with textured finish and tapered sides; fade position varies.",
+        "evidence": [
+          {
+            "kind": "external",
+            "reference": "https://academy.cadmen.ca/post/barber-quiff-style-guide",
+            "locator": "What a Quiff Is; How It Differs from a Pompadour; What You Need to Build a Quiff"
+          }
+        ],
+        "support": "limited",
+        "applicability": {
+          "scope": "Quiff with faded or tapered sides",
+          "conditions": {
+            "family": "Lifted styles",
+            "hairstyle": "Quiff with faded or tapered sides",
+            "assessment": "Check the dry front lift and sweep, textured finish and the chosen side fade position."
+          }
+        },
+        "limitations": [
+          "One barber-academy guide. Numeric top lengths are source-specific and not universal.",
+          "Fade position, finish and styling effort vary."
+        ],
+        "uncertainty": "Finished height and hold depend on the actual hair and routine."
+      }
+    ]
+  },
+  {
+    "doc_id": "rule-hairstyle-hard-part-shaved-division",
+    "doc_type": "rule",
+    "entity_kind": "hair",
+    "status": "draft",
+    "version": 1,
+    "language": "en",
+    "provenance": {
+      "source": "https://www.hair.com/hard-part-haircut.html",
+      "source_type": "PROFESSIONAL",
+      "confidence": null
+    },
+    "payload": {
+      "when": {
+        "family": "Parted styles",
+        "hairstyle": "Hard part with a clipped or shaved division",
+        "assessment": "Compare the shaved division with a combed part and check regrowth and the surrounding cut."
+      },
+      "effect": "A hard part is a clipped or shaved division rather than a combed one. It can follow a side-part placement, and regrowth can obscure the line."
+    },
+    "claims": [
+      {
+        "claim_id": "hard-part-shaved-division",
+        "claim_type": "construction",
+        "statement": "A hard part is a clipped or shaved division rather than a combed part, and regrowth can obscure it.",
+        "evidence": [
+          {
+            "kind": "local",
+            "doc_id": "rule-hairstyle-classic-natural-side-part-profile"
+          }
+        ],
+        "support": "limited",
+        "applicability": {
+          "scope": "Hard part with a clipped or shaved division",
+          "conditions": {
+            "family": "Parted styles",
+            "hairstyle": "Hard part with a clipped or shaved division",
+            "assessment": "Compare the shaved division with a combed part and check regrowth and the surrounding cut."
+          }
+        },
+        "limitations": [
+          "The supplied hair.com source could not be read (HTTP 403); only the existing KE6 side-part rule supports the surrounding construction.",
+          "Line width, maintenance interval and exact placement vary."
+        ],
+        "uncertainty": "Independent source confirmation of the shaved-division construction is outstanding."
+      }
+    ]
+  }
+]
