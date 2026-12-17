@@ -2337,6 +2337,27 @@ class LookRepositorySQL:
             return None
         return row.code
 
+    def get_image_ref_by_code(self, *, code: str) -> Optional[dict[str, Any]]:
+        row = self._session.get(Looks, code)
+        if row is None or row.deprecated_at is not None:
+            return None
+        return dict(row.image_ref) if isinstance(row.image_ref, dict) else None
+
+    def get_image_refs_by_codes(
+        self, *, codes: Sequence[str]
+    ) -> dict[str, Optional[dict[str, Any]]]:
+        if not codes:
+            return {}
+        rows = (
+            self._session.query(Looks.code, Looks.image_ref)
+            .filter(Looks.code.in_(list(codes)), Looks.deprecated_at.is_(None))
+            .all()
+        )
+        return {
+            code: (dict(ref) if isinstance(ref, dict) else None)
+            for code, ref in rows
+        }
+
 
 class AuthRepositorySQL:
     """Account + session persistence for the auth module (D-AUTH-1, M1).

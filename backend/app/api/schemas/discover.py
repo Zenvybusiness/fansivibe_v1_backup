@@ -16,9 +16,9 @@ string such as `textured_quiff`, never a UUID).
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import Any, Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, model_serializer
 
 
 class LookSummary(BaseModel):
@@ -29,6 +29,14 @@ class LookSummary(BaseModel):
     description: str
     matchScore: int
     reasons: list[str]
+    imageUrl: Optional[str] = None
+
+    @model_serializer(mode="wrap")
+    def _serialize(self, handler: Any) -> dict[str, Any]:
+        data = handler(self)
+        if data.get("imageUrl") is None:
+            data.pop("imageUrl", None)
+        return data
 
 
 class LookDetail(BaseModel):
@@ -42,6 +50,7 @@ class LookDetail(BaseModel):
     stylingTips: str
     maintenance: str
     bestFor: str
+    imageUrl: Optional[str] = None
 
 
 class LookFeed(BaseModel):

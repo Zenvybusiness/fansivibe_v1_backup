@@ -48,13 +48,17 @@ Honesty boundaries (frozen-first, nothing invented):
 from __future__ import annotations
 
 import base64
-from typing import Optional
+from datetime import datetime, timezone
+import re
+from typing import Any, Mapping, Optional
+from urllib.parse import urlsplit
 from uuid import UUID
 
 from app.api.errors import validation
 from app.domain.learning_controls import LearningControls, owner_learning_controls
 from app.domain.ports.external import KnowledgeSource
 from app.domain.ports.repositories import SavedLookRepository
+from app.domain.ports.storage import ObjectStoragePort
 
 # M12 P1 saved-look boost: the proven +0.03 precedent
 # (`analysis_rules._PREFERENCE_BOOST` / `saved_look_boost`). No other
@@ -71,6 +75,121 @@ _FEED_MAX_LIMIT = 50
 
 def _feed_error(field: str, error: str) -> None:
     raise validation([{"field": field, "error": error}])
+
+
+_SAFE_DEV_ASSET_RE = re.compile(
+    r"^assets/images/[a-zA-Z0-9._-]+\.(?:jpg|jpeg|png|webp)$"
+)
+
+
+def resolve_look_image_url(
+    image_ref: Optional[Mapping[str, Any]],
+    *,
+    allow_dev_assets: bool = False,
+    storage: Optional[ObjectStoragePort] = None,
+) -> Optional[str]:
+    """Resolve a validated, environment-eligible image URL from `looks.image_ref`.
+
+    Fails closed (returns ``None``) for missing, malformed, withdrawn,
+    disallowed-scheme, or insufficiently cleared references.
+    """
+    if not isinstance(image_ref, Mapping):
+        return None
+    if image_ref.get("deprecated") is True:
+        return None
+    status = str(image_ref.get("status") or "").strip().lower()
+    if status in {"rejected", "withdrawn"}:
+        return None
+
+    publication = str(image_ref.get("publication") or "").strip().lower()
+    internal_use = str(image_ref.get("internal_use") or "").strip().lower()
+    permission = str(image_ref.get("permission") or "").strip().lower()
+
+    if allow_dev_assets:
+        eligible = publication == "granted" or internal_use == "granted"
+    else:
+        eligible = (
+            publication == "granted"
+            and permission != "internal_only"
+            and not bool(image_ref.get("is_fixture"))
+            and not bool(image_ref.get("is_synthetic"))
+        )
+    if not eligible:
+        return None
+
+    raw_expires = image_ref.get("expires_at") or image_ref.get("expiresAt")
+    if raw_expires is not None:
+        if not isinstance(raw_expires, str) or not raw_expires.strip():
+            return None
+        try:
+            exp = datetime.fromisoformat(raw_expires.strip().replace("Z", "+00:00"))
+            if exp.tzinfo is None:
+                return None
+            if exp <= datetime.now(timezone.utc):
+                return None
+        except ValueError:
+            return None
+
+    raw_url = image_ref.get("url")
+    if isinstance(raw_url, str):
+        candidate = raw_url.strip()
+        if candidate and len(candidate) <= 2000 and not any(c.isspace() for c in candidate):
+            parsed = urlsplit(candidate)
+            if parsed.scheme == "https" and parsed.netloc and not parsed.username:
+                return candidate
+            if (
+                allow_dev_assets
+                and parsed.scheme == "http"
+                and parsed.hostname in {"127.0.0.1", "localhost"}
+            ):
+                return candidate
+
+    if allow_dev_assets:
+        asset_path = image_ref.get("assetPath") or image_ref.get("asset_path")
+        if isinstance(asset_path, str):
+            trimmed = asset_path.strip()
+            if _SAFE_DEV_ASSET_RE.fullmatch(trimmed):
+                return trimmed
+
+    object_key = image_ref.get("objectKey") or image_ref.get("storageKey")
+    if storage is not None and isinstance(object_key, str) and object_key.strip():
+        try:
+            resolved = storage.get_presigned_url(object_key.strip())
+            if isinstance(resolved, str) and resolved.startswith("https://"):
+                return resolved
+        except Exception:
+            return None
+
+    return None
+
+
+def _attach_look_images(
+    items: list[dict],
+    *,
+    looks_repo: Optional[Any],
+    allow_dev_assets: bool,
+    storage: Optional[ObjectStoragePort],
+) -> list[dict]:
+    if looks_repo is None or not items:
+        return items
+    try:
+        refs = looks_repo.get_image_refs_by_codes(
+            codes=[item["id"] for item in items]
+        )
+    except Exception:
+        return items
+    enriched: list[dict] = []
+    for item in items:
+        url = resolve_look_image_url(
+            refs.get(item["id"]),
+            allow_dev_assets=allow_dev_assets,
+            storage=storage,
+        )
+        if url is not None:
+            enriched.append({**item, "imageUrl": url})
+        else:
+            enriched.append(item)
+    return enriched
 
 
 def _to_wire_score(score_seed: float) -> int:
@@ -206,8 +325,18 @@ class GetLookFeed:
     byte-identical. Empty catalog → empty page (200, never 404).
     """
 
-    def __init__(self, *, knowledge: KnowledgeSource) -> None:
+    def __init__(
+        self,
+        *,
+        knowledge: KnowledgeSource,
+        looks_repo: Optional[Any] = None,
+        allow_dev_assets: bool = False,
+        storage: Optional[ObjectStoragePort] = None,
+    ) -> None:
         self._knowledge = knowledge
+        self._looks_repo = looks_repo
+        self._allow_dev_assets = allow_dev_assets
+        self._storage = storage
 
     def __call__(
         self,
@@ -251,7 +380,14 @@ class GetLookFeed:
             raise validation(field_errors)
 
         ranked = _ranked_catalog(self._knowledge)
-        return _paginate(ranked, cursor=cursor, limit=limit)
+        items, next_cursor, has_more = _paginate(ranked, cursor=cursor, limit=limit)
+        items = _attach_look_images(
+            items,
+            looks_repo=self._looks_repo,
+            allow_dev_assets=self._allow_dev_assets,
+            storage=self._storage,
+        )
+        return items, next_cursor, has_more
 
 
 class GetLookDetail:
@@ -262,8 +398,18 @@ class GetLookDetail:
     carries the code (the router maps `None` to 404). Read-only.
     """
 
-    def __init__(self, *, knowledge: KnowledgeSource) -> None:
+    def __init__(
+        self,
+        *,
+        knowledge: KnowledgeSource,
+        looks_repo: Optional[Any] = None,
+        allow_dev_assets: bool = False,
+        storage: Optional[ObjectStoragePort] = None,
+    ) -> None:
         self._knowledge = knowledge
+        self._looks_repo = looks_repo
+        self._allow_dev_assets = allow_dev_assets
+        self._storage = storage
 
     def __call__(self, *, user_id: UUID, look_id: str) -> Optional[dict]:
         _ = user_id
@@ -272,7 +418,18 @@ class GetLookDetail:
             look = self._knowledge.lookup_grooming_look(look_id)
         if look is None:
             return None
-        return {
+        image_url: Optional[str] = None
+        if self._looks_repo is not None:
+            try:
+                ref = self._looks_repo.get_image_ref_by_code(code=look.id)
+                image_url = resolve_look_image_url(
+                    ref,
+                    allow_dev_assets=self._allow_dev_assets,
+                    storage=self._storage,
+                )
+            except Exception:
+                image_url = None
+        result = {
             "id": look.id,
             "title": look.name,
             "description": look.description,
@@ -282,6 +439,9 @@ class GetLookDetail:
             "maintenance": look.maintenance,
             "bestFor": look.bestFor,
         }
+        if image_url is not None:
+            result["imageUrl"] = image_url
+        return result
 
 
 class GetForYouFeed:
@@ -302,12 +462,21 @@ class GetForYouFeed:
     """
 
     def __init__(
-        self, *, knowledge: KnowledgeSource, saved_looks: SavedLookRepository,
+        self,
+        *,
+        knowledge: KnowledgeSource,
+        saved_looks: SavedLookRepository,
         user_state=None,
+        looks_repo: Optional[Any] = None,
+        allow_dev_assets: bool = False,
+        storage: Optional[ObjectStoragePort] = None,
     ) -> None:
         self._knowledge = knowledge
         self._saved_looks = saved_looks
         self._user_state = user_state
+        self._looks_repo = looks_repo
+        self._allow_dev_assets = allow_dev_assets
+        self._storage = storage
 
     def _preferred_codes(self, *, user_id: UUID) -> frozenset:
         """Owner's saved catalog codes (failures degrade to none)."""
@@ -363,8 +532,20 @@ class GetForYouFeed:
             items, next_cursor, has_more = _paginate(
                 ranked, cursor=cursor, limit=limit
             )
+            items = _attach_look_images(
+                items,
+                looks_repo=self._looks_repo,
+                allow_dev_assets=self._allow_dev_assets,
+                storage=self._storage,
+            )
             return items, next_cursor, has_more, True
         items, next_cursor, has_more = _paginate(
             ranked, cursor=cursor, limit=limit
+        )
+        items = _attach_look_images(
+            items,
+            looks_repo=self._looks_repo,
+            allow_dev_assets=self._allow_dev_assets,
+            storage=self._storage,
         )
         return items, next_cursor, has_more, False
