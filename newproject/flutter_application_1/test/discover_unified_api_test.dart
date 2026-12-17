@@ -255,6 +255,27 @@ void main() {
       expect(bottom.price, isNull);
     });
 
+    test('preserves incomplete subtotals and distinguishes zero from null', () {
+      final look = CompleteLook.fromJson({
+        'lookId': 'look-unknown',
+        'slots': {
+          'top': {'itemId': 'top', 'title': 'Top', 'category': 'tops', 'source': 'catalog', 'price': 0},
+          'bottom': {'itemId': 'bottom', 'title': 'Bottom', 'category': 'bottoms', 'source': 'catalog', 'currency': 'USD'},
+          'footwear': {'itemId': 'shoe', 'title': 'Shoe', 'category': 'footwear', 'source': 'wardrobe', 'price': 0, 'currency': 'INR'},
+        },
+        'totalCatalogPrice': null,
+        'currency': null,
+      });
+      expect(look.totalCatalogPrice, isNull);
+      expect(look.currency, isEmpty);
+      expect(look.slots['top']?.price, 0);
+      expect(look.slots['top']?.currency, isEmpty);
+      expect(look.slots['bottom']?.price, isNull);
+      expect(look.slots['bottom']?.currency, 'USD');
+      expect(look.slots['footwear']?.price, isNull);
+      expect(look.slots['footwear']?.currency, isEmpty);
+    });
+
     test('handles partial slot assignments and null breakdowns', () {
       final json = {
         'looks': [
@@ -273,7 +294,7 @@ void main() {
       final look = response.looks.first;
       expect(look.slots, isEmpty);
       expect(look.totalCatalogPrice, 0.0);
-      expect(look.currency, 'INR');
+      expect(look.currency, isEmpty);
       expect(look.compatibilityBreakdown.totalScore, 0.0);
       expect(look.compatibilityReasons, isEmpty);
       expect(look.unresolvedConstraints, isEmpty);

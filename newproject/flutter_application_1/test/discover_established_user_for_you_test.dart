@@ -47,13 +47,13 @@ void main() {
         await tester.pumpAndSettle();
 
         // Top Brand Bar
-        expect(find.text('FANSIVIBE'), findsOneWidget);
+        expect(find.text('Fansivibe'), findsOneWidget);
 
-        // Header Monograph changes to PERSONAL EDIT for established user
-        expect(find.text('PERSONAL EDIT'), findsOneWidget);
-        expect(find.text('For You'), findsNWidgets(2)); // Tab + Headline
+        // Header Monograph for Discover
+        expect(find.text('Discover'), findsOneWidget);
+        expect(find.text('For You'), findsOneWidget);
         expect(
-          find.text('Fashion selected around your style.'),
+          find.text('Explore styles, trends and new looks.'),
           findsOneWidget,
         );
 
@@ -74,7 +74,7 @@ void main() {
     );
 
     testWidgets(
-      'TEST 2: Personalized Hero Product renders with 65% image, match score, and expandable reasoning',
+      'TEST 2: Personalized Hero Product renders with 65% image, editorial label, and expandable reasoning',
       (WidgetTester tester) async {
         tester.view.physicalSize = const Size(1080, 2400);
         tester.view.devicePixelRatio = 1.0;
@@ -87,7 +87,10 @@ void main() {
 
         // Hero Product Card
         expect(find.byType(PersonalizedHeroProductCard), findsOneWidget);
-        expect(find.text('94% STYLE MATCH'), findsOneWidget);
+        expect(find.descendant(
+          of: find.byType(PersonalizedHeroProductCard),
+          matching: find.text('EDITORIAL PICK'),
+        ), findsOneWidget);
         expect(find.text('COS'), findsOneWidget);
         expect(
           find.text('Structured Double-Faced Wool Overshirt'),
@@ -95,39 +98,39 @@ void main() {
         );
         expect(find.text('₹12,500'), findsOneWidget);
         expect(find.text('Available at COS Official'), findsOneWidget);
-        expect(find.text('WHY THIS IS FOR YOU'), findsOneWidget);
+        expect(find.text('WHY THIS PICK'), findsOneWidget);
         expect(find.text('SHOP AT COS →'), findsOneWidget);
 
         // Checkmark reasons inside expanded drawer
         expect(
-          find.text('Matches your neutral palette and minimal preference'),
+          find.text('An editorial example from the Discover preview.'),
           findsOneWidget,
         );
         expect(
-          find.text('Relaxed tailored fit complements your silhouette profile'),
+          find.text('An editorial example from the Discover preview.'),
           findsOneWidget,
         );
 
         // Test collapsing drawer
-        await tester.tap(find.text('WHY THIS IS FOR YOU'));
+        await tester.tap(find.text('WHY THIS PICK'));
         await tester.pumpAndSettle();
         expect(
-          find.text('Matches your neutral palette and minimal preference'),
+          find.text('An editorial example from the Discover preview.'),
           findsNothing,
         );
 
         // Re-expand drawer
-        await tester.tap(find.text('WHY THIS IS FOR YOU'));
+        await tester.tap(find.text('WHY THIS PICK'));
         await tester.pumpAndSettle();
         expect(
-          find.text('Matches your neutral palette and minimal preference'),
+          find.text('An editorial example from the Discover preview.'),
           findsOneWidget,
         );
       },
     );
 
     testWidgets(
-      'TEST 3: Curated For You Summary card renders with affinity and modal trigger',
+      'TEST 3: Curated For You Summary card describes a catalog feed and opens the ranking explanation',
       (WidgetTester tester) async {
         tester.view.physicalSize = const Size(1080, 2400);
         tester.view.devicePixelRatio = 1.0;
@@ -139,11 +142,11 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(CuratedForYouSummaryCard), findsOneWidget);
-        expect(find.text('CURATED FOR YOU'), findsOneWidget);
-        expect(find.textContaining('OVERALL AFFINITY'), findsOneWidget);
+        expect(find.text('ABOUT THESE PICKS'), findsOneWidget);
+        expect(find.textContaining('OVERALL AFFINITY'), findsNothing);
         expect(
           find.text(
-            'Based on your style profile, saved looks, wardrobe and recent activity.',
+            'These picks are drawn from the catalog using the available item information and filters.',
           ),
           findsOneWidget,
         );
@@ -152,7 +155,7 @@ void main() {
         // Tap modal trigger
         await tester.tap(find.text('WHY THIS MATTERS →'));
         await tester.pumpAndSettle();
-        expect(find.text('Affinity Precision'), findsOneWidget);
+        expect(find.text('How these picks are ranked'), findsOneWidget);
       },
     );
 
@@ -170,7 +173,7 @@ void main() {
 
         expect(find.byType(WardrobeMatchCard), findsOneWidget);
         expect(find.text('WARDROBE MATCH'), findsOneWidget);
-        expect(find.text('Works with what you own'), findsOneWidget);
+        expect(find.text('Wardrobe styling example'), findsOneWidget);
         expect(
           find.text('Cream Minimal Knit Polo'),
           findsOneWidget,
@@ -225,7 +228,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(BecauseYouLikeSection), findsOneWidget);
-        expect(find.text('BECAUSE YOU LIKE'), findsOneWidget);
+        expect(find.text('MORE FROM DISCOVER'), findsOneWidget);
         expect(find.text('LEMAIRE'), findsOneWidget);
         expect(find.text('Pleated Wool Flannel Pant'), findsOneWidget);
         expect(find.text('₹32,400'), findsOneWidget);

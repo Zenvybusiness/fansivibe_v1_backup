@@ -36,6 +36,12 @@ import 'package:fansivibe/shared/theme/fansivibe_typography.dart';
 import 'package:fansivibe/shared/utils/currency_formatter.dart';
 import 'package:fansivibe/shared/utils/local_storage.dart';
 
+String _catalogPriceLabel(double? price, String currency) {
+  final amount = formatPrice(price, currency: currency);
+  if (amount == null) return 'Price unavailable';
+  return hasCurrencyCode(currency) ? amount : '$amount (currency unknown)';
+}
+
 /// Data model representing a shoppable fashion product in the For You feed.
 class ForYouProductItem {
   const ForYouProductItem({
@@ -45,13 +51,13 @@ class ForYouProductItem {
     required this.price,
     required this.imageAsset,
     this.retailer = 'Retailer',
-    this.matchScore = 90,
+    this.recommendationLabel = 'EDITORIAL PICK',
     this.category = 'All Picks',
     this.reasons = const [],
     this.isSaved = false,
     this.isSyntheticFixture = false,
     this.provenance = 'catalog',
-    this.currency = 'INR',
+    this.currency = '',
     this.rawPrice,
   });
 
@@ -61,7 +67,7 @@ class ForYouProductItem {
   final String price;
   final String imageAsset;
   final String retailer;
-  final int matchScore;
+  final String recommendationLabel;
   final String category;
   final List<String> reasons;
   final bool isSaved;
@@ -77,7 +83,7 @@ class ForYouProductItem {
     String? price,
     String? imageAsset,
     String? retailer,
-    int? matchScore,
+    String? recommendationLabel,
     String? category,
     List<String>? reasons,
     bool? isSaved,
@@ -93,7 +99,7 @@ class ForYouProductItem {
       price: price ?? this.price,
       imageAsset: imageAsset ?? this.imageAsset,
       retailer: retailer ?? this.retailer,
-      matchScore: matchScore ?? this.matchScore,
+      recommendationLabel: recommendationLabel ?? this.recommendationLabel,
       category: category ?? this.category,
       reasons: reasons ?? this.reasons,
       isSaved: isSaved ?? this.isSaved,
@@ -108,26 +114,31 @@ class ForYouProductItem {
     ProductRecommendationItem item, {
     bool isSaved = false,
   }) {
-    final priceStr = formatPriceOr(
-      item.price,
-      'Price on request',
-      currency: item.currency,
-    );
+    final priceStr = _catalogPriceLabel(item.price, item.currency);
 
-    final reasonsList = <String>[];
-    if (item.explanation.summary.isNotEmpty) {
-      reasonsList.add(item.explanation.summary);
-    }
-    for (final r in item.explanation.reasons) {
-      if (!reasonsList.contains(r)) reasonsList.add(r);
-    }
+    final reasonsList = item.explanation.reasons
+        .where((reason) => reason.trim().isNotEmpty)
+        .toSet()
+        .toList();
     if (reasonsList.isEmpty) {
       reasonsList.add(
-        'Curated to match your visual profile and aesthetic concepts.',
+        item.explanation.summary.trim().isNotEmpty
+            ? item.explanation.summary
+            : 'This item is part of the catalog selection.',
       );
     }
 
-    final matchPercentage = item.score.round().clamp(0, 100);
+    final evidence = item.scoreBreakdown;
+    final String label;
+    if (evidence.wardrobeComplementarity > 0) {
+      label = 'WARDROBE PICK';
+    } else if (evidence.styleProfileMatch > 0) {
+      label = 'STYLE PREFERENCE';
+    } else if (evidence.preferenceMatch > 0) {
+      label = 'PREFERENCE PICK';
+    } else {
+      label = 'CATALOG PICK';
+    }
     final imageUrl = item.imageUrls.isNotEmpty
         ? item.imageUrls.first
         : 'assets/images/discover_hero_quiet_luxury.jpg';
@@ -143,7 +154,7 @@ class ForYouProductItem {
       retailer: (item.brand != null && item.brand!.isNotEmpty)
           ? '${item.brand} Official'
           : 'Atelier Partner',
-      matchScore: matchPercentage,
+      recommendationLabel: label,
       category: (item.category != null && item.category!.isNotEmpty)
           ? item.category!
           : 'All Picks',
@@ -165,6 +176,7 @@ class EstablishedUserForYouFeed extends StatefulWidget {
     this.repository,
     this.wardrobeRepository,
     this.searchQuery = '',
+    this.completeOnly = false,
     this.onShopTap,
     this.onBuildLookTap,
     this.onResetFilters,
@@ -178,6 +190,7 @@ class EstablishedUserForYouFeed extends StatefulWidget {
   final DiscoverRepository? repository;
   final WardrobeRepository? wardrobeRepository;
   final String searchQuery;
+  final bool completeOnly;
   final void Function(ForYouProductItem product)? onShopTap;
   final VoidCallback? onBuildLookTap;
   final VoidCallback? onResetFilters;
@@ -212,6 +225,7 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
   OccasionGuidanceService? _occasionGuidanceService;
   DiscoverFailure? _failure;
   List<ProductRecommendationItem> _apiRecommendations = [];
+  bool _isPersonalized = false;
   int _currentPage = 1;
   static const int _pageSize = 20;
   bool _hasMore = false;
@@ -397,6 +411,7 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
         if (forYouResult.isSuccess) {
           final resp = forYouResult.response!;
           _apiRecommendations = resp.items;
+          _isPersonalized = resp.isPersonalized;
           _currentPage = resp.page;
           _hasMore = resp.hasNext;
           _totalCount = resp.totalCount;
@@ -488,6 +503,7 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
         if (forYouResult.isSuccess) {
           final resp = forYouResult.response!;
           _apiRecommendations = resp.items;
+          _isPersonalized = resp.isPersonalized;
           _currentPage = resp.page;
           _hasMore = resp.hasNext;
           _totalCount = resp.totalCount;
@@ -617,6 +633,7 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
         if (forYouResult.isSuccess) {
           final resp = forYouResult.response!;
           _apiRecommendations = resp.items;
+          _isPersonalized = resp.isPersonalized;
           _currentPage = resp.page;
           _hasMore = resp.hasNext;
           _totalCount = resp.totalCount;
@@ -757,7 +774,7 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
       surface: 'complete_looks',
       metadata: {
         'selectedSlotCount': look.slots.length.clamp(2, 5),
-        if (look.totalCatalogPrice >= 0)
+        if (look.totalCatalogPrice != null && hasCurrencyCode(look.currency))
           'totalCatalogPrice': look.totalCatalogPrice,
       },
       occurredAt: DateTime.now().toUtc().toIso8601String(),
@@ -856,12 +873,77 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
     }
   }
 
+  List<Widget> _completeLooksSections(BuildContext context) => [
+    if (widget.repository != null) ...[
+      CompleteLookControlsRow(
+        selectedBudget: _selectedMaxBudget,
+        onBudgetChanged: (b) {
+          if (_selectedMaxBudget == b) return;
+          setState(() => _selectedMaxBudget = b);
+          _fetchCompleteLooks();
+        },
+        selectedOccasion: _selectedOccasion,
+        onOccasionChanged: (occ) {
+          if (_selectedOccasion == occ) return;
+          setState(() => _selectedOccasion = occ);
+          _fetchCompleteLooks();
+        },
+        selectedWardrobeAnchorId: _selectedWardrobeAnchorId,
+        onWardrobeAnchorChanged: (anchorId) {
+          if (_selectedWardrobeAnchorId == anchorId) return;
+          setState(() => _selectedWardrobeAnchorId = anchorId);
+          _fetchCompleteLooks();
+        },
+        ownedWardrobeItems: _ownedWardrobeItems,
+        isGuest: !AuthSession.isAuthenticated,
+      ),
+      const SizedBox(height: 16),
+    ],
+
+    EnsembleCurationCard(
+      completeLooks: _apiCompleteLooks.isNotEmpty ? _apiCompleteLooks : null,
+      completeLook: _apiCompleteLook,
+      selectedLookIndex: _selectedLookIndex,
+      onLookSelected: (index) {
+        setState(() => _selectedLookIndex = index);
+        if (_apiCompleteLooks.isNotEmpty && index < _apiCompleteLooks.length) {
+          _recordLookSelect(_apiCompleteLooks[index]);
+        }
+      },
+      isLoading: _completeLooksLoading,
+      failure: _completeLooksFailure,
+      onRetry: _fetchCompleteLooks,
+      allowMockFallback: widget.repository == null,
+      onShopLookTap: () {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              _apiCompleteLook != null
+                  ? 'Exploring individual ensemble pieces (${_apiCompleteLook!.slots.length} items)...'
+                  : 'Adding curated ensemble (3 pieces) to cart...',
+            ),
+            backgroundColor: FansivibeColors.accentGold,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: FansivibeRadius.smdBorder,
+            ),
+            duration: const Duration(seconds: 2),
+          ),
+        );
+      },
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
+    if (widget.completeOnly) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: _completeLooksSections(context),
+      );
+    }
     final learningService = LearningService.instance;
     final userStyleType = learningService.styleType ?? 'Minimal Tailoring';
-    final userScore = learningService.styleScore;
-    final affinityScore = (userScore + 12).clamp(84, 96);
     final userWardrobe = learningService.wardrobe;
 
     // Pick user item or fallback
@@ -999,7 +1081,7 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
               Text(
                 hasActiveFilters
                     ? 'No products match your active filters or search terms.'
-                    : 'We couldn’t find personalized fashion recommendations matching your profile right now.',
+                    : 'There are no eligible products for this feed right now.',
                 style: FansivibeTypography.bodyMediumWithFamily.copyWith(
                   fontSize: 13.5,
                   color: FansivibeColors.secondary,
@@ -1055,16 +1137,9 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
         title: 'Structured Double-Faced Wool Overshirt',
         price: '₹12,500',
         retailer: 'COS Official',
-        matchScore: 94,
+
         imageAsset: 'assets/images/discover_hero_quiet_luxury.jpg',
-        reasons: [
-          'Matches your neutral palette and minimal preference',
-          'Relaxed tailored fit complements your silhouette profile',
-          userWardrobe.isNotEmpty
-              ? 'Complements ${userWardrobe.length} pieces in your existing wardrobe'
-              : 'Works with foundational dark trousers and knitwear',
-          'High style affinity based on your recent activity',
-        ],
+        reasons: const ['An editorial example from the Discover preview.'],
         isSaved: _savedProductIds.contains('hero_cos_overshirt'),
       );
       gridProducts = const <ForYouProductItem>[];
@@ -1100,7 +1175,7 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
         // ----------------------------------------------------
         // SECTION 2: CURATED FOR YOU AFFINITY SUMMARY
         // ----------------------------------------------------
-        CuratedForYouSummaryCard(affinityScore: affinityScore),
+        CuratedForYouSummaryCard(isPersonalized: _isPersonalized),
 
         const SizedBox(height: 32),
 
@@ -1196,67 +1271,7 @@ class _EstablishedUserForYouFeedState extends State<EstablishedUserForYouFeed> {
         // ----------------------------------------------------
         // SECTION 6: ENSEMBLE CURATION / COMPLETE LOOKS
         // ----------------------------------------------------
-        if (widget.repository != null) ...[
-          CompleteLookControlsRow(
-            selectedBudget: _selectedMaxBudget,
-            onBudgetChanged: (b) {
-              if (_selectedMaxBudget == b) return;
-              setState(() => _selectedMaxBudget = b);
-              _fetchCompleteLooks();
-            },
-            selectedOccasion: _selectedOccasion,
-            onOccasionChanged: (occ) {
-              if (_selectedOccasion == occ) return;
-              setState(() => _selectedOccasion = occ);
-              _fetchCompleteLooks();
-            },
-            selectedWardrobeAnchorId: _selectedWardrobeAnchorId,
-            onWardrobeAnchorChanged: (anchorId) {
-              if (_selectedWardrobeAnchorId == anchorId) return;
-              setState(() => _selectedWardrobeAnchorId = anchorId);
-              _fetchCompleteLooks();
-            },
-            ownedWardrobeItems: _ownedWardrobeItems,
-            isGuest: !AuthSession.isAuthenticated,
-          ),
-          const SizedBox(height: 16),
-        ],
-
-        EnsembleCurationCard(
-          completeLooks: _apiCompleteLooks.isNotEmpty
-              ? _apiCompleteLooks
-              : null,
-          completeLook: _apiCompleteLook,
-          selectedLookIndex: _selectedLookIndex,
-          onLookSelected: (index) {
-            setState(() => _selectedLookIndex = index);
-            if (_apiCompleteLooks.isNotEmpty &&
-                index < _apiCompleteLooks.length) {
-              _recordLookSelect(_apiCompleteLooks[index]);
-            }
-          },
-          isLoading: _completeLooksLoading,
-          failure: _completeLooksFailure,
-          onRetry: _fetchCompleteLooks,
-          allowMockFallback: widget.repository == null,
-          onShopLookTap: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  _apiCompleteLook != null
-                      ? 'Exploring individual ensemble pieces (${_apiCompleteLook!.slots.length} items)...'
-                      : 'Adding curated ensemble (3 pieces) to cart...',
-                ),
-                backgroundColor: FansivibeColors.accentGold,
-                behavior: SnackBarBehavior.floating,
-                shape: RoundedRectangleBorder(
-                  borderRadius: FansivibeRadius.smdBorder,
-                ),
-                duration: const Duration(seconds: 2),
-              ),
-            );
-          },
-        ),
+        ..._completeLooksSections(context),
 
         if (_colorGuidanceService != null &&
             _apiCompleteLook != null &&
@@ -1674,7 +1689,7 @@ class _PersonalizedHeroProductCardState
                     ),
                   ),
                 ),
-                // 94% STYLE MATCH badge top-left
+                // Recommendation evidence badge
                 Positioned(
                   top: 14,
                   left: 14,
@@ -1706,7 +1721,7 @@ class _PersonalizedHeroProductCardState
                             ),
                             const SizedBox(width: 5),
                             Text(
-                              '${product.matchScore}% STYLE MATCH',
+                              product.recommendationLabel,
                               style: TextStyle(
                                 fontFamily: 'Inter',
                                 fontSize: 11,
@@ -1793,57 +1808,31 @@ class _PersonalizedHeroProductCardState
                     ),
                   ),
                 ),
-                // Bottom style tags on image
-                Positioned(
-                  bottom: 12,
-                  left: 14,
-                  right: 14,
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.65),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          'MINIMAL TAILORING',
-                          style: TextStyle(
-                            fontFamily: 'Inter',
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0.5,
-                            color: Colors.white.withValues(alpha: 0.9),
-                          ),
+                if (product.category != 'All Picks')
+                  Positioned(
+                    bottom: 12,
+                    left: 14,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.65),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        product.category.toUpperCase(),
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.5,
+                          color: Colors.white.withValues(alpha: 0.9),
                         ),
                       ),
-                      const SizedBox(width: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.65),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          'RELAXED SILHOUETTE',
-                          style: TextStyle(
-                            fontFamily: 'Inter',
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0.5,
-                            color: Colors.white.withValues(alpha: 0.9),
-                          ),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
-                ),
               ],
             ),
           ),
@@ -1961,7 +1950,7 @@ class _PersonalizedHeroProductCardState
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  'WHY THIS IS FOR YOU',
+                                  'WHY THIS PICK',
                                   style: TextStyle(
                                     fontFamily: 'Inter',
                                     fontSize: 11.5,
@@ -2086,9 +2075,9 @@ class _PersonalizedHeroProductCardState
 // =========================================================================
 
 class CuratedForYouSummaryCard extends StatelessWidget {
-  const CuratedForYouSummaryCard({required this.affinityScore, super.key});
+  const CuratedForYouSummaryCard({required this.isPersonalized, super.key});
 
-  final int affinityScore;
+  final bool isPersonalized;
 
   @override
   Widget build(BuildContext context) {
@@ -2109,7 +2098,7 @@ class CuratedForYouSummaryCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'CURATED FOR YOU',
+                'ABOUT THESE PICKS',
                 style: TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 11,
@@ -2132,7 +2121,7 @@ class CuratedForYouSummaryCard extends StatelessWidget {
                   ),
                 ),
                 child: Text(
-                  '$affinityScore% OVERALL AFFINITY',
+                  isPersonalized ? 'TAILORED FEED' : 'CATALOG FEED',
                   style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 11,
@@ -2146,7 +2135,9 @@ class CuratedForYouSummaryCard extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            'Based on your style profile, saved looks, wardrobe and recent activity.',
+            isPersonalized
+                ? 'Your applicable preferences or wardrobe helped shape these picks.'
+                : 'These picks are drawn from the catalog using the available item information and filters.',
             style: FansivibeTypography.bodyMediumWithFamily.copyWith(
               fontSize: 13,
               color: FansivibeColors.secondary,
@@ -2169,7 +2160,7 @@ class CuratedForYouSummaryCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
-                        'Affinity Precision',
+                        'How these picks are ranked',
                         style: TextStyle(
                           fontFamily: 'Noto Serif',
                           fontSize: 22,
@@ -2179,7 +2170,7 @@ class CuratedForYouSummaryCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Fansivibe combines silhouette analysis, color palette balance, wardrobe synergy, and your interaction history to calculate your personal style affinity.',
+                        'Item reasons describe evidence used in this feed, such as a style preference, wardrobe context or availability.',
                         style: FansivibeTypography.bodyMediumWithFamily
                             .copyWith(
                               fontSize: 13.5,
@@ -2259,7 +2250,7 @@ class WardrobeMatchCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           const Text(
-            'Works with what you own',
+            'Wardrobe styling example',
             style: TextStyle(
               fontFamily: 'Noto Serif',
               fontSize: 22,
@@ -2269,7 +2260,7 @@ class WardrobeMatchCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'New pieces selected to complement your existing wardrobe.',
+            'An outfit example with editorial pairings.',
             style: FansivibeTypography.bodyMediumWithFamily.copyWith(
               fontSize: 13,
               color: FansivibeColors.secondary,
@@ -2559,7 +2550,7 @@ class BecauseYouLikeSection extends StatelessWidget {
       title: 'Pleated Wool Flannel Pant',
       price: '₹32,400',
       retailer: 'SSENSE',
-      matchScore: 92,
+
       category: 'Trousers',
       imageAsset: 'assets/images/discover_look_urban_minimal.jpg',
     ),
@@ -2569,7 +2560,7 @@ class BecauseYouLikeSection extends StatelessWidget {
       title: 'Relaxed Poplin Shirt',
       price: '₹6,200',
       retailer: 'ARKET Direct',
-      matchScore: 88,
+
       category: 'Knitwear',
       imageAsset: 'assets/images/discover_moodboard_texture.jpg',
     ),
@@ -2579,7 +2570,7 @@ class BecauseYouLikeSection extends StatelessWidget {
       title: 'Chunky Derby Shoe',
       price: '₹41,000',
       retailer: 'Farfetch',
-      matchScore: 90,
+
       category: 'Sneakers',
       imageAsset: 'assets/images/discover_cat_sneakers.jpg',
     ),
@@ -2589,7 +2580,7 @@ class BecauseYouLikeSection extends StatelessWidget {
       title: 'Cushion Gold Ring',
       price: '₹24,500',
       retailer: 'MatchesFashion',
-      matchScore: 86,
+
       category: 'Accessories',
       imageAsset: 'assets/images/discover_cat_accessories.jpg',
     ),
@@ -2632,7 +2623,7 @@ class BecauseYouLikeSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'BECAUSE YOU LIKE',
+          'MORE FROM DISCOVER',
           style: TextStyle(
             fontFamily: 'Inter',
             fontSize: 11,
@@ -2653,7 +2644,7 @@ class BecauseYouLikeSection extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          'Products inspired by your saved styles and preferences.',
+          'Browse more products from the selection.',
           style: FansivibeTypography.bodyMediumWithFamily.copyWith(
             fontSize: 13,
             color: FansivibeColors.secondary,
@@ -2878,7 +2869,7 @@ class ForYouGridProductCard extends StatelessWidget {
                           ),
                         ),
                         child: Text(
-                          '${product.matchScore}% MATCH',
+                          product.recommendationLabel,
                           style: TextStyle(
                             fontFamily: 'Inter',
                             fontSize: 9.5,
@@ -3380,14 +3371,6 @@ class EnsembleCurationCard extends StatelessWidget {
               color: FansivibeColors.onSurface,
             ),
           ),
-          const SizedBox(height: 4),
-          Text(
-            'Selected with ${look.compatibilityScore.round().clamp(0, 100)}% style and color harmony.',
-            style: FansivibeTypography.bodyMediumWithFamily.copyWith(
-              fontSize: 13,
-              color: FansivibeColors.secondary,
-            ),
-          ),
           const SizedBox(height: 18),
 
           // Slots Display Row
@@ -3485,8 +3468,15 @@ class EnsembleCurationCard extends StatelessWidget {
                 ],
               ),
               Text(
-                formatPrice(look.totalCatalogPrice, currency: look.currency) ??
-                    '—',
+                look.catalogItemCount == 0 && look.wardrobeItemCount > 0
+                    ? 'No new catalog items'
+                    : hasCurrencyCode(look.currency)
+                    ? formatPriceOr(
+                        look.totalCatalogPrice,
+                        'Subtotal unavailable',
+                        currency: look.currency,
+                      )
+                    : 'Subtotal unavailable',
                 style: const TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 18,
@@ -3567,7 +3557,7 @@ class EnsembleCurationCard extends StatelessWidget {
   Widget _buildApiSlotPiece(LookSlotItem item) {
     final priceStr = item.isWardrobe
         ? 'OWNED'
-        : (formatPrice(item.price, currency: item.currency) ?? 'N/A');
+        : _catalogPriceLabel(item.price, item.currency);
 
     return Container(
       decoration: BoxDecoration(
@@ -4227,7 +4217,7 @@ class TrendingInYourStyleSection extends StatelessWidget {
       title: 'Box Shirt in Silk',
       price: '₹18,500',
       retailer: 'End Clothing',
-      matchScore: 91,
+
       imageAsset: 'assets/images/discover_look_modern_classics.jpg',
     );
 
@@ -4237,7 +4227,7 @@ class TrendingInYourStyleSection extends StatelessWidget {
       title: 'Mac Coat in Gabardine',
       price: '₹38,000',
       retailer: 'Mr Porter',
-      matchScore: 89,
+
       imageAsset: 'assets/images/editorial_look_streetwear.jpg',
     );
 
@@ -4552,7 +4542,7 @@ class FinishingTouchesSection extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          'Accessories matching your personal style.',
+          'An editorial selection of accessories.',
           style: FansivibeTypography.bodyMediumWithFamily.copyWith(
             fontSize: 13,
             color: FansivibeColors.secondary,

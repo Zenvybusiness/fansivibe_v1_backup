@@ -13,6 +13,7 @@ import 'package:fansivibe/features/discover/data/discover_repository.dart';
 import 'package:fansivibe/features/discover/presentation/discover_screen.dart';
 import 'package:fansivibe/features/discover/presentation/widgets/existing_user_for_you_widgets.dart';
 import 'package:fansivibe/shared/components/curated_outfit_card.dart';
+import 'package:fansivibe/shared/components/fansi_editorial.dart';
 import 'package:fansivibe/features/discover/presentation/widgets/discover_editorial_widgets.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_api_models.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart'
@@ -294,6 +295,9 @@ ProductRecommendationItem createTestProduct({
   double score = 95.0,
   bool isSynthetic = true,
   bool isFixture = true,
+  double preferenceMatch = 50,
+  double styleProfileMatch = 30,
+  double wardrobeComplementarity = 15,
 }) {
   return ProductRecommendationItem(
     id: id,
@@ -310,9 +314,9 @@ ProductRecommendationItem createTestProduct({
     score: score,
     rank: 1,
     scoreBreakdown: ProductScoreBreakdown(
-      preferenceMatch: 50.0,
-      styleProfileMatch: 30.0,
-      wardrobeComplementarity: 15.0,
+      preferenceMatch: preferenceMatch,
+      styleProfileMatch: styleProfileMatch,
+      wardrobeComplementarity: wardrobeComplementarity,
       budgetAvailability: 15.0,
       totalScore: score,
       matchReasons: const ['Tailored silhouette match'],
@@ -532,8 +536,9 @@ void main() {
       expect(find.text('Structured Wool Overshirt'), findsOneWidget);
       expect(find.text('Owned Charcoal Trousers'), findsOneWidget);
 
-      // Proves wardrobe item is displayed as OWNED (₹0) while catalog item has price
-      expect(find.text('OWNED (₹0)'), findsOneWidget);
+      // The owned component carries no acquisition price.
+      expect(find.text('OWNED'), findsWidgets);
+      expect(find.text('OWNED (₹0)'), findsNothing);
       expect(find.text('₹3499'), findsWidgets);
 
       // Proves bundle non-purchasable disclosure is explicitly displayed
@@ -560,7 +565,6 @@ void main() {
                     title: 'Minimalist Overcoat',
                     price: '₹14,999',
                     imageAsset: 'https://cdn.fixture.test/coat.jpg',
-                    matchScore: 96,
                     reasons: ['Perfect tailoring for your proportions'],
                     isSyntheticFixture: true,
                   ),
@@ -576,7 +580,6 @@ void main() {
                       title: 'Relaxed T-Shirt',
                       price: '₹2,500',
                       imageAsset: 'https://cdn.fixture.test/tee.jpg',
-                      matchScore: 90,
                       reasons: ['Casual baseline'],
                       isSyntheticFixture: true,
                     ),
@@ -769,98 +772,44 @@ void main() {
   });
 
   group('DISCOVERY-07A — Score Correction and Honest API States', () {
-    testWidgets('For You score presentation displays accurately across representative scale (0, 15, 50, 91, 94, 100)', (tester) async {
-      final testCases = <double, String>{
-        0.0: '0% STYLE MATCH',
-        15.0: '15% STYLE MATCH',
-        50.0: '50% STYLE MATCH',
-        91.0: '91% STYLE MATCH',
-        94.0: '94% STYLE MATCH',
-        100.0: '100% STYLE MATCH',
-      };
-
-      tester.view.physicalSize = const Size(1080, 2400);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() => tester.view.resetPhysicalSize());
-
-      for (final entry in testCases.entries) {
-        final productItem = ForYouProductItem.fromRecommendation(
-          createTestProduct(
-            id: 'prod-score-${entry.key.toInt()}',
-            title: 'Test Tailored Shirt',
-            score: entry.key,
-          ),
-        );
-
-        // Unit expectation on DTO matchScore
-        expect(productItem.matchScore, entry.key.toInt());
-
-        // Widget rendering verification
-        await tester.pumpWidget(
-          buildHarness(
-            child: PersonalizedHeroProductCard(
-              product: productItem,
-              onFavoriteToggle: () {},
-              onShopTap: (_) {},
-            ),
-          ),
-        );
+    testWidgets('For You labels applied evidence without a suitability percentage', (tester) async {
+      for (final (preference, style, wardrobe, label) in [
+        (0.0, 0.0, 0.0, 'CATALOG PICK'),
+        (6.0, 0.0, 0.0, 'PREFERENCE PICK'),
+        (0.0, 15.0, 0.0, 'STYLE PREFERENCE'),
+        (0.0, 0.0, 10.0, 'WARDROBE PICK'),
+      ]) {
+        final product = ForYouProductItem.fromRecommendation(createTestProduct(
+          id: 'evidence',
+          title: 'Test Tailored Shirt',
+          score: 95,
+          preferenceMatch: preference,
+          styleProfileMatch: style,
+          wardrobeComplementarity: wardrobe,
+        ));
+        await tester.pumpWidget(buildHarness(child: PersonalizedHeroProductCard(
+          product: product,
+          onFavoriteToggle: () {},
+          onShopTap: (_) {},
+        )));
         await tester.pumpAndSettle();
-
-        expect(find.text(entry.value), findsOneWidget);
-        // Explicit negative assertions: must not multiply by 100 or truncate
-        if (entry.key > 0) {
-          expect(find.text('${(entry.key * 100).toInt()}% STYLE MATCH'), findsNothing);
-        }
-        if (entry.key == 100.0) {
-          expect(find.text('99% STYLE MATCH'), findsNothing);
-        }
-        if (entry.key == 0.0) {
-          expect(find.text('1% STYLE MATCH'), findsNothing);
-        }
+        expect(find.text(label), findsOneWidget);
+        expect(find.text('Tailored silhouette match'), findsOneWidget);
+        expect(find.text('Tailored for your modern aesthetic.'), findsNothing);
+        expect(find.textContaining('% STYLE MATCH'), findsNothing);
       }
     });
 
-    testWidgets('Complete Look compatibility score displays accurately without 100x multiplication across (0, 15, 50, 69, 91, 100)', (tester) async {
-      final testCases = <double, String>{
-        0.0: 'Selected with 0% style and color harmony.',
-        15.0: 'Selected with 15% style and color harmony.',
-        50.0: 'Selected with 50% style and color harmony.',
-        69.0: 'Selected with 69% style and color harmony.',
-        91.0: 'Selected with 91% style and color harmony.',
-        100.0: 'Selected with 100% style and color harmony.',
-      };
+    testWidgets('Complete Looks shows assembly evidence without a compatibility percentage', (tester) async {
+      final look = createTestCompleteLook(lookId: 'look-evidence', compatibilityScore: 69);
+      await tester.pumpWidget(buildHarness(child: EnsembleCurationCard(
+        completeLook: look,
+        onShopLookTap: () {},
+      )));
+      await tester.pumpAndSettle();
 
-      tester.view.physicalSize = const Size(1080, 2400);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() => tester.view.resetPhysicalSize());
-
-      for (final entry in testCases.entries) {
-        final look = createTestCompleteLook(
-          lookId: 'look-${entry.key.toInt()}',
-          compatibilityScore: entry.key,
-        );
-
-        await tester.pumpWidget(
-          buildHarness(
-            child: EnsembleCurationCard(
-              completeLook: look,
-              onShopLookTap: () {},
-            ),
-          ),
-        );
-        await tester.pumpAndSettle();
-
-        expect(find.text(entry.value), findsOneWidget);
-
-        // Regression check: verify 6900% / 9100% / 10000% never appear
-        if (entry.key > 0) {
-          expect(find.textContaining('${(entry.key * 100).toInt()}%'), findsNothing);
-        }
-        if (entry.key == 100.0) {
-          expect(find.textContaining('99%'), findsNothing);
-        }
-      }
+      expect(find.text(look.explanation.summary), findsOneWidget);
+      expect(find.textContaining('% style and color harmony'), findsNothing);
     });
 
     testWidgets('Initial loading state displays loading copy and does not render mock products', (tester) async {
@@ -947,7 +896,7 @@ void main() {
       // Honest empty state rendered
       expect(find.text('No Recommendations Found'), findsOneWidget);
       expect(
-        find.text('We couldn’t find personalized fashion recommendations matching your profile right now.'),
+        find.text('There are no eligible products for this feed right now.'),
         findsOneWidget,
       );
       expect(find.text('Refresh Feed'), findsOneWidget);
@@ -1211,6 +1160,38 @@ void main() {
 
       expect(mockRepo.lastCategories, equals(['footwear']));
       expect(mockRepo.lastPage, equals(1));
+    });
+
+    testWidgets('A server-excluded category stays empty without editorial fallback', (tester) async {
+      final mockRepo = MockDiscoverRepository(onGetForYou: (page, pageSize, categories) async {
+        final products = categories?.contains('accessories') == true
+            ? <ProductRecommendationItem>[]
+            : [createTestProduct(id: 'eligible', title: 'Eligible top')];
+        return ForYouDiscoveryResult.success(ForYouDiscoveryResponse(
+          items: products,
+          totalCount: products.length,
+          page: page,
+          pageSize: pageSize,
+          totalPages: products.length,
+          hasNext: false,
+          hasPrev: false,
+          isPersonalized: true,
+          appliedContext: const UserPersonalizationContextSummary(isGuest: false),
+        ));
+      });
+      await tester.pumpWidget(buildHarness(child: EstablishedUserForYouFeed(repository: mockRepo)));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Eligible top'), findsOneWidget);
+      final filter = find.descendant(of: find.byType(ProductFilterChipsRow), matching: find.text('Accessories'));
+      await tester.ensureVisible(filter);
+      await tester.tap(filter);
+      await tester.pumpAndSettle();
+
+      expect(mockRepo.lastCategories, ['accessories']);
+      expect(find.text('No Matching Products'), findsOneWidget);
+      expect(find.byType(PersonalizedHeroProductCard), findsNothing);
+      expect(find.text('Eligible top'), findsNothing);
     });
 
     // 2. All Picks clears the category filter
@@ -2538,7 +2519,7 @@ void main() {
       addTearDown(() => tester.view.resetPhysicalSize());
       addTearDown(AuthSession.clearSession);
 
-      // Guest mode hides Acquisition Watch / Trending Items and shows CuratedOutfitCard.
+      // Guest mode hides Acquisition Watch / Trending Items and shows City layers FansiEditorialHero.
       await AuthSession.clearSession();
       await tester.pumpWidget(
         MaterialApp(
@@ -2546,7 +2527,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byType(CuratedOutfitCard), findsOneWidget);
+      expect(find.byType(FansiEditorialHero), findsOneWidget);
+      expect(find.text('City layers'), findsOneWidget);
       expect(find.byType(EditorialCommerceItemCard), findsNothing);
       expect(find.text('Most saved across top global wishlists'), findsNothing);
       expect(find.textContaining('global wishlists'), findsNothing);
@@ -2664,6 +2646,8 @@ void main() {
       expect(find.text('Inactive / Unverified'), findsOneWidget);
       expect(find.text('Consumer Demand:'), findsOneWidget);
       expect(find.text('Unavailable (insufficient evidence)'), findsOneWidget);
+      expect(find.textContaining('Labeled demo fixtures represent synthetic test data'), findsOneWidget);
+
     });
 
     // 5. Guest users continue to receive the appropriate sign-in notice
@@ -2770,7 +2754,7 @@ void main() {
       addTearDown(() => tester.view.resetPhysicalSize());
       addTearDown(AuthSession.clearSession);
 
-      // Guest mode shows CuratedOutfitCard instead of SpotlightHeroCard.
+      // Guest mode shows City layers FansiEditorialHero & EditorialLookCard while hiding commerce watch.
       await AuthSession.clearSession();
       await tester.pumpWidget(
         MaterialApp(
@@ -2778,8 +2762,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byType(CuratedOutfitCard), findsOneWidget);
-      expect(find.byType(SpotlightHeroCard), findsNothing);
+      expect(find.byType(FansiEditorialHero), findsOneWidget);
+      expect(find.byType(EditorialLookCard), findsNWidgets(2));
 
       // Authenticated mode shows SpotlightHeroCard with curated editorial badges.
       await AuthSession.saveSession('valid-user-token-09d');
@@ -2796,12 +2780,12 @@ void main() {
       expect(find.text('BRUTALIST EDIT'), findsOneWidget);
 
       // Section headers clearly declare editorial directives
-      expect(find.text('SPOTLIGHT EDIT'), findsOneWidget);
       expect(find.text('Trending Now'), findsOneWidget);
-      expect(find.text('Curated directives defining current global fashion discourse.'), findsOneWidget);
+      expect(find.text('Trending Now'), findsOneWidget);
+      expect(find.text('Explore styling ideas from the editorial collection.'), findsOneWidget);
       expect(find.text('STYLIST ENSEMBLES'), findsOneWidget);
-      expect(find.text('Trending Looks'), findsOneWidget);
-      expect(find.text('Directorial curations ready for styling'), findsOneWidget);
+      expect(find.text('Explore the collection'), findsOneWidget);
+      expect(find.text('Curated editorial looks · Local prototype fixtures'), findsOneWidget);
       expect(find.text('EDITORIAL MOODBOARD'), findsOneWidget);
       expect(find.text('Style Inspiration'), findsOneWidget);
     });
@@ -2838,7 +2822,7 @@ void main() {
       addTearDown(() => tester.view.resetPhysicalSize());
       addTearDown(AuthSession.clearSession);
 
-      // Guest mode preserves EditorialLookCard proportions and shows CuratedOutfitCard.
+      // Guest mode preserves EditorialLookCard proportions and shows City layers FansiEditorialHero.
       await AuthSession.clearSession();
       await tester.pumpWidget(
         MaterialApp(
@@ -2846,10 +2830,9 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byType(CuratedOutfitCard), findsOneWidget);
+      expect(find.byType(FansiEditorialHero), findsOneWidget);
       expect(find.byType(EditorialLookCard), findsNWidgets(2));
       expect(find.byType(EditorialCommerceItemCard), findsNothing);
-      expect(find.byType(SpotlightHeroCard), findsNothing);
 
       // Authenticated mode preserves EditorialLookCard, EditorialCommerceItemCard, and SpotlightHeroCard.
       await AuthSession.saveSession('valid-user-token-09d');

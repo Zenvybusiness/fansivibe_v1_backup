@@ -275,14 +275,12 @@ bool qualifiesForInrCap({
 
 /// Check visible catalog components as well as the reported subtotal.
 double? verifiedLookSubtotal(CompleteLook look, double cap) {
+  final subtotal = look.totalCatalogPrice;
   final categories = look.slots.values.map((item) => item.category).toSet();
-  if (look.containsSyntheticFixtures ||
+  if (subtotal == null ||
+      look.containsSyntheticFixtures ||
       !categories.containsAll({'tops', 'bottoms', 'footwear'}) ||
-      !qualifiesForInrCap(
-        price: look.totalCatalogPrice,
-        currency: look.currency,
-        cap: cap,
-      )) {
+      !qualifiesForInrCap(price: subtotal, currency: look.currency, cap: cap)) {
     return null;
   }
   var total = 0.0;
@@ -298,7 +296,7 @@ double? verifiedLookSubtotal(CompleteLook look, double cap) {
     }
     total += item.price!;
   }
-  if (total > cap || (look.totalCatalogPrice - total).abs() > 0.005) {
+  if (total > cap || (subtotal - total).abs() > 0.005) {
     return null;
   }
   return total;

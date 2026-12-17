@@ -54,7 +54,7 @@ void main() {
       expect(find.byIcon(Icons.trending_up_rounded), findsOneWidget);
     });
 
-    testWidgets('LookCard renders a backend row with match badge', (
+    testWidgets('LookCard renders a backend row without a match percentage', (
       WidgetTester tester,
     ) async {
       final look = backendSummary();
@@ -66,7 +66,6 @@ void main() {
             child: LookCard(
               data: look,
               onTap: _emptyCallback,
-              showMatchBadge: true,
             ),
           ),
         ),
@@ -74,10 +73,10 @@ void main() {
 
       expect(find.text(look.title), findsOneWidget);
       expect(find.text(look.description), findsOneWidget);
-      expect(find.byType(FansiBadge), findsOneWidget);
+      expect(find.byType(FansiBadge), findsNothing);
     });
 
-    testWidgets('LookCard hides the badge and trending chrome', (
+    testWidgets('LookCard presents no unsupported trending chrome', (
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(
@@ -88,7 +87,6 @@ void main() {
             child: LookCard(
               data: backendSummary(),
               onTap: _emptyCallback,
-              showMatchBadge: false,
             ),
           ),
         ),

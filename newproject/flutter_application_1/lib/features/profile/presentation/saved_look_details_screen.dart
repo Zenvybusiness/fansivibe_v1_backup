@@ -1,3 +1,4 @@
+import 'package:fansivibe/shared/outfit_score/outfit_score.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -11,6 +12,7 @@ import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_models.da
 import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_panel.dart';
 import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_service.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
+import 'package:fansivibe/shared/outfit_explanation/outfit_occasion_explanation.dart';
 import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_models.dart';
 import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_panel.dart';
 import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_service.dart';
@@ -97,15 +99,6 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
     _aestheticGuidanceService?.dispose();
     _occasionGuidanceService?.dispose();
     super.dispose();
-  }
-
-  int? _computeScore(SavedLookItem look) {
-    final raw = look.snapshot['matchScore'];
-    if (raw is num) {
-      final val = raw.toDouble();
-      return (val <= 1.0 ? val * 100 : val).round();
-    }
-    return null;
   }
 
   String get _eyebrow {
@@ -461,16 +454,20 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
       );
     }
 
-    final score = _computeScore(look);
+    final score = savedCompatibilityPoints(look.snapshot, look.sourceContext);
     final items = look.items ?? const [];
-    final reasons =
+    final rawReasons =
         (look.snapshot['reasons'] as List<dynamic>?)
             ?.map((e) => e.toString())
             .toList() ??
-        const [];
-    final occasion =
-        look.snapshot['occasionMatch'] as String? ??
-        look.snapshot['occasion'] as String?;
+        const <String>[];
+    final explanation = OutfitOccasionExplanation.tryParse(
+      look.snapshot['occasionExplanation'],
+    );
+    final reasons = OutfitOccasionExplanation.legacyReasons(rawReasons)
+        .where((reason) => reason != explanation?.summary)
+        .toList();
+    final occasion = OutfitOccasionExplanation.savedSummary(look.snapshot);
     final colorHarmony = look.snapshot['colorHarmony'] as String?;
 
     final activeGarments = items.where((g) => !g.isArchived).toList();
@@ -536,19 +533,19 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
                 ),
                 if (score != null) ...[
                   const SizedBox(width: FansivibeSpacing.md),
-                  FansiBadge(score: score),
+                  FansiBadge(score: score, label: 'Saved compatibility $score/100'),
                 ],
               ],
             ),
             const SizedBox(height: FansivibeSpacing.lg),
 
             // Style notes / Occasion chips
-            if (occasion != null || colorHarmony != null) ...[
+            if (occasion.isNotEmpty || colorHarmony != null) ...[
               Wrap(
                 spacing: FansivibeSpacing.sm,
                 runSpacing: FansivibeSpacing.sm,
                 children: [
-                  if (occasion != null)
+                  if (occasion.isNotEmpty)
                     Chip(
                       backgroundColor: FansivibeColors.surfaceContainerLow,
                       label: Text(
@@ -819,8 +816,10 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
                           look.sourceContext == 'daily');
                   final useSavedLookRef =
                       isOwnedSavedOutfit && _uuidRegex.hasMatch(look.id);
-                  final occasion = look.snapshot['occasionMatch'] as String? ??
-                      look.snapshot['occasion'] as String?;
+                  final occasion =
+                      look.snapshot['selectedOccasion'] as String? ??
+                      look.snapshot['occasion'] as String? ??
+                      look.snapshot['occasionMatch'] as String?;
                   return OccasionGuidancePanel(
                     service: _occasionGuidanceService!,
                     request: OccasionGuidanceRequest(

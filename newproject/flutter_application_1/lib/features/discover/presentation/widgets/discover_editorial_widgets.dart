@@ -321,7 +321,15 @@ class DiscoverSearchBarWidget extends StatelessWidget {
                   fontSize: 14,
                   color: FansivibeColors.secondary.withValues(alpha: 0.65),
                 ),
+                filled: false,
                 border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: const UnderlineInputBorder(
+                  borderSide: BorderSide(
+                    color: FansivibeColors.primary,
+                    width: 2,
+                  ),
+                ),
                 isDense: true,
                 contentPadding: EdgeInsets.zero,
               ),
@@ -546,57 +554,78 @@ class EditorialSectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final actionWidget = actionLabel.isNotEmpty
+        ? InkWell(
+            onTap: onActionTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 4),
+              child: Text(
+                actionLabel,
+                style: FansivibeTypography.labelMediumWithFamily.copyWith(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1.2,
+                  color: colors.primary,
+                ),
+              ),
+            ),
+          )
+        : null;
+    final titleWidget = Text(
+      title,
+      style: FansivibeTypography.headlineMediumWithFamily.copyWith(
+        fontSize: 22,
+        fontWeight: FontWeight.w500,
+        color: colors.onSurface,
+      ),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              tag,
-              style: FansivibeTypography.labelMediumWithFamily.copyWith(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.5,
-                color: FansivibeColors.primary,
-              ),
-            ),
-            if (actionLabel.isNotEmpty)
-              InkWell(
-                onTap: onActionTap,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 2,
-                    horizontal: 4,
-                  ),
-                  child: Text(
-                    actionLabel,
-                    style: FansivibeTypography.labelMediumWithFamily.copyWith(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1.2,
-                      color: FansivibeColors.primary,
-                    ),
+        if (tag.isNotEmpty) ...[
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Flexible(
+                child: Text(
+                  tag,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: FansivibeTypography.labelMediumWithFamily.copyWith(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.5,
+                    color: colors.primary,
                   ),
                 ),
               ),
-          ],
-        ),
-        const SizedBox(height: 4),
-        Text(
-          title,
-          style: FansivibeTypography.headlineMediumWithFamily.copyWith(
-            fontSize: 22,
-            fontWeight: FontWeight.w500,
-            color: FansivibeColors.onSurface,
+              if (actionWidget != null) ...[
+                const SizedBox(width: 8),
+                actionWidget,
+              ],
+            ],
           ),
-        ),
+          const SizedBox(height: 4),
+          titleWidget,
+        ] else
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(child: titleWidget),
+              if (actionWidget != null) ...[
+                const SizedBox(width: 8),
+                actionWidget,
+              ],
+            ],
+          ),
         const SizedBox(height: 4),
         Text(
           subtitle,
           style: FansivibeTypography.bodyMediumWithFamily.copyWith(
             fontSize: 13,
-            color: FansivibeColors.secondary,
+            color: colors.onSurfaceVariant,
             height: 1.35,
           ),
         ),
@@ -712,7 +741,6 @@ class SpotlightHeroCard extends StatelessWidget {
                   left: 0,
                   right: 0,
                   bottom: 0,
-                  height: 180,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
@@ -841,6 +869,7 @@ class CircularCategoryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Semantics(
       button: true,
       selected: isSelected,
@@ -860,16 +889,14 @@ class CircularCategoryTile extends StatelessWidget {
                   shape: BoxShape.circle,
                   border: Border.all(
                     color: isSelected
-                        ? FansivibeColors.primary
-                        : Colors.white.withValues(alpha: 0.15),
+                        ? colors.primary
+                        : colors.outlineVariant.withValues(alpha: 0.5),
                     width: isSelected ? 2 : 1,
                   ),
                   boxShadow: isSelected
                       ? [
                           BoxShadow(
-                            color: FansivibeColors.primary.withValues(
-                              alpha: 0.4,
-                            ),
+                            color: colors.primary.withValues(alpha: 0.35),
                             blurRadius: 8,
                           ),
                         ]
@@ -885,9 +912,7 @@ class CircularCategoryTile extends StatelessWidget {
                 style: FansivibeTypography.bodyMediumWithFamily.copyWith(
                   fontSize: 12,
                   fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                  color: isSelected
-                      ? FansivibeColors.primary
-                      : FansivibeColors.onSurface,
+                  color: isSelected ? colors.primary : colors.onSurface,
                 ),
               ),
             ],
@@ -923,6 +948,7 @@ class EditorialLookCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Semantics(
       button: true,
       label: '$title look, $badge curation',
@@ -931,10 +957,10 @@ class EditorialLookCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         child: Container(
           decoration: BoxDecoration(
-            color: FansivibeColors.surfaceContainerLow,
+            color: colors.surfaceContainerLow,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.06),
+              color: colors.outlineVariant.withValues(alpha: 0.4),
               width: 1,
             ),
           ),
@@ -1048,7 +1074,7 @@ class EditorialLookCard extends StatelessWidget {
                       style: FansivibeTypography.titleLargeWithFamily.copyWith(
                         fontSize: 14.5,
                         fontWeight: FontWeight.w600,
-                        color: FansivibeColors.onSurface,
+                        color: colors.onSurface,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -1058,7 +1084,7 @@ class EditorialLookCard extends StatelessWidget {
                       subtitle,
                       style: FansivibeTypography.bodyMediumWithFamily.copyWith(
                         fontSize: 11.5,
-                        color: FansivibeColors.secondary,
+                        color: colors.onSurfaceVariant,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
