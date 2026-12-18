@@ -21,18 +21,20 @@ abstract final class FansivibeTypography {
 
   // ── Text styles ──
 
-  /// Editorial hero / statements – 56 px, w400.
+  /// Editorial hero / statements – 38 px, w500.
   static const TextStyle displayLarge = TextStyle(
     fontFamily: _displayFallback,
-    fontSize: 56,
-    fontWeight: FontWeight.w400,
+    fontSize: 38,
+    height: 1.12,
+    fontWeight: FontWeight.w500,
     color: FansivibeColors.onSurface,
   );
 
   /// Section headers – 28 px, w500.
   static const TextStyle headlineMedium = TextStyle(
     fontFamily: _displayFallback,
-    fontSize: 28,
+    fontSize: 27,
+    height: 1.19,
     fontWeight: FontWeight.w500,
     color: FansivibeColors.onSurface,
   );
@@ -40,7 +42,8 @@ abstract final class FansivibeTypography {
   /// Card titles / nav – 22 px, w600.
   static const TextStyle titleLarge = TextStyle(
     fontFamily: _textFallback,
-    fontSize: 22,
+    fontSize: 20,
+    height: 1.25,
     fontWeight: FontWeight.w600,
     color: FansivibeColors.onSurface,
   );
@@ -49,6 +52,7 @@ abstract final class FansivibeTypography {
   static const TextStyle bodyLarge = TextStyle(
     fontFamily: _textFallback,
     fontSize: 16,
+    height: 1.4,
     fontWeight: FontWeight.w400,
     color: FansivibeColors.onSurface,
   );
@@ -65,7 +69,7 @@ abstract final class FansivibeTypography {
   /// Small metadata – 10 px, w500.
   static const TextStyle labelSmall = TextStyle(
     fontFamily: _textFallback,
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: FontWeight.w500,
     color: FansivibeColors.secondary,
   );
@@ -74,6 +78,7 @@ abstract final class FansivibeTypography {
   static const TextStyle bodyMedium = TextStyle(
     fontFamily: _textFallback,
     fontSize: 14,
+    height: 1.4,
     fontWeight: FontWeight.w400,
     color: FansivibeColors.secondary,
   );

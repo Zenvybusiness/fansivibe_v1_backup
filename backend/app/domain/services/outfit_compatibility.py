@@ -117,6 +117,22 @@ class CompleteLook:
     catalog_item_count: int
     contains_synthetic_fixtures: bool
 
+    @property
+    def purchase_subtotal(self) -> Optional[float]:
+        """Return the comparable purchase subtotal, independent of ranking."""
+        if self.catalog_item_count == 0:
+            return 0.0
+        if self.currency is None or any(
+            item.price is None
+            or not isfinite(item.price)
+            or item.price < 0
+            or (item.currency or "").strip().upper() != self.currency
+            for item in self.slots.values()
+            if item.source == "catalog"
+        ):
+            return None
+        return self.total_catalog_price
+
 
 def catalog_product_to_look_item(
     product: CatalogProductRecord,

@@ -14,6 +14,8 @@ import 'package:fansivibe/shared/utils/guest_mode.dart';
 import 'package:fansivibe/shared/utils/local_storage.dart';
 import 'package:fansivibe/shared/utils/user_session.dart';
 
+import 'home_destination_helpers.dart';
+
 /// One consistent unauthenticated state after explicit sign-out.
 ///
 /// Regression suite for the "Profile still sees the old account" bug:
@@ -155,6 +157,7 @@ void main() {
       router.go('/profile');
       await _pump(tester);
       expect(find.text('Account A'), findsNothing);
+      await expandHomeDestination(tester, 'Style activity and details');
       expect(find.text('On this device'), findsOneWidget);
     });
   });
@@ -197,6 +200,7 @@ void main() {
       router.go('/profile');
       await _pump(tester);
       expect(find.text('Account A'), findsNothing);
+      await expandHomeDestination(tester, 'Style activity and details');
       expect(find.text('On this device'), findsOneWidget);
     });
   });

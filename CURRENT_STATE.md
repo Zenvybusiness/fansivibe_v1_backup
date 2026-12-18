@@ -2,6 +2,13 @@
 
 <!-- Consolidated from main (9ddee83) and module4-decision-engine (de7bbec) -->
 
+## INT-01 · Home H07 & Discover D08 Safe Integration and Cleanup — Ready for Founder Review (18 December 2026)
+
+- **Checkpoint & branch preservation**: Preserved `as02-ui-stylist` (`3c2b326`, uncommitted AS02–AS05-A work untouched in `/home/tony/projects/fansivibe_v1_backup`) via `checkpoint-as02-pre-int01` (`03b9518`) and `checkpoint-as02-int01-start` (`2f4c2c3`), and kept `d03-r1-discover-categories` (`3c2b326`) intact.
+- **Integration baseline (`int01-home-discover-integration` at `c4c8aa8` in `/home/tony/projects/fansivibe_int01`)**: Merged Home H07 (`af1ca0f`) + Discover D08 (`3c2b326`: `1b003ac`, `03e4a1a`, `3c2b326`) with `FANSIVIBE_DISCOVER_CATEGORIES=false` preserved; restored missing shared H07/D08 dependency files (`fansivibe_layout.dart`, `fansivibe_colors.dart`, `fansivibe_theme.dart`, `outfit_explanation/`, `outfit_score/`, `profile_screen.dart`, `sign_in_screen.dart`, `create_account_screen.dart`, `wardrobe_client.dart`, `saved_looks_client.dart`, `CompleteLook.purchase_subtotal`), reverted leaked AS02 backend edits, and stopped before merging into `main`.
+- **Verification**: Backend (`fansivibe_test`, 10 suites) passed **146 / 146**; Flutter (`dart analyze` 0 errors, 1 pre-existing test warning + 1 info) passed **690 / 690** (`2` skipped) across Home, Discover, Saved Looks, Wardrobe, Auth, and Router suites; `flutter build apk --debug` succeeded (`app-debug.apk`); Android/iOS runtime verification remains pending (`0` `adb` devices, Linux host).
+- **Controlled cleanup**: Removed ~2.38 GB of disposable generated caches in `/home/tony/projects/fansivibe_int01` (`build/` 2.3G, `.dart_tool/` 70M, `android/.gradle/` 4.1M, `backend/.pytest_cache/` 44K, `backend/**/__pycache__/` ~5.3M). Zero orphaned `assets/images/` (`71/71` referenced); `docs/validation/` (`88` captures, `24M`) and `tool/` (`d03_r1_discover_candidate.dart`, `style_progress_prototype.dart` flagged for founder review) retained.
+
 ## D08 · Discover Development Closure and Conditional Freeze — Frozen at Candidate Level (18 December 2026)
 
 - **Conditional development freeze**: Discover development on `d03-r1-discover-categories` is conditionally frozen at the technical development-candidate level in [DISCOVER_CLOSURE_AND_FREEZE.md](docs/DISCOVER_CLOSURE_AND_FREEZE.md) (not merged into `main`, `FANSIVIBE_DISCOVER_CATEGORIES=false` in production, frozen Home untouched).

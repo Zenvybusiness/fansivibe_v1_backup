@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'fansivibe_colors.dart';
 
 /// Shadow tokens for the Fansivibe design system.
 ///
@@ -15,7 +14,7 @@ abstract final class FansivibeShadows {
   /// Value: 0px 24px 48px, tinted with the background colour.
   static List<BoxShadow> get ambient => [
     BoxShadow(
-      color: FansivibeColors.surface.withValues(alpha: 0.7),
+      color: const Color(0x28202620),
       blurRadius: 48,
       offset: const Offset(0, 24),
     ),

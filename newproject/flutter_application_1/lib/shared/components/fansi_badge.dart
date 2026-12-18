@@ -14,10 +14,12 @@ class FansiBadge extends StatelessWidget {
   const FansiBadge({
     required this.score,
     this.size = BadgeSize.medium,
+    this.label,
     super.key,
   });
 
   final int score;
+  final String? label;
   final BadgeSize size;
 
   @override
@@ -42,7 +44,7 @@ class FansiBadge extends StatelessWidget {
           Icon(Icons.star_rounded, size: isCompact ? 12 : 16, color: color),
           const SizedBox(width: 4),
           Text(
-            '$score%',
+            label ?? '$score%',
             style:
                 (isCompact
                         ? FansivibeTypography.labelSmallWithFamily

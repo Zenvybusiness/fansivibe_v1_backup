@@ -1,80 +1,67 @@
 import 'package:flutter/material.dart';
+
 import 'fansivibe_colors.dart';
+import 'fansivibe_layout.dart';
 import 'fansivibe_radius.dart';
+import 'fansivibe_spacing.dart';
 import 'fansivibe_typography.dart';
 
 abstract final class FansivibeTheme {
-  FansivibeTheme._();
+  static final ThemeData lightTheme = _build();
 
-  static ThemeData get darkTheme {
-    final colorScheme = ColorScheme.dark(
+  // Older widget harnesses use this historical name for the default theme.
+  static ThemeData get darkTheme => lightTheme;
+
+  static ThemeData _build() {
+    const colors = ColorScheme.light(
       primary: FansivibeColors.primary,
       onPrimary: FansivibeColors.onPrimary,
       primaryContainer: FansivibeColors.primaryContainer,
-      surface: FansivibeColors.surface,
-      onSurface: FansivibeColors.onSurface,
+      onPrimaryContainer: FansivibeColors.onPrimaryContainer,
       secondary: FansivibeColors.secondary,
-      error: FansivibeColors.error,
+      secondaryContainer: FansivibeColors.sand,
+      onSecondaryContainer: FansivibeColors.onSurface,
+      surface: FansivibeColors.surface,
+      surfaceContainerLowest: FansivibeColors.surfaceContainerLowest,
+      surfaceContainerLow: FansivibeColors.surfaceContainerLow,
+      surfaceContainer: FansivibeColors.surfaceContainer,
+      surfaceContainerHigh: FansivibeColors.surfaceContainerHigh,
+      surfaceContainerHighest: FansivibeColors.surfaceContainerHighest,
+      onSurface: FansivibeColors.onSurface,
+      onSurfaceVariant: FansivibeColors.secondary,
+      outline: FansivibeColors.outline,
       outlineVariant: FansivibeColors.outlineVariant,
+      error: FansivibeColors.error,
     );
+    final controlShape = RoundedRectangleBorder(
+      borderRadius: FansivibeRadius.smdBorder,
+    );
+    const target = Size.square(FansivibeLayout.touchTarget);
+    final stateOverlay = WidgetStateProperty.resolveWith<Color?>((states) {
+      if (states.contains(WidgetState.focused)) {
+        return colors.onSurface.withValues(alpha: .17);
+      }
+      if (states.contains(WidgetState.pressed)) {
+        return colors.onSurface.withValues(alpha: .13);
+      }
+      if (states.contains(WidgetState.hovered)) {
+        return colors.onSurface.withValues(alpha: .07);
+      }
+      return null;
+    });
+    OutlineInputBorder inputBorder(Color color, {double width = 1}) =>
+        OutlineInputBorder(
+          borderRadius: FansivibeRadius.smdBorder,
+          borderSide: BorderSide(color: color, width: width),
+        );
 
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.dark,
-      colorScheme: colorScheme,
-      primaryColor: FansivibeColors.primary,
-      scaffoldBackgroundColor: FansivibeColors.surface,
-      cardColor: FansivibeColors.surfaceContainer,
-
-      appBarTheme: AppBarTheme(
-        backgroundColor: FansivibeColors.surface,
-        surfaceTintColor: FansivibeColors.surface,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        centerTitle: true,
-        titleTextStyle: FansivibeTypography.titleLargeWithFamily,
-        iconTheme: const IconThemeData(color: FansivibeColors.onSurface),
-      ),
-
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: FansivibeColors.surfaceContainerHigh,
-        indicatorColor: Colors.transparent,
-        surfaceTintColor: FansivibeColors.surface,
-        elevation: 0,
-        labelTextStyle: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) {
-            return FansivibeTypography.labelSmallWithFamily.copyWith(
-              color: FansivibeColors.primary,
-              shadows: [
-                Shadow(
-                  color: FansivibeColors.primary.withValues(alpha: 0.75),
-                  blurRadius: 6,
-                ),
-                Shadow(
-                  color: FansivibeColors.primary.withValues(alpha: 0.4),
-                  blurRadius: 12,
-                ),
-              ],
-            );
-          }
-          return FansivibeTypography.labelSmallWithFamily.copyWith(
-            color: FansivibeColors.secondary,
-          );
-        }),
-        iconTheme: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) {
-            return const IconThemeData(
-              color: FansivibeColors.primary,
-              size: 24,
-            );
-          }
-          return const IconThemeData(
-            color: FansivibeColors.secondary,
-            size: 24,
-          );
-        }),
-      ),
-
+      colorScheme: colors,
+      fontFamily: FansivibeTypography.textFamily,
+      scaffoldBackgroundColor: colors.surface,
+      cardColor: colors.surfaceContainerLow,
+      dividerColor: colors.outlineVariant,
       textTheme: const TextTheme(
         displayLarge: FansivibeTypography.displayLarge,
         headlineMedium: FansivibeTypography.headlineMedium,
@@ -84,92 +71,159 @@ abstract final class FansivibeTheme {
         labelMedium: FansivibeTypography.labelMedium,
         labelSmall: FansivibeTypography.labelSmall,
       ),
-
-      dividerColor: Colors.transparent,
-
+      appBarTheme: AppBarTheme(
+        backgroundColor: colors.surface,
+        foregroundColor: colors.onSurface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: true,
+        titleTextStyle: FansivibeTypography.headlineMedium,
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: colors.surfaceContainerLowest,
+        indicatorColor: colors.primaryContainer,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return FansivibeTypography.labelSmall.copyWith(
+            fontSize: 11,
+            color: selected ? colors.primary : colors.onSurfaceVariant,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+          );
+        }),
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            size: FansivibeLayout.iconSize,
+            color: states.contains(WidgetState.selected)
+                ? colors.primary
+                : colors.onSurfaceVariant,
+          ),
+        ),
+      ),
+      navigationRailTheme: NavigationRailThemeData(
+        backgroundColor: colors.surfaceContainerLowest,
+        indicatorColor: colors.primaryContainer,
+        useIndicator: true,
+        selectedIconTheme: IconThemeData(color: colors.primary),
+        unselectedIconTheme: IconThemeData(color: colors.onSurfaceVariant),
+        selectedLabelTextStyle: FansivibeTypography.bodyLarge.copyWith(
+          color: colors.primary,
+          fontWeight: FontWeight.w700,
+        ),
+        unselectedLabelTextStyle: FansivibeTypography.bodyMedium,
+      ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: FansivibeColors.primary,
-          foregroundColor: FansivibeColors.onPrimary,
-          disabledBackgroundColor: FansivibeColors.primary.withValues(
-            alpha: 0.3,
-          ),
-          disabledForegroundColor: FansivibeColors.secondary.withValues(
-            alpha: 0.5,
-          ),
-          shape: RoundedRectangleBorder(
-            borderRadius: FansivibeRadius.fullBorder,
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-          textStyle: FansivibeTypography.bodyLargeWithFamily.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
+          minimumSize: target,
+          backgroundColor: colors.primary,
+          foregroundColor: colors.onPrimary,
+          disabledBackgroundColor: FansivibeColors.disabledSurface,
+          disabledForegroundColor: FansivibeColors.disabledText,
+          shape: controlShape,
+          animationDuration: FansivibeLayout.feedbackDuration,
         ),
       ),
-
       outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: FansivibeColors.primary,
-          side: BorderSide(
-            color: FansivibeColors.primary.withValues(alpha: 0.4),
-          ),
-          shape: RoundedRectangleBorder(
-            borderRadius: FansivibeRadius.fullBorder,
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          textStyle: FansivibeTypography.bodyLargeWithFamily.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+        style:
+            OutlinedButton.styleFrom(
+              minimumSize: target,
+              foregroundColor: colors.primary,
+              side: BorderSide(color: colors.outline),
+              shape: controlShape,
+              animationDuration: FansivibeLayout.feedbackDuration,
+            ).copyWith(
+              overlayColor: stateOverlay,
+              side: WidgetStateProperty.resolveWith((states) {
+                if (states.contains(WidgetState.disabled)) {
+                  return BorderSide(color: colors.outlineVariant);
+                }
+                if (states.contains(WidgetState.focused)) {
+                  return BorderSide(color: colors.primary, width: 2);
+                }
+                return BorderSide(color: colors.outline);
+              }),
+            ),
       ),
-
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: FansivibeColors.primary,
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          textStyle: FansivibeTypography.labelMediumWithFamily.copyWith(
-            color: FansivibeColors.primary,
+          minimumSize: target,
+          foregroundColor: colors.primary,
+          shape: controlShape,
+        ).copyWith(overlayColor: stateOverlay),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          minimumSize: target,
+          foregroundColor: colors.primary,
+        ).copyWith(overlayColor: stateOverlay),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: colors.surfaceContainerLowest,
+        selectedColor: colors.primaryContainer,
+        secondarySelectedColor: colors.primaryContainer,
+        disabledColor: FansivibeColors.disabledSurface,
+        labelStyle: FansivibeTypography.labelSmall.copyWith(
+          color: colors.onSurface,
+        ),
+        side: BorderSide(color: colors.outlineVariant),
+        shape: controlShape,
+        padding: const EdgeInsets.symmetric(horizontal: FansivibeSpacing.sm),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          minimumSize: const WidgetStatePropertyAll(target),
+          overlayColor: stateOverlay,
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? colors.primaryContainer
+                : null,
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? colors.primary
+                : colors.onSurface,
           ),
         ),
       ),
-
       inputDecorationTheme: InputDecorationTheme(
-        filled: false,
-        fillColor: Colors.transparent,
-        contentPadding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
-        hintStyle: FansivibeTypography.bodyLargeWithFamily.copyWith(
-          color: FansivibeColors.secondary.withValues(alpha: 0.5),
-        ),
-        labelStyle: FansivibeTypography.bodyLargeWithFamily.copyWith(
-          color: FansivibeColors.secondary,
-        ),
-        border: const UnderlineInputBorder(
-          borderSide: BorderSide(color: FansivibeColors.outlineVariant),
-        ),
-        enabledBorder: const UnderlineInputBorder(
-          borderSide: BorderSide(color: FansivibeColors.outlineVariant),
-        ),
-        focusedBorder: UnderlineInputBorder(
-          borderSide: const BorderSide(
-            color: FansivibeColors.primary,
-            width: 2,
-          ),
-        ),
-        errorBorder: UnderlineInputBorder(
-          borderSide: BorderSide(
-            color: FansivibeColors.error.withValues(alpha: 0.6),
-          ),
-        ),
-        focusedErrorBorder: UnderlineInputBorder(
-          borderSide: BorderSide(color: FansivibeColors.error, width: 2),
-        ),
+        filled: true,
+        fillColor: colors.surfaceContainerLowest,
+        contentPadding: const EdgeInsets.all(FansivibeSpacing.md),
+        hintStyle: FansivibeTypography.bodyMedium,
+        border: inputBorder(colors.outline),
+        enabledBorder: inputBorder(colors.outline),
+        disabledBorder: inputBorder(colors.outlineVariant),
+        focusedBorder: inputBorder(colors.primary, width: 2),
+        errorBorder: inputBorder(colors.error),
+        focusedErrorBorder: inputBorder(colors.error, width: 2),
       ),
-
+      iconTheme: IconThemeData(
+        color: colors.onSurface,
+        size: FansivibeLayout.iconSize,
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: colors.primary,
+        linearTrackColor: colors.primaryContainer,
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: colors.surfaceContainerLowest,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: FansivibeRadius.baseBorder),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: colors.surfaceContainerLowest,
+        surfaceTintColor: Colors.transparent,
+      ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: FansivibeColors.surfaceContainerHighest,
-        contentTextStyle: FansivibeTypography.bodyLargeWithFamily,
+        backgroundColor: colors.primary,
+        contentTextStyle: FansivibeTypography.bodyMedium.copyWith(
+          color: colors.onPrimary,
+        ),
+        actionTextColor: colors.onPrimary,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: FansivibeRadius.mdBorder),
+        shape: controlShape,
       ),
     );
   }

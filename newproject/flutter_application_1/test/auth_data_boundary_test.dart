@@ -16,6 +16,8 @@ import 'package:fansivibe/shared/theme/fansivibe_theme.dart';
 import 'package:fansivibe/shared/utils/local_storage.dart';
 import 'package:fansivibe/shared/utils/user_session.dart';
 
+import 'home_destination_helpers.dart';
+
 /// Authentication/presentation boundary across Home, Discover, Profile.
 ///
 /// Mandatory regression for the demonstrated runtime state:
@@ -45,12 +47,14 @@ void _seedStaleLocalState() {
   LocalStorage.vibe = 'Minimal';
   LocalStorage.hasSavedWardrobeItem = true;
   final service = LearningService.instance;
-  service.addItem(const WardrobeEntry(
-    id: 'local-1',
-    name: 'Tee',
-    category: 'tops',
-    color: 'black',
-  ));
+  service.addItem(
+    const WardrobeEntry(
+      id: 'local-1',
+      name: 'Tee',
+      category: 'tops',
+      color: 'black',
+    ),
+  );
   service.addSavedLook('Evening Look');
   service.addPreferredOccasion('casual');
   service.recordSignal('analysis_updated', 'label');
@@ -87,8 +91,7 @@ GoRouter _guardedRouter(String location) {
     redirect: (context, state) => authRedirect(
       state.uri.path,
       isAuthenticated: AuthSession.isAuthenticated,
-      isGuest:
-          !AuthSession.isAuthenticated && LocalStorage.savedLocally,
+      isGuest: !AuthSession.isAuthenticated && LocalStorage.savedLocally,
     ),
     routes: [...appRoutes],
   );
@@ -135,15 +138,15 @@ void main() {
       // never the old user's personalized Home, and never the stale name.
       expect(find.byType(FirstTimeHomeScreen), findsOneWidget);
       expect(find.textContaining('Shivu'), findsNothing);
-      expect(find.text('Good morning, Shivu'), findsNothing);
+      expect(find.text('Welcome back, Shivu'), findsNothing);
       expect(find.text('DEVICE ONLY'), findsNothing);
       expect(find.text('Sign in to sync & back up'), findsNothing);
       expect(find.text('Style Score'), findsNothing);
       expect(find.text('Style Streak'), findsNothing);
-      // The New User Home renders its uncalibrated baseline instead.
+      // The New User Home shows an editorial example without account metrics.
       expect(find.text("TODAY'S LOOK"), findsOneWidget);
-      expect(find.text('STYLE SCORE'), findsOneWidget);
-      expect(find.text('Uncalibrated'), findsOneWidget);
+      expect(find.text('STYLE SCORE'), findsNothing);
+      expect(find.text('Uncalibrated'), findsNothing);
     });
   });
 
@@ -175,6 +178,7 @@ void main() {
 
       expect(find.text('Shivu'), findsNothing);
       expect(find.text('STYLE LEVEL: ADVANCED'), findsNothing);
+      await expandHomeDestination(tester, 'Style activity and details');
       expect(find.text('On this device'), findsOneWidget);
     });
   });
@@ -187,7 +191,7 @@ void main() {
       var router = _guardedRouter('/home');
       await tester.pumpWidget(_harness(router));
       await _pump(tester);
-      expect(find.text('Good morning, Shivu'), findsOneWidget);
+      expect(find.text('Welcome back, Shivu'), findsOneWidget);
 
       router = _guardedRouter('/discover');
       await tester.pumpWidget(_harness(router));
@@ -237,6 +241,7 @@ void main() {
       await tester.pumpWidget(_harness(router));
       await _pump(tester);
       expect(find.text('Shivu'), findsNothing);
+      await expandHomeDestination(tester, 'Style activity and details');
       expect(find.text('On this device'), findsOneWidget);
 
       // Data survived: a new sign-in restores the account experience.
@@ -244,7 +249,7 @@ void main() {
       router = _guardedRouter('/home');
       await tester.pumpWidget(_harness(router));
       await _pump(tester);
-      expect(find.text('Good morning, Shivu'), findsOneWidget);
+      expect(find.text('Welcome back, Shivu'), findsOneWidget);
     });
   });
 }
