@@ -46,10 +46,12 @@ from app.domain.ports.external import WeatherProvider
 from app.domain.ports.repositories import TodayLookRecommendation
 from app.domain.facial_profile import project_facial_result
 from app.domain.ports.storage import ObjectStoragePort
+from app.config.settings import get_settings
 from app.infrastructure.db.repositories import (
     ActivityDayRepositorySQL,
     EventTypeRepositorySQL,
     LearningSignalRepositorySQL,
+    LookRepositorySQL,
     SavedLookRepositorySQL,
     UserEventRepositorySQL,
     UserStateRepositorySQL,
@@ -436,6 +438,7 @@ def get_look_feed(
     ),
     limit: int = Query(default=20, ge=1, le=50, description="Items per page, max 50"),
     user_id: UUID = Depends(get_current_user_id),
+    db: Session = Depends(get_db),
 ) -> LookFeed:
     """Serve the ranked look feed (TRX read-only, UC-31).
 
@@ -444,7 +447,12 @@ def get_look_feed(
     `{items, next_cursor, has_more}` with no `total`. Empty catalog →
     200 with `items: []`. No side effects.
     """
-    use_case = GetLookFeed(knowledge=CatalogKnowledgeSource())
+    settings = get_settings()
+    use_case = GetLookFeed(
+        knowledge=CatalogKnowledgeSource(),
+        looks_repo=LookRepositorySQL(db),
+        allow_dev_assets=not (settings.is_production or settings.is_staging),
+    )
     items, next_cursor, has_more = use_case(
         user_id=user_id,
         occasion=occasion,
@@ -483,10 +491,13 @@ def get_for_you_feed(
     `{items, next_cursor, has_more}` with no `total`, paged
     identically to `GET /v1/looks`. No side effects.
     """
+    settings = get_settings()
     use_case = GetForYouFeed(
         knowledge=CatalogKnowledgeSource(),
         saved_looks=SavedLookRepositorySQL(db),
         user_state=UserStateRepositorySQL(db),
+        looks_repo=LookRepositorySQL(db),
+        allow_dev_assets=not (settings.is_production or settings.is_staging),
     )
     items, next_cursor, has_more, personalized = use_case(
         user_id=user_id,
@@ -510,6 +521,7 @@ def get_for_you_feed(
 def get_look_detail(
     look_id: str = Path(..., description="Stable catalog look code (PR-3)"),
     user_id: UUID = Depends(get_current_user_id),
+    db: Session = Depends(get_db),
 ) -> LookDetail:
     """Serve one catalog look (endpoint #44).
 
@@ -517,7 +529,12 @@ def get_look_detail(
     must never shadow `/today*` or `/saved*`. Unknown code → 404.
     Read-only.
     """
-    use_case = GetLookDetail(knowledge=CatalogKnowledgeSource())
+    settings = get_settings()
+    use_case = GetLookDetail(
+        knowledge=CatalogKnowledgeSource(),
+        looks_repo=LookRepositorySQL(db),
+        allow_dev_assets=not (settings.is_production or settings.is_staging),
+    )
     record = use_case(user_id=user_id, look_id=look_id)
     if record is None:
         raise not_found()

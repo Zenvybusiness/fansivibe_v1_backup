@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:fansivibe/features/discover/discover.dart';
+import 'package:fansivibe/features/discover/presentation/widgets/discover_editorial_widgets.dart';
 import 'package:fansivibe/features/discover/presentation/widgets/look_details_widgets.dart';
-import 'package:fansivibe/shared/components/fansi_badge.dart';
 import 'package:fansivibe/shared/components/fansi_button.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 import 'package:fansivibe/shared/theme/fansivibe_radius.dart';
@@ -14,7 +14,7 @@ import 'package:fansivibe/shared/utils/guest_mode.dart';
 /// not-found (unknown code), and failure states are truthful with retry;
 /// nothing renders until the backend answers.
 ///
-/// Only grounded catalog fields render (title, description, match score,
+/// Only grounded catalog fields render (title, description,
 /// reasons, styling tips, maintenance, best-for). The catalog carries no
 /// image, occasion/style/fit tags, ensemble, wardrobe alternatives, or
 /// trending signal, so those sections do not exist here (AI-0 honesty).
@@ -255,40 +255,42 @@ class _LookDetailsScreenState extends State<LookDetailsScreen> {
             color: FansivibeColors.surface,
             borderRadius: FansivibeRadius.baseBorder,
           ),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
+          clipBehavior: Clip.antiAlias,
+          child: look.imageUrl != null && look.imageUrl!.trim().isNotEmpty
+              ? AtelierImage(
+                  assetPath: look.imageUrl!,
+                  fit: BoxFit.cover,
+                  alignment: Alignment.topCenter,
+                  fallbackIcon: Icons.checkroom_rounded,
+                )
+              : Stack(
+                  fit: StackFit.expand,
                   children: [
-                    Icon(
-                      Icons.checkroom_rounded,
-                      size: 48,
-                      color: FansivibeColors.accentGold.withValues(alpha: 0.3),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Look Image',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: FansivibeColors.textSecondary.withValues(
-                          alpha: 0.7,
-                        ),
+                    Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.checkroom_rounded,
+                            size: 48,
+                            color: FansivibeColors.accentGold.withValues(
+                              alpha: 0.3,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Look Image',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: FansivibeColors.textSecondary.withValues(
+                                alpha: 0.7,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
-              ),
-              Positioned(
-                top: 12,
-                right: 12,
-                child: FansiBadge(
-                  score: look.matchScore,
-                  size: BadgeSize.medium,
-                ),
-              ),
-            ],
-          ),
         ),
         const SizedBox(height: 16),
         Text(

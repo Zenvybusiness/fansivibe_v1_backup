@@ -34,8 +34,20 @@ abstract final class AppConfig {
   /// Controlled development opt-in. Release-mode and production builds
   /// retain the existing Home even if the define is accidentally supplied.
   static const bool adaptiveHomeEnabled =
-      !isProduction && !bool.fromEnvironment('dart.vm.product') &&
+      !isProduction &&
+      !bool.fromEnvironment('dart.vm.product') &&
       bool.fromEnvironment('FANSIVIBE_HOME_2', defaultValue: false);
+
+  /// Controlled development opt-in for D03-R1 category-specific Discover 2.0
+  /// experiences launched from Explore by Category. Release-mode and
+  /// production builds retain the current integrated Discover behavior.
+  static const bool discoverCategoryExperienceEnabled =
+      !isProduction &&
+      !bool.fromEnvironment('dart.vm.product') &&
+      bool.fromEnvironment(
+        'FANSIVIBE_DISCOVER_CATEGORIES',
+        defaultValue: false,
+      );
 
   /// Production reasoning request deadline (Phase 3AL timeout hierarchy).
   ///
