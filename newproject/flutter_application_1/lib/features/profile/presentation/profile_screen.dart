@@ -604,31 +604,58 @@ class _ProfileScreenState extends State<ProfileScreen> {
           color: FansivibeColors.surfaceContainerLow,
           child: Padding(
             padding: const EdgeInsets.all(10),
-            child: Row(
-              children: [
-                CircleAvatar(
+            child: LayoutBuilder(
+              builder: (context, cardConstraints) {
+                final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+                final stackEditAction =
+                    textScale > 1.3 || cardConstraints.maxWidth < 300;
+                final avatar = CircleAvatar(
                   backgroundColor: FansivibeColors.primaryContainer,
                   foregroundColor: FansivibeColors.primary,
                   child: name == null
                       ? const Icon(Icons.person_outline)
                       : Text(_displayInitials),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    name ?? (isGuestUser ? 'Guest profile' : 'Style Profile'),
-                    style: FansivibeTypography.titleLarge.copyWith(
-                      fontSize: 16,
-                    ),
-                  ),
-                ),
-                TextButton.icon(
+                );
+                final titleText = Text(
+                  name ?? (isGuestUser ? 'Guest profile' : 'Style Profile'),
+                  style: FansivibeTypography.titleLarge.copyWith(fontSize: 16),
+                );
+                final editButton = TextButton.icon(
                   onPressed: () =>
                       context.pushNamed(RouteNames.profileSettings),
                   icon: const Icon(Icons.edit_outlined, size: 16),
                   label: const Text('Edit Profile'),
-                ),
-              ],
+                );
+
+                if (stackEditAction) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          avatar,
+                          const SizedBox(width: 10),
+                          Expanded(child: titleText),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: editButton,
+                      ),
+                    ],
+                  );
+                }
+
+                return Row(
+                  children: [
+                    avatar,
+                    const SizedBox(width: 10),
+                    Expanded(child: titleText),
+                    editButton,
+                  ],
+                );
+              },
             ),
           ),
         ),
