@@ -63,7 +63,16 @@ from app.domain.current_hair_beard import (
 from app.domain.hair_beard_observations import REVIEW_FIELDS
 from app.domain.skin_body_observations import REVIEW_FIELDS as SKIN_BODY_REVIEW_FIELDS
 from app.domain import skin_body_profile as skin_body
-from app.infrastructure.db.repositories import AnalysisRunRepositorySQL, AuthRepositorySQL, SavedLookRepositorySQL, UserStateRepositorySQL
+from app.infrastructure.db.repositories import (
+    AnalysisRunRepositorySQL,
+    AuthRepositorySQL,
+    SavedLookRepositorySQL,
+    StyleChallengeRepositorySQL,
+    StylePreparationTaskRepositorySQL,
+    StyleRealWorldActionRepositorySQL,
+    StyleRoutineRepositorySQL,
+    UserStateRepositorySQL,
+)
 from app.infrastructure.db.behavioral_evidence import BehavioralEvidenceReader
 from app.infrastructure.db.session import get_db
 from app.infrastructure.external.knowledge import CatalogKnowledgeSource
@@ -412,6 +421,10 @@ def update_me(
     use_case = UpdatePreferences(
         user_state=UserStateRepositorySQL(db),
         current_style_choices=_current_appearance_options(),
+        tasks=StylePreparationTaskRepositorySQL(db) if hasattr(db, "execute") else None,
+        routines=StyleRoutineRepositorySQL(db) if hasattr(db, "execute") else None,
+        challenges=StyleChallengeRepositorySQL(db) if hasattr(db, "execute") else None,
+        actions=StyleRealWorldActionRepositorySQL(db) if hasattr(db, "execute") else None,
     )
     provided = request.model_fields_set
     kwargs: dict[str, Any] = {}

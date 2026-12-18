@@ -78,12 +78,14 @@ const _inspirationCards = [
 class DiscoveryEdit extends StatefulWidget {
   const DiscoveryEdit({
     super.key,
+    this.onShopLooks,
     required this.repository,
     this.outfitGuidanceServiceFactory,
     this.aestheticGuidanceServiceFactory,
     this.occasionGuidanceServiceFactory,
   });
 
+  final VoidCallback? onShopLooks;
   final DiscoverRepository repository;
   final OutfitGuidanceService Function()? outfitGuidanceServiceFactory;
   final AestheticGuidanceService Function()? aestheticGuidanceServiceFactory;
@@ -247,115 +249,94 @@ class _DiscoveryEditState extends State<DiscoveryEdit> {
     final hasSessionPicks = _choices.values.any(
       (c) => c != BattleChoice.skip && c != BattleChoice.neither,
     );
-    final exploredCount = _choices.length;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: FansivibeColors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: FansivibeColors.outlineVariant),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'THE DISCOVERY EDIT',
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: FansivibeColors.primary,
-                    letterSpacing: 1.4,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final columns =
+                constraints.maxWidth < 310 ||
+                    MediaQuery.textScalerOf(context).scale(14) > 20
+                ? 2
+                : 4;
+            return Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final (label, icon, action) in [
+                  (
+                    'Style Battles',
+                    Icons.emoji_events_outlined,
+                    () => _open(_Activity.battle),
                   ),
-                ),
-              ),
-              if (exploredCount > 0)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 2,
+                  (
+                    'Dream Outfit',
+                    Icons.auto_awesome_outlined,
+                    () => _open(_Activity.outfit),
                   ),
-                  decoration: BoxDecoration(
-                    color: FansivibeColors.surfaceContainerHigh,
-                    borderRadius: BorderRadius.circular(999),
+                  (
+                    'Budget Discovery',
+                    Icons.sell_outlined,
+                    () => _open(_Activity.budget),
                   ),
-                  child: Text(
-                    '$exploredCount/${styleBattles.length} session picks',
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: FansivibeColors.secondary,
+                  (
+                    'Shop Looks',
+                    Icons.shopping_bag_outlined,
+                    widget.onShopLooks ?? () => _open(_Activity.budget),
+                  ),
+                ])
+                  SizedBox(
+                    width: (constraints.maxWidth - (columns - 1) * 6) / columns,
+                    child: TextButton(
+                      onPressed: action,
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 2,
+                          vertical: 4,
+                        ),
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          CircleAvatar(
+                            radius: 19,
+                            backgroundColor: FansivibeColors.sand,
+                            foregroundColor: FansivibeColors.primary,
+                            child: Icon(icon, size: 19),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(label, textAlign: TextAlign.center),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            );
+          },
+        ),
+        if (hasSessionPicks)
+          TextButton(
+            onPressed: () => _open(_Activity.reveal),
+            child: const Text('Style DNA Reveal'),
           ),
-          const SizedBox(height: 4),
-          Text(
-            'Optional visual tools · browse the feed freely anytime',
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: FansivibeColors.secondary),
-          ),
-          const SizedBox(height: 12),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              if (constraints.maxWidth >= 560) {
-                final cardWidth = (constraints.maxWidth - 12) / 2;
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildInspirationCard(
-                      context,
-                      _inspirationCards[0],
-                      cardWidth,
-                    ),
+        ExpansionTile(
+          tilePadding: EdgeInsets.zero,
+          title: const Text('Explore editorial looks'),
+          children: [
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (final card in _inspirationCards) ...[
+                    _buildInspirationCard(context, card, 220),
                     const SizedBox(width: 12),
-                    _buildInspirationCard(
-                      context,
-                      _inspirationCards[1],
-                      cardWidth,
-                    ),
                   ],
-                );
-              }
-              return SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    _buildInspirationCard(context, _inspirationCards[0], 232),
-                    const SizedBox(width: 12),
-                    _buildInspirationCard(context, _inspirationCards[1], 232),
-                  ],
-                ),
-              );
-            },
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              OutlinedButton(
-                onPressed: () => _open(_Activity.battle),
-                child: const Text('Style Battles'),
+                ],
               ),
-              OutlinedButton(
-                onPressed: () => _open(_Activity.outfit),
-                child: const Text('Build your dream outfit'),
-              ),
-              OutlinedButton(
-                onPressed: () => _open(_Activity.budget),
-                child: const Text('Shop within a budget'),
-              ),
-              if (hasSessionPicks)
-                TextButton(
-                  onPressed: () => _open(_Activity.reveal),
-                  child: const Text('Style DNA Reveal'),
-                ),
-            ],
-          ),
-        ],
-      ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

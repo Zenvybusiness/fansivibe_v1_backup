@@ -54,7 +54,9 @@ class AssistantClient {
         'messages': history
             .map((m) => {'role': m.role, 'content': m.text})
             .toList(),
-        'user': context.toJson(),
+        if (context.homeTask == null) 'user': context.toJson(),
+        if (context.homeTask != null) 'homeTask': context.homeTask,
+        if (context.homeOccasion != null) 'homeOccasion': context.homeOccasion,
       };
       final response = await _client
           .post(
@@ -70,11 +72,9 @@ class AssistantClient {
         final decoded = jsonDecode(response.body) as Map<String, dynamic>;
         return AssistantReply.fromJson(decoded);
       }
-      debugPrint(
-        'Assistant backend responded ${response.statusCode}: ${response.body}',
-      );
-    } catch (error) {
-      debugPrint('Assistant backend unreachable: $error');
+      debugPrint('Assistant backend responded ${response.statusCode}');
+    } catch (_) {
+      debugPrint('Assistant chat unavailable');
     }
     return null;
   }

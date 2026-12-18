@@ -459,8 +459,8 @@ void main() {
 
         expect(find.text('Summer Seaside'), findsOneWidget);
         expect(find.text('OUTFIT LOOK'), findsOneWidget);
-        expect(find.text('92%'), findsOneWidget);
-        expect(find.text('Vacation Brunch'), findsOneWidget);
+        expect(find.text('92%'), findsNothing);
+        expect(find.text('Requested occasion: Vacation Brunch. Occasion suitability was not recorded.'), findsOneWidget);
         expect(find.text('Navy & White'), findsOneWidget);
         expect(find.text('WHY THIS WORKS'), findsOneWidget);
         expect(find.text('Linen Button Down'), findsOneWidget);

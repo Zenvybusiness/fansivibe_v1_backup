@@ -30,6 +30,8 @@ def apply_goal_edit(goals: list[dict], edit: dict) -> list[dict]:
             **edit["fields"], "goalId": str(uuid4()), "createdAt": now,
             "updatedAt": now, "source": "user",
         }
+        if goal.get("status") == "completed":
+            goal["completedAt"] = now
         _validate_subject(goal)
         return [*goals, goal]
 
@@ -46,7 +48,12 @@ def apply_goal_edit(goals: list[dict], edit: dict) -> list[dict]:
         _validate_subject(updated)
         if updated == original:
             return goals
-        updated["updatedAt"] = datetime.now(timezone.utc).isoformat()
+        now_iso = datetime.now(timezone.utc).isoformat()
+        updated["updatedAt"] = now_iso
+        if updated.get("status") == "completed" and original.get("status") != "completed":
+            updated["completedAt"] = now_iso
+        elif updated.get("status") != "completed":
+            updated.pop("completedAt", None)
         return [*goals[:index], updated, *goals[index + 1:]]
     raise not_found()
 

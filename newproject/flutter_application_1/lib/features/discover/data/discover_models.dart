@@ -27,6 +27,7 @@ class LookSummary {
     required this.description,
     required this.matchScore,
     required this.reasons,
+    this.imageUrl,
   });
 
   /// Backend catalog code, verbatim (not a UUID).
@@ -44,12 +45,16 @@ class LookSummary {
   /// Grounded catalog reasons, verbatim.
   final List<String> reasons;
 
+  /// Optional verified image URL or local asset path when supplied.
+  final String? imageUrl;
+
   factory LookSummary.fromJson(Map<String, dynamic> json) => LookSummary(
     id: json['id'] as String,
     title: json['title'] as String,
     description: json['description'] as String,
     matchScore: json['matchScore'] as int,
     reasons: (json['reasons'] as List).map((e) => e as String).toList(),
+    imageUrl: (json['imageUrl'] ?? json['image_url']) as String?,
   );
 
   Map<String, dynamic> toJson() => {
@@ -58,6 +63,7 @@ class LookSummary {
     'description': description,
     'matchScore': matchScore,
     'reasons': reasons,
+    if (imageUrl != null) 'imageUrl': imageUrl,
   };
 }
 
@@ -72,6 +78,7 @@ class LookDetail {
     required this.stylingTips,
     required this.maintenance,
     required this.bestFor,
+    this.imageUrl,
   });
 
   /// Backend catalog code, verbatim (not a UUID).
@@ -98,6 +105,9 @@ class LookDetail {
   /// Catalog best-for, verbatim.
   final String bestFor;
 
+  /// Optional verified image URL or local asset path when supplied.
+  final String? imageUrl;
+
   factory LookDetail.fromJson(Map<String, dynamic> json) => LookDetail(
     id: json['id'] as String,
     title: json['title'] as String,
@@ -107,6 +117,7 @@ class LookDetail {
     stylingTips: json['stylingTips'] as String,
     maintenance: json['maintenance'] as String,
     bestFor: json['bestFor'] as String,
+    imageUrl: (json['imageUrl'] ?? json['image_url']) as String?,
   );
 
   Map<String, dynamic> toJson() => {
@@ -118,6 +129,7 @@ class LookDetail {
     'stylingTips': stylingTips,
     'maintenance': maintenance,
     'bestFor': bestFor,
+    if (imageUrl != null) 'imageUrl': imageUrl,
   };
 }
 
@@ -358,7 +370,7 @@ class ProductRecommendationItem {
     this.category,
     this.subcategory,
     this.price,
-    this.currency = 'INR',
+    this.currency = '',
     this.availability,
     this.imageUrls = const [],
     this.attributes = const {},
@@ -570,7 +582,7 @@ class LookSlotItem {
     this.fit,
     this.silhouette,
     this.price,
-    this.currency = 'INR',
+    this.currency = '',
     this.imageUrl,
     this.isSynthetic = false,
     this.isFixture = false,
@@ -609,8 +621,12 @@ class LookSlotItem {
     material: json['material'] as String?,
     fit: json['fit'] as String?,
     silhouette: json['silhouette'] as String?,
-    price: (json['price'] as num?)?.toDouble(),
-    currency: json['currency'] as String? ?? '',
+    price: json['source'] == 'wardrobe'
+        ? null
+        : (json['price'] as num?)?.toDouble(),
+    currency: json['source'] == 'wardrobe'
+        ? ''
+        : json['currency'] as String? ?? '',
     imageUrl: json['imageUrl'] as String?,
     isSynthetic: json['isSynthetic'] as bool? ?? false,
     isFixture: json['isFixture'] as bool? ?? false,
@@ -753,7 +769,7 @@ class CompleteLook {
     required this.lookId,
     required this.slots,
     required this.totalCatalogPrice,
-    this.currency = 'INR',
+    this.currency = '',
     required this.compatibilityScore,
     required this.compatibilityBreakdown,
     this.compatibilityReasons = const [],
@@ -768,7 +784,7 @@ class CompleteLook {
 
   final String lookId;
   final Map<String, LookSlotItem> slots;
-  final double totalCatalogPrice;
+  final double? totalCatalogPrice;
   final String currency;
   final double compatibilityScore;
   final CompleteLookScoreBreakdown compatibilityBreakdown;
@@ -794,7 +810,7 @@ class CompleteLook {
     return CompleteLook(
       lookId: json['lookId'] as String,
       slots: parsedSlots,
-      totalCatalogPrice: (json['totalCatalogPrice'] as num?)?.toDouble() ?? 0.0,
+      totalCatalogPrice: (json['totalCatalogPrice'] as num?)?.toDouble(),
       currency: json['currency'] as String? ?? '',
       compatibilityScore:
           (json['compatibilityScore'] as num?)?.toDouble() ?? 0.0,
@@ -1380,7 +1396,7 @@ class ProductOfferItem {
     required this.retailer,
     required this.price,
     this.originalPrice,
-    this.currency = 'INR',
+    this.currency = '',
     this.availability = true,
     this.inStock = true,
     this.productUrl,

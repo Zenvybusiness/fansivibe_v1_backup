@@ -1,3 +1,12 @@
+import 'package:fansivibe/core/config/app_config.dart';
+import 'package:fansivibe/features/discover/data/discover_2_catalogue.dart';
+import 'package:fansivibe/features/discover/domain/discover_2_session.dart';
+import 'package:fansivibe/features/discover/domain/discover_category_taxonomy.dart';
+import 'package:fansivibe/features/discover/presentation/category_experience/discover_category_detail_screen.dart';
+import 'package:fansivibe/features/discover/presentation/category_experience/discover_category_screen.dart';
+import 'package:fansivibe/features/discover/presentation/for_you/adaptive_for_you_view.dart';
+import 'package:fansivibe/features/discover/presentation/look_details_screen.dart';
+import 'package:fansivibe/shared/components/fansi_editorial.dart';
 import 'package:flutter/material.dart';
 import 'package:fansivibe/features/discover/presentation/widgets/discovery_edit.dart';
 import 'package:go_router/go_router.dart';
@@ -26,7 +35,7 @@ import 'package:fansivibe/shared/theme/fansivibe_radius.dart';
 import 'package:fansivibe/shared/theme/fansivibe_typography.dart';
 
 /// Active Discover feed tabs matching Trending.jpg and ForYou.jpg.
-enum _DiscoverTab { trending, forYou }
+enum _DiscoverTab { trending, forYou, complete }
 
 /// The Discover screen — high-fashion editorial inspiration & discovery.
 ///
@@ -46,6 +55,8 @@ class DiscoverScreen extends StatefulWidget {
     this.aestheticGuidanceServiceFactory,
     this.occasionGuidanceServiceFactory,
     this.trendIntelligenceServiceFactory,
+    this.enableCategoryExperience,
+    this.isPrototypeCatalogFeed = false,
   });
 
   /// Injectable for tests; when null the screen owns its own repository.
@@ -71,6 +82,14 @@ class DiscoverScreen extends StatefulWidget {
   /// Optional K14.3 trend-intelligence service factory. Production supplies none.
   final TrendIntelligenceService Function()? trendIntelligenceServiceFactory;
 
+  /// Optional override for D03-R1 category-specific Discover 2.0 experiences.
+  /// Defaults to [AppConfig.discoverCategoryExperienceEnabled] (`false` by default).
+  final bool? enableCategoryExperience;
+
+  /// When true (offline development candidate), labels the Catalog Feed
+  /// explicitly as local prototype fixtures separate from live backend data.
+  final bool isPrototypeCatalogFeed;
+
   @override
   State<DiscoverScreen> createState() => _DiscoverScreenState();
 }
@@ -78,6 +97,8 @@ class DiscoverScreen extends StatefulWidget {
 class _DiscoverScreenState extends State<DiscoverScreen> {
   String _searchQuery = '';
   final TextEditingController _searchController = TextEditingController();
+  final ScrollController _landingScrollController = ScrollController();
+  final DiscoverySession _categorySession = DiscoverySession();
 
   // Initial state for new user: TRENDING is active!
   _DiscoverTab _tab = _DiscoverTab.trending;
@@ -146,14 +167,32 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     AuthSession.authVersion.removeListener(_handleAuthVersionChanged);
     _trendIntelligenceService?.dispose();
     _searchController.dispose();
+    _landingScrollController.dispose();
+    _categorySession.dispose();
     super.dispose();
+  }
+
+  void _handleCategoryTap(DiscoverCategoryEntryPoint entryPoint) {
+    setState(() => _selectedCategory = entryPoint.label);
+    final enabled =
+        widget.enableCategoryExperience ??
+        AppConfig.discoverCategoryExperienceEnabled;
+    if (!enabled) return;
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => DiscoverCategoryScreen(
+          entryPoint: entryPoint,
+          session: _categorySession,
+        ),
+      ),
+    );
   }
 
   void _handleAuthVersionChanged() {
     if (!mounted) return;
     setState(() {
       _forYouPersonalized = false;
-      _forYouItems.clear();
+      _forYouItems = [];
       _forYouLoaded = false;
       _feedLoaded = false;
       _items = [];
@@ -492,6 +531,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => _FilterSheet(
         occasionOptions: _occasionOptions,
@@ -525,6 +565,34 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     );
   }
 
+  void _toggleCatalogSaveLook(BuildContext context, LookSummary look) {
+    if (isGuestUser) {
+      promptGuestSignIn(
+        context,
+        action: 'Sign in to save looks. Browsing stays free.',
+      );
+      return;
+    }
+    final key = 'catalog_${look.id}';
+    final wasSaved = _savedLookIds.contains(key);
+    _toggleSaveLook(key, look.title);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            wasSaved
+                ? 'Removed ${look.title} from saved looks'
+                : 'Saved ${look.title} locally (prototype)',
+          ),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: FansivibeRadius.smdBorder,
+          ),
+        ),
+      );
+  }
+
   void _handleLookTap(BuildContext context, LookSummary look) {
     if (isGuestUser) {
       promptGuestSignIn(
@@ -533,27 +601,36 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       );
       return;
     }
-    context.pushNamed(RouteNames.lookDetails, extra: look.id);
+    final router = GoRouter.maybeOf(context);
+    if (router != null) {
+      router.pushNamed(RouteNames.lookDetails, extra: look.id);
+    } else {
+      Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              LookDetailsScreen(lookId: look.id, repository: _repository),
+        ),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     // Account identity is session-derived: never show a stored name
     // while signed out.
-    final displayName = AuthSession.isAuthenticated
-        ? UserSession.displayName
-        : null;
 
     return Scaffold(
-      backgroundColor: FansivibeColors.surface,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
             final maxWidth = constraints.maxWidth;
             final horizontalPadding = maxWidth > 600 ? 48.0 : 20.0;
-            final contentMaxWidth = maxWidth > 600 ? 600.0 : double.infinity;
+            final contentMaxWidth = maxWidth > 600 ? 840.0 : double.infinity;
 
             return SingleChildScrollView(
+              controller: _landingScrollController,
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               physics: const BouncingScrollPhysics(),
               child: Center(
                 child: ConstrainedBox(
@@ -567,34 +644,17 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                       children: [
                         const SizedBox(height: 14),
 
-                        // 1. Top Brand Header: FANSIVIBE | Notification Bell | Avatar
-                        DiscoverBrandHeader(
-                          displayName: displayName,
-                          onNotificationTap: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text(
-                                  'No new editorial notifications.',
-                                ),
-                                duration: Duration(seconds: 2),
-                              ),
-                            );
-                          },
-                          onAvatarTap: () {
-                            context.pushNamed(RouteNames.profile);
-                          },
+                        const FansiBrandHeader(),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Discover',
+                          style: FansivibeTypography.headlineMedium.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
-
-                        const SizedBox(height: 20),
-
-                        // 2. Editorial Monograph Title
-                        DiscoverMonographTitle(
-                          isForYouPersonalEdit:
-                              _tab == _DiscoverTab.forYou && _isEstablishedUser,
-                        ),
-
-                        const SizedBox(height: 20),
-
+                        const SizedBox(height: 4),
+                        const Text('Explore styles, trends and new looks.'),
+                        const SizedBox(height: 10),
                         // 3. Search Bar + Filter
                         DiscoverSearchBarWidget(
                           controller: _searchController,
@@ -610,36 +670,58 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
 
                         const SizedBox(height: 20),
 
-                        // 4. Tab Bar: TRENDING (active by default) vs FOR YOU
-                        DiscoverEditorialTabBar(
-                          selectedTab: _tab == _DiscoverTab.trending
-                              ? 'trending'
-                              : 'forYou',
-                          onTrendingTap: () =>
-                              _selectTab(_DiscoverTab.trending),
-                          onForYouTap: () => _selectTab(_DiscoverTab.forYou),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 4,
+                          children: [
+                            for (final (label, tab) in [
+                              ('For You', _DiscoverTab.forYou),
+                              ('Trending', _DiscoverTab.trending),
+                              ('Complete Looks', _DiscoverTab.complete),
+                            ])
+                              ChoiceChip(
+                                label: Text(label),
+                                selected: _tab == tab,
+                                onSelected: (_) => _selectTab(tab),
+                              ),
+                          ],
                         ),
-
-                        const SizedBox(height: 24),
-
-                        DiscoveryEdit(
-                          key: ValueKey(AuthSession.authVersion.value),
-                          repository: _repository,
-                          outfitGuidanceServiceFactory:
-                              widget.outfitGuidanceServiceFactory,
-                          aestheticGuidanceServiceFactory:
-                              widget.aestheticGuidanceServiceFactory,
-                          occasionGuidanceServiceFactory:
-                              widget.occasionGuidanceServiceFactory,
-                        ),
-                        const SizedBox(height: 16),
-
-                        // 5. Tab Content: Trending.jpg vs ForYou.jpg
-                        if (_tab == _DiscoverTab.trending)
-                          _buildTrendingContent(context)
-                        else
-                          _buildForYouContent(context),
-
+                        const SizedBox(height: 12),
+                        if (_tab == _DiscoverTab.complete)
+                          EstablishedUserForYouFeed(
+                            repository: _repository,
+                            wardrobeRepository: widget.wardrobeRepository,
+                            completeOnly: true,
+                          )
+                        else ...[
+                          if (_tab == _DiscoverTab.trending &&
+                              !(widget.repository != null &&
+                                  (_loading ||
+                                      _failure != null ||
+                                      (_feedLoaded &&
+                                          _items.isEmpty &&
+                                          !_loading)))) ...[
+                            _buildTrendingHeroSection(context),
+                            const SizedBox(height: 18),
+                          ],
+                          DiscoveryEdit(
+                            key: ValueKey(AuthSession.authVersion.value),
+                            repository: _repository,
+                            onShopLooks: () =>
+                                _selectTab(_DiscoverTab.complete),
+                            outfitGuidanceServiceFactory:
+                                widget.outfitGuidanceServiceFactory,
+                            aestheticGuidanceServiceFactory:
+                                widget.aestheticGuidanceServiceFactory,
+                            occasionGuidanceServiceFactory:
+                                widget.occasionGuidanceServiceFactory,
+                          ),
+                          const SizedBox(height: 18),
+                          if (_tab == _DiscoverTab.trending)
+                            _buildTrendingContent(context)
+                          else
+                            _buildForYouContent(context),
+                        ],
                         const SizedBox(height: 48),
                       ],
                     ),
@@ -653,56 +735,87 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     );
   }
 
+  void _openTrendingSpotlight(BuildContext context) {
+    openEntry(
+      context,
+      _categorySession,
+      entriesById['effortless']!,
+      origin: 'Trending Now · Quiet Luxury',
+    );
+  }
+
+  void _openTrendingSeeAll(BuildContext context) {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            DiscoverCategoryScreen.trending(session: _categorySession),
+      ),
+    );
+  }
+
+  Widget _buildTrendingHeroSection(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (isGuestUser)
+          FansiEditorialHero(
+            image: Image.asset(
+              'assets/images/wp1_city_layers_v1_768.webp',
+              alignment: Alignment.topCenter,
+              fit: BoxFit.cover,
+            ),
+            title: 'City layers',
+            subtitle: 'AI-generated outfit example',
+            onTap: () => showModalBottomSheet<void>(
+              context: context,
+              isScrollControlled: true,
+              builder: (context) => const SafeArea(
+                child: FractionallySizedBox(
+                  heightFactor: .87,
+                  child: SingleChildScrollView(
+                    child: Padding(
+                      padding: EdgeInsets.all(16),
+                      child: CuratedOutfitCard(),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          )
+        else ...[
+          EditorialSectionHeader(
+            tag: '',
+            title: 'Trending Now',
+            subtitle: 'Explore styling ideas from the editorial collection.',
+            onActionTap: () => _openTrendingSeeAll(context),
+          ),
+          const SizedBox(height: 10),
+          SpotlightHeroCard(onTap: () => _openTrendingSpotlight(context)),
+        ],
+      ],
+    );
+  }
+
+  void _openStylistEnsemblesSeeAll(BuildContext context) {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => DiscoverCategoryScreen(
+          entryPoint: DiscoverCategoryEntryPoint.outfits,
+          session: _categorySession,
+        ),
+      ),
+    );
+  }
+
   // ==========================================================
   // TRENDING TAB CONTENT (matching Trending.jpg)
   // ==========================================================
   Widget _buildTrendingContent(BuildContext context) {
-    // If a test repo was injected and returned loading / error / empty states,
-    // surface them truthfully while preserving test contracts.
-    if (widget.repository != null && _loading) {
-      return const Center(
-        child: Padding(
-          padding: EdgeInsets.all(48),
-          child: CircularProgressIndicator(),
-        ),
-      );
-    }
-    if (widget.repository != null && _failure != null) {
-      return _buildErrorState(context, _failure!);
-    }
-    if (widget.repository != null &&
-        _feedLoaded &&
-        _items.isEmpty &&
-        !_loading) {
-      return _buildEmptyState(context);
-    }
-
     final visibleBackendLooks = _getVisibleLooks();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // ----------------------------------------------------
-        // SECTION 1: SPOTLIGHT EDIT / Trending Now
-        // ----------------------------------------------------
-        if (isGuestUser)
-          const CuratedOutfitCard()
-        else ...[
-          EditorialSectionHeader(
-            tag: 'SPOTLIGHT EDIT',
-            title: 'Trending Now',
-            subtitle:
-                'Curated directives defining current global fashion discourse.',
-            onActionTap: () => context.pushNamed(RouteNames.dailyOutfit),
-          ),
-          const SizedBox(height: 14),
-          SpotlightHeroCard(
-            onTap: () => context.pushNamed(RouteNames.dailyOutfit),
-          ),
-        ],
-
-        const SizedBox(height: 32),
-
         // ----------------------------------------------------
         // SECTION 2: EXPLORE BY CATEGORY / Atelier Rail
         // ----------------------------------------------------
@@ -748,59 +861,20 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         ),
         const SizedBox(height: 16),
         SizedBox(
-          height: 104,
+          height: MediaQuery.textScalerOf(context).scale(12) > 16
+              ? 120.0
+              : 104.0,
           child: ListView(
             scrollDirection: Axis.horizontal,
             physics: const BouncingScrollPhysics(),
             children: [
-              CircularCategoryTile(
-                name: 'Clothing',
-                assetPath: 'assets/images/discover_cat_clothing.jpg',
-                isSelected: _selectedCategory == 'Clothing',
-                onTap: () => setState(() => _selectedCategory = 'Clothing'),
-              ),
-              CircularCategoryTile(
-                name: 'Sneakers',
-                assetPath: 'assets/images/discover_cat_sneakers.jpg',
-                isSelected: _selectedCategory == 'Sneakers',
-                onTap: () => setState(() => _selectedCategory = 'Sneakers'),
-              ),
-              CircularCategoryTile(
-                name: 'Accessories',
-                assetPath: 'assets/images/discover_cat_accessories.jpg',
-                isSelected: _selectedCategory == 'Accessories',
-                onTap: () => setState(() => _selectedCategory = 'Accessories'),
-              ),
-              CircularCategoryTile(
-                name: 'Outfits',
-                assetPath: 'assets/images/editorial_look_streetwear.jpg',
-                isSelected: _selectedCategory == 'Outfits',
-                onTap: () => setState(() => _selectedCategory = 'Outfits'),
-              ),
-              CircularCategoryTile(
-                name: 'Grooming',
-                assetPath: 'assets/images/profile_avatar.png',
-                isSelected: _selectedCategory == 'Grooming',
-                onTap: () => setState(() => _selectedCategory = 'Grooming'),
-              ),
-              CircularCategoryTile(
-                name: 'Bags',
-                assetPath: 'assets/images/discover_cat_accessories.jpg',
-                isSelected: _selectedCategory == 'Bags',
-                onTap: () => setState(() => _selectedCategory = 'Bags'),
-              ),
-              CircularCategoryTile(
-                name: 'Watches',
-                assetPath: 'assets/images/discover_cat_accessories.jpg',
-                isSelected: _selectedCategory == 'Watches',
-                onTap: () => setState(() => _selectedCategory = 'Watches'),
-              ),
-              CircularCategoryTile(
-                name: 'Jewelry',
-                assetPath: 'assets/images/discover_cat_accessories.jpg',
-                isSelected: _selectedCategory == 'Jewelry',
-                onTap: () => setState(() => _selectedCategory = 'Jewelry'),
-              ),
+              for (final entryPoint in DiscoverCategoryEntryPoint.values)
+                CircularCategoryTile(
+                  name: entryPoint.label,
+                  assetPath: entryPoint.assetPath,
+                  isSelected: _selectedCategory == entryPoint.label,
+                  onTap: () => _handleCategoryTap(entryPoint),
+                ),
             ],
           ),
         ),
@@ -808,88 +882,164 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         const SizedBox(height: 32),
 
         // ----------------------------------------------------
-        // SECTION 3: STYLIST ENSEMBLES / Trending Looks
+        // SECTION 3: STYLIST ENSEMBLES / Explore the collection
         // ----------------------------------------------------
         EditorialSectionHeader(
           tag: 'STYLIST ENSEMBLES',
-          title: 'Trending Looks',
-          subtitle: 'Directorial curations ready for styling',
-          onActionTap: () => context.pushNamed(RouteNames.dailyOutfit),
+          title: 'Explore the collection',
+          subtitle: 'Curated editorial looks \u00b7 Local prototype fixtures',
+          onActionTap: () => _openStylistEnsemblesSeeAll(context),
         ),
         const SizedBox(height: 14),
-        if (visibleBackendLooks.isNotEmpty) ...[
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              crossAxisSpacing: 14,
-              mainAxisSpacing: 14,
-              childAspectRatio: 0.50,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: EditorialLookCard(
+                id: 'look_urban_minimal',
+                title: 'Urban Minimal',
+                subtitle: 'Monochrome architectural layering',
+                badge: 'CURATED',
+                imageAsset: 'assets/images/discover_look_urban_minimal.jpg',
+                isSaved: _savedLookIds.contains('look_urban_minimal'),
+                onFavoriteToggle: () =>
+                    _toggleSaveLook('look_urban_minimal', 'Urban Minimal'),
+                onTap: () => openEntry(
+                  context,
+                  _categorySession,
+                  entriesById['city-layers']!,
+                  origin: 'Stylist Ensembles \u00b7 Urban Minimal',
+                ),
+              ),
             ),
-            itemCount: visibleBackendLooks.length,
-            itemBuilder: (context, index) {
-              final look = visibleBackendLooks[index];
-              return LookCard(
-                data: look,
-                onTap: () => _handleLookTap(context, look),
-                showMatchBadge: true,
-              );
-            },
-          ),
-          if (_hasMore) ...[
-            const SizedBox(height: 20),
-            Center(
-              child: _loadingMore
-                  ? const CircularProgressIndicator()
-                  : FansiButton.secondary(
-                      label: 'Load more',
-                      icon: Icons.expand_more_rounded,
-                      onPressed: _loadMore,
-                    ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: EditorialLookCard(
+                id: 'look_modern_classics',
+                title: 'Modern Classics',
+                subtitle: 'Tailored heritage essentials',
+                badge: 'CURATED',
+                imageAsset: 'assets/images/discover_look_modern_classics.jpg',
+                isSaved: _savedLookIds.contains('look_modern_classics'),
+                onFavoriteToggle: () =>
+                    _toggleSaveLook('look_modern_classics', 'Modern Classics'),
+                onTap: () => openEntry(
+                  context,
+                  _categorySession,
+                  entriesById['quiet-classic']!,
+                  origin: 'Stylist Ensembles \u00b7 Modern Classics',
+                ),
+              ),
             ),
           ],
-        ] else ...[
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: EditorialLookCard(
-                  id: 'look_urban_minimal',
-                  title: 'Urban Minimal',
-                  subtitle: 'Monochrome architectural layering',
-                  badge: 'CURATED',
-                  imageAsset: 'assets/images/discover_look_urban_minimal.jpg',
-                  isSaved: _savedLookIds.contains('look_urban_minimal'),
-                  onFavoriteToggle: () =>
-                      _toggleSaveLook('look_urban_minimal', 'Urban Minimal'),
-                  onTap: () => context.pushNamed(
-                    RouteNames.lookDetails,
-                    extra: 'textured_quiff',
-                  ),
+        ),
+
+        // Separately labeled backend catalog feed section (never replaces curated editorial)
+        if (widget.repository != null || visibleBackendLooks.isNotEmpty) ...[
+          const SizedBox(height: 32),
+          EditorialSectionHeader(
+            tag: 'CATALOG FEED',
+            title: 'From the catalogue',
+            subtitle: widget.isPrototypeCatalogFeed
+                ? 'Prototype catalogue fixtures \u00b7 Local preview'
+                : 'Live backend looks matching your current filters',
+            actionLabel: '',
+          ),
+          const SizedBox(height: 14),
+          if (isGuestUser &&
+              widget.repository != null &&
+              _items.isEmpty &&
+              !_loading &&
+              _failure == null &&
+              !_feedLoaded)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.outlineVariant.withValues(alpha: 0.4),
                 ),
               ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: EditorialLookCard(
-                  id: 'look_modern_classics',
-                  title: 'Modern Classics',
-                  subtitle: 'Tailored heritage essentials',
-                  badge: 'CURATED',
-                  imageAsset: 'assets/images/discover_look_modern_classics.jpg',
-                  isSaved: _savedLookIds.contains('look_modern_classics'),
-                  onFavoriteToggle: () => _toggleSaveLook(
-                    'look_modern_classics',
-                    'Modern Classics',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Sign in to browse the live catalogue',
+                    style: FansivibeTypography.titleLargeWithFamily.copyWith(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
                   ),
-                  onTap: () => context.pushNamed(
-                    RouteNames.lookDetails,
-                    extra: 'classic_pompadour',
+                  const SizedBox(height: 6),
+                  Text(
+                    'Your curated ensembles and category collections above stay open while browsing as a guest.',
+                    style: FansivibeTypography.bodyMediumWithFamily.copyWith(
+                      fontSize: 13,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
-                ),
+                ],
+              ),
+            )
+          else if (widget.repository != null && _loading)
+            const Center(
+              child: Padding(
+                padding: EdgeInsets.all(24),
+                child: CircularProgressIndicator(),
+              ),
+            )
+          else if (widget.repository != null && _failure != null)
+            _buildErrorState(context, _failure!)
+          else if (widget.repository != null &&
+              _feedLoaded &&
+              visibleBackendLooks.isEmpty &&
+              !_loading)
+            _buildEmptyState(context)
+          else if (visibleBackendLooks.isNotEmpty) ...[
+            LayoutBuilder(
+              builder: (context, gridConstraints) {
+                final columns = gridConstraints.maxWidth >= 660 ? 3 : 2;
+                return GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: columns,
+                    crossAxisSpacing: 14,
+                    mainAxisSpacing: 14,
+                    childAspectRatio: 0.60,
+                  ),
+                  itemCount: visibleBackendLooks.length,
+                  itemBuilder: (context, index) {
+                    final look = visibleBackendLooks[index];
+                    return LookCard(
+                      data: look,
+                      isSaved: _savedLookIds.contains('catalog_${look.id}'),
+                      onFavoriteToggle: () =>
+                          _toggleCatalogSaveLook(context, look),
+                      onTap: () => _handleLookTap(context, look),
+                    );
+                  },
+                );
+              },
+            ),
+            if (_hasMore) ...[
+              const SizedBox(height: 20),
+              Center(
+                child: _loadingMore
+                    ? const CircularProgressIndicator()
+                    : FansiButton.secondary(
+                        label: 'Load more',
+                        icon: Icons.expand_more_rounded,
+                        onPressed: _loadMore,
+                      ),
               ),
             ],
-          ),
+          ],
         ],
 
         const SizedBox(height: 32),
@@ -1129,6 +1279,18 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   // FOR YOU TAB CONTENT (matching ForYou.jpg)
   // ==========================================================
   Widget _buildForYouContent(BuildContext context) {
+    final candidateEnabled =
+        widget.enableCategoryExperience ??
+        AppConfig.discoverCategoryExperienceEnabled;
+    if (candidateEnabled) {
+      return AdaptiveForYouView(
+        repository: _repository,
+        searchQuery: _searchQuery,
+        onResetFilters: _resetAll,
+        isPrototypeDemo: widget.isPrototypeCatalogFeed,
+      );
+    }
+
     if (widget.repository != null && _forYouLoading) {
       return const Center(
         child: Padding(
@@ -1170,15 +1332,16 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
               crossAxisCount: 2,
               crossAxisSpacing: 14,
               mainAxisSpacing: 14,
-              childAspectRatio: 0.50,
+              childAspectRatio: 0.60,
             ),
             itemCount: visible.length,
             itemBuilder: (context, index) {
               final look = visible[index];
               return LookCard(
                 data: look,
+                isSaved: _savedLookIds.contains('catalog_${look.id}'),
+                onFavoriteToggle: () => _toggleCatalogSaveLook(context, look),
                 onTap: () => _handleLookTap(context, look),
-                showMatchBadge: true,
               );
             },
           ),
@@ -1458,14 +1621,14 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                   : title,
               style: theme.textTheme.headlineMedium?.copyWith(
                 fontWeight: FontWeight.w600,
-                color: FansivibeColors.textPrimary,
+                color: theme.colorScheme.onSurface,
               ),
             ),
             const SizedBox(height: 8),
             Text(
               _failureCopy(failure),
               style: theme.textTheme.bodyLarge?.copyWith(
-                color: FansivibeColors.textSecondary,
+                color: theme.colorScheme.onSurfaceVariant,
               ),
               textAlign: TextAlign.center,
             ),
@@ -1507,7 +1670,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
               'No looks found',
               style: theme.textTheme.headlineMedium?.copyWith(
                 fontWeight: FontWeight.w600,
-                color: FansivibeColors.textPrimary,
+                color: theme.colorScheme.onSurface,
               ),
             ),
             const SizedBox(height: 8),
@@ -1516,7 +1679,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                   ? 'Try adjusting your search or filters'
                   : 'No looks match your current filters',
               style: theme.textTheme.bodyLarge?.copyWith(
-                color: FansivibeColors.textSecondary,
+                color: theme.colorScheme.onSurfaceVariant,
               ),
               textAlign: TextAlign.center,
             ),
@@ -1700,7 +1863,7 @@ class TrendingEvidenceStatusCard extends StatelessWidget {
           Text(
             directDemand
                 ? 'Trends confirmed by active consumer demand and sales signals.'
-                : 'Direct consumer search volume and checkout signals are currently unavailable. The observations below reflect catalog assortment growth across partner sources, not consumer purchase demand.',
+                : 'Customer demand data is unavailable. These observations describe catalog activity. Labeled demo fixtures represent synthetic test data.',
             style: FansivibeTypography.bodyMediumWithFamily.copyWith(
               fontSize: 12.5,
               height: 1.4,
@@ -1892,14 +2055,18 @@ class TrendingGuestNoticeCard extends StatelessWidget {
                 size: 16,
               ),
               const SizedBox(width: 8),
-              Text(
-                'TREND INTELLIGENCE ACCESS',
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.5,
-                  color: FansivibeColors.primary,
+              Expanded(
+                child: Text(
+                  'TREND INTELLIGENCE ACCESS',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.5,
+                    color: FansivibeColors.primary,
+                  ),
                 ),
               ),
             ],

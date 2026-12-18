@@ -17,9 +17,11 @@ const dailyOccasions = <String, String>{
 class DailyPlanningActions extends StatelessWidget {
   const DailyPlanningActions({
     super.key,
+    this.showScan = true,
     this.occasionLabel = 'Where are you heading?',
   });
 
+  final bool showScan;
   final String occasionLabel;
 
   @override
@@ -37,10 +39,11 @@ class DailyPlanningActions extends StatelessWidget {
           onPressed: () => _open(context, tomorrow: true),
           child: const Text('Plan tomorrow'),
         ),
-        TextButton(
-          onPressed: () => context.pushNamed(RouteNames.scanOutfit),
-          child: const Text('What would you improve?'),
-        ),
+        if (showScan)
+          TextButton(
+            onPressed: () => context.pushNamed(RouteNames.scanOutfit),
+            child: const Text('What would you improve?'),
+          ),
       ],
     ),
   );
@@ -126,7 +129,7 @@ class _PlanningSheetState extends State<_PlanningSheet> {
           Text(
             day == null
                 ? 'Use this outfit as a starting point. Choose an occasion if you like.'
-                : 'A separate outfit draft for tomorrow. Local weather is not included.',
+                : 'Explore an outfit for tomorrow. Only a dated event is saved.',
           ),
           const SizedBox(height: FansivibeSpacing.md),
           Wrap(

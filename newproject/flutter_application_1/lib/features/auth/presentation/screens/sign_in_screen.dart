@@ -7,6 +7,7 @@ import 'package:fansivibe/app/router/route_names.dart';
 import 'package:fansivibe/features/auth/auth.dart';
 import 'package:fansivibe/features/auth/presentation/post_auth_flow.dart';
 import 'package:fansivibe/shared/components/fansi_button.dart';
+import 'package:fansivibe/shared/components/fansi_editorial.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 import 'package:fansivibe/shared/theme/fansivibe_radius.dart';
 import 'package:fansivibe/shared/theme/fansivibe_typography.dart';
@@ -25,10 +26,12 @@ class SignInScreen extends StatefulWidget {
     super.key,
     this.authRepository,
     this.initialShowEmailForm = false,
+    this.compactEntry = false,
   });
 
   final AuthRepository? authRepository;
   final bool initialShowEmailForm;
+  final bool compactEntry;
 
   @override
   State<SignInScreen> createState() => _SignInScreenState();
@@ -289,6 +292,7 @@ class _SignInScreenState extends State<SignInScreen>
             final contentMaxWidth = maxWidth > 600 ? 440.0 : double.infinity;
 
             return SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               physics: const BouncingScrollPhysics(),
               child: Center(
                 child: ConstrainedBox(
@@ -296,21 +300,30 @@ class _SignInScreenState extends State<SignInScreen>
                   child: Padding(
                     padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
                     child: FadeTransition(
-                      opacity: _fadeAnim,
+                      opacity: MediaQuery.disableAnimationsOf(context)
+                          ? const AlwaysStoppedAnimation(1.0)
+                          : _fadeAnim,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           const SizedBox(height: 12),
-                          _buildBrandHeader(),
+                          const FansiBrandHeader(),
                           const SizedBox(height: 28),
                           _buildTitleSection(),
                           const SizedBox(height: 32),
-                          if (_authError != null) _buildErrorMessage(),
-                          _buildPrimaryAuthOptions(),
+                          if (_authError != null)
+                            Semantics(liveRegion: true, child: _buildErrorMessage()),
                           if (_showEmailForm) ...[
-                            const SizedBox(height: 24),
                             _buildEmailSignInForm(),
+                            const SizedBox(height: 16),
                           ],
+                          if (widget.compactEntry)
+                            ExpansionTile(
+                              title: const Text('More account options'),
+                              children: [_buildPrimaryAuthOptions()],
+                            )
+                          else
+                            _buildPrimaryAuthOptions(),
                           const SizedBox(height: 36),
                           _buildCreateAccountSwitchFooter(),
                           const SizedBox(height: 24),
@@ -324,32 +337,6 @@ class _SignInScreenState extends State<SignInScreen>
           },
         ),
       ),
-    );
-  }
-
-  Widget _buildBrandHeader() {
-    return Column(
-      children: [
-        Text(
-          'F A N S I V I B E',
-          style: FansivibeTypography.titleLargeWithFamily.copyWith(
-            color: FansivibeColors.onSurface,
-            fontSize: 20,
-            letterSpacing: 6,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          'APPEARANCE INTELLIGENCE',
-          style: FansivibeTypography.labelSmallWithFamily.copyWith(
-            color: FansivibeColors.primary,
-            letterSpacing: 3,
-            fontWeight: FontWeight.w500,
-            fontSize: 10,
-          ),
-        ),
-      ],
     );
   }
 
@@ -484,18 +471,22 @@ class _SignInScreenState extends State<SignInScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            'Sign in with Email',
-            style: FansivibeTypography.titleLargeWithFamily.copyWith(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: FansivibeColors.onSurface,
+          if (!widget.compactEntry) ...[
+            Text(
+              'Sign in with Email',
+              style: FansivibeTypography.titleLargeWithFamily.copyWith(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: FansivibeColors.onSurface,
+              ),
             ),
-          ),
-          const SizedBox(height: 16),
+            const SizedBox(height: 16),
+          ],
           TextField(
             controller: _emailController,
             keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.next,
+            autofillHints: const [AutofillHints.email],
             autocorrect: false,
             style: FansivibeTypography.bodyLargeWithFamily,
             decoration: _inputDecoration(
@@ -507,11 +498,15 @@ class _SignInScreenState extends State<SignInScreen>
           TextField(
             controller: _passwordController,
             obscureText: _obscurePassword,
+            autocorrect: false,
+            enableSuggestions: false,
+            autofillHints: const [AutofillHints.password],
             style: FansivibeTypography.bodyLargeWithFamily,
             decoration: _inputDecoration(
               hint: 'Password',
               icon: Icons.lock_outline_rounded,
               suffixIcon: IconButton(
+                tooltip: _obscurePassword ? 'Show password' : 'Hide password',
                 icon: Icon(
                   _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
                   size: 20,
@@ -558,7 +553,7 @@ class _SignInScreenState extends State<SignInScreen>
     Widget? suffixIcon,
   }) {
     return InputDecoration(
-      hintText: hint,
+      labelText: hint,
       hintStyle: FansivibeTypography.bodyMediumWithFamily.copyWith(
         color: FansivibeColors.secondary.withValues(alpha: 0.6),
       ),

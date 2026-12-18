@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../shared/stylist_request.dart';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
@@ -103,15 +104,50 @@ class AssistantService extends ChangeNotifier {
     );
   }
 
-  Future<void> send(String text) async {
+  StylistRequest? _failed;
+  StylistRequest? _activeHomeRequest;
+  StylistRequest? get failedRequest => _failed;
+
+  void discardFailed() {
+    if (_failed == null) return;
+    _failed = null;
+    _messages.removeRange(_messages.length - 2, _messages.length);
+    _safeNotify();
+  }
+
+  void retryRequested() {
+    final request = _failed;
+    if (request == null || _isSending) return;
+    discardFailed();
+    sendRequested(request);
+  }
+
+  Future<void> sendRequested(StylistRequest request) async {
+    if (_disposed ||
+        _isSending ||
+        !AuthSession.isAuthenticated ||
+        request.epoch != AuthSession.authVersion.value ||
+        request.text.trim().isEmpty) {
+      return;
+    }
+    _activeHomeRequest = request;
+    await _sendText(request.text, request);
+  }
+
+  Future<void> send(String text) => _sendText(text, null);
+
+  Future<void> _sendText(String text, StylistRequest? request) async {
     final trimmed = text.trim();
     if (trimmed.isEmpty || _isSending) return;
     final sentWithSession = AuthSession.isAuthenticated;
     final generation = ++_generation;
 
-    _learning?.recordSignal('assistant_message', trimmed);
+    discardFailed();
+    if (request == null) _learning?.recordSignal('assistant_message', trimmed);
 
-    _messages.add(AssistantMessage(role: 'user', text: trimmed));
+    _messages.add(
+      AssistantMessage(role: 'user', text: request?.text ?? trimmed),
+    );
     _messages.add(
       const AssistantMessage(role: 'assistant', text: '', pending: true),
     );
@@ -120,10 +156,32 @@ class AssistantService extends ChangeNotifier {
 
     final reply = await _client.chat(
       history: _messages.where((m) => !m.pending).toList(),
-      context: _buildContext(forServer: true),
+      context: request == null
+          ? _buildContext(forServer: true)
+          : AssistantUserContext(
+              homeTask: request.task.name,
+              homeOccasion: request.occasion,
+            ),
     );
 
     if (_disposed) return;
+    if (request != null) {
+      if (generation != _generation ||
+          request.epoch != AuthSession.authVersion.value) {
+        return;
+      }
+      if (reply == null || reply.text.trim().isEmpty) {
+        _failed = request;
+        _messages.last = const AssistantMessage(
+          role: 'assistant',
+          text:
+              'Stylist could not complete this request. Check your connection and try again.',
+        );
+        _isSending = false;
+        _safeNotify();
+        return;
+      }
+    }
     final expired =
         sentWithSession &&
         reply == null &&
@@ -161,6 +219,26 @@ class AssistantService extends ChangeNotifier {
     );
     _isSending = false;
     _safeNotify();
+    if (!isOffline &&
+        AuthSession.isAuthenticated &&
+        _activeHomeRequest != null &&
+        _activeHomeRequest!.epoch == AuthSession.authVersion.value) {
+      final firstCard = result.cards.isNotEmpty ? result.cards.first : null;
+      _activeHomeRequest!.onOutcome?.call(
+        StylistOutcome(
+          intent: result.intent,
+          epoch: _activeHomeRequest!.epoch,
+          hasClarifications: result.clarifications.isNotEmpty,
+          hasCards: result.cards.isNotEmpty,
+          occasion: result.outfitIntelligence?.occasion,
+          primaryCardTitle: firstCard?.title,
+          primaryCardSubtitle: firstCard?.subtitle,
+          primaryCardReferenceId: firstCard?.referenceId,
+          outfitStatus: result.outfitIntelligence?.status,
+          sequence: _activeHomeRequest!.sequence,
+        ),
+      );
+    }
   }
 
   /// Send a clarification option (e.g. tapping an occasion chip).
@@ -187,6 +265,7 @@ class AssistantService extends ChangeNotifier {
   }) async {
     final trimmed = text.trim();
     if (imageBytes.isEmpty || _isSending) return;
+    discardFailed();
     final generation = ++_generation;
 
     _lastImageBytes = imageBytes;
@@ -427,6 +506,8 @@ class AssistantService extends ChangeNotifier {
 
   void _resetAccountContext() {
     _generation++;
+    _failed = null;
+    _activeHomeRequest = null;
     _messages.clear();
     _lastImageBytes = null;
     _lastImageText = '';

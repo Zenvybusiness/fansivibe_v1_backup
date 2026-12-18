@@ -51,7 +51,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Build your dream outfit'), findsOneWidget);
+    expect(find.text('Dream Outfit'), findsOneWidget);
     expect(find.text('Choose A'), findsNothing);
     await tester.tap(find.text('Style Battles'));
     await tester.pumpAndSettle();
@@ -133,7 +133,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('Shop within a budget'));
+    await tester.tap(find.text('Budget Discovery'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField), '500');
     final search = find.text('Search within cap');
@@ -161,7 +161,7 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.text('Build your dream outfit'));
+      await tester.tap(find.text('Dream Outfit'));
       await tester.pumpAndSettle();
       expect(
         find.textContaining('Brown loafers add a polished finish'),
@@ -328,6 +328,8 @@ void main() {
           ),
         ),
       );
+      await tester.tap(find.text('Explore editorial looks'));
+      await tester.pumpAndSettle();
       expect(find.text('Courtyard Fusion'), findsOneWidget);
       expect(find.text('Boulevard Smart Casual'), findsOneWidget);
 

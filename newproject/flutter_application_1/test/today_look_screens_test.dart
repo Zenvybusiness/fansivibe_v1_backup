@@ -220,7 +220,10 @@ void main() {
 
       expect(repo.getCalls, 1);
       expect(find.text("Today's Look"), findsWidgets);
-      expect(find.text('formal'), findsOneWidget);
+      expect(find.textContaining('· formal'), findsOneWidget);
+      await tester.ensureVisible(find.text('View Look'));
+      await tester.tap(find.text('View Look'));
+      await tester.pumpAndSettle();
       expect(find.text('Navy Blazer'), findsOneWidget);
       expect(find.text('White Tee'), findsOneWidget);
       expect(find.text('Dark Jeans'), findsOneWidget);
@@ -252,6 +255,9 @@ void main() {
 
       gate.complete(TodayLookResult.available(_look(_wire())));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('View Look'));
+      await tester.tap(find.text('View Look'));
+      await tester.pumpAndSettle();
       expect(find.text('Navy Blazer'), findsOneWidget);
     });
 
@@ -264,9 +270,9 @@ void main() {
       await tester.pumpWidget(_homeWith(repo));
       await tester.pumpAndSettle();
 
-      expect(find.text("Today's Look"), findsWidgets);
-      expect(find.textContaining('No today\'s look available'), findsOneWidget);
-      expect(_todayRetry(), findsOneWidget);
+      expect(find.text('No daily look available'), findsOneWidget);
+      expect(find.text('Build an outfit while you wait for a daily suggestion.'), findsOneWidget);
+      expect(_todayRetry(), findsNothing);
       // No fake successful content.
       expect(find.text('Navy Blazer'), findsNothing);
       expect(find.text('Modern Minimalist'), findsNothing);
@@ -320,6 +326,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(calls, 2);
+      await tester.ensureVisible(find.text('View Look'));
+      await tester.tap(find.text('View Look'));
+      await tester.pumpAndSettle();
       expect(find.text('Navy Blazer'), findsOneWidget);
       expect(find.textContaining('Couldn\'t load today\'s look'), findsNothing);
     });

@@ -282,7 +282,7 @@ void main() {
       final loadingFinder = find.widgetWithText(SummaryLoadingCard, 'Upcoming');
       await tester.scrollUntilVisible(loadingFinder, 300.0);
       expect(loadingFinder, findsOneWidget);
-      expect(find.text('Planning something special?'), findsNothing);
+      expect(find.text('CREATE AN EVENT →'), findsNothing);
 
       completer.complete(
         const EventListResult.success(
@@ -312,7 +312,7 @@ void main() {
         final eventFinder = find.text('Gallery Opening');
         await tester.scrollUntilVisible(eventFinder, 300.0);
         expect(eventFinder, findsOneWidget);
-        expect(find.text('Atelier Nord • 19:30'), findsOneWidget);
+        expect(find.textContaining('7:30 PM · Atelier Nord'), findsOneWidget);
         expect(find.text('COCKTAIL'), findsOneWidget);
         expect(find.text('PLAN MY LOOK →'), findsOneWidget);
         expect(find.text('CALENDAR SYNCED'), findsNothing);
@@ -331,7 +331,7 @@ void main() {
       await tester.pumpWidget(_buildHomeTestApp(repo));
       await tester.pumpAndSettle();
 
-      final emptyFinder = find.text('Planning something special?');
+      final emptyFinder = find.text('CREATE AN EVENT →');
       await tester.scrollUntilVisible(emptyFinder, 300.0);
       expect(emptyFinder, findsOneWidget);
       expect(find.text('CREATE AN EVENT →'), findsOneWidget);
@@ -357,7 +357,7 @@ void main() {
           findsOneWidget,
         );
         expect(find.text('Try Again'), findsWidgets);
-        expect(find.text('Planning something special?'), findsNothing);
+        expect(find.text('CREATE AN EVENT →'), findsNothing);
         expect(find.text('No upcoming events'), findsNothing);
       },
     );
@@ -383,7 +383,7 @@ void main() {
           ),
           findsOneWidget,
         );
-        expect(find.text('Planning something special?'), findsNothing);
+        expect(find.text('CREATE AN EVENT →'), findsNothing);
       },
     );
 
@@ -605,7 +605,7 @@ void main() {
         final eventFinder = find.text('Summary Gala');
         await tester.scrollUntilVisible(eventFinder, 300.0);
         expect(eventFinder, findsOneWidget);
-        expect(find.text('May 15, 2030 • 7:30 PM'), findsOneWidget);
+        expect(find.text('May 15, 2030 · 7:30 PM'), findsOneWidget);
         expect(find.textContaining('Fansivibe Atelier'), findsNothing);
         expect(find.text('DATE NIGHT'), findsOneWidget);
       },
@@ -652,7 +652,7 @@ void main() {
         await tester.pumpWidget(_buildHomeTestApp(repo));
         await tester.pumpAndSettle();
 
-        final emptyFinder = find.text('Planning something special?');
+        final emptyFinder = find.text('CREATE AN EVENT →');
         await tester.scrollUntilVisible(emptyFinder, 300.0);
         expect(emptyFinder, findsOneWidget);
         expect(find.text('Yesterday Event'), findsNothing);

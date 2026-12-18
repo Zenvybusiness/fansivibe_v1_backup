@@ -49,6 +49,12 @@ from app.domain.ports.repositories import (
     SavedLookCoverage,
     SavedLookRecord,
     SearchInterestEvidence,
+    StyleChallengeRecord,
+    StyleOutcomeRecordData,
+    StylePreparationTaskRecord,
+    StyleRealWorldActionRecord,
+    StyleRoutineCheckInRecord,
+    StyleRoutineRecord,
     TryOnJobRecord,
     UserEventRecord,
     UserProfileRecord,
@@ -93,7 +99,13 @@ from app.infrastructure.db.models import (
     RawSourceRecord,
     SavedLooks,
     SearchInterestObservation as SearchInterestObservationModel,
+    StyleChallenge as StyleChallengeModel,
     StyleJourneyWeeklySnapshots,
+    StyleOutcomeRecord as StyleOutcomeModel,
+    StylePreparationTask as StylePreparationTaskModel,
+    StyleRealWorldAction as StyleRealWorldActionModel,
+    StyleRoutine as StyleRoutineModel,
+    StyleRoutineCheckIn as StyleRoutineCheckInModel,
     TryOnJobModel,
     UserEvent,
     UserSession,
@@ -2325,6 +2337,27 @@ class LookRepositorySQL:
             return None
         return row.code
 
+    def get_image_ref_by_code(self, *, code: str) -> Optional[dict[str, Any]]:
+        row = self._session.get(Looks, code)
+        if row is None or row.deprecated_at is not None:
+            return None
+        return dict(row.image_ref) if isinstance(row.image_ref, dict) else None
+
+    def get_image_refs_by_codes(
+        self, *, codes: Sequence[str]
+    ) -> dict[str, Optional[dict[str, Any]]]:
+        if not codes:
+            return {}
+        rows = (
+            self._session.query(Looks.code, Looks.image_ref)
+            .filter(Looks.code.in_(list(codes)), Looks.deprecated_at.is_(None))
+            .all()
+        )
+        return {
+            code: (dict(ref) if isinstance(ref, dict) else None)
+            for code, ref in rows
+        }
+
 
 class AuthRepositorySQL:
     """Account + session persistence for the auth module (D-AUTH-1, M1).
@@ -2497,8 +2530,13 @@ class AuthRepositorySQL:
         404 — idempotent erasure). Knowledge/vocabulary rows survive:
         they carry no user FK (RESTRICT/SET NULL guards hold).
         """
+        # Lock UserState before Users so concurrent goal/progress/action writes
+        # (which lock UserState first and then acquire FK share on Users) never deadlock.
+        self._session.execute(
+            select(UserState.user_id).where(UserState.user_id == user_id).with_for_update()
+        ).scalar_one_or_none()
         row = self._session.execute(
-            select(Users).where(Users.id == user_id)
+            select(Users).where(Users.id == user_id).with_for_update()
         ).scalar_one_or_none()
         if row is None:
             return False
@@ -2615,17 +2653,18 @@ class DiscoveryRepositorySQL:
         """Refresh canonical fields from a newer observation of the same identity.
 
         Required fields (title) are always refreshed; optional fields are only
-        overwritten when the new observation actually provides them, so a
-        sparse payload never erases valid data. Attributes are merged key-wise.
+        overwritten when the new observation provides them. The price and
+        currency instead describe the latest primary observation, and are
+        refreshed together. Attributes are merged key-wise.
         """
         row = self._session.get(Product, product_id)
         row.title = product.title
-        for attr in ("brand", "category", "subcategory", "currency", "product_url"):
+        for attr in ("brand", "category", "subcategory", "product_url"):
             value = getattr(product, attr)
             if value is not None:
                 setattr(row, attr, value)
-        if product.price is not None:
-            row.price = product.price
+        row.price = product.price
+        row.currency = product.currency
         if product.availability is not None:
             row.availability = product.availability
         if product.image_urls:
@@ -2817,7 +2856,7 @@ class DiscoveryRepositorySQL:
         source_product_id: str,
         raw_id: UUID,
         product: NormalizedProduct,
-    ) -> RetailerOffer:
+    ) -> None:
         """Upsert a retailer-specific product offer and append price history on change."""
         offer = self._session.execute(
             select(RetailerOffer).where(
@@ -2826,9 +2865,16 @@ class DiscoveryRepositorySQL:
             )
         ).scalar_one_or_none()
 
+        # The offer and price-history tables require a complete monetary pair.
+        # The canonical product and observation can retain either missing field.
+        if product.price is None or product.currency is None:
+            if offer is not None:
+                offer.is_active = False
+            return
+
         if offer is None:
-            price_val = float(product.price) if product.price is not None else 0.0
-            currency_val = product.currency or "INR"
+            price_val = float(product.price)
+            currency_val = product.currency
             avail_val = bool(product.availability) if product.availability is not None else True
             url_val = product.product_url if product.product_url else None
             offer = RetailerOffer(
@@ -2858,15 +2904,12 @@ class DiscoveryRepositorySQL:
                 )
             )
         else:
-            price_changed = False
+            new_price = float(product.price)
+            price_changed = float(offer.price) != new_price or offer.currency != product.currency
             avail_changed = False
-            if product.price is not None:
-                new_price = float(product.price)
-                if float(offer.price) != new_price:
-                    offer.price = new_price
-                    price_changed = True
-            if product.currency is not None:
-                offer.currency = product.currency
+            offer.price = new_price
+            offer.currency = product.currency
+            offer.is_active = True
             if product.product_url is not None:
                 offer.product_url = product.product_url if product.product_url else None
             if product.availability is not None:
@@ -2892,7 +2935,6 @@ class DiscoveryRepositorySQL:
                     )
                 )
 
-        return offer
 
     def _sync_product_legacy_fields(self, product_id: UUID) -> None:
         """Synchronize legacy Product columns from active RetailerOffers without database triggers."""
@@ -3110,7 +3152,7 @@ class DiscoveryRepositorySQL:
             subcategory=product.subcategory,
             attributes=self._db_attributes(product),
             price=product.price,
-            currency=product.currency or "INR",
+            currency=product.currency,
             availability=product.availability if product.availability is not None else True,
             product_url=product.product_url,
             image_urls=list(product.image_urls),
@@ -5138,6 +5180,996 @@ class TryOnJobRepositorySQL:
             except Exception:
                 continue
         return None
+
+
+class StylePreparationTaskRepositorySQL:
+    """SQLAlchemy implementation of StylePreparationTaskRepository (Migration 0043)."""
+
+    def __init__(self, db: Session) -> None:
+        self._db = db
+
+    @staticmethod
+    def _to_record(row: StylePreparationTaskModel) -> StylePreparationTaskRecord:
+        return StylePreparationTaskRecord(
+            id=row.id,
+            user_id=row.user_id,
+            goal_id=row.goal_id,
+            title=row.title,
+            description=row.description,
+            lifecycle_state=row.lifecycle_state,
+            is_completed=row.is_completed,
+            completed_at=row.completed_at,
+            source=row.source,
+            linked_resource_id=row.linked_resource_id,
+            linked_resource_type=row.linked_resource_type,
+            linked_resource_revision=row.linked_resource_revision,
+            sort_order=row.sort_order,
+            version=row.version,
+            idempotency_key=row.idempotency_key,
+            created_at=row.created_at,
+            updated_at=row.updated_at,
+        )
+
+    def list_for_user(
+        self,
+        *,
+        user_id: UUID,
+        goal_id: Optional[UUID] = None,
+        include_archived: bool = False,
+        limit: int = 500,
+    ) -> list[StylePreparationTaskRecord]:
+        stmt = select(StylePreparationTaskModel).where(
+            StylePreparationTaskModel.user_id == user_id
+        )
+        if goal_id is not None:
+            stmt = stmt.where(StylePreparationTaskModel.goal_id == goal_id)
+        if not include_archived:
+            stmt = stmt.where(StylePreparationTaskModel.lifecycle_state == "active")
+        stmt = stmt.order_by(
+            StylePreparationTaskModel.sort_order.asc(),
+            StylePreparationTaskModel.created_at.asc(),
+        ).limit(max(1, limit))
+        rows = self._db.execute(stmt).scalars().all()
+        return [self._to_record(r) for r in rows]
+
+    def get_for_user(
+        self,
+        *,
+        user_id: UUID,
+        task_id: UUID,
+    ) -> Optional[StylePreparationTaskRecord]:
+        row = self._db.execute(
+            select(StylePreparationTaskModel).where(
+                StylePreparationTaskModel.id == task_id,
+                StylePreparationTaskModel.user_id == user_id,
+            )
+        ).scalar_one_or_none()
+        return self._to_record(row) if row is not None else None
+
+    def get_by_idempotency_key(
+        self,
+        *,
+        user_id: UUID,
+        idempotency_key: str,
+    ) -> Optional[StylePreparationTaskRecord]:
+        row = self._db.execute(
+            select(StylePreparationTaskModel).where(
+                StylePreparationTaskModel.user_id == user_id,
+                StylePreparationTaskModel.idempotency_key == idempotency_key,
+            )
+        ).scalar_one_or_none()
+        return self._to_record(row) if row is not None else None
+
+    def create(
+        self,
+        *,
+        user_id: UUID,
+        goal_id: UUID,
+        title: str,
+        description: Optional[str],
+        source: str,
+        linked_resource_id: Optional[str],
+        linked_resource_type: Optional[str],
+        linked_resource_revision: Optional[str],
+        sort_order: int,
+        idempotency_key: Optional[str],
+    ) -> StylePreparationTaskRecord:
+        now = datetime.now(timezone.utc)
+        row = StylePreparationTaskModel(
+            user_id=user_id,
+            goal_id=goal_id,
+            title=title,
+            description=description,
+            lifecycle_state="active",
+            is_completed=False,
+            completed_at=None,
+            source=source,
+            linked_resource_id=linked_resource_id,
+            linked_resource_type=linked_resource_type,
+            linked_resource_revision=linked_resource_revision,
+            sort_order=sort_order,
+            version=1,
+            idempotency_key=idempotency_key,
+            created_at=now,
+            updated_at=now,
+        )
+        with self._db.begin_nested():
+            self._db.add(row)
+            self._db.flush()
+        self._db.refresh(row)
+        return self._to_record(row)
+
+    def update(
+        self,
+        *,
+        user_id: UUID,
+        task_id: UUID,
+        expected_version: int,
+        title: Optional[str] = None,
+        description: Optional[str] = None,
+        description_set: bool = False,
+        lifecycle_state: Optional[str] = None,
+        is_completed: Optional[bool] = None,
+        completed_at: Optional[datetime] = None,
+        completed_at_set: bool = False,
+        sort_order: Optional[int] = None,
+    ) -> Optional[StylePreparationTaskRecord]:
+        values: dict[str, Any] = {
+            "version": StylePreparationTaskModel.version + 1,
+            "updated_at": datetime.now(timezone.utc),
+        }
+        if title is not None:
+            values["title"] = title
+        if description_set:
+            values["description"] = description
+        if lifecycle_state is not None:
+            values["lifecycle_state"] = lifecycle_state
+        if is_completed is not None:
+            values["is_completed"] = is_completed
+        if completed_at_set:
+            values["completed_at"] = completed_at
+        if sort_order is not None:
+            values["sort_order"] = sort_order
+
+        stmt = (
+            update(StylePreparationTaskModel)
+            .where(
+                StylePreparationTaskModel.id == task_id,
+                StylePreparationTaskModel.user_id == user_id,
+                StylePreparationTaskModel.version == expected_version,
+            )
+            .values(**values)
+            .returning(StylePreparationTaskModel)
+        )
+        row = self._db.execute(stmt).scalar_one_or_none()
+        return self._to_record(row) if row is not None else None
+
+
+class StyleRoutineRepositorySQL:
+    """Owner-scoped SQL implementation of `StyleRoutineRepository`."""
+
+    def __init__(self, db: Session) -> None:
+        self._db = db
+
+    @staticmethod
+    def _to_record(row: StyleRoutineModel) -> StyleRoutineRecord:
+        return StyleRoutineRecord(
+            id=row.id,
+            user_id=row.user_id,
+            goal_id=row.goal_id,
+            linked_resource_id=row.linked_resource_id,
+            linked_resource_type=row.linked_resource_type,
+            linked_resource_revision=row.linked_resource_revision,
+            title=row.title,
+            description=row.description,
+            domain=row.domain,
+            source=row.source,
+            explicitly_accepted=row.explicitly_accepted,
+            lifecycle_state=row.lifecycle_state,
+            timezone=row.timezone,
+            current_schedule_revision=row.current_schedule_revision,
+            schedule_revisions=list(row.schedule_revisions or []),
+            pause_periods=list(row.pause_periods or []),
+            started_on=row.started_on,
+            version=row.version,
+            idempotency_key=row.idempotency_key,
+            created_at=row.created_at,
+            updated_at=row.updated_at,
+        )
+
+    def list_for_user(
+        self,
+        *,
+        user_id: UUID,
+        include_archived: bool = False,
+        limit: int = 500,
+    ) -> list[StyleRoutineRecord]:
+        stmt = select(StyleRoutineModel).where(StyleRoutineModel.user_id == user_id)
+        if not include_archived:
+            stmt = stmt.where(StyleRoutineModel.lifecycle_state != "archived")
+        stmt = stmt.order_by(StyleRoutineModel.created_at.asc(), StyleRoutineModel.id.asc()).limit(max(1, limit))
+        return [self._to_record(r) for r in self._db.execute(stmt).scalars().all()]
+
+    def get_for_user(self, *, user_id: UUID, routine_id: UUID) -> Optional[StyleRoutineRecord]:
+        stmt = select(StyleRoutineModel).where(
+            StyleRoutineModel.id == routine_id,
+            StyleRoutineModel.user_id == user_id,
+        )
+        row = self._db.execute(stmt).scalar_one_or_none()
+        return self._to_record(row) if row is not None else None
+
+    def get_for_update(self, *, user_id: UUID, routine_id: UUID) -> Optional[StyleRoutineRecord]:
+        stmt = (
+            select(StyleRoutineModel)
+            .where(StyleRoutineModel.id == routine_id, StyleRoutineModel.user_id == user_id)
+            .with_for_update()
+        )
+        row = self._db.execute(stmt).scalar_one_or_none()
+        return self._to_record(row) if row is not None else None
+
+    def get_by_idempotency_key(
+        self, *, user_id: UUID, idempotency_key: str
+    ) -> Optional[StyleRoutineRecord]:
+        stmt = select(StyleRoutineModel).where(
+            StyleRoutineModel.user_id == user_id,
+            StyleRoutineModel.idempotency_key == idempotency_key,
+        )
+        row = self._db.execute(stmt).scalar_one_or_none()
+        return self._to_record(row) if row is not None else None
+
+    def create(
+        self,
+        *,
+        user_id: UUID,
+        goal_id: Optional[UUID],
+        linked_resource_id: Optional[str],
+        linked_resource_type: Optional[str],
+        linked_resource_revision: Optional[str],
+        title: str,
+        description: Optional[str],
+        domain: str,
+        source: str,
+        explicitly_accepted: bool,
+        timezone_name: str,
+        schedule_revisions: list[dict[str, Any]],
+        started_on: date,
+        idempotency_key: Optional[str],
+    ) -> StyleRoutineRecord:
+        row = StyleRoutineModel(
+            user_id=user_id,
+            goal_id=goal_id,
+            linked_resource_id=linked_resource_id,
+            linked_resource_type=linked_resource_type,
+            linked_resource_revision=linked_resource_revision,
+            title=title,
+            description=description,
+            domain=domain,
+            source=source,
+            explicitly_accepted=explicitly_accepted,
+            lifecycle_state="active",
+            timezone=timezone_name,
+            current_schedule_revision=1,
+            schedule_revisions=schedule_revisions,
+            pause_periods=[],
+            started_on=started_on,
+            version=1,
+            idempotency_key=idempotency_key,
+        )
+        try:
+            with self._db.begin_nested():
+                self._db.add(row)
+                self._db.flush()
+            return self._to_record(row)
+        except IntegrityError:
+            if idempotency_key is not None:
+                existing = self.get_by_idempotency_key(
+                    user_id=user_id, idempotency_key=idempotency_key
+                )
+                if existing is not None:
+                    return existing
+            raise
+
+    def update(
+        self,
+        *,
+        user_id: UUID,
+        routine_id: UUID,
+        expected_version: int,
+        title: Optional[str] = None,
+        description: Optional[str] = None,
+        description_set: bool = False,
+        domain: Optional[str] = None,
+        goal_id: Optional[UUID] = None,
+        goal_id_set: bool = False,
+        lifecycle_state: Optional[str] = None,
+        timezone_name: Optional[str] = None,
+        current_schedule_revision: Optional[int] = None,
+        schedule_revisions: Optional[list[dict[str, Any]]] = None,
+        pause_periods: Optional[list[dict[str, Any]]] = None,
+    ) -> Optional[StyleRoutineRecord]:
+        values: dict[str, Any] = {
+            "version": StyleRoutineModel.version + 1,
+            "updated_at": datetime.now(timezone.utc),
+        }
+        if title is not None:
+            values["title"] = title
+        if description_set:
+            values["description"] = description
+        if domain is not None:
+            values["domain"] = domain
+        if goal_id_set:
+            values["goal_id"] = goal_id
+        if lifecycle_state is not None:
+            values["lifecycle_state"] = lifecycle_state
+        if timezone_name is not None:
+            values["timezone"] = timezone_name
+        if current_schedule_revision is not None:
+            values["current_schedule_revision"] = current_schedule_revision
+        if schedule_revisions is not None:
+            values["schedule_revisions"] = schedule_revisions
+        if pause_periods is not None:
+            values["pause_periods"] = pause_periods
+
+        stmt = (
+            update(StyleRoutineModel)
+            .where(
+                StyleRoutineModel.id == routine_id,
+                StyleRoutineModel.user_id == user_id,
+                StyleRoutineModel.version == expected_version,
+            )
+            .values(**values)
+            .returning(StyleRoutineModel)
+        )
+        row = self._db.execute(stmt).scalar_one_or_none()
+        return self._to_record(row) if row is not None else None
+
+
+class StyleRoutineCheckInRepositorySQL:
+    """Owner-scoped SQL implementation of `StyleRoutineCheckInRepository`."""
+
+    def __init__(self, db: Session) -> None:
+        self._db = db
+
+    @staticmethod
+    def _to_record(row: StyleRoutineCheckInModel) -> StyleRoutineCheckInRecord:
+        return StyleRoutineCheckInRecord(
+            id=row.id,
+            user_id=row.user_id,
+            routine_id=row.routine_id,
+            scheduled_date=row.scheduled_date,
+            schedule_revision=row.schedule_revision,
+            status=row.status,
+            completed_at=row.completed_at,
+            corrected_at=row.corrected_at,
+            correction_reason=row.correction_reason,
+            version=row.version,
+            idempotency_key=row.idempotency_key,
+            created_at=row.created_at,
+            updated_at=row.updated_at,
+        )
+
+    def list_for_routine(
+        self,
+        *,
+        user_id: UUID,
+        routine_id: UUID,
+        limit: Optional[int] = None,
+        offset: int = 0,
+    ) -> list[StyleRoutineCheckInRecord]:
+        stmt = (
+            select(StyleRoutineCheckInModel)
+            .where(
+                StyleRoutineCheckInModel.user_id == user_id,
+                StyleRoutineCheckInModel.routine_id == routine_id,
+            )
+            .order_by(StyleRoutineCheckInModel.scheduled_date.desc())
+        )
+        if offset > 0:
+            stmt = stmt.offset(offset)
+        if limit is not None:
+            stmt = stmt.limit(limit)
+        return [self._to_record(r) for r in self._db.execute(stmt).scalars().all()]
+
+    def list_for_user(self, *, user_id: UUID, limit: int = 1000) -> list[StyleRoutineCheckInRecord]:
+        stmt = (
+            select(StyleRoutineCheckInModel)
+            .where(StyleRoutineCheckInModel.user_id == user_id)
+            .order_by(StyleRoutineCheckInModel.scheduled_date.desc())
+            .limit(max(1, limit))
+        )
+        return [self._to_record(r) for r in self._db.execute(stmt).scalars().all()]
+
+    def get_for_date(
+        self, *, user_id: UUID, routine_id: UUID, scheduled_date: date
+    ) -> Optional[StyleRoutineCheckInRecord]:
+        stmt = select(StyleRoutineCheckInModel).where(
+            StyleRoutineCheckInModel.user_id == user_id,
+            StyleRoutineCheckInModel.routine_id == routine_id,
+            StyleRoutineCheckInModel.scheduled_date == scheduled_date,
+        )
+        row = self._db.execute(stmt).scalar_one_or_none()
+        return self._to_record(row) if row is not None else None
+
+    def get_by_idempotency_key(
+        self, *, user_id: UUID, idempotency_key: str
+    ) -> Optional[StyleRoutineCheckInRecord]:
+        stmt = select(StyleRoutineCheckInModel).where(
+            StyleRoutineCheckInModel.user_id == user_id,
+            StyleRoutineCheckInModel.idempotency_key == idempotency_key,
+        )
+        row = self._db.execute(stmt).scalar_one_or_none()
+        return self._to_record(row) if row is not None else None
+
+    def upsert_check_in(
+        self,
+        *,
+        user_id: UUID,
+        routine_id: UUID,
+        scheduled_date: date,
+        schedule_revision: int,
+        status: str,
+        completed_at: Optional[datetime],
+        corrected_at: Optional[datetime],
+        correction_reason: Optional[str],
+        idempotency_key: Optional[str],
+    ) -> StyleRoutineCheckInRecord:
+        existing = self.get_for_date(
+            user_id=user_id, routine_id=routine_id, scheduled_date=scheduled_date
+        )
+        if existing is not None:
+            stmt = (
+                update(StyleRoutineCheckInModel)
+                .where(
+                    StyleRoutineCheckInModel.id == existing.id,
+                    StyleRoutineCheckInModel.user_id == user_id,
+                )
+                .values(
+                    status=status,
+                    completed_at=completed_at,
+                    corrected_at=corrected_at,
+                    correction_reason=correction_reason,
+                    idempotency_key=idempotency_key or existing.idempotency_key,
+                    version=StyleRoutineCheckInModel.version + 1,
+                    updated_at=datetime.now(timezone.utc),
+                )
+                .returning(StyleRoutineCheckInModel)
+            )
+            row = self._db.execute(stmt).scalar_one()
+            return self._to_record(row)
+
+        row = StyleRoutineCheckInModel(
+            user_id=user_id,
+            routine_id=routine_id,
+            scheduled_date=scheduled_date,
+            schedule_revision=schedule_revision,
+            status=status,
+            completed_at=completed_at,
+            corrected_at=corrected_at,
+            correction_reason=correction_reason,
+            version=1,
+            idempotency_key=idempotency_key,
+        )
+        try:
+            with self._db.begin_nested():
+                self._db.add(row)
+                self._db.flush()
+            return self._to_record(row)
+        except IntegrityError:
+            if idempotency_key is not None:
+                by_key = self.get_by_idempotency_key(
+                    user_id=user_id, idempotency_key=idempotency_key
+                )
+                if by_key is not None:
+                    return by_key
+            existing_after = self.get_for_date(
+                user_id=user_id, routine_id=routine_id, scheduled_date=scheduled_date
+            )
+            if existing_after is not None:
+                return existing_after
+            raise
+
+
+class StyleChallengeRepositorySQL:
+    """Owner-scoped SQL implementation of `StyleChallengeRepository`."""
+
+    def __init__(self, db: Session) -> None:
+        self._db = db
+
+    @staticmethod
+    def _to_record(row: StyleChallengeModel) -> StyleChallengeRecord:
+        return StyleChallengeRecord(
+            id=row.id,
+            user_id=row.user_id,
+            challenge_key=row.challenge_key,
+            challenge_revision=row.challenge_revision,
+            title=row.title,
+            domain=row.domain,
+            status=row.status,
+            explicitly_accepted=row.explicitly_accepted,
+            goal_id=row.goal_id,
+            linked_resource_id=row.linked_resource_id,
+            linked_resource_type=row.linked_resource_type,
+            linked_resource_revision=row.linked_resource_revision,
+            activities_state=list(row.activities_state or []),
+            progress_completed=row.progress_completed,
+            progress_total=row.progress_total,
+            customer_confirmation_note=row.customer_confirmation_note,
+            accepted_at=row.accepted_at,
+            paused_at=row.paused_at,
+            completed_at=row.completed_at,
+            withdrawn_at=row.withdrawn_at,
+            version=row.version,
+            idempotency_key=row.idempotency_key,
+            created_at=row.created_at,
+            updated_at=row.updated_at,
+        )
+
+    def list_for_user(self, *, user_id: UUID, limit: int = 500) -> list[StyleChallengeRecord]:
+        stmt = (
+            select(StyleChallengeModel)
+            .where(StyleChallengeModel.user_id == user_id)
+            .order_by(StyleChallengeModel.created_at.desc())
+            .limit(max(1, limit))
+        )
+        return [self._to_record(row) for row in self._db.execute(stmt).scalars().all()]
+
+    def get_for_user(
+        self, *, user_id: UUID, challenge_id: UUID, for_update: bool = False
+    ) -> Optional[StyleChallengeRecord]:
+        stmt = select(StyleChallengeModel).where(
+            StyleChallengeModel.id == challenge_id,
+            StyleChallengeModel.user_id == user_id,
+        )
+        if for_update:
+            stmt = stmt.with_for_update()
+        row = self._db.execute(stmt).scalar_one_or_none()
+        return self._to_record(row) if row is not None else None
+
+    def get_by_idempotency_key(
+        self, *, user_id: UUID, idempotency_key: str
+    ) -> Optional[StyleChallengeRecord]:
+        stmt = select(StyleChallengeModel).where(
+            StyleChallengeModel.user_id == user_id,
+            StyleChallengeModel.idempotency_key == idempotency_key,
+        )
+        row = self._db.execute(stmt).scalar_one_or_none()
+        return self._to_record(row) if row is not None else None
+
+    def create(
+        self,
+        *,
+        user_id: UUID,
+        challenge_key: str,
+        challenge_revision: int,
+        title: str,
+        domain: str,
+        status: str,
+        explicitly_accepted: bool,
+        goal_id: Optional[UUID],
+        linked_resource_id: Optional[str],
+        linked_resource_type: Optional[str],
+        linked_resource_revision: Optional[str],
+        activities_state: list[dict[str, Any]],
+        progress_completed: int,
+        progress_total: int,
+        accepted_at: Optional[datetime],
+        withdrawn_at: Optional[datetime],
+        idempotency_key: Optional[str],
+    ) -> StyleChallengeRecord:
+        row = StyleChallengeModel(
+            user_id=user_id,
+            challenge_key=challenge_key,
+            challenge_revision=challenge_revision,
+            title=title,
+            domain=domain,
+            status=status,
+            explicitly_accepted=explicitly_accepted,
+            goal_id=goal_id,
+            linked_resource_id=linked_resource_id,
+            linked_resource_type=linked_resource_type,
+            linked_resource_revision=linked_resource_revision,
+            activities_state=activities_state,
+            progress_completed=progress_completed,
+            progress_total=progress_total,
+            accepted_at=accepted_at,
+            withdrawn_at=withdrawn_at,
+            version=1,
+            idempotency_key=idempotency_key,
+        )
+        try:
+            with self._db.begin_nested():
+                self._db.add(row)
+                self._db.flush()
+            return self._to_record(row)
+        except IntegrityError:
+            if idempotency_key is not None:
+                existing = self.get_by_idempotency_key(
+                    user_id=user_id, idempotency_key=idempotency_key
+                )
+                if existing is not None:
+                    return existing
+            raise
+
+    def update(
+        self,
+        *,
+        user_id: UUID,
+        challenge_id: UUID,
+        expected_version: int,
+        status: Optional[str] = None,
+        explicitly_accepted: Optional[bool] = None,
+        activities_state: Optional[list[dict[str, Any]]] = None,
+        progress_completed: Optional[int] = None,
+        customer_confirmation_note: Optional[str] = None,
+        accepted_at: Optional[datetime] = None,
+        paused_at: Optional[datetime] = None,
+        completed_at: Optional[datetime] = None,
+        withdrawn_at: Optional[datetime] = None,
+    ) -> Optional[StyleChallengeRecord]:
+        values: dict[str, Any] = {
+            "version": StyleChallengeModel.version + 1,
+            "updated_at": func.now(),
+        }
+        if status is not None:
+            values["status"] = status
+        if explicitly_accepted is not None:
+            values["explicitly_accepted"] = explicitly_accepted
+        if activities_state is not None:
+            values["activities_state"] = activities_state
+        if progress_completed is not None:
+            values["progress_completed"] = progress_completed
+        if customer_confirmation_note is not None:
+            values["customer_confirmation_note"] = customer_confirmation_note
+        if accepted_at is not None:
+            values["accepted_at"] = accepted_at
+        if paused_at is not None:
+            values["paused_at"] = paused_at
+        if completed_at is not None:
+            values["completed_at"] = completed_at
+        if withdrawn_at is not None:
+            values["withdrawn_at"] = withdrawn_at
+
+        stmt = (
+            update(StyleChallengeModel)
+            .where(
+                StyleChallengeModel.id == challenge_id,
+                StyleChallengeModel.user_id == user_id,
+                StyleChallengeModel.version == expected_version,
+            )
+            .values(**values)
+            .returning(StyleChallengeModel)
+        )
+        row = self._db.execute(stmt).scalar_one_or_none()
+        return self._to_record(row) if row is not None else None
+
+
+class StyleRealWorldActionRepositorySQL:
+    """Owner-scoped SQL implementation of `StyleRealWorldActionRepository`."""
+
+    def __init__(self, db: Session) -> None:
+        self._db = db
+
+    @staticmethod
+    def _to_record(row: StyleRealWorldActionModel) -> StyleRealWorldActionRecord:
+        return StyleRealWorldActionRecord(
+            id=row.id,
+            user_id=row.user_id,
+            action_type=row.action_type,
+            title=row.title,
+            goal_id=row.goal_id,
+            challenge_id=row.challenge_id,
+            decision_id=row.decision_id,
+            linked_resource_id=row.linked_resource_id,
+            linked_resource_type=row.linked_resource_type,
+            linked_resource_revision=row.linked_resource_revision,
+            occurred_on=row.occurred_on,
+            date_precision=row.date_precision,
+            approximate_period=row.approximate_period,
+            explicitly_confirmed=row.explicitly_confirmed,
+            source=row.source,
+            lifecycle_state=row.lifecycle_state,
+            correction_reason=row.correction_reason,
+            corrected_at=row.corrected_at,
+            withdrawn_at=row.withdrawn_at,
+            recorded_at=row.recorded_at,
+            version=row.version,
+            idempotency_key=row.idempotency_key,
+            created_at=row.created_at,
+            updated_at=row.updated_at,
+        )
+
+    def list_for_user(
+        self, *, user_id: UUID, include_withdrawn: bool = True, limit: int = 500
+    ) -> list[StyleRealWorldActionRecord]:
+        stmt = select(StyleRealWorldActionModel).where(
+            StyleRealWorldActionModel.user_id == user_id
+        )
+        if not include_withdrawn:
+            stmt = stmt.where(StyleRealWorldActionModel.lifecycle_state != "withdrawn")
+        stmt = stmt.order_by(StyleRealWorldActionModel.recorded_at.desc()).limit(max(1, limit))
+        return [self._to_record(row) for row in self._db.execute(stmt).scalars().all()]
+
+    def get_for_user(
+        self, *, user_id: UUID, action_id: UUID, for_update: bool = False
+    ) -> Optional[StyleRealWorldActionRecord]:
+        stmt = select(StyleRealWorldActionModel).where(
+            StyleRealWorldActionModel.id == action_id,
+            StyleRealWorldActionModel.user_id == user_id,
+        )
+        if for_update:
+            stmt = stmt.with_for_update()
+        row = self._db.execute(stmt).scalar_one_or_none()
+        return self._to_record(row) if row is not None else None
+
+    def get_by_idempotency_key(
+        self, *, user_id: UUID, idempotency_key: str
+    ) -> Optional[StyleRealWorldActionRecord]:
+        stmt = select(StyleRealWorldActionModel).where(
+            StyleRealWorldActionModel.user_id == user_id,
+            StyleRealWorldActionModel.idempotency_key == idempotency_key,
+        )
+        row = self._db.execute(stmt).scalar_one_or_none()
+        return self._to_record(row) if row is not None else None
+
+    def create(
+        self,
+        *,
+        user_id: UUID,
+        action_type: str,
+        title: str,
+        goal_id: Optional[UUID],
+        challenge_id: Optional[UUID],
+        decision_id: Optional[str],
+        linked_resource_id: Optional[str],
+        linked_resource_type: Optional[str],
+        linked_resource_revision: Optional[str],
+        occurred_on: Optional[date],
+        date_precision: str,
+        approximate_period: Optional[str],
+        explicitly_confirmed: bool,
+        source: str,
+        idempotency_key: Optional[str],
+    ) -> StyleRealWorldActionRecord:
+        row = StyleRealWorldActionModel(
+            user_id=user_id,
+            action_type=action_type,
+            title=title,
+            goal_id=goal_id,
+            challenge_id=challenge_id,
+            decision_id=decision_id,
+            linked_resource_id=linked_resource_id,
+            linked_resource_type=linked_resource_type,
+            linked_resource_revision=linked_resource_revision,
+            occurred_on=occurred_on,
+            date_precision=date_precision,
+            approximate_period=approximate_period,
+            explicitly_confirmed=explicitly_confirmed,
+            source=source,
+            lifecycle_state="active",
+            version=1,
+            idempotency_key=idempotency_key,
+        )
+        try:
+            with self._db.begin_nested():
+                self._db.add(row)
+                self._db.flush()
+            return self._to_record(row)
+        except IntegrityError:
+            if idempotency_key is not None:
+                existing = self.get_by_idempotency_key(
+                    user_id=user_id, idempotency_key=idempotency_key
+                )
+                if existing is not None:
+                    return existing
+            raise
+
+    def update(
+        self,
+        *,
+        user_id: UUID,
+        action_id: UUID,
+        expected_version: int,
+        title: Optional[str] = None,
+        occurred_on: Optional[date] = None,
+        date_precision: Optional[str] = None,
+        approximate_period: Optional[str] = None,
+        clear_occurred_on: bool = False,
+        clear_approximate_period: bool = False,
+        lifecycle_state: Optional[str] = None,
+        correction_reason: Optional[str] = None,
+        corrected_at: Optional[datetime] = None,
+        withdrawn_at: Optional[datetime] = None,
+    ) -> Optional[StyleRealWorldActionRecord]:
+        values: dict[str, Any] = {
+            "version": StyleRealWorldActionModel.version + 1,
+            "updated_at": func.now(),
+        }
+        if title is not None:
+            values["title"] = title
+        if clear_occurred_on:
+            values["occurred_on"] = None
+        elif occurred_on is not None:
+            values["occurred_on"] = occurred_on
+        if date_precision is not None:
+            values["date_precision"] = date_precision
+        if clear_approximate_period:
+            values["approximate_period"] = None
+        elif approximate_period is not None:
+            values["approximate_period"] = approximate_period
+        if lifecycle_state is not None:
+            values["lifecycle_state"] = lifecycle_state
+        if correction_reason is not None:
+            values["correction_reason"] = correction_reason
+        if corrected_at is not None:
+            values["corrected_at"] = corrected_at
+        if withdrawn_at is not None:
+            values["withdrawn_at"] = withdrawn_at
+
+        stmt = (
+            update(StyleRealWorldActionModel)
+            .where(
+                StyleRealWorldActionModel.id == action_id,
+                StyleRealWorldActionModel.user_id == user_id,
+                StyleRealWorldActionModel.version == expected_version,
+            )
+            .values(**values)
+            .returning(StyleRealWorldActionModel)
+        )
+        row = self._db.execute(stmt).scalar_one_or_none()
+        return self._to_record(row) if row is not None else None
+
+
+class StyleOutcomeRepositorySQL:
+    """Owner-scoped SQL implementation of `StyleOutcomeRepository`."""
+
+    def __init__(self, db: Session) -> None:
+        self._db = db
+
+    @staticmethod
+    def _to_record(row: StyleOutcomeModel) -> StyleOutcomeRecordData:
+        return StyleOutcomeRecordData(
+            id=row.id,
+            user_id=row.user_id,
+            action_id=row.action_id,
+            outcome=row.outcome,
+            feedback_note=row.feedback_note,
+            purpose=row.purpose,
+            provenance=row.provenance,
+            lifecycle_state=row.lifecycle_state,
+            correction_reason=row.correction_reason,
+            corrected_at=row.corrected_at,
+            withdrawn_at=row.withdrawn_at,
+            recorded_at=row.recorded_at,
+            version=row.version,
+            idempotency_key=row.idempotency_key,
+            created_at=row.created_at,
+            updated_at=row.updated_at,
+        )
+
+    def list_for_user(self, *, user_id: UUID, limit: int = 500) -> list[StyleOutcomeRecordData]:
+        stmt = (
+            select(StyleOutcomeModel)
+            .where(StyleOutcomeModel.user_id == user_id)
+            .order_by(StyleOutcomeModel.recorded_at.desc())
+            .limit(max(1, limit))
+        )
+        return [self._to_record(row) for row in self._db.execute(stmt).scalars().all()]
+
+    def get_for_user(
+        self, *, user_id: UUID, outcome_id: UUID, for_update: bool = False
+    ) -> Optional[StyleOutcomeRecordData]:
+        stmt = select(StyleOutcomeModel).where(
+            StyleOutcomeModel.id == outcome_id,
+            StyleOutcomeModel.user_id == user_id,
+        )
+        if for_update:
+            stmt = stmt.with_for_update()
+        row = self._db.execute(stmt).scalar_one_or_none()
+        return self._to_record(row) if row is not None else None
+
+    def get_active_for_action(
+        self, *, user_id: UUID, action_id: UUID
+    ) -> Optional[StyleOutcomeRecordData]:
+        stmt = select(StyleOutcomeModel).where(
+            StyleOutcomeModel.user_id == user_id,
+            StyleOutcomeModel.action_id == action_id,
+            StyleOutcomeModel.lifecycle_state != "withdrawn",
+        )
+        row = self._db.execute(stmt).scalar_one_or_none()
+        return self._to_record(row) if row is not None else None
+
+    def get_by_idempotency_key(
+        self, *, user_id: UUID, idempotency_key: str
+    ) -> Optional[StyleOutcomeRecordData]:
+        stmt = select(StyleOutcomeModel).where(
+            StyleOutcomeModel.user_id == user_id,
+            StyleOutcomeModel.idempotency_key == idempotency_key,
+        )
+        row = self._db.execute(stmt).scalar_one_or_none()
+        return self._to_record(row) if row is not None else None
+
+    def create(
+        self,
+        *,
+        user_id: UUID,
+        action_id: UUID,
+        outcome: str,
+        feedback_note: Optional[str],
+        purpose: str,
+        provenance: str,
+        idempotency_key: Optional[str],
+    ) -> StyleOutcomeRecordData:
+        row = StyleOutcomeModel(
+            user_id=user_id,
+            action_id=action_id,
+            outcome=outcome,
+            feedback_note=feedback_note,
+            purpose=purpose,
+            provenance=provenance,
+            lifecycle_state="active",
+            version=1,
+            idempotency_key=idempotency_key,
+        )
+        try:
+            with self._db.begin_nested():
+                self._db.add(row)
+                self._db.flush()
+            return self._to_record(row)
+        except IntegrityError:
+            if idempotency_key is not None:
+                existing = self.get_by_idempotency_key(
+                    user_id=user_id, idempotency_key=idempotency_key
+                )
+                if existing is not None:
+                    return existing
+            raise
+
+    def update(
+        self,
+        *,
+        user_id: UUID,
+        outcome_id: UUID,
+        expected_version: int,
+        outcome: Optional[str] = None,
+        feedback_note: Optional[str] = None,
+        clear_feedback_note: bool = False,
+        lifecycle_state: Optional[str] = None,
+        correction_reason: Optional[str] = None,
+        corrected_at: Optional[datetime] = None,
+        withdrawn_at: Optional[datetime] = None,
+    ) -> Optional[StyleOutcomeRecordData]:
+        values: dict[str, Any] = {
+            "version": StyleOutcomeModel.version + 1,
+            "updated_at": func.now(),
+        }
+        if outcome is not None:
+            values["outcome"] = outcome
+        if clear_feedback_note:
+            values["feedback_note"] = None
+        elif feedback_note is not None:
+            values["feedback_note"] = feedback_note
+        if lifecycle_state is not None:
+            values["lifecycle_state"] = lifecycle_state
+        if correction_reason is not None:
+            values["correction_reason"] = correction_reason
+        if corrected_at is not None:
+            values["corrected_at"] = corrected_at
+        if withdrawn_at is not None:
+            values["withdrawn_at"] = withdrawn_at
+
+        stmt = (
+            update(StyleOutcomeModel)
+            .where(
+                StyleOutcomeModel.id == outcome_id,
+                StyleOutcomeModel.user_id == user_id,
+                StyleOutcomeModel.version == expected_version,
+            )
+            .values(**values)
+            .returning(StyleOutcomeModel)
+        )
+        row = self._db.execute(stmt).scalar_one_or_none()
+        return self._to_record(row) if row is not None else None
+
 
 
 

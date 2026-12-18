@@ -62,6 +62,7 @@ class DailyOutfitScreen extends StatefulWidget {
   final WardrobeRepository? wardrobeRepository;
   final FeedbackRepository? feedbackRepository;
   final String? initialOccasion;
+  final DailyLookHandoff? initialLook;
 
   /// Optional color-guidance service factory. The app supplies none, so the
   /// K9.3 synthetic contract stays hidden until it is customer-eligible;
@@ -86,6 +87,7 @@ class DailyOutfitScreen extends StatefulWidget {
     this.wardrobeRepository,
     this.feedbackRepository,
     this.initialOccasion,
+    this.initialLook,
     this.colorGuidanceServiceFactory,
     this.garmentGuidanceServiceFactory,
     this.outfitGuidanceServiceFactory,
@@ -176,8 +178,14 @@ class _DailyOutfitScreenState extends State<DailyOutfitScreen>
     _controller.forward();
     // Phase 2 guests never fetch: GET /v1/looks/today 401s without a
     // session. The build below renders the sign-in prompt instead.
-    if (isGuestUser) {
+    final initial = widget.initialLook;
+    if (isGuestUser || (initial != null && !AuthSession.isAuthenticated)) {
       _guestBlocked = true;
+      _loading = false;
+    } else if (initial != null && initial.epoch == AuthSession.authVersion.value) {
+      _look = initial.look;
+      _savedId = initial.savedId;
+      _saved = initial.savedId != null;
       _loading = false;
     } else {
       _fetchToday();

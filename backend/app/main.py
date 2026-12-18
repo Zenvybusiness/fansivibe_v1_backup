@@ -44,6 +44,7 @@ from app.api.routers import (
     media,
     outfits,
     reasoning,
+    style_progress,
     trend_analysis,
     trending,
     tryon,
@@ -223,6 +224,7 @@ app.include_router(events.router)
 app.include_router(feedback.router)
 app.include_router(knowledge.router)
 app.include_router(learning.router)
+app.include_router(style_progress.router)
 app.include_router(looks.router)
 app.include_router(media.router)
 app.include_router(outfits.router)
@@ -567,6 +569,12 @@ async def assistant_chat(
     except ApiError:
         user_id = None
 
+    if request.homeTask:
+        if user_id is None:
+            raise errors.authentication_error()
+        # Explicit Home sends never accept profile or inventory snapshots.
+        request = request.model_copy(update={"user": None})
+
     client_occasions = (
         list(request.user.preferredOccasions) if request.user else []
     )
@@ -588,8 +596,29 @@ async def assistant_chat(
         record = None
         learning = LearningControls(enabled=False)
 
+    if request.homeTask and record is None:
+        raise database_failure()
+    task = request.homeTask
+    if task == "ask" and request.messages:
+        from app.ai import intent
+        if intent.classify(request.messages[-1].content) in (intent.INTENT_OUTFIT, intent.INTENT_WARDROBE):
+            # The ordinary conversation tool sources owned pieces.
+            task = "wardrobe"
+    if task in ("outfit", "wardrobe"):
+        from app.application.assistant import home_outfit_guard, general_outfit
+        from app.api.deps import get_candidate_repository
+
+        blocked = home_outfit_guard(record, task)
+        if blocked:
+            return blocked
+        if request.homeTask == "outfit":
+            return general_outfit(record, request.homeOccasion, get_candidate_repository(db))
+
     occasions = _resolve_assistant_occasions(record, client_occasions)
     face = _resolve_assistant_face(record, request.user.face if request.user else None)
+    if request.homeTask == "hair":
+        from app.application.assistant import hairstyle_ideas
+        return hairstyle_ideas(record, face)
     wardrobe = _load_authoritative_wardrobe(wardrobe_repo, user_id=user_id, db=db)
     if not learning.allows_undated:
         wardrobe = [item.model_copy(update={"isFavorite": False}) for item in wardrobe]
@@ -640,6 +669,23 @@ async def assistant_chat(
         user_state=user_state_repo,
         saved_looks=saved_looks_repo,
     )
+
+    if request.homeTask == "wardrobe":
+        from app.ai.tools import derive_canonical_outfit_recommendation
+        cards, result = derive_canonical_outfit_recommendation(
+            request.homeOccasion or "today", auth_context, user_id=user_id,
+            preferred_occasions=occasions, preferred_item_ids=preferred_item_ids,
+            generate_outfit=generate_outfit, wardrobe_items=wardrobe_repo,
+            user_state=user_state_repo, events=events_repo,
+        )
+        if result.status != "success":
+            return AssistantReply(intent="outfit", text=cards[0].subtitle, cards=cards)
+        owned = {row.id for row in wardrobe}
+        if not result.selectedItemIds or not set(result.selectedItemIds) <= owned:
+            return AssistantReply(intent="outfit", text="Your wardrobe changed. Refresh it and try again.")
+        cards[0].componentIds = result.selectedItemIds
+        return AssistantReply(intent="outfit", text="From your recorded wardrobe: " + cards[0].title,
+                              cards=cards, outfitIntelligence=result)
 
     return engine.handle(
         auth_request,

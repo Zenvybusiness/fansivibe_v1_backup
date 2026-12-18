@@ -15,7 +15,6 @@ import 'package:fansivibe/features/wardrobe/data/wardrobe_api_models.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
-import 'package:fansivibe/shared/components/fansi_button.dart';
 import 'package:fansivibe/shared/utils/local_storage.dart';
 
 /// Creates a [FansivibeApp] with an isolated router to prevent state
@@ -262,8 +261,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Verify unauthenticated user sees generic greeting without "Alex"
-      expect(find.text('Good morning'), findsOneWidget);
-      expect(find.text('Good morning, Alex'), findsNothing);
+      expect(find.text('Welcome back'), findsOneWidget);
+      expect(find.text('Welcome back, Alex'), findsNothing);
       expect(find.text('Alex'), findsNothing);
     });
 
@@ -275,8 +274,8 @@ void main() {
         await tester.pumpAndSettle();
 
         // Verify real stored display name is used
-        expect(find.text('Good morning, Taylor'), findsOneWidget);
-        expect(find.text('Good morning, Alex'), findsNothing);
+        expect(find.text('Welcome back, Taylor'), findsOneWidget);
+        expect(find.text('Welcome back, Alex'), findsNothing);
       },
     );
 
@@ -288,11 +287,16 @@ void main() {
       await tester.pumpWidget(_backendApp());
       await tester.pumpAndSettle();
 
-      // Verify Today's Look card elements
-      expect(find.text('TODAY\'S LOOK'), findsOneWidget);
+      expect(find.text("Today's Look"), findsOneWidget);
       expect(find.text('City Layers'), findsOneWidget);
-      expect(find.text('work'), findsOneWidget);
-      expect(find.text('84%'), findsWidgets); // Style score badge
+      expect(
+        find.text('From your wardrobe · Personalized · work'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('View Look'));
+      await tester.pumpAndSettle();
+      expect(find.text('84%'), findsNothing);
+      expect(find.text('Picked for a work occasion'), findsOneWidget);
 
       // Verify backend description
       expect(
@@ -350,18 +354,14 @@ void main() {
       await tester.pumpWidget(_freshApp());
       await tester.pumpAndSettle();
 
-      await tester.scrollUntilVisible(find.text('Quick Actions'), 500.0);
-
-      expect(find.text('Quick Actions'), findsOneWidget);
-      expect(find.text('Scan My Outfit'), findsOneWidget);
-      expect(find.text('Get AI analysis of your current look'), findsOneWidget);
-      expect(find.text('Build Outfit'), findsOneWidget);
-      expect(find.text('Create a look from your wardrobe'), findsOneWidget);
-      expect(
-        find.text('Change Style'),
-        findsWidgets,
-      ); // Appears in both Today's Look and Quick Actions
-      expect(find.text('Adjust today\'s recommendation'), findsOneWidget);
+      for (final label in [
+        'Build an Outfit',
+        'Scan My Outfit',
+        'Style an Event',
+        'Ask Stylist',
+      ]) {
+        expect(find.text(label), findsOneWidget);
+      }
     });
 
     testWidgets('renders backend Style Streak slot without mock values', (
@@ -456,11 +456,11 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('Good morning'), findsOneWidget);
-        expect(find.text('Good morning, Alex'), findsNothing);
-        expect(find.text("TODAY'S LOOK"), findsOneWidget);
+        expect(find.text('Welcome back'), findsOneWidget);
+        expect(find.text('Welcome back, Alex'), findsNothing);
+        expect(find.text("Today's Look"), findsOneWidget);
         expect(find.text('Style Score'), findsOneWidget);
-        expect(find.text('Quick Actions'), findsOneWidget);
+        expect(find.text('Build an Outfit'), findsOneWidget);
         expect(find.text('Style Streak'), findsOneWidget);
         expect(find.text('Seasonal Balance'), findsOneWidget);
         expect(find.text('AI Insight'), findsOneWidget);
@@ -476,8 +476,8 @@ void main() {
       expect(homeScreen, findsOneWidget);
 
       final materialApp = tester.widget<MaterialApp>(find.byType(MaterialApp));
-      expect(materialApp.theme?.brightness, Brightness.dark);
-      expect(materialApp.theme?.primaryColor, const Color(0xFFE3C373));
+      expect(materialApp.theme?.brightness, Brightness.light);
+      expect(materialApp.theme?.colorScheme.primary, const Color(0xFF204735));
     });
 
     testWidgets('Try This Look navigates to Daily Outfit screen', (
@@ -487,12 +487,13 @@ void main() {
       await tester.pumpWidget(_backendApp());
       await tester.pumpAndSettle();
 
-      await tester.scrollUntilVisible(find.text('Try This Look'), 500.0);
+      await tester.tap(find.text('View Look'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(FansiButton).first);
+      await tester.ensureVisible(find.text('Try This Look'));
+      await tester.tap(find.text('Try This Look'));
       await tester.pumpAndSettle();
 
-      expect(find.text("TODAY'S LOOK"), findsOneWidget);
+      expect(find.byType(DailyOutfitScreen), findsOneWidget);
       expect(find.text('City Layers'), findsWidgets);
     });
 
@@ -503,14 +504,11 @@ void main() {
 
         await tester.pumpAndSettle();
 
-        // Tap the on-screen "Change Style" inside the scroll view.
-        final changeStyleFinder = find.text('Change Style').first;
-        expect(changeStyleFinder, findsOneWidget);
-
-        await tester.scrollUntilVisible(changeStyleFinder, 1000.0);
+        await tester.tap(find.text('View Look'));
         await tester.pumpAndSettle();
-
-        await tester.tap(changeStyleFinder);
+        final changeStyle = find.text('Change Style');
+        await tester.ensureVisible(changeStyle);
+        await tester.tap(changeStyle);
         await tester.pumpAndSettle();
 
         expect(find.text('Build Outfit'), findsWidgets);

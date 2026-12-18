@@ -33,7 +33,7 @@ class GoalFields(BaseModel):
     priority: Literal["low", "medium", "high"] | None = None
     targetDate: str | None = None
     successCriteria: str | None = Field(default=None, max_length=500)
-    status: Literal["planned", "in_progress", "completed", "paused"] | None = None
+    status: Literal["planned", "in_progress", "paused", "completed", "cancelled"] | None = None
 
     @field_validator(
         "desiredOutcome", *G4_TEXT_FIELDS, "successCriteria", mode="before",
@@ -67,10 +67,12 @@ class GoalFields(BaseModel):
 class NewGoalFields(GoalFields):
     category: str
     desiredOutcome: str = Field(min_length=1, max_length=500)
-    status: Literal["planned", "in_progress", "completed", "paused"] = "planned"
+    status: Literal["planned", "in_progress", "paused", "completed", "cancelled"] = "planned"
 
 
 class GoalView(NewGoalFields):
+    model_config = ConfigDict(extra="ignore")
+
     goalId: UUID
     createdAt: str
     updatedAt: str

@@ -1,3 +1,5 @@
+import 'widgets/home_quick_actions.dart';
+import 'package:fansivibe/shared/components/fansi_editorial.dart';
 import 'package:flutter/material.dart';
 import 'package:fansivibe/features/home/presentation/widgets/daily_planning_actions.dart';
 import 'package:go_router/go_router.dart';
@@ -11,15 +13,7 @@ import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 import 'package:fansivibe/shared/utils/local_storage.dart';
 import 'package:fansivibe/shared/utils/user_session.dart';
 
-/// First-time Home screen for users who have completed style analysis/preferences.
-///
-/// Implements the exact visual architecture from Homes.pdf:
-/// - FANSIVIBE Branding & greeting
-/// - Today's Look curated recommendation card
-/// - Scan My Outfit action banner
-/// - Style Score uncalibrated baseline (starts at 0)
-/// - AI Stylist discovery (Scan Outfit, Hairstyle, Wardrobe)
-/// - Style Journey & AI Insight progress card
+/// Daily orientation for first-time accounts and guests.
 class FirstTimeHomeScreen extends StatefulWidget {
   final String? displayName;
 
@@ -34,10 +28,7 @@ class _FirstTimeHomeScreenState extends State<FirstTimeHomeScreen>
   late AnimationController _controller;
   late Animation<double> _headerAnim;
   late Animation<double> _lookAnim;
-  late Animation<double> _scanBannerAnim;
-  late Animation<double> _scoreAnim;
   late Animation<double> _discoveryAnim;
-  late Animation<double> _journeyAnim;
 
   String? get _resolvedDisplayName {
     // Display names are account identity: never resolve one while signed
@@ -64,8 +55,6 @@ class _FirstTimeHomeScreenState extends State<FirstTimeHomeScreen>
     }
   }
 
-  bool get _hasScannedOutfit => LocalStorage.onboardingPhotoCaptured;
-
   @override
   void initState() {
     super.initState();
@@ -75,10 +64,7 @@ class _FirstTimeHomeScreenState extends State<FirstTimeHomeScreen>
     );
     _headerAnim = _buildAnim(0.0, 0.25);
     _lookAnim = _buildAnim(0.12, 0.45);
-    _scanBannerAnim = _buildAnim(0.30, 0.60);
-    _scoreAnim = _buildAnim(0.45, 0.75);
     _discoveryAnim = _buildAnim(0.60, 0.88);
-    _journeyAnim = _buildAnim(0.72, 1.0);
     _controller.forward();
   }
 
@@ -98,6 +84,7 @@ class _FirstTimeHomeScreenState extends State<FirstTimeHomeScreen>
   }
 
   Widget _buildAnimatedSection(Animation<double> anim, Widget child) {
+    if (MediaQuery.disableAnimationsOf(context)) return child;
     return AnimatedBuilder(
       animation: anim,
       builder: (context, _) {
@@ -146,7 +133,7 @@ class _FirstTimeHomeScreenState extends State<FirstTimeHomeScreen>
           builder: (context, constraints) {
             final maxWidth = constraints.maxWidth;
             final horizontalPadding = maxWidth > 600 ? 48.0 : 20.0;
-            final contentMaxWidth = maxWidth > 600 ? 560.0 : double.infinity;
+            final contentMaxWidth = maxWidth > 600 ? 760.0 : double.infinity;
 
             return SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
@@ -166,18 +153,72 @@ class _FirstTimeHomeScreenState extends State<FirstTimeHomeScreen>
                           _headerAnim,
                           FirstTimeHeader(displayName: _resolvedDisplayName),
                         ),
-                        const SizedBox(height: 22),
+                        const SizedBox(height: 16),
 
-                        if (isGuestUser) ...[
-                          if (_selectedVibe == null)
-                            const Text("TODAY'S LOOK"),
-                          const SizedBox(height: 8),
-                          const CuratedOutfitCard(),
+                        FansiEditorialHero(
+                          image: Image.asset(
+                            'assets/images/wp1_city_layers_v1_768.webp',
+                            fit: BoxFit.cover,
+                            alignment: Alignment.topCenter,
+                          ),
+                          title: "Today's Look",
+                          subtitle: 'Editorial outfit example',
+                          onTap: () => showModalBottomSheet<void>(
+                            context: context,
+                            isScrollControlled: true,
+                            builder: (context) => const SafeArea(
+                              child: FractionallySizedBox(
+                                heightFactor: .86,
+                                child: SingleChildScrollView(
+                                  child: Padding(
+                                    padding: EdgeInsets.all(16),
+                                    child: CuratedOutfitCard(),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        const HomeQuickActions(),
+                        const SizedBox(height: 12),
+                        FansiActionRow(
+                          icon: Icons.checkroom_outlined,
+                          title: isGuestUser && _hasWardrobeItems
+                              ? 'Open your wardrobe'
+                              : 'Add a garment',
+                          subtitle: 'Start with something you already own',
+                          onTap: isGuestUser && _hasWardrobeItems
+                              ? _onBuildWardrobe
+                              : () => context.pushNamed(
+                                  RouteNames.wardrobeAddItem,
+                                ),
+                        ),
+                        FansiActionRow(
+                          icon: Icons.explore_outlined,
+                          title: 'Find outfit inspiration',
+                          subtitle: 'Explore looks in Discover',
+                          onTap: () => context.goNamed(RouteNames.discover),
+                        ),
+                        if (AuthSession.isAuthenticated)
+                          FansiActionRow(
+                            icon: Icons.tune_rounded,
+                            title: 'Set style preferences',
+                            subtitle:
+                                'Optional · update when your style changes',
+                            onTap: () => context.pushNamed(
+                              RouteNames.profilePreferences,
+                            ),
+                          ),
+                        const SizedBox(height: 12),
+                        if (isGuestUser)
                           Wrap(
                             children: [
                               TextButton(
                                 onPressed: _onTryThisLook,
-                                child: const Text('Personal daily look · Sign in'),
+                                child: const Text(
+                                  'Personal daily look · Sign in',
+                                ),
                               ),
                               TextButton(
                                 onPressed: _onChangeStyle,
@@ -191,7 +232,7 @@ class _FirstTimeHomeScreenState extends State<FirstTimeHomeScreen>
                               ),
                             ],
                           ),
-                        ],
+                        const DailyPlanningActions(),
                         if (!isGuestUser || _selectedVibe != null)
                           _buildAnimatedSection(
                             _lookAnim,
@@ -202,22 +243,6 @@ class _FirstTimeHomeScreenState extends State<FirstTimeHomeScreen>
                             ),
                           ),
                         const SizedBox(height: 22),
-
-                        const DailyPlanningActions(),
-
-                        // 3. Scan My Outfit Banner
-                        _buildAnimatedSection(
-                          _scanBannerAnim,
-                          ScanOutfitBanner(onScan: _onScanOutfit),
-                        ),
-                        const SizedBox(height: 24),
-
-                        // 4. Style Score Card
-                        _buildAnimatedSection(
-                          _scoreAnim,
-                          StyleScoreCard(onReadyTap: _onScanOutfit),
-                        ),
-                        const SizedBox(height: 28),
 
                         // 5. AI Stylist Discovery Section
                         _buildAnimatedSection(
@@ -230,15 +255,6 @@ class _FirstTimeHomeScreenState extends State<FirstTimeHomeScreen>
                         ),
                         const SizedBox(height: 28),
 
-                        // 6. Style Journey & AI Insight Card
-                        _buildAnimatedSection(
-                          _journeyAnim,
-                          StyleJourneyCard(
-                            hasPreferencesSelected: true,
-                            hasOutfitScanned: _hasScannedOutfit,
-                            hasWardrobeItem: _hasWardrobeItems,
-                          ),
-                        ),
                         const SizedBox(height: 36),
                       ],
                     ),

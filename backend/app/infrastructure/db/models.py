@@ -2028,6 +2028,296 @@ class TryOnJobModel(Base):
     )
 
 
+class StyleChallenge(Base):
+    """Customer-controlled style challenge instance (H05.5-D)."""
+
+    __tablename__ = "style_challenges"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('suggested', 'active', 'paused', 'completed', 'withdrawn')",
+            name="ck_style_challenges_status",
+        ),
+        CheckConstraint("challenge_revision >= 1", name="ck_style_challenges_revision"),
+        CheckConstraint("progress_completed >= 0", name="ck_style_challenges_prog_done"),
+        CheckConstraint(
+            "progress_total >= progress_completed",
+            name="ck_style_challenges_prog_total",
+        ),
+        CheckConstraint("version >= 1", name="ck_style_challenges_version"),
+        CheckConstraint(
+            "status = 'suggested' OR status = 'withdrawn' OR explicitly_accepted = true",
+            name="ck_style_challenges_explicit_accept",
+        ),
+        UniqueConstraint("id", "user_id", name="uq_style_challenges_id_user"),
+        Index("ix_style_challenges_user_status", "user_id", "status", "created_at"),
+        Index(
+            "uq_style_challenges_user_idempotency",
+            "user_id",
+            "idempotency_key",
+            unique=True,
+            postgresql_where=text("idempotency_key IS NOT NULL"),
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, server_default=text("gen_random_uuid()"))
+    user_id: Mapped[UUID] = mapped_column(Uuid, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    challenge_key: Mapped[str] = mapped_column(Text, nullable=False)
+    challenge_revision: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("1"))
+    title: Mapped[str] = mapped_column(Text, nullable=False)
+    domain: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'active'"))
+    explicitly_accepted: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
+    goal_id: Mapped[Optional[UUID]] = mapped_column(Uuid, nullable=True)
+    linked_resource_id: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    linked_resource_type: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    linked_resource_revision: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    activities_state: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'[]'::jsonb")
+    )
+    progress_completed: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
+    progress_total: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
+    customer_confirmation_note: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    accepted_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    paused_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    completed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    withdrawn_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    version: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("1"))
+    idempotency_key: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
+    )
+
+
+class StyleRealWorldAction(Base):
+    """Customer-reported real-world appearance action (H05.5-D)."""
+
+    __tablename__ = "style_real_world_actions"
+    __table_args__ = (
+        CheckConstraint("char_length(btrim(title)) BETWEEN 1 AND 200", name="ck_style_actions_title_len"),
+        CheckConstraint(
+            "action_type IN ('received_haircut', 'wore_selected_outfit', 'completed_occasion_prep', 'tried_grooming_change', 'used_new_outfit_combo', 'other_appearance_action')",
+            name="ck_style_actions_type",
+        ),
+        CheckConstraint(
+            "date_precision IN ('exact', 'approximate', 'unknown')",
+            name="ck_style_actions_date_precision",
+        ),
+        CheckConstraint(
+            "(date_precision = 'exact' AND occurred_on IS NOT NULL) OR (date_precision != 'exact' AND occurred_on IS NULL)",
+            name="ck_style_actions_date_consistency",
+        ),
+        CheckConstraint("explicitly_confirmed = true", name="ck_style_actions_confirmed"),
+        CheckConstraint("source = 'customer_reported'", name="ck_style_actions_source"),
+        CheckConstraint(
+            "lifecycle_state IN ('active', 'corrected', 'withdrawn')",
+            name="ck_style_actions_lifecycle",
+        ),
+        CheckConstraint("version >= 1", name="ck_style_actions_version"),
+        UniqueConstraint("id", "user_id", name="uq_style_actions_id_user"),
+        ForeignKeyConstraint(
+            ["challenge_id", "user_id"],
+            ["style_challenges.id", "style_challenges.user_id"],
+            name="fk_style_actions_challenge_owner",
+        ),
+        Index("ix_style_actions_user_lifecycle", "user_id", "lifecycle_state", "recorded_at"),
+        Index(
+            "uq_style_actions_user_idempotency",
+            "user_id",
+            "idempotency_key",
+            unique=True,
+            postgresql_where=text("idempotency_key IS NOT NULL"),
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, server_default=text("gen_random_uuid()"))
+    user_id: Mapped[UUID] = mapped_column(Uuid, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    action_type: Mapped[str] = mapped_column(Text, nullable=False)
+    title: Mapped[str] = mapped_column(Text, nullable=False)
+    goal_id: Mapped[Optional[UUID]] = mapped_column(Uuid, nullable=True)
+    challenge_id: Mapped[Optional[UUID]] = mapped_column(Uuid, nullable=True)
+    decision_id: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    linked_resource_id: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    linked_resource_type: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    linked_resource_revision: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    occurred_on: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
+    date_precision: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'unknown'"))
+    approximate_period: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    explicitly_confirmed: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("true"))
+    source: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'customer_reported'"))
+    lifecycle_state: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'active'"))
+    correction_reason: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    corrected_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    withdrawn_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    version: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("1"))
+    idempotency_key: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
+    )
+
+
+class StyleOutcomeRecord(Base):
+    """Voluntary customer-reported outcome associated with an exact action (H05.5-D)."""
+
+    __tablename__ = "style_outcome_records"
+    __table_args__ = (
+        CheckConstraint(
+            "outcome IN ('satisfied', 'partially_satisfied', 'unsatisfied', 'prefer_not_to_answer')",
+            name="ck_style_outcomes_choice",
+        ),
+        CheckConstraint(
+            "feedback_note IS NULL OR char_length(feedback_note) <= 500",
+            name="ck_style_outcomes_feedback_len",
+        ),
+        CheckConstraint(
+            "lifecycle_state IN ('active', 'corrected', 'withdrawn')",
+            name="ck_style_outcomes_lifecycle",
+        ),
+        CheckConstraint("version >= 1", name="ck_style_outcomes_version"),
+        ForeignKeyConstraint(
+            ["action_id", "user_id"],
+            ["style_real_world_actions.id", "style_real_world_actions.user_id"],
+            ondelete="CASCADE",
+            name="fk_style_outcomes_action_owner",
+        ),
+        Index("ix_style_outcomes_user_action", "user_id", "action_id", "recorded_at"),
+        Index(
+            "uq_style_outcomes_active_action",
+            "user_id",
+            "action_id",
+            unique=True,
+            postgresql_where=text("lifecycle_state != 'withdrawn'"),
+        ),
+        Index(
+            "uq_style_outcomes_user_idempotency",
+            "user_id",
+            "idempotency_key",
+            unique=True,
+            postgresql_where=text("idempotency_key IS NOT NULL"),
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, server_default=text("gen_random_uuid()"))
+    user_id: Mapped[UUID] = mapped_column(Uuid, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    action_id: Mapped[UUID] = mapped_column(Uuid, nullable=False)
+    outcome: Mapped[str] = mapped_column(Text, nullable=False)
+    feedback_note: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    purpose: Mapped[str] = mapped_column(
+        Text, nullable=False, server_default=text("'personal_progress_reflection'")
+    )
+    provenance: Mapped[str] = mapped_column(
+        Text, nullable=False, server_default=text("'customer_reported'")
+    )
+    lifecycle_state: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'active'"))
+    correction_reason: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    corrected_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    withdrawn_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    version: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("1"))
+    idempotency_key: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
+    )
+
+
+class StyleRoutine(Base):
+    """Customer-controlled style routine with schedule revisions (H05.5-C)."""
+
+    __tablename__ = "style_routines"
+    __table_args__ = (
+        CheckConstraint("char_length(btrim(title)) BETWEEN 1 AND 200", name="ck_style_routines_title_len"),
+        CheckConstraint("description IS NULL OR char_length(description) <= 500", name="ck_style_routines_desc_len"),
+        CheckConstraint("lifecycle_state IN ('active', 'paused', 'archived')", name="ck_style_routines_lifecycle"),
+        CheckConstraint("source IN ('user', 'accepted_suggestion')", name="ck_style_routines_source"),
+        CheckConstraint("current_schedule_revision >= 1", name="ck_style_routines_sched_rev"),
+        CheckConstraint("version >= 1", name="ck_style_routines_version"),
+        UniqueConstraint("id", "user_id", name="uq_style_routines_id_user"),
+        Index("ix_style_routines_user_lifecycle", "user_id", "lifecycle_state", "created_at"),
+        Index(
+            "uq_style_routines_user_idempotency",
+            "user_id",
+            "idempotency_key",
+            unique=True,
+            postgresql_where=text("idempotency_key IS NOT NULL"),
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, server_default=text("gen_random_uuid()"))
+    user_id: Mapped[UUID] = mapped_column(Uuid, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    goal_id: Mapped[Optional[UUID]] = mapped_column(Uuid, nullable=True)
+    linked_resource_id: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    linked_resource_type: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    linked_resource_revision: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    title: Mapped[str] = mapped_column(Text, nullable=False)
+    description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    domain: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'general'"))
+    source: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'user'"))
+    explicitly_accepted: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("true"))
+    lifecycle_state: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'active'"))
+    timezone: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'UTC'"))
+    current_schedule_revision: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("1"))
+    schedule_revisions: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, nullable=False, server_default=text("'[]'::jsonb"))
+    pause_periods: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, nullable=False, server_default=text("'[]'::jsonb"))
+    started_on: Mapped[date] = mapped_column(Date, nullable=False)
+    version: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("1"))
+    idempotency_key: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
+    )
+
+
+class StyleRoutineCheckIn(Base):
+    """Owner-scoped routine check-in ledger (`style_routine_check_ins`, H05.5-C)."""
+
+    __tablename__ = "style_routine_check_ins"
+    __table_args__ = (
+        CheckConstraint("status IN ('completed', 'undone')", name="ck_style_routine_checkins_status"),
+        CheckConstraint("schedule_revision >= 1", name="ck_style_routine_checkins_sched_rev"),
+        CheckConstraint("version >= 1", name="ck_style_routine_checkins_version"),
+        CheckConstraint(
+            "correction_reason IS NULL OR char_length(correction_reason) <= 300",
+            name="ck_style_routine_checkins_reason_len",
+        ),
+        UniqueConstraint("user_id", "routine_id", "scheduled_date", name="uq_style_routine_checkins_period"),
+        ForeignKeyConstraint(
+            ["routine_id", "user_id"],
+            ["style_routines.id", "style_routines.user_id"],
+            ondelete="CASCADE",
+            name="fk_style_routine_checkins_routine_owner",
+        ),
+        Index("ix_style_routine_checkins_routine_date", "user_id", "routine_id", "scheduled_date"),
+        Index(
+            "uq_style_routine_checkins_user_idempotency",
+            "user_id",
+            "idempotency_key",
+            unique=True,
+            postgresql_where=text("idempotency_key IS NOT NULL"),
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, server_default=text("gen_random_uuid()"))
+    user_id: Mapped[UUID] = mapped_column(Uuid, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    routine_id: Mapped[UUID] = mapped_column(
+        Uuid, ForeignKey("style_routines.id", ondelete="CASCADE"), nullable=False
+    )
+    scheduled_date: Mapped[date] = mapped_column(Date, nullable=False)
+    schedule_revision: Mapped[int] = mapped_column(Integer, nullable=False)
+    status: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'completed'"))
+    completed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    corrected_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    correction_reason: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    version: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("1"))
+    idempotency_key: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
+    )
+
+
 class RateLimitBucket(Base):
     """PostgreSQL-backed distributed rate-limit counter bucket (Migration 0039)."""
 
@@ -2043,6 +2333,87 @@ class RateLimitBucket(Base):
     hit_count: Mapped[int] = mapped_column(Integer, nullable=False)
 
 
+class StylePreparationTask(Base):
+    """Owner-scoped preparation task linked to a StructuredGoal (Migration 0043)."""
 
+    __tablename__ = "style_preparation_tasks"
+    __table_args__ = (
+        CheckConstraint(
+            "char_length(btrim(title)) BETWEEN 1 AND 200",
+            name="ck_style_prep_tasks_title_len",
+        ),
+        CheckConstraint(
+            "description IS NULL OR char_length(description) <= 500",
+            name="ck_style_prep_tasks_desc_len",
+        ),
+        CheckConstraint(
+            "lifecycle_state IN ('active', 'archived')",
+            name="ck_style_prep_tasks_lifecycle",
+        ),
+        CheckConstraint(
+            "source IN ('user', 'qualified_template')",
+            name="ck_style_prep_tasks_source",
+        ),
+        CheckConstraint("sort_order >= 0", name="ck_style_prep_tasks_sort_order"),
+        CheckConstraint("version >= 1", name="ck_style_prep_tasks_version"),
+        CheckConstraint(
+            "(is_completed = false AND completed_at IS NULL) OR "
+            "(is_completed = true AND completed_at IS NOT NULL)",
+            name="ck_style_prep_tasks_completed_at",
+        ),
+        Index(
+            "ix_style_preparation_tasks_user_goal",
+            "user_id",
+            "goal_id",
+            "sort_order",
+        ),
+        Index(
+            "uq_style_preparation_tasks_user_idempotency",
+            "user_id",
+            "idempotency_key",
+            unique=True,
+            postgresql_where=text("idempotency_key IS NOT NULL"),
+        ),
+    )
 
+    id: Mapped[UUID] = mapped_column(
+        Uuid, primary_key=True, server_default=text("gen_random_uuid()")
+    )
+    user_id: Mapped[UUID] = mapped_column(
+        Uuid, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    goal_id: Mapped[UUID] = mapped_column(Uuid, nullable=False)
+    title: Mapped[str] = mapped_column(Text, nullable=False)
+    description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    lifecycle_state: Mapped[str] = mapped_column(
+        Text, nullable=False, server_default=text("'active'")
+    )
+    is_completed: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default=text("false")
+    )
+    completed_at: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    source: Mapped[str] = mapped_column(
+        Text, nullable=False, server_default=text("'user'")
+    )
+    linked_resource_id: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    linked_resource_type: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    linked_resource_revision: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    sort_order: Mapped[int] = mapped_column(
+        Integer, nullable=False, server_default=text("0")
+    )
+    version: Mapped[int] = mapped_column(
+        Integer, nullable=False, server_default=text("1")
+    )
+    idempotency_key: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+        onupdate=func.now(),
+    )
 

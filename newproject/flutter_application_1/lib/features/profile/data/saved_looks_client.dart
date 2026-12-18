@@ -45,17 +45,23 @@ class SavedLooksClient {
       final uri = Uri.parse(
         '$baseUrl/v1/looks/saved?page=$page&page_size=$pageSize&include_items=$includeItems',
       );
+      final epoch = AuthSession.authVersion.value;
+      final sessionToken = AuthSession.token;
       final response = await _client
           .get(uri, headers: {'Authorization': 'Bearer $_devToken'})
           .timeout(_timeout);
+      if (epoch != AuthSession.authVersion.value || sessionToken != AuthSession.token) {
+        return null;
+      }
       AuthSession.noteStatus(response.statusCode);
       if (response.statusCode == 200) {
         final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        if (decoded['total'] is! int || decoded['items'] is! List) return null;
         return SavedLookListPage.fromJson(decoded);
       }
       debugPrint('Saved looks list responded ${response.statusCode}');
-    } catch (error) {
-      debugPrint('Saved looks backend unreachable during list: $error');
+    } catch (_) {
+      debugPrint('Saved looks list could not be read.');
     }
     return null;
   }

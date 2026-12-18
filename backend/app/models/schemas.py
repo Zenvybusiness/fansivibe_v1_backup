@@ -8,7 +8,7 @@ contract changes.
 
 from __future__ import annotations
 
-from typing import List, Optional
+from typing import List, Literal, Optional
 
 from pydantic import BaseModel, Field, PrivateAttr
 from app.domain.owner_context import OwnerContext
@@ -62,11 +62,15 @@ class ChatMessage(BaseModel):
 
 
 class AssistantRequest(BaseModel):
+    homeTask: Optional[Literal["ask", "hair", "outfit", "wardrobe"]] = None
+    homeOccasion: Optional[Literal["casual", "office", "business", "date", "party", "travel", "formal", "today"]] = None
     messages: List[ChatMessage] = Field(default_factory=list)
     user: Optional[UserContext] = None
 
 
 class SuggestionCard(BaseModel):
+    referenceId: Optional[str] = Field(default=None, exclude_if=lambda value: value is None)
+    componentIds: Optional[List[str]] = Field(default=None, exclude_if=lambda value: value is None)
     kind: str
     title: str
     subtitle: str

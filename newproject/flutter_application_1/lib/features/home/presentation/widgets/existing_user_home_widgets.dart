@@ -116,9 +116,6 @@ class ExistingUserHeader extends StatelessWidget {
 
 /// Personal greeting block matching the reference image.
 ///
-/// Small gold label: `YOUR DAILY EDIT`
-/// Serif headline: `Good morning, [User]`
-/// Supporting copy: `Your style, curated for today.`
 class ExistingUserGreeting extends StatelessWidget {
   const ExistingUserGreeting({this.displayName, super.key});
 
@@ -128,22 +125,12 @@ class ExistingUserGreeting extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasName = displayName != null && displayName!.trim().isNotEmpty;
     final greetingText = hasName
-        ? 'Good morning, ${displayName!.trim()}'
-        : 'Good morning';
+        ? 'Welcome back, ${displayName!.trim()}'
+        : 'Welcome back';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'YOUR DAILY EDIT',
-          style: FansivibeTypography.labelSmallWithFamily.copyWith(
-            color: FansivibeColors.primary,
-            letterSpacing: 2.0,
-            fontWeight: FontWeight.w600,
-            fontSize: 11,
-          ),
-        ),
-        const SizedBox(height: 6),
         Text(
           greetingText,
           style: TextStyle(
@@ -156,7 +143,7 @@ class ExistingUserGreeting extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          'Your style, curated for today.',
+          'What are you styling today?',
           style: FansivibeTypography.bodyMediumWithFamily.copyWith(
             color: FansivibeColors.secondary,
             fontSize: 14,
@@ -481,9 +468,8 @@ class _ExistingUserHeroCardState extends State<ExistingUserHeroCard> {
                               color: Colors.black.withValues(alpha: 0.5),
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(
-                                color: FansivibeColors.outlineVariant.withValues(
-                                  alpha: 0.4,
-                                ),
+                                color: FansivibeColors.outlineVariant
+                                    .withValues(alpha: 0.4),
                                 width: 1,
                               ),
                             ),
@@ -493,7 +479,8 @@ class _ExistingUserHeroCardState extends State<ExistingUserHeroCard> {
                                 Flexible(
                                   child: Text(
                                     '$matchScore% STYLE MATCH',
-                                    style: FansivibeTypography.labelSmallWithFamily
+                                    style: FansivibeTypography
+                                        .labelSmallWithFamily
                                         .copyWith(
                                           color: FansivibeColors.primary,
                                           fontWeight: FontWeight.w700,
@@ -1098,12 +1085,13 @@ class ExistingUserAiInsightCard extends StatelessWidget {
                     Flexible(
                       child: Text(
                         'EXPLORE RECOMMENDATION →',
-                        style: FansivibeTypography.labelSmallWithFamily.copyWith(
-                          color: FansivibeColors.primary,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.2,
-                          fontSize: 10,
-                        ),
+                        style: FansivibeTypography.labelSmallWithFamily
+                            .copyWith(
+                              color: FansivibeColors.primary,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 1.2,
+                              fontSize: 10,
+                            ),
                       ),
                     ),
                   ],
@@ -1125,9 +1113,9 @@ class ExistingUserAiInsightCard extends StatelessWidget {
 /// - CTA button: `PLAN MY LOOK →`
 class ExistingUserUpcomingCard extends StatelessWidget {
   const ExistingUserUpcomingCard({
-    this.title = 'Friday • Dinner with Friends',
-    this.locationAndTime = 'Le Saint Martin • 8:30 PM',
-    this.occasion = 'SMART CASUAL',
+    this.title = '',
+    this.locationAndTime = '',
+    this.occasion = '',
     this.onPlanMyLook,
     this.onCreateEvent,
     this.hasEvent = true,
@@ -1145,169 +1133,43 @@ class ExistingUserUpcomingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!hasEvent) {
-      return Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: FansivibeColors.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: FansivibeColors.outlineVariant.withValues(alpha: 0.3),
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'UPCOMING',
-              style: FansivibeTypography.labelSmallWithFamily.copyWith(
-                color: FansivibeColors.secondary,
-                letterSpacing: 1.5,
-                fontWeight: FontWeight.w600,
-                fontSize: 11,
-              ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('UPCOMING', style: FansivibeTypography.labelSmallWithFamily),
+        const SizedBox(height: 6),
+        if (!hasEvent)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: onCreateEvent,
+              icon: const Icon(Icons.event_available_outlined),
+              label: const Text('CREATE AN EVENT →'),
             ),
-            const SizedBox(height: 8),
-            Text(
-              'Planning something special?',
-              style: FansivibeTypography.bodyLargeWithFamily.copyWith(
-                fontWeight: FontWeight.w600,
-                color: FansivibeColors.onSurface,
-              ),
-            ),
-            const SizedBox(height: 12),
-            InkWell(
-              onTap: onCreateEvent,
-              child: Text(
-                'CREATE AN EVENT →',
-                style: FansivibeTypography.labelSmallWithFamily.copyWith(
-                  color: FansivibeColors.primary,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.2,
-                  fontSize: 11,
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: FansivibeColors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: FansivibeColors.outlineVariant.withValues(alpha: 0.3),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Header row: UPCOMING (& optional CALENDAR SYNCED only if actually synced)
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'UPCOMING',
-                style: FansivibeTypography.labelSmallWithFamily.copyWith(
-                  color: FansivibeColors.secondary,
-                  letterSpacing: 1.5,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 11,
-                ),
-              ),
-              if (isCalendarSynced)
-                Text(
-                  'CALENDAR SYNCED',
-                  style: FansivibeTypography.labelSmallWithFamily.copyWith(
-                    color: FansivibeColors.secondary.withValues(alpha: 0.7),
-                    letterSpacing: 1.0,
-                    fontSize: 10,
+          )
+        else
+          Material(
+            color: FansivibeColors.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(16),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 2),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (isCalendarSynced) const Text('CALENDAR SYNCED'),
+                  Text(title, style: Theme.of(context).textTheme.titleMedium),
+                  const SizedBox(height: 3),
+                  Text(locationAndTime),
+                  if (occasion.trim().isNotEmpty) Text(occasion),
+                  TextButton(
+                    onPressed: onPlanMyLook,
+                    child: const Text('PLAN MY LOOK →'),
                   ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          // Event Title & Occasion badge
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: FansivibeColors.onSurface,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      locationAndTime,
-                      style: FansivibeTypography.bodyMediumWithFamily.copyWith(
-                        color: FansivibeColors.secondary,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: FansivibeColors.surfaceContainerHigh,
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  occasion.toUpperCase(),
-                  style: FansivibeTypography.labelSmallWithFamily.copyWith(
-                    color: FansivibeColors.primary,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 9,
-                    letterSpacing: 0.8,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          // PLAN MY LOOK -> Button (Gold Satin pill)
-          Semantics(
-            button: true,
-            label: 'Plan my look',
-            child: InkWell(
-              onTap: onPlanMyLook,
-              borderRadius: BorderRadius.circular(24),
-              child: Container(
-                width: double.infinity,
-                height: 44,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [FansivibeColors.primary, Color(0xFFC6A85B)],
-                  ),
-                  borderRadius: BorderRadius.circular(24),
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  'PLAN MY LOOK →',
-                  style: const TextStyle(
-                    color: FansivibeColors.onPrimary,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.2,
-                    fontSize: 11,
-                  ),
-                ),
+                ],
               ),
             ),
           ),
-        ],
-      ),
+      ],
     );
   }
 }
@@ -2135,11 +1997,12 @@ class ExistingUserStyleJourney extends StatelessWidget {
                       child: Text(
                         'CURRENT SCORE',
                         textAlign: TextAlign.right,
-                        style: FansivibeTypography.labelSmallWithFamily.copyWith(
-                          color: FansivibeColors.secondary,
-                          letterSpacing: 1.2,
-                          fontSize: 10,
-                        ),
+                        style: FansivibeTypography.labelSmallWithFamily
+                            .copyWith(
+                              color: FansivibeColors.secondary,
+                              letterSpacing: 1.2,
+                              fontSize: 10,
+                            ),
                       ),
                     ),
                     if (onRefreshHistory != null && !isHistoryLoading) ...[

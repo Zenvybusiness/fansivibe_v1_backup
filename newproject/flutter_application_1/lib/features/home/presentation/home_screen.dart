@@ -1,3 +1,6 @@
+import 'widgets/look_details.dart';
+import 'widgets/home_quick_actions.dart';
+import 'package:fansivibe/shared/components/fansi_editorial.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -10,7 +13,6 @@ import 'package:fansivibe/features/discover/discover.dart';
 import 'package:fansivibe/features/events/data/event_mock_data.dart';
 import 'package:fansivibe/features/events/data/event_models.dart';
 import 'package:fansivibe/features/events/data/events_repository.dart';
-import 'package:fansivibe/features/home/data/home_mock_data.dart';
 import 'package:fansivibe/features/home/data/home_recommendation_models.dart';
 import 'package:fansivibe/features/home/data/home_vibe_mapping.dart';
 import 'package:fansivibe/features/home/data/today_look_client.dart';
@@ -28,6 +30,7 @@ import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart'
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/components/curated_outfit_card.dart';
+import 'package:fansivibe/shared/components/fansi_button.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 import 'package:fansivibe/shared/trend_intelligence/trend_intelligence_models.dart';
 import 'package:fansivibe/shared/trend_intelligence/trend_intelligence_panel.dart';
@@ -99,6 +102,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<TodayLookResult>? _todayLookFuture;
   late WardrobeRepository _wardrobeRepository;
   Future<WardrobeInsightData?>? _insightFuture;
+  Future<bool?>? _hasOwnedGarments;
   late EventsRepository _eventsRepository;
   EventListResult? _eventsResult;
   bool _eventsLoading = false;
@@ -153,12 +157,14 @@ class _HomeScreenState extends State<HomeScreen> {
     _todayLookFuture = _todayLookRepository.getTodayLook();
     _wardrobeRepository = widget.wardrobeRepository ?? WardrobeRepositoryImpl();
     _insightFuture = _wardrobeRepository.getInsight();
+    _hasOwnedGarments = _readOwnedWardrobe();
     _eventsRepository = widget.eventsRepository ?? EventsRepositoryImpl();
     _discoverRepository = widget.discoverRepository ?? DiscoverRepositoryImpl();
     _trendingRepository = widget.trendingRepository ?? TrendingRepositoryImpl();
     _styleJourneyRepository =
         widget.styleJourneyRepository ?? StyleJourneyRepositoryImpl();
-    _trendIntelligenceService ??= widget.trendIntelligenceServiceFactory?.call();
+    _trendIntelligenceService ??= widget.trendIntelligenceServiceFactory
+        ?.call();
     if (AuthSession.isAuthenticated && !isGuestUser) {
       _fetchEvents(notify: false);
       _savedLooksRepository =
@@ -219,7 +225,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     LearningService.instance.addListener(_onLocalChanged);
-    UserSession.savedWardrobeItemNotifier.addListener(_onLocalChanged);
+    UserSession.savedWardrobeItemNotifier.addListener(_onWardrobeChanged);
     // React to sign-in/sign-out (and account switches) while Home is
     // mounted: cached backend futures belong to the previous session and
     // must be dropped so the newly resolved session re-derives its own.
@@ -245,6 +251,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _summaryFuture = null;
     _todayLookFuture = null;
     _insightFuture = null;
+    _hasOwnedGarments = null;
     _eventsGeneration++;
     _eventsLoading = false;
     _eventsResult = null;
@@ -350,9 +357,11 @@ class _HomeScreenState extends State<HomeScreen> {
       _fetchSummary();
       _todayLookFuture = _todayLookRepository.getTodayLook();
       _insightFuture = _wardrobeRepository.getInsight();
+      _hasOwnedGarments = _readOwnedWardrobe();
     });
     _fetchEvents();
     await Future.wait<void>([
+      if (_todayLookFuture case final today?) today.then<void>((_) {}),
       _fetchStyleJourneyHistory(force: true),
       _loadSavedLooks(),
     ]);
@@ -367,7 +376,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _historyGeneration++;
     _trendIntelligenceService?.dispose();
     LearningService.instance.removeListener(_onLocalChanged);
-    UserSession.savedWardrobeItemNotifier.removeListener(_onLocalChanged);
+    UserSession.savedWardrobeItemNotifier.removeListener(_onWardrobeChanged);
     AuthSession.authVersion.removeListener(_onAuthChanged);
     LocalStorage.weatherLocationVersion.removeListener(
       _onWeatherLocationChanged,
@@ -723,6 +732,13 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  void _onWardrobeChanged() {
+    if (mounted && _hasOwnedGarments != null && _needsBackendFutures) {
+      _hasOwnedGarments = _readOwnedWardrobe();
+    }
+    _onLocalChanged();
+  }
+
   void _onLocalChanged() {
     if (!mounted) return;
     // A fresh-account proof is void the moment on-device history appears:
@@ -939,7 +955,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: [
                   SummaryErrorCard(
                     title: 'Home',
-                    message: "Couldn't load your Home. Please check your connection.",
+                    message:
+                        "Couldn't load your Home. Please check your connection.",
                     onRetry: _retryClassification,
                   ),
                   const SizedBox(height: 16),
@@ -955,37 +972,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final learningService = LearningService.instance;
-
     if (_needsBackendFutures) {
       _initEstablishedFuturesIfNeeded();
     }
 
     final resolved = _resolvedIsNew;
-    final String chosenWidget;
-    if (resolved == null) {
-      chosenWidget = _classificationBlocked
-          ? 'HomeClassificationError'
-          : 'HomeResolving';
-    } else if (resolved) {
-      chosenWidget = 'FirstTimeHomeScreen';
-    } else {
-      chosenWidget = 'HomeScreen';
-    }
-
-    debugPrint(
-      'FIRST_TIME_HOME_RUNTIME:\n'
-      'route=/home\n'
-      'widget=$chosenWidget\n'
-      'auth=${AuthSession.isAuthenticated}\n'
-      'sync=$_syncIsNew\n'
-      'server=$_serverClassification\n'
-      'failed=$_summaryFailed\n'
-      'preferences=${LocalStorage.vibe != null}\n'
-      'displayName=$_displayName\n'
-      'onboardingData=${widget.onboardingData}',
-    );
-
     if (resolved == null) {
       return _classificationBlocked
           ? _buildClassificationError()
@@ -1004,7 +995,7 @@ class _HomeScreenState extends State<HomeScreen> {
           builder: (context, constraints) {
             final maxWidth = constraints.maxWidth;
             final horizontalPadding = maxWidth > 600 ? 48.0 : 20.0;
-            final contentMaxWidth = maxWidth > 600 ? 520.0 : double.infinity;
+            final contentMaxWidth = maxWidth > 600 ? 760.0 : double.infinity;
 
             return RefreshIndicator(
               onRefresh: _refreshHome,
@@ -1023,42 +1014,41 @@ class _HomeScreenState extends State<HomeScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const SizedBox(height: 12),
-                          // 1. Header (FANSIVIBE wordmark, notification bell, profile avatar)
-                          ExistingUserHeader(
-                            onNotificationTap: () {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('No new notifications'),
-                                  duration: Duration(seconds: 2),
-                                ),
-                              );
-                            },
-                            onAvatarTap: () =>
-                                context.goNamed(RouteNames.profile),
+                          FansiBrandHeader(
+                            actions: [
+                              IconButton(
+                                tooltip: 'Open Profile',
+                                icon: const Icon(Icons.person_outline),
+                                onPressed: () =>
+                                    context.goNamed(RouteNames.profile),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 24),
-
-                          // 2. Personal Greeting (YOUR DAILY EDIT, Good morning, [User])
+                          const SizedBox(height: 8),
+                          // 2. Personal greeting
                           _buildGreetingHeader(theme, _displayName),
-                          const SizedBox(height: 28),
+                          const SizedBox(height: 14),
 
                           // 3. Today's Look (Hero Outfit with actions)
                           _buildTodaysLookSlot(context),
+                          const SizedBox(height: 12),
+                          const HomeQuickActions(),
+                          const SizedBox(height: 14),
+                          _buildUpcomingSlot(),
+                          const SizedBox(height: 12),
+                          _buildWardrobeOpportunity(),
+                          FansiActionRow(
+                            icon: Icons.explore_outlined,
+                            title: 'Find outfit inspiration',
+                            subtitle: 'Browse editorial looks in Discover',
+                            onTap: () => context.goNamed(RouteNames.discover),
+                          ),
                           const DailyPlanningActions(),
                           TextButton(
-                            onPressed: () => context.goNamed(RouteNames.wardrobe),
+                            onPressed: () =>
+                                context.goNamed(RouteNames.wardrobe),
                             child: const Text('Weekly style recap in Wardrobe'),
                           ),
-
-                          // Optional: Contextual assistance for established user with 0 items
-                          if (learningService.wardrobe.isEmpty &&
-                              AuthSession.isAuthenticated) ...[
-                            const SizedBox(height: 24),
-                            ZeroWardrobeContextCard(
-                              onAddWardrobeItem: () =>
-                                  context.pushNamed(RouteNames.wardrobeAddItem),
-                            ),
-                          ],
                           const SizedBox(height: 24),
 
                           // 4. Style Score
@@ -1068,14 +1058,6 @@ class _HomeScreenState extends State<HomeScreen> {
                           // 5. AI Insight
                           _buildAIInsight(),
                           const SizedBox(height: 24),
-
-                          // 6. Upcoming Event
-                          _buildUpcomingSlot(),
-                          const SizedBox(height: 24),
-
-                          // 7. AI Stylist (2x2 Grid)
-                          _buildAiStylist(context, learningService),
-                          const SizedBox(height: 28),
 
                           // 8. Curated For You (asymmetric Pinterest grid)
                           ExistingUserCuratedForYou(
@@ -1099,7 +1081,9 @@ class _HomeScreenState extends State<HomeScreen> {
                               widget.trendingRepository != null &&
                               _trendingItems != null &&
                               _trendingItems!.isNotEmpty &&
-                              _trendingItems!.first.title.trim().isNotEmpty) ...[
+                              _trendingItems!.first.title
+                                  .trim()
+                                  .isNotEmpty) ...[
                             const SizedBox(height: 12),
                             Align(
                               alignment: Alignment.centerLeft,
@@ -1242,123 +1226,226 @@ class _HomeScreenState extends State<HomeScreen> {
           return const SummaryLoadingCard(title: "Today's Look");
         }
         final result = snapshot.data;
-        if (result == null || result.failure != null) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SummaryErrorCard(
-                title: "Today's Look",
-                message:
-                    'Couldn\'t load today\'s look. Please check your connection.',
-                onRetry: _retryTodayLook,
-              ),
-              const SizedBox(height: 16),
-              const CuratedOutfitCard(),
-            ],
-          );
-        }
-        if (result.noneAvailable) {
+        if (snapshot.hasError || result == null || result.failure != null) {
           return SummaryErrorCard(
             title: "Today's Look",
             message:
-                'No today\'s look available right now. Add wardrobe pieces '
-                'to unlock your daily recommendation.',
+                "Couldn't load today's look. Please check your connection.",
             onRetry: _retryTodayLook,
           );
         }
-        final look = result.look!;
-        final isSaved = _findMatchingSavedLook(look) != null;
-        final resolvedVibe =
-            look.selectedVibe ?? look.styleDna?.styleType ?? _effectiveVibe;
-        final componentImg = look.components
-            .map((c) => c.imageUrl)
+        final look = result.look;
+        if (look == null) {
+          return FansiActionRow(
+            icon: Icons.checkroom_outlined,
+            title: 'No daily look available',
+            subtitle: 'Build an outfit while you wait for a daily suggestion.',
+            onTap: () => context.pushNamed(RouteNames.buildOutfit),
+          );
+        }
+        final image = look.imageUrl?.trim();
+        final productImages = look.components
+            .map((component) => component.imageUrl?.trim())
             .whereType<String>()
-            .map((u) => u.trim())
-            .firstWhere((u) => u.isNotEmpty, orElse: () => '');
-        final explicitLookImage =
-            (look.imageUrl != null && look.imageUrl!.trim().isNotEmpty)
-            ? look.imageUrl!.trim()
-            : (componentImg.isNotEmpty ? componentImg : null);
-        // Never attach unrelated generic stock images to personalized outfits.
-        final heroImage = look.isPersonalized
-            ? (explicitLookImage ?? '')
-            : HomeVibeMapping.heroImageFor(
-                lookImageUrl: explicitLookImage,
-                vibe: resolvedVibe,
-                occasion: look.occasion,
-              );
-        final provenance = HomeRecommendationProvenance(
-          recommendationId:
-              look.recommendationId ??
-              (look.selectedItemIds.isNotEmpty
-                  ? look.selectedItemIds.join('-')
-                  : look.title),
-          sourceType: HomeRecommendationSourceType.wardrobeDerived,
-          associatedPreferences: [
-            if (look.occasion != null && look.occasion!.isNotEmpty)
-              look.occasion!,
-            if (resolvedVibe != null && resolvedVibe.isNotEmpty) resolvedVibe,
+            .where((url) => url.isNotEmpty)
+            .take(3)
+            .toList();
+        final source = switch (look.sourceType) {
+          'wardrobe_derived' => 'From your wardrobe',
+          'backend_personalized' ||
+          'backend_curated' ||
+          'catalog' => 'Catalog outfit',
+          'editorial_curated' => 'Editorial inspiration',
+          _ => 'Daily outfit',
+        };
+        final contextLabel = [
+          source,
+          if (look.isPersonalized && look.sourceType != 'editorial_curated')
+            'Personalized',
+          if (look.occasion case final occasion?
+              when occasion.trim().isNotEmpty)
+            occasion,
+        ].join(' · ');
+        final title = look.title.trim().isEmpty ? 'Daily outfit' : look.title;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    "Today's Look",
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ),
+                TextButton(
+                  onPressed: () =>
+                      _showTodayDetails(context, look, title, contextLabel),
+                  child: const Text('View Look'),
+                ),
+              ],
+            ),
+            FansiEditorialHero(
+              image: image != null && image.isNotEmpty
+                  ? _lookImage(image)
+                  : productImages.isEmpty
+                  ? _lookImage(null)
+                  : Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final url in productImages)
+                          Expanded(child: _lookImage(url)),
+                      ],
+                    ),
+              title: title,
+              subtitle: contextLabel,
+              onTap: () =>
+                  _showTodayDetails(context, look, title, contextLabel),
+            ),
           ],
-          selectedVibe: resolvedVibe,
-          occasion: look.occasion,
-          imageRef: heroImage.isNotEmpty ? heroImage : null,
-          contentKind: look.isPersonalized ? 'personalized' : 'curated',
-          isPersonalized: look.isPersonalized,
-        );
-        return ExistingUserHeroCard(
-          data: _todayLookCardData(look),
-          imageAsset: heroImage,
-          provenance: provenance,
-          isSaved: isSaved,
-          isSaving: _isSavingTodayLook,
-          onToggleSave: () => _toggleTodayLookSave(look),
-          onWearThisLook: () => context.pushNamed(RouteNames.dailyOutfit),
-          onSwapItem: () => context.pushNamed(RouteNames.buildOutfit),
-          onChangeStyle: () => context.pushNamed(RouteNames.buildOutfit),
         );
       },
     );
   }
 
-  /// Maps the backend [TodayLook] onto the existing card data without
-  /// inventing content: title/description/scores verbatim, component UUIDs
-  /// and names verbatim (never resolved against local mock IDs, never
-  /// fetched again here). The card's match badge shows the derivation's
-  /// own `matchScore` (never the style score, never a local default).
-  /// `occasion` shows only when the backend derived one — the static
-  /// 'Everyday' fallback is presentation copy, never an event
-  /// recalculation (no event fetch happens in this layer).
-  TodaysLookData _todayLookCardData(TodayLook look) {
-    return TodaysLookData(
-      title: look.title,
-      occasion: look.occasion ?? 'Everyday',
-      weather: look.weather?.summary ?? '',
-      description: look.description,
-      items: look.components
-          .map(
-            (component) => OutfitItemData(
-              id: component.id,
-              name: component.name,
-              category: component.category,
-              color: component.color,
-            ),
-          )
-          .toList(),
-      styleScore: look.matchScore,
+  Widget _lookImage(String? url) {
+    const fallback = Center(
+      child: Icon(
+        Icons.checkroom_outlined,
+        size: 42,
+        color: FansivibeColors.primary,
+      ),
+    );
+    if (url == null) return fallback;
+    if (url.startsWith('assets/')) {
+      return Image.asset(
+        url,
+        fit: BoxFit.cover,
+        alignment: Alignment.topCenter,
+        errorBuilder: (_, _, _) => fallback,
+      );
+    }
+    return Image.network(
+      url,
+      fit: BoxFit.cover,
+      alignment: Alignment.topCenter,
+      errorBuilder: (_, _, _) => fallback,
     );
   }
 
-  Widget _buildAiStylist(
+  void _showTodayDetails(
     BuildContext context,
-    LearningService learningService,
+    TodayLook look,
+    String title,
+    String source,
   ) {
-    return ExistingUserAiStylistGrid(
-      onScanMyOutfit: () => context.pushNamed(RouteNames.scanOutfit),
-      onBuildFromWardrobe: () => context.pushNamed(RouteNames.buildOutfit),
-      onPlanEvent: () => context.pushNamed(RouteNames.events),
-      onHairstyle: () => context.pushNamed(RouteNames.hairstyle),
+    final session = AuthSession.authVersion.value;
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (sheet) => ValueListenableBuilder(
+        valueListenable: AuthSession.authVersion,
+        builder: (context, version, _) {
+          if (version != session || !AuthSession.isAuthenticated) {
+            return const SafeArea(
+              child: Padding(
+                padding: EdgeInsets.all(20),
+                child: Text('Open Home to view your current daily look.'),
+              ),
+            );
+          }
+          return FractionallySizedBox(
+            heightFactor: .86,
+            child: SafeArea(
+              child: StatefulBuilder(
+                builder: (context, refresh) => SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      LookDetails(look: look, title: title, source: source),
+                      const SizedBox(height: 20),
+                      FansiButton.primary(
+                        label: 'Try This Look',
+                        onPressed: () {
+                          Navigator.pop(sheet);
+                          this.context.pushNamed(
+                            RouteNames.dailyOutfit,
+                            extra: look.occasion,
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 8),
+                      FansiButton.secondary(
+                        label: _findMatchingSavedLook(look) != null
+                            ? 'Remove from Saved Looks'
+                            : 'Save Look',
+                        onPressed: _isSavingTodayLook || _isLoadingSavedLooks
+                            ? null
+                            : () async {
+                                final save = _toggleTodayLookSave(look);
+                                refresh(() {});
+                                await save;
+                                if (context.mounted) refresh(() {});
+                              },
+                      ),
+                      FansiButton.tertiary(
+                        label: 'Change Style',
+                        onPressed: () {
+                          Navigator.pop(sheet);
+                          this.context.pushNamed(RouteNames.buildOutfit);
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
+
+  Future<bool?> _readOwnedWardrobe() async {
+    try {
+      return (await _wardrobeRepository.listItems(pageSize: 1)).isNotEmpty;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Widget _buildWardrobeOpportunity() => FutureBuilder<bool?>(
+    future: _hasOwnedGarments,
+    builder: (context, snapshot) {
+      final hasItems = snapshot.data;
+      return FansiActionRow(
+        icon: Icons.checkroom_outlined,
+        title: switch (hasItems) {
+          true => 'Build with your wardrobe',
+          false => 'Add your first garment',
+          null => 'Open your wardrobe',
+        },
+        subtitle: switch (hasItems) {
+          true => 'Start with pieces you already own',
+          false => 'Add a piece by hand or from a photo',
+          null => 'Browse and manage your pieces',
+        },
+        onTap: () {
+          switch (hasItems) {
+            case true:
+              context.pushNamed(RouteNames.buildOutfit);
+            case false:
+              context.pushNamed(RouteNames.wardrobeAddItem);
+            case null:
+              context.goNamed(RouteNames.wardrobe);
+          }
+        },
+      );
+    },
+  );
 
   Widget _buildAIInsight() {
     // Backend-first wardrobe insight (P2-8): the live backend insight
@@ -1431,10 +1518,15 @@ class _HomeScreenState extends State<HomeScreen> {
     final event = events.first;
     final rawLocation = event.location?.trim();
     final locationAndTime = (rawLocation != null && rawLocation.isNotEmpty)
-        ? '$rawLocation • ${event.eventTime ?? event.displayDate}'
-        : (event.displayTime != null
-              ? '${event.displayDate} • ${event.displayTime}'
-              : event.displayDate);
+        ? [
+            event.displayDate,
+            if (event.displayTime != null) event.displayTime!,
+            rawLocation,
+          ].join(' · ')
+        : [
+            event.displayDate,
+            if (event.displayTime != null) event.displayTime!,
+          ].join(' · ');
     final occasionLabel =
         (EventType.byCodeOrNull(event.eventType)?.name ?? event.eventType)
             .toUpperCase();
@@ -1446,7 +1538,7 @@ class _HomeScreenState extends State<HomeScreen> {
       locationAndTime: locationAndTime,
       onPlanMyLook: () => context.pushNamed(
         RouteNames.buildOutfit,
-        extra: {
+        extra: <String, String>{
           'eventId': event.id,
           'eventTitle': event.title,
           'occasion': event.eventType,
