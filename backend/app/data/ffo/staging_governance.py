@@ -28,13 +28,38 @@ def digest(data):
 
 EXCLUSIONS = ("review", "publish", "eligibility", "release", "schema-expansion")
 FIXTURE_ID = re.compile(r"(?:test|synthetic)-[a-z0-9][a-z0-9-]*\Z")
-CREATE_SHAPES = {
+_OPERATIONAL_SOURCE_SHAPES = frozenset({
     ("KE6", "02_Hairstyles", "term", "hair"),
     ("KE8", "04_Colors_Palettes", "term", "color"),
     ("KE6", "14_Relationships", "relationship", "hair"),
     ("KE8", "14_Relationships", "relationship", "color"),
     ("KE6", "13_Rules", "rule", "hair"),
     ("KE6", "12_Principles", "principle", "hair"),
+})
+CREATE_SHAPES = set(_OPERATIONAL_SOURCE_SHAPES) | {
+    ("KE7", "03_Beard_Grooming", "term", "grooming"),
+    ("KE9A", "05_Garments", "term", "garment"),
+    ("KE9B", "06_Footwear", "term", "footwear"),
+    ("KE9C", "07_Accessories", "term", "accessory"),
+    ("KE10", "08_Outfits", "term", "outfit"),
+    ("KE11", "09_Aesthetics", "term", "aesthetic"),
+    ("KE12", "10_Occasions_Lifestyle", "term", "occasion"),
+    ("KE7", "13_Rules", "rule", "grooming"),
+    ("KE9A", "13_Rules", "rule", "garment"),
+    ("KE9A", "13_Rules", "rule", "garment_construction"),
+    ("KE9B", "13_Rules", "rule", "footwear"),
+    ("KE9C", "13_Rules", "rule", "accessory"),
+    ("KE10", "13_Rules", "rule", "outfit"),
+    ("KE11", "13_Rules", "rule", "aesthetic"),
+    ("KE12", "13_Rules", "rule", "occasion"),
+    ("KE13", "13_Rules", "rule", "trend"),
+    ("KE7", "14_Relationships", "relationship", "grooming"),
+    ("KE9A", "14_Relationships", "relationship", "garment"),
+    ("KE9B", "14_Relationships", "relationship", "footwear"),
+    ("KE9C", "14_Relationships", "relationship", "accessory"),
+    ("KE10", "14_Relationships", "relationship", "outfit"),
+    ("KE11", "14_Relationships", "relationship", "aesthetic"),
+    ("KE12", "14_Relationships", "relationship", "occasion"),
 }
 
 OPERATIONAL_RECORD_CLASS = {"term": "term", "relationship": "relationship", "rule": "rule", "principle": "principle"}
@@ -48,7 +73,7 @@ def _operational_record_class(domain, sheet, doc_type):
 
 def _operational_shapes(operation):
     return frozenset((d, s, _operational_record_class(d, s, dt), operation, dt, ek)
-                     for d, s, dt, ek in CREATE_SHAPES)
+                     for d, s, dt, ek in _OPERATIONAL_SOURCE_SHAPES)
 
 
 OPERATIONAL_CREATE_SHAPES = _operational_shapes("create")

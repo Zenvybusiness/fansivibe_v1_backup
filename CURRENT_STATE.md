@@ -1,6 +1,42 @@
 # Fansivibe Current State
 
-<<<<<<< HEAD
+## Merge reconciliation and Module 3 resume checkpoint (2026-12-17; documentation only)
+
+Resolved the unresolved conflict markers committed by merge `bbe69ae` in
+`CURRENT_STATE.md` and `DECISIONS.md`. Both parents' valid history is preserved:
+the 2026-12-16 Module 3 checkpoint and newer local entries, the local-only KE6/
+KE7/KE8/KE9A development entries, the remote-only Module 2 WP-U1..WP-U7, Module 3
+WP-M3-1..WP-M3-3 and Module 4 D1.1..D11 sections, and one copy of the GG3.2/
+GG3.3/GG3-O/KE6.2 R01/GG3-O2 entries. No code, corpus, protected staging,
+publication, eligibility or governance approval was changed. The duplicate
+`DEC-043` identifier (GG3-O3 KE6 bulk update and Module 2 Product-Governance
+Policies, formerly `DEC-039` on `module4-decision-engine`) is preserved in both
+records with an explicit collision note and remains unresolved pending founder
+reconciliation.
+
+R1 read-only resume verification:
+- `dev_knowledge.py verify`/`stats`: 10 batches, 156 draft records (90 creates,
+  66 updates), merged development index 579; authoritative base 489 documents,
+  base digest `e6319031...1e30`, published digest `88bbc3ea...8083`, full digest
+  `6836d8e7...9b98`, 54 customer-visible terms.
+- Capabilities: `CREATE_SHAPES` unchanged; `DOMAIN_KINDS` supports KE9A
+  `garment`/`garment_construction` on `05_Garments`; base garment coverage is 19
+  terms (+3 alias, 5 rule) and 15 construction terms (+1 rule); the 150-candidate
+  KE9A reconciliation is 14 existing identities + 136 unsupported creates.
+- Isolation: no `dev_knowledge` references in `backend/app`; Module 4
+  `knowledge_resolution.py` uses the base corpus only.
+- Approvals: A1 (term creates), A2 (rule creates) and A3a/A3b (relationship
+  creates/updates) remain proposed and unapplied; professional review,
+  publication, customer eligibility and production activation remain separate
+  gates.
+- Prior focused validation: 135 passed (`test_module3_dev_capability.py`,
+  `test_gg3_o2_operational_ingest.py`, `test_ffo_excel_import.py`) and 39 passed
+  (`test_gg33_protected_staging.py`), with one expected duplicate-ZIP warning.
+
+Resume with the paused checkpoint below: pick KE9B footwear only after the needed
+governance approvals, keep every record a draft in the overlay, and do not touch
+the authoritative corpus, protected staging or production eligibility.
+
 ## Module 3 - TEMPORARILY PAUSED checkpoint (2026-12-16; development only, not completed)
 
 **Status: temporarily paused, not completed.** Fashion Knowledge Expansion is halted
@@ -279,7 +315,6 @@ KE12 occasions and lifestyle, KE13 trends (collection-only).
 - Recorded DEC-043 and completed `KE6_BULK_UPDATE_FOUNDER_APPROVAL.md` and `scripts/gg3_o3_windows/gg3o3_config.psd1` for registry `KE6-HAIR-STAGING` r1 / grant `KE6-HAIR-STAGING-G1` r1 (steward `shankar`, writer `fansivibe_writer`, operator `user`). No staging performed.
 - Verified the four frozen inputs against their pinned SHA-256 hashes, reproduced base manifest digest `e6319031…1e30`, built the canonical unsigned grant body (21 scopes, body `ced92f12…08e5`), and ran the GG3-O2/GG3.3 launcher suites: 50 passed. Prior dry-run remains 21 update / 24 no-op / 21 attached / 4 held, zero contract or snapshot errors.
 - Pending live actions: elevated administrator (create writer account `DESKTOP-44O4PBE\fansivibe_writer`, prep dir, HKLM receipt key, install code/ACLs/bootstrap/writer task), steward session (certificate, modulus, signed packet), then protected `dry-run`. Commit stays blocked until separate approval of the exact protected plan ID.
-=======
 <!-- Consolidated from main (9ddee83) and module4-decision-engine (de7bbec) -->
 
 ## GG3.2 · Fixture-only governed staging
@@ -311,7 +346,6 @@ Legacy no-write diagnostic batch b60d2bdcf5e5d7c1 passed with eight updates, eig
 DEC-042 records the communicated approval for launcher implementation and isolated verification. The separate KE6 update-only launcher uses protected HKLM trust pins, an RSA-authenticated registry, a local pipe and Windows token SIDs, and the existing locked stage and retry protocol. It requires explicit confirmation of the authority-bound dry-run plan before commit. The review-only 22-record KE6 scope remains unsigned and inactive. R01 replayed exactly as b60d2bdcf5e5d7c1 and was not staged. The intended host bootstrap keys were absent or unreadable under the sandbox principal, and live launcher startup refused. Administrator provisioning, distinct live principal verification and an approved signed KE6 update grant remain required. See docs/validation/global_governance/gg3/GG3_O2_OPERATIONAL_LAUNCHER_HANDOFF.md.
 
 The final Windows regression passed 222 tests with zero failures, including 11 GG3-O2 launcher tests and the 211 existing cases. The single ZIP warning was expected from the duplicate-entry test. The same R01 diagnostic and repository integrity checks passed after implementation.
->>>>>>> ddb3f50840a164db25aabd8161c7ed6af32c9c7e
 
 ## GG3.1 Governed Identity and Staging Design
 
@@ -1604,37 +1638,7 @@ The final Windows regression passed 222 tests with zero failures, including 11 G
   - FFO corpus: 483 documents (66 published, 9 reviewed, 408 draft), 28 schemas, 0 validation errors.
   - Published digest: `88bbc3eaf39acd884c823d75912418d4fed3846ae1b9eb6054661c2bee3e8083`.
 - **Next**: Awaiting review before K13.4 (Flutter integration). Preserved K7-on-hold.
-<<<<<<< HEAD
 
-## GG3.2 · Fixture-only governed staging
-
-DEC-040 records the approval communicated on 2026-12-10 from both founders and applicable shared-contract owners. The Excel importer supports trusted fixture-only scoped grants, bulk exact allocations, isolated candidate selection, full input binding and verified fixture commits. The mixed acceptance batch exercises a hairstyle variant, a color term, an exact existing color update and a same-batch relationship. The corpus baseline, all 16 historical staged hashes and the 15-draft KE5 lifecycle selection were verified. See docs/validation/global_governance/gg3/GG3_2_IMPLEMENTATION_REPORT.md and GG3_2_TO_GG3_3_HANDOFF.md. Operational staging and real canonical allocation require GG3.3 verification and separate authorization.
-
-Validation completed with 172 passing tests across importer, lifecycle isolation, corpus, hairstyle profiles and color knowledge. The intentional duplicate workbook member test emitted one ZIP warning. Git diff whitespace checks passed.
-
-## GG3.3 · Protected fixture staging and recovery
-
-DEC-041 records the communicated approval for isolated GG3.3 implementation and testing. The existing importer now has a protected Python fixture path with authenticated registry revisions, a root lock, immutable commit replay, cross-batch reservation and selection checks, exact successor pins, retry verification and interruption diagnostics. The normal CLI remains on the legacy path, outside protected fixture roots. The authoritative corpus, KE5 artifact hashes and published projection matched the baseline. See docs/validation/global_governance/gg3/GG3_3_FINAL_IMPLEMENTATION_REPORT.md and GG3_FINAL_OPERATIONAL_READINESS_REGISTER.csv. The registry installation, independent operator verification, real domain staging grants and exact real allocations retain their separate activation gates. KE6 data collection has not begun.
-
-The final GG3.3 regression run passed 211 tests with zero failures, including 39 GG3.3 scenarios. The intentional duplicate-workbook-member test emitted one ZIP warning. Git diff whitespace checks passed.
-
-## GG3-O and KE6.1 · Readiness and collection preparation
-
-The Windows fixture host reports local fixed NTFS storage. Fourteen selected protected-staging tests passed, including Windows cross-process locking, timeout, interruption recovery, registry revision, and historical replay. The intended live Windows principals, protected bootstrap, signed registry and staging root still require approved installation and effective-access verification. The legacy CLI supports base preparation and dry-run diagnostics. A narrow protected launcher remains necessary for real dry run and governed commit.
-
-The authoritative snapshot and both digests match, all 16 historical record hashes match, and the selected 15-record KE5 overlay preserves customer projection. KE6.1 reconciled 22 authoritative hair terms, the 100 K7.8B planning candidates, ten provisional exact identity proposals, and 32 assignments in four batches. The consolidated GG3 operational approval package and KE6.1 execution handoff record the remaining decisions. Real allocations, grants, staging and large-scale research have not begun.
-
-## KE6.2 R01 · External research and no-write diagnostic
-
-Researched eight existing short-family hairstyle assignments: Uniform buzz, induction, burr, butch, crew, Ivy League, brush and flat top. The R01 working workbook uses the Master Excel contract and contains eight exact existing updates and eight evidence rows. The matched claims CSV carries eight draft attachments and four declared holds. No canonical changes were proposed. The three buzz parent pins and the Ivy League crew parent pin remain at revision 1. The only structured payload change in the diagnostic is a qualified append to brush-cut construction notes.
-
-Legacy no-write diagnostic batch b60d2bdcf5e5d7c1 passed with eight updates, eight evidence no-ops, eight claim attachments and four deliberate holds. In-memory candidate validation preserved existing IDs, revisions, profiles and parent pins, with no customer eligibility change. The Master Excel matched its Git blob, the authoritative corpus counts and both digests matched, and all 16 historical staged hashes and the 15-draft KE5 customer projection matched. R02 through R04 remain pending. Real staging still requires the protected launcher and verified KE6 update authority. See docs/validation/knowledge_expansion/ke6/KE6_R01_RESEARCH_REPORT.md and KE6_R01_INGESTION_HANDOFF.md.
-
-## GG3-O2 · Protected Windows launcher implementation
-
-DEC-042 records the communicated approval for launcher implementation and isolated verification. The separate KE6 update-only launcher uses protected HKLM trust pins, an RSA-authenticated registry, a local pipe and Windows token SIDs, and the existing locked stage and retry protocol. It requires explicit confirmation of the authority-bound dry-run plan before commit. The review-only 22-record KE6 scope remains unsigned and inactive. R01 replayed exactly as b60d2bdcf5e5d7c1 and was not staged. The intended host bootstrap keys were absent or unreadable under the sandbox principal, and live launcher startup refused. Administrator provisioning, distinct live principal verification and an approved signed KE6 update grant remain required. See docs/validation/global_governance/gg3/GG3_O2_OPERATIONAL_LAUNCHER_HANDOFF.md.
-
-The final Windows regression passed 222 tests with zero failures, including 11 GG3-O2 launcher tests and the 211 existing cases. The single ZIP warning was expected from the duplicate-entry test. The same R01 diagnostic and repository integrity checks passed after implementation.
 
 ## KE6.2 R02-R04 · Final consolidated preparation (no-write; nothing staged)
 
@@ -1717,5 +1721,3 @@ Resolved the KE8 U1 color-term blocker with one isolated correction: `staging_go
 ## KE9A U1 men's garment knowledge expansion (2026-12-14)
 
 KE9A U1 (`72ff7a4d...`) imported 15 updates to existing garment terms with source-backed construction, fit, drape or proportion claims, staged `{update: 15, noop: 15}` under the DEC-045 development boundary. No new garment term, rule or relationship was created: the governance registers already defer Garments, and `staging_governance.CREATE_SHAPES` has no KE9A entry, so no importer contract mismatch was found and no compatibility correction was applied. The 150-candidate men's inventory reconciles 14 existing garment identities and 136 preserved unsupported-create candidates; 13 of the 14 existing identities were improved. Construction-term updates remain blocked because KE9A rows expect `entity_kind=garment` while construction terms use `garment_construction`. The overlay now holds 149 draft documents in nine batches: 90 creates and 59 updates; merged development index 579. Production remains 489 documents and 54 customer terms. Files are under `docs/validation/knowledge_expansion/ke9a/batch_u1/`, including `KE9A_150_CANDIDATE_RECONCILIATION.csv` and `KE9A_U1_COMPLETION_ASSESSMENT.md`.
-=======
->>>>>>> ddb3f50840a164db25aabd8161c7ed6af32c9c7e

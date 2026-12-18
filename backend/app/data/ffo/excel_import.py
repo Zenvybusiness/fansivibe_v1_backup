@@ -504,6 +504,15 @@ DOMAIN_TERM_SHEET = {
 }
 
 
+def _relationship_domains(index, target):
+    kinds = set()
+    for key in ('subject', 'object'):
+        dtype, endpoint = index.find(target.get(key))
+        if dtype == 'term' and endpoint:
+            kinds.add(endpoint.get('entity_kind'))
+    return {domain for domain, allowed in DOMAIN_KINDS.items() if kinds & set(allowed)}
+
+
 def plan_record(rec, fields, index: CorpusIndex, contract, batch_proposed, base_manifest=None, *, allocation=None):
     """Return outcome dict for one record (proposal doc may be None)."""
     sheet = rec['sheet']
@@ -531,7 +540,7 @@ def plan_record(rec, fields, index: CorpusIndex, contract, batch_proposed, base_
         return outcome
     existing_ref = fields.get('existing_canonical_id')
     proposed_id = fields.get('proposed_new_identity')
-    kind = DOMAIN_KIND.get(fields.get('domain') or '', '')
+    kind = allocation.scope.entity_kind if allocation else DOMAIN_KIND.get(fields.get('domain') or '', '')
 
     def _finish(doc, canonical_id=None):
         if isinstance(doc, dict) and doc.get('status') in ('published', 'reviewed'):
@@ -639,7 +648,8 @@ def plan_record(rec, fields, index: CorpusIndex, contract, batch_proposed, base_
         doc.update({'subject': fields.get('subject_ref'), 'object': fields.get('object_ref'),
                     'rel_type': fields.get('rel_type')})
         return _finish(doc)
-    if sheet == '08_Outfits' or (sheet == '04_Colors_Palettes' and fields.get('record_class') == 'palette'):
+    if ((sheet == '08_Outfits' and fields.get('record_class') != 'term')
+            or (sheet == '04_Colors_Palettes' and fields.get('record_class') == 'palette')):
         outcome['errors'].append('palette/formula creates are grouped by planner into rule-payload proposals')
         outcome['outcome'] = 'hold'
         return outcome
@@ -667,7 +677,8 @@ def _group_payload_records(records, outcomes, index: CorpusIndex):
         fields = rec['_fields']
         if rec['sheet'] == '04_Colors_Palettes' and fields.get('operation') == 'create' and fields.get('record_class') == 'palette':
             groups['palette'].append((rec, out))
-        elif rec['sheet'] == '08_Outfits' and fields.get('operation') == 'create':
+        elif (rec['sheet'] == '08_Outfits' and fields.get('operation') == 'create'
+              and fields.get('record_class') != 'term'):
             groups['formula'].append((rec, out))
     for kind, items in groups.items():
         target_id = 'rule-color-palette-vocabulary' if kind == 'palette' else 'rule-k11-outfit-templates'
@@ -859,9 +870,14 @@ def _fixture_operation(grant, rec, fields, allocations, index, selected):
     dtype, target = index.find(fields.get('existing_canonical_id'))
     if operation != 'update' or target is None:
         raise governance.GovernanceError('update requires an exact existing target and grant')
-    kind = target['entity_kind']
+    if dtype == 'relationship' and target.get('entity_kind') is None:
+        kind = DOMAIN_KIND.get(domain, '')
+        domain_ok = domain in _relationship_domains(index, target)
+    else:
+        kind = target['entity_kind']
+        domain_ok = kind in DOMAIN_KINDS.get(domain, ())
     expected_sheet = DOMAIN_TERM_SHEET.get(domain)
-    if (kind not in DOMAIN_KINDS.get(domain, ()) or (
+    if (not domain_ok or (
         (dtype == 'term' and sheet != expected_sheet)
         or (dtype == 'relationship' and sheet != '14_Relationships')
         or (dtype == 'rule' and sheet not in ('12_Principles', '13_Rules'))
