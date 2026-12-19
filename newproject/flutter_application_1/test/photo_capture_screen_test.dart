@@ -219,7 +219,7 @@ void main() {
       await tester.pumpWidget(_wrap(const CameraPermissionScreen()));
       await tester.pumpAndSettle();
 
-      await _tapVisible(tester, 'Allow Camera');
+      await _tapVisible(tester, 'Use camera');
 
       expect(tester.takeException(), isNull);
       expect(find.byType(PhotoCaptureScreen), findsOneWidget);

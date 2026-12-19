@@ -45,17 +45,24 @@ class SavedLooksClient {
       final uri = Uri.parse(
         '$baseUrl/v1/looks/saved?page=$page&page_size=$pageSize&include_items=$includeItems',
       );
+      final epoch = AuthSession.authVersion.value;
+      final sessionToken = AuthSession.token;
       final response = await _client
           .get(uri, headers: {'Authorization': 'Bearer $_devToken'})
           .timeout(_timeout);
+      if (epoch != AuthSession.authVersion.value ||
+          sessionToken != AuthSession.token) {
+        return null;
+      }
       AuthSession.noteStatus(response.statusCode);
       if (response.statusCode == 200) {
         final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        if (decoded['total'] is! int || decoded['items'] is! List) return null;
         return SavedLookListPage.fromJson(decoded);
       }
       debugPrint('Saved looks list responded ${response.statusCode}');
-    } catch (error) {
-      debugPrint('Saved looks backend unreachable during list: $error');
+    } catch (_) {
+      debugPrint('Saved looks list could not be read.');
     }
     return null;
   }
@@ -113,6 +120,46 @@ class SavedLooksClient {
       debugPrint('Saved looks backend unreachable during delete: $error');
     }
     return null;
+  }
+
+  /// Saves a personalized advisor look or routine (`POST /v1/looks/saved`).
+  Future<bool> saveAdvisorLook({
+    String? lookId,
+    required String title,
+    required String sourceContext,
+    required Map<String, dynamic> snapshot,
+    required String idempotencyKey,
+  }) async {
+    final account = AuthSession.authVersion.value;
+    final token = AuthSession.token;
+    try {
+      final payload = <String, dynamic>{
+        if (lookId != null && lookId.isNotEmpty) 'lookId': lookId,
+        'title': title,
+        'sourceContext': sourceContext,
+        'snapshot': snapshot,
+      };
+      final response = await _client
+          .post(
+            Uri.parse('$baseUrl/v1/looks/saved'),
+            headers: {
+              'Content-Type': 'application/json; charset=UTF-8',
+              'Authorization': 'Bearer $_devToken',
+              'Idempotency-Key': idempotencyKey,
+            },
+            body: jsonEncode(payload),
+          )
+          .timeout(_timeout);
+      if (account != AuthSession.authVersion.value ||
+          token != AuthSession.token) {
+        return false;
+      }
+      AuthSession.noteStatus(response.statusCode);
+      return response.statusCode == 201;
+    } catch (error) {
+      debugPrint('Saved looks backend unreachable during advisor save: $error');
+    }
+    return false;
   }
 
   void dispose() => _client.close();

@@ -60,19 +60,23 @@ class WardrobeClient {
         '$_baseUrl/v1/wardrobe/items',
       ).resolveUri(Uri(queryParameters: queryParams));
 
+      final epoch = AuthSession.authVersion.value;
+      final sessionToken = AuthSession.token;
       final response = await _client
           .get(uri, headers: {'Authorization': 'Bearer $_devToken'})
           .timeout(_timeout);
+      if (epoch != AuthSession.authVersion.value || sessionToken != AuthSession.token) {
+        return null;
+      }
       AuthSession.noteStatus(response.statusCode);
       if (response.statusCode == 200) {
         final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        if (decoded['items'] is! List) return null;
         return ListEnvelope.fromJson(decoded);
       }
-      debugPrint(
-        'Wardrobe list responded ${response.statusCode}: ${response.body}',
-      );
-    } catch (error) {
-      debugPrint('Wardrobe backend unreachable during list: $error');
+      debugPrint('Wardrobe list responded ${response.statusCode}');
+    } catch (_) {
+      debugPrint('Wardrobe list could not be read.');
     }
     return null;
   }

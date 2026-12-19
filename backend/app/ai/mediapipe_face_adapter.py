@@ -43,8 +43,10 @@ ADAPTER_ID = "mediapipe-face-landmarker-v1"
 EXPECTED_LANDMARK_COUNT = 478
 MAX_POSE_ELIGIBLE_YAW_DEG = 10.0
 MAX_POSE_ELIGIBLE_PITCH_DEG = 15.0
+MAX_POSE_ELIGIBLE_ROLL_DEG = 15.0
 MAX_POSE_LIMITED_YAW_DEG = 30.0
 MAX_POSE_LIMITED_PITCH_DEG = 25.0
+MAX_POSE_LIMITED_ROLL_DEG = 30.0
 MAX_SYMMETRY_ROTATION_DEG = 15.0
 
 
@@ -87,7 +89,11 @@ def _mat3_orthogonality_error(r: list[list[float]]) -> float:
     return max_err
 
 
-def validate_and_extract_pose(matrix: Any) -> dict[str, Any]:
+def validate_and_extract_pose(
+    matrix: Any,
+    *,
+    enforce_experimental_roll_thresholds: bool = False,
+) -> dict[str, Any]:
     """Validate a 4x4 transformation matrix and extract provisional Euler angles.
 
     Checks:
@@ -126,9 +132,28 @@ def validate_and_extract_pose(matrix: Any) -> dict[str, Any]:
 
     yaw_abs = abs(yaw)
     pitch_abs = abs(pitch)
-    if yaw_abs <= MAX_POSE_ELIGIBLE_YAW_DEG and pitch_abs <= MAX_POSE_ELIGIBLE_PITCH_DEG:
+    roll_abs = abs(roll)
+    roll_eligible = (
+        roll_abs <= MAX_POSE_ELIGIBLE_ROLL_DEG
+        if enforce_experimental_roll_thresholds
+        else True
+    )
+    roll_limited = (
+        roll_abs <= MAX_POSE_LIMITED_ROLL_DEG
+        if enforce_experimental_roll_thresholds
+        else True
+    )
+    if (
+        yaw_abs <= MAX_POSE_ELIGIBLE_YAW_DEG
+        and pitch_abs <= MAX_POSE_ELIGIBLE_PITCH_DEG
+        and roll_eligible
+    ):
         pose_quality = "geometry_eligible"
-    elif yaw_abs <= MAX_POSE_LIMITED_YAW_DEG and pitch_abs <= MAX_POSE_LIMITED_PITCH_DEG:
+    elif (
+        yaw_abs <= MAX_POSE_LIMITED_YAW_DEG
+        and pitch_abs <= MAX_POSE_LIMITED_PITCH_DEG
+        and roll_limited
+    ):
         pose_quality = "geometry_limited"
     else:
         pose_quality = "geometry_rejected"
@@ -139,6 +164,8 @@ def validate_and_extract_pose(matrix: Any) -> dict[str, Any]:
         "roll_deg": round(roll, 2),
         "max_abs_deg": round(max(yaw_abs, pitch_abs, abs(roll)), 2),
         "pose_quality": pose_quality,
+        "experimental_roll_flagged": roll_abs > MAX_POSE_ELIGIBLE_ROLL_DEG,
+        "experimental_roll_thresholds_enforced": enforce_experimental_roll_thresholds,
         "orthogonality_error": round(ortho_err, 6),
         "determinant": round(det, 6),
     }
@@ -210,6 +237,12 @@ def decode_rgb_image(image_bytes: bytes) -> tuple[Any, int, int]:
     return rgb, width, height
 
 
+def _in_frame(lm: Any) -> bool:
+    x = float(getattr(lm, "x"))
+    y = float(getattr(lm, "y"))
+    return math.isfinite(x) and math.isfinite(y) and 0.0 <= x <= 1.0 and 0.0 <= y <= 1.0
+
+
 def build_raw_mediapipe_output_from_landmarks(
     *,
     landmarks: list[Any],
@@ -224,13 +257,35 @@ def build_raw_mediapipe_output_from_landmarks(
     yaw_left_is_negative: bool = True,
 ) -> RawMediaPipeOutput:
     """Extract validated raw numerical measurements from MediaPipe landmarks & matrix."""
+    if width <= 0 or height <= 0:
+        raise AppearanceAnalysisError("invalid_image")
     ts = analysis_timestamp or _now_iso()
     cap_ts = capture_timestamp or ts
     p = landmarks
+    if len(p) < 468:
+        raise AppearanceAnalysisError("invalid_landmark_data")
+    required_indices = (1, 2, 9, 10, 93, 103, 127, 132, 136, 152, 172, 234, 323, 332, 356, 361, 365, 397, 454)
+    for idx in required_indices:
+        try:
+            lx = float(getattr(p[idx], "x"))
+            ly = float(getattr(p[idx], "y"))
+        except Exception as exc:
+            raise AppearanceAnalysisError("invalid_landmark_data") from exc
+        if not (math.isfinite(lx) and math.isfinite(ly)):
+            raise AppearanceAnalysisError("invalid_landmark_data")
+
+    upper_face_in_frame = all(_in_frame(p[i]) for i in (10, 9, 103, 332))
+    midface_in_frame = all(_in_frame(p[i]) for i in (1, 2, 93, 323, 234, 454))
+    lower_face_in_frame = all(_in_frame(p[i]) for i in (2, 152, 172, 397))
 
     face_width = _distance_px(p[234], p[454], width, height)
     face_height = _distance_px(p[10], p[152], width, height)
-    if face_width <= 0 or face_height <= 0:
+    if (
+        not math.isfinite(face_width)
+        or not math.isfinite(face_height)
+        or face_width <= 0
+        or face_height <= 0
+    ):
         raise AppearanceAnalysisError("invalid_landmark_data")
 
     cheek_region_width = _distance_px(p[93], p[323], width, height)
@@ -241,7 +296,14 @@ def build_raw_mediapipe_output_from_landmarks(
     middle = _distance_px(p[9], p[2], width, height)
     lower = _distance_px(p[2], p[152], width, height)
 
-    center_x = float(p[1].x)
+    # Bilateral symmetry measured perpendicular to the face midline (10 -> 152)
+    # so small in-plane head roll does not create artificial left/right offset error.
+    mx = (float(p[152].x) - float(p[10].x)) * width
+    my = (float(p[152].y) - float(p[10].y)) * height
+    mlen = math.hypot(mx, my)
+    nx, ny = (my / mlen, -mx / mlen) if mlen > 0 else (1.0, 0.0)
+    cx_px = float(p[1].x) * width
+    cy_px = float(p[1].y) * height
     symmetry_pairs = (
         (127, 356),
         (234, 454),
@@ -252,8 +314,14 @@ def build_raw_mediapipe_output_from_landmarks(
     )
     deviations: list[float] = []
     for left_idx, right_idx in symmetry_pairs:
-        left_offset = (center_x - float(p[left_idx].x)) * width
-        right_offset = (float(p[right_idx].x) - center_x) * width
+        if not (_in_frame(p[left_idx]) and _in_frame(p[right_idx])):
+            continue
+        lx_px = float(p[left_idx].x) * width
+        ly_px = float(p[left_idx].y) * height
+        rx_px = float(p[right_idx].x) * width
+        ry_px = float(p[right_idx].y) * height
+        left_offset = -((lx_px - cx_px) * nx + (ly_px - cy_px) * ny)
+        right_offset = (rx_px - cx_px) * nx + (ry_px - cy_px) * ny
         if left_offset > 0 and right_offset > 0:
             deviations.append(
                 abs(left_offset - right_offset) / max(left_offset, right_offset)
@@ -278,6 +346,9 @@ def build_raw_mediapipe_output_from_landmarks(
         roll_deg=float(pose["roll_deg"]),
         orthogonality_error=float(pose["orthogonality_error"]),
         determinant=float(pose["determinant"]),
+        upper_face_in_frame=upper_face_in_frame,
+        midface_in_frame=midface_in_frame,
+        lower_face_in_frame=lower_face_in_frame,
         yaw_sign_calibrated=yaw_sign_calibrated,
         yaw_left_is_negative=yaw_left_is_negative,
         adapter_id=ADAPTER_ID,

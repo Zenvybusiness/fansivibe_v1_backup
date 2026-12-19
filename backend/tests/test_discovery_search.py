@@ -19,6 +19,8 @@ Covers all 14 Phase E backend test requirements:
 
 from __future__ import annotations
 
+from uuid import uuid4
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import func
@@ -420,3 +422,49 @@ def test_search_guest_and_authenticated_access(seeded_db) -> None:
         headers={"Authorization": "Bearer totally-invalid-jwt-token-xyz"},
     )
     assert invalid_token_res.status_code == 401
+
+def test_saved_category_exclusion_restricts_authenticated_search_and_pagination(seeded_db):
+    client = TestClient(app)
+    response = client.post(
+        "/v1/auth/register",
+        headers={"Idempotency-Key": str(uuid4())},
+        json={
+            "email": f"ld11-{uuid4().hex}@example.test",
+            "password": "Synthetic-fixture-password-119!",
+            "displayName": "LD11 regression",
+        },
+    )
+    assert response.status_code == 201
+    session = response.json()
+    headers = {"Authorization": f"Bearer {session['accessToken']}"}
+    route = "/v1/discovery/for-you"
+    generic = client.get(route, headers=headers).json()
+    assert generic["appliedContext"]["isGuest"] is False
+    assert generic["isPersonalized"] is False
+    assert generic["totalCount"] == 60
+
+    updated = client.patch("/v1/users/me", headers=headers, json={
+        "expectedVersion": session["profile"]["version"],
+        "stylePreferences": {"excludedGarmentCategories": ["accessories"]},
+        "maxBudget": 4500,
+    })
+    assert updated.status_code == 200
+    result = client.get(route, headers=headers, params={
+        "exclude_categories": "footwear", "page": 2, "page_size": 3,
+    }).json()
+    assert result["isPersonalized"] is True
+    assert result["page"] == 2
+    assert result["totalCount"] < generic["totalCount"]
+    assert len(result["items"]) == 3
+    assert all(item["category"] not in {"accessories", "footwear"} for item in result["items"])
+
+    excluded = client.get(route, headers=headers, params={"categories": "accessories"})
+    assert excluded.status_code == 200
+    assert excluded.json()["items"] == []
+    mixed = client.get(route, headers=headers, params=[
+        ("categories", "accessories"), ("categories", "tops"), ("max_price", 2500),
+    ]).json()
+    assert mixed["items"]
+    assert all(item["category"] == "tops" and item["price"] <= 2500 for item in mixed["items"])
+    guest = client.get(route, headers=headers, params={"categories": "accessories", "is_guest": True})
+    assert guest.json()["items"] and guest.json()["isPersonalized"] is False

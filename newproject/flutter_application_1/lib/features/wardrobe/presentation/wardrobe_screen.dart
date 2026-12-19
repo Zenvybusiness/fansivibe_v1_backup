@@ -1,3 +1,4 @@
+import 'package:fansivibe/shared/components/fansi_editorial.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:fansivibe/app/router/route_names.dart';
@@ -464,7 +465,8 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
     final categories = _items.map((item) => item.category).toSet();
     final missingBase = [
       if (!categories.contains('tops')) 'a top',
-      if (!categories.contains('bottoms')) 'a pair of trousers or other bottoms',
+      if (!categories.contains('bottoms'))
+        'a pair of trousers or other bottoms',
     ];
 
     final screenWidth = MediaQuery.sizeOf(context).width;
@@ -502,7 +504,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                 maxWidth: isWide ? 520.0 : double.infinity,
               ),
               child: FansiButton.primary(
-                label: 'Add Item to Wardrobe',
+                label: 'Add a Garment',
                 icon: Icons.add_rounded,
                 onPressed: () => _handleAddItem(context),
               ),
@@ -515,13 +517,16 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
           builder: (context, constraints) {
             final maxWidth = constraints.maxWidth;
             final horizontalPadding = maxWidth > 600 ? 48.0 : 20.0;
-            final contentMaxWidth = maxWidth > 600 ? 520.0 : double.infinity;
-            final crossAxisCount = maxWidth > 600 ? 3 : 2;
+            final contentMaxWidth = maxWidth > 600 ? 980.0 : double.infinity;
+            final crossAxisCount = maxWidth > 920
+                ? 4
+                : (maxWidth > 600 ? 3 : 2);
 
             return RefreshIndicator(
               onRefresh: _loadItems,
               color: FansivibeColors.accentGold,
               child: SingleChildScrollView(
+                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                 physics: const AlwaysScrollableScrollPhysics(
                   parent: BouncingScrollPhysics(),
                 ),
@@ -536,6 +541,8 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const SizedBox(height: FansivibeSpacing.xs),
+                          const FansiBrandHeader(),
+                          const SizedBox(height: 10),
                           WardrobeDashboardHeader(
                             totalItems: totalItems,
                             // Real on-device style identity. A fixed house
@@ -552,40 +559,11 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                             onSortTap: _openSortSheet,
                           ),
                           const SizedBox(height: FansivibeSpacing.sm + 4),
-                          if (_items.isEmpty)
-                            const Text('Start with one piece. You can get styling ideas as soon as it’s added.')
-                          else
-                            TextButton(
-                              onPressed: () => context.pushNamed(
-                                RouteNames.wardrobeItemDetails,
-                                extra: _items.first.id,
-                              ),
-                              child: Text('Style a piece · ${_items.first.name}'),
-                            ),
-                          if (!_isLoading && _errorMessage == null &&
-                              _items.isNotEmpty && missingBase.isNotEmpty)
-                            ListTile(
-                              contentPadding: EdgeInsets.zero,
-                              title: const Text('My Next Upgrade'),
-                              subtitle: Text(
-                                'Try adding ${missingBase.join(' and ')} you already own to unlock more complete outfits.',
-                              ),
-                              trailing: TextButton(
-                                onPressed: () => context.goNamed(RouteNames.discover),
-                                child: const Text('Browse ideas'),
-                              ),
-                            ),
-                          if (AuthSession.isAuthenticated)
-                            WardrobeWeekPanel(
-                              key: ValueKey(AuthSession.authVersion.value),
-                              items: _items,
-                            ),
-                          _InsightSlot(future: _insightFuture),
-                          const SizedBox(height: FansivibeSpacing.sm + 4),
-                          _WearSummarySlot(future: _wearSummaryFuture),
-                          const SizedBox(height: FansivibeSpacing.sm + 4),
                           SizedBox(
-                            height: 40,
+                            height:
+                                MediaQuery.textScalerOf(context).scale(13) > 20
+                                ? 64
+                                : 48,
                             child: ListView.separated(
                               scrollDirection: Axis.horizontal,
                               physics: const BouncingScrollPhysics(),
@@ -646,6 +624,63 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                             items: filteredItems,
                             crossAxisCount: crossAxisCount,
                           ),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 8,
+                            children: [
+                              TextButton.icon(
+                                onPressed: () =>
+                                    context.pushNamed(RouteNames.buildOutfit),
+                                icon: const Icon(Icons.checkroom_outlined),
+                                label: const Text('Build an Outfit'),
+                              ),
+                              TextButton.icon(
+                                onPressed: () =>
+                                    _handleImportFromPhotos(context),
+                                icon: const Icon(Icons.camera_alt_outlined),
+                                label: const Text('Import from photos'),
+                              ),
+                            ],
+                          ),
+                          if (_items.isEmpty)
+                            const Text(
+                              'Start with one piece. You can get styling ideas as soon as it’s added.',
+                            )
+                          else
+                            TextButton(
+                              onPressed: () => context.pushNamed(
+                                RouteNames.wardrobeItemDetails,
+                                extra: _items.first.id,
+                              ),
+                              child: Text(
+                                'Style a piece · ${_items.first.name}',
+                              ),
+                            ),
+                          if (!_isLoading &&
+                              _errorMessage == null &&
+                              _items.isNotEmpty &&
+                              missingBase.isNotEmpty)
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: const Text('My Next Upgrade'),
+                              subtitle: Text(
+                                'Try adding ${missingBase.join(' and ')} you already own to unlock more complete outfits.',
+                              ),
+                              trailing: TextButton(
+                                onPressed: () =>
+                                    context.goNamed(RouteNames.discover),
+                                child: const Text('Browse ideas'),
+                              ),
+                            ),
+                          if (AuthSession.isAuthenticated)
+                            WardrobeWeekPanel(
+                              key: ValueKey(AuthSession.authVersion.value),
+                              items: _items,
+                            ),
+                          _InsightSlot(future: _insightFuture),
+                          const SizedBox(height: FansivibeSpacing.sm + 4),
+                          _WearSummarySlot(future: _wearSummaryFuture),
+                          const SizedBox(height: FansivibeSpacing.sm + 4),
                           const SizedBox(height: FansivibeSpacing.lg),
                         ],
                       ),
@@ -703,13 +738,8 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
       );
     }
 
-    final width = MediaQuery.of(context).size.width;
-    final hp = width > 600 ? 48.0 : 20.0;
-    final available = (width > 600 ? 520.0 : width) - hp * 2;
-    final spacing = 12.0;
-    final childW =
-        (available - spacing * (crossAxisCount - 1)) / crossAxisCount;
-    final aspect = childW / (childW * 1.55);
+    const spacing = 10.0;
+    final aspect = MediaQuery.textScalerOf(context).scale(14) > 20 ? .69 : .80;
 
     if (items.isEmpty) {
       return Padding(
@@ -766,22 +796,26 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
     );
   }
 
-  SnackBarAction _styleAddedAction(BuildContext context, String itemId, int account) =>
-      SnackBarAction(
-        label: 'Style it',
-        onPressed: () {
-          if (context.mounted && AuthSession.authVersion.value == account) {
-            context.pushNamed(RouteNames.wardrobeItemDetails, extra: itemId);
-          }
-        },
-      );
+  SnackBarAction _styleAddedAction(
+    BuildContext context,
+    String itemId,
+    int account,
+  ) => SnackBarAction(
+    label: 'Style it',
+    onPressed: () {
+      if (context.mounted && AuthSession.authVersion.value == account) {
+        context.pushNamed(RouteNames.wardrobeItemDetails, extra: itemId);
+      }
+    },
+  );
 
   void _handleAddItem(BuildContext context) async {
     final account = AuthSession.authVersion.value;
     final dynamic result = await context.pushNamed(
       RouteNames.wardrobeAddCategory,
     );
-    if (result != null && context.mounted &&
+    if (result != null &&
+        context.mounted &&
         account == AuthSession.authVersion.value) {
       if (result is List<WardrobeItemData>) {
         for (final item in result) {
@@ -794,7 +828,9 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
         _loadItems();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            action: result.length == 1 ? _styleAddedAction(context, result.single.id, account) : null,
+            action: result.length == 1
+                ? _styleAddedAction(context, result.single.id, account)
+                : null,
             content: Text(
               result.length == 1
                   ? '${result.first.name} added to wardrobe'
@@ -836,7 +872,9 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
         builder: (_) => WardrobeExtractionScreen(repository: _repository),
       ),
     );
-    if (result != null && context.mounted && account == AuthSession.authVersion.value) {
+    if (result != null &&
+        context.mounted &&
+        account == AuthSession.authVersion.value) {
       if (result is List<WardrobeItemData>) {
         for (final item in result) {
           if (!isGuestUser &&
@@ -848,7 +886,9 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
         _loadItems();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            action: result.length == 1 ? _styleAddedAction(context, result.single.id, account) : null,
+            action: result.length == 1
+                ? _styleAddedAction(context, result.single.id, account)
+                : null,
             content: Text(
               result.length == 1
                   ? '${result.first.name} added to wardrobe'

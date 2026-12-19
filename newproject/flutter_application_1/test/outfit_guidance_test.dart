@@ -1165,7 +1165,10 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text('Build your dream outfit'));
+        await tester.ensureVisible(find.text('Dream Outfit'));
+        await tester.tap(find.text('Dream Outfit'));
+        await tester.pumpAndSettle();
+        expect(find.text('Build your dream outfit'), findsOneWidget);
         await tester.pumpAndSettle();
 
         final sheetScroll = find.byType(Scrollable).last;

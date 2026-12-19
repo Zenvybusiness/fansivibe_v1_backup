@@ -325,6 +325,7 @@ def test_uncertain_product_matches_remain_separate(db):
                 "brand": "Samskara",
                 "category": "tops",
                 "price": 1800.0,
+                "currency": "INR",
             },
             source="myntra",
         )
@@ -335,6 +336,7 @@ def test_uncertain_product_matches_remain_separate(db):
                 "brand": "Samskara",
                 "category": "tops",
                 "price": 1650.0,
+                "currency": "INR",
             },
             source="ajio",
         )
@@ -369,6 +371,7 @@ def test_product_variants_created_when_source_data_supports_them(db):
                 "brand": "Indigo",
                 "category": "outerwear",
                 "price": 4500.0,
+                "currency": "INR",
                 "sku": "IND-OVR-L-BLU",
                 "size": "L",
                 "color": "Indigo Blue",
@@ -543,3 +546,39 @@ def test_alembic_0031_downgrade_and_reupgrade_round_trip(db):
         assert inspector.has_table("retailer_offers")
         assert inspector.has_table("offer_price_history")
 
+
+
+def test_qc03_offer_requires_observed_amount_and_currency(db):
+    with db() as session:
+        repo = DiscoveryRepositorySQL(session)
+        source = "amazon_in"
+        run_id = repo.start_run(source=source)
+
+        def ingest(price, currency):
+            return _ingest(repo, _make_raw(
+                "QC03-PRICE",
+                {"title": "Synthetic shirt", "category": "tops",
+                 "price": price, "currency": currency},
+                source=source,
+            ), run_id)
+
+        ingest(10.0, None)
+        product = session.execute(select(Product)).scalar_one()
+        assert float(product.price) == 10.0
+        assert product.currency is None
+        assert session.execute(select(RetailerOffer)).scalar_one_or_none() is None
+
+        ingest(0.0, "INR")
+        session.refresh(product)
+        offer = session.execute(select(RetailerOffer)).scalar_one()
+        assert float(product.price) == float(offer.price) == 0.0
+        assert product.currency == offer.currency == "INR"
+        assert offer.is_active
+
+        ingest(None, "INR")
+        session.refresh(product)
+        session.refresh(offer)
+        assert product.price is None
+        assert product.currency == "INR"
+        assert not offer.is_active
+        assert session.execute(select(OfferPriceHistory)).scalar_one().price == 0

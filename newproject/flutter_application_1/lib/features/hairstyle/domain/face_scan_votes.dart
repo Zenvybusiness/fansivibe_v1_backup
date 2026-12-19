@@ -22,8 +22,7 @@ AnalysisRun? aggregateFaceScanVotes(List<AnalysisRun?> runs) {
   final valid = <AnalysisRun>[];
   for (final run in runs) {
     if (run == null || !run.isCompleted) continue;
-    final appearance =
-        run.result?['appearance'] as Map<String, dynamic>?;
+    final appearance = run.result?['appearance'] as Map<String, dynamic>?;
     final label = (appearance?['faceShape'] as String? ?? '').trim();
     if (invalidLabels.contains(label.toLowerCase())) continue;
     valid.add(run);
@@ -32,10 +31,10 @@ AnalysisRun? aggregateFaceScanVotes(List<AnalysisRun?> runs) {
 
   final counts = <String, int>{};
   for (final run in valid) {
-    final appearance =
-        run.result?['appearance'] as Map<String, dynamic>?;
-    final label =
-        ((appearance?['faceShape'] as String?) ?? '').trim().toLowerCase();
+    final appearance = run.result?['appearance'] as Map<String, dynamic>?;
+    final label = ((appearance?['faceShape'] as String?) ?? '')
+        .trim()
+        .toLowerCase();
     counts[label] = (counts[label] ?? 0) + 1;
   }
   var bestLabel = '';
@@ -52,10 +51,10 @@ AnalysisRun? aggregateFaceScanVotes(List<AnalysisRun?> runs) {
   }
   if (tied) return null;
   for (final run in valid) {
-    final appearance =
-        run.result?['appearance'] as Map<String, dynamic>?;
-    final label =
-        ((appearance?['faceShape'] as String?) ?? '').trim().toLowerCase();
+    final appearance = run.result?['appearance'] as Map<String, dynamic>?;
+    final label = ((appearance?['faceShape'] as String?) ?? '')
+        .trim()
+        .toLowerCase();
     if (label == bestLabel) return run;
   }
   return null;

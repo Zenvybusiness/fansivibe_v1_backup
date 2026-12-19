@@ -57,14 +57,14 @@ class UserContext(BaseModel):
 
 
 class ChatMessage(BaseModel):
-    role: str
-    content: str
+    role: str = Field(..., min_length=1, max_length=32)
+    content: str = Field(..., max_length=2000)
 
 
 class AssistantRequest(BaseModel):
     homeTask: Optional[Literal["ask", "hair", "outfit", "wardrobe"]] = None
     homeOccasion: Optional[Literal["casual", "office", "business", "date", "party", "travel", "formal", "today"]] = None
-    messages: List[ChatMessage] = Field(default_factory=list)
+    messages: List[ChatMessage] = Field(default_factory=list, max_length=50)
     user: Optional[UserContext] = None
 
 

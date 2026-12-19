@@ -509,7 +509,7 @@ class AmazonProductAdapter:
             except (ValueError, TypeError):
                 pass
 
-        currency_val = price_dict.get("Currency", "INR") if isinstance(price_dict, dict) else "INR"
+        currency_val = price_dict.get("Currency") if isinstance(price_dict, dict) else None
 
         avail_dict = listing.get("Availability", {})
         avail_msg = avail_dict.get("Message", "").lower()
@@ -578,14 +578,12 @@ class AmazonProductAdapter:
         # Price
         price_val: Optional[float] = None
         price_obj = item.get("price")
+        currency_val = None
         if isinstance(price_obj, dict):
             price_val = price_obj.get("value")
-            currency_val = price_obj.get("currency", "INR")
+            currency_val = price_obj.get("currency")
         elif isinstance(price_obj, (int, float)):
             price_val = float(price_obj)
-            currency_val = "INR"
-        else:
-            currency_val = "INR"
 
         orig_price_val: Optional[float] = None
         orig_obj = item.get("rrp") or item.get("original_price")

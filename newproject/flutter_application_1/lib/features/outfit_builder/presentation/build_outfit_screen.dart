@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:fansivibe/app/router/route_names.dart';
 import 'package:fansivibe/features/outfit_builder/data/outfit_builder_mock_data.dart';
+import 'package:fansivibe/features/outfit_builder/domain/outfit_profile_personalization.dart';
 import 'package:fansivibe/features/outfit_builder/presentation/widgets/outfit_builder_widgets.dart';
+import 'package:fansivibe/features/profile/data/user_profile_repository.dart';
+import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/components/fansi_button.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 import 'package:fansivibe/shared/theme/fansivibe_radius.dart';
@@ -18,6 +21,7 @@ class BuildOutfitScreen extends StatefulWidget {
     this.eventTitle,
     this.initialOccasion,
     this.preferredItemId,
+    this.userProfileRepository,
   });
 
   final String? eventId;
@@ -29,6 +33,9 @@ class BuildOutfitScreen extends StatefulWidget {
   /// only rides into the generation request.
   final String? preferredItemId;
 
+  /// Optional canonical profile repository; defaults to [UserProfileRepositoryImpl].
+  final UserProfileRepository? userProfileRepository;
+
   @override
   State<BuildOutfitScreen> createState() => _BuildOutfitScreenState();
 }
@@ -36,15 +43,24 @@ class BuildOutfitScreen extends StatefulWidget {
 class _BuildOutfitScreenState extends State<BuildOutfitScreen> {
   final TextEditingController _naturalLanguageController =
       TextEditingController();
+  late final UserProfileRepository _profileRepository;
   bool _showNaturalLanguage = false;
   String? _selectedOccasion;
   String? _selectedMood;
   String? _selectedFit;
   String? _selectedColorPalette;
+  bool _userTouchedOccasion = false;
+  bool _userTouchedMood = false;
+  bool _userTouchedFit = false;
+  int _lastAuthVersion = AuthSession.authVersion.value;
+  String? _lastAuthToken = AuthSession.token;
+  int _hydrationEpoch = 0;
 
   @override
   void initState() {
     super.initState();
+    _profileRepository =
+        widget.userProfileRepository ?? UserProfileRepositoryImpl();
     // Event-derived occasion preselects only on an exact option match —
     // never an invented mapping.
     final initial = widget.initialOccasion;
@@ -52,12 +68,97 @@ class _BuildOutfitScreenState extends State<BuildOutfitScreen> {
         BuilderOption.occasionOptions.any((o) => o.id == initial)) {
       _selectedOccasion = initial;
     }
+    _lastAuthVersion = AuthSession.authVersion.value;
+    _lastAuthToken = AuthSession.token;
+    AuthSession.authVersion.addListener(_onAuthChanged);
+    _hydrateProfileIfEligible();
   }
 
   @override
   void dispose() {
+    _hydrationEpoch++;
+    AuthSession.authVersion.removeListener(_onAuthChanged);
     _naturalLanguageController.dispose();
     super.dispose();
+  }
+
+  void _onAuthChanged() {
+    final currentVersion = AuthSession.authVersion.value;
+    final currentToken = AuthSession.token;
+    if (currentVersion == _lastAuthVersion && currentToken == _lastAuthToken) {
+      return;
+    }
+    _lastAuthVersion = currentVersion;
+    _lastAuthToken = currentToken;
+    _hydrationEpoch++;
+    if (!mounted) return;
+    setState(() {
+      if (!_userTouchedOccasion) {
+        final initial = widget.initialOccasion;
+        _selectedOccasion =
+            (initial != null &&
+                BuilderOption.occasionOptions.any((o) => o.id == initial))
+            ? initial
+            : null;
+      }
+      if (!_userTouchedMood) {
+        _selectedMood = null;
+      }
+      if (!_userTouchedFit) {
+        _selectedFit = null;
+      }
+    });
+    _hydrateProfileIfEligible();
+  }
+
+  Future<void> _hydrateProfileIfEligible() async {
+    if (!AuthSession.isAuthenticated || isGuestUser) return;
+
+    final requestAuthVersion = AuthSession.authVersion.value;
+    final requestToken = AuthSession.token;
+    final requestEpoch = ++_hydrationEpoch;
+
+    try {
+      final profile = await _profileRepository.fetchProfile();
+      if (!mounted ||
+          requestEpoch != _hydrationEpoch ||
+          requestAuthVersion != AuthSession.authVersion.value ||
+          requestToken != AuthSession.token ||
+          !AuthSession.isAuthenticated ||
+          isGuestUser ||
+          profile == null) {
+        return;
+      }
+
+      final defaults = OutfitProfilePersonalizer.resolveDefaults(
+        profile,
+        initialOccasion: widget.initialOccasion,
+      );
+      final nextOccasion =
+          (widget.initialOccasion == null &&
+              !_userTouchedOccasion &&
+              _selectedOccasion == null)
+          ? defaults.occasionId
+          : null;
+      final nextMood = (!_userTouchedMood && _selectedMood == null)
+          ? defaults.moodId
+          : null;
+      final nextFit = (!_userTouchedFit && _selectedFit == null)
+          ? defaults.fitId
+          : null;
+
+      if (nextOccasion == null && nextMood == null && nextFit == null) {
+        return;
+      }
+
+      setState(() {
+        if (nextOccasion != null) _selectedOccasion = nextOccasion;
+        if (nextMood != null) _selectedMood = nextMood;
+        if (nextFit != null) _selectedFit = nextFit;
+      });
+    } catch (_) {
+      // Profile fetch failures must never block outfit building.
+    }
   }
 
   bool get _allSelected =>
@@ -81,10 +182,16 @@ class _BuildOutfitScreenState extends State<BuildOutfitScreen> {
       );
       return;
     }
-    final occ = _selectedOccasion ?? 'casual';
-    final mood = _selectedMood ?? 'confident';
-    final fit = _selectedFit ?? 'regular';
-    final pal = _selectedColorPalette ?? 'monochrome';
+    final occ =
+        _selectedOccasion ??
+        OutfitProfilePersonalizer.defaultNaturalLanguageOccasion;
+    final mood =
+        _selectedMood ?? OutfitProfilePersonalizer.defaultNaturalLanguageMood;
+    final fit =
+        _selectedFit ?? OutfitProfilePersonalizer.defaultNaturalLanguageFit;
+    final pal =
+        _selectedColorPalette ??
+        OutfitProfilePersonalizer.defaultNaturalLanguageColorPalette;
     final queryText = _naturalLanguageController.text.trim();
 
     context.pushNamed(
@@ -141,7 +248,8 @@ class _BuildOutfitScreenState extends State<BuildOutfitScreen> {
   }
 
   Widget _buildNaturalLanguageCard(BuildContext context) {
-    if (!_showNaturalLanguage && _naturalLanguageController.text.trim().isEmpty) {
+    if (!_showNaturalLanguage &&
+        _naturalLanguageController.text.trim().isEmpty) {
       return InkWell(
         key: const Key('btn_toggle_natural_language'),
         onTap: () => setState(() => _showNaturalLanguage = true),
@@ -244,16 +352,23 @@ class _BuildOutfitScreenState extends State<BuildOutfitScreen> {
           TextField(
             key: const Key('input_outfit_natural_language'),
             controller: _naturalLanguageController,
-            style: const TextStyle(color: FansivibeColors.textPrimary, fontSize: 14),
+            style: const TextStyle(
+              color: FansivibeColors.textPrimary,
+              fontSize: 14,
+            ),
             decoration: InputDecoration(
-              hintText: 'e.g., Dinner date at a cozy bistro on a chilly evening',
+              hintText:
+                  'e.g., Dinner date at a cozy bistro on a chilly evening',
               hintStyle: TextStyle(
                 color: FansivibeColors.textSecondary.withValues(alpha: 0.6),
                 fontSize: 13,
               ),
               filled: true,
               fillColor: FansivibeColors.surfaceContainer,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 12,
+              ),
               border: OutlineInputBorder(
                 borderRadius: FansivibeRadius.smdBorder,
                 borderSide: BorderSide(color: FansivibeColors.outlineVariant),
@@ -281,7 +396,10 @@ class _BuildOutfitScreenState extends State<BuildOutfitScreen> {
                 },
                 borderRadius: BorderRadius.circular(16),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
                   decoration: BoxDecoration(
                     color: FansivibeColors.surfaceContainerHigh,
                     borderRadius: BorderRadius.circular(16),
@@ -414,8 +532,7 @@ class _BuildOutfitScreenState extends State<BuildOutfitScreen> {
 
                         const SizedBox(height: 28),
 
-                        if (widget.eventTitle != null)
-                          _buildEventChip(context),
+                        if (widget.eventTitle != null) _buildEventChip(context),
 
                         // Natural Language Prompt Card
                         _buildNaturalLanguageCard(context),
@@ -428,8 +545,10 @@ class _BuildOutfitScreenState extends State<BuildOutfitScreen> {
                           helper: _buildOccasionTransparencyNotice(context),
                           options: BuilderOption.occasionOptions,
                           selectedId: _selectedOccasion,
-                          onSelected: (id) =>
-                              setState(() => _selectedOccasion = id),
+                          onSelected: (id) => setState(() {
+                            _userTouchedOccasion = true;
+                            _selectedOccasion = id;
+                          }),
                         ),
 
                         const SizedBox(height: 24),
@@ -440,8 +559,10 @@ class _BuildOutfitScreenState extends State<BuildOutfitScreen> {
                           subtitle: 'What vibe are you going for?',
                           options: BuilderOption.moodOptions,
                           selectedId: _selectedMood,
-                          onSelected: (id) =>
-                              setState(() => _selectedMood = id),
+                          onSelected: (id) => setState(() {
+                            _userTouchedMood = true;
+                            _selectedMood = id;
+                          }),
                         ),
 
                         const SizedBox(height: 24),
@@ -452,7 +573,10 @@ class _BuildOutfitScreenState extends State<BuildOutfitScreen> {
                           subtitle: 'How do you like your clothes to fit?',
                           options: BuilderOption.fitOptions,
                           selectedId: _selectedFit,
-                          onSelected: (id) => setState(() => _selectedFit = id),
+                          onSelected: (id) => setState(() {
+                            _userTouchedFit = true;
+                            _selectedFit = id;
+                          }),
                         ),
 
                         const SizedBox(height: 24),

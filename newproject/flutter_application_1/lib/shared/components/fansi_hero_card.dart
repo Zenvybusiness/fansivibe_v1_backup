@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 import 'package:fansivibe/shared/theme/fansivibe_radius.dart';
+import 'package:fansivibe/shared/theme/fansivibe_layout.dart';
 import 'package:fansivibe/shared/theme/fansivibe_spacing.dart';
 import 'package:fansivibe/shared/theme/fansivibe_typography.dart';
 
@@ -60,20 +61,26 @@ class FansiHeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isLight = theme.brightness == Brightness.light;
+    final cardSurface = isLight
+        ? FansivibeColors.surfaceContainer
+        : theme.colorScheme.surfaceContainer;
+
     return Semantics(
       button: onTap != null,
       child: ClipRRect(
-        borderRadius: FansivibeRadius.mdBorder,
+        borderRadius: FansivibeRadius.baseBorder,
         child: Material(
-          color: FansivibeColors.surfaceContainer,
+          color: cardSurface,
           child: InkWell(
             onTap: onTap,
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final isBounded = constraints.maxHeight.isFinite;
                 return isBounded
-                    ? _buildFlexColumn()
-                    : _buildIntrinsicColumn();
+                    ? _buildFlexColumn(context, cardSurface)
+                    : _buildIntrinsicColumn(context, cardSurface);
               },
             ),
           ),
@@ -82,25 +89,31 @@ class FansiHeroCard extends StatelessWidget {
     );
   }
 
-  Widget _buildFlexColumn() {
+  Widget _buildFlexColumn(BuildContext context, Color cardSurface) {
     final contentRatio = 100 - imageRatio;
     return Column(
       children: [
         Expanded(flex: imageRatio, child: _buildImage()),
-        Expanded(flex: contentRatio, child: _buildContent(bounded: true)),
+        Expanded(
+          flex: contentRatio,
+          child: _buildContent(context, cardSurface, bounded: true),
+        ),
         if (footer != null) footer!,
       ],
     );
   }
 
   /// Fallback for unbounded heights (e.g. inside a scroll view): the image
-  /// keeps a square aspect so it is never shrunk to fit the content.
-  Widget _buildIntrinsicColumn() {
+  /// keeps an editorial aspect so it is never shrunk to fit the content.
+  Widget _buildIntrinsicColumn(BuildContext context, Color cardSurface) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        AspectRatio(aspectRatio: 1, child: _buildImage()),
-        _buildContent(bounded: false),
+        AspectRatio(
+          aspectRatio: FansivibeLayout.editorialAspectRatio,
+          child: _buildImage(),
+        ),
+        _buildContent(context, cardSurface, bounded: false),
         if (footer != null) footer!,
       ],
     );
@@ -123,31 +136,24 @@ class FansiHeroCard extends StatelessWidget {
             right: FansivibeSpacing.md,
             child: badge!,
           ),
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 0,
-          height: 64,
-          child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.bottomCenter,
-                  end: Alignment.topCenter,
-                  colors: [
-                    FansivibeColors.surfaceContainer.withValues(alpha: 0.7),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
       ],
     );
   }
 
-  Widget _buildContent({required bool bounded}) {
+  Widget _buildContent(
+    BuildContext context,
+    Color cardSurface, {
+    required bool bounded,
+  }) {
+    final theme = Theme.of(context);
+    final isLight = theme.brightness == Brightness.light;
+    final titleColor = isLight
+        ? FansivibeColors.onSurface
+        : theme.colorScheme.onSurface;
+    final subtitleColor = isLight
+        ? FansivibeColors.secondary
+        : theme.colorScheme.onSurfaceVariant;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(
@@ -156,7 +162,7 @@ class FansiHeroCard extends StatelessWidget {
         FansivibeSpacing.lg,
         FansivibeSpacing.md,
       ),
-      decoration: const BoxDecoration(color: FansivibeColors.surfaceContainer),
+      decoration: BoxDecoration(color: cardSurface),
       child: Column(
         mainAxisSize: bounded ? MainAxisSize.max : MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -166,7 +172,9 @@ class FansiHeroCard extends StatelessWidget {
               title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: FansivibeTypography.titleLargeWithFamily,
+              style: FansivibeTypography.titleLargeWithFamily.copyWith(
+                color: titleColor,
+              ),
             ),
           ),
           if (subtitle != null) ...[
@@ -176,7 +184,9 @@ class FansiHeroCard extends StatelessWidget {
                 subtitle!,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: FansivibeTypography.bodyMediumWithFamily,
+                style: FansivibeTypography.bodyMediumWithFamily.copyWith(
+                  color: subtitleColor,
+                ),
               ),
             ),
           ],
@@ -186,7 +196,7 @@ class FansiHeroCard extends StatelessWidget {
               children: [
                 for (var i = 0; i < tags.length && i < 2; i++) ...[
                   if (i > 0) const SizedBox(width: FansivibeSpacing.xs),
-                  Flexible(child: _tagPill(tags[i])),
+                  Flexible(child: _tagPill(context, tags[i])),
                 ],
               ],
             ),
@@ -218,14 +228,18 @@ class FansiHeroCard extends StatelessWidget {
     );
   }
 
-  Widget _tagPill(String label) {
+  Widget _tagPill(BuildContext context, String label) {
+    final theme = Theme.of(context);
+    final isLight = theme.brightness == Brightness.light;
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: FansivibeSpacing.sm,
         vertical: 4,
       ),
       decoration: BoxDecoration(
-        color: FansivibeColors.surfaceContainerHighest,
+        color: isLight
+            ? FansivibeColors.surfaceContainerHighest
+            : theme.colorScheme.surfaceContainerHighest,
         borderRadius: FansivibeRadius.smBorder,
       ),
       child: Text(
@@ -233,7 +247,9 @@ class FansiHeroCard extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: FansivibeTypography.labelSmallWithFamily.copyWith(
-          color: FansivibeColors.secondary,
+          color: isLight
+              ? FansivibeColors.secondary
+              : theme.colorScheme.onSurfaceVariant,
           fontWeight: FontWeight.w500,
           fontSize: 10,
         ),

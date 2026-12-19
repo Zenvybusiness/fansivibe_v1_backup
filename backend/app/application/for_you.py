@@ -7,7 +7,7 @@ hard eligibility filtering, deterministic relevance ranking, and bounded paginat
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Mapping, Optional, Sequence, Union
 from uuid import UUID
 
@@ -48,6 +48,7 @@ class ForYouPersonalizationResult:
     has_next: bool
     has_prev: bool
     applied_context: UserPersonalizationContext
+    is_personalized: bool = False
     applied_criteria: ProductFilterCriteria = field(
         default_factory=ProductFilterCriteria
     )
@@ -113,11 +114,9 @@ class PersonalizeForYou:
             if (explicit_prefs and explicit_prefs.preferred_categories)
             else stored.preferred_categories
         )
-        merged_excluded_cats = (
-            explicit_prefs.excluded_categories
-            if (explicit_prefs and explicit_prefs.excluded_categories)
-            else stored.excluded_categories
-        )
+        merged_excluded_cats = tuple(dict.fromkeys(
+            (*stored.excluded_categories, *(explicit_prefs.excluded_categories if explicit_prefs else ()))
+        ))
         merged_brands = (
             explicit_prefs.preferred_brands
             if (explicit_prefs and explicit_prefs.preferred_brands)
@@ -272,6 +271,7 @@ class PersonalizeForYou:
         page: int = 1,
         page_size: int = 20,
         is_guest: bool = False,
+        default_currency: Optional[str] = None,
     ) -> ForYouPersonalizationResult:
         validate_pagination(page, page_size)
 
@@ -291,76 +291,62 @@ class PersonalizeForYou:
 
         # 2. Build effective hard criteria merging criteria with hard user exclusions / budget limits
         user_prefs = context.preferences
-        effective_categories = criteria.categories if criteria else None
-        effective_exclude_categories = (
-            criteria.exclude_categories
-            if (criteria and criteria.exclude_categories)
-            else (user_prefs.excluded_categories if user_prefs.excluded_categories else None)
+        requested = criteria or ProductFilterCriteria()
+        validate_criteria(requested)
+        request_exclusions = tuple(c.strip().lower() for c in requested.exclude_categories or ())
+        effective_exclude_categories = tuple(dict.fromkeys(
+            (*request_exclusions, *user_prefs.excluded_categories)
+        ))
+        effective_categories = tuple(
+            c for c in requested.categories or ()
+            if c.strip().lower() not in effective_exclude_categories
         )
-        effective_brands = criteria.brands if criteria else None
-        effective_exclude_brands = (
-            criteria.exclude_brands
-            if (criteria and criteria.exclude_brands)
-            else (user_prefs.excluded_brands if user_prefs.excluded_brands else None)
+        categories_conflict = bool(requested.categories and not effective_categories)
+
+        effective_exclude_brands = requested.exclude_brands or user_prefs.excluded_brands
+        minimums = [price for price in (requested.min_price, user_prefs.min_price) if price is not None]
+        maximums = [price for price in (requested.max_price, user_prefs.max_price) if price is not None]
+        effective_min_price = max(minimums, default=None)
+        effective_max_price = min(maximums, default=None)
+        saved_price_filter = user_prefs.min_price is not None or user_prefs.max_price is not None
+        saved_price_currency = (user_prefs.currency or "INR").strip().upper()
+        effective_currency = requested.currency or user_prefs.currency or default_currency
+        if effective_currency is None and (minimums or maximums):
+            effective_currency = "INR"
+        currency_conflict = bool(
+            saved_price_filter and effective_currency
+            and effective_currency.strip().upper() != saved_price_currency
         )
-        effective_min_price = (
-            criteria.min_price
-            if (criteria and criteria.min_price is not None)
-            else user_prefs.min_price
-        )
-        effective_max_price = (
-            criteria.max_price
-            if (criteria and criteria.max_price is not None)
-            else user_prefs.max_price
-        )
-        effective_currency = (
-            criteria.currency
-            if (criteria and criteria.currency is not None)
-            else user_prefs.currency
+        price_conflict = bool(minimums and maximums and max(minimums) > min(maximums))
+        has_saved_constraints = (
+            set(effective_exclude_categories) != set(request_exclusions)
+            or bool(user_prefs.excluded_brands and not requested.exclude_brands)
+            or effective_min_price != requested.min_price
+            or effective_max_price != requested.max_price
+            or bool(user_prefs.currency and not requested.currency and user_prefs.currency != default_currency)
         )
 
-        hard_criteria = ProductFilterCriteria(
-            categories=effective_categories,
-            exclude_categories=effective_exclude_categories,
-            subcategories=criteria.subcategories if criteria else None,
-            exclude_subcategories=criteria.exclude_subcategories if criteria else None,
-            brands=effective_brands,
-            exclude_brands=effective_exclude_brands,
+        hard_criteria = replace(
+            requested,
+            categories=effective_categories or None,
+            exclude_categories=effective_exclude_categories or None,
+            exclude_brands=effective_exclude_brands or None,
             min_price=effective_min_price,
             max_price=effective_max_price,
             currency=effective_currency,
-            materials=criteria.materials if criteria else None,
-            colors=criteria.colors if criteria else None,
-            fits=criteria.fits if criteria else None,
-            silhouettes=criteria.silhouettes if criteria else None,
-            in_stock_only=criteria.in_stock_only if criteria else None,
-            include_synthetic=criteria.include_synthetic if criteria else True,
-            has_price=criteria.has_price if criteria else None,
-            has_images=criteria.has_images if criteria else None,
-            ffo_concepts=criteria.ffo_concepts if criteria else None,
-            q=criteria.q if criteria else None,
         )
-        validate_criteria(hard_criteria)
-
-        # 3. Retrieve candidate pool via candidate retrieval use case (bounded up to 500 candidates)
+        # Conflicting saved and request filters describe an empty result.
         items_accum: list = []
-        first_page = self._retrieval(
-            criteria=hard_criteria,
-            sort_order="newest",
-            page=1,
-            page_size=100,
-        )
-        items_accum.extend(first_page.items)
-        if first_page.total_count > 100:
-            max_pages = min(first_page.total_pages, 5)
-            for p in range(2, max_pages + 1):
-                next_page = self._retrieval(
-                    criteria=hard_criteria,
-                    sort_order="newest",
-                    page=p,
-                    page_size=100,
+        if not (categories_conflict or currency_conflict or price_conflict):
+            first_page = self._retrieval(
+                criteria=hard_criteria, sort_order="newest", page=1, page_size=100,
+            )
+            items_accum.extend(first_page.items)
+            for next_page in range(2, min(first_page.total_pages, 5) + 1):
+                result = self._retrieval(
+                    criteria=hard_criteria, sort_order="newest", page=next_page, page_size=100,
                 )
-                items_accum.extend(next_page.items)
+                items_accum.extend(result.items)
 
         # 4. Rank candidates deterministically
         candidate_pairs = [
@@ -386,5 +372,13 @@ class PersonalizeForYou:
             has_next=has_next,
             has_prev=has_prev,
             applied_context=context,
+            is_personalized=not context.is_guest and (
+                has_saved_constraints or any(
+                    item.breakdown.preference_match
+                    or item.breakdown.style_profile_match
+                    or item.breakdown.wardrobe_complementarity
+                    for item in ranked_items
+                )
+            ),
             applied_criteria=hard_criteria,
         )

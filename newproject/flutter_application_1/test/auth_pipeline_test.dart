@@ -19,6 +19,8 @@ import 'package:fansivibe/shared/utils/guest_mode.dart';
 import 'package:fansivibe/shared/utils/local_storage.dart';
 import 'package:fansivibe/shared/utils/user_session.dart';
 
+import 'home_destination_helpers.dart';
+
 /// Complete auth pipeline: mounted screens must swap data sources when
 /// the session flips, and the A–F lifecycles must hold end to end.
 ///
@@ -180,6 +182,7 @@ void main() {
         MaterialApp(theme: FansivibeTheme.darkTheme, home: const StylistScreen()),
       );
       await _pump(tester);
+      await expandHomeDestination(tester, 'More styling tools');
       await tester.scrollUntilVisible(find.text('Sign In \u2192'), 500.0);
       expect(find.text('Sign In \u2192'), findsOneWidget);
 

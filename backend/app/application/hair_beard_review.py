@@ -40,6 +40,9 @@ def apply_hair_beard_review(
     observations = result.get("hairBeardObservations")
     if run.status != "completed" or run.run_type not in {"outfit", "hairstyle"} or not isinstance(observations, dict):
         raise validation([{"field": "hairBeardReview.runId", "error": "No eligible image observations"}])
+    dispositions = result.get("observationDispositions")
+    if not isinstance(dispositions, dict):
+        dispositions = {}
 
     values = {}
     evidence = {}
@@ -54,6 +57,9 @@ def apply_hair_beard_review(
             return type(value) is bool if not choices else isinstance(value, str) and value in choices
 
         item = observations.get(field)
+        field_disposition = dispositions.get(field)
+        if field_disposition is not None and field_disposition != "eligible_for_user_review":
+            raise validation([error])
         if (
             not isinstance(item, dict)
             or not valid(item.get("value"))

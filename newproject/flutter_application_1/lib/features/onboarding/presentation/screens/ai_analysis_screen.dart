@@ -1,18 +1,15 @@
 import 'dart:async';
-import 'dart:math' as math;
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:fansivibe/app/router/route_names.dart';
-import 'package:fansivibe/features/learning/data/models.dart';
-import 'package:fansivibe/features/learning/domain/learning_service.dart';
 import 'package:fansivibe/features/outfit_scan/data/outfit_scan_client.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 import 'package:fansivibe/shared/theme/fansivibe_typography.dart';
 import 'package:fansivibe/shared/utils/guest_mode.dart';
 
 /// Onboarding analysis step: runs the real guest preview when photo bytes
-/// are supplied, otherwise keeps the legacy timed handoff.
+/// are supplied, otherwise opens the empty result state.
 ///
 /// With [imageBytes] (guest path from [PhotoCaptureScreen]), this screen is
 /// the "analysis in progress" state for one synchronous preview pass over
@@ -34,65 +31,21 @@ class AiAnalysisScreen extends StatefulWidget {
   State<AiAnalysisScreen> createState() => _AiAnalysisScreenState();
 }
 
-class _AiAnalysisScreenState extends State<AiAnalysisScreen>
-    with TickerProviderStateMixin {
-  late AnimationController _particleController;
-  late AnimationController _arcController;
-  late Animation<double> _arcAnim;
-  late Animation<double> _photoAnim;
-
+class _AiAnalysisScreenState extends State<AiAnalysisScreen> {
   @override
   void initState() {
     super.initState();
-    _particleController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 3),
-    )..repeat();
-
-    _arcController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 2500),
-    );
-    _arcAnim = CurvedAnimation(parent: _arcController, curve: Curves.easeInOut);
-    _photoAnim = Tween<double>(begin: 0, end: 1).animate(
-      CurvedAnimation(
-        parent: _arcController,
-        curve: const Interval(0.0, 0.15, curve: Curves.easeOut),
-      ),
-    );
-
-    final bytes = widget.imageBytes;
-    if (bytes == null || bytes.isEmpty) {
-      // Legacy timed handoff (deep link / no photo): no analysis exists to
-      // wait for, so keep the timed forward with no preview extras.
-      _arcController.forward();
-      _arcController.addStatusListener((status) {
-        if (status == AnimationStatus.completed) {
-          Timer(const Duration(milliseconds: 500), _onComplete);
-        }
-      });
-    } else {
-      // Real preview pass: indeterminate animation while the synchronous
-      // ephemeral calls run; navigation happens exactly once below.
-      _arcController.repeat();
-      unawaited(_runPreview(bytes));
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final bytes = widget.imageBytes;
+      if (bytes == null || bytes.isEmpty) {
+        context.pushReplacementNamed(RouteNames.yourAnalysis);
+      } else {
+        unawaited(_runPreview(bytes));
+      }
+    });
   }
 
-  void _onComplete() {
-    if (!mounted || _navigated) return;
-    _navigated = true;
-    context.pushNamed(RouteNames.yourAnalysis);
-  }
-
-  bool _navigated = false;
-
-  /// One guest preview pass over the combined ephemeral endpoint.
-  ///
-  /// The client never throws (it degrades to a typed failure reason). The
-  /// combined snapshot is stashed in the existing device-local slot for a
-  /// later Save-to-sign-in replay and travels with the route extra. A popped
-  /// screen navigates nowhere (`mounted`).
   Future<void> _runPreview(Uint8List bytes) async {
     clearPendingEphemeralResult(feature: EphemeralFeature.outfit);
     final outfit = widget.outfitClient ?? OutfitScanClient();
@@ -100,34 +53,15 @@ class _AiAnalysisScreenState extends State<AiAnalysisScreen>
       bytes,
       filename: 'style_capture.jpg',
     );
-    if (!mounted || _navigated) return;
-    _navigated = true;
-    // Freeze the indeterminate animation before navigating: the pushed
-    // result keeps this screen alive underneath, and a repeating
-    // controller would schedule frames forever.
-    _arcController.stop();
-    _particleController.stop();
+    if (!mounted) return;
     final snapshot = result.snapshot;
     if (snapshot != null) {
       stashPendingEphemeralResult(
         feature: EphemeralFeature.outfit,
         snapshot: snapshot,
       );
-      final appearance = snapshot['appearance'];
-      if (appearance is Map) {
-        final faceShape = appearance['faceShape'] as String?;
-        if (faceShape != null && faceShape.trim().isNotEmpty) {
-          LearningService.instance.setFace(
-            FaceProfile(
-              faceShape: faceShape.trim().toLowerCase(),
-              skinTone: appearance['skinTone'] as String?,
-              bodyType: appearance['bodyType'] as String?,
-            ),
-          );
-        }
-      }
     }
-    context.pushNamed(
+    context.pushReplacementNamed(
       RouteNames.yourAnalysis,
       extra: <String, dynamic>{
         'imageBytes': bytes,
@@ -138,239 +72,42 @@ class _AiAnalysisScreenState extends State<AiAnalysisScreen>
   }
 
   @override
-  void dispose() {
-    _particleController.dispose();
-    _arcController.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: FansivibeColors.surface,
-      body: Stack(
-        children: [
-          AnimatedBuilder(
-            animation: _particleController,
-            builder: (context, _) {
-              return CustomPaint(
-                size: Size.infinite,
-                painter: _ParticlePainter(
-                  progress: _particleController.value,
-                  color: FansivibeColors.primary,
-                ),
-              );
-            },
-          ),
-          Center(
+      appBar: AppBar(title: const Text('Style assessment')),
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                AnimatedBuilder(
-                  animation: _photoAnim,
-                  builder: (context, _) {
-                    return Transform.scale(
-                      scale: 0.6 + (0.4 * _photoAnim.value),
-                      child: Container(
-                        width: 120,
-                        height: 120,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: FansivibeColors.surfaceContainerHighest,
-                          border: Border.all(
-                            color: FansivibeColors.primary.withValues(
-                              alpha: 0.3,
-                            ),
-                            width: 2,
-                          ),
-                        ),
-                        child: Center(
-                          child: Icon(
-                            Icons.image_rounded,
-                            size: 48,
-                            color: FansivibeColors.primary.withValues(
-                              alpha: 0.4,
-                            ),
-                          ),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-                const SizedBox(height: 32),
-                AnimatedBuilder(
-                  animation: _arcAnim,
-                  builder: (context, _) {
-                    return SizedBox(
-                      width: 160,
-                      height: 160,
-                      child: CustomPaint(
-                        painter: _ArcPainter(
-                          progress: _arcAnim.value,
-                          color: FansivibeColors.primary,
-                        ),
-                      ),
-                    );
-                  },
-                ),
+                if (MediaQuery.disableAnimationsOf(context))
+                  const Icon(
+                    Icons.hourglass_top_rounded,
+                    color: FansivibeColors.primary,
+                  )
+                else
+                  const CircularProgressIndicator(),
                 const SizedBox(height: 24),
-                const _FloatingTerms(),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    'Analyzing your style…',
+                    textAlign: TextAlign.center,
+                    style: FansivibeTypography.headlineMediumWithFamily,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'We’re looking for visible features in the photo you submitted.',
+                  textAlign: TextAlign.center,
+                ),
               ],
             ),
           ),
-          Positioned(
-            bottom: 80,
-            left: 0,
-            right: 0,
-            child: Center(
-              child: Text(
-                'Analyzing your style…',
-                style: FansivibeTypography.bodyMediumWithFamily.copyWith(
-                  color: FansivibeColors.secondary.withValues(alpha: 0.6),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _FloatingTerms extends StatefulWidget {
-  const _FloatingTerms();
-
-  @override
-  State<_FloatingTerms> createState() => _FloatingTermsState();
-}
-
-class _FloatingTermsState extends State<_FloatingTerms>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 3),
-    )..repeat(reverse: true);
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, _) {
-        return Column(
-          children: [
-            _buildTerm(0, 'SILHOUETTE'),
-            const SizedBox(height: 8),
-            _buildTerm(1, 'HARMONY'),
-            const SizedBox(height: 8),
-            _buildTerm(2, 'PROPORTION'),
-            const SizedBox(height: 8),
-            _buildTerm(3, 'PALETTE'),
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _buildTerm(int index, String term) {
-    final delay = index * 0.15;
-    final opacity = (_controller.value + delay) % 1.0;
-    final adjusted = opacity < 0.5 ? opacity / 0.5 : (1.0 - opacity) / 0.5;
-    return Opacity(
-      opacity: adjusted.clamp(0.0, 0.4),
-      child: Transform.translate(
-        offset: Offset(
-          (index.isEven ? 20 : -20) * (_controller.value - 0.5),
-          0,
-        ),
-        child: Text(
-          term,
-          style: FansivibeTypography.labelMediumWithFamily.copyWith(
-            color: FansivibeColors.primary,
-            letterSpacing: 4,
-            fontSize: 11,
-          ),
         ),
       ),
     );
   }
-}
-
-class _ParticlePainter extends CustomPainter {
-  final double progress;
-  final Color color;
-
-  _ParticlePainter({required this.progress, required this.color});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..style = PaintingStyle.fill;
-
-    final center = Offset(size.width / 2, size.height / 2);
-    for (int i = 0; i < 12; i++) {
-      final angle = (i / 12) * 3.14159 * 2 + (progress * 3.14159 * 2);
-      final distance = 80.0 + (progress * 40) + (i * 8);
-      final x = center.dx + distance * 0.7 * math.cos(angle);
-      final y = center.dy + distance * 0.7 * math.sin(angle);
-
-      final particleSize = 2.0 + ((i % 3) * 1.0);
-      final alpha = ((i % 5) / 5.0) * 0.3;
-
-      paint.color = color.withValues(alpha: alpha);
-      canvas.drawCircle(Offset(x, y), particleSize, paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_ParticlePainter oldDelegate) =>
-      oldDelegate.progress != progress;
-}
-
-class _ArcPainter extends CustomPainter {
-  final double progress;
-  final Color color;
-
-  _ArcPainter({required this.progress, required this.color});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = size.width / 2 - 4;
-
-    final bgPaint = Paint()
-      ..color = color.withValues(alpha: 0.08)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2;
-
-    canvas.drawCircle(center, radius, bgPaint);
-
-    final arcPaint = Paint()
-      ..color = color.withValues(alpha: 0.6)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.5
-      ..strokeCap = StrokeCap.round;
-
-    canvas.drawArc(
-      Rect.fromCircle(center: center, radius: radius),
-      -3.14159 / 2,
-      3.14159 * 2 * progress,
-      false,
-      arcPaint,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_ArcPainter oldDelegate) =>
-      oldDelegate.progress != progress;
 }

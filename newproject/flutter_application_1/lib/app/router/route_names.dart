@@ -32,6 +32,11 @@ abstract final class RouteNames {
   static const outfitRecommendation = 'outfit-recommendation';
 
   static const hairstyle = 'hairstyle';
+  static const hairstylePhotos = 'hairstyle-photos';
+  static const hairstyleDetailsForm = 'hairstyle-details-form';
+  static const hairstyleDirection = 'hairstyle-direction';
+  static const hairstyleCompare = 'hairstyle-compare';
+  static const hairstyleBarberGuide = 'hairstyle-barber-guide';
   static const hairstyleProcessing = 'hairstyle-processing';
   static const hairstyleResult = 'hairstyle-result';
   static const hairstyleDetails = 'hairstyle-details';
@@ -40,6 +45,15 @@ abstract final class RouteNames {
   static const groomingProcessing = 'grooming-processing';
   static const groomingResult = 'grooming-result';
   static const groomingDetails = 'grooming-details';
+
+  static const beardAdvisor = 'beard-advisor';
+  static const beardDetails = 'beard-details';
+  static const beardDirection = 'beard-direction';
+  static const beardBarberGuide = 'beard-barber-guide';
+
+  static const groomingAdvisor = 'grooming-advisor';
+  static const groomingAdvisorDetails = 'grooming-advisor-details';
+  static const groomingAdvisorRoutine = 'grooming-advisor-routine';
 
   static const events = 'events';
   static const eventAdd = 'event-add';

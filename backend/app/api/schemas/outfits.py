@@ -15,7 +15,7 @@ alternatives: the canonical DTO carries none. Save reuses M7's
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import Literal, Optional
 from uuid import UUID
 
 from pydantic import BaseModel, Field
@@ -59,6 +59,39 @@ class OutfitComponent(BaseModel):
     imageRef: Optional[dict] = None
 
 
+class OutfitOccasionContribution(BaseModel):
+    code: str
+    sources: list[Literal["request", "confirmed_preference", "default", "temporary_preference", "unknown"]]
+
+
+class OutfitOccasionExplanation(BaseModel):
+    version: Literal[1] = 1
+    effectiveOccasion: str | None
+    occasionSource: Literal["request", "query", "default"] | None
+    confirmedPreferences: list[str]
+    temporaryPreferences: list[str]
+    applicable: bool
+    evaluated: bool
+    disposition: Literal["positive_alignment", "no_positive_support", "unknown", "not_evaluated"]
+    contributions: list[OutfitOccasionContribution]
+    rawPoints: float
+    ruleId: Literal["legacy_category_occasion_v1"] = "legacy_category_occasion_v1"
+    provenance: Literal["legacy_scoring_rule"] = "legacy_scoring_rule"
+    limitations: list[str]
+    summary: str
+
+
+class OutfitScoreSemantics(BaseModel):
+    """Presentation metadata for the existing Outfit Builder score."""
+
+    version: Literal[1] = 1
+    source: Literal["outfit_builder_rules"] = "outfit_builder_rules"
+    kind: Literal["rule_based_compatibility"] = "rule_based_compatibility"
+    scale: Literal["normalized_0_1"] = "normalized_0_1"
+    contributionUnit: Literal["points"] = "points"
+    rankingPoints: float = Field(ge=0, le=100)
+
+
 class OutfitRecommendation(BaseModel):
     """Derived outfit value object (endpoint #41, UC-28/UC-29)."""
 
@@ -74,6 +107,8 @@ class OutfitRecommendation(BaseModel):
     selectedOccasion: str
     selectedMood: str
     selectedColorPalette: str
+    occasionExplanation: OutfitOccasionExplanation | None = None
+    scoreSemantics: OutfitScoreSemantics | None = None
 
 
 class OutfitSlotSwapRequest(BaseModel):
@@ -173,6 +208,8 @@ class OutfitCandidateResponse(BaseModel):
     selectedOccasion: str
     selectedMood: str
     selectedColorPalette: str
+    occasionExplanation: OutfitOccasionExplanation | None = None
+    scoreSemantics: OutfitScoreSemantics | None = None
     snapshot: dict
 
 

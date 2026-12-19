@@ -49,7 +49,7 @@ void main() {
 
     // Verify Discover screen is shown.
     expect(find.text('Discover'), findsWidgets);
-    expect(find.text('Fashion inspiration for your next chapter.'), findsOneWidget);
+    expect(find.text('Explore styles, trends and new looks.'), findsOneWidget);
     expect(find.text('Trending'), findsOneWidget);
     expect(find.text('For You'), findsOneWidget);
 
@@ -64,8 +64,8 @@ void main() {
 
     // Verify Stylist screen is shown with actions.
     expect(find.text('Stylist'), findsAtLeast(1));
-    expect(find.text('Scan My Outfit'), findsOneWidget);
-    expect(find.text('Build Outfit'), findsOneWidget);
+    expect(find.text('Scan an Outfit'), findsOneWidget);
+    expect(find.text('Build an Outfit'), findsOneWidget);
 
     // Tap Wardrobe tab.
     await tester.tap(
@@ -77,7 +77,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Verify Wardrobe screen is shown.
-    expect(find.text('My Wardrobe'), findsOneWidget);
+    expect(find.text('Your Wardrobe'), findsOneWidget);
 
     // Tap Profile tab.
     await tester.tap(
@@ -89,7 +89,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Verify Profile screen is shown.
-    expect(find.text('Style Profile'), findsOneWidget);
+    expect(find.text('Your Style Profile'), findsOneWidget);
     expect(find.text('Alex'), findsNothing);
 
     // Tap Home tab to return.
@@ -123,9 +123,9 @@ void main() {
     await tester.pumpAndSettle();
 
     // Tap the Build Outfit card.
-    await tester.ensureVisible(find.text('Build Outfit'));
+    await tester.ensureVisible(find.text('Build an Outfit'));
     await tester.pump();
-    await tester.tap(find.text('Build Outfit'));
+    await tester.tap(find.text('Build an Outfit'));
     await tester.pumpAndSettle();
 
     // Verify BuildOutfitScreen is shown.
@@ -137,7 +137,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Verify we are back on the Stylist screen.
-    expect(find.text('Build Outfit'), findsAtLeast(1));
+    expect(find.text('Build an Outfit'), findsAtLeast(1));
   });
 
   testWidgets('Hairstyle card navigates to FaceScanScreen', (
@@ -155,9 +155,9 @@ void main() {
     await tester.pumpAndSettle();
 
     // Tap the Hairstyle card.
-    await tester.ensureVisible(find.text('Hairstyle'));
+    await tester.ensureVisible(find.text('Hairstyle Advisor'));
     await tester.pump();
-    await tester.tap(find.text('Hairstyle'));
+    await tester.tap(find.text('Hairstyle Advisor'));
     for (var i = 0; i < 30; i++) {
       await tester.pump(const Duration(milliseconds: 16));
     }
@@ -172,7 +172,7 @@ void main() {
     }
 
     // Verify we are back on the Stylist screen.
-    expect(find.text('Hairstyle'), findsAtLeast(1));
+    expect(find.text('Hairstyle Advisor'), findsAtLeast(1));
   });
 
   testWidgets('Event Planning card navigates to EventListScreen', (
@@ -190,11 +190,11 @@ void main() {
     await tester.pumpAndSettle();
 
     // Scroll to make Event Planning card visible.
-    await tester.ensureVisible(find.text('Event Planning'));
+    await tester.ensureVisible(find.text('Event Styling'));
     await tester.pump();
 
     // Tap the Event Planning card.
-    await tester.tap(find.text('Event Planning'));
+    await tester.tap(find.text('Event Styling'));
     for (var i = 0; i < 30; i++) {
       await tester.pump(const Duration(milliseconds: 16));
     }
@@ -213,7 +213,7 @@ void main() {
     await tester.drag(find.byType(SingleChildScrollView), const Offset(0, 200));
     await tester.pump();
     await tester.pump();
-    expect(find.text('Event Planning'), findsAtLeast(1));
+    expect(find.text('Event Styling'), findsAtLeast(1));
   });
 
   testWidgets('Beard / Glasses card navigates to GroomingInputScreen', (
@@ -231,9 +231,9 @@ void main() {
     await tester.pumpAndSettle();
 
     // Tap the Beard / Glasses card.
-    await tester.ensureVisible(find.text('Beard / Glasses'));
+    await tester.ensureVisible(find.text('Beard and Grooming'));
     await tester.pump();
-    await tester.tap(find.text('Beard / Glasses'));
+    await tester.tap(find.text('Beard and Grooming'));
     for (var i = 0; i < 30; i++) {
       await tester.pump(const Duration(milliseconds: 16));
     }
@@ -249,7 +249,7 @@ void main() {
     }
 
     // Verify we are back on the Stylist screen.
-    expect(find.text('Beard / Glasses'), findsAtLeast(1));
+    expect(find.text('Beard and Grooming'), findsAtLeast(1));
   });
 
   testWidgets('Tab state is preserved when switching tabs', (
@@ -286,7 +286,7 @@ void main() {
 
     // Verify Discover screen is still showing (state preserved via IndexedStack).
     expect(find.text('Discover'), findsWidgets);
-    expect(find.text('Fashion inspiration for your next chapter.'), findsOneWidget);
+    expect(find.text('Explore styles, trends and new looks.'), findsOneWidget);
     expect(find.text('Trending'), findsOneWidget);
     expect(find.text('For You'), findsOneWidget);
   });

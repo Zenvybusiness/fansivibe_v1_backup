@@ -117,6 +117,22 @@ class CompleteLook:
     catalog_item_count: int
     contains_synthetic_fixtures: bool
 
+    @property
+    def purchase_subtotal(self) -> Optional[float]:
+        """Return the comparable purchase subtotal, independent of ranking."""
+        if self.catalog_item_count == 0:
+            return 0.0
+        if self.currency is None or any(
+            item.price is None
+            or not isfinite(item.price)
+            or item.price < 0
+            or (item.currency or "").strip().upper() != self.currency
+            for item in self.slots.values()
+            if item.source == "catalog"
+        ):
+            return None
+        return self.total_catalog_price
+
 
 def catalog_product_to_look_item(
     product: CatalogProductRecord,
@@ -150,7 +166,7 @@ def wardrobe_item_to_look_item(
     item: WardrobeItemRecord,
     bridge: Optional[ProductFfoBridgeResult] = None,
 ) -> LookItem:
-    """Convert an owned wardrobe item to a standardized LookItem (price=0 for catalog budget)."""
+    """Convert an owned wardrobe item to a standardized LookItem without acquisition pricing."""
     concepts = tuple(sorted(bridge.canonical_ids)) if bridge else ()
     return LookItem(
         item_id=item.id,
@@ -163,7 +179,7 @@ def wardrobe_item_to_look_item(
         material=item.material,
         fit=item.fit,
         silhouette=None,
-        price=0.0,  # Wardrobe items already owned, zero catalog price
+        price=None,
         currency=None,  # Owned items carry no acquisition currency
         image_url=None,
         is_synthetic=False,

@@ -120,6 +120,13 @@ Widget _freshApp() {
   );
 }
 
+Future<void> _openStyleDetails(WidgetTester tester) async {
+  final details = find.text('Style activity and details');
+  await tester.ensureVisible(details);
+  await tester.tap(details);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   group('ProfileScreen Redesign & Dynamic Behavior Tests', () {
     setUp(() async {
@@ -153,12 +160,13 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await _openStyleDetails(tester);
 
       // Top level badge & neutral profile header
       expect(find.text('NOVICE'), findsOneWidget);
-      expect(find.text('Style Profile'), findsOneWidget);
+      expect(find.text('Style Profile'), findsNWidgets(2));
       expect(find.textContaining('NEW STYLE JOURNEY'), findsOneWidget);
-      expect(find.text('Edit Profile'), findsOneWidget);
+      expect(find.text('Edit Profile'), findsWidgets);
       expect(find.text('Share'), findsOneWidget);
 
       // Current style score & global rank
@@ -184,7 +192,7 @@ void main() {
       expect(find.text('Curate First Outfit'), findsOneWidget);
 
       // Style DNA
-      expect(find.text('Style DNA'), findsOneWidget);
+      expect(find.text('Style DNA'), findsWidgets);
       expect(find.text('PENDING ASSESSMENT'), findsOneWidget);
       expect(find.text('DISCOVER MY STYLE DNA'), findsOneWidget);
 
@@ -193,7 +201,7 @@ void main() {
       expect(find.text('SAVED LOOKS'), findsOneWidget);
       expect(find.text('SUBSCRIPTION'), findsOneWidget);
       expect(find.text('SUPPORT'), findsOneWidget);
-      expect(find.text('SIGN OUT'), findsOneWidget);
+      expect(find.text('SIGN OUT'), findsWidgets);
     });
 
     testWidgets('2. Real user name appears and fake data is never hardcoded', (
@@ -209,8 +217,9 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await _openStyleDetails(tester);
 
-      expect(find.text('Jordan Lee'), findsOneWidget);
+      expect(find.text('Jordan Lee'), findsWidgets);
       expect(find.text('J'), findsOneWidget);
       expect(find.text('@jordan_lee'), findsOneWidget);
       expect(find.textContaining('@JORDANLEE'), findsOneWidget);
@@ -230,6 +239,7 @@ void main() {
         MaterialApp(theme: ThemeData.dark(), home: const ProfileScreen()),
       );
       await tester.pumpAndSettle();
+      await _openStyleDetails(tester);
 
       expect(find.text('CURRENT STYLE SCORE'), findsOneWidget);
       expect(find.text('--'), findsNWidgets(2));
@@ -244,6 +254,7 @@ void main() {
         MaterialApp(theme: ThemeData.dark(), home: const ProfileScreen()),
       );
       await tester.pumpAndSettle();
+      await _openStyleDetails(tester);
 
       expect(find.text('GLOBAL RANK'), findsOneWidget);
       expect(find.text('Not Ranked'), findsOneWidget);
@@ -257,6 +268,7 @@ void main() {
         MaterialApp(theme: ThemeData.dark(), home: const ProfileScreen()),
       );
       await tester.pumpAndSettle();
+      await _openStyleDetails(tester);
 
       expect(find.text('0 OF 4 UNLOCKED'), findsOneWidget);
       expect(find.text('COLOR'), findsOneWidget);
@@ -273,6 +285,7 @@ void main() {
         MaterialApp(theme: ThemeData.dark(), home: const ProfileScreen()),
       );
       await tester.pumpAndSettle();
+      await _openStyleDetails(tester);
 
       expect(find.text('No saved looks yet'), findsOneWidget);
       expect(find.text('Curate First Outfit'), findsOneWidget);
@@ -286,6 +299,7 @@ void main() {
           MaterialApp(theme: ThemeData.dark(), home: const ProfileScreen()),
         );
         await tester.pumpAndSettle();
+        await _openStyleDetails(tester);
 
         expect(find.text('PENDING ASSESSMENT'), findsOneWidget);
         expect(find.text('BIOMETRIC & PALETTE ARCHETYPE'), findsOneWidget);
@@ -307,6 +321,7 @@ void main() {
         MaterialApp(theme: ThemeData.dark(), home: const ProfileScreen()),
       );
       await tester.pumpAndSettle();
+      await _openStyleDetails(tester);
 
       expect(find.text('PREFERENCES'), findsOneWidget);
       expect(find.text('Not configured yet'), findsOneWidget);
@@ -319,6 +334,7 @@ void main() {
         MaterialApp(theme: ThemeData.dark(), home: const ProfileScreen()),
       );
       await tester.pumpAndSettle();
+      await _openStyleDetails(tester);
 
       expect(find.text('SUBSCRIPTION'), findsOneWidget);
       expect(find.text('FREE'), findsOneWidget);
@@ -331,6 +347,7 @@ void main() {
           MaterialApp(theme: ThemeData.dark(), home: const ProfileScreen()),
         );
         await tester.pumpAndSettle();
+        await _openStyleDetails(tester);
 
         expect(find.text('0 OF 4 UNLOCKED'), findsOneWidget);
 
@@ -359,6 +376,7 @@ void main() {
         MaterialApp(theme: ThemeData.dark(), home: const ProfileScreen()),
       );
       await tester.pumpAndSettle();
+      await _openStyleDetails(tester);
 
       expect(find.text('0 items'), findsOneWidget);
       expect(find.text('No saved looks yet'), findsOneWidget);
@@ -383,6 +401,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await _openStyleDetails(tester);
       expect(find.text('NOVICE'), findsOneWidget);
 
       // Navigate to Discover
@@ -450,8 +469,9 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+        await _openStyleDetails(tester);
 
-        expect(find.text('Alexandre'), findsOneWidget);
+        expect(find.text('Alexandre'), findsNWidgets(2));
         expect(find.text('82'), findsWidgets);
         expect(find.text('Current score'), findsOneWidget);
         expect(find.text('+4.2% this week'), findsNothing);
@@ -471,6 +491,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+        await _openStyleDetails(tester);
 
         // Test Preferences navigation
         final prefFinder = find.text('PREFERENCES');
@@ -505,11 +526,13 @@ void main() {
       },
     );
 
-    testWidgets('16. Uses correct dark theme', (WidgetTester tester) async {
+    testWidgets('16. Uses the approved UI-01 light theme', (tester) async {
       await tester.pumpWidget(_freshApp());
 
-      final materialApp = tester.widget<MaterialApp>(find.byType(MaterialApp));
-      expect(materialApp.theme?.brightness, Brightness.dark);
+      final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+      expect(app.theme?.brightness, Brightness.light);
+      expect(app.theme?.scaffoldBackgroundColor, FansivibeColors.surface);
+      expect(app.theme?.colorScheme.primary, FansivibeColors.primary);
     });
   });
 
@@ -653,7 +676,7 @@ void main() {
         ),
       );
 
-      expect(find.text('Preferences'), findsOneWidget);
+      expect(find.text('Preferences'), findsWidgets);
 
       await tester.tap(find.text('Preferences'));
       await tester.pump();
@@ -726,8 +749,9 @@ void main() {
         );
 
         await tester.pumpAndSettle();
+        await _openStyleDetails(tester);
 
-        expect(find.text('Beatrice Portinari'), findsOneWidget);
+        expect(find.text('Beatrice Portinari'), findsNWidgets(2));
         expect(find.textContaining('@BEATRICEPORTINARI'), findsOneWidget);
         expect(find.text('Oval'), findsOneWidget);
         expect(find.text('Olive'), findsOneWidget);
@@ -782,6 +806,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+        await _openStyleDetails(tester);
         final disclosure = find.text('About your Style DNA');
         await tester.ensureVisible(disclosure);
         await tester.tap(disclosure);
@@ -852,6 +877,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await _openStyleDetails(tester);
       Future<void> tapLabel(String label) async {
         final target = find.text(label).last;
         await tester.ensureVisible(target);
@@ -961,6 +987,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await _openStyleDetails(tester);
       final disclosure = find.text('About your Style DNA');
       await tester.ensureVisible(disclosure);
       await tester.tap(disclosure);
@@ -1009,6 +1036,7 @@ void main() {
         );
 
         await tester.pumpAndSettle();
+        await _openStyleDetails(tester);
 
         expect(
           find.textContaining(
@@ -1018,7 +1046,7 @@ void main() {
         );
         expect(find.text('Heart'), findsOneWidget);
         expect(find.text('Porcelain'), findsOneWidget);
-        expect(find.text('Cached Persona'), findsOneWidget);
+        expect(find.text('Cached Persona'), findsNWidgets(2));
 
         expect(fakeRepo.fetchCalls, 1);
         await tester.ensureVisible(find.text('Retry'));
@@ -1045,6 +1073,7 @@ void main() {
         );
 
         await tester.pumpAndSettle();
+        await _openStyleDetails(tester);
 
         expect(find.text('PENDING ASSESSMENT'), findsOneWidget);
         expect(find.text('Not analyzed yet'), findsNWidgets(2));

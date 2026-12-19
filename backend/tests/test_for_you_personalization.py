@@ -935,3 +935,35 @@ def test_for_you_database_personalization(seeded_db) -> None:
     assert top_item.score > 20.0
     assert top_item.breakdown.preference_match >= 10.0
     assert top_item.product.price <= 5000.0
+
+
+def test_saved_product_price_cap_intersects_request_caps_and_currency():
+    from dataclasses import replace
+
+    user_id = uuid4()
+    state = FakeUserStateRepository()
+    state.profiles[user_id] = UserProfileRecord(
+        user_id=user_id, display_name="Synthetic shopper", style_profile={},
+        preferences={"max_price": 2500, "currency": "INR", "max_budget": 500},
+        settings={}, flags={}, version=1,
+    )
+    cheap = _make_sample_product(title="Eligible", price=2000)
+    unknown = replace(_make_sample_product(title="Unknown"), price=None)
+    no_currency = replace(_make_sample_product(title="No currency", price=1000), currency=None)
+    foreign = replace(_make_sample_product(title="Foreign", price=100), currency="USD")
+    expensive = _make_sample_product(title="Expensive", price=3000)
+    use_case = PersonalizeForYou(RetrieveProductCandidates(
+        FakeCandidateRepository([cheap, unknown, no_currency, foreign, expensive])
+    ), state)
+
+    result = use_case(user_id, ProductFilterCriteria(max_price=4000))
+    assert result.is_personalized
+    assert [item.id for item in result.items] == [cheap.id]
+    assert use_case(user_id, ProductFilterCriteria(max_price=1500)).total_count == 0
+    assert use_case(user_id, ProductFilterCriteria(min_price=2600)).total_count == 0
+    assert use_case(user_id, ProductFilterCriteria(currency="USD")).total_count == 0
+
+    state.profiles[user_id] = replace(state.profiles[user_id], preferences={"max_budget": 500})
+    general_budget = use_case(user_id)
+    assert not general_budget.is_personalized
+    assert general_budget.total_count == 5

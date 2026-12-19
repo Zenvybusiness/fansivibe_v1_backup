@@ -389,9 +389,12 @@ class _PhotoCaptureScreenState extends State<PhotoCaptureScreen>
         lower.endsWith('.webp');
   }
 
+  bool _submittingPhoto = false;
+
   void _onContinue() async {
     final bytes = _imageBytes;
-    if (bytes == null || bytes.isEmpty) return;
+    if (bytes == null || bytes.isEmpty || _submittingPhoto) return;
+    setState(() => _submittingPhoto = true);
     await _disposeCamera();
     if (!mounted) return;
     // Authenticated: the captured bytes travel to the existing scan
@@ -401,7 +404,7 @@ class _PhotoCaptureScreenState extends State<PhotoCaptureScreen>
     // tab) so the journey never bounces to entry. Camera capture above
     // is untouched; only the Continue destination branches.
     if (AuthSession.isAuthenticated) {
-      context.pushNamed(
+      await context.pushNamed(
         RouteNames.hairstyleProcessing,
         extra: <String, dynamic>{
           'imageBytes': bytes,
@@ -409,16 +412,18 @@ class _PhotoCaptureScreenState extends State<PhotoCaptureScreen>
           'imageContentType': 'image/jpeg',
         },
       );
+      if (mounted) setState(() => _submittingPhoto = false);
       return;
     }
     // Guest preview: forward the captured bytes so the analysis screen can
     // run the real unauthenticated ephemeral preview (outfit + garment).
     // Bytes stay in-memory via route extra (never persisted), matching the
     // authenticated branch above.
-    context.pushNamed(
+    await context.pushNamed(
       RouteNames.aiAnalysis,
       extra: <String, dynamic>{'imageBytes': bytes},
     );
+    if (mounted) setState(() => _submittingPhoto = false);
   }
 
   void _onSkip() async {
@@ -507,10 +512,12 @@ class _PhotoCaptureScreenState extends State<PhotoCaptureScreen>
                     ),
                   ],
                 ] else ...[
+                  const Text('Review your photo. Choose Continue to submit it for this assessment. You can retake it or skip the assessment.'),
+                  const SizedBox(height: 12),
                   FansiButton.primary(
                     label: 'Continue',
                     icon: Icons.arrow_forward_rounded,
-                    onPressed: _onContinue,
+                    onPressed: _submittingPhoto ? null : _onContinue,
                   ),
                   const SizedBox(height: 12),
                   FansiButton.secondary(

@@ -27,7 +27,6 @@ from uuid import uuid4
 
 from app.application.outfits import (
     FIT_REASON,
-    OCCASION_MATCH_REASON,
     PALETTE_REASON,
     PREFERRED_ITEM_REASON,
     _to_recommendation,
@@ -235,12 +234,12 @@ def test_8_no_evidence_no_fabricated_reason():
     assert scored.wear == 0.0
     rec = _rec(scored, items, color_palette="warm", fit="tailored",
                occasion="gala-night-xyz",
-               occasions=["gala-night-xyz"])
+               confirmed_occasions=[])
     assert len(rec.reasons) == 2  # only the always-true base lines
-    assert rec.reasons[0].startswith("Picked for a ")
+    assert rec.reasons[0].startswith("Requested occasion: ")
     assert rec.reasons[1].startswith("Covers ")
     for banned in (PALETTE_REASON, FIT_REASON, PREFERRED_ITEM_REASON,
-                   OCCASION_MATCH_REASON, "Similar to outfits you've liked",
+                   "Matches the selected occasion", "Similar to outfits you've liked",
                    "Reduced because of previous negative feedback",
                    "Previously worn combination"):
         assert banned not in rec.reasons
@@ -271,17 +270,17 @@ def test_10_reason_ordering_deterministic():
         preferred_occasions=["casual"], preferred_palette="monochrome",
         preferred_fit="slim", feedback_context=ctx,
     )
-    first = _rec(scored, items, occasions=["casual"]).reasons
-    second = _rec(scored, items, occasions=["casual"]).reasons
+    first = _rec(scored, items, confirmed_occasions=[]).reasons
+    second = _rec(scored, items, confirmed_occasions=[]).reasons
     assert first == second
     idx = {r: i for i, r in enumerate(first)}
     ordered = [PALETTE_REASON, FIT_REASON, PREFERRED_ITEM_REASON,
-               OCCASION_MATCH_REASON, "Similar to outfits you've liked",
+               "Matches the selected occasion", "Similar to outfits you've liked",
                "Previously worn combination"]
     present = [r for r in ordered if r in idx]
     assert [idx[r] for r in present] == sorted(idx[r] for r in present)
     # base context lines stay first
-    assert first[0].startswith("Picked for a ")
+    assert first[0].startswith("Requested occasion: ")
     assert first[1].startswith("Covers ")
 
 
@@ -317,7 +316,7 @@ def test_12_api_serialization():
         cand, items, preferred_palette="monochrome",
         preferred_occasions=["casual"],
     )
-    rec = _rec(scored, items, occasions=["casual"])
+    rec = _rec(scored, items, confirmed_occasions=[])
     schema = _record_to_outfit_schema(rec)
     assert isinstance(schema.reasons, list)
     assert all(isinstance(r, str) for r in schema.reasons)

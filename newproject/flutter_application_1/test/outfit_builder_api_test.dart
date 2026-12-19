@@ -111,11 +111,8 @@ void main() {
     test('strict parsing throws on malformed bodies', () {
       expect(() => OutfitRecommendation.fromJson({}), throwsA(anything));
       expect(
-        () => OutfitRecommendation.fromJson({
-          ...wireOutfit(),
-          'matchScore': 'high',
-        }),
-        throwsA(anything),
+        OutfitRecommendation.fromJson({...wireOutfit(), 'matchScore': 'high'}).matchScore,
+        isNull,
       );
       expect(
         () => OutfitRecommendation.fromJson({

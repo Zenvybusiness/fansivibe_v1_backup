@@ -25,6 +25,7 @@ class FansiMiniCard extends StatelessWidget {
     this.badge,
     this.onTap,
     this.imageRatio = 75,
+    this.cornerRadius = FansivibeRadius.md,
     super.key,
   });
 
@@ -45,6 +46,7 @@ class FansiMiniCard extends StatelessWidget {
 
   /// Percentage of card height dedicated to the image (default 75).
   final int imageRatio;
+  final double cornerRadius;
 
   @override
   Widget build(BuildContext context) {
@@ -53,7 +55,7 @@ class FansiMiniCard extends StatelessWidget {
     return Semantics(
       button: onTap != null,
       child: ClipRRect(
-        borderRadius: FansivibeRadius.mdBorder,
+        borderRadius: BorderRadius.circular(cornerRadius),
         child: Material(
           color: FansivibeColors.surfaceContainer,
           child: InkWell(
@@ -126,7 +128,9 @@ class FansiMiniCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: FansivibeTypography.labelMediumWithFamily.copyWith(
                 color: FansivibeColors.onSurface,
-                fontSize: 11,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0,
               ),
             ),
           ),

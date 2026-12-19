@@ -7,7 +7,6 @@ import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 import 'package:fansivibe/shared/theme/fansivibe_radius.dart';
 import 'package:fansivibe/shared/theme/fansivibe_spacing.dart';
 import 'package:fansivibe/shared/theme/fansivibe_typography.dart';
-import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/components/fansi_button.dart';
 import 'package:fansivibe/shared/utils/guest_mode.dart';
 import 'package:fansivibe/shared/utils/local_storage.dart';
@@ -93,7 +92,7 @@ class _YourAnalysisScreenState extends State<YourAnalysisScreen>
         createdAt: DateTime.now(),
       ),
     );
-    context.pushNamed(RouteNames.createAccount);
+    context.pushNamed(RouteNames.signIn);
   }
 
   void _onContinueWithoutAccount() {
@@ -107,7 +106,9 @@ class _YourAnalysisScreenState extends State<YourAnalysisScreen>
     // Onboarding completion is a persisted milestone (C-08), not proof of
     // a cached analysis. The route extra below reports whether an outfit
     // preview is actually stashed on this device.
-    LocalStorage.onboardingPhotoCaptured = true;
+    if (widget.imageBytes?.isNotEmpty == true) {
+      LocalStorage.onboardingPhotoCaptured = true;
+    }
     context.goNamed(
       RouteNames.home,
       extra: {
@@ -167,8 +168,6 @@ class _YourAnalysisScreenState extends State<YourAnalysisScreen>
 
   static String? _asString(Object? value) => value is String ? value : null;
 
-  static num? _asNum(Object? value) => value is num ? value : null;
-
   static bool? _asBool(Object? value) => value is bool ? value : null;
 
   static List<dynamic>? _asList(Object? value) =>
@@ -227,8 +226,8 @@ class _YourAnalysisScreenState extends State<YourAnalysisScreen>
                               Expanded(
                                 child: Text(
                                   _hasPreview
-                                      ? 'Guest preview ready — your style preview is temporary. Complete an authenticated scan after signing in to personalize your profile.'
-                                      : 'Photo step complete — your personal analysis runs after you create an account. Nothing has been analyzed yet.',
+                                      ? 'Guest preview ready. Your profile stays unchanged.'
+                                      : 'Nothing has been analyzed yet. Try another photo or continue without one.',
                                   style: FansivibeTypography
                                       .bodyMediumWithFamily
                                       .copyWith(
@@ -253,26 +252,21 @@ class _YourAnalysisScreenState extends State<YourAnalysisScreen>
                           ),
                           SizedBox(height: FansivibeSpacing.lg),
                         ],
-                        _buildAnimatedSection(_statusAnim, _buildStatusCard()),
                         SizedBox(height: FansivibeSpacing.xl),
                         _buildAnimatedSection(
                           _ctaAnim,
                           Column(
                             children: [
-                              if (!AuthSession.isAuthenticated) ...[
-                                _buildGuestPreviewDisclosure(),
-                                SizedBox(height: FansivibeSpacing.lg),
-                              ],
                               FansiButton.primary(
-                                label: 'Create Account',
-                                icon: Icons.person_add_rounded,
-                                onPressed: _onCreateAccount,
+                                label: 'Continue Without Account',
+                                icon: Icons.arrow_forward_rounded,
+                                onPressed: _onContinueWithoutAccount,
                               ),
                               SizedBox(height: FansivibeSpacing.sm + 4),
                               FansiButton.secondary(
-                                label: 'Continue Without Account',
-                                icon: Icons.save_rounded,
-                                onPressed: _onContinueWithoutAccount,
+                                label: 'Create Account',
+                                icon: Icons.person_add_rounded,
+                                onPressed: _onCreateAccount,
                               ),
                               SizedBox(height: FansivibeSpacing.sm + 4),
                               FansiButton.tertiary(
@@ -302,6 +296,7 @@ class _YourAnalysisScreenState extends State<YourAnalysisScreen>
   }
 
   Widget _buildAnimatedSection(Animation<double> anim, Widget child) {
+    if (MediaQuery.disableAnimationsOf(context)) return child;
     return AnimatedBuilder(
       animation: anim,
       builder: (context, _) {
@@ -331,10 +326,6 @@ class _YourAnalysisScreenState extends State<YourAnalysisScreen>
     final garmentError = _asString(_asMap(outfit?['garment_error'])?['reason']);
     final recommendations = _asMap(outfit?['recommendations']);
     final top = _asMap(recommendations?['top']);
-    final rawConfidence = _asNum(outfit?['confidence']);
-    final confidence = rawConfidence != null && rawConfidence.isFinite
-        ? rawConfidence.toDouble()
-        : null;
     final needsMoreData = _asBool(outfit?['needs_more_data']) ?? false;
 
     final facts = <MapEntry<String, IconData>>[];
@@ -389,7 +380,7 @@ class _YourAnalysisScreenState extends State<YourAnalysisScreen>
           ),
           SizedBox(height: FansivibeSpacing.sm),
           Text(
-            'A first look from this photo only — not the full analysis.',
+            'Estimates from this photo. Review them before using them.',
             style: FansivibeTypography.bodyMediumWithFamily.copyWith(
               color: FansivibeColors.secondary,
               fontSize: 13,
@@ -403,6 +394,7 @@ class _YourAnalysisScreenState extends State<YourAnalysisScreen>
                 widget.imageBytes!,
                 height: 180,
                 width: double.infinity,
+                alignment: Alignment.topCenter,
                 fit: BoxFit.cover,
                 gaplessPlayback: true,
                 errorBuilder: (_, _, _) => const SizedBox.shrink(),
@@ -445,23 +437,14 @@ class _YourAnalysisScreenState extends State<YourAnalysisScreen>
                 ),
               ),
           ],
-          if (confidence != null) ...[
+          if (needsMoreData) ...[
             SizedBox(height: FansivibeSpacing.sm),
             _buildFactRow(
-              'Analysis confidence: ${(confidence * 100).round()}%'
-              '${needsMoreData ? ' — early preview, more photos sharpen this after you join' : ''}',
-              Icons.trending_up_rounded,
+              'Some details need more evidence.',
+              Icons.info_outline_rounded,
               muted: true,
             ),
           ],
-          SizedBox(height: FansivibeSpacing.sm),
-          Text(
-            'Create an account and complete an authenticated scan to unlock your full personalized profile, history, and recommendations.',
-            style: FansivibeTypography.bodyMediumWithFamily.copyWith(
-              color: FansivibeColors.secondary,
-              fontSize: 13,
-            ),
-          ),
         ],
       ),
     );
@@ -584,146 +567,4 @@ class _YourAnalysisScreenState extends State<YourAnalysisScreen>
   }
 
   /// What happens next — static guidance only, no scores or insights.
-  Widget _buildStatusCard() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(FansivibeSpacing.md),
-      decoration: BoxDecoration(
-        color: FansivibeColors.surfaceContainerLow,
-        borderRadius: FansivibeRadius.mdBorder,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.check_circle_outline_rounded,
-                size: 18,
-                color: FansivibeColors.primary,
-              ),
-              SizedBox(width: FansivibeSpacing.sm),
-              Flexible(
-                child: Text(
-                  'Photo ready',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: FansivibeTypography.titleLargeWithFamily.copyWith(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: FansivibeSpacing.md),
-          _buildStepRow(
-            '1',
-            'Create your account to unlock the real AI analysis.',
-          ),
-          SizedBox(height: FansivibeSpacing.sm),
-          _buildStepRow(
-            '2',
-            'Complete an authenticated scan for face shape and style matches.',
-          ),
-          SizedBox(height: FansivibeSpacing.sm),
-          _buildStepRow(
-            '3',
-            'Photos without a person visible are rejected — pick one with you in it.',
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStepRow(String number, String text) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: 22,
-          height: 22,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: FansivibeColors.primary.withValues(alpha: 0.6),
-            ),
-          ),
-          child: Center(
-            child: Text(
-              number,
-              style: FansivibeTypography.labelSmallWithFamily.copyWith(
-                color: FansivibeColors.primary,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ),
-        SizedBox(width: FansivibeSpacing.sm),
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: Text(
-              text,
-              style: FansivibeTypography.bodyMediumWithFamily.copyWith(
-                color: FansivibeColors.secondary,
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildGuestPreviewDisclosure() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(FansivibeSpacing.md),
-      decoration: BoxDecoration(
-        color: FansivibeColors.surfaceContainerLow,
-        borderRadius: FansivibeRadius.mdBorder,
-        border: Border.all(
-          color: FansivibeColors.primary.withValues(alpha: 0.25),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.info_outline_rounded,
-                size: 20,
-                color: FansivibeColors.primary,
-              ),
-              SizedBox(width: FansivibeSpacing.sm),
-              Expanded(
-                child: Text(
-                  'Your style preview is temporary',
-                  style: FansivibeTypography.titleLargeWithFamily.copyWith(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: FansivibeColors.textPrimary,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: FansivibeSpacing.sm),
-          Text(
-            'Your guest scan gives you a preview of your style analysis. '
-            'It is not saved as your personal profile.\n\n'
-            'Create an account or sign in, then complete an authenticated scan '
-            'to personalize your Fansivibe profile.\n\n'
-            'You can also continue exploring without an account.',
-            style: FansivibeTypography.bodyMediumWithFamily.copyWith(
-              color: FansivibeColors.secondary,
-              fontSize: 13,
-              height: 1.45,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }

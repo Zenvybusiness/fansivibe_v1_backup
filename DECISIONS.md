@@ -1815,3 +1815,182 @@ Following the WP-U5 investigation, the project owner approved the following prod
 - **POL-20 (Behavioral learning governance):** Explicit separation between observed user behavior, inferred preferences, suggested preferences, user-confirmed preferences, and direct manual declarations; per-value acceptance provenance for accepted suggestions; disabling or resetting behavioral learning must not delete explicitly accepted preferences; distinct semantics for enable, disable, reset learning evidence, reset dismissed suggestions, permanent behavioral evidence erasure, and editing confirmed preferences; owner isolation and learning cutoffs preserved during offline sync; no silent guest behavioral-history transfer into authenticated accounts; no expansion beyond authorized collection sources.
 
 This decision authorizes bounded implementation and internal readiness only; it does not authorize production history activation, unauthorized schema migrations, or bypassing `EXT-04`, `EXT-05`, or `EXT-09`.
+
+## DEC-044 — Recommendation explanation integrity (QC-01)
+
+Status: Approved by the product owner on 2026-12-11. Implementation authorized in FRA-02C.2.
+
+Separate requested context, confirmed owner preferences, measured contributions, and unavailable evidence in Generate, Compose and Swap. Use the existing scorer's evidence and legacy rule provenance. Zero does not establish conflict. Preserve numeric scoring, union semantics, authorization and canonical item ownership. New saves retain historical explanation data with an unverified client snapshot boundary. Legacy snapshots stay readable without retroactive recomputation. Optional model output cannot introduce new claims or alter evidence.
+
+## DEC-045 — Score representation (QC-02)
+
+Status: Approved by the product owner on 2026-12-11. Scoped implementation completed in [FRA-02C.3](docs/validation/FRA-02C_3_SCORE_REPRESENTATION_IMPLEMENTATION.md).
+
+Keep numeric values and ranking. Carry raw signed component points separately from normalized scores and calibrated confidence. Use an explicitly defined denominator for any percentage and honor score source/version when rendering saved looks. See the [QC-02 policy and safeguards](docs/validation/FRA-02C_QUALITY_CONTRACT_REVIEW.md#qc-02--score-representation-and-formatting).
+
+## DEC-046 — Currency and affordability (QC-03)
+
+Status: Approved by the product owner on 2026-12-11. Implemented on 2026-12-12 with guarded API and Flutter regression verification. Browser pricing and budget submission remain open verification. See the [QC-03 implementation report](docs/validation/FRA-02C_4_CURRENCY_AFFORDABILITY_IMPLEMENTATION.md).
+
+Preserve the existing INR Discover cap and source currency; represent unknown prices and currencies explicitly. Owned items have no catalog acquisition price, and only complete comparable source prices support a subtotal or an affordability claim. Preserve current mixed-currency exclusion and Dream Outfit's illustrative scope. No currency conversion or cross-market expansion is authorized. See the [QC-03 policy and safeguards](docs/validation/FRA-02C_QUALITY_CONTRACT_REVIEW.md#qc-03--discover-currency-and-subtotal-contract).
+
+## DEC-047 — Face-roll evidence policy (QC-04)
+
+Status: Approved by the product owner on 2026-12-11. Implemented on 2026-12-12. The numeric roll gate remains opt-in. Representative photographic validation and browser-driven result verification remain open. See the [QC-04 implementation report](docs/validation/FRA-02C_5_APPEARANCE_EVIDENCE_IMPLEMENTATION.md).
+
+Keep roll diagnostic by default and separate photo acceptance, attribute assessability, uncertainty, warning, retake and recommendation eligibility. Keep numeric thresholds experimental pending representative calibration and separate release authorization. Preserve confirmed/cleared attribute authority and existing knowledge gates. See the [QC-04 policy and safeguards](docs/validation/FRA-02C_QUALITY_CONTRACT_REVIEW.md#qc-04--face-roll-quality-and-evidence-eligibility).
+
+## FRA-P01 through FRA-P06 — Owned-outfit customer solution design
+
+Status: Approved design policies per the product-owner authorization for FRA-03B. The authorization covers the controlled internal comparison and documentation of customer experience implications. Future runtime implementation, scoring/precedence changes, customer-facing integration, presentation rollout and knowledge activation require separate approval. Policy scope follows the six owner decision areas in [FRA-03A §19](docs/architecture/FRA-03A_CUSTOMER_SOLUTION_AND_DECISION_CONTRACT.md#19-required-product-owner-decisions).
+
+| Policy | Approved design scope and safeguards |
+|---|---|
+| FRA-P01 | Use the owned Wardrobe → Outfit Builder → Recommendation → Saved Looks slice. Preserve the current required-slot and empty-result behavior in both comparison arms. New partial-outfit behavior requires explicit runtime authorization. |
+| FRA-P02 | Keep temporary occasion and confirmed preferences distinct in evidence and persistence. Preserve the mounted occasion union and its scoring. No new precedence enforcement. |
+| FRA-P03 | Show constraint provenance and separate an unsupported or unknown observation from conflict. Surface relevant clarification needs in the design. No new enforcement of exclusions, comfort, climate or dress requirements. |
+| FRA-P04 | Preserve distinct temporary INR budget scopes and QC-03's price, currency and subtotal safeguards. The owned-only comparison adds no shopping, conversion or new affordability promise. |
+| FRA-P05 | Design the recommendation, alternatives, actual reasons and important limitations around existing contracts. Maintain historical score/evidence display and owner scope without treating client snapshots as authoritative facts. |
+| FRA-P06 | Authorize only the guarded internal comparison with fixed synthetic inputs and no customer influence. Offline knowledge must have applicable permission and verified eligibility. Human quality and release decisions remain separate. |
+
+[Controlled comparison](docs/validation/FRA-03B_CONTROLLED_INTELLIGENCE_COMPARISON.md) · [UI/UX capability mapping](docs/architecture/FRA-03B_UI_UX_CAPABILITY_MAPPING.md)
+
+## UX-P01 through UX-P08 — Customer navigation design
+
+**Status:** Explicitly approved by the product owner for FRA-03C.2 design documentation. Approval covers the directions below. Production implementation, routing and API changes, new backend behavior and knowledge release require separate authorization.
+
+| Policy | Approved scope |
+|---|---|
+| UX-P01 | Retain five primary areas. Home gives personal direction, Discovery explores possibilities, AI Stylist solves tasks, Wardrobe manages and uses owned clothing, and Profile supports personal understanding and control. |
+| UX-P02 | Give each shared feature one canonical destination and permit relevant contextual shortcuts. Preserve existing route compatibility where possible. |
+| UX-P03 | Garment extraction belongs primarily to Wardrobe. Virtual try-on belongs primarily to Stylist. Physical route placement may remain as implemented. |
+| UX-P04 | Prioritize useful outfit decisions and guided customer tasks. Preserve guest exploration, supported local/ephemeral paths and explicit conversion boundaries. |
+| UX-P05 | De-emphasize generic scores, ranks and progress metrics. Retain relevant compatibility and evidence under existing score semantics. |
+| UX-P06 | Use accurate customer language for evidence, prices and currency, unknown values and historical outcomes. Preserve QC-01 through QC-04 and existing data authority. |
+| UX-P07 | Annotate unsupported or governed intelligence as future dependencies. Preserve Module 3 publication controls, Module 4 customer-route isolation and dormant K8–K14 behavior. |
+| UX-P08 | Retain and refine Digital Atelier as the editorial design foundation. Preserve existing design tokens and the visual recommendation card proportion. |
+
+[Information architecture](docs/design/FRA-03C_2_INFORMATION_ARCHITECTURE.md) · [Navigation maps](docs/design/FRA-03C_2_NAVIGATION_MAP.md)
+
+## IA-P01 through IA-P08 — Customer journey design
+
+**Status:** Explicitly approved by the product owner for design. These policies build on UX-P01–UX-P08 and FRA-P01–FRA-P06. FRA-03C.3 authorizes documentation. Production implementation, route changes, new behavior and knowledge release require separate authorization.
+
+| Policy | Approved design scope |
+|---|---|
+| IA-P01 | Use the five navigation labels Home, Discover, Stylist, Wardrobe and Profile. Discovery and AI Stylist name the broader areas without changing URLs. |
+| IA-P02 | Preserve canonical destinations and relevant shortcuts from Home, Discovery, Stylist, Wardrobe, Profile and the global layer. Keep one destination per shared feature. |
+| IA-P03 | Return to the valid calling task or safe parent. Preserve predictable Back, overlay dismissal, browser history and focus restoration. Navigation does not replay operations. |
+| IA-P04 | Preserve valid in-memory form state when switching tabs. Guard actions that discard unfinished edits and stop active cameras on switching. |
+| IA-P05 | Offer Resume only for genuinely available drafts, live tasks or authorized retrievable records. No new persistent resume store. |
+| IA-P06 | Evaluate adaptive navigation at the specified widths while keeping five responsibilities and task continuity. A rail or sidebar remains an evaluation candidate. |
+| IA-P07 | Use plain customer terminology for compatibility, owned pieces, estimated/confirmed/cleared information and historical outcomes. Preserve underlying contracts and evidence limits. |
+| IA-P08 | Organize Discovery around inspiration, products, offers, Complete Looks and Budget. Preserve QC-03 INR cap scopes, source currencies, comparable acquisition subtotals and unknowns. |
+
+[Journey design](docs/design/FRA-03C_3_CUSTOMER_JOURNEY_DESIGN.md) · [Owned outfit specification](docs/design/FRA-03C_3_OUTFIT_JOURNEY_SPECIFICATION.md) · [Journey maps](docs/design/FRA-03C_3_JOURNEY_MAPS.md)
+
+## CJ-P01 through CJ-P08 — Visual wireframing
+
+**Status:** Explicitly approved by the product owner as design policies for FRA-03C.4 wireframing. UX-P01–UX-P08, IA-P01–IA-P08 and FRA-P01–FRA-P06 continue to apply. Production implementation and final design-system approval require separate authorization.
+
+| Policy | Approved design scope |
+|---|---|
+| CJ-P01 | Support description or all four structured Builder selections. Distinguish existing fallbacks from customer choices and retain supported optional event and garment context. |
+| CJ-P02 | Lead Recommendation with actual owned pieces and request context. Present actual evidence, limitations and secondary compatibility with QC-01/02 semantics. |
+| CJ-P03 | Give Save outfit primary placement on a valid result. Keep alternatives and slot swap discoverable through existing contracts. |
+| CJ-P04 | Distinguish insufficient wardrobe, no complete result and general failure as supported. Offer Open Wardrobe and Edit request while retaining valid inputs. |
+| CJ-P05 | Confirm only a successful save. Make checking Saved Looks the primary recovery for an uncertain response. Preserve the existing idempotency boundary. |
+| CJ-P06 | Interrupt at the protected action, allow cancellation and revalidate intended task and account scope on return. Require explicit resubmission. |
+| CJ-P07 | Design responsive and accessible interactions across the five widths with clear controls, readable order, validation, focus and safe recovery. |
+| CJ-P08 | Deliver isolated, rendered low-to-medium fidelity wireframes for all tabs and the first slice, including layout comparisons, critical states and documented visual refinement. |
+
+[Wireframe report](docs/design/FRA-03C_4_VISUAL_WIREFRAME_REPORT.md) · [Offline gallery](docs/design/wireframes/fra03c4/index.html)
+
+---
+
+## DEC-048 — Migration 0043 (`style_preparation_tasks`) Isolated Verification Authorization
+
+Status: **Partial approval — Founder approval recorded (2026-12-15); User Model/Profile shared-contract owner approval pending.**
+
+On 2026-12-15, the founder of Fansivibe explicitly approved the following scope limited to the existing isolated disposable PostgreSQL environment (`fansivibe_test` at `127.0.0.1:55432`):
+
+1. Migration `0043` (`backend/alembic/versions/0043_style_preparation_tasks.py`) and the proposed `style_preparation_tasks` schema.
+2. Preparation-task ownership linked to the existing authoritative User Model and structured goals (`UserState.preferences["structured_goals"]`).
+3. The `users.id` foreign-key relationship and `ON DELETE CASCADE` behavior, consistent with the existing account deletion policy.
+4. Isolated local migration execution from revision `0042` to `0043` on `fansivibe_test` at `127.0.0.1:55432`.
+5. Synthetic SQL persistence, concurrency, authorization, data integrity, and mounted API verification.
+6. The implemented `UserState` transactional locking mechanism (`get_profile_for_update`) for preventing orphaned preparation tasks.
+
+Not authorized: shared Neon migration, production deployment, destructive downgrade, and customer-facing activation.
+
+Execution gate: User Model/Profile shared-contract owner approval must be recorded separately before executing migration `0043` or mounted PostgreSQL verification.
+
+---
+
+## DEC-049 — Migration 0043 (`style_preparation_tasks`) User Model/Profile Shared-Contract Owner Approval
+
+Status: **Accepted (2026-12-15) — Isolated disposable verification authorized (`DEC-048` + `DEC-049`).**
+
+On 2026-12-15, the user explicitly confirmed holding both Founder and User Model/Profile shared-contract owner responsibilities for Fansivibe (subject to existing repository governance permitting dual-role approval) and approved migration `0043` (`backend/alembic/versions/0043_style_preparation_tasks.py`) in the capacity of User Model/Profile shared-contract owner.
+
+Approved scope (limited to the isolated disposable PostgreSQL environment `fansivibe_test` at `127.0.0.1:55432`):
+
+1. The `style_preparation_tasks` schema.
+2. Preparation-task ownership and its relationship with existing structured goals (`UserState.preferences["structured_goals"]`).
+3. The `users.id` foreign key and `ON DELETE CASCADE` behavior, consistent with existing account deletion policy.
+4. `UserState` transactional locking (`get_profile_for_update`) and concurrency integrity.
+5. Isolated migration `0042` to `0043` on `fansivibe_test` at `127.0.0.1:55432`.
+6. Synthetic SQL persistence, concurrency, authorization, and mounted API verification.
+
+Not authorized: shared Neon migration, production deployment, destructive downgrade, and customer-facing activation.
+
+---
+
+## DEC-050 — Migration 0044 (`style_routines`, `style_routine_check_ins`) & H05.5-C Product Policy Approval
+
+Status: **Accepted (2026-12-15) — Isolated disposable verification authorized.**
+
+On 2026-12-15, the user explicitly confirmed holding both Founder and User Model/Profile shared-contract owner responsibilities for Fansivibe (consistent with previously recorded dual-role authority `DEC-048`/`DEC-049` and repository governance) and approved migration `0044` (`backend/alembic/versions/0044_style_routines_and_check_ins.py`) and H05.5-C mounted verification in the isolated disposable PostgreSQL environment (`fansivibe-module4-test`, database `fansivibe_test`, host `127.0.0.1:55432`).
+
+Approved scope:
+
+1. Migration `0044` and the `style_routines` and `style_routine_check_ins` schemas (including `uq_style_routines_id_user` and composite `fk_style_routine_checkins_routine_owner` enforcing routine-to-check-in owner agreement).
+2. Customer ownership and routine-to-check-in relationships.
+3. Optional relationships with existing authoritative structured goals (`UserState.preferences["structured_goals"]`).
+4. `users.id` foreign keys and `ON DELETE CASCADE` behavior consistent with existing account deletion policy.
+5. Transactional locking, version-aware updates, and idempotency protection.
+6. Isolated local migration from revision `0043` to `0044` on `fansivibe_test` at `127.0.0.1:55432`.
+7. Synthetic SQL, concurrency, authorization, and mounted API verification.
+
+Approved H05.5-C product policies:
+
+- **Historical corrections**: Allow corrections of valid historical scheduled check-ins while relevant records remain available under approved lifecycle and retention policies; the seven-day interface history window must not become a permanent backend correction restriction. Reject future dates, pre-start dates, invalid scheduled periods, and unauthorized corrections.
+- **Paused routines**: Prospective paused periods preserve existing streak continuity and do not count as completed periods; do not allow retroactive pausing of missed periods to fabricate streak continuity; preserve completed historical check-ins.
+- **Time zones**: Use the routine's recorded IANA timezone until explicitly changed; preserve historical scheduled dates, schedule revisions, and check-in semantics when timezones change; do not silently rewrite historical eligibility; use an injectable clock and server-authoritative calendar validation.
+- **Schedule revisions**: Preserve historical schedule eligibility; schedule modifications must not retroactively rewrite elapsed dates; when today's check-in is already recorded, preserve its applicable schedule revision; record future schedule changes according to approved effective-date semantics.
+
+Not authorized: shared Neon migration, production deployment, destructive downgrade, customer-facing activation, or subsequent migrations.
+
+---
+
+## DEC-051 — Migration 0045 (`style_challenges`, `style_real_world_actions`, `style_outcome_records`) & H05.5-D Verification Approval
+
+Status: **Accepted (2026-12-15) — Isolated disposable verification authorized.**
+
+On 2026-12-15, the user explicitly confirmed holding both Founder and User Model/Profile shared-contract owner responsibilities for Fansivibe (consistent with previously recorded dual-role authority `DEC-048`/`DEC-049`/`DEC-050` and repository governance) and approved migration `0045` (`backend/alembic/versions/0045_style_challenges_actions_outcomes.py`) and H05.5-D mounted verification in the isolated disposable PostgreSQL environment (`fansivibe-module4-test`, database `fansivibe_test`, host `127.0.0.1:55432`).
+
+Approved scope:
+
+1. Migration `0045` and the `style_challenges`, `style_real_world_actions`, and `style_outcome_records` schemas.
+2. Owner-scoped relationships with existing structured goals (`UserState.preferences["structured_goals"]`), routines (`style_routines`), and authorized resources.
+3. Same-owner challenge, action, and outcome relationships.
+4. `users.id` foreign keys and `ON DELETE CASCADE` account deletion behavior consistent with existing policy.
+5. Transactional locking, version-aware updates, and idempotency protection.
+6. Isolated local migration from revision `0044` to `0045` on `fansivibe_test` at `127.0.0.1:55432`.
+7. Synthetic SQL, concurrency, authorization, persistence, and mounted API verification.
+
+Not authorized: shared Neon migration, production deployment, destructive downgrade, customer-facing activation, or subsequent migrations.
+
+## DEC-052 — H05.6-R controlled Home reconstruction
+
+On 16 December 2026 the founder authorized corrective implementation in the existing five-zone light-theme Home behind the development flag, preserving Adaptive Home and Style Progress. Legacy remains the default. This authorization excludes production activation, new migrations and weekly reflection persistence. Founder visual and functional review, independent native verification and separate activation approval remain required.

@@ -340,7 +340,7 @@ def test_outfit_reasons_are_grounded():
         ).scalars().all()
         owned_names = set(rows)
     body = _body(_generate())
-    assert body["reasons"][0].startswith("Picked for a Office occasion")
+    assert body["reasons"][0] == "Requested occasion: Office."
     assert body["reasons"][1].startswith("Covers ")
     # Phase 2 Step 2: deterministic evidence reasons may follow alongside
     # per-favorite lines (palette/fit/preferred/occasion only when scored).
@@ -348,7 +348,6 @@ def test_outfit_reasons_are_grounded():
         "Matches your preferred palette",
         "Matches your preferred fit",
         "Uses an item you selected",
-        "Matches the selected occasion",
         "Similar to outfits you've liked",
         "Reduced because of previous negative feedback",
         "Previously worn combination",
@@ -369,7 +368,8 @@ def test_metric_prose_states_facts_only():
     assert str(n) in body["colorHarmony"]
     assert "tailored" in body["bodyFit"]
     assert "Office" in body["occasionMatch"]
-    assert "%" in body["styleScoreImpact"]
+    assert body["styleScoreImpact"].startswith("Compatibility ")
+    assert "/100" in body["styleScoreImpact"]
     assert "owned pieces" in body["styleScoreImpact"]
     assert body["improvementSuggestion"], "must always carry a suggestion"
 

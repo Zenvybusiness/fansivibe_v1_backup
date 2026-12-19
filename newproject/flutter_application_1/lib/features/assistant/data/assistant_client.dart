@@ -39,10 +39,21 @@ class AssistantClient {
   /// Canonical effective Bearer token (D-AUTH-1).
   static String get devToken => _devToken;
 
-  Map<String, String> get _authJsonHeaders => {
-    'Content-Type': 'application/json; charset=UTF-8',
-    'Authorization': 'Bearer $_devToken',
-  };
+  Map<String, String> get _publicJsonHeaders {
+    final token = AuthSession.token;
+    return {
+      'Content-Type': 'application/json; charset=UTF-8',
+      if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+    };
+  }
+
+  Map<String, String> get _authJsonHeaders {
+    final token = _devToken;
+    return {
+      'Content-Type': 'application/json; charset=UTF-8',
+      if (token.isNotEmpty) 'Authorization': 'Bearer $token',
+    };
+  }
 
   Future<AssistantReply?> chat({
     required List<AssistantMessage> history,
@@ -61,7 +72,9 @@ class AssistantClient {
       final response = await _client
           .post(
             Uri.parse('$baseUrl/v1/assistant/chat'),
-            headers: _authJsonHeaders,
+            headers: context.homeTask != null
+                ? _authJsonHeaders
+                : _publicJsonHeaders,
             body: jsonEncode(payload),
           )
           .timeout(_timeout);
@@ -97,17 +110,20 @@ class AssistantClient {
   }) async {
     final account = AuthSession.authVersion.value;
     try {
+      final token = AuthSession.token;
       final request =
           http.MultipartRequest(
               'POST',
               Uri.parse('$baseUrl/v1/assistant/chat-with-image'),
             )
-            ..headers['Authorization'] = 'Bearer $_devToken'
             ..fields['message'] = message
             ..fields['history'] = jsonEncode(
               history.map((m) => {'role': m.role, 'content': m.text}).toList(),
             )
             ..fields['user'] = jsonEncode(context.toJson());
+      if (token != null && token.isNotEmpty) {
+        request.headers['Authorization'] = 'Bearer $token';
+      }
       request.files.add(
         http.MultipartFile.fromBytes(
           'image',

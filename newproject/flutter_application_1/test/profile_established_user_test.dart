@@ -14,6 +14,8 @@ import 'package:fansivibe/shared/utils/local_storage.dart';
 import 'package:fansivibe/shared/utils/user_session.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'home_destination_helpers.dart';
+
 class _FakeSummaryRepo implements LearningSummaryRepository {
   @override
   Future<LearningSummary?> getSummary() async => const LearningSummary(
@@ -194,18 +196,19 @@ void main() {
       await tester.pumpWidget(_establishedApp());
       await tester.pumpAndSettle();
 
+      await expandHomeDestination(tester, 'Style activity and details');
       // Top brand bar
       expect(find.text('FANSIVIBE'), findsOneWidget);
 
       // Profile hero: real session name, no fabricated rank or style copy
-      expect(find.text('Alex Rivera'), findsOneWidget);
+      expect(find.text('Alex Rivera'), findsNWidgets(2));
       expect(find.text('@alexrivera'), findsOneWidget);
       expect(find.textContaining('STYLE LEVEL: ADVANCED'), findsOneWidget);
       expect(find.textContaining('TOP 8% GLOBAL'), findsNothing);
       expect(find.text('MODERN MINIMAL'), findsNothing);
       expect(find.text('SMART CASUAL'), findsNothing);
       expect(find.text('QUIET LUXURY'), findsNothing);
-      expect(find.text('Edit Profile'), findsOneWidget);
+      expect(find.descendant(of: find.byType(ExpansionTile), matching: find.text('Edit Profile')), findsOneWidget);
       expect(find.text('Share'), findsOneWidget);
 
       // Primary archetype: neutral copy without a recorded style
@@ -252,7 +255,7 @@ void main() {
       expect(find.text('DISCOVER COMPLEMENTARY PIECES →'), findsOneWidget);
 
       // Saved looks
-      expect(find.text('Saved Looks'), findsOneWidget);
+      expect(find.descendant(of: find.byType(ExpansionTile), matching: find.text('Saved Looks')), findsOneWidget);
       expect(find.text('Archived Ensembles →'), findsOneWidget);
       expect(find.text('Modern Minimal Evening'), findsOneWidget);
       expect(find.text('Structured Autumn Layer'), findsOneWidget);
@@ -288,7 +291,7 @@ void main() {
       expect(find.text('Fansivibe Atelier'), findsOneWidget);
       expect(find.textContaining('Pro Tier'), findsNothing);
       expect(find.text('MANAGE →'), findsOneWidget);
-      expect(find.text('Preferences'), findsOneWidget);
+      expect(find.descendant(of: find.byType(ExpansionTile), matching: find.text('Preferences')), findsOneWidget);
       expect(find.text('Style Profile & Measurements'), findsOneWidget);
       expect(find.text('Wardrobe Sync'), findsOneWidget);
       expect(find.text('Notifications & Drops'), findsOneWidget);
@@ -309,6 +312,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Elena Rostova'), findsOneWidget);
+      await expandHomeDestination(tester, 'Style activity and details');
       expect(find.text('@elenarostova'), findsOneWidget);
     });
 
@@ -344,11 +348,12 @@ void main() {
       // Identity and navigation survive; nothing is invented.
       expect(find.text('Alex Rivera'), findsOneWidget);
       expect(find.text('Style Profile'), findsNothing);
+      await expandHomeDestination(tester, 'Style activity and details');
       expect(find.text('--'), findsNWidgets(2));
       expect(find.text('Not Ranked'), findsOneWidget);
       expect(find.text('TOP 8% GLOBAL'), findsNothing);
       expect(find.text('#2,481'), findsNothing);
-      expect(find.text('SIGN OUT'), findsOneWidget);
+      expect(find.descendant(of: find.byType(ExpansionTile), matching: find.text('SIGN OUT')), findsOneWidget);
     });
 
     testWidgets('5. Sign out button executes auth repository sign out', (
@@ -362,6 +367,7 @@ void main() {
       await tester.pumpWidget(_establishedApp(authRepo: authRepo));
       await tester.pumpAndSettle();
 
+      await expandHomeDestination(tester, 'Style activity and details');
       final signOutFinder = find.text('SIGN OUT');
       await tester.ensureVisible(signOutFinder);
       await tester.tap(signOutFinder);

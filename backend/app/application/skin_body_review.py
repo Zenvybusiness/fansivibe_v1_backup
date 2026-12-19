@@ -34,6 +34,9 @@ def apply_skin_body_review(
         or (kind is not None and kind != "bodyAppearance")
     ):
         raise validation([{"field": "skinBodyReview.runId", "error": "No eligible image observations"}])
+    dispositions = result.get("observationDispositions")
+    if not isinstance(dispositions, dict):
+        dispositions = {}
 
     values = {}
     evidence = {}
@@ -48,6 +51,9 @@ def apply_skin_body_review(
             return isinstance(value, str) and value in choices
 
         item = observations.get(field)
+        field_disposition = dispositions.get(field)
+        if field_disposition is not None and field_disposition != "eligible_for_user_review":
+            raise validation([error])
         if (
             not isinstance(item, dict)
             or not valid(item.get("value"))

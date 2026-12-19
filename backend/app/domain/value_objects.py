@@ -501,6 +501,15 @@ class OutfitComposition:
 
 
 @dataclass(frozen=True)
+class OutfitOccasionEvaluation:
+    """Evidence emitted by the legacy category occasion scorer."""
+
+    points: float = 0.0
+    matched_codes: tuple[str, ...] = ()
+    disposition: str = "not_evaluated"
+
+
+@dataclass(frozen=True)
 class OutfitCandidate:
     """Internal outfit candidate (STEP 13.2) — deterministic selection contract.
 
@@ -525,6 +534,9 @@ class OutfitCandidate:
     wear: float = 0.0
     weather: float = 0.0
     score: float = 0.0
+    occasion_evaluation: OutfitOccasionEvaluation = field(
+        default_factory=OutfitOccasionEvaluation, compare=False
+    )
 
 
 @dataclass(frozen=True)

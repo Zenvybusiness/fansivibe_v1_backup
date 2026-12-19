@@ -408,7 +408,7 @@ void main() {
         findsNothing,
       );
       // List stays independently usable.
-      expect(find.text('My Wardrobe'), findsOneWidget);
+      expect(find.text('Your Wardrobe'), findsOneWidget);
       expect(find.text('Merino Crew Neck'), findsOneWidget);
     });
 
@@ -437,7 +437,7 @@ void main() {
 
       expect(find.text('Wear Summary'), findsNothing);
       expect(find.text('Wardrobe Gaps'), findsOneWidget);
-      expect(find.text('My Wardrobe'), findsOneWidget);
+      expect(find.text('Your Wardrobe'), findsOneWidget);
       expect(find.text('Merino Crew Neck'), findsOneWidget);
     });
 
@@ -459,7 +459,7 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('My Wardrobe'), findsOneWidget);
+      expect(find.text('Your Wardrobe'), findsOneWidget);
       expect(find.text('Merino Crew Neck'), findsOneWidget);
       expect(find.text('Wear Summary'), findsNothing);
       expect(find.text('AI Insight'), findsNothing);

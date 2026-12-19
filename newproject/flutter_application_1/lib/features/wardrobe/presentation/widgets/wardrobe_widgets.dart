@@ -38,109 +38,41 @@ class WardrobeDashboardHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Text(
+          'Your Wardrobe',
+          style: FansivibeTypography.headlineMedium.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 4),
+        const Text(
+          'Organize your clothes and create outfits from what you own.',
+        ),
+        const SizedBox(height: 8),
         Row(
           children: [
-            Expanded(
-              child: Text(
-                'My Wardrobe',
-                style: FansivibeTypography.headlineMediumWithFamily,
-              ),
+            Expanded(child: _buildSearchBar()),
+            IconButton(
+              tooltip: 'Filter wardrobe',
+              icon: const Icon(Icons.tune_rounded),
+              onPressed: onFilterTap,
             ),
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: FansivibeSpacing.md,
-                vertical: FansivibeSpacing.sm,
-              ),
-              decoration: BoxDecoration(
-                color: FansivibeColors.primary.withValues(alpha: 0.12),
-                borderRadius: FansivibeRadius.fullBorder,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.favorite_rounded,
-                    size: 14,
-                    color: FansivibeColors.primary,
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    '$favoritesCount',
-                    style: FansivibeTypography.labelMediumWithFamily.copyWith(
-                      color: FansivibeColors.primary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
+            IconButton(
+              tooltip: 'Sort wardrobe',
+              icon: const Icon(Icons.sort_rounded),
+              onPressed: onSortTap,
             ),
           ],
         ),
-        const SizedBox(height: FansivibeSpacing.xs + 2),
-        Row(
-          children: [
-            Flexible(
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 3,
-                ),
-                decoration: BoxDecoration(
-                  color: FansivibeColors.primary.withValues(alpha: 0.12),
-                  borderRadius: FansivibeRadius.fullBorder,
-                ),
-                child: Text(
-                  styleType,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: FansivibeTypography.labelSmallWithFamily.copyWith(
-                    color: FansivibeColors.primary,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 10,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: FansivibeSpacing.sm),
-            Flexible(
-              child: Text(
-                '$totalItems items',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: FansivibeTypography.labelSmallWithFamily.copyWith(
-                  color: FansivibeColors.secondary.withValues(alpha: 0.6),
-                ),
-              ),
-            ),
-            const Spacer(),
-            SizedBox(
-              height: 30,
-              child: _buildGlassmorphicButton(
-                icon: Icons.tune_rounded,
-                tooltip: 'Filter wardrobe',
-                onTap: onFilterTap ?? () {},
-              ),
-            ),
-            const SizedBox(width: FansivibeSpacing.xs),
-            SizedBox(
-              height: 30,
-              child: _buildGlassmorphicButton(
-                icon: Icons.sort_rounded,
-                tooltip: 'Sort wardrobe',
-                onTap: onSortTap ?? () {},
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: FansivibeSpacing.xs + 2),
-        _buildSearchBar(),
+        Text('$totalItems items', style: FansivibeTypography.labelSmall),
+        Text(styleType, style: FansivibeTypography.labelSmall),
       ],
     );
   }
 
   Widget _buildSearchBar() {
     return Container(
-      height: 34,
+      height: 48,
       padding: const EdgeInsets.symmetric(horizontal: FansivibeSpacing.md),
       decoration: BoxDecoration(
         color: FansivibeColors.surfaceContainerLow,
@@ -165,9 +97,15 @@ class WardrobeDashboardHeader extends StatelessWidget {
                   color: FansivibeColors.secondary.withValues(alpha: 0.5),
                   fontSize: 12,
                 ),
+                filled: false,
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
+                focusedBorder: const UnderlineInputBorder(
+                  borderSide: BorderSide(
+                    color: FansivibeColors.primary,
+                    width: 2,
+                  ),
+                ),
                 isDense: true,
                 contentPadding: EdgeInsets.zero,
               ),
@@ -178,31 +116,6 @@ class WardrobeDashboardHeader extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildGlassmorphicButton({
-    required IconData icon,
-    required VoidCallback onTap,
-    required String tooltip,
-  }) {
-    return Material(
-      color: Colors.transparent,
-      child: Tooltip(
-        message: tooltip,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: FansivibeRadius.fullBorder,
-          child: Container(
-            width: 30,
-            decoration: BoxDecoration(
-              color: FansivibeColors.surfaceContainerLow.withValues(alpha: 0.6),
-              borderRadius: FansivibeRadius.fullBorder,
-            ),
-            child: Icon(icon, size: 14, color: FansivibeColors.secondary),
-          ),
-        ),
       ),
     );
   }
@@ -228,62 +141,48 @@ class CategoryTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
+      selected: selected,
       child: InkWell(
         onTap: onTap,
         borderRadius: FansivibeRadius.fullBorder,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 250),
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 140),
           curve: Curves.easeOutCubic,
           padding: const EdgeInsets.symmetric(
-            horizontal: FansivibeSpacing.lg,
+            horizontal: 12,
             vertical: FansivibeSpacing.sm + 2,
           ),
           decoration: BoxDecoration(
             color: selected
-                ? FansivibeColors.primary.withValues(alpha: 0.15)
+                ? FansivibeColors.onPrimary
                 : FansivibeColors.surfaceContainerLow,
             borderRadius: FansivibeRadius.fullBorder,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                iconFromName(iconName),
-                size: 16,
-                color: selected
-                    ? FansivibeColors.primary
-                    : FansivibeColors.secondary,
-              ),
-              const SizedBox(width: FansivibeSpacing.sm),
               Text(
                 name == 'All Items' ? 'All' : name,
                 style: FansivibeTypography.labelSmallWithFamily.copyWith(
                   fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                   color: selected
-                      ? FansivibeColors.primary
+                      ? FansivibeColors.onPrimary
                       : FansivibeColors.secondary,
                 ),
               ),
-              const SizedBox(width: FansivibeSpacing.xs),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                  color: selected
-                      ? FansivibeColors.primary.withValues(alpha: 0.2)
-                      : FansivibeColors.surfaceContainerHighest,
-                  borderRadius: FansivibeRadius.fullBorder,
-                ),
-                child: Text(
-                  '$count',
-                  style: FansivibeTypography.labelSmallWithFamily.copyWith(
-                    fontSize: 9,
-                    fontWeight: FontWeight.w600,
+              if (name == 'All Items') ...[
+                const SizedBox(width: 5),
+                Text(
+                  '($count)',
+                  style: FansivibeTypography.labelSmall.copyWith(
                     color: selected
-                        ? FansivibeColors.primary
-                        : FansivibeColors.secondary.withValues(alpha: 0.7),
+                        ? FansivibeColors.onPrimary
+                        : FansivibeColors.secondary,
                   ),
                 ),
-              ),
+              ],
             ],
           ),
         ),
@@ -325,6 +224,7 @@ class ClothingItemCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FansiMiniCard(
+      cornerRadius: FansivibeRadius.smd,
       onTap: onTap,
       image: Stack(
         fit: StackFit.expand,
@@ -360,7 +260,9 @@ class ClothingItemCard extends StatelessWidget {
       ),
       badge: item.isFavorite ? const _FavoriteHeart() : null,
       title: item.name,
-      meta: item.color,
+      meta: item.category.isEmpty
+          ? item.color
+          : item.category[0].toUpperCase() + item.category.substring(1),
     );
   }
 }

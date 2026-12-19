@@ -14,14 +14,17 @@ class _FakeProfileClient extends UserProfileClient {
 
   UserProfile? initialProfile;
   UserProfile? nextGetProfile;
-  final Map<String, dynamic> _styleJson = {'styleType': 'Classic', 'faceShape': 'oval'};
+  final Map<String, dynamic> _styleJson = {
+    'styleType': 'Classic',
+    'faceShape': 'oval',
+  };
 
   @override
   Future<UserProfile?> getProfile() async => nextGetProfile ?? initialProfile;
 
   @override
   Future<UserProfile?> updateProfile({
-    String? displayName,
+    int? expectedVersion,
     String? styleType,
     List<String>? preferredOccasions,
     Map<String, dynamic>? styleProfile,

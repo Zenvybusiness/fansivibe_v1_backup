@@ -111,12 +111,12 @@ void main() {
     (WidgetTester tester) async {
       await tester.pumpWidget(
         FansivibeApp(
-          router: GoRouter(initialLocation: '/home', routes: appRoutes),
+          router: GoRouter(initialLocation: '/home', routes: buildAppRoutes(adaptiveHomeEnabled:true)),
         ),
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byType(FloatingActionButton));
+      await tester.tap(find.byTooltip('Open AI Stylist'));
       await tester.pumpAndSettle();
 
       await tester.enterText(find.byType(TextField), 'open my wardrobe');
@@ -127,7 +127,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
 
-      expect(find.text('My Wardrobe'), findsWidgets);
+      expect(find.text('Your Wardrobe'), findsWidgets);
       expect(tester.takeException(), isNull);
     },
   );

@@ -134,6 +134,14 @@ def evaluate_outfit_internal(
             )
             for record, item in zip(wardrobe_items, consumer_result.adapted_items)
         }
+        ctx = context_result.context
+        supplied_occasion = explicit_occasion if explicit_occasion is not None else ctx.request.occasion
+        is_request = (
+            isinstance(supplied_occasion, str)
+            and supplied_occasion.strip().lower() not in {"", "today"}
+            and supplied_occasion.strip().lower() == consumer_result.resolved_occasion
+        )
+        preferences = list(ctx.preferences.preferred_occasions or ())
         recommendation = _to_recommendation(
             occasion=consumer_result.resolved_occasion,
             mood=consumer_result.resolved_mood,
@@ -141,7 +149,9 @@ def evaluate_outfit_internal(
             color_palette=consumer_result.resolved_palette,
             winner=consumer_result.winner,
             by_record=by_record,
-            occasions=list(consumer_result.resolved_occasions),
+            occasion_source="request" if is_request else None,
+            confirmed_occasions=preferences if ctx.owner.is_authenticated else None,
+            temporary_occasions=preferences if not ctx.owner.is_authenticated else None,
         )
     return OutfitInternalEvaluationResult(
         consumer_result=consumer_result,

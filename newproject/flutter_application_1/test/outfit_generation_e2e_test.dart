@@ -482,17 +482,17 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Verify both candidate tabs
-      expect(find.text('Look 1'), findsOneWidget);
-      expect(find.text('Look 2'), findsOneWidget);
-      expect(find.text('88% match'), findsOneWidget);
-      expect(find.text('82% match'), findsOneWidget);
       expect(find.text('Look 1: Linen Elegance'), findsOneWidget);
-
-      // Switch to Look 2
+      await _openDetails(tester);
+      expect(find.text('88/100'), findsOneWidget);
+      await tester.ensureVisible(find.text('Alternatives'));
+      await tester.tap(find.text('Alternatives'));
+      await tester.pumpAndSettle();
+      expect(find.text('Look 1 · ${cand1.title}'), findsOneWidget);
+      expect(find.text('Look 2 · ${cand2.title}'), findsOneWidget);
       await tester.tap(find.byKey(const Key('candidate_tab_1')));
       await tester.pumpAndSettle();
-
+      expect(find.text('82/100'), findsOneWidget);
       expect(find.text('Look 2: Casual Modern'), findsOneWidget);
     });
 
@@ -523,6 +523,7 @@ void main() {
       expect(find.text('White Linen Shirt'), findsOneWidget);
       expect(find.text('Beige Chinos'), findsOneWidget);
       expect(find.text('White Sneakers'), findsOneWidget);
+      await _openDetails(tester);
       expect(find.text('TOP'), findsOneWidget);
       expect(find.text('BOTTOM'), findsOneWidget);
       expect(find.text('FOOTWEAR'), findsOneWidget);
@@ -553,6 +554,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      await _openDetails(tester);
       // Tap Replace on top component
       await tester.scrollUntilVisible(find.text('Replace').first, 300);
       await tester.tap(find.text('Replace').first);
@@ -644,11 +646,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Save Outfit'), findsOneWidget);
+      expect(find.text('Save to Looks'), findsOneWidget);
 
       // Tap Save Outfit
-      await tester.scrollUntilVisible(find.text('Save Outfit'), 300);
-      await tester.tap(find.text('Save Outfit'));
+      await tester.scrollUntilVisible(find.text('Save to Looks'), 300);
+      await tester.tap(find.text('Save to Looks'));
       await tester.pumpAndSettle();
 
       expect(repo.saveCalls, 1);
@@ -709,4 +711,12 @@ void main() {
       expect(find.text('Add wardrobe items'), findsOneWidget);
     });
   });
+}
+
+Future<void> _openDetails(WidgetTester tester) async {
+  final details = find.text('Compatibility and outfit details');
+  await tester.ensureVisible(details);
+  await tester.pumpAndSettle();
+  await tester.tap(details);
+  await tester.pumpAndSettle();
 }

@@ -24,17 +24,24 @@ from app.application.garment_extraction import (
     validate_and_normalize_garment_image,
 )
 from app.application.image_validation import (
+    ValidatedImage,
+    compute_image_quality_diagnostics,
     validate_and_normalize_upload,
     validate_upload_metadata,
 )
 from app.application.learning import mark_styled_today
+from app.config.settings import get_settings
 from app.application.media import build_media_ref, read_image_bytes
 from app.ai.vision_appearance_adapter import AppearanceAnalysisError
 from app.ai.vision_garment_adapter import GarmentAnalysisError
 from sqlalchemy.exc import IntegrityError
 from app.domain.learning_controls import owner_learning_controls
-from app.domain.facial_profile import FacialAttributeEvidence, normalize_facial_shape
-from app.domain.skin_body_observations import SkinBodyObservations
+from app.domain.facial_profile import (
+    FacialAttributeEvidence,
+    SharedFacialProfile,
+    normalize_facial_shape,
+)
+from app.domain.skin_body_observations import SkinBodyObservations, approved_reference
 from app.domain.style_scalars import _STYLE_SCALARS
 from app.domain.ports.appearance_analysis import AppearanceAnalysisPort
 from app.domain.ports.garment_analysis import GarmentAnalysisPort
@@ -49,6 +56,13 @@ from app.domain.ports.repositories import (
 )
 from app.domain.services.analysis_rules import build_context, recommend_hairstyle, knowledge_provenance
 from app.domain.services.grooming_rules import recommend_grooming
+from app.domain.services.image_suitability import (
+    SuitabilityDomain,
+    assess_cross_domain_quality,
+    build_recapture_guidance,
+    resolve_observation_disposition,
+    resolve_observation_uncertainty,
+)
 from app.domain.value_objects import (
     AppearanceProfile,
     GroomingResult,
@@ -258,6 +272,14 @@ def _scan_observation(profile: AppearanceProfile, run_id: str) -> AppearanceProf
     )
 
 
+def _assess_subject_and_mediapipe(image_bytes: bytes) -> tuple[SharedFacialProfile | None, str | None]:
+    """Run MediaPipe safely once and fail closed on ambiguous multi-face images."""
+    raw_mp, mp_reason = FacialProfileService().run_mediapipe_safe(image_bytes=image_bytes)
+    if mp_reason == "ambiguous_subject":
+        raise AppearanceAnalysisError("ambiguous_subject")
+    return raw_mp, mp_reason
+
+
 def _verify_single_subject(image_bytes: bytes) -> None:
     """Fail closed when MediaPipe detects multiple faces in the image.
 
@@ -265,9 +287,185 @@ def _verify_single_subject(image_bytes: bytes) -> None:
     analysis by itself; only ``ambiguous_subject`` (>1 face) blocks
     person-specific observations from review and persistence.
     """
-    _, mp_reason = FacialProfileService().run_mediapipe_safe(image_bytes=image_bytes)
-    if mp_reason == "ambiguous_subject":
-        raise AppearanceAnalysisError("ambiguous_subject")
+    _assess_subject_and_mediapipe(image_bytes)
+
+
+def _attach_quality_metadata(
+    snapshot: dict,
+    *,
+    normalized: ValidatedImage,
+    workflow_scope: SuitabilityDomain,
+    raw_mp: SharedFacialProfile | None = None,
+    mp_reason: str | None = None,
+    appearance_profile: AppearanceProfile | None = None,
+    skin_body_observations: SkinBodyObservations | None = None,
+    appearance_reason: str | None = None,
+) -> None:
+    """Attach additive, non-authoritative quality, assessability, and disposition metadata.
+
+    Preserves backward compatibility with legacy result payloads and never
+    exposes raw facial landmarks or raw provider outputs.
+    """
+    diagnostics = compute_image_quality_diagnostics(normalized).to_dict()
+    if mp_reason == "ambiguous_subject" or appearance_reason == "ambiguous_subject":
+        mp_face_count: int | None = 2
+    elif mp_reason == "no_face_detected":
+        mp_face_count = 0
+    elif raw_mp is not None:
+        mp_face_count = 1
+    else:
+        mp_face_count = None
+
+    pose_quality = None
+    face_width_px = None
+    upper_face_visible = None
+    lower_face_visible = None
+    facial_evidence: dict[str, FacialAttributeEvidence] = {}
+    if isinstance(raw_mp, SharedFacialProfile):
+        # The capture probe returns the current image's profile. The public
+        # snapshot intentionally redacts pose and may include saved evidence.
+        measurements = raw_mp.raw_measurements_snapshot or {}
+        face_width_px = measurements.get("face_width_px")
+        upper_face_visible = measurements.get("upper_face_in_frame")
+        lower_face_visible = measurements.get("lower_face_in_frame")
+        landmarks = raw_mp.facial_landmarks.value
+        if isinstance(landmarks, dict):
+            pose = landmarks.get("head_pose")
+            if isinstance(pose, dict):
+                pose_quality = pose.get("suitability")
+        facial_evidence = {
+            key: evidence
+            for key, evidence in raw_mp.subjects_dict().items()
+            if key != "face_shape"
+        }
+
+    hb_obs = (
+        appearance_profile.hair_beard_observations.to_wire(appearance_profile.sourceRunId)
+        if appearance_profile is not None and appearance_profile.hair_beard_observations is not None
+        else snapshot.get("hairBeardObservations")
+    )
+    sb_obs = (
+        skin_body_observations.to_wire(str(snapshot.get("sourceRunId") or ""))
+        if skin_body_observations is not None
+        else snapshot.get("skinBodyObservations")
+    )
+    beard_present_val = None
+    if isinstance(hb_obs, dict) and isinstance(hb_obs.get("beardPresent"), dict):
+        bp = hb_obs["beardPresent"].get("value")
+        if isinstance(bp, bool):
+            beard_present_val = bp
+
+    skin_ref_ok = bool(approved_reference(get_settings().vision_skin_reference))
+    vlm_face_shape = (
+        getattr(appearance_profile, "faceShape", None) or None
+        if appearance_profile is not None
+        else None
+    )
+
+    quality = assess_cross_domain_quality(
+        generic_image_valid=True,
+        image_diagnostics=diagnostics,
+        mediapipe_face_count=mp_face_count,
+        vlm_face_shape=vlm_face_shape,
+        workflow_scope=workflow_scope,
+        pose_quality=pose_quality,
+        face_width_px=face_width_px,
+        upper_face_visible=upper_face_visible,
+        lower_face_visible=lower_face_visible,
+        skin_reference_available=skin_ref_ok,
+        beard_present_observed=beard_present_val,
+        facial_subject_statuses={key: ev.status for key, ev in facial_evidence.items()},
+    )
+
+    attr_assess = quality["attribute_assessability"]
+    subject_ambig = quality["subject_association"].get("status") == "ambiguous_subject"
+    runtime_unavail = appearance_reason == "analyzer_unavailable"
+
+    dispositions: dict[str, str] = {}
+    uncertainties: dict[str, dict] = {}
+
+    def _record_obs(key: str, item: object | None, *, reviewable: bool, missing_ref: bool = False) -> None:
+        assess_info = attr_assess.get(key, {})
+        assess_status = assess_info.get("status", "unknown")
+        blocked = assess_status == "unassessable"
+        has_val = not blocked and isinstance(item, dict) and item.get("value") is not None
+        is_est = isinstance(item, dict) and item.get("status") == "estimated"
+        disp = resolve_observation_disposition(
+            runtime_unavailable=runtime_unavail,
+            subject_ambiguous=subject_ambig,
+            missing_reference=missing_ref,
+            insufficient_evidence=not has_val,
+            eligible_for_user_review=reviewable and has_val and is_est and not subject_ambig,
+            estimated=has_val and is_est,
+            structurally_valid=has_val,
+        )
+        dispositions[key] = disp
+        conf_val = item.get("confidence") if has_val and isinstance(item.get("confidence"), (int, float)) else None
+        ev_qual = item.get("evidence_quality", "unknown") if isinstance(item, dict) else "unknown"
+        dom_name = assess_info.get("domain", workflow_scope)
+        dom_suit = quality["domain_suitability"].get(dom_name, {}).get("status", "unknown")
+        uncertainties[key] = resolve_observation_uncertainty(
+            model_reported_confidence=float(conf_val) if conf_val is not None else None,
+            confidence_calibrated=False,
+            evidence_quality=str(ev_qual),
+            domain_suitability=dom_suit,
+            attribute_assessability=assess_status,
+            observation_disposition=disp,
+        ).to_dict()
+
+    for key, evidence in facial_evidence.items():
+        _record_obs(
+            key,
+            {
+                "value": evidence.value if evidence.is_usable() else None,
+                "status": evidence.status,
+                "evidence_quality": evidence.evidence_quality,
+            },
+            reviewable=False,
+        )
+
+    if isinstance(hb_obs, dict):
+        for field_key in (
+            "hairType", "hairDensity", "hairLengthCategory", "hairColor", "hairlineBoundaryShape",
+            "beardPresent", "beardDensity", "beardLengthCategory", "beardColor",
+        ):
+            _record_obs(field_key, hb_obs.get(field_key), reviewable=True)
+
+    if isinstance(sb_obs, dict) or workflow_scope == "body":
+        sb_dict = sb_obs if isinstance(sb_obs, dict) else {}
+        for field_key in ("bodyType", "bodyShape"):
+            _record_obs(field_key, sb_dict.get(field_key), reviewable=True)
+        _record_obs("skinTone", sb_dict.get("skinTone"), reviewable=skin_ref_ok, missing_ref=not skin_ref_ok)
+
+    if appearance_profile is not None and appearance_profile.faceShape:
+        face_ev = getattr(appearance_profile, "face_shape_evidence", None)
+        face_item = {
+            "value": appearance_profile.faceShape,
+            "status": "estimated",
+            "confidence": getattr(face_ev, "confidence", None),
+            "evidence_quality": getattr(face_ev, "evidence_quality", "unknown"),
+        }
+        if "face_shape" in attr_assess:
+            attr_assess["faceShape"] = {**attr_assess["face_shape"], "attribute": "faceShape"}
+        _record_obs("faceShape", face_item, reviewable=False)
+
+    missing_deps: list[str] = []
+    if not skin_ref_ok:
+        missing_deps.append("approved_calibrated_skin_reference")
+    if quality["subject_association"].get("body_subject_count_status") == "dependency_unavailable":
+        missing_deps.append("independent_body_person_detector")
+
+    snapshot["suitabilityDiagnostics"] = {
+        "genericImageValid": quality["generic_image_valid"],
+        "imageQualityDiagnostics": quality["image_quality_diagnostics"],
+        "domainSuitability": quality["domain_suitability"],
+    }
+    snapshot["attributeAssessability"] = attr_assess
+    snapshot["observationDispositions"] = dispositions
+    snapshot["observationUncertainty"] = uncertainties
+    snapshot["recaptureGuidance"] = quality["recapture_guidance"]
+    snapshot["subjectAssociation"] = quality["subject_association"]
+    snapshot["missingDependencies"] = missing_deps
 
 
 def _include_image_observations(snapshot: dict, profile: AppearanceProfile | None) -> None:
@@ -334,7 +532,7 @@ class CreateBodyAppearanceRun:
             raise
 
         try:
-            _verify_single_subject(normalized.rgb_bytes)
+            raw_mp, mp_reason = _assess_subject_and_mediapipe(normalized.rgb_bytes)
             observations = self._analyze_body(image_bytes=normalized.vlm_bytes)
         except AppearanceAnalysisError as exc:
             self._runs.fail(
@@ -342,19 +540,31 @@ class CreateBodyAppearanceRun:
                 error={
                     "code": "PROCESSING_FAILURE",
                     "message": "Could not analyze this photo. Please try again.",
-                    "details": {"reason": exc.reason},
+                    "details": {
+                        "reason": exc.reason,
+                        "recaptureGuidance": build_recapture_guidance([exc.reason], domain="body"),
+                    },
                 },
             )
             return run_id
         evidence = observations.to_wire(str(run_id)) if observations is not None else {}
         evidence = {key: value for key, value in evidence.items() if key in {"bodyType", "bodyShape"}}
+        result_payload: dict = {
+            "analysisKind": "bodyAppearance",
+            "observationStatus": "estimated" if evidence else "insufficient_evidence",
+            "skinBodyObservations": evidence,
+        }
+        _attach_quality_metadata(
+            result_payload,
+            normalized=normalized,
+            workflow_scope="body",
+            raw_mp=raw_mp,
+            mp_reason=mp_reason,
+            skin_body_observations=observations,
+        )
         if not self._runs.complete(
             run_id=run_id, user_id=user_id, status="completed",
-            result={
-                "analysisKind": "bodyAppearance",
-                "observationStatus": "estimated" if evidence else "insufficient_evidence",
-                "skinBodyObservations": evidence,
-            },
+            result=result_payload,
         ):
             raise ApiError(
                 status_code=500, code="DATABASE_FAILURE",
@@ -463,11 +673,13 @@ class CreateOutfitRun:
         appearance_profile = None
         appearance_reason = None
         hairstyle_result = None
+        raw_mp = None
+        mp_reason = None
         try:
+            raw_mp, mp_reason = _assess_subject_and_mediapipe(normalized.rgb_bytes)
             profile = self._appearance_port.analyze(
                 media_ref=media_ref, user_id=user_id, image_bytes=normalized.vlm_bytes
             )
-            _verify_single_subject(normalized.rgb_bytes)
             appearance_profile = _scan_observation(profile, str(run_id))
             if not appearance_profile.faceShape:
                 raise AppearanceAnalysisError("no_face_detected")
@@ -653,6 +865,15 @@ class CreateOutfitRun:
             snapshot["garment_error"] = {"reason": garment_reason}
         if appearance_reason is not None:
             snapshot["appearance_error"] = {"reason": appearance_reason}
+        _attach_quality_metadata(
+            snapshot,
+            normalized=normalized,
+            workflow_scope="face",
+            raw_mp=raw_mp,
+            mp_reason=mp_reason,
+            appearance_profile=appearance_profile,
+            appearance_reason=appearance_reason,
+        )
         snapshot["profile_persistence"] = profile_persistence
 
         completed = self._runs.complete(
@@ -758,11 +979,13 @@ class CreateHairstyleImageRun:
         # Step 2: Run appearance analysis through the injected port.
         # The port receives the actual image bytes (STEP 10 boundary fix);
         # typed analyzer failures carry their contract reason into the run.
+        raw_mp = None
+        mp_reason = None
         try:
+            raw_mp, mp_reason = _assess_subject_and_mediapipe(normalized.rgb_bytes)
             appearance_profile = self._appearance_port.analyze(
                 media_ref=media_ref, user_id=user_id, image_bytes=normalized.vlm_bytes
             )
-            _verify_single_subject(normalized.rgb_bytes)
         except AppearanceAnalysisError as exc:
             self._runs.fail(
                 run_id=run_id,
@@ -770,7 +993,11 @@ class CreateHairstyleImageRun:
                 error={
                     "code": "PROCESSING_FAILURE",
                     "message": "We couldn't finish this request. Please try again.",
-                    "details": {"run_id": str(run_id), "reason": exc.reason},
+                    "details": {
+                        "run_id": str(run_id),
+                        "reason": exc.reason,
+                        "recaptureGuidance": build_recapture_guidance([exc.reason], domain="face"),
+                    },
                 },
             )
             return run_id
@@ -866,6 +1093,14 @@ class CreateHairstyleImageRun:
                 )
                 return run_id
 
+        _attach_quality_metadata(
+            snapshot,
+            normalized=normalized,
+            workflow_scope="face",
+            raw_mp=raw_mp,
+            mp_reason=mp_reason,
+            appearance_profile=appearance_profile,
+        )
         completed = self._runs.complete(
             run_id=run_id,
             user_id=user_id,
@@ -1470,13 +1705,15 @@ class EphemeralHairstyleAnalysis:
             content=content,
             analyzer=getattr(self._appearance_port, "adapter_id", "unknown"),
         )
+        raw_mp = None
+        mp_reason = None
         try:
+            raw_mp, mp_reason = _assess_subject_and_mediapipe(normalized.rgb_bytes)
             appearance_profile = self._appearance_port.analyze(
                 media_ref=media_ref,
                 user_id=UUID(ephemeral_id),
                 image_bytes=normalized.vlm_bytes,
             )
-            _verify_single_subject(normalized.rgb_bytes)
         except AppearanceAnalysisError as exc:
             raise _ephemeral_analyzer_failure(exc.reason)
         except Exception:
@@ -1505,6 +1742,14 @@ class EphemeralHairstyleAnalysis:
             snapshot["facialProfile"] = fp.to_wire_dict()
         except Exception:
             pass
+        _attach_quality_metadata(
+            snapshot,
+            normalized=normalized,
+            workflow_scope="face",
+            raw_mp=raw_mp,
+            mp_reason=mp_reason,
+            appearance_profile=appearance_profile,
+        )
         return snapshot
 
 
@@ -1549,13 +1794,15 @@ class EphemeralOutfitAnalysis:
         appearance_profile = None
         appearance_reason = None
         hairstyle_result = None
+        raw_mp = None
+        mp_reason = None
         try:
+            raw_mp, mp_reason = _assess_subject_and_mediapipe(normalized.rgb_bytes)
             analyzed_profile = self._appearance_port.analyze(
                 media_ref=media_ref,
                 user_id=user_id,
                 image_bytes=normalized.vlm_bytes,
             )
-            _verify_single_subject(normalized.rgb_bytes)
             appearance_profile = _scan_observation(
                 analyzed_profile,
                 ephemeral_id,
@@ -1621,6 +1868,15 @@ class EphemeralOutfitAnalysis:
             snapshot["garment_error"] = {"reason": garment_reason}
         if appearance_reason is not None:
             snapshot["appearance_error"] = {"reason": appearance_reason}
+        _attach_quality_metadata(
+            snapshot,
+            normalized=normalized,
+            workflow_scope="face",
+            raw_mp=raw_mp,
+            mp_reason=mp_reason,
+            appearance_profile=appearance_profile,
+            appearance_reason=appearance_reason,
+        )
         snapshot["profile_persistence"] = "not_applicable"
         return snapshot
 

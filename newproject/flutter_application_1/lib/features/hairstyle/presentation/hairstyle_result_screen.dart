@@ -217,13 +217,27 @@ class _HairstyleResultScreenState extends State<HairstyleResultScreen> {
         result.confidence != null && result.confidence! < 0.60;
     final needsMoreData = result.needsMoreData;
 
-    if (!isMissingFaceShape && !needsMoreData && !hasLowConfidence) {
+    if (!isMissingFaceShape &&
+        !needsMoreData &&
+        !hasLowConfidence &&
+        !result.hasPhotoLimitations) {
       return const SizedBox.shrink();
     }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (result.hasPhotoLimitations) ...[
+          _buildAdvisoryCard(
+            context: context,
+            icon: Icons.info_outline_rounded,
+            iconColor: FansivibeColors.warning,
+            title: 'Some photo details were unavailable',
+            message:
+                'The photo was processed with limited facial evidence. You can check or update your face shape in your profile.',
+          ),
+          const SizedBox(height: 12),
+        ],
         if (isMissingFaceShape) ...[
           _buildAdvisoryCard(
             context: context,
@@ -231,7 +245,7 @@ class _HairstyleResultScreenState extends State<HairstyleResultScreen> {
             iconColor: FansivibeColors.warning,
             title: 'Missing Required Information',
             message:
-                'Face shape has not been measured yet. Complete a face scan to receive personalized recommendations matched to your facial geometry.',
+                'Face shape is unavailable. You can enter it in your profile or try another photo.',
           ),
           const SizedBox(height: 12),
         ],
@@ -242,7 +256,7 @@ class _HairstyleResultScreenState extends State<HairstyleResultScreen> {
             iconColor: FansivibeColors.warning,
             title: 'Provisional Recommendation',
             message:
-                'Recommendation is provisional based on limited profile details. Complete an authenticated face scan to personalize further.',
+                'Recommendation is provisional based on limited profile details. You can review your appearance details in your profile.',
           ),
           const SizedBox(height: 12),
         ],
@@ -427,7 +441,7 @@ class _HairstyleResultScreenState extends State<HairstyleResultScreen> {
                 fontWeight: FontWeight.w500,
               ),
             ),
-            if (result.confidence != null) ...[
+            if (result.confidence != null && !result.hasPhotoLimitations) ...[
               const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
