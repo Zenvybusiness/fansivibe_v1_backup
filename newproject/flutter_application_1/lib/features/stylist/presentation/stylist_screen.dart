@@ -1,13 +1,17 @@
 import 'package:fansivibe/app/router/route_names.dart';
 import 'package:fansivibe/features/events/data/event_models.dart';
 import 'package:fansivibe/features/events/data/events_repository.dart';
+import 'package:fansivibe/features/learning/domain/learning_service.dart';
 import 'package:fansivibe/features/wardrobe/data/local_wardrobe_repository.dart';
+import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart';
+import 'package:fansivibe/features/wardrobe/data/wardrobe_item_photo.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 import 'package:fansivibe/shared/theme/fansivibe_radius.dart';
 import 'package:fansivibe/shared/theme/fansivibe_typography.dart';
 import 'package:fansivibe/shared/utils/guest_mode.dart';
+import 'package:fansivibe/shared/utils/user_session.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -88,6 +92,41 @@ class _StylistScreenState extends State<StylistScreen> {
 
   Future<int>? _wardrobeCountFuture;
   Future<EventListPage?>? _eventsFuture;
+
+  Future<void> _handleExtractGarments(BuildContext context) async {
+    if (ModalRoute.of(context)?.isCurrent == false) return;
+    final dynamic result = await context.pushNamed<dynamic>(
+      RouteNames.wardrobeExtraction,
+    );
+    if (!context.mounted) return;
+    if (result is List && result.isNotEmpty) {
+      for (final item in result.whereType<WardrobeItemData>()) {
+        if (!LearningService.instance.wardrobe.any((e) => e.id == item.id)) {
+          LearningService.instance.addItem(wardrobeEntryFromItem(item));
+        }
+      }
+      UserSession.hasSavedWardrobeItem = true;
+      setState(() {
+        _loadData();
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            result.length == 1
+                ? '1 garment saved to your Digital Wardrobe'
+                : '${result.length} garments saved to your Digital Wardrobe',
+          ),
+          backgroundColor: FansivibeColors.accentGold,
+          behavior: SnackBarBehavior.floating,
+          action: SnackBarAction(
+            label: 'View',
+            textColor: FansivibeColors.onPrimary,
+            onPressed: () => context.goNamed(RouteNames.wardrobe),
+          ),
+        ),
+      );
+    }
+  }
 
   void _pushNamedGuarded(String routeName, {Object? extra}) {
     if (ModalRoute.of(context)?.isCurrent == false) return;
@@ -817,7 +856,7 @@ class _StylistScreenState extends State<StylistScreen> {
           title: 'Extract Garments',
           subtitle: 'Detect individual items from an outfit photo',
           trailingColor: secondary,
-          onTap: () => _pushNamedGuarded(RouteNames.wardrobeExtraction),
+          onTap: () => _handleExtractGarments(context),
         ),
         const SizedBox(height: 10),
         FutureBuilder<EventListPage?>(
