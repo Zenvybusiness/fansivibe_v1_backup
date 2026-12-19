@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
@@ -74,6 +75,9 @@ class HairstyleService extends ChangeNotifier {
   /// Whether the on-device `look_saved` signal was committed by the last save.
   bool _lastSavedSignalCommitted = false;
   bool get lastSavedSignalCommitted => _lastSavedSignalCommitted;
+
+  final Map<String, Future<bool>> _inFlightSaves = {};
+  final Map<String, String> _pendingSaveIdempotencyKeys = {};
 
   /// Wire the learning repository so the analysis uses the user's stored face
   /// profile instead of falling back to the offline result.
@@ -495,30 +499,68 @@ class HairstyleService extends ChangeNotifier {
 
   /// Saves a recommendation to the user's saved looks.
   ///
-  /// Uses an idempotency key so retries never create duplicates. Returns true
-  /// when the backend accepted the save. The authoritative key and whether the
-  /// on-device `look_saved` signal committed are exposed via
-  /// [lastIdempotencyKey] and [lastSavedSignalCommitted] so analytics can
-  /// report the actual save outcome.
+  /// Uses an idempotency key so retries never create duplicates. Concurrent
+  /// calls for the same logical save coalesce onto the in-flight request,
+  /// retries after a failed request reuse the same idempotency key, and
+  /// genuinely new saves generate a fresh key. Returns true only when the
+  /// backend confirms the save.
   Future<bool> saveLook({
     required HairstyleRecommendation recommendation,
     required String title,
-  }) async {
-    final idempotencyKey =
-        '${DateTime.now().microsecondsSinceEpoch}-${_random.nextInt(0xffffffff)}';
+  }) {
+    final snapshot = recommendation.toJson();
+    final signature = jsonEncode({
+      'lookId': recommendation.id,
+      'title': title,
+      'snapshot': snapshot,
+    });
+    final inFlight = _inFlightSaves[signature];
+    if (inFlight != null) {
+      return inFlight;
+    }
+
+    final idempotencyKey = _pendingSaveIdempotencyKeys.putIfAbsent(
+      signature,
+      () =>
+          '${DateTime.now().microsecondsSinceEpoch}-${_random.nextInt(0xffffffff)}',
+    );
     _lastIdempotencyKey = idempotencyKey;
     _lastSavedSignalCommitted = false;
-    final ok = await _client.saveLook(
-      lookId: recommendation.id,
+
+    final future = _executeSaveLook(
+      recommendation: recommendation,
       title: title,
-      snapshot: recommendation.toJson(),
+      snapshot: snapshot,
+      signature: signature,
       idempotencyKey: idempotencyKey,
     );
-    if (ok) {
-      _learning?.addSavedLook(recommendation.name);
-      _lastSavedSignalCommitted = _learning != null;
+    _inFlightSaves[signature] = future;
+    return future;
+  }
+
+  Future<bool> _executeSaveLook({
+    required HairstyleRecommendation recommendation,
+    required String title,
+    required Map<String, dynamic> snapshot,
+    required String signature,
+    required String idempotencyKey,
+  }) async {
+    try {
+      final ok = await _client.saveLook(
+        lookId: recommendation.id,
+        title: title,
+        snapshot: snapshot,
+        idempotencyKey: idempotencyKey,
+      );
+      if (ok) {
+        _pendingSaveIdempotencyKeys.remove(signature);
+        _learning?.addSavedLook(recommendation.name);
+        _lastSavedSignalCommitted = _learning != null;
+      }
+      return ok;
+    } finally {
+      _inFlightSaves.remove(signature);
     }
-    return ok;
   }
 
   void _safeNotify() {

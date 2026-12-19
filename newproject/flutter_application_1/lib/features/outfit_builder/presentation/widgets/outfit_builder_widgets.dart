@@ -1,3 +1,4 @@
+import 'package:fansivibe/shared/outfit_score/outfit_score.dart';
 import 'package:flutter/material.dart';
 import 'package:fansivibe/features/outfit_builder/data/outfit_builder_mock_data.dart'
     hide OutfitComponent, OutfitRecommendation;
@@ -154,16 +155,18 @@ class OptionSection extends StatelessWidget {
 }
 
 class ScoreCircle extends StatelessWidget {
-  const ScoreCircle({required this.score, required this.label, super.key});
+  const ScoreCircle({required this.score, required this.label, this.showCompatibility = false, super.key});
 
-  final double score;
+  final double? score;
   final String label;
+  final bool showCompatibility;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scoreColor = _scoreColor(score);
-    final percentage = (score * 100).round();
+    final value = score;
+    final points = compatibilityDisplayPoints(value);
+    final scoreColor = value == null ? FansivibeColors.textSecondary : _scoreColor(value);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -175,14 +178,16 @@ class ScoreCircle extends StatelessWidget {
             fit: StackFit.expand,
             children: [
               CircularProgressIndicator(
-                value: score,
+                value: value ?? 0,
+                semanticsLabel: showCompatibility ? "Compatibility" : label,
+                semanticsValue: points == null ? "Unavailable" : showCompatibility ? "$points out of 100" : "$points%",
                 strokeWidth: 6,
                 backgroundColor: FansivibeColors.surface,
                 valueColor: AlwaysStoppedAnimation<Color>(scoreColor),
               ),
               Center(
                 child: Text(
-                  '$percentage%',
+                  points == null ? '—' : showCompatibility ? '$points/100' : '$points%',
                   style: theme.textTheme.displayLarge?.copyWith(
                     fontSize: 28,
                     fontWeight: FontWeight.bold,
@@ -195,7 +200,7 @@ class ScoreCircle extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          label,
+          points == null ? '$label unavailable' : label,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: FansivibeColors.textSecondary,
           ),
@@ -485,15 +490,13 @@ class ScoreBreakdownCard extends StatelessWidget {
           _buildRow('Occasion Match', breakdown.occasionMatch),
           _buildRow('Color Harmony', breakdown.paletteMatch),
           _buildRow('Silhouette Fit', breakdown.fitMatch),
-          if (breakdown.preferenceBonus > 0)
+          if (breakdown.preferenceBonus != null)
             _buildRow('Wardrobe Preference Bonus', breakdown.preferenceBonus),
-          if (breakdown.feedbackBonus != 0)
+          if (breakdown.feedbackBonus != null)
             _buildRow('Feedback Learning Adjustment', breakdown.feedbackBonus),
           const Divider(color: FansivibeColors.outlineVariant, height: 16),
           Text(
-            breakdown.calculation.isNotEmpty
-                ? breakdown.calculation
-                : 'Deterministic multi-term score calculated from occasion alignment, color harmony, and fit profile.',
+            'Selected rule contributions are in points. Other factors and score limits also affect the total.',
             style: theme.textTheme.bodySmall?.copyWith(
               color: FansivibeColors.textSecondary,
               height: 1.35,
@@ -504,22 +507,24 @@ class ScoreBreakdownCard extends StatelessWidget {
     );
   }
 
-  Widget _buildRow(String label, double points) {
-    final percent = (points * 100).round();
+  Widget _buildRow(String label, double? points) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            label,
-            style: const TextStyle(
-              color: FansivibeColors.textSecondary,
-              fontSize: 12,
+          Expanded(
+            child: Text(
+              label,
+              style: const TextStyle(
+                color: FansivibeColors.textSecondary,
+                fontSize: 12,
+              ),
             ),
           ),
+          const SizedBox(width: 8),
           Text(
-            '+$percent%',
+            contributionText(points),
             style: const TextStyle(
               color: FansivibeColors.accentGold,
               fontWeight: FontWeight.w600,

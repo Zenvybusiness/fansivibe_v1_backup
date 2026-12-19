@@ -1,3 +1,5 @@
+import 'package:fansivibe/shared/theme/fansivibe_typography.dart';
+import 'package:fansivibe/shared/outfit_score/outfit_score.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -30,8 +32,6 @@ import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_models.dart';
 import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_panel.dart';
 import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_service.dart';
 import 'package:fansivibe/shared/components/fansi_button.dart';
-import 'package:fansivibe/shared/components/fansi_hero_card.dart';
-import 'package:fansivibe/shared/components/fansi_image_well.dart';
 import 'package:fansivibe/shared/components/fansi_insight_card.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 import 'package:fansivibe/shared/theme/fansivibe_radius.dart';
@@ -385,7 +385,10 @@ class _OutfitRecommendationScreenState
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text('Your Outfit'),
+        title: const Text('Outfit Recommendation'),
+        titleTextStyle: FansivibeTypography.bodyLarge.copyWith(
+          fontWeight: FontWeight.w700,
+        ),
         leading: IconButton(
           icon: Icon(
             Icons.arrow_back_rounded,
@@ -410,7 +413,7 @@ class _OutfitRecommendationScreenState
           builder: (context, constraints) {
             final maxWidth = constraints.maxWidth;
             final horizontalPadding = maxWidth > 600 ? 48.0 : 20.0;
-            final contentMaxWidth = maxWidth > 600 ? 560.0 : double.infinity;
+            final contentMaxWidth = maxWidth > 600 ? 740.0 : double.infinity;
             final activeCand = _selectedCandidateIndex < _candidates.length
                 ? _candidates[_selectedCandidateIndex]
                 : null;
@@ -429,43 +432,84 @@ class _OutfitRecommendationScreenState
                       children: [
                         const SizedBox(height: 8),
 
-                        // Multiple Candidates Selector
-                        _buildCandidateSelector(context),
-
-                        // Header hero card
-                        FansiHeroCard(
-                          eyebrow: 'OUTFIT RECOMMENDATION',
-                          image: FansiImageWell(
-                            icon: Icons.checkroom_rounded,
-                            color: FansivibeColors.accentGold,
-                          ),
-                          title: rec.title,
-                          subtitle:
-                              '${rec.selectedOccasion} \u2022 ${rec.selectedMood} \u2022 ${rec.selectedColorPalette}',
-                        ),
-                        const SizedBox(height: 24),
-
-                        // Match Score
-                        Center(
-                          child: ScoreCircle(
-                            score: rec.matchScore,
-                            label: 'Match Score',
+                        Text(
+                          'Your Outfit',
+                          style: theme.textTheme.headlineMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
-                        const SizedBox(height: 16),
-
-                        // Documented score breakdown calculation
-                        if (activeCand?.scoreBreakdown != null) ...[
-                          ScoreBreakdownCard(
-                            breakdown: activeCand!.scoreBreakdown!,
+                        const SizedBox(height: 3),
+                        const Text(
+                          'Review the pieces and evidence before saving your look.',
+                        ),
+                        const SizedBox(height: 12),
+                        _buildOutfitComposition(rec),
+                        const SizedBox(height: 12),
+                        Text(rec.title, style: theme.textTheme.titleLarge),
+                        Text(
+                          [
+                            if (rec.selectedOccasion.isNotEmpty)
+                              'Requested: ${rec.selectedOccasion}',
+                            if (rec.selectedMood.isNotEmpty) rec.selectedMood,
+                            if (rec.selectedColorPalette.isNotEmpty)
+                              rec.selectedColorPalette,
+                          ].join(' · '),
+                        ),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 4,
+                          children: [
+                            const Chip(label: Text('Why it works')),
+                            if (_candidates.length > 1)
+                              OutlinedButton(
+                                onPressed: busy
+                                    ? null
+                                    : () => _showAlternatives(context),
+                                child: const Text('Alternatives'),
+                              ),
+                            if (rec.components.isNotEmpty)
+                              OutlinedButton(
+                                onPressed: busy
+                                    ? null
+                                    : () => _chooseSwapSlot(context, rec),
+                                child: const Text('Swap'),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        _buildReasonsSection(context, rec),
+                        if (activeCand != null &&
+                            activeCand.missingPieces.isNotEmpty)
+                          MissingPiecesSection(
+                            missingPieces: activeCand.missingPieces,
                           ),
-                          const SizedBox(height: 24),
-                        ],
-
-                        // Outfit Components
-                        _buildComponentsSection(context, rec),
-                        const SizedBox(height: 24),
-
+                        const SizedBox(height: 10),
+                        FansiButton.primary(
+                          label: _saved
+                              ? 'Saved'
+                              : (_saving ? 'Saving…' : 'Save to Looks'),
+                          icon: Icons.bookmark_outline,
+                          onPressed: busy || _saved ? null : _handleSave,
+                        ),
+                        const SizedBox(height: 10),
+                        ExpansionTile(
+                          tilePadding: EdgeInsets.zero,
+                          title: const Text('Compatibility and outfit details'),
+                          children: [
+                            ScoreCircle(
+                              score: rec.matchScore,
+                              label: 'Compatibility',
+                              showCompatibility: true,
+                            ),
+                            if (activeCand?.scoreBreakdown != null)
+                              ScoreBreakdownCard(
+                                breakdown: activeCand!.scoreBreakdown!,
+                              ),
+                            _buildComponentsSection(context, rec),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
                         if (_colorGuidanceService != null &&
                             rec.components.any(
                               (component) => component.color.isNotEmpty,
@@ -614,8 +658,7 @@ class _OutfitRecommendationScreenState
                           OccasionGuidancePanel(
                             service: _occasionGuidanceService!,
                             request: OccasionGuidanceRequest(
-                              purpose:
-                                  OccasionPurpose.completeOutfitEvaluation,
+                              purpose: OccasionPurpose.completeOutfitEvaluation,
                               sourceContext: 'outfit_builder',
                               occasion: rec.selectedOccasion.isEmpty
                                   ? null
@@ -673,19 +716,6 @@ class _OutfitRecommendationScreenState
                           const SizedBox(height: 24),
                         ],
 
-                        // Missing pieces / suggested additions
-                        if (activeCand != null &&
-                            activeCand.missingPieces.isNotEmpty) ...[
-                          MissingPiecesSection(
-                            missingPieces: activeCand.missingPieces,
-                          ),
-                          const SizedBox(height: 24),
-                        ],
-
-                        // Recommendation Reasons
-                        _buildReasonsSection(context, rec),
-                        const SizedBox(height: 24),
-
                         // Styling Rationale & Tips
                         if (activeCand != null) ...[
                           _buildStylingRationaleSection(context, activeCand),
@@ -721,77 +751,118 @@ class _OutfitRecommendationScreenState
     );
   }
 
-  Widget _buildCandidateSelector(BuildContext context) {
-    if (_candidates.length <= 1) return const SizedBox.shrink();
-    return Container(
-      margin: const EdgeInsets.only(bottom: 20),
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: FansivibeColors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: FansivibeColors.accentGold.withValues(alpha: 0.2),
+  Widget _buildOutfitComposition(OutfitRecommendation rec) {
+    if (rec.components.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 20),
+        child: Text('No outfit pieces available.'),
+      );
+    }
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns =
+            constraints.maxWidth >= 520 && rec.components.length >= 4
+            ? 4
+            : (rec.components.length == 1 ? 1 : 2);
+        final width = (constraints.maxWidth - (columns - 1) * 6) / columns;
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            color: FansivibeColors.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Wrap(
+            spacing: 6,
+            runSpacing: 8,
+            children: [
+              for (final item in rec.components)
+                SizedBox(
+                  width: width,
+                  child: Column(
+                    children: [
+                      AspectRatio(
+                        aspectRatio: 1.45,
+                        child: Padding(
+                          padding: const EdgeInsets.all(6),
+                          child: item.imageUrl?.isNotEmpty == true
+                              ? Image.network(
+                                  item.imageUrl!,
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (_, _, _) =>
+                                      _missingGarmentImage(),
+                                )
+                              : _missingGarmentImage(),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+                        child: Text(
+                          item.name,
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _missingGarmentImage() => Semantics(
+    label: 'Garment image unavailable',
+    child: const Center(
+      child: Icon(Icons.checkroom_outlined, color: FansivibeColors.primary),
+    ),
+  );
+
+  Future<void> _showAlternatives(BuildContext context) async {
+    final selected = await showModalBottomSheet<int>(
+      context: context,
+      useSafeArea: true,
+      builder: (sheet) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            for (var index = 0; index < _candidates.length; index++)
+              ListTile(
+                key: Key('candidate_tab_$index'),
+                title: Text('Look ${index + 1} · ${_candidates[index].title}'),
+                selected: index == _selectedCandidateIndex,
+                onTap: () => Navigator.pop(sheet, index),
+              ),
+          ],
         ),
       ),
-      child: Row(
-        children: List.generate(_candidates.length, (index) {
-          final isSelected = index == _selectedCandidateIndex;
-          final cand = _candidates[index];
-          final pct = (cand.matchScore * 100).round();
-          return Expanded(
-            child: InkWell(
-              key: Key('candidate_tab_$index'),
-              onTap: () => _selectCandidate(index),
-              borderRadius: BorderRadius.circular(10),
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                decoration: BoxDecoration(
-                  color: isSelected
-                      ? FansivibeColors.accentGold.withValues(alpha: 0.15)
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(10),
-                  border: isSelected
-                      ? Border.all(
-                          color: FansivibeColors.accentGold.withValues(
-                            alpha: 0.6,
-                          ),
-                        )
-                      : null,
-                ),
-                child: Column(
-                  children: [
-                    Text(
-                      'Look ${index + 1}',
-                      style: TextStyle(
-                        color: isSelected
-                            ? FansivibeColors.accentGold
-                            : FansivibeColors.textSecondary,
-                        fontWeight: isSelected
-                            ? FontWeight.bold
-                            : FontWeight.w500,
-                        fontSize: 13,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '$pct% match',
-                      style: TextStyle(
-                        color: isSelected
-                            ? FansivibeColors.textPrimary
-                            : FansivibeColors.textSecondary.withValues(
-                                alpha: 0.6,
-                              ),
-                        fontSize: 11,
-                      ),
-                    ),
-                  ],
-                ),
+    );
+    if (mounted && selected != null) _selectCandidate(selected);
+  }
+
+  Future<void> _chooseSwapSlot(
+    BuildContext context,
+    OutfitRecommendation rec,
+  ) async {
+    final selected = await showModalBottomSheet<OutfitComponent>(
+      context: context,
+      useSafeArea: true,
+      builder: (sheet) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            for (final item in rec.components)
+              ListTile(
+                title: Text(item.name),
+                trailing: const Icon(Icons.swap_horiz),
+                onTap: () => Navigator.pop(sheet, item),
               ),
-            ),
-          );
-        }),
+          ],
+        ),
       ),
     );
+    if (mounted && selected != null) _handleReplaceSlot(selected);
   }
 
   Widget _buildStylingRationaleSection(
@@ -867,8 +938,10 @@ class _OutfitRecommendationScreenState
   Widget _buildImpactCard(BuildContext context, OutfitRecommendation rec) {
     return FansiInsightCard(
       icon: Icons.check_circle_outline_rounded,
-      title: 'Ensemble Match',
-      body: rec.styleScoreImpact,
+      title: 'Rule-based Compatibility',
+      body: rec.matchScore == null
+          ? 'Compatibility unavailable'
+          : '${compatibilityDisplayPoints(rec.matchScore)}/100 based on the outfit rules.',
       accentColor: FansivibeColors.accentGold,
     );
   }
@@ -921,6 +994,7 @@ class _OutfitRecommendationScreenState
 
   Widget _buildReasonsSection(BuildContext context, OutfitRecommendation rec) {
     final theme = Theme.of(context);
+    final reasons = rec.displayReasons;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -934,7 +1008,7 @@ class _OutfitRecommendationScreenState
           ),
         ),
         const SizedBox(height: 14),
-        if (rec.reasons.isEmpty)
+        if (reasons.isEmpty)
           Text(
             'No grounded explanation available.',
             style: theme.textTheme.bodyMedium?.copyWith(
@@ -942,7 +1016,7 @@ class _OutfitRecommendationScreenState
               height: 1.5,
             ),
           ),
-        ...rec.reasons.asMap().entries.map(
+        ...reasons.asMap().entries.map(
           (entry) => Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: Row(
@@ -991,8 +1065,8 @@ class _OutfitRecommendationScreenState
         ),
         MetricCard(
           icon: Icons.event_outlined,
-          title: 'Occasion Match',
-          description: rec.occasionMatch,
+          title: 'Occasion',
+          description: rec.occasionSummary,
           accentColor: FansivibeColors.success,
         ),
       ],
@@ -1002,12 +1076,6 @@ class _OutfitRecommendationScreenState
   Widget _buildActions(BuildContext context, {required bool busy}) {
     return Column(
       children: [
-        FansiButton.primary(
-          label: _saved ? 'Saved' : (_saving ? 'Saving…' : 'Save Outfit'),
-          icon: Icons.favorite_rounded,
-          onPressed: busy || _saved ? null : _handleSave,
-        ),
-        const SizedBox(height: 12),
         FansiButton.secondary(
           label: _worn ? 'Worn Today' : 'Log Wear Today',
           icon: _worn ? Icons.check_circle_rounded : Icons.checkroom_rounded,

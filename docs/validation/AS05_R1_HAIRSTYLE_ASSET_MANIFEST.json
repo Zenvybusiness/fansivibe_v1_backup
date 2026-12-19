@@ -1,0 +1,188 @@
+{
+  "version": "1.0",
+  "milestone": "AS05-R1",
+  "generated_at": "2026-12-19",
+  "summary": {
+    "ai_generated_editorial_examples": 12,
+    "first_party_editorial_illustrations": 18,
+    "total_assets": 30,
+    "duplicate_assets": 0,
+    "unlicensed_commercial_photos": 0
+  },
+  "entries": [
+    {
+      "id": "soft_taper",
+      "category": "catalog_hairstyle",
+      "asset_path": "assets/images/hairstyle/style_soft_taper.jpg",
+      "source": "Fansivibe Nano Banana imagegen (2026-12-19)",
+      "rights_holder": "Fansivibe (first-party generated)",
+      "permitted_commercial_use": "conditional_editorial_only_with_ai_label",
+      "attribution": "AI-generated editorial example (Fansivibe first-party)"
+    },
+    {
+      "id": "textured_crop",
+      "category": "catalog_hairstyle",
+      "asset_path": "assets/images/hairstyle/style_textured_crop.jpg",
+      "source": "Fansivibe Nano Banana imagegen (2026-12-19)",
+      "rights_holder": "Fansivibe (first-party generated)",
+      "permitted_commercial_use": "conditional_editorial_only_with_ai_label",
+      "attribution": "AI-generated editorial example (Fansivibe first-party)"
+    },
+    {
+      "id": "side_part",
+      "category": "catalog_hairstyle",
+      "asset_path": "assets/images/hairstyle/style_side_part.jpg",
+      "source": "Fansivibe Nano Banana imagegen (2026-12-19)",
+      "rights_holder": "Fansivibe (first-party generated)",
+      "permitted_commercial_use": "conditional_editorial_only_with_ai_label",
+      "attribution": "AI-generated editorial example (Fansivibe first-party)"
+    },
+    {
+      "id": "textured_quiff",
+      "category": "catalog_hairstyle",
+      "asset_path": "assets/images/hairstyle/style_textured_quiff.jpg",
+      "source": "Fansivibe Nano Banana imagegen (2026-12-19)",
+      "rights_holder": "Fansivibe (first-party generated)",
+      "permitted_commercial_use": "conditional_editorial_only_with_ai_label",
+      "attribution": "AI-generated editorial example (Fansivibe first-party)"
+    },
+    {
+      "id": "classic_pompadour",
+      "category": "catalog_hairstyle",
+      "asset_path": "assets/images/hairstyle/style_classic_pompadour.jpg",
+      "source": "Fansivibe Nano Banana imagegen (2026-12-19)",
+      "rights_holder": "Fansivibe (first-party generated)",
+      "permitted_commercial_use": "conditional_editorial_only_with_ai_label",
+      "attribution": "AI-generated editorial example (Fansivibe first-party)"
+    },
+    {
+      "id": "curly_fringe",
+      "category": "catalog_hairstyle",
+      "asset_path": "assets/images/hairstyle/style_curly_fringe.jpg",
+      "source": "Fansivibe Nano Banana imagegen (2026-12-19)",
+      "rights_holder": "Fansivibe (first-party generated)",
+      "permitted_commercial_use": "conditional_editorial_only_with_ai_label",
+      "attribution": "AI-generated editorial example (Fansivibe first-party)"
+    },
+    {
+      "id": "flowing_medium",
+      "category": "catalog_hairstyle",
+      "asset_path": "assets/images/hairstyle/style_flowing_medium.jpg",
+      "source": "Fansivibe Nano Banana imagegen (2026-12-19)",
+      "rights_holder": "Fansivibe (first-party generated)",
+      "permitted_commercial_use": "conditional_editorial_only_with_ai_label",
+      "attribution": "AI-generated editorial example (Fansivibe first-party)"
+    },
+    {
+      "id": "brushed_up_undercut",
+      "category": "catalog_hairstyle",
+      "asset_path": "assets/images/hairstyle/style_brushed_up_undercut.jpg",
+      "source": "Fansivibe Nano Banana imagegen (2026-12-19)",
+      "rights_holder": "Fansivibe (first-party generated)",
+      "permitted_commercial_use": "conditional_editorial_only_with_ai_label",
+      "attribution": "AI-generated editorial example (Fansivibe first-party)"
+    },
+    {
+      "id": "texture_straight",
+      "category": "hair_texture",
+      "asset_path": "assets/images/hairstyle/texture_straight.jpg",
+      "source": "Fansivibe Nano Banana imagegen (2026-12-19)",
+      "rights_holder": "Fansivibe (first-party generated)",
+      "permitted_commercial_use": "conditional_editorial_only_with_ai_label",
+      "attribution": "AI-generated editorial example (Fansivibe first-party)"
+    },
+    {
+      "id": "texture_wavy",
+      "category": "hair_texture",
+      "asset_path": "assets/images/hairstyle/texture_wavy.jpg",
+      "source": "Fansivibe Nano Banana imagegen (2026-12-19)",
+      "rights_holder": "Fansivibe (first-party generated)",
+      "permitted_commercial_use": "conditional_editorial_only_with_ai_label",
+      "attribution": "AI-generated editorial example (Fansivibe first-party)"
+    },
+    {
+      "id": "texture_curly",
+      "category": "hair_texture",
+      "asset_path": "assets/images/hairstyle/texture_curly.jpg",
+      "source": "Fansivibe Nano Banana imagegen (2026-12-19)",
+      "rights_holder": "Fansivibe (first-party generated)",
+      "permitted_commercial_use": "conditional_editorial_only_with_ai_label",
+      "attribution": "AI-generated editorial example (Fansivibe first-party)"
+    },
+    {
+      "id": "texture_not_sure",
+      "category": "hair_texture",
+      "asset_path": "assets/images/hairstyle/texture_not_sure.jpg",
+      "source": "Fansivibe Nano Banana imagegen (2026-12-19)",
+      "rights_holder": "Fansivibe (first-party generated)",
+      "permitted_commercial_use": "conditional_editorial_only_with_ai_label",
+      "attribution": "AI-generated editorial example (Fansivibe first-party)"
+    },
+    {
+      "id": "texture_coily",
+      "category": "hair_texture",
+      "asset_path": "assets/images/hairstyle/texture_coily.png",
+      "source": "Fansivibe first-party Digital Atelier illustration (2026-12-19)",
+      "rights_holder": "Fansivibe",
+      "permitted_commercial_use": "first_party_editorial_illustration",
+      "attribution": "Fansivibe first-party illustration"
+    },
+    {
+      "id": "length_options",
+      "category": "hair_length",
+      "asset_paths": [
+        "assets/images/hairstyle/length_very_short.png",
+        "assets/images/hairstyle/length_short.png",
+        "assets/images/hairstyle/length_medium.png",
+        "assets/images/hairstyle/length_long.png",
+        "assets/images/hairstyle/length_not_sure.png"
+      ],
+      "source": "Fansivibe first-party Digital Atelier illustrations (2026-12-19)",
+      "rights_holder": "Fansivibe",
+      "permitted_commercial_use": "first_party_editorial_illustration",
+      "attribution": "Fansivibe first-party illustration"
+    },
+    {
+      "id": "styling_options",
+      "category": "styling_preference",
+      "asset_paths": [
+        "assets/images/hairstyle/styling_minimal.png",
+        "assets/images/hairstyle/styling_moderate.png",
+        "assets/images/hairstyle/styling_high.png"
+      ],
+      "source": "Fansivibe first-party Digital Atelier illustrations (2026-12-19)",
+      "rights_holder": "Fansivibe",
+      "permitted_commercial_use": "first_party_editorial_illustration",
+      "attribution": "Fansivibe first-party illustration"
+    },
+    {
+      "id": "intention_options",
+      "category": "hairstyle_intention",
+      "asset_paths": [
+        "assets/images/hairstyle/intention_find_what_suits_me.png",
+        "assets/images/hairstyle/intention_make_small_change.png",
+        "assets/images/hairstyle/intention_try_something_new.png",
+        "assets/images/hairstyle/intention_check_reference.png",
+        "assets/images/hairstyle/intention_prepare_occasion.png"
+      ],
+      "source": "Fansivibe first-party Digital Atelier illustrations (2026-12-19)",
+      "rights_holder": "Fansivibe",
+      "permitted_commercial_use": "first_party_editorial_illustration",
+      "attribution": "Fansivibe first-party illustration"
+    },
+    {
+      "id": "adjust_previews",
+      "category": "adjust_preview",
+      "asset_paths": [
+        "assets/images/hairstyle/adjust_top_length.png",
+        "assets/images/hairstyle/adjust_side_transition.png",
+        "assets/images/hairstyle/adjust_neckline.png",
+        "assets/images/hairstyle/adjust_finish.png"
+      ],
+      "source": "Fansivibe first-party Digital Atelier illustrations (2026-12-19)",
+      "rights_holder": "Fansivibe",
+      "permitted_commercial_use": "first_party_editorial_illustration",
+      "attribution": "Fansivibe first-party illustration"
+    }
+  ]
+}

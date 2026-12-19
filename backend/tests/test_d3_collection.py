@@ -28,7 +28,7 @@ from app.domain.ports.source_adapter import (
     SourceBatch,
     SourceRateLimitError,
 )
-from app.domain.services.normalization import payload_hash
+from app.domain.services.normalization import normalize_product, payload_hash
 from app.domain.services.product_identity import (
     MATCH_EXACT,
     MATCH_NONE,
@@ -342,10 +342,40 @@ def test_source_provenance_and_url_only_image_storage(db):
             )
         ).scalar_one()
         product = session.get(Product, mapping.product_id)
-        assert all(
-            isinstance(url, str) and url.startswith("https://")
-            for url in product.image_urls
-        )
+        assert product.image_urls == ["/static/fixtures/fashion/default_fixture.png"]
+        from fastapi.testclient import TestClient
+        from app.main import app
+
+        response = TestClient(app).get(product.image_urls[0])
+        assert response.status_code == 200
+        assert response.headers["content-type"] == "image/png"
 
         columns = {c["name"] for c in inspect(session.bind).get_columns("products")}
         assert not any("byte" in c or "blob" in c or "binary" in c for c in columns)
+
+@pytest.mark.parametrize(("source", "image", "accepted"), [
+    ("fixture_catalog", "/static/fixtures/fashion/default_fixture.png", True),
+    ("fashion_seed", "/static/fixtures/fashion/SEED-TOP-001.png", True),
+    ("provider", "https://images.example.com/product.webp?size=640", True),
+    ("provider", "/static/fixtures/fashion/default_fixture.png", False),
+    ("fixture_catalog", "/static/fixtures/fashion/../private.png", False),
+    ("fixture_catalog", "/static/fixtures/fashion/%2e%2e.png", False),
+    ("provider", "//images.example.com/photo.png", False),
+    ("provider", "http://images.example.com/photo.png", False),
+    ("provider", "https://username@images.example.com/photo.png", False),
+    ("provider", "https://127.0.0.1/photo.png", False),
+    ("provider", "https://127.1/photo.png", False),
+    ("provider", "https://files.internal/photo.png", False),
+    ("provider", "https://images.example.com:8443/photo.png", False),
+])
+def test_normalization_enforces_catalog_image_contract(source, image, accepted):
+    result = normalize_product(RawSourceRecord(
+        source=source, source_record_id="image-contract",
+        payload={"title": "Image contract fixture", "image_urls": [image]},
+    ))
+    if accepted:
+        assert result.product is not None
+        assert result.product.image_urls == (image,)
+    else:
+        assert result.product is None
+        assert any("image_urls" in error for error in result.errors)

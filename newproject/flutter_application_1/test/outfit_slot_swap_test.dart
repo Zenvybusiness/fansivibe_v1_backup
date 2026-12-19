@@ -252,6 +252,12 @@ void main() {
         _buildTestHarness(recommendation: rec, outfitRepository: repo),
       );
       await tester.pumpAndSettle();
+      final details = find.text('Compatibility and outfit details');
+      await tester.ensureVisible(details);
+      await tester.tap(details);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Replace').last);
+      await tester.pumpAndSettle();
 
       final replaceButtons = find.text('Replace');
       expect(replaceButtons, findsNWidgets(2));
@@ -261,7 +267,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Replace Dark Navy Chinos'), findsOneWidget);
-      expect(find.text('Grey Wool Trousers'), findsOneWidget);
+      expect(find.text('Grey Wool Trousers'), findsWidgets);
       expect(repo.candidateCalls, 1);
     });
 
@@ -275,6 +281,12 @@ void main() {
       await tester.pumpWidget(
         _buildTestHarness(recommendation: rec, outfitRepository: repo),
       );
+      await tester.pumpAndSettle();
+      final details = find.text('Compatibility and outfit details');
+      await tester.ensureVisible(details);
+      await tester.tap(details);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Replace').last);
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Replace').at(0));
@@ -299,6 +311,12 @@ void main() {
       await tester.pumpWidget(
         _buildTestHarness(recommendation: rec, outfitRepository: repo),
       );
+      await tester.pumpAndSettle();
+      final details = find.text('Compatibility and outfit details');
+      await tester.ensureVisible(details);
+      await tester.tap(details);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Replace').last);
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Replace').at(0));
@@ -367,6 +385,12 @@ void main() {
           _buildTestHarness(recommendation: rec, outfitRepository: repo),
         );
         await tester.pumpAndSettle();
+        final details = find.text('Compatibility and outfit details');
+        await tester.ensureVisible(details);
+        await tester.tap(details);
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('Replace').last);
+        await tester.pumpAndSettle();
 
         await tester.tap(find.text('Replace').at(1));
         await tester.pumpAndSettle();
@@ -376,7 +400,7 @@ void main() {
 
         expect(find.text('Preview Component Swap'), findsOneWidget);
         expect(find.text('Confirm Replacement'), findsOneWidget);
-        expect(find.text('91%'), findsOneWidget);
+        expect(find.text('91/100'), findsOneWidget);
         expect(repo.swapCalls, 1);
         expect(repo.lastSwapRequest?.slot, 'bottoms');
         expect(
@@ -424,6 +448,12 @@ void main() {
         _buildTestHarness(recommendation: rec, outfitRepository: repo),
       );
       await tester.pumpAndSettle();
+      final details = find.text('Compatibility and outfit details');
+      await tester.ensureVisible(details);
+      await tester.tap(details);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Replace').last);
+      await tester.pumpAndSettle();
 
       await tester.tap(find.text('Replace').at(1));
       await tester.pumpAndSettle();
@@ -434,9 +464,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Replace Dark Navy Chinos'), findsNothing);
-      expect(find.text('Grey Wool Trousers'), findsOneWidget);
+      expect(find.text('Grey Wool Trousers'), findsWidgets);
       expect(find.text('Dark Navy Chinos'), findsNothing);
-      expect(find.text('White Oxford Shirt'), findsOneWidget);
+      expect(find.text('White Oxford Shirt'), findsWidgets);
     });
 
     testWidgets('Cancelling swap keeps original outfit unchanged', (
@@ -458,6 +488,12 @@ void main() {
         _buildTestHarness(recommendation: rec, outfitRepository: repo),
       );
       await tester.pumpAndSettle();
+      final details = find.text('Compatibility and outfit details');
+      await tester.ensureVisible(details);
+      await tester.tap(details);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Replace').last);
+      await tester.pumpAndSettle();
 
       await tester.tap(find.text('Replace').at(1));
       await tester.pumpAndSettle();
@@ -465,7 +501,7 @@ void main() {
       await tester.tap(find.byIcon(Icons.close_rounded));
       await tester.pumpAndSettle();
 
-      expect(find.text('Dark Navy Chinos'), findsOneWidget);
+      expect(find.text('Dark Navy Chinos'), findsWidgets);
       expect(find.text('Grey Wool Trousers'), findsNothing);
     });
 
@@ -496,6 +532,12 @@ void main() {
         await tester.pumpWidget(
           _buildTestHarness(recommendation: rec, outfitRepository: repo),
         );
+        await tester.pumpAndSettle();
+        final details = find.text('Compatibility and outfit details');
+        await tester.ensureVisible(details);
+        await tester.tap(details);
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('Replace').last);
         await tester.pumpAndSettle();
 
         // Tap pin on top piece
@@ -561,6 +603,12 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+        final details = find.text('Compatibility and outfit details');
+        await tester.ensureVisible(details);
+        await tester.tap(details);
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('Replace').last);
+        await tester.pumpAndSettle();
 
         await tester.tap(find.text('Replace').at(1));
         await tester.pumpAndSettle();
@@ -570,7 +618,7 @@ void main() {
         expect(wardrobe.listCalls, 1);
 
         // Local candidate displayed
-        expect(find.text('Guest Khaki Chinos'), findsOneWidget);
+        expect(find.text('Guest Khaki Chinos'), findsWidgets);
       },
     );
 
@@ -599,6 +647,12 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+        final details = find.text('Compatibility and outfit details');
+        await tester.ensureVisible(details);
+        await tester.tap(details);
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('Replace').last);
+        await tester.pumpAndSettle();
 
         await tester.tap(find.text('Replace').at(1));
         await tester.pumpAndSettle();
@@ -613,7 +667,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Replaced piece rendered on screen
-        expect(find.text('Guest Khaki Chinos'), findsOneWidget);
+        expect(find.text('Guest Khaki Chinos'), findsWidgets);
         expect(find.text('Dark Navy Chinos'), findsNothing);
       },
     );

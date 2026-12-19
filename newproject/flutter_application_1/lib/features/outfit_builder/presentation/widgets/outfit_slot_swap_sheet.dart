@@ -1,3 +1,4 @@
+import 'package:fansivibe/shared/outfit_score/outfit_score.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:fansivibe/features/outfit_builder/data/outfit_models.dart';
@@ -8,6 +9,7 @@ import 'package:fansivibe/features/wardrobe/data/wardrobe_api_models.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
 import 'package:fansivibe/features/wardrobe/presentation/widgets/wardrobe_widgets.dart';
+import 'package:fansivibe/shared/outfit_explanation/outfit_occasion_explanation.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/components/fansi_button.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
@@ -206,17 +208,21 @@ class _OutfitSlotSwapSheetState extends State<OutfitSlotSwapSheet> {
           return c;
         }).toList();
 
+        final previous = widget.currentOutfit;
+        final reasons = OutfitOccasionExplanation.legacyReasons(previous.reasons)
+            .where((reason) => reason != previous.occasionExplanation?.summary)
+            .toList();
+        final occasionSummary = OutfitOccasionExplanation.legacySummary(
+          previous.selectedOccasion,
+        );
         final updatedOutfit = OutfitRecommendation(
           title: widget.currentOutfit.title,
-          matchScore: widget.currentOutfit.matchScore,
+          matchScore: null,
           components: updatedComponents,
-          reasons: [
-            ...widget.currentOutfit.reasons,
-            'Updated with ${candidate.name}',
-          ],
+          reasons: [...reasons, 'Updated with ${candidate.name}'],
           colorHarmony: widget.currentOutfit.colorHarmony,
           bodyFit: widget.currentOutfit.bodyFit,
-          occasionMatch: widget.currentOutfit.occasionMatch,
+          occasionMatch: occasionSummary,
           styleScoreImpact: widget.currentOutfit.styleScoreImpact,
           improvementSuggestion: widget.currentOutfit.improvementSuggestion,
           selectedOccasion: widget.currentOutfit.selectedOccasion,
@@ -225,7 +231,10 @@ class _OutfitSlotSwapSheetState extends State<OutfitSlotSwapSheet> {
           snapshot: {
             ...widget.currentOutfit.snapshot,
             'components': updatedComponents.map((c) => c.toJson()).toList(),
-          },
+            'occasionMatch': occasionSummary,
+            'matchScore': null,
+            'reasons': reasons,
+          }..remove('occasionExplanation')..remove('scoreSemantics'),
         );
 
         if (mounted) {
@@ -621,10 +630,8 @@ class _OutfitSlotSwapSheetState extends State<OutfitSlotSwapSheet> {
     final resp = _previewResponse;
     if (resp == null) return const SizedBox.shrink();
 
-    final prevScorePercent = resp.previousCompatibilityScore != null
-        ? (resp.previousCompatibilityScore! * 100).round()
-        : null;
-    final newScorePercent = (resp.compatibilityScore * 100).round();
+    final previousPoints = compatibilityDisplayPoints(resp.previousCompatibilityScore);
+    final newPoints = compatibilityDisplayPoints(resp.compatibilityScore);
 
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
@@ -731,7 +738,8 @@ class _OutfitSlotSwapSheetState extends State<OutfitSlotSwapSheet> {
               children: [
                 ScoreCircle(
                   score: resp.compatibilityScore,
-                  label: 'Match Score',
+                  label: 'Compatibility',
+                  showCompatibility: true,
                 ),
                 const SizedBox(width: 18),
                 Expanded(
@@ -746,21 +754,17 @@ class _OutfitSlotSwapSheetState extends State<OutfitSlotSwapSheet> {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      if (prevScorePercent != null)
+                      if (previousPoints != null && newPoints != null)
                         Text(
-                          newScorePercent >= prevScorePercent
-                              ? 'Compatibility improves by ${newScorePercent - prevScorePercent}%'
-                              : 'Compatibility changes from $prevScorePercent% to $newScorePercent%',
+                          'Previous estimate $previousPoints/100 · current $newPoints/100',
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: newScorePercent >= prevScorePercent
-                                ? FansivibeColors.success
-                                : FansivibeColors.textSecondary,
+                            color: FansivibeColors.textSecondary,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
                       const SizedBox(height: 4),
                       Text(
-                        resp.outfit.occasionMatch,
+                        resp.outfit.occasionSummary,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: FansivibeColors.textSecondary,
                         ),

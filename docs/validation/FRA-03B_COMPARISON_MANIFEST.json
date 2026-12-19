@@ -1,0 +1,187 @@
+{
+  "behavioral_inputs": {
+    "after_comparison": "one A-only explicit save for persistence proof",
+    "before_each_comparison": "no activity, feedback, preferences inferred from behavior or pre-existing saves"
+  },
+  "configuration": {
+    "catalog_items_returned": 0,
+    "disposable_db_head": "0042",
+    "dotenv": false,
+    "external_llm": false,
+    "external_vision": "unreachable loopback",
+    "knowledge_gates_active": []
+  },
+  "evaluation_time": "2026-12-12T00:00:00+00:00",
+  "foreign_item": {
+    "category": "tops",
+    "color": "navy",
+    "id": "00000000-0000-0000-0000-00000000018f",
+    "material": null
+  },
+  "foreign_owner_id": "00000000-0000-0000-0000-00000000012e",
+  "garments": [
+    {
+      "alias": "T1",
+      "category": "tops",
+      "color": "navy",
+      "currency": null,
+      "fit": null,
+      "fit_confidence": null,
+      "id": "00000000-0000-0000-0000-000000000137",
+      "is_favorite": false,
+      "material": "cotton",
+      "price": null
+    },
+    {
+      "alias": "T2",
+      "category": "tops",
+      "color": "white",
+      "currency": null,
+      "fit": null,
+      "fit_confidence": null,
+      "id": "00000000-0000-0000-0000-000000000138",
+      "is_favorite": false,
+      "material": "cotton",
+      "price": null
+    },
+    {
+      "alias": "B1",
+      "category": "bottoms",
+      "color": "black",
+      "currency": null,
+      "fit": null,
+      "fit_confidence": null,
+      "id": "00000000-0000-0000-0000-000000000139",
+      "is_favorite": false,
+      "material": "cotton",
+      "price": null
+    },
+    {
+      "alias": "B2",
+      "category": "bottoms",
+      "color": "beige",
+      "currency": null,
+      "fit": null,
+      "fit_confidence": null,
+      "id": "00000000-0000-0000-0000-00000000013a",
+      "is_favorite": false,
+      "material": "cotton",
+      "price": null
+    },
+    {
+      "alias": "O1",
+      "category": "outerwear",
+      "color": "charcoal",
+      "currency": null,
+      "fit": null,
+      "fit_confidence": null,
+      "id": "00000000-0000-0000-0000-00000000013b",
+      "is_favorite": false,
+      "material": "wool",
+      "price": null
+    },
+    {
+      "alias": "F1",
+      "category": "footwear",
+      "color": "black",
+      "currency": null,
+      "fit": null,
+      "fit_confidence": null,
+      "id": "00000000-0000-0000-0000-00000000013c",
+      "is_favorite": false,
+      "material": null,
+      "price": null
+    }
+  ],
+  "knowledge": {
+    "B_claim_documents": [],
+    "B_mode": "empty claim/evaluation corpus, strip assembly bridge concepts",
+    "C": {
+      "claim_ids": [],
+      "document_ids": [],
+      "eligibility": "not evaluated",
+      "purpose": "decision_evaluation",
+      "receipts": [],
+      "state": "blocked_unverified_offline_permission"
+    },
+    "working_corpus_digest": "6836d8e7ac7ea78615930631030bc3f533e770b1a2afcc81993f45ec21fc9b98"
+  },
+  "owner_id": "00000000-0000-0000-0000-00000000012d",
+  "raw_replay_result_sha256": "0c7fe349aa4dc1763aa77005b3d63479163877d3b30331e9f9504ab3c123aab8",
+  "scenarios": {
+    "budget": {
+      "confirmed_occasions": [],
+      "occasion": "office",
+      "only_B_budget": {
+        "amount": 350,
+        "currency": "INR"
+      }
+    },
+    "cleared": {
+      "occasion": "travel",
+      "patch": {
+        "preferredOccasions": null
+      },
+      "prior_confirmed_occasions": [
+        "office"
+      ]
+    },
+    "different_preference": {
+      "confirmed_occasions": [
+        "office"
+      ],
+      "occasion": "travel"
+    },
+    "foreign_and_repeat": {
+      "internal_foreign_probe": "inventory",
+      "mounted_foreign_probe": "swap replacement",
+      "repeat": "office compose and each B scenario"
+    },
+    "incomplete_garment": {
+      "confirmed_occasions": [],
+      "occasion": "casual",
+      "overrides": {
+        "T1": {
+          "material": null
+        }
+      }
+    },
+    "incomplete_person": {
+      "occasion": "casual",
+      "profile_row_present": false
+    },
+    "missing_bottom": {
+      "confirmed_occasions": [],
+      "occasion": "office",
+      "remove": [
+        "B1",
+        "B2"
+      ]
+    },
+    "office": {
+      "confirmed_occasions": [
+        "office"
+      ],
+      "occasion": "office"
+    },
+    "travel": {
+      "confirmed_occasions": [],
+      "occasion": "travel"
+    }
+  },
+  "shared_temporary_fields": {
+    "colorPalette": "neutral",
+    "compose_limit": 10,
+    "fit": "regular",
+    "mood": "minimal",
+    "seed": null,
+    "weather": null
+  },
+  "source": {
+    "comparison_harness_sha256": "d99a458b635a08d2846a27e9540b41d61a5ddedf20f18740835e0a4b5f9d47c5",
+    "head": "ddb3f50840a164db25aabd8161c7ed6af32c9c7e",
+    "pre_task_porcelain_sha256": "0b883551b8183f38ab85856bfb9e728348325a19c3b525bfb35ccbe90a4e0d8d",
+    "pre_task_tracked_diff_sha256": "fb45afa30c1080e3b2aa36e7f584bb9f735cd918fab573d1ed13b970db557276"
+  },
+  "version": "fra03b-v1"
+}

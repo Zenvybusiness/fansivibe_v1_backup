@@ -370,11 +370,12 @@ def test_complete_looks_wardrobe_aware_and_catalog_price_isolation() -> None:
         assert data["isWardrobeAware"] is True
         look = data["looks"][0]
 
-        # Bottom comes from wardrobe with price 0.0
+        # Owned wardrobe items carry no acquisition price.
         bot_slot = look["slots"]["bottom"]
         assert bot_slot["source"] == "wardrobe"
         assert bot_slot["itemId"] == str(owned_bottom.id)
-        assert bot_slot["price"] == 0.0
+        assert bot_slot["price"] is None
+        assert bot_slot["currency"] is None
 
         # Top comes from catalog with price 4500.0
         top_slot = look["slots"]["top"]
@@ -474,7 +475,8 @@ def test_discovery_trending_preserves_demand_unavailable_and_null_metrics() -> N
         assert data["directDemandAvailable"] is False
         assert data["evidenceType"] == "catalog_activity"
         assert REASON_NO_DEMAND in data["insufficientEvidenceReason"]
-        assert len(data["limitations"]) > 0
+        assert any("synthetic fixtures" in limitation and "customer demand" in limitation
+                   for limitation in data["limitations"])
 
         # Observations count and structure
         assert data["observationCount"] == 1
@@ -599,3 +601,53 @@ def test_discovery_endpoints_live_database_integration(seeded_db) -> None:
         assert data_trend["directDemandAvailable"] is False
     finally:
         app.dependency_overrides.clear()
+
+
+@pytest.mark.parametrize(
+    ("price", "currency", "subtotal", "eligible"),
+    [(4500.0, "INR", 4500.0, True), (0.0, "INR", 0.0, True),
+     (4500.0, None, None, False), (4500.0, "USD", 4500.0, False)],
+)
+def test_qc03_mixed_look_pricing(monkeypatch, price, currency, subtotal, eligible):
+    from dataclasses import replace
+
+    user_id = uuid4()
+    now = datetime.now(timezone.utc)
+    owned_bottom = WardrobeItemRecord(
+        id=uuid4(), user_id=user_id, name="Owned denim", category="bottoms",
+        color="blue", material=None, is_favorite=False, image_ref=None,
+        created_at=now, updated_at=now,
+    )
+    wardrobe = FakeWardrobeRepository()
+    wardrobe.items[user_id] = [owned_bottom]
+    product = replace(_make_product(price=price), currency=currency)
+    candidates = FakeCandidateRepository([product])
+    monkeypatch.setitem(app.dependency_overrides, get_candidate_repository, lambda: candidates)
+    monkeypatch.setitem(app.dependency_overrides, get_wardrobe_repository, lambda: wardrobe)
+    monkeypatch.setitem(app.dependency_overrides, get_optional_user_id, lambda: user_id)
+
+    route = "/v1/discovery/looks/complete"
+    response = client.get(route)
+    assert response.status_code == 200
+    look = response.json()["looks"][0]
+    assert look["totalCatalogPrice"] == subtotal
+    assert look["currency"] == (currency if subtotal is not None else None)
+    assert look["slots"]["top"]["price"] == price
+    assert look["slots"]["top"]["currency"] == currency
+    assert look["slots"]["bottom"]["price"] is None
+    assert bool(client.get(route, params={"max_budget": price}).json()["looks"]) is eligible
+    if price > 0:
+        assert not client.get(route, params={"max_budget": price - 1}).json()["looks"]
+
+    candidates.products.clear()
+    wardrobe.items[user_id].append(replace(owned_bottom, id=uuid4(), category="tops"))
+    response = client.get(route)
+    assert response.status_code == 200
+    owned = response.json()["looks"][0]
+    assert owned["totalCatalogPrice"] == 0.0
+    assert owned["currency"] is None
+    assert owned["catalogItemCount"] == 0
+    assert all(
+        slot["price"] is None and slot["currency"] is None
+        for slot in owned["slots"].values()
+    )

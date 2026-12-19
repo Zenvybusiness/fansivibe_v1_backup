@@ -113,7 +113,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
 
       expect(tester.takeException(), isNull);
-      expect(find.text('FANSIVIBE'), findsOneWidget);
+      expect(find.text('Fansivibe'), findsOneWidget);
       expect(find.text('Analyze My Style'), findsOneWidget);
     });
   });

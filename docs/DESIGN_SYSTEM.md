@@ -15,21 +15,23 @@ The UI must not feel childish, noisy, or like a generic AI chatbot.
 
 ## Visual Direction
 
-The approved screen designs use a dark luxury visual direction.
+UI-01 uses the [owner-approved mobile reference](design/references/fansivibe-approved-ui.png).
 
-Core visual language:
+| Role | Value and use |
+|---|---|
+| Canvas | Warm cream `#FAF8F3`. Neutral raised surfaces provide separation. |
+| Primary | Forest `#204735` for key actions, selection, and the brand. White labels on filled forest actions. |
+| Supporting | Sage `#E3E9D8` for selected controls and warm sand `#F0E9D8` for supporting content. |
+| Text | Ink `#202620` for primary content and quiet ink `#535D52` for supporting copy. |
+| Status | Semantic success, warning and error roles paired with text or icons. |
 
-- near-black backgrounds
-- dark charcoal surfaces
-- warm gold accents
-- soft off-white primary text
-- muted secondary text
-- rounded cards
-- editorial serif headings
-- clean sans-serif supporting text
+Editorial titles use bundled Noto Serif. Interface text uses bundled Inter. Both fonts identify their SIL Open Font License 1.1 in local metadata. The application uses bundled files directly.
 
-The actual color and typography tokens must be verified from implemented
-theme values.
+Use a 16:9 editorial image frame when the parent's height is unbounded. Keep the established 65/35 ratio on bounded recommendation cards. Frame editorial portraits deliberately with cover alignment. Use contain for product or garment imagery when cropping would obscure the item. Preserve provenance and use a neutral image fallback with an accessible label.
+
+Interactive controls target 48 logical pixels. Use labeled bottom navigation on compact and medium layouts and a labeled rail at 900 logical pixels and above. Preserve branch state during resizing. Existing feature layouts retain their own navigation and media context.
+
+[Flutter visual evidence](design/ui-01-foundation/README.md)
 
 ## Theme Rule
 

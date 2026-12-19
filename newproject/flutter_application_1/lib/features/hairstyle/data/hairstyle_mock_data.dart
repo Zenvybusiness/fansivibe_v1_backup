@@ -1,3 +1,4 @@
+import 'package:fansivibe/shared/appearance/photo_evidence.dart';
 import 'package:flutter/material.dart';
 
 class FaceScanCheck {
@@ -72,6 +73,7 @@ class HairstyleRecommendation {
     required this.maintenance,
     required this.bestFor,
     this.icon = Icons.face_rounded,
+    this.advisorSnapshot,
   });
 
   final String id;
@@ -83,6 +85,7 @@ class HairstyleRecommendation {
   final String maintenance;
   final String bestFor;
   final IconData icon;
+  final Map<String, dynamic>? advisorSnapshot;
 
   factory HairstyleRecommendation.fromJson(Map<String, dynamic> json) =>
       HairstyleRecommendation(
@@ -102,11 +105,12 @@ class HairstyleRecommendation {
     'id': id,
     'name': name,
     'description': description,
-    'matchScore': matchScore,
+    if (advisorSnapshot == null) 'matchScore': matchScore,
     'reasons': reasons,
     'stylingTips': stylingTips,
     'maintenance': maintenance,
     'bestFor': bestFor,
+    if (advisorSnapshot != null) ...advisorSnapshot!,
   };
 }
 
@@ -121,6 +125,7 @@ class HairstyleAnalysisResult {
     this.needsMoreData = false,
     this.reviewRunId,
     this.hairBeardObservations,
+    this.hasPhotoLimitations = false,
   });
 
   final String faceShape;
@@ -136,6 +141,7 @@ class HairstyleAnalysisResult {
   final bool needsMoreData;
   final String? reviewRunId;
   final Object? hairBeardObservations;
+  final bool hasPhotoLimitations;
 
   factory HairstyleAnalysisResult.fromRunResult(
     Map<String, dynamic> result, {
@@ -165,6 +171,13 @@ class HairstyleAnalysisResult {
       needsMoreData: needsMoreData,
       reviewRunId: reviewRunId,
       hairBeardObservations: result['hairBeardObservations'],
+      hasPhotoLimitations: hasLimitedPhotoEvidence(result, const {
+        'faceShape',
+        'face_proportions',
+        'face_width_length',
+        'facial_landmarks',
+        'facial_symmetry',
+      }),
     );
   }
 

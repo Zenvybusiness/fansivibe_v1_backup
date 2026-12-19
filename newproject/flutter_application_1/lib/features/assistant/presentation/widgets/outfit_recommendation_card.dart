@@ -266,8 +266,9 @@ class _OutfitRecommendationCardViewState
         const SizedBox(height: FansivibeSpacing.sm),
 
         ..._categoryNames().map((category) {
-          final categoryItems =
-              (items ?? []).where((item) => item.category == category).toList();
+          final categoryItems = (items ?? [])
+              .where((item) => item.category == category)
+              .toList();
           final categoryLabel = _resolveCategory(category);
 
           if (categoryItems.isEmpty) {
@@ -287,7 +288,9 @@ class _OutfitRecommendationCardViewState
                   ),
                 ),
               ),
-              ...categoryItems.take(2).map((item) => _buildItemChip(context, item)),
+              ...categoryItems
+                  .take(2)
+                  .map((item) => _buildItemChip(context, item)),
               if (categoryItems.length > 2)
                 Padding(
                   padding: const EdgeInsets.only(top: FansivibeSpacing.xs),
@@ -319,10 +322,7 @@ class _OutfitRecommendationCardViewState
         ),
         selected: false,
         backgroundColor: FansivibeColors.surfaceContainerHighest,
-        side: BorderSide(
-          color: colorSwatch,
-          width: 1,
-        ),
+        side: BorderSide(color: colorSwatch, width: 1),
         padding: const EdgeInsets.symmetric(
           horizontal: FansivibeSpacing.sm,
           vertical: FansivibeSpacing.xs,
@@ -334,10 +334,7 @@ class _OutfitRecommendationCardViewState
         materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
         onSelected: (_) {
           if (!context.mounted) return;
-          context.pushNamed(
-            RouteNames.wardrobeItemDetails,
-            extra: item.id,
-          );
+          context.pushNamed(RouteNames.wardrobeItemDetails, extra: item.id);
         },
       ),
     );
@@ -378,7 +375,8 @@ class _OutfitRecommendationCardViewState
   }
 
   Widget _buildStyleScore(BuildContext context) {
-    final score = _resolvedScore ??
+    final score =
+        _resolvedScore ??
         (widget.outfitIntelligence.outfitComposition.styleScore > 0
             ? widget.outfitIntelligence.outfitComposition.styleScore
             : null);
@@ -444,15 +442,13 @@ class _OutfitRecommendationCardViewState
       ),
       child: Row(
         children: [
-          Icon(
-            Icons.info_outlined,
-            size: 16,
-            color: FansivibeColors.primary,
-          ),
+          Icon(Icons.info_outlined, size: 16, color: FansivibeColors.primary),
           const SizedBox(width: FansivibeSpacing.xs),
           Expanded(
             child: Text(
-              _dataAvailabilityString(widget.outfitIntelligence.dataAvailability),
+              _dataAvailabilityString(
+                widget.outfitIntelligence.dataAvailability,
+              ),
               style: FansivibeTypography.labelSmallWithFamily.copyWith(
                 color: FansivibeColors.primary,
               ),
@@ -464,8 +460,7 @@ class _OutfitRecommendationCardViewState
   }
 
   Widget _buildSaveSection(BuildContext context) {
-    final bool interactive =
-        widget.onSave != null && !_isSaving && !_isSaved;
+    final bool interactive = widget.onSave != null && !_isSaving && !_isSaved;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -478,7 +473,13 @@ class _OutfitRecommendationCardViewState
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : Icon(_isSaved ? Icons.check_rounded : Icons.bookmark_border),
-          label: Text(_isSaved ? 'Saved' : _isSaving ? 'Saving...' : 'Save'),
+          label: Text(
+            _isSaved
+                ? 'Saved'
+                : _isSaving
+                ? 'Saving...'
+                : 'Save',
+          ),
         ),
         if (widget.onOpen != null) ...[
           const SizedBox(height: FansivibeSpacing.xs),
@@ -487,9 +488,7 @@ class _OutfitRecommendationCardViewState
             icon: const Icon(Icons.open_in_new_rounded, size: 16),
             label: const Text('Open Outfit'),
             style: FilledButton.styleFrom(
-              backgroundColor: FansivibeColors.primary.withValues(
-                alpha: 0.15,
-              ),
+              backgroundColor: FansivibeColors.primary.withValues(alpha: 0.15),
               foregroundColor: FansivibeColors.primary,
               padding: const EdgeInsets.symmetric(
                 horizontal: FansivibeSpacing.md,

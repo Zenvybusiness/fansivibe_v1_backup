@@ -250,8 +250,11 @@ def test_4_guest_occasion_scoring_and_reasons():
     )
 
     assert rec is not None
-    assert "Picked for a Casual occasion" in rec.reasons
-    assert "Matches the selected occasion" in rec.reasons
+    assert "Requested occasion: Casual." in rec.reasons
+    assert rec.occasion_explanation["contributions"] == [
+        {"code": "casual", "sources": ["request", "temporary_preference"]}
+    ]
+    assert rec.occasion_explanation["confirmedPreferences"] == []
     assert rec.selected_occasion == "casual"
 
 

@@ -155,7 +155,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('My Wardrobe'), findsOneWidget);
+      expect(find.text('Your Wardrobe'), findsOneWidget);
       expect(find.text('24 items'), findsWidgets);
       // No recorded style identity in this fresh binding: the header says
       // so instead of posing a house style as the user's own.
@@ -179,7 +179,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('My Wardrobe'), findsOneWidget);
+      expect(find.text('Your Wardrobe'), findsOneWidget);
       expect(find.text('Test Style'), findsOneWidget);
       expect(find.text('Style not set'), findsNothing);
     });
@@ -207,7 +207,7 @@ void main() {
       );
       expect(find.text('View Analysis'), findsNothing);
       // The wardrobe item list is unaffected by the missing insight.
-      expect(find.text('My Wardrobe'), findsOneWidget);
+      expect(find.text('Your Wardrobe'), findsOneWidget);
       expect(find.text('Merino Crew Neck'), findsOneWidget);
     });
 
@@ -226,7 +226,13 @@ void main() {
       expect(find.byType(CategoryTile), findsWidgets);
       // Verify a visible category chip
       expect(find.text('All Items'), findsWidgets);
-      expect(find.text('Tops'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(CategoryTile),
+          matching: find.text('Tops'),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('uses backend category vocabulary for filters', (
@@ -243,9 +249,27 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Tops'), findsOneWidget);
-      expect(find.text('Layering'), findsOneWidget);
-      expect(find.text('Bottoms'), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(CategoryTile),
+          matching: find.text('Tops'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(CategoryTile),
+          matching: find.text('Layering'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(CategoryTile),
+          matching: find.text('Bottoms'),
+        ),
+        findsNothing,
+      );
     });
 
     testWidgets('renders clothing item grid with all items', (
@@ -284,13 +308,29 @@ void main() {
       await tester.pumpAndSettle();
 
       // Tap the Tops category filter
-      await tester.ensureVisible(find.text('Tops'));
+      await tester.ensureVisible(
+        find.descendant(
+          of: find.byType(CategoryTile),
+          matching: find.text('Tops'),
+        ),
+      );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Tops'));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(CategoryTile),
+          matching: find.text('Tops'),
+        ),
+      );
       await tester.pumpAndSettle();
 
       // Should show "Tops" section title with correct count
-      expect(find.text('Tops'), findsWidgets);
+      expect(
+        find.descendant(
+          of: find.byType(CategoryTile),
+          matching: find.text('Tops'),
+        ),
+        findsWidgets,
+      );
       expect(find.text('8 items'), findsOneWidget);
     });
 
@@ -412,13 +452,13 @@ void main() {
 
       // Scroll to bottom
       await tester.scrollUntilVisible(
-        find.text('Add Item to Wardrobe'),
+        find.text('Add a Garment'),
         500.0,
         scrollable: find.byType(Scrollable).first,
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Add Item to Wardrobe'));
+      await tester.tap(find.text('Add a Garment'));
       await tester.pumpAndSettle();
 
       expect(find.text('Add Item'), findsOneWidget);
@@ -476,9 +516,9 @@ void main() {
 
       // All major sections should render (the insight card stays hidden
       // with no backend; see 'hides insight card when backend is unreachable').
-      expect(find.text('My Wardrobe'), findsOneWidget);
+      expect(find.text('Your Wardrobe'), findsOneWidget);
       expect(find.byType(CategoryTile), findsWidgets);
-      expect(find.text('Add Item to Wardrobe'), findsOneWidget);
+      expect(find.text('Add a Garment'), findsOneWidget);
     });
   });
 
@@ -538,7 +578,7 @@ void main() {
       );
 
       expect(find.text('Merino Crew Neck'), findsOneWidget);
-      expect(find.text('Charcoal'), findsOneWidget);
+      expect(find.text('Tops'), findsOneWidget);
     });
 
     testWidgets('ClothingItemCard shows favorite icon for favorite items', (
@@ -604,7 +644,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('My Wardrobe'), findsOneWidget);
+      expect(find.text('Your Wardrobe'), findsOneWidget);
       expect(find.text('Real Custom Blazer'), findsOneWidget);
       expect(find.text('Real Graphic Tee'), findsOneWidget);
       expect(find.text('2 items'), findsWidgets);

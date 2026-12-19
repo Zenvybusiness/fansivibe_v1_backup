@@ -90,6 +90,7 @@ from app.domain.services.grounded_explanations import (
     format_product_recommendation_explanation,
     format_trend_candidate_explanation,
 )
+from app.domain.services.normalization import clean_catalog_image_url
 from app.domain.services.personalization import PersonalizationPreferences
 from app.domain.services.trends import DEMAND_SIGNAL_AVAILABLE
 
@@ -106,6 +107,8 @@ router = APIRouter(prefix="/v1/discovery", tags=["discovery"])
 def _resolve_image_urls(
     image_urls: list[str] | tuple[str, ...],
     request: Optional[Request] = None,
+    *,
+    allow_packaged_fixture: bool = False,
 ) -> list[str]:
     """Resolve image URLs to fully qualified, routable URLs without hardcoding localhost."""
     settings = get_settings()
@@ -115,22 +118,11 @@ def _resolve_image_urls(
     if not base:
         base = ""
     resolved: list[str] = []
-    for u in image_urls:
-        if isinstance(u, str) and u.startswith("/"):
-            resolved.append(f"{base}{u}")
-        else:
-            resolved.append(u)
+    for value in image_urls:
+        url = clean_catalog_image_url(value, allow_packaged_fixture=allow_packaged_fixture)
+        if url is not None:
+            resolved.append(f"{base}{url}" if url.startswith("/") else url)
     return resolved
-
-
-def _resolve_single_image_url(
-    image_url: Optional[str],
-    request: Optional[Request] = None,
-) -> Optional[str]:
-    """Resolve a single image URL or return None."""
-    if not image_url:
-        return None
-    return _resolve_image_urls([image_url], request)[0]
 
 
 # ---------------------------------------------------------------------------
@@ -164,12 +156,14 @@ def get_for_you_recommendations(
         default=None, description="Brands to exclude"
     ),
     min_price: Optional[float] = Query(
-        default=None, ge=0, description="Minimum price in INR"
+        default=None, ge=0, description="Minimum price in the feed currency"
     ),
     max_price: Optional[float] = Query(
-        default=None, ge=0, description="Maximum price in INR"
+        default=None, ge=0, description="Maximum price in the feed currency"
     ),
-    currency: Optional[str] = Query(default="INR", description="Currency code"),
+    currency: Optional[str] = Query(
+        default=None, description="Currency code (defaults to saved currency or INR)",
+    ),
     colors: Optional[list[str]] = Query(default=None, description="Color filters"),
     materials: Optional[list[str]] = Query(
         default=None, description="Material filters"
@@ -242,6 +236,7 @@ def get_for_you_recommendations(
         page=page,
         page_size=page_size,
         is_guest=effective_is_guest,
+        default_currency="INR",
     )
 
     items: list[ProductRecommendationItemSchema] = []
@@ -282,9 +277,12 @@ def get_for_you_recommendations(
                 category=prod.category,
                 subcategory=prod.subcategory,
                 price=prod.price,
-                currency=prod.currency or "INR",
+                currency=prod.currency,
                 availability=prod.availability,
-                imageUrls=_resolve_image_urls(prod.image_urls, request),
+                imageUrls=_resolve_image_urls(
+                    prod.image_urls, request,
+                    allow_packaged_fixture=prod.is_fixture or prod.is_synthetic,
+                ),
                 attributes=raw_attrs,
                 ffoConcepts=ffo_concepts,
                 isSynthetic=prod.is_synthetic,
@@ -312,7 +310,7 @@ def get_for_you_recommendations(
         totalPages=result.total_pages,
         hasNext=result.has_next,
         hasPrev=result.has_prev,
-        isPersonalized=not result.applied_context.is_guest,
+        isPersonalized=result.is_personalized,
         appliedContext=context_summary,
     )
 
@@ -419,6 +417,17 @@ def get_complete_looks(
 
         slots_schemas: dict[str, LookSlotItemSchema] = {}
         for slot_name, item in look.slots.items():
+            image_url = item.image_url
+            if image_url and item.source == "catalog":
+                resolved_images = _resolve_image_urls(
+                    [image_url], request,
+                    allow_packaged_fixture=item.is_fixture or item.is_synthetic,
+                )
+                image_url = next(iter(resolved_images), None)
+            elif image_url and image_url.startswith("/") and not image_url.startswith("//"):
+                request_base = str(request.base_url).rstrip("/") if request else ""
+                base = get_settings().static_asset_base_url or request_base
+                image_url = f"{base}{image_url}"
             slots_schemas[slot_name] = LookSlotItemSchema(
                 itemId=item.item_id,
                 source=item.source,
@@ -431,8 +440,8 @@ def get_complete_looks(
                 fit=item.fit,
                 silhouette=item.silhouette,
                 price=item.price,
-                currency=item.currency or "INR",
-                imageUrl=_resolve_single_image_url(item.image_url, request),
+                currency=item.currency,
+                imageUrl=image_url,
                 isSynthetic=item.is_synthetic,
                 isFixture=item.is_fixture,
                 ffoConcepts=list(item.ffo_concepts),
@@ -464,8 +473,8 @@ def get_complete_looks(
             CompleteLookSchema(
                 lookId=look.look_id,
                 slots=slots_schemas,
-                totalCatalogPrice=look.total_catalog_price,
-                currency=look.currency,
+                totalCatalogPrice=look.purchase_subtotal,
+                currency=look.currency if look.purchase_subtotal is not None else None,
                 compatibilityScore=look.compatibility_score,
                 compatibilityBreakdown=breakdown_schema,
                 compatibilityReasons=list(look.compatibility_reasons),

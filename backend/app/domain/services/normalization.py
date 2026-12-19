@@ -22,6 +22,7 @@ same way.
 from __future__ import annotations
 
 import hashlib
+import ipaddress
 import json
 import math
 import re
@@ -56,7 +57,7 @@ class NormalizedProduct:
     """A canonical product, deterministically mapped from one raw record.
 
     Unprovided optional fields stay ``None`` (or empty) — never fabricated.
-    ``image_urls`` holds provider CDN URLs only, never image binaries.
+    ``image_urls`` holds provider HTTPS URLs or approved packaged fixture paths, never image binaries.
     ``gtin`` is a validated, zero-padded-to-14 stable identifier when the
     feed supplies a correct one; ``manufacturer_id`` is a non-global
     manufacturer reference (never used alone to merge products).
@@ -211,15 +212,13 @@ def _clean_availability(value: object, errors: list[str]) -> Optional[bool]:
     return None
 
 
-def _clean_url(value: object, *, allow_relative: bool = False) -> Optional[str]:
-    """An absolute ``http(s)`` URL, optional root-relative path, or ``None``."""
+def _clean_url(value: object) -> Optional[str]:
+    """An absolute ``http(s)`` product URL or ``None``."""
     if not isinstance(value, str):
         return None
     text = _normalize_text(value)
     if not text or len(text) > _URL_MAX:
         return None
-    if allow_relative and text.startswith("/"):
-        return text
     try:
         parts = urlsplit(text)
     except ValueError:
@@ -227,6 +226,48 @@ def _clean_url(value: object, *, allow_relative: bool = False) -> Optional[str]:
     if parts.scheme.lower() not in ("http", "https") or not parts.netloc:
         return None
     return text
+
+
+_FIXTURE_IMAGE_PATH = re.compile(r"/static/fixtures/fashion/[A-Za-z0-9_-]+\.png")
+_FIXTURE_IMAGE_SOURCES = frozenset({"fixture_catalog", "fashion_seed"})
+_DNS_LABEL = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?")
+
+
+def clean_catalog_image_url(value: object, *, allow_packaged_fixture: bool = False) -> Optional[str]:
+    """Validate an image reference without fetching it or resolving provider DNS."""
+    if not isinstance(value, str):
+        return None
+    url = value.strip()
+    if not url or len(url) > _URL_MAX or re.search(r"[\s\x00-\x1f\x7f\\]", url):
+        return None
+    if allow_packaged_fixture and _FIXTURE_IMAGE_PATH.fullmatch(url):
+        return url
+
+    try:
+        parts = urlsplit(url)
+        hostname = parts.hostname
+        if (
+            parts.scheme != "https" or not hostname
+            or parts.username is not None or parts.password is not None
+            or parts.port not in (None, 443) or parts.fragment
+        ):
+            return None
+    except ValueError:
+        return None
+
+    # Disallow IP literals and single-label/private hostnames. Provider-specific
+    # approved origin and redirect policy still belongs to provider onboarding.
+    try:
+        ipaddress.ip_address(hostname)
+    except ValueError:
+        labels = hostname.split(".")
+        if (
+            len(labels) > 1 and not labels[-1].isdigit()
+            and labels[-1] not in {"localhost", "local", "internal", "lan", "onion", "home"}
+            and all(_DNS_LABEL.fullmatch(label) for label in labels)
+        ):
+            return url
+    return None
 
 
 def _gtin_check_digit_ok(code: str) -> bool:
@@ -314,9 +355,11 @@ def normalize_product(raw: RawSourceRecord) -> NormalizationResult:
     if raw_images is not None:
         entries = raw_images if isinstance(raw_images, (list, tuple)) else [raw_images]
         for entry in entries:
-            url = _clean_url(entry, allow_relative=True)
+            url = clean_catalog_image_url(
+                entry, allow_packaged_fixture=raw.source in _FIXTURE_IMAGE_SOURCES,
+            )
             if url is None:
-                errors.append("image_urls must contain valid http(s) URLs")
+                errors.append("image_urls require provider HTTPS URLs or approved packaged fixture paths")
                 break
             image_urls.append(url)
 

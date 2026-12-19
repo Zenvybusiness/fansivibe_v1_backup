@@ -1174,6 +1174,8 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        await tester.tap(find.text('Explore editorial looks'));
+        await tester.pumpAndSettle();
         final remixBtn = find.text('Remix in Dream Outfit →').first;
         await tester.ensureVisible(remixBtn);
         await tester.tap(remixBtn);

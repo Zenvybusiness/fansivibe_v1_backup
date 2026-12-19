@@ -102,7 +102,7 @@ Widget _harness(OutfitRecommendation rec) {
 
 void main() {
   group('OutfitRecommendation reasons (Phase 2 Step 2)', () {
-    testWidgets('renders deterministic backend reasons verbatim', (
+    testWidgets('renders grounded backend reasons and suppresses legacy match claims', (
       WidgetTester tester,
     ) async {
       final rec = OutfitRecommendation.fromJson(
@@ -124,7 +124,7 @@ void main() {
       expect(find.text('Matches your preferred palette'), findsOneWidget);
       expect(find.text('Matches your preferred fit'), findsOneWidget);
       expect(find.text('Uses an item you selected'), findsOneWidget);
-      expect(find.text('Matches the selected occasion'), findsOneWidget);
+      expect(find.text('Matches the selected occasion'), findsNothing);
       expect(find.text("Similar to outfits you've liked"), findsOneWidget);
       expect(find.text('Previously worn combination'), findsOneWidget);
     });
@@ -142,7 +142,7 @@ void main() {
 
     testWidgets('reasons keep backend order', (WidgetTester tester) async {
       final reasons = [
-        'Picked for a Office occasion',
+        'Requested occasion: Office.',
         'Covers 2 categories: tops, bottoms',
         'Matches your preferred palette',
         'Uses an item you selected',

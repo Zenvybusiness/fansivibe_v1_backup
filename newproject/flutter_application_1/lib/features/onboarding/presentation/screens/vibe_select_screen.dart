@@ -2,12 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:fansivibe/app/router/route_names.dart';
 import 'package:fansivibe/features/onboarding/data/onboarding_data.dart';
-import 'package:fansivibe/features/onboarding/presentation/widgets/vibe_card.dart';
+import 'package:fansivibe/shared/auth/auth_session.dart';
+import 'package:fansivibe/shared/components/fansi_button.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 import 'package:fansivibe/shared/theme/fansivibe_radius.dart';
-import 'package:fansivibe/shared/theme/fansivibe_spacing.dart';
 import 'package:fansivibe/shared/theme/fansivibe_typography.dart';
-import 'package:fansivibe/shared/components/fansi_button.dart';
 import 'package:fansivibe/shared/utils/local_storage.dart';
 
 class VibeSelectScreen extends StatefulWidget {
@@ -17,222 +16,161 @@ class VibeSelectScreen extends StatefulWidget {
   State<VibeSelectScreen> createState() => _VibeSelectScreenState();
 }
 
-class _VibeSelectScreenState extends State<VibeSelectScreen>
-    with SingleTickerProviderStateMixin {
+class _VibeSelectScreenState extends State<VibeSelectScreen> {
   StyleVibe? _selected;
-  bool _photoPath = true;
-  bool _vibeRequired = true;
 
-  late AnimationController _animController;
-  late Animation<double> _questionAnim;
-  late List<Animation<double>> _cardAnims;
+  static const _images = {
+    StyleVibe.minimalist: 'wp1_soft_contrast_v3_480.webp',
+    StyleVibe.bold: 'wp2_courtyard_celebration_v1_480.webp',
+    StyleVibe.classic: 'discover_look_modern_classics.jpg',
+    StyleVibe.trendy: 'discover_look_urban_minimal.jpg',
+    StyleVibe.natural: 'wp3_wardrobe_layers_v1_480.webp',
+    StyleVibe.edgy: 'discover_foryou_silhouette.jpg',
+  };
 
-  static const _vibeLineOffsets = [
-    [Offset(0.2, 0.0), Offset(0.5, 0.0), Offset(0.3, 0.0)],
-    [Offset(0.1, 0.3), Offset(0.6, 0.1), Offset(0.4, 0.6)],
-    [Offset(0.2, 0.2), Offset(0.5, 0.5), Offset(0.8, 0.8)],
-    [Offset(0.0, 0.4), Offset(0.7, 0.0), Offset(0.3, 0.7)],
-    [Offset(0.2, 0.1), Offset(0.8, 0.3), Offset(0.5, 0.9)],
-    [Offset(0.0, 0.0), Offset(0.9, 0.4), Offset(0.2, 0.8)],
-  ];
-
-  @override
-  void initState() {
-    super.initState();
-    _animController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 800),
-    );
-    _questionAnim = Tween<double>(begin: 0, end: 1).animate(
-      CurvedAnimation(
-        parent: _animController,
-        curve: const Interval(0.0, 0.3, curve: Curves.easeOut),
-      ),
-    );
-    _cardAnims = List.generate(6, (i) {
-      return Tween<double>(begin: 0, end: 1).animate(
-        CurvedAnimation(
-          parent: _animController,
-          curve: Interval(
-            0.15 + i * 0.08,
-            0.6 + i * 0.05,
-            curve: Curves.easeOut,
-          ),
-        ),
+  void _continue({required bool photoPath, required bool requiredChoice}) {
+    if (photoPath && requiredChoice && _selected == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Select a style to continue')),
       );
-    });
-    _animController.forward();
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final extra = GoRouterState.of(context).extra as Map<String, dynamic>?;
-    if (extra != null) {
-      _photoPath = extra['photoPath'] as bool? ?? true;
-      // vibeRequired: if false, vibe selection is optional and Continue works without selection
-      // if true or absent, vibe selection is required (backward compatible default)
-      _vibeRequired = extra['vibeRequired'] as bool? ?? true;
+      return;
     }
-  }
-
-  @override
-  void dispose() {
-    _animController.dispose();
-    super.dispose();
-  }
-
-  void _onContinue() {
-    if (_photoPath) {
-      if (_vibeRequired && _selected == null) {
-        // Required but unselected: concise validation, no navigation.
-        // (Continue stays tappable so the attempt can surface this
-        // message; the dimmed opacity below is the disabled cue.)
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Select a style to continue'),
-            backgroundColor: FansivibeColors.surfaceContainerHigh,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: FansivibeRadius.smdBorder,
-            ),
-            duration: const Duration(seconds: 2),
-          ),
-        );
-        return;
-      }
-      if (_selected != null) {
-        // The persisted preference (read by Home/FirstTimeHome/Profile).
-        // Deliberately NOT mirrored to LearningService.setStyleType: that
-        // records a learning signal, which would flip the new-vs-old Home
-        // decision to established for a brand-new user.
-        LocalStorage.vibe = _selected!.name;
-      }
-      context.pushNamed(
-        RouteNames.cameraPermission,
-        extra: {'vibe': _selected?.name},
-      );
+    final vibe = _selected?.name;
+    if (vibe != null) LocalStorage.vibe = vibe;
+    if (photoPath) {
+      context.pushNamed(RouteNames.cameraPermission, extra: {'vibe': vibe});
     } else {
-      // Explore path: answer saved above, land directly on the
-      // Discover tab — never through Home first.
-      LocalStorage.savedLocally = true;
-      if (_selected != null) {
-        LocalStorage.vibe = _selected!.name;
-      }
-      context.goNamed(RouteNames.discover, extra: {'vibe': _selected?.name});
+      if (!AuthSession.isAuthenticated) LocalStorage.savedLocally = true;
+      context.goNamed(RouteNames.discover, extra: {'vibe': vibe});
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: FansivibeColors.surface,
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final maxWidth = constraints.maxWidth;
-            final horizontalPadding = maxWidth > 600 ? 48.0 : 24.0;
-            final contentMaxWidth = maxWidth > 600 ? 520.0 : double.infinity;
+    final extra = GoRouterState.of(context).extra as Map<String, dynamic>?;
+    final photoPath = extra?['photoPath'] as bool? ?? true;
+    final requiredChoice =
+        photoPath && (extra?['vibeRequired'] as bool? ?? true);
 
-            return SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: contentMaxWidth),
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: horizontalPadding,
+    return Scaffold(
+      appBar: AppBar(title: const Text('Style choices')),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 30),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      'What would you wear?',
+                      style: FansivibeTypography.headlineMediumWithFamily,
                     ),
-                    child: Column(
-                      children: [
-                        SizedBox(height: FansivibeSpacing.xl + 8),
-                        AnimatedBuilder(
-                          animation: _questionAnim,
-                          builder: (context, _) {
-                            return Opacity(
-                              opacity: _questionAnim.value,
-                              child: Column(
-                                children: [
-                                  Text(
-                                    'Which style feels\nmost like you?',
-                                    textAlign: TextAlign.center,
-                                    style: FansivibeTypography
-                                        .headlineMediumWithFamily
-                                        .copyWith(fontSize: 28, height: 1.2),
-                                  ),
-                                  SizedBox(height: FansivibeSpacing.sm),
-                                  Text(
-                                    'Choose one that resonates',
-                                    style: FansivibeTypography
-                                        .bodyMediumWithFamily
-                                        .copyWith(
-                                          color: FansivibeColors.secondary,
-                                        ),
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
-                        ),
-                        SizedBox(height: FansivibeSpacing.xl),
-                        GridView.count(
-                          crossAxisCount: 2,
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          mainAxisSpacing: FansivibeSpacing.md,
-                          crossAxisSpacing: FansivibeSpacing.md,
-                          childAspectRatio: 0.65,
-                          children: List.generate(6, (i) {
-                            final vibe = StyleVibe.values[i];
-                            return AnimatedBuilder(
-                              animation: _cardAnims[i],
-                              builder: (context, _) {
-                                return Transform.translate(
-                                  offset: Offset(
-                                    0,
-                                    60 * (1 - _cardAnims[i].value),
-                                  ),
-                                  child: Opacity(
-                                    opacity: _cardAnims[i].value,
-                                    child: VibeCard(
-                                      label: vibe.label,
-                                      gradientColors: vibeGradientColors[vibe]!,
-                                      lineOffsets: _vibeLineOffsets[i],
-                                      isSelected: _selected == vibe,
-                                      onTap: () => setState(() {
-                                        _selected = (_selected == vibe)
-                                            ? null
-                                            : vibe;
-                                      }),
-                                    ),
-                                  ),
-                                );
-                              },
-                            );
-                          }),
-                        ),
-                        SizedBox(height: FansivibeSpacing.lg),
-                        AnimatedOpacity(
-                          opacity: _selected != null ? 1.0 : 0.3,
-                          duration: const Duration(milliseconds: 200),
-                          child: FansiButton.primary(
-                            label: 'Continue',
-                            // Always tappable: with no selection on the
-                            // required path _onContinue shows the
-                            // validation message instead of navigating.
-                            // No Skip action exists — selection is
-                            // deliberate before continuing.
-                            onPressed: _onContinue,
-                          ),
-                        ),
-                        SizedBox(height: FansivibeSpacing.xl),
-                      ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    requiredChoice
+                        ? 'Pick a style before continuing to this assessment.'
+                        : 'Pick a style for your starting experience. This choice is optional and stays on this device.',
+                  ),
+                  const SizedBox(height: 16),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      return Wrap(
+                        spacing: 10,
+                        runSpacing: 10,
+                        children: [
+                          for (final vibe in StyleVibe.values)
+                            SizedBox(
+                              width: (constraints.maxWidth - 10) / 2,
+                              child: _buildChoice(vibe),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 20),
+                  FansiButton.primary(
+                    label: 'Continue',
+                    onPressed: () => _continue(
+                      photoPath: photoPath,
+                      requiredChoice: requiredChoice,
                     ),
+                  ),
+                  if (!requiredChoice)
+                    FansiButton.tertiary(
+                      label: 'Skip style choice',
+                      onPressed: () {
+                        _selected = null;
+                        _continue(photoPath: photoPath, requiredChoice: false);
+                      },
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildChoice(StyleVibe vibe) {
+    final selected = _selected == vibe;
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: Material(
+        color: selected
+            ? FansivibeColors.primaryContainer
+            : FansivibeColors.surfaceContainerLow,
+        shape: RoundedRectangleBorder(
+          borderRadius: FansivibeRadius.mdBorder,
+          side: BorderSide(
+            color: selected
+                ? FansivibeColors.primary
+                : FansivibeColors.outlineVariant,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => setState(() => _selected = selected ? null : vibe),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AspectRatio(
+                aspectRatio: 1.5,
+                child: Image.asset(
+                  'assets/images/${_images[vibe]}',
+                  fit: BoxFit.cover,
+                  alignment: const Alignment(0, -.4),
+                  excludeFromSemantics: true,
+                ),
+              ),
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 8,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          vibe.label,
+                          style: FansivibeTypography.labelMediumWithFamily,
+                        ),
+                      ),
+                      if (selected) const Icon(Icons.check_rounded, size: 18),
+                    ],
                   ),
                 ),
               ),
-            );
-          },
+            ],
+          ),
         ),
       ),
     );

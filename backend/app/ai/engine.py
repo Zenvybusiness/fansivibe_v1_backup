@@ -17,7 +17,7 @@ import json
 from typing import List, Optional, Sequence
 from uuid import UUID
 
-from app.ai import intent, llm_backend, tools
+from app.ai import intent, interview_prep, llm_backend, occasion_journeys, tools
 from app.models.schemas import (
     AssistantReply,
     AssistantRequest,
@@ -306,6 +306,41 @@ def handle(
             ),
             navigation=nav,
         )
+    elif interview_prep.is_interview_journey(messages, it):
+        reply = interview_prep.handle_interview_prep(
+            messages,
+            user,
+            user_id=user_id,
+            preferred_occasions=request_occasions,
+            preferred_item_ids=effective_preferred_items,
+            generate_outfit=generate_outfit,
+            wardrobe_items=wardrobe_items,
+            user_state=user_state,
+            events=events,
+            weather_context=weather_context,
+            slot_to_swap=slot_to_swap,
+            include_alternatives=include_alternatives,
+        )
+        already_enriched = True
+        llm_provenance = llm_backend.unavailable_provenance()
+    elif (occ_domain := occasion_journeys.detect_occasion_journey(messages, it)) is not None:
+        reply = occasion_journeys.handle_occasion_journey(
+            occ_domain,
+            messages,
+            user,
+            user_id=user_id,
+            preferred_occasions=request_occasions,
+            preferred_item_ids=effective_preferred_items,
+            generate_outfit=generate_outfit,
+            wardrobe_items=wardrobe_items,
+            user_state=user_state,
+            events=events,
+            weather_context=weather_context,
+            slot_to_swap=slot_to_swap,
+            include_alternatives=include_alternatives,
+        )
+        already_enriched = True
+        llm_provenance = llm_backend.unavailable_provenance()
     elif it == intent.INTENT_CLARIFY or it == intent.INTENT_UNKNOWN:
         reply = AssistantReply(
             intent=it,

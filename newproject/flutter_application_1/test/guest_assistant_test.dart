@@ -95,7 +95,7 @@ void main() {
       expect(find.text('Ask your stylist…'), findsOneWidget);
     });
 
-    testWidgets('3. Guest can open chatbot via floating button from shell tab', (
+    testWidgets('3. Guest opens public Assistant from an empty Home intention', (
       WidgetTester tester,
     ) async {
       LocalStorage.savedLocally = true;
@@ -105,7 +105,7 @@ void main() {
         FansivibeApp(
           router: GoRouter(
             initialLocation: '/home',
-            routes: appRoutes,
+            routes: buildAppRoutes(adaptiveHomeEnabled:true),
             redirect: (context, state) => authRedirect(
               state.uri.path,
               isAuthenticated: AuthSession.isAuthenticated,
@@ -116,10 +116,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final fab = find.byType(FloatingActionButton);
-      expect(fab, findsOneWidget);
+      final entry = find.byTooltip('Open AI Stylist');
+      expect(entry, findsOneWidget);
 
-      await tester.tap(fab);
+      await tester.tap(entry);
       await tester.pumpAndSettle();
 
       expect(find.byType(AssistantScreen), findsOneWidget);

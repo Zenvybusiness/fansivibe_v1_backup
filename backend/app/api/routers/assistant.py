@@ -12,13 +12,13 @@ from __future__ import annotations
 
 import json
 
-from fastapi import APIRouter, Depends, File, Form, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Header, Request, UploadFile
 from sqlalchemy.orm import Session
 from uuid import UUID
 
 from app.ai.vision_garment_adapter import OllamaVisionGarmentAdapter
 from app.api.deps import get_current_user_id
-from app.api.errors import validation
+from app.api.errors import authentication_error, validation
 from app.api.rate_limit import ephemeral_rate_limit
 from app.api.schemas.assistant import AssistantCardFeedback
 from app.application.assistant import ChatWithImage, SubmitAssistantCardFeedback
@@ -114,27 +114,66 @@ def _parse_chat_image_user(raw: str) -> UserContext | None:
         raise validation([{"field": "user", "error": "invalid user context"}])
 
 
+def _resolve_optional_user_id(
+    request: Request,
+    authorization: str | None,
+) -> UUID | None:
+    """Validate optional Bearer auth for guest-capable image chat.
+
+    - Absent/blank Authorization: guest request (zero DB access).
+    - Present Authorization: fail closed with 401 on invalid/expired/malformed
+      credentials; never downgrade to guest.
+    """
+    if not authorization or not authorization.strip():
+        return None
+    if (
+        not authorization.startswith("Bearer ")
+        or not authorization.removeprefix("Bearer ").strip()
+    ):
+        raise authentication_error()
+    db_dep = request.app.dependency_overrides.get(get_db, get_db)
+    db_or_gen = db_dep()
+    if hasattr(db_or_gen, "__next__"):
+        try:
+            db = next(db_or_gen)
+            return get_current_user_id(authorization, db)
+        finally:
+            try:
+                next(db_or_gen)
+            except StopIteration:
+                pass
+    return get_current_user_id(authorization, db_or_gen)
+
+
 @router.post(
     "/chat-with-image",
     response_model=AssistantReply,
-    responses={422: {"model": dict}, 429: {"model": dict}, 503: {"model": dict}},
+    responses={
+        401: {"model": dict},
+        422: {"model": dict},
+        429: {"model": dict},
+        503: {"model": dict},
+    },
 )
 def chat_with_image(
+    request: Request,
     image: UploadFile = File(...),
     message: str = Form(default=""),
     history: str = Form(default="[]"),
     user: str = Form(default="{}"),
+    authorization: str | None = Header(default=None),
     _: None = Depends(ephemeral_rate_limit),
 ) -> AssistantReply:
     """Answer one outfit-photo question with genuine vision measurement.
 
-    Multipart (image bytes + question + history + user snapshot), stateless
-    and unauthenticated like the ephemeral passes: the actual bytes run
-    through the shared garment vision adapter, and matching uses only the
-    caller-supplied wardrobe snapshot. Bytes are hashed and discarded —
-    never persisted, logged, or echoed. Follow-ups reuse the plain chat
-    endpoint (the observation text rides in history), so no re-upload.
+    Multipart (image bytes + question + history + user snapshot), stateless:
+    unauthenticated guests (no Authorization header) run without DB access;
+    invalid/expired Authorization headers fail closed with 401 (never
+    downgraded to guest). Bytes are hashed and discarded — never persisted,
+    logged, or echoed. Follow-ups reuse the plain chat endpoint (the
+    observation text rides in history), so no re-upload.
     """
+    _resolve_optional_user_id(request, authorization)
     if len(message) > _MAX_CHAT_IMAGE_MESSAGE_CHARS:
         raise validation([{"field": "message", "error": "must be at most 2000 characters"}])
     turns = _parse_chat_image_history(history)

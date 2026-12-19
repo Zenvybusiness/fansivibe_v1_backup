@@ -143,8 +143,10 @@ class UserProfileClient {
     Map<String, dynamic>? styleProfile,
     Map<String, dynamic>? preferences,
     Map<String, dynamic>? settings,
+    int? expectedVersion,
   }) async {
     final body = <String, dynamic>{
+      if (expectedVersion != null) 'expectedVersion': expectedVersion,
       if (preferredOccasions != null) 'preferredOccasions': preferredOccasions,
       if (styleType != null && styleType.trim().isNotEmpty)
         'styleType': styleType.trim(),

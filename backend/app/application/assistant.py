@@ -185,6 +185,148 @@ def _describe_observation(snapshot: dict) -> str:
     return " ".join(bits)
 
 
+def _answer_for_photo_question(
+    *,
+    message: str,
+    snapshot: dict,
+    matches: list[tuple],
+    style_type: str,
+    has_wardrobe: bool,
+) -> list[str]:
+    """Build grounded paragraphs tailored to the caller's photo question."""
+    q = (message or "").strip().lower()
+    category = snapshot.get("category") or "piece"
+    color = snapshot.get("color")
+    style = snapshot.get("style")
+    material = snapshot.get("material")
+    fit = snapshot.get("fit")
+
+    is_footwear_q = any(
+        k in q for k in ("shoe", "shoes", "sneaker", "boot", "loafer", "footwear")
+    )
+    is_occasion_q = any(
+        k in q
+        for k in (
+            "casual",
+            "formal",
+            "office",
+            "interview",
+            "wedding",
+            "date",
+            "dress up",
+            "dress down",
+        )
+    )
+    is_wardrobe_q = any(
+        k in q for k in ("wardrobe", "match", "closest", "own", "pair")
+    )
+    is_detail_q = any(
+        k in q
+        for k in ("brand", "price", "cost", "fabric", "material", "color", "colour")
+    )
+
+    paragraphs = [_describe_observation(snapshot)]
+
+    if is_footwear_q:
+        if category == "footwear":
+            paragraphs.append(
+                f"This photo shows footwear{f' in {color}' if color else ''}; "
+                "pair it with trousers or denim that keep the proportion clean."
+            )
+        else:
+            tone = f"{color} " if color else ""
+            footwear_matches = [m[0].name for m in matches if m[0].category == "footwear"]
+            if footwear_matches:
+                paragraphs.append(
+                    f"For footwear with this {tone}{category}, your saved {', '.join(footwear_matches)} "
+                    "would pair cleanly."
+                )
+            else:
+                paragraphs.append(
+                    f"For footwear with this {tone}{category}, clean neutral sneakers or "
+                    "simple leather loafers/derbies will keep the tones balanced."
+                )
+    elif is_occasion_q:
+        if "casual" in q or "dress down" in q:
+            paragraphs.append(
+                f"To make this {category} more casual, pair it with relaxed denim or chinos "
+                "and unlined sneakers rather than structured tailoring."
+            )
+        else:
+            style_note = f" (currently reads {style})" if style else " (formality is not fully clear from the photo)"
+            fit_note = f" with a {fit} fit" if fit else ""
+            paragraphs.append(
+                f"For a sharper or more formal setting{style_note}, anchor this {category}{fit_note} "
+                "with clean tailored trousers and structured leather footwear."
+            )
+    elif is_detail_q:
+        observed_details = []
+        if color:
+            observed_details.append(f"color: {color}")
+        if material:
+            observed_details.append(f"apparent material: {material}")
+        else:
+            observed_details.append("exact material is not clearly visible")
+        paragraphs.append(
+            "Visible details from the photo — " + ", ".join(observed_details) + "."
+        )
+    elif is_wardrobe_q:
+        if matches:
+            names = ", ".join(m[0].name for m in matches)
+            paragraphs.append(
+                f"From your own wardrobe, the closest match{'es are' if len(matches) > 1 else ' is'} {names}."
+            )
+        elif has_wardrobe:
+            paragraphs.append(
+                "Nothing in your saved wardrobe closely matches this piece, "
+                "so I'd style it with neutral staples you already own."
+            )
+        else:
+            paragraphs.append(
+                "Your wardrobe looks empty from here — add a few pieces and "
+                "I can match this photo against clothes you actually own."
+            )
+        paragraphs.append(
+            "What I can't tell from a photo: brand, price, or exact fabric."
+        )
+        return paragraphs
+
+    if style_type:
+        paragraphs.append(
+            f"For your {style_type} style, this {category} is a workable base — "
+            "keep the rest of the outfit in the same lane."
+        )
+    if matches:
+        names = ", ".join(m[0].name for m in matches)
+        paragraphs.append(
+            f"From your own wardrobe, the closest match{'es are' if len(matches) > 1 else ' is'} "
+            f"{names}."
+        )
+    elif has_wardrobe:
+        paragraphs.append(
+            "Nothing in your saved wardrobe closely matches this piece, "
+            "so I'd style it with what you own rather than force a match."
+        )
+    else:
+        paragraphs.append(
+            "Your wardrobe looks empty from here — add a few pieces and "
+            "I can match this photo against clothes you actually own."
+        )
+
+    complement = _COMPLEMENTARY_CATEGORY.get(snapshot.get("category") or "")
+    if complement and not is_footwear_q:
+        paragraphs.append(
+            f"To complete the look, reach for {complement[0]} and "
+            f"{complement[1]} that echo these tones."
+        )
+    paragraphs.append(
+        "What I can't tell from a photo: brand, price, or exact fabric."
+    )
+    if not q:
+        paragraphs.append("What would you like to know about this outfit?")
+    return paragraphs
+
+
 class ChatWithImage:
     """Answer one outfit-photo question with genuine vision measurement.
 
@@ -217,41 +359,13 @@ class ChatWithImage:
         )
         style_type = (user.face.styleType if user and user.face else None) or ""
 
-        paragraphs = [_describe_observation(snapshot)]
-        if style_type:
-            paragraphs.append(
-                f"For your {style_type} style, this "
-                f"{snapshot.get('category') or 'piece'} is a workable base — "
-                "keep the rest of the outfit in the same lane."
-            )
-        if matches:
-            names = ", ".join(m[0].name for m in matches)
-            paragraphs.append(
-                f"From your own wardrobe, the closest match{'es are' if len(matches) > 1 else ' is'} "
-                f"{names}."
-            )
-        elif wardrobe:
-            paragraphs.append(
-                "Nothing in your saved wardrobe closely matches this piece, "
-                "so I'd style it with what you own rather than force a match."
-            )
-        else:
-            paragraphs.append(
-                "Your wardrobe looks empty from here — add a few pieces and "
-                "I can match this photo against clothes you actually own."
-            )
-        # Complementary-category hint reuses the observed category only.
-        complement = _COMPLEMENTARY_CATEGORY.get(snapshot.get("category") or "")
-        if complement:
-            paragraphs.append(
-                f"To complete the look, reach for {complement[0]} and "
-                f"{complement[1]} that echo these tones."
-            )
-        paragraphs.append(
-            "What I can't tell from a photo: brand, price, or exact fabric."
+        paragraphs = _answer_for_photo_question(
+            message=message,
+            snapshot=snapshot,
+            matches=matches,
+            style_type=style_type,
+            has_wardrobe=bool(wardrobe),
         )
-        if not (message or "").strip():
-            paragraphs.append("What would you like to know about this outfit?")
 
         cards = [
             SuggestionCard(

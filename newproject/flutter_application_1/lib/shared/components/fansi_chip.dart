@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 import 'package:fansivibe/shared/theme/fansivibe_radius.dart';
+import 'package:fansivibe/shared/theme/fansivibe_layout.dart';
 import 'package:fansivibe/shared/theme/fansivibe_typography.dart';
 
 /// A garment-tag-style chip built with `surface-container-highest` and
 /// `sm` radius as specified in the design system.
 ///
-/// Use [FansiChip.selected] for the active/filtered state (gold tint).
+/// Use [FansiChip.selected] for the active or filtered state.
 class FansiChip extends StatelessWidget {
   const FansiChip({
     required this.label,
@@ -24,8 +25,8 @@ class FansiChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bgColor = selected
-        ? FansivibeColors.primary.withValues(alpha: 0.2)
-        : FansivibeColors.surfaceContainerHighest;
+        ? FansivibeColors.primaryContainer
+        : FansivibeColors.surfaceContainerLow;
     final fgColor = selected
         ? FansivibeColors.primary
         : FansivibeColors.secondary;
@@ -59,10 +60,19 @@ class FansiChip extends StatelessWidget {
     );
 
     if (onTap != null) {
-      return InkWell(
-        onTap: onTap,
-        borderRadius: FansivibeRadius.smBorder,
-        child: chip,
+      return Semantics(
+        selected: selected,
+        button: true,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: FansivibeRadius.smBorder,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: FansivibeLayout.touchTarget,
+            ),
+            child: chip,
+          ),
+        ),
       );
     }
     return chip;

@@ -151,6 +151,7 @@ void main() {
       router.go('/stylist');
       await _pump(tester);
       expect(isGuestUser, isTrue);
+      await expandHomeDestination(tester, 'More styling tools');
       expect(find.text('Sign In \u2192'), findsWidgets);
 
       // Profile shows the guest design, never the previous account.
@@ -195,6 +196,7 @@ void main() {
       await tester.pumpWidget(_harness(router));
       await _pump(tester);
       expect(isGuestUser, isTrue);
+      await expandHomeDestination(tester, 'More styling tools');
       expect(find.text('Sign In \u2192'), findsWidgets);
 
       router.go('/profile');

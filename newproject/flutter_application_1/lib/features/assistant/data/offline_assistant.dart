@@ -235,8 +235,12 @@ class OfflineAssistant {
           title: top.name,
           subtitle: top.description,
           items: [
-            for (final s in [top.beardLength, top.eyewearRecommendation, top.maintenance])
-              if (s != null && s.isNotEmpty) s
+            for (final s in [
+              top.beardLength,
+              top.eyewearRecommendation,
+              top.maintenance,
+            ])
+              if (s != null && s.isNotEmpty) s,
           ],
           action: 'open_grooming',
         ),
@@ -257,11 +261,7 @@ class OfflineAssistant {
             title: 'Wardrobe Empty',
             subtitle:
                 'Start by adding tops, bottoms, and shoes to your wardrobe.',
-            items: [
-              '0 items',
-              '0 favourites',
-              '0 categories',
-            ],
+            items: ['0 items', '0 favourites', '0 categories'],
             action: 'open_wardrobe',
           ),
         ],

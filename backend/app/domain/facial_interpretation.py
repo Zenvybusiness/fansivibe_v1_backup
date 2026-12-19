@@ -27,7 +27,7 @@ from typing import Any, Mapping, Optional
 
 from app.domain.facial_profile import FacialAttributeEvidence, SharedFacialProfile
 
-ALGORITHM_VERSION = "facial-interpretation-v1.0.1"
+ALGORITHM_VERSION = "facial-interpretation-v1.0.2"
 DEFAULT_INTERPRETER_SOURCE = "mediapipe-face-landmarker-v1"
 EXPECTED_LANDMARK_COUNT = 478
 
@@ -86,6 +86,8 @@ class InterpretationConfig:
     limited_max_pitch_deg: float = 20.0
     substantial_turn_yaw_deg: float = 30.0
     max_symmetry_rotation_deg: float = 15.0
+    enforce_experimental_roll_thresholds: bool = False
+    limited_max_roll_deg: float = 30.0
     # Image quality thresholds (pixels)
     min_adequate_face_width_px: float = 48.0
     min_usable_face_width_px: float = 24.0
@@ -157,6 +159,10 @@ class RawMediaPipeOutput:
     roll_deg: float
     orthogonality_error: float
     determinant: float
+    # Region visibility flags (landmarks within [0, 1] image frame)
+    upper_face_in_frame: bool = True
+    midface_in_frame: bool = True
+    lower_face_in_frame: bool = True
     # Coordinate-sign calibration metadata
     yaw_sign_calibrated: bool = True
     yaw_left_is_negative: bool = True
@@ -185,11 +191,14 @@ class RawMediaPipeOutput:
             "middle_third_px": round(self.middle_third_px, 4),
             "lower_third_px": round(self.lower_third_px, 4),
             "symmetry_pair_deviations": [round(d, 6) for d in self.symmetry_pair_deviations],
-            "yaw_deg": round(self.yaw_deg, 4),
-            "pitch_deg": round(self.pitch_deg, 4),
-            "roll_deg": round(self.roll_deg, 4),
+            "yaw_deg": round(self.yaw_deg, 4) if _finite_float(self.yaw_deg) is not None else None,
+            "pitch_deg": round(self.pitch_deg, 4) if _finite_float(self.pitch_deg) is not None else None,
+            "roll_deg": round(self.roll_deg, 4) if _finite_float(self.roll_deg) is not None else None,
             "orthogonality_error": round(self.orthogonality_error, 6),
             "determinant": round(self.determinant, 6),
+            "upper_face_in_frame": self.upper_face_in_frame,
+            "midface_in_frame": self.midface_in_frame,
+            "lower_face_in_frame": self.lower_face_in_frame,
             "yaw_sign_calibrated": self.yaw_sign_calibrated,
             "yaw_left_is_negative": self.yaw_left_is_negative,
             "coordinate_convention": self.coordinate_convention,
@@ -240,6 +249,9 @@ class RawMediaPipeOutput:
             roll_deg=roll,
             orthogonality_error=orthogonality_error,
             determinant=float(data.get("determinant", 1.0)),
+            upper_face_in_frame=data.get("upper_face_in_frame", True) is True,
+            midface_in_frame=data.get("midface_in_frame", True) is True,
+            lower_face_in_frame=data.get("lower_face_in_frame", True) is True,
             yaw_sign_calibrated=(
                 data.get("yaw_sign_calibrated") is True
                 and isinstance(data.get("yaw_left_is_negative"), bool)
@@ -272,12 +284,12 @@ class RawMediaPipeOutput:
 class PoseEvaluation:
     """Calibrated head pose and capture suitability evaluation."""
 
-    suitability: str  # "frontal_suitable" | "pose_limited" | "unsuitable_for_frontal"
+    suitability: str  # "frontal_suitable" | "pose_limited" | "unsuitable_for_frontal" | "unknown"
     direction: str
-    yaw_deg: float
-    pitch_deg: float
-    roll_deg: float
-    max_abs_deg: float
+    yaw_deg: float | None
+    pitch_deg: float | None
+    roll_deg: float | None
+    max_abs_deg: float | None
     yaw_sign_calibrated: bool
     summary: str
     recommended_action: Optional[str] = None
@@ -313,29 +325,42 @@ class FacialInterpretationEngine:
         roll = _finite_float(raw.roll_deg)
         if yaw is None or pitch is None or roll is None:
             return PoseEvaluation(
-                suitability="unsuitable_for_frontal",
+                suitability="unknown",
                 direction="unknown",
-                yaw_deg=0.0,
-                pitch_deg=0.0,
-                roll_deg=0.0,
-                max_abs_deg=0.0,
+                yaw_deg=yaw,
+                pitch_deg=pitch,
+                roll_deg=roll,
+                max_abs_deg=None,
                 yaw_sign_calibrated=raw.yaw_sign_calibrated,
-                summary="Head pose angles are non-finite; unsuitable for frontal measurements. Request a frontal photograph.",
-                recommended_action="request_frontal_photograph",
+                summary="Head pose could not be established from the available measurements.",
             )
 
         yaw_abs = abs(yaw)
         pitch_abs = abs(pitch)
-        max_abs = round(max(yaw_abs, pitch_abs, abs(roll)), 2)
+        roll_abs = abs(roll)
+        max_abs = round(max(yaw_abs, pitch_abs, roll_abs), 2)
+
+        roll_eligible = (
+            roll_abs <= self._cfg.frontal_max_roll_deg
+            if self._cfg.enforce_experimental_roll_thresholds
+            else True
+        )
+        roll_limited = (
+            roll_abs <= self._cfg.limited_max_roll_deg
+            if self._cfg.enforce_experimental_roll_thresholds
+            else True
+        )
 
         if (
             yaw_abs <= self._cfg.frontal_max_yaw_deg
             and pitch_abs <= self._cfg.frontal_max_pitch_deg
+            and roll_eligible
         ):
             suitability = "frontal_suitable"
         elif (
             yaw_abs <= self._cfg.limited_max_yaw_deg
             and pitch_abs <= self._cfg.limited_max_pitch_deg
+            and roll_limited
         ):
             suitability = "pose_limited"
         else:
@@ -365,6 +390,11 @@ class FacialInterpretationEngine:
                 direction = "frontal"
                 if pitch_abs > self._cfg.frontal_max_pitch_deg:
                     direction = "tilted_up" if pitch > 0 else "tilted_down"
+                elif (
+                    self._cfg.enforce_experimental_roll_thresholds
+                    and roll_abs > self._cfg.frontal_max_roll_deg
+                ):
+                    direction = "tilted_roll"
             else:
                 turned_left = (yaw < 0) if raw.yaw_left_is_negative else (yaw > 0)
                 if yaw_abs >= self._cfg.substantial_turn_yaw_deg:
@@ -384,6 +414,7 @@ class FacialInterpretationEngine:
                     "turned_right": "Head turned to the right",
                     "tilted_up": "Head tilted upward",
                     "tilted_down": "Head tilted downward",
+                    "tilted_roll": "Head tilted sideways (roll)",
                 }.get(direction, "Head rotated away from frontal")
                 summary = (
                     f"{dir_phrase} ({yaw:.1f}° yaw, {pitch:.1f}° pitch); "
@@ -400,8 +431,8 @@ class FacialInterpretationEngine:
                 )
             else:
                 summary = (
-                    f"Frontal head pose ({yaw:.1f}° yaw, {pitch:.1f}° pitch, {roll:.1f}° roll); "
-                    "suitable for image-space frontal geometry estimation."
+                    f"Head pose ({yaw:.1f}° yaw, {pitch:.1f}° pitch, {roll:.1f}° roll). "
+                    "Yaw and pitch support provisional image-space estimation; each observation has separate evidence requirements."
                 )
 
         rec_action = (
@@ -453,6 +484,8 @@ class FacialInterpretationEngine:
             return None
 
         # Pose alignment factor: 1.0 at 0 deg, decaying toward 0.70 near boundary
+        if pose.yaw_deg is None or pose.pitch_deg is None:
+            return None
         yaw_ratio = min(1.0, abs(pose.yaw_deg) / max(1.0, self._cfg.frontal_max_yaw_deg))
         pitch_ratio = min(
             1.0, abs(pose.pitch_deg) / max(1.0, self._cfg.frontal_max_pitch_deg)
@@ -497,7 +530,7 @@ class FacialInterpretationEngine:
         thirds_val = None
         if upper is not None and middle is not None and lower is not None:
             thirds_total = upper + middle + lower
-            if math.isfinite(thirds_total):
+            if math.isfinite(thirds_total) and thirds_total > 0.0:
                 thirds_val = {
                     "upper": round(upper / thirds_total, 4),
                     "middle": round(middle / thirds_total, 4),
@@ -516,7 +549,12 @@ class FacialInterpretationEngine:
         frontal_usable = (
             pose.suitability == "frontal_suitable" and image_quality != "too_low"
         )
-        if not frontal_usable:
+        full_face_in_frame = (
+            raw.upper_face_in_frame and raw.midface_in_frame and raw.lower_face_in_frame
+        )
+        if pose.suitability == "unknown" and image_quality != "too_low":
+            eq = "unknown"
+        elif not frontal_usable:
             eq = "poor" if pose.suitability == "unsuitable_for_frontal" or image_quality == "too_low" else "limited"
         elif image_quality == "low_resolution":
             eq = "limited"
@@ -561,7 +599,7 @@ class FacialInterpretationEngine:
         prop_conf = self._compute_evidence_confidence(
             pose=pose, image_quality=image_quality, raw=raw, base_ceiling=0.70
         )
-        if frontal_usable and thirds_val is not None and wh_ratio is not None:
+        if frontal_usable and full_face_in_frame and thirds_val is not None and wh_ratio is not None:
             band = self._cfg.width_to_height_band
             if wh_ratio < band.low:
                 prop_label = "relatively_elongated"
@@ -631,7 +669,7 @@ class FacialInterpretationEngine:
         wl_conf = self._compute_evidence_confidence(
             pose=pose, image_quality=image_quality, raw=raw, base_ceiling=0.72
         )
-        if frontal_usable and wh_ratio is not None:
+        if frontal_usable and full_face_in_frame and wh_ratio is not None:
             band = self._cfg.width_to_height_band
             if wh_ratio < band.low:
                 wl_label = "relatively_elongated"
@@ -695,6 +733,13 @@ class FacialInterpretationEngine:
         # ------------------------------------------------------------------
         # Subject 4: Forehead Characteristics (do NOT invent a hairline)
         # ------------------------------------------------------------------
+        forehead_limitations = [
+            "Upper-face width proxy (landmarks 103-332) only; true hairline boundary is not observed by MediaPipe Face Landmarker.",
+        ]
+        if not raw.upper_face_in_frame:
+            forehead_limitations.append(
+                "Upper face landmarks (10, 103, 332) are outside the image frame."
+            )
         forehead_ev = FacialAttributeEvidence(
             value=None,
             status="insufficient_evidence",
@@ -708,12 +753,11 @@ class FacialInterpretationEngine:
             algorithm_version=self._cfg.algorithm_version,
             summary="Forehead: insufficient evidence. True hairline boundary is not observed by MediaPipe Face Landmarker.",
             evidence=("forehead_height_observable=False",),
-            limitations=(
-                "Upper-face width proxy (landmarks 103-332) only; true hairline boundary is not observed by MediaPipe Face Landmarker.",
-            ),
+            limitations=tuple(forehead_limitations),
             raw_measurements={
-                "forehead_width_proxy_normalized": upper_norm_h,
+                "forehead_width_proxy_normalized": upper_norm_h if raw.upper_face_in_frame else None,
                 "forehead_height_observable": False,
+                "upper_face_in_frame": raw.upper_face_in_frame,
             },
             experimental=True,
         )
@@ -724,7 +768,7 @@ class FacialInterpretationEngine:
         jaw_conf = self._compute_evidence_confidence(
             pose=pose, image_quality=image_quality, raw=raw, base_ceiling=0.68
         )
-        if frontal_usable and jaw_to_face is not None:
+        if frontal_usable and raw.midface_in_frame and raw.lower_face_in_frame and jaw_to_face is not None:
             jband = self._cfg.jaw_to_face_width_band
             if jaw_to_face < jband.low:
                 jaw_label = "moderately_tapered"
@@ -794,7 +838,7 @@ class FacialInterpretationEngine:
         cheek_conf = self._compute_evidence_confidence(
             pose=pose, image_quality=image_quality, raw=raw, base_ceiling=0.65
         )
-        if frontal_usable and cheek_to_face is not None:
+        if frontal_usable and raw.midface_in_frame and cheek_to_face is not None:
             cband = self._cfg.cheek_to_face_width_band
             if cheek_to_face < cband.low:
                 cheek_label = "narrow_midface_contour"
@@ -820,6 +864,7 @@ class FacialInterpretationEngine:
                 evidence=(
                     f"Cheek-region width {cw:.1f}px vs facial width {fw:.1f}px.",
                     f"Provisional band [{cband.low:.2f}, {cband.high:.2f}] ({cband.validation_source}).",
+                    "Experimental image-space landmark proxy (landmarks 93-323); anatomical bizygomatic width uncalibrated.",
                 ),
                 limitations=(
                     "Cheek-region landmark distance proxy (landmarks 93-323), not validated anatomical bizygomatic cheekbone width.",
@@ -827,6 +872,8 @@ class FacialInterpretationEngine:
                 raw_measurements={
                     "cheek_region_width_normalized": cheek_norm_h,
                     "cheek_to_face_width_ratio": cheek_to_face,
+                    "proxy_classification": "experimental_image_space_proxy",
+                    "anatomical_bizygomatic_validated": False,
                 },
                 experimental=True,
             )
@@ -907,14 +954,20 @@ class FacialInterpretationEngine:
         # ------------------------------------------------------------------
         # Subject 8: Facial Symmetry (approximate, never clinical)
         # ------------------------------------------------------------------
+        valid_sym_devs = [
+            float(d) for d in raw.symmetry_pair_deviations
+            if isinstance(d, (int, float)) and not isinstance(d, bool) and math.isfinite(d) and d >= 0.0
+        ]
         symmetry_eligible = (
             frontal_usable
+            and raw.midface_in_frame
+            and pose.max_abs_deg is not None
             and pose.max_abs_deg <= self._cfg.max_symmetry_rotation_deg
-            and len(raw.symmetry_pair_deviations) > 0
+            and len(valid_sym_devs) > 0
         )
         sym_proxy = (
             round(
-                sum(raw.symmetry_pair_deviations) / len(raw.symmetry_pair_deviations),
+                sum(valid_sym_devs) / len(valid_sym_devs),
                 4,
             )
             if symmetry_eligible
@@ -959,6 +1012,12 @@ class FacialInterpretationEngine:
                 experimental=True,
             )
         else:
+            if not frontal_usable:
+                symmetry_limitation = unsuitable_reason
+            elif not raw.midface_in_frame or not valid_sym_devs:
+                symmetry_limitation = "Visible, valid bilateral landmark pairs were insufficient."
+            else:
+                symmetry_limitation = "The uncalibrated image-space symmetry proxy has insufficient pose support."
             symmetry_ev = FacialAttributeEvidence(
                 value=None,
                 status="insufficient_evidence",
@@ -970,11 +1029,11 @@ class FacialInterpretationEngine:
                 evidence_quality=eq,
                 model_version=raw.model_version,
                 algorithm_version=self._cfg.algorithm_version,
-                summary=f"Facial symmetry: insufficient evidence. {unsuitable_reason}",
+                summary=f"Facial symmetry: insufficient evidence. {symmetry_limitation}",
                 evidence=(f"Pose suitability: {pose.suitability}.",),
                 limitations=(
-                    unsuitable_reason,
-                    "Experimental image-space midline deviation proxy requires frontal pose.",
+                    symmetry_limitation,
+                    "The image-space symmetry proxy is experimental.",
                 ),
                 raw_measurements={"midline_deviation_proxy": None},
                 experimental=True,

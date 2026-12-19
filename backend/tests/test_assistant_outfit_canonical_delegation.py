@@ -461,7 +461,7 @@ def test_9_canonical_ranking_and_reasons_preserved():
 
     assert len(cards) == 1
     card = cards[0]
-    assert "Picked for a Date occasion" in card.subtitle
+    assert "Requested occasion: Date." in card.subtitle
     assert "Covers" in card.subtitle
 
 

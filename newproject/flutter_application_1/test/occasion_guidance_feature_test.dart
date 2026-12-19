@@ -825,7 +825,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Build your dream outfit'));
+      await tester.tap(find.text('Dream Outfit'));
       await tester.pumpAndSettle();
 
       final sheetScroll = find.byType(Scrollable).last;
@@ -942,13 +942,13 @@ void main() {
       final unknown = ForYouProductItem.fromRecommendation(
         item(price: 42, currency: ''),
       );
-      expect(unknown.price, '42');
+      expect(unknown.price, '42 (currency unknown)');
       expect(unknown.price.contains('₹'), isFalse);
       expect(
         ForYouProductItem.fromRecommendation(
           item(price: null, currency: 'USD'),
         ).price,
-        'Price on request',
+        'Price unavailable',
       );
     });
   });

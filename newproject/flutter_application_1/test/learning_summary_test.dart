@@ -21,6 +21,8 @@ import 'package:fansivibe/shared/utils/local_storage.dart';
 import 'package:fansivibe/shared/utils/user_session.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'home_destination_helpers.dart';
+
 /// M10-C tests (STEP 19.16, DEC-019/DEC-020/DEC-021).
 ///
 /// A. DTO parses exact backend response
@@ -279,6 +281,7 @@ void main() {
         _wrapProfile(FakeSummaryRepository(summary: _backendSummary)),
       );
       await tester.pumpAndSettle();
+      await expandHomeDestination(tester, 'Style activity and details');
       expect(find.text('backend-signal-1'), findsOneWidget);
       expect(find.text('backend-signal-2'), findsOneWidget);
     });
@@ -290,6 +293,7 @@ void main() {
         _wrapProfile(FakeSummaryRepository(summary: _backendSummary)),
       );
       await tester.pumpAndSettle();
+      await expandHomeDestination(tester, 'Style activity and details');
       expect(find.text('73'), findsWidgets);
       expect(find.text('Style Score'), findsWidgets);
     });
@@ -301,6 +305,7 @@ void main() {
         _wrapProfile(FakeSummaryRepository(summary: _backendSummary)),
       );
       await tester.pumpAndSettle();
+      await expandHomeDestination(tester, 'Style activity and details');
       expect(find.text('5-day streak'), findsOneWidget);
       expect(find.text('Consecutive styled days'), findsOneWidget);
     });
@@ -312,6 +317,7 @@ void main() {
         _wrapProfile(FakeSummaryRepository(summary: _backendSummary)),
       );
       await tester.pumpAndSettle();
+      await expandHomeDestination(tester, 'Style activity and details');
       expect(find.text('Style Summary'), findsOneWidget);
       expect(find.text('Score breakdown'), findsOneWidget);
       expect(find.text('Base'), findsOneWidget);
@@ -331,6 +337,7 @@ void main() {
         _wrapProfile(FakeSummaryRepository(summary: _backendSummary)),
       );
       await tester.pumpAndSettle();
+      await expandHomeDestination(tester, 'Style activity and details');
       expect(find.text('Recent activity'), findsOneWidget);
       expect(find.text('backend-signal-1'), findsOneWidget);
       expect(find.text('backend-signal-2'), findsOneWidget);
@@ -396,6 +403,7 @@ void main() {
         _wrapProfile(FakeSummaryRepository(summary: _zeroSummary)),
       );
       await tester.pumpAndSettle();
+      await expandHomeDestination(tester, 'Style activity and details');
       expect(find.text('60'), findsWidgets);
       expect(find.text('0-day streak'), findsOneWidget);
       expect(find.text('No recent activity yet.'), findsOneWidget);
@@ -427,7 +435,8 @@ void main() {
       await tester.pumpWidget(_wrapHome(repo));
       await tester.pumpAndSettle();
       expect(find.byType(FirstTimeHomeScreen), findsOneWidget);
-      expect(find.text('Uncalibrated'), findsOneWidget);
+      expect(find.text('Uncalibrated'), findsNothing);
+      expect(find.text("TODAY'S LOOK"), findsOneWidget);
       expect(find.text('73'), findsNothing);
       expect(repo.calls, 1);
     });
@@ -444,7 +453,8 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(FirstTimeHomeScreen), findsOneWidget);
         expect(find.text('Style Score'), findsNothing);
-        expect(find.text('Uncalibrated'), findsOneWidget);
+        expect(find.text('Uncalibrated'), findsNothing);
+        expect(find.text("TODAY'S LOOK"), findsOneWidget);
       },
     );
   });

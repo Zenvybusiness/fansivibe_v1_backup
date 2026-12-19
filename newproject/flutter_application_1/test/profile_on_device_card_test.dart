@@ -11,6 +11,8 @@ import 'package:fansivibe/shared/theme/fansivibe_theme.dart';
 import 'package:fansivibe/shared/utils/local_storage.dart';
 import 'package:fansivibe/shared/utils/user_session.dart';
 
+import 'home_destination_helpers.dart';
+
 class _FakeSummaryRepo implements LearningSummaryRepository {
   @override
   Future<LearningSummary?> getSummary() async => null;
@@ -65,6 +67,7 @@ void main() {
           EnginePhase.sendSemanticsUpdate,
           const Duration(seconds: 3),
         );
+        await expandHomeDestination(tester, 'Style activity and details');
 
         final onDeviceFinder = find.ancestor(
           of: find.text('On this device'),
@@ -75,11 +78,11 @@ void main() {
         final onDeviceSize = tester.getSize(onDeviceFinder);
         final onDeviceTopLeft = tester.getTopLeft(onDeviceFinder);
 
-        // On viewport > 600, contentMaxWidth = 520, horizontalPadding = 32
-        // Content width: 520 - 2 * 32 = 456.0
-        // Left offset: (800 - 520) / 2 + 32 = 140 + 32 = 172.0
-        const expectedWidth = 456.0;
-        const expectedLeft = 172.0;
+        // On viewport > 600, contentMaxWidth = 680, horizontalPadding = 32
+        // Content width: 680 - 2 * 32 = 616.0
+        // Left offset: (800 - 680) / 2 + 32 = 60 + 32 = 92.0
+        const expectedWidth = 616.0;
+        const expectedLeft = 92.0;
 
         expect(onDeviceSize.width, equals(expectedWidth));
         expect(onDeviceTopLeft.dx, equals(expectedLeft));
@@ -125,6 +128,7 @@ void main() {
           EnginePhase.sendSemanticsUpdate,
           const Duration(seconds: 3),
         );
+        await expandHomeDestination(tester, 'Style activity and details');
 
         expect(find.text('On this device'), findsOneWidget);
 
@@ -191,6 +195,7 @@ void main() {
           EnginePhase.sendSemanticsUpdate,
           const Duration(seconds: 3),
         );
+        await expandHomeDestination(tester, 'Style activity and details');
 
         final onDeviceFinder = find.ancestor(
           of: find.text('On this device'),

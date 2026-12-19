@@ -6,9 +6,10 @@ import 'package:fansivibe/shared/theme/fansivibe_typography.dart';
 
 /// Bundled editorial guidance. These outfits have no catalog or owner IDs.
 class CuratedOutfitCard extends StatefulWidget {
-  const CuratedOutfitCard({super.key, this.example});
+  const CuratedOutfitCard({super.key, this.example, this.compact = false});
 
   final CuratedExample? example;
+  final bool compact;
 
   @override
   State<CuratedOutfitCard> createState() => _CuratedOutfitCardState();
@@ -103,10 +104,14 @@ class _CuratedOutfitCardState extends State<CuratedOutfitCard> {
               'assets/images/${outfit.image}_${wide ? 768 : 480}.webp',
               key: ValueKey(outfit.image),
               semanticLabel: outfit.pieces,
-              fit: BoxFit.contain,
+              fit: widget.compact ? BoxFit.cover : BoxFit.contain,
+              alignment: widget.compact ? Alignment.topCenter : Alignment.center,
+              width: widget.compact && !wide ? constraints.maxWidth : null,
               height: wide
                   ? 440
-                  : (constraints.maxWidth * 0.94).clamp(200, 330).toDouble(),
+                  : widget.compact
+                      ? (constraints.maxWidth * .60).clamp(148, 245).toDouble()
+                      : (constraints.maxWidth * 0.94).clamp(200, 330).toDouble(),
               errorBuilder: (context, error, stackTrace) =>
                   const SizedBox.shrink(),
             );

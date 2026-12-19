@@ -1,5 +1,6 @@
 import 'package:fansivibe/shared/outfit_score/outfit_score.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:fansivibe/app/router/route_names.dart';
@@ -102,8 +103,13 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
   }
 
   String get _eyebrow {
+    if (widget.look?.sourceContext == 'grooming') {
+      final kind = widget.look?.snapshot['advisorKind'];
+      if (kind == 'beard') return 'BEARD LOOK';
+      if (kind == 'grooming') return 'GROOMING ROUTINE';
+      return 'GROOMING LOOK';
+    }
     return switch (widget.look?.sourceContext) {
-      'grooming' => 'GROOMING LOOK',
       'hairstyle' => 'HAIRSTYLE LOOK',
       'outfit' => 'OUTFIT LOOK',
       _ => 'SAVED LOOK',
@@ -244,11 +250,754 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
     context.pushNamed(RouteNames.wardrobeItemDetails, extra: garment.id);
   }
 
+  List<Widget> _buildBeardAdvisorDetails(Map<String, dynamic> snapshot) {
+    final rawBeard = snapshot['beardAdvisorSnapshot'];
+    final beard = rawBeard is Map<String, dynamic>
+        ? rawBeard
+        : rawBeard is Map
+        ? Map<String, dynamic>.from(rawBeard)
+        : null;
+    if (beard == null) return _buildLegacyGroomingDetails(snapshot);
+    final description = snapshot['description'] as String?;
+    final assetPath = beard['assetPath'] as String?;
+    final overallAppearance = beard['overallAppearance'] as String?;
+    final rawRefinement = beard['refinement'];
+    final refinement = rawRefinement is Map<String, dynamic>
+        ? rawRefinement
+        : rawRefinement is Map
+        ? Map<String, dynamic>.from(rawRefinement)
+        : null;
+    final rawBarberGuide = beard['barberGuide'];
+    final barberGuide = rawBarberGuide is Map<String, dynamic>
+        ? rawBarberGuide
+        : rawBarberGuide is Map
+        ? Map<String, dynamic>.from(rawBarberGuide)
+        : null;
+
+    List<String> stringList(dynamic raw) {
+      if (raw is List) {
+        return raw.map((e) => e.toString()).where((s) => s.isNotEmpty).toList();
+      }
+      return const [];
+    }
+
+    Widget listCard(String title, List<String> entries) {
+      if (entries.isEmpty) return const SizedBox.shrink();
+      return Container(
+        margin: const EdgeInsets.only(bottom: FansivibeSpacing.md),
+        padding: const EdgeInsets.all(FansivibeSpacing.md),
+        decoration: BoxDecoration(
+          color: Theme.of(context).brightness == Brightness.light
+              ? FansivibeColors.surfaceContainerLow
+              : Theme.of(context).colorScheme.surfaceContainer,
+          borderRadius: BorderRadius.circular(FansivibeRadius.md),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: FansivibeTypography.titleLargeWithFamily.copyWith(
+                fontSize: 16,
+              ),
+            ),
+            const SizedBox(height: FansivibeSpacing.sm),
+            for (final item in entries)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(
+                  '• $item',
+                  style: FansivibeTypography.bodyMediumWithFamily,
+                ),
+              ),
+          ],
+        ),
+      );
+    }
+
+    return [
+      if (assetPath != null && assetPath.isNotEmpty) ...[
+        ClipRRect(
+          borderRadius: BorderRadius.circular(FansivibeRadius.md),
+          child: Image.asset(
+            assetPath,
+            key: const Key('saved_beard_visual_image'),
+            height: 196,
+            width: double.infinity,
+            fit: BoxFit.cover,
+            alignment: Alignment.center,
+            errorBuilder: (_, _, _) => const SizedBox.shrink(),
+          ),
+        ),
+        const SizedBox(height: FansivibeSpacing.md),
+      ],
+      if (description != null && description.isNotEmpty) ...[
+        Text(description, style: FansivibeTypography.bodyMediumWithFamily),
+        const SizedBox(height: FansivibeSpacing.sm),
+      ],
+      if (overallAppearance != null && overallAppearance.isNotEmpty) ...[
+        Text(
+          overallAppearance,
+          style: FansivibeTypography.bodyMediumWithFamily.copyWith(
+            color: FansivibeColors.textSecondary,
+          ),
+        ),
+        const SizedBox(height: FansivibeSpacing.md),
+      ],
+      if (refinement != null)
+        listCard('Refined Beard Details', [
+          if (refinement['length'] != null) 'Length: ${refinement['length']}',
+          if (refinement['cheekLine'] != null)
+            'Cheek line: ${refinement['cheekLine']}',
+          if (refinement['neckline'] != null)
+            'Neckline: ${refinement['neckline']}',
+          if (refinement['sideburnTransition'] != null)
+            'Sideburns: ${refinement['sideburnTransition']}',
+          if (refinement['finish'] != null) 'Finish: ${refinement['finish']}',
+        ]),
+      listCard('Why This Suits You', stringList(snapshot['reasons'])),
+      listCard('Trade-Offs', stringList(beard['tradeOffs'])),
+      if (barberGuide != null) ...[
+        listCard(
+          'Barber Instructions',
+          stringList(barberGuide['practicalInstructions']),
+        ),
+        listCard('What to Preserve', stringList(barberGuide['whatToPreserve'])),
+        listCard('What to Change', stringList(barberGuide['whatToChange'])),
+        listCard(
+          'Maintenance Schedule',
+          stringList(barberGuide['maintenanceSchedule']),
+        ),
+        listCard(
+          'Confirm With Barber',
+          stringList(barberGuide['confirmWithBarber']),
+        ),
+      ],
+    ];
+  }
+
+  String _groomingAdjustmentKindLabel(dynamic rawKind) {
+    switch (rawKind is String ? rawKind.trim() : '') {
+      case 'consolidated':
+        return 'Consolidated';
+      case 'deferredToWeekly':
+        return 'Deferred to weekly';
+      case 'omittedForTimeBudget':
+        return 'Omitted (Quick budget)';
+      case 'omittedForSafety':
+        return 'Omitted (safety)';
+      default:
+        return 'Routine adjustment';
+    }
+  }
+
+  List<_ParsedGroomingAdjustment> _parseGroomingAdjustments(
+    dynamic rawAdjustments,
+  ) {
+    if (rawAdjustments is! List) return const [];
+    final parsed = <_ParsedGroomingAdjustment>[];
+    for (final item in rawAdjustments) {
+      if (item is! Map) continue;
+      final title = item['title'] is String
+          ? (item['title'] as String).trim()
+          : '';
+      final reason = item['reason'] is String
+          ? (item['reason'] as String).trim()
+          : '';
+      if (title.isEmpty && reason.isEmpty) continue;
+      parsed.add(
+        _ParsedGroomingAdjustment(
+          kindLabel: _groomingAdjustmentKindLabel(item['kind']),
+          title: title,
+          reason: reason,
+        ),
+      );
+    }
+    return parsed;
+  }
+
+  List<Widget> _buildGroomingRoutineDetails(Map<String, dynamic> snapshot) {
+    final rawGrooming = snapshot['groomingAdvisorSnapshot'];
+    final grooming = rawGrooming is Map<String, dynamic>
+        ? rawGrooming
+        : rawGrooming is Map
+        ? Map<String, dynamic>.from(rawGrooming)
+        : null;
+    if (grooming == null) return _buildLegacyGroomingDetails(snapshot);
+    final description = snapshot['description'] is String
+        ? (snapshot['description'] as String).trim()
+        : null;
+    final safety = grooming['safetyDisclaimer'] is String
+        ? (grooming['safetyDisclaimer'] as String).trim()
+        : null;
+    final limitationNote = grooming['limitationNote'] is String
+        ? (grooming['limitationNote'] as String).trim()
+        : null;
+    final adjustments = _parseGroomingAdjustments(
+      grooming['budgetAdjustments'],
+    );
+    final theme = Theme.of(context);
+    final isLight = theme.brightness == Brightness.light;
+    final secondaryColor = isLight
+        ? FansivibeColors.textSecondary
+        : theme.colorScheme.onSurfaceVariant;
+
+    List<Widget> buildStepSection(String title, dynamic rawSteps) {
+      if (rawSteps is! List || rawSteps.isEmpty) return const [];
+      return [
+        Container(
+          margin: const EdgeInsets.only(bottom: FansivibeSpacing.md),
+          padding: const EdgeInsets.all(FansivibeSpacing.md),
+          decoration: BoxDecoration(
+            color: Theme.of(context).brightness == Brightness.light
+                ? FansivibeColors.surfaceContainerLow
+                : Theme.of(context).colorScheme.surfaceContainer,
+            borderRadius: BorderRadius.circular(FansivibeRadius.md),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: FansivibeTypography.titleLargeWithFamily.copyWith(
+                  fontSize: 16,
+                ),
+              ),
+              const SizedBox(height: FansivibeSpacing.sm),
+              for (final step
+                  in rawSteps.whereType<Map<dynamic, dynamic>>()) ...[
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (step['visualAssetPath'] is String &&
+                        (step['visualAssetPath'] as String).isNotEmpty) ...[
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(FansivibeRadius.sm),
+                        child: Image.asset(
+                          step['visualAssetPath'] as String,
+                          width: 48,
+                          height: 48,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                        ),
+                      ),
+                      const SizedBox(width: FansivibeSpacing.sm),
+                    ],
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            step['title']?.toString() ?? '',
+                            style: FansivibeTypography.bodyMediumWithFamily
+                                .copyWith(fontWeight: FontWeight.w600),
+                          ),
+                          if (step['instructions'] != null)
+                            Text(
+                              step['instructions'].toString(),
+                              style: FansivibeTypography.bodyMediumWithFamily,
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                if (step['frequency'] != null)
+                  Text(
+                    'Frequency: ${step['frequency']}',
+                    style: FansivibeTypography.labelSmallWithFamily.copyWith(
+                      color: secondaryColor,
+                    ),
+                  ),
+                if (step['productCategory'] != null)
+                  Text(
+                    'Category: ${step['productCategory']}',
+                    style: FansivibeTypography.labelSmallWithFamily.copyWith(
+                      color: secondaryColor,
+                    ),
+                  ),
+                const SizedBox(height: FansivibeSpacing.sm),
+              ],
+            ],
+          ),
+        ),
+      ];
+    }
+
+    return [
+      if (description != null && description.isNotEmpty) ...[
+        Text(description, style: FansivibeTypography.bodyMediumWithFamily),
+        const SizedBox(height: FansivibeSpacing.md),
+      ],
+      ...buildStepSection('Daily Routine', grooming['dailySteps']),
+      ...buildStepSection('Weekly Routine', grooming['weeklySteps']),
+      ...buildStepSection('Monthly Upkeep', grooming['monthlySteps']),
+      if (adjustments.isNotEmpty ||
+          (limitationNote != null && limitationNote.isNotEmpty))
+        Container(
+          key: const Key('saved_grooming_disclosure_card'),
+          margin: const EdgeInsets.only(bottom: FansivibeSpacing.md),
+          padding: const EdgeInsets.all(FansivibeSpacing.md),
+          decoration: BoxDecoration(
+            color: isLight
+                ? FansivibeColors.surfaceContainerLow
+                : theme.colorScheme.surfaceContainer,
+            borderRadius: BorderRadius.circular(FansivibeRadius.md),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                adjustments.isNotEmpty
+                    ? 'Routine Scope & Budget Disclosures'
+                    : 'Routine Scope Notes',
+                style: FansivibeTypography.titleLargeWithFamily.copyWith(
+                  fontSize: 16,
+                ),
+              ),
+              const SizedBox(height: FansivibeSpacing.sm),
+              if (limitationNote != null && limitationNote.isNotEmpty) ...[
+                Text(
+                  limitationNote,
+                  style: FansivibeTypography.bodyMediumWithFamily,
+                ),
+                if (adjustments.isNotEmpty)
+                  const SizedBox(height: FansivibeSpacing.sm),
+              ],
+              for (final adj in adjustments)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: FansivibeSpacing.xs),
+                  child: Text.rich(
+                    TextSpan(
+                      style: FansivibeTypography.bodyMediumWithFamily,
+                      children: [
+                        TextSpan(
+                          text: '• ${adj.kindLabel}: ',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            color: theme.colorScheme.primary,
+                          ),
+                        ),
+                        if (adj.title.isNotEmpty)
+                          TextSpan(
+                            text: adj.reason.isNotEmpty
+                                ? '${adj.title} — '
+                                : adj.title,
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                        if (adj.reason.isNotEmpty) TextSpan(text: adj.reason),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      if (safety != null && safety.isNotEmpty)
+        Text(
+          safety,
+          style: FansivibeTypography.labelSmallWithFamily.copyWith(
+            color: secondaryColor,
+          ),
+        ),
+    ];
+  }
+
+  List<Widget> _buildLegacyGroomingDetails(Map<String, dynamic> snapshot) {
+    final description = snapshot['description'] is String
+        ? (snapshot['description'] as String).trim()
+        : '';
+    final stylingTips = snapshot['stylingTips'] is String
+        ? (snapshot['stylingTips'] as String).trim()
+        : '';
+    final maintenance = snapshot['maintenance'] is String
+        ? (snapshot['maintenance'] as String).trim()
+        : '';
+    final rawBestFor = snapshot['bestFor'];
+    final bestFor = rawBestFor is List
+        ? rawBestFor
+              .map((e) => e.toString().trim())
+              .where((s) => s.isNotEmpty)
+              .toList()
+        : rawBestFor is String && rawBestFor.trim().isNotEmpty
+        ? [rawBestFor.trim()]
+        : const <String>[];
+    final hasReasons =
+        snapshot['reasons'] is List && (snapshot['reasons'] as List).isNotEmpty;
+
+    Widget infoCard(String title, Widget child) {
+      return Container(
+        margin: const EdgeInsets.only(bottom: FansivibeSpacing.md),
+        padding: const EdgeInsets.all(FansivibeSpacing.md),
+        decoration: BoxDecoration(
+          color: Theme.of(context).brightness == Brightness.light
+              ? FansivibeColors.surfaceContainerLow
+              : Theme.of(context).colorScheme.surfaceContainer,
+          borderRadius: BorderRadius.circular(FansivibeRadius.md),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: FansivibeTypography.titleLargeWithFamily.copyWith(
+                fontSize: 16,
+              ),
+            ),
+            const SizedBox(height: FansivibeSpacing.sm),
+            child,
+          ],
+        ),
+      );
+    }
+
+    final widgets = <Widget>[
+      if (description.isNotEmpty) ...[
+        Text(description, style: FansivibeTypography.bodyMediumWithFamily),
+        const SizedBox(height: FansivibeSpacing.md),
+      ],
+      if (stylingTips.isNotEmpty)
+        infoCard(
+          'Styling Tips',
+          Text(stylingTips, style: FansivibeTypography.bodyMediumWithFamily),
+        ),
+      if (maintenance.isNotEmpty)
+        infoCard(
+          'Maintenance',
+          Text(maintenance, style: FansivibeTypography.bodyMediumWithFamily),
+        ),
+      if (bestFor.isNotEmpty)
+        infoCard(
+          'Best For',
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final item in bestFor)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Text(
+                    '• $item',
+                    style: FansivibeTypography.bodyMediumWithFamily,
+                  ),
+                ),
+            ],
+          ),
+        ),
+    ];
+
+    if (widgets.isEmpty && !hasReasons) {
+      widgets.add(
+        Container(
+          margin: const EdgeInsets.only(bottom: FansivibeSpacing.md),
+          padding: const EdgeInsets.all(FansivibeSpacing.md),
+          decoration: BoxDecoration(
+            color: Theme.of(context).brightness == Brightness.light
+                ? FansivibeColors.surfaceContainerLow
+                : Theme.of(context).colorScheme.surfaceContainer,
+            borderRadius: BorderRadius.circular(FansivibeRadius.md),
+          ),
+          child: Text(
+            'Saved grooming details are not available for this record.',
+            style: FansivibeTypography.bodyMediumWithFamily.copyWith(
+              color: FansivibeColors.textSecondary,
+            ),
+          ),
+        ),
+      );
+    }
+    return widgets;
+  }
+
+  String _formatAdvisorShareText(SavedLookItem look) {
+    final buf = StringBuffer(look.title.isNotEmpty ? look.title : 'Saved Look');
+    final kind = look.snapshot['advisorKind'];
+    if (kind == 'beard') {
+      final rawBeard = look.snapshot['beardAdvisorSnapshot'];
+      final beard = rawBeard is Map
+          ? Map<String, dynamic>.from(rawBeard)
+          : null;
+      final description = look.snapshot['description'] as String?;
+      if (description != null && description.isNotEmpty) {
+        buf
+          ..writeln()
+          ..writeln(description);
+      }
+      final overall = beard?['overallAppearance'] as String?;
+      if (overall != null && overall.isNotEmpty) {
+        buf
+          ..writeln()
+          ..writeln(overall);
+      }
+      final rawGuide = beard?['barberGuide'];
+      final guide = rawGuide is Map
+          ? Map<String, dynamic>.from(rawGuide)
+          : null;
+      void writeSection(String header, dynamic raw) {
+        if (raw is! List || raw.isEmpty) return;
+        buf
+          ..writeln()
+          ..writeln('$header:');
+        for (final item in raw) {
+          final text = item.toString().trim();
+          if (text.isNotEmpty) buf.writeln('- $text');
+        }
+      }
+
+      if (guide != null) {
+        writeSection('Barber Instructions', guide['practicalInstructions']);
+        writeSection('What to Preserve', guide['whatToPreserve']);
+        writeSection('What to Change', guide['whatToChange']);
+        writeSection('Maintenance Schedule', guide['maintenanceSchedule']);
+        writeSection('Confirm With Barber', guide['confirmWithBarber']);
+      }
+    } else if (kind == 'grooming') {
+      final rawGrooming = look.snapshot['groomingAdvisorSnapshot'];
+      final grooming = rawGrooming is Map
+          ? Map<String, dynamic>.from(rawGrooming)
+          : null;
+      final description = look.snapshot['description'] is String
+          ? (look.snapshot['description'] as String).trim()
+          : '';
+      if (description.isNotEmpty) {
+        buf
+          ..writeln()
+          ..writeln(description);
+      }
+      void writeSteps(String header, dynamic raw) {
+        if (raw is! List || raw.isEmpty) return;
+        buf
+          ..writeln()
+          ..writeln('$header:');
+        for (final step in raw.whereType<Map<dynamic, dynamic>>()) {
+          final title = step['title']?.toString().trim() ?? '';
+          final instructions = step['instructions']?.toString().trim() ?? '';
+          if (title.isNotEmpty || instructions.isNotEmpty) {
+            buf.writeln(
+              '- $title${instructions.isNotEmpty ? ': $instructions' : ''}',
+            );
+          }
+        }
+      }
+
+      if (grooming != null) {
+        writeSteps('Daily Routine', grooming['dailySteps']);
+        writeSteps('Weekly Routine', grooming['weeklySteps']);
+        writeSteps('Monthly Upkeep', grooming['monthlySteps']);
+
+        final adjustments = _parseGroomingAdjustments(
+          grooming['budgetAdjustments'],
+        );
+        if (adjustments.isNotEmpty) {
+          buf
+            ..writeln()
+            ..writeln('Routine Adjustments & Omissions:');
+          for (final adj in adjustments) {
+            final detail = adj.title.isNotEmpty && adj.reason.isNotEmpty
+                ? '${adj.title} — ${adj.reason}'
+                : adj.title.isNotEmpty
+                ? adj.title
+                : adj.reason;
+            buf.writeln('- ${adj.kindLabel}: $detail');
+          }
+        }
+
+        final limitationNote = grooming['limitationNote'] is String
+            ? (grooming['limitationNote'] as String).trim()
+            : '';
+        if (limitationNote.isNotEmpty) {
+          buf
+            ..writeln()
+            ..writeln('Routine Scope & Limitations:')
+            ..writeln(limitationNote);
+        }
+
+        final safetyDisclaimer = grooming['safetyDisclaimer'] is String
+            ? (grooming['safetyDisclaimer'] as String).trim()
+            : '';
+        if (safetyDisclaimer.isNotEmpty) {
+          buf
+            ..writeln()
+            ..writeln('Safety Disclaimer:')
+            ..writeln(safetyDisclaimer);
+        }
+      }
+    }
+    return buf.toString();
+  }
+
+  Future<void> _handleShareAdvisorLook(SavedLookItem look) async {
+    final text = _formatAdvisorShareText(look);
+    try {
+      await Clipboard.setData(ClipboardData(text: text));
+      if (!mounted) return;
+      final kind = look.snapshot['advisorKind'];
+      final message = kind == 'beard'
+          ? 'Beard look copied to clipboard so you can share it.'
+          : 'Grooming routine copied to clipboard so you can share it.';
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not copy to clipboard. Please try again.'),
+        ),
+      );
+    }
+  }
+
+  List<Widget> _buildHairstyleDetails(Map<String, dynamic> snapshot) {
+    final description = snapshot['description'] as String?;
+    final overallAppearance = snapshot['overallAppearance'] as String?;
+    final refinement = snapshot['refinement'] as Map<String, dynamic>?;
+    final barberGuide = snapshot['barberGuide'] as Map<String, dynamic>?;
+    final maintenance =
+        (barberGuide?['maintenanceGuidance'] as String?) ??
+        (snapshot['maintenance'] as String?);
+    final stylingTips =
+        (barberGuide?['stylingRoutine'] as String?) ??
+        (snapshot['stylingTips'] as String?);
+
+    List<String> stringList(dynamic raw) {
+      if (raw is List) {
+        return raw.map((e) => e.toString()).where((s) => s.isNotEmpty).toList();
+      }
+      return const [];
+    }
+
+    final instructions = stringList(barberGuide?['instructions']);
+    final characteristics = stringList(barberGuide?['hairCharacteristics']);
+    final preserved = stringList(barberGuide?['preservedPreferences']);
+    final confirmWithBarber = stringList(barberGuide?['confirmWithBarber']);
+    final tradeOffs = stringList(snapshot['tradeOffs']);
+
+    Widget buildListCard(String title, List<String> entries) {
+      return Container(
+        margin: const EdgeInsets.only(bottom: FansivibeSpacing.md),
+        padding: const EdgeInsets.all(FansivibeSpacing.md),
+        decoration: BoxDecoration(
+          color: Theme.of(context).brightness == Brightness.light
+              ? FansivibeColors.surfaceContainerLow
+              : Theme.of(context).colorScheme.surfaceContainer,
+          borderRadius: BorderRadius.circular(FansivibeRadius.md),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: FansivibeTypography.titleLargeWithFamily.copyWith(
+                fontSize: 16,
+              ),
+            ),
+            const SizedBox(height: FansivibeSpacing.sm),
+            for (final item in entries)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(
+                  '• $item',
+                  style: FansivibeTypography.bodyMediumWithFamily,
+                ),
+              ),
+          ],
+        ),
+      );
+    }
+
+    return [
+      if (description != null && description.isNotEmpty) ...[
+        Text(
+          description,
+          style: FansivibeTypography.bodyLargeWithFamily.copyWith(
+            color: FansivibeColors.textSecondary,
+          ),
+        ),
+        const SizedBox(height: FansivibeSpacing.md),
+      ],
+      if (overallAppearance != null && overallAppearance.isNotEmpty) ...[
+        Text(
+          overallAppearance,
+          style: FansivibeTypography.bodyMediumWithFamily,
+        ),
+        const SizedBox(height: FansivibeSpacing.md),
+      ],
+      if (refinement != null && refinement.isNotEmpty) ...[
+        Wrap(
+          spacing: FansivibeSpacing.sm,
+          runSpacing: FansivibeSpacing.sm,
+          children: [
+            if (refinement['topLengthLabel'] != null)
+              Chip(label: Text('Top: ${refinement['topLengthLabel']}')),
+            if (refinement['sideTransitionLabel'] != null)
+              Chip(label: Text('Sides: ${refinement['sideTransitionLabel']}')),
+            if (refinement['necklineLabel'] != null)
+              Chip(label: Text('Neckline: ${refinement['necklineLabel']}')),
+            if (refinement['finishLabel'] != null)
+              Chip(label: Text('Finish: ${refinement['finishLabel']}')),
+          ],
+        ),
+        const SizedBox(height: FansivibeSpacing.md),
+      ],
+      if (instructions.isNotEmpty)
+        buildListCard('Instructions for Your Barber', instructions),
+      if (characteristics.isNotEmpty)
+        buildListCard('Hair Characteristics', characteristics),
+      if (preserved.isNotEmpty)
+        buildListCard('Preserved Preferences', preserved),
+      if (tradeOffs.isNotEmpty)
+        buildListCard('Practical Trade-offs', tradeOffs),
+      if (confirmWithBarber.isNotEmpty)
+        buildListCard('Confirm With Your Barber', confirmWithBarber),
+      if ((maintenance != null && maintenance.isNotEmpty) ||
+          (stylingTips != null && stylingTips.isNotEmpty))
+        Container(
+          margin: const EdgeInsets.only(bottom: FansivibeSpacing.md),
+          padding: const EdgeInsets.all(FansivibeSpacing.md),
+          decoration: BoxDecoration(
+            color: Theme.of(context).brightness == Brightness.light
+                ? FansivibeColors.surfaceContainerLow
+                : Theme.of(context).colorScheme.surfaceContainer,
+            borderRadius: BorderRadius.circular(FansivibeRadius.md),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Maintenance & Styling Routine',
+                style: FansivibeTypography.titleLargeWithFamily.copyWith(
+                  fontSize: 16,
+                ),
+              ),
+              if (maintenance != null && maintenance.isNotEmpty) ...[
+                const SizedBox(height: FansivibeSpacing.sm),
+                Text(
+                  'Maintenance: $maintenance',
+                  style: FansivibeTypography.bodyMediumWithFamily,
+                ),
+              ],
+              if (stylingTips != null && stylingTips.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text(
+                  'Styling: $stylingTips',
+                  style: FansivibeTypography.bodyMediumWithFamily.copyWith(
+                    color: FansivibeColors.textSecondary,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+    ];
+  }
+
   Widget _buildGarmentCard(HydratedGarmentItem garment) {
     return Container(
       margin: const EdgeInsets.only(bottom: FansivibeSpacing.md),
       decoration: BoxDecoration(
-        color: FansivibeColors.surfaceContainerLow,
+        color: Theme.of(context).brightness == Brightness.light
+            ? FansivibeColors.surfaceContainerLow
+            : Theme.of(context).colorScheme.surfaceContainer,
         borderRadius: FansivibeRadius.mdBorder,
         border: Border.all(
           color: garment.isArchived
@@ -438,12 +1187,30 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isLight = theme.brightness == Brightness.light;
+    final scaffoldBg = isLight
+        ? FansivibeColors.surface
+        : theme.scaffoldBackgroundColor;
+    final chipBg = isLight
+        ? FansivibeColors.surfaceContainerLow
+        : theme.colorScheme.surfaceContainerLow;
+    final cardBg = isLight
+        ? FansivibeColors.surfaceContainerLowest
+        : theme.colorScheme.surfaceContainer;
+    final primaryText = isLight
+        ? FansivibeColors.textPrimary
+        : theme.colorScheme.onSurface;
+    final secondaryText = isLight
+        ? FansivibeColors.textSecondary
+        : theme.colorScheme.onSurfaceVariant;
+
     final look = widget.look;
     if (look == null) {
       return Scaffold(
-        backgroundColor: FansivibeColors.surface,
+        backgroundColor: scaffoldBg,
         appBar: AppBar(
-          backgroundColor: FansivibeColors.surface,
+          backgroundColor: scaffoldBg,
           elevation: 0,
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_rounded),
@@ -464,9 +1231,9 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
     final explanation = OutfitOccasionExplanation.tryParse(
       look.snapshot['occasionExplanation'],
     );
-    final reasons = OutfitOccasionExplanation.legacyReasons(rawReasons)
-        .where((reason) => reason != explanation?.summary)
-        .toList();
+    final reasons = OutfitOccasionExplanation.legacyReasons(
+      rawReasons,
+    ).where((reason) => reason != explanation?.summary).toList();
     final occasion = OutfitOccasionExplanation.savedSummary(look.snapshot);
     final colorHarmony = look.snapshot['colorHarmony'] as String?;
 
@@ -474,9 +1241,9 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
     final canLogWear = activeGarments.isNotEmpty && !_isWornToday;
 
     return Scaffold(
-      backgroundColor: FansivibeColors.surface,
+      backgroundColor: scaffoldBg,
       appBar: AppBar(
-        backgroundColor: FansivibeColors.surface,
+        backgroundColor: scaffoldBg,
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
@@ -485,7 +1252,7 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
         title: Text(
           _eyebrow,
           style: FansivibeTypography.labelMediumWithFamily.copyWith(
-            color: FansivibeColors.textSecondary,
+            color: secondaryText,
             letterSpacing: 1.2,
           ),
         ),
@@ -533,7 +1300,10 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
                 ),
                 if (score != null) ...[
                   const SizedBox(width: FansivibeSpacing.md),
-                  FansiBadge(score: score, label: 'Saved compatibility $score/100'),
+                  FansiBadge(
+                    score: score,
+                    label: 'Saved compatibility $score/100',
+                  ),
                 ],
               ],
             ),
@@ -547,21 +1317,21 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
                 children: [
                   if (occasion.isNotEmpty)
                     Chip(
-                      backgroundColor: FansivibeColors.surfaceContainerLow,
+                      backgroundColor: chipBg,
                       label: Text(
                         occasion,
                         style: FansivibeTypography.labelMediumWithFamily
-                            .copyWith(color: FansivibeColors.textPrimary),
+                            .copyWith(color: primaryText),
                       ),
                       side: BorderSide.none,
                     ),
                   if (colorHarmony != null)
                     Chip(
-                      backgroundColor: FansivibeColors.surfaceContainerLow,
+                      backgroundColor: chipBg,
                       label: Text(
                         colorHarmony,
                         style: FansivibeTypography.labelMediumWithFamily
-                            .copyWith(color: FansivibeColors.textPrimary),
+                            .copyWith(color: primaryText),
                       ),
                       side: BorderSide.none,
                     ),
@@ -623,7 +1393,7 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
               Container(
                 padding: const EdgeInsets.all(FansivibeSpacing.md),
                 decoration: BoxDecoration(
-                  color: FansivibeColors.surfaceContainerLowest,
+                  color: cardBg,
                   borderRadius: FansivibeRadius.mdBorder,
                 ),
                 child: Column(
@@ -654,7 +1424,7 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
                                 reason,
                                 style: FansivibeTypography.bodyMediumWithFamily
                                     .copyWith(
-                                      color: FansivibeColors.textSecondary,
+                                      color: secondaryText,
                                       height: 1.4,
                                     ),
                               ),
@@ -668,39 +1438,51 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
               const SizedBox(height: FansivibeSpacing.xl),
             ],
 
-            // Garments Header
-            Row(
-              children: [
-                Text(
-                  'Ensemble Pieces',
-                  style: FansivibeTypography.titleLargeWithFamily,
-                ),
-                const SizedBox(width: FansivibeSpacing.sm),
-                Text(
-                  '(${items.length})',
-                  style: FansivibeTypography.titleLargeWithFamily.copyWith(
-                    color: FansivibeColors.textSecondary,
+            if (look.sourceContext == 'hairstyle')
+              ..._buildHairstyleDetails(look.snapshot)
+            else if (look.sourceContext == 'grooming' &&
+                look.snapshot['advisorKind'] == 'beard')
+              ..._buildBeardAdvisorDetails(look.snapshot)
+            else if (look.sourceContext == 'grooming' &&
+                look.snapshot['advisorKind'] == 'grooming')
+              ..._buildGroomingRoutineDetails(look.snapshot)
+            else if (look.sourceContext == 'grooming')
+              ..._buildLegacyGroomingDetails(look.snapshot)
+            else ...[
+              // Garments Header
+              Row(
+                children: [
+                  Text(
+                    'Ensemble Pieces',
+                    style: FansivibeTypography.titleLargeWithFamily,
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: FansivibeSpacing.md),
+                  const SizedBox(width: FansivibeSpacing.sm),
+                  Text(
+                    '(${items.length})',
+                    style: FansivibeTypography.titleLargeWithFamily.copyWith(
+                      color: FansivibeColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: FansivibeSpacing.md),
 
-            // Garments List
-            if (items.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: FansivibeSpacing.lg,
-                ),
-                child: Text(
-                  'No garment items recorded in this saved look.',
-                  style: FansivibeTypography.bodyMediumWithFamily.copyWith(
-                    color: FansivibeColors.textSecondary,
+              // Garments List
+              if (items.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: FansivibeSpacing.lg,
                   ),
-                ),
-              )
-            else
-              for (final garment in items) _buildGarmentCard(garment),
+                  child: Text(
+                    'No garment items recorded in this saved look.',
+                    style: FansivibeTypography.bodyMediumWithFamily.copyWith(
+                      color: FansivibeColors.textSecondary,
+                    ),
+                  ),
+                )
+              else
+                for (final garment in items) _buildGarmentCard(garment),
+            ],
 
             const SizedBox(height: FansivibeSpacing.xl),
 
@@ -855,6 +1637,18 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
               const SizedBox(height: FansivibeSpacing.lg),
             ],
 
+            if (look.sourceContext == 'grooming' &&
+                (look.snapshot['advisorKind'] == 'beard' ||
+                    look.snapshot['advisorKind'] == 'grooming')) ...[
+              FansiButton.secondary(
+                key: const Key('saved_look_share_button'),
+                label: 'Copy to Share',
+                icon: Icons.share_outlined,
+                onPressed: () => _handleShareAdvisorLook(look),
+              ),
+              const SizedBox(height: FansivibeSpacing.md),
+            ],
+
             FansiButton.tertiary(
               label: _isDeleting ? 'Removing…' : 'Remove from Saved Looks',
               onPressed: _isDeleting ? null : _handleDelete,
@@ -943,4 +1737,16 @@ class _SavedLookDetailsLoaderState extends State<SavedLookDetailsLoader> {
       occasionGuidanceServiceFactory: widget.occasionGuidanceServiceFactory,
     );
   }
+}
+
+class _ParsedGroomingAdjustment {
+  const _ParsedGroomingAdjustment({
+    required this.kindLabel,
+    required this.title,
+    required this.reason,
+  });
+
+  final String kindLabel;
+  final String title;
+  final String reason;
 }

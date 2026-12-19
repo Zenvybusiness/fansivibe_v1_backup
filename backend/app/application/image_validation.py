@@ -10,10 +10,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import io
+import math
 import warnings
 from typing import Any
 
-from PIL import Image, ImageFile, ImageOps
+from PIL import Image, ImageFile, ImageFilter, ImageOps, ImageStat
 
 from app.api.errors import validation
 from app.application.media import read_image_bytes
@@ -24,6 +25,7 @@ MAX_INPUT_PIXELS = 12_000_000       # 12 MP
 MAX_INPUT_EDGE = 4096               # 4096 px
 VLM_MAX_EDGE = 1920                 # 1920 px (aspect-ratio-preserving downscale)
 PREPROCESSING_VERSION = "appearance-preprocess-v1"
+DIAGNOSTIC_VERSION = "image-quality-diagnostics-v1"
 
 _EXPECTED_PIL_FORMAT = {
     "image/jpeg": "JPEG",
@@ -298,3 +300,130 @@ def validate_and_normalize_upload(
     except ImageValidationError as exc:
         raise validation([{"field": "image", "error": exc.reason}]) from exc
     return content, normalized
+
+
+_LAPLACIAN_KERNEL = ImageFilter.Kernel(
+    (3, 3),
+    (0, 1, 0, 1, -4, 1, 0, 1, 0),
+    scale=1,
+    offset=128,
+)
+
+
+@dataclass(frozen=True)
+class ImageQualityDiagnostics:
+    """Versioned, deterministic, non-authoritative image-quality measurements.
+
+    Measures pixel-level properties without assigning uncalibrated human
+    appearance suitability meanings (e.g., blur variance is a diagnostic, not
+    proof that hair type is assessable).
+    """
+
+    diagnostic_version: str
+    preprocessing_version: str
+    original_width: int
+    original_height: int
+    oriented_width: int
+    oriented_height: int
+    processed_width: int
+    processed_height: int
+    megapixels: float
+    min_edge_px: int
+    max_edge_px: int
+    aspect_ratio: float
+    exif_transposed: bool
+    was_resized_for_vlm: bool
+    blur_laplacian_var: float
+    mean_luminance_0_255: float
+    contrast_luma_stddev: float
+    underexposed_fraction: float
+    overexposed_fraction: float
+    illumination_imbalance_0_255: float
+    is_blank_or_uniform: bool
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "diagnostic_version": self.diagnostic_version,
+            "preprocessing_version": self.preprocessing_version,
+            "original_width": self.original_width,
+            "original_height": self.original_height,
+            "oriented_width": self.oriented_width,
+            "oriented_height": self.oriented_height,
+            "processed_width": self.processed_width,
+            "processed_height": self.processed_height,
+            "megapixels": self.megapixels,
+            "min_edge_px": self.min_edge_px,
+            "max_edge_px": self.max_edge_px,
+            "aspect_ratio": self.aspect_ratio,
+            "exif_transposed": self.exif_transposed,
+            "was_resized_for_vlm": self.was_resized_for_vlm,
+            "blur_laplacian_var": self.blur_laplacian_var,
+            "mean_luminance_0_255": self.mean_luminance_0_255,
+            "contrast_luma_stddev": self.contrast_luma_stddev,
+            "underexposed_fraction": self.underexposed_fraction,
+            "overexposed_fraction": self.overexposed_fraction,
+            "illumination_imbalance_0_255": self.illumination_imbalance_0_255,
+            "is_blank_or_uniform": self.is_blank_or_uniform,
+        }
+
+
+def compute_image_quality_diagnostics(validated: ValidatedImage) -> ImageQualityDiagnostics:
+    """Compute deterministic pixel-level quality diagnostics on a ValidatedImage."""
+    rgb = _to_opaque_rgb(validated.pil_image)
+    gray = rgb.convert("L")
+    w, h = gray.size
+    total_px = max(1, w * h)
+
+    stat = ImageStat.Stat(gray)
+    mean_luma = float(stat.mean[0]) if stat.mean else 0.0
+    stddev_luma = float(stat.stddev[0]) if stat.stddev else 0.0
+
+    hist = gray.histogram()
+    under_frac = sum(hist[:26]) / total_px
+    over_frac = sum(hist[230:256]) / total_px
+
+    if w >= 3 and h >= 3:
+        lap = gray.filter(_LAPLACIAN_KERNEL)
+        blur_var = float(ImageStat.Stat(lap).var[0])
+    else:
+        blur_var = 0.0
+
+    if w >= 2 and h >= 2:
+        mw, mh = w // 2, h // 2
+        quad_means = [
+            ImageStat.Stat(gray.crop((0, 0, mw, mh))).mean[0],
+            ImageStat.Stat(gray.crop((mw, 0, w, mh))).mean[0],
+            ImageStat.Stat(gray.crop((0, mh, mw, h))).mean[0],
+            ImageStat.Stat(gray.crop((mw, mh, w, h))).mean[0],
+        ]
+        imbalance = float(max(quad_means) - min(quad_means))
+    else:
+        imbalance = 0.0
+
+    aspect = round(validated.oriented_width / validated.oriented_height, 4) if validated.oriented_height > 0 else 0.0
+    if not math.isfinite(blur_var):
+        blur_var = 0.0
+
+    return ImageQualityDiagnostics(
+        diagnostic_version=DIAGNOSTIC_VERSION,
+        preprocessing_version=validated.preprocessing_version,
+        original_width=validated.original_width,
+        original_height=validated.original_height,
+        oriented_width=validated.oriented_width,
+        oriented_height=validated.oriented_height,
+        processed_width=validated.processed_width,
+        processed_height=validated.processed_height,
+        megapixels=round((validated.oriented_width * validated.oriented_height) / 1_000_000, 4),
+        min_edge_px=min(validated.oriented_width, validated.oriented_height),
+        max_edge_px=max(validated.oriented_width, validated.oriented_height),
+        aspect_ratio=aspect,
+        exif_transposed=validated.exif_transposed,
+        was_resized_for_vlm=validated.was_resized_for_vlm,
+        blur_laplacian_var=round(blur_var, 4),
+        mean_luminance_0_255=round(mean_luma, 4),
+        contrast_luma_stddev=round(stddev_luma, 4),
+        underexposed_fraction=round(under_frac, 4),
+        overexposed_fraction=round(over_frac, 4),
+        illumination_imbalance_0_255=round(imbalance, 4),
+        is_blank_or_uniform=stddev_luma < 1.0,
+    )
