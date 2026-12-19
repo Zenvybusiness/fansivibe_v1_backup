@@ -37,12 +37,17 @@ def index(docs):
     return xi.CorpusIndex(docs)
 
 
-def _grant(scopes):
+@pytest.fixture(scope='module')
+def contract():
+    return xi.load_contract()
+
+
+def _grant(scopes, allocations=(), root='unused-root'):
     now = datetime.now(timezone.utc)
     return gg.FixtureGrant(
         'module3-dev', 1, 'module3-dev-grant', 1, 'DEC-045/test', 'dev-steward',
-        'dev-operator', dk.BASE_DIGEST, 'unused-root', now - timedelta(minutes=1),
-        now + timedelta(hours=1), 'module3-dev-revocation', tuple(scopes), ())
+        'dev-operator', dk.BASE_DIGEST, root, now - timedelta(minutes=1),
+        now + timedelta(hours=1), 'module3-dev-revocation', tuple(scopes), tuple(allocations))
 
 
 def _update_fields(domain, sheet, existing, **extra):
@@ -111,6 +116,137 @@ def test_identity_edits_stay_denied(index):
             xi._fixture_operation(grant, {'sheet': '05_Garments'},
                                   _update_fields('KE9A', '05_Garments', 'shirt', **extra),
                                   {}, index, {})
+
+
+APPROVED_CREATE_SHAPES = {
+    ('KE7', '03_Beard_Grooming', 'term', 'grooming'),
+    ('KE9A', '05_Garments', 'term', 'garment'),
+    ('KE9B', '06_Footwear', 'term', 'footwear'),
+    ('KE9C', '07_Accessories', 'term', 'accessory'),
+    ('KE10', '08_Outfits', 'term', 'outfit'),
+    ('KE11', '09_Aesthetics', 'term', 'aesthetic'),
+    ('KE12', '10_Occasions_Lifestyle', 'term', 'occasion'),
+    ('KE7', '13_Rules', 'rule', 'grooming'),
+    ('KE9A', '13_Rules', 'rule', 'garment'),
+    ('KE9A', '13_Rules', 'rule', 'garment_construction'),
+    ('KE9B', '13_Rules', 'rule', 'footwear'),
+    ('KE9C', '13_Rules', 'rule', 'accessory'),
+    ('KE10', '13_Rules', 'rule', 'outfit'),
+    ('KE11', '13_Rules', 'rule', 'aesthetic'),
+    ('KE12', '13_Rules', 'rule', 'occasion'),
+    ('KE13', '13_Rules', 'rule', 'trend'),
+    ('KE7', '14_Relationships', 'relationship', 'grooming'),
+    ('KE9A', '14_Relationships', 'relationship', 'garment'),
+    ('KE9B', '14_Relationships', 'relationship', 'footwear'),
+    ('KE9C', '14_Relationships', 'relationship', 'accessory'),
+    ('KE10', '14_Relationships', 'relationship', 'outfit'),
+    ('KE11', '14_Relationships', 'relationship', 'aesthetic'),
+    ('KE12', '14_Relationships', 'relationship', 'occasion'),
+}
+OPERATIONAL_SOURCE_SHAPES = {
+    ('KE6', '02_Hairstyles', 'term', 'hair'),
+    ('KE8', '04_Colors_Palettes', 'term', 'color'),
+    ('KE6', '14_Relationships', 'relationship', 'hair'),
+    ('KE8', '14_Relationships', 'relationship', 'color'),
+    ('KE6', '13_Rules', 'rule', 'hair'),
+    ('KE6', '12_Principles', 'principle', 'hair'),
+}
+
+
+def test_approved_create_shapes_exact_and_operational_frozen():
+    assert gg.CREATE_SHAPES == OPERATIONAL_SOURCE_SHAPES | APPROVED_CREATE_SHAPES
+    assert gg._OPERATIONAL_SOURCE_SHAPES == OPERATIONAL_SOURCE_SHAPES
+    assert gg.OPERATIONAL_CREATE_SHAPES == frozenset({
+        ('KE6', '02_Hairstyles', 'term', 'create', 'term', 'hair'),
+        ('KE8', '04_Colors_Palettes', 'color', 'create', 'term', 'color'),
+        ('KE6', '14_Relationships', 'relationship', 'create', 'relationship', 'hair'),
+        ('KE8', '14_Relationships', 'relationship', 'create', 'relationship', 'color'),
+        ('KE6', '13_Rules', 'rule', 'create', 'rule', 'hair'),
+        ('KE6', '12_Principles', 'principle', 'create', 'principle', 'hair'),
+    })
+
+
+def test_all_approved_shapes_prepare_with_fixture_allocations(tmp_path, docs):
+    scopes, allocations = [], []
+    for i, (domain, sheet, doc_type, kind) in enumerate(sorted(APPROVED_CREATE_SHAPES)):
+        record_class = 'term' if doc_type == 'term' else doc_type
+        scope = gg.Scope(domain, sheet, record_class, 'create', doc_type, kind,
+                         f'test-m3-{doc_type}-{i}')
+        canonical = f'test-m3c-{i}' if doc_type == 'term' else None
+        scopes.append(scope)
+        allocations.append(gg.Allocation(scope, f'M3 shape {i}', canonical, f'M3 shape name {i}'))
+    root = tmp_path / 'm3-prepare'
+    root.mkdir()
+    grant = _grant(scopes, allocations, str(root))
+    authority = gg.FixtureAuthority('module3-dev', 'dev-steward', 'dev-operator', root, grant)
+    prepared, _, _ = gg.prepare(authority, docs, dk.BASE_DIGEST)
+    assert set(prepared) == {(s.domain, s.sheet, a.proposed_label)
+                             for s, a in zip(scopes, allocations)}
+    assert len(prepared) == len(APPROVED_CREATE_SHAPES)
+
+
+TERM_CREATE_FIELDS = {
+    'grooming': {'construction': 'M3 fixture grooming construction.'},
+    'garment': {'category': 'tops'},
+    'footwear': {'category': 'sneaker'},
+    'accessory': {'category': 'belt'},
+    'outfit': {},
+    'aesthetic': {},
+    'occasion': {},
+}
+
+
+@pytest.mark.parametrize(('domain', 'sheet', 'kind'), [
+    ('KE7', '03_Beard_Grooming', 'grooming'),
+    ('KE9A', '05_Garments', 'garment'),
+    ('KE9B', '06_Footwear', 'footwear'),
+    ('KE9C', '07_Accessories', 'accessory'),
+    ('KE10', '08_Outfits', 'outfit'),
+    ('KE11', '09_Aesthetics', 'aesthetic'),
+    ('KE12', '10_Occasions_Lifestyle', 'occasion'),
+])
+def test_term_create_payloads_are_schema_valid(index, contract, domain, sheet, kind):
+    scope = gg.Scope(domain, sheet, 'term', 'create', 'term', kind, f'test-m3-{kind}-doc')
+    allocation = gg.Allocation(scope, f'M3 term {kind}', f'test-m3-{kind}', f'M3 term name {kind}')
+    grant = _grant([scope], [allocation])
+    fields = {'domain': domain, 'operation': 'create', 'record_type': 'term',
+              'record_class': 'term', 'proposed_new_identity': allocation.proposed_label,
+              'display_name': allocation.name, 'collection_record_id': f'M3-TERM-{kind}',
+              **TERM_CREATE_FIELDS[kind]}
+    planned = xi.plan_record({'sheet': sheet, 'row': 1}, fields, index, contract, set(),
+                             allocation=xi._fixture_operation(
+                                 grant, {'sheet': sheet}, fields,
+                                 {(domain, sheet, allocation.proposed_label): allocation}, index, {}))
+    assert planned['outcome'] == 'create', planned['errors']
+    assert planned['proposal']['entity_kind'] == kind
+    assert ffo_corpus.validate_document(planned['proposal']) == []
+
+
+@pytest.mark.parametrize(('target', 'domain', 'kind'), [
+    ('rel-belt-complements-trousers', 'KE9A', 'garment'),
+    ('rel-belt-complements-trousers', 'KE9C', 'accessory'),
+    ('rel-color-beige-alternative-cream', 'KE8', 'color'),
+])
+def test_relationship_updates_resolve_domain_from_endpoints(index, target, domain, kind):
+    grant = _grant([_scope(domain, '14_Relationships', kind, target,
+                           record_class='relationship', doc_type='relationship')])
+    fields = {'domain': domain, 'operation': 'update', 'existing_canonical_id': target,
+              'record_type': 'relationship', 'collection_record_id': 'M3-REL-UPD'}
+    assert xi._fixture_operation(grant, {'sheet': '14_Relationships'}, fields, {}, index, {}) is None
+
+
+@pytest.mark.parametrize(('target', 'domain', 'kind'), [
+    ('rel-belt-complements-trousers', 'KE11', 'aesthetic'),
+    ('rel-color-beige-alternative-cream', 'KE9A', 'garment'),
+    ('rel-denim-made-from-cotton', 'KE9A', 'garment'),
+])
+def test_relationship_updates_reject_unresolved_domain(index, target, domain, kind):
+    grant = _grant([_scope(domain, '14_Relationships', kind, target,
+                           record_class='relationship', doc_type='relationship')])
+    fields = {'domain': domain, 'operation': 'update', 'existing_canonical_id': target,
+              'record_type': 'relationship', 'collection_record_id': 'M3-REL-DENY'}
+    with pytest.raises(gg.GovernanceError):
+        xi._fixture_operation(grant, {'sheet': '14_Relationships'}, fields, {}, index, {})
 
 
 def _color(i, prefix='bulk'):

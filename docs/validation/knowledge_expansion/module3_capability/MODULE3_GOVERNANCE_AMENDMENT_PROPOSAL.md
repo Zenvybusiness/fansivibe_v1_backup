@@ -1,11 +1,12 @@
 # Module 3 capability mapping and governance amendment proposal
 
-Development boundary: `DEC-045`. Nothing in this proposal is authorized yet.
-The current development overlay is unchanged: 489 authoritative documents,
-149 overlay records (90 creates, 59 updates), 9 batches, merged development
-index 579. Production remains 489 documents and 54 customer-visible terms.
+Status: accepted as `DEC-047` on 2026-12-19 for development fixture
+implementation only under `DEC-045`. Development overlay: 489 authoritative
+documents, 156 overlay records (90 creates, 66 updates), 10 batches, merged
+development index 579. Production remains 489 documents and 54 customer-visible
+terms.
 
-## What the existing contract already supports
+## What the existing contract supported before this amendment
 
 | Representation | Development status |
 | --- | --- |
@@ -33,7 +34,7 @@ The full per-domain matrix is `MODULE3_CAPABILITY_MATRIX.csv`.
 5. **Aliases and variants** remain reserved-label or allocation-only work.
 6. **Grouped identities** (color palettes, outfit formulas) remain deferred.
 
-## Proposed amendment A1 - development term-create shapes
+## Approved amendment A1 - development term-create shapes
 
 Add to `staging_governance.CREATE_SHAPES`:
 
@@ -52,7 +53,7 @@ contract already defines another class. Each allocation still requires a real
 reserved `term-*` ID, a canonical ID, and the name/family/profile evidence the
 existing checks require.
 
-## Proposed amendment A2 - development rule-create shapes
+## Approved amendment A2 - development rule-create shapes
 
 ```
 ("KE7",  "13_Rules", "rule", "grooming")
@@ -69,7 +70,7 @@ existing checks require.
 Rule IDs must start with `rule-` and carry no canonical ID, matching the
 existing planner contract.
 
-## Proposed amendment A3 - relationship records
+## Approved amendment A3 - relationship records
 
 A3a, creates: add one relationship shape per domain (`14_Relationships`) with
 the domain's primary entity kind. A3b, updates: resolve the target's domain
@@ -85,9 +86,11 @@ document. A3b changes an authorization check and needs explicit approval.
 - Broader operational or production authorization: the operational authority
   remains limited to its current exact shapes.
 
-## Approval needed
+## Approval recorded
 
-A1 alone unblocks garment and other domain identity creates in development.
-A2 and A3 unblock domain rules and relationships. A3b is the only item that
-changes an existing authorization check. Reply with the approved amendment IDs
-(A1, A2, A3a, A3b) before any of them is applied.
+`DEC-047` (2026-12-19) approved A1, A2, A3a and A3b for development fixture
+implementation only under `DEC-045`. The code, isolated validation results and
+remaining boundaries are recorded in `MODULE3_CAPABILITY_REPORT.md` and
+`MODULE3_CAPABILITY_MATRIX.csv`. The operational authority remains frozen to
+its original six shapes, and alias, grouped-identity, trend-term and
+production gates are unchanged.

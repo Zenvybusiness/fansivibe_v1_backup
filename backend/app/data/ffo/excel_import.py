@@ -437,6 +437,8 @@ def transform_termsheet(sheet, fields, base_doc):
         if fields.get('sole_heel'):
             payload['sole_type'] = fields['sole_heel']
     if sheet == '07_Accessories':
+        if fields.get('category'):
+            payload['subcategory'] = fields['category']
         if fields.get('materials'):
             payload['material'] = ', '.join(fields['materials']) if isinstance(fields['materials'], list) else fields['materials']
         if fields.get('scale') and doc.get('entity_kind') == 'bag':
@@ -648,8 +650,9 @@ def plan_record(rec, fields, index: CorpusIndex, contract, batch_proposed, base_
         doc.update({'subject': fields.get('subject_ref'), 'object': fields.get('object_ref'),
                     'rel_type': fields.get('rel_type')})
         return _finish(doc)
-    if ((sheet == '08_Outfits' and fields.get('record_class') != 'term')
-            or (sheet == '04_Colors_Palettes' and fields.get('record_class') == 'palette')):
+    effective_class = fields.get('record_class') or (allocation.scope.record_class if allocation else None)
+    if ((sheet == '08_Outfits' and effective_class != 'term')
+            or (sheet == '04_Colors_Palettes' and effective_class == 'palette')):
         outcome['errors'].append('palette/formula creates are grouped by planner into rule-payload proposals')
         outcome['outcome'] = 'hold'
         return outcome
@@ -659,6 +662,9 @@ def plan_record(rec, fields, index: CorpusIndex, contract, batch_proposed, base_
     outcome['warnings'].extend(notes)
     if fields.get('display_name'):
         doc.setdefault('payload', {})['name'] = fields['display_name']
+    if allocation and kind in ('grooming', 'garment', 'accessory'):
+        default_key = 'style' if kind == 'grooming' else 'subcategory'
+        doc['payload'].setdefault(default_key, allocation.name)
     if allocation and kind == 'hair':
         payload = doc['payload']
         payload['style'] = allocation.name

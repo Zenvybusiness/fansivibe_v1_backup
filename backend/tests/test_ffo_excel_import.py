@@ -1053,3 +1053,113 @@ def test_gg32_revocation_rechecked_before_commit(governed_case, monkeypatch):
     result = run()
     assert revoked and result['staged']['status'] == 'not-staged-fixture-integrity-failure', result
     assert list(access.output_root.iterdir()) == []
+
+
+def test_module3_approved_create_shapes_end_to_end(tmp_path, contract):
+    root = tmp_path / 'm3-governed'
+    scopes, allocations, sheets = [], [], {}
+
+    term_specs = [
+        ('KE7', '03_Beard_Grooming', 'grooming', 'test-m3-term-grooming', 'test-m3-grooming',
+         {'construction': 'M3 fixture grooming construction.'}),
+        ('KE9A', '05_Garments', 'garment', 'test-m3-term-garment', 'test-m3-garment',
+         {'category': 'tops'}),
+        ('KE9B', '06_Footwear', 'footwear', 'test-m3-term-footwear', 'test-m3-footwear',
+         {'category': 'sneaker'}),
+        ('KE9C', '07_Accessories', 'accessory', 'test-m3-term-accessory', 'test-m3-accessory',
+         {'category': 'belt'}),
+        ('KE10', '08_Outfits', 'outfit', 'test-m3-term-outfit-one', 'test-m3-outfit-one', {}),
+        ('KE10', '08_Outfits', 'outfit', 'test-m3-term-outfit-two', 'test-m3-outfit-two', {}),
+        ('KE11', '09_Aesthetics', 'aesthetic', 'test-m3-term-aesthetic', 'test-m3-aesthetic', {}),
+        ('KE12', '10_Occasions_Lifestyle', 'occasion', 'test-m3-term-occasion', 'test-m3-occasion', {}),
+    ]
+    for i, (domain, sheet, kind, doc_id, canonical, extra) in enumerate(term_specs):
+        scope = gg.Scope(domain, sheet, 'term', 'create', 'term', kind, doc_id)
+        scopes.append(scope)
+        name = f'M3 term name {i}'
+        allocations.append(gg.Allocation(scope, f'M3 term request {i}', canonical, name))
+        row = _row(sheet, contract, collection_record_id=f'M3-T-{i:02d}', operation='create',
+                   proposed_new_identity=f'M3 term request {i}', record_type='term', domain=domain,
+                   display_name=name, collection_status='collected',
+                   validation_status='not-run', review_status='not-reviewed', **extra)
+        sheets.setdefault(sheet, []).append(row)
+
+    rule_specs = [('KE7', 'grooming'), ('KE9A', 'garment'), ('KE9A', 'garment_construction'),
+                  ('KE9B', 'footwear'), ('KE9C', 'accessory'), ('KE10', 'outfit'),
+                  ('KE11', 'aesthetic'), ('KE12', 'occasion'), ('KE13', 'trend')]
+    for i, (domain, kind) in enumerate(rule_specs):
+        scope = gg.Scope(domain, '13_Rules', 'rule', 'create', 'rule', kind, f'test-m3-rule-{i}')
+        scopes.append(scope)
+        allocations.append(gg.Allocation(scope, f'M3 rule request {i}', None, f'M3 rule name {i}'))
+        row = _row('13_Rules', contract, collection_record_id=f'M3-R-{i:02d}', operation='create',
+                   proposed_new_identity=f'M3 rule request {i}', record_type='rule', domain=domain,
+                   effect_finding='M3 fixture rule effect.', collection_status='collected',
+                   validation_status='not-run', review_status='not-reviewed')
+        sheets.setdefault('13_Rules', []).append(row)
+
+    rel_specs = [
+        ('KE7', 'grooming', 'grooming-full-beard', 'grooming-anchor-beard'),
+        ('KE9A', 'garment', 'shirt', 'dark-denim-jeans'),
+        ('KE9B', 'footwear', 'white-sneakers', 'chelsea-boots'),
+        ('KE9C', 'accessory', 'leather-belt', 'silk-tie'),
+        ('KE10', 'outfit', 'test-m3-outfit-one', 'test-m3-outfit-two'),
+        ('KE11', 'aesthetic', 'classic', 'bohemian'),
+        ('KE12', 'occasion', 'casual-outing', 'ceremony'),
+    ]
+    for i, (domain, kind, subject, object_) in enumerate(rel_specs):
+        scope = gg.Scope(domain, '14_Relationships', 'relationship', 'create', 'relationship',
+                         kind, f'test-m3-rel-{i}')
+        scopes.append(scope)
+        allocations.append(gg.Allocation(scope, f'M3 relationship request {i}', None, f'M3 rel name {i}'))
+        row = _row('14_Relationships', contract, collection_record_id=f'M3-REL-{i:02d}',
+                   operation='create', proposed_new_identity=f'M3 relationship request {i}',
+                   record_type='relationship', domain=domain, subject_ref=subject,
+                   object_ref=object_, rel_type='PAIRS_WITH', collection_status='collected',
+                   validation_status='not-run', review_status='not-reviewed')
+        sheets.setdefault('14_Relationships', []).append(row)
+
+    sheets['15_Evidence'] = [_row('15_Evidence', contract, collection_record_id='M3-EV-01',
+                                  operation='create', evidence_id='EV-M3', source_title='M3 fixture source',
+                                  author_org='M3 fixture lab', source_type='INDUSTRY',
+                                  publication_info='2026', locator='https://example.test/m3-fixture',
+                                  accessed_section='M3 fixture observations',
+                                  collection_status='collected', validation_status='not-run',
+                                  review_status='not-reviewed')]
+    claim_rows = [[f'm3-{i:03d}', alloc.scope.doc_id, 'definition', 'M3 fixture claim.', 'limited',
+                   'EV-M3', 'M3 fixture condition', 'M3 fixture limitation', 'Limited fixture scope', 'attach']
+                  for i, alloc in enumerate(allocations)]
+    claims = _claims_file(tmp_path, claim_rows)
+
+    now = datetime.now(timezone.utc)
+    binding = _manifest()
+    grant = gg.FixtureGrant(
+        'm3-fixtures', 1, 'm3-test-grant', 1, 'DEC-047/test', 'fixture-steward',
+        'fixture-operator', binding['manifest_digest'], str(root), now - timedelta(minutes=1),
+        now + timedelta(hours=1), 'm3-test-revocation', tuple(scopes), tuple(allocations))
+    access = gg.FixtureAuthority('m3-fixtures', 'fixture-steward', 'fixture-operator', root, grant)
+    workbook = build_workbook(tmp_path / 'm3-approved.xlsx', full_sheets(contract, sheets))
+    report = xi.run_import(workbook, stage_dir=root, base_manifest=binding,
+                           claims_csv=claims, fixture_authority=access)
+    assert report['governance_errors'] == [], report
+    assert report['snapshot_errors'] == {}, report['snapshot_errors']
+    assert report['summary'] == {'create': 24, 'noop': 1}, [
+        (row['collection_record_id'], row['errors']) for row in report['records'] if row['errors']
+    ]
+    assert report['staged']['status'] == 'staged', report['staged']
+    assert all(c['outcome'] == 'attached' for c in report['claims'])
+    staged = {d['doc_id']: d for d in ffo_corpus.load_documents(Path(report['staged']['path']) / 'records')}
+    assert set(staged) == {a.scope.doc_id for a in allocations}
+    assert len(report['claims']) == 24
+    by_scope = {a.scope.doc_id: a for a in allocations}
+    groom = staged['test-m3-term-grooming']['payload']
+    assert groom['style'] == by_scope['test-m3-term-grooming'].name
+    assert staged['test-m3-term-garment']['payload']['subcategory'] == by_scope['test-m3-term-garment'].name
+    assert staged['test-m3-term-garment']['payload']['category'] == 'tops'
+    assert staged['test-m3-term-footwear']['payload']['subcategory'] == 'sneaker'
+    assert staged['test-m3-term-accessory']['payload']['subcategory'] == 'belt'
+    assert staged['test-m3-term-outfit-one']['payload'] == {'name': by_scope['test-m3-term-outfit-one'].name}
+    assert staged['test-m3-rule-0']['payload'] == {'when': {}, 'effect': 'M3 fixture rule effect.'}
+    outfit_rel = staged['test-m3-rel-4']
+    assert (outfit_rel['subject'], outfit_rel['object'], outfit_rel['rel_type']) == (
+        'test-m3-outfit-one', 'test-m3-outfit-two', 'PAIRS_WITH')
+    assert all(len(doc['claims']) == 1 for doc in staged.values())

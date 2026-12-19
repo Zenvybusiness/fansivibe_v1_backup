@@ -1,5 +1,46 @@
 # Fansivibe Current State
 
+## R2B Module 3 development capability implementation (2026-12-19; development only)
+
+`DEC-047` approves amendments A1/A2/A3a/A3b for development fixture
+implementation under `DEC-045`; the exact scope is recorded in
+`docs/validation/knowledge_expansion/module3_capability/MODULE3_GOVERNANCE_AMENDMENT_PROPOSAL.md`.
+
+- `staging_governance.CREATE_SHAPES` has 29 shapes: the original 6 operational
+  shapes plus 23 approved development shapes (7 term creates, 9 rule creates,
+  7 relationship creates). `_OPERATIONAL_SOURCE_SHAPES` and
+  `OPERATIONAL_CREATE_SHAPES` freeze the original 6; operational authority is
+  unchanged.
+- `excel_import` resolves relationship-update domains from their endpoints
+  (A3b), uses allocation-aware planning and effective record class for KE10
+  outfit/formula separation, and adds minimal create defaults so approved
+  shapes validate: accessory `category` maps to `payload.subcategory`;
+  grooming create defaults `style` to the allocation name; garment/accessory
+  create defaults `subcategory` when absent.
+- Added focused tests for exact shape inventory/freeze, preparing all 23
+  approved shapes, schema-valid term creates in all 7 A1 domains, A3b
+  accept/reject cases, and isolated end-to-end ingestion of 24 approved
+  creates (8 terms including two outfits, 9 rules, 7 relationships) with
+  attached claims and evidence.
+- Validation: `test_module3_dev_capability.py` 39 passed;
+  `test_ffo_excel_import.py` 81 passed (one expected duplicate-ZIP warning);
+  `test_gg3_o2_operational_ingest.py` 31 passed;
+  `test_gg33_protected_staging.py` 39 passed. The combined GG3 command exceeded
+  the 420 s tool timeout; the two suites pass individually.
+- Baseline re-verified unchanged: 489 authoritative documents, base digest
+  `e6319031...1e30`, full digest `6836d8e7...9b98`, published digest
+  `88bbc3ea...8083`, 54 customer-visible terms; overlay 10 batches, 156 draft
+  records (90 creates, 66 updates), 579 merged. Compatibility and customer
+  boundary checks passed.
+- Not changed: authoritative corpus, protected staging, production or
+  operational authorization, publication, customer eligibility, alias/variant
+  creates, grouped palette/formula identities, trend term creates and Module 4.
+  Untracked wardrobe notes were not touched. `DEC-043` duplicate collision and
+  `DEC-046-PENDING` remain unresolved.
+
+The earlier checkpoint below is historical; its statements that A1/A2/A3 remain
+proposed and unapplied are superseded by this section.
+
 ## Merge reconciliation and Module 3 resume checkpoint (2026-12-17; documentation only)
 
 Resolved the unresolved conflict markers committed by merge `bbe69ae` in
