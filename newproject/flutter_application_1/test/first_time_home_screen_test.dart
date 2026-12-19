@@ -7,7 +7,7 @@ import 'package:fansivibe/app/router/app_router.dart';
 import 'package:fansivibe/features/home/presentation/first_time_home_screen.dart';
 import 'package:fansivibe/features/home/presentation/daily_outfit_screen.dart';
 import 'package:fansivibe/features/onboarding/presentation/screens/vibe_select_screen.dart';
-import 'package:fansivibe/features/hairstyle/presentation/face_scan_screen.dart';
+import 'package:fansivibe/features/hairstyle/presentation/hairstyle_share_screen.dart';
 import 'package:fansivibe/features/wardrobe/presentation/wardrobe_screen.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/theme/fansivibe_theme.dart';
@@ -201,7 +201,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      expect(find.byType(FaceScanScreen), findsOneWidget);
+      expect(find.byType(HairstyleShareScreen), findsOneWidget);
     });
 
     testWidgets('Build My Wardrobe navigates to wardrobe flow', (

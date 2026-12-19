@@ -394,8 +394,11 @@ void main() {
       await tester.pumpWidget(_freshApp());
       await tester.pumpAndSettle();
 
-      await tester.scrollUntilVisible(find.text('Build an Outfit'), 200);
-      await tester.tap(find.text('Build an Outfit'));
+      await tester.scrollUntilVisible(
+        find.text('Build Outfit\nFrom My Wardrobe'),
+        200,
+      );
+      await tester.tap(find.text('Build Outfit\nFrom My Wardrobe'));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Casual'));

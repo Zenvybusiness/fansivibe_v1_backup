@@ -202,12 +202,13 @@ void main() {
         'Tops',
         'Bottoms',
       ]) {
-        expect(find.text(label), findsOneWidget);
+        expect(find.text(label), findsAtLeastNWidgets(1));
       }
       expect(find.text('Navy Oxford Shirt'), findsOneWidget);
       expect(find.text('Black Jeans'), findsOneWidget);
 
-      await tapVisible(tester, 'Tops');
+      await tester.tap(find.text('Tops').first);
+      await tester.pumpAndSettle();
       // Category filter narrows the list.
       expect(find.text('Navy Oxford Shirt'), findsOneWidget);
       expect(find.text('Black Jeans'), findsNothing);
@@ -300,7 +301,7 @@ void main() {
       await tester.pumpWidget(MaterialApp.router(routerConfig: router));
       await tester.pumpAndSettle();
 
-      await tapVisible(tester, 'Add Item to Wardrobe');
+      await tapVisible(tester, 'Add a Garment');
       addVisited = find.text('save stub').evaluate().isNotEmpty;
       expect(addVisited, isTrue);
 

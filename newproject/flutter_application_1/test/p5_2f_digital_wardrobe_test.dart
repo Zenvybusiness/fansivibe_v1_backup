@@ -377,7 +377,7 @@ void main() {
     expect(find.text('135 items'), findsWidgets);
 
     // Category filter and counts reflect all 135 items (67 tops, 68 bottoms).
-    await tester.tap(find.text('Tops'));
+    await tester.tap(find.text('Tops').first);
     await tester.pumpAndSettle();
     expect(find.text('67 items'), findsOneWidget);
   });

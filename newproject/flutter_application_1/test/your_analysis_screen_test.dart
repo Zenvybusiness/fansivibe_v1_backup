@@ -53,6 +53,12 @@ GoRouter _router({Widget? resultScreen}) {
             const Scaffold(body: Text('create-account-marker')),
       ),
       GoRoute(
+        path: '/sign-in',
+        name: RouteNames.signIn,
+        builder: (context, state) =>
+            const Scaffold(body: Text('sign-in-marker')),
+      ),
+      GoRoute(
         path: '/home',
         name: RouteNames.home,
         builder: (context, state) {
@@ -94,7 +100,10 @@ void main() {
 
       expect(tester.takeException(), isNull);
       // Honest state.
-      expect(find.text('Photo ready'), findsOneWidget);
+      expect(
+        find.textContaining('Nothing has been analyzed yet'),
+        findsOneWidget,
+      );
       expect(find.text('Continue Without Account'), findsOneWidget);
       expect(find.text('Sign In to Continue'), findsOneWidget);
       expect(find.text('Retake Photo'), findsOneWidget);
@@ -122,7 +131,7 @@ void main() {
       expect(find.text('analysis-marker'), findsNothing);
     });
 
-    testWidgets('Sign In to Continue routes to account creation', (
+    testWidgets('Sign In to Continue routes to sign in', (
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(MaterialApp.router(routerConfig: _router()));
@@ -131,7 +140,7 @@ void main() {
       await _tapVisible(tester, 'Sign In to Continue');
 
       expect(tester.takeException(), isNull);
-      expect(find.text('create-account-marker'), findsOneWidget);
+      expect(find.text('sign-in-marker'), findsOneWidget);
     });
 
     testWidgets('Continue Without Account reaches Home with the vibe', (
@@ -449,7 +458,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final disclosureFinder = find.text('Your style preview is temporary');
+      final disclosureFinder = find.text(
+        'Guest preview ready. Your profile stays unchanged.',
+      );
       await tester.scrollUntilVisible(disclosureFinder, 300.0);
       await tester.pumpAndSettle();
 
@@ -459,25 +470,15 @@ void main() {
       // 2. Temporary-preview meaning is displayed
       expect(
         find.textContaining(
-          'Your guest scan gives you a preview of your style analysis. '
-          'It is not saved as your personal profile.',
+          'Estimates from this photo. Review them before using them.',
         ),
         findsOneWidget,
       );
 
-      // 3. User is told to complete an authenticated scan for profile personalization
-      expect(
-        find.textContaining(
-          'complete an authenticated scan to personalize your Fansivibe profile',
-        ),
-        findsOneWidget,
-      );
-
-      // Option to continue without an account is preserved
-      expect(
-        find.textContaining('You can also continue exploring without an account'),
-        findsOneWidget,
-      );
+      // 3. Account conversion and guest continuation options are preserved
+      expect(find.text('Create Account'), findsOneWidget);
+      expect(find.text('Sign In to Continue'), findsOneWidget);
+      expect(find.text('Continue Without Account'), findsOneWidget);
     });
 
     testWidgets('4. Create Account navigation still works', (
@@ -521,7 +522,7 @@ void main() {
       await _tapVisible(tester, 'Sign In to Continue');
 
       expect(tester.takeException(), isNull);
-      expect(find.text('create-account-marker'), findsOneWidget);
+      expect(find.text('sign-in-marker'), findsOneWidget);
     });
 
     testWidgets('6. Continue Without Account still works from disclosure screen', (
