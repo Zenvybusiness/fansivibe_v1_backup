@@ -64,8 +64,8 @@ void main() {
 
     // Verify Stylist screen is shown with actions.
     expect(find.text('Stylist'), findsAtLeast(1));
-    expect(find.text('Scan an Outfit'), findsOneWidget);
-    expect(find.text('Build an Outfit'), findsOneWidget);
+    expect(find.text('Scan My Outfit'), findsOneWidget);
+    expect(find.text('Build Outfit\nFrom My Wardrobe'), findsOneWidget);
 
     // Tap Wardrobe tab.
     await tester.tap(
@@ -123,9 +123,9 @@ void main() {
     await tester.pumpAndSettle();
 
     // Tap the Build Outfit card.
-    await tester.ensureVisible(find.text('Build an Outfit'));
+    await tester.ensureVisible(find.text('Build Outfit\nFrom My Wardrobe'));
     await tester.pump();
-    await tester.tap(find.text('Build an Outfit'));
+    await tester.tap(find.text('Build Outfit\nFrom My Wardrobe'));
     await tester.pumpAndSettle();
 
     // Verify BuildOutfitScreen is shown.
@@ -137,10 +137,10 @@ void main() {
     await tester.pumpAndSettle();
 
     // Verify we are back on the Stylist screen.
-    expect(find.text('Build an Outfit'), findsAtLeast(1));
+    expect(find.text('Build Outfit\nFrom My Wardrobe'), findsAtLeast(1));
   });
 
-  testWidgets('Hairstyle card navigates to FaceScanScreen', (
+  testWidgets('Hairstyle card navigates to HairstyleShareScreen', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(_freshApp());
@@ -162,8 +162,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 16));
     }
 
-    // Verify FaceScanScreen is shown.
-    expect(find.text('Face Scan'), findsOneWidget);
+    // Verify HairstyleShareScreen is shown.
+    expect(find.text('HAIRSTYLE ADVISOR'), findsOneWidget);
+    expect(find.text('What brings you here today?'), findsOneWidget);
 
     // Go back.
     await tester.tap(find.byIcon(Icons.arrow_back_rounded));
@@ -216,7 +217,7 @@ void main() {
     expect(find.text('Event Styling'), findsAtLeast(1));
   });
 
-  testWidgets('Beard / Glasses card navigates to GroomingInputScreen', (
+  testWidgets('Beard and Grooming cards navigate to Advisor screens', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(_freshApp());
@@ -230,17 +231,36 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Tap the Beard / Glasses card.
-    await tester.ensureVisible(find.text('Beard and Grooming'));
+    // Tap the Beard Advisor card.
+    await tester.ensureVisible(find.text('Beard Advisor'));
     await tester.pump();
-    await tester.tap(find.text('Beard and Grooming'));
+    await tester.tap(find.text('Beard Advisor'));
     for (var i = 0; i < 30; i++) {
       await tester.pump(const Duration(milliseconds: 16));
     }
 
-    // Verify GroomingInputScreen is shown.
-    expect(find.text('Grooming Profile'), findsOneWidget);
-    expect(find.text('Face Shape'), findsOneWidget);
+    // Verify BeardGoalScreen is shown.
+    expect(find.text('BEARD ADVISOR'), findsOneWidget);
+    expect(find.text('What is your beard goal?'), findsOneWidget);
+
+    // Go back.
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    for (var i = 0; i < 30; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+
+    // Verify we are back on the Stylist screen, then tap Grooming Advisor.
+    expect(find.text('Beard Advisor'), findsAtLeast(1));
+    await tester.ensureVisible(find.text('Grooming Advisor'));
+    await tester.pump();
+    await tester.tap(find.text('Grooming Advisor'));
+    for (var i = 0; i < 30; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+
+    // Verify GroomingFocusScreen is shown.
+    expect(find.text('GROOMING ADVISOR'), findsOneWidget);
+    expect(find.text('What would you like to focus on?'), findsOneWidget);
 
     // Go back.
     await tester.tap(find.byIcon(Icons.arrow_back_rounded));
@@ -249,7 +269,7 @@ void main() {
     }
 
     // Verify we are back on the Stylist screen.
-    expect(find.text('Beard and Grooming'), findsAtLeast(1));
+    expect(find.text('Grooming Advisor'), findsAtLeast(1));
   });
 
   testWidgets('Tab state is preserved when switching tabs', (

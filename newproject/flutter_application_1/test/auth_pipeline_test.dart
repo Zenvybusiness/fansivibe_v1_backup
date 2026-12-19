@@ -19,8 +19,6 @@ import 'package:fansivibe/shared/utils/guest_mode.dart';
 import 'package:fansivibe/shared/utils/local_storage.dart';
 import 'package:fansivibe/shared/utils/user_session.dart';
 
-import 'home_destination_helpers.dart';
-
 /// Complete auth pipeline: mounted screens must swap data sources when
 /// the session flips, and the A–F lifecycles must hold end to end.
 ///
@@ -182,15 +180,23 @@ void main() {
         MaterialApp(theme: FansivibeTheme.darkTheme, home: const StylistScreen()),
       );
       await _pump(tester);
-      await expandHomeDestination(tester, 'More styling tools');
-      await tester.scrollUntilVisible(find.text('Sign In \u2192'), 500.0);
-      expect(find.text('Sign In \u2192'), findsOneWidget);
+      final guestEventsSubtitle = find.text(
+        'Sign in to plan looks for upcoming events',
+      );
+      await tester.scrollUntilVisible(guestEventsSubtitle, 500.0);
+      expect(guestEventsSubtitle, findsOneWidget);
 
       await AuthSession.saveSession('stylist-token');
       await _pump(tester);
-      await tester.scrollUntilVisible(find.text('No upcoming events'), 500.0);
-      expect(find.text('No upcoming events'), findsOneWidget);
-      expect(find.text('Sign In \u2192'), findsNothing);
+      final authedEventsSubtitle = find.text(
+        'Plan a look for an upcoming event',
+      );
+      await tester.scrollUntilVisible(authedEventsSubtitle, 500.0);
+      expect(authedEventsSubtitle, findsOneWidget);
+      expect(
+        find.text('Sign in to plan looks for upcoming events'),
+        findsNothing,
+      );
     });
 
     testWidgets('SavedLooks reloads instead of staying empty', (
