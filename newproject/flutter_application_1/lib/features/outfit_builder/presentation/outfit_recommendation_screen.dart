@@ -1,5 +1,3 @@
-import 'package:fansivibe/shared/theme/fansivibe_typography.dart';
-import 'package:fansivibe/shared/outfit_score/outfit_score.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -12,44 +10,35 @@ import 'package:fansivibe/features/outfit_builder/data/outfit_repository.dart';
 import 'package:fansivibe/features/outfit_builder/presentation/widgets/outfit_builder_widgets.dart';
 import 'package:fansivibe/features/outfit_builder/presentation/widgets/outfit_slot_swap_sheet.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
-
 import 'package:fansivibe/features/wardrobe/presentation/ensemble_wear_confirmation_sheet.dart';
 import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_models.dart';
 import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_panel.dart';
 import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_service.dart';
-import 'package:fansivibe/shared/occasion_guidance/occasion_guidance_models.dart';
-import 'package:fansivibe/shared/occasion_guidance/occasion_guidance_panel.dart';
-import 'package:fansivibe/shared/occasion_guidance/occasion_guidance_service.dart';
-import 'package:fansivibe/shared/trend_intelligence/trend_intelligence_models.dart';
-import 'package:fansivibe/shared/trend_intelligence/trend_intelligence_panel.dart';
-import 'package:fansivibe/shared/trend_intelligence/trend_intelligence_service.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/color_guidance/color_guidance_models.dart';
 import 'package:fansivibe/shared/color_guidance/color_guidance_panel.dart';
 import 'package:fansivibe/shared/color_guidance/color_guidance_service.dart';
+import 'package:fansivibe/shared/components/fansi_insight_card.dart';
 import 'package:fansivibe/shared/garment_guidance/garment_guidance_models.dart';
 import 'package:fansivibe/shared/garment_guidance/garment_guidance_panel.dart';
 import 'package:fansivibe/shared/garment_guidance/garment_guidance_service.dart';
+import 'package:fansivibe/shared/occasion_guidance/occasion_guidance_models.dart';
+import 'package:fansivibe/shared/occasion_guidance/occasion_guidance_panel.dart';
+import 'package:fansivibe/shared/occasion_guidance/occasion_guidance_service.dart';
 import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_models.dart';
 import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_panel.dart';
 import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_service.dart';
-import 'package:fansivibe/shared/components/fansi_button.dart';
-import 'package:fansivibe/shared/components/fansi_insight_card.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 import 'package:fansivibe/shared/theme/fansivibe_radius.dart';
+import 'package:fansivibe/shared/theme/fansivibe_typography.dart';
+import 'package:fansivibe/shared/trend_intelligence/trend_intelligence_models.dart';
+import 'package:fansivibe/shared/trend_intelligence/trend_intelligence_panel.dart';
+import 'package:fansivibe/shared/trend_intelligence/trend_intelligence_service.dart';
 import 'package:fansivibe/shared/utils/guest_mode.dart';
 
-/// Step 3 of the builder flow: renders one backend-derived outfit
-/// verbatim (M13, UC-28/29/30).
-///
-/// The [recommendation] arrives from the generation surface (never
-/// mocked here); [request] carries the step-1 prefs so Regenerate can
-/// re-derive with the next deterministic seed (`outfit-1`, `outfit-2`,
-/// … — same seed repeats the backend result, no randomness introduced).
-/// Save uses `POST /v1/outfits/saved` with `sourceContext: "outfit"`,
-/// the response snapshot verbatim, and one fresh `Idempotency-Key` per
-/// attempt. Wear logging uses `POST /v1/wardrobe/wears` via
-/// [WardrobeRepository.logEnsembleWear] with explicit review before confirmation.
+/// Step 3 of the builder flow: renders backend-derived outfits verbatim
+/// with look switching, garment-level pin & replace, grounded "Why this works"
+/// reasons, idempotent saving, wear logging, and Virtual Try-On handoff.
 class OutfitRecommendationScreen extends StatefulWidget {
   const OutfitRecommendationScreen({
     required this.recommendation,
@@ -69,7 +58,7 @@ class OutfitRecommendationScreen extends StatefulWidget {
   /// Backend-derived outfit to render (verbatim server data).
   final OutfitRecommendation recommendation;
 
-  /// Optional list of multiple candidate outfits (Phase 3).
+  /// Optional list of multiple candidate outfits.
   final List<OutfitCandidate>? candidates;
 
   /// Step-1 prefs backing Regenerate (ids verbatim).
@@ -83,17 +72,11 @@ class OutfitRecommendationScreen extends StatefulWidget {
   /// tests inject a fake.
   final WardrobeRepository? wardrobeRepository;
 
-  /// Optional color-guidance service factory. Production supplies none; the
-  /// K9.3 synthetic contract stays hidden until it is customer-eligible.
   final ColorGuidanceService Function()? colorGuidanceServiceFactory;
   final GarmentGuidanceService Function()? garmentGuidanceServiceFactory;
   final OutfitGuidanceService Function()? outfitGuidanceServiceFactory;
   final AestheticGuidanceService Function()? aestheticGuidanceServiceFactory;
-
-  /// Optional K13 occasion-guidance service factory. Production supplies none.
   final OccasionGuidanceService Function()? occasionGuidanceServiceFactory;
-
-  /// Optional K14.3 trend-intelligence service factory. Production supplies none.
   final TrendIntelligenceService Function()? trendIntelligenceServiceFactory;
 
   @override
@@ -118,6 +101,7 @@ class _OutfitRecommendationScreenState
   final int _account = AuthSession.authVersion.value;
   bool _worn = false;
   final Set<String> _pinnedGarmentIds = <String>{};
+
   ColorGuidanceService? _colorGuidanceService;
   GarmentGuidanceService? _garmentGuidanceService;
   OutfitGuidanceService? _outfitGuidanceService;
@@ -128,6 +112,44 @@ class _OutfitRecommendationScreenState
   static final RegExp _uuidRegex = RegExp(
     r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
   );
+
+  @override
+  void initState() {
+    super.initState();
+    AuthSession.authVersion.addListener(_onAccountChanged);
+    _repository = widget.outfitRepository ?? OutfitBuilderRepositoryImpl();
+    _pinnedGarmentIds.addAll(widget.request.requiredItemIds ?? const []);
+    _wardrobeRepository = widget.wardrobeRepository ?? WardrobeRepositoryImpl();
+    _colorGuidanceService = widget.colorGuidanceServiceFactory?.call();
+    _garmentGuidanceService = widget.garmentGuidanceServiceFactory?.call();
+    _outfitGuidanceService = widget.outfitGuidanceServiceFactory?.call();
+    _aestheticGuidanceService = widget.aestheticGuidanceServiceFactory?.call();
+    _occasionGuidanceService = widget.occasionGuidanceServiceFactory?.call();
+    _trendIntelligenceService = widget.trendIntelligenceServiceFactory?.call();
+    _rec = widget.recommendation;
+    if (widget.candidates != null && widget.candidates!.isNotEmpty) {
+      _candidates = List.from(widget.candidates!);
+    } else {
+      _candidates = [_rec.toCandidate()];
+    }
+    _selectedCandidateIndex = 0;
+  }
+
+  void _onAccountChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    AuthSession.authVersion.removeListener(_onAccountChanged);
+    _colorGuidanceService?.dispose();
+    _garmentGuidanceService?.dispose();
+    _outfitGuidanceService?.dispose();
+    _aestheticGuidanceService?.dispose();
+    _occasionGuidanceService?.dispose();
+    _trendIntelligenceService?.dispose();
+    super.dispose();
+  }
 
   void _handleTogglePin(String garmentId) {
     if (widget.request.requiredItemIds?.contains(garmentId) ?? false) {
@@ -197,56 +219,12 @@ class _OutfitRecommendationScreenState
     _showSnackBar('Outfit updated with replacement piece');
   }
 
-  @override
-  void initState() {
-    super.initState();
-    AuthSession.authVersion.addListener(_onAccountChanged);
-    _repository = widget.outfitRepository ?? OutfitBuilderRepositoryImpl();
-    _pinnedGarmentIds.addAll(widget.request.requiredItemIds ?? const []);
-    _wardrobeRepository = widget.wardrobeRepository ?? WardrobeRepositoryImpl();
-    _colorGuidanceService = widget.colorGuidanceServiceFactory?.call();
-    _garmentGuidanceService = widget.garmentGuidanceServiceFactory?.call();
-    _outfitGuidanceService = widget.outfitGuidanceServiceFactory?.call();
-    _aestheticGuidanceService = widget.aestheticGuidanceServiceFactory?.call();
-    _occasionGuidanceService = widget.occasionGuidanceServiceFactory?.call();
-    _trendIntelligenceService = widget.trendIntelligenceServiceFactory?.call();
-    _rec = widget.recommendation;
-    if (widget.candidates != null && widget.candidates!.isNotEmpty) {
-      _candidates = List.from(widget.candidates!);
-    } else {
-      _candidates = [_rec.toCandidate()];
-    }
-    _selectedCandidateIndex = 0;
-  }
-
-  void _onAccountChanged() {
-    if (mounted) setState(() {});
-  }
-
-  @override
-  void dispose() {
-    AuthSession.authVersion.removeListener(_onAccountChanged);
-    _colorGuidanceService?.dispose();
-    _garmentGuidanceService?.dispose();
-    _outfitGuidanceService?.dispose();
-    _aestheticGuidanceService?.dispose();
-    _occasionGuidanceService?.dispose();
-    _trendIntelligenceService?.dispose();
-    super.dispose();
-  }
-
-  /// Regenerates via `POST /v1/outfits/compose` or `POST /v1/outfits/generate` with the same prefs and
-  /// the next deterministic seed. Guarded while any request is pending;
-  /// the UI only updates when the response arrives (never
-  /// optimistically). A failed regeneration keeps the current outfit
-  /// visible with truthful feedback.
   Future<void> _handleRegenerate() async {
     if (_account != AuthSession.authVersion.value) return;
     if (_regenerating || _saving) return;
     setState(() => _regenerating = true);
     _regenCount += 1;
 
-    // Try multi-candidate composition first
     final account = AuthSession.authVersion.value;
     final required = widget.request.requiredItemIds;
     final compResult = required != null && required.isNotEmpty
@@ -309,7 +287,6 @@ class _OutfitRecommendationScreenState
       );
       return;
     }
-    // Fallback to single generateOutfit (for test doubles that only stub generateOutfit)
     final result = await _repository.generateOutfit(
       occasion: widget.request.occasion,
       mood: widget.request.mood,
@@ -350,11 +327,6 @@ class _OutfitRecommendationScreenState
     }
   }
 
-  /// Saves via `POST /v1/outfits/saved` (`sourceContext: "outfit"`,
-  /// snapshot verbatim, fresh Idempotency-Key per attempt). Guarded
-  /// while any request is pending and disabled once saved, so repeated
-  /// taps never duplicate the save. A failed save keeps the outfit
-  /// visible with truthful retry feedback. Never logs a wear event.
   Future<void> _handleSave() async {
     if (_account != AuthSession.authVersion.value) return;
     if (_saving || _regenerating || _saved) return;
@@ -382,8 +354,6 @@ class _OutfitRecommendationScreenState
     }
   }
 
-  /// Opens the ensemble wear confirmation sheet to review and persist
-  /// this recommended outfit as worn (Phase 4 of Stage 2 P0-1).
   Future<void> _handleLogWear() async {
     if (_account != AuthSession.authVersion.value) return;
     if (isGuestUser || !AuthSession.isAuthenticated) {
@@ -425,10 +395,7 @@ class _OutfitRecommendationScreenState
       return;
     }
 
-    setState(() {
-      _worn = true;
-    });
-
+    setState(() => _worn = true);
     unawaited(_wardrobeRepository.getWearSummary());
 
     _showSnackBar(
@@ -438,11 +405,220 @@ class _OutfitRecommendationScreenState
     );
   }
 
+  void _handleTryOn() {
+    if (_saving || _regenerating) return;
+    context.pushNamed(
+      RouteNames.tryOn,
+      extra: {
+        'outfitSource': 'outfit',
+        'garmentIds': [for (final c in _rec.components) c.id],
+        'title': _rec.title,
+      },
+    );
+  }
+
+  void _showGarmentDetailSheet(OutfitComponent component) {
+    showModalBottomSheet<void>(
+      context: context,
+      useSafeArea: true,
+      backgroundColor: FansivibeColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 36,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: FansivibeColors.outlineVariant,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                component.name,
+                style: FansivibeTypography.headlineMediumWithFamily.copyWith(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                [
+                  component.category,
+                  if (component.color.isNotEmpty) component.color,
+                  if (component.material != null &&
+                      component.material!.isNotEmpty)
+                    component.material!,
+                ].join(' · '),
+                style: FansivibeTypography.bodyMediumWithFamily,
+              ),
+              if (component.reason.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: FansivibeColors.sand.withValues(alpha: 0.7),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    component.reason,
+                    style: FansivibeTypography.bodyMediumWithFamily.copyWith(
+                      color: FansivibeColors.onSurface,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showMoreOptionsSheet(
+    BuildContext context,
+    OutfitRecommendation rec,
+    OutfitCandidate? activeCand,
+    bool busy,
+  ) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: FansivibeColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 36,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: FansivibeColors.outlineVariant,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'More options',
+                  style: FansivibeTypography.headlineMediumWithFamily.copyWith(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                ListTile(
+                  key: const Key('btn_regenerate_outfit'),
+                  leading: const Icon(
+                    Icons.refresh_rounded,
+                    color: FansivibeColors.primary,
+                  ),
+                  title: Text(
+                    _regenerating ? 'Regenerating…' : 'Regenerate outfit',
+                  ),
+                  onTap: busy
+                      ? null
+                      : () {
+                          Navigator.of(sheetContext).pop();
+                          _handleRegenerate();
+                        },
+                ),
+                ListTile(
+                  key: const Key('btn_view_saved_outfits_nav'),
+                  leading: const Icon(
+                    Icons.bookmark_outline_rounded,
+                    color: FansivibeColors.primary,
+                  ),
+                  title: const Text('View saved outfits'),
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    context.pushNamed(RouteNames.profileSavedLooks);
+                  },
+                ),
+                const Divider(height: 24),
+                Text(
+                  'Compatibility and outfit details',
+                  style: FansivibeTypography.bodyLargeWithFamily.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Center(
+                  child: ScoreCircle(
+                    score: rec.matchScore,
+                    label: 'Compatibility',
+                    showCompatibility: true,
+                  ),
+                ),
+                if (activeCand?.scoreBreakdown != null) ...[
+                  const SizedBox(height: 12),
+                  ScoreBreakdownCard(breakdown: activeCand!.scoreBreakdown!),
+                ],
+                const SizedBox(height: 12),
+                MetricCard(
+                  icon: Icons.palette_outlined,
+                  title: 'Color Harmony',
+                  description: rec.colorHarmony,
+                  accentColor: FansivibeColors.primary,
+                ),
+                MetricCard(
+                  icon: Icons.accessibility_new_rounded,
+                  title: 'Body Fit',
+                  description: rec.bodyFit,
+                  accentColor: FansivibeColors.primary,
+                ),
+                MetricCard(
+                  icon: Icons.event_outlined,
+                  title: 'Occasion',
+                  description: rec.occasionSummary,
+                  accentColor: FansivibeColors.success,
+                ),
+                if (rec.improvementSuggestion.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  FansiInsightCard(
+                    icon: Icons.lightbulb_outline_rounded,
+                    title: 'Improvement Suggestion',
+                    body: rec.improvementSuggestion,
+                    accentColor: FansivibeColors.warning,
+                  ),
+                ],
+                if (activeCand != null &&
+                    activeCand.missingPieces.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  MissingPiecesSection(missingPieces: activeCand.missingPieces),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   void _showSnackBar(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: FansivibeColors.accentGold,
+        backgroundColor: FansivibeColors.primary,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: FansivibeRadius.smdBorder),
       ),
@@ -456,45 +632,21 @@ class _OutfitRecommendationScreenState
         body: Center(child: Text('Session changed. Return to Wardrobe.')),
       );
     }
-    final theme = Theme.of(context);
     final rec = _rec;
     final busy = _regenerating || _saving;
+    final activeCand = _selectedCandidateIndex < _candidates.length
+        ? _candidates[_selectedCandidateIndex]
+        : null;
 
     return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
-      appBar: AppBar(
-        title: const Text('Outfit Recommendation'),
-        titleTextStyle: FansivibeTypography.bodyLarge.copyWith(
-          fontWeight: FontWeight.w700,
-        ),
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_rounded,
-            color: FansivibeColors.textPrimary,
-          ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        actions: [
-          IconButton(
-            key: const Key('btn_view_saved_outfits_nav'),
-            icon: const Icon(
-              Icons.bookmark_outline_rounded,
-              color: FansivibeColors.accentGold,
-            ),
-            tooltip: 'Saved Outfits',
-            onPressed: () => context.pushNamed(RouteNames.profileSavedLooks),
-          ),
-        ],
-      ),
+      backgroundColor: FansivibeColors.surface,
+      appBar: buildOutfitAtelierAppBar(context),
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
             final maxWidth = constraints.maxWidth;
-            final horizontalPadding = maxWidth > 600 ? 48.0 : 20.0;
+            final horizontalPadding = maxWidth > 600 ? 48.0 : 18.0;
             final contentMaxWidth = maxWidth > 600 ? 740.0 : double.infinity;
-            final activeCand = _selectedCandidateIndex < _candidates.length
-                ? _candidates[_selectedCandidateIndex]
-                : null;
 
             return SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
@@ -508,90 +660,49 @@ class _OutfitRecommendationScreenState
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const SizedBox(height: 8),
-
+                        const SizedBox(height: 14),
                         Text(
-                          'Your Outfit',
-                          style: theme.textTheme.headlineMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
+                          'Your outfit',
+                          style: FansivibeTypography.headlineMediumWithFamily
+                              .copyWith(
+                                fontSize: 28,
+                                fontWeight: FontWeight.w600,
+                                color: FansivibeColors.onSurface,
+                              ),
                         ),
-                        const SizedBox(height: 3),
-                        const Text(
-                          'Review the pieces and evidence before saving your look.',
-                        ),
-                        const SizedBox(height: 12),
-                        _buildOutfitComposition(rec),
-                        const SizedBox(height: 12),
-                        Text(rec.title, style: theme.textTheme.titleLarge),
+                        const SizedBox(height: 4),
                         Text(
-                          [
-                            if (rec.selectedOccasion.isNotEmpty)
-                              'Requested: ${rec.selectedOccasion}',
-                            if (rec.selectedMood.isNotEmpty) rec.selectedMood,
-                            if (rec.selectedColorPalette.isNotEmpty)
-                              rec.selectedColorPalette,
-                          ].join(' · '),
-                        ),
-                        const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 4,
-                          children: [
-                            const Chip(label: Text('Why it works')),
-                            if (_candidates.length > 1)
-                              OutlinedButton(
-                                onPressed: busy
-                                    ? null
-                                    : () => _showAlternatives(context),
-                                child: const Text('Alternatives'),
+                          'A balanced look from your wardrobe.',
+                          style: FansivibeTypography.bodyMediumWithFamily
+                              .copyWith(
+                                fontSize: 14,
+                                color: FansivibeColors.secondary,
                               ),
-                            if (rec.components.isNotEmpty)
-                              OutlinedButton(
-                                onPressed: busy
-                                    ? null
-                                    : () => _chooseSwapSlot(context, rec),
-                                child: const Text('Swap'),
-                              ),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        _buildReasonsSection(context, rec),
-                        if (activeCand != null &&
-                            activeCand.missingPieces.isNotEmpty)
-                          MissingPiecesSection(
-                            missingPieces: activeCand.missingPieces,
-                          ),
-                        const SizedBox(height: 10),
-                        FansiButton.primary(
-                          label: _saved
-                              ? 'Saved'
-                              : (_saving ? 'Saving…' : 'Save to Looks'),
-                          icon: Icons.bookmark_outline,
-                          onPressed: busy || _saved ? null : _handleSave,
-                        ),
-                        const SizedBox(height: 10),
-                        ExpansionTile(
-                          tilePadding: EdgeInsets.zero,
-                          title: const Text('Compatibility and outfit details'),
-                          children: [
-                            ScoreCircle(
-                              score: rec.matchScore,
-                              label: 'Compatibility',
-                              showCompatibility: true,
-                            ),
-                            if (activeCand?.scoreBreakdown != null)
-                              ScoreBreakdownCard(
-                                breakdown: activeCand!.scoreBreakdown!,
-                              ),
-                            _buildComponentsSection(context, rec),
-                          ],
                         ),
                         const SizedBox(height: 14),
+                        OutfitLookSelector(
+                          count: _candidates.length,
+                          selectedIndex: _selectedCandidateIndex,
+                          onSelect: _selectCandidate,
+                          disabled: busy,
+                        ),
+                        const SizedBox(height: 14),
+                        _buildTwoColumnOutfitSection(rec, busy: busy),
+                        const SizedBox(height: 14),
+                        OutfitWhyWorksCard(recommendation: rec),
+                        const SizedBox(height: 14),
+                        _buildPrimaryActionRow(busy: busy),
+                        const SizedBox(height: 10),
+                        _buildSecondaryActionRow(
+                          rec: rec,
+                          activeCand: activeCand,
+                          busy: busy,
+                        ),
                         if (_colorGuidanceService != null &&
                             rec.components.any(
                               (component) => component.color.isNotEmpty,
                             )) ...[
+                          const SizedBox(height: 20),
                           ColorGuidancePanel(
                             service: _colorGuidanceService!,
                             request: ColorGuidanceRequest(
@@ -617,10 +728,10 @@ class _OutfitRecommendationScreenState
                               wantsAlternatives: true,
                             ),
                           ),
-                          const SizedBox(height: 24),
                         ],
                         if (_garmentGuidanceService != null &&
                             rec.components.isNotEmpty) ...[
+                          const SizedBox(height: 20),
                           GarmentGuidancePanel(
                             service: _garmentGuidanceService!,
                             request: GarmentGuidanceRequest(
@@ -642,10 +753,10 @@ class _OutfitRecommendationScreenState
                               wantsAlternatives: true,
                             ),
                           ),
-                          const SizedBox(height: 24),
                         ],
                         if (_outfitGuidanceService != null &&
                             rec.components.isNotEmpty) ...[
+                          const SizedBox(height: 20),
                           OutfitGuidancePanel(
                             service: _outfitGuidanceService!,
                             request: OutfitGuidanceRequest(
@@ -686,10 +797,10 @@ class _OutfitRecommendationScreenState
                                   : rec.selectedOccasion,
                             ),
                           ),
-                          const SizedBox(height: 24),
                         ],
                         if (_aestheticGuidanceService != null &&
                             rec.components.isNotEmpty) ...[
+                          const SizedBox(height: 20),
                           AestheticGuidancePanel(
                             service: _aestheticGuidanceService!,
                             request: AestheticGuidanceRequest(
@@ -728,11 +839,10 @@ class _OutfitRecommendationScreenState
                                   : rec.selectedOccasion,
                             ),
                           ),
-                          const SizedBox(height: 24),
                         ],
-
                         if (_occasionGuidanceService != null &&
                             rec.components.isNotEmpty) ...[
+                          const SizedBox(height: 20),
                           OccasionGuidancePanel(
                             service: _occasionGuidanceService!,
                             request: OccasionGuidanceRequest(
@@ -774,12 +884,11 @@ class _OutfitRecommendationScreenState
                               preservedItemIds: _pinnedGarmentIds.toList(),
                             ),
                           ),
-                          const SizedBox(height: 24),
                         ],
-
                         if (_trendIntelligenceService != null &&
                             (rec.selectedMood.trim().isNotEmpty ||
                                 rec.title.trim().isNotEmpty)) ...[
+                          const SizedBox(height: 20),
                           TrendIntelligencePanel(
                             service: _trendIntelligenceService!,
                             request: TrendEvaluationRequest(
@@ -791,32 +900,8 @@ class _OutfitRecommendationScreenState
                                   : rec.selectedOccasion,
                             ),
                           ),
-                          const SizedBox(height: 24),
                         ],
-
-                        // Styling Rationale & Tips
-                        if (activeCand != null) ...[
-                          _buildStylingRationaleSection(context, activeCand),
-                          const SizedBox(height: 24),
-                          _buildStylingTipsSection(context, activeCand),
-                          const SizedBox(height: 24),
-                        ],
-
-                        // Metrics
-                        _buildMetricsSection(context, rec),
                         const SizedBox(height: 24),
-
-                        // Ensemble Match impact
-                        _buildImpactCard(context, rec),
-                        const SizedBox(height: 12),
-
-                        // Improvement suggestion
-                        _buildImprovementCard(context, rec),
-                        const SizedBox(height: 28),
-
-                        // Actions
-                        _buildActions(context, busy: busy),
-                        const SizedBox(height: 32),
                       ],
                     ),
                   ),
@@ -829,183 +914,108 @@ class _OutfitRecommendationScreenState
     );
   }
 
-  Widget _buildOutfitComposition(OutfitRecommendation rec) {
-    if (rec.components.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 20),
-        child: Text('No outfit pieces available.'),
-      );
-    }
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final columns =
-            constraints.maxWidth >= 520 && rec.components.length >= 4
-            ? 4
-            : (rec.components.length == 1 ? 1 : 2);
-        final width = (constraints.maxWidth - (columns - 1) * 6) / columns;
-        return DecoratedBox(
-          decoration: BoxDecoration(
-            color: FansivibeColors.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Wrap(
-            spacing: 6,
-            runSpacing: 8,
-            children: [
-              for (final item in rec.components)
-                SizedBox(
-                  width: width,
-                  child: Column(
-                    children: [
-                      AspectRatio(
-                        aspectRatio: 1.45,
-                        child: Padding(
-                          padding: const EdgeInsets.all(6),
-                          child: item.imageUrl?.isNotEmpty == true
-                              ? Image.network(
-                                  item.imageUrl!,
-                                  fit: BoxFit.contain,
-                                  errorBuilder: (_, _, _) =>
-                                      _missingGarmentImage(),
-                                )
-                              : _missingGarmentImage(),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-                        child: Text(
-                          item.name,
-                          textAlign: TextAlign.center,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-            ],
-          ),
-        );
-      },
+  Widget _buildTwoColumnOutfitSection(
+    OutfitRecommendation rec, {
+    required bool busy,
+  }) {
+    final previewHeight = (rec.components.length.clamp(2, 4) * 96.0).clamp(
+      240.0,
+      400.0,
     );
-  }
-
-  Widget _missingGarmentImage() => Semantics(
-    label: 'Garment image unavailable',
-    child: const Center(
-      child: Icon(Icons.checkroom_outlined, color: FansivibeColors.primary),
-    ),
-  );
-
-  Future<void> _showAlternatives(BuildContext context) async {
-    final selected = await showModalBottomSheet<int>(
-      context: context,
-      useSafeArea: true,
-      builder: (sheet) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          children: [
-            for (var index = 0; index < _candidates.length; index++)
-              ListTile(
-                key: Key('candidate_tab_$index'),
-                title: Text('Look ${index + 1} · ${_candidates[index].title}'),
-                selected: index == _selectedCandidateIndex,
-                onTap: () => Navigator.pop(sheet, index),
-              ),
-          ],
-        ),
-      ),
-    );
-    if (mounted && selected != null) _selectCandidate(selected);
-  }
-
-  Future<void> _chooseSwapSlot(
-    BuildContext context,
-    OutfitRecommendation rec,
-  ) async {
-    final selected = await showModalBottomSheet<OutfitComponent>(
-      context: context,
-      useSafeArea: true,
-      builder: (sheet) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          children: [
-            for (final item in rec.components)
-              ListTile(
-                title: Text(item.name),
-                trailing: const Icon(Icons.swap_horiz),
-                onTap: () => Navigator.pop(sheet, item),
-              ),
-          ],
-        ),
-      ),
-    );
-    if (mounted && selected != null) _handleReplaceSlot(selected);
-  }
-
-  Widget _buildStylingRationaleSection(
-    BuildContext context,
-    OutfitCandidate cand,
-  ) {
-    if (cand.stylingRationale.isEmpty) return const SizedBox.shrink();
-    return FansiInsightCard(
-      icon: Icons.lightbulb_rounded,
-      title: 'Styling Rationale',
-      body: cand.stylingRationale,
-      accentColor: FansivibeColors.accentGold,
-    );
-  }
-
-  Widget _buildStylingTipsSection(BuildContext context, OutfitCandidate cand) {
-    if (cand.stylingTips.isEmpty) return const SizedBox.shrink();
-    final theme = Theme.of(context);
-    return Column(
+    return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Icon(
-              Icons.style_outlined,
-              size: 20,
-              color: FansivibeColors.accentGold,
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                'Practical Styling Tips',
-                style: theme.textTheme.headlineMedium?.copyWith(
+        Expanded(
+          flex: 42,
+          child: SizedBox(
+            height: previewHeight,
+            child: OutfitGarmentPreviewCollage(components: rec.components),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          flex: 58,
+          child: rec.components.isEmpty
+              ? const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 20),
+                  child: Text('No outfit pieces available.'),
+                )
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final component in rec.components)
+                      OutfitGarmentSlotCard(
+                        component: component,
+                        isPinned: _pinnedGarmentIds.contains(component.id),
+                        onTogglePin: () => _handleTogglePin(component.id),
+                        onReplace: () => _handleReplaceSlot(component),
+                        onTapDetail: () => _showGarmentDetailSheet(component),
+                        busy: busy,
+                      ),
+                  ],
+                ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPrimaryActionRow({required bool busy}) {
+    return Row(
+      children: [
+        Expanded(
+          child: SizedBox(
+            height: 48,
+            child: OutlinedButton.icon(
+              key: const Key('btn_save_outfit'),
+              onPressed: (busy || _saved) ? null : _handleSave,
+              icon: Icon(
+                _saved
+                    ? Icons.bookmark_added_rounded
+                    : Icons.bookmark_outline_rounded,
+                size: 18,
+              ),
+              label: Text(
+                _saved ? 'Saved' : (_saving ? 'Saving…' : 'Save outfit'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              style: OutlinedButton.styleFrom(
+                backgroundColor: FansivibeColors.surfaceContainerLowest,
+                foregroundColor: FansivibeColors.onSurface,
+                side: const BorderSide(color: FansivibeColors.outlineVariant),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                textStyle: FansivibeTypography.bodyMediumWithFamily.copyWith(
                   fontWeight: FontWeight.w600,
-                  color: FansivibeColors.textPrimary,
-                  fontSize: 20,
                 ),
               ),
             ),
-          ],
+          ),
         ),
-        const SizedBox(height: 12),
-        ...cand.stylingTips.map(
-          (tip) => Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(
-                  Icons.arrow_right_rounded,
-                  size: 20,
-                  color: FansivibeColors.accentGold,
+        const SizedBox(width: 10),
+        Expanded(
+          child: SizedBox(
+            height: 48,
+            child: FilledButton.icon(
+              key: const Key('btn_try_on_outfit'),
+              onPressed: busy ? null : _handleTryOn,
+              icon: const Icon(Icons.photo_camera_outlined, size: 18),
+              label: const Text(
+                'Try on',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              style: FilledButton.styleFrom(
+                backgroundColor: FansivibeColors.primary,
+                foregroundColor: FansivibeColors.onPrimary,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
                 ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    tip,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: FansivibeColors.textSecondary,
-                      height: 1.4,
-                      fontSize: 13,
-                    ),
-                  ),
+                textStyle: FansivibeTypography.bodyMediumWithFamily.copyWith(
+                  fontWeight: FontWeight.w600,
                 ),
-              ],
+              ),
             ),
           ),
         ),
@@ -1013,180 +1023,78 @@ class _OutfitRecommendationScreenState
     );
   }
 
-  Widget _buildImpactCard(BuildContext context, OutfitRecommendation rec) {
-    return FansiInsightCard(
-      icon: Icons.check_circle_outline_rounded,
-      title: 'Rule-based Compatibility',
-      body: rec.matchScore == null
-          ? 'Compatibility unavailable'
-          : '${compatibilityDisplayPoints(rec.matchScore)}/100 based on the outfit rules.',
-      accentColor: FansivibeColors.accentGold,
-    );
-  }
-
-  Widget _buildImprovementCard(BuildContext context, OutfitRecommendation rec) {
-    return FansiInsightCard(
-      icon: Icons.lightbulb_outline_rounded,
-      title: 'Improvement Suggestion',
-      body: rec.improvementSuggestion,
-      accentColor: FansivibeColors.warning,
-    );
-  }
-
-  Widget _buildComponentsSection(
-    BuildContext context,
-    OutfitRecommendation rec,
-  ) {
-    final theme = Theme.of(context);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _buildSecondaryActionRow({
+    required OutfitRecommendation rec,
+    required OutfitCandidate? activeCand,
+    required bool busy,
+  }) {
+    return Row(
       children: [
-        Text(
-          'Outfit Components',
-          style: theme.textTheme.headlineMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: FansivibeColors.textPrimary,
-            fontSize: 22,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          '${rec.components.length} curated pieces',
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: FansivibeColors.textSecondary,
-          ),
-        ),
-        const SizedBox(height: 14),
-        ...rec.components.map(
-          (component) => OutfitComponentCard(
-            component: component,
-            isPinned: _pinnedGarmentIds.contains(component.id),
-            onTogglePin: () => _handleTogglePin(component.id),
-            onReplace: () => _handleReplaceSlot(component),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildReasonsSection(BuildContext context, OutfitRecommendation rec) {
-    final theme = Theme.of(context);
-    final reasons = rec.displayReasons;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Why This Look Works',
-          style: theme.textTheme.headlineMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: FansivibeColors.textPrimary,
-            fontSize: 22,
-          ),
-        ),
-        const SizedBox(height: 14),
-        if (reasons.isEmpty)
-          Text(
-            'No grounded explanation available.',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: FansivibeColors.textSecondary,
-              height: 1.5,
-            ),
-          ),
-        ...reasons.asMap().entries.map(
-          (entry) => Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '${entry.key + 1}.',
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: FansivibeColors.accentGold,
-                  ),
+        Expanded(
+          child: SizedBox(
+            height: 44,
+            child: OutlinedButton.icon(
+              key: const Key('btn_log_wear'),
+              onPressed: (busy || _worn) ? null : _handleLogWear,
+              icon: Icon(
+                _worn
+                    ? Icons.check_circle_rounded
+                    : Icons.calendar_today_outlined,
+                size: 16,
+              ),
+              label: Text(
+                _worn ? 'Worn today' : 'Log wear',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              style: OutlinedButton.styleFrom(
+                backgroundColor: FansivibeColors.surfaceContainerLowest,
+                foregroundColor: FansivibeColors.onSurface,
+                side: BorderSide(
+                  color: FansivibeColors.outlineVariant.withValues(alpha: 0.75),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    entry.value,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: FansivibeColors.textPrimary,
-                      height: 1.5,
-                    ),
-                  ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
                 ),
-              ],
+                textStyle: FansivibeTypography.bodyMediumWithFamily.copyWith(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
             ),
           ),
         ),
-      ],
-    );
-  }
-
-  Widget _buildMetricsSection(BuildContext context, OutfitRecommendation rec) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        MetricCard(
-          icon: Icons.palette_outlined,
-          title: 'Color Harmony',
-          description: rec.colorHarmony,
-          accentColor: FansivibeColors.accentGold,
-        ),
-        MetricCard(
-          icon: Icons.accessibility_new_rounded,
-          title: 'Body Fit',
-          description: rec.bodyFit,
-          accentColor: FansivibeColors.accentGold,
-        ),
-        MetricCard(
-          icon: Icons.event_outlined,
-          title: 'Occasion',
-          description: rec.occasionSummary,
-          accentColor: FansivibeColors.success,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildActions(BuildContext context, {required bool busy}) {
-    return Column(
-      children: [
-        FansiButton.secondary(
-          label: _worn ? 'Worn Today' : 'Log Wear Today',
-          icon: _worn ? Icons.check_circle_rounded : Icons.checkroom_rounded,
-          onPressed: busy || _worn ? null : _handleLogWear,
-        ),
-        const SizedBox(height: 12),
-        FansiButton.secondary(
-          label: _regenerating ? 'Regenerating…' : 'Regenerate',
-          icon: Icons.refresh_rounded,
-          onPressed: busy ? null : _handleRegenerate,
-        ),
-        const SizedBox(height: 12),
-        FansiButton.secondary(
-          label: 'View Saved Outfits',
-          icon: Icons.bookmark_outline_rounded,
-          onPressed: () => context.pushNamed(RouteNames.profileSavedLooks),
-        ),
-        const SizedBox(height: 12),
-        // Stage F0 mock try-on preview (Path B): component UUIDs travel
-        // as labels only — test data, never genuine AI output.
-        FansiButton.secondary(
-          label: 'Try On (Test Preview)',
-          icon: Icons.visibility_outlined,
-          onPressed: busy
-              ? null
-              : () => context.pushNamed(
-                  RouteNames.tryOn,
-                  extra: {
-                    'outfitSource': 'outfit',
-                    'garmentIds': [for (final c in _rec.components) c.id],
-                    'title': _rec.title,
-                  },
+        const SizedBox(width: 10),
+        Expanded(
+          child: SizedBox(
+            height: 44,
+            child: OutlinedButton.icon(
+              key: const Key('btn_more_options'),
+              onPressed: busy
+                  ? null
+                  : () => _showMoreOptionsSheet(context, rec, activeCand, busy),
+              icon: const Icon(Icons.more_horiz_rounded, size: 18),
+              label: const Text(
+                'More options',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              style: OutlinedButton.styleFrom(
+                backgroundColor: FansivibeColors.surfaceContainerLowest,
+                foregroundColor: FansivibeColors.onSurface,
+                side: BorderSide(
+                  color: FansivibeColors.outlineVariant.withValues(alpha: 0.75),
                 ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                textStyle: FansivibeTypography.bodyMediumWithFamily.copyWith(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ),
         ),
       ],
     );
