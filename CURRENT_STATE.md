@@ -1,5 +1,13 @@
 # Fansivibe Current State
 
+## Home & Discover UI Regression Investigation & Repair (2026-12-20)
+
+- **Root cause**: Both the H07 Adaptive Home (`HomeFoundationScreen`) and D08 Discover (`AdaptiveForYouView` + `DiscoverCategoryScreen` from `Explore by Category`) implementations were present and wired in `app_router.dart` and `discover_screen.dart`, but gated off by default in `newproject/flutter_application_1/lib/core/config/app_config.dart`:
+  - `AppConfig.adaptiveHomeEnabled` defaulted to `false` (`FANSIVIBE_HOME_2`) and was forced `false` when `dart.vm.product` or `PRODUCTION=true` was set, causing `/home` to mount legacy `HomeScreen` / `FirstTimeHomeScreen`.
+  - `AppConfig.discoverCategoryExperienceEnabled` defaulted to `false` (`FANSIVIBE_DISCOVER_CATEGORIES`) and was forced `false` when `dart.vm.product` or `PRODUCTION=true` was set, causing `/discover` to render the legacy `_buildForYouContent` and ignore `Explore by Category` taps (`_handleCategoryTap`).
+- **Repair**: Updated `AppConfig.adaptiveHomeEnabled` and `AppConfig.discoverCategoryExperienceEnabled` in `newproject/flutter_application_1/lib/core/config/app_config.dart` to default to `true` (retaining `--dart-define=FANSIVIBE_HOME_2=false` / `FANSIVIBE_DISCOVER_CATEGORIES=false` overrides), updated the doc comment in `discover_screen.dart`, and updated the two default-flag assertions in `test/home_foundation_test.dart` and `test/discover_category_integration_d03_r1_test.dart` (preserving explicit `false` fallback coverage).
+- **Validation**: `flutter analyze --no-pub` (`0` errors, `0` warnings, `3` pre-existing `info` notices); focused Home & Discover suite (`app_config_test.dart`, `home_foundation_test.dart`, `home_reconstruction_test.dart`, `home_intention_h06_r1_test.dart`, `home_today_look_sheet_h06_r4_test.dart`, `home_style_progress_h06_r3_1_test.dart`, `discover_category_integration_d03_r1_test.dart`, `discover_d06_a_preparation_test.dart`, `discover_d06_b_integration_test.dart`, `discover_d06_d_acceptance_test.dart`, `discover_for_you_acceptance_d05_d_test.dart`, `discover_for_you_integration_d05_c_test.dart`, `discover_catalog_feed_d03_r4_test.dart`) passed `95/95`; `flutter build web --no-pub` succeeded (`build/web`). Browser screenshot verification was not run because Chrome remote debugging was not active on the host.
+
 ## Post-Merge Pre-Commit Audit & Backend Regression Repair (2026-12-20)
 
 - Completed full pre-commit audit on `main` (`HEAD` `fc3d7d7`) across Flutter, backend Python, `test/failures/`, and `CURRENT_STATE.md`.

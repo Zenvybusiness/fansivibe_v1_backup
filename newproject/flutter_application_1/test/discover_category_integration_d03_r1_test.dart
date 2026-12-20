@@ -86,7 +86,7 @@ Widget _wrapApp(
 
 void main() {
   test('taxonomy maps all 10 visible categories with unique imagery', () {
-    expect(AppConfig.discoverCategoryExperienceEnabled, isFalse);
+    expect(AppConfig.discoverCategoryExperienceEnabled, isTrue);
     expect(DiscoverCategoryEntryPoint.values.length, 10);
     final labels = DiscoverCategoryEntryPoint.values
         .map((e) => e.label)
@@ -171,7 +171,7 @@ void main() {
     expect(beards.every((e) => e.category == Category.beard), isTrue);
   });
 
-  testWidgets('default flag off preserves existing Explore by Category tap', (
+  testWidgets('flag off preserves existing Explore by Category tap', (
     tester,
   ) async {
     _usePhone(tester, width: 430, height: 932);
@@ -181,6 +181,7 @@ void main() {
           DiscoverScreen(
             repository: DiscoverRepositoryImpl(),
             isEstablishedUser: false,
+            enableCategoryExperience: false,
           ),
         ),
       );
