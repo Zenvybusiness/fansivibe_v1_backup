@@ -208,8 +208,8 @@ def normalize_preferences(
         preferred_categories=_extract_string_sequence(
             raw_preferences, "preferred_categories", "preferredCategories"
         ),
-        excluded_categories=_extract_string_sequence(
-            raw_preferences, "excluded_categories", "excludedCategories"
+        excluded_categories=explicit_or_legacy(
+            explicit.excluded_garment_categories, "excluded_categories", "excludedCategories"
         ),
         preferred_brands=_extract_string_sequence(
             raw_preferences, "preferred_brands", "preferredBrands"

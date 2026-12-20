@@ -1,21 +1,19 @@
-import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:fansivibe/app/router/route_names.dart';
-import 'package:fansivibe/features/events/data/event_mock_data.dart';
 import 'package:fansivibe/features/events/data/event_models.dart';
 import 'package:fansivibe/features/events/data/events_repository.dart';
 import 'package:fansivibe/features/learning/domain/learning_service.dart';
 import 'package:fansivibe/features/wardrobe/data/local_wardrobe_repository.dart';
-import 'package:fansivibe/features/wardrobe/data/wardrobe_item_photo.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart';
+import 'package:fansivibe/features/wardrobe/data/wardrobe_item_photo.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 import 'package:fansivibe/shared/theme/fansivibe_radius.dart';
 import 'package:fansivibe/shared/theme/fansivibe_typography.dart';
 import 'package:fansivibe/shared/utils/guest_mode.dart';
-import 'package:fansivibe/shared/utils/local_storage.dart';
 import 'package:fansivibe/shared/utils/user_session.dart';
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 /// Legacy action descriptor retained for backward compatibility with existing tests.
 class StylistActionData {
@@ -37,7 +35,7 @@ class StylistActionData {
     StylistActionData(
       id: 'scan_outfit',
       title: 'Scan My Outfit',
-      subtitle: 'Get instant AI feedback in under 2 seconds',
+      subtitle: 'Get styling feedback on an outfit photo',
       icon: Icons.crop_free,
     ),
     StylistActionData(
@@ -71,26 +69,18 @@ class StylistActionData {
   ];
 }
 
-/// Fansivibe AI Stylist Screen.
-///
-/// Visual and structural source of truth: Ai stylest.pdf.
-///
-/// Hierarchy:
-/// 1. Header: F A N S I V I B E, notification bell, profile avatar, "AI Stylist" title,
-///    and "What do you need help with today?".
-/// 2. Primary Card: "Scan My Outfit" with satin gold luxury gradient.
-/// 3. Secondary Card: "Build Outfit From My Wardrobe" connected to actual wardrobe data.
-/// 4. Face & Grooming: "Hairstyle Recommendation" and "Beard / Glasses Suggestion".
-/// 5. Plan for an Event: "Add Event" and real upcoming events or graceful empty state.
+/// Fansivibe AI Stylist Screen (AS02-UI-R1 restored Digital Atelier layout).
 class StylistScreen extends StatefulWidget {
   const StylistScreen({
     this.wardrobeRepository,
     this.eventsRepository,
+    this.scrollController,
     super.key,
   });
 
   final WardrobeRepository? wardrobeRepository;
   final EventsRepository? eventsRepository;
+  final ScrollController? scrollController;
 
   @override
   State<StylistScreen> createState() => _StylistScreenState();
@@ -102,16 +92,59 @@ class _StylistScreenState extends State<StylistScreen> {
 
   Future<int>? _wardrobeCountFuture;
   Future<EventListPage?>? _eventsFuture;
-  bool _isEventSectionExpanded = true;
+
+  Future<void> _handleExtractGarments(BuildContext context) async {
+    if (ModalRoute.of(context)?.isCurrent == false) return;
+    final dynamic result = await context.pushNamed<dynamic>(
+      RouteNames.wardrobeExtraction,
+    );
+    if (!context.mounted) return;
+    if (result is List && result.isNotEmpty) {
+      for (final item in result.whereType<WardrobeItemData>()) {
+        if (!LearningService.instance.wardrobe.any((e) => e.id == item.id)) {
+          LearningService.instance.addItem(wardrobeEntryFromItem(item));
+        }
+      }
+      UserSession.hasSavedWardrobeItem = true;
+      setState(() {
+        _loadData();
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            result.length == 1
+                ? '1 garment saved to your Digital Wardrobe'
+                : '${result.length} garments saved to your Digital Wardrobe',
+          ),
+          backgroundColor: FansivibeColors.accentGold,
+          behavior: SnackBarBehavior.floating,
+          action: SnackBarAction(
+            label: 'View',
+            textColor: FansivibeColors.onPrimary,
+            onPressed: () => context.goNamed(RouteNames.wardrobe),
+          ),
+        ),
+      );
+    }
+  }
+
+  void _pushNamedGuarded(String routeName, {Object? extra}) {
+    if (ModalRoute.of(context)?.isCurrent == false) return;
+    final config = GoRouter.maybeOf(
+      context,
+    )?.routerDelegate.currentConfiguration;
+    final lastRoute = config != null && config.matches.isNotEmpty
+        ? config.last.route
+        : null;
+    if (lastRoute is GoRoute && lastRoute.name == routeName) return;
+    context.pushNamed(routeName, extra: extra);
+  }
 
   @override
   void initState() {
     super.initState();
     _initRepositories();
     _loadData();
-    // Data sources are session-derived: a sign-in/out on a mounted
-    // shell branch must swap local <-> server sources instead of
-    // keeping the initState snapshot (same pattern as DailyOutfit).
     AuthSession.authVersion.addListener(_onAuthChanged);
   }
 
@@ -129,134 +162,50 @@ class _StylistScreenState extends State<StylistScreen> {
   }
 
   void _initRepositories() {
-    // Auth boundary: only a live session uses server sources (or the
-    // injected test fakes); every signed-out state stays local.
     _wardrobeRepository =
         widget.wardrobeRepository ??
         (AuthSession.isAuthenticated
             ? WardrobeRepositoryImpl()
             : LocalWardrobeRepository());
-
     _eventsRepository = widget.eventsRepository ?? EventsRepositoryImpl();
   }
 
   void _loadData() {
-    // Check wardrobe collection status
     _wardrobeCountFuture = _wardrobeRepository
         .listItems(pageSize: 1)
         .then((items) => items.length)
         .catchError((_) => 0);
 
-    // Fetch upcoming events for authenticated users
-    if (!AuthSession.isAuthenticated) {
+    if (isGuestUser) {
       _eventsFuture = Future.value(null);
     } else {
-      _eventsFuture = _eventsRepository.listEvents(pageSize: 5);
-    }
-  }
-
-  void _reloadEvents() {
-    if (isGuestUser) return;
-    setState(() {
-      _eventsFuture = _eventsRepository.listEvents(pageSize: 5);
-    });
-  }
-
-  String? get _resolvedDisplayName {
-    // Account identity is session-derived: never resolve a stored name
-    // while signed out.
-    if (!AuthSession.isAuthenticated) return null;
-    final stored = LocalStorage.displayName;
-    if (stored != null && stored.trim().isNotEmpty) {
-      return stored.trim();
-    }
-    return null;
-  }
-
-  Future<void> _addEvent() async {
-    if (isGuestUser) {
-      promptGuestSignIn(
-        context,
-        action: 'Sign in to plan events. Browsing stays free.',
-      );
-      return;
-    }
-    final created = await context.pushNamed<EventItem>(RouteNames.eventAdd);
-    if (created != null && mounted) {
-      _reloadEvents();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('${created.title} added to your events'),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-    }
-  }
-
-  String _formatEventSubtitle(EventItem event) {
-    final parts = event.eventDate.split('-');
-    String dateStr = event.displayDate;
-    if (parts.length == 3) {
-      final monthNum = int.tryParse(parts[1]) ?? 1;
-      const months = [
-        'JAN',
-        'FEB',
-        'MAR',
-        'APR',
-        'MAY',
-        'JUN',
-        'JUL',
-        'AUG',
-        'SEP',
-        'OCT',
-        'NOV',
-        'DEC',
-      ];
-      final month = (monthNum >= 1 && monthNum <= 12)
-          ? months[monthNum - 1]
-          : '';
-      final day = parts[2].padLeft(2, '0');
-      dateStr = '$month $day';
-    }
-    final typeName =
-        EventType.byCodeOrNull(event.eventType)?.name.toUpperCase() ??
-        event.eventType.toUpperCase();
-    return '$dateStr \u2022 $typeName';
-  }
-
-  IconData _eventTypeIcon(String eventType) {
-    switch (eventType.toLowerCase()) {
-      case 'party':
-        return Icons.nightlife_rounded;
-      case 'date':
-        return Icons.favorite_outline_rounded;
-      case 'business':
-        return Icons.business_center_outlined;
-      case 'formal':
-        return Icons.diamond_outlined;
-      case 'travel':
-        return Icons.flight_outlined;
-      case 'workout':
-        return Icons.fitness_center_outlined;
-      case 'casual':
-        return Icons.wb_sunny_outlined;
-      default:
-        return Icons.local_bar_rounded;
+      _eventsFuture = _eventsRepository
+          .listEvents(pageSize: 2)
+          .then<EventListPage?>((page) => page)
+          .catchError((_) => null);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final canvasColor = Theme.of(context).brightness == Brightness.light
+        ? FansivibeColors.surface
+        : colorScheme.surface;
+
     return Scaffold(
-      backgroundColor: FansivibeColors.surface,
+      backgroundColor: canvasColor,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
             final maxWidth = constraints.maxWidth;
-            final horizontalPadding = maxWidth > 600 ? 48.0 : 20.0;
-            final contentMaxWidth = maxWidth > 600 ? 540.0 : double.infinity;
+            final horizontalPadding = maxWidth > 600
+                ? 48.0
+                : (maxWidth < 360 ? 16.0 : 20.0);
+            final contentMaxWidth = maxWidth > 600 ? 760.0 : double.infinity;
 
             return SingleChildScrollView(
+              controller: widget.scrollController,
               physics: const BouncingScrollPhysics(),
               child: Center(
                 child: ConstrainedBox(
@@ -269,38 +218,20 @@ class _StylistScreenState extends State<StylistScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // 1. Editorial Branding & Header
                         _buildHeader(context),
                         const SizedBox(height: 20),
-
-                        // Interactive AI Stylist Conversation Hero
                         _buildAskStylistHero(context),
-                        const SizedBox(height: 20),
-
-                        // 2. Primary Action: Scan My Outfit
+                        const SizedBox(height: 18),
                         _buildScanOutfitHero(context),
                         const SizedBox(height: 16),
-
-                        // 3. Secondary Action: Build Outfit From My Wardrobe
                         _buildBuildOutfitCard(context),
                         const SizedBox(height: 14),
-
-                        // 3b. Virtual Try-On Entry
                         _buildVirtualTryOnCard(context),
-                        const SizedBox(height: 14),
-
-                        // 3c. Extract Garments to Digital Wardrobe
-                        _buildExtractGarmentsCard(context),
-                        const SizedBox(height: 28),
-
-                        // 4. Face & Grooming Section
+                        const SizedBox(height: 26),
                         _buildFaceAndGroomingSection(context),
-                        const SizedBox(height: 28),
-
-                        // 5. Plan for an Event Section
-                        _buildPlanForEventSection(context),
+                        const SizedBox(height: 24),
+                        _buildMoreToolsSection(context),
                         const SizedBox(height: 14),
-
                         _buildAnalysisHistoryCard(context),
                         const SizedBox(height: 36),
                       ],
@@ -315,101 +246,61 @@ class _StylistScreenState extends State<StylistScreen> {
     );
   }
 
-  Widget _buildAnalysisHistoryCard(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: 'Analysis History',
-      child: InkWell(
-        onTap: () => context.pushNamed(RouteNames.analysisHistory),
-        borderRadius: FansivibeRadius.baseBorder,
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
-          decoration: BoxDecoration(
-            color: FansivibeColors.surfaceContainerLow,
-            borderRadius: FansivibeRadius.baseBorder,
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.08),
-              width: 1.0,
-            ),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.white.withValues(alpha: 0.06),
-                ),
-                child: const Icon(
-                  Icons.history_rounded,
-                  color: FansivibeColors.textPrimary,
-                  size: 24,
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Analysis History',
-                      style: FansivibeTypography.titleLargeWithFamily.copyWith(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
-                        color: FansivibeColors.textPrimary,
-                        height: 1.2,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Revisit your saved styling analyses',
-                      style: FansivibeTypography.bodyMediumWithFamily.copyWith(
-                        fontSize: 12.5,
-                        color: FansivibeColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const Icon(
-                Icons.chevron_right_rounded,
-                color: FansivibeColors.textSecondary,
-              ),
-            ],
-          ),
-        ),
+  BoxDecoration _cardDecoration(BuildContext context, {double radius = 20}) {
+    final theme = Theme.of(context);
+    final isLight = theme.brightness == Brightness.light;
+    return BoxDecoration(
+      color: isLight
+          ? FansivibeColors.surfaceContainerLowest
+          : theme.colorScheme.surfaceContainerLow,
+      borderRadius: BorderRadius.circular(radius),
+      border: Border.all(
+        color: isLight
+            ? FansivibeColors.outlineVariant
+            : theme.colorScheme.outlineVariant,
+        width: 1.0,
       ),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: isLight ? 0.04 : 0.18),
+          blurRadius: 12,
+          offset: const Offset(0, 4),
+        ),
+      ],
     );
   }
 
-  // ── 1. HEADER & BRANDING ───────────────────────────────────────────────────
-
   Widget _buildHeader(BuildContext context) {
-    final name = _resolvedDisplayName;
+    final theme = Theme.of(context);
+    final isLight = theme.brightness == Brightness.light;
+    final primary = theme.colorScheme.primary;
+    final onSurface = theme.colorScheme.onSurface;
+    final secondary = isLight
+        ? FansivibeColors.secondary
+        : theme.colorScheme.onSurfaceVariant;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Top Branding Bar
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Text(
-              'F A N S I V I B E',
-              style: FansivibeTypography.labelMediumWithFamily.copyWith(
-                color: FansivibeColors.onSurface.withValues(alpha: 0.8),
-                letterSpacing: 3.0,
-                fontSize: 11.5,
-                fontWeight: FontWeight.w600,
+            Flexible(
+              child: Text(
+                'F A N S I V I B E',
+                style: FansivibeTypography.labelMediumWithFamily.copyWith(
+                  color: onSurface.withValues(alpha: 0.85),
+                  letterSpacing: 3.0,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                ),
+                overflow: TextOverflow.ellipsis,
               ),
             ),
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Notification Bell with Badge Dot
                 Semantics(
                   button: true,
                   label: 'Notifications',
@@ -418,8 +309,6 @@ class _StylistScreenState extends State<StylistScreen> {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: const Text('No new notifications'),
-                          backgroundColor:
-                              FansivibeColors.surfaceContainerHighest,
                           behavior: SnackBarBehavior.floating,
                           shape: RoundedRectangleBorder(
                             borderRadius: FansivibeRadius.smBorder,
@@ -430,13 +319,17 @@ class _StylistScreenState extends State<StylistScreen> {
                     },
                     borderRadius: BorderRadius.circular(20),
                     child: Container(
-                      width: 36,
-                      height: 36,
+                      width: 38,
+                      height: 38,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: FansivibeColors.surfaceContainerLow,
+                        color: isLight
+                            ? FansivibeColors.surfaceContainerLowest
+                            : theme.colorScheme.surfaceContainerLow,
                         border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.08),
+                          color: isLight
+                              ? FansivibeColors.outlineVariant
+                              : theme.colorScheme.outlineVariant,
                         ),
                       ),
                       child: Stack(
@@ -445,9 +338,7 @@ class _StylistScreenState extends State<StylistScreen> {
                           Icon(
                             Icons.notifications_none_rounded,
                             size: 19,
-                            color: FansivibeColors.onSurface.withValues(
-                              alpha: 0.9,
-                            ),
+                            color: onSurface,
                           ),
                           Positioned(
                             top: 8,
@@ -455,8 +346,8 @@ class _StylistScreenState extends State<StylistScreen> {
                             child: Container(
                               width: 6,
                               height: 6,
-                              decoration: const BoxDecoration(
-                                color: FansivibeColors.primary,
+                              decoration: BoxDecoration(
+                                color: primary,
                                 shape: BoxShape.circle,
                               ),
                             ),
@@ -467,7 +358,6 @@ class _StylistScreenState extends State<StylistScreen> {
                   ),
                 ),
                 const SizedBox(width: 10),
-                // Circular Profile Avatar
                 Semantics(
                   button: true,
                   label: 'Profile',
@@ -475,40 +365,22 @@ class _StylistScreenState extends State<StylistScreen> {
                     onTap: () => context.goNamed(RouteNames.profile),
                     borderRadius: BorderRadius.circular(20),
                     child: Container(
-                      width: 36,
-                      height: 36,
+                      width: 38,
+                      height: 38,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: FansivibeColors.accentGold.withValues(
-                          alpha: 0.15,
-                        ),
+                        color: isLight
+                            ? FansivibeColors.primaryContainer
+                            : primary.withValues(alpha: 0.16),
                         border: Border.all(
-                          color: FansivibeColors.accentGold.withValues(
-                            alpha: 0.4,
-                          ),
+                          color: primary.withValues(alpha: 0.4),
                           width: 1.2,
                         ),
                       ),
-                      child: ClipOval(
-                        child: Image.asset(
-                          'assets/images/profile_avatar.png',
-                          width: 36,
-                          height: 36,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) => Center(
-                            child: Text(
-                              (name != null && name.isNotEmpty)
-                                  ? name[0].toUpperCase()
-                                  : 'A',
-                              style: FansivibeTypography.titleLargeWithFamily
-                                  .copyWith(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w700,
-                                    color: FansivibeColors.accentGold,
-                                  ),
-                            ),
-                          ),
-                        ),
+                      child: Icon(
+                        Icons.person_outline_rounded,
+                        size: 19,
+                        color: primary,
                       ),
                     ),
                   ),
@@ -517,72 +389,64 @@ class _StylistScreenState extends State<StylistScreen> {
             ),
           ],
         ),
-        const SizedBox(height: 24),
-        // AI Stylist Title
+        const SizedBox(height: 14),
         Text(
           'AI Stylist',
-          style: FansivibeTypography.headlineMediumWithFamily.copyWith(
-            fontSize: 34,
-            fontWeight: FontWeight.w600,
-            color: FansivibeColors.onSurface,
+          style: FansivibeTypography.headlineMedium.copyWith(
+            fontSize: 30,
+            fontWeight: FontWeight.w700,
+            color: onSurface,
             height: 1.15,
           ),
         ),
-        const SizedBox(height: 6),
-        // Subtitle Context Question
+        const SizedBox(height: 4),
         Text(
           'What do you need help with today?',
-          style: FansivibeTypography.bodyLargeWithFamily.copyWith(
-            fontSize: 15.5,
-            color: FansivibeColors.textSecondary,
+          style: FansivibeTypography.bodyMediumWithFamily.copyWith(
+            fontSize: 14.5,
+            color: secondary,
           ),
         ),
       ],
     );
   }
 
-  // ── ASK AI STYLIST HERO ───────────────────────────────────────────────────
-
   Widget _buildAskStylistHero(BuildContext context) {
+    final theme = Theme.of(context);
+    final isLight = theme.brightness == Brightness.light;
+    final primary = theme.colorScheme.primary;
+    final onSurface = theme.colorScheme.onSurface;
+    final secondary = isLight
+        ? FansivibeColors.secondary
+        : theme.colorScheme.onSurfaceVariant;
+
     return Semantics(
       button: true,
       label: 'Ask AI Stylist',
       child: InkWell(
-        onTap: () => context.pushNamed(RouteNames.assistant),
+        onTap: () => _pushNamedGuarded(RouteNames.assistant),
         borderRadius: BorderRadius.circular(20),
         child: Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-          decoration: BoxDecoration(
-            color: const Color(0xFF1B1B1E),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: FansivibeColors.accentGold.withValues(alpha: 0.35),
-              width: 1.0,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.25),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
+          decoration: _cardDecoration(context, radius: 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
                   Container(
-                    width: 38,
-                    height: 38,
+                    width: 40,
+                    height: 40,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: FansivibeColors.accentGold.withValues(alpha: 0.15),
+                      color: isLight
+                          ? FansivibeColors.primaryContainer
+                          : primary.withValues(alpha: 0.16),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.auto_awesome_rounded,
-                      color: FansivibeColors.accentGold,
+                      color: primary,
                       size: 20,
                     ),
                   ),
@@ -597,26 +461,20 @@ class _StylistScreenState extends State<StylistScreen> {
                               .copyWith(
                                 fontSize: 16.5,
                                 fontWeight: FontWeight.w700,
-                                color: FansivibeColors.textPrimary,
+                                color: onSurface,
                               ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           'Chat for custom outfits, event styling & advice',
                           style: FansivibeTypography.bodyMediumWithFamily
-                              .copyWith(
-                                fontSize: 12,
-                                color: FansivibeColors.textSecondary,
-                              ),
+                              .copyWith(fontSize: 12, color: secondary),
                         ),
                       ],
                     ),
                   ),
-                  const Icon(
-                    Icons.arrow_forward_rounded,
-                    size: 20,
-                    color: FansivibeColors.accentGold,
-                  ),
+                  const SizedBox(width: 8),
+                  Icon(Icons.arrow_forward_rounded, size: 20, color: primary),
                 ],
               ),
               const SizedBox(height: 12),
@@ -637,23 +495,31 @@ class _StylistScreenState extends State<StylistScreen> {
   }
 
   Widget _buildQuickPromptChip(BuildContext context, String prompt) {
+    final theme = Theme.of(context);
+    final isLight = theme.brightness == Brightness.light;
     return InkWell(
-      onTap: () => context.pushNamed(
+      onTap: () => _pushNamedGuarded(
         RouteNames.assistant,
         extra: {'initialQuery': prompt},
       ),
       borderRadius: BorderRadius.circular(14),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.05),
+          color: isLight
+              ? FansivibeColors.surfaceContainerLow
+              : theme.colorScheme.surfaceContainerHigh,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+          border: Border.all(
+            color: isLight
+                ? FansivibeColors.outlineVariant
+                : theme.colorScheme.outlineVariant,
+          ),
         ),
         child: Text(
           prompt,
           style: FansivibeTypography.labelSmallWithFamily.copyWith(
-            color: FansivibeColors.onSurface.withValues(alpha: 0.85),
+            color: theme.colorScheme.onSurface,
             fontSize: 11.5,
           ),
         ),
@@ -661,34 +527,36 @@ class _StylistScreenState extends State<StylistScreen> {
     );
   }
 
-  // ── 2. PRIMARY ACTION: SCAN MY OUTFIT ──────────────────────────────────────
-
   Widget _buildScanOutfitHero(BuildContext context) {
+    final theme = Theme.of(context);
+    final isLight = theme.brightness == Brightness.light;
+    final sageBg = isLight
+        ? FansivibeColors.primaryContainer
+        : theme.colorScheme.primaryContainer;
+    final sageFg = isLight
+        ? FansivibeColors.onPrimaryContainer
+        : theme.colorScheme.onPrimaryContainer;
+
     return Semantics(
       button: true,
       label: 'Scan My Outfit',
       child: InkWell(
-        onTap: () => context.pushNamed(RouteNames.scanOutfit),
+        onTap: () => _pushNamedGuarded(RouteNames.scanOutfit),
         borderRadius: BorderRadius.circular(24),
         child: Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 22),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Color(0xFFF6E6C7), // Radiant satin champagne
-                Color(0xFFE8C88B), // Warm rich gold
-                Color(0xFFD6AB5C), // Deep honey gold
-              ],
-            ),
+            color: sageBg,
             borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: theme.colorScheme.primary.withValues(alpha: 0.16),
+            ),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFFD6AB5C).withValues(alpha: 0.22),
-                blurRadius: 20,
-                offset: const Offset(0, 8),
+                color: theme.colorScheme.primary.withValues(alpha: 0.08),
+                blurRadius: 16,
+                offset: const Offset(0, 6),
               ),
             ],
           ),
@@ -702,41 +570,31 @@ class _StylistScreenState extends State<StylistScreen> {
                     width: 36,
                     height: 36,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF141311).withValues(alpha: 0.08),
+                      color: sageFg.withValues(alpha: 0.10),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const Icon(
-                      Icons.crop_free,
-                      size: 24,
-                      color: Color(0xFF141311),
-                    ),
+                    child: Icon(Icons.crop_free, size: 22, color: sageFg),
                   ),
-                  const Icon(
-                    Icons.arrow_outward_rounded,
-                    size: 22,
-                    color: Color(0xFF141311),
-                  ),
+                  Icon(Icons.arrow_outward_rounded, size: 22, color: sageFg),
                 ],
               ),
               const SizedBox(height: 22),
-              const Text(
+              Text(
                 'Scan My Outfit',
-                style: TextStyle(
-                  fontFamily: FansivibeTypography.textFamily,
+                style: FansivibeTypography.headlineMediumWithFamily.copyWith(
                   fontSize: 24,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF141311),
+                  color: sageFg,
                   letterSpacing: -0.3,
                 ),
               ),
               const SizedBox(height: 6),
               Text(
-                'Get instant AI feedback in under 2 seconds',
-                style: TextStyle(
-                  fontFamily: FansivibeTypography.textFamily,
+                'Get styling feedback on an outfit photo',
+                style: FansivibeTypography.bodyMediumWithFamily.copyWith(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w500,
-                  color: const Color(0xFF141311).withValues(alpha: 0.75),
+                  color: sageFg.withValues(alpha: 0.82),
                 ),
               ),
             ],
@@ -746,9 +604,14 @@ class _StylistScreenState extends State<StylistScreen> {
     );
   }
 
-  // ── 3. SECONDARY ACTION: BUILD OUTFIT FROM MY WARDROBE ─────────────────────
-
   Widget _buildBuildOutfitCard(BuildContext context) {
+    final theme = Theme.of(context);
+    final isLight = theme.brightness == Brightness.light;
+    final onSurface = theme.colorScheme.onSurface;
+    final secondary = isLight
+        ? FansivibeColors.secondary
+        : theme.colorScheme.onSurfaceVariant;
+
     return FutureBuilder<int>(
       future: _wardrobeCountFuture,
       builder: (context, snapshot) {
@@ -761,19 +624,12 @@ class _StylistScreenState extends State<StylistScreen> {
           button: true,
           label: 'Build Outfit From My Wardrobe',
           child: InkWell(
-            onTap: () => context.pushNamed(RouteNames.buildOutfit),
+            onTap: () => _pushNamedGuarded(RouteNames.buildOutfit),
             borderRadius: BorderRadius.circular(20),
             child: Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
-              decoration: BoxDecoration(
-                color: const Color(0xFF161618),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.08),
-                  width: 1.0,
-                ),
-              ),
+              decoration: _cardDecoration(context, radius: 20),
               child: Row(
                 children: [
                   Container(
@@ -781,11 +637,13 @@ class _StylistScreenState extends State<StylistScreen> {
                     height: 48,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: Colors.white.withValues(alpha: 0.06),
+                      color: isLight
+                          ? FansivibeColors.surfaceContainer
+                          : theme.colorScheme.surfaceContainerHigh,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.checkroom_outlined,
-                      color: FansivibeColors.textPrimary,
+                      color: theme.colorScheme.primary,
                       size: 24,
                     ),
                   ),
@@ -795,22 +653,12 @@ class _StylistScreenState extends State<StylistScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Build Outfit',
+                          'Build Outfit\nFrom My Wardrobe',
                           style: FansivibeTypography.titleLargeWithFamily
                               .copyWith(
                                 fontSize: 17,
                                 fontWeight: FontWeight.w600,
-                                color: FansivibeColors.textPrimary,
-                                height: 1.2,
-                              ),
-                        ),
-                        Text(
-                          'From My Wardrobe',
-                          style: FansivibeTypography.titleLargeWithFamily
-                              .copyWith(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w600,
-                                color: FansivibeColors.textPrimary,
+                                color: onSurface,
                                 height: 1.2,
                               ),
                         ),
@@ -818,13 +666,16 @@ class _StylistScreenState extends State<StylistScreen> {
                         Text(
                           subtitle,
                           style: FansivibeTypography.bodyMediumWithFamily
-                              .copyWith(
-                                fontSize: 12.5,
-                                color: FansivibeColors.textSecondary,
-                              ),
+                              .copyWith(fontSize: 12.5, color: secondary),
                         ),
                       ],
                     ),
+                  ),
+                  const SizedBox(width: 8),
+                  Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 16,
+                    color: secondary,
                   ),
                 ],
               ),
@@ -835,14 +686,20 @@ class _StylistScreenState extends State<StylistScreen> {
     );
   }
 
-  // ── 3B. VIRTUAL TRY-ON ENTRY ───────────────────────────────────────────────
-
   Widget _buildVirtualTryOnCard(BuildContext context) {
+    final theme = Theme.of(context);
+    final isLight = theme.brightness == Brightness.light;
+    final primary = theme.colorScheme.primary;
+    final onSurface = theme.colorScheme.onSurface;
+    final secondary = isLight
+        ? FansivibeColors.secondary
+        : theme.colorScheme.onSurfaceVariant;
+
     return Semantics(
       button: true,
       label: 'Virtual Try-On',
       child: InkWell(
-        onTap: () => context.pushNamed(
+        onTap: () => _pushNamedGuarded(
           RouteNames.tryOn,
           extra: {
             'outfitSource': 'wardrobe',
@@ -854,14 +711,7 @@ class _StylistScreenState extends State<StylistScreen> {
         child: Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
-          decoration: BoxDecoration(
-            color: const Color(0xFF161618),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: FansivibeColors.accentGold.withValues(alpha: 0.28),
-              width: 1.0,
-            ),
-          ),
+          decoration: _cardDecoration(context, radius: 20),
           child: Row(
             children: [
               Container(
@@ -869,11 +719,13 @@ class _StylistScreenState extends State<StylistScreen> {
                 height: 48,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: FansivibeColors.accentGold.withValues(alpha: 0.14),
+                  color: isLight
+                      ? FansivibeColors.primaryContainer
+                      : primary.withValues(alpha: 0.16),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.auto_fix_high_rounded,
-                  color: FansivibeColors.accentGold,
+                  color: primary,
                   size: 24,
                 ),
               ),
@@ -887,657 +739,302 @@ class _StylistScreenState extends State<StylistScreen> {
                       style: FansivibeTypography.titleLargeWithFamily.copyWith(
                         fontSize: 17,
                         fontWeight: FontWeight.w600,
-                        color: FansivibeColors.textPrimary,
+                        color: onSurface,
                         height: 1.2,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Preview wardrobe garments on your photo',
+                      'Simulated wardrobe preview on your photo',
                       style: FansivibeTypography.bodyMediumWithFamily.copyWith(
                         fontSize: 12.5,
-                        color: FansivibeColors.textSecondary,
+                        color: secondary,
                       ),
                     ),
                   ],
                 ),
               ),
-              const Icon(
-                Icons.arrow_forward_rounded,
-                size: 20,
-                color: FansivibeColors.accentGold,
-              ),
+              const SizedBox(width: 8),
+              Icon(Icons.arrow_forward_ios_rounded, size: 16, color: secondary),
             ],
           ),
         ),
       ),
     );
   }
-
-  // ── 3C. EXTRACT GARMENTS TO WARDROBE ───────────────────────────────────────
-
-  Widget _buildExtractGarmentsCard(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: 'Extract Garments',
-      child: InkWell(
-        onTap: () async {
-          final dynamic result = await context.pushNamed<dynamic>(
-            RouteNames.wardrobeExtraction,
-          );
-          if (!context.mounted) return;
-          if (result is List && result.isNotEmpty) {
-            for (final item in result.whereType<WardrobeItemData>()) {
-              if (!LearningService.instance.wardrobe.any(
-                (e) => e.id == item.id,
-              )) {
-                LearningService.instance.addItem(wardrobeEntryFromItem(item));
-              }
-            }
-            UserSession.hasSavedWardrobeItem = true;
-            setState(() {
-              _loadData();
-            });
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  result.length == 1
-                      ? '1 garment saved to your Digital Wardrobe'
-                      : '${result.length} garments saved to your Digital Wardrobe',
-                ),
-                backgroundColor: FansivibeColors.accentGold,
-                behavior: SnackBarBehavior.floating,
-                action: SnackBarAction(
-                  label: 'View',
-                  textColor: FansivibeColors.onPrimary,
-                  onPressed: () => context.goNamed(RouteNames.wardrobe),
-                ),
-              ),
-            );
-          }
-        },
-        borderRadius: BorderRadius.circular(20),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
-          decoration: BoxDecoration(
-            color: const Color(0xFF161618),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.08),
-              width: 1.0,
-            ),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: FansivibeColors.accentGold.withValues(alpha: 0.14),
-                ),
-                child: const Icon(
-                  Icons.document_scanner_outlined,
-                  color: FansivibeColors.accentGold,
-                  size: 24,
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Extract Garments',
-                      style: FansivibeTypography.titleLargeWithFamily.copyWith(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
-                        color: FansivibeColors.textPrimary,
-                        height: 1.2,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Detect and crop items from one photo into your wardrobe',
-                      style: FansivibeTypography.bodyMediumWithFamily.copyWith(
-                        fontSize: 12.5,
-                        color: FansivibeColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const Icon(
-                Icons.arrow_forward_rounded,
-                size: 20,
-                color: FansivibeColors.accentGold,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  // ── 4. FACE & GROOMING SECTION ─────────────────────────────────────────────
 
   Widget _buildFaceAndGroomingSection(BuildContext context) {
+    final theme = Theme.of(context);
+    final isLight = theme.brightness == Brightness.light;
+    final primary = theme.colorScheme.primary;
+    final secondary = isLight
+        ? FansivibeColors.secondary
+        : theme.colorScheme.onSurfaceVariant;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'FACE & GROOMING',
           style: FansivibeTypography.labelMediumWithFamily.copyWith(
-            letterSpacing: 2.0,
+            letterSpacing: 1.8,
             fontSize: 11.5,
             fontWeight: FontWeight.w600,
-            color: const Color(0xFFC7A76B),
+            color: primary,
           ),
         ),
         const SizedBox(height: 12),
         Row(
           children: [
-            // Hairstyle Recommendation Card
             Expanded(
-              child: Semantics(
-                button: true,
-                label: 'Hairstyle Recommendation',
-                child: InkWell(
-                  onTap: () => context.pushNamed(RouteNames.hairstyle),
-                  borderRadius: BorderRadius.circular(18),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 14,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF161618),
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.08),
-                        width: 1.0,
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 38,
-                          height: 38,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Colors.white.withValues(alpha: 0.06),
-                          ),
-                          child: const Icon(
-                            Icons.content_cut_rounded,
-                            color: FansivibeColors.textPrimary,
-                            size: 18,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Hairstyle',
-                                style: FansivibeTypography.bodyLargeWithFamily
-                                    .copyWith(
-                                      fontSize: 13.5,
-                                      fontWeight: FontWeight.w600,
-                                      color: FansivibeColors.textPrimary,
-                                    ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              Text(
-                                'Recommendation',
-                                style: FansivibeTypography.bodyMediumWithFamily
-                                    .copyWith(
-                                      fontSize: 11,
-                                      color: FansivibeColors.textSecondary,
-                                    ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+              child: _buildCompactToolCard(
+                context,
+                icon: Icons.content_cut_rounded,
+                title: 'Hairstyle Advisor',
+                subtitle: 'Explore cuts & photo analysis',
+                onTap: () => _pushNamedGuarded(RouteNames.hairstyle),
               ),
             ),
             const SizedBox(width: 12),
-            // Beard / Glasses Suggestion Card
             Expanded(
-              child: Semantics(
-                button: true,
-                label: 'Beard / Glasses Suggestion',
-                child: InkWell(
-                  onTap: () => context.pushNamed(RouteNames.grooming),
-                  borderRadius: BorderRadius.circular(18),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 14,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF161618),
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.08),
-                        width: 1.0,
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 38,
-                          height: 38,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Colors.white.withValues(alpha: 0.06),
-                          ),
-                          child: const Icon(
-                            Icons.face_retouching_natural_outlined,
-                            color: FansivibeColors.textPrimary,
-                            size: 19,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Beard / Glasses',
-                                style: FansivibeTypography.bodyLargeWithFamily
-                                    .copyWith(
-                                      fontSize: 13.5,
-                                      fontWeight: FontWeight.w600,
-                                      color: FansivibeColors.textPrimary,
-                                    ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              Text(
-                                'Suggestion',
-                                style: FansivibeTypography.bodyMediumWithFamily
-                                    .copyWith(
-                                      fontSize: 11,
-                                      color: FansivibeColors.textSecondary,
-                                    ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+              child: _buildCompactToolCard(
+                context,
+                icon: Icons.face_rounded,
+                title: 'Beard Advisor',
+                subtitle: 'Find, shape and maintain the right beard style.',
+                onTap: () => _pushNamedGuarded(RouteNames.beardAdvisor),
               ),
             ),
           ],
+        ),
+        const SizedBox(height: 12),
+        _buildActionTile(
+          context,
+          icon: Icons.spa_outlined,
+          title: 'Grooming Advisor',
+          subtitle: 'Build a personalized grooming routine.',
+          trailingColor: secondary,
+          onTap: () => _pushNamedGuarded(RouteNames.groomingAdvisor),
+        ),
+        const SizedBox(height: 12),
+        _buildActionTile(
+          context,
+          icon: Icons.person_outline_rounded,
+          title: 'Appearance Assessment',
+          subtitle: 'Review appearance information and what is known',
+          trailingColor: secondary,
+          onTap: () => _pushNamedGuarded(RouteNames.profile),
         ),
       ],
     );
   }
 
-  // ── 5. PLAN FOR AN EVENT SECTION ───────────────────────────────────────────
+  Widget _buildMoreToolsSection(BuildContext context) {
+    final theme = Theme.of(context);
+    final isLight = theme.brightness == Brightness.light;
+    final primary = theme.colorScheme.primary;
+    final secondary = isLight
+        ? FansivibeColors.secondary
+        : theme.colorScheme.onSurfaceVariant;
 
-  Widget _buildPlanForEventSection(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: const Color(0xFF151517),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.08),
-          width: 1.0,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Header: Calendar Icon + Title + Expand/Collapse Chevron
-          InkWell(
-            onTap: () {
-              setState(() {
-                _isEventSectionExpanded = !_isEventSectionExpanded;
-              });
-            },
-            borderRadius: BorderRadius.circular(12),
-            child: Row(
-              children: [
-                const Icon(
-                  Icons.calendar_today_outlined,
-                  color: FansivibeColors.accentGold,
-                  size: 20,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    'Plan for an Event',
-                    style: FansivibeTypography.headlineMediumWithFamily
-                        .copyWith(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w500,
-                          color: FansivibeColors.textPrimary,
-                        ),
-                  ),
-                ),
-                Icon(
-                  _isEventSectionExpanded
-                      ? Icons.keyboard_arrow_up_rounded
-                      : Icons.keyboard_arrow_down_rounded,
-                  color: FansivibeColors.textSecondary,
-                  size: 22,
-                ),
-              ],
-            ),
-          ),
-
-          if (_isEventSectionExpanded) ...[
-            const SizedBox(height: 18),
-
-            // "Add Event" Action Row
-            Semantics(
-              button: true,
-              label: 'Add Event',
-              child: InkWell(
-                onTap: _addEvent,
-                borderRadius: BorderRadius.circular(12),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Row(
-                    children: [
-                      Text(
-                        'Add Event',
-                        style: FansivibeTypography.bodyLargeWithFamily.copyWith(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w500,
-                          color: FansivibeColors.textPrimary,
-                        ),
-                      ),
-                      const Spacer(),
-                      const Icon(
-                        Icons.add_circle_outline_rounded,
-                        color: FansivibeColors.accentGold,
-                        size: 22,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 14),
-
-            // Events List or Empty State
-            FutureBuilder<EventListPage?>(
-              future: _eventsFuture,
-              builder: (context, snapshot) {
-                if (isGuestUser) {
-                  return _buildEventGuestState(context);
-                }
-
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 24),
-                    child: Center(
-                      child: SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: FansivibeColors.accentGold,
-                        ),
-                      ),
-                    ),
-                  );
-                }
-
-                final page = snapshot.data;
-                if (page == null || page.isEmpty) {
-                  return _buildEventEmptyState(context);
-                }
-
-                // Render up to 3 upcoming events
-                final upcomingEvents = page.items.take(3).toList();
-                return Column(
-                  children: upcomingEvents
-                      .map((event) => _buildEventCard(context, event))
-                      .toList(),
-                );
-              },
-            ),
-
-            const SizedBox(height: 8),
-
-            // Link to Event Planning for full calendar and test navigation
-            Align(
-              alignment: Alignment.centerRight,
-              child: Semantics(
-                button: true,
-                label: 'Event Planning',
-                child: InkWell(
-                  onTap: () => context.pushNamed(RouteNames.events),
-                  borderRadius: BorderRadius.circular(8),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 6,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'Event Planning',
-                          style: TextStyle(
-                            fontFamily: FansivibeTypography.textFamily,
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w500,
-                            color: FansivibeColors.accentGold.withValues(
-                              alpha: 0.9,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                        Icon(
-                          Icons.arrow_forward_rounded,
-                          size: 14,
-                          color: FansivibeColors.accentGold.withValues(
-                            alpha: 0.9,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildEventCard(BuildContext context, EventItem event) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Semantics(
-        button: true,
-        label: '${event.title}, ${_formatEventSubtitle(event)}',
-        child: InkWell(
-          onTap: () async {
-            final changed = await context.pushNamed<bool>(
-              RouteNames.eventDetails,
-              extra: event,
-            );
-            if (changed == true && mounted) {
-              _reloadEvents();
-            }
-          },
-          borderRadius: BorderRadius.circular(16),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-            decoration: BoxDecoration(
-              color: const Color(0xFF1E1E22),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.05),
-                width: 1.0,
-              ),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white.withValues(alpha: 0.06),
-                  ),
-                  child: Icon(
-                    _eventTypeIcon(event.eventType),
-                    color: FansivibeColors.accentGold,
-                    size: 20,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        event.title,
-                        style: FansivibeTypography.bodyLargeWithFamily.copyWith(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                          color: FansivibeColors.textPrimary,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        _formatEventSubtitle(event),
-                        style: FansivibeTypography.labelMediumWithFamily
-                            .copyWith(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w500,
-                              letterSpacing: 0.8,
-                              color: FansivibeColors.textSecondary,
-                            ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Icon(
-                  Icons.chevron_right_rounded,
-                  color: Colors.white.withValues(alpha: 0.3),
-                  size: 20,
-                ),
-              ],
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'STYLING TOOLS & EVENTS',
+          style: FansivibeTypography.labelMediumWithFamily.copyWith(
+            letterSpacing: 1.8,
+            fontSize: 11.5,
+            fontWeight: FontWeight.w600,
+            color: primary,
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildEventEmptyState(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.02),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.04)),
-      ),
-      child: Column(
-        children: [
-          Icon(
-            Icons.event_available_outlined,
-            color: FansivibeColors.accentGold.withValues(alpha: 0.6),
-            size: 26,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'No upcoming events',
-            style: FansivibeTypography.bodyLargeWithFamily.copyWith(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: FansivibeColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Add an event to style the perfect look with AI for your upcoming occasions.',
-            textAlign: TextAlign.center,
-            style: FansivibeTypography.bodyMediumWithFamily.copyWith(
-              fontSize: 12,
-              color: FansivibeColors.textSecondary,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildEventGuestState(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.02),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.04)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Event Styling',
-            style: FansivibeTypography.bodyLargeWithFamily.copyWith(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: FansivibeColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Sign in to save events and receive bespoke AI outfit recommendations.',
-            style: FansivibeTypography.bodyMediumWithFamily.copyWith(
-              fontSize: 12,
-              color: FansivibeColors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 10),
-          GestureDetector(
-            onTap: () => promptGuestSignIn(
+        const SizedBox(height: 12),
+        _buildActionTile(
+          context,
+          icon: Icons.document_scanner_outlined,
+          title: 'Extract Garments',
+          subtitle: 'Detect individual items from an outfit photo',
+          trailingColor: secondary,
+          onTap: () => _handleExtractGarments(context),
+        ),
+        const SizedBox(height: 10),
+        FutureBuilder<EventListPage?>(
+          future: _eventsFuture,
+          builder: (context, snapshot) {
+            final count = snapshot.data?.items.length ?? 0;
+            final subtitle = isGuestUser
+                ? 'Sign in to plan looks for upcoming events'
+                : count > 0
+                ? '$count upcoming event${count == 1 ? '' : 's'} — plan a look'
+                : 'Plan a look for an upcoming event';
+            return _buildActionTile(
               context,
-              action: 'Sign in to plan events. Browsing stays free.',
-            ),
-            child: Text(
-              'Sign In \u2192',
-              style: TextStyle(
-                fontFamily: FansivibeTypography.textFamily,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: FansivibeColors.accentGold,
+              icon: Icons.calendar_today_outlined,
+              title: 'Event Styling',
+              subtitle: subtitle,
+              trailingColor: secondary,
+              onTap: () => _pushNamedGuarded(RouteNames.events),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCompactToolCard(
+    BuildContext context, {
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    final theme = Theme.of(context);
+    final isLight = theme.brightness == Brightness.light;
+    final onSurface = theme.colorScheme.onSurface;
+    final secondary = isLight
+        ? FansivibeColors.secondary
+        : theme.colorScheme.onSurfaceVariant;
+
+    return Semantics(
+      button: true,
+      label: title,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: _cardDecoration(context, radius: 18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: isLight
+                      ? FansivibeColors.primaryContainer
+                      : theme.colorScheme.primary.withValues(alpha: 0.16),
+                ),
+                child: Icon(icon, color: theme.colorScheme.primary, size: 18),
               ),
-            ),
+              const SizedBox(height: 10),
+              Text(
+                title,
+                style: FansivibeTypography.bodyLargeWithFamily.copyWith(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
+                  color: onSurface,
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 2),
+              Text(
+                subtitle,
+                style: FansivibeTypography.bodyMediumWithFamily.copyWith(
+                  fontSize: 11.5,
+                  color: secondary,
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
           ),
-        ],
+        ),
       ),
+    );
+  }
+
+  Widget _buildActionTile(
+    BuildContext context, {
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required Color trailingColor,
+    required VoidCallback onTap,
+  }) {
+    final theme = Theme.of(context);
+    final isLight = theme.brightness == Brightness.light;
+    final onSurface = theme.colorScheme.onSurface;
+    final secondary = isLight
+        ? FansivibeColors.secondary
+        : theme.colorScheme.onSurfaceVariant;
+
+    return Semantics(
+      button: true,
+      label: title,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: _cardDecoration(context, radius: 16),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: isLight
+                      ? FansivibeColors.surfaceContainer
+                      : theme.colorScheme.surfaceContainerHigh,
+                ),
+                child: Icon(icon, size: 20, color: theme.colorScheme.primary),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: FansivibeTypography.bodyLargeWithFamily.copyWith(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w600,
+                        color: onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: FansivibeTypography.bodyMediumWithFamily.copyWith(
+                        fontSize: 12,
+                        color: secondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(
+                Icons.arrow_forward_ios_rounded,
+                size: 14,
+                color: trailingColor,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAnalysisHistoryCard(BuildContext context) {
+    final theme = Theme.of(context);
+    final isLight = theme.brightness == Brightness.light;
+    final secondary = isLight
+        ? FansivibeColors.secondary
+        : theme.colorScheme.onSurfaceVariant;
+
+    return _buildActionTile(
+      context,
+      icon: Icons.history_rounded,
+      title: 'Analysis History',
+      subtitle: 'Review your past outfit, hairstyle & grooming analyses',
+      trailingColor: secondary,
+      onTap: () => _pushNamedGuarded(RouteNames.analysisHistory),
     );
   }
 }

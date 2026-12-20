@@ -151,7 +151,11 @@ void main() {
       router.go('/stylist');
       await _pump(tester);
       expect(isGuestUser, isTrue);
-      expect(find.text('Sign In \u2192'), findsWidgets);
+      final guestEventsSubtitle =
+          find.text('Sign in to plan looks for upcoming events');
+      await tester.ensureVisible(guestEventsSubtitle);
+      expect(guestEventsSubtitle, findsOneWidget);
+      expect(find.text('Account A'), findsNothing);
 
       // Profile shows the guest design, never the previous account.
       router.go('/profile');
@@ -195,7 +199,11 @@ void main() {
       await tester.pumpWidget(_harness(router));
       await _pump(tester);
       expect(isGuestUser, isTrue);
-      expect(find.text('Sign In \u2192'), findsWidgets);
+      final guestEventsSubtitle =
+          find.text('Sign in to plan looks for upcoming events');
+      await tester.ensureVisible(guestEventsSubtitle);
+      expect(guestEventsSubtitle, findsOneWidget);
+      expect(find.text('Account A'), findsNothing);
 
       router.go('/profile');
       await _pump(tester);

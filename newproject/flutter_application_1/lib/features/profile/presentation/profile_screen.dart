@@ -800,10 +800,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _buildAdditionalProfileDetails(BuildContext context) {
     final name = _resolvedDisplayName;
     final confirmedStyle = _authoritativeProfile?.preferences['styleType'];
+    final canPop = Navigator.of(context).canPop();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const FansiBrandHeader(),
+        if (canPop)
+          Row(
+            children: [
+              IconButton(
+                key: const Key('profile_back_button'),
+                icon: Icon(
+                  Icons.arrow_back_rounded,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+                tooltip: 'Back',
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                onPressed: () => Navigator.of(context).maybePop(),
+              ),
+              const SizedBox(width: 4),
+              const Expanded(child: FansiBrandHeader()),
+            ],
+          )
+        else
+          const FansiBrandHeader(),
         const SizedBox(height: 8),
         Text(
           'Your Style Profile',

@@ -1,3 +1,6 @@
+import 'package:fansivibe/shared/outfit_score/outfit_score.dart';
+import 'package:fansivibe/shared/outfit_explanation/outfit_occasion_explanation.dart';
+
 // Outfit DTOs for the M13 builder surface (PHASE 2).
 //
 // Wire shapes follow the frozen ensemble contract exactly (camelCase):
@@ -103,17 +106,28 @@ class OutfitRecommendation {
     required this.selectedMood,
     required this.selectedColorPalette,
     required this.snapshot,
+    this.occasionExplanation,
+    this.scoreSemantics,
   });
 
   final String title;
 
   /// Ensemble match score, family 0..1 float scale (verbatim).
-  final double matchScore;
+  final double? matchScore;
   final List<OutfitComponent> components;
   final List<String> reasons;
   final String colorHarmony;
   final String bodyFit;
   final String occasionMatch;
+  final OutfitOccasionExplanation? occasionExplanation;
+  final OutfitScoreSemantics? scoreSemantics;
+
+  String get occasionSummary => occasionExplanation?.summary ??
+      OutfitOccasionExplanation.legacySummary(selectedOccasion);
+
+  List<String> get displayReasons => occasionExplanation == null
+      ? OutfitOccasionExplanation.legacyReasons(reasons)
+      : reasons;
   final String styleScoreImpact;
   final String improvementSuggestion;
 
@@ -128,7 +142,8 @@ class OutfitRecommendation {
   factory OutfitRecommendation.fromJson(Map<String, dynamic> json) =>
       OutfitRecommendation(
         title: json['title'] as String,
-        matchScore: (json['matchScore'] as num).toDouble(),
+        matchScore: normalizedOutfitScore(json['matchScore'], semantics: json['scoreSemantics']),
+        scoreSemantics: OutfitScoreSemantics.tryParse(json['scoreSemantics']),
         components: (json['components'] as List<dynamic>)
             .map((e) => OutfitComponent.fromJson(e as Map<String, dynamic>))
             .toList(),
@@ -138,6 +153,7 @@ class OutfitRecommendation {
         colorHarmony: json['colorHarmony'] as String,
         bodyFit: json['bodyFit'] as String,
         occasionMatch: json['occasionMatch'] as String,
+        occasionExplanation: OutfitOccasionExplanation.tryParse(json['occasionExplanation']),
         styleScoreImpact: json['styleScoreImpact'] as String,
         improvementSuggestion: json['improvementSuggestion'] as String,
         selectedOccasion: json['selectedOccasion'] as String,
@@ -149,11 +165,13 @@ class OutfitRecommendation {
   Map<String, dynamic> toJson() => {
     'title': title,
     'matchScore': matchScore,
+    if (scoreSemantics != null) 'scoreSemantics': scoreSemantics!.toJson(),
     'components': components.map((e) => e.toJson()).toList(),
     'reasons': reasons,
     'colorHarmony': colorHarmony,
     'bodyFit': bodyFit,
     'occasionMatch': occasionMatch,
+    if (occasionExplanation != null) 'occasionExplanation': occasionExplanation!.toJson(),
     'styleScoreImpact': styleScoreImpact,
     'improvementSuggestion': improvementSuggestion,
     'selectedOccasion': selectedOccasion,
@@ -179,6 +197,8 @@ class OutfitRecommendation {
     selectedMood: selectedMood,
     selectedColorPalette: selectedColorPalette,
     snapshot: snapshot,
+    occasionExplanation: occasionExplanation,
+    scoreSemantics: scoreSemantics,
   );
 }
 
@@ -459,7 +479,7 @@ class OutfitSlotSwapResponse {
   final OutfitRecommendation outfit;
   final String replacedSlot;
   final String replacementGarmentId;
-  final double compatibilityScore;
+  final double? compatibilityScore;
   final List<String> reasons;
   final String? previousGarmentId;
   final double? previousCompatibilityScore;
@@ -472,13 +492,15 @@ class OutfitSlotSwapResponse {
         ),
         replacedSlot: json['replacedSlot'] as String,
         replacementGarmentId: json['replacementGarmentId'] as String,
-        compatibilityScore: (json['compatibilityScore'] as num).toDouble(),
+        compatibilityScore: normalizedOutfitScore(
+          json['compatibilityScore'],
+          semantics: (json['outfit'] as Map<String, dynamic>)['scoreSemantics'],
+        ),
         reasons: (json['reasons'] as List<dynamic>)
             .map((e) => e as String)
             .toList(),
         previousGarmentId: json['previousGarmentId'] as String?,
-        previousCompatibilityScore: (json['previousCompatibilityScore'] as num?)
-            ?.toDouble(),
+        previousCompatibilityScore: normalizedOutfitScore(json['previousCompatibilityScore']),
         warnings:
             (json['warnings'] as List<dynamic>?)
                 ?.map((e) => e as String)
@@ -491,32 +513,32 @@ class OutfitSlotSwapResponse {
 class ScoreBreakdown {
   const ScoreBreakdown({
     required this.totalScore,
-    this.occasionMatch = 0.0,
-    this.paletteMatch = 0.0,
-    this.fitMatch = 0.0,
-    this.preferenceBonus = 0.0,
-    this.feedbackBonus = 0.0,
-    this.wearAdjustment = 0.0,
+    this.occasionMatch,
+    this.paletteMatch,
+    this.fitMatch,
+    this.preferenceBonus,
+    this.feedbackBonus,
+    this.wearAdjustment,
     this.calculation = '',
   });
 
-  final double totalScore;
-  final double occasionMatch;
-  final double paletteMatch;
-  final double fitMatch;
-  final double preferenceBonus;
-  final double feedbackBonus;
-  final double wearAdjustment;
+  final double? totalScore;
+  final double? occasionMatch;
+  final double? paletteMatch;
+  final double? fitMatch;
+  final double? preferenceBonus;
+  final double? feedbackBonus;
+  final double? wearAdjustment;
   final String calculation;
 
   factory ScoreBreakdown.fromJson(Map<String, dynamic> json) => ScoreBreakdown(
-    totalScore: (json['totalScore'] as num).toDouble(),
-    occasionMatch: ((json['occasionMatch'] as num?) ?? 0.0).toDouble(),
-    paletteMatch: ((json['paletteMatch'] as num?) ?? 0.0).toDouble(),
-    fitMatch: ((json['fitMatch'] as num?) ?? 0.0).toDouble(),
-    preferenceBonus: ((json['preferenceBonus'] as num?) ?? 0.0).toDouble(),
-    feedbackBonus: ((json['feedbackBonus'] as num?) ?? 0.0).toDouble(),
-    wearAdjustment: ((json['wearAdjustment'] as num?) ?? 0.0).toDouble(),
+    totalScore: normalizedOutfitScore(json['totalScore']),
+    occasionMatch: finiteScoreNumber(json['occasionMatch']),
+    paletteMatch: finiteScoreNumber(json['paletteMatch']),
+    fitMatch: finiteScoreNumber(json['fitMatch']),
+    preferenceBonus: finiteScoreNumber(json['preferenceBonus']),
+    feedbackBonus: finiteScoreNumber(json['feedbackBonus']),
+    wearAdjustment: finiteScoreNumber(json['wearAdjustment']),
     calculation: (json['calculation'] as String?) ?? '',
   );
 
@@ -580,6 +602,8 @@ class OutfitCandidate {
     required this.selectedColorPalette,
     required this.snapshot,
     this.scoreBreakdown,
+    this.occasionExplanation,
+    this.scoreSemantics,
     this.missingPieces = const [],
   });
 
@@ -587,8 +611,10 @@ class OutfitCandidate {
   final String title;
   final String occasion;
   final String styleDescription;
-  final double matchScore;
+  final double? matchScore;
   final ScoreBreakdown? scoreBreakdown;
+  final OutfitOccasionExplanation? occasionExplanation;
+  final OutfitScoreSemantics? scoreSemantics;
   final List<OutfitComponent> components;
   final List<String> reasons;
   final String stylingRationale;
@@ -606,8 +632,14 @@ class OutfitCandidate {
         title: json['title'] as String,
         occasion: json['occasion'] as String,
         styleDescription: (json['styleDescription'] as String?) ?? '',
-        matchScore: (json['matchScore'] as num).toDouble(),
-        scoreBreakdown: json['scoreBreakdown'] != null
+        matchScore: normalizedOutfitScore(json['matchScore'], semantics: json['scoreSemantics']),
+        scoreSemantics: OutfitScoreSemantics.tryParse(json['scoreSemantics']),
+        occasionExplanation: OutfitOccasionExplanation.tryParse(
+          json['occasionExplanation'] ?? (json['snapshot'] as Map?)?['occasionExplanation'],
+        ),
+        scoreBreakdown: json['scoreBreakdown'] is Map<String, dynamic> &&
+                (json['scoreSemantics'] == null ||
+                    OutfitScoreSemantics.tryParse(json['scoreSemantics']) != null)
             ? ScoreBreakdown.fromJson(
                 json['scoreBreakdown'] as Map<String, dynamic>,
               )
@@ -647,8 +679,10 @@ class OutfitCandidate {
     reasons: reasons,
     colorHarmony: colorHarmony,
     bodyFit: 'Assembled for a $selectedMood and $occasion fit.',
-    occasionMatch: 'Matched for $occasion.',
-    styleScoreImpact: '${(matchScore * 100).round()}% match from owned pieces.',
+    occasionMatch: occasionExplanation?.summary ?? OutfitOccasionExplanation.legacySummary(occasion),
+    occasionExplanation: occasionExplanation,
+    scoreSemantics: scoreSemantics,
+    styleScoreImpact: compatibilityText(matchScore),
     improvementSuggestion: missingPieces.isNotEmpty
         ? missingPieces.first.suggestion
         : 'Full coverage across core pieces.',

@@ -599,7 +599,7 @@ void main() {
   });
 
   group('Sign In to Continue conversion', () {
-    testWidgets('records a save_progress intent before account creation', (
+    testWidgets('records a save_progress intent before signing in', (
       WidgetTester tester,
     ) async {
       final router = GoRouter(
@@ -610,10 +610,10 @@ void main() {
             builder: (context, state) => const YourAnalysisScreen(),
           ),
           GoRoute(
-            path: '/create-account',
-            name: RouteNames.createAccount,
+            path: '/sign-in',
+            name: RouteNames.signIn,
             builder: (context, state) =>
-                const Scaffold(body: Text('create-account-marker')),
+                const Scaffold(body: Text('sign-in-marker')),
           ),
           GoRoute(
             path: '/photo-capture',
@@ -636,7 +636,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(finder);
       await tester.pumpAndSettle();
-      expect(find.text('create-account-marker'), findsOneWidget);
+      expect(find.text('sign-in-marker'), findsOneWidget);
       final intent = takePendingAuthIntent();
       expect(intent?.action, 'save_progress');
       expect(intent?.route, '/home');

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 import 'package:fansivibe/shared/theme/fansivibe_typography.dart';
 
 class SectionTitle extends StatelessWidget {
@@ -43,25 +42,7 @@ class SectionTitle extends StatelessWidget {
             ),
           ),
           if (actionLabel != null && onActionPressed != null)
-            TextButton(
-              onPressed: onActionPressed,
-              style: TextButton.styleFrom(
-                foregroundColor: FansivibeColors.primary,
-                padding: EdgeInsets.zero,
-                minimumSize: const Size(0, 32),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-              child: Semantics(
-                button: true,
-                label: actionLabel,
-                child: Text(
-                  actionLabel!,
-                  style: FansivibeTypography.labelMediumWithFamily.copyWith(
-                    color: FansivibeColors.primary,
-                  ),
-                ),
-              ),
-            ),
+            TextButton(onPressed: onActionPressed, child: Text(actionLabel!)),
         ],
       ),
     );

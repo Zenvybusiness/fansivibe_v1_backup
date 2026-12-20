@@ -1,15 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
-import 'package:fansivibe/shared/theme/fansivibe_radius.dart';
-import 'package:fansivibe/shared/theme/fansivibe_typography.dart';
 
-/// Three button variants defined in the Digital Atelier design system.
-///
-/// | Variant  | Background              | Text colour | Radius | When |
-/// |----------|-------------------------|-------------|--------|------|
-/// | primary  | `primary` (gold)        | `onPrimary` | full   | main CTA |
-/// | secondary| `surface-container-high` | `onSurface` | full   | alternatives |
-/// | tertiary | none (text only)        | `primary`   | n/a    | editorial links |
+/// Primary, secondary and text actions share the Material focus and disabled styles.
 class FansiButton extends StatelessWidget {
   const FansiButton.primary({
     required this.label,
@@ -52,51 +43,24 @@ class FansiButton extends StatelessWidget {
     return button;
   }
 
-  Widget _primary(BuildContext context) {
-    return FilledButton.icon(
-      onPressed: onPressed,
-      icon: icon != null ? Icon(icon, size: 18) : const SizedBox.shrink(),
-      label: Text(label),
-    );
-  }
+  Widget _primary(BuildContext context) => icon == null
+      ? FilledButton(onPressed: onPressed, child: Text(label))
+      : FilledButton.icon(
+          onPressed: onPressed,
+          icon: Icon(icon),
+          label: Text(label),
+        );
 
-  Widget _secondary(BuildContext context) {
-    final theme = Theme.of(context);
-    return FilledButton.icon(
-      onPressed: onPressed,
-      icon: icon != null ? Icon(icon, size: 18) : const SizedBox.shrink(),
-      label: Text(label),
-      style: FilledButton.styleFrom(
-        backgroundColor: FansivibeColors.surfaceContainerHigh,
-        foregroundColor: FansivibeColors.onSurface,
-        disabledBackgroundColor: FansivibeColors.surfaceContainerHigh
-            .withValues(alpha: 0.4),
-        disabledForegroundColor: FansivibeColors.secondary.withValues(
-          alpha: 0.5,
-        ),
-        shape: RoundedRectangleBorder(borderRadius: FansivibeRadius.fullBorder),
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-        textStyle: theme.textTheme.bodyLarge?.copyWith(
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
+  Widget _secondary(BuildContext context) => icon == null
+      ? OutlinedButton(onPressed: onPressed, child: Text(label))
+      : OutlinedButton.icon(
+          onPressed: onPressed,
+          icon: Icon(icon),
+          label: Text(label),
+        );
 
-  Widget _tertiary(BuildContext context) {
-    return GestureDetector(
-      onTap: onPressed,
-      child: Text(
-        label,
-        style: FansivibeTypography.labelMediumWithFamily.copyWith(
-          color: FansivibeColors.primary,
-          decoration: TextDecoration.underline,
-          decorationColor: FansivibeColors.primary,
-          decorationThickness: 1,
-        ),
-      ),
-    );
-  }
+  Widget _tertiary(BuildContext context) =>
+      TextButton(onPressed: onPressed, child: Text(label));
 }
 
 enum FansiButtonVariant { primary, secondary, tertiary }

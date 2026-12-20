@@ -28,7 +28,7 @@ import math
 from statistics import median
 from typing import Any, Literal, Mapping, Sequence
 
-HARNESS_VERSION = "ext07-eval-harness-v1.1.0"
+HARNESS_VERSION = "ext07-eval-harness-v1.2.0"
 
 AppearanceDomain = Literal["face", "hair", "beard", "skin", "body", "quality"]
 FixtureCategory = Literal[
@@ -64,6 +64,7 @@ OutcomeKind = Literal[
     "missing_reference",
     "validation_rejection",
     "suitability_rejection",
+    "subject_ambiguity",
     "runtime_failure",
 ]
 
@@ -99,6 +100,7 @@ class ModelRuntimeConfig:
     preprocessing_version: str | None = None
     skin_reference_configured: bool = False
     skin_reference_calibrated: bool = False
+    confidence_calibrated: bool = False
     is_live_model: bool = False
 
     def to_dict(self) -> dict[str, Any]:
@@ -113,6 +115,7 @@ class ModelRuntimeConfig:
             "preprocessing_version": self.preprocessing_version,
             "skin_reference_configured": self.skin_reference_configured,
             "skin_reference_calibrated": self.skin_reference_calibrated,
+            "confidence_calibrated": self.confidence_calibrated,
             "is_live_model": self.is_live_model,
         }
 
@@ -256,6 +259,7 @@ class ObservedAttribute:
         "missing_reference",
         "validation_rejection",
         "suitability_rejection",
+        "subject_ambiguity",
         "runtime_failure",
     ] | None = None
     evidence_complete: bool = True
@@ -279,6 +283,8 @@ class AppearanceRunResult:
     ] = "completed"
     raw_coordinates_redacted: bool = True
     suitability_diagnostics: Mapping[str, Any] | None = None
+    image_quality_diagnostics: Mapping[str, Any] | None = None
+    disposition_counts: Mapping[str, int] | None = None
 
 
 @dataclass(frozen=True)
@@ -433,6 +439,9 @@ def evaluate_appearance_runs(
         lambda: defaultdict(lambda: defaultdict(int))
     )
     domain_abs_errors: dict[str, list[float]] = defaultdict(list)
+    domain_ratio_errors: dict[str, list[float]] = defaultdict(list)
+    domain_rel_errors: dict[str, list[float]] = defaultdict(list)
+    domain_has_tolerance: dict[str, bool] = defaultdict(bool)
     domain_conf_pairs: dict[str, list[tuple[float, bool]]] = defaultdict(list)
     domain_evidence_ok: dict[str, list[bool]] = defaultdict(list)
     # Repeatability: (domain, fixture_id, attribute) -> list of emitted values (or None)
@@ -448,6 +457,8 @@ def evaluate_appearance_runs(
         lambda: defaultdict(int)
     )
     subject_association_counts: dict[str, int] = defaultdict(int)
+    disposition_summary: dict[str, int] = defaultdict(int)
+    diagnostics_present_count = 0
     per_attr_emission: dict[str, dict[str, dict[str, int]]] = defaultdict(
         lambda: defaultdict(lambda: {"emitted": 0, "total": 0})
     )
@@ -463,6 +474,12 @@ def evaluate_appearance_runs(
             latencies.append(run.latency_ms)
         if not run.raw_coordinates_redacted:
             redaction_failures += 1
+        if isinstance(run.image_quality_diagnostics, Mapping):
+            diagnostics_present_count += 1
+        if isinstance(run.disposition_counts, Mapping):
+            for disp, cnt in run.disposition_counts.items():
+                if isinstance(disp, str) and isinstance(cnt, int):
+                    disposition_summary[disp] += cnt
         if isinstance(run.suitability_diagnostics, Mapping):
             for dom, diag in run.suitability_diagnostics.items():
                 if isinstance(diag, Mapping):
@@ -526,16 +543,26 @@ def evaluate_appearance_runs(
                 and obs.emitted
                 and obs.predicted_numeric is not None
             ):
-                domain_abs_errors[exp.domain].append(
-                    abs(obs.predicted_numeric - exp.expected_numeric)
-                )
+                err = abs(obs.predicted_numeric - exp.expected_numeric)
+                if exp.tolerance is not None:
+                    domain_has_tolerance[exp.domain] = True
+                if exp.ground_truth_status == "direct_measurement":
+                    domain_abs_errors[exp.domain].append(err)
+                else:
+                    domain_ratio_errors[exp.domain].append(err)
+                if abs(exp.expected_numeric) > 1e-9:
+                    domain_rel_errors[exp.domain].append(err / abs(exp.expected_numeric))
 
     per_domain_report: dict[str, Any] = {}
     for domain in sorted(domain_outcomes.keys()):
         counts = dict(domain_outcomes[domain])
         correct = counts.get("correct_prediction", 0)
         incorrect = counts.get("incorrect_prediction", 0)
+        incorrect_plain = counts.get("incorrect_prediction", 0)
         incorrect_conf = counts.get("incorrect_confident_prediction", 0)
+        incorrect_total = incorrect_plain + incorrect_conf
+        cal_available = runtime_config.confidence_calibrated
+        raw_ece = _compute_ece(domain_conf_pairs.get(domain, []))
         missing = counts.get("missing_prediction", 0)
         correct_abs = counts.get("correct_abstention", 0)
         missing_ref = counts.get("missing_reference", 0)
@@ -594,6 +621,8 @@ def evaluate_appearance_runs(
         stable_series = sum(1 for vals in domain_repeats if len(set(vals)) == 1)
 
         abs_errs = domain_abs_errors.get(domain, [])
+        ratio_errs = domain_ratio_errors.get(domain, [])
+        rel_errs = domain_rel_errors.get(domain, [])
         ev_checks = domain_evidence_ok.get(domain, [])
         per_domain_report[domain] = {
             "outcomes": counts,
@@ -608,11 +637,25 @@ def evaluate_appearance_runs(
                 "supported_label_accuracy_over_emitted": _safe_rate(
                     correct, emitted_labeled
                 ),
+                "accuracy_over_all_assessable": _safe_rate(
+                    correct, labeled_assessable
+                ),
                 "assessable_coverage": _safe_rate(emitted_labeled, labeled_assessable),
                 "failure_to_observe_rate": _safe_rate(missing, labeled_assessable),
                 "correct_abstention_rate": _safe_rate(correct_abs, total_unassessable),
+                "incorrect_prediction_rate": _safe_rate(
+                    incorrect_total, labeled_assessable + total_unassessable
+                ),
+                "incorrect_high_model_reported_confidence_rate": _safe_rate(
+                    incorrect_conf, labeled_assessable + total_unassessable
+                ),
                 "incorrect_confident_prediction_rate": _safe_rate(
                     incorrect_conf, labeled_assessable + total_unassessable
+                ),
+                "incorrect_calibrated_confident_prediction_rate": (
+                    _safe_rate(incorrect_conf, labeled_assessable + total_unassessable)
+                    if cal_available
+                    else None
                 ),
                 "macro_f1": round(sum(f1_scores) / len(f1_scores), 4)
                 if f1_scores
@@ -622,10 +665,30 @@ def evaluate_appearance_runs(
                     sum(1 for ok in ev_checks if ok), len(ev_checks)
                 ),
                 "unsupported_attribute_count": counts.get("unsupported_attribute", 0),
-                "expected_calibration_error": _compute_ece(
-                    domain_conf_pairs.get(domain, [])
+                "expected_calibration_error": raw_ece,
+                "calibrated_expected_calibration_error": raw_ece if cal_available else None,
+                "confidence_calibration_available": cal_available,
+                "confidence_calibrated": cal_available,
+                "confidence_calibration_status": (
+                    "calibrated"
+                    if cal_available
+                    else "uncalibrated_model_reported"
                 ),
                 "mae": round(sum(abs_errs) / len(abs_errs), 4) if abs_errs else None,
+                "normalized_ratio_mae": (
+                    round(sum(ratio_errs) / len(ratio_errs), 4) if ratio_errs else None
+                ),
+                "mean_relative_error": (
+                    round(sum(rel_errs) / len(rel_errs), 4) if rel_errs else None
+                ),
+            },
+            "confusion_matrix": {
+                exp_lbl: dict(preds) for exp_lbl, preds in sorted(conf.items())
+            },
+            "geometry_diagnostics": {
+                "anatomical_mae_available": bool(abs_errs),
+                "normalized_ratio_sample_count": len(ratio_errs),
+                "reference_uncertainty_present": domain_has_tolerance.get(domain, False),
             },
             "per_attribute_emission": {
                 attr: dict(stats)
@@ -690,6 +753,8 @@ def evaluate_appearance_runs(
                 for dom, counts in sorted(suitability_reason_counts.items())
             },
             "subject_association_counts": dict(subject_association_counts),
+            "disposition_counts": dict(disposition_summary),
+            "runs_with_image_quality_diagnostics": diagnostics_present_count,
         },
         "domains": per_domain_report,
     }

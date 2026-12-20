@@ -31,6 +31,7 @@ from app.api.deps import (
     get_weather_provider,
 )
 from app.api.errors import ApiError, database_failure
+from app.api.rate_limit import ephemeral_rate_limit
 from app.api.routers import (
     analysis,
     assistant,
@@ -375,30 +376,19 @@ def _resolve_assistant_face(
     server_hair_density = style.get("hair_density")
     server_style = style.get("style_type")
 
-    face_shape = (
-        str(server_face).strip()
-        if server_face and str(server_face).strip()
-        else (client_face.faceShape if client_face else None)
-    )
-    skin_tone = (
-        str(server_skin).strip()
-        if server_skin and str(server_skin).strip()
-        else (client_face.skinTone if client_face else None)
-    )
-    body_type = (
-        str(server_body).strip()
-        if server_body and str(server_body).strip()
-        else (client_face.bodyType if client_face else None)
-    )
-    hair_type = (
-        str(server_hair_type).strip()
-        if server_hair_type and str(server_hair_type).strip()
-        else (client_face.hairType if client_face else None)
-    )
-    hair_density = (
-        str(server_hair_density).strip()
-        if server_hair_density and str(server_hair_density).strip()
-        else (client_face.hairDensity if client_face else None)
+    def _pick(key: str, client_value: Optional[str]) -> Optional[str]:
+        if key in style:
+            raw = style.get(key)
+            cleaned = str(raw).strip() if raw is not None else ""
+            return cleaned or None
+        return client_value
+
+    face_shape = _pick("face_shape", client_face.faceShape if client_face else None)
+    skin_tone = _pick("skin_tone", client_face.skinTone if client_face else None)
+    body_type = _pick("body_type", client_face.bodyType if client_face else None)
+    hair_type = _pick("hair_type", client_face.hairType if client_face else None)
+    hair_density = _pick(
+        "hair_density", client_face.hairDensity if client_face else None
     )
     style_type = server_style.strip() if isinstance(server_style, str) else None
 
@@ -549,7 +539,11 @@ def _load_authoritative_saved_looks(
     return saved_looks_list, preferred_item_ids
 
 
-@app.post("/v1/assistant/chat", response_model=AssistantReply)
+@app.post(
+    "/v1/assistant/chat",
+    response_model=AssistantReply,
+    dependencies=[Depends(ephemeral_rate_limit)],
+)
 async def assistant_chat(
     request: AssistantRequest,
     db: Session = Depends(get_db),
@@ -561,14 +555,13 @@ async def assistant_chat(
     Stage 1D Batch 4B.2: Authenticated Wardrobe & Profile Data Authority.
     - Authenticated users derive wardrobe, preferences, style profile, and saved looks
       strictly from PostgreSQL repositories (never from volatile client snapshots).
-    - Unauthenticated guest requests strictly preserve client context without database
-      lookups, invented UUIDs, or persistence (D10 Option A).
+    - Invalid/expired Authorization headers fail closed with 401 (never downgraded to guest).
+    - Unauthenticated guest requests (no Authorization header) strictly preserve client
+      context without database lookups, invented UUIDs, or persistence (D10 Option A).
     """
     user_id: UUID | None = None
-    try:
+    if authorization and authorization.strip():
         user_id = get_current_user_id(authorization, db)
-    except ApiError:
-        user_id = None
 
     if request.homeTask:
         if user_id is None:

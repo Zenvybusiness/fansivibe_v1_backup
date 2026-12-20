@@ -127,9 +127,7 @@ class MessageBubble extends StatelessWidget {
               if (message.imageBytes != null)
                 Padding(
                   padding: EdgeInsets.only(
-                    bottom: message.text.isNotEmpty
-                        ? FansivibeSpacing.sm
-                        : 0,
+                    bottom: message.text.isNotEmpty ? FansivibeSpacing.sm : 0,
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(FansivibeRadius.sm),
@@ -165,7 +163,8 @@ class MessageBubble extends StatelessWidget {
       );
     }
 
-    final bool hasSuccessfulOutfitIntelligence = message.outfitIntelligence != null &&
+    final bool hasSuccessfulOutfitIntelligence =
+        message.outfitIntelligence != null &&
         message.outfitIntelligence!.status != 'empty_wardrobe' &&
         message.outfitIntelligence!.status != 'missing_required_category' &&
         message.outfitIntelligence!.status != 'no_legal_candidate' &&
@@ -316,7 +315,8 @@ class MessageBubble extends StatelessWidget {
                 onSave: onOutfitSave == null
                     ? null
                     : () => onOutfitSave!(message.outfitIntelligence!),
-                onOpen: outfitCard != null &&
+                onOpen:
+                    outfitCard != null &&
                         outfitCard.action != null &&
                         onCardAction != null
                     ? () => onCardAction!(outfitCard)

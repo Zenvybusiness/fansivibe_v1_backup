@@ -73,7 +73,7 @@ def _to_schema(trend, products: list) -> TrendItemSchema:
                 externalId=p.source_product_id,
                 title=p.name,
                 brand=p.brand,
-                priceInr=p.price,
+                priceInr=p.price if p.currency == "INR" else None,
                 imageUrl=p.image_url,
                 productUrl=p.product_url or p.affiliate_url,
                 inStock=p.availability,

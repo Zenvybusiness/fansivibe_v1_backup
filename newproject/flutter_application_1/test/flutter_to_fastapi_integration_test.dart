@@ -49,6 +49,21 @@ void main() {
     );
   }
 
+  String resolveMainRepoRoot(String repoRoot) {
+    final dotGit = File('$repoRoot/.git');
+    if (dotGit.existsSync()) {
+      final content = dotGit.readAsStringSync().trim();
+      if (content.startsWith('gitdir:')) {
+        final gitDir = content.substring('gitdir:'.length).trim();
+        final worktreeIdx = gitDir.indexOf('/.git/worktrees/');
+        if (worktreeIdx > 0) {
+          return gitDir.substring(0, worktreeIdx);
+        }
+      }
+    }
+    return repoRoot;
+  }
+
   String resolveSafeDisposableTestDbUrl() {
     const defaultDisposableUrl =
         'postgresql+psycopg://fansivibe:fansivibe_dev@localhost:5432/fansivibe_disposable_test';
@@ -95,10 +110,21 @@ void main() {
     AuthSession.resetForTest();
 
     final repoRoot = resolveRepoRoot();
+    final mainRepoRoot = resolveMainRepoRoot(repoRoot);
     final backendDir = '$repoRoot/backend';
-    final pythonExe = File('$backendDir/.venv/bin/python').existsSync()
-        ? '$backendDir/.venv/bin/python'
-        : 'python3';
+    String resolvePythonExe() {
+      final fromEnv = Platform.environment['FANSIVIBE_TEST_PYTHON']?.trim();
+      if (fromEnv != null && fromEnv.isNotEmpty && File(fromEnv).existsSync()) {
+        return fromEnv;
+      }
+      final localVenv = '$backendDir/.venv/bin/python';
+      if (File(localVenv).existsSync()) return localVenv;
+      final mainVenv = '$mainRepoRoot/backend/.venv/bin/python';
+      if (File(mainVenv).existsSync()) return mainVenv;
+      return 'python3';
+    }
+
+    final pythonExe = resolvePythonExe();
     final testDbUrl = resolveSafeDisposableTestDbUrl();
     final port = await findFreeLoopbackPort();
     serverBaseUrl = 'http://127.0.0.1:$port';
@@ -377,7 +403,12 @@ void main() {
     'Step 7.2: Real CatVTON 512x384 diffusion output rendering in Flutter',
     (WidgetTester tester) async {
       final repoRoot = resolveRepoRoot();
-      final file = File('$repoRoot/experiments/vton_catvton/output/test_512x384.jpg');
+      final localFile = File('$repoRoot/experiments/vton_catvton/output/test_512x384.jpg');
+      final file = localFile.existsSync()
+          ? localFile
+          : File(
+              '${resolveMainRepoRoot(repoRoot)}/experiments/vton_catvton/output/test_512x384.jpg',
+            );
       expect(file.existsSync(), isTrue, reason: 'Real CatVTON 512x384 output must exist');
       final catvtonBytes = file.readAsBytesSync();
       expect(catvtonBytes.length, equals(12984));

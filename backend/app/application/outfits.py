@@ -32,7 +32,7 @@ from __future__ import annotations
 
 import hashlib
 from types import SimpleNamespace
-from typing import Optional, Sequence
+from typing import Literal, Optional, Sequence
 from uuid import UUID
 
 from app.api.errors import ApiError, ai_failure, not_found
@@ -42,7 +42,10 @@ from app.api.schemas.outfits import (
     OutfitCandidateResponse,
     OutfitComponent as OutfitComponentSchema,
     OutfitCompositionResponse,
+    OutfitOccasionExplanation,
+    OutfitOccasionContribution,
     ScoreBreakdown,
+    OutfitScoreSemantics,
 )
 from app.application.saved_looks import SaveRecommendation
 from app.domain.learning_controls import owner_learning_controls
@@ -63,7 +66,6 @@ from app.domain.ports.storage import ObjectStoragePort, resolve_wardrobe_image_k
 from app.domain.services.analysis_rules import (
     _candidate_members,
     _fit_points,
-    _occasion_points,
     _palette_points,
     build_feedback_context,
     generate_outfit_candidates,
@@ -230,7 +232,73 @@ def _candidate_member_ids(candidate) -> list[str]:
 PALETTE_REASON = "Matches your preferred palette"
 FIT_REASON = "Matches your preferred fit"
 PREFERRED_ITEM_REASON = "Uses an item you selected"
-OCCASION_MATCH_REASON = "Matches the selected occasion"
+
+
+def _occasion_explanation(
+    candidate: OutfitCandidate,
+    occasion: str | None,
+    confirmed: list[str],
+    source: Literal["request", "query", "default"] | None = "request",
+    temporary: list[str] | None = None,
+) -> OutfitOccasionExplanation:
+    evaluation = candidate.occasion_evaluation
+    temporary = temporary or []
+    contributions = []
+    for code in evaluation.matched_codes:
+        sources = []
+        if code == occasion and source is not None:
+            sources.append("default" if source == "default" else "request")
+        if code in confirmed:
+            sources.append("confirmed_preference")
+        if code in temporary:
+            sources.append("temporary_preference")
+        contributions.append(OutfitOccasionContribution(code=code, sources=sources or ["unknown"]))
+
+    statements = []
+    if occasion:
+        context = {"request": "Requested occasion", "query": "Occasion from your request", "default": "Default occasion"}
+        statements.append(f"{context.get(source, "Occasion context")}: {occasion.title()}.")
+    for contribution in contributions:
+        label = contribution.code.title()
+        reason = {
+            "request": "from your request",
+            "confirmed_preference": "from your saved preferences",
+            "default": "from the default occasion",
+            "unknown": "source unavailable",
+            "temporary_preference": "from your temporary preferences",
+        }
+        attribution = " and ".join(reason[value] for value in contribution.sources)
+        statements.append(f"Category rule supports {label} ({attribution}).")
+    if not contributions:
+        statements.append("Occasion suitability was not established by the category rule.")
+
+    return OutfitOccasionExplanation(
+        effectiveOccasion=occasion,
+        occasionSource=source if occasion else None,
+        confirmedPreferences=confirmed,
+        temporaryPreferences=temporary,
+        applicable=evaluation.disposition != "not_evaluated",
+        evaluated=evaluation.disposition != "not_evaluated",
+        disposition=evaluation.disposition,
+        contributions=contributions,
+        rawPoints=evaluation.points,
+        limitations=[
+            "Category-level rule only; dress-code suitability is not verified.",
+            "Zero points do not establish an occasion conflict.",
+        ],
+        summary=" ".join(statements),
+    )
+
+
+def _safe_styling_rationale(base_text: str, styling_tips: list[str], evidence: OutfitOccasionExplanation) -> str:
+    """Optional model output can only select an existing deterministic tip."""
+    if not llm_backend.is_available():
+        return base_text
+    try:
+        tip = llm_backend.select_outfit_styling_tip(styling_tips, evidence.model_dump(mode="json"))
+    except Exception:
+        return base_text
+    return f"{base_text} {tip}" if tip in styling_tips else base_text
 
 
 def _to_recommendation(
@@ -241,7 +309,9 @@ def _to_recommendation(
     color_palette: Optional[str],
     winner,
     by_record: dict,
-    occasions: object = None,
+    confirmed_occasions: list[str] | None = None,
+    temporary_occasions: list[str] | None = None,
+    occasion_source: Literal["request", "query", "default"] | None = "request",
 ) -> OutfitRecommendation:
     label = occasion.title() if occasion else None
     components: list[OutfitComponent] = []
@@ -258,11 +328,7 @@ def _to_recommendation(
                     category=category,
                     color=record.color,
                     material=record.material,
-                    reason=(
-                        f"Chosen {category} piece for your {label} outfit"
-                        if label
-                        else f"Chosen {category} piece for your outfit"
-                    ),
+                    reason=f"Chosen {category} piece from your wardrobe",
                 )
             )
         if getattr(winner, _SLOT_ATTRS[category], ()):
@@ -287,14 +353,9 @@ def _to_recommendation(
         _members = _candidate_members(winner, by_record)
     except Exception:
         _members = []
-    if isinstance(occasions, (list, tuple)):
-        _occasions = [o for o in occasions if isinstance(o, str) and o]
-    else:
-        _occasions = []
-    if not _occasions and occasion:
-        # ponytail: fallback [occasion] may under-report persisted-pref
-        # occasion hits; pass occasions (as _derive_outfit does) to upgrade.
-        _occasions = [occasion]
+    occasion_evidence = _occasion_explanation(
+        winner, occasion, confirmed_occasions or [], occasion_source, temporary_occasions
+    )
     try:
         _palette_hit = _palette_points(_members, color_palette) > 0
     except Exception:
@@ -303,10 +364,6 @@ def _to_recommendation(
         _fit_hit = _fit_points(_members, fit) > 0
     except Exception:
         _fit_hit = False
-    try:
-        _occasion_hit = _occasion_points(_members, _occasions) > 0
-    except Exception:
-        _occasion_hit = False
     try:
         _preferred_hit = float(getattr(winner, "preference", 0.0) or 0.0) > 0.0
     except (TypeError, ValueError):
@@ -317,8 +374,8 @@ def _to_recommendation(
         _favorite_hit = False
 
     reasons = []
-    if label:
-        reasons.append(f"Picked for a {label} occasion")
+    if label and occasion_source == "request":
+        reasons.append(f"Requested occasion: {label}.")
     reasons.append(
         f"Covers {count} categor{'y' if count == 1 else 'ies'}: "
         + ", ".join(covered)
@@ -331,8 +388,6 @@ def _to_recommendation(
         reasons.append(PREFERRED_ITEM_REASON)
     if _favorite_hit:
         reasons.extend(f"Includes your favorite {name}" for name in favorites)
-    if _occasion_hit:
-        reasons.append(OCCASION_MATCH_REASON)
     if getattr(winner, "feedback", 0.0) > 0.0:
         reasons.append("Similar to outfits you've liked")
     elif getattr(winner, "feedback", 0.0) < 0.0:
@@ -346,7 +401,7 @@ def _to_recommendation(
     # engine-signal claims, comfort, flattery, or invented score points
     # (AI-0). Every value is verifiable against the request + winner.
     match_score = round(winner.score / 100, 4)
-    percent = int(round(winner.score))
+    display_score = int(winner.score + 0.5)
     missing = [
         category
         for category in _OUTFIT_SLOT_ORDER
@@ -385,14 +440,10 @@ def _to_recommendation(
             if fit
             else f"Assembled across {len(member_ids)} pieces."
         ),
-        occasion_match=(
-            f"Matched for {label} across {count} categories."
-            if label
-            else f"Matched across {count} categories."
-        ),
-        style_score_impact=(
-            f"{percent}% ensemble match from {len(member_ids)} owned pieces."
-        ),
+        occasion_match=occasion_evidence.summary,
+        occasion_explanation=occasion_evidence.model_dump(mode="json"),
+        style_score_impact=f"Compatibility {display_score}/100 from {len(member_ids)} owned pieces.",
+        ranking_points=winner.score,
         improvement_suggestion=improvement,
         selected_occasion=occasion or "",
         selected_mood=mood,
@@ -541,12 +592,11 @@ def _derive_outfit(
         return None, EMPTY_WARDROBE
 
     learning = owner_learning_controls(user_state, user_id)
-    occasions = [occasion] if occasion is not None else []
-    occasions.extend(
-        item
-        for item in _preferred_occasions(user_state=user_state, user_id=user_id)
-        if isinstance(item, str) and item not in occasions
-    )
+    preferences = [
+        item for item in _preferred_occasions(user_state=user_state, user_id=user_id)
+        if isinstance(item, str)
+    ]
+    occasions = list(dict.fromkeys(([occasion] if occasion is not None else []) + preferences))
 
     adapted = [
         SimpleNamespace(
@@ -604,7 +654,8 @@ def _derive_outfit(
             color_palette=color_palette,
             winner=winner,
             by_record=by_record,
-            occasions=occasions,
+            confirmed_occasions=preferences if user_id is not None else None,
+            temporary_occasions=preferences if user_id is None else None,
         ),
         None,
     )
@@ -947,6 +998,18 @@ class SwapOutfitSlot:
                 "Resulting outfit must contain at least tops and bottoms.",
             )
 
+<<<<<<< HEAD
+=======
+        confirmed = [item for item in _preferred_occasions(user_state=self._user_state, user_id=user_id) if isinstance(item, str)]
+        occasions = list(dict.fromkeys([clean_occasion, *confirmed]))
+        feedback_context = build_feedback_context(
+            user_id=user_id,
+            feedback=self._feedback,
+            saved_looks=self._saved_looks,
+            wears=self._wears,
+            learning=learning,
+        )
+>>>>>>> 2df26a852e8b4c1384e41e5dc9a4ea1dc31aba78
         items_by_id = {
             str(item.id): SimpleNamespace(
                 id=str(item.id),
@@ -973,7 +1036,7 @@ class SwapOutfitSlot:
             color_palette=clean_palette,
             winner=scored,
             by_record=by_record,
-            occasions=occasions,
+            confirmed_occasions=confirmed,
         )
 
         warnings: list[str] = []
@@ -1092,6 +1155,11 @@ class ComposeOutfits:
                 elif "contrast" in low_query:
                     effective_palette = "high contrast"
 
+        if isinstance(occasion, str) and occasion.strip():
+            occasion_source = "request"
+        else:
+            occasion_source = "query" if effective_occasion else "default"
+
         # Defaults if still unspecified
         effective_occasion = effective_occasion or "casual"
         effective_mood = effective_mood or "confident"
@@ -1135,6 +1203,7 @@ class ComposeOutfits:
         items_by_id = {item.id: item for item in adapted}
         by_record = {str(record.id): record for record in wardrobe}
 
+<<<<<<< HEAD
         occasions = [effective_occasion]
         saved_occasions = _preferred_occasions(user_state=self._user_state, user_id=user_id)
         resolved = None
@@ -1161,6 +1230,10 @@ class ComposeOutfits:
             item for item in saved_occasions
             if isinstance(item, str) and item not in occasions
         )
+=======
+        confirmed = [item for item in _preferred_occasions(user_state=self._user_state, user_id=user_id) if isinstance(item, str)]
+        occasions = list(dict.fromkeys([effective_occasion, *confirmed]))
+>>>>>>> 2df26a852e8b4c1384e41e5dc9a4ea1dc31aba78
 
         feedback_context = build_feedback_context(
             user_id=user_id,
@@ -1291,7 +1364,6 @@ class ComposeOutfits:
             title = titles_pool[idx % len(titles_pool)]
 
             components: list[OutfitComponentSchema] = []
-            component_dicts: list[dict] = []
             covered_categories: list[str] = []
 
             for cat in _OUTFIT_SLOT_ORDER:
@@ -1321,19 +1393,11 @@ class ComposeOutfits:
                         role=role_map.get(cat, cat),
                         color=record.color,
                         material=record.material,
-                        reason=f"Selected {role_map.get(cat, cat)} piece for {effective_occasion} styling",
+                        reason=f"Selected {role_map.get(cat, cat)} piece from your wardrobe",
                         imageUrl=image_url,
                         imageRef=image_ref,
                     )
                     components.append(comp)
-                    component_dicts.append({
-                        "id": str(record.id),
-                        "name": record.name,
-                        "category": cat,
-                        "role": role_map.get(cat, cat),
-                        "color": record.color,
-                        "material": record.material,
-                    })
 
             # Sub-score calculations
             try:
@@ -1342,13 +1406,15 @@ class ComposeOutfits:
                 _members = []
             palette_pts = _palette_points(_members, effective_palette)
             fit_pts = _fit_points(_members, effective_fit)
-            occasion_pts = _occasion_points(_members, occasions)
+            occasion_evidence = _occasion_explanation(candidate, effective_occasion, confirmed, occasion_source)
+            occasion_pts = occasion_evidence.rawPoints
             pref_pts = float(getattr(candidate, "preference", 0.0) or 0.0)
             fb_pts = float(getattr(candidate, "feedback", 0.0) or 0.0)
             wear_pts = float(getattr(candidate, "wear", 0.0) or 0.0)
 
             match_score = round(candidate.score / 100, 4)
 
+            score_semantics = OutfitScoreSemantics(rankingPoints=candidate.score)
             score_breakdown = ScoreBreakdown(
                 totalScore=match_score,
                 occasionMatch=round(occasion_pts, 2),
@@ -1357,7 +1423,7 @@ class ComposeOutfits:
                 preferenceBonus=round(pref_pts, 2),
                 feedbackBonus=round(fb_pts, 2),
                 wearAdjustment=round(wear_pts, 2),
-                calculation=f"Overall compatibility {int(round(candidate.score))}% based on occasion alignment ({int(occasion_pts*100)}%), palette harmony ({int(palette_pts*100)}%), silhouette fit ({int(fit_pts*100)}%), and preference weights.",
+                calculation="Selected rule contributions are in points. Other factors and score limits also affect the total.",
             )
 
             # Grounded styling rationale & tips. Palette claims appear only
@@ -1370,13 +1436,13 @@ class ComposeOutfits:
                 else f"Palette '{effective_palette}' not confirmed across {len(components)} items: {', '.join(color_names)}."
             )
             style_desc = (
-                f"Complete {effective_occasion} outfit tailored for a {effective_fit} silhouette in {effective_palette} tones."
+                f"Outfit assembled for a {effective_fit} silhouette in {effective_palette} tones."
                 if palette_confirmed
-                else f"Complete {effective_occasion} outfit tailored for a {effective_fit} silhouette."
+                else f"Outfit assembled for a {effective_fit} silhouette."
             )
 
             reasons = [
-                f"Curated for {effective_occasion.title()} settings",
+                occasion_evidence.summary,
                 (
                     f"Harmonious {effective_palette} color balance across {len(components)} items"
                     if palette_confirmed
@@ -1430,7 +1496,7 @@ class ComposeOutfits:
                 )
 
             styling_rationale = (
-                f"This {effective_occasion} ensemble brings together your {', '.join(c.name for c in components)}. "
+                f"This ensemble brings together your {', '.join(c.name for c in components)}. "
                 + (
                     f"The {effective_palette} tones complement each other without competing, while the {effective_fit} cut creates a deliberate, well-proportioned silhouette."
                     if palette_confirmed
@@ -1438,6 +1504,7 @@ class ComposeOutfits:
                 )
             )
 
+<<<<<<< HEAD
             if required:
                 reasons = ["Includes your selected garment."]
                 if palette_pts > 0:
@@ -1506,6 +1573,10 @@ class ComposeOutfits:
                         styling_rationale = enriched
                 except Exception:
                     pass
+=======
+            if idx == 0:
+                styling_rationale = _safe_styling_rationale(styling_rationale, styling_tips, occasion_evidence)
+>>>>>>> 2df26a852e8b4c1384e41e5dc9a4ea1dc31aba78
 
             snapshot = {
                 "title": title,
@@ -1515,8 +1586,10 @@ class ComposeOutfits:
                 "reasons": reasons,
                 "colorHarmony": color_harmony,
                 "bodyFit": f"Assembled for a {effective_fit} fit.",
-                "occasionMatch": f"Matched for {effective_occasion.title()}.",
-                "styleScoreImpact": f"{int(round(candidate.score))}% match from owned pieces.",
+                "occasionMatch": occasion_evidence.summary,
+                "occasionExplanation": occasion_evidence.model_dump(mode="json"),
+                "styleScoreImpact": f"Compatibility {int(candidate.score + 0.5)}/100 from owned pieces.",
+                "scoreSemantics": score_semantics.model_dump(),
                 "improvementSuggestion": "Full coverage across core pieces." if not missing_pieces else f"Consider adding {missing_pieces[0].category} to elevate the ensemble.",
                 "selectedOccasion": effective_occasion,
                 "selectedMood": effective_mood,
@@ -1544,6 +1617,8 @@ class ComposeOutfits:
                     styleDescription=style_desc,
                     matchScore=match_score,
                     scoreBreakdown=score_breakdown,
+                    scoreSemantics=score_semantics,
+                    occasionExplanation=occasion_evidence,
                     components=components,
                     reasons=reasons,
                     stylingRationale=styling_rationale,

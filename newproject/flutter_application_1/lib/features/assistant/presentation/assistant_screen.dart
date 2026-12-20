@@ -74,6 +74,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
         widget.service ??
         (AssistantService()..attachLearning(LearningService.instance));
     _service.addListener(_onServiceChanged);
+    AuthSession.authVersion.addListener(_onAuthChanged);
     _input.text = widget.initialDraft ?? '';
 
     final request = widget.request;
@@ -95,6 +96,17 @@ class _AssistantScreenState extends State<AssistantScreen> {
     }
   }
 
+  void _onAuthChanged() {
+    if (!mounted) return;
+    _input.clear();
+    if (_attachedImageBytes != null || _attachedName != 'outfit.jpg') {
+      setState(() {
+        _attachedImageBytes = null;
+        _attachedName = 'outfit.jpg';
+      });
+    }
+  }
+
   void _onServiceChanged() {
     if (!mounted) return;
     setState(() {});
@@ -111,6 +123,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
 
   @override
   void dispose() {
+    AuthSession.authVersion.removeListener(_onAuthChanged);
     _service.removeListener(_onServiceChanged);
     if (_ownsService) {
       _service.dispose();
@@ -281,19 +294,17 @@ class _AssistantScreenState extends State<AssistantScreen> {
     return null;
   }
 
+  static const Set<String> _shellTabRoutes = {
+    RouteNames.home,
+    RouteNames.discover,
+    RouteNames.stylist,
+    RouteNames.wardrobe,
+    RouteNames.profile,
+  };
+
   void _onCardAction(SuggestionCard card) {
     _service.onCardOpened(card);
-    final route = AssistantRoutes.routeFor(card.action);
-    if (!context.mounted) return;
-    if (route == null) {
-      _showUnsupportedAction();
-      return;
-    }
-    if (route == RouteNames.fashionReasoning && isGuestUser) {
-      promptGuestSignIn(context, action: 'Sign in to use Fashion Reasoning.');
-      return;
-    }
-    context.goNamed(route);
+    _navigateToAssistantDestination(card.action);
   }
 
   void _onClarification(ClarificationOption option) {
@@ -302,7 +313,11 @@ class _AssistantScreenState extends State<AssistantScreen> {
 
   void _onNavigationRequest(NavigationRequest request) {
     _service.onNavigated(request);
-    final route = AssistantRoutes.routeFor(request.route);
+    _navigateToAssistantDestination(request.route);
+  }
+
+  void _navigateToAssistantDestination(String? action) {
+    final route = AssistantRoutes.routeFor(action);
     if (!context.mounted) return;
     if (route == null) {
       _showUnsupportedAction();
@@ -312,7 +327,44 @@ class _AssistantScreenState extends State<AssistantScreen> {
       promptGuestSignIn(context, action: 'Sign in to use Fashion Reasoning.');
       return;
     }
-    context.goNamed(route);
+    if (ModalRoute.of(context)?.isCurrent == false) {
+      return;
+    }
+    final config = GoRouter.maybeOf(
+      context,
+    )?.routerDelegate.currentConfiguration;
+    final lastRoute = config != null && config.matches.isNotEmpty
+        ? config.last.route
+        : null;
+    final currentRouteName = lastRoute is GoRoute ? lastRoute.name : null;
+    if (currentRouteName == route) {
+      return;
+    }
+    if (_shellTabRoutes.contains(route)) {
+      context.goNamed(route);
+      return;
+    }
+    context.pushNamed(route);
+  }
+
+  void _openFashionReasoning() {
+    if (isGuestUser) {
+      promptGuestSignIn(context, action: 'Sign in to use Fashion Reasoning.');
+      return;
+    }
+    if (ModalRoute.of(context)?.isCurrent == false) {
+      return;
+    }
+    final config = GoRouter.maybeOf(
+      context,
+    )?.routerDelegate.currentConfiguration;
+    final lastRoute = config != null && config.matches.isNotEmpty
+        ? config.last.route
+        : null;
+    if (lastRoute is GoRoute && lastRoute.name == RouteNames.fashionReasoning) {
+      return;
+    }
+    context.pushNamed(RouteNames.fashionReasoning);
   }
 
   /// Honest fallback for assistant actions with no app destination.
@@ -400,16 +452,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
             icon: const Icon(Icons.psychology_alt_outlined),
             tooltip: 'Fashion Reasoning',
             color: FansivibeColors.primary,
-            onPressed: () {
-              if (isGuestUser) {
-                promptGuestSignIn(
-                  context,
-                  action: 'Sign in to use Fashion Reasoning.',
-                );
-                return;
-              }
-              context.pushNamed(RouteNames.fashionReasoning);
-            },
+            onPressed: _openFashionReasoning,
           ),
           IconButton(
             icon: const Icon(Icons.auto_awesome_rounded),

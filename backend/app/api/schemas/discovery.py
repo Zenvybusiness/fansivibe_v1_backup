@@ -89,8 +89,8 @@ class ProductRecommendationItemSchema(BaseModel):
     subcategory: Optional[str] = Field(
         default=None, description="Detailed subcategory"
     )
-    price: Optional[float] = Field(default=None, description="Current price in INR")
-    currency: Optional[str] = Field(default="INR", description="Currency code")
+    price: Optional[float] = Field(default=None, description="Catalogue price in its source currency, if known")
+    currency: Optional[str] = Field(default=None, description="Source currency code, if known")
     availability: Optional[bool] = Field(
         default=None, description="Stock availability status"
     )
@@ -144,7 +144,7 @@ class ForYouDiscoveryResponse(BaseModel):
     hasNext: bool = Field(description="Whether a next page exists")
     hasPrev: bool = Field(description="Whether a previous page exists")
     isPersonalized: bool = Field(
-        description="True if ranked with authenticated user profile/wardrobe signals"
+        description="True when authenticated user preferences, constraints or wardrobe evidence shape the feed"
     )
     appliedContext: UserPersonalizationContextSummarySchema
 
@@ -175,9 +175,9 @@ class LookSlotItemSchema(BaseModel):
     silhouette: Optional[str] = Field(default=None, description="Item silhouette")
     price: Optional[float] = Field(
         default=None,
-        description="Catalog price in INR (0.0 for owned wardrobe items)",
+        description="Catalogue acquisition price, if known. Null for owned items.",
     )
-    currency: Optional[str] = Field(default="INR", description="Currency code")
+    currency: Optional[str] = Field(default=None, description="Source currency code, if known")
     imageUrl: Optional[str] = Field(
         default=None, description="Product image URL if available"
     )
@@ -259,11 +259,12 @@ class CompleteLookSchema(BaseModel):
     slots: dict[str, LookSlotItemSchema] = Field(
         description="Slot assignments (e.g. top, bottom, footwear)"
     )
-    totalCatalogPrice: float = Field(
+    totalCatalogPrice: Optional[float] = Field(
+        default=None,
         ge=0.0,
-        description="Total price of catalog items in INR (excludes owned wardrobe items)",
+        description="Complete comparable catalogue purchase subtotal. Zero when no purchase is required. Null when incomplete.",
     )
-    currency: str = Field(default="INR", description="Currency code")
+    currency: Optional[str] = Field(default=None, description="Purchase subtotal currency, if applicable")
     compatibilityScore: float = Field(
         ge=0.0, le=100.0, description="Outfit compatibility score (0–100)"
     )
@@ -346,8 +347,8 @@ class MatchedProductSummarySchema(BaseModel):
     title: str = Field(description="Canonical product title")
     brand: Optional[str] = Field(default=None, description="Product brand")
     category: str = Field(description="Product category")
-    price: Optional[float] = Field(default=None, description="Current price in INR")
-    currency: Optional[str] = Field(default="INR", description="Currency code")
+    price: Optional[float] = Field(default=None, description="Catalogue price in its source currency, if known")
+    currency: Optional[str] = Field(default=None, description="Source currency code, if known")
     availability: Optional[bool] = Field(default=None, description="In-stock availability")
     productUrl: Optional[str] = Field(default=None, description="Verified destination product URL")
     imageUrl: Optional[str] = Field(default=None, description="Product image URL")
@@ -589,7 +590,7 @@ class ProductOfferItemSchema(BaseModel):
     originalPrice: Optional[float] = Field(
         default=None, ge=0.0, description="Original list/strikethrough price"
     )
-    currency: str = Field(default="INR", description="Three-letter currency code")
+    currency: str = Field(description="Three-letter source currency code")
     availability: bool = Field(description="Whether the product is orderable")
     inStock: bool = Field(description="Whether item is currently in-stock")
     productUrl: Optional[str] = Field(

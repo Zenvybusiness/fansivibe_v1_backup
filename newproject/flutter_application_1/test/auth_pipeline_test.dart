@@ -180,14 +180,23 @@ void main() {
         MaterialApp(theme: FansivibeTheme.darkTheme, home: const StylistScreen()),
       );
       await _pump(tester);
-      await tester.scrollUntilVisible(find.text('Sign In \u2192'), 500.0);
-      expect(find.text('Sign In \u2192'), findsOneWidget);
+      final guestEventsSubtitle = find.text(
+        'Sign in to plan looks for upcoming events',
+      );
+      await tester.scrollUntilVisible(guestEventsSubtitle, 500.0);
+      expect(guestEventsSubtitle, findsOneWidget);
 
       await AuthSession.saveSession('stylist-token');
       await _pump(tester);
-      await tester.scrollUntilVisible(find.text('No upcoming events'), 500.0);
-      expect(find.text('No upcoming events'), findsOneWidget);
-      expect(find.text('Sign In \u2192'), findsNothing);
+      final authedEventsSubtitle = find.text(
+        'Plan a look for an upcoming event',
+      );
+      await tester.scrollUntilVisible(authedEventsSubtitle, 500.0);
+      expect(authedEventsSubtitle, findsOneWidget);
+      expect(
+        find.text('Sign in to plan looks for upcoming events'),
+        findsNothing,
+      );
     });
 
     testWidgets('SavedLooks reloads instead of staying empty', (

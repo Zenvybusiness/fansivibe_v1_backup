@@ -38,6 +38,25 @@ GoRouter _freshHairstyleRouter() => GoRouter(
 );
 
 void main() {
+  testWidgets('photo limitations survive decoding and withhold confidence badge',
+      (tester) async {
+    final snapshot = HairstyleAnalysisResult.mock.toJson()
+      ..['confidence'] = 0.95
+      ..['observationDispositions'] = {
+        'facial_symmetry': 'insufficient_evidence',
+      };
+    final result = HairstyleAnalysisResult.fromRunResult(snapshot);
+    await tester.pumpWidget(
+      MaterialApp(home: HairstyleResultScreen(result: result)),
+    );
+    await tester.scrollUntilVisible(
+      find.text('Some photo details were unavailable'), 250,
+    );
+    expect(find.text('Some photo details were unavailable'), findsOneWidget);
+    expect(find.text('High Confidence'), findsNothing);
+    expect(find.textContaining('check or update your face shape'), findsOneWidget);
+  });
+
   group('HairstyleResultScreen Widget Tests', () {
     testWidgets('renders app bar with title', (WidgetTester tester) async {
       await tester.pumpWidget(MaterialApp(home: const HairstyleResultScreen(result: HairstyleAnalysisResult.mock)));
@@ -293,7 +312,7 @@ void main() {
 
         expect(find.text('Missing Required Information'), findsOneWidget);
         expect(
-          find.textContaining('Face shape has not been measured yet'),
+          find.textContaining('Face shape is unavailable'),
           findsOneWidget,
         );
         expect(find.text('Pending Assessment'), findsOneWidget);

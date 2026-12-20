@@ -278,3 +278,18 @@ def enrich_stylist_recommendation(
         )
         return base_text
 
+
+
+def select_outfit_styling_tip(tips: list[str], occasion_evidence: dict) -> str | None:
+    """Let Compose select prewritten wording without accepting model claims."""
+    if not tips:
+        return None
+    messages = [
+        {"role": "system", "content": "Select one of the supplied styling tips. Return only its 1-based index."},
+        {"role": "user", "content": json.dumps({"occasionEvidence": occasion_evidence, "allowedTips": tips})},
+    ]
+    try:
+        choice = _execute_chat_inference(messages, get_active_model())
+    except Exception:
+        return None
+    return {str(index): tip for index, tip in enumerate(tips, start=1)}.get((choice or "").strip())

@@ -5,7 +5,7 @@ import 'package:fansivibe/shared/theme/fansivibe_typography.dart';
 /// Standard tonal image well used as the hero placeholder inside card
 /// families when no real photo is available yet.
 ///
-/// The well is a colour-tinted gradient with a centred category icon and an
+/// The well is a neutral surface with a centred category icon and an
 /// optional label. It is the "image" slot of the card system — the image is
 /// always the hero, so the well fills the full image area of its card.
 class FansiImageWell extends StatelessWidget {
@@ -21,7 +21,7 @@ class FansiImageWell extends StatelessWidget {
   /// Category / product icon shown in the centre of the well.
   final IconData icon;
 
-  /// Tint used for the gradient and icon.
+  /// Legacy category tint. The image fallback uses a neutral surface for contrast.
   final Color color;
 
   /// Optional label under the icon (e.g. "Outfit Image").
@@ -36,21 +36,12 @@ class FansiImageWell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            color.withValues(alpha: 0.22),
-            color.withValues(alpha: 0.38),
-          ],
-        ),
-      ),
+      color: FansivibeColors.surfaceContainerLow,
       child: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: iconSize, color: color.withValues(alpha: 0.6)),
+            Icon(icon, size: iconSize, color: FansivibeColors.onSurface),
             if (showLabel && label != null) ...[
               const SizedBox(height: 8),
               Text(

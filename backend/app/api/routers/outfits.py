@@ -19,7 +19,11 @@ from uuid import UUID
 from app.api.deps import get_current_user_id, get_storage_adapter, get_candidate_repository
 from app.api.errors import validation
 from app.api.schemas.outfits import (
+<<<<<<< HEAD
     WardrobeDraftRequest,
+=======
+    OutfitScoreSemantics,
+>>>>>>> 2df26a852e8b4c1384e41e5dc9a4ea1dc31aba78
     OutfitGenerateRequest,
     OutfitRecommendation,
     OutfitComponent,
@@ -84,6 +88,9 @@ def _record_to_outfit_schema(record: OutfitRecord) -> OutfitRecommendation:
         selectedOccasion=record.selected_occasion,
         selectedMood=record.selected_mood,
         selectedColorPalette=record.selected_color_palette,
+        occasionExplanation=record.occasion_explanation,
+        scoreSemantics=(OutfitScoreSemantics(rankingPoints=record.ranking_points)
+                        if record.ranking_points is not None else None),
     )
 
 

@@ -28,7 +28,7 @@ class FansivibeApp extends StatelessWidget {
     return MaterialApp.router(
       title: 'Fansivibe',
       debugShowCheckedModeBanner: false,
-      theme: FansivibeTheme.darkTheme,
+      theme: FansivibeTheme.lightTheme,
       routerConfig: router ?? appRouter,
     );
   }

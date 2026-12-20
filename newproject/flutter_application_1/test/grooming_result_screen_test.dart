@@ -50,6 +50,26 @@ GoRouter _groomingResultRouter({
 }
 
 void main() {
+  testWidgets('shows explicit photo limitations with a manual option', (tester) async {
+    const fixture = GroomingAnalysisResult.mock;
+    final result = GroomingAnalysisResult(
+      faceShape: fixture.faceShape,
+      beardStyle: fixture.beardStyle,
+      beardDensity: fixture.beardDensity,
+      beardColor: fixture.beardColor,
+      topRecommendation: fixture.topRecommendation,
+      alternatives: [],
+      hasPhotoLimitations: true,
+    );
+    final router = _groomingResultRouter(result: result);
+    addTearDown(router.dispose);
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.scrollUntilVisible(
+      find.textContaining('Some photo details were unavailable'), 200,
+    );
+    expect(find.textContaining('choose your grooming details manually'), findsOneWidget);
+  });
+
   testWidgets('renders app bar with title', (WidgetTester tester) async {
     await tester.pumpWidget(
       MaterialApp(

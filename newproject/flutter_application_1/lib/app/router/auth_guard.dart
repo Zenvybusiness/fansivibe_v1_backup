@@ -19,8 +19,8 @@ import 'package:flutter/widgets.dart';
 ///   not here. Guest access mints no token and bypasses no backend
 ///   auth: authenticated API clients keep resolving tokens through
 ///   `AuthSession` and 401 honestly.
-/// - Guests stay blocked from `/reasoning` (redirect to
-///   `/entry`).
+/// - Unauthenticated non-guests and explicit guests stay blocked from
+///   `/reasoning` (redirect to `/entry`).
 /// - Authenticated users are redirected away from the auth-only routes
 ///   (`/entry`, `/sign-in`, `/create-account`, `/onboarding/account`):
 ///   Sign In UI must never render while a valid session exists. Every
@@ -51,7 +51,9 @@ String? authRedirect(
   // Guests may browse the whole shell (all 5 tabs + nested read
   // screens). Account-required writes stay gated at their buttons.
   if (isGuest && _isGuestSafe(location)) return null;
-  if (_isAuthenticatedRoute(location)) return '/entry';
+  if (_isAuthenticatedRoute(location) || _isGuestBlocked(location)) {
+    return '/entry';
+  }
   return null;
 }
 
@@ -93,8 +95,7 @@ bool _isPublic(String location) {
 /// are sent back to `/entry`. The assistant (/assistant) is public and
 /// allows guest access with button-level gates for account actions.
 bool _isGuestBlocked(String location) {
-  return location == '/reasoning' ||
-      location.startsWith('/reasoning/');
+  return location == '/reasoning' || location.startsWith('/reasoning/');
 }
 
 /// Shell routes a guest may browse (Phase 1 guest scope).

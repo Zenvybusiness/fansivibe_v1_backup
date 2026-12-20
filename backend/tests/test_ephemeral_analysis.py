@@ -627,12 +627,15 @@ def test_migration_head_is_current():
     config.set_main_option("script_location", "alembic")
     script = ScriptDirectory.from_config(config)
     # D2 added 0026 (discovery foundation); D5 added 0027 (observations);
-    # Current source head is 0042 (user attribute history, following weekly snapshots).
+    # 0042 added user attribute history; subsequent migrations (e.g. 0043-0045)
+    # extend the same single linear head.
     heads = tuple(script.get_heads())
-    assert heads == ("0042",)
+    assert len(heads) == 1, f"expected single alembic head, found: {heads}"
 
     chain = [rev.revision for rev in script.walk_revisions(base="0024", head=heads[0])]
-    assert chain[:2] == ["0042", "0041"]
+    assert "0042" in chain
+    assert "0041" in chain
+    assert chain.index("0042") < chain.index("0041")
     assert chain[-4:] == ["0027", "0026", "0025", "0024"]
 
     rev27 = script.get_revision("0027")
@@ -644,3 +647,37 @@ def test_migration_head_is_current():
     rev25 = script.get_revision("0025")
     assert rev25 is not None
     assert rev25.down_revision == "0024"
+
+
+def test_qc04_mounted_guest_photo_dispositions_preserve_independent_evidence(monkeypatch):
+    from app.ai.mediapipe_face_adapter import build_raw_mediapipe_output_from_landmarks
+    from app.application.facial_profile import FacialProfileService
+    from app.domain.facial_interpretation import FacialInterpretationEngine
+    from tests.test_wp_m3_4_face_intelligence import _neutral_pose, _symmetric_landmarks
+
+    probe = FacialInterpretationEngine().interpret(
+        build_raw_mediapipe_output_from_landmarks(
+            landmarks=_symmetric_landmarks(), width=512, height=512,
+            pose=_neutral_pose(roll_deg=-45.0), model_version="synthetic",
+        )
+    ).profile
+    monkeypatch.setattr(
+        FacialProfileService, "run_mediapipe_safe", lambda self, **_: (probe, None),
+    )
+    response = _post_image(_client(monkeypatch), EPH_HAIR)
+    assert response.status_code == 200
+    result = response.json()
+    quality = result["suitabilityDiagnostics"]
+    assert quality["genericImageValid"] is True
+    assert quality["domainSuitability"]["face"]["metadata"]["pose_quality"] == "geometry_eligible"
+    assert result["attributeAssessability"]["face_proportions"]["is_experimental_proxy"]
+    assert result["attributeAssessability"]["facial_symmetry"]["status"] == "unassessable"
+    assert result["observationDispositions"]["facial_symmetry"] == "insufficient_evidence"
+    assert result["observationUncertainty"]["facial_symmetry"]["calibrated_probability"] is None
+    assert result["appearance"]["faceShape"] == "oval"
+    assert result["recaptureGuidance"]["guidance"] == []
+    assert result["recaptureGuidance"]["manual_fallback_available"] is True
+    assert "raw_measurements_snapshot" not in result["facialProfile"]
+    head_pose = result["facialProfile"]["subjects"]["facial_landmarks"]["value"]["head_pose"]
+    assert head_pose["recommended_action"] is None
+    assert not {"yaw_deg", "pitch_deg", "roll_deg"}.intersection(head_pose)

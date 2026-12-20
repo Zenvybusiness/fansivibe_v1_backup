@@ -62,11 +62,19 @@ void main() {
       }
     });
 
+    test('reasoning redirects to entry for unauthenticated non-guests', () {
+      for (final location in ['/reasoning', '/reasoning/details']) {
+        expect(
+          authRedirect(location, isAuthenticated: false),
+          '/entry',
+          reason: location,
+        );
+      }
+      expect(authRedirect('/entry', isAuthenticated: false), isNull);
+    });
+
     test('unknown paths are left alone (no invented destinations)', () {
-      expect(
-        authRedirect('/nope', isAuthenticated: false),
-        isNull,
-      );
+      expect(authRedirect('/nope', isAuthenticated: false), isNull);
     });
   });
 
@@ -80,11 +88,7 @@ void main() {
         '/profile',
       ]) {
         expect(
-          authRedirect(
-            location,
-            isAuthenticated: false,
-            isGuest: true,
-          ),
+          authRedirect(location, isAuthenticated: false, isGuest: true),
           isNull,
           reason: location,
         );
@@ -123,11 +127,7 @@ void main() {
         '/profile/settings',
       ]) {
         expect(
-          authRedirect(
-            location,
-            isAuthenticated: false,
-            isGuest: true,
-          ),
+          authRedirect(location, isAuthenticated: false, isGuest: true),
           isNull,
           reason: location,
         );
@@ -135,15 +135,9 @@ void main() {
     });
 
     test('reasoning stays blocked for guests', () {
-      for (final location in [
-        '/reasoning',
-      ]) {
+      for (final location in ['/reasoning']) {
         expect(
-          authRedirect(
-            location,
-            isAuthenticated: false,
-            isGuest: true,
-          ),
+          authRedirect(location, isAuthenticated: false, isGuest: true),
           '/entry',
           reason: location,
         );
@@ -152,11 +146,7 @@ void main() {
 
     test('assistant is reachable for guests', () {
       expect(
-        authRedirect(
-          '/assistant',
-          isAuthenticated: false,
-          isGuest: true,
-        ),
+        authRedirect('/assistant', isAuthenticated: false, isGuest: true),
         isNull,
       );
     });
@@ -175,15 +165,22 @@ void main() {
         '/sign-in',
       ]) {
         expect(
-          authRedirect(
-            location,
-            isAuthenticated: false,
-            isGuest: true,
-          ),
+          authRedirect(location, isAuthenticated: false, isGuest: true),
           isNull,
           reason: location,
         );
       }
+    });
+
+    test('reasoning redirects to entry for unauthenticated non-guests', () {
+      for (final location in ['/reasoning', '/reasoning/details']) {
+        expect(
+          authRedirect(location, isAuthenticated: false),
+          '/entry',
+          reason: location,
+        );
+      }
+      expect(authRedirect('/entry', isAuthenticated: false), isNull);
     });
 
     test('unknown paths are left alone (no invented destinations)', () {

@@ -432,9 +432,8 @@ void main() {
       expect(find.text('DEVICE ONLY'), findsNothing);
       expect(find.textContaining('on this device'), findsNothing);
       expect(find.text('Style Streak'), findsNothing);
-      expect(find.text('STYLE SCORE'), findsOneWidget);
-      expect(find.text('Uncalibrated'), findsOneWidget);
-      expect(find.text("TODAY'S LOOK"), findsOneWidget);
+      expect(find.text("Today's Look"), findsOneWidget);
+      expect(find.text('Fansivibe'), findsOneWidget);
       // No backend fetch happens for the New User Home.
       expect(summary.calls, isZero);
       expect(today.calls, isZero);
@@ -653,8 +652,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Merino Crew Neck'), findsOneWidget);
-      expect(find.text('Add Item to Wardrobe'), findsOneWidget);
-      expect(find.text('Your Wardrobe'), findsNothing);
+      expect(find.text('Add a Garment'), findsOneWidget);
+      expect(find.text('Your Wardrobe'), findsOneWidget);
       expect(find.text('Sign In'), findsNothing);
       expect(repository.calls, isZero);
     });
@@ -758,9 +757,14 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Style Profile'), findsWidgets);
+      expect(find.text('Guest profile'), findsWidgets);
+      final detailsTile = find.text('Style activity and details');
+      await tester.ensureVisible(detailsTile);
+      await tester.pumpAndSettle();
+      await tester.tap(detailsTile);
+      await tester.pumpAndSettle();
       expect(find.text('On this device'), findsOneWidget);
-      expect(find.text('Sign In'), findsOneWidget);
+      expect(find.text('Sign In'), findsAtLeastNWidgets(1));
       expect(summary.calls, isZero);
     });
 

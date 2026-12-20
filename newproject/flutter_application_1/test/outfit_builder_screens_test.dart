@@ -134,7 +134,9 @@ class ScriptedOutfitRepository implements OutfitBuilderRepository {
           ),
         );
       } else if (r.noneAvailable) {
-        return OutfitCompositionResult.noneAvailable(emptyReason: r.emptyReason);
+        return OutfitCompositionResult.noneAvailable(
+          emptyReason: r.emptyReason,
+        );
       } else {
         return OutfitCompositionResult.failure(
           r.failure ?? OutfitFailure.serviceUnavailable,
@@ -392,8 +394,11 @@ void main() {
       await tester.pumpWidget(_freshApp());
       await tester.pumpAndSettle();
 
-      await tester.scrollUntilVisible(find.text('Build Outfit'), 200);
-      await tester.tap(find.text('Build Outfit'));
+      await tester.scrollUntilVisible(
+        find.text('Build Outfit\nFrom My Wardrobe'),
+        200,
+      );
+      await tester.tap(find.text('Build Outfit\nFrom My Wardrobe'));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Casual'));
@@ -714,8 +719,12 @@ void main() {
       expect(repo.genCalls, 1);
       expect(repo.genSeeds, [isNull]);
       expect(find.text('Office Outfit'), findsWidgets);
-      expect(find.text('87%'), findsOneWidget);
-      expect(find.text('Navy Blazer'), findsOneWidget);
+      final details = find.text('Compatibility and outfit details');
+      await tester.ensureVisible(details);
+      await tester.tap(details);
+      await tester.pumpAndSettle();
+      expect(find.text('87/100'), findsOneWidget);
+      expect(find.text('Navy Blazer'), findsWidgets);
     });
 
     testWidgets('retry refetches and forwards after failure', (
@@ -762,7 +771,7 @@ void main() {
 
       expect(find.text('Your Outfit'), findsOneWidget);
       expect(find.text('Office Outfit'), findsOneWidget);
-      expect(find.text('office • classic • warm'), findsOneWidget);
+      expect(find.text('Requested: office · classic · warm'), findsOneWidget);
       expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
       // No mock leftovers posing as data.
       expect(find.text('Refined Office Ensemble'), findsNothing);
@@ -772,9 +781,13 @@ void main() {
       final repo = ScriptedOutfitRepository();
       await tester.pumpWidget(_recommendationWith(repo, _rec(_wire())));
       await tester.pumpAndSettle();
+      final details = find.text('Compatibility and outfit details');
+      await tester.ensureVisible(details);
+      await tester.tap(details);
+      await tester.pumpAndSettle();
 
-      expect(find.text('87%'), findsOneWidget);
-      expect(find.text('Match Score'), findsOneWidget);
+      expect(find.text('87/100'), findsOneWidget);
+      expect(find.text('Compatibility'), findsOneWidget);
     });
 
     testWidgets('renders outfit components', (WidgetTester tester) async {
@@ -782,12 +795,16 @@ void main() {
       await tester.pumpWidget(_recommendationWith(repo, _rec(_wire())));
       await tester.pumpAndSettle();
 
+      final details = find.text('Compatibility and outfit details');
+      await tester.ensureVisible(details);
+      await tester.tap(details);
+      await tester.pumpAndSettle();
       expect(find.text('Outfit Components'), findsOneWidget);
       expect(find.text('3 curated pieces'), findsOneWidget);
       expect(find.byType(OutfitComponentCard), findsNWidgets(3));
-      expect(find.text('Navy Blazer'), findsOneWidget);
-      expect(find.text('White Tee'), findsOneWidget);
-      expect(find.text('Dark Jeans'), findsOneWidget);
+      expect(find.text('Navy Blazer'), findsWidgets);
+      expect(find.text('White Tee'), findsWidgets);
+      expect(find.text('Dark Jeans'), findsWidgets);
     });
 
     testWidgets('renders recommendation reasons', (WidgetTester tester) async {
@@ -796,7 +813,11 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Why This Look Works'), findsOneWidget);
-      expect(find.text('Picked for a Office occasion'), findsOneWidget);
+      expect(find.text('Picked for a Office occasion'), findsNothing);
+      expect(
+        find.textContaining('Occasion suitability was not recorded.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('renders metric cards', (WidgetTester tester) async {
@@ -806,18 +827,18 @@ void main() {
 
       expect(find.text('Color Harmony'), findsOneWidget);
       expect(find.text('Body Fit'), findsOneWidget);
-      expect(find.text('Occasion Match'), findsOneWidget);
+      expect(find.text('Occasion'), findsOneWidget);
     });
 
-    testWidgets('renders Ensemble Match impact card', (
+    testWidgets('renders rule-based compatibility impact card', (
       WidgetTester tester,
     ) async {
       final repo = ScriptedOutfitRepository();
       await tester.pumpWidget(_recommendationWith(repo, _rec(_wire())));
       await tester.pumpAndSettle();
 
-      expect(find.text('Ensemble Match'), findsOneWidget);
-      expect(find.textContaining('87% ensemble match'), findsOneWidget);
+      expect(find.text('Rule-based Compatibility'), findsOneWidget);
+      expect(find.text('87/100 based on the outfit rules.'), findsOneWidget);
     });
 
     testWidgets('renders improvement suggestion', (WidgetTester tester) async {
@@ -836,7 +857,7 @@ void main() {
       await tester.pumpWidget(_recommendationWith(repo, _rec(_wire())));
       await tester.pumpAndSettle();
 
-      expect(find.text('Save Outfit'), findsOneWidget);
+      expect(find.text('Save to Looks'), findsOneWidget);
       expect(find.text('Regenerate'), findsOneWidget);
       expect(find.text('Wearing this look!'), findsNothing);
     });
@@ -846,6 +867,10 @@ void main() {
     ) async {
       final repo = ScriptedOutfitRepository();
       await tester.pumpWidget(_recommendationWith(repo, _rec(_wire())));
+      await tester.pumpAndSettle();
+      final details = find.text('Compatibility and outfit details');
+      await tester.ensureVisible(details);
+      await tester.tap(details);
       await tester.pumpAndSettle();
 
       expect(find.text('Replace'), findsNWidgets(3));
@@ -922,9 +947,9 @@ void main() {
       await tester.pumpWidget(_recommendationWith(repo, _rec(wire)));
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(find.text('Save Outfit'));
+      await tester.ensureVisible(find.text('Save to Looks'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Save Outfit'));
+      await tester.tap(find.text('Save to Looks'));
       await tester.pumpAndSettle();
 
       expect(repo.saveCalls, 1);
@@ -943,9 +968,9 @@ void main() {
       await tester.pumpWidget(_recommendationWith(repo, _rec(_wire())));
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(find.text('Save Outfit'));
+      await tester.ensureVisible(find.text('Save to Looks'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Save Outfit'));
+      await tester.tap(find.text('Save to Looks'));
       await tester.pump();
       expect(find.text('Saving…'), findsOneWidget);
       await tester.tap(find.text('Saving…'));
@@ -964,18 +989,18 @@ void main() {
       await tester.pumpWidget(_recommendationWith(repo, _rec(_wire())));
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(find.text('Save Outfit'));
+      await tester.ensureVisible(find.text('Save to Looks'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Save Outfit'));
+      await tester.tap(find.text('Save to Looks'));
       await tester.pumpAndSettle();
 
       expect(find.text('Office Outfit'), findsOneWidget);
-      expect(find.text('Navy Blazer'), findsOneWidget);
+      expect(find.text('Navy Blazer'), findsWidgets);
       expect(
         find.text('Couldn\'t save this outfit. Please try again.'),
         findsOneWidget,
       );
-      expect(find.text('Save Outfit'), findsOneWidget);
+      expect(find.text('Save to Looks'), findsOneWidget);
       expect(find.text('Saved'), findsNothing);
     });
 

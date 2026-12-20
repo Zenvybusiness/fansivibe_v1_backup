@@ -69,7 +69,8 @@ class HairstyleClient {
       return null;
     }
     final effectiveKey =
-        idempotencyKey ?? (_activeIdempotencyKey ??= newHairstyleIdempotencyKey());
+        idempotencyKey ??
+        (_activeIdempotencyKey ??= newHairstyleIdempotencyKey());
     try {
       final request =
           http.MultipartRequest(
@@ -150,8 +151,7 @@ class HairstyleClient {
         Uri.parse('$baseUrl/v1/analysis/hairstyle/ephemeral'),
       );
       final filename = imageFilename ?? 'face_scan.jpg';
-      final contentType =
-          imageContentType ?? _contentTypeForFilename(filename);
+      final contentType = imageContentType ?? _contentTypeForFilename(filename);
       request.files.add(
         http.MultipartFile.fromBytes(
           'image',
@@ -172,10 +172,7 @@ class HairstyleClient {
       debugPrint(
         'Hairstyle ephemeral responded ${response.statusCode}: ${response.body}',
       );
-      return (
-        snapshot: null,
-        failureReason: _ephemeralFailureReason(response),
-      );
+      return (snapshot: null, failureReason: _ephemeralFailureReason(response));
     } catch (error) {
       debugPrint('Hairstyle ephemeral unreachable: $error');
       return (snapshot: null, failureReason: 'unreachable');
@@ -326,7 +323,10 @@ class HairstyleClient {
   ///
   /// Returns null when the backend is unreachable, matching the graceful
   /// null-on-failure pattern used elsewhere in this client.
-  Future<SavedLookPage?> listSavedLooks({int page = 1, int pageSize = 50}) async {
+  Future<SavedLookPage?> listSavedLooks({
+    int page = 1,
+    int pageSize = 50,
+  }) async {
     try {
       final response = await _client
           .get(
@@ -343,7 +343,9 @@ class HairstyleClient {
         'Hairstyle list saved looks responded ${response.statusCode}: ${response.body}',
       );
     } catch (error) {
-      debugPrint('Hairstyle backend unreachable during saved-looks list: $error');
+      debugPrint(
+        'Hairstyle backend unreachable during saved-looks list: $error',
+      );
     }
     return null;
   }

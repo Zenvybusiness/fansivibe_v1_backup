@@ -443,9 +443,9 @@ def test_5_user_identity_derived_from_validated_authentication(test_setup):
     # Zero DB calls for guest
     assert len(wardrobe_repo.calls) == 0
 
-    # Request with invalid token -> treated as guest (401 caught gracefully)
+    # Request with invalid token -> fails closed with 401 (AS03-R1: never silently downgrade to guest)
     resp_invalid = client.post("/v1/assistant/chat", json=body, headers={"Authorization": "Bearer bad-token"})
-    assert resp_invalid.status_code == 200
+    assert resp_invalid.status_code == 401
     assert len(wardrobe_repo.calls) == 0
 
     # Request with valid token -> uses authenticated uid

@@ -63,6 +63,12 @@ engine — the API contract never changes.
 | GET | `/health` | — | `{"status": "ok"}` |
 | POST | `/v1/assistant/chat` | `AssistantRequest` | `AssistantReply` |
 
+### Home explicit requests (H05.6-R1)
+
+On the existing chat POST, optional homeTask accepts ask, hair, outfit or wardrobe. An optional homeOccasion carries only a supported session choice. These calls require an authenticated owner, ignore client profile snapshots and reject invalid sessions. Legacy chat and public guest drafts retain their existing paths. Upgrade the backend before testing the flagged client. Older servers may ignore the task fields.
+
+Ask uses the existing conversation engine. Hair returns limited shape suggestions through recommend_hairstyle. General outfit uses AssembleCompleteLooks without synthetic products or owned pieces. Optional card referenceId and componentIds retain catalogue identity. Wardrobe uses derive_canonical_outfit_recommendation with owner verification and OutfitIntelligence. Unverifiable exclusions withhold results. The catalogue supports an INR ceiling and no currency conversion.
+
 ## Tests
 
 ```bash

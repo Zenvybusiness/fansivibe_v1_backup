@@ -195,13 +195,23 @@ void main() {
       await openClothes(tester, wardrobe);
 
       // Real backend vocabulary chips (wardrobe_categories codes).
+<<<<<<< HEAD
       for (final label in ['All Items', 'Tops', 'Bottoms']) {
         expect(find.text(label), findsOneWidget);
+=======
+      for (final label in [
+        'All Items',
+        'Tops',
+        'Bottoms',
+      ]) {
+        expect(find.text(label), findsAtLeastNWidgets(1));
+>>>>>>> 2df26a852e8b4c1384e41e5dc9a4ea1dc31aba78
       }
       expect(find.text('Navy Oxford Shirt'), findsOneWidget);
       expect(find.text('Black Jeans'), findsOneWidget);
 
-      await tapVisible(tester, 'Tops');
+      await tester.tap(find.text('Tops').first);
+      await tester.pumpAndSettle();
       // Category filter narrows the list.
       expect(find.text('Navy Oxford Shirt'), findsOneWidget);
       expect(find.text('Black Jeans'), findsNothing);
@@ -293,7 +303,7 @@ void main() {
       await tester.pumpWidget(MaterialApp.router(routerConfig: router));
       await tester.pumpAndSettle();
 
-      await tapVisible(tester, 'Add Item to Wardrobe');
+      await tapVisible(tester, 'Add a Garment');
       addVisited = find.text('save stub').evaluate().isNotEmpty;
       expect(addVisited, isTrue);
 

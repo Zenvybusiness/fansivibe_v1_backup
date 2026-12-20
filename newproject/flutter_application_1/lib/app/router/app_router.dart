@@ -36,6 +36,15 @@ import 'package:fansivibe/features/events/data/event_models.dart';
 import 'package:fansivibe/features/events/presentation/add_event_screen.dart';
 import 'package:fansivibe/features/events/presentation/event_details_screen.dart';
 import 'package:fansivibe/features/events/presentation/event_list_screen.dart';
+import 'package:fansivibe/features/beard_advisor/domain/beard_advisor_controller.dart';
+import 'package:fansivibe/features/beard_advisor/presentation/beard_barber_guide_screen.dart';
+import 'package:fansivibe/features/beard_advisor/presentation/beard_details_screen.dart';
+import 'package:fansivibe/features/beard_advisor/presentation/beard_direction_screen.dart';
+import 'package:fansivibe/features/beard_advisor/presentation/beard_goal_screen.dart';
+import 'package:fansivibe/features/grooming_advisor/domain/grooming_advisor_controller.dart';
+import 'package:fansivibe/features/grooming_advisor/presentation/grooming_advisor_details_screen.dart';
+import 'package:fansivibe/features/grooming_advisor/presentation/grooming_advisor_routine_screen.dart';
+import 'package:fansivibe/features/grooming_advisor/presentation/grooming_focus_screen.dart';
 import 'package:fansivibe/features/grooming/data/grooming_guidance_models.dart';
 import 'package:fansivibe/features/grooming/data/grooming_service.dart';
 import 'package:fansivibe/features/grooming/data/grooming_models.dart';
@@ -45,10 +54,16 @@ import 'package:fansivibe/features/grooming/presentation/grooming_input_screen.d
 import 'package:fansivibe/features/grooming/presentation/grooming_processing_screen.dart';
 import 'package:fansivibe/features/grooming/presentation/grooming_result_screen.dart';
 import 'package:fansivibe/features/hairstyle/data/hairstyle_mock_data.dart';
+import 'package:fansivibe/features/hairstyle/domain/hairstyle_advisor_controller.dart';
 import 'package:fansivibe/features/hairstyle/presentation/face_processing_screen.dart';
-import 'package:fansivibe/features/hairstyle/presentation/face_scan_screen.dart';
+import 'package:fansivibe/features/hairstyle/presentation/hairstyle_barber_guide_screen.dart';
+import 'package:fansivibe/features/hairstyle/presentation/hairstyle_compare_screen.dart';
+import 'package:fansivibe/features/hairstyle/presentation/hairstyle_details_form_screen.dart';
 import 'package:fansivibe/features/hairstyle/presentation/hairstyle_details_screen.dart';
+import 'package:fansivibe/features/hairstyle/presentation/hairstyle_direction_screen.dart';
+import 'package:fansivibe/features/hairstyle/presentation/hairstyle_photos_screen.dart';
 import 'package:fansivibe/features/hairstyle/presentation/hairstyle_result_screen.dart';
+import 'package:fansivibe/features/hairstyle/presentation/hairstyle_share_screen.dart';
 import 'package:fansivibe/features/home/presentation/daily_outfit_screen.dart';
 import 'package:fansivibe/features/home/today_look.dart' show DailyLookHandoff;
 import 'package:fansivibe/features/home/presentation/home_screen.dart';
@@ -499,8 +514,55 @@ List<RouteBase> buildAppRoutes({
               GoRoute(
                 path: 'hairstyle',
                 name: RouteNames.hairstyle,
-                builder: (context, state) => const FaceScanScreen(),
+                builder: (context, state) => HairstyleShareScreen(
+                  controller: state.extra as HairstyleAdvisorController?,
+                ),
                 routes: [
+                  GoRoute(
+                    path: 'photos',
+                    name: RouteNames.hairstylePhotos,
+                    builder: (context, state) => HairstylePhotosScreen(
+                      controller:
+                          state.extra as HairstyleAdvisorController? ??
+                          HairstyleAdvisorController(),
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'details-form',
+                    name: RouteNames.hairstyleDetailsForm,
+                    builder: (context, state) => HairstyleDetailsFormScreen(
+                      controller:
+                          state.extra as HairstyleAdvisorController? ??
+                          HairstyleAdvisorController(),
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'direction',
+                    name: RouteNames.hairstyleDirection,
+                    builder: (context, state) => HairstyleDirectionScreen(
+                      controller:
+                          state.extra as HairstyleAdvisorController? ??
+                          HairstyleAdvisorController(),
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'compare',
+                    name: RouteNames.hairstyleCompare,
+                    builder: (context, state) => HairstyleCompareScreen(
+                      controller:
+                          state.extra as HairstyleAdvisorController? ??
+                          HairstyleAdvisorController(),
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'barber-guide',
+                    name: RouteNames.hairstyleBarberGuide,
+                    builder: (context, state) => HairstyleBarberGuideScreen(
+                      controller:
+                          state.extra as HairstyleAdvisorController? ??
+                          HairstyleAdvisorController(),
+                    ),
+                  ),
                   GoRoute(
                     path: 'processing',
                     name: RouteNames.hairstyleProcessing,
@@ -547,6 +609,69 @@ List<RouteBase> buildAppRoutes({
                         ],
                       ),
                     ],
+                  ),
+                ],
+              ),
+              GoRoute(
+                path: 'beard-advisor',
+                name: RouteNames.beardAdvisor,
+                builder: (context, state) => BeardGoalScreen(
+                  controller: state.extra as BeardAdvisorController?,
+                ),
+                routes: [
+                  GoRoute(
+                    path: 'details',
+                    name: RouteNames.beardDetails,
+                    builder: (context, state) => BeardDetailsScreen(
+                      controller:
+                          state.extra as BeardAdvisorController? ??
+                          BeardAdvisorController(),
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'direction',
+                    name: RouteNames.beardDirection,
+                    builder: (context, state) => BeardDirectionScreen(
+                      controller:
+                          state.extra as BeardAdvisorController? ??
+                          BeardAdvisorController(),
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'barber-guide',
+                    name: RouteNames.beardBarberGuide,
+                    builder: (context, state) => BeardBarberGuideScreen(
+                      controller:
+                          state.extra as BeardAdvisorController? ??
+                          BeardAdvisorController(),
+                    ),
+                  ),
+                ],
+              ),
+              GoRoute(
+                path: 'grooming-advisor',
+                name: RouteNames.groomingAdvisor,
+                builder: (context, state) => GroomingFocusScreen(
+                  controller: state.extra as GroomingAdvisorController?,
+                ),
+                routes: [
+                  GoRoute(
+                    path: 'details',
+                    name: RouteNames.groomingAdvisorDetails,
+                    builder: (context, state) => GroomingAdvisorDetailsScreen(
+                      controller:
+                          state.extra as GroomingAdvisorController? ??
+                          GroomingAdvisorController(),
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'routine',
+                    name: RouteNames.groomingAdvisorRoutine,
+                    builder: (context, state) => GroomingAdvisorRoutineScreen(
+                      controller:
+                          state.extra as GroomingAdvisorController? ??
+                          GroomingAdvisorController(),
+                    ),
                   ),
                 ],
               ),

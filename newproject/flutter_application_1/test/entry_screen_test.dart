@@ -71,7 +71,7 @@ void main() {
     expect(find.text('Soft contrast'), findsOneWidget);
     await tapLabel(tester, 'Explore looks');
     expect(find.byType(DiscoverScreen), findsOneWidget);
-    expect(find.byType(CuratedOutfitCard), findsOneWidget);
+    expect(find.text('Style Battles'), findsOneWidget);
     expect(find.text('Trending Items'), findsNothing);
     expect(find.byType(VibeSelectScreen), findsNothing);
     expect(LocalStorage.savedLocally, isTrue);
@@ -84,7 +84,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(EntryScreen), findsNothing);
     expect(find.byType(HomeScreen), findsOneWidget);
-    expect(find.byType(CuratedOutfitCard), findsOneWidget);
+    expect(find.text("Today's Look"), findsWidgets);
+  });
+
+  testWidgets('optional style choice can be skipped without a learning signal', (tester) async {
+    await openEntry(tester);
+    await tapLabel(tester, 'Choose a style');
+    expect(find.byType(VibeSelectScreen), findsOneWidget);
+    await tapLabel(tester, 'Minimalist');
+    await tapLabel(tester, 'Skip style choice');
+    expect(find.byType(DiscoverScreen), findsOneWidget);
+    expect(LocalStorage.vibe, isNull);
+    expect(LearningService.instance.signals, isEmpty);
   });
 
   testWidgets('photo preview opens directly and can be skipped', (
@@ -140,7 +151,7 @@ void main() {
     expect(AuthSession.isAuthenticated, isFalse);
   });
 
-  for (final width in [320.0, 1280.0]) {
+  for (final width in [320.0, 360.0, 390.0, 412.0, 430.0, 1280.0]) {
     testWidgets('renders artwork and actions at width $width', (tester) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = Size(width, 800);
@@ -152,6 +163,9 @@ void main() {
         find.byKey(const ValueKey('wp1_city_layers_v2')),
       );
       expect(image.semanticLabel, contains('Navy overshirt'));
+      final imageFinder = find.byKey(const ValueKey('wp1_city_layers_v2'));
+      await tester.runAsync(() => precacheImage(image.image, tester.element(imageFinder)));
+      await tester.pumpAndSettle();
       final renderImage = tester.widget<RawImage>(
         find.descendant(
           of: find.byKey(const ValueKey('wp1_city_layers_v2')),

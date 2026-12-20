@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fansivibe/app/router/app_router.dart';
+import 'package:fansivibe/shared/components/fansi_editorial.dart';
 import 'package:fansivibe/features/discover/data/discover_models.dart';
 import 'package:fansivibe/features/discover/data/discover_repository.dart';
 import 'package:fansivibe/features/home/data/home_vibe_mapping.dart';
@@ -267,7 +268,19 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('No garment photo yet'), findsOneWidget);
+        final heroFinder = find.byType(FansiEditorialHero);
+        expect(heroFinder, findsOneWidget);
+        expect(
+          find.descendant(
+            of: heroFinder,
+            matching: find.byIcon(Icons.checkroom_outlined),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: heroFinder, matching: find.byType(Image)),
+          findsNothing,
+        );
       },
     );
 

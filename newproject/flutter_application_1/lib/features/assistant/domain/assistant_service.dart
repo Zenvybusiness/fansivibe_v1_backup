@@ -143,7 +143,9 @@ class AssistantService extends ChangeNotifier {
     final generation = ++_generation;
 
     discardFailed();
-    if (request == null) _learning?.recordSignal('assistant_message', trimmed);
+    if (request == null) {
+      _learning?.recordSignal('assistant_message', 'text_prompt');
+    }
 
     _messages.add(
       AssistantMessage(role: 'user', text: request?.text ?? trimmed),
@@ -266,6 +268,7 @@ class AssistantService extends ChangeNotifier {
     final trimmed = text.trim();
     if (imageBytes.isEmpty || _isSending) return;
     discardFailed();
+    final account = AuthSession.authVersion.value;
     final generation = ++_generation;
 
     _lastImageBytes = imageBytes;
@@ -275,10 +278,7 @@ class AssistantService extends ChangeNotifier {
         : 'outfit.jpg';
     _imageFailed = false;
 
-    _learning?.recordSignal(
-      'assistant_message',
-      trimmed.isEmpty ? 'outfit photo' : trimmed,
-    );
+    _learning?.recordSignal('assistant_message', 'image_prompt');
 
     _messages.add(
       AssistantMessage(role: 'user', text: trimmed, imageBytes: imageBytes),
@@ -297,7 +297,11 @@ class AssistantService extends ChangeNotifier {
       context: _buildImageContext(),
     );
 
-    if (_disposed || generation != _generation) return;
+    if (_disposed ||
+        generation != _generation ||
+        account != AuthSession.authVersion.value) {
+      return;
+    }
 
     final index = _messages.length - 1;
     if (reply == null) {
@@ -338,6 +342,7 @@ class AssistantService extends ChangeNotifier {
   Future<void> retryLastImage() async {
     final bytes = _lastImageBytes;
     if (_isSending || bytes == null || !_imageFailed) return;
+    final account = AuthSession.authVersion.value;
     final generation = ++_generation;
     if (_messages.isNotEmpty &&
         !_messages.last.pending &&
@@ -359,7 +364,11 @@ class AssistantService extends ChangeNotifier {
       context: _buildImageContext(),
     );
 
-    if (_disposed || generation != _generation) return;
+    if (_disposed ||
+        generation != _generation ||
+        account != AuthSession.authVersion.value) {
+      return;
+    }
 
     final index = _messages.length - 1;
     if (reply == null) {

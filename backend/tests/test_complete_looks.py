@@ -760,7 +760,8 @@ def test_wardrobe_anchors_remain_present_and_owner_scoped_extended() -> None:
         assert "outerwear" in look.slots
         assert look.slots["outerwear"].item_id == owned_jacket.id
         assert look.slots["outerwear"].source == "wardrobe"
-        assert look.slots["outerwear"].price == 0.0
+        assert look.slots["outerwear"].price is None
+        assert look.slots["outerwear"].currency is None
 
     # 2. User B cannot anchor to User A's jacket
     with pytest.raises(ValueError, match="not found in user's wardrobe"):

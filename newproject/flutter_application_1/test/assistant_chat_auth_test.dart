@@ -138,11 +138,10 @@ void main() {
       await client.chat(history: [], context: const AssistantUserContext());
       expect(recordedTokens.last, 'Bearer session-token-beta');
 
-      // Logged out / cleared session -> fallback default
+      // Logged out / cleared session -> omits Authorization header for guest access
       await AuthSession.clearSession();
-      expect(AssistantClient.devToken, 'dev');
       await client.chat(history: [], context: const AssistantUserContext());
-      expect(recordedTokens.last, 'Bearer dev');
+      expect(recordedTokens.last, isNull);
     });
 
     test(

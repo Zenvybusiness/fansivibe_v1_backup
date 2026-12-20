@@ -166,7 +166,8 @@ class UserProfileRepositoryImpl
   UserProfile? get _cachedProfile {
     final authVersion = AuthSession.authVersion.value;
     final token = AuthSession.token;
-    if (_sharedProfileAuthVersion != authVersion || _sharedProfileToken != token) {
+    if (_sharedProfileAuthVersion != authVersion ||
+        _sharedProfileToken != token) {
       _sharedSessionProfile = null;
       _sharedProfileAuthVersion = authVersion;
       _sharedProfileToken = token;
@@ -179,8 +180,9 @@ class UserProfileRepositoryImpl
       _profileToken = token;
     }
     if (_instanceSharedEpoch != _sharedCacheEpoch) {
-      _sessionProfile =
-          AuthSession.isAuthenticated && !isGuestUser ? _sharedSessionProfile : null;
+      _sessionProfile = AuthSession.isAuthenticated && !isGuestUser
+          ? _sharedSessionProfile
+          : null;
       _instanceSharedEpoch = _sharedCacheEpoch;
     }
     return _sessionProfile;
@@ -872,16 +874,21 @@ class UserProfileRepositoryImpl
   Future<UserProfile?> updateSettings(
     Map<String, dynamic> settingsPatch,
   ) async {
-    if (settingsPatch.isEmpty) return _cachedProfile;
+    final expectedVersion = settingsPatch['expectedVersion'];
+    final cleanSettings = {
+      for (final entry in settingsPatch.entries)
+        if (entry.key != 'expectedVersion') entry.key: entry.value,
+    };
+    if (cleanSettings.isEmpty) return _cachedProfile;
 
     if (!AuthSession.isAuthenticated || isGuestUser) {
       final current = Map<String, dynamic>.from(LocalStorage.settings);
-      current.addAll(settingsPatch);
+      current.addAll(cleanSettings);
       LocalStorage.settings = current;
       if (_cachedProfile != null) {
         final updatedSettings = Map<String, dynamic>.from(
           _cachedProfile!.settings,
-        )..addAll(settingsPatch);
+        )..addAll(cleanSettings);
         _cachedProfile = _cachedProfile!.copyWith(settings: updatedSettings);
         return _cachedProfile;
       }
@@ -896,7 +903,20 @@ class UserProfileRepositoryImpl
     final authVersion = AuthSession.authVersion.value;
     final token = AuthSession.token;
     try {
-      final updated = await _client.updateProfile(settings: settingsPatch);
+      final updated = await _client.updateProfile(
+        settings: cleanSettings,
+        expectedVersion: expectedVersion is int ? expectedVersion : null,
+      );
+      final cached = _cachedProfile;
+      if (expectedVersion is int &&
+          updated != null &&
+          (!updated.hasServerVersion ||
+              updated.version < expectedVersion ||
+              (cached != null &&
+                  cached.hasServerVersion &&
+                  updated.version < cached.version))) {
+        return null;
+      }
       return _acceptUpdate(updated, authVersion, expectedToken: token);
     } catch (e) {
       debugPrint('UserProfileRepositoryImpl: updateSettings error: $e');
@@ -975,9 +995,10 @@ class UserProfileRepositoryImpl
         preferences: writesCurrentAppearance
             ? {'expectedVersion': expectedVersion, ...contextual}
             : null,
+        expectedVersion: expectedVersion is int ? expectedVersion : null,
       );
       final cached = _cachedProfile;
-      if (writesCurrentAppearance &&
+      if ((writesCurrentAppearance || expectedVersion is int) &&
           updated != null &&
           (!updated.hasServerVersion ||
               (expectedVersion is int && updated.version < expectedVersion) ||
@@ -1076,8 +1097,22 @@ class UserProfileRepositoryImpl
 
     final authVersion = AuthSession.authVersion.value;
     final token = AuthSession.token;
+    final expectedVersion = patch['expectedVersion'];
     try {
-      final updated = await _client.updateProfile(preferences: clean);
+      final updated = await _client.updateProfile(
+        preferences: clean,
+        expectedVersion: expectedVersion is int ? expectedVersion : null,
+      );
+      final cached = _cachedProfile;
+      if (expectedVersion is int &&
+          updated != null &&
+          (!updated.hasServerVersion ||
+              updated.version < expectedVersion ||
+              (cached != null &&
+                  cached.hasServerVersion &&
+                  updated.version < cached.version))) {
+        return null;
+      }
       return _acceptUpdate(updated, authVersion, expectedToken: token);
     } catch (e) {
       debugPrint('UserProfileRepositoryImpl: updatePreferenceFields error: $e');

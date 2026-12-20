@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Keep in sync with FansivibeColors.surface. -->
+    <color name="fansivibe_launch_surface">#FAF8F3</color>
+</resources>

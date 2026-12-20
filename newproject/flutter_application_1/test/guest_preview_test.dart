@@ -11,6 +11,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:fansivibe/app/router/route_names.dart';
+import 'package:fansivibe/features/learning/domain/learning_service.dart';
 import 'package:fansivibe/features/onboarding/presentation/screens/ai_analysis_screen.dart';
 import 'package:fansivibe/features/onboarding/presentation/screens/photo_capture_screen.dart';
 import 'package:fansivibe/features/onboarding/presentation/screens/your_analysis_screen.dart';
@@ -168,6 +169,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     LocalStorage.init(prefs: await SharedPreferences.getInstance());
     AuthSession.resetForTest();
+    LearningService.instance.resetForTest();
   });
 
   tearDown(() async {
@@ -181,15 +183,21 @@ void main() {
       WidgetTester tester,
     ) async {
       expect(AuthSession.isAuthenticated, isFalse);
+      var submissions = 0;
+      final transport = _ephemeralTransport(outfit: () {
+        submissions++;
+        return _ok(_outfitSnapshot());
+      });
       await tester.pumpWidget(
-        MaterialApp.router(
-          routerConfig: _router(transport: _ephemeralTransport()),
-        ),
+        MaterialApp.router(routerConfig: _router(transport: transport)),
       );
       await tester.pumpAndSettle();
 
       await _tapVisible(tester, 'Choose from Gallery');
+      expect(find.textContaining('submit it for this assessment'), findsOneWidget);
+      expect(submissions, 0);
       await _tapVisible(tester, 'Continue');
+      expect(submissions, 1);
       // Ephemeral pass runs on the analysis step, then forwards.
       await tester.pumpAndSettle();
 
@@ -204,8 +212,10 @@ void main() {
       // One styling direction from the real engine snapshot.
       expect(find.text('Styling direction: Textured Quiff'), findsOneWidget);
       expect(find.text('Suits an oval face'), findsOneWidget);
-      // Real confidence, honestly flagged as an early preview.
-      expect(find.textContaining('Analysis confidence: 83%'), findsOneWidget);
+      expect(find.text('Some details need more evidence.'), findsOneWidget);
+      expect(find.textContaining('Analysis confidence:'), findsNothing);
+      expect(LearningService.instance.face, isNull);
+      expect(LearningService.instance.signals, isEmpty);
       // The photo itself travels with the preview.
       expect(find.byType(Image), findsWidgets);
       // Stashed for a later Save → sign-in replay (existing slot).
@@ -552,7 +562,7 @@ void main() {
         find.textContaining('Nothing has been analyzed yet'),
         findsOneWidget,
       );
-      expect(find.text('Photo ready'), findsOneWidget);
+      expect(find.text('Photo ready'), findsNothing);
       expect(find.text('Create Account'), findsOneWidget);
       expect(find.text('Continue Without Account'), findsOneWidget);
       expect(find.text('Sign In to Continue'), findsOneWidget);

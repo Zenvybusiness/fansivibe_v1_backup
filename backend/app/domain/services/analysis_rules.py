@@ -793,6 +793,7 @@ from app.domain.value_objects import (
     CompatibleCategory,
     OccasionContext,
     OutfitCandidate,
+    OutfitOccasionEvaluation,
     FeedbackContext,
     WeatherContext,
     WardrobeContext,
@@ -2220,23 +2221,25 @@ def _formality_points(members: list) -> float:
     return _FORMALITY_CONSISTENCY_BONUS if len(registers) == 1 else 0.0
 
 
-def _occasion_points(members: list, preferred_occasions) -> float:
-    """+5 when one requested occasion suits every member (existing
-    category→occasion sets); unavailable/empty occasions → neutral (never
-    fabricated); a member suiting none of the requested occasions → neutral.
-    """
-    if not preferred_occasions:
-        return 0.0
+def _evaluate_outfit_occasion(members: list, preferred_occasions) -> OutfitOccasionEvaluation:
+    """Apply the existing common-occasion rule and retain its contributing codes."""
+    if not preferred_occasions or not members:
+        return OutfitOccasionEvaluation()
     preferred = set(preferred_occasions)
+    known = _flatten_occasions()
     suitable = [
-        set(_CATEGORY_OCCASIONS.get(member["category"], set(_flatten_occasions()))) & preferred
+        set(_CATEGORY_OCCASIONS.get(member["category"], known)) & preferred
         for member in members
     ]
-    if not suitable or any(not options for options in suitable):
-        return 0.0
-    if set.intersection(*suitable):
-        return _OCCASION_MATCH_BONUS
-    return 0.0
+    matched = tuple(sorted(set.intersection(*suitable)))
+    if matched:
+        return OutfitOccasionEvaluation(_OCCASION_MATCH_BONUS, matched, "positive_alignment")
+    complete = preferred <= known and all(member["category"] in _CATEGORY_OCCASIONS for member in members)
+    return OutfitOccasionEvaluation(disposition="no_positive_support" if complete else "unknown")
+
+
+def _occasion_points(members: list, preferred_occasions) -> float:
+    return _evaluate_outfit_occasion(members, preferred_occasions).points
 
 
 def _flatten_occasions() -> set:
@@ -2279,13 +2282,14 @@ def score_outfit_candidate(
     """
     members = _candidate_members(candidate, items_by_id)
     ids = [member["id"] for member in members]
+    occasion_evaluation = _evaluate_outfit_occasion(members, preferred_occasions)
     compatibility = round(
         _coverage_points(members)
         + _color_points(members)
         + _material_points(members)
         + _season_points(members)
         + _formality_points(members)
-        + _occasion_points(members, preferred_occasions)
+        + occasion_evaluation.points
         + _palette_points(members, preferred_palette)
         + _fit_points(members, preferred_fit),
         2,
@@ -2312,6 +2316,7 @@ def score_outfit_candidate(
         wear=wear,
         weather=weather,
         score=score,
+        occasion_evaluation=occasion_evaluation,
     )
 
 

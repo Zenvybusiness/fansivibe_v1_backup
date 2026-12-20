@@ -233,6 +233,15 @@ class _GroomingResultScreenState extends State<GroomingResultScreen> {
             ),
           ),
           const SizedBox(height: 16),
+          if (result.hasPhotoLimitations) ...[
+            Text(
+              'Some photo details were unavailable. You can choose your grooming details manually.',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: FansivibeColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
           _buildProfileRow(
             context,
             Icons.circle_outlined,

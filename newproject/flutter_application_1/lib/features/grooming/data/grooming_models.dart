@@ -1,3 +1,5 @@
+import 'package:fansivibe/shared/appearance/photo_evidence.dart';
+
 class AnalysisRun {
   const AnalysisRun({
     required this.runId,
@@ -167,7 +169,10 @@ class GroomingAnalysisResult {
     required this.beardColor,
     required this.topRecommendation,
     required this.alternatives,
+    this.hasPhotoLimitations = false,
   });
+
+  final bool hasPhotoLimitations;
 
   factory GroomingAnalysisResult.fromRunResult(
     GroomingRun? run, {
@@ -178,6 +183,7 @@ class GroomingAnalysisResult {
   }) {
     if (run == null) return GroomingAnalysisResult.mock;
     final res = run.result;
+    final hasPhotoLimitations = res != null && _limitedGroomingEvidence(res);
     final appearance = res?['appearance'] as Map<String, dynamic>?;
     final faceShape =
         appearance?['faceShape'] as String? ?? requestFaceShape ?? '';
@@ -189,6 +195,7 @@ class GroomingAnalysisResult {
     final beardDensity = requestBeardDensity ?? '';
     final beardColor = requestBeardColor ?? '';
     return GroomingAnalysisResult(
+      hasPhotoLimitations: hasPhotoLimitations,
       faceShape: faceShape.isNotEmpty ? faceShape : (requestFaceShape ?? ''),
       beardStyle: beardStyle.isNotEmpty
           ? beardStyle
@@ -214,6 +221,7 @@ class GroomingAnalysisResult {
 
   factory GroomingAnalysisResult.fromBackend(Map<String, dynamic> json) =>
       GroomingAnalysisResult(
+        hasPhotoLimitations: _limitedGroomingEvidence(json),
         faceShape: json['appearance']['faceShape'] as String? ?? '',
         beardStyle: json['topRecommendation']['id'] as String? ?? '',
         beardDensity: '',
@@ -233,6 +241,7 @@ class GroomingAnalysisResult {
 
   factory GroomingAnalysisResult.fromMock(GroomingAnalysisResult mock) =>
       GroomingAnalysisResult(
+        hasPhotoLimitations: mock.hasPhotoLimitations,
         faceShape: mock.faceShape,
         beardStyle: mock.topRecommendation.id,
         beardDensity: '',
@@ -265,6 +274,7 @@ class GroomingAnalysisResult {
         ? fromSnapshot
         : (requestBeardStyle ?? '');
     return GroomingAnalysisResult(
+      hasPhotoLimitations: _limitedGroomingEvidence(snapshot),
       faceShape: appearance['faceShape'] as String? ?? '',
       beardStyle: beardStyle,
       beardDensity: requestBeardDensity ?? '',
@@ -397,3 +407,12 @@ class GroomingAnalysisResult {
     return (id != null && id.isNotEmpty) ? id : null;
   }
 }
+
+bool _limitedGroomingEvidence(Map<String, dynamic> result) =>
+    hasLimitedPhotoEvidence(result, const {
+      'faceShape',
+      'beardPresent',
+      'beardDensity',
+      'beardLengthCategory',
+      'beardColor',
+    });

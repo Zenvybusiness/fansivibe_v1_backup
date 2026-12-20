@@ -98,7 +98,7 @@ _LIMITATIONS = (
     "activity, never consumer demand",
     "catalog activity stages are advisory catalog classification, not "
     "validated consumer-demand lifecycle stages",
-    "fixture-derived observations are never published as trends",
+    "synthetic fixtures may appear as labelled catalogue activity in test data and provide no evidence of customer demand",
     "missing metrics are omitted (null), never treated as zero",
     "confidence is a documented heuristic, not a probability",
 )
