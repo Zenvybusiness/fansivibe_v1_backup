@@ -172,7 +172,8 @@ def test_unsupported_constraint_is_acknowledged_honestly():
     assert "material/dye certifications" in reply.text
 
 
-def test_unsupported_event_and_provider_unavailable_fallback():
+def test_unsupported_event_and_provider_unavailable_fallback(monkeypatch):
+    monkeypatch.setenv("FANSIVIBE_DISABLE_LLM", "1")
     unsupported = engine.handle(
         AssistantRequest(
             messages=[ChatMessage(role="user", content="What should I wear to a marathon?")],
@@ -181,3 +182,4 @@ def test_unsupported_event_and_provider_unavailable_fallback():
     )
     assert unsupported.llmProvenance is not None
     assert unsupported.llmProvenance.status == "fallback"
+    assert unsupported.llmProvenance.reason == "provider_unavailable"

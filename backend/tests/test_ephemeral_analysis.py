@@ -627,12 +627,15 @@ def test_migration_head_is_current():
     config.set_main_option("script_location", "alembic")
     script = ScriptDirectory.from_config(config)
     # D2 added 0026 (discovery foundation); D5 added 0027 (observations);
-    # Current source head is 0042 (user attribute history, following weekly snapshots).
+    # 0042 added user attribute history; subsequent migrations (e.g. 0043-0045)
+    # extend the same single linear head.
     heads = tuple(script.get_heads())
-    assert heads == ("0042",)
+    assert len(heads) == 1, f"expected single alembic head, found: {heads}"
 
     chain = [rev.revision for rev in script.walk_revisions(base="0024", head=heads[0])]
-    assert chain[:2] == ["0042", "0041"]
+    assert "0042" in chain
+    assert "0041" in chain
+    assert chain.index("0042") < chain.index("0041")
     assert chain[-4:] == ["0027", "0026", "0025", "0024"]
 
     rev27 = script.get_revision("0027")
