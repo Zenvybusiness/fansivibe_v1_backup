@@ -10,6 +10,7 @@ import 'package:fansivibe/features/wardrobe/data/wardrobe_api_models.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_client.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
+import 'package:fansivibe/features/wardrobe/presentation/wardrobe_overview.dart';
 import 'package:fansivibe/features/wardrobe/presentation/wardrobe_screen.dart';
 import 'package:fansivibe/features/wardrobe/presentation/widgets/wardrobe_widgets.dart';
 
@@ -18,29 +19,26 @@ const _itemB = '22222222-2222-4222-8222-222222222222';
 const _itemC = '33333333-3333-4333-8333-333333333333';
 
 Map<String, dynamic> _summaryJson() => {
-      'totalWears': 5,
-      'wearCounts': {_itemA: 3, _itemB: 2},
-      'lastWorn': {
-        _itemA: '2024-08-10T12:00:00Z',
-        _itemB: '2024-08-05T12:00:00Z',
-      },
-      'mostWornItemIds': [_itemA],
-      'leastWornItemIds': [_itemB],
-      'unwornItemIds': const <String>[],
-      'recentlyWornItemIds': [_itemA],
-      'wearsByCategory': {'bottoms': 2, 'tops': 3},
-    };
+  'totalWears': 5,
+  'wearCounts': {_itemA: 3, _itemB: 2},
+  'lastWorn': {_itemA: '2024-08-10T12:00:00Z', _itemB: '2024-08-05T12:00:00Z'},
+  'mostWornItemIds': [_itemA],
+  'leastWornItemIds': [_itemB],
+  'unwornItemIds': const <String>[],
+  'recentlyWornItemIds': [_itemA],
+  'wearsByCategory': {'bottoms': 2, 'tops': 3},
+};
 
 Map<String, dynamic> _zeroJson() => {
-      'totalWears': 0,
-      'wearCounts': {_itemA: 0, _itemB: 0},
-      'lastWorn': {_itemA: null, _itemB: null},
-      'mostWornItemIds': const <String>[],
-      'leastWornItemIds': [_itemA, _itemB],
-      'unwornItemIds': [_itemA, _itemB],
-      'recentlyWornItemIds': const <String>[],
-      'wearsByCategory': {'bottoms': 0, 'tops': 0},
-    };
+  'totalWears': 0,
+  'wearCounts': {_itemA: 0, _itemB: 0},
+  'lastWorn': {_itemA: null, _itemB: null},
+  'mostWornItemIds': const <String>[],
+  'leastWornItemIds': [_itemA, _itemB],
+  'unwornItemIds': [_itemA, _itemB],
+  'recentlyWornItemIds': const <String>[],
+  'wearsByCategory': {'bottoms': 0, 'tops': 0},
+};
 
 void main() {
   group('WearSummary model', () {
@@ -49,14 +47,8 @@ void main() {
 
       expect(summary.totalWears, 5);
       expect(summary.wearCounts, {_itemA: 3, _itemB: 2});
-      expect(
-        summary.lastWorn[_itemA]?.toUtc(),
-        DateTime.utc(2024, 8, 10, 12),
-      );
-      expect(
-        summary.lastWorn[_itemB]?.toUtc(),
-        DateTime.utc(2024, 8, 5, 12),
-      );
+      expect(summary.lastWorn[_itemA]?.toUtc(), DateTime.utc(2024, 8, 10, 12));
+      expect(summary.lastWorn[_itemB]?.toUtc(), DateTime.utc(2024, 8, 5, 12));
       expect(summary.mostWornItemIds, [_itemA]);
       expect(summary.leastWornItemIds, [_itemB]);
       expect(summary.unwornItemIds, isEmpty);
@@ -96,9 +88,7 @@ void main() {
       expect(
         () => WearSummary.fromJson({
           ..._summaryJson(),
-          'wearCounts': {
-            _itemA: 'three',
-          },
+          'wearCounts': {_itemA: 'three'},
         }),
         throwsA(anything),
       );
@@ -197,16 +187,12 @@ void main() {
       expect(await garbageInstant.getWearSummary(), isNull);
 
       final nonMap = WardrobeClient(
-        client: MockClient(
-          (request) async => http.Response('[1, 2, 3]', 200),
-        ),
+        client: MockClient((request) async => http.Response('[1, 2, 3]', 200)),
       );
       expect(await nonMap.getWearSummary(), isNull);
 
       final emptyBody = WardrobeClient(
-        client: MockClient(
-          (request) async => http.Response('', 200),
-        ),
+        client: MockClient((request) async => http.Response('', 200)),
       );
       expect(await emptyBody.getWearSummary(), isNull);
     });
@@ -214,9 +200,7 @@ void main() {
     test('401/429/5xx return null — never a mock fallback', () async {
       for (final status in [401, 429, 500, 502]) {
         final client = WardrobeClient(
-          client: MockClient(
-            (request) async => http.Response('{}', status),
-          ),
+          client: MockClient((request) async => http.Response('{}', status)),
         );
         expect(await client.getWearSummary(), isNull);
       }
@@ -235,8 +219,7 @@ void main() {
       final repo = WardrobeRepositoryImpl(
         client: WardrobeClient(
           client: MockClient(
-            (request) async =>
-                http.Response(jsonEncode(_summaryJson()), 200),
+            (request) async => http.Response(jsonEncode(_summaryJson()), 200),
           ),
         ),
       );
@@ -264,10 +247,7 @@ void main() {
 
   group('mapWearSummaryToUi', () {
     test('zero history maps to null — no wear sentence', () {
-      expect(
-        mapWearSummaryToUi(WearSummary.fromJson(_zeroJson())),
-        isNull,
-      );
+      expect(mapWearSummaryToUi(WearSummary.fromJson(_zeroJson())), isNull);
     });
 
     test('nonzero summary renders grounded counts-only copy', () {
@@ -351,8 +331,7 @@ void main() {
             'mostWornItemIds': [_itemA, _itemB],
             'wearsByCategory': {'bottoms': 3, 'tops': 3},
           }),
-        )!
-            .insight,
+        )!.insight,
       ];
       for (final body in bodies) {
         for (final word in banned) {
@@ -408,7 +387,7 @@ void main() {
         findsNothing,
       );
       // List stays independently usable.
-      expect(find.text('Your Wardrobe'), findsOneWidget);
+      expect(find.byType(WardrobeNavigationHeader), findsOneWidget);
       expect(find.text('Merino Crew Neck'), findsOneWidget);
     });
 
@@ -437,7 +416,7 @@ void main() {
 
       expect(find.text('Wear Summary'), findsNothing);
       expect(find.text('Wardrobe Gaps'), findsOneWidget);
-      expect(find.text('Your Wardrobe'), findsOneWidget);
+      expect(find.byType(WardrobeNavigationHeader), findsOneWidget);
       expect(find.text('Merino Crew Neck'), findsOneWidget);
     });
 
@@ -459,7 +438,7 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('Your Wardrobe'), findsOneWidget);
+      expect(find.byType(WardrobeNavigationHeader), findsOneWidget);
       expect(find.text('Merino Crew Neck'), findsOneWidget);
       expect(find.text('Wear Summary'), findsNothing);
       expect(find.text('AI Insight'), findsNothing);
@@ -491,8 +470,7 @@ class _FakeWardrobeRepository implements WardrobeRepository {
     String? order,
     int page = 1,
     int pageSize = 20,
-  }) async =>
-      WardrobeMockData.itemsForCategory(category ?? 'all');
+  }) async => WardrobeMockData.itemsForCategory(category ?? 'all');
 
   @override
   Future<WardrobeItemData?> getItem({required String itemId}) =>
@@ -507,8 +485,7 @@ class _FakeWardrobeRepository implements WardrobeRepository {
     MediaRef? imageRef,
     String? fit,
     double? fitConfidence,
-  }) =>
-      throw UnimplementedError();
+  }) => throw UnimplementedError();
 
   @override
   Future<WardrobeItemData?> updateItem({
@@ -520,8 +497,7 @@ class _FakeWardrobeRepository implements WardrobeRepository {
     bool? isFavorite,
     String? fit,
     double? fitConfidence,
-  }) =>
-      throw UnimplementedError();
+  }) => throw UnimplementedError();
 
   @override
   Future<bool?> deleteItem({required String itemId}) =>
@@ -532,8 +508,7 @@ class _FakeWardrobeRepository implements WardrobeRepository {
     required List<String> itemIds,
     DateTime? wornAt,
     String? idempotencyKey,
-  }) =>
-      throw UnimplementedError();
+  }) => throw UnimplementedError();
 
   @override
   Future<WearEventLogResponse?> logEnsembleWear({
@@ -541,10 +516,5 @@ class _FakeWardrobeRepository implements WardrobeRepository {
     DateTime? wornAt,
     String? idempotencyKey,
   }) =>
-      logWear(
-        itemIds: itemIds,
-        wornAt: wornAt,
-        idempotencyKey: idempotencyKey,
-      );
-
+      logWear(itemIds: itemIds, wornAt: wornAt, idempotencyKey: idempotencyKey);
 }

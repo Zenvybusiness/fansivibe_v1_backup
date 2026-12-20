@@ -11,6 +11,7 @@ import 'package:fansivibe/features/hairstyle/data/hairstyle_client.dart';
 import 'package:fansivibe/features/hairstyle/data/hairstyle_mock_data.dart';
 import 'package:fansivibe/features/hairstyle/domain/hairstyle_service.dart';
 import 'package:fansivibe/features/hairstyle/presentation/hairstyle_result_screen.dart';
+import 'package:fansivibe/features/wardrobe/presentation/wardrobe_overview.dart';
 import 'package:fansivibe/shared/utils/pending_auth_intent.dart';
 
 import 'support/controllable_hairstyle_service.dart';
@@ -652,8 +653,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Merino Crew Neck'), findsOneWidget);
-      expect(find.text('Add a Garment'), findsOneWidget);
-      expect(find.text('Your Wardrobe'), findsOneWidget);
+      expect(find.byTooltip('Add clothes'), findsOneWidget);
+      expect(find.byType(WardrobeNavigationHeader), findsOneWidget);
       expect(find.text('Sign In'), findsNothing);
       expect(repository.calls, isZero);
     });

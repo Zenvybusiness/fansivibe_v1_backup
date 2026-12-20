@@ -998,8 +998,6 @@ class SwapOutfitSlot:
                 "Resulting outfit must contain at least tops and bottoms.",
             )
 
-<<<<<<< HEAD
-=======
         confirmed = [item for item in _preferred_occasions(user_state=self._user_state, user_id=user_id) if isinstance(item, str)]
         occasions = list(dict.fromkeys([clean_occasion, *confirmed]))
         feedback_context = build_feedback_context(
@@ -1009,7 +1007,6 @@ class SwapOutfitSlot:
             wears=self._wears,
             learning=learning,
         )
->>>>>>> 2df26a852e8b4c1384e41e5dc9a4ea1dc31aba78
         items_by_id = {
             str(item.id): SimpleNamespace(
                 id=str(item.id),
@@ -1203,7 +1200,6 @@ class ComposeOutfits:
         items_by_id = {item.id: item for item in adapted}
         by_record = {str(record.id): record for record in wardrobe}
 
-<<<<<<< HEAD
         occasions = [effective_occasion]
         saved_occasions = _preferred_occasions(user_state=self._user_state, user_id=user_id)
         resolved = None
@@ -1226,14 +1222,11 @@ class ComposeOutfits:
             except (AttributeError, TypeError, ValueError):
                 # Incomplete legacy profiles remain usable for basic matching.
                 pass
+        confirmed = [item for item in saved_occasions if isinstance(item, str)]
         occasions.extend(
-            item for item in saved_occasions
-            if isinstance(item, str) and item not in occasions
+            item for item in confirmed
+            if item not in occasions
         )
-=======
-        confirmed = [item for item in _preferred_occasions(user_state=self._user_state, user_id=user_id) if isinstance(item, str)]
-        occasions = list(dict.fromkeys([effective_occasion, *confirmed]))
->>>>>>> 2df26a852e8b4c1384e41e5dc9a4ea1dc31aba78
 
         feedback_context = build_feedback_context(
             user_id=user_id,
@@ -1504,7 +1497,6 @@ class ComposeOutfits:
                 )
             )
 
-<<<<<<< HEAD
             if required:
                 reasons = ["Includes your selected garment."]
                 if palette_pts > 0:
@@ -1557,26 +1549,8 @@ class ComposeOutfits:
                     "was evaluated against the available wardrobe information."
                 )
 
-            # AI reasoning enrichment for top candidate if model available
-            if idx == 0 and not required and llm_backend.is_available():
-                try:
-                    missing_cat_names = [mp.category for mp in missing_pieces]
-                    enriched = llm_backend.enrich_stylist_recommendation(
-                        user_query=clean_query or f"{effective_occasion} outfit",
-                        occasion=effective_occasion,
-                        selected_components=component_dicts,
-                        missing_categories=missing_cat_names if missing_cat_names else None,
-                        weather_context=effective_weather,
-                        base_text=styling_rationale,
-                    )
-                    if enriched and enriched != styling_rationale:
-                        styling_rationale = enriched
-                except Exception:
-                    pass
-=======
-            if idx == 0:
+            if idx == 0 and not required:
                 styling_rationale = _safe_styling_rationale(styling_rationale, styling_tips, occasion_evidence)
->>>>>>> 2df26a852e8b4c1384e41e5dc9a4ea1dc31aba78
 
             snapshot = {
                 "title": title,

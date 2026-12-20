@@ -12,25 +12,24 @@ const _uuidItem = '11111111-1111-4111-8111-111111111111';
 const _groupId = '33333333-3333-4333-8333-333333333333';
 
 WearEventLogResponse _ok({required bool created}) => WearEventLogResponse(
-      wears: const <WearEvent>[],
-      wearGroupId: _groupId,
-      wornAt: DateTime.utc(2024, 8, 1, 12),
-      created: created,
-    );
+  wears: const <WearEvent>[],
+  wearGroupId: _groupId,
+  wornAt: DateTime.utc(2024, 8, 1, 12),
+  created: created,
+);
 
 WardrobeItemData _itemWithId(String id) => WardrobeItemData(
-      id: id,
-      name: 'Merino Crew Neck',
-      category: 'tops',
-      color: 'Charcoal',
-      material: 'Wool',
-    );
+  id: id,
+  name: 'Merino Crew Neck',
+  category: 'tops',
+  color: 'Charcoal',
+  material: 'Wool',
+);
 
-Widget _wrapScreen(_FakeCaptureRepository repo, String itemId) =>
-    MaterialApp(
-      theme: ThemeData.dark(),
-      home: WardrobeItemDetailsScreen(itemId: itemId, repository: repo),
-    );
+Widget _wrapScreen(_FakeCaptureRepository repo, String itemId) => MaterialApp(
+  theme: ThemeData.dark(),
+  home: WardrobeItemDetailsScreen(itemId: itemId, repository: repo),
+);
 
 void main() {
   group('wear capture availability (UUID gate)', () {
@@ -83,6 +82,8 @@ void main() {
       await tester.pumpWidget(_wrapScreen(repo, _uuidItem));
       await tester.pumpAndSettle();
 
+      await tester.ensureVisible(find.text('I wore this'));
+      await tester.pump();
       await tester.tap(find.text('I wore this'));
       await tester.pumpAndSettle();
 
@@ -100,6 +101,8 @@ void main() {
       await tester.pumpWidget(_wrapScreen(repo, _uuidItem));
       await tester.pumpAndSettle();
 
+      await tester.ensureVisible(find.text('I wore this'));
+      await tester.pump();
       await tester.tap(find.text('I wore this'));
       await tester.pump();
       expect(repo.logCalls, 1);
@@ -107,6 +110,8 @@ void main() {
       expect(find.text('I wore this'), findsOneWidget);
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
       // Second tap while pending is ignored.
+      await tester.ensureVisible(find.text('I wore this'));
+      await tester.pump();
       await tester.tap(find.text('I wore this'));
       await tester.pump();
       expect(repo.logCalls, 1);
@@ -127,6 +132,8 @@ void main() {
       await tester.pumpWidget(_wrapScreen(repo, _uuidItem));
       await tester.pumpAndSettle();
 
+      await tester.ensureVisible(find.text('I wore this'));
+      await tester.pump();
       await tester.tap(find.text('I wore this'));
       await tester.pumpAndSettle();
 
@@ -145,6 +152,8 @@ void main() {
       await tester.pumpWidget(_wrapScreen(repo, _uuidItem));
       await tester.pumpAndSettle();
 
+      await tester.ensureVisible(find.text('I wore this'));
+      await tester.pump();
       await tester.tap(find.text('I wore this'));
       await tester.pumpAndSettle();
 
@@ -160,8 +169,7 @@ void main() {
       expect(find.text('I wore this'), findsOneWidget);
     });
 
-    testWidgets('explicit retry reuses the key; next action gets a fresh key',
-        (
+    testWidgets('explicit retry reuses the key; next action gets a fresh key', (
       WidgetTester tester,
     ) async {
       var attempt = 0;
@@ -175,6 +183,8 @@ void main() {
 
       // First attempt fails; let its snackbar expire so the retry
       // confirmation is observable on its own (SnackBars queue).
+      await tester.ensureVisible(find.text('I wore this'));
+      await tester.pump();
       await tester.tap(find.text('I wore this'));
       await tester.pumpAndSettle();
       final firstKey = repo.lastKey;
@@ -185,6 +195,8 @@ void main() {
       );
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('I wore this'));
+      await tester.pump();
       await tester.tap(find.text('I wore this'));
       await tester.pumpAndSettle();
       expect(repo.logCalls, 2);
@@ -192,6 +204,10 @@ void main() {
       expect(find.text('Wear logged'), findsOneWidget);
 
       // Success clears the action: the next tap is a new logical action.
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('I wore this'));
+      await tester.pump();
       await tester.tap(find.text('I wore this'));
       await tester.pumpAndSettle();
       expect(repo.logCalls, 3);
@@ -201,9 +217,7 @@ void main() {
   });
 
   group('capture safety (no auto-logging, no navigation)', () {
-    testWidgets('opening the screen never logs', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('opening the screen never logs', (WidgetTester tester) async {
       final repo = _FakeCaptureRepository(item: _itemWithId(_uuidItem));
       await tester.pumpWidget(_wrapScreen(repo, _uuidItem));
       await tester.pumpAndSettle();
@@ -247,6 +261,8 @@ void main() {
       await tester.pumpWidget(_wrapScreen(repo, _uuidItem));
       await tester.pumpAndSettle();
 
+      await tester.ensureVisible(find.text('I wore this'));
+      await tester.pump();
       await tester.tap(find.text('I wore this'));
       await tester.pumpAndSettle();
 
@@ -266,7 +282,7 @@ class _FakeCaptureRepository implements WardrobeRepository {
   final WearEventLogResponse? logResult;
 
   Future<WearEventLogResponse?> Function(List<String> ids, String? key)?
-      logHandler;
+  logHandler;
 
   int logCalls = 0;
   List<String>? lastIds;
@@ -294,12 +310,7 @@ class _FakeCaptureRepository implements WardrobeRepository {
     DateTime? wornAt,
     String? idempotencyKey,
   }) =>
-      logWear(
-        itemIds: itemIds,
-        wornAt: wornAt,
-        idempotencyKey: idempotencyKey,
-      );
-
+      logWear(itemIds: itemIds, wornAt: wornAt, idempotencyKey: idempotencyKey);
 
   @override
   Future<List<WardrobeItemData>> listItems({
@@ -309,8 +320,7 @@ class _FakeCaptureRepository implements WardrobeRepository {
     String? order,
     int page = 1,
     int pageSize = 20,
-  }) =>
-      throw UnimplementedError();
+  }) => throw UnimplementedError();
 
   @override
   Future<WardrobeItemData?> createItem({
@@ -321,8 +331,7 @@ class _FakeCaptureRepository implements WardrobeRepository {
     MediaRef? imageRef,
     String? fit,
     double? fitConfidence,
-  }) =>
-      throw UnimplementedError();
+  }) => throw UnimplementedError();
 
   @override
   Future<WardrobeItemData?> updateItem({
@@ -334,8 +343,7 @@ class _FakeCaptureRepository implements WardrobeRepository {
     bool? isFavorite,
     String? fit,
     double? fitConfidence,
-  }) =>
-      throw UnimplementedError();
+  }) => throw UnimplementedError();
 
   @override
   Future<bool?> deleteItem({required String itemId}) =>

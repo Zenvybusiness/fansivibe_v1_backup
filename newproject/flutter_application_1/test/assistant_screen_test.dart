@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:fansivibe/app/app.dart';
 import 'package:fansivibe/app/router/app_router.dart';
+import 'package:fansivibe/features/wardrobe/presentation/wardrobe_overview.dart';
 import 'package:fansivibe/features/assistant/domain/assistant_service.dart';
 
 Widget _app({AssistantService? service}) {
@@ -103,7 +104,10 @@ void main() {
     await tester.tap(find.text('Show my wardrobe'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Your wardrobe is currently empty'), findsOneWidget);
+    expect(
+      find.textContaining('Your wardrobe is currently empty'),
+      findsOneWidget,
+    );
   });
 
   testWidgets(
@@ -111,7 +115,10 @@ void main() {
     (WidgetTester tester) async {
       await tester.pumpWidget(
         FansivibeApp(
-          router: GoRouter(initialLocation: '/home', routes: buildAppRoutes(adaptiveHomeEnabled:true)),
+          router: GoRouter(
+            initialLocation: '/home',
+            routes: buildAppRoutes(adaptiveHomeEnabled: true),
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -127,7 +134,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
 
-      expect(find.text('Your Wardrobe'), findsWidgets);
+      expect(find.byType(WardrobeNavigationHeader), findsWidgets);
       expect(tester.takeException(), isNull);
     },
   );

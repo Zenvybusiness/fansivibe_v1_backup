@@ -41,7 +41,6 @@ class WardrobeDashboardHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-<<<<<<< HEAD
         if (showTitle)
           Row(
             children: [
@@ -139,36 +138,6 @@ class WardrobeDashboardHeader extends StatelessWidget {
         ),
         const SizedBox(height: FansivibeSpacing.xs + 2),
         _buildSearchBar(),
-=======
-        Text(
-          'Your Wardrobe',
-          style: FansivibeTypography.headlineMedium.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        const SizedBox(height: 4),
-        const Text(
-          'Organize your clothes and create outfits from what you own.',
-        ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(child: _buildSearchBar()),
-            IconButton(
-              tooltip: 'Filter wardrobe',
-              icon: const Icon(Icons.tune_rounded),
-              onPressed: onFilterTap,
-            ),
-            IconButton(
-              tooltip: 'Sort wardrobe',
-              icon: const Icon(Icons.sort_rounded),
-              onPressed: onSortTap,
-            ),
-          ],
-        ),
-        Text('$totalItems items', style: FansivibeTypography.labelSmall),
-        Text(styleType, style: FansivibeTypography.labelSmall),
->>>>>>> 2df26a852e8b4c1384e41e5dc9a4ea1dc31aba78
       ],
     );
   }
@@ -219,6 +188,31 @@ class WardrobeDashboardHeader extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildGlassmorphicButton({
+    required IconData icon,
+    required VoidCallback onTap,
+    required String tooltip,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: Tooltip(
+        message: tooltip,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: FansivibeRadius.fullBorder,
+          child: Container(
+            width: 30,
+            decoration: BoxDecoration(
+              color: FansivibeColors.surfaceContainerLow.withValues(alpha: 0.6),
+              borderRadius: FansivibeRadius.fullBorder,
+            ),
+            child: Icon(icon, size: 14, color: FansivibeColors.secondary),
+          ),
+        ),
       ),
     );
   }
@@ -418,18 +412,15 @@ class ClothingItemCard extends StatelessWidget {
       ),
       badge: item.isFavorite ? const _FavoriteHeart() : null,
       title: item.name,
-<<<<<<< HEAD
       meta: [
         if (showCategory) item.category,
         item.color,
-        if (item.imageBytes == null && item.imageUrl == null &&
-            item.imageRef == null && item.localOriginalPath == null) 'Illustration',
+        if (item.imageBytes == null &&
+            item.imageUrl == null &&
+            item.imageRef == null &&
+            item.localOriginalPath == null)
+          'Illustration',
       ].join(' · '),
-=======
-      meta: item.category.isEmpty
-          ? item.color
-          : item.category[0].toUpperCase() + item.category.substring(1),
->>>>>>> 2df26a852e8b4c1384e41e5dc9a4ea1dc31aba78
     );
   }
 }

@@ -1,6 +1,13 @@
 # Fansivibe Current State
 
-<<<<<<< HEAD
+## Post-Merge Pre-Commit Audit & Backend Regression Repair (2026-12-20)
+
+- Completed full pre-commit audit on `main` (`HEAD` `fc3d7d7`) across Flutter, backend Python, `test/failures/`, and `CURRENT_STATE.md`.
+- **Backend regression repaired**: In `backend/app/application/outfits.py` (`ComposeOutfits`), the earlier merge conflict resolution omitted the `confirmed` variable definition while retaining `_occasion_explanation(candidate, effective_occasion, confirmed, occasion_source)`, causing `NameError` in 4 `test_wardrobe_d3_matching.py` tests. Defined `confirmed = [item for item in saved_occasions if isinstance(item, str)]` before extending `occasions`; `test_wardrobe_d3_matching.py`, `test_wardrobe_d4.py`, and `test_wardrobe_d5_integration.py` now pass `19/19`.
+- **Backend offline validation**: `py_compile`/AST checks passed on all 3 modified backend files; `test_p1_1_outfit_swap.py` (`21 passed`), `test_ephemeral_analysis.py` (`41 passed`), `test_wardrobe_d3_matching.py` + `test_wardrobe_d4.py` + `test_wardrobe_d5_integration.py` (`19 passed`), and `test_k11_outfit_access.py` + `test_k11_outfit_guidance.py` + `test_appearance_collection_gate.py` + `test_analysis_rules.py` (`125 passed`); `test_outfit_consumer.py` had 1 pre-existing `FileNotFoundError` (`outfit_consumer.py` absent). Database-dependent suites (`test_m13_outfits_api.py`, `test_c10_analysis_idempotency.py`, `flutter_to_fastapi_integration_test.dart`) require a running PostgreSQL instance.
+- **Flutter validation**: `flutter analyze --no-pub` reported `0` errors, `0` warnings (`3` pre-existing `info` notices); `flutter build web --no-pub` succeeded; targeted modified Wardrobe/Assistant/Guest tests passed `136/136`; full `flutter test --no-pub` returned `2,588` passed, `4` skipped, `42` failed (16 intentional I11-A `persistentAppearancePhotosAvailable = false` photo-gate changes, 20 outdated pre-redesign Profile/golden expectations, 5 outdated Wardrobe/OutfitBuilder expectations, 1 PostgreSQL environment setup failure).
+- **Golden failure artifacts**: `newproject/flutter_application_1/test/failures/` contains 36 PNGs (4 tracked `style-domain-body-390_*.png` from `c6b17fe`, 32 untracked from the latest golden run) — all excluded from commit.
+
 ## Virtual Try-On Three-Screen Reference-Aligned UI (2026-12-20)
 
 - Refined `TryOnScreen` (`newproject/flutter_application_1/lib/features/try_on/presentation/try_on_screen.dart`) and its three step widgets to match the three-screen Digital Atelier reference image while preserving all backend contracts, idempotency, job recovery, ownership enforcement, and privacy/AI-disclosure guarantees:
@@ -10,8 +17,6 @@
   - **Screen 3 (`TryOnStepPreview`)**: `Your Try-On Preview` heading & subtitle, side-by-side portrait preview (with overlaid `Before` / `After` pill toggle and full-screen tap) + three vertical soft-sage refinement cards (`Change top`, `Change fit`, `Change colour`), sand `Preview concept` / `AI-generated preview` disclosure card, side-by-side `Save look` (outlined) and `Refine outfit` (solid forest green) buttons, fit disclaimer card, and secondary `Save to Device` / `Delete Result` / `Wardrobe` / `AI Stylist` actions.
 - Validation: `flutter analyze` on `lib/features/try_on` and all 6 Try-On test files (`0` issues); `flutter test` on all 6 Try-On suites (`51 passed`); full `flutter test` (`2488 passed`, `4 skipped`, `1` unrelated `flutter_to_fastapi_integration_test.dart` DB setup failure). Visual verification rendered at `390 × 844` with bundled Noto Serif and Inter fonts.
 
-=======
-<<<<<<< HEAD
 ## WD-UI-01-B — Wardrobe visual refinement
 
 Refined Wardrobe overview, collection, intake, review, details and styling
@@ -198,8 +203,7 @@ consumer verification remain open. See the Recovery B tracker for evidence.
 Focused backend tests passed (39). Flutter test and analysis were interrupted
 before completion. Photo deletion, comprehensive consumer enforcement and
 runtime verification remain open. See `I11A_RECOVERY_B_TODO.md`.
-=======
->>>>>>> origin/main
+
 ## Single repository and single `main` branch consolidation (2026-12-20)
 
 - Consolidated all local development into `/home/tony/projects/fansivibe_v1_backup` on a single local branch `main`.
@@ -207,7 +211,6 @@ runtime verification remain open. See `I11A_RECOVERY_B_TODO.md`.
 - Preserved two previously uncommitted passing test fixes on `main` (`backend/tests/test_as04_c_wedding_date_journeys.py` and `backend/tests/test_ephemeral_analysis.py`; 46 passed in `pytest`), removed stale `.git/REBASE_HEAD` (`13c5dd20`), and preserved `stash@{0}` (`temp-verify`).
 - Removed linked worktrees `fansivibe_int01`, `fansivibe_int01_candidate`, and `horn-football`, and deleted the 12 redundant local branches (all 10 merged branches plus the 2 stash-checkpoint branches `checkpoint-as02-int01-start` and `checkpoint-as02-pre-int01`, which remain preserved in `/home/tony/projects/fansivibe_audit_2026-12-20.bundle`).
 - Remote branches on `origin` were not modified.
->>>>>>> 2df26a852e8b4c1384e41e5dc9a4ea1dc31aba78
 
 ## R2B Module 3 development capability implementation (2026-12-19; development only)
 

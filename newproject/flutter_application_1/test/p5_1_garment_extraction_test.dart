@@ -1695,6 +1695,8 @@ void main() {
         expect(find.text('Trench Coat'), findsOneWidget);
         expect(find.text('Crop unavailable • no mask'), findsOneWidget);
 
+        await tester.ensureVisible(find.byTooltip('Inspect garment'));
+        await tester.pump();
         await tester.tap(find.byTooltip('Inspect garment'));
         await tester.pumpAndSettle();
         expect(find.textContaining('Crop preview unavailable'), findsOneWidget);
