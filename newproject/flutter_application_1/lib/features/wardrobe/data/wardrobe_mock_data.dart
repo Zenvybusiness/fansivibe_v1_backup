@@ -475,7 +475,7 @@ abstract final class AddItemConfig {
     ),
     AddItemCategoryConfig(
       id: 'shoes',
-      name: 'Shoes',
+      name: 'Footwear',
       iconName: 'directions_walk_rounded',
       types: [
         'Sneakers',
@@ -492,7 +492,7 @@ abstract final class AddItemConfig {
     ),
     AddItemCategoryConfig(
       id: 'layers',
-      name: 'Layers',
+      name: 'Outerwear',
       iconName: 'checkroom_rounded',
       types: [
         'Blazer',
@@ -506,7 +506,36 @@ abstract final class AddItemConfig {
         'Peacoat',
       ],
     ),
+    AddItemCategoryConfig(
+      id: 'accessories',
+      name: 'Accessories',
+      iconName: 'category_rounded',
+      types: [
+        'Belt',
+        'Tie',
+        'Watch',
+        'Scarf',
+        'Hat',
+        'Bag',
+        'Sunglasses',
+        'Jewellery',
+      ],
+    ),
   ];
+
+  // The persisted vocabulary is defined by the backend reference tables.
+  // Brown is a useful observation but has no current canonical color code.
+  static String? supportedColor(String? value) {
+    if (value == null) return null;
+    final normalized = value.trim().toLowerCase().replaceAll('_', ' ');
+    if (normalized == 'gray') return 'Grey';
+    for (final color in colors) {
+      if (color.name != 'Brown' && color.name.toLowerCase() == normalized) {
+        return color.name;
+      }
+    }
+    return null;
+  }
 
   static const List<ColorOption> colors = [
     ColorOption(name: 'Black', colorValue: 0xFF000000),

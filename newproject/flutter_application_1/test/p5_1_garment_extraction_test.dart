@@ -1,3 +1,4 @@
+import 'package:fansivibe/features/wardrobe/presentation/wardrobe_overview.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -1985,11 +1986,11 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(popped, isFalse);
-        expect(
-          find.text('Please sign in to save garments to your wardrobe.'),
-          findsOneWidget,
-        );
-        expect(find.text('Save Selected to Wardrobe (2)'), findsOneWidget);
+        // The current 401 clears the session. The old candidates must be
+        // discarded immediately rather than remain available for another save.
+        expect(AuthSession.isAuthenticated, isFalse);
+        expect(find.text('Save Selected to Wardrobe (2)'), findsNothing);
+        expect(find.textContaining('Saved 2'), findsNothing);
       },
     );
   });
@@ -2342,6 +2343,8 @@ void main() {
       'Legacy AddWardrobeItemScreen guest mode uses ephemeral extraction, saves locally with no private assets, and does not create duplicates',
       (tester) async {
         LocalStorage.savedLocally = true;
+        // Initialize the platform preferences outside the widget's fake clock.
+        await tester.runAsync(() => LearningService.instance.load());
         var authedCalls = 0;
         var ephemeralCalls = 0;
 
@@ -2382,9 +2385,9 @@ void main() {
               category: topsCategory,
               garmentClient: garmentClient,
               photoGalleryPick: (_) async => XFile.fromData(
-                _kFakeJpeg,
-                name: 'guest.jpg',
-                mimeType: 'image/jpeg',
+                _kValidPng,
+                name: 'guest.png',
+                mimeType: 'image/png',
               ),
             ),
           ),
@@ -2567,7 +2570,10 @@ void main() {
           routes: [
             GoRoute(
               path: '/wardrobe',
-              builder: (context, state) => WardrobeScreen(repository: repo1),
+              builder: (context, state) => WardrobeScreen(
+                initialSection: WardrobeSection.clothes,
+                repository: repo1,
+              ),
             ),
             GoRoute(
               path: '/wardrobe/add-category',
@@ -2649,7 +2655,12 @@ void main() {
           ),
         );
         await tester.pumpWidget(
-          MaterialApp(home: WardrobeScreen(repository: repo2)),
+          MaterialApp(
+            home: WardrobeScreen(
+              initialSection: WardrobeSection.clothes,
+              repository: repo2,
+            ),
+          ),
         );
         await tester.pumpAndSettle();
 
@@ -2716,7 +2727,12 @@ void main() {
         );
 
         await tester.pumpWidget(
-          MaterialApp(home: WardrobeScreen(repository: authedRepo)),
+          MaterialApp(
+            home: WardrobeScreen(
+              initialSection: WardrobeSection.clothes,
+              repository: authedRepo,
+            ),
+          ),
         );
         await tester.pumpAndSettle();
 
@@ -2833,7 +2849,10 @@ void main() {
           routes: [
             GoRoute(
               path: '/wardrobe',
-              builder: (context, state) => WardrobeScreen(repository: repo1),
+              builder: (context, state) => WardrobeScreen(
+                initialSection: WardrobeSection.clothes,
+                repository: repo1,
+              ),
             ),
             GoRoute(
               path: '/wardrobe/add-category',
@@ -2915,7 +2934,12 @@ void main() {
           ),
         );
         await tester.pumpWidget(
-          MaterialApp(home: WardrobeScreen(repository: repo2)),
+          MaterialApp(
+            home: WardrobeScreen(
+              initialSection: WardrobeSection.clothes,
+              repository: repo2,
+            ),
+          ),
         );
         await tester.pumpAndSettle();
 
@@ -2982,7 +3006,12 @@ void main() {
         );
 
         await tester.pumpWidget(
-          MaterialApp(home: WardrobeScreen(repository: authedRepo)),
+          MaterialApp(
+            home: WardrobeScreen(
+              initialSection: WardrobeSection.clothes,
+              repository: authedRepo,
+            ),
+          ),
         );
         await tester.pumpAndSettle();
 

@@ -43,6 +43,7 @@ from app.domain.ports.storage import ObjectStoragePort, resolve_wardrobe_image_k
 from app.infrastructure.db.repositories import (
     LearningSignalRepositorySQL,
     SavedLookRepositorySQL,
+    UserStateRepositorySQL,
     WardrobeItemRepositorySQL,
     WearEventRepositorySQL,
     WearGroupRepositorySQL,
@@ -337,6 +338,7 @@ def get_wardrobe_insight(
     use_case = GetWardrobeInsight(
         wardrobe=WardrobeItemRepositorySQL(db),
         saved_looks=SavedLookRepositorySQL(db),
+        user_state=UserStateRepositorySQL(db),
     )
     result = use_case(user_id=user_id)
     if result is None:

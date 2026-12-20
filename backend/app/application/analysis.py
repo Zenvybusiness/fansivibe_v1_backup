@@ -36,12 +36,18 @@ from app.ai.vision_appearance_adapter import AppearanceAnalysisError
 from app.ai.vision_garment_adapter import GarmentAnalysisError
 from sqlalchemy.exc import IntegrityError
 from app.domain.learning_controls import owner_learning_controls
+<<<<<<< HEAD
+from app.domain.privacy_controls import owner_allows_shared_context
+from app.domain.facial_profile import FacialAttributeEvidence, normalize_facial_shape
+from app.domain.skin_body_observations import SkinBodyObservations
+=======
 from app.domain.facial_profile import (
     FacialAttributeEvidence,
     SharedFacialProfile,
     normalize_facial_shape,
 )
 from app.domain.skin_body_observations import SkinBodyObservations, approved_reference
+>>>>>>> 2df26a852e8b4c1384e41e5dc9a4ea1dc31aba78
 from app.domain.style_scalars import _STYLE_SCALARS
 from app.domain.ports.appearance_analysis import AppearanceAnalysisPort
 from app.domain.ports.garment_analysis import GarmentAnalysisPort
@@ -152,7 +158,8 @@ class CreateHairstyleRun:
     def __call__(
         self, *, user_id: UUID, idempotency_key: Optional[str] = None
     ) -> UUID:
-        profile = self._user_state.get_style_profile(user_id=user_id)
+        profile = (self._user_state.get_style_profile(user_id=user_id)
+                   if owner_allows_shared_context(self._user_state, user_id) else {})
         facial_service = FacialProfileService(user_state=self._user_state)
         shared_profile = facial_service.profile_from_style_dict(profile)
         assessment = facial_service.assess(shared_profile, journey="hairstyle")
@@ -1269,7 +1276,8 @@ class CreateGroomingRun:
         manual_body = str(inputs.get("body_type") or inputs.get("bodyType") or "").strip()
         manual_style = str(inputs.get("style_type") or inputs.get("styleType") or "").strip()
 
-        profile = self._user_state.get_style_profile(user_id=user_id) or {}
+        profile = (self._user_state.get_style_profile(user_id=user_id)
+                   if owner_allows_shared_context(self._user_state, user_id) else {}) or {}
         facial_service = FacialProfileService(user_state=self._user_state)
         shared_profile = facial_service.profile_from_style_dict(profile)
         requested_journey = str(inputs.get("journey") or "").strip().lower()

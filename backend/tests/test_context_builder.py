@@ -431,3 +431,120 @@ def test_legacy_hairstyle_and_grooming_roundtrip_unchanged() -> None:
         appearance, prefs, knowledge_version=knowledge.knowledge_version
     )
     assert direct_groom.top is not None
+
+# ---------------------------------------------------------------------------
+# I01.2 - Authoritative face-shape precedence
+# ---------------------------------------------------------------------------
+
+
+def test_conflicting_confirmed_face_shape_representations_use_scalar() -> None:
+    res = ContextBuilder.build(
+        owner=OwnerScope.authenticated("u-face-conflict"),
+        style_profile={
+            "face_shape": "oval",
+            "_provenance_face_shape": {
+                "value": "oval",
+                "source": "user",
+                "confirmed_by_user": True,
+                "status": "confirmed",
+            },
+        },
+        facial_profile={
+            "subjects": {
+                "face_shape": {
+                    "value": "square",
+                    "status": "confirmed",
+                    "source": "facial-interpretation-v1",
+                    "confirmed_by_user": True,
+                }
+            }
+        },
+    )
+    assert res.context.appearance.face.face_shape == "oval"
+    trace = res.trace.fields["face_shape"]
+    assert trace.has_conflict is True
+    assert trace.alternate_value == "square"
+    assert trace.selection_reason == (
+        "scalar_user_protected_over_facial_profile_and_observation"
+    )
+
+
+def test_confirmed_facial_subject_precedes_unconfirmed_observation() -> None:
+    res = ContextBuilder.build(
+        owner=OwnerScope.authenticated("u-face-facial"),
+        facial_profile={
+            "subjects": {
+                "face_shape": {
+                    "value": "square",
+                    "status": "confirmed",
+                    "source": "facial-interpretation-v1",
+                    "confirmed_by_user": True,
+                }
+            }
+        },
+        observations={
+            "face_shape": {
+                "value": "heart",
+                "status": "estimated",
+                "source": "ollama-vision-v1",
+                "confidence": 0.8,
+            }
+        },
+    )
+    assert res.context.appearance.face.face_shape == "square"
+    trace = res.trace.fields["face_shape"]
+    assert trace.has_conflict is True
+    assert trace.alternate_value == "heart"
+
+
+def test_missing_face_shape_returns_none_without_a_default() -> None:
+    res = ContextBuilder.build(owner=OwnerScope.authenticated("u-face-missing"))
+    assert res.context.appearance.face.face_shape is None
+    trace = res.trace.fields["face_shape"]
+    assert trace.is_unknown is True
+    assert trace.selection_reason == "missing"
+
+# ---------------------------------------------------------------------------
+# I02.3 - Missing timestamps are never proof of freshness
+# ---------------------------------------------------------------------------
+
+
+def test_missing_timestamp_under_age_policy_is_unknown_not_fresh() -> None:
+    now = datetime(2026, 12, 9, 12, 0, tzinfo=timezone.utc)
+    res = ContextBuilder.build(
+        owner=OwnerScope.authenticated("u-freshness-missing"),
+        style_profile={
+            "face_shape": "oval",
+            "_provenance_face_shape": {
+                "value": "oval",
+                "source": "ollama-vision-v1",
+                "status": "estimated",
+            },
+        },
+        evaluation_time=now,
+        appearance_max_age_days=30,
+    )
+    trace = res.trace.fields["face_shape"]
+    assert trace.is_stale is False
+    assert trace.freshness_known is False
+
+
+def test_old_timestamp_under_age_policy_is_stale_and_known() -> None:
+    now = datetime(2026, 12, 9, 12, 0, tzinfo=timezone.utc)
+    res = ContextBuilder.build(
+        owner=OwnerScope.authenticated("u-freshness-old"),
+        style_profile={
+            "face_shape": "oval",
+            "_provenance_face_shape": {
+                "value": "oval",
+                "source": "ollama-vision-v1",
+                "status": "estimated",
+                "observed_at": (now - timedelta(days=45)).isoformat(),
+            },
+        },
+        evaluation_time=now,
+        appearance_max_age_days=30,
+    )
+    trace = res.trace.fields["face_shape"]
+    assert trace.is_stale is True
+    assert trace.freshness_known is True

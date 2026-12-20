@@ -1001,3 +1001,294 @@ def evaluate_milestones(
     results.append(m6)
 
     return results
+
+
+# ---------------------------------------------------------------------------
+# E7 - Style growth: four approved metrics, eight domains, six achievements
+# ---------------------------------------------------------------------------
+
+# Evidence bands describe what the records support. They are not scores,
+# rankings or comparisons between customers.
+GROWTH_BANDS = ((0, "no_data"), (1, "starting"), (3, "developing"), (5, "established"))
+WARDROBE_EXPLORER_MIN = 5
+
+
+def _growth_state(count: int) -> str:
+    state = "no_data"
+    for threshold, label in GROWTH_BANDS:
+        if count >= threshold:
+            state = label
+    return state
+
+
+@dataclass(frozen=True)
+class GrowthMetric:
+    metric_key: str
+    title: str
+    count: int
+    available: bool
+    qualifying_evidence: str
+    exclusions: str
+
+
+@dataclass(frozen=True)
+class GrowthDomainSummary:
+    domain_key: str
+    title: str
+    state: str
+    evidence: str
+
+
+@dataclass(frozen=True)
+class GrowthAchievement:
+    achievement_id: str
+    title: str
+    qualified: bool
+    achieved_at: Optional[datetime]
+    achieved_date_known: bool
+    supporting_record_id: Optional[str]
+    reconciliation: str
+
+
+@dataclass(frozen=True)
+class StyleGrowthProjection:
+    metrics: tuple[GrowthMetric, ...]
+    domains: tuple[GrowthDomainSummary, ...]
+    achievements: tuple[GrowthAchievement, ...]
+
+
+def _first_utc(values: Sequence[tuple[datetime, str]]) -> Optional[tuple[datetime, str]]:
+    dated = [entry for entry in values if entry[0] is not None]
+    return min(dated, key=lambda entry: (entry[0], entry[1])) if dated else None
+
+
+def build_style_growth(
+    *,
+    raw_goals: Sequence[Mapping[str, Any]],
+    tasks: Sequence[StylePreparationTaskRecord],
+    routines: Sequence[StyleRoutineRecord],
+    check_ins: Sequence[StyleRoutineCheckInRecord],
+    challenges: Sequence[StyleChallengeRecord],
+    actions: Sequence[StyleRealWorldActionRecord],
+    outcomes: Sequence[StyleOutcomeRecordData],
+    wardrobe_count: int,
+    saved_outfit_count: Optional[int],
+) -> StyleGrowthProjection:
+    """Derive growth facts only from authoritative, non-withdrawn records."""
+    active_actions = [a for a in actions if a.lifecycle_state != "withdrawn"]
+    active_action_ids = {a.id for a in active_actions}
+    active_outcomes = [
+        o
+        for o in outcomes
+        if o.lifecycle_state != "withdrawn" and o.action_id in active_action_ids
+    ]
+    substantive = [o for o in active_outcomes if o.outcome != "prefer_not_to_answer"]
+    positive = [o for o in substantive if o.outcome == "satisfied"]
+    non_cancelled_goals = [
+        g for g in raw_goals if g.get("status") != "cancelled" and g.get("goalId")
+    ]
+    completed_goals = [g for g in non_cancelled_goals if g.get("status") == "completed"]
+    completed_challenges = [c for c in challenges if c.status == "completed"]
+    active_tasks = [t for t in tasks if t.lifecycle_state == "active"]
+    completed_tasks = [t for t in active_tasks if t.is_completed]
+    non_archived_routines = [r for r in routines if r.lifecycle_state != "archived"]
+
+    metrics = (
+        GrowthMetric(
+            metric_key="looks_tried",
+            title="Looks tried",
+            count=len(active_actions),
+            available=True,
+            qualifying_evidence=(
+                "Distinct customer-confirmed real-world execution records. A repeated "
+                "experience is its own record and counts once more."
+            ),
+            exclusions="Withdrawn actions never count.",
+        ),
+        GrowthMetric(
+            metric_key="goals_completed",
+            title="Goals completed",
+            count=len(completed_goals),
+            available=True,
+            qualifying_evidence="Structured goals with customer-confirmed status completed.",
+            exclusions="Cancelled, paused and active goals never count.",
+        ),
+        GrowthMetric(
+            metric_key="outfits_created",
+            title="Outfits created",
+            count=saved_outfit_count or 0,
+            available=saved_outfit_count is not None,
+            qualifying_evidence=(
+                "Owner-scoped saved looks whose source context is an outfit. Saving is "
+                "the customer's acceptance of the combination."
+            ),
+            exclusions="Drafts, unsaved AI suggestions and non-outfit saves never count.",
+        ),
+        GrowthMetric(
+            metric_key="positive_outcomes",
+            title="Positive outcomes",
+            count=len(positive),
+            available=True,
+            qualifying_evidence=(
+                "Distinct active outcome reflections with an explicit positive overall rating."
+            ),
+            exclusions=(
+                "Mixed, negative, prefer-not-to-answer, corrected-to-non-positive and "
+                "withdrawn outcomes never count."
+            ),
+        ),
+    )
+
+    domains = (
+        GrowthDomainSummary(
+            domain_key="appearance_understanding",
+            title="Appearance understanding",
+            state=_growth_state(len(substantive)),
+            evidence=f"{len(substantive)} active outcome reflections on executed actions.",
+        ),
+        GrowthDomainSummary(
+            domain_key="decision_making",
+            title="Decision-making",
+            state=_growth_state(len(completed_challenges) + len(completed_goals)),
+            evidence=(
+                f"{len(completed_challenges)} completed challenges and "
+                f"{len(completed_goals)} completed goals."
+            ),
+        ),
+        GrowthDomainSummary(
+            domain_key="goal_progress",
+            title="Goal progress",
+            state=_growth_state(len(completed_goals)),
+            evidence=f"{len(completed_goals)} of {len(non_cancelled_goals)} non-cancelled goals completed.",
+        ),
+        GrowthDomainSummary(
+            domain_key="practical_execution",
+            title="Practical execution",
+            state=_growth_state(len(active_actions) + len(completed_tasks)),
+            evidence=(
+                f"{len(active_actions)} executed actions and "
+                f"{len(completed_tasks)} completed preparation steps."
+            ),
+        ),
+        GrowthDomainSummary(
+            domain_key="wardrobe_utilization",
+            title="Wardrobe utilization",
+            state=_growth_state(wardrobe_count),
+            evidence=f"{wardrobe_count} wardrobe items recorded.",
+        ),
+        GrowthDomainSummary(
+            domain_key="routine_development",
+            title="Routine development",
+            state=_growth_state(len(non_archived_routines)),
+            evidence=f"{len(non_archived_routines)} non-archived routines.",
+        ),
+        GrowthDomainSummary(
+            domain_key="outcome_improvement",
+            title="Outcome improvement",
+            state=_growth_state(len(positive)),
+            evidence=(
+                f"{len(positive)} positive among {len(substantive)} substantive outcome reflections."
+            ),
+        ),
+        GrowthDomainSummary(
+            domain_key="decision_confidence",
+            title="Decision confidence",
+            state=_growth_state(len(active_outcomes)),
+            evidence=f"{len(active_outcomes)} reflected decisions with a recorded overall outcome.",
+        ),
+    )
+
+    goal_dates = _first_utc(
+        [
+            (dt, str(g.get("goalId")))
+            for g in completed_goals
+            if (dt := parse_iso_datetime(g.get("completedAt"))) is not None
+        ]
+    )
+    action_dates = _first_utc([(_as_utc(a.recorded_at), str(a.id)) for a in active_actions])
+    goal_created_dates = _first_utc(
+        [
+            (dt, str(g.get("goalId")))
+            for g in non_cancelled_goals
+            if (dt := parse_iso_datetime(g.get("createdAt"))) is not None
+        ]
+    )
+    outcome_dates = _first_utc([(_as_utc(o.recorded_at), str(o.id)) for o in substantive])
+    completed_checkins = sorted(
+        (ci for ci in check_ins if ci.status == "completed"),
+        key=lambda ci: (ci.scheduled_date, str(ci.id)),
+    )
+    checkins_by_routine: dict[str, list[StyleRoutineCheckInRecord]] = {}
+    for check_in in completed_checkins:
+        checkins_by_routine.setdefault(str(check_in.routine_id), []).append(check_in)
+    established_routine = next(
+        (
+            (routine_id, entries[2])
+            for routine_id, entries in checkins_by_routine.items()
+            if len(entries) >= 3
+        ),
+        None,
+    )
+
+    achievements = (
+        GrowthAchievement(
+            achievement_id="first_appearance_decision",
+            title="First appearance decision",
+            qualified=bool(non_cancelled_goals) or bool(active_actions),
+            achieved_at=(goal_created_dates or action_dates or (None, None))[0],
+            achieved_date_known=(goal_created_dates or action_dates) is not None,
+            supporting_record_id=(goal_created_dates or action_dates or (None, None))[1],
+            reconciliation="Re-evaluated on every read; cancelling the only goal and withdrawing every action removes it.",
+        ),
+        GrowthAchievement(
+            achievement_id="first_look_tried",
+            title="First look tried",
+            qualified=bool(active_actions),
+            achieved_at=action_dates[0] if action_dates else None,
+            achieved_date_known=action_dates is not None,
+            supporting_record_id=action_dates[1] if action_dates else None,
+            reconciliation="Reconciles immediately when the supporting action is withdrawn.",
+        ),
+        GrowthAchievement(
+            achievement_id="wardrobe_explorer",
+            title="Wardrobe explorer",
+            qualified=wardrobe_count >= WARDROBE_EXPLORER_MIN,
+            achieved_at=None,
+            achieved_date_known=False,
+            supporting_record_id=None,
+            reconciliation=(
+                f"Requires at least {WARDROBE_EXPLORER_MIN} current wardrobe items; reconciled when items are deleted."
+            ),
+        ),
+        GrowthAchievement(
+            achievement_id="personal_style_discovery",
+            title="Personal style discovery",
+            qualified=bool(completed_goals) or len(substantive) >= 3,
+            achieved_at=goal_dates[0] if goal_dates else (outcome_dates[0] if outcome_dates else None),
+            achieved_date_known=goal_dates is not None or outcome_dates is not None,
+            supporting_record_id=goal_dates[1] if goal_dates else (outcome_dates[1] if outcome_dates else None),
+            reconciliation="Requires a completed goal or three substantive reflections; withdrawing them reconciles it.",
+        ),
+        GrowthAchievement(
+            achievement_id="goal_completed",
+            title="Goal completed",
+            qualified=bool(completed_goals),
+            achieved_at=goal_dates[0] if goal_dates else None,
+            achieved_date_known=goal_dates is not None,
+            supporting_record_id=goal_dates[1] if goal_dates else None,
+            reconciliation="Reconciles when the goal is reopened or cancelled.",
+        ),
+        GrowthAchievement(
+            achievement_id="routine_established",
+            title="Routine established",
+            qualified=established_routine is not None,
+            achieved_at=None,
+            achieved_date_known=False,
+            supporting_record_id=established_routine[0] if established_routine else None,
+            reconciliation="Requires three completed check-ins on one routine; undoing one reconciles it.",
+        ),
+    )
+
+    return StyleGrowthProjection(
+        metrics=metrics, domains=domains, achievements=achievements
+    )

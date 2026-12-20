@@ -1284,6 +1284,11 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
                         look.title.isNotEmpty ? look.title : 'Untitled Look',
                         style: FansivibeTypography.headlineMediumWithFamily,
                       ),
+                      Text(
+                        'Saved ${look.createdAt.toIso8601String()} · Source ${look.sourceContext ?? 'unknown'} · ${look.selectedItemIds.isEmpty ? 'No recorded selection' : 'Selected items recorded'}',
+                        style: FansivibeTypography.bodyMediumWithFamily,
+                      ),
+                      const Text('Confirmation and confidence are not recorded for this saved look. Use Delete to remove the saved record.'),
                       if (look.sourceRunId != null) ...[
                         const SizedBox(height: 4),
                         Text(
@@ -1637,6 +1642,17 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
               const SizedBox(height: FansivibeSpacing.lg),
             ],
 
+<<<<<<< HEAD
+            FansiButton.secondary(
+              label: 'Plan this look',
+              icon: Icons.event_note_outlined,
+              onPressed: () => context.pushNamed(
+                RouteNames.profileMyPlans,
+                extra: {'lookId': look.id, 'title': look.title},
+              ),
+            ),
+            const SizedBox(height: FansivibeSpacing.md),
+=======
             if (look.sourceContext == 'grooming' &&
                 (look.snapshot['advisorKind'] == 'beard' ||
                     look.snapshot['advisorKind'] == 'grooming')) ...[
@@ -1649,6 +1665,7 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
               const SizedBox(height: FansivibeSpacing.md),
             ],
 
+>>>>>>> 2df26a852e8b4c1384e41e5dc9a4ea1dc31aba78
             FansiButton.tertiary(
               label: _isDeleting ? 'Removing…' : 'Remove from Saved Looks',
               onPressed: _isDeleting ? null : _handleDelete,

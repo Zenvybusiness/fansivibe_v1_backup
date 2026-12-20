@@ -42,8 +42,8 @@ void main() {
     testWidgets('renders title and subtitle', (WidgetTester tester) async {
       await tester.pumpWidget(createTestApp());
 
-      expect(find.text('Add Item'), findsOneWidget);
-      expect(find.text('Select a Category'), findsOneWidget);
+      expect(find.text('Add clothes'), findsOneWidget);
+      expect(find.text('Add manually'), findsOneWidget);
     });
 
     testWidgets('renders all category cards with names and type counts', (
@@ -55,9 +55,18 @@ void main() {
         expect(find.text(category.name), findsOneWidget);
       }
       // Verify type counts appear (some categories share the same count)
-      expect(find.text('12 types'), findsOneWidget);
-      expect(find.text('9 types'), findsAtLeast(1));
-      expect(find.text('10 types'), findsOneWidget);
+      expect(find.text('Clothing type'), findsOneWidget);
+      final dropdown = find.byType(DropdownButtonFormField<String>);
+      expect(dropdown, findsOneWidget);
+      await tester.ensureVisible(find.text('Clothing type'));
+      await tester.tap(find.text('Clothing type'));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<DropdownButton<String>>(find.byType(DropdownButton<String>))
+            .items,
+        hasLength(AddItemConfig.categories.first.types.length),
+      );
     });
 
     testWidgets('tapping a category navigates to AddWardrobeItemScreen', (
@@ -67,23 +76,43 @@ void main() {
         MaterialApp.router(routerConfig: _addCategoryRouter),
       );
 
+      await tester.ensureVisible(find.text('Tops'));
       await tester.tap(find.text('Tops'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Add Tops'), findsOneWidget);
-      expect(find.text('Type'), findsOneWidget);
-      expect(find.text('Color'), findsOneWidget);
+      expect(find.text('Clothing type'), findsOneWidget);
+      expect(find.text('Colour'), findsOneWidget);
+      await tester.tap(find.text('Clothing type'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(AddItemConfig.categories.first.types.first),
+        findsOneWidget,
+      );
     });
 
     testWidgets('tapping back button pops the screen', (
       WidgetTester tester,
     ) async {
-      await tester.pumpWidget(createTestApp());
-
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const AddWardrobeCategoryScreen(),
+                ),
+              ),
+              child: const Text('Open add clothes'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open add clothes'));
+      await tester.pumpAndSettle();
       await tester.tap(find.byIcon(Icons.arrow_back_rounded));
       await tester.pumpAndSettle();
 
-      expect(find.text('Select a Category'), findsNothing);
+      expect(find.text('Add manually'), findsNothing);
     });
   });
 }

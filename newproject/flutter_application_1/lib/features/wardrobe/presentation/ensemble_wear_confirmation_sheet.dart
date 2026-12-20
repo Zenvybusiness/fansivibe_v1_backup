@@ -77,7 +77,7 @@ class EnsembleWearConfirmationSheet extends StatefulWidget {
 class _EnsembleWearConfirmationSheetState
     extends State<EnsembleWearConfirmationSheet> {
   late final WardrobeRepository _repository;
-  final _account = AuthSession.authVersion.value;
+  final _account = WardrobeAccountScope.capture();
   late final Set<String> _selectedIds;
   String? _idempotencyKey;
 
@@ -93,6 +93,7 @@ class _EnsembleWearConfirmationSheetState
   @override
   void initState() {
     super.initState();
+    AuthSession.authVersion.addListener(_onAccountChanged);
     _repository = widget.wardrobeRepository ?? WardrobeRepositoryImpl();
     // Pre-select all genuine wardrobe UUIDs
     _selectedIds = widget.garments
@@ -100,6 +101,23 @@ class _EnsembleWearConfirmationSheetState
         .map((g) => g.id.trim())
         .toSet();
     _idempotencyKey = newWearIdempotencyKey();
+  }
+
+  void _onAccountChanged() {
+    if (!mounted) return;
+    setState(() {
+      _selectedIds.clear();
+      _successResponse = null;
+      _errorMessage = null;
+      _isSubmitting = false;
+      _idempotencyKey = null;
+    });
+  }
+
+  @override
+  void dispose() {
+    AuthSession.authVersion.removeListener(_onAccountChanged);
+    super.dispose();
   }
 
   void _toggleGarment(String id) {
@@ -114,10 +132,7 @@ class _EnsembleWearConfirmationSheetState
   }
 
   Future<void> _handleConfirmWear() async {
-    if (_account != AuthSession.authVersion.value) {
-      Navigator.of(context).pop();
-      return;
-    }
+    if (!_account.isCurrent) return;
     // 1. Guard against guest attempts
     if (!AuthSession.isAuthenticated || isGuestUser) {
       if (mounted) {
@@ -148,7 +163,7 @@ class _EnsembleWearConfirmationSheetState
       response = null;
     }
 
-    if (!mounted) return;
+    if (!mounted || !_account.isCurrent) return;
 
     if (response != null) {
       setState(() {
@@ -185,6 +200,20 @@ class _EnsembleWearConfirmationSheetState
 
   @override
   Widget build(BuildContext context) {
+    if (!_account.isCurrent) {
+      return SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Account changed. Please reopen wear confirmation.'),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Close'),
+            ),
+          ],
+        ),
+      );
+    }
     final mediaQuery = MediaQuery.of(context);
     final maxHeight = mediaQuery.size.height * 0.85;
 
@@ -377,7 +406,9 @@ class _EnsembleWearConfirmationSheetState
                     border: Border.all(
                       color: isSelected
                           ? FansivibeColors.accentGold.withValues(alpha: 0.4)
-                          : FansivibeColors.outlineVariant.withValues(alpha: 0.15),
+                          : FansivibeColors.outlineVariant.withValues(
+                              alpha: 0.15,
+                            ),
                       width: 1,
                     ),
                   ),
@@ -389,7 +420,9 @@ class _EnsembleWearConfirmationSheetState
                         height: 44,
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? FansivibeColors.accentGold.withValues(alpha: 0.15)
+                              ? FansivibeColors.accentGold.withValues(
+                                  alpha: 0.15,
+                                )
                               : FansivibeColors.surfaceContainerLow,
                           borderRadius: BorderRadius.circular(
                             FansivibeRadius.xs,
@@ -413,12 +446,12 @@ class _EnsembleWearConfirmationSheetState
                               garment.name,
                               style: FansivibeTypography.titleLargeWithFamily
                                   .copyWith(
-                                fontSize: 16,
-                                color: isSelected
-                                    ? FansivibeColors.textPrimary
-                                    : FansivibeColors.textSecondary,
-                                fontWeight: FontWeight.w600,
-                              ),
+                                    fontSize: 16,
+                                    color: isSelected
+                                        ? FansivibeColors.textPrimary
+                                        : FansivibeColors.textSecondary,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -427,9 +460,9 @@ class _EnsembleWearConfirmationSheetState
                               details,
                               style: FansivibeTypography.labelSmallWithFamily
                                   .copyWith(
-                                color: FansivibeColors.textSecondary,
-                                fontSize: 11,
-                              ),
+                                    color: FansivibeColors.textSecondary,
+                                    fontSize: 11,
+                                  ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -450,7 +483,9 @@ class _EnsembleWearConfirmationSheetState
                           size: 24,
                         ),
                         onPressed: () => _toggleGarment(garment.id.trim()),
-                        tooltip: isSelected ? 'Remove from wear' : 'Include in wear',
+                        tooltip: isSelected
+                            ? 'Remove from wear'
+                            : 'Include in wear',
                       ),
                     ],
                   ),

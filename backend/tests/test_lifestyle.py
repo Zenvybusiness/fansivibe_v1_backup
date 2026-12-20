@@ -371,5 +371,28 @@ def test_storage_key_and_fields_are_documented_constants():
         "regularActivities",
         "comfortRequirements",
         "dressRequirements",
+        "climateContext",
         "lifestyleNote",
+        "culturalRequirements",
     )
+
+
+def test_cultural_requirements_are_customer_defined_and_removable() -> None:
+    merged = merge_lifestyle(
+        {}, {"culturalRequirements": "  No leather at family gatherings  "}
+    )
+    assert merged["culturalRequirements"] == "No leather at family gatherings"
+    assert "culturalRequirements" not in merge_lifestyle(
+        merged, {"culturalRequirements": None}
+    )
+    with pytest.raises(ApiError):
+        merge_lifestyle({}, {"culturalRequirements": 42})
+    with pytest.raises(ApiError):
+        merge_lifestyle({}, {"culturalRequirements": "x" * (MAX_NOTE_LENGTH + 1)})
+
+
+def test_climate_context_is_validated_and_merged() -> None:
+    merged = merge_lifestyle({}, {"climateContext": ["temperate", "cold"]})
+    assert merged["climateContext"] == ["cold", "temperate"]
+    with pytest.raises(ApiError):
+        merge_lifestyle({}, {"climateContext": ["not-a-climate"]})

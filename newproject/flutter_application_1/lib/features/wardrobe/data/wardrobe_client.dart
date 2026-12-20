@@ -9,6 +9,51 @@ import 'package:fansivibe/core/config/app_config.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_api_models.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
 
+/// Captures the existing session generation and credential for one operation.
+/// A later login, including a login to the same account, invalidates it.
+class WardrobeAccountScope {
+  WardrobeAccountScope.capture()
+    : _version = AuthSession.authVersion.value,
+      _token = AuthSession.token;
+
+  final int _version;
+  final String? _token;
+
+  bool get isCurrent =>
+      _version == AuthSession.authVersion.value && _token == AuthSession.token;
+}
+
+/// Guards media requests used by Wardrobe without changing the shared client.
+/// Buffer the response so a stale 401 cannot expire a newer session.
+class WardrobeSessionHttpClient extends http.BaseClient {
+  WardrobeSessionHttpClient([http.Client? client])
+    : _inner = client ?? http.Client();
+  final http.Client _inner;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    final account = WardrobeAccountScope.capture();
+    final response = await http.Response.fromStream(await _inner.send(request));
+    if (!account.isCurrent) {
+      return http.StreamedResponse(
+        const Stream<List<int>>.empty(),
+        499,
+        request: request,
+      );
+    }
+    return http.StreamedResponse(
+      Stream<List<int>>.value(response.bodyBytes),
+      response.statusCode,
+      headers: response.headers,
+      request: request,
+      reasonPhrase: response.reasonPhrase,
+    );
+  }
+
+  @override
+  void close() => _inner.close();
+}
+
 /// HTTP client for the wardrobe API.
 ///
 /// Override the endpoint with `--dart-define=ASSISTANT_BASE_URL=...`.
@@ -47,6 +92,7 @@ class WardrobeClient {
     int page = 1,
     int pageSize = 20,
   }) async {
+    final account = WardrobeAccountScope.capture();
     try {
       final queryParams = <String, String>{};
       if (category != null) queryParams['category'] = category;
@@ -60,14 +106,10 @@ class WardrobeClient {
         '$_baseUrl/v1/wardrobe/items',
       ).resolveUri(Uri(queryParameters: queryParams));
 
-      final epoch = AuthSession.authVersion.value;
-      final sessionToken = AuthSession.token;
       final response = await _client
           .get(uri, headers: {'Authorization': 'Bearer $_devToken'})
           .timeout(_timeout);
-      if (epoch != AuthSession.authVersion.value || sessionToken != AuthSession.token) {
-        return null;
-      }
+      if (!account.isCurrent) return null;
       AuthSession.noteStatus(response.statusCode);
       if (response.statusCode == 200) {
         final decoded = jsonDecode(response.body) as Map<String, dynamic>;
@@ -85,6 +127,7 @@ class WardrobeClient {
   ///
   /// Returns the [WardrobeItem] on 200, or null when unreachable / not owned.
   Future<WardrobeItem?> getItem({required String itemId}) async {
+    final account = WardrobeAccountScope.capture();
     try {
       final response = await _client
           .get(
@@ -92,20 +135,21 @@ class WardrobeClient {
             headers: {'Authorization': 'Bearer $_devToken'},
           )
           .timeout(_timeout);
+      if (!account.isCurrent) return null;
       AuthSession.noteStatus(response.statusCode);
       if (response.statusCode == 200) {
         final decoded = jsonDecode(response.body) as Map<String, dynamic>;
         return WardrobeItem.fromJson(decoded);
       }
       if (response.statusCode == 404) {
-        debugPrint('Wardrobe item not found (404): ${response.body}');
+        debugPrint('Wardrobe item not found (404): [redacted]');
       } else {
         debugPrint(
-          'Wardrobe fetch responded ${response.statusCode}: ${response.body}',
+          'Wardrobe fetch responded ${response.statusCode}: [redacted]',
         );
       }
     } catch (error) {
-      debugPrint('Wardrobe backend unreachable during fetch: $error');
+      debugPrint('Wardrobe backend unreachable during fetch: [redacted]');
     }
     return null;
   }
@@ -122,6 +166,7 @@ class WardrobeClient {
     String? fit,
     double? fitConfidence,
   }) async {
+    final account = WardrobeAccountScope.capture();
     try {
       final payload = {
         'name': name,
@@ -143,16 +188,17 @@ class WardrobeClient {
             body: jsonEncode(payload),
           )
           .timeout(_timeout);
+      if (!account.isCurrent) return null;
       AuthSession.noteStatus(response.statusCode);
       if (response.statusCode == 201) {
         final decoded = jsonDecode(response.body) as Map<String, dynamic>;
         return WardrobeItem.fromJson(decoded);
       }
       debugPrint(
-        'Wardrobe create responded ${response.statusCode}: ${response.body}',
+        'Wardrobe create responded ${response.statusCode}: [redacted]',
       );
     } catch (error) {
-      debugPrint('Wardrobe backend unreachable during create: $error');
+      debugPrint('Wardrobe backend unreachable during create: [redacted]');
     }
     return null;
   }
@@ -174,6 +220,7 @@ class WardrobeClient {
     MediaRef? imageRef,
     bool clearImageRef = false,
   }) async {
+    final account = WardrobeAccountScope.capture();
     try {
       final payload = <String, dynamic>{};
       if (name != null) payload['name'] = name;
@@ -207,16 +254,17 @@ class WardrobeClient {
             body: jsonEncode(payload),
           )
           .timeout(_timeout);
+      if (!account.isCurrent) return null;
       AuthSession.noteStatus(response.statusCode);
       if (response.statusCode == 200) {
         final decoded = jsonDecode(response.body) as Map<String, dynamic>;
         return WardrobeItem.fromJson(decoded);
       }
       debugPrint(
-        'Wardrobe update responded ${response.statusCode}: ${response.body}',
+        'Wardrobe update responded ${response.statusCode}: [redacted]',
       );
     } catch (error) {
-      debugPrint('Wardrobe backend unreachable during update: $error');
+      debugPrint('Wardrobe backend unreachable during update: [redacted]');
     }
     return null;
   }
@@ -225,6 +273,7 @@ class WardrobeClient {
   ///
   /// Returns `true` on 204, or null when unreachable.
   Future<bool?> deleteItem({required String itemId}) async {
+    final account = WardrobeAccountScope.capture();
     try {
       final response = await _client
           .delete(
@@ -232,15 +281,16 @@ class WardrobeClient {
             headers: {'Authorization': 'Bearer $_devToken'},
           )
           .timeout(_timeout);
+      if (!account.isCurrent) return null;
       AuthSession.noteStatus(response.statusCode);
       if (response.statusCode == 204) {
         return true;
       }
       debugPrint(
-        'Wardrobe delete responded ${response.statusCode}: ${response.body}',
+        'Wardrobe delete responded ${response.statusCode}: [redacted]',
       );
     } catch (error) {
-      debugPrint('Wardrobe backend unreachable during delete: $error');
+      debugPrint('Wardrobe backend unreachable during delete: [redacted]');
     }
     return null;
   }
@@ -252,6 +302,7 @@ class WardrobeClient {
   /// status, or an unreachable backend. The backend-provided title/insight
   /// are rendered verbatim by the caller.
   Future<WardrobeInsight?> getInsight() async {
+    final account = WardrobeAccountScope.capture();
     try {
       final response = await _client
           .get(
@@ -259,6 +310,7 @@ class WardrobeClient {
             headers: {'Authorization': 'Bearer $_devToken'},
           )
           .timeout(_timeout);
+      if (!account.isCurrent) return null;
       AuthSession.noteStatus(response.statusCode);
       if (response.statusCode == 200) {
         final decoded = jsonDecode(response.body) as Map<String, dynamic>;
@@ -268,11 +320,11 @@ class WardrobeClient {
         debugPrint('Wardrobe insight: empty wardrobe (204), no insight.');
       } else {
         debugPrint(
-          'Wardrobe insight responded ${response.statusCode}: ${response.body}',
+          'Wardrobe insight responded ${response.statusCode}: [redacted]',
         );
       }
     } catch (error) {
-      debugPrint('Wardrobe backend unreachable during insight: $error');
+      debugPrint('Wardrobe backend unreachable during insight: [redacted]');
     }
     return null;
   }
@@ -287,6 +339,7 @@ class WardrobeClient {
   /// deliberately NO mock fallback, NO LearningService substitution, and
   /// NO automatic retry.
   Future<WearSummary?> getWearSummary() async {
+    final account = WardrobeAccountScope.capture();
     try {
       final response = await _client
           .get(
@@ -294,16 +347,17 @@ class WardrobeClient {
             headers: {'Authorization': 'Bearer $_devToken'},
           )
           .timeout(_timeout);
+      if (!account.isCurrent) return null;
       AuthSession.noteStatus(response.statusCode);
       if (response.statusCode == 200) {
         final decoded = jsonDecode(response.body) as Map<String, dynamic>;
         return WearSummary.fromJson(decoded);
       }
-      debugPrint(
-        'Wear summary responded ${response.statusCode}: ${response.body}',
-      );
+      debugPrint('Wear summary responded ${response.statusCode}: [redacted]');
     } catch (error) {
-      debugPrint('Wardrobe backend unreachable during wear summary: $error');
+      debugPrint(
+        'Wardrobe backend unreachable during wear summary: [redacted]',
+      );
     }
     return null;
   }
@@ -328,6 +382,7 @@ class WardrobeClient {
     DateTime? wornAt,
     String? idempotencyKey,
   }) async {
+    final account = WardrobeAccountScope.capture();
     try {
       final request = WearEventLogRequest(itemIds: itemIds, wornAt: wornAt);
       final response = await _client
@@ -341,14 +396,15 @@ class WardrobeClient {
             body: jsonEncode(request.toJson()),
           )
           .timeout(_timeout);
+      if (!account.isCurrent) return null;
       AuthSession.noteStatus(response.statusCode);
       if (response.statusCode == 201) {
         final decoded = jsonDecode(response.body) as Map<String, dynamic>;
         return WearEventLogResponse.fromJson(decoded);
       }
-      debugPrint('Wear log responded ${response.statusCode}: ${response.body}');
+      debugPrint('Wear log responded ${response.statusCode}: [redacted]');
     } catch (error) {
-      debugPrint('Wardrobe backend unreachable during wear log: $error');
+      debugPrint('Wardrobe backend unreachable during wear log: [redacted]');
     }
     return null;
   }
@@ -366,6 +422,7 @@ class WardrobeClient {
   /// Most recent confirmed wear rows for the signed-in owner.
   Future<({List<WearEvent> items, int total})?> recentWears() async {
     if (!AuthSession.isAuthenticated) return null;
+    final account = WardrobeAccountScope.capture();
     try {
       final response = await _client
           .get(
@@ -373,6 +430,7 @@ class WardrobeClient {
             headers: {'Authorization': 'Bearer $_devToken'},
           )
           .timeout(_timeout);
+      if (!account.isCurrent) return null;
       AuthSession.noteStatus(response.statusCode);
       if (response.statusCode != 200) return null;
       final payload = jsonDecode(response.body) as Map<String, dynamic>;

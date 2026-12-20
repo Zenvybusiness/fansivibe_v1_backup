@@ -13,7 +13,13 @@ class LearningControls:
     cutoff: datetime | None = None
 
     @classmethod
-    def from_preferences(cls, preferences: dict) -> "LearningControls":
+    def from_preferences(cls, preferences: dict, *, respect_privacy: bool = True) -> "LearningControls":
+        from app.domain.privacy_controls import PrivacyControls
+        if respect_privacy and not PrivacyControls.from_preferences(preferences).allows_shared_context:
+            raw = dict(preferences)
+            raw.pop("privacy_controls", None)
+            current = cls.from_preferences(raw)
+            return cls(False, current.cutoff)
         if KEY not in preferences:
             return cls()
         raw = preferences[KEY]

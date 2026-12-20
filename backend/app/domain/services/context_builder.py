@@ -84,6 +84,9 @@ class FieldResolutionTrace:
     is_explicitly_cleared: bool = False
     has_conflict: bool = False
     is_stale: bool = False
+    # False when an age policy applies but no timestamp exists: missing
+    # timestamps are never evidence of freshness.
+    freshness_known: bool = True
     alternate_value: Any = None
     alternate_source: str | None = None
     source_evidence: AttributeEvidenceSnapshot | None = None
@@ -269,6 +272,15 @@ def _normalize_appearance_attr(key: str, raw: Any) -> Any:
     return _clean_optional_str(raw)
 
 
+def _freshness_known(
+    snapshot: AttributeEvidenceSnapshot | None, max_age_days: int
+) -> bool:
+    """Missing timestamps under an age policy mean unknown, never fresh."""
+    if snapshot is None or max_age_days <= 0:
+        return True
+    return snapshot.is_stale is not None
+
+
 def _to_evidence_snapshot(
     key: str,
     raw: Mapping[str, Any],
@@ -445,6 +457,20 @@ class ContextBuilder:
             attribute_history_records=attribute_history_records,
         )
 
+        from app.domain.privacy_controls import PrivacyControls
+        if not PrivacyControls.from_preferences(preferences or {}).allows_shared_context:
+            style_profile = None
+            facial_profile = None
+            completeness = None
+            saved_look_ids = None
+            favorite_product_ids = None
+            feedback_signals = None
+            clothing_sizes = None
+            attribute_history_records = None
+            preferred_look_ids = ()
+            excluded_look_ids = ()
+            learning_controls = LearningControls(enabled=False)
+            preferences = {}
         sp = style_profile if isinstance(style_profile, Mapping) else {}
         prefs = preferences if isinstance(preferences, Mapping) else {}
         raw_fp = facial_profile if isinstance(facial_profile, Mapping) else sp.get("facial_profile")
@@ -585,6 +611,9 @@ class ContextBuilder:
                 is_unknown=selected is None,
                 has_conflict=has_conflict,
                 is_stale=is_stale,
+                freshness_known=_freshness_known(
+                    ev_map.get(key) or ev_snap, appearance_max_age_days
+                ),
                 alternate_value=alt_val,
                 alternate_source=alt_src,
                 source_evidence=ev_map.get(key),
@@ -1074,6 +1103,9 @@ class ContextBuilder:
             is_unknown=selected is None,
             has_conflict=has_conflict,
             is_stale=is_stale,
+            freshness_known=_freshness_known(
+                ev_map.get("face_shape") or ev_snap, max_age_days
+            ),
             alternate_value=alt_val,
             alternate_source=alt_src,
             source_evidence=ev_map.get("face_shape"),

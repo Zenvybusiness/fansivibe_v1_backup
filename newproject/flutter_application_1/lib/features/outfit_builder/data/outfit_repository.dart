@@ -72,6 +72,29 @@ class OutfitBuilderRepositoryImpl implements OutfitBuilderRepository {
 
   final OutfitBuilderClient _client;
 
+  /// Wardrobe anchors are mandatory; ordinary preferences remain advisory.
+  Future<OutfitCompositionResult> composeAnchored({
+    required List<String> requiredItemIds,
+    String? occasion,
+    String? mood,
+    String? fit,
+    String? colorPalette,
+    String? query,
+    List<String>? preferredItemIds,
+    String? seed,
+    String? weatherContext,
+  }) => _client.composeOutfits(
+    requiredItemIds: requiredItemIds,
+    occasion: occasion,
+    mood: mood,
+    fit: fit,
+    colorPalette: colorPalette,
+    query: query,
+    preferredItemIds: preferredItemIds,
+    seed: seed,
+    weatherContext: weatherContext,
+  );
+
   @override
   Future<OutfitCompositionResult> composeOutfits({
     String? occasion,

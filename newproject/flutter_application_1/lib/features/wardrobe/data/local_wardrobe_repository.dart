@@ -6,6 +6,8 @@ import 'package:fansivibe/features/wardrobe/data/wardrobe_api_models.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_item_photo.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
+import 'package:fansivibe/features/wardrobe/data/wardrobe_client.dart'
+    show WardrobeAccountScope;
 
 WardrobeItemData _toData(WardrobeEntry entry) => WardrobeItemData(
   id: entry.id,
@@ -99,6 +101,7 @@ class LocalWardrobeRepository implements WardrobeRepository {
     MediaRef? imageRef,
     String? fit,
     double? fitConfidence,
+    Uint8List? imageBytes,
   }) async {
     final now = DateTime.now().toUtc();
     final entry = WardrobeEntry(
@@ -112,12 +115,21 @@ class LocalWardrobeRepository implements WardrobeRepository {
       sourceRunId: imageRef?.sourceRunId,
       candidateId: imageRef?.candidateId,
       extractionConfidence: imageRef?.extractionConfidence,
+      imageBase64: imageBytes == null ? null : encodeWardrobePhoto(imageBytes),
       isAuthenticatedMirror: false,
       createdAt: now,
       updatedAt: now,
     );
-    _service.addItem(entry);
-    return _toData(entry);
+    final account = WardrobeAccountScope.capture();
+    return _service.mutateGuestWardrobe(
+      (entries) {
+        entries.add(entry);
+        return _toData(entry);
+      },
+      isCurrent: () => account.isCurrent,
+      signal: (_) =>
+          LearningSignal(type: 'item_added', label: '$name ($category)'),
+    );
   }
 
   @override
@@ -156,51 +168,73 @@ class LocalWardrobeRepository implements WardrobeRepository {
     bool clearImageRef = false,
     Uint8List? imageBytes,
   }) async {
-    WardrobeEntry? current;
-    for (final entry in _service.wardrobe) {
-      if (entry.id == itemId && entry.isGuestLocal) {
-        current = entry;
-        break;
-      }
-    }
-    if (current == null) return null;
-    final String? nextImageBase64;
-    if (clearImageRef) {
-      nextImageBase64 = null;
-    } else if (imageBytes != null && imageBytes.isNotEmpty) {
-      nextImageBase64 = encodeWardrobePhoto(imageBytes);
-    } else {
-      nextImageBase64 = current.imageBase64;
-    }
-    final updated = WardrobeEntry(
-      id: current.id,
-      name: name ?? current.name,
-      category: category ?? current.category,
-      color: color ?? current.color,
-      material: clearMaterial ? null : (material ?? current.material),
-      isFavorite: isFavorite ?? current.isFavorite,
-      fit: clearFit ? null : (fit ?? current.fit),
-      fitConfidence: fitConfidence ?? current.fitConfidence,
-      sourceRunId: current.sourceRunId,
-      candidateId: current.candidateId,
-      extractionConfidence: current.extractionConfidence,
-      imageBase64: nextImageBase64,
-      isAuthenticatedMirror: false,
-      createdAt: current.createdAt,
-      updatedAt: DateTime.now().toUtc(),
+    final account = WardrobeAccountScope.capture();
+    return _service.mutateGuestWardrobe(
+      (entries) {
+        WardrobeEntry? current;
+        for (final entry in entries) {
+          if (entry.id == itemId && entry.isGuestLocal) {
+            current = entry;
+            break;
+          }
+        }
+        if (current == null) return null;
+        final String? nextImageBase64;
+        if (clearImageRef) {
+          nextImageBase64 = null;
+        } else if (imageBytes != null && imageBytes.isNotEmpty) {
+          nextImageBase64 = encodeWardrobePhoto(imageBytes);
+        } else {
+          nextImageBase64 = current.imageBase64;
+        }
+        final updated = WardrobeEntry(
+          id: current.id,
+          name: name ?? current.name,
+          category: category ?? current.category,
+          color: color ?? current.color,
+          material: clearMaterial ? null : (material ?? current.material),
+          isFavorite: isFavorite ?? current.isFavorite,
+          fit: clearFit ? null : (fit ?? current.fit),
+          fitConfidence: fitConfidence ?? current.fitConfidence,
+          sourceRunId: current.sourceRunId,
+          candidateId: current.candidateId,
+          extractionConfidence: current.extractionConfidence,
+          imageBase64: nextImageBase64,
+          isAuthenticatedMirror: false,
+          createdAt: current.createdAt,
+          updatedAt: DateTime.now().toUtc(),
+        );
+        entries[entries.indexWhere((e) => e.id == itemId && e.isGuestLocal)] =
+            updated;
+        return _toData(updated);
+      },
+      isCurrent: () => account.isCurrent,
+      signal: (item) => item == null
+          ? null
+          : LearningSignal(
+              type: 'item_updated',
+              label: '${item.name} (${item.category}) updated',
+            ),
     );
-    _service.updateItem(itemId, updated);
-    return _toData(updated);
   }
 
   @override
   Future<bool?> deleteItem({required String itemId}) async {
-    final existed = _service.wardrobe.any(
-      (e) => e.id == itemId && e.isGuestLocal,
+    final account = WardrobeAccountScope.capture();
+    return _service.mutateGuestWardrobe(
+      (entries) {
+        final index = entries.indexWhere(
+          (e) => e.id == itemId && e.isGuestLocal,
+        );
+        if (index < 0) return false;
+        entries.removeAt(index);
+        return true;
+      },
+      isCurrent: () => account.isCurrent,
+      signal: (removed) => removed == true
+          ? LearningSignal(type: 'item_removed', label: 'item $itemId removed')
+          : null,
     );
-    if (!existed) return false;
-    _service.removeItem(itemId);
-    return true;
   }
 
   @override

@@ -1,6 +1,8 @@
 import 'package:fansivibe/shared/theme/fansivibe_typography.dart';
 import 'package:fansivibe/shared/outfit_score/outfit_score.dart';
 import 'dart:async';
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:fansivibe/app/router/route_names.dart';
@@ -112,6 +114,8 @@ class _OutfitRecommendationScreenState
 
   bool _saving = false;
   bool _saved = false;
+  final Map<String, String> _saveKeys = {};
+  final int _account = AuthSession.authVersion.value;
   bool _worn = false;
   final Set<String> _pinnedGarmentIds = <String>{};
   ColorGuidanceService? _colorGuidanceService;
@@ -126,6 +130,10 @@ class _OutfitRecommendationScreenState
   );
 
   void _handleTogglePin(String garmentId) {
+    if (widget.request.requiredItemIds?.contains(garmentId) ?? false) {
+      _showSnackBar('The selected garment is required for this outfit.');
+      return;
+    }
     setState(() {
       if (_pinnedGarmentIds.contains(garmentId)) {
         _pinnedGarmentIds.remove(garmentId);
@@ -164,7 +172,17 @@ class _OutfitRecommendationScreenState
       pinnedGarmentIds: _pinnedGarmentIds,
     );
 
-    if (!mounted || updatedOutfit == null) return;
+    if (!mounted ||
+        _account != AuthSession.authVersion.value ||
+        updatedOutfit == null) {
+      return;
+    }
+    if ((widget.request.requiredItemIds ?? const <String>[]).any(
+      (id) => !updatedOutfit.components.any((piece) => piece.id == id),
+    )) {
+      _showSnackBar('The selected garment must remain in the outfit.');
+      return;
+    }
 
     setState(() {
       _rec = updatedOutfit;
@@ -182,7 +200,9 @@ class _OutfitRecommendationScreenState
   @override
   void initState() {
     super.initState();
+    AuthSession.authVersion.addListener(_onAccountChanged);
     _repository = widget.outfitRepository ?? OutfitBuilderRepositoryImpl();
+    _pinnedGarmentIds.addAll(widget.request.requiredItemIds ?? const []);
     _wardrobeRepository = widget.wardrobeRepository ?? WardrobeRepositoryImpl();
     _colorGuidanceService = widget.colorGuidanceServiceFactory?.call();
     _garmentGuidanceService = widget.garmentGuidanceServiceFactory?.call();
@@ -199,8 +219,13 @@ class _OutfitRecommendationScreenState
     _selectedCandidateIndex = 0;
   }
 
+  void _onAccountChanged() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void dispose() {
+    AuthSession.authVersion.removeListener(_onAccountChanged);
     _colorGuidanceService?.dispose();
     _garmentGuidanceService?.dispose();
     _outfitGuidanceService?.dispose();
@@ -216,21 +241,53 @@ class _OutfitRecommendationScreenState
   /// optimistically). A failed regeneration keeps the current outfit
   /// visible with truthful feedback.
   Future<void> _handleRegenerate() async {
+    if (_account != AuthSession.authVersion.value) return;
     if (_regenerating || _saving) return;
     setState(() => _regenerating = true);
     _regenCount += 1;
 
     // Try multi-candidate composition first
-    final compResult = await _repository.composeOutfits(
-      occasion: widget.request.occasion,
-      mood: widget.request.mood,
-      fit: widget.request.fit,
-      colorPalette: widget.request.colorPalette,
-      seed: 'outfit-$_regenCount',
-      preferredItemIds: widget.request.preferredItemIds,
-    );
+    final account = AuthSession.authVersion.value;
+    final required = widget.request.requiredItemIds;
+    final compResult = required != null && required.isNotEmpty
+        ? _repository is OutfitBuilderRepositoryImpl
+              ? await _repository.composeAnchored(
+                  requiredItemIds: required,
+                  occasion: widget.request.occasion,
+                  mood: widget.request.mood,
+                  fit: widget.request.fit,
+                  colorPalette: widget.request.colorPalette,
+                  query: widget.request.query,
+                  weatherContext: widget.request.weatherContext,
+                  preferredItemIds: widget.request.preferredItemIds,
+                  seed: 'outfit-$_regenCount',
+                )
+              : const OutfitCompositionResult.failure(OutfitFailure.unknown)
+        : await _repository.composeOutfits(
+            occasion: widget.request.occasion,
+            mood: widget.request.mood,
+            fit: widget.request.fit,
+            colorPalette: widget.request.colorPalette,
+            seed: 'outfit-$_regenCount',
+            preferredItemIds: widget.request.preferredItemIds,
+            query: widget.request.query,
+            weatherContext: widget.request.weatherContext,
+          );
 
-    if (!mounted) return;
+    if (!mounted || account != AuthSession.authVersion.value) return;
+    if (compResult.available &&
+        required != null &&
+        compResult.composition!.candidates.any(
+          (candidate) => required.any(
+            (id) => !candidate.components.any((piece) => piece.id == id),
+          ),
+        )) {
+      setState(() => _regenerating = false);
+      _showSnackBar(
+        'The selected garment was missing from the result. Please retry.',
+      );
+      return;
+    }
     if (compResult.available &&
         compResult.composition != null &&
         compResult.composition!.candidates.isNotEmpty) {
@@ -245,6 +302,13 @@ class _OutfitRecommendationScreenState
       return;
     }
 
+    if (required != null && required.isNotEmpty) {
+      setState(() => _regenerating = false);
+      _showSnackBar(
+        'No matching outfit available. Check your wardrobe and try again.',
+      );
+      return;
+    }
     // Fallback to single generateOutfit (for test doubles that only stub generateOutfit)
     final result = await _repository.generateOutfit(
       occasion: widget.request.occasion,
@@ -254,7 +318,7 @@ class _OutfitRecommendationScreenState
       seed: 'outfit-$_regenCount',
       preferredItemIds: widget.request.preferredItemIds,
     );
-    if (!mounted) return;
+    if (!mounted || account != AuthSession.authVersion.value) return;
     if (result.available && result.outfit != null) {
       setState(() {
         _rec = result.outfit!;
@@ -292,6 +356,7 @@ class _OutfitRecommendationScreenState
   /// taps never duplicate the save. A failed save keeps the outfit
   /// visible with truthful retry feedback. Never logs a wear event.
   Future<void> _handleSave() async {
+    if (_account != AuthSession.authVersion.value) return;
     if (_saving || _regenerating || _saved) return;
     final title = _rec.title.trim();
     if (title.isEmpty || title.length > 200) {
@@ -302,9 +367,12 @@ class _OutfitRecommendationScreenState
     final saved = await _repository.saveOutfit(
       title: _rec.title,
       snapshot: _rec.snapshot,
-      idempotencyKey: newOutfitBuilderIdempotencyKey(),
+      idempotencyKey: _saveKeys.putIfAbsent(
+        jsonEncode(_rec.snapshot),
+        newOutfitBuilderIdempotencyKey,
+      ),
     );
-    if (!mounted) return;
+    if (!mounted || _account != AuthSession.authVersion.value) return;
     setState(() => _saving = false);
     if (saved != null) {
       setState(() => _saved = true);
@@ -317,6 +385,7 @@ class _OutfitRecommendationScreenState
   /// Opens the ensemble wear confirmation sheet to review and persist
   /// this recommended outfit as worn (Phase 4 of Stage 2 P0-1).
   Future<void> _handleLogWear() async {
+    if (_account != AuthSession.authVersion.value) return;
     if (isGuestUser || !AuthSession.isAuthenticated) {
       promptGuestSignIn(
         context,
@@ -350,7 +419,11 @@ class _OutfitRecommendationScreenState
       wardrobeRepository: _wardrobeRepository,
     );
 
-    if (!mounted || response == null) return;
+    if (!mounted ||
+        _account != AuthSession.authVersion.value ||
+        response == null) {
+      return;
+    }
 
     setState(() {
       _worn = true;
@@ -378,6 +451,11 @@ class _OutfitRecommendationScreenState
 
   @override
   Widget build(BuildContext context) {
+    if (_account != AuthSession.authVersion.value) {
+      return const Scaffold(
+        body: Center(child: Text('Session changed. Return to Wardrobe.')),
+      );
+    }
     final theme = Theme.of(context);
     final rec = _rec;
     final busy = _regenerating || _saving;

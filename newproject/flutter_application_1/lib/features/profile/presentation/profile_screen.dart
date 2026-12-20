@@ -10,6 +10,7 @@ import 'package:fansivibe/features/profile/data/saved_looks_repository.dart';
 import 'package:fansivibe/features/profile/data/user_profile_models.dart';
 import 'package:fansivibe/features/profile/data/user_profile_repository.dart';
 import 'package:fansivibe/features/profile/presentation/widgets/existing_user_profile_widgets.dart';
+import 'package:fansivibe/features/profile/presentation/widgets/profile_landing_sections.dart';
 import 'package:fansivibe/features/profile/presentation/widgets/style_summary_section.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart'
     show WardrobeInsightData, WardrobeItemData;
@@ -86,6 +87,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   late Future<LearningSummary?> _summaryFuture;
   UserProfile? _authoritativeProfile;
   bool _loadingProfile = false;
+  bool _profileRefreshInFlight = false;
+  bool _profileRefreshQueued = false;
+  bool _queuedProfileRefreshNeedsServer = false;
+  int _profileRefreshGeneration = 0;
   bool _profileHydrationFailed = false;
   bool _attributeActionPending = false;
   String? _attributeActionMessage;
@@ -117,6 +122,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     LearningService.instance.addListener(_onStateChanged);
     UserSession.savedWardrobeItemNotifier.addListener(_onStateChanged);
     UserSession.savedLooksVersion.addListener(_onStateChanged);
+    UserSession.profileVersion.addListener(_onProfileChanged);
     // A sign-in/out on a mounted route must swap data sources instead
     // of keeping the initState snapshot (same pattern as DailyOutfit).
     AuthSession.authVersion.addListener(_onAuthChanged);
@@ -184,6 +190,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
   /// session's rows/identity.
   void _onAuthChanged() {
     if (!mounted) return;
+    // Invalidate any refresh started under the previous session.
+    _profileRefreshGeneration++;
+    _profileRefreshInFlight = false;
+    _profileRefreshQueued = false;
+    _queuedProfileRefreshNeedsServer = false;
     _attributeActionPending = false;
     _attributeActionMessage = null;
     _loadingProfile = false;
@@ -224,6 +235,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     LearningService.instance.removeListener(_onStateChanged);
     UserSession.savedWardrobeItemNotifier.removeListener(_onStateChanged);
     UserSession.savedLooksVersion.removeListener(_onStateChanged);
+    UserSession.profileVersion.removeListener(_onProfileChanged);
     _aestheticGuidanceService?.dispose();
     super.dispose();
   }
@@ -236,6 +248,46 @@ class _ProfileScreenState extends State<ProfileScreen> {
       }
       setState(() {});
     }
+  }
+
+  /// Refresh after a confirmed authoritative profile or goal write.
+  ///
+  /// Notifications are emitted only after same-session validation. A change
+  /// arriving during an active refresh is queued instead of dropped, and the
+  /// version check in [_loadProfile] rejects out-of-order responses.
+  void _onProfileChanged() {
+    if (!mounted || !AuthSession.isAuthenticated || isGuestUser) return;
+    final cached = _userProfileRepository.cachedProfile;
+    final current = _authoritativeProfile;
+    // A write through this repository already refreshed the cache, so a
+    // cache read suffices. Another feature's write needs a server read.
+    final needsServer =
+        cached == null ||
+        cached.isLocalFallback ||
+        current == null ||
+        cached.version <= current.version;
+    if (_profileRefreshInFlight) {
+      _profileRefreshQueued = true;
+      _queuedProfileRefreshNeedsServer =
+          _queuedProfileRefreshNeedsServer || needsServer;
+      return;
+    }
+    _startProfileRefresh(needsServer);
+  }
+
+  void _startProfileRefresh(bool needsServer) {
+    final generation = ++_profileRefreshGeneration;
+    _profileRefreshInFlight = true;
+    _profileRefreshQueued = false;
+    _queuedProfileRefreshNeedsServer = false;
+    _loadProfile(refresh: needsServer).whenComplete(() {
+      // A newer session or refresh owns the flags now.
+      if (generation != _profileRefreshGeneration) return;
+      _profileRefreshInFlight = false;
+      if (!mounted || !_profileRefreshQueued) return;
+      final queuedNeedsServer = _queuedProfileRefreshNeedsServer;
+      _startProfileRefresh(queuedNeedsServer);
+    });
   }
 
   Future<void> _loadSavedLooks() async {
@@ -473,23 +525,42 @@ class _ProfileScreenState extends State<ProfileScreen> {
   // Style DNA evaluation: authoritative backend profile takes precedence,
   // falling back to local cache when backend is offline.
   String? get _skinTone {
-    return _authoritativeProfile?.styleProfile.skinTone ??
+    final profile = _authoritativeProfile;
+    if (profile != null && profile.isAuthoritativeServerProfile) {
+      // A removed or unknown server value must not be restored from mirrors.
+      return profile.styleProfile.skinTone;
+    }
+    return profile?.styleProfile.skinTone ??
         (LocalStorage.userProfile['skinTone'] as String?);
   }
 
   String? get _faceShape {
-    return _authoritativeProfile?.styleProfile.faceShape ??
+    final profile = _authoritativeProfile;
+    if (profile != null && profile.isAuthoritativeServerProfile) {
+      // A removed or unknown server value must not be restored from
+      // stale local mirrors.
+      return profile.resolvedFaceShape;
+    }
+    return profile?.styleProfile.faceShape ??
         LearningService.instance.face?.faceShape ??
         (LocalStorage.userProfile['faceShape'] as String?);
   }
 
   String? get _bodyType {
-    return _authoritativeProfile?.styleProfile.bodyType ??
+    final profile = _authoritativeProfile;
+    if (profile != null && profile.isAuthoritativeServerProfile) {
+      return profile.styleProfile.bodyType;
+    }
+    return profile?.styleProfile.bodyType ??
         (LocalStorage.userProfile['bodyType'] as String?);
   }
 
   String? get _styleType {
-    return _authoritativeProfile?.styleProfile.styleType ??
+    final profile = _authoritativeProfile;
+    if (profile != null && profile.isAuthoritativeServerProfile) {
+      return profile.styleProfile.styleType;
+    }
+    return profile?.styleProfile.styleType ??
         LearningService.instance.styleType ??
         LocalStorage.vibe ??
         (LocalStorage.userProfile['styleType'] as String?);
@@ -554,6 +625,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 tilePadding: EdgeInsets.zero,
                                 title: const Text('Style activity and details'),
                                 children: [
+                                  _buildAdditionalProfileDetails(context),
                                   if (established)
                                     _buildEstablishedProfile(context, summary)
                                   else
@@ -582,6 +654,150 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildProfileOverview(BuildContext context) {
+    final signedIn = AuthSession.isAuthenticated;
+    final name =
+        _resolvedDisplayName ??
+        (isGuestUser ? 'Guest profile' : 'Style Profile');
+    final handle = signedIn ? _resolvedUsername : null;
+    final style = _authoritativeProfile?.styleProfile;
+    final hair = style?.hairType ?? LearningService.instance.face?.hairType;
+    final beard = style?.appearanceValue('beardPresent');
+    final hairBeard = [
+      if (hair != null && hair.trim().isNotEmpty) 'Hair: ${hair.trim()}',
+      if (beard is bool) 'Beard: ${beard ? 'yes' : 'no'}',
+    ].join(' · ');
+    int countFor(String source) =>
+        _backendSavedLooks.where((look) => look.sourceContext == source).length;
+
+    void openPreferences() => context.pushNamed(RouteNames.profilePreferences);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ProfileTopBar(
+          onSettings: () => context.pushNamed(RouteNames.profileSettings),
+        ),
+        const SizedBox(height: 8),
+        ProfileStyleIdCard(
+          initials: _displayInitials,
+          name: name,
+          handle: handle,
+          onEdit: () => context.pushNamed(RouteNames.profileSettings),
+        ),
+        const SizedBox(height: 12),
+        StyleDnaSummaryCard(
+          faceShape: _faceShape,
+          hairAndBeard: hairBeard.isEmpty ? null : hairBeard,
+          skinTone: _skinTone,
+          bodyAndFit: _bodyType,
+          onView: () => context.pushNamed(RouteNames.profileStyleDna),
+        ),
+        const SizedBox(height: 20),
+        const ProfileSectionHeader(title: 'Make it personal'),
+        const SizedBox(height: 8),
+        ProfileTiledMenu(
+          items: [
+            ProfileTileData(
+              icon: Icons.favorite_border,
+              title: 'My preferences',
+              subtitle: 'Colours, style, comfort',
+              onTap: openPreferences,
+            ),
+            ProfileTileData(
+              icon: Icons.track_changes,
+              title: 'My goals',
+              subtitle: 'What you want to achieve',
+              onTap: openPreferences,
+            ),
+            ProfileTileData(
+              icon: Icons.straighten_rounded,
+              title: 'Measurements',
+              subtitle: 'Improve fit guidance',
+              onTap: openPreferences,
+            ),
+            ProfileTileData(
+              icon: Icons.wb_sunny_outlined,
+              title: 'Lifestyle',
+              subtitle: 'Daily needs and occasions',
+              onTap: openPreferences,
+            ),
+          ],
+        ),
+        const SizedBox(height: 20),
+        ProfileLooksStrip(
+          hairstyleCount: countFor('hairstyle'),
+          outfitCount: countFor('outfit') + countFor('daily'),
+          beardCount: countFor('grooming'),
+          onViewAll: () => context.pushNamed(RouteNames.profileMyLooks),
+          onOpen: () => context.pushNamed(RouteNames.profileSavedLooks),
+        ),
+        const SizedBox(height: 20),
+        const ProfileSectionHeader(title: 'My style journey'),
+        const SizedBox(height: 8),
+        ProfileMenuList(
+          items: [
+            ProfileTileData(
+              icon: Icons.event_note_outlined,
+              title: 'My plans',
+              subtitle: 'Prepare for upcoming occasions',
+              onTap: () => context.pushNamed(RouteNames.profileMyPlans),
+            ),
+            ProfileTileData(
+              icon: Icons.visibility_outlined,
+              title: 'Tried looks',
+              subtitle: 'Record what works for you',
+              onTap: () => context.pushNamed(RouteNames.profileMyLooks),
+            ),
+            ProfileTileData(
+              icon: Icons.show_chart_rounded,
+              title: 'Style progress',
+              subtitle: 'Track meaningful improvements',
+              onTap: () => context.pushNamed(RouteNames.profileStyleProgress),
+            ),
+            ProfileTileData(
+              icon: Icons.emoji_events_outlined,
+              title: 'Achievements',
+              subtitle: 'Celebrate personal milestones',
+              onTap: () => context.pushNamed(RouteNames.profileStyleProgress),
+            ),
+          ],
+        ),
+        const SizedBox(height: 20),
+        const ProfileSectionHeader(title: 'Account & privacy'),
+        const SizedBox(height: 8),
+        ProfileMenuList(
+          items: [
+            ProfileTileData(
+              icon: Icons.shield_outlined,
+              title: 'Personal data & privacy',
+              subtitle: 'Manage your information',
+              onTap: () => context.pushNamed(RouteNames.profilePrivacy),
+            ),
+            ProfileTileData(
+              icon: Icons.card_membership_outlined,
+              title: 'Subscription',
+              subtitle: 'View membership',
+              onTap: () => context.pushNamed(RouteNames.profileSubscription),
+            ),
+            ProfileTileData(
+              icon: Icons.notifications_none_rounded,
+              title: 'Notifications',
+              subtitle: 'Choose what reaches you',
+              onTap: () => context.pushNamed(RouteNames.profileSettings),
+            ),
+            ProfileTileData(
+              icon: Icons.help_outline_rounded,
+              title: 'Help & support',
+              subtitle: 'Answers and contact',
+              onTap: () => context.pushNamed(RouteNames.profileSupport),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildAdditionalProfileDetails(BuildContext context) {
     final name = _resolvedDisplayName;
     final confirmedStyle = _authoritativeProfile?.preferences['styleType'];
     final canPop = Navigator.of(context).canPop();
@@ -990,7 +1206,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           onStyleProfile: () => context.pushNamed(RouteNames.hairstyle),
           onWardrobeSync: () => context.goNamed(RouteNames.wardrobe),
           onNotifications: () => context.pushNamed(RouteNames.profileSettings),
-          onPrivacy: () => context.pushNamed(RouteNames.profileSettings),
+          onPrivacy: () => context.pushNamed(RouteNames.profilePrivacy),
           onManageMembership: () =>
               context.pushNamed(RouteNames.profileSubscription),
         ),

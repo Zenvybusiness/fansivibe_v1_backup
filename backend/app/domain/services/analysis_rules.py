@@ -1239,6 +1239,7 @@ def build_feedback_context(
     saved_looks=None,
     wears=None,
     learning=None,
+    profiles=None,
 ) -> FeedbackContext:
     """Build deterministic FeedbackContext for candidate scoring (Phase 2 Step 1).
 
@@ -1289,6 +1290,30 @@ def build_feedback_context(
                     disliked_outfits.append(item_ids)
         except Exception:
             pass
+
+    if profiles is not None and saved_looks is not None:
+        from app.domain.outcome_learning import current_outcome_signals
+        try:
+            profile = profiles.get_profile(user_id=user_id)
+            signals = current_outcome_signals(profile.preferences) if profile else []
+            for signal in signals:
+                try:
+                    look_id = UUID(signal["lookId"])
+                except (TypeError, ValueError):
+                    continue
+                look = saved_looks.get_for_user(user_id=user_id, saved_look_id=look_id)
+                if look is None:
+                    continue
+                item_ids = _extract_saved_look_item_ids(look)
+                if not item_ids:
+                    continue
+                # Current outcome supersedes older feedback for the same outfit.
+                liked_outfits = [ids for ids in liked_outfits if ids != item_ids]
+                disliked_outfits = [ids for ids in disliked_outfits if ids != item_ids]
+                (liked_outfits if signal["rating"] == "like" else disliked_outfits).append(item_ids)
+        except Exception:
+            # Never reuse a cached outcome projection after an authority failure.
+            return FeedbackContext()
 
     if wears is not None:
         try:
@@ -1859,7 +1884,7 @@ def _skeleton_compatible(skeleton: tuple[str, ...]) -> bool:
 
 
 def generate_outfit_candidates(
-    wardrobe_items: list, *, required_ids: frozenset[str] = frozenset()
+    wardrobe_items: list, *, required_ids: frozenset[str] = frozenset(), priority=None
 ) -> list:
     """Generate legal outfit candidates from wardrobe items (STEP 13.11).
 
@@ -1898,11 +1923,44 @@ def generate_outfit_candidates(
         if required:
             required_categories.add(category)
             represented_required.update(required)
-        representatives[category] = sorted(required or set(ids))[:_MAX_REPRESENTATIVES_PER_CATEGORY]
+        representatives[category] = sorted(
+            required or set(ids), key=lambda item_id: (-(priority or {}).get(item_id, 0), item_id)
+        )[:_MAX_REPRESENTATIVES_PER_CATEGORY]
     if represented_required != required_ids:
         return []
     if not representatives["tops"] or not representatives["bottoms"]:
         return []
+    if priority is not None:
+        # Visit each legal skeleton in turn and vary the ranked slots before
+        # exhausting any one slot. The representative space is bounded above.
+        from itertools import zip_longest
+        streams = []
+        for skeleton in CANDIDATE_SKELETONS:
+            if not required_categories.issubset(skeleton) or not _skeleton_compatible(skeleton):
+                continue
+            slots = [representatives[category] for category in skeleton]
+            if not all(slots):
+                continue
+            indexes = sorted(product(*(range(len(slot)) for slot in slots)),
+                             key=lambda ix: (sum(ix), ix))
+            streams.append([
+                OutfitCandidate(**{_SKELETON_ATTRS[category]: (slots[i][ix[i]],)
+                                  for i, category in enumerate(skeleton)})
+                for ix in indexes
+            ])
+        result, seen = [], set()
+        for row in zip_longest(*streams):
+            for candidate in row:
+                if candidate is None:
+                    continue
+                key = candidate_item_ids(candidate)
+                if key in seen:
+                    continue
+                seen.add(key)
+                result.append(candidate)
+                if len(result) == _MAX_CANDIDATES:
+                    return result
+        return result
     candidates: list = []
     seen: set[tuple[str, ...]] = set()
     for skeleton in CANDIDATE_SKELETONS:

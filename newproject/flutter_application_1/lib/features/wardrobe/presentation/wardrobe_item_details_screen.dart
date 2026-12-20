@@ -1,6 +1,8 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:fansivibe/app/router/route_names.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:fansivibe/features/learning/domain/learning_service.dart';
 import 'package:fansivibe/features/media/data/media_client.dart';
@@ -111,6 +113,8 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
   OccasionAvailabilityState? _occasionAvailability;
   WardrobeItemData? _item;
   bool _isLoading = true;
+  int _itemGeneration = 0;
+  bool _itemLoadFailed = false;
   bool _isEditing = false;
   bool _isSaving = false;
   bool _isDeleting = false;
@@ -134,7 +138,8 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
   @override
   void initState() {
     super.initState();
-    _mediaClient = widget.mediaClient ?? MediaClient();
+    _mediaClient =
+        widget.mediaClient ?? MediaClient(client: WardrobeSessionHttpClient());
     _cacheManager = widget.cacheManager ?? WardrobeCacheManager.instance;
     _colorGuidanceService = widget.colorGuidanceServiceFactory?.call();
     _garmentGuidanceService = widget.garmentGuidanceServiceFactory?.call();
@@ -169,6 +174,12 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
       _item = null;
       _isLoading = true;
       _isEditing = false;
+      _isSaving = false;
+      _isDeleting = false;
+      _isLoggingWear = false;
+      _wearIdempotencyKey = null;
+      _pendingPhotoBytes = null;
+      _pendingPhotoRemoved = false;
     });
     _loadItem();
   }
@@ -207,13 +218,19 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
   }
 
   Future<void> _loadItem() async {
-    final account = AuthSession.authVersion.value;
-    final item = await _repository.getItem(itemId: widget.itemId);
-    if (!mounted || account != AuthSession.authVersion.value) return;
+    final account = WardrobeAccountScope.capture();
+    final generation = ++_itemGeneration;
+    WardrobeItemData? item;
+    try {
+      item = await _repository.getItem(itemId: widget.itemId);
+    } catch (_) {
+      item = null;
+    }
+    if (!mounted || !account.isCurrent || generation != _itemGeneration) return;
     setState(() {
-      // Backend rows carry metadata only: rehydrate the photo from the
-      // on-device mirror by id (imageless rows pass through).
+      // A null result can also represent an unavailable backend.
       final resolved = item == null ? null : attachLocalPhoto(item);
+      _itemLoadFailed = resolved == null;
       _item = resolved;
       _isLoading = false;
       _isLoggingWear = false;
@@ -236,6 +253,41 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
       });
     } else {
       _saveChanges();
+    }
+  }
+
+  Future<void> _toggleFavoriteFromDetails() async {
+    final account = WardrobeAccountScope.capture();
+    final current = _item;
+    if (current == null || _isSaving) return;
+    setState(() => _isSaving = true);
+    try {
+      final updated = await _repository.updateItemDetails(
+        itemId: current.id,
+        isFavorite: !current.isFavorite,
+      );
+      if (!mounted || !account.isCurrent) return;
+      if (updated == null) {
+        _showErrorSnackBar('Failed to update favorite. Please retry.');
+        return;
+      }
+      final effective = current.copyWith(isFavorite: updated.isFavorite);
+      setState(() {
+        _item = effective;
+        _syncDraftFields(effective);
+      });
+      if (!effective.id.startsWith('local-')) {
+        LearningService.instance.updateItem(
+          effective.id,
+          wardrobeEntryFromItem(effective),
+        );
+      }
+    } catch (_) {
+      if (mounted && account.isCurrent) {
+        _showErrorSnackBar('Failed to update favorite. Please retry.');
+      }
+    } finally {
+      if (mounted && account.isCurrent) setState(() => _isSaving = false);
     }
   }
 
@@ -264,14 +316,17 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
   }
 
   Future<void> _pickReplacementPhoto() async {
+    final account = WardrobeAccountScope.capture();
     if (_isSaving) return;
     final picker =
         widget.photoGalleryPick ??
         (source) => ImagePicker().pickImage(source: source);
     try {
       final picked = await picker(ImageSource.gallery);
+      if (!mounted || !account.isCurrent) return;
       if (picked == null || !mounted) return;
       final bytes = await picked.readAsBytes();
+      if (!mounted || !account.isCurrent) return;
       if (!mounted) return;
       if (bytes.isEmpty) {
         _showErrorSnackBar('Selected image is empty. Please choose another.');
@@ -295,6 +350,7 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
   }
 
   Future<void> _saveChanges() async {
+    final account = WardrobeAccountScope.capture();
     if (_isSaving) return;
     if (!(_formKey.currentState?.validate() ?? false)) {
       return;
@@ -347,6 +403,7 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
     try {
       if (photoReplaced) {
         preparedPhotoBytes = await prepareWardrobePhoto(_pendingPhotoBytes);
+        if (!mounted || !account.isCurrent) return;
         if (!mounted) return;
 
         final uploadBytes = _pendingPhotoBytes!;
@@ -365,6 +422,7 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
 
           final clientSha = sha256Hex(uploadBytes);
           final dims = await getImageDimensions(uploadBytes);
+          if (!mounted || !account.isCurrent) return;
           final idempotencyKey =
               'edit_${widget.itemId}_${clientSha.substring(0, 16)}_${DateTime.now().millisecondsSinceEpoch}';
 
@@ -376,6 +434,7 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
             clientDeclaredWidth: dims?.$1,
             clientDeclaredHeight: dims?.$2,
           );
+          if (!mounted || !account.isCurrent) return;
           if (authRes == null) {
             if (!mounted) return;
             setState(() {
@@ -392,6 +451,7 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
             bytes: uploadBytes,
             contentType: detectedMime,
           );
+          if (!mounted || !account.isCurrent) return;
           if (!uploaded) {
             if (!mounted) return;
             setState(() {
@@ -406,6 +466,7 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
           final pubRes = await _mediaClient.completeUpload(
             uploadId: authRes.uploadId,
           );
+          if (!mounted || !account.isCurrent) return;
           if (pubRes == null || pubRes.status != 'published') {
             if (!mounted) return;
             setState(() {
@@ -436,6 +497,7 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
         if (preparedPhotoBytes != null && preparedPhotoBytes.isNotEmpty) {
           newLocalOriginalPath = await OriginalFileManager.instance
               .saveOriginal(idOrHash: '', bytes: preparedPhotoBytes);
+          if (!mounted || !account.isCurrent) return;
         }
       }
 
@@ -454,10 +516,12 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
         clearImageRef: photoRemoved,
         imageBytes: preparedPhotoBytes,
       );
+      if (!mounted || !account.isCurrent) return;
 
       if (!mounted) return;
 
       if (updatedItem != null) {
+        _itemGeneration++;
         if (photoReplaced || photoRemoved) {
           _invalidateItemCache(current);
         }
@@ -507,10 +571,12 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
           _isSaving = false;
         });
 
-        LearningService.instance.updateItem(
-          effectiveUpdated.id,
-          wardrobeEntryFromItem(effectiveUpdated, clearImage: photoRemoved),
-        );
+        if (!effectiveUpdated.id.startsWith('local-')) {
+          LearningService.instance.updateItem(
+            effectiveUpdated.id,
+            wardrobeEntryFromItem(effectiveUpdated, clearImage: photoRemoved),
+          );
+        }
       } else {
         setState(() {
           _isSaving = false;
@@ -518,7 +584,7 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
         _showErrorSnackBar('Failed to save changes. Please try again.');
       }
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || !account.isCurrent) return;
       setState(() {
         _isSaving = false;
       });
@@ -529,6 +595,7 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
   }
 
   Future<void> _deleteItem() async {
+    final account = WardrobeAccountScope.capture();
     // Phase 2.1 guests delete on-device through the local repository —
     // no prompt, no backend call.
     if (_isDeleting) return;
@@ -538,7 +605,17 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
       context: context,
       builder: (_) => AlertDialog(
         title: const Text('Delete Item'),
-        content: Text('Are you sure you want to remove "${_item?.name}"?'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Are you sure you want to remove "${_item?.name}"?'),
+            const SizedBox(height: 8),
+            const Text(
+              'Previously saved outfits retain their historical information.',
+            ),
+          ],
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
@@ -551,6 +628,7 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
         ],
       ),
     );
+    if (!mounted || !account.isCurrent) return;
 
     if (shouldConfirm != true) return;
 
@@ -560,16 +638,22 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
 
     try {
       final result = await _repository.deleteItem(itemId: itemId);
+      if (!mounted || !account.isCurrent) return;
       if (result == true) {
         await WardrobeItemNotes.write(itemId, 'fit', null);
+        if (!mounted || !account.isCurrent) return;
         await WardrobeItemNotes.write(itemId, 'keep', null);
+        if (!mounted || !account.isCurrent) return;
       }
 
       if (!mounted) return;
 
       if (result == true) {
+        _itemGeneration++;
         // Success: remove from LearningService and close screen
-        LearningService.instance.removeItem(itemId);
+        if (!itemId.startsWith('local-')) {
+          LearningService.instance.removeItem(itemId);
+        }
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -600,7 +684,7 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
       }
     } catch (e) {
       // Network/error failure
-      if (!mounted) return;
+      if (!mounted || !account.isCurrent) return;
       setState(() {
         _isDeleting = false;
       });
@@ -631,6 +715,7 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
   /// never interpreted as "not worn". No auto-logging: callers invoke
   /// this only from the explicit capture action.
   Future<void> _logWear() async {
+    final account = WardrobeAccountScope.capture();
     // Phase 2 guests: wear logging is account-only — prompt at the
     // button instead of posting into a 401.
     if (isGuestUser) {
@@ -654,11 +739,12 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
         itemIds: [item.id],
         idempotencyKey: key,
       );
+      if (!mounted || !account.isCurrent) return;
     } catch (_) {
       result = null;
     }
 
-    if (!mounted) return;
+    if (!mounted || !account.isCurrent) return;
     setState(() {
       _isLoggingWear = false;
       if (result != null) {
@@ -685,7 +771,22 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
   }
 
   Widget _buildMissingItemScreen(BuildContext context) {
-    return const Center(child: Text('Item not found'));
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text('Item unavailable'),
+          if (_itemLoadFailed)
+            TextButton(
+              onPressed: () {
+                setState(() => _isLoading = true);
+                _loadItem();
+              },
+              child: const Text('Retry'),
+            ),
+        ],
+      ),
+    );
   }
 
   Widget _buildPhotoEditorPreview(WardrobeItemData item) {
@@ -1008,43 +1109,52 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
           // Item photo (bounded hero, same slot as the wardrobe card) —
           // only when the item has a photo, so manual entries keep their
           // exact existing layout. Undecodable bytes fall back safely.
-          if (_hasPhoto(item)) ...[
+          ...[
             const SizedBox(height: 16),
             ClipRRect(
               borderRadius: BorderRadius.circular(12),
               child: SizedBox(
-                height: 220,
+                height: 300,
                 width: double.infinity,
-                child: WardrobeItemImage(item: item, iconSize: 48),
+                child: ColoredBox(
+                  color: FansivibeColors.surfaceContainerLow,
+                  child: WardrobeItemImage(
+                    item: item,
+                    iconSize: 48,
+                    fit: BoxFit.contain,
+                  ),
+                ),
               ),
             ),
           ],
           const SizedBox(height: 24),
 
-          OutlinedButton.icon(
-            onPressed: () => showModalBottomSheet<void>(
-              context: context,
-              useRootNavigator: true,
-              useSafeArea: true,
-              isScrollControlled: true,
-              showDragHandle: true,
-              builder: (_) =>
-                  WardrobeItemCoach(
-            item: item,
-            repository: _repository,
-            occasionGuidanceServiceFactory: widget.occasionGuidanceServiceFactory,
-          ),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: () {
+                if (!AuthSession.isAuthenticated ||
+                    item.id.startsWith('local-')) {
+                  showModalBottomSheet<void>(
+                    context: context,
+                    useSafeArea: true,
+                    builder: (_) => WardrobeItemCoach(
+                      item: item,
+                      repository: _repository,
+                      occasionGuidanceServiceFactory:
+                          widget.occasionGuidanceServiceFactory,
+                    ),
+                  );
+                  return;
+                }
+                context.pushNamed(
+                  RouteNames.buildOutfit,
+                  extra: <String, String>{'preferredItemId': item.id},
+                );
+              },
+              label: const Text('Style this piece'),
+              icon: const Icon(Icons.checkroom_outlined),
             ),
-            label: const Text('Style this piece'),
-            icon: const Icon(Icons.checkroom_outlined),
-          ),
-          const SizedBox(height: 12),
-          // Name
-          _metadataRow(
-            theme,
-            icon: Icons.title_rounded,
-            label: 'Name',
-            value: item.name,
           ),
           const SizedBox(height: 12),
 
@@ -1319,9 +1429,7 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
             const SizedBox(height: 24),
             TrendIntelligencePanel(
               service: _trendIntelligenceService!,
-              request: TrendEvaluationRequest(
-                conceptQuery: item.name.trim(),
-              ),
+              request: TrendEvaluationRequest(conceptQuery: item.name.trim()),
             ),
           ],
           const SizedBox(height: 12),
@@ -1353,11 +1461,6 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
                       : const Icon(Icons.checkroom_rounded, size: 16),
                   label: const Text('I wore this'),
                 ),
-              OutlinedButton.icon(
-                onPressed: _toggleEdit,
-                icon: const Icon(Icons.edit_rounded, size: 16),
-                label: const Text('Edit'),
-              ),
               OutlinedButton.icon(
                 onPressed: _isDeleting ? null : _deleteItem,
                 icon: const Icon(Icons.delete_rounded, size: 16),
@@ -1478,8 +1581,11 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: _isEditing
-            ? Text('Edit Item')
-            : Text(_item?.name ?? 'Wardrobe Item'),
+            ? const Text('Edit Item')
+            : Text(
+                'Garment details',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
         actions: _isEditing
             ? [
                 IconButton(
@@ -1488,9 +1594,22 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
                 ),
               ]
             : [
-                IconButton(
-                  icon: const Icon(Icons.edit_rounded),
+                if (_item != null)
+                  IconButton(
+                    tooltip: _item!.isFavorite
+                        ? 'Remove favorite'
+                        : 'Add favorite',
+                    onPressed: _isSaving ? null : _toggleFavoriteFromDetails,
+                    icon: Icon(
+                      _item!.isFavorite
+                          ? Icons.favorite
+                          : Icons.favorite_border,
+                    ),
+                  ),
+                TextButton.icon(
                   onPressed: _toggleEdit,
+                  icon: const Icon(Icons.edit_rounded),
+                  label: const Text('Edit'),
                 ),
               ],
       ),

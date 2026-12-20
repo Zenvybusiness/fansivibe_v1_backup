@@ -12,23 +12,28 @@ class LocalStore {
   LocalStore();
 
   static const String _modelKey = 'fansivibe.user_model.v1';
+  SharedPreferences? _prefs;
+  bool _readFailed = false;
 
   Future<String?> readRaw() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      return prefs.getString(_modelKey);
+      final prefs = _prefs = await SharedPreferences.getInstance();
+      final value = prefs.getString(_modelKey);
+      _readFailed = false;
+      return value;
     } catch (error) {
-      debugPrint('LocalStore read unavailable: $error');
+      _readFailed = true;
+      debugPrint('LocalStore read unavailable.');
       return null;
     }
   }
 
   Future<void> writeRaw(String encoded) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = _prefs ??= await SharedPreferences.getInstance();
       await prefs.setString(_modelKey, encoded);
     } catch (error) {
-      debugPrint('LocalStore write unavailable: $error');
+      debugPrint('LocalStore write unavailable.');
     }
   }
 
@@ -38,8 +43,30 @@ class LocalStore {
     try {
       return UserModel.decode(raw);
     } catch (error) {
-      debugPrint('LocalStore decode failed, using defaults: $error');
+      _readFailed = true;
+      debugPrint('LocalStore decode failed, using defaults.');
       return null;
+    }
+  }
+
+  /// Writes a model with an observable durability outcome for guest inventory.
+  /// Existing best-effort callers continue to use [save].
+  Future<void> saveRequired(UserModel model) async {
+    if (_readFailed) throw StateError('Local wardrobe could not be read.');
+    final prefs = _prefs ??= await SharedPreferences.getInstance();
+    final previous = prefs.getString(_modelKey);
+    try {
+      if (!await prefs.setString(_modelKey, model.encode())) {
+        throw StateError('Could not save local wardrobe.');
+      }
+    } catch (_) {
+      // SharedPreferences can update its in-memory cache before a failed
+      // platform write. Restore the previous value where storage permits.
+      final restored = previous == null
+          ? await prefs.remove(_modelKey)
+          : await prefs.setString(_modelKey, previous);
+      if (!restored) throw StateError('Could not restore local wardrobe.');
+      rethrow;
     }
   }
 

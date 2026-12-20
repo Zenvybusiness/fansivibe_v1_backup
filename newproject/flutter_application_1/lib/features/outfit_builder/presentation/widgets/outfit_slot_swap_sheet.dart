@@ -267,6 +267,7 @@ class _OutfitSlotSwapSheetState extends State<OutfitSlotSwapSheet> {
         slot: widget.targetComponent.category,
         replacementGarmentId: candidate.id,
         pinnedGarmentIds: widget.pinnedGarmentIds?.toList(),
+        weatherContext: widget.request.weatherContext,
       );
 
       final response = await _outfitRepository.swapSlot(request: swapReq);

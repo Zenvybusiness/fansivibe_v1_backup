@@ -11,6 +11,8 @@ import 'package:fansivibe/features/media/domain/image_pipeline.dart';
 import 'package:fansivibe/features/wardrobe/data/garment_models.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_api_models.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
+import 'package:fansivibe/features/wardrobe/data/wardrobe_client.dart'
+    show WardrobeAccountScope;
 
 /// One polled garment-analysis run (`GET /v1/analysis/runs/{run_id}`).
 class GarmentAnalysisRun {
@@ -137,6 +139,7 @@ class GarmentClient {
     String filename = 'wardrobe_item.jpg',
     String? idempotencyKey,
   }) async {
+    final account = WardrobeAccountScope.capture();
     lastSubmitError = null;
     lastSubmitErrorCode = null;
     if (bytes.isEmpty || bytes.length > maxImageBytes) {
@@ -167,6 +170,7 @@ class GarmentClient {
       final response = await http.Response.fromStream(
         streamed,
       ).timeout(_timeout);
+      if (!account.isCurrent) return null;
       AuthSession.noteStatus(response.statusCode);
       if (response.statusCode == 202) {
         _activeIdempotencyKey = null;
@@ -174,18 +178,18 @@ class GarmentClient {
         return decoded['run_id'] as String?;
       }
       _captureSubmitError(response);
-      debugPrint(
-        'Garment submit responded ${response.statusCode}: ${response.body}',
-      );
+      debugPrint('Garment submit responded ${response.statusCode}: [redacted]');
     } on TimeoutException {
+      if (!account.isCurrent) return null;
       lastSubmitError =
           'Garment extraction timed out while contacting the server. Please try again.';
       lastSubmitErrorCode = 'TIMEOUT';
     } catch (error) {
+      if (!account.isCurrent) return null;
       lastSubmitError =
           'Could not upload photo for analysis. Please check your connection.';
       lastSubmitErrorCode = 'UNREACHABLE';
-      debugPrint('Garment backend unreachable during submit: $error');
+      debugPrint('Garment backend unreachable during submit: [redacted]');
     }
     return null;
   }
@@ -249,6 +253,7 @@ class GarmentClient {
   /// Fetches one garment run (200 with data, other statuses bare, 0 when
   /// unreachable — never throws).
   Future<GarmentAnalysisRun> getGarmentRun({required String runId}) async {
+    final account = WardrobeAccountScope.capture();
     lastPollError = null;
     lastPollErrorCode = null;
     try {
@@ -258,6 +263,7 @@ class GarmentClient {
             headers: {'Authorization': 'Bearer $_devToken'},
           )
           .timeout(_timeout);
+      if (!account.isCurrent) return const GarmentAnalysisRun(statusCode: 0);
       AuthSession.noteStatus(response.statusCode);
       if (response.statusCode == 200) {
         final decoded = jsonDecode(response.body) as Map<String, dynamic>?;
@@ -284,15 +290,17 @@ class GarmentClient {
       }
       return GarmentAnalysisRun(statusCode: response.statusCode);
     } on TimeoutException {
+      if (!account.isCurrent) return const GarmentAnalysisRun(statusCode: 0);
       lastPollError =
           'Garment analysis timed out while contacting the server. Please try again.';
       lastPollErrorCode = 'TIMEOUT';
       return const GarmentAnalysisRun(statusCode: 0);
     } catch (error) {
+      if (!account.isCurrent) return const GarmentAnalysisRun(statusCode: 0);
       lastPollError =
           'Could not reach the server while checking extraction progress. Please try again.';
       lastPollErrorCode = 'UNREACHABLE';
-      debugPrint('Garment backend unreachable during poll: $error');
+      debugPrint('Garment backend unreachable during poll: [redacted]');
       return const GarmentAnalysisRun(statusCode: 0);
     }
   }
@@ -303,16 +311,19 @@ class GarmentClient {
     required String runId,
     int attempts = 30,
   }) async {
+    final account = WardrobeAccountScope.capture();
     _pollCancelled = false;
     lastPollError = null;
     lastPollErrorCode = null;
     try {
       for (var attempt = 0; attempt < attempts; attempt++) {
+        if (!account.isCurrent) return null;
         if (_pollCancelled) {
           lastPollErrorCode = 'CANCELLED';
           return null;
         }
         final run = await getGarmentRun(runId: runId);
+        if (!account.isCurrent) return null;
         if (_pollCancelled) {
           lastPollErrorCode = 'CANCELLED';
           return null;
@@ -326,13 +337,14 @@ class GarmentClient {
         if (run.isCompleted || run.isFailed) return run;
         await Future<void>.delayed(_pollInterval);
       }
+      if (!account.isCurrent) return null;
       lastPollError = 'Garment analysis timed out. Please try again.';
       lastPollErrorCode = 'INFERENCE_TIMEOUT';
     } catch (error) {
       lastPollError ??=
           'Could not reach the server while checking extraction progress. Please try again.';
       lastPollErrorCode ??= 'UNREACHABLE';
-      debugPrint('Garment polling failed: $error');
+      debugPrint('Garment polling failed: [redacted]');
     }
     return null;
   }
@@ -342,6 +354,7 @@ class GarmentClient {
     required String runId,
     required String candidateId,
   }) async {
+    final account = WardrobeAccountScope.capture();
     try {
       final uri = Uri.parse(
         '$_baseUrl/v1/analysis/runs/$runId/candidates/$candidateId/image',
@@ -349,12 +362,14 @@ class GarmentClient {
       final response = await _client
           .get(uri, headers: {'Authorization': 'Bearer $_devToken'})
           .timeout(const Duration(seconds: 15));
+      if (!account.isCurrent) return null;
       AuthSession.noteStatus(response.statusCode);
       if (response.statusCode == 200 && response.bodyBytes.isNotEmpty) {
         return response.bodyBytes;
       }
     } catch (error) {
-      debugPrint('Candidate crop fetch failed: $error');
+      if (!account.isCurrent) return null;
+      debugPrint('Candidate crop fetch failed: [redacted]');
     }
     return null;
   }
@@ -366,7 +381,13 @@ class GarmentClient {
     required List<GarmentCandidate> candidates,
     String? idempotencyKey,
   }) async {
-    if (candidates.isEmpty) return null;
+    final account = WardrobeAccountScope.capture();
+    if (candidates.isEmpty ||
+        candidates.any(
+          (c) =>
+              c.category == null || c.color == null || c.color!.trim().isEmpty,
+        ))
+      return null;
     try {
       final uri = Uri.parse('$_baseUrl/v1/analysis/garment/runs/$runId/save');
       final payload = {
@@ -377,8 +398,8 @@ class GarmentClient {
           return {
             'candidateId': c.id ?? 'cand_1',
             'name': name.length > 100 ? name.substring(0, 100) : name,
-            'category': c.category ?? 'tops',
-            'color': c.color ?? 'black',
+            'category': c.category!,
+            'color': c.color!.trim(),
             if (c.material != null) 'material': c.material,
             if (c.fit != null) 'fit': c.fit,
             if (c.confidence != null) 'extractionConfidence': c.confidence,
@@ -395,6 +416,7 @@ class GarmentClient {
       final response = await _client
           .post(uri, headers: headers, body: jsonEncode(payload))
           .timeout(_timeout);
+      if (!account.isCurrent) return null;
       AuthSession.noteStatus(response.statusCode);
       if (response.statusCode == 200) {
         final decoded = jsonDecode(response.body) as Map<String, dynamic>;
@@ -445,11 +467,13 @@ class GarmentClient {
       } catch (_) {}
       return SaveExtractedGarmentsResult(errorMessage: msg);
     } on TimeoutException {
+      if (!account.isCurrent) return null;
       return const SaveExtractedGarmentsResult(
         errorMessage: 'Saving garments timed out. Please retry.',
       );
     } catch (error) {
-      debugPrint('Save extracted garments failed: $error');
+      if (!account.isCurrent) return null;
+      debugPrint('Save extracted garments failed: [redacted]');
       return const SaveExtractedGarmentsResult(
         errorMessage: 'Could not reach server while saving garments.',
       );
@@ -458,11 +482,13 @@ class GarmentClient {
 
   /// Cleans up temporary extraction crops when discarding/cancelling a run.
   Future<bool> cleanupExtractionAssets({required String runId}) async {
+    final account = WardrobeAccountScope.capture();
     try {
       final uri = Uri.parse('$_baseUrl/v1/analysis/garment/runs/$runId/assets');
       final response = await _client
           .delete(uri, headers: {'Authorization': 'Bearer $_devToken'})
           .timeout(const Duration(seconds: 10));
+      if (!account.isCurrent) return false;
       AuthSession.noteStatus(response.statusCode);
       return response.statusCode == 200;
     } catch (_) {
@@ -488,6 +514,7 @@ class GarmentClient {
     Uint8List bytes, {
     String filename = 'wardrobe_item.jpg',
   }) async {
+    final account = WardrobeAccountScope.capture();
     if (bytes.isEmpty) {
       debugPrint('Garment ephemeral refused empty image.');
       return (snapshot: null, failureReason: 'empty_image');
@@ -513,19 +540,28 @@ class GarmentClient {
       final response = await http.Response.fromStream(
         streamed,
       ).timeout(_timeout);
+      if (!account.isCurrent) {
+        return (snapshot: null, failureReason: 'session_changed');
+      }
       AuthSession.noteStatus(response.statusCode);
       if (response.statusCode == 200) {
         final decoded = jsonDecode(response.body) as Map<String, dynamic>;
         return (snapshot: decoded, failureReason: null);
       }
       debugPrint(
-        'Garment ephemeral responded ${response.statusCode}: ${response.body}',
+        'Garment ephemeral responded ${response.statusCode}: [redacted]',
       );
       return (snapshot: null, failureReason: _ephemeralFailureReason(response));
     } on TimeoutException {
+      if (!account.isCurrent) {
+        return (snapshot: null, failureReason: 'session_changed');
+      }
       return (snapshot: null, failureReason: 'analyzer_timeout');
     } catch (error) {
-      debugPrint('Garment ephemeral unreachable: $error');
+      if (!account.isCurrent) {
+        return (snapshot: null, failureReason: 'session_changed');
+      }
+      debugPrint('Garment ephemeral unreachable: [redacted]');
       return (snapshot: null, failureReason: 'unreachable');
     }
   }

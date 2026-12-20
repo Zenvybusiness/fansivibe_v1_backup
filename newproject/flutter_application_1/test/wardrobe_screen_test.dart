@@ -1,3 +1,5 @@
+import 'package:fansivibe/features/wardrobe/presentation/widgets/wardrobe_presentation.dart';
+import 'package:fansivibe/features/wardrobe/presentation/wardrobe_overview.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -68,6 +70,7 @@ Widget _freshApp({
                   path: '/wardrobe',
                   name: RouteNames.wardrobe,
                   builder: (context, state) => WardrobeScreen(
+                    initialSection: WardrobeSection.clothes,
                     repository: repo,
                     knowledgeRepository: knowledgeRepository,
                   ),
@@ -155,8 +158,24 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+<<<<<<< HEAD
+      await tester.tap(find.text('Overview'));
+      await tester.pumpAndSettle();
+      expect(find.text('My Wardrobe'), findsOneWidget);
+      expect(
+        tester
+            .widget<WardrobeCategoryCard>(
+              find.byWidgetPredicate(
+                (w) => w is WardrobeCategoryCard && w.category == 'all',
+              ),
+            )
+            .count,
+        24,
+      );
+=======
       expect(find.text('Your Wardrobe'), findsOneWidget);
       expect(find.text('24 items'), findsWidgets);
+>>>>>>> 2df26a852e8b4c1384e41e5dc9a4ea1dc31aba78
       // No recorded style identity in this fresh binding: the header says
       // so instead of posing a house style as the user's own.
       expect(find.text('Style not set'), findsOneWidget);
@@ -179,7 +198,13 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+<<<<<<< HEAD
+      await tester.tap(find.text('Overview'));
+      await tester.pumpAndSettle();
+      expect(find.text('My Wardrobe'), findsOneWidget);
+=======
       expect(find.text('Your Wardrobe'), findsOneWidget);
+>>>>>>> 2df26a852e8b4c1384e41e5dc9a4ea1dc31aba78
       expect(find.text('Test Style'), findsOneWidget);
       expect(find.text('Style not set'), findsNothing);
     });
@@ -223,8 +248,13 @@ void main() {
       await tester.pumpAndSettle();
 
       // Verify category filter pills render
-      expect(find.byType(CategoryTile), findsWidgets);
+      expect(find.byType(WardrobeCategoryCard), findsWidgets);
       // Verify a visible category chip
+<<<<<<< HEAD
+      expect(find.text('All'), findsOneWidget);
+      await tester.ensureVisible(find.text('Tops'));
+      expect(find.text('Tops'), findsOneWidget);
+=======
       expect(find.text('All Items'), findsWidgets);
       expect(
         find.descendant(
@@ -233,6 +263,7 @@ void main() {
         ),
         findsOneWidget,
       );
+>>>>>>> 2df26a852e8b4c1384e41e5dc9a4ea1dc31aba78
     });
 
     testWidgets('uses backend category vocabulary for filters', (
@@ -383,6 +414,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      await tester.ensureVisible(find.byTooltip('Filter wardrobe'));
       await tester.tap(find.byTooltip('Filter wardrobe'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Favorites only'));
@@ -425,6 +457,7 @@ void main() {
           .toList();
       expect(before, ['Zebra Jacket', 'Alpha Shirt']);
 
+      await tester.ensureVisible(find.byTooltip('Sort wardrobe'));
       await tester.tap(find.byTooltip('Sort wardrobe'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Name A-Z'));
@@ -452,17 +485,25 @@ void main() {
 
       // Scroll to bottom
       await tester.scrollUntilVisible(
+<<<<<<< HEAD
+        find.byTooltip('Add clothes'),
+=======
         find.text('Add a Garment'),
+>>>>>>> 2df26a852e8b4c1384e41e5dc9a4ea1dc31aba78
         500.0,
         scrollable: find.byType(Scrollable).first,
       );
       await tester.pumpAndSettle();
 
+<<<<<<< HEAD
+      await tester.tap(find.byTooltip('Add clothes'));
+=======
       await tester.tap(find.text('Add a Garment'));
+>>>>>>> 2df26a852e8b4c1384e41e5dc9a4ea1dc31aba78
       await tester.pumpAndSettle();
 
-      expect(find.text('Add Item'), findsOneWidget);
-      expect(find.text('Select a Category'), findsOneWidget);
+      expect(find.text('Add clothes'), findsWidgets);
+      expect(find.text('Add manually'), findsOneWidget);
       expect(find.text('Tops'), findsOneWidget);
     });
 
@@ -509,16 +550,22 @@ void main() {
 
       // Scroll down to reveal all sections
       await tester.drag(
-        find.byType(SingleChildScrollView),
+        find.byType(SingleChildScrollView).first,
         const Offset(0, -1000),
       );
       await tester.pumpAndSettle();
 
       // All major sections should render (the insight card stays hidden
       // with no backend; see 'hides insight card when backend is unreachable').
+<<<<<<< HEAD
+      expect(find.text('My Wardrobe'), findsOneWidget);
+      expect(find.byType(WardrobeCategoryCard), findsWidgets);
+      expect(find.byTooltip('Add clothes'), findsOneWidget);
+=======
       expect(find.text('Your Wardrobe'), findsOneWidget);
       expect(find.byType(CategoryTile), findsWidgets);
       expect(find.text('Add a Garment'), findsOneWidget);
+>>>>>>> 2df26a852e8b4c1384e41e5dc9a4ea1dc31aba78
     });
   });
 
@@ -578,7 +625,11 @@ void main() {
       );
 
       expect(find.text('Merino Crew Neck'), findsOneWidget);
+<<<<<<< HEAD
+      expect(find.textContaining('Charcoal'), findsOneWidget);
+=======
       expect(find.text('Tops'), findsOneWidget);
+>>>>>>> 2df26a852e8b4c1384e41e5dc9a4ea1dc31aba78
     });
 
     testWidgets('ClothingItemCard shows favorite icon for favorite items', (
@@ -638,6 +689,7 @@ void main() {
         MaterialApp(
           theme: ThemeData.dark(),
           home: WardrobeScreen(
+            initialSection: WardrobeSection.clothes,
             repository: _MockWardrobeRepository(items: realBackendItems),
           ),
         ),
@@ -657,6 +709,7 @@ void main() {
         MaterialApp(
           theme: ThemeData.dark(),
           home: WardrobeScreen(
+            initialSection: WardrobeSection.clothes,
             repository: _MockWardrobeRepository(items: const []),
           ),
         ),
@@ -675,6 +728,7 @@ void main() {
         MaterialApp(
           theme: ThemeData.dark(),
           home: WardrobeScreen(
+            initialSection: WardrobeSection.clothes,
             repository: _MockWardrobeRepository(throwError: true),
           ),
         ),

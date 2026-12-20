@@ -711,6 +711,11 @@ class UserStateRepositorySQL:
                 if row is None:
                     return False
                 version, locked_style = row
+                if has_source_run_id and not authoritative:
+                    from app.infrastructure.db.assessment_removal import REMOVED_RUNS
+                    preferences = self._read_budget_preferences(user_id)
+                    if str(source_run_id) in (preferences.get(REMOVED_RUNS) or []):
+                        return False
                 if (
                     has_facial_profile and expected_version is None
                     and isinstance(locked_style.get("facial_profile"), dict)
@@ -1371,6 +1376,13 @@ class LearningSignalRepositorySQL:
         source, no silent fallback. Owner scoping comes from the caller-supplied
         `user_id` (OW-1), matching every other repository here.
         """
+        # Serialize permission changes and signal writes on the owner state row.
+        from app.domain.learning_controls import LearningControls
+        preferences = self._session.scalar(
+            select(UserState.preferences).where(UserState.user_id == user_id).with_for_update()
+        )
+        if preferences is None or not LearningControls.from_preferences(preferences).enabled:
+            return
         self._session.add(
             LearningSignals(
                 user_id=user_id,

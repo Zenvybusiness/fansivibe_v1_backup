@@ -38,6 +38,8 @@ from app.domain.preference_suggestions import (
     removed_preferences,
 )
 from app.domain.lifestyle import STORAGE_KEY as LIFESTYLE_KEY, merge_lifestyle
+from app.domain import style_dna_details as dna_details
+from app.domain import my_plans
 from app.domain.practical_constraints import BUDGET_KEYS, validate_budget
 from app.domain.ports.repositories import (
     StyleChallengeRepository,
@@ -365,6 +367,8 @@ class UpdatePreferences:
         style_preferences: dict | None = None,
         lifestyle: dict | None = None,
         practical_constraints: dict | None = None,
+        style_dna_details: dict | None = None,
+        my_plan_edit: dict | None = None,
     ) -> UserProfileRecord:
         errors: list[dict[str, str]] = []
         style_patch: dict[str, Any] = {}
@@ -503,6 +507,13 @@ class UpdatePreferences:
                 )
             else:
                 settings_patch = dict(settings)
+                protected_identity_keys = {
+                    'username', 'profilephoto', 'profilephotourl', 'avatar', 'avatarurl',
+                    'profileimage', 'profileimageurl',
+                }
+                if any(str(key).lower().replace('_', '').replace('-', '') in protected_identity_keys
+                       for key in settings_patch):
+                    errors.append({'field': 'settings', 'error': 'Identity editing is temporarily unavailable.'})
                 if "timezone" in settings_patch:
                     tz_val = settings_patch["timezone"]
                     if tz_val is not None:
@@ -727,6 +738,34 @@ class UpdatePreferences:
             if expected_version is not None and current.version != expected_version:
                 raise conflict("stale_profile")
             validate_budget(current.preferences, preferences_patch)
+
+        if style_dna_details is not None:
+            current = self._user_state.get_profile(user_id=user_id)
+            if current is None:
+                raise not_found()
+            if expected_version is not None and current.version != expected_version:
+                raise conflict("stale_profile")
+            preferences_patch[dna_details.STORAGE_KEY] = dna_details.merge_details(
+                current.preferences.get(dna_details.STORAGE_KEY),
+                style_dna_details,
+            )
+
+        if my_plan_edit is not None:
+            current = self._user_state.get_profile(user_id=user_id)
+            if current is None:
+                raise not_found()
+            if expected_version is not None and current.version != expected_version:
+                raise conflict("stale_profile")
+            existing = current.preferences.get(my_plans.STORAGE_KEY)
+            preferences_patch[my_plans.STORAGE_KEY] = my_plans.apply_plan_edit(
+                list(existing) if isinstance(existing, list) else [],
+                my_plan_edit,
+            )
+            from app.domain.outcome_learning import authorize_outcomes
+            preferences_patch[my_plans.STORAGE_KEY] = authorize_outcomes(
+                list(existing) if isinstance(existing, list) else [],
+                preferences_patch[my_plans.STORAGE_KEY], current.preferences,
+            )
 
         atomic_update = getattr(self._user_state, "update_profile", None)
         if callable(atomic_update):

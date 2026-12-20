@@ -1,3 +1,4 @@
+import 'package:fansivibe/features/wardrobe/presentation/wardrobe_overview.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -358,10 +359,13 @@ void main() {
     '6. Authenticated wardrobe reload restores only the current user items without merging guest or previous-user items',
     (WidgetTester tester) async {
       final guestRepo = LocalWardrobeRepository();
-      await guestRepo.createItem(
-        name: 'Guest Local Tee',
-        category: 'tops',
-        color: 'White',
+      // Required persistence uses the platform preferences future.
+      await tester.runAsync(
+        () => guestRepo.createItem(
+          name: 'Guest Local Tee',
+          category: 'tops',
+          color: 'White',
+        ),
       );
 
       final fakeBackend = _TokenScopedFakeWardrobeRepository({
@@ -388,7 +392,10 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: FansivibeTheme.darkTheme,
-          home: WardrobeScreen(repository: fakeBackend),
+          home: WardrobeScreen(
+            initialSection: WardrobeSection.clothes,
+            repository: fakeBackend,
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -501,10 +508,12 @@ void main() {
     '8. Repeated logout/login transitions do not duplicate wardrobe entries',
     (WidgetTester tester) async {
       final guestRepo = LocalWardrobeRepository();
-      final guestItem = await guestRepo.createItem(
-        name: 'Guest Loafers',
-        category: 'footwear',
-        color: 'Brown',
+      final guestItem = await tester.runAsync(
+        () => guestRepo.createItem(
+          name: 'Guest Loafers',
+          category: 'footwear',
+          color: 'Brown',
+        ),
       );
 
       final fakeBackend = _TokenScopedFakeWardrobeRepository({
@@ -522,7 +531,10 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: FansivibeTheme.darkTheme,
-          home: WardrobeScreen(repository: fakeBackend),
+          home: WardrobeScreen(
+            initialSection: WardrobeSection.clothes,
+            repository: fakeBackend,
+          ),
         ),
       );
       await tester.pumpAndSettle();

@@ -1,4 +1,10 @@
+<<<<<<< HEAD
+import 'dart:async';
+import 'package:fansivibe/features/wardrobe/presentation/wardrobe_experience_screen.dart';
+
+=======
 import 'package:fansivibe/shared/components/fansi_editorial.dart';
+>>>>>>> 2df26a852e8b4c1384e41e5dc9a4ea1dc31aba78
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:fansivibe/app/router/route_names.dart';
@@ -11,12 +17,11 @@ import 'package:fansivibe/features/wardrobe/data/wardrobe_item_photo.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart';
 import 'package:fansivibe/features/wardrobe/data/local_wardrobe_repository.dart';
 import 'package:fansivibe/features/wardrobe/presentation/wardrobe_week_panel.dart';
+import 'package:fansivibe/features/wardrobe/presentation/wardrobe_overview.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
 import 'package:fansivibe/features/wardrobe/presentation/wardrobe_extraction_screen.dart';
-import 'package:fansivibe/features/wardrobe/presentation/widgets/first_time_wardrobe_view.dart';
 import 'package:fansivibe/features/wardrobe/presentation/widgets/wardrobe_widgets.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
-import 'package:fansivibe/shared/components/fansi_button.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 import 'package:fansivibe/shared/utils/guest_mode.dart';
 import 'package:fansivibe/shared/theme/fansivibe_spacing.dart';
@@ -45,17 +50,20 @@ class WardrobeScreen extends StatefulWidget {
     this.insightRepository,
     this.repository,
     this.knowledgeRepository,
+    this.initialSection = WardrobeSection.overview,
   });
 
   final WardrobeRepository? insightRepository;
   final WardrobeRepository? repository;
   final KnowledgeRepository? knowledgeRepository;
+  final WardrobeSection initialSection;
 
   @override
   State<WardrobeScreen> createState() => _WardrobeScreenState();
 }
 
 class _WardrobeScreenState extends State<WardrobeScreen> {
+  late WardrobeSection _section;
   String _selectedCategory = 'all';
   String? _selectedColor;
   bool _favoritesOnly = false;
@@ -67,18 +75,22 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
   bool _isLoading = true;
   String? _errorMessage;
   int _loadGeneration = 0;
+  int _summaryGeneration = 0;
+  int _weekRevision = 0;
+  bool _hasLoaded = false;
+  Future<void>? _itemsLoad;
+  Future<void>? _summaryLoad;
   late Future<WardrobeInsightData?> _insightFuture;
   late Future<WearSummary?> _wearSummaryFuture;
-  bool get _showFirstTimeExperience {
-    if (_isLoading) return false;
-    return UserSession.isNewUserInInitialExploration && _items.isEmpty;
-  }
-
   @override
   void initState() {
     super.initState();
+    _section = widget.initialSection;
     LearningService.instance.addListener(_onLocalChanged);
     UserSession.savedWardrobeItemNotifier.addListener(_onLocalChanged);
+    UserSession.savedLooksVersion.addListener(_onLocalChanged);
+    UserSession.profileVersion.addListener(_onLocalChanged);
+    UserSession.eventsVersion.addListener(_onLocalChanged);
     _initDataSource();
     // Data sources are session-derived: a sign-in/out on a mounted
     // shell branch must swap local <-> server sources instead of
@@ -115,10 +127,14 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
         WardrobeRepositoryImpl();
     // Independent from the item list: the list renders immediately while
     // the insight resolves on its own. Single fetch — no refetch storms.
-    _insightFuture = _repository.getInsight();
+    _insightFuture = Future.sync(
+      _repository.getInsight,
+    ).catchError((Object _) => null);
     // Independent from the insight: same seam, separate future, separate
     // slot — W-7 loading/error/204 behavior is unchanged by this fetch.
-    _wearSummaryFuture = Future.sync(() => _repository.getWearSummary());
+    _wearSummaryFuture = Future.sync(
+      _repository.getWearSummary,
+    ).catchError((Object _) => null);
     final knowledgeRepository = widget.knowledgeRepository;
     if (knowledgeRepository != null) {
       _loadVocabulary(knowledgeRepository);
@@ -129,14 +145,33 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
   }
 
   Future<void> _loadVocabulary(KnowledgeRepository repository) async {
-    final vocabulary = await repository.listCategories(pageSize: 100);
-    if (!mounted || vocabulary == null) return;
-    setState(() => _vocabularyCategories = vocabulary.items);
+    final account = AuthSession.authVersion.value;
+    try {
+      final vocabulary = await repository.listCategories(pageSize: 100);
+      if (!mounted ||
+          account != AuthSession.authVersion.value ||
+          vocabulary == null) {
+        return;
+      }
+      setState(() => _vocabularyCategories = vocabulary.items);
+    } catch (_) {
+      // Categories can still be derived from the loaded collection.
+    }
   }
 
   void _onAuthChanged() {
     if (!mounted) return;
-    setState(() => _items = []);
+    setState(() {
+      _loadGeneration++;
+      _summaryGeneration++;
+      _itemsLoad = null;
+      _summaryLoad = null;
+      _items = [];
+      _vocabularyCategories = [];
+      _hasLoaded = false;
+      _errorMessage = null;
+      _isLoading = true;
+    });
     _initDataSource();
   }
 
@@ -145,17 +180,47 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
     AuthSession.authVersion.removeListener(_onAuthChanged);
     LearningService.instance.removeListener(_onLocalChanged);
     UserSession.savedWardrobeItemNotifier.removeListener(_onLocalChanged);
+    UserSession.savedLooksVersion.removeListener(_onLocalChanged);
+    UserSession.profileVersion.removeListener(_onLocalChanged);
+    UserSession.eventsVersion.removeListener(_onLocalChanged);
     _searchController.dispose();
     super.dispose();
   }
 
+  bool _localRefreshScheduled = false;
+
   void _onLocalChanged() {
-    if (mounted) _loadItems();
+    if (!mounted || _localRefreshScheduled) return;
+    _localRefreshScheduled = true;
+    final generation = _loadGeneration;
+    scheduleMicrotask(() {
+      _localRefreshScheduled = false;
+      if (mounted && generation == _loadGeneration) {
+        _refreshAll(invalidate: true);
+      }
+    });
   }
 
-  Future<void> _loadItems() async {
-    if (!mounted) return;
+  // Reads may share an in-flight request until a mutation invalidates it.
+  Future<void> _loadItems({bool invalidate = false}) {
+    if (!mounted) return Future.value();
+    if (invalidate) {
+      _loadGeneration++;
+      _itemsLoad = null;
+    }
+    final pending = _itemsLoad;
+    if (pending != null) return pending;
     final generation = ++_loadGeneration;
+    final load = _fetchItems(generation);
+    _itemsLoad = load;
+    load.whenComplete(() {
+      if (identical(_itemsLoad, load)) _itemsLoad = null;
+    });
+    return load;
+  }
+
+  Future<void> _fetchItems(int generation) async {
+    final account = AuthSession.authVersion.value;
     setState(() {
       _isLoading = true;
       _errorMessage = null;
@@ -172,7 +237,11 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
           page: page,
           pageSize: pageSize,
         );
-        if (!mounted || generation != _loadGeneration) return;
+        if (!mounted ||
+            generation != _loadGeneration ||
+            account != AuthSession.authVersion.value) {
+          return;
+        }
 
         var addedThisPage = 0;
         for (final item in pageItems) {
@@ -189,21 +258,76 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
         }
       }
 
-      if (!mounted || generation != _loadGeneration) return;
+      if (!mounted ||
+          generation != _loadGeneration ||
+          account != AuthSession.authVersion.value) {
+        return;
+      }
       setState(() {
         // Backend rows carry metadata only: rehydrate each item's photo
         // from the on-device mirror by id (imageless rows pass through).
         _items = allItems;
+        _hasLoaded = true;
         _isLoading = false;
       });
     } catch (e) {
-      if (!mounted || generation != _loadGeneration) return;
+      if (!mounted ||
+          generation != _loadGeneration ||
+          account != AuthSession.authVersion.value) {
+        return;
+      }
       setState(() {
         _errorMessage =
             'Failed to load wardrobe. Please check your connection.';
         _isLoading = false;
       });
     }
+  }
+
+  // Refresh the independently rendered overview cards after a relevant change.
+  // Account changes replace their futures and discard the previous account's UI.
+  Future<void> _refreshOverview({bool invalidate = false}) {
+    if (!mounted ||
+        isGuestUser ||
+        (!AuthSession.isAuthenticated &&
+            widget.repository == null &&
+            widget.insightRepository == null)) {
+      return Future.value();
+    }
+    if (!invalidate && _summaryLoad != null) return _summaryLoad!;
+    final generation = ++_summaryGeneration;
+    final account = AuthSession.authVersion.value;
+    bool current() =>
+        mounted &&
+        generation == _summaryGeneration &&
+        account == AuthSession.authVersion.value;
+    final insight = Future.sync(
+      _repository.getInsight,
+    ).catchError((Object _) => null).then((value) => current() ? value : null);
+    final wear = Future.sync(
+      _repository.getWearSummary,
+    ).catchError((Object _) => null).then((value) => current() ? value : null);
+    setState(() {
+      _insightFuture = insight;
+      _wearSummaryFuture = wear;
+      _weekRevision++;
+    });
+    final load = Future.wait<void>([
+      insight.then((_) {}),
+      wear.then((_) {}),
+    ]).then((_) {});
+    _summaryLoad = load;
+    load.whenComplete(() {
+      if (identical(_summaryLoad, load)) _summaryLoad = null;
+    });
+    return load;
+  }
+
+  Future<void> _refreshAll({bool invalidate = false}) async {
+    await Future.wait([
+      _loadItems(invalidate: invalidate),
+      _refreshOverview(invalidate: invalidate),
+    ]);
   }
 
   void _selectCategory(String categoryId) {
@@ -451,8 +575,6 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
     );
   }
 
-  int get _favoritesCount => _items.where((item) => item.isFavorite).length;
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -461,7 +583,6 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
     // Insight/wear slots stay hidden (null futures, no on-device
     // equivalent); the Add button opens the local add flow.
     final filteredItems = _filteredItems;
-    final totalItems = _items.length;
     final categories = _items.map((item) => item.category).toSet();
     final missingBase = [
       if (!categories.contains('tops')) 'a top',
@@ -472,14 +593,107 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
     final screenWidth = MediaQuery.sizeOf(context).width;
     final isWide = screenWidth > 600;
 
-    // First-time empty wardrobe experience for new users in initial exploration
-    if (_showFirstTimeExperience) {
+    if (_section != WardrobeSection.clothes) {
       return Scaffold(
         backgroundColor: theme.scaffoldBackgroundColor,
         body: SafeArea(
-          child: FirstTimeWardrobeView(
-            onAddFirstItem: () => _handleAddItem(context),
-            onImportFromPhotos: () => _handleImportFromPhotos(context),
+          child: RefreshIndicator(
+            onRefresh: _refreshAll,
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsets.symmetric(
+                horizontal: isWide ? 48 : 18,
+                vertical: 12,
+              ),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 720),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _navigationHeader(),
+                      const SizedBox(height: 22),
+                      if (_isLoading && !_hasLoaded)
+                        const Center(child: CircularProgressIndicator())
+                      else if (_errorMessage != null && !_hasLoaded)
+                        _buildItemGrid(
+                          context,
+                          items: const [],
+                          crossAxisCount: 2,
+                        )
+                      else if (_section == WardrobeSection.overview) ...[
+                        WardrobeOverview(
+                          items: _items,
+                          categories: _vocabularyCategories.isEmpty
+                              ? null
+                              : _categoryOptions
+                                    .where((c) => c.id != 'all')
+                                    .toList(),
+                          styleType: LearningService.instance.styleType,
+                          onAdd: () => _handleAddItem(context),
+                          onScan: () => _handleImportFromPhotos(context),
+                          onClothes: () => setState(
+                            () => _section = WardrobeSection.clothes,
+                          ),
+                          onCategory: (category) => setState(() {
+                            _selectedCategory = category;
+                            _section = WardrobeSection.clothes;
+                          }),
+                          onItem: _openItem,
+                          onAction: _openAction,
+                        ),
+                        if (_hasLoaded && _errorMessage != null)
+                          TextButton(
+                            onPressed: _loadItems,
+                            child: const Text('Refresh failed · Retry'),
+                          ),
+                        _InsightSlot(
+                          key: ValueKey(
+                            'insight-${AuthSession.authVersion.value}',
+                          ),
+                          future: _insightFuture,
+                        ),
+                        _WearSummarySlot(
+                          key: ValueKey(
+                            'wear-${AuthSession.authVersion.value}',
+                          ),
+                          future: _wearSummaryFuture,
+                        ),
+                      ] else ...[
+                        Text('Outfits', style: theme.textTheme.titleLarge),
+                        const SizedBox(height: 12),
+                        ListTile(
+                          title: const Text('Outfit Studio'),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => _openAction(1),
+                        ),
+                        ListTile(
+                          title: const Text('Saved outfits'),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () =>
+                              _openExperience(WardrobeExperience.saved),
+                        ),
+                        ListTile(
+                          title: const Text('Recreate a look'),
+                          onTap: () =>
+                              _openExperience(WardrobeExperience.recreate),
+                        ),
+                        ListTile(
+                          title: const Text('Plan an occasion'),
+                          onTap: () =>
+                              _openExperience(WardrobeExperience.occasion),
+                        ),
+                        ListTile(
+                          title: const Text('Wardrobe insights'),
+                          onTap: () =>
+                              _openExperience(WardrobeExperience.insights),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       );
@@ -487,6 +701,8 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
+<<<<<<< HEAD
+=======
       bottomNavigationBar: SafeArea(
         top: false,
         child: Container(
@@ -512,18 +728,25 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
           ),
         ),
       ),
+>>>>>>> 2df26a852e8b4c1384e41e5dc9a4ea1dc31aba78
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
             final maxWidth = constraints.maxWidth;
+<<<<<<< HEAD
+            final horizontalPadding = maxWidth > 600 ? 48.0 : 18.0;
+            final contentMaxWidth = maxWidth > 600 ? 520.0 : double.infinity;
+            final crossAxisCount = 2;
+=======
             final horizontalPadding = maxWidth > 600 ? 48.0 : 20.0;
             final contentMaxWidth = maxWidth > 600 ? 980.0 : double.infinity;
             final crossAxisCount = maxWidth > 920
                 ? 4
                 : (maxWidth > 600 ? 3 : 2);
+>>>>>>> 2df26a852e8b4c1384e41e5dc9a4ea1dc31aba78
 
             return RefreshIndicator(
-              onRefresh: _loadItems,
+              onRefresh: _refreshAll,
               color: FansivibeColors.accentGold,
               child: SingleChildScrollView(
                 keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -541,6 +764,51 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const SizedBox(height: FansivibeSpacing.xs),
+<<<<<<< HEAD
+                          _navigationHeader(),
+                          const SizedBox(height: 12),
+                          WardrobeCategoryStrip(
+                            items: _items,
+                            categories: _vocabularyCategories.isEmpty
+                                ? null
+                                : _categoryOptions
+                                      .where((c) => c.id != 'all')
+                                      .toList(),
+                            selected: _selectedCategory,
+                            onCategory: _selectCategory,
+                          ),
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: _searchController,
+                            onChanged: (_) => setState(() {}),
+                            textInputAction: TextInputAction.search,
+                            decoration: const InputDecoration(
+                              hintText: 'Search your clothes',
+                              prefixIcon: Icon(Icons.search),
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                          Wrap(
+                            spacing: 8,
+                            children: [
+                              Tooltip(
+                                message: 'Filter wardrobe',
+                                child: TextButton.icon(
+                                  onPressed: _openFilterSheet,
+                                  icon: const Icon(Icons.tune),
+                                  label: const Text('Filter'),
+                                ),
+                              ),
+                              Tooltip(
+                                message: 'Sort wardrobe',
+                                child: TextButton.icon(
+                                  onPressed: _openSortSheet,
+                                  icon: const Icon(Icons.sort),
+                                  label: const Text('Sort'),
+                                ),
+                              ),
+                            ],
+=======
                           const FansiBrandHeader(),
                           const SizedBox(height: 10),
                           WardrobeDashboardHeader(
@@ -588,6 +856,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                                 );
                               },
                             ),
+>>>>>>> 2df26a852e8b4c1384e41e5dc9a4ea1dc31aba78
                           ),
                           const SizedBox(height: FansivibeSpacing.md),
                           Row(
@@ -619,11 +888,21 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                             ],
                           ),
                           const SizedBox(height: FansivibeSpacing.md),
+                          if (_hasLoaded && _errorMessage != null)
+                            ListTile(
+                              title: Text(_errorMessage!),
+                              trailing: TextButton(
+                                onPressed: _loadItems,
+                                child: const Text('Retry'),
+                              ),
+                            ),
                           _buildItemGrid(
                             context,
                             items: filteredItems,
                             crossAxisCount: crossAxisCount,
                           ),
+<<<<<<< HEAD
+=======
                           const SizedBox(height: 8),
                           Wrap(
                             spacing: 8,
@@ -642,16 +921,21 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                               ),
                             ],
                           ),
+>>>>>>> 2df26a852e8b4c1384e41e5dc9a4ea1dc31aba78
                           if (_items.isEmpty)
                             const Text(
                               'Start with one piece. You can get styling ideas as soon as it’s added.',
                             )
                           else
                             TextButton(
+<<<<<<< HEAD
+                              onPressed: () => _openItem(_items.first.id),
+=======
                               onPressed: () => context.pushNamed(
                                 RouteNames.wardrobeItemDetails,
                                 extra: _items.first.id,
                               ),
+>>>>>>> 2df26a852e8b4c1384e41e5dc9a4ea1dc31aba78
                               child: Text(
                                 'Style a piece · ${_items.first.name}',
                               ),
@@ -676,10 +960,28 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                             WardrobeWeekPanel(
                               key: ValueKey(AuthSession.authVersion.value),
                               items: _items,
+<<<<<<< HEAD
+                              revision: _weekRevision,
+                            ),
+                          _InsightSlot(
+                            key: ValueKey(
+                              'insight-${AuthSession.authVersion.value}',
+                            ),
+                            future: _insightFuture,
+                          ),
+                          const SizedBox(height: FansivibeSpacing.sm + 4),
+                          _WearSummarySlot(
+                            key: ValueKey(
+                              'wear-${AuthSession.authVersion.value}',
+                            ),
+                            future: _wearSummaryFuture,
+                          ),
+=======
                             ),
                           _InsightSlot(future: _insightFuture),
                           const SizedBox(height: FansivibeSpacing.sm + 4),
                           _WearSummarySlot(future: _wearSummaryFuture),
+>>>>>>> 2df26a852e8b4c1384e41e5dc9a4ea1dc31aba78
                           const SizedBox(height: FansivibeSpacing.sm + 4),
                           const SizedBox(height: FansivibeSpacing.lg),
                         ],
@@ -700,14 +1002,14 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
     required List<WardrobeItemData> items,
     required int crossAxisCount,
   }) {
-    if (_isLoading) {
+    if (_isLoading && !_hasLoaded) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: FansivibeSpacing.xxl),
         child: Center(child: CircularProgressIndicator()),
       );
     }
 
-    if (_errorMessage != null) {
+    if (_errorMessage != null && !_hasLoaded) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: FansivibeSpacing.xxl),
         child: Center(
@@ -738,8 +1040,18 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
       );
     }
 
+<<<<<<< HEAD
+    final width = MediaQuery.of(context).size.width;
+    final hp = width > 600 ? 48.0 : 20.0;
+    final available = (width > 600 ? 520.0 : width) - hp * 2;
+    final spacing = 10.0;
+    final childW =
+        (available - spacing * (crossAxisCount - 1)) / crossAxisCount;
+    final aspect = childW / (childW * 1.55);
+=======
     const spacing = 10.0;
     final aspect = MediaQuery.textScalerOf(context).scale(14) > 20 ? .69 : .80;
+>>>>>>> 2df26a852e8b4c1384e41e5dc9a4ea1dc31aba78
 
     if (items.isEmpty) {
       return Padding(
@@ -756,7 +1068,11 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
               Text(
                 // ponytail: truthful copy per filter scope — the
                 // bottom-bar [Add Item to Wardrobe] is the CTA.
-                _selectedCategory == 'all'
+                _searchController.text.trim().isNotEmpty ||
+                        _favoritesOnly ||
+                        _selectedColor != null
+                    ? 'No items match your filters.'
+                    : _selectedCategory == 'all'
                     ? 'No wardrobe items yet.'
                     : 'No items in this category yet',
                 style: FansivibeTypography.bodyLargeWithFamily.copyWith(
@@ -764,12 +1080,17 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                 ),
               ),
               const SizedBox(height: FansivibeSpacing.sm),
-              Text(
-                'Add your first piece to get started',
-                style: FansivibeTypography.bodyMediumWithFamily.copyWith(
-                  color: FansivibeColors.secondary.withValues(alpha: 0.6),
+              if (_items.isEmpty &&
+                  _selectedCategory == 'all' &&
+                  _searchController.text.trim().isEmpty &&
+                  !_favoritesOnly &&
+                  _selectedColor == null)
+                Text(
+                  'Add your first piece to get started',
+                  style: FansivibeTypography.bodyMediumWithFamily.copyWith(
+                    color: FansivibeColors.secondary.withValues(alpha: 0.6),
+                  ),
                 ),
-              ),
             ],
           ),
         ),
@@ -789,6 +1110,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
       itemBuilder: (context, index) {
         final item = items[index];
         return ClothingItemCard(
+          showCategory: true,
           item: item,
           onTap: () => _handleItemTap(context, item),
         );
@@ -796,6 +1118,165 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
     );
   }
 
+<<<<<<< HEAD
+  Widget _navigationHeader() => WardrobeNavigationHeader(
+    section: _section,
+    onSection: (section) => setState(() => _section = section),
+    onAdd: () => _handleAddItem(context),
+  );
+
+  Future<void> _openExperience(
+    WardrobeExperience mode, {
+    List<String> initialIds = const [],
+  }) async {
+    final account = AuthSession.authVersion.value;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => WardrobeExperienceScreen(
+          mode: mode,
+          items: List.of(_items),
+          initialIds: initialIds,
+        ),
+      ),
+    );
+    if (mounted && account == AuthSession.authVersion.value) {
+      await _refreshAll(invalidate: true);
+    }
+  }
+
+  void _openAction(int action) {
+    switch (action) {
+      case 0:
+        _selectMatchingGarment(context);
+      case 1:
+        _openExperience(WardrobeExperience.studio);
+      case 2:
+        _openExperience(WardrobeExperience.recreate);
+      case 3:
+        _openExperience(WardrobeExperience.occasion);
+      case 4:
+        _openExperience(WardrobeExperience.insights);
+      case 5:
+        final ids = [
+          for (final category in ['tops', 'bottoms', 'footwear'])
+            if (_items.where((i) => i.category == category).firstOrNull != null)
+              _items.firstWhere((i) => i.category == category).id,
+        ];
+        _openExperience(WardrobeExperience.studio, initialIds: ids);
+    }
+  }
+
+  Future<void> _selectMatchingGarment(BuildContext context) async {
+    final account = AuthSession.authVersion.value;
+    final available = _items
+        .where((item) => !item.id.startsWith('local-'))
+        .toList();
+    final selected = await showModalBottomSheet<WardrobeItemData>(
+      context: context,
+      useSafeArea: true,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        var query = '';
+        var category = 'all';
+        return StatefulBuilder(
+          builder: (context, update) {
+            final visible = available
+                .where(
+                  (i) =>
+                      (category == 'all' || i.category == category) &&
+                      ('${i.name} ${i.color}'.toLowerCase().contains(
+                        query.toLowerCase(),
+                      )),
+                )
+                .toList();
+            return SafeArea(
+              child: FractionallySizedBox(
+                heightFactor: .85,
+                child: Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        'Select a garment to match',
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      const Text('Choose the piece to keep in your outfit.'),
+                      const SizedBox(height: 12),
+                      TextField(
+                        decoration: const InputDecoration(
+                          hintText: 'Search your clothes',
+                          prefixIcon: Icon(Icons.search),
+                        ),
+                        onChanged: (v) => update(() => query = v),
+                      ),
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            for (final c in [
+                              'all',
+                              ...AddItemConfig.categories.map(
+                                (e) => e.wardrobeCategoryId,
+                              ),
+                            ])
+                              Padding(
+                                padding: const EdgeInsets.only(right: 6),
+                                child: ChoiceChip(
+                                  label: Text(c == 'all' ? 'All' : c),
+                                  selected: category == c,
+                                  onSelected: (_) => update(() => category = c),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Expanded(
+                        child: visible.isEmpty
+                            ? const Center(
+                                child: Text('No matching owned garments.'),
+                              )
+                            : GridView.builder(
+                                gridDelegate:
+                                    const SliverGridDelegateWithFixedCrossAxisCount(
+                                      crossAxisCount: 2,
+                                      crossAxisSpacing: 10,
+                                      mainAxisSpacing: 10,
+                                      childAspectRatio: .72,
+                                    ),
+                                itemCount: visible.length,
+                                itemBuilder: (_, index) => ClothingItemCard(
+                                  item: visible[index],
+                                  showCategory: true,
+                                  onTap: () => Navigator.of(
+                                    sheetContext,
+                                  ).pop(visible[index]),
+                                ),
+                              ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+    if (!context.mounted ||
+        account != AuthSession.authVersion.value ||
+        selected == null) {
+      return;
+    }
+    context.pushNamed(
+      RouteNames.buildOutfit,
+      extra: <String, String>{'preferredItemId': selected.id},
+    );
+  }
+
+=======
+>>>>>>> 2df26a852e8b4c1384e41e5dc9a4ea1dc31aba78
   SnackBarAction _styleAddedAction(
     BuildContext context,
     String itemId,
@@ -818,6 +1299,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
         context.mounted &&
         account == AuthSession.authVersion.value) {
       if (result is List<WardrobeItemData>) {
+        if (result.isEmpty) return;
         for (final item in result) {
           if (!isGuestUser &&
               !LearningService.instance.wardrobe.any((e) => e.id == item.id)) {
@@ -825,7 +1307,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
           }
         }
         UserSession.hasSavedWardrobeItem = true;
-        _loadItems();
+        _refreshAll(invalidate: true);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             action: result.length == 1
@@ -849,7 +1331,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
           LearningService.instance.addItem(_toEntry(result));
         }
         UserSession.hasSavedWardrobeItem = true;
-        _loadItems();
+        _refreshAll(invalidate: true);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             action: _styleAddedAction(context, result.id, account),
@@ -876,6 +1358,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
         context.mounted &&
         account == AuthSession.authVersion.value) {
       if (result is List<WardrobeItemData>) {
+        if (result.isEmpty) return;
         for (final item in result) {
           if (!isGuestUser &&
               !LearningService.instance.wardrobe.any((e) => e.id == item.id)) {
@@ -883,7 +1366,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
           }
         }
         UserSession.hasSavedWardrobeItem = true;
-        _loadItems();
+        _refreshAll(invalidate: true);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             action: result.length == 1
@@ -907,7 +1390,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
           LearningService.instance.addItem(_toEntry(result));
         }
         UserSession.hasSavedWardrobeItem = true;
-        _loadItems();
+        _refreshAll(invalidate: true);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('${result.name} added to wardrobe'),
@@ -922,15 +1405,20 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
     }
   }
 
-  void _handleItemTap(BuildContext context, WardrobeItemData item) async {
-    // Phase 2.1 guests open the same details over the local repository
-    // (wired in initState) — no prompt, no backend fetch.
+  void _handleItemTap(BuildContext context, WardrobeItemData item) {
+    _openItem(item.id);
+  }
+
+  Future<void> _openItem(String itemId) async {
+    final account = AuthSession.authVersion.value;
     await context.pushNamed<String>(
       RouteNames.wardrobeItemDetails,
-      extra: item.id,
+      extra: itemId,
     );
-    if (mounted) {
-      _loadItems();
+    // Detail supports edits and wear without closing. Refresh on return so
+    // the overview reflects either action, including ensemble wear.
+    if (mounted && account == AuthSession.authVersion.value) {
+      _refreshAll(invalidate: true);
     }
   }
 }
@@ -944,7 +1432,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
 /// - 204 / unreachable / error: renders nothing (no fabricated advice,
 ///   no error banner breaking the list).
 class _InsightSlot extends StatelessWidget {
-  const _InsightSlot({required this.future});
+  const _InsightSlot({super.key, required this.future});
 
   final Future<WardrobeInsightData?> future;
 
@@ -972,7 +1460,7 @@ class _InsightSlot extends StatelessWidget {
 /// untouched — separate future, separate slot, no shared state, and the
 /// summary never mixes wear facts into the insight text.
 class _WearSummarySlot extends StatelessWidget {
-  const _WearSummarySlot({required this.future});
+  const _WearSummarySlot({super.key, required this.future});
 
   final Future<WearSummary?> future;
 

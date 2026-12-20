@@ -155,6 +155,7 @@ void main() {
       await tester.pumpWidget(_wrapScreen(item));
       await tester.pumpAndSettle();
 
+      await tester.ensureVisible(find.text('Delete'));
       await tester.tap(find.text('Delete'));
       await tester.pumpAndSettle();
 
@@ -257,6 +258,7 @@ void main() {
       await tester.pumpWidget(_wrapScreen(item));
       await tester.pumpAndSettle();
 
+      await tester.ensureVisible(find.text('Delete'));
       await tester.tap(find.text('Delete'));
       await tester.pumpAndSettle();
 
@@ -270,6 +272,7 @@ void main() {
       await tester.pumpWidget(_wrapScreen(item, deleteSucceeds: false));
       await tester.pumpAndSettle();
 
+      await tester.ensureVisible(find.text('Delete'));
       await tester.tap(find.text('Delete'));
       await tester.pumpAndSettle();
 
@@ -334,6 +337,7 @@ void main() {
       await tester.tap(find.text('Open Details'));
       await tester.pumpAndSettle();
 
+      await tester.ensureVisible(find.text('Delete'));
       await tester.tap(find.text('Delete'));
       await tester.pumpAndSettle();
 
@@ -364,6 +368,7 @@ void main() {
       await tester.pumpWidget(_wrapScreen(item));
       await tester.pumpAndSettle();
 
+      await tester.ensureVisible(find.text('Delete'));
       await tester.tap(find.text('Delete'));
       await tester.pumpAndSettle();
 

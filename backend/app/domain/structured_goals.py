@@ -9,6 +9,21 @@ MAX_GOALS = 20
 G4_TEXT_FIELDS = ("desiredChanges", "preserveCharacteristics", "acceptableTradeoffs")
 SUBJECTS = {
     "personal_style": ("styleType",),
+    # Approved I04 goal categories. Existing categories stay for
+    # backward compatibility with stored goals.
+    "professional_appearance": ("styleType", "clothingSizes", "preferredFits"),
+    "hair_transformation": (
+        "hairType", "hairDensity", "hairTexture", "hairLengthCategory",
+        "hairColor", "currentHairstyleId",
+    ),
+    "grooming": (
+        "beardPresent", "currentBeardStyleId", "beardDensity",
+        "skinTone", "skinUndertone",
+    ),
+    "wardrobe_development": ("wardrobe",),
+    "clothing_confidence": ("clothingSizes", "preferredFits", "styleType"),
+    "colour_exploration": ("styleType",),
+    "occasion_preparation": ("preferredOccasions",),
     "hair": ("hairType", "hairDensity", "hairTexture", "hairLengthCategory", "hairColor",
              "hairlineBoundaryShape", "currentHairstyleId"),
     "beard": ("beardPresent", "currentBeardStyleId", "beardDensity", "beardColor", "beardLengthCategory"),

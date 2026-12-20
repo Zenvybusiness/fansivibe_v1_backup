@@ -105,6 +105,12 @@ class PersonalizeForYou:
                 profile_style = dict(profile.style_profile or {})
                 stored_prefs = dict(profile.preferences or {})
 
+        from app.domain.privacy_controls import PrivacyControls
+        use_persisted = PrivacyControls.from_preferences(stored_prefs).allows_shared_context
+        if not use_persisted:
+            profile_style = {}
+            stored_prefs = {}
+
         # Normalize stored preferences from database JSONB
         stored = normalize_preferences(stored_prefs)
 
@@ -233,7 +239,7 @@ class PersonalizeForYou:
 
         # Read owner-scoped wardrobe items with bounded pagination (P0-3 / K9 pattern)
         wardrobe_affinity = WardrobeAffinityContext(has_wardrobe=False)
-        if self._wardrobe_repo is not None:
+        if self._wardrobe_repo is not None and use_persisted:
             items: list = []
             seen_ids: set = set()
             w_page = 1

@@ -187,7 +187,9 @@ class OutfitRecommendation {
     matchScore: matchScore,
     components: components,
     reasons: reasons,
-    stylingRationale: reasons.isNotEmpty ? reasons.join('. ') : 'Coordinated pieces.',
+    stylingRationale: reasons.isNotEmpty
+        ? reasons.join('. ')
+        : 'Coordinated pieces.',
     colorHarmony: colorHarmony,
     stylingTips: const [],
     missingPieces: const [],
@@ -208,6 +210,9 @@ class OutfitGenerateRequest {
     required this.fit,
     required this.colorPalette,
     this.preferredItemIds,
+    this.requiredItemIds,
+    this.query,
+    this.weatherContext,
   });
 
   final String occasion;
@@ -218,6 +223,9 @@ class OutfitGenerateRequest {
   /// C-03 explicit preferred wardrobe IDs (owned UUIDs only).
   /// Null/empty ≡ baseline (omitted from the wire).
   final List<String>? preferredItemIds;
+  final List<String>? requiredItemIds;
+  final String? query;
+  final String? weatherContext;
 
   factory OutfitGenerateRequest.fromJson(Map<String, dynamic> json) =>
       OutfitGenerateRequest(
@@ -225,6 +233,11 @@ class OutfitGenerateRequest {
         mood: json['mood'] as String,
         fit: json['fit'] as String,
         colorPalette: json['colorPalette'] as String,
+        query: json['query'] as String?,
+        weatherContext: json['weatherContext'] as String?,
+        requiredItemIds: (json['requiredItemIds'] as List?)
+            ?.map((e) => e as String)
+            .toList(),
         preferredItemIds: (json['preferredItemIds'] as List?)
             ?.map((e) => e as String)
             .toList(),
@@ -235,6 +248,10 @@ class OutfitGenerateRequest {
     'mood': mood,
     'fit': fit,
     'colorPalette': colorPalette,
+    if (query != null) 'query': query,
+    if (weatherContext != null) 'weatherContext': weatherContext,
+    if (requiredItemIds != null && requiredItemIds!.isNotEmpty)
+      'requiredItemIds': requiredItemIds,
     if (preferredItemIds != null && preferredItemIds!.isNotEmpty)
       'preferredItemIds': preferredItemIds,
   };
@@ -417,6 +434,7 @@ class OutfitSlotSwapRequest {
     required this.replacementGarmentId,
     this.pinnedGarmentIds,
     this.seed,
+    this.weatherContext,
   });
 
   final String occasion;
@@ -428,6 +446,7 @@ class OutfitSlotSwapRequest {
   final String replacementGarmentId;
   final List<String>? pinnedGarmentIds;
   final String? seed;
+  final String? weatherContext;
 
   Map<String, dynamic> toJson() => {
     'occasion': occasion,
@@ -437,6 +456,7 @@ class OutfitSlotSwapRequest {
     'currentGarmentIds': currentGarmentIds,
     'slot': slot,
     'replacementGarmentId': replacementGarmentId,
+    if (weatherContext != null) 'weatherContext': weatherContext,
     if (pinnedGarmentIds != null && pinnedGarmentIds!.isNotEmpty)
       'pinnedGarmentIds': pinnedGarmentIds,
     if (seed != null) 'seed': seed,
@@ -632,14 +652,17 @@ class OutfitCandidate {
             .toList(),
         stylingRationale: (json['stylingRationale'] as String?) ?? '',
         colorHarmony: (json['colorHarmony'] as String?) ?? '',
-        stylingTips: (json['stylingTips'] as List<dynamic>?)
+        stylingTips:
+            (json['stylingTips'] as List<dynamic>?)
                 ?.map((e) => e as String)
                 .toList() ??
             const [],
-        missingPieces: (json['missingPieces'] as List<dynamic>?)
+        missingPieces:
+            (json['missingPieces'] as List<dynamic>?)
                 ?.map(
-                  (e) =>
-                      MissingPieceSuggestion.fromJson(e as Map<String, dynamic>),
+                  (e) => MissingPieceSuggestion.fromJson(
+                    e as Map<String, dynamic>,
+                  ),
                 )
                 .toList() ??
             const [],
@@ -713,20 +736,20 @@ class OutfitCompositionResult {
     this.composition,
     this.failure,
     this.emptyReason,
-  })  : available = composition != null,
-        noneAvailable = composition == null && failure == null;
+  }) : available = composition != null,
+       noneAvailable = composition == null && failure == null;
 
   const OutfitCompositionResult.available(OutfitCompositionResponse composition)
-      : this._(composition: composition);
+    : this._(composition: composition);
 
   const OutfitCompositionResult.noneAvailable({this.emptyReason})
-      : composition = null,
-        failure = null,
-        available = false,
-        noneAvailable = true;
+    : composition = null,
+      failure = null,
+      available = false,
+      noneAvailable = true;
 
   const OutfitCompositionResult.failure(OutfitFailure failure)
-      : this._(failure: failure);
+    : this._(failure: failure);
 
   final bool available;
   final bool noneAvailable;
@@ -734,4 +757,3 @@ class OutfitCompositionResult {
   final OutfitFailure? failure;
   final String? emptyReason;
 }
-

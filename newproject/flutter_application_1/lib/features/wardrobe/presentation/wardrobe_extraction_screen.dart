@@ -1,3 +1,5 @@
+import 'package:fansivibe/features/wardrobe/data/wardrobe_client.dart'
+    show WardrobeAccountScope, WardrobeSessionHttpClient;
 import 'dart:async';
 import 'dart:typed_data';
 
@@ -55,7 +57,8 @@ class WardrobeExtractionScreen extends StatefulWidget {
 class _WardrobeExtractionScreenState extends State<WardrobeExtractionScreen> {
   late final GarmentClient _garmentClient;
   late final MediaClient _mediaClient;
-  late final WardrobeRepository _repository;
+  late WardrobeRepository _repository;
+  WardrobeAccountScope _flowAccount = WardrobeAccountScope.capture();
   late final bool _ownsGarmentClient;
   late final bool _ownsMediaClient;
 
@@ -83,10 +86,12 @@ class _WardrobeExtractionScreenState extends State<WardrobeExtractionScreen> {
   @override
   void initState() {
     super.initState();
+    AuthSession.authVersion.addListener(_onAccountChanged);
     _ownsGarmentClient = widget.garmentClient == null;
     _ownsMediaClient = widget.mediaClient == null;
     _garmentClient = widget.garmentClient ?? GarmentClient();
-    _mediaClient = widget.mediaClient ?? MediaClient();
+    _mediaClient =
+        widget.mediaClient ?? MediaClient(client: WardrobeSessionHttpClient());
     _repository =
         widget.repository ??
         (isGuestUser || !AuthSession.isAuthenticated
@@ -107,14 +112,47 @@ class _WardrobeExtractionScreenState extends State<WardrobeExtractionScreen> {
     }
   }
 
+  void _onAccountChanged() {
+    if (!mounted) return;
+    _extractionGeneration++;
+    _garmentClient.cancelPolling();
+    _stillAnalyzingTimer?.cancel();
+    _flowAccount = WardrobeAccountScope.capture();
+    _repository =
+        widget.repository ??
+        (isGuestUser || !AuthSession.isAuthenticated
+            ? LocalWardrobeRepository()
+            : WardrobeRepositoryImpl());
+    setState(() {
+      _imageBytes = null;
+      _filename = null;
+      _currentRunId = null;
+      _idempotencyKey = null;
+      _saveIdempotencyKey = null;
+      _candidates = [];
+      _savedItemsByCandidateId.clear();
+      _candidateSaveErrorsById.clear();
+      _stage = ExtractionUiStage.idle;
+      _statusMessage = null;
+      _errorMessage = null;
+      _cleanupNotice = null;
+      _partialExtractionNotice = null;
+      _isSaving = false;
+      _assetsCleaned = true;
+      _stillAnalyzing = false;
+    });
+  }
+
   @override
   void dispose() {
+    AuthSession.authVersion.removeListener(_onAccountChanged);
     _disposed = true;
     _extractionGeneration++;
     _stillAnalyzingTimer?.cancel();
     _garmentClient.cancelPolling();
     final runId = _currentRunId;
-    if (runId != null &&
+    if (_flowAccount.isCurrent &&
+        runId != null &&
         !_assetsCleaned &&
         !isGuestUser &&
         AuthSession.isAuthenticated) {
@@ -140,13 +178,16 @@ class _WardrobeExtractionScreenState extends State<WardrobeExtractionScreen> {
   }
 
   Future<bool> _cleanupCurrentRunAssets({bool surfaceFailure = false}) async {
+    if (!_flowAccount.isCurrent) return false;
     final runId = _currentRunId;
     if (runId == null || _assetsCleaned) return true;
     if (isGuestUser || !AuthSession.isAuthenticated) {
       _assetsCleaned = true;
       return true;
     }
+    final account = _flowAccount;
     final cleaned = await _garmentClient.cleanupExtractionAssets(runId: runId);
+    if (!account.isCurrent) return false;
     if (cleaned) {
       _assetsCleaned = true;
       return true;
@@ -280,6 +321,7 @@ class _WardrobeExtractionScreenState extends State<WardrobeExtractionScreen> {
   }
 
   Future<void> _startExtraction() async {
+    final account = _flowAccount;
     final bytes = _imageBytes;
     if (bytes == null) return;
 
@@ -314,6 +356,7 @@ class _WardrobeExtractionScreenState extends State<WardrobeExtractionScreen> {
 
     if (isGuestUser) {
       await _extractEphemeral(bytes, gen);
+      if (!mounted || !account.isCurrent) return;
       return;
     }
 
@@ -323,6 +366,7 @@ class _WardrobeExtractionScreenState extends State<WardrobeExtractionScreen> {
       filename: _filename ?? 'wardrobe_item.jpg',
       idempotencyKey: key,
     );
+    if (!mounted || !account.isCurrent) return;
 
     if (_disposed || !mounted || gen != _extractionGeneration) {
       if (runId != null && !isGuestUser && AuthSession.isAuthenticated) {
@@ -351,6 +395,7 @@ class _WardrobeExtractionScreenState extends State<WardrobeExtractionScreen> {
     _currentRunId = runId;
     setState(() => _statusMessage = 'Extracting garments with AI…');
     final run = await _garmentClient.pollGarmentRun(runId: runId);
+    if (!mounted || !account.isCurrent) return;
 
     if (_disposed || !mounted || gen != _extractionGeneration) {
       if (!isGuestUser && AuthSession.isAuthenticated) {
@@ -394,10 +439,12 @@ class _WardrobeExtractionScreenState extends State<WardrobeExtractionScreen> {
   }
 
   Future<void> _extractEphemeral(Uint8List bytes, int gen) async {
+    final account = _flowAccount;
     final outcome = await _garmentClient.submitGarmentEphemeralBytes(
       bytes,
       filename: _filename ?? 'wardrobe_item.jpg',
     );
+    if (!mounted || !account.isCurrent) return;
 
     if (_disposed || !mounted || gen != _extractionGeneration) return;
     _stillAnalyzingTimer?.cancel();
@@ -480,6 +527,7 @@ class _WardrobeExtractionScreenState extends State<WardrobeExtractionScreen> {
     String runId,
     List<GarmentCandidate> candidates,
   ) async {
+    final account = _flowAccount;
     for (var i = 0; i < candidates.length; i++) {
       final c = candidates[i];
       if (!c.hasCrop || c.id == null) continue;
@@ -488,6 +536,7 @@ class _WardrobeExtractionScreenState extends State<WardrobeExtractionScreen> {
         runId: runId,
         candidateId: c.id!,
       );
+      if (!mounted || !account.isCurrent) return;
       if (_disposed || !mounted || _currentRunId != runId) return;
       setState(() {
         final idx = _candidates.indexWhere((item) => item.id == c.id);
@@ -598,11 +647,23 @@ class _WardrobeExtractionScreenState extends State<WardrobeExtractionScreen> {
   }
 
   Future<void> _saveSelectedGarments() async {
+    final account = _flowAccount;
     if (_isSaving) return;
     final selectedCandidates = _candidates
         .where((c) => c.isSelected && !c.isSaved)
         .toList();
     if (selectedCandidates.isEmpty) return;
+    if (selectedCandidates.any(
+      (c) =>
+          !GarmentAnalysisResult.categories.contains(c.category) ||
+          AddItemConfig.supportedColor(c.color) == null,
+    )) {
+      setState(
+        () => _errorMessage =
+            'Review each selected item and choose a supported category and color before saving.',
+      );
+      return;
+    }
 
     _isSaving = true;
     setState(() {
@@ -620,10 +681,12 @@ class _WardrobeExtractionScreenState extends State<WardrobeExtractionScreen> {
 
     if (useServerSavePipeline) {
       await _saveViaExtractionEndpoint(selectedCandidates);
+      if (!mounted || !account.isCurrent) return;
       return;
     }
 
     await _saveViaRepositoryLoop(selectedCandidates);
+    if (!mounted || !account.isCurrent) return;
   }
 
   String _candidateIdOf(GarmentCandidate candidate) =>
@@ -632,6 +695,7 @@ class _WardrobeExtractionScreenState extends State<WardrobeExtractionScreen> {
   Future<void> _saveViaExtractionEndpoint(
     List<GarmentCandidate> selectedCandidates,
   ) async {
+    final account = _flowAccount;
     final runId = _currentRunId!;
     var saveKey = _saveIdempotencyKey ??= newGarmentIdempotencyKey();
     var result = await _garmentClient.saveExtractedGarments(
@@ -639,6 +703,7 @@ class _WardrobeExtractionScreenState extends State<WardrobeExtractionScreen> {
       candidates: selectedCandidates,
       idempotencyKey: saveKey,
     );
+    if (!mounted || !account.isCurrent) return;
 
     if (result != null && result.isConflict) {
       saveKey = _saveIdempotencyKey = newGarmentIdempotencyKey();
@@ -647,6 +712,7 @@ class _WardrobeExtractionScreenState extends State<WardrobeExtractionScreen> {
         candidates: selectedCandidates,
         idempotencyKey: saveKey,
       );
+      if (!mounted || !account.isCurrent) return;
     }
 
     _isSaving = false;
@@ -700,6 +766,7 @@ class _WardrobeExtractionScreenState extends State<WardrobeExtractionScreen> {
       final localBytes = matchingCand.cropBytes;
       if (localBytes != null && localBytes.isNotEmpty) {
         final prepared = await prepareWardrobePhoto(localBytes);
+        if (!mounted || !account.isCurrent) return;
         uiItem = uiItem.copyWith(imageBytes: prepared ?? localBytes);
       }
       final entry = wardrobeEntryFromItem(uiItem);
@@ -780,6 +847,7 @@ class _WardrobeExtractionScreenState extends State<WardrobeExtractionScreen> {
   Future<void> _saveViaRepositoryLoop(
     List<GarmentCandidate> selectedCandidates,
   ) async {
+    final account = _flowAccount;
     final photoBytes = _imageBytes;
     MediaRef? cloudMediaRef;
 
@@ -794,6 +862,7 @@ class _WardrobeExtractionScreenState extends State<WardrobeExtractionScreen> {
             (detectedMime == 'image/jpeg' || detectedMime == 'image/webp')) {
           final clientSha = sha256Hex(photoBytes);
           final dims = await getImageDimensions(photoBytes);
+          if (!mounted || !account.isCurrent) return;
           final idempotencyKey =
               'ext_${clientSha.substring(0, 16)}_${DateTime.now().millisecondsSinceEpoch}';
 
@@ -805,6 +874,7 @@ class _WardrobeExtractionScreenState extends State<WardrobeExtractionScreen> {
             clientDeclaredWidth: dims?.$1,
             clientDeclaredHeight: dims?.$2,
           );
+          if (!mounted || !account.isCurrent) return;
 
           if (authRes != null) {
             final uploaded = await _mediaClient.uploadBytesDirect(
@@ -812,11 +882,13 @@ class _WardrobeExtractionScreenState extends State<WardrobeExtractionScreen> {
               bytes: photoBytes,
               contentType: detectedMime,
             );
+            if (!mounted || !account.isCurrent) return;
 
             if (uploaded) {
               final pubRes = await _mediaClient.completeUpload(
                 uploadId: authRes.uploadId,
               );
+              if (!mounted || !account.isCurrent) return;
               if (pubRes != null &&
                   (pubRes.status == 'ready' || pubRes.status == 'published')) {
                 cloudMediaRef = MediaRef(
@@ -847,8 +919,8 @@ class _WardrobeExtractionScreenState extends State<WardrobeExtractionScreen> {
         savedCandidateIds.add(cid);
         continue;
       }
-      final categoryCode = candidate.category ?? 'tops';
-      final colorCode = candidate.color ?? 'Black';
+      final categoryCode = candidate.category!;
+      final colorCode = AddItemConfig.supportedColor(candidate.color)!;
       final rawName = candidate.subcategory?.trim();
       final name = (rawName != null && rawName.isNotEmpty)
           ? rawName
@@ -875,20 +947,33 @@ class _WardrobeExtractionScreenState extends State<WardrobeExtractionScreen> {
       }
 
       try {
-        final created = await _repository.createItem(
-          name: name,
-          category: categoryCode,
-          color: colorCode,
-          material: candidate.material,
-          imageRef: provenanceRef,
-          fit: candidate.fit,
-        );
+        final rawBytes = candidate.cropBytes ?? photoBytes;
+        final prepared = rawBytes != null && rawBytes.isNotEmpty
+            ? (await prepareWardrobePhoto(rawBytes) ?? rawBytes)
+            : null;
+        if (!mounted || !account.isCurrent) return;
+        final repository = _repository;
+        final created = repository is LocalWardrobeRepository
+            ? await repository.createItem(
+                name: name,
+                category: categoryCode,
+                color: colorCode,
+                material: candidate.material,
+                imageRef: provenanceRef,
+                fit: candidate.fit,
+                imageBytes: prepared,
+              )
+            : await repository.createItem(
+                name: name,
+                category: categoryCode,
+                color: colorCode,
+                material: candidate.material,
+                imageRef: provenanceRef,
+                fit: candidate.fit,
+              );
+        if (!mounted || !account.isCurrent) return;
 
         if (created != null) {
-          final rawBytes = candidate.cropBytes ?? photoBytes;
-          final prepared = rawBytes != null && rawBytes.isNotEmpty
-              ? (await prepareWardrobePhoto(rawBytes) ?? rawBytes)
-              : null;
           var attached = created.copyWith(imageBytes: prepared);
           if (attached.sourceRunId == null &&
               attached.candidateId == null &&
@@ -900,7 +985,9 @@ class _WardrobeExtractionScreenState extends State<WardrobeExtractionScreen> {
             );
           }
           final entry = wardrobeEntryFromItem(attached);
-          if (LearningService.instance.wardrobe.any(
+          if (isGuestUser) {
+            // Guest repository already persisted the item.
+          } else if (LearningService.instance.wardrobe.any(
             (e) => e.id == attached.id,
           )) {
             LearningService.instance.updateItem(attached.id, entry);
@@ -920,6 +1007,7 @@ class _WardrobeExtractionScreenState extends State<WardrobeExtractionScreen> {
           }
         }
       } catch (_) {
+        if (!mounted || !account.isCurrent) return;
         failedCandidates.add(candidate);
         if (cid.isNotEmpty) {
           _candidateSaveErrorsById[cid] = 'Could not save this item.';
@@ -937,6 +1025,7 @@ class _WardrobeExtractionScreenState extends State<WardrobeExtractionScreen> {
     if (failedCandidates.isEmpty &&
         (savedItems.isNotEmpty || _savedItemsByCandidateId.isNotEmpty)) {
       await _cleanupCurrentRunAssets();
+      if (!mounted || !account.isCurrent) return;
       if (!mounted || _disposed) return;
       Navigator.of(context).pop<List<WardrobeItemData>>(
         _savedItemsByCandidateId.isNotEmpty
@@ -1407,6 +1496,7 @@ class _WardrobeExtractionScreenState extends State<WardrobeExtractionScreen> {
               final cid = _candidateIdOf(candidate);
               return _CandidateCard(
                 candidate: candidate,
+                fallbackPhotoBytes: _imageBytes,
                 saveError: cid.isNotEmpty
                     ? _candidateSaveErrorsById[cid]
                     : null,
@@ -1456,10 +1546,12 @@ class _CandidateCard extends StatelessWidget {
     required this.onToggle,
     required this.onInspect,
     required this.onEdit,
+    this.fallbackPhotoBytes,
     this.saveError,
   });
 
   final GarmentCandidate candidate;
+  final Uint8List? fallbackPhotoBytes;
   final VoidCallback onToggle;
   final VoidCallback onInspect;
   final VoidCallback onEdit;
@@ -1508,9 +1600,9 @@ class _CandidateCard extends StatelessWidget {
                         width: 52,
                         height: 52,
                         color: FansivibeColors.surfaceContainerLowest,
-                        child: candidate.cropBytes != null
+                        child: candidate.cropBytes != null || fallbackPhotoBytes != null
                             ? Image.memory(
-                                candidate.cropBytes!,
+                                candidate.cropBytes ?? fallbackPhotoBytes!,
                                 fit: BoxFit.cover,
                                 errorBuilder: (_, __, ___) => Icon(
                                   Icons.broken_image_outlined,
@@ -1571,6 +1663,8 @@ class _CandidateCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: FansivibeSpacing.sm),
+              if (candidate.cropBytes == null && fallbackPhotoBytes != null)
+                const Text('Original photo shown. Review the detected details.'),
               Wrap(
                 spacing: 8,
                 runSpacing: 4,
@@ -1766,7 +1860,7 @@ class _CandidateInspectSheet extends StatelessWidget {
                 candidate.cropBytes != null
                     ? 'Extracted via bounding-box crop. $segReason'
                     : (candidate.cropError != null
-                          ? 'Crop preview unavailable (${candidate.cropError}); showing full photo reference. $segReason'
+                          ? 'The original photo is shown. Review the detected details. $segReason'
                           : (candidate.hasCrop
                                 ? 'Bounding-box crop stored privately. $segReason'
                                 : 'No bounding-box crop extracted; showing full photo reference. $segReason')),
@@ -1776,6 +1870,17 @@ class _CandidateInspectSheet extends StatelessWidget {
               ),
             ),
             const SizedBox(height: FansivibeSpacing.md),
+            Text(
+              candidate.needsReview
+                  ? 'AI estimates · Review before saving'
+                  : 'Reviewed by you',
+              style: theme.textTheme.bodySmall,
+            ),
+            const SizedBox(height: FansivibeSpacing.sm),
+            const Text(
+              'Name, category, color, material and fit can be saved. '
+              'Other detected attributes remain in this review only.',
+            ),
             _InspectRow('Category', candidate.category ?? 'Not detected'),
             _InspectRow('Subcategory', candidate.subcategory ?? 'Not detected'),
             _InspectRow('Primary Color', candidate.color ?? 'Not detected'),
@@ -1943,7 +2048,7 @@ class _CandidateEditSheetState extends State<_CandidateEditSheet> {
   ];
 
   late final TextEditingController _nameController;
-  late String _category;
+  String? _category;
   String? _color;
   String? _material;
   String? _fit;
@@ -1955,23 +2060,7 @@ class _CandidateEditSheetState extends State<_CandidateEditSheet> {
     for (final c in AddItemConfig.colors) {
       if (c.name.toLowerCase() == clean) return c.name;
     }
-    const aliases = {
-      'blue': 'Navy',
-      'dark blue': 'Navy',
-      'gray': 'Grey',
-      'dark gray': 'Charcoal',
-      'dark grey': 'Charcoal',
-      'brown': 'Tan',
-      'red': 'Burgundy',
-      'green': 'Olive',
-      'pink': 'Blush',
-      'yellow': 'Cream',
-      'purple': 'Indigo',
-      'off white': 'Cream',
-      'off-white': 'Cream',
-      'ivory': 'Cream',
-    };
-    return aliases[clean];
+    return null;
   }
 
   @override
@@ -1980,8 +2069,8 @@ class _CandidateEditSheetState extends State<_CandidateEditSheet> {
     _nameController = TextEditingController(
       text: widget.candidate.subcategory ?? widget.candidate.category ?? 'Item',
     );
-    final rawCat = widget.candidate.category ?? 'tops';
-    _category = _validCategories.contains(rawCat) ? rawCat : 'tops';
+    final rawCat = widget.candidate.category;
+    _category = _validCategories.contains(rawCat) ? rawCat : null;
     final candColor = widget.candidate.color;
     if (candColor != null && candColor.trim().isNotEmpty) {
       final cleanColor = candColor.trim().toLowerCase().replaceAll('_', ' ');
@@ -1990,7 +2079,7 @@ class _CandidateEditSheetState extends State<_CandidateEditSheet> {
       );
       _color = exact.isNotEmpty ? exact.first.name : candColor;
     } else {
-      _color = 'Navy';
+      _color = null;
     }
     final candMat = widget.candidate.material;
     if (candMat != null) {
@@ -2132,12 +2221,31 @@ class _CandidateEditSheetState extends State<_CandidateEditSheet> {
               child: FansiButton.primary(
                 label: 'Done',
                 onPressed: () {
+                  if (_category == null) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Choose a category before confirming.'),
+                      ),
+                    );
+                    return;
+                  }
+                  if (AddItemConfig.supportedColor(_color) == null) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'Choose a supported color before confirming.',
+                        ),
+                      ),
+                    );
+                    return;
+                  }
                   final trimmedName = _nameController.text.trim();
                   if (trimmedName.isEmpty) {
                     setState(() => _nameError = 'Please enter an item name.');
                     return;
                   }
                   final updated = widget.candidate.copyWith(
+                    needsReview: false,
                     subcategory: trimmedName,
                     category: _category,
                     color: _color,

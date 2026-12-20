@@ -20,6 +20,7 @@ class UserAttributeProvenance {
   final bool confirmedByUser;
   final String? confirmedAt;
   final String? confirmationMethod;
+  final String? entryMethod;
   final List<String> limitations;
 
   const UserAttributeProvenance({
@@ -31,6 +32,7 @@ class UserAttributeProvenance {
     this.confirmedByUser = false,
     this.confirmedAt,
     this.confirmationMethod,
+    this.entryMethod,
     this.status,
     this.analysisTimestamp,
     this.acceptedAt,
@@ -44,6 +46,22 @@ class UserAttributeProvenance {
 
   bool get hasExplicitConfirmation =>
       confirmedByUser && confirmationMethod == 'explicit';
+
+  /// Mirrors the backend's explicit-correction protection: a manual
+  /// correction outranks older observations even before it is confirmed.
+  bool get isExplicitCorrection =>
+      entryMethod == 'explicit_correction' || source == 'manual_correction';
+
+  /// True when this value must outrank unconfirmed observations.
+  bool get isUserProtected => hasExplicitConfirmation || isExplicitCorrection;
+
+  /// Existing wire states interpreted without inventing new values.
+  /// "Not applicable" and "removed" are represented by an absent record.
+  bool get isUnknown => status == null || status == 'unknown';
+  bool get isEstimatedOrInferred =>
+      status == 'estimated' || status == 'inferred';
+  bool get isInsufficientEvidence => status == 'insufficient_evidence';
+  bool get isPotentiallyOutdated => status == 'outdated';
 
   factory UserAttributeProvenance.fromJson(Map<String, dynamic> json) {
     String? text(String key) {
@@ -67,6 +85,7 @@ class UserAttributeProvenance {
       confirmationMethod: confirmationMethod == 'explicit'
           ? confirmationMethod
           : null,
+      entryMethod: text('entry_method'),
       status: text('status'),
       analysisTimestamp: text('analysis_timestamp'),
       acceptedAt: text('accepted_at'),
@@ -99,6 +118,7 @@ class UserAttributeProvenance {
     'confirmed_by_user': confirmedByUser,
     if (confirmedAt != null) 'confirmed_at': confirmedAt,
     if (confirmationMethod != null) 'confirmation_method': confirmationMethod,
+    if (entryMethod != null) 'entry_method': entryMethod,
   };
 }
 
@@ -117,6 +137,7 @@ class UserStyleProfile {
     'inseamCm',
     'armLengthCm',
     'torsoLengthCm',
+    'footLengthCm',
   ];
   static const lengthFields = ['hairLengthCm', 'beardLengthCm'];
   static const appearanceMeasurementFields = [
@@ -388,6 +409,40 @@ class UserProfile {
     this.structuredGoalSubjects = const {},
     this.learningControls,
   });
+
+  /// True only for a profile that came from the server, not a local mirror.
+  bool get isAuthoritativeServerProfile => hasServerVersion && !isLocalFallback;
+
+  /// Customer-authored Style DNA detail map.
+  ///
+  /// A key holding `null` is an explicit removal marker; an absent key means
+  /// the information was never set.
+  Map<String, Object?> get styleDnaDetails {
+    final raw = preferences['style_dna_details'];
+    if (raw is! Map) return const {};
+    return Map.unmodifiable({
+      for (final entry in raw.entries)
+        entry.key.toString(): entry.value,
+    });
+  }
+
+  /// Server-authoritative face shape, or null when the server has none.
+  ///
+  /// Precedence mirrors the backend: protected scalar (explicit confirmation
+  /// or correction) > usable shared facial subject > stored scalar. Callers
+  /// must treat null as unknown or removed and must not fall back to stale
+  /// local mirrors while an authoritative server profile is present.
+  String? get resolvedFaceShape {
+    final scalar = styleProfile.faceShape;
+    final evidence = attributeEvidence['face_shape'];
+    if (evidence != null && evidence.isUserProtected) {
+      final value = evidence.value;
+      return value is String && value.trim().isNotEmpty ? value : scalar;
+    }
+    final facial = facialProfile?.canonicalFaceShape;
+    if (facial != null && facial.isNotEmpty) return facial;
+    return scalar;
+  }
 
   factory UserProfile.fromJson(Map<String, dynamic> json) {
     final rawStyle = json['styleProfile'] ?? json['style_profile'];
@@ -758,7 +813,19 @@ class FacialProfileState {
   final SharedFacialProfile profile;
   final FacialProfileAssessment assessment;
 
-  const FacialProfileState({required this.profile, required this.assessment});
+  /// M2 scalar face shape when it is customer-protected. Null means the
+  /// shared facial subject remains the best available evidence.
+  final String? authoritativeFaceShape;
+
+  const FacialProfileState({
+    required this.profile,
+    required this.assessment,
+    this.authoritativeFaceShape,
+  });
+
+  /// Protected M2 value first, then the shared facial subject.
+  String? get resolvedFaceShape =>
+      authoritativeFaceShape ?? profile.canonicalFaceShape;
 
   factory FacialProfileState.fromJson(Map<String, dynamic> json) {
     return FacialProfileState(

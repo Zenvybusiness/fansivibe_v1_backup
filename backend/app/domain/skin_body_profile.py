@@ -22,6 +22,7 @@ FIELDS = {
     "inseamCm": "inseam_cm",
     "armLengthCm": "arm_length_cm",
     "torsoLengthCm": "torso_length_cm",
+    "footLengthCm": "foot_length_cm",
     "torsoLegProportion": "torso_leg_proportion",
     "shoulderSlope": "shoulder_slope",
     "usualPostureAppearance": "usual_posture_appearance",

@@ -1,3 +1,4 @@
+import 'package:fansivibe/features/wardrobe/presentation/wardrobe_overview.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -24,12 +25,7 @@ WardrobeItemData cloth({
   String category = 'tops',
   String color = 'navy',
 }) {
-  return WardrobeItemData(
-    id: id,
-    name: name,
-    category: category,
-    color: color,
-  );
+  return WardrobeItemData(id: id, name: name, category: category, color: color);
 }
 
 /// Scriptable wardrobe fake: queued list results, full call accounting.
@@ -107,17 +103,13 @@ class ScriptedWardrobeRepository implements WardrobeRepository {
     DateTime? wornAt,
     String? idempotencyKey,
   }) =>
-      logWear(
-        itemIds: itemIds,
-        wornAt: wornAt,
-        idempotencyKey: idempotencyKey,
-      );
-
+      logWear(itemIds: itemIds, wornAt: wornAt, idempotencyKey: idempotencyKey);
 }
 
 Widget clothesHarness(ScriptedWardrobeRepository wardrobe) {
   return MaterialApp(
     home: WardrobeScreen(
+      initialSection: WardrobeSection.clothes,
       repository: wardrobe,
     ),
   );
@@ -159,7 +151,10 @@ void main() {
       WidgetTester tester,
     ) async {
       final wardrobe = ScriptedWardrobeRepository()
-        ..listQueue.add([cloth(), cloth(id: 'wardrobe-2', name: 'Black Jeans')]);
+        ..listQueue.add([
+          cloth(),
+          cloth(id: 'wardrobe-2', name: 'Black Jeans'),
+        ]);
       await openClothes(tester, wardrobe);
 
       expect(find.text('Navy Oxford Shirt'), findsOneWidget);
@@ -192,17 +187,25 @@ void main() {
     ) async {
       final wardrobe = ScriptedWardrobeRepository()
         ..listQueue.addAll([
-          [cloth(), cloth(id: 'wardrobe-2', name: 'Black Jeans', category: 'bottoms')],
+          [
+            cloth(),
+            cloth(id: 'wardrobe-2', name: 'Black Jeans', category: 'bottoms'),
+          ],
         ]);
       await openClothes(tester, wardrobe);
 
       // Real backend vocabulary chips (wardrobe_categories codes).
+<<<<<<< HEAD
+      for (final label in ['All Items', 'Tops', 'Bottoms']) {
+        expect(find.text(label), findsOneWidget);
+=======
       for (final label in [
         'All Items',
         'Tops',
         'Bottoms',
       ]) {
         expect(find.text(label), findsAtLeastNWidgets(1));
+>>>>>>> 2df26a852e8b4c1384e41e5dc9a4ea1dc31aba78
       }
       expect(find.text('Navy Oxford Shirt'), findsOneWidget);
       expect(find.text('Black Jeans'), findsOneWidget);
@@ -214,9 +217,7 @@ void main() {
       expect(find.text('Black Jeans'), findsNothing);
     });
 
-    testWidgets('failure is truthful with retry', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('failure is truthful with retry', (WidgetTester tester) async {
       final wardrobe = ScriptedWardrobeRepository()
         ..listQueue.addAll([
           Exception('down'),
@@ -238,8 +239,7 @@ void main() {
     testWidgets('tapping an item routes to wardrobe details with its id', (
       WidgetTester tester,
     ) async {
-      final wardrobe = ScriptedWardrobeRepository()
-        ..listQueue.add([cloth()]);
+      final wardrobe = ScriptedWardrobeRepository()..listQueue.add([cloth()]);
       Object? pushedExtra;
       final router = GoRouter(
         initialLocation: '/',
@@ -247,6 +247,7 @@ void main() {
           GoRoute(
             path: '/',
             builder: (_, _) => WardrobeScreen(
+              initialSection: WardrobeSection.clothes,
               repository: wardrobe,
             ),
           ),
@@ -283,6 +284,7 @@ void main() {
           GoRoute(
             path: '/',
             builder: (_, _) => WardrobeScreen(
+              initialSection: WardrobeSection.clothes,
               repository: wardrobe,
             ),
           ),

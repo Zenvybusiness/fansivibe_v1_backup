@@ -21,7 +21,7 @@ def update_learning_controls(
     if profile.version != expected_version:
         raise conflict("stale_profile")
     preferences = profile.preferences
-    current = LearningControls.from_preferences(preferences)
+    current = LearningControls.from_preferences(preferences, respect_privacy=False)
     if action == "resetDismissals":
         if not preferences.get(DISMISSALS_KEY):
             return profile

@@ -133,32 +133,9 @@ String _topCategoryLine(Map<String, int> byCategory, int total) {
 /// (`Light Blue`). Already-canonical codes pass through unchanged.
 String _vocabCode(String value) {
   final clean = value.trim().toLowerCase().replaceAll(RegExp(r'\s+'), '_');
-  const aliases = {
-    'blue': 'navy',
-    'dark_blue': 'navy',
-    'navy_blue': 'navy',
-    'gray': 'grey',
-    'dark_grey': 'charcoal',
-    'dark_gray': 'charcoal',
-    'charcoal_grey': 'charcoal',
-    'charcoal_gray': 'charcoal',
-    'brown': 'tan',
-    'dark_brown': 'tan',
-    'red': 'burgundy',
-    'maroon': 'burgundy',
-    'wine': 'burgundy',
-    'green': 'olive',
-    'dark_green': 'olive',
-    'olive_green': 'olive',
-    'emerald': 'olive',
-    'pink': 'blush',
-    'yellow': 'cream',
-    'purple': 'indigo',
-    'sand': 'beige',
-    'camel': 'beige',
-    'shoes': 'footwear',
-    'layers': 'outerwear',
-  };
+  // Only spelling and category aliases preserve meaning. Unsupported colors
+  // must be explicitly selected from the server vocabulary by the customer.
+  const aliases = {'gray': 'grey', 'shoes': 'footwear', 'layers': 'outerwear'};
   return aliases[clean] ?? clean;
 }
 
@@ -288,7 +265,9 @@ extension WardrobeRepositoryMediaExtension on WardrobeRepository {
       if (res is WardrobeItemData?) {
         return res;
       }
-    } catch (_) {}
+    } on NoSuchMethodError {
+      // Older repository implementations only expose updateItem.
+    }
     return updateItem(itemId: itemId);
   }
 
@@ -409,7 +388,9 @@ class WardrobeRepositoryImpl implements WardrobeRepository {
 
   @override
   Future<WardrobeItemData?> getItem({required String itemId}) async {
+    final account = WardrobeAccountScope.capture();
     final apiItem = await _client.getItem(itemId: itemId);
+    if (!account.isCurrent) return null;
 
     if (apiItem != null) {
       return mapItemDtoToUi(apiItem);
@@ -430,6 +411,7 @@ class WardrobeRepositoryImpl implements WardrobeRepository {
     String? fit,
     double? fitConfidence,
   }) async {
+    final account = WardrobeAccountScope.capture();
     final apiItem = await _client.createItem(
       name: name,
       category: _vocabCode(category),
@@ -439,6 +421,7 @@ class WardrobeRepositoryImpl implements WardrobeRepository {
       fit: fit,
       fitConfidence: fitConfidence,
     );
+    if (!account.isCurrent) return null;
 
     if (apiItem != null) {
       // Success: also sync with mock data to keep it consistent
@@ -464,6 +447,7 @@ class WardrobeRepositoryImpl implements WardrobeRepository {
     String? fit,
     double? fitConfidence,
   }) async {
+    final account = WardrobeAccountScope.capture();
     final apiItem = await _client.updateItem(
       itemId: itemId,
       name: name,
@@ -474,6 +458,7 @@ class WardrobeRepositoryImpl implements WardrobeRepository {
       fit: fit,
       fitConfidence: fitConfidence,
     );
+    if (!account.isCurrent) return null;
 
     if (apiItem != null) {
       return mapItemDtoToUi(apiItem);
@@ -486,11 +471,13 @@ class WardrobeRepositoryImpl implements WardrobeRepository {
     MediaRef? imageRef,
     bool clearImageRef = false,
   }) async {
+    final account = WardrobeAccountScope.capture();
     final apiItem = await _client.updateItem(
       itemId: itemId,
       imageRef: imageRef,
       clearImageRef: clearImageRef,
     );
+    if (!account.isCurrent) return null;
     if (apiItem != null) {
       return mapItemDtoToUi(apiItem);
     }
@@ -512,6 +499,7 @@ class WardrobeRepositoryImpl implements WardrobeRepository {
     bool clearImageRef = false,
     Uint8List? imageBytes,
   }) async {
+    final account = WardrobeAccountScope.capture();
     final apiItem = await _client.updateItem(
       itemId: itemId,
       name: name,
@@ -528,6 +516,7 @@ class WardrobeRepositoryImpl implements WardrobeRepository {
       imageRef: imageRef,
       clearImageRef: clearImageRef,
     );
+    if (!account.isCurrent) return null;
     if (apiItem != null) {
       return mapItemDtoToUi(apiItem);
     }
@@ -536,7 +525,9 @@ class WardrobeRepositoryImpl implements WardrobeRepository {
 
   @override
   Future<bool?> deleteItem({required String itemId}) async {
+    final account = WardrobeAccountScope.capture();
     final apiResult = await _client.deleteItem(itemId: itemId);
+    if (!account.isCurrent) return null;
 
     if (apiResult != null && apiResult == true) {
       // Success: the item was deleted from the backend. We do not remove
@@ -580,11 +571,13 @@ class WardrobeRepositoryImpl implements WardrobeRepository {
   }) async {
     // No mock fallback: a fabricated success would corrupt real wear
     // history. Null means unlogged — safe to retry with the same key.
-    return _client.logWear(
+    final account = WardrobeAccountScope.capture();
+    final result = await _client.logWear(
       itemIds: itemIds,
       wornAt: wornAt,
       idempotencyKey: idempotencyKey,
     );
+    return account.isCurrent ? result : null;
   }
 
   @override
@@ -614,10 +607,12 @@ class WardrobeRepositoryImpl implements WardrobeRepository {
     }
 
     // 4. Delegate to authenticated client
-    return _client.logWear(
+    final account = WardrobeAccountScope.capture();
+    final result = await _client.logWear(
       itemIds: canonicalIds,
       wornAt: wornAt,
       idempotencyKey: idempotencyKey,
     );
+    return account.isCurrent ? result : null;
   }
 }

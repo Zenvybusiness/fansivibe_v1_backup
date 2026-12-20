@@ -68,6 +68,17 @@ abstract final class RouteNames {
   static const wardrobeExtraction = 'wardrobe-extraction';
   static const wardrobeItemDetails = 'wardrobe-item-details';
 
+  static const profileStyleDna = 'profile-style-dna';
+  static const profileMyPlans = 'profile-my-plans';
+  static const profileMyLooks = 'profile-my-looks';
+  static const profilePrivacy = 'profile-privacy';
+  static const profileStyleProgress = 'profile-style-progress';
+  static const faceIntelligence = 'profile-face-intelligence';
+  static const hairIntelligence = 'profile-hair-intelligence';
+  static const beardIntelligence = 'profile-beard-intelligence';
+  static const colourIntelligence = 'profile-colour-intelligence';
+  static const bodyFitIntelligence = 'profile-body-fit-intelligence';
+  static const groomingIntelligence = 'profile-grooming-intelligence';
   static const profilePreferences = 'profile-preferences';
   static const profileSavedLooks = 'profile-saved-looks';
   static const savedLookDetails = 'saved-look-details';

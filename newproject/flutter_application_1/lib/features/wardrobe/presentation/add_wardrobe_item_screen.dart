@@ -1,3 +1,5 @@
+import 'package:fansivibe/features/wardrobe/data/wardrobe_client.dart'
+    show WardrobeAccountScope, WardrobeSessionHttpClient;
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -32,6 +34,8 @@ class AddWardrobeItemScreen extends StatefulWidget {
   const AddWardrobeItemScreen({
     required this.category,
     this.initialGarmentResult,
+    this.embedded = false,
+    this.onBusyChanged,
     this.repository,
     this.garmentClient,
     this.mediaClient,
@@ -40,6 +44,8 @@ class AddWardrobeItemScreen extends StatefulWidget {
   });
 
   final AddItemCategoryConfig category;
+  final bool embedded;
+  final ValueChanged<bool>? onBusyChanged;
 
   /// Prefilled garment observation from Outfit Scan (Stage 1D Batch 3A).
   final GarmentAnalysisResult? initialGarmentResult;
@@ -61,6 +67,7 @@ class AddWardrobeItemScreen extends StatefulWidget {
 }
 
 class _AddWardrobeItemScreenState extends State<AddWardrobeItemScreen> {
+  final _nameController = TextEditingController();
   String? _selectedType;
   ColorOption? _selectedColor;
   String? _selectedTextureName;
@@ -82,15 +89,37 @@ class _AddWardrobeItemScreenState extends State<AddWardrobeItemScreen> {
   void initState() {
     super.initState();
     _repository = widget.repository ?? WardrobeRepositoryImpl();
-    _mediaClient = widget.mediaClient ?? MediaClient();
+    _mediaClient =
+        widget.mediaClient ?? MediaClient(client: WardrobeSessionHttpClient());
+    AuthSession.authVersion.addListener(_onAccountChanged);
     if (widget.initialGarmentResult != null) {
       _garmentResult = widget.initialGarmentResult;
       _prefillFromGarment(widget.initialGarmentResult!);
     }
   }
 
+  void _onAccountChanged() {
+    if (!mounted) return;
+    setState(() {
+      _isSubmitting = false;
+      _errorMessage = null;
+      _savedItem = null;
+      _savedItems = const [];
+      _selectedType = null;
+      _nameController.clear();
+      _selectedColor = null;
+      _selectedTextureName = null;
+      _selectedFit = null;
+      _photoBytes = null;
+      _photoFilename = null;
+      _garmentResult = null;
+    });
+  }
+
   @override
   void dispose() {
+    _nameController.dispose();
+    AuthSession.authVersion.removeListener(_onAccountChanged);
     if (widget.mediaClient == null) {
       _mediaClient.dispose();
     }
@@ -98,10 +127,38 @@ class _AddWardrobeItemScreenState extends State<AddWardrobeItemScreen> {
   }
 
   Future<void> _saveItem() async {
+    if (_isSubmitting) return;
+    widget.onBusyChanged?.call(true);
+    try {
+      await _performSave();
+    } finally {
+      if (mounted) widget.onBusyChanged?.call(false);
+    }
+  }
+
+  Future<void> _performSave() async {
+    final account = WardrobeAccountScope.capture();
+    if (_isSubmitting) return;
     if (!_isValid) {
       setState(() {
         _errorMessage = 'Please select a type and color.';
       });
+      return;
+    }
+
+    if (_buildItemName().length > 100) {
+      setState(
+        () => _errorMessage =
+            'Keep the item name and type within 100 characters.',
+      );
+      return;
+    }
+
+    if (AddItemConfig.supportedColor(_selectedColor?.name) == null) {
+      setState(
+        () => _errorMessage =
+            'This color is unavailable in the current wardrobe vocabulary. Choose a supported color to continue.',
+      );
       return;
     }
 
@@ -118,6 +175,7 @@ class _AddWardrobeItemScreenState extends State<AddWardrobeItemScreen> {
     );
 
     final photoBytes = await prepareWardrobePhoto(_photoBytes);
+    if (!mounted || !account.isCurrent) return;
     if (!mounted) return;
 
     // Option B: Preserved local original in app storage
@@ -127,6 +185,7 @@ class _AddWardrobeItemScreenState extends State<AddWardrobeItemScreen> {
         idOrHash: '',
         bytes: photoBytes,
       );
+      if (!mounted || !account.isCurrent) return;
     }
 
     MediaRef? cloudMediaRef;
@@ -143,6 +202,7 @@ class _AddWardrobeItemScreenState extends State<AddWardrobeItemScreen> {
             (detectedMime == 'image/jpeg' || detectedMime == 'image/webp')) {
           final clientSha = sha256Hex(uploadBytes);
           final dims = await getImageDimensions(uploadBytes);
+          if (!mounted || !account.isCurrent) return;
           final idempotencyKey =
               'add_${clientSha.substring(0, 16)}_${DateTime.now().millisecondsSinceEpoch}';
 
@@ -154,6 +214,7 @@ class _AddWardrobeItemScreenState extends State<AddWardrobeItemScreen> {
             clientDeclaredWidth: dims?.$1,
             clientDeclaredHeight: dims?.$2,
           );
+          if (!mounted || !account.isCurrent) return;
 
           if (authRes != null) {
             final uploaded = await _mediaClient.uploadBytesDirect(
@@ -161,11 +222,13 @@ class _AddWardrobeItemScreenState extends State<AddWardrobeItemScreen> {
               bytes: uploadBytes,
               contentType: detectedMime,
             );
+            if (!mounted || !account.isCurrent) return;
 
             if (uploaded) {
               final pubRes = await _mediaClient.completeUpload(
                 uploadId: authRes.uploadId,
               );
+              if (!mounted || !account.isCurrent) return;
               if (pubRes != null && pubRes.status == 'published') {
                 cloudMediaRef = MediaRef(
                   objectKey: pubRes.canonicalKey,
@@ -189,29 +252,43 @@ class _AddWardrobeItemScreenState extends State<AddWardrobeItemScreen> {
       // Phase 2.1 guests persist on-device through the local repository.
       // No prompt, no backend.
       final repository = isGuestUser ? LocalWardrobeRepository() : _repository;
-      final createdItem = await repository.createItem(
-        name: newItem.name,
-        category: newItem.category,
-        color: newItem.color,
-        material: newItem.material,
-        imageRef: cloudMediaRef,
-        // C-02-F: persist fit observation when present; never copy general
-        // Outfit Scan detection confidence into fitConfidence.
-        fit: _selectedFit ?? _garmentResult?.fit,
-      );
+      final createdItem = repository is LocalWardrobeRepository
+          ? await repository.createItem(
+              name: newItem.name,
+              category: newItem.category,
+              color: newItem.color,
+              material: newItem.material,
+              fit: _selectedFit ?? _garmentResult?.fit,
+              imageBytes: photoBytes,
+            )
+          : await repository.createItem(
+              name: newItem.name,
+              category: newItem.category,
+              color: newItem.color,
+              material: newItem.material,
+              imageRef: cloudMediaRef,
+              // C-02-F: persist fit observation when present;
+              // never copy general
+              // Outfit Scan detection confidence into fitConfidence.
+              fit: _selectedFit ?? _garmentResult?.fit,
+            );
 
-      if (!mounted) return;
+      if (!mounted || !account.isCurrent) return;
 
       if (createdItem != null) {
         final savedItem = createdItem.copyWith(
           imageBytes: photoBytes,
           localOriginalPath: localOriginalPath,
         );
-        if (photoBytes != null) {
+        if (photoBytes != null && repository is! LocalWardrobeRepository) {
           LearningService.instance.updateItem(
             savedItem.id,
             wardrobeEntryFromItem(savedItem),
           );
+        }
+        if (widget.embedded) {
+          Navigator.of(context).pop(savedItem);
+          return;
         }
         setState(() {
           _isSubmitting = false;
@@ -226,7 +303,7 @@ class _AddWardrobeItemScreenState extends State<AddWardrobeItemScreen> {
         });
       }
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || !account.isCurrent) return;
       setState(() {
         _errorMessage = 'Failed to add item. Please try again.';
         _isSubmitting = false;
@@ -305,12 +382,13 @@ class _AddWardrobeItemScreenState extends State<AddWardrobeItemScreen> {
   }
 
   Future<void> _takePhoto() async {
+    final account = WardrobeAccountScope.capture();
     final photo = await Navigator.of(context).push<WardrobePhoto>(
       MaterialPageRoute(
         builder: (_) => WardrobePhotoScreen(pickImage: widget.photoGalleryPick),
       ),
     );
-    if (photo == null || !mounted) return;
+    if (photo == null || !mounted || !account.isCurrent) return;
     setState(() {
       _photoBytes = photo.bytes;
       _photoFilename = photo.filename;
@@ -320,22 +398,23 @@ class _AddWardrobeItemScreenState extends State<AddWardrobeItemScreen> {
 
   /// Explicit gallery path — never invoked by Take Photo.
   Future<void> _pickFromGallery() async {
+    final account = WardrobeAccountScope.capture();
     try {
       final file = await ImagePicker().pickImage(
         source: ImageSource.gallery,
         maxWidth: 1024,
         maxHeight: 1024,
       );
-      if (file == null || !mounted) return;
+      if (file == null || !mounted || !account.isCurrent) return;
       final bytes = await file.readAsBytes();
-      if (!mounted) return;
+      if (!mounted || !account.isCurrent) return;
       setState(() {
         _photoBytes = bytes;
         _photoFilename = file.name.isNotEmpty ? file.name : 'wardrobe_item.jpg';
         _errorMessage = null;
       });
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || !account.isCurrent) return;
       setState(() {
         _errorMessage = 'Could not open the gallery.';
       });
@@ -354,6 +433,7 @@ class _AddWardrobeItemScreenState extends State<AddWardrobeItemScreen> {
   /// candidate selection, save idempotency, and asset cleanup to the unified
   /// [WardrobeExtractionScreen].
   Future<void> _launchUnifiedExtraction() async {
+    final account = WardrobeAccountScope.capture();
     final bytes = _photoBytes;
     if (bytes == null) return;
     final savedItems = await Navigator.of(context).push<List<WardrobeItemData>>(
@@ -368,7 +448,7 @@ class _AddWardrobeItemScreenState extends State<AddWardrobeItemScreen> {
         ),
       ),
     );
-    if (!mounted) return;
+    if (!mounted || !account.isCurrent) return;
     if (savedItems != null && savedItems.isNotEmpty) {
       setState(() {
         _photoBytes = null;
@@ -435,6 +515,13 @@ class _AddWardrobeItemScreenState extends State<AddWardrobeItemScreen> {
   }
 
   String _buildItemName() {
+    final customName = _nameController.text.trim();
+    if (customName.isNotEmpty) {
+      final type = _selectedType;
+      return type == null || customName.toLowerCase() == type.toLowerCase()
+          ? customName
+          : '$customName ($type)';
+    }
     final texture = _selectedTextureName != null
         ? '$_selectedTextureName '
         : '';
@@ -447,50 +534,66 @@ class _AddWardrobeItemScreenState extends State<AddWardrobeItemScreen> {
     final theme = Theme.of(context);
     final textStyle = theme.textTheme.bodyMedium;
 
-    return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
-      appBar: AppBar(
-        title: Text('Add ${widget.category.name}'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-      ),
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final maxWidth = constraints.maxWidth;
-            final horizontalPadding = maxWidth > 600 ? 48.0 : 20.0;
-            final contentMaxWidth = maxWidth > 600 ? 520.0 : double.infinity;
+    final body = SafeArea(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final maxWidth = constraints.maxWidth;
+          final horizontalPadding = widget.embedded
+              ? 0.0
+              : (maxWidth > 600 ? 48.0 : 20.0);
+          final contentMaxWidth = maxWidth > 600 ? 520.0 : double.infinity;
 
-            return SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: contentMaxWidth),
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: horizontalPadding,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const SizedBox(height: 8),
+          return SingleChildScrollView(
+            physics: widget.embedded
+                ? const NeverScrollableScrollPhysics()
+                : const BouncingScrollPhysics(),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: contentMaxWidth),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 8),
 
-                        // Category indicator
+                      // Category indicator
+                      if (!widget.embedded) ...[
                         _buildCategoryIndicator(theme),
                         const SizedBox(height: 28),
+                      ],
 
+                      if (!widget.embedded) ...[
                         // Photo (optional): capture → preview → analyze →
                         // review. AI output only preselects the chips below.
                         _SectionLabel(label: 'Photo (optional)'),
                         const SizedBox(height: 12),
                         _buildPhotoSection(theme),
                         const SizedBox(height: 28),
-
-                        // Type selection
+                      ],
+                      // Type selection
+                      if (!widget.embedded) ...[
                         _SectionLabel(label: 'Type'),
                         const SizedBox(height: 12),
+                      ],
+                      if (widget.embedded)
+                        DropdownButtonFormField<String>(
+                          initialValue: _selectedType,
+                          isExpanded: true,
+                          decoration: const InputDecoration(
+                            labelText: 'Clothing type',
+                            border: OutlineInputBorder(),
+                          ),
+                          items: [
+                            for (final t in widget.category.types)
+                              DropdownMenuItem(value: t, child: Text(t)),
+                          ],
+                          onChanged: (v) => setState(() {
+                            _selectedType = v;
+                            _errorMessage = null;
+                          }),
+                        )
+                      else
                         _buildChipRow(
                           items: widget.category.types,
                           selectedItem: _selectedType,
@@ -501,16 +604,93 @@ class _AddWardrobeItemScreenState extends State<AddWardrobeItemScreen> {
                             });
                           },
                         ),
-                        const SizedBox(height: 28),
+                      SizedBox(height: widget.embedded ? 14 : 28),
 
-                        // Color selection
+                      // Color selection
+                      if (!widget.embedded) ...[
                         _SectionLabel(label: 'Color'),
                         const SizedBox(height: 12),
+                      ],
+                      if (widget.embedded)
+                        DropdownButtonFormField<ColorOption>(
+                          initialValue: _selectedColor,
+                          isExpanded: true,
+                          decoration: const InputDecoration(
+                            labelText: 'Colour',
+                            border: OutlineInputBorder(),
+                          ),
+                          items: [
+                            for (final c in AddItemConfig.colors)
+                              if (AddItemConfig.supportedColor(c.name) != null)
+                                DropdownMenuItem(value: c, child: Text(c.name)),
+                          ],
+                          onChanged: (v) => setState(() {
+                            _selectedColor = v;
+                            _errorMessage = null;
+                          }),
+                        )
+                      else
                         _buildColorChipRow(theme),
-                        const SizedBox(height: 28),
+                      if (widget.embedded)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Text(
+                            'Brown is unavailable in the current color taxonomy.',
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ),
+                      SizedBox(height: widget.embedded ? 14 : 28),
 
+                      if (!widget.embedded) ...[
+                        _SectionLabel(label: 'Item name (optional, type included)'),
+                        const SizedBox(height: 12),
+                      ],
+                      TextField(
+                        controller: _nameController,
+                        maxLength: 100,
+                        decoration: const InputDecoration(
+                          labelText: 'Item name (optional)',
+                          hintText: 'Give this piece a name',
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+
+                      if (widget.embedded)
+                        ExpansionTile(
+                          tilePadding: EdgeInsets.zero,
+                          title: const Text('Additional details'),
+                          children: [
+                            _SectionLabel(label: 'Material (optional)'),
+                            _buildChipRow(
+                              items: AddItemConfig.textures
+                                  .map((t) => t.name)
+                                  .toList(),
+                              selectedItem: _selectedTextureName,
+                              onSelected: (v) =>
+                                  setState(() => _selectedTextureName = v),
+                            ),
+                            const SizedBox(height: 12),
+                            _SectionLabel(label: 'Fit (optional)'),
+                            _buildChipRow(
+                              items: {
+                                ...AddItemConfig.fitOptions,
+                                if (_selectedFit != null) _selectedFit!,
+                              }.toList(),
+                              selectedItem: _selectedFit,
+                              onSelected: (v) =>
+                                  setState(() => _selectedFit = v),
+                            ),
+                            const SizedBox(height: 12),
+                          ],
+                        )
+                      else ...[
                         // Texture selection
-                        _SectionLabel(label: 'Texture (optional)'),
+                        _SectionLabel(
+                          label: widget.embedded
+                              ? 'Material (optional)'
+                              : 'Texture (optional)',
+                        ),
                         const SizedBox(height: 12),
                         _buildChipRow(
                           items: AddItemConfig.textures
@@ -544,85 +724,98 @@ class _AddWardrobeItemScreenState extends State<AddWardrobeItemScreen> {
                             });
                           },
                         ),
-                        const SizedBox(height: 32),
+                      ],
+                      const SizedBox(height: 16),
 
-                        // Error message (shared error treatment)
-                        if (_errorMessage != null) ...[
-                          Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
+                      // Error message (shared error treatment)
+                      if (_errorMessage != null) ...[
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: FansivibeColors.error.withValues(alpha: 0.1),
+                            borderRadius: FansivibeRadius.smdBorder,
+                            border: Border.all(
                               color: FansivibeColors.error.withValues(
-                                alpha: 0.1,
+                                alpha: 0.3,
                               ),
-                              borderRadius: FansivibeRadius.smdBorder,
-                              border: Border.all(
-                                color: FansivibeColors.error.withValues(
-                                  alpha: 0.3,
-                                ),
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                const Icon(
-                                  Icons.error_outline_rounded,
-                                  color: FansivibeColors.error,
-                                  size: 18,
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    _errorMessage!,
-                                    style: textStyle!.copyWith(
-                                      color: FansivibeColors.error,
-                                    ),
-                                  ),
-                                ),
-                              ],
                             ),
                           ),
-                          const SizedBox(height: 16),
-                        ],
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.error_outline_rounded,
+                                color: FansivibeColors.error,
+                                size: 18,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  _errorMessage!,
+                                  style: textStyle!.copyWith(
+                                    color: FansivibeColors.error,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                      ],
 
-                        // Save button (shared primary action), or the
-                        // post-save actions once the item exists (C-04).
-                        if (_savedItem != null)
-                          _buildSavedActions(theme, _savedItem!)
-                        else
-                          SizedBox(
-                            width: double.infinity,
-                            child: _isSubmitting
-                                ? const Center(
-                                    child: SizedBox(
-                                      width: 24,
-                                      height: 24,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 3,
-                                        valueColor:
-                                            AlwaysStoppedAnimation<Color>(
-                                              FansivibeColors.primary,
-                                            ),
+                      // Save button (shared primary action), or the
+                      // post-save actions once the item exists (C-04).
+                      if (_savedItem != null)
+                        _buildSavedActions(theme, _savedItem!)
+                      else
+                        SizedBox(
+                          width: double.infinity,
+                          child: _isSubmitting
+                              ? const Center(
+                                  child: SizedBox(
+                                    width: 24,
+                                    height: 24,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 3,
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                        FansivibeColors.primary,
                                       ),
                                     ),
-                                  )
-                                : FansiButton.primary(
-                                    label: 'Save Item',
-                                    icon: Icons.save_rounded,
-                                    // Keep enabled so tapping with no
-                                    // selection surfaces the validation
-                                    // message (see _saveItem).
-                                    onPressed: _saveItem,
                                   ),
-                          ),
-                        const SizedBox(height: 32),
-                      ],
-                    ),
+                                )
+                              : FansiButton.primary(
+                                  label: widget.embedded
+                                      ? 'Add to my wardrobe'
+                                      : 'Save Item',
+                                  icon: widget.embedded
+                                      ? Icons.add_rounded
+                                      : Icons.save_rounded,
+                                  // Keep enabled so tapping with no
+                                  // selection surfaces the validation
+                                  // message (see _saveItem).
+                                  onPressed: _saveItem,
+                                ),
+                        ),
+                      const SizedBox(height: 32),
+                    ],
                   ),
                 ),
               ),
-            );
-          },
+            ),
+          );
+        },
+      ),
+    );
+    if (widget.embedded) return body;
+    return Scaffold(
+      backgroundColor: theme.scaffoldBackgroundColor,
+      appBar: AppBar(
+        title: Text('Add ${widget.category.name}'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_rounded),
+          onPressed: () => Navigator.of(context).pop(),
         ),
       ),
+      body: body,
     );
   }
 
@@ -849,64 +1042,76 @@ class _AddWardrobeItemScreenState extends State<AddWardrobeItemScreen> {
     return Wrap(
       spacing: 8,
       runSpacing: 8,
-      children: AddItemConfig.colors.map((color) {
-        final isSelected = color == _selectedColor;
-        return GestureDetector(
-          onTap: () {
-            setState(() {
-              _selectedColor = isSelected ? null : color;
-              _errorMessage = null;
-            });
-          },
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              color: isSelected
-                  ? FansivibeColors.accentGold.withValues(alpha: 0.2)
-                  : FansivibeColors.surface,
-              borderRadius: FansivibeRadius.smdBorder,
-              border: Border.all(
-                color: isSelected
-                    ? FansivibeColors.accentGold
-                    : FansivibeColors.accentGold.withValues(alpha: 0.15),
-                width: isSelected ? 1.5 : 1,
-              ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 16,
-                  height: 16,
-                  decoration: BoxDecoration(
-                    color: Color(color.colorValue),
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: color.colorValue == 0xFFFFFFFF
-                          ? FansivibeColors.accentGold.withValues(alpha: 0.3)
-                          : Colors.transparent,
-                      width: 1,
-                    ),
-                  ),
+      children: AddItemConfig.colors
+          .where(
+            (color) =>
+                !widget.embedded ||
+                AddItemConfig.supportedColor(color.name) != null,
+          )
+          .map((color) {
+            final isSelected = color == _selectedColor;
+            return GestureDetector(
+              onTap: () {
+                setState(() {
+                  _selectedColor = isSelected ? null : color;
+                  _errorMessage = null;
+                });
+              },
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
                 ),
-                const SizedBox(width: 8),
-                Text(
-                  color.name,
-                  style: theme.textTheme.bodyMedium!.copyWith(
+                decoration: BoxDecoration(
+                  color: isSelected
+                      ? FansivibeColors.accentGold.withValues(alpha: 0.2)
+                      : FansivibeColors.surface,
+                  borderRadius: FansivibeRadius.smdBorder,
+                  border: Border.all(
                     color: isSelected
                         ? FansivibeColors.accentGold
-                        : FansivibeColors.textSecondary,
-                    fontWeight: isSelected
-                        ? FontWeight.w600
-                        : FontWeight.normal,
+                        : FansivibeColors.accentGold.withValues(alpha: 0.15),
+                    width: isSelected ? 1.5 : 1,
                   ),
                 ),
-              ],
-            ),
-          ),
-        );
-      }).toList(),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 16,
+                      height: 16,
+                      decoration: BoxDecoration(
+                        color: Color(color.colorValue),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: color.colorValue == 0xFFFFFFFF
+                              ? FansivibeColors.accentGold.withValues(
+                                  alpha: 0.3,
+                                )
+                              : Colors.transparent,
+                          width: 1,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      color.name,
+                      style: theme.textTheme.bodyMedium!.copyWith(
+                        color: isSelected
+                            ? FansivibeColors.accentGold
+                            : FansivibeColors.textSecondary,
+                        fontWeight: isSelected
+                            ? FontWeight.w600
+                            : FontWeight.normal,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          })
+          .toList(),
     );
   }
 

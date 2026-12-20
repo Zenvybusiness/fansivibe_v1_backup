@@ -1,5 +1,6 @@
 # Fansivibe Current State
 
+<<<<<<< HEAD
 ## Virtual Try-On Three-Screen Reference-Aligned UI (2026-12-20)
 
 - Refined `TryOnScreen` (`newproject/flutter_application_1/lib/features/try_on/presentation/try_on_screen.dart`) and its three step widgets to match the three-screen Digital Atelier reference image while preserving all backend contracts, idempotency, job recovery, ownership enforcement, and privacy/AI-disclosure guarantees:
@@ -9,6 +10,196 @@
   - **Screen 3 (`TryOnStepPreview`)**: `Your Try-On Preview` heading & subtitle, side-by-side portrait preview (with overlaid `Before` / `After` pill toggle and full-screen tap) + three vertical soft-sage refinement cards (`Change top`, `Change fit`, `Change colour`), sand `Preview concept` / `AI-generated preview` disclosure card, side-by-side `Save look` (outlined) and `Refine outfit` (solid forest green) buttons, fit disclaimer card, and secondary `Save to Device` / `Delete Result` / `Wardrobe` / `AI Stylist` actions.
 - Validation: `flutter analyze` on `lib/features/try_on` and all 6 Try-On test files (`0` issues); `flutter test` on all 6 Try-On suites (`51 passed`); full `flutter test` (`2488 passed`, `4 skipped`, `1` unrelated `flutter_to_fastapi_integration_test.dart` DB setup failure). Visual verification rendered at `390 × 844` with bundled Noto Serif and Inter fonts.
 
+=======
+<<<<<<< HEAD
+## WD-UI-01-B — Wardrobe visual refinement
+
+Refined Wardrobe overview, collection, intake, review, details and styling
+experiences using feature-local presentation components. Captured 16 fixture
+screens and five expanded views under `docs/validation/wardrobe_ui_01_b`.
+The focused Flutter regression run passed 129 tests, followed by successful
+targeted checks of the final detail and recreation changes. Scoped presentation
+and render-test Dart analysis reported no issues.
+
+See `docs/domains/wardrobe/WD_UI_01_B_REVIEW.md` for scope, verification and
+limitations. Profile and shared development remain preserved. Native acceptance,
+live integration, governance and release gates remain open for founder review.
+
+## WD-D5-WIN-01 — Functional integration
+
+Wardrobe now resolves eligible Discovery references for owned matching and
+Studio saving, carries goals and explicit context to evaluation, and refreshes
+affected drafts through existing state notifications. Existing Builder composition
+retains mandatory selections. Protected Home, Discovery and Stylist receiver
+changes remain pending. Profile and shared files were preserved.
+
+Targeted offline verification passed 54 Flutter and 19 Python tests. Scoped
+Dart analysis reported two existing informational notices. See
+docs/domains/wardrobe/WD_D5_RECONCILIATION.md for acceptance evidence,
+protected handoffs, taxonomy limitations and release blockers. Live services,
+database concurrency and native acceptance remain unverified. Visual refinement
+and release verification await founder review.
+
+## WD-D4-WIN-01 — Wardrobe customer experiences
+
+Added manual Studio, saved-reference recreation, occasion preparation, historical
+saved-outfit actions and evidence-based insights using existing owner-scoped
+services. Partial drafts cannot be saved. Existing Stylist handoff supports one
+anchor; full context handoff and governed external references remain pending.
+See docs/domains/wardrobe/WD_D4_RECONCILIATION.md for provisional traceability
+and deferred release gates. Targeted Flutter regression tests passed (64),
+including six D4 tests. Offline D3/D4 Python tests passed (15). Scoped Dart
+analysis reported two existing informational lints in WardrobeScreen.
+Live services, persistent replay and native acceptance remain unverified.
+D5 has not started.
+
+## WD-D3-WIN-01-R1 — Independent corrections
+
+Anchored matching now uses the existing non-scored personalization evaluator
+for recorded fit and practical restrictions. Unknown composition remains
+unconfirmed; POL-13/POL-14 block physical body and size-fit decisions.
+The archived-card test now scrolls the target into view and passes.
+Offline matching tests passed, including fit and privacy checks. Targeted
+archived-widget analysis passed. Protected files matched the earlier checkpoint.
+
+See docs/domains/wardrobe/WD_D3_R1_RECONCILIATION.md for D4 contract boundaries,
+Stylist integration requirements and finding-level limitations. Original B02–B05
+criterion text remains needed for definitive reconciliation. Database, live AI,
+native acceptance and deferred D2 obligations remain open. D4 has not started.
+
+
+## WD-D3-WIN-01 — Matching foundations
+
+Wardrobe selection now carries a mandatory owned garment through outfit
+composition, regeneration and pinned swaps. The existing deterministic scorer
+and bounded candidate generator are reused. Owner-scoped preferences and
+eligible feedback/wear history are consumed within existing privacy gates.
+Explicit color alignment is explanatory only. Save and wear replays can return
+historical records after garment deletion. Save retries reuse the same key.
+
+Focused Flutter tests passed (31). Offline Python use-case tests and the
+corrected replay test passed; 32 database-backed tests skipped. Targeted Dart
+analysis has two existing informational interpolation findings in Wardrobe.
+Protected Profile/shared files matched the pre-batch checkpoint.
+
+The protected AI Stylist receiving contract still needs integration. Body,
+comfort and goal evaluation, catalog authority and live reasoning remain
+unverified or unavailable on this path. Database concurrency, persistent replay,
+native acceptance, D2 visual corrections and the archived-garment snackbar
+remain open. Brown taxonomy and extraction persistence remain deferred.
+No D4 work or release approval is implied.
+
+
+## WD-D2-WIN-01 — Garment management and UI
+
+Wardrobe now opens an adaptive overview with internal collection and outfit
+tabs. The collection reuses existing pagination, filters and item details.
+Add clothes combines manual entry, the existing extraction flow and a
+deterministic description review. Unsupported colors require an explicit
+supported selection. Extraction review identifies estimates and attributes
+that the existing persistence contract cannot retain.
+
+D2 remains subject to founder review. Structured garment types and additional
+extracted attributes need a persistence decision. The existing outfit-builder
+handoff accepts one preferred item. Live extraction and database integration
+were not exercised. Targeted offline tests and widget-rendered mobile
+screenshots were used for verification. Profile and shared files were
+preserved. No D3 work has started.
+
+## WD-D1-WIN-02 — Wardrobe lifecycle and information reliability
+
+Wardrobe collection reads now share pending requests and reject obsolete
+generations. Account changes clear collection state and overview slots.
+Creation and extraction returns refresh the overview; detail returns refresh
+collection, insight, wear summary and an opened weekly recap. Refresh errors
+retain the last valid collection with retry. Filtered-empty results have
+separate copy. Detail reads reject obsolete results and offer retry.
+
+Offline lifecycle tests passed 15/15. Targeted Dart analysis passed. Wardrobe,
+account, guest and Profile compatibility suites completed. The existing
+archived-garment snackbar failure remains. The pagination test passed after
+scrolling its category target into view; B01-14 remains open pending the
+original finding reproduction. Summary/insight API null results still combine
+unavailable and empty responses. Detail-return refresh remains conservative
+because the existing named route does not return mutation types.
+
+Protected development hashes matched the pre-batch inventory. B01-01, B01-02,
+B01-07, B01-13 and B05-03 have scoped frontend progress. Backend and cross-tab
+requirements remain open. D2 has not started.
+
+## WD-D1-WIN-01-R1 — Offline race verification
+
+Added controlled UI races for account changes during creation, upload, edit,
+delete, individual wear and extraction submission, polling, crop and save.
+Added failed queued guest-write recovery coverage. Guarded photo-route returns
+and stale individual-wear error feedback. Suppression cannot undo a server
+mutation already committed.
+
+Race UI: 10 passed. Foundation: 12 passed. Targeted Wardrobe, guest/shared and
+Profile suites completed without timeouts. The archived-garment snackbar
+failure in saved_look_hydration_test.dart remains open. The targeted pagination
+suite passed seven tests; B01-14 remains recorded pending confirmation against
+the original finding. Targeted Dart analysis reported no issues.
+
+Protected pre-existing development file hashes were checked against the
+before-state. B01-04, B01-05 and B05-03 retain partial frontend verification;
+backend concurrency, replay integrity and cross-tab invalidation remain open.
+WD-D1-WIN-02 has not started.
+
+## WD-D1-WIN-01 — Account and Safety Foundation
+
+Implemented session-generation and credential checks for Wardrobe requests,
+media transport, mutation results, extraction and wear UI. Account changes
+clear transient extraction and wear state. A stale response cannot undo an
+already committed server mutation.
+
+Guest wardrobe writes are serialized with existing local persistence and
+acknowledged before publishing in-memory changes. Required writes surface
+failure and attempt to restore the previous cached value on failure. Existing
+best-effort non-Wardrobe persistence remains available.
+
+Offline verification covered 11 new direct tests. The broader compatibility
+run returned 276 passed and one pre-existing failure in
+`saved_look_hydration_test.dart` (archived-garment snackbar). The final focused
+account and guest run passed 80 tests. Targeted Dart analysis passed.
+The existing widget fixtures were adjusted for durable storage and session
+expiry. The known B01-14 pagination issue remains outside this batch.
+
+B01-04, B01-05 and B05-03 have partial frontend evidence. Backend concurrency,
+persistent replay integrity, native acceptance, live-provider verification
+and broader cross-tab invalidation remain open. No production readiness claim
+is made. WD-D1-WIN-02 has not started.
+
+## I11-A final launch gate
+
+Persistent body and authenticated hairstyle photo uploads are gated until
+verified deletion exists. Identity settings reject unsupported edits. Privacy
+metadata display was extended. Backend 49 passed and 19 skipped before the
+final identity validation test, which passed 4/4. Flutter 50 passed and targeted
+Dart analysis passed. Full consumer coverage remains open. See the launch-gate
+matrix in `I11A_RECOVERY_B_TODO.md`. I11-B is not ready.
+
+## I11-A Recovery B3 checkpoint
+
+Assessment removal now has an owner-scoped API and Privacy action, with
+confirmed values preserved and a removal marker for stale inference. Record
+transparency and signal write permissions were extended. Focused backend 43 and
+Flutter 39 tests passed, targeted Dart analysis passed. FC06 remains partial.
+See `I11A_RECOVERY_B_TODO.md` for evidence matrices and remaining gaps.
+
+## I11-A Recovery B checkpoint (2026-12-20)
+
+FC06 remains partial. Added authenticated JSON export, versioned personalization
+controls, current plan outcome reconciliation and Privacy provenance display.
+Recovery B2 focused Flutter regression passed 38 tests and targeted Dart analysis
+found no issues. Backend consolidated regression passed 40 tests before the final
+outcome test addition, then all 5 outcome tests passed. Photo lifecycle and full
+consumer verification remain open. See the Recovery B tracker for evidence.
+Focused backend tests passed (39). Flutter test and analysis were interrupted
+before completion. Photo deletion, comprehensive consumer enforcement and
+runtime verification remain open. See `I11A_RECOVERY_B_TODO.md`.
+=======
+>>>>>>> origin/main
 ## Single repository and single `main` branch consolidation (2026-12-20)
 
 - Consolidated all local development into `/home/tony/projects/fansivibe_v1_backup` on a single local branch `main`.
@@ -16,6 +207,7 @@
 - Preserved two previously uncommitted passing test fixes on `main` (`backend/tests/test_as04_c_wedding_date_journeys.py` and `backend/tests/test_ephemeral_analysis.py`; 46 passed in `pytest`), removed stale `.git/REBASE_HEAD` (`13c5dd20`), and preserved `stash@{0}` (`temp-verify`).
 - Removed linked worktrees `fansivibe_int01`, `fansivibe_int01_candidate`, and `horn-football`, and deleted the 12 redundant local branches (all 10 merged branches plus the 2 stash-checkpoint branches `checkpoint-as02-int01-start` and `checkpoint-as02-pre-int01`, which remain preserved in `/home/tony/projects/fansivibe_audit_2026-12-20.bundle`).
 - Remote branches on `origin` were not modified.
+>>>>>>> 2df26a852e8b4c1384e41e5dc9a4ea1dc31aba78
 
 ## R2B Module 3 development capability implementation (2026-12-19; development only)
 
@@ -2730,3 +2922,6 @@ Resolved the KE8 U1 color-term blocker with one isolated correction: `staging_go
 ## KE9A U1 men's garment knowledge expansion (2026-12-14)
 
 KE9A U1 (`72ff7a4d...`) imported 15 updates to existing garment terms with source-backed construction, fit, drape or proportion claims, staged `{update: 15, noop: 15}` under the DEC-045 development boundary. No new garment term, rule or relationship was created: the governance registers already defer Garments, and `staging_governance.CREATE_SHAPES` has no KE9A entry, so no importer contract mismatch was found and no compatibility correction was applied. The 150-candidate men's inventory reconciles 14 existing garment identities and 136 preserved unsupported-create candidates; 13 of the 14 existing identities were improved. Construction-term updates remain blocked because KE9A rows expect `entity_kind=garment` while construction terms use `garment_construction`. The overlay now holds 149 draft documents in nine batches: 90 creates and 59 updates; merged development index 579. Production remains 489 documents and 54 customer terms. Files are under `docs/validation/knowledge_expansion/ke9a/batch_u1/`, including `KE9A_150_CANDIDATE_RECONCILIATION.csv` and `KE9A_U1_COMPLETION_ASSESSMENT.md`.
+
+## Final cross-tab verification
+Home, Today and Wardrobe cross-tab reads were gated. Backend regression returned 58 passed and 19 skipped. See I11A_RECOVERY_B_TODO.md for the consumer matrix, skip classification and verification limits. I11-B remains blocked pending isolated database isolation tests and static analysis.

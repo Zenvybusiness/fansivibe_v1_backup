@@ -21,6 +21,7 @@ import 'package:fansivibe/features/profile/data/user_profile_models.dart';
 import 'package:fansivibe/features/profile/data/user_profile_repository.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/utils/local_storage.dart';
+import 'package:fansivibe/shared/utils/user_session.dart';
 
 /// UI label → backend occasion code (P1-2).
 ///
@@ -94,7 +95,10 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
   Map<String, List<String>> _savedLifestyle = {};
   String? _savedLifestyleRoutine;
   String _savedLifestyleNote = '';
+  String _savedCulturalRequirements = '';
   final TextEditingController _lifestyleNoteController =
+      TextEditingController();
+  final TextEditingController _culturalRequirementsController =
       TextEditingController();
 
   static const List<String> _stylePreferenceFields = [
@@ -154,6 +158,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     'regularActivities',
     'comfortRequirements',
     'dressRequirements',
+    'climateContext',
   ];
 
   static const Map<String, String> _lifestyleLabels = {
@@ -161,6 +166,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     'regularActivities': 'Regular activities',
     'comfortRequirements': 'Comfort requirements',
     'dressRequirements': 'Everyday dress requirements',
+    'climateContext': 'Climate context',
   };
 
   static const Map<String, String> _lifestyleHints = {
@@ -169,6 +175,8 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     'comfortRequirements': 'Practical needs you want clothing to meet.',
     'dressRequirements':
         'Recurring requirements, not a specific event dress code.',
+    'climateContext':
+        'The climate you usually dress for, not today\'s weather.',
   };
 
   static const List<String> _allOccasions = [
@@ -194,6 +202,20 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     _userProfileRepo =
         widget.userProfileRepository ?? UserProfileRepositoryImpl();
     AuthSession.authVersion.addListener(_reloadProfile);
+    UserSession.profileVersion.addListener(_onSharedProfileChanged);
+    _reloadProfile();
+  }
+
+  /// Refresh a clean screen after an authoritative profile or goal write.
+  /// Unsaved customer edits are never discarded by this listener.
+  void _onSharedProfileChanged() {
+    if (!mounted || _syncing) return;
+    final hasUnsavedEdits =
+        _budgetController.text != _savedBudgetText ||
+        _detailChanges().isNotEmpty ||
+        _stylePreferenceChanges().isNotEmpty ||
+        _lifestyleChanges().isNotEmpty;
+    if (hasUnsavedEdits) return;
     _reloadProfile();
   }
 
@@ -268,10 +290,12 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
   @override
   void dispose() {
     AuthSession.authVersion.removeListener(_reloadProfile);
+    UserSession.profileVersion.removeListener(_onSharedProfileChanged);
     _goalsController.dispose();
     _dislikesController.dispose();
     _budgetController.dispose();
     _lifestyleNoteController.dispose();
+    _culturalRequirementsController.dispose();
     super.dispose();
   }
 
@@ -391,9 +415,12 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     };
     _lifestyleNoteController.text = (lifestyle['lifestyleNote'] ?? '')
         .toString();
+    _culturalRequirementsController.text =
+        (lifestyle['culturalRequirements'] ?? '').toString();
     _savedLifestyle = _cloneLifestyle();
     _savedLifestyleRoutine = _lifestyleRoutine;
     _savedLifestyleNote = _lifestyleNoteController.text.trim();
+    _savedCulturalRequirements = _culturalRequirementsController.text.trim();
     _savedBudgetText = _budgetController.text;
     _savedDetails = _detailValues();
     _detailsFormKey = GlobalKey<FormState>();
@@ -456,6 +483,10 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     if (note != _savedLifestyleNote) {
       changes['lifestyleNote'] = note.isEmpty ? null : note;
     }
+    final cultural = _culturalRequirementsController.text.trim();
+    if (cultural != _savedCulturalRequirements) {
+      changes['culturalRequirements'] = cultural.isEmpty ? null : cultural;
+    }
     return changes;
   }
 
@@ -514,6 +545,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
       _lifestyle = _cloneLifestyle();
       _lifestyleRoutine = _savedLifestyleRoutine;
       _lifestyleNoteController.text = _savedLifestyleNote;
+      _culturalRequirementsController.text = _savedCulturalRequirements;
       _versionConflict = false;
       _isError = false;
       _statusMessage = null;
@@ -642,6 +674,8 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
             _savedLifestyle = _cloneLifestyle();
             _savedLifestyleRoutine = _lifestyleRoutine;
             _savedLifestyleNote = _lifestyleNoteController.text.trim();
+            _savedCulturalRequirements =
+                _culturalRequirementsController.text.trim();
           }
         }
       }
@@ -1377,6 +1411,26 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                                       labelText: 'Lifestyle note (optional)',
                                       hintText:
                                           'Anything else your stylist should know?',
+                                      border: OutlineInputBorder(),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  TextFormField(
+                                    key: const ValueKey(
+                                      'culturalRequirements',
+                                    ),
+                                    controller: _culturalRequirementsController,
+                                    readOnly: _syncing,
+                                    maxLines: 2,
+                                    validator: (value) =>
+                                        (value?.trim().runes.length ?? 0) > 500
+                                        ? 'Enter up to 500 characters.'
+                                        : null,
+                                    decoration: const InputDecoration(
+                                      labelText:
+                                          'Cultural requirements (optional)',
+                                      hintText:
+                                          'Requirements you choose to share, such as coverage or avoid materials',
                                       border: OutlineInputBorder(),
                                     ),
                                   ),
