@@ -1,5 +1,14 @@
 # Fansivibe Current State
 
+## Virtual Try-On Three-Screen Reference-Aligned UI (2026-12-20)
+
+- Refined `TryOnScreen` (`newproject/flutter_application_1/lib/features/try_on/presentation/try_on_screen.dart`) and its three step widgets to match the three-screen Digital Atelier reference image while preserving all backend contracts, idempotency, job recovery, ownership enforcement, and privacy/AI-disclosure guarantees:
+  - **Shared Header**: Left back arrow, centered `Fansivibe` in Noto Serif typography, subtle bottom divider across all three screens.
+  - **Screen 1 (`TryOnStepStartPhoto`)**: `Virtual Try-On` heading & subtitle, three equally distributed benefit columns (`Your style on you`, `Use your wardrobe`, `Explore new looks`) with vertical dividers, soft-sage upload panel with dashed full-body silhouette + four corner framing brackets + `Choose a photo` / `Take photo` (or `Replace Photo` / `Remove` after selection), sand privacy & consent card, and pinned safe-area-aware `Continue →` CTA.
+  - **Screen 2 (`TryOnStepChooseLook`)**: `Choose a look` heading & subtitle, compact `Your photo` card with green check and `Change` button, `My Wardrobe (<count>)` / `Explore` segmented selector (honest coming-soon state for Explore), scrollable rounded category pills (`All`, `Tops`, `Bottoms`, `Jackets`, `Shoes`, `Accessories`), three-column 65/35 garment grid with forest-green selection border, check badge, and attribute pills (`category`, `colour`, `fit`), and pinned `Preview this look →` CTA.
+  - **Screen 3 (`TryOnStepPreview`)**: `Your Try-On Preview` heading & subtitle, side-by-side portrait preview (with overlaid `Before` / `After` pill toggle and full-screen tap) + three vertical soft-sage refinement cards (`Change top`, `Change fit`, `Change colour`), sand `Preview concept` / `AI-generated preview` disclosure card, side-by-side `Save look` (outlined) and `Refine outfit` (solid forest green) buttons, fit disclaimer card, and secondary `Save to Device` / `Delete Result` / `Wardrobe` / `AI Stylist` actions.
+- Validation: `flutter analyze` on `lib/features/try_on` and all 6 Try-On test files (`0` issues); `flutter test` on all 6 Try-On suites (`51 passed`); full `flutter test` (`2488 passed`, `4 skipped`, `1` unrelated `flutter_to_fastapi_integration_test.dart` DB setup failure). Visual verification rendered at `390 × 844` with bundled Noto Serif and Inter fonts.
+
 ## Single repository and single `main` branch consolidation (2026-12-20)
 
 - Consolidated all local development into `/home/tony/projects/fansivibe_v1_backup` on a single local branch `main`.

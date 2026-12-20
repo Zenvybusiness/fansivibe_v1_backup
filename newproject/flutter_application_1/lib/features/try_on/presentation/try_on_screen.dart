@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -7,37 +6,27 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'package:fansivibe/app/router/route_names.dart';
+import 'package:fansivibe/features/profile/data/saved_looks_client.dart';
 import 'package:fansivibe/features/try_on/data/try_on_device_saver.dart';
 import 'package:fansivibe/features/try_on/data/try_on_models.dart';
 import 'package:fansivibe/features/try_on/data/try_on_repository.dart';
+import 'package:fansivibe/features/try_on/presentation/widgets/try_on_step_choose_look.dart';
+import 'package:fansivibe/features/try_on/presentation/widgets/try_on_step_preview.dart';
+import 'package:fansivibe/features/try_on/presentation/widgets/try_on_step_start_photo.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart'
     show WardrobeItemData;
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
-import 'package:fansivibe/features/wardrobe/presentation/widgets/wardrobe_widgets.dart'
-    show WardrobeItemImage;
-import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_models.dart';
-import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_panel.dart';
 import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_service.dart';
-import 'package:fansivibe/shared/components/fansi_button.dart';
-import 'package:fansivibe/shared/components/fansi_image_well.dart';
+import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
-import 'package:fansivibe/shared/theme/fansivibe_radius.dart';
-import 'package:fansivibe/shared/theme/fansivibe_spacing.dart';
 import 'package:fansivibe/shared/theme/fansivibe_typography.dart';
 import 'package:fansivibe/shared/utils/guest_mode.dart';
+import 'package:fansivibe/shared/utils/pending_auth_intent.dart';
 
-/// Complete Virtual Try-On Screen.
-///
-/// End-to-end journey:
-/// 1. Select or capture a person photograph with preview, validation, replace & remove.
-/// 2. Select garment(s) from the authenticated user's Digital Wardrobe
-///    (respecting backend-reported single/multi garment limits & ownership).
-/// 3. Review selected photo, garments, count, and consent before submitting.
-/// 4. Submit with idempotency + duplicate-submit protection & poll safely.
-/// 5. Handle queued, processing, completed, failed, timeout, network drop,
-///    and app/navigation recovery without duplicate paid job creation.
-/// 6. View generated result via authorized endpoint, inspect full-screen,
-///    save to device (non-mock), delete, or return to Wardrobe / AI Stylist.
+/// Complete 3-Screen Virtual Try-On Experience:
+/// 1. Start Try-On / Upload Photo (`TryOnStepStartPhoto`)
+/// 2. Choose a Look (`TryOnStepChooseLook`)
+/// 3. Try-On Preview (`TryOnStepPreview`)
 class TryOnScreen extends StatefulWidget {
   const TryOnScreen({
     required this.outfitSource,
@@ -48,6 +37,7 @@ class TryOnScreen extends StatefulWidget {
     this.wardrobeRepository,
     this.pickImage,
     this.saveResultImage,
+    this.saveLookCallback,
     this.capabilities,
     this.strictImageValidation,
     this.pollInterval = defaultPollInterval,
@@ -80,6 +70,15 @@ class TryOnScreen extends StatefulWidget {
   final Future<TryOnSaveOutcome> Function(Uint8List bytes, String jobId)?
   saveResultImage;
 
+  /// Optional saved-look persistence seam for tests.
+  final Future<bool> Function({
+    required String title,
+    required String sourceContext,
+    required Map<String, dynamic> snapshot,
+    required String idempotencyKey,
+  })?
+  saveLookCallback;
+
   /// Optional capabilities override for deterministic testing.
   final TryOnCapabilities? capabilities;
 
@@ -104,15 +103,7 @@ class TryOnScreen extends StatefulWidget {
   State<TryOnScreen> createState() => _TryOnScreenState();
 }
 
-enum _Phase {
-  input,
-  submitting,
-  polling,
-  timedOut,
-  networkInterrupted,
-  done,
-  failed,
-}
+enum _TryOnStep { startPhoto, chooseLook, preview }
 
 class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
   static const int _maxConsecutivePollFailures = 5;
@@ -123,11 +114,12 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
   TryOnCapabilities _capabilities = TryOnCapabilities.fallback;
   AestheticGuidanceService? _aestheticGuidanceService;
 
-  static final RegExp _uuidRegex = RegExp(
-    r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
-  );
+  _TryOnStep _step = _TryOnStep.startPhoto;
+  TryOnGarmentCategory _activeCategory = TryOnGarmentCategory.all;
+  TryOnGarmentSource _activeSource = TryOnGarmentSource.wardrobe;
 
   bool _consent = false;
+  bool _isProcessingPhoto = false;
   Uint8List? _personBytes;
   String _personFilename = 'tryon_person.jpg';
   String? _personMimeType;
@@ -142,8 +134,10 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
   String? _wardrobeLoadError;
   String? _garmentSelectionWarning;
   int _wardrobeLoadGeneration = 0;
+  String? _lastAuthToken;
+  bool _lastIsGuest = false;
 
-  _Phase _phase = _Phase.input;
+  TryOnPreviewPhase _phase = TryOnPreviewPhase.idle;
   TryOnFailure? _failure;
   String? _failureDetail;
   int _pollCount = 0;
@@ -156,6 +150,8 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
   Uint8List? _resultBytes;
   String? _imageFetchError;
   bool _isSavingToDevice = false;
+  bool _isSavingLook = false;
+  bool _lookSaved = false;
   bool _isSubmittingGuard = false;
   bool _recoveredJobBanner = false;
 
@@ -192,6 +188,9 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
     _repository = widget.tryOnRepository ?? TryOnRepositoryImpl();
     _wardrobeRepo = widget.wardrobeRepository ?? WardrobeRepositoryImpl();
     _aestheticGuidanceService = widget.aestheticGuidanceServiceFactory?.call();
+    _lastAuthToken = AuthSession.token;
+    _lastIsGuest = isGuestUser;
+    AuthSession.authVersion.addListener(_onAuthSessionChanged);
     if (widget.capabilities != null) {
       _capabilities = widget.capabilities!;
       _isMock = _capabilities.isMock;
@@ -239,6 +238,7 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
   void dispose() {
     _pollSessionToken++;
     _wardrobeLoadGeneration++;
+    AuthSession.authVersion.removeListener(_onAuthSessionChanged);
     WidgetsBinding.instance.removeObserver(this);
     _aestheticGuidanceService?.dispose();
     super.dispose();
@@ -255,7 +255,7 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) {
       _isAppBackgrounded = false;
       final jobId = _activeJobId;
-      if (jobId != null && _phase == _Phase.polling) {
+      if (jobId != null && _phase == TryOnPreviewPhase.polling) {
         unawaited(_pollOnce(jobId, _pollSessionToken));
       }
     }
@@ -271,8 +271,43 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
     }
   }
 
+  void _onAuthSessionChanged() {
+    if (!mounted) return;
+    final nowToken = AuthSession.token;
+    final nowGuest = isGuestUser;
+    if (nowToken == _lastAuthToken && nowGuest == _lastIsGuest) return;
+    _lastAuthToken = nowToken;
+    _lastIsGuest = nowGuest;
+    _wardrobeLoadGeneration++;
+    setState(() {
+      _wardrobeItems = [];
+      _selectedGarmentIds.clear();
+      _selectedGarmentMap.clear();
+      _wardrobeLoaded = false;
+      _wardrobeLoadError = null;
+      _isLoadingWardrobe = false;
+      _garmentSelectionWarning = null;
+    });
+    if (!nowGuest) {
+      unawaited(_loadWardrobeItems());
+      unawaited(_attemptJobRecovery());
+    }
+  }
+
   Future<void> _loadWardrobeItems() async {
     if (!mounted) return;
+    if (isGuestUser) {
+      _wardrobeLoadGeneration++;
+      setState(() {
+        _isLoadingWardrobe = false;
+        _wardrobeLoaded = false;
+        _wardrobeLoadError = null;
+        _wardrobeItems = [];
+        _selectedGarmentIds.clear();
+        _selectedGarmentMap.clear();
+      });
+      return;
+    }
     final generation = ++_wardrobeLoadGeneration;
     setState(() {
       _isLoadingWardrobe = true;
@@ -311,7 +346,6 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
         _wardrobeItems = allItems;
         _wardrobeLoaded = true;
         _isLoadingWardrobe = false;
-        // Enforce ownership for wardrobe-sourced selections when wardrobe loaded.
         if (_isWardrobeFlow && _selectedGarmentIds.isNotEmpty) {
           final ownedIds = allItems.map((e) => e.id).toSet();
           final validIds = _selectedGarmentIds
@@ -337,16 +371,13 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _attemptJobRecovery() async {
-    if (isGuestUser || _phase != _Phase.input) return;
+    if (isGuestUser || _phase != TryOnPreviewPhase.idle) return;
     final persisted = TryOnJobPersistence.load();
     final targetJobId = widget.initialJobId ?? persisted?.jobId;
     if (targetJobId == null || targetJobId.isEmpty) return;
 
-    // Only auto-restore persisted completed results when opened from Stylist
-    // (or explicitly via initialJobId), so outfit-specific entries still let the
-    // user preview the new outfit unless an active job is running.
     final outcome = await _repository.getJobStatusOutcome(targetJobId);
-    if (!mounted || _phase != _Phase.input) return;
+    if (!mounted || _phase != TryOnPreviewPhase.idle) return;
 
     if (outcome.statusCode == 404 ||
         outcome.failure == TryOnFailure.notFound ||
@@ -361,12 +392,13 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
     if (status.state == TryOnJobState.queued ||
         status.state == TryOnJobState.processing) {
       setState(() {
+        _step = _TryOnStep.preview;
         _activeJobId = status.jobId;
         _isMock = status.isMock;
         _lastJobState = status.state;
         _backendProgress = status.progress;
         _recoveredJobBanner = true;
-        _phase = _Phase.polling;
+        _phase = TryOnPreviewPhase.polling;
         _pollingStartedAt = _currentTime();
         if (status.garmentIds.isNotEmpty) {
           _selectedGarmentIds
@@ -388,6 +420,7 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
         widget.initialJobId != null || widget.garmentIds.isEmpty;
     if (allowTerminalRestore && status.state == TryOnJobState.failed) {
       setState(() {
+        _step = _TryOnStep.preview;
         _activeJobId = status.jobId;
         _isMock = status.isMock;
         _lastJobState = status.state;
@@ -401,15 +434,16 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
             ..addAll(status.garmentIds);
           _syncSelectedMap();
         }
-        _phase = _Phase.failed;
+        _phase = TryOnPreviewPhase.failed;
       });
       return;
     }
 
     if (allowTerminalRestore && status.state == TryOnJobState.completed) {
       final imgOutcome = await _repository.getJobImageOutcome(status.jobId);
-      if (!mounted || _phase != _Phase.input) return;
+      if (!mounted || _phase != TryOnPreviewPhase.idle) return;
       setState(() {
+        _step = _TryOnStep.preview;
         _activeJobId = status.jobId;
         _isMock = status.isMock;
         _lastJobState = status.state;
@@ -426,7 +460,7 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
             ..addAll(status.garmentIds);
           _syncSelectedMap();
         }
-        _phase = _Phase.done;
+        _phase = TryOnPreviewPhase.done;
       });
     }
   }
@@ -441,7 +475,16 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _onAttachPhoto(ImageSource source) async {
-    if (_phase == _Phase.submitting || _phase == _Phase.polling) return;
+    if (_phase == TryOnPreviewPhase.submitting ||
+        _phase == TryOnPreviewPhase.polling ||
+        _isProcessingPhoto) {
+      return;
+    }
+    setState(() {
+      _isProcessingPhoto = true;
+      _imageError = null;
+    });
+
     XFile? picked;
     try {
       picked = await (widget.pickImage ?? _defaultPickImage)(source);
@@ -461,6 +504,7 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
           code == 'photo_access_denied' ||
           msg.contains('permanently');
       setState(() {
+        _isProcessingPhoto = false;
         _imageError = isPermission
             ? (source == ImageSource.camera
                   ? (isPermanent
@@ -475,6 +519,7 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
     } catch (_) {
       if (!mounted) return;
       setState(() {
+        _isProcessingPhoto = false;
         _imageError = source == ImageSource.camera
             ? 'Could not open the camera. Please try again or choose from gallery.'
             : 'Could not open the photo gallery. Please try again.';
@@ -482,7 +527,10 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
       return;
     }
 
-    if (picked == null || !mounted) return;
+    if (picked == null || !mounted) {
+      if (mounted) setState(() => _isProcessingPhoto = false);
+      return;
+    }
 
     Uint8List bytes;
     try {
@@ -490,6 +538,7 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
     } catch (_) {
       if (!mounted) return;
       setState(() {
+        _isProcessingPhoto = false;
         _imageError = 'Could not read the selected photo file.';
       });
       return;
@@ -498,6 +547,7 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
 
     if (bytes.isEmpty) {
       setState(() {
+        _isProcessingPhoto = false;
         _imageError = 'Selected photo is empty. Please choose another image.';
       });
       return;
@@ -513,6 +563,7 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
       if (!mounted) return;
       if (!validation.isValid) {
         setState(() {
+          _isProcessingPhoto = false;
           _imageError =
               validation.errorMessage ?? 'Selected photo is not valid.';
         });
@@ -525,6 +576,7 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
     }
 
     setState(() {
+      _isProcessingPhoto = false;
       _imageError = null;
       _personBytes = bytes;
       _personFilename = picked!.name.isNotEmpty ? picked.name : _personFilename;
@@ -533,11 +585,12 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
       _pendingIdempotencyKey = null;
       _activeJobId = null;
       _recoveredJobBanner = false;
-      if (_phase == _Phase.failed ||
-          _phase == _Phase.done ||
-          _phase == _Phase.timedOut ||
-          _phase == _Phase.networkInterrupted) {
-        _phase = _Phase.input;
+      _lookSaved = false;
+      if (_phase == TryOnPreviewPhase.failed ||
+          _phase == TryOnPreviewPhase.done ||
+          _phase == TryOnPreviewPhase.timedOut ||
+          _phase == TryOnPreviewPhase.networkInterrupted) {
+        _phase = TryOnPreviewPhase.idle;
         _failure = null;
         _failureDetail = null;
         _resultBytes = null;
@@ -546,7 +599,10 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
   }
 
   void _onRemovePersonPhoto() {
-    if (_phase == _Phase.submitting || _phase == _Phase.polling) return;
+    if (_phase == TryOnPreviewPhase.submitting ||
+        _phase == TryOnPreviewPhase.polling) {
+      return;
+    }
     setState(() {
       _personBytes = null;
       _personMimeType = null;
@@ -554,11 +610,27 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
       _imageError = null;
       _pendingIdempotencyKey = null;
       _activeJobId = null;
-      if (_phase == _Phase.failed) {
-        _phase = _Phase.input;
+      _lookSaved = false;
+      if (_phase == TryOnPreviewPhase.failed) {
+        _phase = TryOnPreviewPhase.idle;
         _failure = null;
         _failureDetail = null;
       }
+    });
+  }
+
+  void _onStep1Continue() {
+    final bytes = _personBytes;
+    if (bytes == null || bytes.isEmpty) {
+      _showSnackBar('Please select or take a photo to continue.');
+      return;
+    }
+    if (!_consent) {
+      _showSnackBar('Please accept the privacy and photo processing consent.');
+      return;
+    }
+    setState(() {
+      _step = _TryOnStep.chooseLook;
     });
   }
 
@@ -568,13 +640,15 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
         content: Text(message),
         backgroundColor: FansivibeColors.primary,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: FansivibeRadius.smdBorder),
       ),
     );
   }
 
-  void _onToggleGarment(WardrobeItemData item, {VoidCallback? onLimitHit}) {
-    if (_phase == _Phase.submitting || _phase == _Phase.polling) return;
+  void _onToggleGarment(WardrobeItemData item) {
+    if (_phase == TryOnPreviewPhase.submitting ||
+        _phase == TryOnPreviewPhase.polling) {
+      return;
+    }
     if (!_wardrobeItems.any((owned) => owned.id == item.id)) {
       setState(() {
         _garmentSelectionWarning =
@@ -598,7 +672,6 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
       } else if (_selectedGarmentIds.length >= _capabilities.maxGarments) {
         _garmentSelectionWarning =
             'You can select up to ${_capabilities.maxGarments} garments for one try-on.';
-        onLimitHit?.call();
         return;
       } else {
         _selectedGarmentIds.add(item.id);
@@ -607,11 +680,12 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
       _pendingIdempotencyKey = null;
       _activeJobId = null;
       _recoveredJobBanner = false;
-      if (_phase == _Phase.failed ||
-          _phase == _Phase.done ||
-          _phase == _Phase.timedOut ||
-          _phase == _Phase.networkInterrupted) {
-        _phase = _Phase.input;
+      _lookSaved = false;
+      if (_phase == TryOnPreviewPhase.failed ||
+          _phase == TryOnPreviewPhase.done ||
+          _phase == TryOnPreviewPhase.timedOut ||
+          _phase == TryOnPreviewPhase.networkInterrupted) {
+        _phase = TryOnPreviewPhase.idle;
         _failure = null;
         _failureDetail = null;
         _resultBytes = null;
@@ -620,19 +694,44 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
   }
 
   void _onRemoveGarment(String garmentId) {
-    if (_phase == _Phase.submitting || _phase == _Phase.polling) return;
+    if (_phase == TryOnPreviewPhase.submitting ||
+        _phase == TryOnPreviewPhase.polling) {
+      return;
+    }
     setState(() {
       _garmentSelectionWarning = null;
       _selectedGarmentIds.remove(garmentId);
       _selectedGarmentMap.remove(garmentId);
       _pendingIdempotencyKey = null;
       _activeJobId = null;
-      if (_phase == _Phase.failed) {
-        _phase = _Phase.input;
+      _lookSaved = false;
+      if (_phase == TryOnPreviewPhase.failed) {
+        _phase = TryOnPreviewPhase.idle;
         _failure = null;
         _failureDetail = null;
       }
     });
+  }
+
+  void _navigateToAuth({required bool createAccount}) {
+    try {
+      final path = GoRouterState.of(context).uri.path;
+      recordPendingAuthIntent(
+        PendingAuthIntent(
+          action: 'try_on_wardrobe',
+          route: path,
+          createdAt: DateTime.now(),
+        ),
+      );
+    } catch (_) {
+      // No GoRouterState in scope (tests).
+    }
+    final router = GoRouter.maybeOf(context);
+    if (router != null) {
+      router.pushNamed(
+        createAccount ? RouteNames.createAccount : RouteNames.signIn,
+      );
+    }
   }
 
   void _navigateToAddGarment() {
@@ -655,219 +754,7 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
     }
   }
 
-  void _showGarmentPicker() {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: FansivibeColors.surface,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) {
-        return StatefulBuilder(
-          builder: (ctx, setModalState) {
-            return SafeArea(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: MediaQuery.sizeOf(ctx).height * 0.78,
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 16,
-                    horizontal: 20,
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Select Digital Wardrobe Garment',
-                                  style:
-                                      FansivibeTypography.titleLargeWithFamily,
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  _capabilities.maxGarments == 1
-                                      ? 'Choose 1 garment to try on'
-                                      : 'Choose up to ${_capabilities.maxGarments} garments (${_selectedGarmentIds.length}/${_capabilities.maxGarments})',
-                                  style: FansivibeTypography
-                                      .labelMediumWithFamily
-                                      .copyWith(
-                                        color: FansivibeColors.textSecondary,
-                                      ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.close_rounded),
-                            onPressed: () => Navigator.of(ctx).pop(),
-                          ),
-                        ],
-                      ),
-                      if (_garmentSelectionWarning != null) ...[
-                        const SizedBox(height: 8),
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: FansivibeColors.warning.withValues(
-                              alpha: 0.14,
-                            ),
-                            borderRadius: FansivibeRadius.smBorder,
-                          ),
-                          child: Text(
-                            _garmentSelectionWarning!,
-                            style: FansivibeTypography.labelMediumWithFamily
-                                .copyWith(color: FansivibeColors.warning),
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 12),
-                      if (_isLoadingWardrobe) ...[
-                        const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 28),
-                          child: Center(child: CircularProgressIndicator()),
-                        ),
-                      ] else if (_wardrobeLoadError != null) ...[
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 20),
-                          child: Column(
-                            children: [
-                              Text(
-                                _wardrobeLoadError!,
-                                style: FansivibeTypography.bodyMediumWithFamily,
-                              ),
-                              const SizedBox(height: 12),
-                              FansiButton.secondary(
-                                label: 'Retry Loading Wardrobe',
-                                icon: Icons.refresh_rounded,
-                                onPressed: () async {
-                                  await _loadWardrobeItems();
-                                  if (ctx.mounted) setModalState(() {});
-                                },
-                              ),
-                            ],
-                          ),
-                        ),
-                      ] else if (_wardrobeItems.isEmpty) ...[
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 20),
-                          child: Column(
-                            children: [
-                              const Icon(
-                                Icons.checkroom_outlined,
-                                size: 42,
-                                color: FansivibeColors.primary,
-                              ),
-                              const SizedBox(height: 10),
-                              const Text(
-                                'No garments found in your Digital Wardrobe.',
-                                textAlign: TextAlign.center,
-                              ),
-                              const SizedBox(height: 14),
-                              FansiButton.primary(
-                                label: 'Add Garment to Wardrobe',
-                                icon: Icons.add_rounded,
-                                onPressed: () {
-                                  Navigator.of(ctx).pop();
-                                  _navigateToAddGarment();
-                                },
-                              ),
-                            ],
-                          ),
-                        ),
-                      ] else ...[
-                        Flexible(
-                          child: ListView.separated(
-                            shrinkWrap: true,
-                            itemCount: _wardrobeItems.length,
-                            separatorBuilder: (_, __) =>
-                                const Divider(height: 1),
-                            itemBuilder: (context, index) {
-                              final item = _wardrobeItems[index];
-                              final isChosen = _selectedGarmentIds.contains(
-                                item.id,
-                              );
-                              return ListTile(
-                                contentPadding: const EdgeInsets.symmetric(
-                                  vertical: 4,
-                                ),
-                                leading: SizedBox(
-                                  width: 48,
-                                  height: 48,
-                                  child: ClipRRect(
-                                    borderRadius: FansivibeRadius.smBorder,
-                                    child: WardrobeItemImage(
-                                      item: item,
-                                      iconSize: 22,
-                                    ),
-                                  ),
-                                ),
-                                title: Text(
-                                  item.name,
-                                  style: FansivibeTypography.bodyLargeWithFamily
-                                      .copyWith(
-                                        fontWeight: isChosen
-                                            ? FontWeight.w700
-                                            : FontWeight.w500,
-                                      ),
-                                ),
-                                subtitle: Text(
-                                  '${item.category} • ${item.color}',
-                                  style: FansivibeTypography
-                                      .labelMediumWithFamily
-                                      .copyWith(
-                                        color: FansivibeColors.textSecondary,
-                                      ),
-                                ),
-                                trailing: isChosen
-                                    ? const Icon(
-                                        Icons.check_circle_rounded,
-                                        color: FansivibeColors.primary,
-                                      )
-                                    : const Icon(
-                                        Icons.radio_button_unchecked_rounded,
-                                        color: FansivibeColors.textSecondary,
-                                      ),
-                                onTap: () {
-                                  _onToggleGarment(item);
-                                  setModalState(() {});
-                                  if (_capabilities.maxGarments == 1 &&
-                                      _selectedGarmentIds.contains(item.id)) {
-                                    Navigator.of(ctx).pop();
-                                  }
-                                },
-                              );
-                            },
-                          ),
-                        ),
-                        if (_capabilities.maxGarments > 1) ...[
-                          const SizedBox(height: 12),
-                          FansiButton.primary(
-                            label: 'Done (${_selectedGarmentIds.length})',
-                            onPressed: () => Navigator.of(ctx).pop(),
-                          ),
-                        ],
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
-
-  Future<void> _onSubmit() async {
+  Future<void> _onContinueToPreview() async {
     if (isGuestUser) {
       promptGuestSignIn(
         context,
@@ -876,17 +763,19 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
       return;
     }
     if (_isSubmittingGuard ||
-        _phase == _Phase.submitting ||
-        _phase == _Phase.polling) {
+        _phase == TryOnPreviewPhase.submitting ||
+        _phase == TryOnPreviewPhase.polling) {
       return;
     }
     if (!_consent) {
-      _showSnackBar('Please accept the test-preview consent first.');
+      _showSnackBar('Please accept the privacy and photo processing consent.');
+      setState(() => _step = _TryOnStep.startPhoto);
       return;
     }
     final bytes = _personBytes;
     if (bytes == null || bytes.isEmpty) {
       _showSnackBar('Attach a person photo to preview.');
+      setState(() => _step = _TryOnStep.startPhoto);
       return;
     }
     if (_selectedGarmentIds.isEmpty) {
@@ -907,8 +796,13 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
       }
     }
 
+    setState(() {
+      _step = _TryOnStep.preview;
+    });
+
     if (_activeJobId != null &&
-        (_phase == _Phase.timedOut || _phase == _Phase.networkInterrupted)) {
+        (_phase == TryOnPreviewPhase.timedOut ||
+            _phase == TryOnPreviewPhase.networkInterrupted)) {
       await _onResumePolling();
       return;
     }
@@ -929,10 +823,12 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
     if (_isSubmittingGuard) return;
     _isSubmittingGuard = true;
     setState(() {
-      _phase = _Phase.submitting;
+      _step = _TryOnStep.preview;
+      _phase = TryOnPreviewPhase.submitting;
       _failure = null;
       _failureDetail = null;
       _recoveredJobBanner = false;
+      _lookSaved = false;
     });
 
     try {
@@ -947,7 +843,6 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
         idempotencyKey: idempotencyKey,
         maxBytes: _capabilities.maxPersonImageBytes,
       );
-
       if (!mounted) return;
       final job = result.job;
       if (job == null) {
@@ -955,7 +850,7 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
           _pendingIdempotencyKey = null;
         }
         setState(() {
-          _phase = _Phase.failed;
+          _phase = TryOnPreviewPhase.failed;
           _failure = result.failure ?? TryOnFailure.networkError;
           _failureDetail = result.errorMessage;
         });
@@ -974,7 +869,7 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
       );
 
       setState(() {
-        _phase = _Phase.polling;
+        _phase = TryOnPreviewPhase.polling;
         _activeJobId = job.jobId;
         _lastJobState = job.state;
         _backendProgress = job.state == TryOnJobState.completed ? 100 : 0;
@@ -991,7 +886,9 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
   }
 
   Future<bool> _pollOnce(String jobId, int token) async {
-    if (!mounted || token != _pollSessionToken || _phase != _Phase.polling) {
+    if (!mounted ||
+        token != _pollSessionToken ||
+        _phase != TryOnPreviewPhase.polling) {
       return true;
     }
     if (_pollInFlight) {
@@ -1000,13 +897,15 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
     _pollInFlight = true;
     try {
       final outcome = await _repository.getJobStatusOutcome(jobId);
-      if (!mounted || token != _pollSessionToken || _phase != _Phase.polling) {
+      if (!mounted ||
+          token != _pollSessionToken ||
+          _phase != TryOnPreviewPhase.polling) {
         return true;
       }
 
       if (outcome.failure == TryOnFailure.unauthorized) {
         setState(() {
-          _phase = _Phase.failed;
+          _phase = TryOnPreviewPhase.failed;
           _failure = TryOnFailure.unauthorized;
           _failureDetail =
               outcome.errorMessage ??
@@ -1018,7 +917,7 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
       if (outcome.failure == TryOnFailure.notFound) {
         TryOnJobPersistence.clear();
         setState(() {
-          _phase = _Phase.failed;
+          _phase = TryOnPreviewPhase.failed;
           _failure = TryOnFailure.notFound;
           _failureDetail = 'This try-on job could not be found or has expired.';
         });
@@ -1032,7 +931,7 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
           setState(() {
             _pollCount++;
             _consecutivePollFailures = failures;
-            _phase = _Phase.networkInterrupted;
+            _phase = TryOnPreviewPhase.networkInterrupted;
           });
           return true;
         }
@@ -1056,7 +955,7 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
         if (!mounted || token != _pollSessionToken) return true;
         if (imgOutcome.failure == TryOnFailure.unauthorized) {
           setState(() {
-            _phase = _Phase.failed;
+            _phase = TryOnPreviewPhase.failed;
             _failure = TryOnFailure.unauthorized;
             _failureDetail =
                 imgOutcome.errorMessage ??
@@ -1066,7 +965,7 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
           return true;
         }
         setState(() {
-          _phase = _Phase.done;
+          _phase = TryOnPreviewPhase.done;
           _resultBytes = imgOutcome.bytes;
           _imageFetchError = imgOutcome.bytes == null
               ? (imgOutcome.errorMessage ??
@@ -1078,7 +977,7 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
       }
       if (status.state == TryOnJobState.failed) {
         setState(() {
-          _phase = _Phase.failed;
+          _phase = TryOnPreviewPhase.failed;
           _failure = TryOnFailure.unknown;
           _failureDetail = status.errorMessage ?? 'Try-on processing failed.';
           _pendingIdempotencyKey = null;
@@ -1088,7 +987,7 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
       if (status.state == TryOnJobState.cancelled) {
         TryOnJobPersistence.clear();
         setState(() {
-          _phase = _Phase.failed;
+          _phase = TryOnPreviewPhase.failed;
           _failure = TryOnFailure.unknown;
           _failureDetail =
               status.errorMessage ??
@@ -1111,9 +1010,13 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
     final interval = _effectivePollInterval;
     final maxDuration = _effectiveMaxPollDuration;
 
-    while (mounted && token == _pollSessionToken && _phase == _Phase.polling) {
+    while (mounted &&
+        token == _pollSessionToken &&
+        _phase == TryOnPreviewPhase.polling) {
       await Future<void>.delayed(interval);
-      if (!mounted || token != _pollSessionToken || _phase != _Phase.polling) {
+      if (!mounted ||
+          token != _pollSessionToken ||
+          _phase != TryOnPreviewPhase.polling) {
         return;
       }
 
@@ -1127,7 +1030,7 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
       final elapsed = _currentTime().difference(_pollingStartedAt!);
       if (elapsed >= maxDuration && !_pollInFlight) {
         setState(() {
-          _phase = _Phase.timedOut;
+          _phase = TryOnPreviewPhase.timedOut;
         });
         return;
       }
@@ -1138,7 +1041,7 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
     final jid = _activeJobId;
     if (jid == null) return;
     setState(() {
-      _phase = _Phase.polling;
+      _phase = TryOnPreviewPhase.polling;
       _consecutivePollFailures = 0;
       _pollingStartedAt = _currentTime();
     });
@@ -1155,7 +1058,7 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
     if (!mounted) return;
     if (imgOutcome.failure == TryOnFailure.unauthorized) {
       setState(() {
-        _phase = _Phase.failed;
+        _phase = TryOnPreviewPhase.failed;
         _failure = TryOnFailure.unauthorized;
         _failureDetail = 'Please sign in again to view your try-on result.';
       });
@@ -1178,7 +1081,7 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
     if (res != null) {
       TryOnJobPersistence.clear();
       setState(() {
-        _phase = _Phase.failed;
+        _phase = TryOnPreviewPhase.failed;
         _failure = TryOnFailure.unknown;
         _failureDetail =
             res.errorMessage ??
@@ -1214,13 +1117,13 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
         );
         return;
       }
-      _onRetry();
+      _onStartOver();
       return;
     }
 
     _isSubmittingGuard = true;
     setState(() {
-      _phase = _Phase.submitting;
+      _phase = TryOnPreviewPhase.submitting;
       _failure = null;
       _failureDetail = null;
     });
@@ -1230,14 +1133,14 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
       final job = res.job;
       if (job == null) {
         setState(() {
-          _phase = _Phase.failed;
+          _phase = TryOnPreviewPhase.failed;
           _failure = res.failure ?? TryOnFailure.networkError;
           _failureDetail = res.errorMessage;
         });
         return;
       }
       setState(() {
-        _phase = _Phase.polling;
+        _phase = TryOnPreviewPhase.polling;
         _activeJobId = job.jobId;
         _lastJobState = job.state;
         _backendProgress = 0;
@@ -1255,7 +1158,7 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
   Future<void> _onDeleteResult() async {
     final jid = _activeJobId;
     if (jid == null) {
-      _onRetry();
+      _onStartOver();
       return;
     }
     final success = await _repository.deleteJob(jid);
@@ -1263,9 +1166,83 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
     if (success) {
       TryOnJobPersistence.clear();
       _showSnackBar('Try-on result and media deleted.');
-      _onRetry();
+      _onStartOver();
     } else {
       _showSnackBar('Could not delete result. Please try again.');
+    }
+  }
+
+  Future<void> _onSaveLook() async {
+    if (_isMock || _isSavingLook || _lookSaved) return;
+    final bytes = _resultBytes;
+    if (bytes == null || bytes.isEmpty) {
+      _showSnackBar('Preview image is not loaded yet.');
+      return;
+    }
+
+    setState(() => _isSavingLook = true);
+    try {
+      final garmentSummaries = [
+        for (final id in _selectedGarmentIds)
+          {
+            'id': id,
+            if (_selectedGarmentMap[id] != null) ...{
+              'name': _selectedGarmentMap[id]!.name,
+              'category': _selectedGarmentMap[id]!.category,
+              'color': _selectedGarmentMap[id]!.color,
+            },
+          },
+      ];
+      final lookTitle = garmentSummaries.isNotEmpty
+          ? (garmentSummaries.first['name'] ?? widget.title)
+          : widget.title;
+      final snapshot = <String, dynamic>{
+        'tryOnJobId': _activeJobId,
+        'outfitSource': widget.outfitSource,
+        'garmentIds': List<String>.from(_selectedGarmentIds),
+        'items': garmentSummaries,
+      };
+      final idempKey = newTryOnIdempotencyKey();
+
+      final saved = widget.saveLookCallback != null
+          ? await widget.saveLookCallback!(
+              title: lookTitle,
+              sourceContext: 'try_on',
+              snapshot: snapshot,
+              idempotencyKey: idempKey,
+            )
+          : await _saveViaClient(
+              title: lookTitle,
+              snapshot: snapshot,
+              idempotencyKey: idempKey,
+            );
+      if (!mounted) return;
+      if (saved) {
+        setState(() => _lookSaved = true);
+        _showSnackBar('Look saved to your Saved Looks.');
+      } else {
+        _showSnackBar('Could not save look right now. Please try again.');
+      }
+    } finally {
+      if (mounted) setState(() => _isSavingLook = false);
+    }
+  }
+
+  Future<bool> _saveViaClient({
+    required String title,
+    required Map<String, dynamic> snapshot,
+    required String idempotencyKey,
+  }) async {
+    final client = SavedLooksClient();
+    try {
+      return await client.saveAdvisorLook(
+        title: title,
+        sourceContext: 'try_on',
+        snapshot: snapshot,
+        idempotencyKey: idempotencyKey,
+      );
+    } finally {
+      client.dispose();
     }
   }
 
@@ -1328,11 +1305,12 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
     );
   }
 
-  void _onRetry() {
+  void _onStartOver() {
     _pollSessionToken++;
     TryOnJobPersistence.clear();
     setState(() {
-      _phase = _Phase.input;
+      _step = _TryOnStep.chooseLook;
+      _phase = TryOnPreviewPhase.idle;
       _failure = null;
       _failureDetail = null;
       _pollCount = 0;
@@ -1345,8 +1323,40 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
       _backendProgress = null;
       _pollingStartedAt = null;
       _recoveredJobBanner = false;
+      _lookSaved = false;
       _isMock = _capabilities.isMock;
     });
+  }
+
+  void _onRefineOutfit(TryOnGarmentCategory? category) {
+    _pollSessionToken++;
+    setState(() {
+      if (category != null) {
+        _activeCategory = category;
+      }
+      _activeSource = TryOnGarmentSource.wardrobe;
+      _step = _TryOnStep.chooseLook;
+      _phase = TryOnPreviewPhase.idle;
+      _failure = null;
+      _failureDetail = null;
+    });
+  }
+
+  void _onSelectGarmentFromRefinement(WardrobeItemData item) {
+    _onToggleGarment(item);
+    if (_selectedGarmentIds.isNotEmpty) {
+      unawaited(_onContinueToPreview());
+    }
+  }
+
+  void _handleStepBack() {
+    if (_step == _TryOnStep.preview) {
+      _onRefineOutfit(null);
+    } else if (_step == _TryOnStep.chooseLook) {
+      setState(() => _step = _TryOnStep.startPhoto);
+    } else {
+      Navigator.of(context).maybePop();
+    }
   }
 
   String _failureMessage(TryOnFailure? failure) {
@@ -1383,1156 +1393,244 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
         !_isWardrobeFlow &&
         widget.garmentIds.isEmpty &&
         _selectedGarmentIds.isEmpty &&
-        _phase == _Phase.input;
+        _phase == TryOnPreviewPhase.idle;
 
-    return Scaffold(
-      backgroundColor: FansivibeColors.surface,
-      appBar: AppBar(title: const Text('Virtual Try-On')),
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final isWide = constraints.maxWidth > 600;
-            final horizontalPad = isWide ? 32.0 : 20.0;
-            return SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              padding: EdgeInsets.symmetric(
-                horizontal: horizontalPad,
-                vertical: 20,
-              ),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: isWide ? 640.0 : double.infinity,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildProviderBanner(),
-                      if (_recoveredJobBanner) ...[
-                        const SizedBox(height: 12),
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            color: FansivibeColors.primary.withValues(
-                              alpha: 0.12,
-                            ),
-                            borderRadius: FansivibeRadius.smBorder,
-                          ),
-                          child: Text(
-                            'Resumed your previous try-on job.',
-                            style: FansivibeTypography.labelMediumWithFamily
-                                .copyWith(color: FansivibeColors.primary),
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 16),
-                      Text(
-                        widget.title,
-                        style: FansivibeTypography.headlineMediumWithFamily
-                            .copyWith(fontWeight: FontWeight.w500),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${_selectedGarmentIds.length} piece(s) • ${widget.outfitSource}',
-                        style: FansivibeTypography.labelMediumWithFamily
-                            .copyWith(color: FansivibeColors.textSecondary),
-                      ),
-                      if (showEmptyLegacyOutfit) ...[
-                        const SizedBox(height: 16),
-                        const Text(
-                          'No outfit selected. Go back and pick a look.',
-                        ),
-                      ] else ...[
-                        const SizedBox(height: 16),
-                        _buildBody(),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-            );
-          },
-        ),
-      ),
-    );
-  }
+    final totalSeconds = _effectiveMaxPollDuration.inSeconds;
+    final elapsedSeconds = _pollingStartedAt != null
+        ? _currentTime()
+              .difference(_pollingStartedAt!)
+              .inSeconds
+              .clamp(0, totalSeconds)
+        : 0;
 
-  Widget _buildProviderBanner() {
-    if (_isMock) {
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
-        decoration: BoxDecoration(
-          color: FansivibeColors.warning,
-          borderRadius: FansivibeRadius.smdBorder,
-        ),
-        child: Text(
-          'TEST DATA — NOT AI TRY-ON',
-          textAlign: TextAlign.center,
-          style: FansivibeTypography.labelMediumWithFamily.copyWith(
-            color: FansivibeColors.surfaceContainerLowest,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 1.0,
-          ),
-        ),
-      );
-    }
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
-      decoration: BoxDecoration(
-        color: FansivibeColors.surfaceContainer,
-        borderRadius: FansivibeRadius.smdBorder,
-        border: Border.all(
-          color: FansivibeColors.primary.withValues(alpha: 0.5),
-        ),
-      ),
-      child: Column(
-        children: [
-          Wrap(
-            alignment: WrapAlignment.center,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 6,
-            runSpacing: 4,
-            children: [
-              const Icon(
-                Icons.auto_awesome_rounded,
-                size: 16,
-                color: FansivibeColors.primary,
-              ),
-              Text(
-                'AI Try-On Result',
-                style: FansivibeTypography.labelMediumWithFamily.copyWith(
-                  color: FansivibeColors.primary,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              if (_capabilities.aiDisclosureRequired || !_isMock) ...[
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: FansivibeColors.primary.withValues(alpha: 0.16),
-                    borderRadius: FansivibeRadius.fullBorder,
-                  ),
-                  child: Text(
-                    'AI MODIFIED',
-                    style: FansivibeTypography.labelSmallWithFamily.copyWith(
-                      color: FansivibeColors.primary,
-                      fontSize: 9.5,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ],
-            ],
-          ),
-          const SizedBox(height: 2),
-          Text(
-            'Visual representation only; does not represent physical garment sizing or fit.',
-            textAlign: TextAlign.center,
-            style: FansivibeTypography.labelSmallWithFamily.copyWith(
-              color: FansivibeColors.textSecondary,
-              fontSize: 11,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBody() {
-    switch (_phase) {
-      case _Phase.submitting:
-        return const Center(
-          child: Padding(
-            padding: EdgeInsets.symmetric(vertical: 32),
-            child: Column(
-              children: [
-                CircularProgressIndicator(),
-                SizedBox(height: 16),
-                Text('Creating try-on job…'),
-              ],
-            ),
-          ),
-        );
-      case _Phase.polling:
-        final totalSeconds = _effectiveMaxPollDuration.inSeconds;
-        final elapsedSeconds = _pollingStartedAt != null
-            ? _currentTime()
-                  .difference(_pollingStartedAt!)
-                  .inSeconds
-                  .clamp(0, totalSeconds)
-            : 0;
-        final progressValue =
-            (_backendProgress != null && _backendProgress! > 0)
-            ? (_backendProgress! / 100.0).clamp(0.0, 1.0)
-            : (totalSeconds > 0 && elapsedSeconds > 0
-                  ? (elapsedSeconds / totalSeconds).clamp(0.0, 1.0)
-                  : null);
-        final statusLabel = _lastJobState == TryOnJobState.queued
-            ? 'Queued for virtual try-on…'
-            : (_isMock
-                  ? 'Rendering test preview… (poll ${_pollCount + 1})'
-                  : 'Generating virtual try-on… (${elapsedSeconds}s / ${totalSeconds}s)');
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            LinearProgressIndicator(
-              value: progressValue,
-              backgroundColor: FansivibeColors.surfaceContainer,
-              color: FansivibeColors.primary,
-            ),
-            SizedBox(height: FansivibeSpacing.md),
-            Text(
-              statusLabel,
-              textAlign: TextAlign.center,
-              style: FansivibeTypography.bodyMediumWithFamily,
-            ),
-            if (_consecutivePollFailures > 0) ...[
-              const SizedBox(height: 8),
-              Text(
-                'Connection interrupted — retrying status check…',
-                textAlign: TextAlign.center,
-                style: FansivibeTypography.labelMediumWithFamily.copyWith(
-                  color: FansivibeColors.warning,
-                ),
-              ),
-            ],
-            const SizedBox(height: 16),
-            FansiButton.secondary(
-              label: 'Cancel Request',
-              icon: Icons.cancel_outlined,
-              onPressed: _onCancel,
-            ),
-          ],
-        );
-      case _Phase.timedOut:
-      case _Phase.networkInterrupted:
-        final isNetwork = _phase == _Phase.networkInterrupted;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: FansivibeColors.warning.withValues(alpha: 0.12),
-                borderRadius: FansivibeRadius.smdBorder,
-                border: Border.all(
-                  color: FansivibeColors.warning.withValues(alpha: 0.45),
-                ),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    isNetwork
-                        ? Icons.wifi_off_rounded
-                        : Icons.hourglass_top_rounded,
-                    color: FansivibeColors.warning,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          isNetwork
-                              ? 'Connection interrupted'
-                              : 'Still processing',
-                          style: FansivibeTypography.titleLargeWithFamily
-                              .copyWith(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                              ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          isNetwork
-                              ? 'We lost connection while checking your try-on job. '
-                                    'Check status once your connection returns without creating a duplicate request.'
-                              : 'Your try-on is taking longer than expected, but it has not failed. '
-                                    'Check status to continue waiting without starting a duplicate request.',
-                          style: FansivibeTypography.bodyMediumWithFamily,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 14),
-            FansiButton.primary(
-              label: 'Check Status',
-              icon: Icons.sync_rounded,
-              onPressed: _onResumePolling,
-            ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: FansiButton.secondary(
-                    label: 'Cancel Request',
-                    icon: Icons.cancel_outlined,
-                    onPressed: _onCancel,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: FansiButton.secondary(
-                    label: 'Start Over',
-                    icon: Icons.restart_alt_rounded,
-                    onPressed: _onRetry,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        );
-      case _Phase.done:
-        return _buildDone();
-      case _Phase.failed:
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: FansivibeColors.error.withValues(alpha: 0.1),
-                borderRadius: FansivibeRadius.smdBorder,
-                border: Border.all(
-                  color: FansivibeColors.error.withValues(alpha: 0.3),
-                ),
-              ),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.error_outline_rounded,
-                    color: FansivibeColors.error,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      _failureMessage(_failure),
-                      style: FansivibeTypography.bodyMediumWithFamily.copyWith(
-                        color: FansivibeColors.error,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            _buildResponsiveActionPair(
-              FansiButton.secondary(
-                label: 'Try Again',
-                icon: Icons.refresh_rounded,
-                onPressed: _onRetrySubmit,
-              ),
-              FansiButton.secondary(
-                label: 'Change Inputs',
-                icon: Icons.edit_outlined,
-                onPressed: _onRetry,
-              ),
-            ),
-            const SizedBox(height: 20),
-            _buildInput(enabled: true),
-          ],
-        );
-      case _Phase.input:
-        return _buildInput(enabled: true);
-    }
-  }
-
-  Widget _buildGarmentSection(bool enabled) {
-    final maxGarments = _capabilities.maxGarments;
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: FansivibeColors.surfaceContainer,
-        borderRadius: FansivibeRadius.smdBorder,
-        border: Border.all(color: FansivibeColors.outlineVariant),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Selected Garments (${_selectedGarmentIds.length})',
-                      style: FansivibeTypography.titleLargeWithFamily.copyWith(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    Text(
-                      maxGarments == 1
-                          ? 'Single garment supported per generation'
-                          : 'Up to $maxGarments garments supported',
-                      style: FansivibeTypography.labelSmallWithFamily.copyWith(
-                        color: FansivibeColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (enabled)
-                TextButton.icon(
-                  icon: const Icon(Icons.swap_horiz_rounded, size: 18),
-                  label: Text(
-                    _selectedGarmentIds.isEmpty ? 'Select' : 'Change',
-                  ),
-                  onPressed: _showGarmentPicker,
-                ),
-            ],
-          ),
-          if (_garmentSelectionWarning != null) ...[
-            const SizedBox(height: 8),
-            Text(
-              _garmentSelectionWarning!,
-              style: FansivibeTypography.labelMediumWithFamily.copyWith(
-                color: FansivibeColors.warning,
-              ),
-            ),
-          ],
-          const SizedBox(height: 10),
-          if (_isLoadingWardrobe && _selectedGarmentIds.isEmpty) ...[
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
-              child: Center(child: CircularProgressIndicator()),
-            ),
-          ] else if (_wardrobeLoadError != null &&
-              _selectedGarmentIds.isEmpty) ...[
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  _wardrobeLoadError!,
-                  style: FansivibeTypography.bodyMediumWithFamily.copyWith(
-                    color: FansivibeColors.error,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                FansiButton.secondary(
-                  label: 'Retry Loading Wardrobe',
-                  icon: Icons.refresh_rounded,
-                  onPressed: enabled ? _loadWardrobeItems : null,
-                ),
-              ],
-            ),
-          ] else if (_wardrobeLoaded &&
-              _wardrobeItems.isEmpty &&
-              _selectedGarmentIds.isEmpty) ...[
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Your Digital Wardrobe is empty. Add a garment photo first to try it on.',
-                  style: FansivibeTypography.bodyMediumWithFamily.copyWith(
-                    color: FansivibeColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: FansiButton.primary(
-                        label: 'Add Garment to Wardrobe',
-                        icon: Icons.add_rounded,
-                        onPressed: enabled ? _navigateToAddGarment : null,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    IconButton(
-                      tooltip: 'Refresh Wardrobe',
-                      icon: const Icon(Icons.refresh_rounded),
-                      onPressed: enabled ? _loadWardrobeItems : null,
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ] else if (_selectedGarmentIds.isEmpty) ...[
-            FansiButton.secondary(
-              label: 'Select from Digital Wardrobe',
-              icon: Icons.add_circle_outline_rounded,
-              onPressed: enabled ? _showGarmentPicker : null,
-            ),
-          ] else ...[
-            for (var i = 0; i < _selectedGarmentIds.length; i++) ...[
-              if (i > 0) const SizedBox(height: 8),
-              _buildSelectedGarmentTile(_selectedGarmentIds[i], enabled),
-            ],
-            if (maxGarments > 1 &&
-                _selectedGarmentIds.length < maxGarments &&
-                enabled) ...[
-              const SizedBox(height: 10),
-              FansiButton.secondary(
-                label: 'Add Another Garment',
-                icon: Icons.add_rounded,
-                onPressed: _showGarmentPicker,
-              ),
-            ],
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSelectedGarmentTile(String garmentId, bool enabled) {
-    final garment = _selectedGarmentMap[garmentId];
-    return Container(
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: FansivibeColors.surfaceContainerLow,
-        borderRadius: FansivibeRadius.smBorder,
-        border: Border.all(
-          color: FansivibeColors.primary.withValues(alpha: 0.35),
-        ),
-      ),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 56,
-            height: 56,
-            child: ClipRRect(
-              borderRadius: FansivibeRadius.smBorder,
-              child: garment != null
-                  ? WardrobeItemImage(item: garment, iconSize: 26)
-                  : const FansiImageWell(
-                      icon: Icons.checkroom_rounded,
-                      color: FansivibeColors.primary,
-                    ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: garment != null
-                ? Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        garment.name,
-                        style: FansivibeTypography.bodyLargeWithFamily.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        '${garment.category} • ${garment.color}',
-                        style: FansivibeTypography.bodyMediumWithFamily
-                            .copyWith(color: FansivibeColors.textSecondary),
-                      ),
-                    ],
-                  )
-                : Text(
-                    garmentId,
-                    style: FansivibeTypography.bodyLargeWithFamily,
-                  ),
-          ),
-          if (enabled)
-            IconButton(
-              tooltip: 'Remove garment',
-              icon: const Icon(
-                Icons.close_rounded,
-                color: FansivibeColors.textSecondary,
-              ),
-              onPressed: () => _onRemoveGarment(garmentId),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildReviewCard() {
-    final hasPhoto = _personBytes != null && _personBytes!.isNotEmpty;
-    final garmentCount = _selectedGarmentIds.length;
-    final maxMb = (_capabilities.maxPersonImageBytes / (1024 * 1024)).round();
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: FansivibeColors.surfaceContainerLow,
-        borderRadius: FansivibeRadius.smdBorder,
-        border: Border.all(color: FansivibeColors.outlineVariant),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '3. Review Summary',
-            style: FansivibeTypography.titleLargeWithFamily.copyWith(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Icon(
-                hasPhoto
-                    ? Icons.check_circle_rounded
-                    : Icons.radio_button_unchecked_rounded,
-                size: 18,
-                color: hasPhoto
-                    ? FansivibeColors.success
-                    : FansivibeColors.textSecondary,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  hasPhoto
-                      ? (_personDimensions != null
-                            ? 'Person photo ready (${_personDimensions!.$1}×${_personDimensions!.$2})'
-                            : 'Person photo ready')
-                      : 'No person photo selected (JPEG/PNG/WebP, up to $maxMb MB)',
-                  style: FansivibeTypography.bodyMediumWithFamily,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Row(
-            children: [
-              Icon(
-                garmentCount > 0
-                    ? Icons.check_circle_rounded
-                    : Icons.radio_button_unchecked_rounded,
-                size: 18,
-                color: garmentCount > 0
-                    ? FansivibeColors.success
-                    : FansivibeColors.textSecondary,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  garmentCount > 0
-                      ? '$garmentCount garment(s) selected'
-                      : 'No garment selected',
-                  style: FansivibeTypography.bodyMediumWithFamily,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildResponsiveActionPair(Widget first, Widget second) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final scale = MediaQuery.textScalerOf(context).scale(14) / 14.0;
-        final stackVertically =
-            constraints.maxWidth < 340 ||
-            (scale > 1.1 && constraints.maxWidth < 420);
-        if (stackVertically) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [first, const SizedBox(height: 10), second],
-          );
+    return PopScope(
+      canPop: _step == _TryOnStep.startPhoto,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) {
+          _handleStepBack();
         }
-        return Row(
-          children: [
-            Expanded(child: first),
-            const SizedBox(width: 12),
-            Expanded(child: second),
-          ],
-        );
       },
-    );
-  }
-
-  Widget _buildInput({required bool enabled}) {
-    final bytes = _personBytes;
-    final hasPhoto = bytes != null && bytes.isNotEmpty;
-    final ctaLabel = _isMock ? 'Preview Try-On (Test Data)' : 'Generate Try-On';
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          '1. Your Photograph',
-          style: FansivibeTypography.titleLargeWithFamily.copyWith(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
+      child: Scaffold(
+        backgroundColor: FansivibeColors.surface,
+        appBar: AppBar(
+          backgroundColor: FansivibeColors.surface,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          centerTitle: true,
+          title: Text(
+            'Fansivibe',
+            style: TextStyle(
+              fontFamily: FansivibeTypography.displayFamily,
+              fontSize: 22,
+              fontWeight: FontWeight.w500,
+              color: FansivibeColors.onSurface,
+            ),
+          ),
+          leading: IconButton(
+            tooltip: 'Back',
+            icon: const Icon(
+              Icons.arrow_back,
+              color: FansivibeColors.onSurface,
+            ),
+            onPressed: _handleStepBack,
+          ),
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(1),
+            child: Divider(
+              height: 1,
+              thickness: 1,
+              color: FansivibeColors.outlineVariant.withValues(alpha: 0.65),
+            ),
           ),
         ),
-        const SizedBox(height: 8),
-        if (hasPhoto) ...[
-          Stack(
-            children: [
-              Container(
-                height: 220,
-                width: double.infinity,
-                margin: EdgeInsets.only(bottom: FansivibeSpacing.sm),
-                child: ClipRRect(
-                  borderRadius: FansivibeRadius.smdBorder,
-                  child: Image.memory(
-                    bytes,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) =>
-                        const FansiImageWell(
-                          icon: Icons.person_outline_rounded,
-                          color: FansivibeColors.primary,
-                        ),
-                  ),
-                ),
-              ),
-              if (enabled)
-                Positioned(
-                  top: 8,
-                  right: 8,
-                  child: Material(
-                    color: Colors.black.withValues(alpha: 0.65),
-                    borderRadius: FansivibeRadius.fullBorder,
-                    child: InkWell(
-                      onTap: _onRemovePersonPhoto,
-                      borderRadius: FansivibeRadius.fullBorder,
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 6,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.delete_outline_rounded,
-                              size: 16,
-                              color: Colors.white,
-                            ),
-                            SizedBox(width: 4),
-                            Text(
-                              'Remove',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
+        body: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final isWide = constraints.maxWidth > 600;
+              final horizontalPad = isWide ? 32.0 : 18.0;
+              final Widget? pinnedBottomBar = showEmptyLegacyOutfit
+                  ? null
+                  : switch (_step) {
+                      _TryOnStep.startPhoto => TryOnStartPhotoBottomBar(
+                        isProcessingPhoto: _isProcessingPhoto,
+                        onContinue: _onStep1Continue,
                       ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ] else ...[
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 14),
-            margin: EdgeInsets.only(bottom: FansivibeSpacing.sm),
-            decoration: BoxDecoration(
-              color: FansivibeColors.surfaceContainer,
-              borderRadius: FansivibeRadius.smdBorder,
-              border: Border.all(color: FansivibeColors.outlineVariant),
-            ),
-            child: Column(
-              children: [
-                const Icon(
-                  Icons.person_outline_rounded,
-                  size: 36,
-                  color: FansivibeColors.textSecondary,
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'No person photograph selected',
-                  style: FansivibeTypography.bodyMediumWithFamily.copyWith(
-                    color: FansivibeColors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-        if (_imageError != null) ...[
-          Container(
-            width: double.infinity,
-            margin: EdgeInsets.only(bottom: FansivibeSpacing.sm),
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: FansivibeColors.error.withValues(alpha: 0.12),
-              borderRadius: FansivibeRadius.smBorder,
-              border: Border.all(
-                color: FansivibeColors.error.withValues(alpha: 0.35),
-              ),
-            ),
-            child: Row(
-              children: [
-                const Icon(
-                  Icons.warning_amber_rounded,
-                  size: 18,
-                  color: FansivibeColors.error,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    _imageError!,
-                    style: FansivibeTypography.bodyMediumWithFamily.copyWith(
-                      color: FansivibeColors.error,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-        _buildResponsiveActionPair(
-          FansiButton.secondary(
-            label: hasPhoto ? 'Replace Photo' : 'Choose Photo',
-            icon: Icons.photo_library_outlined,
-            onPressed: enabled
-                ? () => _onAttachPhoto(ImageSource.gallery)
-                : null,
-          ),
-          FansiButton.secondary(
-            label: 'Take Photo',
-            icon: Icons.camera_alt_outlined,
-            onPressed: enabled
-                ? () => _onAttachPhoto(ImageSource.camera)
-                : null,
-          ),
-        ),
-        SizedBox(height: FansivibeSpacing.lg),
-        Text(
-          '2. Wardrobe Piece',
-          style: FansivibeTypography.titleLargeWithFamily.copyWith(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 8),
-        _buildGarmentSection(enabled),
-        SizedBox(height: FansivibeSpacing.md),
-        _buildReviewCard(),
-        SizedBox(height: FansivibeSpacing.md),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Checkbox(
-              value: _consent,
-              onChanged: enabled
-                  ? (value) => setState(() => _consent = value ?? false)
-                  : null,
-            ),
-            const Expanded(
-              child: Padding(
-                padding: EdgeInsets.only(top: 12),
-                child: Text(
-                  'I agree to process this photo for a virtual try-on preview. '
-                  'Photos are stored privately and automatically deleted after 24 hours '
-                  '(results after 72 hours), and you can delete them at any time.',
-                ),
-              ),
-            ),
-          ],
-        ),
-        SizedBox(height: FansivibeSpacing.md),
-        FansiButton.primary(
-          key: const ValueKey('tryon_generate_button'),
-          label: ctaLabel,
-          icon: _isMock
-              ? Icons.visibility_outlined
-              : Icons.auto_awesome_rounded,
-          onPressed: enabled ? _onSubmit : null,
-        ),
-      ],
-    );
-  }
+                      _TryOnStep.chooseLook => TryOnChooseLookBottomBar(
+                        onContinueToPreview: _onContinueToPreview,
+                      ),
+                      _TryOnStep.preview => null,
+                    };
 
-  bool _isSvgBytes(Uint8List bytes) {
-    if (bytes.length < 4) return false;
-    final prefix = utf8
-        .decode(bytes.take(64).toList(), allowMalformed: true)
-        .trimLeft();
-    return prefix.startsWith('<svg') ||
-        (prefix.startsWith('<?xml') && prefix.contains('<svg'));
-  }
-
-  Widget _buildDone() {
-    final resultBytes = _resultBytes;
-    final hasImage = resultBytes != null && resultBytes.isNotEmpty;
-    final isSvgMock = _isMock && hasImage && _isSvgBytes(resultBytes);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (hasImage) ...[
-          GestureDetector(
-            onTap: _openFullScreenViewer,
-            child: Stack(
-              children: [
-                Container(
-                  height: 360,
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: FansivibeColors.surfaceContainerLowest,
-                    borderRadius: FansivibeRadius.smdBorder,
-                    border: Border.all(color: FansivibeColors.outlineVariant),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: FansivibeRadius.smdBorder,
-                    child: isSvgMock
-                        ? _MockSvgPreviewCard(
-                            garmentLabels: _selectedGarmentIds
-                                .map(
-                                  (id) => _selectedGarmentMap[id]?.name ?? id,
-                                )
-                                .toList(),
-                          )
-                        : Image.memory(
-                            resultBytes,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) => const FansiImageWell(
-                              icon: Icons.checkroom_rounded,
-                              color: FansivibeColors.primary,
-                            ),
+              return Column(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      physics: const BouncingScrollPhysics(),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: horizontalPad,
+                        vertical: 16,
+                      ),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: isWide ? 640.0 : double.infinity,
                           ),
-                  ),
-                ),
-                Positioned(
-                  bottom: 10,
-                  right: 10,
-                  child: Material(
-                    color: Colors.black.withValues(alpha: 0.65),
-                    borderRadius: FansivibeRadius.fullBorder,
-                    child: InkWell(
-                      onTap: _openFullScreenViewer,
-                      borderRadius: FansivibeRadius.fullBorder,
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 6,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.fullscreen_rounded,
-                              size: 18,
-                              color: Colors.white,
-                            ),
-                            SizedBox(width: 4),
-                            Text(
-                              'Full Screen',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (_recoveredJobBanner) ...[
+                                Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 8,
+                                  ),
+                                  margin: const EdgeInsets.only(bottom: 12),
+                                  decoration: BoxDecoration(
+                                    color: FansivibeColors.primaryContainer,
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.restore_rounded,
+                                        size: 16,
+                                        color: FansivibeColors.primary,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Text(
+                                          'Resumed your previous try-on job.',
+                                          style: FansivibeTypography
+                                              .labelMediumWithFamily
+                                              .copyWith(
+                                                color: FansivibeColors.primary,
+                                              ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                              if (showEmptyLegacyOutfit)
+                                const Text(
+                                  'No outfit selected. Go back and pick a look.',
+                                )
+                              else
+                                switch (_step) {
+                                  _TryOnStep.startPhoto => TryOnStepStartPhoto(
+                                    personBytes: _personBytes,
+                                    personDimensions: _personDimensions,
+                                    imageError: _imageError,
+                                    isProcessingPhoto: _isProcessingPhoto,
+                                    consentAccepted: _consent,
+                                    capabilities: _capabilities,
+                                    onPickImage: _onAttachPhoto,
+                                    onRemovePhoto: _onRemovePersonPhoto,
+                                    onConsentChanged: (val) =>
+                                        setState(() => _consent = val),
+                                    onContinue: _onStep1Continue,
+                                  ),
+                                  _TryOnStep.chooseLook => TryOnStepChooseLook(
+                                    personBytes: _personBytes,
+                                    personDimensions: _personDimensions,
+                                    wardrobeItems: _wardrobeItems,
+                                    selectedGarmentIds: _selectedGarmentIds,
+                                    selectedGarmentMap: _selectedGarmentMap,
+                                    capabilities: _capabilities,
+                                    isLoadingWardrobe: _isLoadingWardrobe,
+                                    wardrobeLoaded: _wardrobeLoaded,
+                                    wardrobeLoadError: _wardrobeLoadError,
+                                    isGuest: isGuestUser,
+                                    garmentSelectionWarning:
+                                        _garmentSelectionWarning,
+                                    activeCategory: _activeCategory,
+                                    activeSource: _activeSource,
+                                    onChangePhoto: () => setState(
+                                      () => _step = _TryOnStep.startPhoto,
+                                    ),
+                                    onCategoryChanged: (cat) =>
+                                        setState(() => _activeCategory = cat),
+                                    onSourceChanged: (src) =>
+                                        setState(() => _activeSource = src),
+                                    onToggleGarment: _onToggleGarment,
+                                    onRemoveGarment: _onRemoveGarment,
+                                    onRetryLoadWardrobe: _loadWardrobeItems,
+                                    onNavigateToAddGarment:
+                                        _navigateToAddGarment,
+                                    onSignIn: () =>
+                                        _navigateToAuth(createAccount: false),
+                                    onCreateAccount: () =>
+                                        _navigateToAuth(createAccount: true),
+                                    onContinueToPreview: _onContinueToPreview,
+                                  ),
+                                  _TryOnStep.preview => TryOnStepPreview(
+                                    phase: _phase,
+                                    isMock: _isMock,
+                                    personBytes: _personBytes,
+                                    resultBytes: _resultBytes,
+                                    imageFetchError: _imageFetchError,
+                                    selectedGarmentIds: _selectedGarmentIds,
+                                    selectedGarmentMap: _selectedGarmentMap,
+                                    wardrobeItems: _wardrobeItems,
+                                    lastJobState: _lastJobState,
+                                    backendProgress: _backendProgress,
+                                    pollCount: _pollCount,
+                                    consecutivePollFailures:
+                                        _consecutivePollFailures,
+                                    elapsedSeconds: elapsedSeconds,
+                                    totalSeconds: totalSeconds,
+                                    failureMessage: _failureMessage(_failure),
+                                    isSavingToDevice: _isSavingToDevice,
+                                    isSavingLook: _isSavingLook,
+                                    lookSaved: _lookSaved,
+                                    aestheticGuidanceService:
+                                        _aestheticGuidanceService,
+                                    onCancel: _onCancel,
+                                    onResumePolling: _onResumePolling,
+                                    onRetrySubmit: _onRetrySubmit,
+                                    onRetryFetchImage: _onRetryFetchImage,
+                                    onStartOver: _onStartOver,
+                                    onRefineOutfit: _onRefineOutfit,
+                                    onSelectGarmentFromRefinement:
+                                        _onSelectGarmentFromRefinement,
+                                    onOpenFullScreen: _openFullScreenViewer,
+                                    onSaveLook: _onSaveLook,
+                                    onSaveToDevice: _onSaveToDevice,
+                                    onDeleteResult: _onDeleteResult,
+                                    onNavigateToWardrobe: _navigateToWardrobe,
+                                    onNavigateToStylist: _navigateToStylist,
+                                  ),
+                                },
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              ],
-            ),
-          ),
-        ] else if (_imageFetchError != null) ...[
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: FansivibeColors.surfaceContainer,
-              borderRadius: FansivibeRadius.smdBorder,
-              border: Border.all(color: FansivibeColors.outlineVariant),
-            ),
-            child: Column(
-              children: [
-                const Icon(
-                  Icons.broken_image_outlined,
-                  size: 40,
-                  color: FansivibeColors.warning,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  _imageFetchError!,
-                  textAlign: TextAlign.center,
-                  style: FansivibeTypography.bodyMediumWithFamily,
-                ),
-                const SizedBox(height: 12),
-                FansiButton.secondary(
-                  label: 'Retry Loading Image',
-                  icon: Icons.refresh_rounded,
-                  onPressed: _onRetryFetchImage,
-                ),
-              ],
-            ),
-          ),
-        ] else ...[
-          const FansiImageWell(
-            icon: Icons.checkroom_rounded,
-            color: FansivibeColors.primary,
-          ),
-        ],
-        SizedBox(height: FansivibeSpacing.md),
-        Text(
-          _isMock
-              ? 'Mock preview ready. This is UI test data — not an AI-generated '
-                    'try-on, and it cannot be saved or shared as one.'
-              : 'Virtual Try-On generation complete. Result saved privately to your profile.',
-          style: FansivibeTypography.bodyMediumWithFamily,
-        ),
-        SizedBox(height: FansivibeSpacing.sm),
-        Text(
-          'A try-on preview is a visual simulation. It does not confirm size, '
-          'physical fit, comfort, or garment measurements, and does not simulate '
-          'footwear, accessories, or a complete outfit unless supported.',
-          style: FansivibeTypography.bodyMediumWithFamily.copyWith(
-            fontSize: 12,
-            color: FansivibeColors.secondary,
-          ),
-        ),
-        if (_selectedGarmentIds.isNotEmpty) ...[
-          SizedBox(height: FansivibeSpacing.sm),
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            children: [
-              for (final id in _selectedGarmentIds)
-                Chip(label: Text(_selectedGarmentMap[id]?.name ?? id)),
-            ],
-          ),
-        ],
-        if (_aestheticGuidanceService != null) ...[
-          SizedBox(height: FansivibeSpacing.lg),
-          AestheticGuidancePanel(
-            service: _aestheticGuidanceService!,
-            title: 'Try-On Aesthetic Context',
-            subtitle: 'VISUAL SIMULATION BOUNDARY',
-            showRefinementControls: false,
-            allowPinning: false,
-            allowOwnedOnlyToggle: false,
-            extraLimitations: const [
-              'Virtual try-on is a visual simulation only. It does not prove physical fit, comfort, or practical suitability.',
-            ],
-            request: AestheticGuidanceRequest(
-              purpose: AestheticPurpose.outfitEvaluation,
-              sourceContext: 'vto',
-              items: [
-                for (final id in _selectedGarmentIds)
-                  if (!_uuidRegex.hasMatch(id))
-                    AestheticItemInput(
-                      itemId: id,
-                      name: _selectedGarmentMap[id]?.name ?? id,
-                      category: _selectedGarmentMap[id]?.category,
-                      color: _selectedGarmentMap[id]?.color,
-                      material: _selectedGarmentMap[id]?.material,
-                      source: 'request',
+                  if (pinnedBottomBar != null)
+                    Container(
+                      padding: EdgeInsets.fromLTRB(
+                        horizontalPad,
+                        8,
+                        horizontalPad,
+                        12,
+                      ),
+                      color: FansivibeColors.surface,
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: isWide ? 640.0 : double.infinity,
+                          ),
+                          child: pinnedBottomBar,
+                        ),
+                      ),
                     ),
-              ],
-              recordReferences: [
-                for (final id in _selectedGarmentIds)
-                  if (_uuidRegex.hasMatch(id))
-                    AestheticRecordReference(kind: 'wardrobe', recordId: id),
-              ],
-              appearanceContext: const {
-                'visual_simulation_only': true,
-                'k7_on_hold': true,
-              },
-            ),
+                ],
+              );
+            },
           ),
-        ],
-        SizedBox(height: FansivibeSpacing.lg),
-        if (!_isMock && hasImage) ...[
-          FansiButton.primary(
-            label: _isSavingToDevice ? 'Saving…' : 'Save to Device',
-            icon: Icons.download_rounded,
-            onPressed: _isSavingToDevice ? null : _onSaveToDevice,
-          ),
-          SizedBox(height: FansivibeSpacing.sm),
-        ],
-        FansiButton.secondary(
-          label: 'Preview Again',
-          icon: Icons.refresh_rounded,
-          onPressed: _onRetry,
-        ),
-        SizedBox(height: FansivibeSpacing.sm),
-        FansiButton.secondary(
-          label: 'Delete Result',
-          icon: Icons.delete_outline_rounded,
-          onPressed: _onDeleteResult,
-        ),
-        SizedBox(height: FansivibeSpacing.sm),
-        _buildResponsiveActionPair(
-          FansiButton.secondary(
-            label: 'Wardrobe',
-            icon: Icons.checkroom_outlined,
-            onPressed: _navigateToWardrobe,
-          ),
-          FansiButton.secondary(
-            label: 'AI Stylist',
-            icon: Icons.auto_awesome_outlined,
-            onPressed: _navigateToStylist,
-          ),
-        ),
-        SizedBox(height: FansivibeSpacing.sm),
-        FansiButton.secondary(
-          label: 'Back to Outfit',
-          icon: Icons.arrow_back_rounded,
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
-      ],
-    );
-  }
-}
-
-class _MockSvgPreviewCard extends StatelessWidget {
-  const _MockSvgPreviewCard({required this.garmentLabels});
-
-  final List<String> garmentLabels;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      color: FansivibeColors.surfaceContainer,
-      padding: const EdgeInsets.all(20),
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              Icons.checkroom_rounded,
-              size: 56,
-              color: FansivibeColors.warning,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              'TEST DATA — MOCK TRY-ON',
-              style: FansivibeTypography.labelMediumWithFamily.copyWith(
-                color: FansivibeColors.warning,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            if (garmentLabels.isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Text(
-                garmentLabels.join(', '),
-                textAlign: TextAlign.center,
-                style: FansivibeTypography.bodyMediumWithFamily.copyWith(
-                  color: FansivibeColors.textSecondary,
-                ),
-              ),
-            ],
-          ],
         ),
       ),
     );

@@ -174,10 +174,19 @@ const _wardrobeItems = [
 ];
 
 Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
-  await tester.scrollUntilVisible(finder, 250);
+  await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
   await tester.tap(finder);
   await tester.pumpAndSettle();
+}
+
+Future<void> _advanceToChooseLook(WidgetTester tester) async {
+  await _tapVisible(tester, find.text('Choose a photo'));
+  await _tapVisible(
+    tester,
+    find.byKey(const ValueKey('tryon_consent_checkbox')),
+  );
+  await _tapVisible(tester, find.text('Continue'));
 }
 
 void main() {
@@ -279,28 +288,27 @@ void main() {
       await tester.pumpAndSettle();
 
       // Permission denial handled gracefully without crash.
-      await tester.tap(find.text('Choose Photo'));
-      await tester.pumpAndSettle();
+      await _tapVisible(tester, find.text('Choose a photo'));
       expect(find.textContaining('permission denied'), findsOneWidget);
 
-      // Valid gallery pick renders preview, dimensions in review, Replace & Remove.
-      await tester.tap(find.text('Choose Photo'));
-      await tester.pumpAndSettle();
+      // Valid gallery pick renders preview, dimensions, Replace & Remove.
+      await _tapVisible(tester, find.text('Choose a photo'));
       expect(find.text('Replace Photo'), findsOneWidget);
       expect(find.text('Remove'), findsOneWidget);
-      expect(find.text('Person photo ready (64×64)'), findsOneWidget);
+      expect(find.text('Photo ready (64×64)'), findsOneWidget);
 
       // Replace photo works.
-      await tester.tap(find.text('Replace Photo'));
-      await tester.pumpAndSettle();
+      await _tapVisible(tester, find.text('Replace Photo'));
       expect(callCount, 3);
-      expect(find.text('Person photo ready (64×64)'), findsOneWidget);
+      expect(find.text('Photo ready (64×64)'), findsOneWidget);
 
       // Remove photo clears preview back to empty state.
-      await tester.tap(find.text('Remove'));
-      await tester.pumpAndSettle();
-      expect(find.text('No person photograph selected'), findsOneWidget);
-      expect(find.text('Choose Photo'), findsOneWidget);
+      await _tapVisible(tester, find.text('Remove'));
+      expect(
+        find.text('Add a clear, front-facing\nfull-body photo'),
+        findsOneWidget,
+      );
+      expect(find.text('Choose a photo'), findsOneWidget);
     });
 
     test('2. Image validation rejects invalid type, small dims, oversized, and corrupt bytes', () async {
@@ -391,11 +399,13 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Choose Photo'));
-      await tester.pumpAndSettle();
+      await _tapVisible(tester, find.text('Choose a photo'));
 
-      expect(find.textContaining('64×64'), findsOneWidget);
-      expect(find.text('No person photograph selected'), findsOneWidget);
+      expect(find.text('Photo is too small (minimum 64×64 px).'), findsOneWidget);
+      expect(
+        find.text('Add a clear, front-facing\nfull-body photo'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('3. Wardrobe garment selection, removal, and ownership enforcement', (
@@ -411,30 +421,29 @@ void main() {
             title: 'Ownership Test',
             capabilities: _genlookCaps,
             wardrobeRepository: _FakeWardrobeRepo(items: _wardrobeItems),
+            pickImage: (_) async =>
+                XFile.fromData(_validJpegHeader, name: 'p.jpg'),
           ),
         ),
       );
       await tester.pumpAndSettle();
+      await _advanceToChooseLook(tester);
 
       expect(
         find.textContaining('does not belong to your Digital Wardrobe'),
         findsOneWidget,
       );
-      expect(find.text('Selected Garments (0)'), findsOneWidget);
+      expect(find.text('Selected Outfit (0/1)'), findsNothing);
 
       // Select a garment from the user's wardrobe.
-      await _tapVisible(tester, find.text('Select from Digital Wardrobe'));
       expect(find.text('Sage Linen Blouse'), findsOneWidget);
-      await tester.tap(find.text('Sage Linen Blouse'));
-      await tester.pumpAndSettle();
+      await _tapVisible(tester, find.text('Sage Linen Blouse'));
 
-      expect(find.text('Selected Garments (1)'), findsOneWidget);
-      expect(find.text('1 garment(s) selected'), findsOneWidget);
+      expect(find.text('Selected Outfit (1/1)'), findsOneWidget);
 
       // Remove the selected garment.
-      await _tapVisible(tester, find.byTooltip('Remove garment'));
-      expect(find.text('Selected Garments (0)'), findsOneWidget);
-      expect(find.text('No garment selected'), findsOneWidget);
+      await _tapVisible(tester, find.byIcon(Icons.close_rounded).last);
+      expect(find.text('Selected Outfit (0/1)'), findsNothing);
     });
 
     testWidgets('4. Empty wardrobe renders Add Garment action and navigates', (
@@ -453,6 +462,8 @@ void main() {
               title: 'Virtual Try-On',
               capabilities: _genlookCaps,
               wardrobeRepository: _FakeWardrobeRepo(items: const []),
+              pickImage: (_) async =>
+                  XFile.fromData(_validJpegHeader, name: 'p.jpg'),
             ),
           ),
           GoRoute(
@@ -473,9 +484,10 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await _advanceToChooseLook(tester);
 
-      expect(find.textContaining('Digital Wardrobe is empty'), findsOneWidget);
-      await _tapVisible(tester, find.text('Add Garment to Wardrobe'));
+      expect(find.text('Your wardrobe is waiting'), findsOneWidget);
+      await _tapVisible(tester, find.text('Add Clothes to Wardrobe'));
       expect(navigatedToAdd, isTrue);
       expect(find.text('Add Wardrobe Category'), findsOneWidget);
     });
@@ -493,15 +505,18 @@ void main() {
             title: 'Wardrobe Retry Test',
             capabilities: _genlookCaps,
             wardrobeRepository: repo,
+            pickImage: (_) async =>
+                XFile.fromData(_validJpegHeader, name: 'p.jpg'),
           ),
         ),
       );
       await tester.pumpAndSettle();
+      await _advanceToChooseLook(tester);
 
       expect(find.text('Could not load your Digital Wardrobe.'), findsOneWidget);
       repo.throwOnList = false;
       await _tapVisible(tester, find.text('Retry Loading Wardrobe'));
-      expect(find.text('Select from Digital Wardrobe'), findsOneWidget);
+      expect(find.text('Sage Linen Blouse'), findsOneWidget);
     });
 
     testWidgets('5. Multiple selection limits enforce backend maxGarments', (
@@ -516,29 +531,25 @@ void main() {
             title: 'Multi-Selection Limit Test',
             capabilities: _multiGarmentCaps, // maxGarments = 2
             wardrobeRepository: _FakeWardrobeRepo(items: _wardrobeItems),
+            pickImage: (_) async =>
+                XFile.fromData(_validJpegHeader, name: 'p.jpg'),
           ),
         ),
       );
       await tester.pumpAndSettle();
+      await _advanceToChooseLook(tester);
 
-      await _tapVisible(tester, find.text('Select from Digital Wardrobe'));
-      await tester.tap(find.text('Sage Linen Blouse'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Charcoal Tailored Trousers'));
-      await tester.pumpAndSettle();
+      await _tapVisible(tester, find.text('Sage Linen Blouse'));
+      await _tapVisible(tester, find.text('Charcoal Tailored Trousers'));
       // Attempting to select a 3rd item is blocked at maxGarments = 2.
-      await tester.tap(find.text('Navy Cashmere Coat'));
-      await tester.pumpAndSettle();
+      await _tapVisible(tester, find.text('Navy Cashmere Coat'));
 
       expect(
         find.text('You can select up to 2 garments for one try-on.'),
         findsWidgets,
       );
 
-      await tester.tap(find.text('Done (2)'));
-      await tester.pumpAndSettle();
-      expect(find.text('Selected Garments (2)'), findsOneWidget);
-      expect(find.text('2 garment(s) selected'), findsOneWidget);
+      expect(find.text('Selected Outfit (2/2)'), findsOneWidget);
     });
 
     testWidgets('6, 7, 8, 9, 13. Full Genlook journey: submit, duplicate guard, queued->processing->completed, result image, full-screen, save-to-device, Wardrobe/Stylist nav', (
@@ -687,22 +698,20 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Capabilities switched CTA to Generate Try-On and hid TEST DATA banner.
+      // Capabilities hid TEST DATA banner on Screen 1.
       expect(find.text('TEST DATA — NOT AI TRY-ON'), findsNothing);
-      expect(find.text('AI MODIFIED'), findsOneWidget);
-      expect(find.text('Generate Try-On'), findsOneWidget);
 
-      // Select person photo and garment.
-      await tester.tap(find.text('Choose Photo'));
-      await tester.pumpAndSettle();
-      await _tapVisible(tester, find.text('Select from Digital Wardrobe'));
-      await tester.tap(find.text('Sage Linen Blouse'));
-      await tester.pumpAndSettle();
-      await _tapVisible(tester, find.byType(Checkbox));
+      // Step 1: Select person photo and accept consent, then Continue.
+      await _advanceToChooseLook(tester);
 
-      // Double-tap Generate Try-On rapidly -> only 1 POST submitted!
-      final genBtn = find.byKey(const ValueKey('tryon_generate_button'));
-      await tester.scrollUntilVisible(genBtn, 250);
+      // Step 2: Select garment.
+      await _tapVisible(tester, find.text('Sage Linen Blouse'));
+
+      // Double-tap Continue to Preview rapidly -> only 1 POST submitted!
+      final genBtn = find.byKey(
+        const ValueKey('tryon_continue_to_preview_button'),
+      );
+      await tester.ensureVisible(genBtn);
       await tester.pumpAndSettle();
       await tester.tap(genBtn);
       await tester.tap(genBtn, warnIfMissed: false);
@@ -728,12 +737,12 @@ void main() {
       expect(imageFetchedWithAuth, isTrue);
       expect(find.text('Save to Device'), findsOneWidget);
       expect(find.text('Full Screen'), findsOneWidget);
-      expect(find.text('Sage Linen Blouse'), findsOneWidget);
+      expect(find.text('AI-generated preview'), findsOneWidget);
+      expect(find.text('AI MODIFIED'), findsOneWidget);
       expect(TryOnJobPersistence.load()?.jobId, equals('job-e2e-1'));
 
       // Full-screen viewer opens with InteractiveViewer and closes cleanly.
-      await tester.tap(find.text('Full Screen'));
-      await tester.pumpAndSettle();
+      await _tapVisible(tester, find.text('Full Screen'));
       expect(find.byType(InteractiveViewer), findsOneWidget);
       await tester.tap(find.byType(CloseButton));
       await tester.pumpAndSettle();
@@ -742,6 +751,10 @@ void main() {
       await _tapVisible(tester, find.text('Save to Device'));
       expect(savedBytesLen, equals(validPng64.length));
       expect(find.text('Saved to Pictures/Fansivibe'), findsOneWidget);
+      ScaffoldMessenger.of(
+        tester.element(find.byType(TryOnScreen)),
+      ).removeCurrentSnackBar();
+      await tester.pumpAndSettle();
 
       // Navigate back to Wardrobe.
       await _tapVisible(tester, find.text('Wardrobe'));
@@ -797,10 +810,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Choose Photo'));
-      await tester.pumpAndSettle();
-      await _tapVisible(tester, find.byType(Checkbox));
-      await _tapVisible(tester, find.text('Generate Try-On'));
+      await _advanceToChooseLook(tester);
+      await _tapVisible(tester, find.text('Preview this look'));
 
       await _tapVisible(tester, find.text('Save to Device'));
       expect(find.text('Storage permission denied by user.'), findsOneWidget);
@@ -874,10 +885,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Choose Photo'));
-      await tester.pumpAndSettle();
-      await _tapVisible(tester, find.byType(Checkbox));
-      await _tapVisible(tester, find.text('Generate Try-On'));
+      await _advanceToChooseLook(tester);
+      await _tapVisible(tester, find.text('Preview this look'));
 
       // Never auto-resubmitted!
       expect(submitCount, 1);
@@ -945,10 +954,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Choose Photo'));
-      await tester.pumpAndSettle();
-      await _tapVisible(tester, find.byType(Checkbox));
-      await _tapVisible(tester, find.text('Generate Try-On'));
+      await _advanceToChooseLook(tester);
+      await _tapVisible(tester, find.text('Preview this look'));
 
       expect(submitCount, 1);
       expect(pollCount, greaterThanOrEqualTo(5));
@@ -1101,10 +1108,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Choose Photo'));
-      await tester.pumpAndSettle();
-      await _tapVisible(tester, find.byType(Checkbox));
-      await _tapVisible(tester, find.text('Generate Try-On'));
+      await _advanceToChooseLook(tester);
+      await _tapVisible(tester, find.text('Preview this look'));
 
       expect(attempt, 1);
       expect(find.textContaining('Failed to securely store input person image'), findsOneWidget);
@@ -1178,10 +1183,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Choose Photo'));
-      await tester.pumpAndSettle();
-      await _tapVisible(tester, find.byType(Checkbox));
-      await _tapVisible(tester, find.text('Generate Try-On'));
+      await _advanceToChooseLook(tester);
+      await _tapVisible(tester, find.text('Preview this look'));
 
       expect(submitCount, 1);
       expect(retryCount, 0);
@@ -1332,10 +1335,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Choose Photo'));
-      await tester.pumpAndSettle();
-      await _tapVisible(tester, find.byType(Checkbox));
-      await _tapVisible(tester, find.text('Generate Try-On'));
+      await _advanceToChooseLook(tester);
+      await _tapVisible(tester, find.text('Preview this look'));
 
       expect(pollCount, 1);
       expect(expiredCallbackCount, 1);
@@ -1371,8 +1372,8 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('Responsive Try-On'), findsOneWidget);
-        expect(find.text('Generate Try-On'), findsOneWidget);
+        expect(find.text('Virtual Try-On'), findsWidgets);
+        expect(find.text('Continue'), findsOneWidget);
         expect(tester.takeException(), isNull);
       }
     });
@@ -1435,10 +1436,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Choose Photo'));
-      await tester.pumpAndSettle();
-      await _tapVisible(tester, find.byType(Checkbox));
-      await _tapVisible(tester, find.text('Generate Try-On'));
+      await _advanceToChooseLook(tester);
+      await _tapVisible(tester, find.text('Preview this look'));
 
       expect(submitAttempts, 1);
       expect(find.textContaining('Request timed out'), findsOneWidget);
@@ -1528,17 +1527,18 @@ void main() {
       await tester.pumpAndSettle();
 
       // Permanent camera denial surfaces clear Settings message
-      await tester.tap(find.text('Take Photo'));
+      await tester.tap(find.text('Take photo'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Open device Settings'), findsOneWidget);
 
       // Gallery succeeds, submit transitions to polling, background pause + resume completes
-      await tester.tap(find.text('Choose Photo'));
-      await tester.pumpAndSettle();
-      await _tapVisible(tester, find.byType(Checkbox));
-      await tester.scrollUntilVisible(find.text('Generate Try-On'), 250);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Generate Try-On'));
+      await _tapVisible(tester, find.text('Choose a photo'));
+      await _tapVisible(
+        tester,
+        find.byKey(const ValueKey('tryon_consent_checkbox')),
+      );
+      await _tapVisible(tester, find.text('Continue'));
+      await _tapVisible(tester, find.text('Preview this look'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 20));
 

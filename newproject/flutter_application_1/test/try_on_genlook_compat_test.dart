@@ -238,16 +238,22 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Choose Photo'));
+      await tester.tap(find.text('Choose a photo'));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byType(Checkbox));
       await tester.tap(find.byType(Checkbox));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Preview Try-On (Test Data)'));
+      await tester.ensureVisible(find.text('Continue'));
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Preview this look'));
+      await tester.tap(find.text('Preview this look'));
       await tester.pumpAndSettle(const Duration(seconds: 2));
 
-      expect(find.text('AI Try-On Result'), findsOneWidget);
+      expect(find.text('AI-generated preview'), findsOneWidget);
+      expect(find.text('AI MODIFIED'), findsOneWidget);
       expect(
-        find.textContaining('does not represent physical garment sizing or fit'),
+        find.textContaining('Fit, drape and exact sizing may differ in reality'),
         findsOneWidget,
       );
       expect(find.text('TEST DATA — NOT AI TRY-ON'), findsNothing);
@@ -339,11 +345,16 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Choose Photo'));
+      await tester.tap(find.text('Choose a photo'));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byType(Checkbox));
       await tester.tap(find.byType(Checkbox));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Preview Try-On (Test Data)'));
+      await tester.ensureVisible(find.text('Continue'));
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Preview this look'));
+      await tester.tap(find.text('Preview this look'));
       await tester.pump();
 
       // Advance clock past maxPollDuration on second poll while job is still processing
@@ -366,9 +377,10 @@ void main() {
 
       expect(submitCount, 1);
       expect(retryCount, 0);
-      expect(find.text('AI Try-On Result'), findsOneWidget);
+      expect(find.text('AI-generated preview'), findsOneWidget);
+      expect(find.text('AI MODIFIED'), findsOneWidget);
       expect(
-        find.text('Virtual Try-On generation complete. Result saved privately to your profile.'),
+        find.text('AI-generated preview'),
         findsOneWidget,
       );
     });
@@ -446,11 +458,16 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Choose Photo'));
+      await tester.tap(find.text('Choose a photo'));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byType(Checkbox));
       await tester.tap(find.byType(Checkbox));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Preview Try-On (Test Data)'));
+      await tester.ensureVisible(find.text('Continue'));
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Preview this look'));
+      await tester.tap(find.text('Preview this look'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 35));
       expect(pollCount, greaterThanOrEqualTo(1));
@@ -468,7 +485,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(submitCount, 1);
-      expect(find.text('AI Try-On Result'), findsOneWidget);
+      expect(find.text('AI-generated preview'), findsOneWidget);
+      expect(find.text('AI MODIFIED'), findsOneWidget);
     });
 
     testWidgets('submit failure preserves Idempotency-Key across retry and cancel shows remote credit notice', (tester) async {
@@ -542,11 +560,16 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Choose Photo'));
+      await tester.tap(find.text('Choose a photo'));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byType(Checkbox));
       await tester.tap(find.byType(Checkbox));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Preview Try-On (Test Data)'));
+      await tester.ensureVisible(find.text('Continue'));
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Preview this look'));
+      await tester.tap(find.text('Preview this look'));
       await tester.pumpAndSettle();
 
       expect(find.text('Try Again'), findsOneWidget);
