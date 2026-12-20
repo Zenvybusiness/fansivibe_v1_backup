@@ -151,3 +151,28 @@ def test_g4_optional_goal_fields_validate_and_clear(profile_client):
     assert cleared["structuredGoals"][0]["acceptableTradeoffs"] is None
     assert cleared["structuredGoals"][0]["preserveCharacteristics"] == "Keep the length"
     assert cleared["version"] == version + 1
+
+def test_approved_i04_goal_categories_are_supported() -> None:
+    from app.domain.structured_goals import SUBJECTS, apply_goal_edit
+
+    approved = [
+        "personal_style",
+        "professional_appearance",
+        "hair_transformation",
+        "grooming",
+        "wardrobe_development",
+        "clothing_confidence",
+        "colour_exploration",
+        "occasion_preparation",
+    ]
+    for category in approved:
+        assert category in SUBJECTS
+        goals = apply_goal_edit([], {
+            "action": "create",
+            "fields": {
+                "category": category,
+                "desiredOutcome": "Approved outcome",
+                "status": "planned",
+            },
+        })
+        assert goals[-1]["category"] == category

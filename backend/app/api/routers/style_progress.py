@@ -1,4 +1,4 @@
-"""Style Progress router — H05.5-B owner-scoped goals & preparation tasks."""
+"""Style Progress router â€” H05.5-B owner-scoped goals & preparation tasks."""
 
 from __future__ import annotations
 
@@ -59,6 +59,10 @@ from app.api.schemas.style_progress import (
     DependencyStatusView,
     DerivedMilestoneView,
     DomainProgressMeasuresView,
+    GrowthAchievementView,
+    GrowthDomainView,
+    GrowthMetricView,
+    StyleGrowthView,
     NextUsefulActionView,
     PersonalRoadmapView,
     RoadmapGoalItemView,
@@ -81,6 +85,7 @@ from app.domain.ports.repositories import (
 from app.domain.style_challenges import ChallengeEligibility
 from app.domain.style_progress import PreparationProgressSummary
 from app.infrastructure.db.repositories import (
+    SavedLookRepositorySQL,
     StyleChallengeRepositorySQL,
     StyleOutcomeRepositorySQL,
     StylePreparationTaskRepositorySQL,
@@ -486,7 +491,7 @@ def get_routine_history(
 
 
 # ---------------------------------------------------------------------------
-# H05.5-D · Style Challenges, Real-World Actions, Outcomes & Journey
+# H05.5-D Â· Style Challenges, Real-World Actions, Outcomes & Journey
 # ---------------------------------------------------------------------------
 
 
@@ -923,6 +928,7 @@ def _unified_service(db: Session) -> StyleUnifiedProgressService:
         actions=StyleRealWorldActionRepositorySQL(db),
         outcomes=StyleOutcomeRepositorySQL(db),
         wardrobe=WardrobeItemRepositorySQL(db),
+        saved_looks=SavedLookRepositorySQL(db),
         events=UserEventRepositorySQL(db),
     )
 
@@ -1099,6 +1105,40 @@ def get_unified_style_progress(
             )
             for m in proj.milestones
         ],
+        growth=StyleGrowthView(
+            metrics=[
+                GrowthMetricView(
+                    metricKey=m.metric_key,
+                    title=m.title,
+                    count=m.count,
+                    available=m.available,
+                    qualifyingEvidence=m.qualifying_evidence,
+                    exclusions=m.exclusions,
+                )
+                for m in proj.growth.metrics
+            ],
+            domains=[
+                GrowthDomainView(
+                    domainKey=d.domain_key,
+                    title=d.title,
+                    state=d.state,
+                    evidence=d.evidence,
+                )
+                for d in proj.growth.domains
+            ],
+            achievements=[
+                GrowthAchievementView(
+                    achievementId=a.achievement_id,
+                    title=a.title,
+                    qualified=a.qualified,
+                    achievedAt=a.achieved_at,
+                    achievedDateKnown=a.achieved_date_known,
+                    supportingRecordId=a.supporting_record_id,
+                    reconciliation=a.reconciliation,
+                )
+                for a in proj.growth.achievements
+            ],
+        ),
     )
 
 

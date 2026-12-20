@@ -1,3 +1,4 @@
+import 'package:fansivibe/features/wardrobe/presentation/wardrobe_overview.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -368,7 +369,10 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: FansivibeTheme.darkTheme,
-        home: WardrobeScreen(repository: repo),
+        home: WardrobeScreen(
+          initialSection: WardrobeSection.clothes,
+          repository: repo,
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -377,6 +381,8 @@ void main() {
     expect(find.text('135 items'), findsWidgets);
 
     // Category filter and counts reflect all 135 items (67 tops, 68 bottoms).
+    await tester.ensureVisible(find.text('Tops'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Tops'));
     await tester.pumpAndSettle();
     expect(find.text('67 items'), findsOneWidget);
@@ -396,7 +402,10 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: FansivibeTheme.darkTheme,
-        home: WardrobeScreen(repository: repo),
+        home: WardrobeScreen(
+          initialSection: WardrobeSection.clothes,
+          repository: repo,
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -425,7 +434,10 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: FansivibeTheme.darkTheme,
-        home: WardrobeScreen(repository: repo),
+        home: WardrobeScreen(
+          initialSection: WardrobeSection.clothes,
+          repository: repo,
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -1079,7 +1091,10 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: FansivibeTheme.darkTheme,
-        home: WardrobeScreen(repository: repo),
+        home: WardrobeScreen(
+          initialSection: WardrobeSection.clothes,
+          repository: repo,
+        ),
       ),
     );
     await tester.pumpAndSettle();

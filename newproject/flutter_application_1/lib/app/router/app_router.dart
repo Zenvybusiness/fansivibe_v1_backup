@@ -66,6 +66,13 @@ import 'package:fansivibe/features/profile/presentation/profile_screen.dart';
 import 'package:fansivibe/features/profile/presentation/saved_look_details_screen.dart';
 import 'package:fansivibe/features/profile/presentation/saved_looks_screen.dart';
 import 'package:fansivibe/features/profile/presentation/settings_screen.dart';
+import 'package:fansivibe/features/profile/presentation/face_intelligence_screen.dart';
+import 'package:fansivibe/features/profile/presentation/my_looks_screen.dart';
+import 'package:fansivibe/features/profile/presentation/privacy_screen.dart';
+import 'package:fansivibe/features/profile/presentation/my_plans_screen.dart';
+import 'package:fansivibe/features/profile/presentation/style_dna_screen.dart';
+import 'package:fansivibe/features/profile/presentation/style_domain_screen.dart';
+import 'package:fansivibe/features/profile/presentation/style_progress_screen.dart';
 import 'package:fansivibe/features/profile/presentation/subscription_screen.dart';
 import 'package:fansivibe/features/profile/presentation/support_screen.dart';
 
@@ -189,15 +196,15 @@ List<RouteBase> buildAppRoutes({
     path: '/create-account',
     name: RouteNames.createAccount,
     builder: (context, state) => const CreateAccountScreen(
-      initialShowEmailForm: true, compactEntry: true,
+      initialShowEmailForm: true,
+      compactEntry: true,
     ),
   ),
   GoRoute(
     path: '/sign-in',
     name: RouteNames.signIn,
-    builder: (context, state) => const SignInScreen(
-      initialShowEmailForm: true, compactEntry: true,
-    ),
+    builder: (context, state) =>
+        const SignInScreen(initialShowEmailForm: true, compactEntry: true),
   ),
   GoRoute(
     path: '/assistant',
@@ -334,7 +341,7 @@ List<RouteBase> buildAppRoutes({
                 path: 'look-details',
                 name: RouteNames.lookDetails,
                 builder: (context, state) {
-                  // The backend catalog code travels verbatim (M14) — never
+                  // The backend catalog code travels verbatim (M14) â€” never
                   // a local id. Missing extra renders the shared fallback.
                   final lookId = state.extra as String?;
                   return lookId != null
@@ -604,7 +611,7 @@ List<RouteBase> buildAppRoutes({
                             );
                           }
                           // D-01: a typed ephemeral result travels directly.
-                          // Guards/redirects are untouched — this route was
+                          // Guards/redirects are untouched â€” this route was
                           // previously unreachable with a result.
                           if (extra is GroomingAnalysisResult) {
                             return GroomingResultScreen(
@@ -800,6 +807,75 @@ List<RouteBase> buildAppRoutes({
             },
             routes: [
               GoRoute(
+                path: 'privacy',
+                name: RouteNames.profilePrivacy,
+                builder: (context, state) => const PrivacyScreen(),
+              ),
+              GoRoute(
+                path: 'my-looks',
+                name: RouteNames.profileMyLooks,
+                builder: (context, state) => const MyLooksScreen(),
+              ),
+              GoRoute(
+                path: 'style-progress',
+                name: RouteNames.profileStyleProgress,
+                builder: (context, state) => const StyleProgressScreen(),
+              ),
+              GoRoute(
+                path: 'my-plans',
+                name: RouteNames.profileMyPlans,
+                builder: (context, state) {
+                  final extra = state.extra;
+                  final map = extra is Map ? extra : const <String, dynamic>{};
+                  return MyPlansScreen(
+                    initialLookId: map['lookId'] as String?,
+                    initialTitle: map['title'] as String?,
+                  );
+                },
+              ),
+              GoRoute(
+                path: 'style-dna',
+                name: RouteNames.profileStyleDna,
+                builder: (context, state) => const StyleDnaScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'face',
+                    name: RouteNames.faceIntelligence,
+                    builder: (context, state) => const FaceIntelligenceScreen(),
+                  ),
+                  GoRoute(
+                    path: 'hair',
+                    name: RouteNames.hairIntelligence,
+                    builder: (context, state) =>
+                        const StyleDomainScreen(domain: StyleDomain.hair),
+                  ),
+                  GoRoute(
+                    path: 'beard',
+                    name: RouteNames.beardIntelligence,
+                    builder: (context, state) =>
+                        const StyleDomainScreen(domain: StyleDomain.beard),
+                  ),
+                  GoRoute(
+                    path: 'colour',
+                    name: RouteNames.colourIntelligence,
+                    builder: (context, state) =>
+                        const StyleDomainScreen(domain: StyleDomain.colour),
+                  ),
+                  GoRoute(
+                    path: 'body',
+                    name: RouteNames.bodyFitIntelligence,
+                    builder: (context, state) =>
+                        const StyleDomainScreen(domain: StyleDomain.body),
+                  ),
+                  GoRoute(
+                    path: 'grooming',
+                    name: RouteNames.groomingIntelligence,
+                    builder: (context, state) =>
+                        const StyleDomainScreen(domain: StyleDomain.grooming),
+                  ),
+                ],
+              ),
+              GoRoute(
                 path: 'preferences',
                 name: RouteNames.profilePreferences,
                 builder: (context, state) => const PreferencesScreen(),
@@ -875,7 +951,7 @@ final GoRouter appRouter = GoRouter(
   // 21.2 (M1) declarative auth guard: unauthenticated deep links into
   // the shell land on entry; authenticated users leave auth-only routes
   // (/entry, /sign-in, /create-account, /onboarding/account) for /home
-  // (no loops, no network on navigation — see auth_guard.dart).
+  // (no loops, no network on navigation â€” see auth_guard.dart).
   // Explicit guests (Continue Without Account, no session token) may
   // browse all five shell tabs + nested read screens; account-required
   // writes stay gated at their buttons. /assistant + /reasoning stay

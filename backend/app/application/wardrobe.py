@@ -31,6 +31,7 @@ from app.domain.ports.storage import (
 from app.domain.ports.repositories import (
     LearningSignalRepository,
     SavedLookRepository,
+    UserStateRepository,
     WardrobeItemRepository,
     WearEventRecord,
     WearEventRepository,
@@ -621,9 +622,11 @@ class GetWardrobeInsight:
         *,
         wardrobe: WardrobeItemRepository,
         saved_looks: SavedLookRepository,
+        user_state: UserStateRepository,
     ) -> None:
         self._wardrobe = wardrobe
         self._saved_looks = saved_looks
+        self._user_state = user_state
 
     def __call__(self, *, user_id: UUID) -> WardrobeInsight | None:
         summary = self._wardrobe.get_insight_summary(user_id=user_id)
@@ -634,7 +637,9 @@ class GetWardrobeInsight:
         missing = sorted(code for code, n in counts.items() if n == 0)
         item_word = "item" if summary.total == 1 else "items"
         fav_word = "favorite" if summary.favorite_count == 1 else "favorites"
-        suffix = self._saved_look_suffix(user_id=user_id, covered=covered)
+        from app.domain.privacy_controls import owner_allows_shared_context
+        suffix = (self._saved_look_suffix(user_id=user_id, covered=covered)
+                  if owner_allows_shared_context(self._user_state, user_id) else "")
         if not missing:
             return WardrobeInsight(
                 title="Wardrobe Health",
@@ -760,6 +765,13 @@ class LogWearEvents:
             raise validation(
                 [{"field": "wornAt", "error": "worn time cannot be in the future"}]
             )
+        # A replay belongs to the original owner-scoped group even when a
+        # garment has since been removed. New writes still check ownership.
+        compare_worn_at = effective_worn_at if worn_at is not None else None
+        existing = self._groups.get_by_idempotency(user_id=user_id, idempotency_key=idempotency_key)
+        if existing is not None:
+            return self._replay_or_conflict(existing, canonical_ids=canonical_ids,
+                                            compare_worn_at=compare_worn_at)
         for item_id in canonical_ids:
             if self._wardrobe.get_by_id(user_id=user_id, item_id=item_id) is None:
                 # Owner-scoped lookup: nonexistent and foreign IDs are
@@ -769,9 +781,6 @@ class LogWearEvents:
                 raise not_found()
 
         canonical_strs = [str(item_id) for item_id in canonical_ids]
-        # Only a client-supplied instant joins the canonical payload (see
-        # `_same_wear_payload`): retries that omit `wornAt` must replay.
-        compare_worn_at = effective_worn_at if worn_at is not None else None
         try:
             group = self._groups.create_group(
                 user_id=user_id,

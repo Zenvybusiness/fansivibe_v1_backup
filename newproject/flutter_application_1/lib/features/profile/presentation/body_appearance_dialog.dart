@@ -5,6 +5,7 @@ import 'package:fansivibe/features/profile/data/user_profile_repository.dart';
 import 'package:fansivibe/features/profile/presentation/skin_body_review.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:flutter/material.dart';
+import 'package:fansivibe/shared/utils/appearance_collection_policy.dart';
 import 'package:image_picker/image_picker.dart';
 
 class BodyAppearanceDialog extends StatefulWidget {
@@ -120,6 +121,7 @@ class _BodyAppearanceDialogState extends State<BodyAppearanceDialog> {
   }
 
   Future<void> _submit() async {
+    if (!persistentAppearancePhotosAvailable) return;
     final photo = _photo;
     if (photo == null ||
         _busy ||
@@ -232,11 +234,9 @@ class _BodyAppearanceDialogState extends State<BodyAppearanceDialog> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'A photo is optional. For approximate silhouette estimates, use a full-body photo in ordinary clothing that leaves your silhouette visible. Use good light, a neutral standing pose if practical, and keep the camera level. Exposed skin is unnecessary.',
-                ),
+                const Text('Photo collection is temporarily unavailable. You can enter body characteristics manually.'),
                 TextButton(
-                  onPressed: _busy ? null : _pick,
+                  onPressed: _busy || !persistentAppearancePhotosAvailable ? null : _pick,
                   child: Text(
                     _photo != null || _observations != null
                         ? 'Replace photo'

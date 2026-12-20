@@ -89,6 +89,15 @@ router.include_router(aesthetic_guidance_router)
 router.include_router(occasion_guidance_router)
 
 
+@router.delete('/runs/{run_id}/assessment')
+def remove_appearance_assessment(
+    run_id: UUID, expected_version: int = Query(ge=0),
+    user_id: UUID = Depends(get_current_user_id), db: Session = Depends(get_db),
+) -> dict:
+    from app.infrastructure.db.assessment_removal import remove_assessment
+    return remove_assessment(db, user_id, run_id, expected_version)
+
+
 def _run_record_to_schema(record: AnalysisRunRecord) -> AnalysisRun:
     return AnalysisRun(
         run_id=record.id,
@@ -135,6 +144,8 @@ def create_hairstyle_run(
     (resolved by `user_id`); no face-profile reference exists (Phase 28).
     """
     if image is not None:
+        from app.domain.appearance_collection import require_persistent_appearance_collection
+        require_persistent_appearance_collection()
         if image.content_type not in {"image/jpeg", "image/png", "image/webp"}:
             raise validation(
                 [{"field": "image", "error": "unsupported media type, must be JPEG, PNG or WebP"}]
@@ -246,6 +257,8 @@ def create_body_appearance_run(
     user_id: UUID = Depends(get_current_user_id),
     db: Session = Depends(get_db),
 ) -> AsyncAccepted:
+    from app.domain.appearance_collection import require_persistent_appearance_collection
+    require_persistent_appearance_collection()
     adapter = OllamaVisionAppearanceAdapter()
     run_id = CreateBodyAppearanceRun(
         runs=AnalysisRunRepositorySQL(db),

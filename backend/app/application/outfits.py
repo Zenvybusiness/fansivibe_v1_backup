@@ -206,6 +206,9 @@ def _preferred_occasions(*, user_state: UserStateRepository, user_id: UUID) -> l
         return []
     if profile is None:
         return []
+    from app.domain.privacy_controls import PrivacyControls
+    if not PrivacyControls.from_preferences(profile.preferences).allows_shared_context:
+        return []
     raw = profile.preferences.get("preferred_occasions")
     if not isinstance(raw, list):
         return []
@@ -564,6 +567,7 @@ def _derive_outfit(
         saved_looks=saved_looks,
         wears=wears,
         learning=learning,
+        profiles=user_state,
     )
     try:
         ranked = rank_outfit_candidates(
@@ -752,6 +756,14 @@ def normalize_slot_name(slot: str) -> str:
     return mapping[clean]
 
 
+def _requested_weather(value):
+    """Use only explicit condition descriptions; never infer temperatures."""
+    code = {"rain": "rain", "rainy weather": "rain", "snow": "snow",
+            "snowy weather": "snow", "drizzle": "drizzle",
+            "thunderstorm": "thunderstorm"}.get((value or "").strip().lower())
+    return SimpleNamespace(condition_code=code) if code else None
+
+
 class SwapOutfitSlot:
     """Swap one outfit component slot and recalculate complete compatibility (P1-1).
 
@@ -792,6 +804,7 @@ class SwapOutfitSlot:
         replacement_garment_id: UUID,
         pinned_garment_ids: Optional[Sequence[UUID]] = None,
         seed: object = None,
+        weather_context: Optional[str] = None,
     ) -> tuple[OutfitRecommendation, Optional[str], Optional[float], list[str]]:
         clean_occasion = _validate_preference("occasion", occasion)
         clean_mood = _validate_preference("mood", mood)
@@ -856,6 +869,15 @@ class SwapOutfitSlot:
                 )
 
         learning = owner_learning_controls(self._user_state, user_id)
+        occasions = [clean_occasion]
+        occasions.extend(item for item in _preferred_occasions(
+            user_state=self._user_state, user_id=user_id
+        ) if isinstance(item, str) and item not in occasions)
+        feedback_context = build_feedback_context(
+            user_id=user_id, feedback=self._feedback, saved_looks=self._saved_looks,
+            wears=self._wears, learning=learning, profiles=self._user_state,
+        )
+        weather = _requested_weather(weather_context)
         # Calculate previous compatibility score if possible
         prev_score: Optional[float] = None
         prev_buckets = {
@@ -884,9 +906,11 @@ class SwapOutfitSlot:
                     prev_cand,
                     prev_items_by_id,
                     frozenset(),
-                    [clean_occasion],
+                    occasions,
                     preferred_palette=clean_palette,
                     preferred_fit=clean_fit,
+                    feedback_context=feedback_context,
+                    weather_context=weather,
                 )
                 prev_score = round(prev_scored.score / 100, 4)
             except Exception:
@@ -923,19 +947,6 @@ class SwapOutfitSlot:
                 "Resulting outfit must contain at least tops and bottoms.",
             )
 
-        occasions = [clean_occasion]
-        occasions.extend(
-            item
-            for item in _preferred_occasions(user_state=self._user_state, user_id=user_id)
-            if isinstance(item, str) and item not in occasions
-        )
-        feedback_context = build_feedback_context(
-            user_id=user_id,
-            feedback=self._feedback,
-            saved_looks=self._saved_looks,
-            wears=self._wears,
-            learning=learning,
-        )
         items_by_id = {
             str(item.id): SimpleNamespace(
                 id=str(item.id),
@@ -949,13 +960,9 @@ class SwapOutfitSlot:
             for item in resulting_items
         }
         scored = score_outfit_candidate(
-            candidate,
-            items_by_id,
-            frozenset(),
-            occasions,
-            preferred_palette=clean_palette,
-            preferred_fit=clean_fit,
-            feedback_context=feedback_context,
+            candidate, items_by_id, frozenset(), occasions,
+            preferred_palette=clean_palette, preferred_fit=clean_fit,
+            feedback_context=feedback_context, weather_context=weather,
         )
 
         by_record = {str(item.id): item for item in resulting_items}
@@ -1034,6 +1041,7 @@ class ComposeOutfits:
         color_palette: Optional[str] = None,
         query: Optional[str] = None,
         preferred_item_ids: Optional[Sequence[UUID]] = None,
+        required_item_ids: Optional[Sequence[UUID]] = None,
         limit: int = 3,
         seed: Optional[str] = None,
         weather_context: Optional[str] = None,
@@ -1092,6 +1100,9 @@ class ComposeOutfits:
 
         # 2. Load authenticated user's PostgreSQL wardrobe (OW-1 authority)
         wardrobe = _load_owner_wardrobe(wardrobe_items=self._wardrobe_items, user_id=user_id)
+        required = frozenset(str(pid) for pid in (required_item_ids or ()))
+        if required - {str(record.id) for record in wardrobe}:
+            raise not_found()
         if not wardrobe:
             return None, EMPTY_WARDROBE
 
@@ -1125,9 +1136,29 @@ class ComposeOutfits:
         by_record = {str(record.id): record for record in wardrobe}
 
         occasions = [effective_occasion]
+        saved_occasions = _preferred_occasions(user_state=self._user_state, user_id=user_id)
+        resolved = None
+        if required:
+            # Resolve the same owner-scoped, privacy-filtered User Model used
+            # elsewhere. Explicit request choices take precedence.
+            from app.domain.services.context_builder import ContextBuilder
+            from app.domain.services.decision_context import OwnerScope
+            try:
+                profile = self._user_state.get_profile(user_id=user_id)
+                if profile is not None:
+                    resolved = ContextBuilder.build(
+                        owner=OwnerScope.authenticated(str(user_id)),
+                        style_profile=profile.style_profile,
+                        preferences=profile.preferences,
+                    )
+                    saved_occasions = resolved.context.preferences.preferred_occasions or ()
+                    if not fit and resolved.context.preferences.preferred_fits:
+                        effective_fit = resolved.context.preferences.preferred_fits[0]
+            except (AttributeError, TypeError, ValueError):
+                # Incomplete legacy profiles remain usable for basic matching.
+                pass
         occasions.extend(
-            item
-            for item in _preferred_occasions(user_state=self._user_state, user_id=user_id)
+            item for item in saved_occasions
             if isinstance(item, str) and item not in occasions
         )
 
@@ -1137,12 +1168,33 @@ class ComposeOutfits:
             saved_looks=self._saved_looks,
             wears=self._wears,
             learning=learning,
+            profiles=self._user_state,
         )
 
         preferred_norm = frozenset(str(pid) for pid in preferred_ids_set)
+        # Foreign, deleted and unavailable anchors must never be substituted.
+        if required - items_by_id.keys():
+            raise not_found()
+        if len({items_by_id[pid].category for pid in required}) != len(required):
+            return None, NO_LEGAL_CANDIDATE
 
+        # Reuse the canonical scorer to order representatives before truncation.
+        priority = None
+        if required:
+            priority = {
+                item.id: score_outfit_candidate(
+                    OutfitCandidate(**{_SLOT_ATTRS[item.category]: (item.id,)}),
+                    items_by_id, preferred_norm, occasions,
+                    preferred_palette=effective_palette, preferred_fit=effective_fit,
+                    feedback_context=feedback_context,
+                    weather_context=_requested_weather(effective_weather),
+                ).score
+                for item in adapted if item.category in _SLOT_ATTRS
+            }
         # 4. Generate candidate combinations
-        raw_candidates = generate_outfit_candidates(adapted)
+        raw_candidates = generate_outfit_candidates(
+            adapted, required_ids=required, priority=priority
+        ) if required else generate_outfit_candidates(adapted)
         if not raw_candidates:
             return None, NO_LEGAL_CANDIDATE
 
@@ -1156,6 +1208,7 @@ class ComposeOutfits:
                 preferred_palette=effective_palette,
                 preferred_fit=effective_fit,
                 feedback_context=feedback_context,
+                weather_context=_requested_weather(effective_weather) if required else None,
             )
             for candidate in raw_candidates
         ]
@@ -1385,8 +1438,60 @@ class ComposeOutfits:
                 )
             )
 
+            if required:
+                reasons = ["Includes your selected garment."]
+                if palette_pts > 0:
+                    reasons.append("Matches your selected palette.")
+                if fit_pts > 0:
+                    reasons.append("Available fit evidence matches your preference.")
+                if resolved is not None:
+                    from app.domain.services.color_evaluation import (
+                        resolve_color_identities, evaluate_color_preference_alignment,
+                    )
+                    explicit = resolved.context.preferences.explicit_style_preferences
+                    alignment = evaluate_color_preference_alignment(
+                        resolve_color_identities(color_names, None),
+                        preferred_colors=explicit.preferred_colors or (),
+                        disliked_colors=explicit.disliked_colors or (),
+                    )
+                    if alignment.match_kind == "exact":
+                        reasons.append("Includes a color you explicitly prefer.")
+                    elif alignment.match_kind in ("disliked_exact", "disliked_alias"):
+                        reasons.append("Includes a color you marked as disliked.")
+                if resolved is not None:
+                    # Existing non-scored personalization dimensions retain
+                    # uncertainty and policy gates. Evaluate recorded pieces
+                    # individually; one match cannot establish whole-outfit fit.
+                    from dataclasses import replace
+                    from app.domain.services.personalization_evaluation import (
+                        build_personalization_candidate_from_wardrobe_item,
+                        evaluate_personalization,
+                    )
+                    from app.domain.services.analysis_rules import _usable_fit_evidence
+                    from app.domain.services.appearance_evaluation import (
+                        SUPPORTED_COMPATIBLE, SUPPORTED_INCOMPATIBLE,
+                    )
+                    for piece in components:
+                        record = by_record[piece.id]
+                        candidate_input = build_personalization_candidate_from_wardrobe_item(record)
+                        if not _usable_fit_evidence(record.fit, record.fit_confidence):
+                            candidate_input = replace(candidate_input, fits=())
+                        candidate_input = replace(candidate_input, material_composition_verified=False)
+                        evaluation = evaluate_personalization(resolved, candidate_input)
+                        if (evaluation.explicit_preference_alignment.status == SUPPORTED_COMPATIBLE
+                                and candidate_input.fits
+                                and {"preferred_fit", "preferred_fit_by_category"}.intersection(
+                                    evaluation.explicit_preference_alignment.reasons)):
+                            reasons.append(f"{record.name} has recorded fit matching a preference.")
+                        if evaluation.practical_preference_alignment.status == SUPPORTED_INCOMPATIBLE:
+                            reasons.append(f"Review {record.name} against your practical preferences.")
+                styling_rationale = (
+                    "This combination uses your selected garment and "
+                    "was evaluated against the available wardrobe information."
+                )
+
             # AI reasoning enrichment for top candidate if model available
-            if idx == 0 and llm_backend.is_available():
+            if idx == 0 and not required and llm_backend.is_available():
                 try:
                     missing_cat_names = [mp.category for mp in missing_pieces]
                     enriched = llm_backend.enrich_stylist_recommendation(
@@ -1418,6 +1523,19 @@ class ComposeOutfits:
                 "selectedColorPalette": effective_palette,
             }
 
+            if required:
+                snapshot["requiredItemIds"] = sorted(required)
+                snapshot["selectedFit"] = effective_fit
+                if effective_weather:
+                    snapshot["weatherContext"] = effective_weather
+                snapshot["bodyFit"] = (
+                    f"Available fit evidence matches {effective_fit}."
+                    if fit_pts > 0 else "Fit evidence is unavailable or does not confirm the requested fit."
+                )
+                snapshot["occasionMatch"] = (
+                    f"Category guidance supports {effective_occasion}."
+                    if occasion_pts > 0 else "Occasion suitability is unconfirmed."
+                )
             candidate_responses.append(
                 OutfitCandidateResponse(
                     id=cand_id,

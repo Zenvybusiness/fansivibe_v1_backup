@@ -492,6 +492,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Tap on the archived garment card (Navy Chino Shorts)
+        await tester.ensureVisible(find.text('Navy Chino Shorts'));
         await tester.tap(find.text('Navy Chino Shorts'));
         await tester.pumpAndSettle();
 

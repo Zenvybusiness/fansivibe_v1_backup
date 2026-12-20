@@ -121,6 +121,7 @@ class OutfitBuilderClient {
     String? colorPalette,
     String? query,
     List<String>? preferredItemIds,
+    List<String>? requiredItemIds,
     int limit = 3,
     String? seed,
     String? weatherContext,
@@ -130,10 +131,13 @@ class OutfitBuilderClient {
         if (occasion != null && occasion.isNotEmpty) 'occasion': occasion,
         if (mood != null && mood.isNotEmpty) 'mood': mood,
         if (fit != null && fit.isNotEmpty) 'fit': fit,
-        if (colorPalette != null && colorPalette.isNotEmpty) 'colorPalette': colorPalette,
+        if (colorPalette != null && colorPalette.isNotEmpty)
+          'colorPalette': colorPalette,
         if (query != null && query.isNotEmpty) 'query': query,
         if (preferredItemIds != null && preferredItemIds.isNotEmpty)
           'preferredItemIds': preferredItemIds,
+        if (requiredItemIds != null && requiredItemIds.isNotEmpty)
+          'requiredItemIds': requiredItemIds,
         'limit': limit,
         if (seed != null) 'seed': seed,
         if (weatherContext != null && weatherContext.isNotEmpty)

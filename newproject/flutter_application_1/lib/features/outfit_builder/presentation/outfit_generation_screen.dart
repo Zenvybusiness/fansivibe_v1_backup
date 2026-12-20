@@ -8,6 +8,7 @@ import 'package:fansivibe/shared/components/fansi_button.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 import 'package:fansivibe/shared/theme/fansivibe_radius.dart';
 import 'package:fansivibe/shared/utils/guest_mode.dart';
+import 'package:fansivibe/shared/auth/auth_session.dart';
 
 /// Step 2 of the builder flow: derives one outfit from the step-1
 /// preferences via the M13 backend (#41 `POST /v1/outfits/generate`).
@@ -61,18 +62,30 @@ class OutfitGenerationScreen extends StatefulWidget {
 
 class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
   late final OutfitBuilderRepository _repository;
+  final int _account = AuthSession.authVersion.value;
   Future<OutfitResult>? _generationFuture;
   bool _forwarded = false;
 
   @override
   void initState() {
     super.initState();
+    AuthSession.authVersion.addListener(_onAccountChanged);
     _repository = widget.outfitRepository ?? OutfitBuilderRepositoryImpl();
     // Phase 2 guests never derive: POST /v1/outfits/generate 401s
     // without a session. The build below renders the sign-in prompt
     // instead, so no request fires and nothing forwards.
     if (isGuestUser) return;
     _generate();
+  }
+
+  void _onAccountChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    AuthSession.authVersion.removeListener(_onAccountChanged);
+    super.dispose();
   }
 
   void _generate() {
@@ -85,21 +98,46 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
   }
 
   Future<OutfitResult> _fetchOutfits(String? preferredItemId) async {
-    final compResult = await _repository.composeOutfits(
-      occasion: widget.occasion,
-      mood: widget.mood,
-      fit: widget.fit,
-      colorPalette: widget.colorPalette,
-      query: widget.query,
-      preferredItemIds: preferredItemId == null || preferredItemId.isEmpty
-          ? null
-          : [preferredItemId],
-      weatherContext: widget.weatherContext,
-    );
+    final account = AuthSession.authVersion.value;
+    final compResult = preferredItemId != null && preferredItemId.isNotEmpty
+        ? _repository is OutfitBuilderRepositoryImpl
+              ? await _repository.composeAnchored(
+                  requiredItemIds: [preferredItemId],
+                  occasion: widget.occasion,
+                  mood: widget.mood,
+                  fit: widget.fit,
+                  colorPalette: widget.colorPalette,
+                  query: widget.query,
+                  weatherContext: widget.weatherContext,
+                )
+              : const OutfitCompositionResult.failure(OutfitFailure.unknown)
+        : await _repository.composeOutfits(
+            occasion: widget.occasion,
+            mood: widget.mood,
+            fit: widget.fit,
+            colorPalette: widget.colorPalette,
+            query: widget.query,
+            preferredItemIds: preferredItemId == null || preferredItemId.isEmpty
+                ? null
+                : [preferredItemId],
+            weatherContext: widget.weatherContext,
+          );
 
+    if (!mounted || account != AuthSession.authVersion.value) {
+      return const OutfitResult.failure(OutfitFailure.unauthorized);
+    }
     if (compResult.available &&
         compResult.composition != null &&
         compResult.composition!.candidates.isNotEmpty) {
+      if (preferredItemId != null &&
+          preferredItemId.isNotEmpty &&
+          compResult.composition!.candidates.any(
+            (candidate) => !candidate.components.any(
+              (piece) => piece.id == preferredItemId,
+            ),
+          )) {
+        return const OutfitResult.failure(OutfitFailure.invalidInput);
+      }
       _forwardComposition(compResult.composition!);
       return OutfitResult.available(
         compResult.composition!.candidates.first.toRecommendation(),
@@ -110,6 +148,10 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
     }
     if (compResult.failure != null) {
       return OutfitResult.failure(compResult.failure!);
+    }
+    // The legacy single endpoint cannot guarantee a mandatory anchor.
+    if (preferredItemId != null && preferredItemId.isNotEmpty) {
+      return const OutfitResult.failure(OutfitFailure.unknown);
     }
     // Fallback to single generateOutfit for test doubles that only stub generateOutfit
     final singleResult = await _repository.generateOutfit(
@@ -128,11 +170,13 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
   }
 
   void _forwardComposition(OutfitCompositionResponse composition) {
-    if (_forwarded || !mounted) return;
+    if (_forwarded || !mounted || _account != AuthSession.authVersion.value) {
+      return;
+    }
     _forwarded = true;
     final preferredItemId = widget.preferredItemId;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
+      if (!mounted || _account != AuthSession.authVersion.value) return;
       context.replaceNamed(
         RouteNames.outfitRecommendation,
         extra: <String, dynamic>{
@@ -143,10 +187,12 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
             'mood': widget.mood,
             'fit': widget.fit,
             'colorPalette': widget.colorPalette,
+            if (widget.weatherContext != null)
+              'weatherContext': widget.weatherContext,
             if (widget.query != null && widget.query!.isNotEmpty)
               'query': widget.query,
             if (preferredItemId != null && preferredItemId.isNotEmpty)
-              'preferredItemIds': [preferredItemId],
+              'requiredItemIds': [preferredItemId],
           },
         },
       );
@@ -154,11 +200,13 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
   }
 
   void _forward(OutfitRecommendation outfit) {
-    if (_forwarded || !mounted) return;
+    if (_forwarded || !mounted || _account != AuthSession.authVersion.value) {
+      return;
+    }
     _forwarded = true;
     final preferredItemId = widget.preferredItemId;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
+      if (!mounted || _account != AuthSession.authVersion.value) return;
       context.replaceNamed(
         RouteNames.outfitRecommendation,
         extra: <String, dynamic>{
@@ -168,10 +216,12 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
             'mood': widget.mood,
             'fit': widget.fit,
             'colorPalette': widget.colorPalette,
+            if (widget.weatherContext != null)
+              'weatherContext': widget.weatherContext,
             if (widget.query != null && widget.query!.isNotEmpty)
               'query': widget.query,
             if (preferredItemId != null && preferredItemId.isNotEmpty)
-              'preferredItemIds': [preferredItemId],
+              'requiredItemIds': [preferredItemId],
           },
         },
       );
@@ -197,6 +247,11 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (_account != AuthSession.authVersion.value) {
+      return const Scaffold(
+        body: Center(child: Text('Session changed. Return to Wardrobe.')),
+      );
+    }
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -412,10 +467,7 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
           onPressed: () => context.pop(),
         ),
         const SizedBox(height: 12),
-        FansiButton.tertiary(
-          label: 'Try Again',
-          onPressed: _generate,
-        ),
+        FansiButton.tertiary(label: 'Try Again', onPressed: _generate),
         const SizedBox(height: 32),
       ],
     );
@@ -492,55 +544,55 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
             ),
           ),
         Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: FansivibeColors.surfaceContainerLow,
-        borderRadius: FansivibeRadius.baseBorder,
-      ),
-      child: Column(
-        children: [
-          Text(
-            'Your Preferences',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: FansivibeColors.textSecondary,
-              fontWeight: FontWeight.w500,
-            ),
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: FansivibeColors.surfaceContainerLow,
+            borderRadius: FansivibeRadius.baseBorder,
           ),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 16,
-            runSpacing: 12,
-            alignment: WrapAlignment.center,
-            crossAxisAlignment: WrapCrossAlignment.center,
+          child: Column(
             children: [
-              _buildPreferenceChip(
-                context,
-                _labelForId(BuilderOption.occasionOptions, widget.occasion),
-                Icons.event_outlined,
-              ),
-              _buildPreferenceChip(
-                context,
-                _labelForId(BuilderOption.moodOptions, widget.mood),
-                Icons.explore_outlined,
-              ),
-              _buildPreferenceChip(
-                context,
-                _labelForId(BuilderOption.fitOptions, widget.fit),
-                Icons.tune_rounded,
-              ),
-              _buildPreferenceChip(
-                context,
-                _labelForId(
-                  BuilderOption.colorPaletteOptions,
-                  widget.colorPalette,
+              Text(
+                'Your Preferences',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: FansivibeColors.textSecondary,
+                  fontWeight: FontWeight.w500,
                 ),
-                Icons.palette_outlined,
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 16,
+                runSpacing: 12,
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  _buildPreferenceChip(
+                    context,
+                    _labelForId(BuilderOption.occasionOptions, widget.occasion),
+                    Icons.event_outlined,
+                  ),
+                  _buildPreferenceChip(
+                    context,
+                    _labelForId(BuilderOption.moodOptions, widget.mood),
+                    Icons.explore_outlined,
+                  ),
+                  _buildPreferenceChip(
+                    context,
+                    _labelForId(BuilderOption.fitOptions, widget.fit),
+                    Icons.tune_rounded,
+                  ),
+                  _buildPreferenceChip(
+                    context,
+                    _labelForId(
+                      BuilderOption.colorPaletteOptions,
+                      widget.colorPalette,
+                    ),
+                    Icons.palette_outlined,
+                  ),
+                ],
               ),
             ],
           ),
-        ],
-      ),
         ),
       ],
     );

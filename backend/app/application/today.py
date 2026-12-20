@@ -44,6 +44,7 @@ from typing import Any, Optional
 from uuid import UUID
 
 from app.api.errors import ApiError, ai_failure, internal_error
+from app.domain.privacy_controls import PrivacyControls, recommendation_profile
 from app.domain.learning_controls import LearningControls
 from app.domain.ports.external import WeatherError, WeatherProvider
 from app.domain.ports.storage import (
@@ -154,7 +155,7 @@ def resolve_weather_location(
     # Priority 2 & 3: Stored settings
     if profile is None and user_state is not None and user_id is not None:
         try:
-            profile = user_state.get_profile(user_id=user_id)
+            profile = recommendation_profile(user_state.get_profile(user_id=user_id))
         except Exception:
             profile = None
     if profile is not None and isinstance(profile.settings, dict):
@@ -439,19 +440,23 @@ async def _derive_today_look(
     if replace_id is not None and replace_id not in owned:
         return None
 
-    event_code: Optional[str] = None
-    nearest = events.list_for_user(
-        user_id=user_id, from_date=_utc_today(), order="asc", page=1, page_size=1
-    )[0]
-    if nearest:
-        event_code = nearest[0].event_type
-
     try:
-        profile = user_state.get_profile(user_id=user_id)
+        raw_profile = user_state.get_profile(user_id=user_id)
+        shared_context = raw_profile is not None and PrivacyControls.from_preferences(raw_profile.preferences).allows_shared_context
+        profile = recommendation_profile(raw_profile)
         learning = LearningControls.from_preferences(profile.preferences or {}) if profile else LearningControls()
     except Exception:
         profile = None
+        shared_context = False
         learning = LearningControls(enabled=False)
+
+    event_code: Optional[str] = None
+    if shared_context:
+        nearest = events.list_for_user(
+            user_id=user_id, from_date=_utc_today(), order="asc", page=1, page_size=1
+        )[0]
+        if nearest:
+            event_code = nearest[0].event_type
 
     style_dna = _style_dna(profile=profile)
     effective_vibe = (
@@ -606,7 +611,7 @@ def _preferred_occasions(
     """Persisted occasion codes for scoring context (read-only)."""
     if profile is None and user_state is not None and user_id is not None:
         try:
-            profile = user_state.get_profile(user_id=user_id)
+            profile = recommendation_profile(user_state.get_profile(user_id=user_id))
         except Exception:
             return []
     if profile is None:
@@ -626,7 +631,7 @@ def _style_dna(
     """Present-only StyleProfile projection (read-only, gaps tolerated)."""
     if profile is None and user_state is not None and user_id is not None:
         try:
-            profile = user_state.get_profile(user_id=user_id)
+            profile = recommendation_profile(user_state.get_profile(user_id=user_id))
         except Exception:
             return None
     if profile is None:

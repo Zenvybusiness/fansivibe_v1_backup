@@ -5,9 +5,10 @@ import 'package:fansivibe/features/wardrobe/domain/wardrobe_week.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
 
 class WardrobeWeekPanel extends StatefulWidget {
-  const WardrobeWeekPanel({super.key, required this.items});
+  const WardrobeWeekPanel({super.key, required this.items, this.revision = 0});
 
   final List<WardrobeItemData> items;
+  final int revision;
 
   @override
   State<WardrobeWeekPanel> createState() => _WardrobeWeekPanelState();
@@ -26,6 +27,14 @@ class _WardrobeWeekPanelState extends State<WardrobeWeekPanel> {
       return null;
     }
     return WardrobeWeek(result.items, result.total, DateTime.now());
+  }
+
+  @override
+  void didUpdateWidget(covariant WardrobeWeekPanel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.revision != widget.revision && _week != null) {
+      _week = _load();
+    }
   }
 
   @override

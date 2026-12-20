@@ -87,6 +87,7 @@ class OutfitSlotSwapRequest(BaseModel):
     slot: str = Field(min_length=1, max_length=50)
     replacementGarmentId: UUID
     pinnedGarmentIds: Optional[list[UUID]] = None
+    weatherContext: Optional[str] = Field(default=None, max_length=200)
     seed: Optional[str] = Field(default=None, min_length=1, max_length=200)
 
 
@@ -185,6 +186,7 @@ class OutfitCompositionRequest(BaseModel):
     colorPalette: Optional[str] = Field(default=None, max_length=200)
     query: Optional[str] = Field(default=None, max_length=500)
     preferredItemIds: Optional[list[UUID]] = None
+    requiredItemIds: Optional[list[UUID]] = Field(default=None, max_length=5)
     limit: int = Field(default=3, ge=1, le=10)
     seed: Optional[str] = Field(default=None, max_length=200)
     weatherContext: Optional[str] = Field(default=None, max_length=200)
@@ -202,3 +204,11 @@ class OutfitCompositionResponse(BaseModel):
     query: Optional[str] = None
     weatherContext: Optional[str] = None
 
+
+class WardrobeDraftRequest(BaseModel):
+    eventId: Optional[UUID] = None
+    discoveryLookId: Optional[str] = Field(default=None, pattern=r"^look_[a-f0-9]{16}$")
+    stylingGoal: Optional[str] = Field(default=None, max_length=500)
+    itemIds: list[UUID] = Field(default_factory=list, max_length=5)
+    occasion: Optional[str] = Field(default=None, max_length=200)
+    weatherContext: Optional[str] = Field(default=None, max_length=200)

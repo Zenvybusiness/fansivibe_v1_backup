@@ -1,4 +1,5 @@
 import 'package:fansivibe/features/outfit_scan/data/outfit_scan_client.dart';
+import 'package:fansivibe/features/profile/data/measurement_units.dart';
 import 'package:fansivibe/features/profile/data/user_profile_models.dart';
 import 'package:fansivibe/features/profile/data/user_profile_repository.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
@@ -55,6 +56,10 @@ class _SkinBodyEditorState extends State<SkinBodyEditor> {
       'Torso length',
       'From the base of the neck to the natural waist.',
     ),
+    'footLengthCm': (
+      'Foot length',
+      'From the back of the heel to the longest toe.',
+    ),
   };
   static const _skinDetails = {
     'skinSurfaceAppearance': (
@@ -98,6 +103,7 @@ class _SkinBodyEditorState extends State<SkinBodyEditor> {
   Map<(String, String, String), _Size> _sizes = {};
   bool _saving = false;
   bool _invalidated = false;
+  bool _useInches = false;
   String? _message;
 
   @override
@@ -185,6 +191,20 @@ class _SkinBodyEditorState extends State<SkinBodyEditor> {
     });
   }
 
+  void _toggleUnits() {
+    setState(() {
+      _useInches = !_useInches;
+      for (final controller in _controllers.values) {
+        final value = double.tryParse(controller.text.trim());
+        if (value == null) continue;
+        final converted = _useInches
+            ? cmToInches(value)
+            : inchesToCm(value);
+        controller.text = converted.toStringAsFixed(1);
+      }
+    });
+  }
+
   Future<void> _save() async {
     if (_saving || _invalidated || !(_form.currentState?.validate() ?? false)) {
       return;
@@ -195,7 +215,10 @@ class _SkinBodyEditorState extends State<SkinBodyEditor> {
       ..._skinValues,
       ..._proportionValues,
       for (final entry in _controllers.entries)
-        entry.key: double.tryParse(entry.value.text.trim()),
+        entry.key: parseMeasurementToCm(
+          entry.value.text,
+          useInches: _useInches,
+        ),
     };
     final patch = <String, dynamic>{
       for (final entry in values.entries)
@@ -327,6 +350,18 @@ class _SkinBodyEditorState extends State<SkinBodyEditor> {
                           ? null
                           : (value) => setState(() => _shape = value),
                     ),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton.icon(
+                        onPressed: _saving ? null : _toggleUnits,
+                        icon: const Icon(Icons.straighten_rounded, size: 18),
+                        label: Text(
+                          _useInches
+                              ? 'Units: inches (in)'
+                              : 'Units: centimetres (cm)',
+                        ),
+                      ),
+                    ),
                     for (final entry in _measurements.entries)
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -338,17 +373,21 @@ class _SkinBodyEditorState extends State<SkinBodyEditor> {
                             decimal: true,
                           ),
                           decoration: InputDecoration(
-                            labelText: '${entry.value.$1} (cm)',
+                            labelText:
+                                '${entry.value.$1} (${_useInches ? 'in' : 'cm'})',
                             helperText: entry.value.$2,
                             border: const OutlineInputBorder(),
                           ),
                           validator: (text) {
                             final raw = text?.trim() ?? '';
                             if (raw.isEmpty) return null;
-                            final value = double.tryParse(raw);
-                            return value != null && value.isFinite && value > 0
+                            return parseMeasurementToCm(
+                                      raw,
+                                      useInches: _useInches,
+                                    ) !=
+                                    null
                                 ? null
-                                : 'Enter a positive number in cm or leave blank.';
+                                : 'Enter a positive number in ${_useInches ? 'inches' : 'cm'} or leave blank.';
                           },
                         ),
                       ),

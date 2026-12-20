@@ -710,7 +710,7 @@ abstract interface class HomeRoutinesPort {
 }
 
 // ---------------------------------------------------------------------------
-// H05.5-D · Style Challenges, Real-World Actions, Outcomes & Journey
+// H05.5-D Ã‚Â· Style Challenges, Real-World Actions, Outcomes & Journey
 // ---------------------------------------------------------------------------
 
 enum HomeChallengeStatus {
@@ -1722,6 +1722,141 @@ class HomeDerivedMilestone {
 }
 
 @immutable
+class HomeGrowthMetric {
+  const HomeGrowthMetric({
+    required this.metricKey,
+    required this.title,
+    required this.count,
+    required this.available,
+    this.qualifyingEvidence = '',
+    this.exclusions = '',
+  });
+
+  final String metricKey;
+  final String title;
+  final int count;
+  final bool available;
+  final String qualifyingEvidence;
+  final String exclusions;
+
+  static HomeGrowthMetric? fromJson(Object? raw) {
+    if (raw case {
+      'metricKey': final String key,
+      'title': final String title,
+      'count': final int count,
+    }) {
+      return HomeGrowthMetric(
+        metricKey: key,
+        title: title,
+        count: count,
+        available: raw['available'] != false,
+        qualifyingEvidence: raw['qualifyingEvidence'] as String? ?? '',
+        exclusions: raw['exclusions'] as String? ?? '',
+      );
+    }
+    return null;
+  }
+}
+
+class HomeGrowthDomain {
+  const HomeGrowthDomain({
+    required this.domainKey,
+    required this.title,
+    required this.state,
+    this.evidence = '',
+  });
+
+  final String domainKey;
+  final String title;
+  final String state;
+  final String evidence;
+
+  static HomeGrowthDomain? fromJson(Object? raw) {
+    if (raw case {
+      'domainKey': final String key,
+      'title': final String title,
+      'state': final String state,
+    }) {
+      return HomeGrowthDomain(
+        domainKey: key,
+        title: title,
+        state: state,
+        evidence: raw['evidence'] as String? ?? '',
+      );
+    }
+    return null;
+  }
+}
+
+class HomeGrowthAchievement {
+  const HomeGrowthAchievement({
+    required this.achievementId,
+    required this.title,
+    required this.qualified,
+    this.achievedAt,
+    this.achievedDateKnown = false,
+    this.supportingRecordId,
+    this.reconciliation = '',
+  });
+
+  final String achievementId;
+  final String title;
+  final bool qualified;
+  final String? achievedAt;
+  final bool achievedDateKnown;
+  final String? supportingRecordId;
+  final String reconciliation;
+
+  static HomeGrowthAchievement? fromJson(Object? raw) {
+    if (raw case {
+      'achievementId': final String id,
+      'title': final String title,
+    }) {
+      return HomeGrowthAchievement(
+        achievementId: id,
+        title: title,
+        qualified: raw['qualified'] == true,
+        achievedAt: raw['achievedAt'] as String?,
+        achievedDateKnown: raw['achievedDateKnown'] == true,
+        supportingRecordId: raw['supportingRecordId'] as String?,
+        reconciliation: raw['reconciliation'] as String? ?? '',
+      );
+    }
+    return null;
+  }
+}
+
+/// Four approved metrics, eight evidence domains and six achievements.
+class HomeStyleGrowth {
+  const HomeStyleGrowth({
+    this.metrics = const [],
+    this.domains = const [],
+    this.achievements = const [],
+  });
+
+  final List<HomeGrowthMetric> metrics;
+  final List<HomeGrowthDomain> domains;
+  final List<HomeGrowthAchievement> achievements;
+
+  List<HomeGrowthAchievement> get qualifiedAchievements =>
+      achievements.where((a) => a.qualified).toList(growable: false);
+
+  static HomeStyleGrowth? fromJson(Object? raw) {
+    if (raw is! Map) return null;
+    List<T> parse<T>(Object? list, T? Function(Object?) convert) => [
+      if (list is List)
+        for (final entry in list)
+          if (convert(entry) case final parsed?) parsed,
+    ];
+    return HomeStyleGrowth(
+      metrics: parse(raw['metrics'], HomeGrowthMetric.fromJson),
+      domains: parse(raw['domains'], HomeGrowthDomain.fromJson),
+      achievements: parse(raw['achievements'], HomeGrowthAchievement.fromJson),
+    );
+  }
+}
+
+
 class HomeUnifiedProgressSnapshot {
   const HomeUnifiedProgressSnapshot({
     required this.availability,
@@ -1734,6 +1869,7 @@ class HomeUnifiedProgressSnapshot {
     this.nextActions = const [],
     this.weeklyReview,
     this.milestones = const [],
+    this.growth,
     this.errorReason,
   });
 
@@ -1747,6 +1883,7 @@ class HomeUnifiedProgressSnapshot {
   final List<HomeNextUsefulAction> nextActions;
   final HomeWeeklyReview? weeklyReview;
   final List<HomeDerivedMilestone> milestones;
+  final HomeStyleGrowth? growth;
   final String? errorReason;
 
   List<HomeDerivedMilestone> get qualifiedMilestones =>
@@ -1804,6 +1941,7 @@ class HomeUnifiedProgressSnapshot {
       nextActions: List.unmodifiable(nextActions),
       weeklyReview: weeklyReview,
       milestones: List.unmodifiable(milestones),
+      growth: HomeStyleGrowth.fromJson(json['growth']),
     );
   }
 }

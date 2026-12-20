@@ -16,9 +16,10 @@ from fastapi.responses import Response
 from sqlalchemy.orm import Session
 from uuid import UUID
 
-from app.api.deps import get_current_user_id, get_storage_adapter
+from app.api.deps import get_current_user_id, get_storage_adapter, get_candidate_repository
 from app.api.errors import validation
 from app.api.schemas.outfits import (
+    WardrobeDraftRequest,
     OutfitGenerateRequest,
     OutfitRecommendation,
     OutfitComponent,
@@ -43,6 +44,7 @@ from app.application.outfits import (
 from app.domain.ports.repositories import OutfitRecommendation as OutfitRecord
 from app.domain.ports.storage import ObjectStoragePort, resolve_wardrobe_image_key
 from app.infrastructure.db.repositories import (
+    UserEventRepositorySQL,
     ActivityDayRepositorySQL,
     FeedbackRepositorySQL,
     LearningSignalRepositorySQL,
@@ -277,6 +279,7 @@ def swap_outfit_slot(
         slot=request.slot,
         replacement_garment_id=request.replacementGarmentId,
         pinned_garment_ids=request.pinnedGarmentIds,
+        weather_context=request.weatherContext,
         seed=request.seed,
     )
     outfit_schema = _record_to_outfit_schema(rec_record)
@@ -365,6 +368,7 @@ async def compose_outfits(
         color_palette=request.colorPalette,
         query=request.query,
         preferred_item_ids=request.preferredItemIds,
+        required_item_ids=request.requiredItemIds,
         limit=request.limit,
         seed=request.seed,
         weather_context=request.weatherContext,
@@ -396,3 +400,72 @@ async def generate_multiple_outfits(
         storage=storage,
     )
 
+
+@router.post("/wardrobe-draft/evaluate")
+def evaluate_wardrobe_draft(request: WardrobeDraftRequest,
+                            user_id: UUID = Depends(get_current_user_id),
+                            candidates=Depends(get_candidate_repository),
+                            db: Session = Depends(get_db)):
+    from app.application.wardrobe_composition import evaluate_wardrobe_draft as evaluate
+    from app.api.errors import not_found
+    event = None
+    if request.eventId is not None:
+        event = UserEventRepositorySQL(db).get_for_user(user_id=user_id, event_id=request.eventId)
+        if event is None:
+            raise not_found()
+    reference = None
+    if request.discoveryLookId:
+        from app.application.wardrobe_composition import resolve_discovery_reference
+        reference = resolve_discovery_reference(look_id=request.discoveryLookId, user_id=user_id,
+            candidates=candidates, wardrobe=WardrobeItemRepositorySQL(db))
+    return evaluate(event=event, reference=reference, goal=request.stylingGoal, user_id=user_id, item_ids=request.itemIds, occasion=request.occasion,
+                    weather=request.weatherContext, wardrobe=WardrobeItemRepositorySQL(db),
+                    profiles=UserStateRepositorySQL(db), feedback=FeedbackRepositorySQL(db),
+                    saved=SavedLookRepositorySQL(db), wears=WearEventRepositorySQL(db))
+
+
+@router.get("/wardrobe-references")
+def wardrobe_references(page: int = 1, user_id: UUID = Depends(get_current_user_id),
+                        db: Session = Depends(get_db)):
+    if page < 1:
+        raise validation([{"field": "page", "error": "Must be positive"}])
+    records, total = SavedLookRepositorySQL(db).list_for_user(user_id=user_id, page=page, page_size=100)
+    return {"items": [{"id": str(r.id), "title": r.title, "snapshot": r.snapshot}
+                      for r in records if r.source_context == "outfit"],
+            "hasMore": page * 100 < total}
+
+
+@router.get("/wardrobe-references/{reference_id}/matches")
+def wardrobe_reference_matches(reference_id: UUID, user_id: UUID = Depends(get_current_user_id),
+                               db: Session = Depends(get_db)):
+    from app.api.errors import not_found
+    from app.application.outfits import _load_owner_wardrobe
+    from app.application.wardrobe_composition import match_reference
+    ref = SavedLookRepositorySQL(db).get_for_user(user_id=user_id, saved_look_id=reference_id)
+    if ref is None or ref.source_context != "outfit":
+        raise not_found()
+    items = _load_owner_wardrobe(wardrobe_items=WardrobeItemRepositorySQL(db), user_id=user_id)
+    return {"id": str(ref.id), "title": ref.title,
+            "requirements": match_reference(ref.snapshot, items)}
+
+
+@router.get("/wardrobe-insights/outfit-usage")
+def wardrobe_outfit_usage(user_id: UUID = Depends(get_current_user_id),
+                          db: Session = Depends(get_db)):
+    from app.application.wardrobe_composition import recorded_outfit_usage
+    return recorded_outfit_usage(user_id=user_id, wears=WearEventRepositorySQL(db))
+
+
+@router.get("/wardrobe-references/discovery/{look_id}/matches")
+def wardrobe_discovery_matches(look_id: str, user_id: UUID = Depends(get_current_user_id),
+                               candidates=Depends(get_candidate_repository),
+                               db: Session = Depends(get_db)):
+    """Resolve the same eligible Discovery query before matching owned items."""
+    from app.application.outfits import _load_owner_wardrobe
+    from app.application.wardrobe_composition import match_reference, resolve_discovery_reference
+    wardrobe = WardrobeItemRepositorySQL(db)
+    reference = resolve_discovery_reference(look_id=look_id, user_id=user_id,
+                                             candidates=candidates, wardrobe=wardrobe)
+    owned = _load_owner_wardrobe(wardrobe_items=wardrobe, user_id=user_id)
+    return {"id": reference["id"], "title": "Discovery look", "source": reference["source"],
+            "requirements": match_reference(reference, owned)}

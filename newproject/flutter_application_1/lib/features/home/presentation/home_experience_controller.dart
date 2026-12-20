@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import 'package:fansivibe/shared/utils/user_session.dart';
+
 import '../domain/home_experience.dart';
 
 class HomeExperienceController extends ChangeNotifier {
@@ -23,6 +25,28 @@ class HomeExperienceController extends ChangeNotifier {
         ? HomeCustomerContext(customer: _customer)
         : HomeCustomerContext.guest(_customer);
     sessionChanges.addListener(_sessionChanged);
+    UserSession.profileVersion.addListener(_onProfileChanged);
+  }
+
+  bool _ignoreOwnProfileNotification = false;
+
+  /// Refresh goal progress after another surface (Profile) wrote the shared
+  /// structured goals. Writes from this controller already refresh locally,
+  /// so their own notification is ignored exactly once.
+  void _onProfileChanged() {
+    if (_ignoreOwnProfileNotification) {
+      _ignoreOwnProfileNotification = false;
+      return;
+    }
+    if (_disposed) return;
+    final owner = currentCustomer();
+    if (!owner.authenticated) return;
+    _refreshStyleProgress(owner);
+  }
+
+  void _notifyProfileChanged() {
+    _ignoreOwnProfileNotification = true;
+    UserSession.notifyProfileChanged();
   }
 
   final HomeExperienceRepository repository;
@@ -1225,6 +1249,7 @@ class HomeExperienceController extends ChangeNotifier {
       goals: nextGoals,
       message: 'Goal saved.',
     );
+    _notifyProfileChanged();
     return true;
   }
 
@@ -1281,6 +1306,7 @@ class HomeExperienceController extends ChangeNotifier {
       goals: nextGoals,
       message: 'Goal updated.',
     );
+    _notifyProfileChanged();
     return true;
   }
 
@@ -1974,6 +2000,7 @@ class HomeExperienceController extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     sessionChanges.removeListener(_sessionChanged);
+    UserSession.profileVersion.removeListener(_onProfileChanged);
     super.dispose();
   }
 

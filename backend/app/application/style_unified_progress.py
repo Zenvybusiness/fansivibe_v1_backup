@@ -9,6 +9,7 @@ from uuid import UUID
 
 from app.api.errors import not_found, validation
 from app.domain.ports.repositories import (
+    SavedLookRepository,
     StyleChallengeRecord,
     StyleChallengeRepository,
     StyleOutcomeRecordData,
@@ -32,7 +33,9 @@ from app.domain.style_unified_intelligence import (
     DomainProgressMeasures,
     NextUsefulAction,
     PersonalRoadmap,
+    StyleGrowthProjection,
     WeeklyReviewSummary,
+    build_style_growth,
     build_personal_roadmap,
     build_weekly_review,
     evaluate_milestones,
@@ -51,6 +54,7 @@ class UnifiedStyleProgressProjection:
     next_actions: list[NextUsefulAction]
     weekly_review: WeeklyReviewSummary
     milestones: list[DerivedMilestone]
+    growth: StyleGrowthProjection
     customer_state_kind: str  # new_customer | active_prep | multiple_goals | scheduled_routine | accepted_challenge | awaiting_reflection | completed_goal_or_maintenance | partial_info | unavailable
 
 
@@ -68,6 +72,7 @@ class StyleUnifiedProgressService:
         actions: Optional[StyleRealWorldActionRepository] = None,
         outcomes: Optional[StyleOutcomeRepository] = None,
         wardrobe: Optional[WardrobeItemRepository] = None,
+        saved_looks: Optional[SavedLookRepository] = None,
         events: Optional[Any] = None,
         clock: Callable[[], datetime] = lambda: datetime.now(timezone.utc),
     ) -> None:
@@ -79,6 +84,7 @@ class StyleUnifiedProgressService:
         self._actions = actions
         self._outcomes = outcomes
         self._wardrobe = wardrobe
+        self._saved_looks = saved_looks
         self._events = events
         self._clock = clock
 
@@ -222,6 +228,15 @@ class StyleUnifiedProgressService:
             except Exception:
                 wardrobe_count = 0
 
+        saved_outfit_count: Optional[int] = None
+        if self._saved_looks is not None:
+            try:
+                saved_outfit_count = self._saved_looks.get_outfit_coverage(
+                    user_id=user_id
+                ).saved_outfit_count
+            except Exception:
+                saved_outfit_count = None
+
         urgent_occasion_title: Optional[str] = None
         if self._events is not None and hasattr(self._events, "list_for_user"):
             try:
@@ -349,6 +364,18 @@ class StyleUnifiedProgressService:
             outcomes=outcomes,
         )
 
+        growth = build_style_growth(
+            raw_goals=raw_goals,
+            tasks=tasks,
+            routines=routines,
+            check_ins=check_ins,
+            challenges=challenges,
+            actions=actions,
+            outcomes=outcomes,
+            wardrobe_count=wardrobe_count,
+            saved_outfit_count=saved_outfit_count,
+        )
+
         measures = DomainProgressMeasures(
             active_goals=len(roadmap.active_goals),
             paused_goals=len(roadmap.paused_goals),
@@ -415,5 +442,6 @@ class StyleUnifiedProgressService:
             next_actions=next_actions,
             weekly_review=weekly_review,
             milestones=milestones,
+            growth=growth,
             customer_state_kind=state_kind,
         )

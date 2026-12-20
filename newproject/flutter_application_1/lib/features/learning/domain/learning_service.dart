@@ -197,6 +197,9 @@ const List<WardrobeEntry> defaultWardrobe = [
 class LearningService extends ChangeNotifier implements LearningRepository {
   LearningService._({LocalStore? store}) : _store = store ?? LocalStore();
 
+  @visibleForTesting
+  LearningService.forTest({required LocalStore store}) : _store = store;
+
   static final LearningService instance = LearningService._();
 
   final LocalStore _store;
@@ -275,8 +278,57 @@ class LearningService extends ChangeNotifier implements LearningRepository {
     unawaited(hydratePreferences());
   }
 
-  Future<void> _persist() async {
-    await _store.save(_model);
+  Future<void>? _writeTail;
+
+  Future<T> _queueWrite<T>(Future<T> Function() write) {
+    final previous = _writeTail;
+    final result = previous == null
+        ? Future<T>.sync(write)
+        : previous.then((_) => write());
+    late final Future<void> tail;
+    tail = result.then<void>((_) {}, onError: (Object _) {}).whenComplete(() {
+      if (identical(_writeTail, tail)) _writeTail = null;
+    });
+    _writeTail = tail;
+    return result;
+  }
+
+  Future<void> _persist() => _queueWrite(() => _store.save(_model));
+
+  /// Serializes guest inventory writes with existing model persistence.
+  /// Publish the change only after storage acknowledges it. Other synchronous
+  /// model changes are retained and their queued writes use the latest model.
+  Future<T> mutateGuestWardrobe<T>(
+    T Function(List<WardrobeEntry>) change, {
+    required bool Function() isCurrent,
+    LearningSignal? Function(T)? signal,
+  }) async {
+    if (!_loaded) await load();
+    return _queueWrite(() async {
+      if (!isCurrent()) throw StateError('Session changed.');
+      final previous = _model.wardrobe;
+      final entries = List<WardrobeEntry>.of(previous);
+      final result = change(entries);
+      await _store.saveRequired(_model.copyWith(wardrobe: entries));
+      final unchanged =
+          _model.wardrobe.length == previous.length &&
+          List.generate(
+            previous.length,
+            (i) => identical(_model.wardrobe[i], previous[i]),
+          ).every((same) => same);
+      if (!isCurrent() || !unchanged) {
+        await _store.saveRequired(_model);
+        throw StateError('Wardrobe changed during local save.');
+      }
+      _model = _model.copyWith(wardrobe: entries);
+      final event = _allowLocalSignals ? signal?.call(result) : null;
+      if (event != null) {
+        _model = _model.copyWith(signals: [..._model.signals, event]);
+        _persist();
+      }
+      notifyListeners();
+      return result;
+    });
   }
 
   void _mutate(
@@ -362,7 +414,7 @@ class LearningService extends ChangeNotifier implements LearningRepository {
   }
 
   void clearAuthenticatedProfileMirrors() {
-    _allowLocalSignals = true;
+    _allowLocalSignals = false;
     _discardStoredSignals = true;
     _discardStoredProfile = true;
     _preferenceGeneration++;
@@ -388,6 +440,7 @@ class LearningService extends ChangeNotifier implements LearningRepository {
   /// while preserving [preferredOccasions] and `local-*` wardrobe items
   /// so [handlePostAuthConversion] can offer Merge / Keep / Discard.
   void clearGuestProfileMirrors() {
+    _allowLocalSignals = false;
     _discardStoredSignals = true;
     _model = UserModel(
       wardrobe: _model.wardrobe,
@@ -557,6 +610,7 @@ class LearningService extends ChangeNotifier implements LearningRepository {
   /// Resets the singleton to its default seeded state (tests only).
   @visibleForTesting
   void resetForTest() {
+    _writeTail = null;
     _model = UserModel(wardrobe: defaultWardrobe);
     _loaded = false;
     _pushPreferences = null;

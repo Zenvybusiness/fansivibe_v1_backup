@@ -118,6 +118,7 @@ class StyleProfile(BaseModel):
     inseamCm: float | None = None
     armLengthCm: float | None = None
     torsoLengthCm: float | None = None
+    footLengthCm: float | None = None
     torsoLegProportion: str | None = None
     shoulderSlope: str | None = None
     usualPostureAppearance: str | None = None
@@ -203,6 +204,13 @@ class LearningControlRequest(BaseModel):
     expectedVersion: int = Field(ge=0, strict=True)
 
 
+class PrivacyControlRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    expectedVersion: int = Field(ge=0, strict=True)
+    persistentPersonalization: bool = Field(strict=True)
+    crossTabPersonalization: bool = Field(strict=True)
+
+
 class ProfileView(BaseModel):
     learningControls: LearningControlsView = Field(default_factory=lambda: LearningControlsView(enabled=True))
     displayName: str
@@ -271,6 +279,7 @@ class LifestylePatch(BaseModel):
     comfortRequirements: list[str] | None = Field(default=None, max_length=64)
     dressRequirements: list[str] | None = Field(default=None, max_length=64)
     lifestyleNote: str | None = None
+    culturalRequirements: str | None = None
 
 
 class PracticalConstraintsPatch(BaseModel):
@@ -301,6 +310,48 @@ class PracticalConstraintsPatch(BaseModel):
         return code
 
 
+class StyleDnaDetailsPatch(BaseModel):
+    """Customer-authored detail text. ``None`` is an explicit removal."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    hairCondition: str | None = Field(None, strict=True, max_length=200)
+    stylingBehaviour: str | None = Field(None, strict=True, max_length=200)
+    changeTolerance: str | None = Field(None, strict=True, max_length=200)
+    moustacheCharacteristics: str | None = Field(None, strict=True, max_length=200)
+    eyeColour: str | None = Field(None, strict=True, max_length=100)
+    groomingRoutine: str | None = Field(None, strict=True, max_length=500)
+    haircarePractices: str | None = Field(None, strict=True, max_length=500)
+    beardCarePractices: str | None = Field(None, strict=True, max_length=500)
+    currentProducts: str | None = Field(None, strict=True, max_length=500)
+    fitDifficulties: str | None = Field(None, strict=True, max_length=500)
+
+    @field_validator(
+        "hairCondition",
+        "stylingBehaviour",
+        "changeTolerance",
+        "moustacheCharacteristics",
+        "eyeColour",
+        "groomingRoutine",
+        "haircarePractices",
+        "beardCarePractices",
+        "currentProducts",
+        "fitDifficulties",
+        mode="before",
+    )
+    @classmethod
+    def normalize_detail(cls, value: Any) -> Any:
+        return value.strip() if isinstance(value, str) else value
+
+
+class MyPlanEdit(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    action: Literal["create", "edit", "remove"]
+    planId: str | None = None
+    fields: dict[str, Any] | None = None
+
+
 class UpdatePreferencesRequest(BaseModel):
     """Body for `PATCH /v1/users/me` — supports partial updates of
     preferred occasions, style archetype/type, and application settings.
@@ -315,9 +366,11 @@ class UpdatePreferencesRequest(BaseModel):
     clothingSizes: list[ClothingSizeEdit] | None = None
     preferredFits: dict[str, str | None] | None = None
     structuredGoalEdit: GoalEdit | None = None
+    myPlanEdit: MyPlanEdit | None = None
     stylePreferences: StylePreferencePatch | None = None
     lifestyle: LifestylePatch | None = None
     practicalConstraints: PracticalConstraintsPatch | None = None
+    styleDnaDetails: StyleDnaDetailsPatch | None = None
     appearanceGoals: Optional[str] = Field(default=None, max_length=500, strict=True)
     dislikes: Optional[str] = Field(default=None, max_length=500)
     maintenancePreference: Optional[str] = Field(default=None, max_length=40)
@@ -330,6 +383,8 @@ class UpdatePreferencesRequest(BaseModel):
     @classmethod
     def require_explicit_goal_operation(cls, value: Any) -> Any:
         if isinstance(value, dict):
+            if "myPlanEdit" in value and value.get("expectedVersion") is None:
+                raise ValueError("myPlanEdit requires expectedVersion")
             if "structuredGoals" in value:
                 raise ValueError("structuredGoals is read-only; use structuredGoalEdit")
             if "structuredGoalEdit" in value and set(value) - {"structuredGoalEdit", "expectedVersion"}:

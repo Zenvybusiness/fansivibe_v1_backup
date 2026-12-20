@@ -574,3 +574,129 @@ def test_mounted_fastapi_unified_and_weekly_review_postgresql(db) -> None:
         assert bad_tz.status_code == 422
     finally:
         app.dependency_overrides.clear()
+
+
+def test_growth_metrics_domains_and_achievements_reconcile_with_withdrawal() -> None:
+    from app.domain.style_unified_intelligence import build_style_growth
+
+    uid = uuid4()
+    gid = uuid4()
+    aid = uuid4()
+    now = datetime(2026, 12, 15, 12, 0, tzinfo=timezone.utc)
+    act = StyleRealWorldActionRecord(
+        id=aid,
+        user_id=uid,
+        goal_id=gid,
+        challenge_id=None,
+        decision_id=None,
+        linked_resource_id=None,
+        linked_resource_type=None,
+        linked_resource_revision=None,
+        action_type="wore_selected_outfit",
+        title="Wore it",
+        occurred_on=None,
+        date_precision="unknown",
+        approximate_period=None,
+        explicitly_confirmed=True,
+        source="customer_reported",
+        lifecycle_state="active",
+        correction_reason=None,
+        recorded_at=now,
+        corrected_at=None,
+        withdrawn_at=None,
+        version=1,
+        idempotency_key=None,
+        created_at=now,
+        updated_at=now,
+    )
+    positive = StyleOutcomeRecordData(
+        id=uuid4(),
+        user_id=uid,
+        action_id=aid,
+        outcome="satisfied",
+        feedback_note="Felt good",
+        purpose="personal_progress_reflection",
+        provenance="customer_reported",
+        lifecycle_state="active",
+        correction_reason=None,
+        recorded_at=now,
+        corrected_at=None,
+        withdrawn_at=None,
+        version=1,
+        idempotency_key=None,
+        created_at=now,
+        updated_at=now,
+    )
+    goals = [
+        {
+            "goalId": str(gid),
+            "status": "completed",
+            "completedAt": now.isoformat(),
+        }
+    ]
+
+    growth = build_style_growth(
+        raw_goals=goals,
+        tasks=[],
+        routines=[],
+        check_ins=[],
+        challenges=[],
+        actions=[act],
+        outcomes=[positive],
+        wardrobe_count=5,
+        saved_outfit_count=2,
+    )
+    metrics = {m.metric_key: m for m in growth.metrics}
+    assert metrics["looks_tried"].count == 1
+    assert metrics["goals_completed"].count == 1
+    assert metrics["outfits_created"].count == 2 and metrics["outfits_created"].available
+    assert metrics["positive_outcomes"].count == 1
+    assert len(growth.domains) == 8
+    achievements = {a.achievement_id: a for a in growth.achievements}
+    assert len(achievements) == 6
+    for key in (
+        "first_appearance_decision",
+        "first_look_tried",
+        "wardrobe_explorer",
+        "personal_style_discovery",
+        "goal_completed",
+    ):
+        assert achievements[key].qualified, key
+
+    # An unavailable outfit source is reported honestly, never as zero evidence.
+    no_outfits = build_style_growth(
+        raw_goals=goals,
+        tasks=[],
+        routines=[],
+        check_ins=[],
+        challenges=[],
+        actions=[act],
+        outcomes=[positive],
+        wardrobe_count=0,
+        saved_outfit_count=None,
+    )
+    outfit_metric = {m.metric_key: m for m in no_outfits.metrics}["outfits_created"]
+    assert outfit_metric.available is False and outfit_metric.count == 0
+
+    # Withdrawing the supporting records removes the achievements.
+    withdrawn_act = StyleRealWorldActionRecord(
+        **{**act.__dict__, "lifecycle_state": "withdrawn"}
+    )
+    reconciled = build_style_growth(
+        raw_goals=[{"goalId": str(gid), "status": "cancelled"}],
+        tasks=[],
+        routines=[],
+        check_ins=[],
+        challenges=[],
+        actions=[withdrawn_act],
+        outcomes=[positive],
+        wardrobe_count=0,
+        saved_outfit_count=0,
+    )
+    reconciled_metrics = {m.metric_key: m for m in reconciled.metrics}
+    assert reconciled_metrics["looks_tried"].count == 0
+    assert reconciled_metrics["positive_outcomes"].count == 0
+    reconciled_achievements = {a.achievement_id: a for a in reconciled.achievements}
+    assert reconciled_achievements["first_look_tried"].qualified is False
+    assert reconciled_achievements["goal_completed"].qualified is False
+    assert reconciled_achievements["personal_style_discovery"].qualified is False

@@ -85,6 +85,10 @@ class StyleProgressJourneySection extends StatelessWidget {
           _buildMilestonesCard(context, milestones),
           const SizedBox(height: FansivibeSpacing.md),
         ],
+        if (unified?.growth case final growth?) ...[
+          _buildGrowthCard(context, growth),
+          const SizedBox(height: FansivibeSpacing.md),
+        ],
         const AtelierEyebrow('Chronological timeline'),
         const SizedBox(height: FansivibeSpacing.xs),
         Text(
@@ -293,6 +297,63 @@ class StyleProgressJourneySection extends StatelessWidget {
                 ),
               ],
             ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildGrowthCard(BuildContext context, HomeStyleGrowth growth) {
+    final achievements = growth.qualifiedAchievements;
+    return AtelierCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const AtelierEyebrow('Style growth'),
+          const SizedBox(height: FansivibeSpacing.sm),
+          Wrap(
+            spacing: FansivibeSpacing.sm,
+            runSpacing: FansivibeSpacing.xs,
+            children: [
+              for (final metric in growth.metrics)
+                Chip(
+                  label: Text(
+                    metric.available
+                        ? '${metric.title}: ${metric.count}'
+                        : '${metric.title}: unavailable',
+                  ),
+                ),
+            ],
+          ),
+          if (growth.domains.isNotEmpty) ...[
+            const SizedBox(height: FansivibeSpacing.sm),
+            Text(
+              growth.domains
+                  .map((d) => '${d.title} (${d.state.replaceAll('_', ' ')})')
+                  .join(' · '),
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ],
+          if (achievements.isNotEmpty) ...[
+            const SizedBox(height: FansivibeSpacing.sm),
+            for (final achievement in achievements)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.emoji_events_outlined,
+                    size: 18,
+                    color: StyleProgressTheme.successColor(context),
+                  ),
+                  const SizedBox(width: FansivibeSpacing.xs),
+                  Expanded(
+                    child: Text(
+                      achievement.title,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                  ),
+                ],
+              ),
           ],
         ],
       ),

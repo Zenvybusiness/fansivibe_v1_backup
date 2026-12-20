@@ -10,6 +10,7 @@ import 'package:fansivibe/features/profile/data/user_profile_models.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/utils/guest_mode.dart';
 import 'package:fansivibe/shared/utils/local_storage.dart';
+import 'package:fansivibe/shared/utils/user_session.dart';
 
 /// Contract for backend-authoritative profile hydration.
 ///
@@ -124,6 +125,28 @@ class UserProfileRepositoryImpl
     : _client = client ?? UserProfileClient();
 
   final UserProfileClient _client;
+
+  Future<List<Map<String, dynamic>>> assessmentRecords() {
+    if (isGuestUser) throw StateError('Sign in required');
+    return _client.assessmentRecords();
+  }
+
+  Future<bool> removeAssessment(String id, int version) async {
+    if (isGuestUser) return false;
+    final success = await _client.removeAssessment(id, version);
+    if (success) {
+      clearCache();
+      UserSession.notifyProfileChanged();
+    }
+    return success;
+  }
+
+  Future<Map<String, dynamic>> exportPersonalData() async {
+    if (isGuestUser || !AuthSession.isAuthenticated) {
+      throw StateError('Sign in to export personal data.');
+    }
+    return _client.exportPersonalData();
+  }
   static const _preferenceFields = {
     'appearanceGoals': 'appearance_goals',
     'dislikes': 'dislikes',
@@ -177,6 +200,10 @@ class UserProfileRepositoryImpl
       _instanceSharedEpoch = _sharedCacheEpoch;
     }
     final learning = profile?.learningControls;
+    final privacy = profile?.preferences['privacy_controls'];
+    final allowShared = privacy == null || (privacy is Map &&
+        privacy['persistentPersonalization'] == true &&
+        privacy['crossTabPersonalization'] == true);
     if (AuthSession.isAuthenticated &&
         !isGuestUser &&
         learning != null &&
@@ -184,7 +211,7 @@ class UserProfileRepositoryImpl
         !profile.isLocalFallback) {
       LearningService.instance.syncBehavioralMirrors(
         allowLocalSignals:
-            learning.enabled && learning.evidenceCutoffAt == null,
+            allowShared && learning.enabled && learning.evidenceCutoffAt == null,
       );
     }
   }
@@ -574,6 +601,32 @@ class UserProfileRepositoryImpl
   Future<UserProfile?> fetchPracticalConstraints() =>
       _fetchProfile(forceRefresh: true, authoritativeOnly: true);
 
+  Future<({int status, UserProfile? profile})> updatePrivacyControls({
+    required int expectedVersion,
+    required bool persistent,
+    required bool crossTab,
+  }) async {
+    if (!AuthSession.isAuthenticated || isGuestUser) return (status: 0, profile: null);
+    final account = AuthSession.authVersion.value;
+    final token = AuthSession.token;
+    final result = await _client.updatePrivacyControls(
+      expectedVersion: expectedVersion, persistent: persistent, crossTab: crossTab,
+    );
+    if (account != AuthSession.authVersion.value || token != AuthSession.token) {
+      return (status: 0, profile: null);
+    }
+    final profile = result.profile;
+    if (profile == null) return result;
+    final privacy = profile.preferences['privacy_controls'];
+    if (!profile.hasServerVersion || profile.version < expectedVersion ||
+        profile.version < (_cachedProfile?.version ?? 0) || privacy is! Map ||
+        privacy['persistentPersonalization'] != persistent ||
+        privacy['crossTabPersonalization'] != crossTab) {
+      return (status: 409, profile: null);
+    }
+    return (status: 200, profile: _acceptUpdate(profile, account, expectedToken: token));
+  }
+
   Future<({int status, UserProfile? profile})> updatePracticalConstraints({
     required int expectedVersion,
     required Map<String, dynamic> constraints,
@@ -620,6 +673,80 @@ class UserProfileRepositoryImpl
     final response = await _client.updateLifestyle(
       expectedVersion: expectedVersion,
       lifestyle: lifestyle,
+    );
+    final updated = response.profile;
+    if (updated == null ||
+        authVersion != AuthSession.authVersion.value ||
+        token != AuthSession.token ||
+        !AuthSession.isAuthenticated ||
+        isGuestUser) {
+      return (status: response.status, profile: null);
+    }
+    final minimumVersion = _cachedProfile?.version ?? expectedVersion;
+    if (!updated.hasServerVersion ||
+        updated.version < minimumVersion ||
+        updated.version < expectedVersion) {
+      return (status: 409, profile: null);
+    }
+    return (
+      status: response.status,
+      profile: _acceptUpdate(updated, authVersion, expectedToken: token),
+    );
+  }
+
+  /// Merges customer-authored Style DNA detail text.
+  ///
+  /// A `null` value is an explicit removal marker, not an omission.
+  Future<({int status, UserProfile? profile})> updateStyleDnaDetails({
+    required int expectedVersion,
+    required Map<String, Object?> details,
+  }) async {
+    if (!AuthSession.isAuthenticated || isGuestUser || details.isEmpty) {
+      return (status: 0, profile: null);
+    }
+    final authVersion = AuthSession.authVersion.value;
+    final token = AuthSession.token;
+    final response = await _client.updateStyleDnaDetails(
+      expectedVersion: expectedVersion,
+      details: details,
+    );
+    final updated = response.profile;
+    if (updated == null ||
+        authVersion != AuthSession.authVersion.value ||
+        token != AuthSession.token ||
+        !AuthSession.isAuthenticated ||
+        isGuestUser) {
+      return (status: response.status, profile: null);
+    }
+    final minimumVersion = _cachedProfile?.version ?? expectedVersion;
+    if (!updated.hasServerVersion ||
+        updated.version < minimumVersion ||
+        updated.version < expectedVersion) {
+      return (status: 409, profile: null);
+    }
+    return (
+      status: response.status,
+      profile: _acceptUpdate(updated, authVersion, expectedToken: token),
+    );
+  }
+
+  /// Creates, edits or removes one independent personal styling plan.
+  Future<({int status, UserProfile? profile})> updateMyPlan({
+    required int expectedVersion,
+    required String action,
+    String? planId,
+    Map<String, Object?>? fields,
+  }) async {
+    if (!AuthSession.isAuthenticated || isGuestUser) {
+      return (status: 0, profile: null);
+    }
+    final authVersion = AuthSession.authVersion.value;
+    final token = AuthSession.token;
+    final response = await _client.updateMyPlan(
+      expectedVersion: expectedVersion,
+      action: action,
+      planId: planId,
+      fields: fields,
     );
     final updated = response.profile;
     if (updated == null ||
@@ -700,6 +827,8 @@ class UserProfileRepositoryImpl
     }
     _cachedProfile = updated;
     _syncToLocalStorage(updated);
+    // Only a confirmed same-session authoritative update is announced.
+    UserSession.notifyProfileChanged();
     return _applyPendingEdits(updated);
   }
 
@@ -1107,7 +1236,17 @@ class UserProfileRepositoryImpl
         isGuestUser) {
       return null;
     }
-    final faceShape = state.profile.canonicalFaceShape;
+    // A customer-protected M2 scalar outranks an older facial subject.
+    final authoritative = _cachedProfile;
+    final evidence = authoritative?.attributeEvidence['face_shape'];
+    final scalar = authoritative?.styleProfile.faceShape?.trim();
+    final protectedScalar =
+        evidence?.isUserProtected == true &&
+        scalar != null &&
+        scalar.isNotEmpty;
+    final faceShape = protectedScalar
+        ? scalar
+        : state.profile.canonicalFaceShape;
     if (faceShape != null && faceShape.isNotEmpty) {
       final current = LearningService.instance.face;
       LearningService.instance.syncFace(
@@ -1123,7 +1262,13 @@ class UserProfileRepositoryImpl
               ),
       );
     }
-    return state;
+    return protectedScalar
+        ? FacialProfileState(
+            profile: state.profile,
+            assessment: state.assessment,
+            authoritativeFaceShape: faceShape,
+          )
+        : state;
   }
 }
 

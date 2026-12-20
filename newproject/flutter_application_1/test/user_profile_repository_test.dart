@@ -13,6 +13,7 @@ import 'package:fansivibe/features/profile/data/user_profile_repository.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/utils/guest_mode.dart';
 import 'package:fansivibe/shared/utils/local_storage.dart';
+import 'package:fansivibe/shared/utils/user_session.dart';
 
 void main() {
   group('UserProfileRepository & Hydration Tests', () {
@@ -547,6 +548,269 @@ void main() {
 
       // Verify LocalStorage cache also preserved provenance
       expect(LocalStorage.userProfile['_provenance_faceShape'], isNotNull);
+    });
+
+    test('successful authoritative update notifies shared listeners', () async {
+      final repo = UserProfileRepositoryImpl(
+        client: UserProfileClient(
+          client: MockClient(
+            (request) async => http.Response(
+              jsonEncode({
+                'displayName': 'Owner',
+                'styleProfile': {'styleType': 'Classic'},
+                'version': 2,
+              }),
+              200,
+            ),
+          ),
+        ),
+      );
+      var notifications = 0;
+      void listener() => notifications++;
+      UserSession.profileVersion.addListener(listener);
+      addTearDown(() => UserSession.profileVersion.removeListener(listener));
+
+      final updated = await repo.updateStyleType('Classic');
+
+      expect(updated, isNotNull);
+      expect(notifications, 1);
+    });
+
+    test('a rejected older response does not notify listeners', () async {
+      final repo = UserProfileRepositoryImpl(
+        client: UserProfileClient(
+          client: MockClient((request) async {
+            final version = request.method == 'GET' ? 5 : 3;
+            return http.Response(
+              jsonEncode({
+                'displayName': 'Owner',
+                'styleProfile': {'styleType': 'Classic'},
+                'version': version,
+              }),
+              200,
+            );
+          }),
+        ),
+      );
+      expect((await repo.fetchProfile())?.version, 5);
+      var notifications = 0;
+      void listener() => notifications++;
+      UserSession.profileVersion.addListener(listener);
+      addTearDown(() => UserSession.profileVersion.removeListener(listener));
+
+      final result = await repo.updateStyleType('Classic');
+
+      expect(result?.version, 5);
+      expect(notifications, 0);
+    });
+
+    test('a failed update does not notify listeners', () async {
+      final repo = UserProfileRepositoryImpl(
+        client: UserProfileClient(
+          client: MockClient((request) async => http.Response('{}', 500)),
+        ),
+      );
+      var notifications = 0;
+      void listener() => notifications++;
+      UserSession.profileVersion.addListener(listener);
+      addTearDown(() => UserSession.profileVersion.removeListener(listener));
+
+      final result = await repo.updateStyleType('Classic');
+
+      expect(result, isNull);
+      expect(notifications, 0);
+    });
+
+    test('an update finishing after an account switch is discarded', () async {
+      final gate = Completer<void>();
+      final repo = UserProfileRepositoryImpl(
+        client: UserProfileClient(
+          client: MockClient((request) async {
+            await gate.future;
+            return http.Response(
+              jsonEncode({
+                'displayName': 'Owner',
+                'styleProfile': {'styleType': 'Classic'},
+                'version': 2,
+              }),
+              200,
+            );
+          }),
+        ),
+      );
+      var notifications = 0;
+      void listener() => notifications++;
+      UserSession.profileVersion.addListener(listener);
+      addTearDown(() => UserSession.profileVersion.removeListener(listener));
+
+      final pending = repo.updateStyleType('Classic');
+      await AuthSession.saveSession('other-account-token');
+      gate.complete();
+
+      expect(await pending, isNull);
+      expect(notifications, 0);
+    });
+
+    test('an older out-of-order response cannot replace the newer profile', () async {
+      final first = Completer<void>();
+      final second = Completer<void>();
+      var calls = 0;
+      final repo = UserProfileRepositoryImpl(
+        client: UserProfileClient(
+          client: MockClient((request) async {
+            final call = calls++;
+            if (call == 0) {
+              await first.future;
+              return http.Response(
+                jsonEncode({
+                  'displayName': 'Owner',
+                  'styleProfile': {'styleType': 'Classic'},
+                  'version': 2,
+                }),
+                200,
+              );
+            }
+            await second.future;
+            return http.Response(
+              jsonEncode({
+                'displayName': 'Owner',
+                'styleProfile': {'styleType': 'Bold'},
+                'version': 3,
+              }),
+              200,
+            );
+          }),
+        ),
+      );
+      var notifications = 0;
+      void listener() => notifications++;
+      UserSession.profileVersion.addListener(listener);
+      addTearDown(() => UserSession.profileVersion.removeListener(listener));
+
+      final older = repo.updateStyleType('Classic');
+      final newer = repo.updateStyleType('Bold');
+      second.complete();
+      await newer;
+      first.complete();
+      await older;
+
+      expect(repo.cachedProfile?.version, 3);
+      expect(repo.cachedProfile?.styleProfile.styleType, 'Bold');
+      expect(notifications, 1);
+    });
+
+    test('style DNA detail update sends the contract and notifies', () async {
+      final repo = UserProfileRepositoryImpl(
+        client: UserProfileClient(
+          client: MockClient((request) async {
+            expect(request.method, 'PATCH');
+            final body = jsonDecode(request.body) as Map<String, dynamic>;
+            expect(body['expectedVersion'], 4);
+            expect(body['styleDnaDetails'], {'hairCondition': 'Dry ends'});
+            return http.Response(
+              jsonEncode({
+                'displayName': 'Owner',
+                'styleProfile': <String, dynamic>{},
+                'preferences': {
+                  'style_dna_details': {'hairCondition': 'Dry ends'},
+                },
+                'version': 5,
+              }),
+              200,
+            );
+          }),
+        ),
+      );
+      var notifications = 0;
+      void listener() => notifications++;
+      UserSession.profileVersion.addListener(listener);
+      addTearDown(() => UserSession.profileVersion.removeListener(listener));
+
+      final result = await repo.updateStyleDnaDetails(
+        expectedVersion: 4,
+        details: {'hairCondition': 'Dry ends'},
+      );
+
+      expect(result.status, 200);
+      expect(result.profile?.styleDnaDetails['hairCondition'], 'Dry ends');
+      expect(notifications, 1);
+    });
+
+    test('failed style DNA detail update does not notify', () async {
+      final repo = UserProfileRepositoryImpl(
+        client: UserProfileClient(
+          client: MockClient((request) async => http.Response('{}', 500)),
+        ),
+      );
+      var notifications = 0;
+      void listener() => notifications++;
+      UserSession.profileVersion.addListener(listener);
+      addTearDown(() => UserSession.profileVersion.removeListener(listener));
+
+      final result = await repo.updateStyleDnaDetails(
+        expectedVersion: 4,
+        details: {'hairCondition': 'Dry ends'},
+      );
+
+      expect(result.profile, isNull);
+      expect(notifications, 0);
+    });
+
+    test('style DNA detail response after account switch is discarded', () async {
+      final gate = Completer<void>();
+      final repo = UserProfileRepositoryImpl(
+        client: UserProfileClient(
+          client: MockClient((request) async {
+            await gate.future;
+            return http.Response(
+              jsonEncode({
+                'displayName': 'Owner',
+                'styleProfile': <String, dynamic>{},
+                'preferences': {
+                  'style_dna_details': {'hairCondition': 'Dry ends'},
+                },
+                'version': 5,
+              }),
+              200,
+            );
+          }),
+        ),
+      );
+      var notifications = 0;
+      void listener() => notifications++;
+      UserSession.profileVersion.addListener(listener);
+      addTearDown(() => UserSession.profileVersion.removeListener(listener));
+
+      final pending = repo.updateStyleDnaDetails(
+        expectedVersion: 4,
+        details: {'hairCondition': 'Dry ends'},
+      );
+      await AuthSession.saveSession('other-account-token');
+      gate.complete();
+
+      expect((await pending).profile, isNull);
+      expect(notifications, 0);
+    });
+
+    test('a guest update stays local and does not notify profile listeners', () async {
+      await AuthSession.clearSession();
+      LocalStorage.savedLocally = true;
+      final repo = UserProfileRepositoryImpl(
+        client: UserProfileClient(
+          client: MockClient(
+            (request) async => throw StateError('guest must not call HTTP'),
+          ),
+        ),
+      );
+      var notifications = 0;
+      void listener() => notifications++;
+      UserSession.profileVersion.addListener(listener);
+      addTearDown(() => UserSession.profileVersion.removeListener(listener));
+
+      final result = await repo.updateStyleType('Classic');
+
+      expect(result?.styleProfile.styleType, 'Classic');
+      expect(notifications, 0);
     });
   });
 }

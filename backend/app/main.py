@@ -63,6 +63,7 @@ from app.domain.services.analysis_rules import resolve_preferred_item_ids
 from app.domain.style_preferences import ExplicitStylePreferences
 from app.domain.owner_context import OwnerContext
 from app.domain.learning_controls import LearningControls
+from app.domain.privacy_controls import PrivacyControls, recommendation_profile
 from app.domain.value_objects import WeatherContext
 from app.infrastructure.db.repositories import (
     SavedLookRepositorySQL,
@@ -590,7 +591,7 @@ async def assistant_chat(
     events_repo = UserEventRepositorySQL(db)
 
     try:
-        record = user_state_repo.get_profile(user_id=user_id)
+        record = recommendation_profile(user_state_repo.get_profile(user_id=user_id))
         learning = LearningControls.from_preferences(record.preferences or {}) if record else LearningControls()
     except Exception:
         record = None
@@ -614,16 +615,24 @@ async def assistant_chat(
         if request.homeTask == "outfit":
             return general_outfit(record, request.homeOccasion, get_candidate_repository(db))
 
-    occasions = _resolve_assistant_occasions(record, client_occasions)
-    face = _resolve_assistant_face(record, request.user.face if request.user else None)
+    shared_context = record is not None and PrivacyControls.from_preferences(
+        record.preferences
+    ).allows_shared_context
+    occasions = _resolve_assistant_occasions(record, client_occasions if shared_context else [])
+    face = _resolve_assistant_face(record, request.user.face if request.user and shared_context else None)
     if request.homeTask == "hair":
         from app.application.assistant import hairstyle_ideas
         return hairstyle_ideas(record, face)
-    wardrobe = _load_authoritative_wardrobe(wardrobe_repo, user_id=user_id, db=db)
+    wardrobe = (
+        _load_authoritative_wardrobe(wardrobe_repo, user_id=user_id, db=db)
+        if shared_context or task == "wardrobe" else []
+    )
     if not learning.allows_undated:
         wardrobe = [item.model_copy(update={"isFavorite": False}) for item in wardrobe]
-    saved_looks, preferred_item_ids = _load_authoritative_saved_looks(
-        saved_looks_repo, user_id=user_id, db=db, learning=learning,
+    saved_looks, preferred_item_ids = (
+        _load_authoritative_saved_looks(
+            saved_looks_repo, user_id=user_id, db=db, learning=learning,
+        ) if shared_context else ([], [])
     )
 
     weather_context: Optional[WeatherContext] = None

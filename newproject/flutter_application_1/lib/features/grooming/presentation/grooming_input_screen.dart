@@ -104,7 +104,8 @@ class _GroomingInputScreenState extends State<GroomingInputScreen> {
           ? widget.fetchFacialProfile!(journey)
           : UserProfileRepositoryImpl().fetchFacialProfile(journey: journey));
       if (!mounted || state == null || _journey != journey) return;
-      final shape = state.profile.canonicalFaceShape?.trim().toLowerCase();
+      // A customer-protected M2 scalar outranks the facial subject.
+      final shape = state.resolvedFaceShape?.trim().toLowerCase();
       final matchesOption =
           shape != null &&
           shape.isNotEmpty &&

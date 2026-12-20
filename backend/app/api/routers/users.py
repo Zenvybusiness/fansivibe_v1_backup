@@ -29,6 +29,7 @@ from app.api.schemas.users import (
     LearningControlRequest,
     LearningControlsView,
     ProfileView,
+    PrivacyControlRequest,
     StyleProfile,
     UpdatePreferencesRequest,
 )
@@ -78,6 +79,22 @@ from app.infrastructure.db.session import get_db
 from app.infrastructure.external.knowledge import CatalogKnowledgeSource
 
 router = APIRouter(prefix="/v1/users", tags=["users"])
+
+
+@router.get("/me/export")
+def export_my_data(
+    response: Response,
+    user_id: UUID = Depends(get_current_user_id),
+    db: Session = Depends(get_db),
+) -> dict:
+    from app.config.settings import get_settings
+    from app.infrastructure.db.personal_data_export import export_personal_data
+
+    response.headers["Cache-Control"] = "no-store, private"
+    response.headers["Content-Disposition"] = 'attachment; filename="fansivibe-personal-data.json"'
+    return export_personal_data(
+        db, user_id, history_enabled=get_settings().attribute_history_enabled,
+    )
 
 # Source-run metadata is read-only and separate from the scalar registry.
 _BODY_DB_TO_WIRE = {db: wire for wire, db in skin_body.FIELDS.items()}
@@ -130,7 +147,7 @@ def _to_preferences(preferences: dict[str, Any]) -> dict[str, Any]:
         ): value
         for key, value in preferences.items()
         if key not in {"settings", "structured_goals", STORAGE_KEY, LEARNING_KEY,
-                       REMOVALS_KEY, DISMISSALS_KEY}
+                       REMOVALS_KEY, DISMISSALS_KEY, 'removed_appearance_assessments'}
     }
 
     if STORAGE_KEY in preferences:
@@ -251,7 +268,7 @@ def _record_to_schema(record: UserProfileRecord, *, saved_looks_count: int = 0, 
 
     return ProfileView(
         learningControls=LearningControlsView(
-            enabled=(learning := LearningControls.from_preferences(preferences)).enabled,
+            enabled=(learning := LearningControls.from_preferences(preferences, respect_privacy=False)).enabled,
             evidenceCutoffAt=learning.cutoff,
         ),
         displayName=record.display_name,
@@ -304,6 +321,24 @@ def apply_learning_control(
     record = update_learning_controls(
         UserStateRepositorySQL(db), owner=user_id,
         action=request.action, expected_version=request.expectedVersion,
+    )
+    return build_profile_view(db, record)
+
+
+@router.post("/me/privacy-controls", response_model=ProfileView)
+def apply_privacy_control(
+    request: PrivacyControlRequest,
+    response: Response,
+    user_id: UUID = Depends(get_current_user_id),
+    db: Session = Depends(get_db),
+) -> ProfileView:
+    from app.application.privacy_controls import update_privacy_controls
+    response.headers["Cache-Control"] = "no-store"
+    record = update_privacy_controls(
+        UserStateRepositorySQL(db), owner=user_id,
+        expected_version=request.expectedVersion,
+        persistent=request.persistentPersonalization,
+        cross_tab=request.crossTabPersonalization,
     )
     return build_profile_view(db, record)
 
@@ -440,6 +475,10 @@ def update_me(
         if request.practicalConstraints is None:
             raise validation([{"field": "practicalConstraints", "error": "Submit a constraint object"}])
         kwargs["practical_constraints"] = request.practicalConstraints.model_dump(exclude_unset=True)
+    if "styleDnaDetails" in provided:
+        if request.styleDnaDetails is None:
+            raise validation([{"field": "styleDnaDetails", "error": "Submit a details object"}])
+        kwargs["style_dna_details"] = request.styleDnaDetails.model_dump(exclude_unset=True)
     if "structuredGoalEdit" in provided:
         if request.structuredGoalEdit is None:
             raise validation([{"field": "structuredGoalEdit", "error": "submit one explicit goal operation separately"}])
@@ -447,6 +486,10 @@ def update_me(
         kwargs["structured_goal_edit"] = goal.model_dump(
             mode="json", exclude_unset=goal.action == "edit",
         )
+    if "myPlanEdit" in provided:
+        if request.myPlanEdit is None:
+            raise validation([{"field": "myPlanEdit", "error": "submit one explicit plan operation"}])
+        kwargs["my_plan_edit"] = request.myPlanEdit.model_dump(exclude_unset=True)
     if "preferredOccasions" in provided:
         kwargs["preferred_occasions"] = request.preferredOccasions
     if "styleType" in provided:

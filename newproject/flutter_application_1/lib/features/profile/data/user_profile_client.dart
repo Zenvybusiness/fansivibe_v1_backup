@@ -32,6 +32,66 @@ class UserProfileClient {
   final http.Client _client;
   static const Duration _timeout = Duration(seconds: 10);
 
+  Future<List<Map<String, dynamic>>> assessmentRecords() async {
+    final token = AuthSession.token;
+    final account = AuthSession.authVersion.value;
+    if (!AuthSession.isAuthenticated || token == null) throw StateError('Sign in required');
+    final items = <Map<String, dynamic>>[];
+    for (var page = 1; ; page++) {
+      final response = await _client.get(
+        Uri.parse('$baseUrl/v1/analysis/runs').replace(queryParameters: {'page': '$page'}),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(_timeout);
+      if (account != AuthSession.authVersion.value || token != AuthSession.token || response.statusCode != 200) {
+        throw StateError('Assessment records unavailable');
+      }
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      final rows = (data['items'] as List).whereType<Map<String, dynamic>>().toList();
+      items.addAll(rows.where((row) => row['status'] == 'completed' && row['input_media'] is Map &&
+          (row['input_media'] as Map)['assessmentRemoved'] != true &&
+          ['hairstyle', 'grooming', 'outfit'].contains(row['run_type'])));
+      if (rows.isEmpty || page * (data['page_size'] as int) >= (data['total'] as int)) break;
+    }
+    return items;
+  }
+
+  Future<bool> removeAssessment(String id, int version) async {
+    final token = AuthSession.token;
+    final account = AuthSession.authVersion.value;
+    if (!AuthSession.isAuthenticated || token == null) return false;
+    final response = await _client.delete(
+      Uri.parse('$baseUrl/v1/analysis/runs/${Uri.encodeComponent(id)}/assessment')
+          .replace(queryParameters: {'expected_version': '$version'}),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(_timeout);
+    return account == AuthSession.authVersion.value && token == AuthSession.token && response.statusCode == 200;
+  }
+
+  Future<Map<String, dynamic>> exportPersonalData() async {
+    final version = AuthSession.authVersion.value;
+    final token = AuthSession.token;
+    if (!AuthSession.isAuthenticated || token == null || token.isEmpty) {
+      throw StateError('Sign in to export personal data.');
+    }
+    final response = await _client.get(
+      Uri.parse('$baseUrl/v1/users/me/export'),
+      headers: {'Authorization': 'Bearer $token', 'Accept': 'application/json'},
+    ).timeout(const Duration(seconds: 60));
+    if (version != AuthSession.authVersion.value || token != AuthSession.token) {
+      throw StateError('Account changed during export.');
+    }
+    AuthSession.noteStatus(response.statusCode);
+    if (response.statusCode != 200) {
+      throw StateError('Personal data export unavailable.');
+    }
+    final data = jsonDecode(response.body);
+    if (data is! Map<String, dynamic> || data['schemaVersion'] != 1 ||
+        data['scope'] is! Map || data['records'] is! Map) {
+      throw const FormatException('Invalid personal data export.');
+    }
+    return data;
+  }
+
   Future<UserProfile?> applyAttributeAction({
     required ProfileAttribute attribute,
     required UserProfile reviewed,
@@ -210,6 +270,19 @@ class UserProfileClient {
         : result;
   }
 
+  Future<({int status, UserProfile? profile})> updatePrivacyControls({
+    required int expectedVersion,
+    required bool persistent,
+    required bool crossTab,
+  }) async => _decodeReviewedProfile(await _suggestionRequest(
+    privacyControl: true,
+    body: {
+      'expectedVersion': expectedVersion,
+      'persistentPersonalization': persistent,
+      'crossTabPersonalization': crossTab,
+    },
+  ));
+
   ({int status, UserProfile? profile}) _decodeReviewedProfile(
     http.Response? response,
   ) {
@@ -232,6 +305,7 @@ class UserProfileClient {
   Future<http.Response?> _suggestionRequest({
     String? id,
     bool learningControl = false,
+    bool privacyControl = false,
     Map<String, Object>? body,
   }) async {
     final account = AuthSession.authVersion.value;
@@ -249,7 +323,9 @@ class UserProfileClient {
                   ? _client.get(Uri.parse(path), headers: headers)
                   : _client.post(
                       Uri.parse(
-                        learningControl
+                        privacyControl
+                            ? '$baseUrl/v1/users/me/privacy-controls'
+                            : learningControl
                             ? '$baseUrl/v1/users/me/learning-controls'
                             : '$path/${Uri.encodeComponent(id!)}/review',
                       ),
@@ -282,6 +358,28 @@ class UserProfileClient {
   }) => _patchProfile({
     'expectedVersion': expectedVersion,
     'lifestyle': lifestyle,
+  });
+
+  Future<({int status, UserProfile? profile})> updateStyleDnaDetails({
+    required int expectedVersion,
+    required Map<String, Object?> details,
+  }) => _patchProfile({
+    'expectedVersion': expectedVersion,
+    'styleDnaDetails': details,
+  });
+
+  Future<({int status, UserProfile? profile})> updateMyPlan({
+    required int expectedVersion,
+    required String action,
+    String? planId,
+    Map<String, Object?>? fields,
+  }) => _patchProfile({
+    'expectedVersion': expectedVersion,
+    'myPlanEdit': {
+      'action': action,
+      if (planId != null) 'planId': planId,
+      if (fields != null) 'fields': fields,
+    },
   });
 
   Future<({int status, UserProfile? profile})> _patchProfile(

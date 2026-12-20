@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
+import 'package:fansivibe/shared/utils/appearance_collection_policy.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
@@ -123,7 +124,8 @@ class _FaceScanScreenState extends State<FaceScanScreen>
   AngleCapture? get _currentCapture => _captures[_currentAngle];
 
   bool get _allCaptured => FaceScanAngle.values.every(_captures.containsKey);
-  bool get _canAnalyze => _allCaptured && _consent;
+  bool get _photoCollectionAvailable => isGuestUser || persistentAppearancePhotosAvailable;
+  bool get _canAnalyze => _photoCollectionAvailable && _allCaptured && _consent;
 
   @override
   void initState() {
@@ -562,6 +564,10 @@ class _FaceScanScreenState extends State<FaceScanScreen>
 
                         _buildSavedFacialProfileBanner(context),
 
+                        if (!_photoCollectionAvailable) ...[
+                          const Text('Saved appearance photo analysis is temporarily unavailable. You can continue with manual characteristics.'),
+                          _buildSkipButton(),
+                        ] else ...[
                         _buildStepHeader(),
                         const SizedBox(height: 16),
 
@@ -581,6 +587,7 @@ class _FaceScanScreenState extends State<FaceScanScreen>
                         const SizedBox(height: 12),
 
                         _buildSkipButton(),
+                        ],
                         const SizedBox(height: 32),
                       ],
                     ),
@@ -606,7 +613,8 @@ class _FaceScanScreenState extends State<FaceScanScreen>
         fpState.assessment.needsFacialScan) {
       return const SizedBox.shrink();
     }
-    final savedShape = fpState.profile.canonicalFaceShape;
+    // A customer-protected M2 scalar outranks the facial subject.
+    final savedShape = fpState.resolvedFaceShape;
     if (savedShape == null || savedShape.isEmpty) {
       return const SizedBox.shrink();
     }

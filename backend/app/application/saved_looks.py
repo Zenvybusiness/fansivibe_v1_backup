@@ -99,7 +99,7 @@ class SaveRecommendation:
         self._activity_days = activity_days
 
     def _validated_outfit_snapshot(
-        self, *, user_id: UUID, snapshot: dict
+        self, *, user_id: UUID, snapshot: dict, validate_ownership: bool = True
     ) -> dict:
         """Validate and normalize `snapshot.selectedItemIds` for an outfit-family save.
 
@@ -125,7 +125,7 @@ class SaveRecommendation:
                 parsed.append(UUID(raw))
             except (ValueError, TypeError):
                 raise _invalid_selected_item_ids(f"not a valid UUID: {raw}")
-        for item_id in parsed:
+        for item_id in parsed if validate_ownership else ():
             if self._wardrobe_items.get_by_id(user_id=user_id, item_id=item_id) is None:
                 # Owner-scoped lookup: nonexistent and foreign IDs are
                 # indistinguishable by design (OW-1, 404-not-403). The save is
@@ -175,7 +175,7 @@ class SaveRecommendation:
             # returns the original row (C-12/API-33), instead of conflicting
             # with its own normalization.
             snapshot = self._validated_outfit_snapshot(
-                user_id=user_id, snapshot=snapshot
+                user_id=user_id, snapshot=snapshot, validate_ownership=False
             )
 
         existing = self._saved_looks.get_by_idempotency(
@@ -192,6 +192,11 @@ class SaveRecommendation:
             if not same_payload:
                 raise conflict("duplicate")
             return existing, False
+
+        # Replays return the original immutable snapshot even if a garment
+        # was subsequently removed. New saves still require current ownership.
+        if source_context in _VALIDATED_CONTEXTS:
+            snapshot = self._validated_outfit_snapshot(user_id=user_id, snapshot=snapshot)
 
         source_run_id = _source_run_id_from_snapshot(snapshot)
         try:

@@ -707,6 +707,38 @@ class DerivedMilestoneView(BaseModel):
     supportingRecordId: Optional[str] = None
 
 
+class GrowthMetricView(BaseModel):
+    metricKey: str
+    title: str
+    count: int
+    available: bool
+    qualifyingEvidence: str
+    exclusions: str
+
+
+class GrowthDomainView(BaseModel):
+    domainKey: str
+    title: str
+    state: Literal["no_data", "starting", "developing", "established"]
+    evidence: str
+
+
+class GrowthAchievementView(BaseModel):
+    achievementId: str
+    title: str
+    qualified: bool
+    achievedAt: Optional[datetime] = None
+    achievedDateKnown: bool
+    supportingRecordId: Optional[str] = None
+    reconciliation: str
+
+
+class StyleGrowthView(BaseModel):
+    metrics: list[GrowthMetricView]
+    domains: list[GrowthDomainView]
+    achievements: list[GrowthAchievementView]
+
+
 class UnifiedStyleProgressResponse(BaseModel):
     dataStatus: Literal["empty", "available", "partial", "unavailable"]
     customerStateKind: str
@@ -716,3 +748,4 @@ class UnifiedStyleProgressResponse(BaseModel):
     nextActions: list[NextUsefulActionView]
     weeklyReview: WeeklyReviewResponse
     milestones: list[DerivedMilestoneView]
+    growth: StyleGrowthView

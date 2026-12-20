@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:fansivibe/features/wardrobe/presentation/widgets/wardrobe_presentation.dart';
 import 'package:fansivibe/features/media/presentation/wardrobe_cache_manager.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart';
 import 'package:fansivibe/shared/components/fansi_image_well.dart';
@@ -13,6 +14,7 @@ import 'package:fansivibe/shared/utils/icon_utils.dart';
 
 class WardrobeDashboardHeader extends StatelessWidget {
   const WardrobeDashboardHeader({
+    this.showTitle = true,
     required this.totalItems,
     required this.styleType,
     required this.favoritesCount,
@@ -24,6 +26,7 @@ class WardrobeDashboardHeader extends StatelessWidget {
     super.key,
   });
 
+  final bool showTitle;
   final int totalItems;
   final String styleType;
   final int favoritesCount;
@@ -38,44 +41,45 @@ class WardrobeDashboardHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                'My Wardrobe',
-                style: FansivibeTypography.headlineMediumWithFamily,
+        if (showTitle)
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'My Wardrobe',
+                  style: FansivibeTypography.headlineMediumWithFamily,
+                ),
               ),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: FansivibeSpacing.md,
-                vertical: FansivibeSpacing.sm,
-              ),
-              decoration: BoxDecoration(
-                color: FansivibeColors.primary.withValues(alpha: 0.12),
-                borderRadius: FansivibeRadius.fullBorder,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.favorite_rounded,
-                    size: 14,
-                    color: FansivibeColors.primary,
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    '$favoritesCount',
-                    style: FansivibeTypography.labelMediumWithFamily.copyWith(
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: FansivibeSpacing.md,
+                  vertical: FansivibeSpacing.sm,
+                ),
+                decoration: BoxDecoration(
+                  color: FansivibeColors.primary.withValues(alpha: 0.12),
+                  borderRadius: FansivibeRadius.fullBorder,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.favorite_rounded,
+                      size: 14,
                       color: FansivibeColors.primary,
-                      fontWeight: FontWeight.w600,
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 6),
+                    Text(
+                      '$favoritesCount',
+                      style: FansivibeTypography.labelMediumWithFamily.copyWith(
+                        color: FansivibeColors.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
         const SizedBox(height: FansivibeSpacing.xs + 2),
         Row(
           children: [
@@ -160,7 +164,7 @@ class WardrobeDashboardHeader extends StatelessWidget {
               onChanged: onSearchChanged,
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
-                hintText: 'Search your wardrobe...',
+                hintText: 'Search your clothes',
                 hintStyle: FansivibeTypography.bodyMediumWithFamily.copyWith(
                   color: FansivibeColors.secondary.withValues(alpha: 0.5),
                   fontSize: 12,
@@ -215,6 +219,7 @@ class CategoryTile extends StatelessWidget {
     required this.count,
     required this.selected,
     required this.onTap,
+    this.cardIcon,
     super.key,
   });
 
@@ -223,9 +228,57 @@ class CategoryTile extends StatelessWidget {
   final int count;
   final bool selected;
   final VoidCallback onTap;
+  final IconData? cardIcon;
 
   @override
   Widget build(BuildContext context) {
+    if (cardIcon != null) {
+      return Semantics(
+        button: true,
+        selected: selected,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: FansivibeRadius.mdBorder,
+          child: Container(
+            width: 80,
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+            decoration: BoxDecoration(
+              color: selected
+                  ? FansivibeColors.primary.withValues(alpha: 0.12)
+                  : FansivibeColors.surfaceContainerLow,
+              borderRadius: FansivibeRadius.mdBorder,
+              border: Border.all(
+                color: selected
+                    ? FansivibeColors.primary
+                    : FansivibeColors.surfaceContainerHighest,
+              ),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  cardIcon,
+                  size: 22,
+                  color: selected
+                      ? FansivibeColors.primary
+                      : FansivibeColors.secondary,
+                ),
+                Text(
+                  name == 'All Items' ? 'All' : name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: FansivibeTypography.labelSmallWithFamily,
+                ),
+                Text(
+                  count.toString(),
+                  style: FansivibeTypography.labelSmallWithFamily,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
     return Semantics(
       button: true,
       child: InkWell(
@@ -317,10 +370,16 @@ class WardrobeInsightCard extends StatelessWidget {
 }
 
 class ClothingItemCard extends StatelessWidget {
-  const ClothingItemCard({required this.item, this.onTap, super.key});
+  const ClothingItemCard({
+    required this.item,
+    this.onTap,
+    this.showCategory = false,
+    super.key,
+  });
 
   final WardrobeItemData item;
   final VoidCallback? onTap;
+  final bool showCategory;
 
   @override
   Widget build(BuildContext context) {
@@ -360,7 +419,12 @@ class ClothingItemCard extends StatelessWidget {
       ),
       badge: item.isFavorite ? const _FavoriteHeart() : null,
       title: item.name,
-      meta: item.color,
+      meta: [
+        if (showCategory) item.category,
+        item.color,
+        if (item.imageBytes == null && item.imageUrl == null &&
+            item.imageRef == null && item.localOriginalPath == null) 'Illustration',
+      ].join(' · '),
     );
   }
 }
@@ -375,16 +439,33 @@ class ClothingItemCard extends StatelessWidget {
 /// 3. Cached cloud WebP derivatives and temporary presigned GET URLs ([WardrobeItemData.imageUrl]).
 /// 4. Fallback to tonal [FansiImageWell] on missing, undecodable, or failed images.
 class WardrobeItemImage extends StatelessWidget {
-  const WardrobeItemImage({required this.item, this.iconSize = 36, super.key});
+  const WardrobeItemImage({
+    required this.item,
+    this.iconSize = 36,
+    this.fit = BoxFit.cover,
+    super.key,
+  });
 
   final WardrobeItemData item;
   final double iconSize;
+  final BoxFit fit;
 
-  Widget _buildWell() => FansiImageWell(
-    icon: wardrobeIconFor(item.category),
-    color: wardrobeSwatchFor(item.color),
-    iconSize: iconSize,
-    showLabel: false,
+  Widget _buildWell() => ColoredBox(
+    color: Color.lerp(
+      FansivibeColors.surfaceContainerLow,
+      wardrobeSwatchFor(item.color),
+      .12,
+    )!,
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        WardrobeIllustration(
+          category: item.category,
+          color: wardrobeSwatchFor(item.color),
+          type: item.name,
+        ),
+      ],
+    ),
   );
 
   @override
@@ -394,7 +475,7 @@ class WardrobeItemImage extends StatelessWidget {
     if (bytes != null && bytes.isNotEmpty) {
       return Image.memory(
         bytes,
-        fit: BoxFit.cover,
+        fit: fit,
         gaplessPlayback: true,
         errorBuilder: (context, _, __) => _buildWell(),
       );
@@ -428,7 +509,7 @@ class WardrobeItemImage extends StatelessWidget {
               snapshot.data!.isNotEmpty) {
             return Image.memory(
               snapshot.data!,
-              fit: BoxFit.cover,
+              fit: fit,
               gaplessPlayback: true,
               errorBuilder: (context, _, __) => _buildWell(),
             );

@@ -47,6 +47,15 @@ COMFORT_REQUIREMENTS = {
     "non_restrictive_fit": "Non-restrictive fit",
     "other": "Other",
 }
+CLIMATE_CONTEXT = {
+    "hot_humid": "Hot and humid",
+    "hot_dry": "Hot and dry",
+    "temperate": "Temperate",
+    "cold": "Cold",
+    "seasonal": "Strong seasons",
+    "variable": "Variable",
+    "other": "Other",
+}
 DRESS_REQUIREMENTS = {
     "casual": "Casual",
     "smart_casual": "Smart casual",
@@ -64,6 +73,7 @@ CHOICES = {
     "regularActivities": REGULAR_ACTIVITIES,
     "comfortRequirements": COMFORT_REQUIREMENTS,
     "dressRequirements": DRESS_REQUIREMENTS,
+    "climateContext": CLIMATE_CONTEXT,
 }
 SINGLE_FIELDS = ("dailyRoutine",)
 COLLECTION_FIELDS = (
@@ -71,8 +81,10 @@ COLLECTION_FIELDS = (
     "regularActivities",
     "comfortRequirements",
     "dressRequirements",
+    "climateContext",
 )
-FIELDS = (*SINGLE_FIELDS, *COLLECTION_FIELDS, "lifestyleNote")
+FIELDS = (*SINGLE_FIELDS, *COLLECTION_FIELDS, "lifestyleNote", "culturalRequirements")
+TEXT_FIELDS = ("lifestyleNote", "culturalRequirements")
 
 
 def catalog() -> dict[str, dict[str, str]]:
@@ -97,16 +109,16 @@ def merge_lifestyle(current: object, patch: dict) -> dict:
         if field not in FIELDS:
             errors.append({"field": f"lifestyle.{field}", "error": "Unknown lifestyle field"})
             continue
-        if field == "lifestyleNote":
+        if field in TEXT_FIELDS:
             if value is None:
                 result.pop(field, None)
             elif not isinstance(value, str):
-                errors.append({"field": "lifestyle.lifestyleNote", "error": "must be a string"})
+                errors.append({"field": f"lifestyle.{field}", "error": "must be a string"})
             else:
                 clean = value.strip()
                 if len(clean) > MAX_NOTE_LENGTH:
                     errors.append({
-                        "field": "lifestyle.lifestyleNote",
+                        "field": f"lifestyle.{field}",
                         "error": f"must be at most {MAX_NOTE_LENGTH} characters",
                     })
                 elif clean:

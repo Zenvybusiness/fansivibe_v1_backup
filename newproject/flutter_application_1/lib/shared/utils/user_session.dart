@@ -18,6 +18,16 @@ class UserSession {
     savedLooksVersion.value++;
   }
 
+  /// Reactive notifier that fires after a confirmed authoritative update to
+  /// the customer profile or its shared structured goals.
+  static final ValueNotifier<int> profileVersion = ValueNotifier<int>(0);
+
+  /// Callers must invoke this only after an owner-scoped write succeeded and
+  /// the originating auth session was re-verified.
+  static void notifyProfileChanged() {
+    profileVersion.value++;
+  }
+
   /// Reactive notifier that fires whenever the authenticated events
   /// collection changes (created, updated, or deleted).
   static final ValueNotifier<int> eventsVersion = ValueNotifier<int>(0);
