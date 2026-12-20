@@ -1,5 +1,13 @@
 # Fansivibe Current State
 
+## Single repository and single `main` branch consolidation (2026-12-20)
+
+- Consolidated all local development into `/home/tony/projects/fansivibe_v1_backup` on a single local branch `main`.
+- Verified that `int01-home-discover-integration` (`0cbb2ea`), `feature/ai-stylist` (`dbfe949`), and the detached `horn-football` worktree (`dbfe949`) had no unmerged code or unique working-tree files outside `main`.
+- Preserved two previously uncommitted passing test fixes on `main` (`backend/tests/test_as04_c_wedding_date_journeys.py` and `backend/tests/test_ephemeral_analysis.py`; 46 passed in `pytest`), removed stale `.git/REBASE_HEAD` (`13c5dd20`), and preserved `stash@{0}` (`temp-verify`).
+- Removed linked worktrees `fansivibe_int01`, `fansivibe_int01_candidate`, and `horn-football`, and deleted the 12 redundant local branches (all 10 merged branches plus the 2 stash-checkpoint branches `checkpoint-as02-int01-start` and `checkpoint-as02-pre-int01`, which remain preserved in `/home/tony/projects/fansivibe_audit_2026-12-20.bundle`).
+- Remote branches on `origin` were not modified.
+
 ## R2B Module 3 development capability implementation (2026-12-19; development only)
 
 `DEC-047` approves amendments A1/A2/A3a/A3b for development fixture
