@@ -816,15 +816,6 @@ class _StylistScreenState extends State<StylistScreen> {
           trailingColor: secondary,
           onTap: () => _pushNamedGuarded(RouteNames.groomingAdvisor),
         ),
-        const SizedBox(height: 12),
-        _buildActionTile(
-          context,
-          icon: Icons.person_outline_rounded,
-          title: 'Appearance Assessment',
-          subtitle: 'Review appearance information and what is known',
-          trailingColor: secondary,
-          onTap: () => _pushNamedGuarded(RouteNames.profile),
-        ),
       ],
     );
   }

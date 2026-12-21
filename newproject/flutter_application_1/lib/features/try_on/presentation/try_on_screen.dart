@@ -116,7 +116,6 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
 
   _TryOnStep _step = _TryOnStep.startPhoto;
   TryOnGarmentCategory _activeCategory = TryOnGarmentCategory.all;
-  TryOnGarmentSource _activeSource = TryOnGarmentSource.wardrobe;
 
   bool _consent = false;
   bool _isProcessingPhoto = false;
@@ -1334,7 +1333,6 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
       if (category != null) {
         _activeCategory = category;
       }
-      _activeSource = TryOnGarmentSource.wardrobe;
       _step = _TryOnStep.chooseLook;
       _phase = TryOnPreviewPhase.idle;
       _failure = null;
@@ -1546,14 +1544,11 @@ class _TryOnScreenState extends State<TryOnScreen> with WidgetsBindingObserver {
                                     garmentSelectionWarning:
                                         _garmentSelectionWarning,
                                     activeCategory: _activeCategory,
-                                    activeSource: _activeSource,
                                     onChangePhoto: () => setState(
                                       () => _step = _TryOnStep.startPhoto,
                                     ),
                                     onCategoryChanged: (cat) =>
                                         setState(() => _activeCategory = cat),
-                                    onSourceChanged: (src) =>
-                                        setState(() => _activeSource = src),
                                     onToggleGarment: _onToggleGarment,
                                     onRemoveGarment: _onRemoveGarment,
                                     onRetryLoadWardrobe: _loadWardrobeItems,

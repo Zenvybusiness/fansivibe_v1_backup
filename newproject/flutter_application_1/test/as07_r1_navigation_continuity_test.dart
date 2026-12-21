@@ -246,7 +246,7 @@ void main() {
     );
 
     testWidgets(
-      '7. Appearance Assessment pushes Profile and back returns to Stylist without losing journey',
+      '7. Profile navigation returns to Stylist without losing journey',
       (WidgetTester tester) async {
         tester.view.physicalSize = const Size(390, 844);
         tester.view.devicePixelRatio = 1.0;
@@ -298,9 +298,8 @@ void main() {
         await tester.pumpWidget(FansivibeApp(router: router));
         await tester.pumpAndSettle();
 
-        await tester.ensureVisible(find.text('Appearance Assessment'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Appearance Assessment'));
+        expect(find.text('Appearance Assessment'), findsNothing);
+        router.pushNamed(RouteNames.profile);
         await tester.pumpAndSettle();
 
         expect(find.text('Profile Destination'), findsOneWidget);
@@ -310,7 +309,7 @@ void main() {
         router.pop();
         await tester.pumpAndSettle();
 
-        expect(find.text('Appearance Assessment'), findsOneWidget);
+        expect(find.byType(StylistScreen), findsOneWidget);
       },
     );
 

@@ -155,7 +155,7 @@ void main() {
 
   group('AS07-R3 Navigation UX & Auth Guard Corrections', () {
     testWidgets(
-      '1 & 2. Profile pushed from Appearance Assessment shows back control and pops back to StylistScreen',
+      '1 & 2. Profile pushed directly shows back control and pops back to StylistScreen',
       (WidgetTester tester) async {
         tester.view.physicalSize = const Size(390, 844);
         tester.view.devicePixelRatio = 1.0;
@@ -170,9 +170,8 @@ void main() {
 
         expect(find.byType(StylistScreen), findsOneWidget);
 
-        await tester.ensureVisible(find.text('Appearance Assessment'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Appearance Assessment'));
+        expect(find.text('Appearance Assessment'), findsNothing);
+        router.pushNamed(RouteNames.profile);
         await tester.pumpAndSettle();
 
         expect(find.byType(ProfileScreen), findsOneWidget);

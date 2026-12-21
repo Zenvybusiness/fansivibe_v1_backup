@@ -74,8 +74,6 @@ enum TryOnGarmentCategory {
   }
 }
 
-enum TryOnGarmentSource { wardrobe, explore }
-
 /// Screen 2 — Choose a look (Photo card + Source selector + Category chips + 3-col Grid).
 class TryOnStepChooseLook extends StatelessWidget {
   const TryOnStepChooseLook({
@@ -91,10 +89,8 @@ class TryOnStepChooseLook extends StatelessWidget {
     this.isGuest = false,
     required this.garmentSelectionWarning,
     required this.activeCategory,
-    required this.activeSource,
     required this.onChangePhoto,
     required this.onCategoryChanged,
-    required this.onSourceChanged,
     required this.onToggleGarment,
     required this.onRemoveGarment,
     required this.onRetryLoadWardrobe,
@@ -117,10 +113,8 @@ class TryOnStepChooseLook extends StatelessWidget {
   final bool isGuest;
   final String? garmentSelectionWarning;
   final TryOnGarmentCategory activeCategory;
-  final TryOnGarmentSource activeSource;
   final VoidCallback onChangePhoto;
   final ValueChanged<TryOnGarmentCategory> onCategoryChanged;
-  final ValueChanged<TryOnGarmentSource> onSourceChanged;
   final ValueChanged<WardrobeItemData> onToggleGarment;
   final ValueChanged<String> onRemoveGarment;
   final VoidCallback onRetryLoadWardrobe;
@@ -149,7 +143,7 @@ class TryOnStepChooseLook extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          'Pick clothes from your wardrobe or explore new styles to try on.',
+          'Pick clothes from your wardrobe to try on.',
           style: FansivibeTypography.bodyMediumWithFamily.copyWith(
             fontSize: 14,
             color: FansivibeColors.onSurface.withValues(alpha: 0.88),
@@ -166,63 +160,58 @@ class TryOnStepChooseLook extends StatelessWidget {
         ),
         const SizedBox(height: 12),
 
-        // Two-part segmented source selector: My Wardrobe (count) / Explore
-        _SourceSegmentedSelector(
-          wardrobeCount: wardrobeItems.length,
-          showWardrobeCount:
-              !isGuest && wardrobeLoadError == null && wardrobeLoaded,
-          activeSource: activeSource,
-          onSourceChanged: onSourceChanged,
+        SizedBox(
+          key: const ValueKey('tryon_wardrobe_source'),
+          width: double.infinity,
+          child: Text(
+            !isGuest && wardrobeLoadError == null && wardrobeLoaded
+                ? 'My Wardrobe (${wardrobeItems.length})'
+                : 'My Wardrobe',
+            style: FansivibeTypography.titleLargeWithFamily,
+          ),
         ),
         const SizedBox(height: 12),
 
-        if (activeSource == TryOnGarmentSource.explore)
-          _ExploreUnavailableCard(
-            onSwitchToWardrobe: () =>
-                onSourceChanged(TryOnGarmentSource.wardrobe),
-          )
-        else ...[
-          // Rounded horizontal category filter chips
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (final cat in TryOnGarmentCategory.values) ...[
-                  Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    child: _CategoryPill(
-                      label: cat.label,
-                      selected: activeCategory == cat,
-                      onTap: () => onCategoryChanged(cat),
-                    ),
+        // Rounded horizontal category filter chips
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (final cat in TryOnGarmentCategory.values) ...[
+                Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: _CategoryPill(
+                    label: cat.label,
+                    selected: activeCategory == cat,
+                    onTap: () => onCategoryChanged(cat),
                   ),
-                ],
+                ),
               ],
+            ],
+          ),
+        ),
+
+        if (garmentSelectionWarning != null) ...[
+          const SizedBox(height: 10),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: FansivibeColors.warning.withValues(alpha: 0.12),
+              borderRadius: FansivibeRadius.smBorder,
+            ),
+            child: Text(
+              garmentSelectionWarning!,
+              style: FansivibeTypography.labelMediumWithFamily.copyWith(
+                letterSpacing: 0.2,
+                color: FansivibeColors.warning,
+              ),
             ),
           ),
-
-          if (garmentSelectionWarning != null) ...[
-            const SizedBox(height: 10),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: FansivibeColors.warning.withValues(alpha: 0.12),
-                borderRadius: FansivibeRadius.smBorder,
-              ),
-              child: Text(
-                garmentSelectionWarning!,
-                style: FansivibeTypography.labelMediumWithFamily.copyWith(
-                  letterSpacing: 0.2,
-                  color: FansivibeColors.warning,
-                ),
-              ),
-            ),
-          ],
-
-          const SizedBox(height: 12),
-          _buildWardrobeContent(context, filteredItems),
         ],
+
+        const SizedBox(height: 12),
+        _buildWardrobeContent(context, filteredItems),
 
         if (selectedGarmentIds.isNotEmpty) ...[
           const SizedBox(height: 12),
@@ -487,7 +476,7 @@ class TryOnChooseLookBottomBar extends StatelessWidget {
     super.key,
   });
 
-  final VoidCallback onContinueToPreview;
+  final VoidCallback? onContinueToPreview;
 
   @override
   Widget build(BuildContext context) {
@@ -631,89 +620,6 @@ class _SelectedPhotoCard extends StatelessWidget {
   }
 }
 
-class _SourceSegmentedSelector extends StatelessWidget {
-  const _SourceSegmentedSelector({
-    required this.wardrobeCount,
-    required this.showWardrobeCount,
-    required this.activeSource,
-    required this.onSourceChanged,
-  });
-
-  final int wardrobeCount;
-  final bool showWardrobeCount;
-  final TryOnGarmentSource activeSource;
-  final ValueChanged<TryOnGarmentSource> onSourceChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: FansivibeColors.primaryContainer,
-        borderRadius: BorderRadius.circular(24),
-      ),
-      child: Row(
-        children: [
-          _SegmentButton(
-            label: showWardrobeCount
-                ? 'My Wardrobe ($wardrobeCount)'
-                : 'My Wardrobe',
-            selected: activeSource == TryOnGarmentSource.wardrobe,
-            onTap: () => onSourceChanged(TryOnGarmentSource.wardrobe),
-          ),
-          _SegmentButton(
-            label: 'Explore',
-            selected: activeSource == TryOnGarmentSource.explore,
-            onTap: () => onSourceChanged(TryOnGarmentSource.explore),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SegmentButton extends StatelessWidget {
-  const _SegmentButton({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 10),
-          decoration: BoxDecoration(
-            color: selected ? FansivibeColors.primary : Colors.transparent,
-            borderRadius: BorderRadius.circular(21),
-          ),
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: FansivibeTypography.labelMediumWithFamily.copyWith(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: selected
-                  ? FansivibeColors.onPrimary
-                  : FansivibeColors.onSurface,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _CategoryPill extends StatelessWidget {
   const _CategoryPill({
     required this.label,
@@ -753,54 +659,6 @@ class _CategoryPill extends StatelessWidget {
                 : FansivibeColors.onSurface,
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _ExploreUnavailableCard extends StatelessWidget {
-  const _ExploreUnavailableCard({required this.onSwitchToWardrobe});
-
-  final VoidCallback onSwitchToWardrobe;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: FansivibeColors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: FansivibeColors.outlineVariant),
-      ),
-      child: Column(
-        children: [
-          const Icon(
-            Icons.explore_outlined,
-            size: 36,
-            color: FansivibeColors.primary,
-          ),
-          const SizedBox(height: 10),
-          Text(
-            'Explore Catalog Coming Soon',
-            style: FansivibeTypography.titleLargeWithFamily.copyWith(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Explore garments are not yet connected to Virtual Try-On. Choose garments from your Digital Wardrobe instead.',
-            textAlign: TextAlign.center,
-            style: FansivibeTypography.bodyMediumWithFamily,
-          ),
-          const SizedBox(height: 14),
-          FansiButton.secondary(
-            label: 'Browse My Wardrobe',
-            icon: Icons.checkroom_outlined,
-            onPressed: onSwitchToWardrobe,
-          ),
-        ],
       ),
     );
   }

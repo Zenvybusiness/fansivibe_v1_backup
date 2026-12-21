@@ -1,3 +1,4 @@
+import 'package:fansivibe/features/try_on/presentation/widgets/try_on_step_choose_look.dart';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -20,15 +21,73 @@ import 'package:fansivibe/shared/utils/local_storage.dart';
 
 // Valid 1x1 transparent PNG bytes.
 final _validPng = Uint8List.fromList([
-  0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
-  0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52,
-  0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
-  0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4,
-  0x89, 0x00, 0x00, 0x00, 0x0A, 0x49, 0x44, 0x41,
-  0x54, 0x78, 0x9C, 0x63, 0x00, 0x01, 0x00, 0x00,
-  0x05, 0x00, 0x01, 0x0D, 0x0A, 0x2D, 0xB4, 0x00,
-  0x00, 0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE,
-  0x42, 0x60, 0x82,
+  0x89,
+  0x50,
+  0x4E,
+  0x47,
+  0x0D,
+  0x0A,
+  0x1A,
+  0x0A,
+  0x00,
+  0x00,
+  0x00,
+  0x0D,
+  0x49,
+  0x48,
+  0x44,
+  0x52,
+  0x00,
+  0x00,
+  0x00,
+  0x01,
+  0x00,
+  0x00,
+  0x00,
+  0x01,
+  0x08,
+  0x06,
+  0x00,
+  0x00,
+  0x00,
+  0x1F,
+  0x15,
+  0xC4,
+  0x89,
+  0x00,
+  0x00,
+  0x00,
+  0x0A,
+  0x49,
+  0x44,
+  0x41,
+  0x54,
+  0x78,
+  0x9C,
+  0x63,
+  0x00,
+  0x01,
+  0x00,
+  0x00,
+  0x05,
+  0x00,
+  0x01,
+  0x0D,
+  0x0A,
+  0x2D,
+  0xB4,
+  0x00,
+  0x00,
+  0x00,
+  0x00,
+  0x49,
+  0x45,
+  0x4E,
+  0x44,
+  0xAE,
+  0x42,
+  0x60,
+  0x82,
 ]);
 
 class _FakeWardrobeRepo implements WardrobeRepository {
@@ -220,7 +279,7 @@ void main() {
     );
 
     testWidgets(
-      'Screen 2 filters categories, preserves selections, and keeps Explore honest',
+      'Screen 2 uses only wardrobe, preserves filters and selections, and opens preview',
       (tester) async {
         await tester.pumpWidget(
           MaterialApp(
@@ -260,11 +319,23 @@ void main() {
         await _tapVisible(tester, find.text('Forest Wool Trousers'));
         expect(find.text('Selected Outfit (2/2)'), findsOneWidget);
 
-        // Switch to Explore -> honest coming-soon card, no fake garments.
-        await _tapVisible(tester, find.text('Explore'));
-        expect(find.text('Explore Catalog Coming Soon'), findsOneWidget);
-        await _tapVisible(tester, find.text('Browse My Wardrobe'));
-        expect(find.text('Selected Outfit (2/2)'), findsOneWidget);
+        expect(find.text('Explore'), findsNothing);
+        expect(find.text('Explore Catalog Coming Soon'), findsNothing);
+        expect(find.text('Browse My Wardrobe'), findsNothing);
+        final wardrobeSource = find.byKey(
+          const ValueKey('tryon_wardrobe_source'),
+        );
+        final chooseLook = find.byType(TryOnStepChooseLook);
+        expect(
+          tester.getSize(wardrobeSource).width,
+          tester.getSize(chooseLook).width,
+        );
+        final previewButton = find.byKey(
+          const ValueKey('tryon_continue_to_preview_button'),
+        );
+        expect(tester.widget<FilledButton>(previewButton).onPressed, isNotNull);
+        await _tapVisible(tester, previewButton);
+        expect(find.text('Your Try-On Preview'), findsOneWidget);
       },
     );
 
@@ -285,15 +356,16 @@ void main() {
               wardrobeRepository: _FakeWardrobeRepo(_sampleItems),
               tryOnRepository: repo,
               pickImage: (_) async => XFile.fromData(_validPng, name: 'me.png'),
-              saveLookCallback: ({
-                required String title,
-                required String sourceContext,
-                required Map<String, dynamic> snapshot,
-                required String idempotencyKey,
-              }) async {
-                savedLookTitle = title;
-                return true;
-              },
+              saveLookCallback:
+                  ({
+                    required String title,
+                    required String sourceContext,
+                    required Map<String, dynamic> snapshot,
+                    required String idempotencyKey,
+                  }) async {
+                    savedLookTitle = title;
+                    return true;
+                  },
             ),
           ),
         );
@@ -462,36 +534,35 @@ void main() {
       },
     );
 
-    testWidgets(
-      '4. Authenticated user sees their own garments and count',
-      (tester) async {
-        await AuthSession.saveSession('user-a-token');
-        final repo = _FakeWardrobeRepo(_sampleItems);
+    testWidgets('4. Authenticated user sees their own garments and count', (
+      tester,
+    ) async {
+      await AuthSession.saveSession('user-a-token');
+      final repo = _FakeWardrobeRepo(_sampleItems);
 
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: FansivibeTheme.lightTheme,
-            home: TryOnScreen(
-              outfitSource: TryOnOutfitSource.wardrobe,
-              garmentIds: const [],
-              title: 'Virtual Try-On',
-              capabilities: _liveCaps,
-              wardrobeRepository: repo,
-              tryOnRepository: _FakeTryOnRepo(),
-              pickImage: (_) async => XFile.fromData(_validPng, name: 'me.png'),
-            ),
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: FansivibeTheme.lightTheme,
+          home: TryOnScreen(
+            outfitSource: TryOnOutfitSource.wardrobe,
+            garmentIds: const [],
+            title: 'Virtual Try-On',
+            capabilities: _liveCaps,
+            wardrobeRepository: repo,
+            tryOnRepository: _FakeTryOnRepo(),
+            pickImage: (_) async => XFile.fromData(_validPng, name: 'me.png'),
           ),
-        );
-        await tester.pumpAndSettle();
-        await advanceToChooseLook(tester);
+        ),
+      );
+      await tester.pumpAndSettle();
+      await advanceToChooseLook(tester);
 
-        expect(find.text('My Wardrobe (3)'), findsOneWidget);
-        expect(find.text('Ivory Silk Shirt'), findsOneWidget);
-        expect(find.text('Forest Wool Trousers'), findsOneWidget);
-        expect(find.text('Camel Trench Coat'), findsOneWidget);
-        expect(find.text('Sign in'), findsNothing);
-      },
-    );
+      expect(find.text('My Wardrobe (3)'), findsOneWidget);
+      expect(find.text('Ivory Silk Shirt'), findsOneWidget);
+      expect(find.text('Forest Wool Trousers'), findsOneWidget);
+      expect(find.text('Camel Trench Coat'), findsOneWidget);
+      expect(find.text('Sign in'), findsNothing);
+    });
 
     testWidgets(
       '5. Authenticated user with zero garments sees empty state and never Sign in',
@@ -556,7 +627,10 @@ void main() {
         await tester.pumpAndSettle();
         await advanceToChooseLook(tester);
 
-        expect(find.text('Could not load your Digital Wardrobe.'), findsOneWidget);
+        expect(
+          find.text('Could not load your Digital Wardrobe.'),
+          findsOneWidget,
+        );
         expect(find.text('Retry Loading Wardrobe'), findsOneWidget);
         expect(find.text('My Wardrobe (0)'), findsNothing);
         expect(find.text('My Wardrobe'), findsOneWidget);

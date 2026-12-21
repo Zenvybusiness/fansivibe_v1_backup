@@ -336,12 +336,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(visitedRoutes.last, RouteNames.tryOn);
 
+      // Appearance Assessment is no longer a landing-page entry.
+      expect(find.text('Appearance Assessment'), findsNothing);
+
       // Below-the-fold tools
       for (final (label, expectedRoute) in [
         ('Hairstyle Advisor', RouteNames.hairstyle),
         ('Beard Advisor', RouteNames.beardAdvisor),
         ('Grooming Advisor', RouteNames.groomingAdvisor),
-        ('Appearance Assessment', RouteNames.profile),
         ('Extract Garments', RouteNames.wardrobeExtraction),
         ('Event Styling', RouteNames.events),
         ('Analysis History', RouteNames.analysisHistory),
