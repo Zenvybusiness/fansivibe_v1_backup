@@ -36,18 +36,13 @@ from app.ai.vision_appearance_adapter import AppearanceAnalysisError
 from app.ai.vision_garment_adapter import GarmentAnalysisError
 from sqlalchemy.exc import IntegrityError
 from app.domain.learning_controls import owner_learning_controls
-<<<<<<< HEAD
 from app.domain.privacy_controls import owner_allows_shared_context
-from app.domain.facial_profile import FacialAttributeEvidence, normalize_facial_shape
-from app.domain.skin_body_observations import SkinBodyObservations
-=======
 from app.domain.facial_profile import (
     FacialAttributeEvidence,
     SharedFacialProfile,
     normalize_facial_shape,
 )
 from app.domain.skin_body_observations import SkinBodyObservations, approved_reference
->>>>>>> 2df26a852e8b4c1384e41e5dc9a4ea1dc31aba78
 from app.domain.style_scalars import _STYLE_SCALARS
 from app.domain.ports.appearance_analysis import AppearanceAnalysisPort
 from app.domain.ports.garment_analysis import GarmentAnalysisPort

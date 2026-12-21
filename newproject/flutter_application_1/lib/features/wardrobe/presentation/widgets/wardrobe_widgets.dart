@@ -41,7 +41,6 @@ class WardrobeDashboardHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-<<<<<<< HEAD
         if (showTitle)
           Row(
             children: [
@@ -120,55 +119,25 @@ class WardrobeDashboardHeader extends StatelessWidget {
             const Spacer(),
             SizedBox(
               height: 30,
-              child: _buildGlassmorphicButton(
-                icon: Icons.tune_rounded,
+              child: IconButton(
+                icon: const Icon(Icons.tune_rounded),
                 tooltip: 'Filter wardrobe',
-                onTap: onFilterTap ?? () {},
+                onPressed: onFilterTap,
               ),
             ),
             const SizedBox(width: FansivibeSpacing.xs),
             SizedBox(
               height: 30,
-              child: _buildGlassmorphicButton(
-                icon: Icons.sort_rounded,
+              child: IconButton(
+                icon: const Icon(Icons.sort_rounded),
                 tooltip: 'Sort wardrobe',
-                onTap: onSortTap ?? () {},
+                onPressed: onSortTap,
               ),
             ),
           ],
         ),
         const SizedBox(height: FansivibeSpacing.xs + 2),
         _buildSearchBar(),
-=======
-        Text(
-          'Your Wardrobe',
-          style: FansivibeTypography.headlineMedium.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        const SizedBox(height: 4),
-        const Text(
-          'Organize your clothes and create outfits from what you own.',
-        ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(child: _buildSearchBar()),
-            IconButton(
-              tooltip: 'Filter wardrobe',
-              icon: const Icon(Icons.tune_rounded),
-              onPressed: onFilterTap,
-            ),
-            IconButton(
-              tooltip: 'Sort wardrobe',
-              icon: const Icon(Icons.sort_rounded),
-              onPressed: onSortTap,
-            ),
-          ],
-        ),
-        Text('$totalItems items', style: FansivibeTypography.labelSmall),
-        Text(styleType, style: FansivibeTypography.labelSmall),
->>>>>>> 2df26a852e8b4c1384e41e5dc9a4ea1dc31aba78
       ],
     );
   }
@@ -355,6 +324,25 @@ class WardrobeInsightCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (data.title == 'Wear Summary' && data.actionLabel == null) {
+      return Container(
+        width: double.infinity,
+        margin: const EdgeInsets.only(top: FansivibeSpacing.md),
+        padding: const EdgeInsets.all(FansivibeSpacing.md),
+        decoration: BoxDecoration(
+          color: FansivibeColors.surfaceContainerLow,
+          borderRadius: FansivibeRadius.baseBorder,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(data.title, style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: FansivibeSpacing.xs),
+            Text(data.insight, style: Theme.of(context).textTheme.bodyMedium),
+          ],
+        ),
+      );
+    }
     return FansiInsightCard(
       icon: iconFromName(data.iconName),
       title: data.title,
@@ -418,18 +406,15 @@ class ClothingItemCard extends StatelessWidget {
       ),
       badge: item.isFavorite ? const _FavoriteHeart() : null,
       title: item.name,
-<<<<<<< HEAD
       meta: [
         if (showCategory) item.category,
         item.color,
-        if (item.imageBytes == null && item.imageUrl == null &&
-            item.imageRef == null && item.localOriginalPath == null) 'Illustration',
+        if (item.imageBytes == null &&
+            item.imageUrl == null &&
+            item.imageRef == null &&
+            item.localOriginalPath == null)
+          'Illustration',
       ].join(' · '),
-=======
-      meta: item.category.isEmpty
-          ? item.color
-          : item.category[0].toUpperCase() + item.category.substring(1),
->>>>>>> 2df26a852e8b4c1384e41e5dc9a4ea1dc31aba78
     );
   }
 }

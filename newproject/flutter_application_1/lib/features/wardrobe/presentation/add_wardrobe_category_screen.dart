@@ -58,10 +58,10 @@ class _AddWardrobeCategoryScreenState extends State<AddWardrobeCategoryScreen> {
                       'Choose the easiest way to add your clothing.',
                       style: theme.textTheme.bodyMedium,
                     ),
-                    const SizedBox(height: 22),
+                    const SizedBox(height: 12),
                     Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         color: FansivibeColors.surfaceContainerLow,
                         borderRadius: FansivibeRadius.baseBorder,
@@ -75,7 +75,7 @@ class _AddWardrobeCategoryScreenState extends State<AddWardrobeCategoryScreen> {
                           ),
                           const SizedBox(height: 8),
                           const Text('Review detected garments before saving.'),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: 8),
                           SizedBox(
                             width: double.infinity,
                             child: FilledButton.icon(
@@ -100,7 +100,7 @@ class _AddWardrobeCategoryScreenState extends State<AddWardrobeCategoryScreen> {
                         label: const Text('Describe my clothes'),
                       ),
                     ),
-                    const SizedBox(height: 22),
+                    const SizedBox(height: 12),
                     Text('Add manually', style: theme.textTheme.titleLarge),
                     const SizedBox(height: 12),
                     SingleChildScrollView(

@@ -9,9 +9,9 @@ import 'package:fansivibe/features/wardrobe/data/wardrobe_api_models.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
 import 'package:fansivibe/features/wardrobe/presentation/wardrobe_screen.dart';
+import 'package:fansivibe/features/wardrobe/presentation/widgets/wardrobe_presentation.dart';
 import 'package:fansivibe/features/wardrobe/presentation/widgets/wardrobe_widgets.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
-import 'package:fansivibe/shared/components/fansi_image_well.dart';
 import 'package:fansivibe/shared/utils/local_storage.dart';
 
 /// M12 P3 focused tests: wardrobe renders persisted wardrobe
@@ -165,7 +165,14 @@ void main() {
       expect(find.text('Linen Button-Down'), findsNothing);
       expect(find.text('Trending'), findsNothing);
       // Neutral wells (existing placeholder behavior), never photos.
-      expect(find.byType(FansiImageWell), findsNWidgets(2));
+      expect(
+        find.descendant(
+          of: find.byType(ClothingItemCard),
+          matching: find.byType(WardrobeIllustration),
+        ),
+        findsNWidgets(2),
+      );
+      expect(find.byType(Image), findsNothing);
       expect(find.byType(NetworkImage), findsNothing);
     });
 
@@ -195,17 +202,8 @@ void main() {
       await openClothes(tester, wardrobe);
 
       // Real backend vocabulary chips (wardrobe_categories codes).
-<<<<<<< HEAD
       for (final label in ['All Items', 'Tops', 'Bottoms']) {
         expect(find.text(label), findsOneWidget);
-=======
-      for (final label in [
-        'All Items',
-        'Tops',
-        'Bottoms',
-      ]) {
-        expect(find.text(label), findsAtLeastNWidgets(1));
->>>>>>> 2df26a852e8b4c1384e41e5dc9a4ea1dc31aba78
       }
       expect(find.text('Navy Oxford Shirt'), findsOneWidget);
       expect(find.text('Black Jeans'), findsOneWidget);
@@ -303,7 +301,11 @@ void main() {
       await tester.pumpWidget(MaterialApp.router(routerConfig: router));
       await tester.pumpAndSettle();
 
-      await tapVisible(tester, 'Add a Garment');
+      final addButton = find.byTooltip('Add clothes');
+      await tester.ensureVisible(addButton);
+      await tester.pumpAndSettle();
+      await tester.tap(addButton);
+      await tester.pumpAndSettle();
       addVisited = find.text('save stub').evaluate().isNotEmpty;
       expect(addVisited, isTrue);
 

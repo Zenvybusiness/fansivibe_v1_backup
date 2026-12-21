@@ -652,8 +652,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Merino Crew Neck'), findsOneWidget);
-      expect(find.text('Add a Garment'), findsOneWidget);
-      expect(find.text('Your Wardrobe'), findsOneWidget);
+      expect(find.byTooltip('Add clothes'), findsOneWidget);
+      expect(find.text('My Wardrobe'), findsOneWidget);
       expect(find.text('Sign In'), findsNothing);
       expect(repository.calls, isZero);
     });

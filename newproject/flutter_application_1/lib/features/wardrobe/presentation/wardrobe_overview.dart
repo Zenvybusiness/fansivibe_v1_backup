@@ -110,42 +110,49 @@ class WardrobeCategoryStrip extends StatelessWidget {
   final List<WardrobeCategory>? categories;
 
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    scrollDirection: Axis.horizontal,
-    child: Row(
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(right: 8),
-          child: WardrobeCategoryCard(
-            category: 'all',
-            label: 'All',
-            count: items.length,
-            selected: selected == 'all',
-            onTap: () => onCategory('all'),
-          ),
-        ),
-        for (final category
-            in categories ??
-                [
-                  for (final c in AddItemConfig.categories)
-                    WardrobeCategory(
-                      id: c.wardrobeCategoryId,
-                      name: c.name,
-                      iconName: 'checkroom_outlined',
-                    ),
-                ])
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: WardrobeCategoryCard(
-              category: category.id,
-              label: category.name,
-              count: items.where((i) => i.category == category.id).length,
-              selected: selected == category.id,
-              onTap: () => onCategory(category.id),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final cardWidth = ((constraints.maxWidth - 32) / 5).clamp(80.0, 92.0);
+      return SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: WardrobeCategoryCard(
+                category: 'all',
+                label: 'All',
+                width: cardWidth,
+                count: items.length,
+                selected: selected == 'all',
+                onTap: () => onCategory('all'),
+              ),
             ),
-          ),
-      ],
-    ),
+            for (final category
+                in categories ??
+                    [
+                      for (final c in AddItemConfig.categories)
+                        WardrobeCategory(
+                          id: c.wardrobeCategoryId,
+                          name: c.name,
+                          iconName: 'checkroom_outlined',
+                        ),
+                    ])
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: WardrobeCategoryCard(
+                  category: category.id,
+                  label: category.name,
+                  width: cardWidth,
+                  count: items.where((i) => i.category == category.id).length,
+                  selected: selected == category.id,
+                  onTap: () => onCategory(category.id),
+                ),
+              ),
+          ],
+        ),
+      );
+    },
   );
 }
 
@@ -205,7 +212,7 @@ class WardrobeOverview extends StatelessWidget {
       children: [
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             color: FansivibeColors.surfaceContainerLow,
             borderRadius: FansivibeRadius.baseBorder,
@@ -224,7 +231,7 @@ class WardrobeOverview extends StatelessWidget {
                   letterSpacing: 1,
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -234,36 +241,66 @@ class WardrobeOverview extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          ClipRRect(
-                            borderRadius: FansivibeRadius.mdBorder,
-                            child: AspectRatio(
-                              aspectRatio: .86,
-                              child: ColoredBox(
-                                color: Colors.white,
-                                child: pieces[n] != null
-                                    ? WardrobeItemImage(
-                                        item: pieces[n]!,
-                                        fit: BoxFit.contain,
-                                      )
-                                    : !isNew
-                                    ? const Center(
-                                        child: Icon(
-                                          Icons.add_circle_outline,
+                          Container(
+                            foregroundDecoration: BoxDecoration(
+                              borderRadius: FansivibeRadius.mdBorder,
+                              border: pieces[n] == null && !isNew
+                                  ? Border.all(color: FansivibeColors.primary)
+                                  : null,
+                            ),
+                            child: ClipRRect(
+                              borderRadius: FansivibeRadius.mdBorder,
+                              child: AspectRatio(
+                                aspectRatio: 1.12,
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                  ),
+                                  child: pieces[n] != null
+                                      ? WardrobeItemImage(
+                                          item: pieces[n]!,
+                                          fit: BoxFit.contain,
+                                        )
+                                      : !isNew
+                                      ? Column(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            const Icon(
+                                              Icons.add_circle_outline,
+                                              color: FansivibeColors.primary,
+                                            ),
+                                            const SizedBox(height: 4),
+                                            Text(
+                                              'Add ${slots[n] == 'tops'
+                                                  ? 'top'
+                                                  : slots[n] == 'bottoms'
+                                                  ? 'bottom'
+                                                  : 'footwear'}',
+                                              style: text.labelSmall,
+                                              textAlign: TextAlign.center,
+                                            ),
+                                          ],
+                                        )
+                                      : WardrobeIllustration(
+                                          category: slots[n],
                                           color: FansivibeColors.secondary,
+                                          padding: 8,
                                         ),
-                                      )
-                                    : WardrobeIllustration(
-                                        category: slots[n],
-                                        color: FansivibeColors.secondary,
-                                        padding: 8,
-                                      ),
+                                ),
                               ),
                             ),
                           ),
                           const SizedBox(height: 5),
                           Text(
                             pieces[n]?.name ??
-                                (isNew ? 'Example' : 'Add a piece'),
+                                (isNew
+                                    ? 'Example ${slots[n] == 'tops'
+                                          ? 'top'
+                                          : slots[n] == 'bottoms'
+                                          ? 'bottom'
+                                          : 'footwear'}'
+                                    : ''),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: text.bodySmall?.copyWith(
@@ -284,14 +321,14 @@ class WardrobeOverview extends StatelessWidget {
                   ],
                 ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 10),
               Text(
                 isNew
                     ? 'More style. Less guesswork.'
                     : ready
                     ? 'Your next look.'
                     : 'Build your next look.',
-                style: text.headlineSmall,
+                style: text.headlineMedium,
               ),
               const SizedBox(height: 6),
               Text(
@@ -302,7 +339,7 @@ class WardrobeOverview extends StatelessWidget {
                     : 'Add the missing pieces to build your collection.',
                 style: text.bodyMedium,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               SizedBox(
                 width: double.infinity,
                 child: FilledButton(
@@ -314,20 +351,26 @@ class WardrobeOverview extends StatelessWidget {
                 const SizedBox(height: 6),
                 SizedBox(
                   width: double.infinity,
-                  child: OutlinedButton(
+                  child: OutlinedButton.icon(
                     onPressed: onScan,
-                    child: const Text('Scan an outfit with AI'),
+                    icon: const Icon(Icons.center_focus_strong_outlined),
+                    label: const Text('Scan an outfit with AI'),
                   ),
                 ),
               ],
             ],
           ),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 14),
         Row(
           children: [
             Expanded(child: Text('My collection', style: text.titleLarge)),
-            TextButton(onPressed: onClothes, child: const Text('View all')),
+            TextButton.icon(
+              onPressed: onClothes,
+              label: const Text('View all'),
+              icon: const Icon(Icons.chevron_right),
+              iconAlignment: IconAlignment.end,
+            ),
           ],
         ),
         const SizedBox(height: 8),
@@ -336,50 +379,106 @@ class WardrobeOverview extends StatelessWidget {
           onCategory: onCategory,
           categories: categories,
         ),
-        const SizedBox(height: 24),
-        Text('What would you like to do?', style: text.titleLarge),
+        const SizedBox(height: 16),
+        Text(
+          'What would you like to do?',
+          style: text.headlineMedium?.copyWith(fontSize: 23),
+        ),
         const SizedBox(height: 12),
-        for (var row = 0; row < 2; row++) ...[
-          if (row > 0) const SizedBox(height: 10),
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+        LayoutBuilder(
+          builder: (context, constraints) {
+            if (constraints.maxWidth < 410) {
+              return Column(
+                children: [
+                  for (var index = 0; index < actions.length; index++) ...[
+                    if (index > 0) const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: WardrobeActionCard(
+                        title: actions[index].$1,
+                        subtitle: actions[index].$2,
+                        icon: actions[index].$3,
+                        onTap: () => onAction(index),
+                      ),
+                    ),
+                  ],
+                ],
+              );
+            }
+            return Column(
               children: [
-                for (var col = 0; col < 2; col++) ...[
-                  if (col > 0) const SizedBox(width: 10),
-                  Expanded(
-                    child: WardrobeActionCard(
-                      title: actions[row * 2 + col].$1,
-                      subtitle: actions[row * 2 + col].$2,
-                      icon: actions[row * 2 + col].$3,
-                      onTap: () => onAction(row * 2 + col),
+                for (var row = 0; row < 2; row++) ...[
+                  if (row > 0) const SizedBox(height: 10),
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (var col = 0; col < 2; col++) ...[
+                          if (col > 0) const SizedBox(width: 10),
+                          Expanded(
+                            child: WardrobeActionCard(
+                              title: actions[row * 2 + col].$1,
+                              subtitle: actions[row * 2 + col].$2,
+                              icon: actions[row * 2 + col].$3,
+                              onTap: () => onAction(row * 2 + col),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
                 ],
               ],
-            ),
-          ),
-        ],
-        const SizedBox(height: 16),
-        Text(
-          styleType == null || styleType!.isEmpty
-              ? 'Style not set'
-              : styleType!,
-          style: text.bodySmall,
+            );
+          },
         ),
-        if (isNew)
-          const Text(
-            'Getting started · Add a top, bottoms and footwear you own.',
-          ),
-        if (!isNew)
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              onPressed: () => onAction(4),
-              icon: const Icon(Icons.insights),
-              label: const Text('Wardrobe insights'),
+        const SizedBox(height: 16),
+        Material(
+          color: FansivibeColors.surfaceContainerLow,
+          borderRadius: FansivibeRadius.baseBorder,
+          child: InkWell(
+            borderRadius: FansivibeRadius.baseBorder,
+            onTap: isNew ? onAdd : () => onAction(4),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                children: [
+                  Icon(
+                    isNew ? Icons.spa_outlined : Icons.insights_outlined,
+                    color: FansivibeColors.primary,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          isNew
+                              ? 'Start with what you own'
+                              : 'Wardrobe insights',
+                          style: text.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          isNew
+                              ? 'Add clothes naturally while solving your styling problems.'
+                              : 'Explore your recorded collection and wear activity.',
+                          style: text.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (!isNew)
+                    const Icon(
+                      Icons.chevron_right,
+                      color: FansivibeColors.primary,
+                    ),
+                ],
+              ),
             ),
           ),
+        ),
       ],
     );
   }

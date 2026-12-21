@@ -19,6 +19,7 @@ import 'package:fansivibe/features/outfit_builder/data/outfit_models.dart';
 import 'package:fansivibe/features/wardrobe/presentation/ensemble_wear_confirmation_sheet.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
+import 'package:fansivibe/shared/theme/fansivibe_radius.dart';
 
 enum WardrobeExperience { studio, recreate, occasion, saved, insights }
 
@@ -607,6 +608,7 @@ class _WardrobeExperienceState extends State<WardrobeExperienceScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Remove saved outfit?'),
+        content: const Text('Remove this outfit from your saved collection?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -614,6 +616,7 @@ class _WardrobeExperienceState extends State<WardrobeExperienceScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
+            style: TextButton.styleFrom(foregroundColor: FansivibeColors.error),
             child: const Text('Remove'),
           ),
         ],
@@ -676,41 +679,13 @@ class _WardrobeExperienceState extends State<WardrobeExperienceScreen> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       const Text('Build an outfit from your clothes.'),
-      if (linkedDiscoveryId != null)
-        ListTile(
-          title: const Text('Discovery inspiration linked'),
-          subtitle: Text(linkedDiscoveryId!),
-          trailing: IconButton(
-            onPressed: busy
-                ? null
-                : () => setState(() {
-                    linkedDiscoveryId = null;
-                    changed();
-                  }),
-            icon: const Icon(Icons.close),
-          ),
-        ),
-      if (signedIn) ...[
-        if (linkedEventId != null)
-          ListTile(
-            title: Text(event?.title ?? 'Linked event'),
-            subtitle: event == null ? null : Text(event!.displayDate),
-            trailing: IconButton(
-              onPressed: busy
-                  ? null
-                  : () => setState(() {
-                      event = null;
-                      linkedEventId = null;
-                      changed();
-                    }),
-              icon: const Icon(Icons.close),
-            ),
-          ),
-        TextButton(
-          onPressed: busy ? null : pickEvent,
-          child: const Text('Link an existing event'),
-        ),
-      ],
+      const SizedBox(height: 6),
+      Text(
+        '${selected.length} selected ${selected.length == 1 ? 'piece' : 'pieces'}',
+        style: Theme.of(context).textTheme.bodySmall,
+      ),
+      const SizedBox(height: 10),
+      Text('Occasion', style: Theme.of(context).textTheme.labelMedium),
       DropdownButton<String>(
         value: occasion,
         isExpanded: true,
@@ -727,41 +702,20 @@ class _WardrobeExperienceState extends State<WardrobeExperienceScreen> {
                 changed();
               }),
       ),
-      DropdownButton<String>(
-        value: weather ?? 'unknown',
-        isExpanded: true,
-        items: [
-          for (final value in [
-            'unknown',
-            'rain',
-            'snow',
-            'drizzle',
-            'thunderstorm',
-          ])
-            DropdownMenuItem(value: value, child: Text('Weather · $value')),
-        ],
-        onChanged: busy
-            ? null
-            : (value) => setState(() {
-                weather = value == 'unknown' ? null : value;
-                changed();
-              }),
-      ),
-      TextFormField(
-        initialValue: goal,
-        enabled: !busy,
-        maxLength: 500,
-        decoration: const InputDecoration(labelText: 'Styling goal (optional)'),
-        onChanged: (value) => setState(() {
-          goal = value;
-          changed();
-        }),
-      ),
+      const SizedBox(height: 8),
       for (final slot in wardrobeSlots.keys)
         Card(
+          margin: const EdgeInsets.only(bottom: 10),
+          elevation: 0,
+          color: FansivibeColors.surfaceContainerLowest,
+          shape: RoundedRectangleBorder(
+            borderRadius: FansivibeRadius.baseBorder,
+            side: const BorderSide(color: FansivibeColors.outlineVariant),
+          ),
           child: Column(
             children: [
               ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
                 leading: SizedBox(
                   width: 64,
                   height: 76,
@@ -831,6 +785,86 @@ class _WardrobeExperienceState extends State<WardrobeExperienceScreen> {
             ],
           ),
         ),
+      const SizedBox(height: 10),
+      ExpansionTile(
+        key: const ValueKey('wardrobe-studio-context'),
+        title: const Text('Event, weather and styling goal'),
+        initiallyExpanded:
+            linkedDiscoveryId != null ||
+            linkedEventId != null ||
+            weather != null ||
+            goal.isNotEmpty,
+        children: [
+          if (linkedDiscoveryId != null)
+            ListTile(
+              title: const Text('Discovery inspiration linked'),
+              subtitle: Text(linkedDiscoveryId!),
+              trailing: IconButton(
+                onPressed: busy
+                    ? null
+                    : () => setState(() {
+                        linkedDiscoveryId = null;
+                        changed();
+                      }),
+                icon: const Icon(Icons.close),
+              ),
+            ),
+          if (signedIn) ...[
+            if (linkedEventId != null)
+              ListTile(
+                title: Text(event?.title ?? 'Linked event'),
+                subtitle: event == null ? null : Text(event!.displayDate),
+                trailing: IconButton(
+                  onPressed: busy
+                      ? null
+                      : () => setState(() {
+                          event = null;
+                          linkedEventId = null;
+                          changed();
+                        }),
+                  icon: const Icon(Icons.close),
+                ),
+              ),
+            TextButton(
+              onPressed: busy ? null : pickEvent,
+              child: const Text('Link an existing event'),
+            ),
+          ],
+          DropdownButton<String>(
+            value: weather ?? 'unknown',
+            isExpanded: true,
+            items: [
+              for (final value in [
+                'unknown',
+                'rain',
+                'snow',
+                'drizzle',
+                'thunderstorm',
+              ])
+                DropdownMenuItem(value: value, child: Text('Weather · $value')),
+            ],
+            onChanged: busy
+                ? null
+                : (value) => setState(() {
+                    weather = value == 'unknown' ? null : value;
+                    changed();
+                  }),
+          ),
+          TextFormField(
+            initialValue: goal,
+            enabled: !busy,
+            maxLength: 500,
+            decoration: const InputDecoration(
+              labelText: 'Styling goal (optional)',
+            ),
+            onChanged: (value) => setState(() {
+              goal = value;
+              changed();
+            }),
+          ),
+        ],
+      ),
+      const SizedBox(height: 10),
       if (!selected.containsKey('tops') || !selected.containsKey('bottoms'))
         const Text('A top and bottom are needed for a complete combination.'),
       if (hasUnavailableSelection)
@@ -989,6 +1023,7 @@ class _WardrobeExperienceState extends State<WardrobeExperienceScreen> {
         ),
         TextButton(
           onPressed: busy ? null : () => removeSaved(row['id'].toString()),
+          style: TextButton.styleFrom(foregroundColor: FansivibeColors.error),
           child: const Text('Remove saved outfit'),
         ),
         TextButton(
@@ -1085,6 +1120,12 @@ class _WardrobeExperienceState extends State<WardrobeExperienceScreen> {
                   .where((m) => byId.containsKey(m['id']))
                   .toList();
               return Card(
+                elevation: 0,
+                color: FansivibeColors.surfaceContainerLowest,
+                shape: RoundedRectangleBorder(
+                  borderRadius: FansivibeRadius.baseBorder,
+                  side: const BorderSide(color: FansivibeColors.outlineVariant),
+                ),
                 child: Column(
                   children: [
                     ListTile(
@@ -1099,7 +1140,15 @@ class _WardrobeExperienceState extends State<WardrobeExperienceScreen> {
                         title: Text(byId[option['id']]!.name),
                         subtitle: Text(
                           option['kind'] == 'recorded_match'
-                              ? 'Recorded color and material match'
+                              ? (ref['material'] != null &&
+                                        byId[option['id']]!.material != null &&
+                                        ref['material']
+                                                .toString()
+                                                .toLowerCase() ==
+                                            byId[option['id']]!.material!
+                                                .toLowerCase()
+                                    ? 'Recorded color and material match'
+                                    : 'Recorded garment match')
                               : 'Owned alternative',
                         ),
                         trailing: Icon(
@@ -1171,6 +1220,12 @@ class _WardrobeExperienceState extends State<WardrobeExperienceScreen> {
         for (final row in references)
           Card(
             clipBehavior: Clip.antiAlias,
+            elevation: 0,
+            color: FansivibeColors.surfaceContainerLowest,
+            shape: RoundedRectangleBorder(
+              borderRadius: FansivibeRadius.baseBorder,
+              side: const BorderSide(color: FansivibeColors.outlineVariant),
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -1181,9 +1236,13 @@ class _WardrobeExperienceState extends State<WardrobeExperienceScreen> {
                 ListTile(
                   title: Text(row['title'].toString()),
                   subtitle: Text(
-                    (row['snapshot'] as Map?)?['selectedOccasion']
-                            ?.toString() ??
-                        'Saved outfit',
+                    [
+                      (row['snapshot'] as Map?)?['selectedOccasion']
+                              ?.toString() ??
+                          'Saved outfit',
+                      if (components(row).isNotEmpty)
+                        '${available(row).length} of ${components(row).length} pieces available',
+                    ].join(' · '),
                   ),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: busy
@@ -1216,72 +1275,194 @@ class _WardrobeExperienceState extends State<WardrobeExperienceScreen> {
     );
   }
 
+  Widget _insightMetric(String value, String label) => Expanded(
+    child: Container(
+      constraints: const BoxConstraints(minHeight: 92),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: FansivibeColors.surfaceContainerLowest,
+        borderRadius: FansivibeRadius.baseBorder,
+        border: Border.all(color: FansivibeColors.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            value,
+            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+              color: FansivibeColors.primary,
+            ),
+          ),
+          Text(label, style: Theme.of(context).textTheme.bodySmall),
+        ],
+      ),
+    ),
+  );
+
   Widget insights() {
     final wearCounts = insight?['counts'] as Map<String, int>?;
     final facts = WardrobeCollectionInsights(items, wearCounts);
     final counts = facts.categories;
     final ranked = facts.ranked;
+    final maxWear = ranked.isEmpty ? 0 : (wearCounts![ranked.first.id] ?? 0);
+    final unrecordedIds = insight?['unworn'] as List?;
+    final unrecorded = unrecordedIds == null
+        ? <WardrobeItemData>[]
+        : items.where((item) => unrecordedIds.contains(item.id)).toList();
+    final text = Theme.of(context).textTheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          'Collection · ${items.length} garments',
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
+        Text('Your collection and recorded wear', style: text.bodyMedium),
         const SizedBox(height: 12),
-        for (final entry in counts.entries)
+        Row(
+          children: [
+            _insightMetric('${items.length}', 'Garments'),
+            const SizedBox(width: 8),
+            _insightMetric(
+              insight == null ? '—' : '${insight!['total']}',
+              'Garment wears',
+            ),
+            const SizedBox(width: 8),
+            _insightMetric(
+              outfitUsage == null ? '—' : '${outfitUsage!['outfitWearGroups']}',
+              'Outfit wears',
+            ),
+          ],
+        ),
+        if (outfitUsage != null && outfitUsage!['complete'] != true)
           Padding(
-            padding: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              'Outfit wear count is a partial result.',
+              style: text.bodySmall,
+            ),
+          ),
+        const SizedBox(height: 20),
+        Text('Collection by category', style: text.titleLarge),
+        const SizedBox(height: 8),
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: FansivibeColors.surfaceContainerLowest,
+            borderRadius: FansivibeRadius.baseBorder,
+            border: Border.all(color: FansivibeColors.outlineVariant),
+          ),
+          child: Column(
+            children: [
+              if (counts.isEmpty) const Text('No garments recorded yet.'),
+              for (final entry in counts.entries)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Semantics(
+                    label:
+                        '${wardrobeSlots[entry.key] ?? entry.key}: ${entry.value} of ${items.length} garments',
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                wardrobeSlots[entry.key] ?? entry.key,
+                              ),
+                            ),
+                            Text('${entry.value}'),
+                          ],
+                        ),
+                        const SizedBox(height: 5),
+                        LinearProgressIndicator(
+                          value: items.isEmpty ? 0 : entry.value / items.length,
+                          minHeight: 7,
+                          borderRadius: FansivibeRadius.fullBorder,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 20),
+        Text('Recorded wear activity', style: text.titleLarge),
+        const SizedBox(height: 8),
+        if (insight == null)
+          const Text('Wear data is unavailable.')
+        else if (ranked.isEmpty)
+          const Text('No recorded wear for current garments.')
+        else
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: FansivibeColors.surfaceContainerLowest,
+              borderRadius: FansivibeRadius.baseBorder,
+              border: Border.all(color: FansivibeColors.outlineVariant),
+            ),
             child: Column(
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(wardrobeSlots[entry.key] ?? entry.key),
+                for (final item in ranked)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Row(
+                      children: [
+                        _photo(item),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                item.name,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              const SizedBox(height: 5),
+                              LinearProgressIndicator(
+                                value: maxWear == 0
+                                    ? 0
+                                    : (wearCounts![item.id] ?? 0) / maxWear,
+                                minHeight: 6,
+                                borderRadius: FansivibeRadius.fullBorder,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Text('${wearCounts![item.id]}'),
+                      ],
                     ),
-                    Text(entry.value.toString()),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                LinearProgressIndicator(
-                  value: items.isEmpty ? 0 : entry.value / items.length,
-                ),
+                  ),
               ],
             ),
           ),
-        const SizedBox(height: 16),
-        Text(
-          'Recorded wear activity',
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
-        if (insight == null) const Text('Wear data is unavailable.'),
-        if (insight != null)
-          Text('Recorded garment wears · ${insight!['total']}'),
-        if (outfitUsage != null)
-          Text(
-            'Recorded multi-garment wears · ${outfitUsage!['outfitWearGroups']}${outfitUsage!['complete'] == true ? '' : ' or more'}',
-          ),
-        for (final i in ranked)
-          ListTile(
-            title: Text(i.name),
-            trailing: Text(wearCounts![i.id].toString()),
-          ),
-        if (facts.leastRecorded.isNotEmpty)
+        if (facts.leastRecorded.isNotEmpty) ...[
+          const SizedBox(height: 8),
           Text(
             'Least recorded among worn garments · ${facts.leastRecorded.map((i) => i.name).join(', ')}',
+            style: text.bodySmall,
           ),
-        if (insight != null && ranked.isEmpty)
-          const Text('No recorded wear for current garments.'),
-        if (insight != null && (insight!['unworn'] as List).isNotEmpty)
+        ],
+        if (insight != null && unrecorded.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          Text('No recorded wear', style: text.titleMedium),
           Text(
-            'No recorded wear · ${items.where((i) => (insight!['unworn'] as List).contains(i.id)).map((i) => i.name).join(', ')}',
+            'These garments have no wear entry in Fansivibe.',
+            style: text.bodySmall,
           ),
+          for (final item in unrecorded)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: _photo(item),
+              title: Text(item.name),
+            ),
+        ],
+        const SizedBox(height: 16),
         const Text('Explore combinations with your existing clothes.'),
         for (final slot in ['tops', 'bottoms'])
           if (!counts.containsKey(slot))
             Text(
               'No ${wardrobeSlots[slot]!.toLowerCase()} recorded in the current collection.',
             ),
+        const SizedBox(height: 8),
         OutlinedButton(
           onPressed: () => openStudio([]),
           child: const Text('Open Outfit Studio'),
@@ -1343,7 +1524,7 @@ class _WardrobeExperienceState extends State<WardrobeExperienceScreen> {
                                 title: wardrobeOccasions.keys.elementAt(
                                   row * 2 + col,
                                 ),
-                                subtitle: 'Prepare a look',
+                                subtitle: '',
                                 icon: const [
                                   Icons.wb_sunny_outlined,
                                   Icons.work_outline,

@@ -998,8 +998,6 @@ class SwapOutfitSlot:
                 "Resulting outfit must contain at least tops and bottoms.",
             )
 
-<<<<<<< HEAD
-=======
         confirmed = [item for item in _preferred_occasions(user_state=self._user_state, user_id=user_id) if isinstance(item, str)]
         occasions = list(dict.fromkeys([clean_occasion, *confirmed]))
         feedback_context = build_feedback_context(
@@ -1009,7 +1007,6 @@ class SwapOutfitSlot:
             wears=self._wears,
             learning=learning,
         )
->>>>>>> 2df26a852e8b4c1384e41e5dc9a4ea1dc31aba78
         items_by_id = {
             str(item.id): SimpleNamespace(
                 id=str(item.id),
@@ -1203,7 +1200,6 @@ class ComposeOutfits:
         items_by_id = {item.id: item for item in adapted}
         by_record = {str(record.id): record for record in wardrobe}
 
-<<<<<<< HEAD
         occasions = [effective_occasion]
         saved_occasions = _preferred_occasions(user_state=self._user_state, user_id=user_id)
         resolved = None
@@ -1230,10 +1226,7 @@ class ComposeOutfits:
             item for item in saved_occasions
             if isinstance(item, str) and item not in occasions
         )
-=======
-        confirmed = [item for item in _preferred_occasions(user_state=self._user_state, user_id=user_id) if isinstance(item, str)]
-        occasions = list(dict.fromkeys([effective_occasion, *confirmed]))
->>>>>>> 2df26a852e8b4c1384e41e5dc9a4ea1dc31aba78
+        confirmed = [item for item in saved_occasions if isinstance(item, str)]
 
         feedback_context = build_feedback_context(
             user_id=user_id,
@@ -1504,7 +1497,6 @@ class ComposeOutfits:
                 )
             )
 
-<<<<<<< HEAD
             if required:
                 reasons = ["Includes your selected garment."]
                 if palette_pts > 0:
@@ -1573,10 +1565,9 @@ class ComposeOutfits:
                         styling_rationale = enriched
                 except Exception:
                     pass
-=======
-            if idx == 0:
+
+            if idx == 0 and not required:
                 styling_rationale = _safe_styling_rationale(styling_rationale, styling_tips, occasion_evidence)
->>>>>>> 2df26a852e8b4c1384e41e5dc9a4ea1dc31aba78
 
             snapshot = {
                 "title": title,

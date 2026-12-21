@@ -179,8 +179,10 @@ class ScoreCircle extends StatelessWidget {
             children: [
               CircularProgressIndicator(
                 value: value ?? 0,
-                semanticsLabel: showCompatibility ? "Compatibility" : label,
-                semanticsValue: points == null ? "Unavailable" : showCompatibility ? "$points out of 100" : "$points%",
+                semanticsLabel: points == null
+                    ? '${showCompatibility ? "Compatibility" : label} unavailable'
+                    : showCompatibility ? "Compatibility" : label,
+                semanticsValue: '${points ?? 0}',
                 strokeWidth: 6,
                 backgroundColor: FansivibeColors.surface,
                 valueColor: AlwaysStoppedAnimation<Color>(scoreColor),

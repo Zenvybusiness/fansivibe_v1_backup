@@ -83,7 +83,8 @@ class _GarmentPainter extends CustomPainter {
       for (var i = 0; i < 4; i++) {
         line(36 + i * 5, 47 + i * 2, 32 + i * 5, 54 + i * 2);
       }
-    } else if (category == 'accessories' && (type?.toLowerCase().contains('watch') ?? false)) {
+    } else if (category == 'accessories' &&
+        (type?.toLowerCase().contains('watch') ?? false)) {
       shape.addRRect(
         RRect.fromRectAndRadius(
           const Rect.fromLTWH(39, 5, 22, 90),
@@ -94,8 +95,12 @@ class _GarmentPainter extends CustomPainter {
       line(50, 39, 50, 51);
       line(50, 51, 59, 55);
     } else if (category == 'accessories') {
-      shape.addRRect(RRect.fromRectAndRadius(
-        const Rect.fromLTWH(15, 32, 70, 51), const Radius.circular(9)));
+      shape.addRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(15, 32, 70, 51),
+          const Radius.circular(9),
+        ),
+      );
       seams.moveTo(33, 32);
       seams.quadraticBezierTo(33, 8, 50, 8);
       seams.quadraticBezierTo(67, 8, 67, 32);
@@ -159,7 +164,9 @@ class _GarmentPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _GarmentPainter oldDelegate) =>
-      category != oldDelegate.category || color != oldDelegate.color || type != oldDelegate.type;
+      category != oldDelegate.category ||
+      color != oldDelegate.color ||
+      type != oldDelegate.type;
 }
 
 class WardrobeActionCard extends StatelessWidget {
@@ -181,28 +188,63 @@ class WardrobeActionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return Material(
-      color: selected ? FansivibeColors.surfaceContainerLow : Colors.white,
+      color: selected
+          ? FansivibeColors.primaryContainer
+          : FansivibeColors.surfaceContainerLowest,
       shape: RoundedRectangleBorder(
         borderRadius: FansivibeRadius.baseBorder,
         side: BorderSide(
           color: selected
               ? FansivibeColors.primary
-              : FansivibeColors.surfaceContainerHighest,
+              : FansivibeColors.outlineVariant,
         ),
       ),
       child: InkWell(
         borderRadius: FansivibeRadius.baseBorder,
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          padding: const EdgeInsets.all(10),
+          child: Row(
             children: [
-              Icon(icon, color: FansivibeColors.primary),
-              const SizedBox(height: 8),
-              Text(title, style: text.titleSmall),
-              const SizedBox(height: 4),
-              Text(subtitle, style: text.bodySmall),
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: FansivibeColors.surfaceContainerLow,
+                  borderRadius: FansivibeRadius.smdBorder,
+                ),
+                child: Icon(icon, color: FansivibeColors.primary),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      title,
+                      style: text.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: FansivibeColors.onSurface,
+                        height: 1.15,
+                      ),
+                      maxLines: 2,
+                    ),
+                    if (subtitle.isNotEmpty)
+                      Text(
+                        subtitle,
+                        style: text.bodySmall,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.chevron_right,
+                size: 18,
+                color: FansivibeColors.primary,
+              ),
             ],
           ),
         ),
@@ -216,12 +258,14 @@ class WardrobeCategoryCard extends StatelessWidget {
     super.key,
     required this.category,
     required this.label,
+    this.width = 80,
     this.count,
     required this.onTap,
     this.selected = false,
   });
   final String category;
   final String label;
+  final double width;
   final int? count;
   final VoidCallback onTap;
   final bool selected;
@@ -239,8 +283,8 @@ class WardrobeCategoryCard extends StatelessWidget {
           borderRadius: FansivibeRadius.mdBorder,
           onTap: onTap,
           child: Container(
-            width: 80,
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+            width: width,
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
             decoration: BoxDecoration(
               borderRadius: FansivibeRadius.mdBorder,
               border: Border.all(
@@ -253,7 +297,7 @@ class WardrobeCategoryCard extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 SizedBox(
-                width: 36,
+                  width: 36,
                   height: 36,
                   child: category == 'all'
                       ? const Icon(
@@ -273,7 +317,13 @@ class WardrobeCategoryCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: text.labelSmall,
                 ),
-                if (count != null) Text('$count', style: text.labelSmall),
+                if (count != null)
+                  Text(
+                    '$count',
+                    style: text.labelSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
               ],
             ),
           ),

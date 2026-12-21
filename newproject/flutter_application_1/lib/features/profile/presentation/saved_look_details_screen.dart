@@ -1642,7 +1642,6 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
               const SizedBox(height: FansivibeSpacing.lg),
             ],
 
-<<<<<<< HEAD
             FansiButton.secondary(
               label: 'Plan this look',
               icon: Icons.event_note_outlined,
@@ -1652,7 +1651,6 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
               ),
             ),
             const SizedBox(height: FansivibeSpacing.md),
-=======
             if (look.sourceContext == 'grooming' &&
                 (look.snapshot['advisorKind'] == 'beard' ||
                     look.snapshot['advisorKind'] == 'grooming')) ...[
@@ -1665,7 +1663,6 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
               const SizedBox(height: FansivibeSpacing.md),
             ],
 
->>>>>>> 2df26a852e8b4c1384e41e5dc9a4ea1dc31aba78
             FansiButton.tertiary(
               label: _isDeleting ? 'Removing…' : 'Remove from Saved Looks',
               onPressed: _isDeleting ? null : _handleDelete,

@@ -11,6 +11,7 @@ import 'package:fansivibe/features/wardrobe/data/wardrobe_client.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
 import 'package:fansivibe/features/wardrobe/presentation/wardrobe_screen.dart';
+import 'package:fansivibe/features/wardrobe/presentation/widgets/wardrobe_presentation.dart';
 import 'package:fansivibe/features/wardrobe/presentation/widgets/wardrobe_widgets.dart';
 
 const _insightJson = {
@@ -329,9 +330,9 @@ void main() {
       expect(find.text('Wardrobe Gaps'), findsOneWidget);
       expect(find.text(_savedLookInsightText), findsOneWidget);
       // Item list, filters, and header render independently of insight.
-      expect(find.text('Your Wardrobe'), findsOneWidget);
+      expect(find.text('My Wardrobe'), findsOneWidget);
       expect(find.text('Merino Crew Neck'), findsOneWidget);
-      expect(find.byType(CategoryTile), findsWidgets);
+      expect(find.byType(WardrobeCategoryCard), findsWidgets);
     });
 
     testWidgets('null insight hides card, list remains usable', (
@@ -354,7 +355,7 @@ void main() {
         find.textContaining('Your wardrobe is balanced across seasons'),
         findsNothing,
       );
-      expect(find.text('Your Wardrobe'), findsOneWidget);
+      expect(find.text('My Wardrobe'), findsOneWidget);
       expect(find.text('Merino Crew Neck'), findsOneWidget);
     });
 
@@ -374,7 +375,7 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('Your Wardrobe'), findsOneWidget);
+      expect(find.text('My Wardrobe'), findsOneWidget);
       expect(find.text('Merino Crew Neck'), findsOneWidget);
       expect(find.text('AI Insight'), findsNothing);
 
@@ -420,7 +421,7 @@ void main() {
         findsNothing,
       );
       // List stays independently usable.
-      expect(find.text('Your Wardrobe'), findsOneWidget);
+      expect(find.text('My Wardrobe'), findsOneWidget);
       expect(find.text('Merino Crew Neck'), findsOneWidget);
     });
   });

@@ -17,6 +17,8 @@ import 'package:fansivibe/features/wardrobe/data/wardrobe_item_photo.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
 import 'package:fansivibe/features/wardrobe/presentation/wardrobe_photo_screen.dart';
+import 'package:fansivibe/features/wardrobe/presentation/widgets/wardrobe_presentation.dart';
+import 'package:fansivibe/features/wardrobe/presentation/widgets/wardrobe_widgets.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/components/fansi_button.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
@@ -1568,12 +1570,12 @@ class _CandidateCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: candidate.isSelected
-            ? FansivibeColors.surfaceContainerHigh
-            : FansivibeColors.surfaceContainerLow,
+            ? FansivibeColors.primaryContainer
+            : FansivibeColors.surfaceContainerLowest,
         borderRadius: FansivibeRadius.baseBorder,
         border: Border.all(
           color: candidate.isSelected
-              ? FansivibeColors.accentGold.withValues(alpha: 0.5)
+              ? FansivibeColors.primary
               : FansivibeColors.outlineVariant,
         ),
       ),
@@ -1589,7 +1591,7 @@ class _CandidateCard extends StatelessWidget {
                 children: [
                   Checkbox(
                     value: candidate.isSelected,
-                    activeColor: FansivibeColors.accentGold,
+                    activeColor: FansivibeColors.primary,
                     onChanged: candidate.isSaved ? null : (_) => onToggle(),
                   ),
                   GestureDetector(
@@ -1600,24 +1602,23 @@ class _CandidateCard extends StatelessWidget {
                         width: 52,
                         height: 52,
                         color: FansivibeColors.surfaceContainerLowest,
-                        child: candidate.cropBytes != null || fallbackPhotoBytes != null
+                        child:
+                            candidate.cropBytes != null ||
+                                fallbackPhotoBytes != null
                             ? Image.memory(
                                 candidate.cropBytes ?? fallbackPhotoBytes!,
-                                fit: BoxFit.cover,
+                                fit: BoxFit.contain,
                                 errorBuilder: (_, __, ___) => Icon(
                                   Icons.broken_image_outlined,
                                   color: FansivibeColors.textSecondary,
                                   size: 24,
                                 ),
                               )
-                            : Icon(
-                                candidate.cropError != null
-                                    ? Icons.broken_image_outlined
-                                    : Icons.checkroom_outlined,
-                                color: FansivibeColors.accentGold.withValues(
-                                  alpha: 0.8,
-                                ),
-                                size: 24,
+                            : WardrobeIllustration(
+                                category: candidate.category ?? '',
+                                color: wardrobeSwatchFor(candidate.color ?? ''),
+                                type: candidate.subcategory,
+                                padding: 4,
                               ),
                       ),
                     ),
@@ -1663,8 +1664,14 @@ class _CandidateCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: FansivibeSpacing.sm),
-              if (candidate.cropBytes == null && fallbackPhotoBytes != null)
-                const Text('Original photo shown. Review the detected details.'),
+              Text(
+                candidate.cropBytes != null
+                    ? 'Extracted crop · review the detected details.'
+                    : fallbackPhotoBytes != null
+                    ? 'Original photo · review the detected details.'
+                    : 'Illustrative preview · review the detected details.',
+                style: theme.textTheme.bodySmall,
+              ),
               Wrap(
                 spacing: 8,
                 runSpacing: 4,
@@ -1727,8 +1734,8 @@ class _CandidateCard extends StatelessWidget {
                     )
                   else if (!candidate.hasSegmentationMask)
                     const _MetadataPill(
-                      label: 'No mask (photo ref)',
-                      icon: Icons.layers_outlined,
+                      label: 'Full photo reference',
+                      icon: Icons.image_outlined,
                     ),
                   if (candidate.confidence != null)
                     _MetadataPill(
@@ -1849,25 +1856,13 @@ class _CandidateInspectSheet extends StatelessWidget {
                 ),
               ),
             const SizedBox(height: FansivibeSpacing.md),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(FansivibeSpacing.sm),
-              decoration: BoxDecoration(
-                color: FansivibeColors.surfaceContainerLowest,
-                borderRadius: FansivibeRadius.smBorder,
-              ),
-              child: Text(
-                candidate.cropBytes != null
-                    ? 'Extracted via bounding-box crop. $segReason'
-                    : (candidate.cropError != null
-                          ? 'The original photo is shown. Review the detected details. $segReason'
-                          : (candidate.hasCrop
-                                ? 'Bounding-box crop stored privately. $segReason'
-                                : 'No bounding-box crop extracted; showing full photo reference. $segReason')),
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: FansivibeColors.textSecondary,
-                ),
-              ),
+            Text(
+              candidate.cropBytes != null
+                  ? 'Extracted garment crop'
+                  : fallbackPhotoBytes != null
+                  ? 'Original photo reference'
+                  : 'Preview unavailable',
+              style: theme.textTheme.bodySmall,
             ),
             const SizedBox(height: FansivibeSpacing.md),
             Text(
@@ -1906,17 +1901,33 @@ class _CandidateInspectSheet extends StatelessWidget {
               _InspectRow('Length', candidate.length!),
             if (candidate.condition != null)
               _InspectRow('Condition', candidate.condition!),
-            _InspectRow(
-              'Confidence',
-              candidate.confidence != null
-                  ? '${(candidate.confidence! * 100).toInt()}%'
-                  : 'Not reported',
-            ),
-            _InspectRow(
-              'Segmentation Mask',
-              candidate.hasSegmentationMask
-                  ? 'Supported'
-                  : 'Not supported (crop only)',
+            ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              title: const Text('How this preview was detected'),
+              children: [
+                Text(
+                  candidate.cropBytes != null
+                      ? 'Extracted via bounding-box crop. $segReason'
+                      : candidate.cropError != null
+                      ? 'The original photo is shown. Review the detected details. $segReason'
+                      : candidate.hasCrop
+                      ? 'Bounding-box crop stored privately. $segReason'
+                      : 'No bounding-box crop extracted; showing full photo reference. $segReason',
+                  style: theme.textTheme.bodySmall,
+                ),
+                _InspectRow(
+                  'Confidence',
+                  candidate.confidence != null
+                      ? '${(candidate.confidence! * 100).toInt()}%'
+                      : 'Not reported',
+                ),
+                _InspectRow(
+                  'Segmentation Mask',
+                  candidate.hasSegmentationMask
+                      ? 'Supported'
+                      : 'Not supported (crop only)',
+                ),
+              ],
             ),
             if (candidate.description != null) ...[
               const SizedBox(height: FansivibeSpacing.sm),

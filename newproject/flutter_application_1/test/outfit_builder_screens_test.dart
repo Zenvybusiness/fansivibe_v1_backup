@@ -22,6 +22,26 @@ Widget _freshApp() {
 
 const String _uuid1 = '78ff3686-c950-4cd6-84c3-7e18d6634dfa';
 const String _uuid2 = '4412f646-56a9-4afa-8717-b330da03b3d0';
+
+class _RecordingAnchoredOutfitRepository extends OutfitBuilderRepositoryImpl {
+  List<String>? requiredIds;
+
+  @override
+  Future<OutfitCompositionResult> composeAnchored({
+    required List<String> requiredItemIds,
+    String? occasion,
+    String? mood,
+    String? fit,
+    String? colorPalette,
+    String? query,
+    List<String>? preferredItemIds,
+    String? seed,
+    String? weatherContext,
+  }) {
+    requiredIds = requiredItemIds;
+    return Completer<OutfitCompositionResult>().future;
+  }
+}
 const String _uuid3 = '9d8f2c1a-3b4e-4f5a-8c6d-7e8f9a0b1c2d';
 
 Map<String, dynamic> _wire({String title = 'Office Outfit'}) => {
@@ -515,11 +535,10 @@ void main() {
       expect(find.text('generation reached'), findsOneWidget);
     });
 
-    testWidgets('generation forwards the saved UUID as preferredItemIds', (
+    testWidgets('generation requires the saved UUID in anchored composition', (
       WidgetTester tester,
     ) async {
-      final repo = ScriptedOutfitRepository()
-        ..genHandler = () => Completer<OutfitResult>().future;
+      final repo = _RecordingAnchoredOutfitRepository();
       await tester.pumpWidget(
         MaterialApp(
           home: OutfitGenerationScreen(
@@ -534,10 +553,7 @@ void main() {
       );
       await tester.pump();
 
-      expect(repo.genCalls, 1);
-      expect(repo.genPreferredIds, [
-        [_uuid1],
-      ]);
+      expect(repo.requiredIds, [_uuid1]);
     });
 
     testWidgets('generation without a saved UUID keeps baseline (null)', (
