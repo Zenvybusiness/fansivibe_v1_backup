@@ -102,6 +102,7 @@ import 'package:fansivibe/features/wardrobe/presentation/add_wardrobe_item_scree
 import 'package:fansivibe/features/wardrobe/presentation/wardrobe_extraction_screen.dart';
 import 'package:fansivibe/features/wardrobe/presentation/wardrobe_item_details_screen.dart';
 import 'package:fansivibe/features/wardrobe/presentation/wardrobe_screen.dart';
+import 'package:fansivibe/features/wardrobe/domain/wardrobe_styling_context.dart';
 
 /// Arguments for navigating to [AddWardrobeItemScreen] with optional
 /// prefilled garment observations from Outfit Scan.
@@ -852,7 +853,16 @@ List<RouteBase> buildAppRoutes({
           GoRoute(
             path: '/wardrobe',
             name: RouteNames.wardrobe,
-            builder: (context, state) => const WardrobeScreen(),
+            builder: (context, state) {
+              // Structured daily/discovery context is optional; absent
+              // fields stay absent (nothing is fabricated).
+              final received = WardrobeStylingContext.fromRouteExtra(
+                state.extra,
+              );
+              return WardrobeScreen(
+                initialContext: received.isEmpty ? null : received,
+              );
+            },
             routes: [
               GoRoute(
                 path: 'add-category',

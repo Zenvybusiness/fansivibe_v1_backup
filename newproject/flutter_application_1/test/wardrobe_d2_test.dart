@@ -147,7 +147,8 @@ void main() {
       expect(candidates[1].category, 'bottoms');
       expect(candidates[2].category, isNull);
       expect(candidates[2].color, isNull);
-      expect(AddItemConfig.supportedColor('brown'), isNull);
+      expect(AddItemConfig.supportedColor('brown'), 'Brown');
+      expect(AddItemConfig.supportedColor('tan'), 'Tan');
       expect(AddItemConfig.supportedColor('red'), isNull);
       expect(interpretClothes('navy white shirt').single.color, isNull);
       expect(

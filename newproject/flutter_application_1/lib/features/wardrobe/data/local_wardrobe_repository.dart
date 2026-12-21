@@ -21,6 +21,8 @@ WardrobeItemData _toData(WardrobeEntry entry) => WardrobeItemData(
   sourceRunId: entry.sourceRunId,
   candidateId: entry.candidateId,
   extractionConfidence: entry.extractionConfidence,
+  attributes: entry.attributes,
+  secondaryCategories: entry.secondaryCategories,
   imageBytes: decodeWardrobePhoto(entry.imageBase64),
   createdAt: entry.createdAt,
   updatedAt: entry.updatedAt,
@@ -40,7 +42,8 @@ WardrobeItemData _toData(WardrobeEntry entry) => WardrobeItemData(
 /// (unreachable behind the UUID gate). Photos persist as bounded bytes
 /// on the entry itself (see the wardrobe photo helper); manual entries
 /// stay imageless.
-class LocalWardrobeRepository implements WardrobeRepository {
+class LocalWardrobeRepository
+    implements WardrobeRepository, WardrobeAttributeStore {
   LocalWardrobeRepository({LearningService? service})
     : _service = service ?? LearningService.instance;
 
@@ -199,6 +202,8 @@ class LocalWardrobeRepository implements WardrobeRepository {
           sourceRunId: current.sourceRunId,
           candidateId: current.candidateId,
           extractionConfidence: current.extractionConfidence,
+          attributes: current.attributes,
+          secondaryCategories: current.secondaryCategories,
           imageBase64: nextImageBase64,
           isAuthenticatedMirror: false,
           createdAt: current.createdAt,
@@ -206,6 +211,41 @@ class LocalWardrobeRepository implements WardrobeRepository {
         );
         entries[entries.indexWhere((e) => e.id == itemId && e.isGuestLocal)] =
             updated;
+        return _toData(updated);
+      },
+      isCurrent: () => account.isCurrent,
+      signal: (item) => item == null
+          ? null
+          : LearningSignal(
+              type: 'item_updated',
+              label: '${item.name} (${item.category}) updated',
+            ),
+    );
+  }
+
+  @override
+  Future<WardrobeItemData?> updateGarmentMetadata({
+    required String itemId,
+    Map<String, dynamic>? attributes,
+    List<String>? secondaryCategories,
+    bool clearAttributes = false,
+    bool clearSecondaryCategories = false,
+  }) async {
+    final account = WardrobeAccountScope.capture();
+    return _service.mutateGuestWardrobe(
+      (entries) {
+        final index = entries.indexWhere(
+          (e) => e.id == itemId && e.isGuestLocal,
+        );
+        if (index < 0) return null;
+        final updated = entries[index].copyWith(
+          attributes: attributes,
+          clearAttributes: clearAttributes,
+          secondaryCategories: secondaryCategories,
+          clearSecondaryCategories: clearSecondaryCategories,
+          updatedAt: DateTime.now().toUtc(),
+        );
+        entries[index] = updated;
         return _toData(updated);
       },
       isCurrent: () => account.isCurrent,

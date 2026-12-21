@@ -498,6 +498,7 @@ class OutfitComposition:
     outerwear_ids: list[str]
     footwear_ids: list[str]
     accessory_ids: list[str]
+    one_piece_ids: list[str] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -524,6 +525,7 @@ class OutfitCandidate:
 
     top_ids: tuple[str, ...] = ()
     bottom_ids: tuple[str, ...] = ()
+    one_piece_ids: tuple[str, ...] = ()
     outerwear_ids: tuple[str, ...] = ()
     footwear_ids: tuple[str, ...] = ()
     accessory_ids: tuple[str, ...] = ()

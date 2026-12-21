@@ -53,7 +53,7 @@ _ROLE_ALIASES = {
     "bag": "accent", "jewelry": "accent",
 }
 _CATEGORY_ROLES = {
-    "tops": "base", "bottoms": "base", "outerwear": "support",
+    "tops": "base", "bottoms": "base", "one_piece": "base", "outerwear": "support",
     "footwear": "support", "accessories": "accent", "accessory": "accent",
     "shoes": "support",
 }

@@ -6,10 +6,42 @@ Shapes mirror `WARDROBE_API.md` §4.7 and §5.1–§5.4.
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 from uuid import UUID
 
 from pydantic import AliasChoices, BaseModel, ConfigDict, Field
+
+
+class GarmentAttributeValue(BaseModel):
+    """One attribute with its provenance and (only if real) confidence."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    value: Any = None
+    source: Literal[
+        "ai_estimated", "customer_provided", "customer_confirmed", "unknown"
+    ]
+    confidence: Optional[float] = Field(default=None, ge=0.0, le=1.0)
+
+
+class GarmentAttributes(BaseModel):
+    """Versioned attribute envelope (WD-CLOSE-02A-R1, DB-W02)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    version: Literal[1] = 1
+    pattern: Optional[GarmentAttributeValue] = None
+    sleeve: Optional[GarmentAttributeValue] = None
+    neckline: Optional[GarmentAttributeValue] = None
+    length: Optional[GarmentAttributeValue] = None
+    condition: Optional[GarmentAttributeValue] = None
+    secondaryColors: Optional[GarmentAttributeValue] = None
+
+    def to_envelope(self) -> dict[str, Any]:
+        """Serialize only supplied attributes, always including the version."""
+        supplied = self.model_dump(exclude_unset=True)
+        supplied.pop("version", None)
+        return {"version": 1, **supplied}
 
 
 class WardrobeMediaRefInput(BaseModel):
@@ -40,6 +72,8 @@ class WardrobeItem(BaseModel):
     fitConfidence: Optional[float] = None
     imageRef: Optional[dict[str, Any]] = None
     imageUrl: Optional[str] = None
+    attributes: Optional[GarmentAttributes] = None
+    secondaryCategories: Optional[list[str]] = None
     createdAt: datetime
     updatedAt: datetime
 
@@ -57,13 +91,17 @@ class WardrobeItemCreate(BaseModel):
     fit: Optional[str] = Field(default=None, min_length=1, max_length=200)
     fitConfidence: Optional[float] = Field(default=None, ge=0.0, le=1.0)
     imageRef: Optional[WardrobeMediaRefInput | dict[str, Any]] = None
+    attributes: Optional[GarmentAttributes] = None
+    secondaryCategories: Optional[list[str]] = Field(default=None, max_length=5)
 
 
 class WardrobeItemPatch(BaseModel):
     """Request body for `PATCH /v1/wardrobe/items/{item_id}` (W-4).
 
     PATCH partial merge — only present fields change. `null` material or
-    `null` imageRef clears it. Same for `fit`/`fitConfidence`.
+    `null` imageRef clears it. Same for `fit`/`fitConfidence`. An explicitly
+    present `attributes`/`secondaryCategories` of `null` clears it; omitted
+    fields are preserved.
     """
 
     name: Optional[str] = Field(default=None, min_length=1, max_length=100)
@@ -75,6 +113,8 @@ class WardrobeItemPatch(BaseModel):
     fitConfidence: Optional[float] = Field(default=None, ge=0.0, le=1.0)
     imageRef: Optional[WardrobeMediaRefInput | dict[str, Any]] = None
     clearImageRef: Optional[bool] = None
+    attributes: Optional[GarmentAttributes] = None
+    secondaryCategories: Optional[list[str]] = Field(default=None, max_length=5)
 
 
 
@@ -156,3 +196,28 @@ class WearSummary(BaseModel):
     unwornItemIds: list[str]
     recentlyWornItemIds: list[str]
     wearsByCategory: dict[str, int]
+
+
+class WardrobeDeletionImpactReference(BaseModel):
+    """One saved outfit that still references a garment."""
+
+    id: UUID
+    title: str
+
+
+class WardrobeDeletionImpact(BaseModel):
+    """Response for `GET /v1/wardrobe/items/{item_id}/deletion-impact`.
+
+    `null` counts with a `false` availability flag mean the information
+    could not be established - never that zero records are affected.
+    """
+
+    itemId: UUID
+    itemName: str
+    savedOutfitCount: Optional[int] = None
+    savedOutfitReferences: list[WardrobeDeletionImpactReference] = Field(
+        default_factory=list
+    )
+    savedOutfitsAvailable: bool
+    wearRecordCount: Optional[int] = None
+    wearHistoryAvailable: bool

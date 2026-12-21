@@ -10,6 +10,7 @@ import 'package:fansivibe/features/events/data/events_repository.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_api_models.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
+import 'package:fansivibe/features/wardrobe/domain/wardrobe_styling_context.dart';
 import 'package:fansivibe/features/wardrobe/data/local_wardrobe_repository.dart';
 import 'package:fansivibe/features/learning/domain/learning_service.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_composition_client.dart';
@@ -26,6 +27,7 @@ enum WardrobeExperience { studio, recreate, occasion, saved, insights }
 const wardrobeSlots = <String, String>{
   'tops': 'Top',
   'bottoms': 'Bottom',
+  'one_piece': 'One-piece',
   'footwear': 'Footwear',
   'outerwear': 'Layer',
   'accessories': 'Accessory',
@@ -101,6 +103,9 @@ class _WardrobeExperienceState extends State<WardrobeExperienceScreen> {
       (item) => item.id == entry.value.id && item.category == entry.key,
     ),
   );
+  bool get hasCompleteCore =>
+      selected.containsKey('one_piece') ||
+      (selected.containsKey('tops') && selected.containsKey('bottoms'));
   @override
   void initState() {
     super.initState();
@@ -175,7 +180,7 @@ class _WardrobeExperienceState extends State<WardrobeExperienceScreen> {
     final generation = ++refreshGeneration;
     Future<void>(() async {
       if (!current || generation != refreshGeneration) return;
-      final repo = signedIn
+      final WardrobeRepository repo = signedIn
           ? WardrobeRepositoryImpl()
           : LocalWardrobeRepository();
       final collected = <WardrobeItemData>[];
@@ -329,13 +334,20 @@ class _WardrobeExperienceState extends State<WardrobeExperienceScreen> {
   }
 
   Future<void> openStylist() async {
-    // The existing receiving contract accepts one anchor and an occasion.
-    final extra = <String, String>{
-      'occasion': wardrobeOccasions[occasion]!,
-      if (selected.isNotEmpty) 'preferredItemId': selected.values.first.id,
-      if (linkedEventId != null) 'eventId': linkedEventId!,
-      if (event != null) 'eventTitle': event!.title,
-    };
+    // The existing receiving contract accepts one anchor, an occasion and an
+    // event. The typed context carries the full approved context additively;
+    // older receivers ignore the extra keys (see WD_CLOSE_02B_L_HANDOFF).
+    final stylingContext = WardrobeStylingContext(
+      requiredItemIds: selected.values.map((item) => item.id).toList(),
+      occasion: wardrobeOccasions[occasion],
+      eventId: linkedEventId,
+      eventTitle: event?.title,
+      weatherContext: weather,
+      stylingGoal: goal.isEmpty ? null : goal,
+      referenceId: linkedDiscoveryId,
+      referenceSource: linkedDiscoveryId == null ? null : 'discovery',
+      returnDestination: RouteNames.wardrobe,
+    );
     if (selected.length > 1 ||
         weather != null ||
         goal.isNotEmpty ||
@@ -363,7 +375,10 @@ class _WardrobeExperienceState extends State<WardrobeExperienceScreen> {
       await suggest();
       return;
     }
-    await context.pushNamed(RouteNames.buildOutfit, extra: extra);
+    await context.pushNamed(
+      RouteNames.buildOutfit,
+      extra: stylingContext.toRouteExtra(),
+    );
   }
 
   Future<void> evaluate() async {
@@ -865,8 +880,10 @@ class _WardrobeExperienceState extends State<WardrobeExperienceScreen> {
         ],
       ),
       const SizedBox(height: 10),
-      if (!selected.containsKey('tops') || !selected.containsKey('bottoms'))
-        const Text('A top and bottom are needed for a complete combination.'),
+      if (!hasCompleteCore)
+        const Text(
+          'A top and bottom, or a one-piece garment, are needed for a complete combination.',
+        ),
       if (hasUnavailableSelection)
         const Text(
           'A selected garment is no longer available. Replace or remove it to continue.',
@@ -902,9 +919,7 @@ class _WardrobeExperienceState extends State<WardrobeExperienceScreen> {
         for (final reason in (evaluation!['reasons'] as List? ?? []))
           Text(reason.toString()),
       ],
-      if (signedIn &&
-          selected.containsKey('tops') &&
-          selected.containsKey('bottoms'))
+      if (signedIn && hasCompleteCore)
         FilledButton(
           onPressed: busy || saved || hasUnavailableSelection ? null : save,
           child: Text(saved ? 'Outfit saved' : 'Save outfit'),

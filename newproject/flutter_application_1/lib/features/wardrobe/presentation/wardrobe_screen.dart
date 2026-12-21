@@ -15,6 +15,7 @@ import 'package:fansivibe/features/wardrobe/data/local_wardrobe_repository.dart'
 import 'package:fansivibe/features/wardrobe/presentation/wardrobe_week_panel.dart';
 import 'package:fansivibe/features/wardrobe/presentation/wardrobe_overview.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
+import 'package:fansivibe/features/wardrobe/domain/wardrobe_styling_context.dart';
 import 'package:fansivibe/features/wardrobe/presentation/wardrobe_extraction_screen.dart';
 import 'package:fansivibe/features/wardrobe/presentation/widgets/wardrobe_widgets.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
@@ -47,11 +48,16 @@ class WardrobeScreen extends StatefulWidget {
     this.repository,
     this.knowledgeRepository,
     this.initialSection = WardrobeSection.overview,
+    this.initialContext,
   });
 
   final WardrobeRepository? insightRepository;
   final WardrobeRepository? repository;
   final KnowledgeRepository? knowledgeRepository;
+
+  /// Structured context received from Home/Discovery or another Wardrobe entry.
+  /// Null means no context was supplied; nothing is fabricated.
+  final WardrobeStylingContext? initialContext;
   final WardrobeSection initialSection;
 
   @override
@@ -63,6 +69,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
   String _selectedCategory = 'all';
   String? _selectedColor;
   bool _favoritesOnly = false;
+  bool _includeSecondary = false;
   _WardrobeSort _sort = _WardrobeSort.none;
   final TextEditingController _searchController = TextEditingController();
   late WardrobeRepository _repository;
@@ -332,6 +339,14 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
     });
   }
 
+  String _occasionLabel(String? code) {
+    if (code == null) return 'Everyday';
+    for (final entry in wardrobeOccasions.entries) {
+      if (entry.value == code) return entry.key;
+    }
+    return 'Everyday';
+  }
+
   String _displayLabel(String code) => code
       .split('_')
       .map(
@@ -387,7 +402,11 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
   List<WardrobeItemData> get _filteredItems {
     final query = _searchController.text.trim().toLowerCase();
     final items = _items.where((item) {
-      if (_selectedCategory != 'all' && item.category != _selectedCategory) {
+      if (_selectedCategory != 'all' &&
+          item.category != _selectedCategory &&
+          !(_includeSecondary &&
+              (item.secondaryCategories ?? const [])
+                  .contains(_selectedCategory))) {
         return false;
       }
       if (_selectedColor != null && item.color != _selectedColor) {
@@ -470,6 +489,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                             _selectedCategory = 'all';
                             _selectedColor = null;
                             _favoritesOnly = false;
+                            _includeSecondary = false;
                             _searchController.clear();
                           });
                           Navigator.of(sheetContext).pop();
@@ -523,6 +543,14 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                     selected: _favoritesOnly,
                     onSelected: (selected) {
                       setState(() => _favoritesOnly = selected);
+                      Navigator.of(sheetContext).pop();
+                    },
+                  ),
+                  FilterChip(
+                    label: const Text('Include secondary classifications'),
+                    selected: _includeSecondary,
+                    onSelected: (selected) {
+                      setState(() => _includeSecondary = selected);
                       Navigator.of(sheetContext).pop();
                     },
                   ),
@@ -998,14 +1026,27 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
   Future<void> _openExperience(
     WardrobeExperience mode, {
     List<String> initialIds = const [],
+    WardrobeStylingContext? stylingContext,
   }) async {
     final account = AuthSession.authVersion.value;
+    final contextIds = stylingContext?.requiredItemIds ?? const <String>[];
+    final mergedIds = <String>{
+      ...initialIds,
+      ...contextIds,
+    }.toList();
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => WardrobeExperienceScreen(
           mode: mode,
           items: List.of(_items),
-          initialIds: initialIds,
+          initialIds: mergedIds,
+          occasion: _occasionLabel(stylingContext?.occasion),
+          initialEventId: stylingContext?.eventId,
+          initialWeather: stylingContext?.weatherContext,
+          initialGoal: stylingContext?.stylingGoal,
+          discoveryLookId: stylingContext?.referenceSource == 'discovery'
+              ? stylingContext?.referenceId
+              : null,
         ),
       ),
     );
@@ -1019,20 +1060,40 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
       case 0:
         _selectMatchingGarment(context);
       case 1:
-        _openExperience(WardrobeExperience.studio);
+        _openExperience(
+          WardrobeExperience.studio,
+          stylingContext: widget.initialContext,
+        );
       case 2:
-        _openExperience(WardrobeExperience.recreate);
+        _openExperience(
+          WardrobeExperience.recreate,
+          stylingContext: widget.initialContext,
+        );
       case 3:
-        _openExperience(WardrobeExperience.occasion);
+        _openExperience(
+          WardrobeExperience.occasion,
+          stylingContext: widget.initialContext,
+        );
       case 4:
-        _openExperience(WardrobeExperience.insights);
+        _openExperience(
+          WardrobeExperience.insights,
+          stylingContext: widget.initialContext,
+        );
       case 5:
+        final onePiece = _items
+            .where((i) => i.category == 'one_piece')
+            .firstOrNull;
         final ids = [
+          if (onePiece != null) onePiece.id,
           for (final category in ['tops', 'bottoms', 'footwear'])
             if (_items.where((i) => i.category == category).firstOrNull != null)
               _items.firstWhere((i) => i.category == category).id,
         ];
-        _openExperience(WardrobeExperience.studio, initialIds: ids);
+        _openExperience(
+          WardrobeExperience.studio,
+          initialIds: ids,
+          stylingContext: widget.initialContext,
+        );
     }
   }
 
@@ -1141,7 +1202,8 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
     }
     context.pushNamed(
       RouteNames.buildOutfit,
-      extra: <String, String>{'preferredItemId': selected.id},
+      extra: WardrobeStylingContext(requiredItemIds: [selected.id])
+          .toRouteExtra(),
     );
   }
 

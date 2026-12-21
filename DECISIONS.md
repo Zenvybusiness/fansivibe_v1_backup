@@ -2014,3 +2014,65 @@ Not authorized: shared Neon migration, production deployment, destructive downgr
 ## DEC-052 â€” H05.6-R controlled Home reconstruction
 
 On 16 December 2026 the founder authorized corrective implementation in the existing five-zone light-theme Home behind the development flag, preserving Adaptive Home and Style Progress. Legacy remains the default. This authorization excludes production activation, new migrations and weekly reflection persistence. Founder visual and functional review, independent native verification and separate activation approval remain required.
+
+---
+
+## FD-W01 – One-piece garment support (Wardrobe)
+
+Status: **Accepted (2026-12-21) by the founder.**
+
+The canonical garment taxonomy represents dresses, jumpsuits, rompers and similar single garments that replace a top-and-bottom combination. One-piece garments satisfy the outfit core alongside footwear, layers and accessories; separates remain supported. Garment identity, ownership, mandatory anchors and historical outfits are preserved.
+
+Reference-data enablement in PostgreSQL (`wardrobe_categories` row) requires a separate migration approval and was not applied in WD-CLOSE-02A.
+
+## FD-W02 – Explicit brown colour support (Wardrobe)
+
+Status: **Accepted (2026-12-21) by the founder.**
+
+Brown is a distinct canonical wardrobe colour, separate from tan. Silent brown-to-tan conversion is removed. Existing tan records are not rewritten. Unknown colours remain uncertain or require customer correction.
+
+Reference-data enablement in PostgreSQL (`colors` row) requires a separate migration approval and was not applied in WD-CLOSE-02A.
+
+## FD-W03 – Primary and overlapping secondary classifications
+
+Status: **Accepted (2026-12-21) by the founder.**
+
+Each physical garment keeps one stable identity and one authoritative primary category. Secondary classifications, when supported, never create duplicate garment records; physical totals count each garment once, combined filters deduplicate by garment ID, and one garment cannot occupy incompatible outfit slots.
+
+Persisting secondary classifications requires an approved schema extension; WD-CLOSE-02A implements the primary-authority and deduplication semantics only.
+
+## FD-W04 – Extracted-attribute persistence with provenance
+
+Status: **Accepted (2026-12-21) by the founder.**
+
+Applicable extracted attributes (pattern, sleeve, neckline, garment length, condition, secondary colours) are to be persisted with provenance distinguishing AI-estimated, customer-provided, customer-confirmed and unknown values. Customer corrections take precedence over later AI estimates. Confidence values, measurements, composition and condition are never fabricated.
+
+No schema change was made in WD-CLOSE-02A; a versioned JSONB attribute envelope is proposed for separate founder approval.
+
+---
+
+## DB-W01 – Canonical brown and one-piece reference-data extension
+
+Status: **Accepted (2026-12-21) by the founder; migration source created, not executed.**
+
+Migration `0046` adds the `brown` colour and `one_piece` wardrobe category to the existing reference tables. Existing colours, categories and garments are preserved; tan garments are never rewritten. Downgrade deletes a reference row only when no garment references it. `sort_order` follows the existing `0` seeding convention.
+
+## DB-W02 – Versioned garment attributes JSONB persistence
+
+Status: **Accepted (2026-12-21) by the founder; migration source created, not executed.**
+
+`wardrobe_items.attributes` is nullable JSONB holding envelope version 1 with per-attribute value, source (`ai_estimated`, `customer_provided`, `customer_confirmed`, `unknown`) and confidence only when genuinely produced. Structural CHECK validates the envelope shape; the application validates keys, types, sources and 0–1 confidence. NULL means no information. Customer-confirmed/provided values take precedence over later AI estimates. Downgrade refuses to drop populated attributes.
+
+## DB-W03 – Secondary classifications JSONB persistence
+
+Status: **Accepted (2026-12-21) by the founder; migration source created, not executed.**
+
+`wardrobe_items.secondary_categories` is nullable JSONB array of canonical categories. One primary category remains authoritative; duplicates, unknown codes and repetition of the primary are rejected. A physical garment is counted once, and membership never grants composition-slot eligibility.
+
+---
+
+## MEN-W01 – Men's fashion is the current customer product scope (Wardrobe)
+
+Status: **Accepted (2026-12-21) by the founder.**
+
+The current Fansivibe customer experience focuses on men's clothing, styling and journeys while the underlying garment data model remains generic and extensible. One-piece entry options prioritize jumpsuits, overalls, coveralls, boiler suits, dungarees and rompers; a dress remains factually recognizable and is never rejected solely by gender. No gender-based eligibility rule, unsupported cultural classification or new fashion-knowledge claim is introduced. Women's fashion journeys are not part of the current customer experience.

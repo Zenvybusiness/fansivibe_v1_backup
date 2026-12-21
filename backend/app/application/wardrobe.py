@@ -22,6 +22,16 @@ from app.application.media import (
     parse_media_upload_id,
     validate_media_association,
 )
+from app.domain.garment_attributes import (
+    AttributeEnvelopeError,
+    merge_attribute_envelopes,
+    validate_attribute_envelope,
+)
+from app.domain.garment_classification import (
+    ClassificationError,
+    reconcile_primary_change,
+    validate_secondary_categories,
+)
 from app.domain.ports.storage import (
     ObjectStoragePort,
     StorageError,
@@ -42,8 +52,7 @@ from app.domain.ports.repositories import (
 
 
 # `wardrobe_items` FK constraint name → wire field, for mapping vocabulary
-# violations (PG error 23503) to the 422 contract. Unknown 23503s fall back
-# to flagging every supplied vocab field (see `_vocab_validation_error`).
+# violations (PG error 23503) to the 422 contract. Unknown 23503s fall back# to flagging every supplied vocab field (see `_vocab_validation_error`).
 _VOCAB_FK_CONSTRAINT_FIELDS = {
     "wardrobe_items_category_id_fkey": "category",
     "wardrobe_items_color_id_fkey": "color",
@@ -136,6 +145,47 @@ class ListWardrobeItems:
         )
 
 
+def _validated_attributes(
+    value: Any | None, *, allow_ai_provenance: bool
+) -> dict[str, Any] | None:
+    """Validate the envelope at the trust boundary.
+
+    Client-supplied AI provenance is not independently verified evidence, so
+    only the server extraction path may submit ``ai_estimated`` values.
+    """
+    try:
+        envelope = validate_attribute_envelope(value)
+    except AttributeEnvelopeError as exc:
+        raise validation([{"field": "attributes", "error": str(exc)}]) from exc
+    if envelope and not allow_ai_provenance:
+        has_ai = any(
+            entry["source"] == "ai_estimated"
+            for key, entry in envelope.items()
+            if key != "version"
+        )
+        if has_ai:
+            raise validation(
+                [
+                    {
+                        "field": "attributes",
+                        "error": "ai_estimated provenance requires server extraction",
+                    }
+                ]
+            )
+    return envelope
+
+
+def _validated_secondary(
+    primary: str, value: list[str] | None
+) -> list[str] | None:
+    try:
+        return validate_secondary_categories(primary, value)
+    except ClassificationError as exc:
+        raise validation(
+            [{"field": "secondaryCategories", "error": str(exc)}]
+        ) from exc
+
+
 class AddWardrobeItem:
     """UC-10 — `POST /v1/wardrobe/items` (W-3).
 
@@ -171,11 +221,19 @@ class AddWardrobeItem:
         fit: str | None = None,
         fit_confidence: float | None = None,
         extraction_provenance: dict[str, Any] | None = None,
+        attributes: dict[str, Any] | None = None,
+        secondary_categories: list[str] | None = None,
+        allow_ai_provenance: bool = False,
     ) -> WardrobeItemRecord:
         if len(name) < 1 or len(name) > 100:
             raise validation(
                 [{"field": "name", "error": "name must be between 1 and 100 characters"}]
             )
+
+        validated_attributes = _validated_attributes(
+            attributes, allow_ai_provenance=allow_ai_provenance
+        )
+        validated_secondary = _validated_secondary(category, secondary_categories)
 
         trusted_image_ref = image_ref
         if self._db is not None and image_ref is not None:
@@ -191,17 +249,22 @@ class AddWardrobeItem:
             }
 
         try:
-            record = self._wardrobe.create(
-                user_id=user_id,
-                name=name,
-                category=category,
-                color=color,
-                material=material,
-                isFavorite=isFavorite,
-                image_ref=trusted_image_ref,
-                fit=fit,
-                fit_confidence=fit_confidence,
-            )
+            create_kwargs: dict[str, Any] = {
+                "user_id": user_id,
+                "name": name,
+                "category": category,
+                "color": color,
+                "material": material,
+                "isFavorite": isFavorite,
+                "image_ref": trusted_image_ref,
+                "fit": fit,
+                "fit_confidence": fit_confidence,
+            }
+            if validated_attributes is not None:
+                create_kwargs["attributes"] = validated_attributes
+            if validated_secondary is not None:
+                create_kwargs["secondary_categories"] = validated_secondary
+            record = self._wardrobe.create(**create_kwargs)
             self._wardrobe.commit()
         except IntegrityError as exc:
             self._wardrobe.rollback()
@@ -406,6 +469,11 @@ class UpdateWardrobeItem:
         fit_set: bool = False,
         fit_confidence: float | None = None,
         fit_confidence_set: bool = False,
+        attributes: dict[str, Any] | None = None,
+        attributes_set: bool = False,
+        secondary_categories: list[str] | None = None,
+        secondary_categories_set: bool = False,
+        allow_ai_provenance: bool = False,
     ) -> tuple[WardrobeItemRecord, Any]:
         record = self._wardrobe.get_by_id(user_id=user_id, item_id=item_id)
         if record is None:
@@ -416,6 +484,55 @@ class UpdateWardrobeItem:
         if name is not None and (len(name) < 1 or len(name) > 100):
             raise validation(
                 [{"field": "name", "error": "name must be between 1 and 100 characters"}]
+            )
+
+        attributes_changed = False
+        merged_attributes: dict[str, Any] | None = None
+        if attributes_set:
+            attributes_changed = True
+            if attributes is None:
+                merged_attributes = None
+            else:
+                try:
+                    merged_attributes = merge_attribute_envelopes(
+                        record.attributes, attributes
+                    )
+                except AttributeEnvelopeError as exc:
+                    raise validation(
+                        [{"field": "attributes", "error": str(exc)}]
+                    ) from exc
+            if not allow_ai_provenance and merged_attributes:
+                has_ai = any(
+                    entry["source"] == "ai_estimated"
+                    for key, entry in merged_attributes.items()
+                    if key != "version"
+                )
+                if has_ai:
+                    raise validation(
+                        [
+                            {
+                                "field": "attributes",
+                                "error": "ai_estimated provenance requires server extraction",
+                            }
+                        ]
+                    )
+
+        secondary_changed = False
+        merged_secondary: list[str] | None = None
+        effective_primary = category or record.category
+        if secondary_categories_set:
+            secondary_changed = True
+            merged_secondary = _validated_secondary(
+                effective_primary, secondary_categories
+            )
+        elif (
+            category is not None
+            and category != record.category
+            and record.secondary_categories
+        ):
+            secondary_changed = True
+            merged_secondary = reconcile_primary_change(
+                category, record.secondary_categories, record.category
             )
 
         trusted_image_ref = image_ref
@@ -431,22 +548,29 @@ class UpdateWardrobeItem:
             )
 
         try:
-            updated = self._wardrobe.update(
-                user_id=user_id,
-                item_id=item_id,
-                name=name,
-                category=category,
-                color=color,
-                material=material,
-                material_set=material_set,
-                isFavorite=isFavorite,
-                image_ref=trusted_image_ref,
-                image_ref_set=image_ref_set,
-                fit=fit,
-                fit_set=fit_set,
-                fit_confidence=fit_confidence,
-                fit_confidence_set=fit_confidence_set,
-            )
+            update_kwargs: dict[str, Any] = {
+                "user_id": user_id,
+                "item_id": item_id,
+                "name": name,
+                "category": category,
+                "color": color,
+                "material": material,
+                "material_set": material_set,
+                "isFavorite": isFavorite,
+                "image_ref": trusted_image_ref,
+                "image_ref_set": image_ref_set,
+                "fit": fit,
+                "fit_set": fit_set,
+                "fit_confidence": fit_confidence,
+                "fit_confidence_set": fit_confidence_set,
+            }
+            if attributes_changed:
+                update_kwargs["attributes"] = merged_attributes
+                update_kwargs["attributes_set"] = True
+            if secondary_changed:
+                update_kwargs["secondary_categories"] = merged_secondary
+                update_kwargs["secondary_categories_set"] = True
+            updated = self._wardrobe.update(**update_kwargs)
             self._wardrobe.commit()
 
         except IntegrityError as exc:
@@ -479,6 +603,11 @@ class UpdateWardrobeItem:
         fit_set: bool = False,
         fit_confidence: float | None = None,
         fit_confidence_set: bool = False,
+        attributes: dict[str, Any] | None = None,
+        attributes_set: bool = False,
+        secondary_categories: list[str] | None = None,
+        secondary_categories_set: bool = False,
+        allow_ai_provenance: bool = False,
     ) -> WardrobeItemRecord:
         updated, _ = self._update_sync(
             user_id=user_id,
@@ -495,6 +624,11 @@ class UpdateWardrobeItem:
             fit_set=fit_set,
             fit_confidence=fit_confidence,
             fit_confidence_set=fit_confidence_set,
+            attributes=attributes,
+            attributes_set=attributes_set,
+            secondary_categories=secondary_categories,
+            secondary_categories_set=secondary_categories_set,
+            allow_ai_provenance=allow_ai_provenance,
         )
         return updated
 
@@ -515,6 +649,11 @@ class UpdateWardrobeItem:
         fit_set: bool = False,
         fit_confidence: float | None = None,
         fit_confidence_set: bool = False,
+        attributes: dict[str, Any] | None = None,
+        attributes_set: bool = False,
+        secondary_categories: list[str] | None = None,
+        secondary_categories_set: bool = False,
+        allow_ai_provenance: bool = False,
         storage: ObjectStoragePort | None = None,
     ) -> WardrobeItemRecord:
         updated, old_image_ref = self._update_sync(
@@ -532,6 +671,11 @@ class UpdateWardrobeItem:
             fit_set=fit_set,
             fit_confidence=fit_confidence,
             fit_confidence_set=fit_confidence_set,
+            attributes=attributes,
+            attributes_set=attributes_set,
+            secondary_categories=secondary_categories,
+            secondary_categories_set=secondary_categories_set,
+            allow_ai_provenance=allow_ai_provenance,
         )
         if image_ref_set and old_image_ref is not None:
             await _cleanup_unreferenced_wardrobe_media(
@@ -598,6 +742,90 @@ class DeleteWardrobeItem:
                 user_id=user_id,
                 old_image_ref=old_image_ref,
             )
+
+
+class GetWardrobeDeletionImpact:
+    """GAP-07 - owner-scoped impact preview before deleting a garment.
+
+    Reports only what can be established from owner-scoped records:
+    saved-outfit snapshots that still reference the garment and recorded
+    wear events. Each source is independently marked available or
+    unavailable; an unavailable source is never reported as zero.
+    """
+
+    _MAX_PAGES = 100
+
+    def __init__(
+        self,
+        *,
+        wardrobe: WardrobeItemRepository,
+        saved_looks: SavedLookRepository | None = None,
+        wears: WearEventRepository | None = None,
+    ) -> None:
+        self._wardrobe = wardrobe
+        self._saved_looks = saved_looks
+        self._wears = wears
+
+    @staticmethod
+    def _snapshot_item_ids(snapshot: Any) -> set[str]:
+        ids: set[str] = set()
+        if not isinstance(snapshot, dict):
+            return ids
+        for component in snapshot.get("components") or []:
+            if isinstance(component, dict) and component.get("id") is not None:
+                ids.add(str(component["id"]).lower())
+        for raw in snapshot.get("selectedItemIds") or []:
+            ids.add(str(raw).lower())
+        return ids
+
+    def execute(self, *, user_id: UUID, item_id: UUID) -> dict:
+        record = self._wardrobe.get_by_id(user_id=user_id, item_id=item_id)
+        if record is None:
+            raise not_found()
+        target = str(item_id).lower()
+
+        saved_count: int | None = None
+        references: list[dict] = []
+        if self._saved_looks is not None:
+            try:
+                page, complete = 1, False
+                while page <= self._MAX_PAGES:
+                    rows, total = self._saved_looks.list_for_user(
+                        user_id=user_id, page=page, page_size=100
+                    )
+                    for row in rows:
+                        if target in self._snapshot_item_ids(row.snapshot):
+                            references.append({"id": str(row.id), "title": row.title})
+                    if not rows or page * 100 >= total:
+                        complete = True
+                        break
+                    page += 1
+                if complete:
+                    saved_count = len(references)
+                else:
+                    references = []
+            except Exception:
+                saved_count, references = None, []
+
+        wear_count: int | None = None
+        if self._wears is not None:
+            try:
+                _, total = self._wears.list_for_user(
+                    user_id=user_id, page=1, page_size=1, item_id=item_id
+                )
+                wear_count = int(total)
+            except Exception:
+                wear_count = None
+
+        return {
+            "itemId": str(item_id),
+            "itemName": record.name,
+            "savedOutfitCount": saved_count,
+            "savedOutfitReferences": references,
+            "savedOutfitsAvailable": saved_count is not None,
+            "wearRecordCount": wear_count,
+            "wearHistoryAvailable": wear_count is not None,
+        }
 
 
 class GetWardrobeInsight:

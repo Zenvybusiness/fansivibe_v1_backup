@@ -134,7 +134,28 @@ class _GarmentPainter extends CustomPainter {
         line(50, 22, 50, 81);
         line(34, 13, 42, 30);
         line(66, 13, 58, 30);
-      } else {
+    } else if (category == 'one_piece') {
+      // Men's-first one-piece silhouette (jumpsuit/overalls); the category
+      // stays generic for any accurately identified one-piece garment.
+      polygon([
+        const Offset(36, 12),
+        const Offset(27, 20),
+        const Offset(40, 42),
+        const Offset(33, 90),
+        const Offset(46, 90),
+        const Offset(50, 52),
+        const Offset(54, 90),
+        const Offset(67, 90),
+        const Offset(60, 42),
+        const Offset(73, 20),
+        const Offset(64, 12),
+        const Offset(50, 22),
+      ]);
+      line(40, 42, 60, 42);
+      line(50, 22, 50, 52);
+      line(35, 14, 44, 30);
+      line(65, 14, 56, 30);
+    } else {
         seams.moveTo(35, 14);
         seams.quadraticBezierTo(50, 35, 65, 14);
       }

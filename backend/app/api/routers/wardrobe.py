@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_current_user_id, get_storage_adapter
 from app.api.errors import validation
 from app.api.schemas.wardrobe import (
+    WardrobeDeletionImpact,
     WardrobeItem,
     WardrobeInsight,
     WardrobeItemCreate,
@@ -31,6 +32,7 @@ from app.api.schemas.wardrobe import (
 from app.application.wardrobe import (
     ListWardrobeItems,
     AddWardrobeItem,
+    GetWardrobeDeletionImpact,
     GetWardrobeItem,
     GetWardrobeInsight,
     GetWearSummary,
@@ -75,6 +77,8 @@ async def _to_wire(record, storage: ObjectStoragePort | None = None) -> Wardrobe
         fitConfidence=record.fit_confidence,
         imageRef=image_ref,
         imageUrl=image_url,
+        attributes=record.attributes,
+        secondaryCategories=record.secondary_categories,
         createdAt=record.created_at,
         updatedAt=record.updated_at,
     )
@@ -203,6 +207,10 @@ async def add_wardrobe_item(
         image_ref=request.imageRef,
         fit=request.fit,
         fit_confidence=request.fitConfidence,
+        attributes=request.attributes.to_envelope()
+        if request.attributes is not None
+        else None,
+        secondary_categories=request.secondaryCategories,
     )
     return await _to_wire(record, storage=storage)
 
@@ -278,6 +286,12 @@ async def update_wardrobe_item(
         fit_set="fit" in request.model_fields_set,
         fit_confidence=request.fitConfidence,
         fit_confidence_set="fitConfidence" in request.model_fields_set,
+        attributes=request.attributes.to_envelope()
+        if request.attributes is not None
+        else None,
+        attributes_set="attributes" in request.model_fields_set,
+        secondary_categories=request.secondaryCategories,
+        secondary_categories_set="secondaryCategories" in request.model_fields_set,
         storage=storage,
     )
     return await _to_wire(record, storage=storage)
@@ -310,6 +324,33 @@ async def delete_wardrobe_item(
     )
     await use_case.execute(user_id=user_id, item_id=item_id, storage=storage)
     return None
+
+
+@router.get(
+    "/items/{item_id}/deletion-impact",
+    response_model=WardrobeDeletionImpact,
+    responses={
+        401: {"model": dict},
+        404: {"model": dict},
+        503: {"model": dict},
+    },
+)
+def get_wardrobe_deletion_impact(
+    item_id: UUID = Path(..., description="UUID of the wardrobe item"),
+    user_id: UUID = Depends(get_current_user_id),
+    db: Session = Depends(get_db),
+) -> WardrobeDeletionImpact:
+    """Owner-scoped preview of what a garment deletion affects.
+
+    Saved-outfit references and recorded wear history are each reported
+    independently; unavailable information is `null`, never zero.
+    """
+    use_case = GetWardrobeDeletionImpact(
+        wardrobe=WardrobeItemRepositorySQL(db),
+        saved_looks=SavedLookRepositorySQL(db),
+        wears=WearEventRepositorySQL(db),
+    )
+    return WardrobeDeletionImpact(**use_case.execute(user_id=user_id, item_id=item_id))
 
 
 @router.get(

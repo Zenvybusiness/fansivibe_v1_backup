@@ -165,6 +165,8 @@ class WardrobeClient {
     MediaRef? imageRef,
     String? fit,
     double? fitConfidence,
+    Map<String, dynamic>? attributes,
+    List<String>? secondaryCategories,
   }) async {
     final account = WardrobeAccountScope.capture();
     try {
@@ -177,6 +179,9 @@ class WardrobeClient {
         // C-02-F: vision-observed fit evidence; omitted (null) unless analyzed.
         if (fit != null) 'fit': fit,
         if (fitConfidence != null) 'fitConfidence': fitConfidence,
+        if (attributes != null) 'attributes': attributes,
+        if (secondaryCategories != null)
+          'secondaryCategories': secondaryCategories,
       };
       final response = await _client
           .post(
@@ -219,6 +224,10 @@ class WardrobeClient {
     double? fitConfidence,
     MediaRef? imageRef,
     bool clearImageRef = false,
+    Map<String, dynamic>? attributes,
+    List<String>? secondaryCategories,
+    bool clearAttributes = false,
+    bool clearSecondaryCategories = false,
   }) async {
     final account = WardrobeAccountScope.capture();
     try {
@@ -242,6 +251,16 @@ class WardrobeClient {
         payload['imageRef'] = null;
       } else if (imageRef != null) {
         payload['imageRef'] = imageRef.toJson();
+      }
+      if (clearAttributes) {
+        payload['attributes'] = null;
+      } else if (attributes != null) {
+        payload['attributes'] = attributes;
+      }
+      if (clearSecondaryCategories) {
+        payload['secondaryCategories'] = null;
+      } else if (secondaryCategories != null) {
+        payload['secondaryCategories'] = secondaryCategories;
       }
 
       final response = await _client
@@ -291,6 +310,35 @@ class WardrobeClient {
       );
     } catch (error) {
       debugPrint('Wardrobe backend unreachable during delete: [redacted]');
+    }
+    return null;
+  }
+
+  /// Fetches the owner-scoped impact preview before deleting a garment.
+  ///
+  /// Returns the decoded payload on 200, or null when the impact could not
+  /// be established (unreachable backend, 404 or any other non-200 status).
+  /// A null result is "unavailable", never "zero affected records".
+  Future<Map<String, dynamic>?> getDeletionImpact({required String itemId}) async {
+    final account = WardrobeAccountScope.capture();
+    try {
+      final response = await _client
+          .get(
+            Uri.parse('$_baseUrl/v1/wardrobe/items/$itemId/deletion-impact'),
+            headers: {'Authorization': 'Bearer $_devToken'},
+          )
+          .timeout(_timeout);
+      if (!account.isCurrent) return null;
+      AuthSession.noteStatus(response.statusCode);
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body);
+        if (decoded is Map<String, dynamic>) return decoded;
+      }
+      debugPrint(
+        'Wardrobe deletion impact responded ${response.statusCode}: [redacted]',
+      );
+    } catch (_) {
+      debugPrint('Wardrobe backend unreachable during deletion impact.');
     }
     return null;
   }

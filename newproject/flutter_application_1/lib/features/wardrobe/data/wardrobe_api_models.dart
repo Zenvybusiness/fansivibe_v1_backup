@@ -169,6 +169,8 @@ class WardrobeItem {
     this.sourceRunId,
     this.candidateId,
     this.extractionConfidence,
+    this.attributes,
+    this.secondaryCategories,
     this.imageRef,
     this.imageUrl,
     this.createdAt,
@@ -190,6 +192,10 @@ class WardrobeItem {
   final String? sourceRunId;
   final String? candidateId;
   final double? extractionConfidence;
+  // WD-CLOSE-02A-R1: versioned attribute envelope with provenance and
+  // overlapping classification membership. Null means no information.
+  final Map<String, dynamic>? attributes;
+  final List<String>? secondaryCategories;
   final MediaRef? imageRef;
   final String? imageUrl;
   final DateTime? createdAt;
@@ -207,6 +213,8 @@ class WardrobeItem {
     String? sourceRunId,
     String? candidateId,
     double? extractionConfidence,
+    Map<String, dynamic>? attributes,
+    List<String>? secondaryCategories,
     MediaRef? imageRef,
     String? imageUrl,
     DateTime? createdAt,
@@ -223,6 +231,8 @@ class WardrobeItem {
     sourceRunId: sourceRunId ?? this.sourceRunId,
     candidateId: candidateId ?? this.candidateId,
     extractionConfidence: extractionConfidence ?? this.extractionConfidence,
+    attributes: attributes ?? this.attributes,
+    secondaryCategories: secondaryCategories ?? this.secondaryCategories,
     imageRef: imageRef ?? this.imageRef,
     imageUrl: imageUrl ?? this.imageUrl,
     createdAt: createdAt ?? this.createdAt,
@@ -249,6 +259,12 @@ class WardrobeItem {
       extractionConfidence:
           (json['extractionConfidence'] as num?)?.toDouble() ??
           parsedImageRef?.extractionConfidence,
+      attributes: json['attributes'] is Map<String, dynamic>
+          ? json['attributes'] as Map<String, dynamic>
+          : null,
+      secondaryCategories: (json['secondaryCategories'] as List?)
+          ?.whereType<String>()
+          .toList(),
       imageRef: parsedImageRef,
       imageUrl:
           json['imageUrl'] as String? ??
@@ -279,6 +295,9 @@ class WardrobeItem {
     if (candidateId != null) 'candidateId': candidateId,
     if (extractionConfidence != null)
       'extractionConfidence': extractionConfidence,
+    if (attributes != null) 'attributes': attributes,
+    if (secondaryCategories != null)
+      'secondaryCategories': secondaryCategories,
     'imageRef': imageRef?.toJson(),
     if (imageUrl != null) 'imageUrl': imageUrl,
     if (createdAt != null) 'createdAt': createdAt!.toIso8601String(),
@@ -297,6 +316,8 @@ class WardrobeItemCreate {
     this.fit,
     this.fitConfidence,
     this.imageRef,
+    this.attributes,
+    this.secondaryCategories,
   });
 
   final String name;
@@ -307,6 +328,8 @@ class WardrobeItemCreate {
   final String? fit;
   final double? fitConfidence;
   final MediaRef? imageRef;
+  final Map<String, dynamic>? attributes;
+  final List<String>? secondaryCategories;
 
   WardrobeItemCreate copyWith({
     String? name,
@@ -316,6 +339,8 @@ class WardrobeItemCreate {
     String? fit,
     double? fitConfidence,
     MediaRef? imageRef,
+    Map<String, dynamic>? attributes,
+    List<String>? secondaryCategories,
   }) => WardrobeItemCreate(
     name: name ?? this.name,
     category: category ?? this.category,
@@ -324,6 +349,8 @@ class WardrobeItemCreate {
     fit: fit ?? this.fit,
     fitConfidence: fitConfidence ?? this.fitConfidence,
     imageRef: imageRef ?? this.imageRef,
+    attributes: attributes ?? this.attributes,
+    secondaryCategories: secondaryCategories ?? this.secondaryCategories,
   );
 
   factory WardrobeItemCreate.fromJson(Map<String, dynamic> json) =>
@@ -337,6 +364,12 @@ class WardrobeItemCreate {
         imageRef: json['imageRef'] != null
             ? MediaRef.fromJson(json['imageRef'] as Map<String, dynamic>)
             : null,
+        attributes: json['attributes'] is Map<String, dynamic>
+            ? json['attributes'] as Map<String, dynamic>
+            : null,
+        secondaryCategories: (json['secondaryCategories'] as List?)
+            ?.whereType<String>()
+            .toList(),
       );
 
   Map<String, dynamic> toJson() => {
@@ -347,6 +380,9 @@ class WardrobeItemCreate {
     if (fit != null) 'fit': fit,
     if (fitConfidence != null) 'fitConfidence': fitConfidence,
     'imageRef': imageRef?.toJson(),
+    if (attributes != null) 'attributes': attributes,
+    if (secondaryCategories != null)
+      'secondaryCategories': secondaryCategories,
   };
 }
 
@@ -363,6 +399,10 @@ class WardrobeItemPatch {
     this.fitConfidence,
     this.imageRef,
     this.clearImageRef = false,
+    this.attributes,
+    this.secondaryCategories,
+    this.clearAttributes = false,
+    this.clearSecondaryCategories = false,
   });
 
   final String? name;
@@ -374,6 +414,10 @@ class WardrobeItemPatch {
   final double? fitConfidence;
   final MediaRef? imageRef;
   final bool clearImageRef;
+  final Map<String, dynamic>? attributes;
+  final List<String>? secondaryCategories;
+  final bool clearAttributes;
+  final bool clearSecondaryCategories;
 
   WardrobeItemPatch copyWith({
     String? name,
@@ -385,6 +429,10 @@ class WardrobeItemPatch {
     double? fitConfidence,
     MediaRef? imageRef,
     bool? clearImageRef,
+    Map<String, dynamic>? attributes,
+    List<String>? secondaryCategories,
+    bool? clearAttributes,
+    bool? clearSecondaryCategories,
   }) => WardrobeItemPatch(
     name: name ?? this.name,
     category: category ?? this.category,
@@ -395,6 +443,11 @@ class WardrobeItemPatch {
     fitConfidence: fitConfidence ?? this.fitConfidence,
     imageRef: imageRef ?? this.imageRef,
     clearImageRef: clearImageRef ?? this.clearImageRef,
+    attributes: attributes ?? this.attributes,
+    secondaryCategories: secondaryCategories ?? this.secondaryCategories,
+    clearAttributes: clearAttributes ?? this.clearAttributes,
+    clearSecondaryCategories:
+        clearSecondaryCategories ?? this.clearSecondaryCategories,
   );
 
   factory WardrobeItemPatch.fromJson(Map<String, dynamic> json) =>
@@ -410,6 +463,15 @@ class WardrobeItemPatch {
             ? MediaRef.fromJson(json['imageRef'] as Map<String, dynamic>)
             : null,
         clearImageRef: json['clearImageRef'] as bool? ?? false,
+        attributes: json['attributes'] is Map<String, dynamic>
+            ? json['attributes'] as Map<String, dynamic>
+            : null,
+        secondaryCategories: (json['secondaryCategories'] as List?)
+            ?.whereType<String>()
+            .toList(),
+        clearAttributes: json['clearAttributes'] as bool? ?? false,
+        clearSecondaryCategories:
+            json['clearSecondaryCategories'] as bool? ?? false,
       );
 
   Map<String, dynamic> toJson() => {
@@ -424,6 +486,14 @@ class WardrobeItemPatch {
       'imageRef': null
     else if (imageRef != null)
       'imageRef': imageRef!.toJson(),
+    if (clearAttributes)
+      'attributes': null
+    else if (attributes != null)
+      'attributes': attributes,
+    if (clearSecondaryCategories)
+      'secondaryCategories': null
+    else if (secondaryCategories != null)
+      'secondaryCategories': secondaryCategories,
   };
 }
 

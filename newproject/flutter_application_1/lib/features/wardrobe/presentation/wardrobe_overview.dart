@@ -182,13 +182,25 @@ class WardrobeOverview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    const slots = ['tops', 'bottoms', 'footwear'];
+    const baseSlots = ['tops', 'bottoms', 'footwear'];
+    const slotLabels = {
+      'one_piece': 'One-piece',
+      'tops': 'Top',
+      'bottoms': 'Bottom',
+      'footwear': 'Footwear',
+      'outerwear': 'Layer',
+      'accessories': 'Accessory',
+    };
+    final hasOnePiece = items.any((i) => i.category == 'one_piece');
+    final slots = hasOnePiece
+        ? const ['one_piece', 'footwear', 'outerwear']
+        : baseSlots;
     final pieces = [
       for (final slot in slots)
         items.where((i) => i.category == slot).firstOrNull,
     ];
     final isNew = items.isEmpty;
-    final ready = pieces[0] != null && pieces[1] != null;
+    final ready = hasOnePiece || (pieces[0] != null && pieces[1] != null);
     const actions = [
       (
         'Match my clothes',
@@ -272,11 +284,7 @@ class WardrobeOverview extends StatelessWidget {
                                             ),
                                             const SizedBox(height: 4),
                                             Text(
-                                              'Add ${slots[n] == 'tops'
-                                                  ? 'top'
-                                                  : slots[n] == 'bottoms'
-                                                  ? 'bottom'
-                                                  : 'footwear'}',
+                                              'Add ${slotLabels[slots[n]]?.toLowerCase() ?? slots[n]}',
                                               style: text.labelSmall,
                                               textAlign: TextAlign.center,
                                             ),
@@ -295,11 +303,7 @@ class WardrobeOverview extends StatelessWidget {
                           Text(
                             pieces[n]?.name ??
                                 (isNew
-                                    ? 'Example ${slots[n] == 'tops'
-                                          ? 'top'
-                                          : slots[n] == 'bottoms'
-                                          ? 'bottom'
-                                          : 'footwear'}'
+                                    ? 'Example ${slotLabels[slots[n]]?.toLowerCase() ?? slots[n]}'
                                     : ''),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
@@ -308,11 +312,7 @@ class WardrobeOverview extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            slots[n] == 'tops'
-                                ? 'Top'
-                                : slots[n] == 'bottoms'
-                                ? 'Bottom'
-                                : 'Footwear',
+                            slotLabels[slots[n]] ?? slots[n],
                             style: text.bodySmall,
                           ),
                         ],

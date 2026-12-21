@@ -25,6 +25,8 @@ WardrobeItemData mapItemDtoToUi(WardrobeItem item) => WardrobeItemData(
   candidateId: item.candidateId ?? item.imageRef?.candidateId,
   extractionConfidence:
       item.extractionConfidence ?? item.imageRef?.extractionConfidence,
+  attributes: item.attributes,
+  secondaryCategories: item.secondaryCategories,
   imageRef: item.imageRef,
   imageUrl: item.imageUrl ?? item.imageRef?.downloadUrl ?? item.imageRef?.url,
   createdAt: item.createdAt,
@@ -145,6 +147,26 @@ String _vocabCode(String value) {
 /// backed by the [WardrobeClient] API as the single source of truth.
 /// There is deliberately NO mock fallback — missing or unavailable data
 /// propagates truthfully to the UI.
+/// Optional capability: repositories backed by an account API can preview
+/// the saved-outfit and wear impact of deleting a garment. A repository that
+/// does not implement it reports "unavailable", never zero.
+abstract class WardrobeDeletionImpactSource {
+  Future<Map<String, dynamic>?> getDeletionImpact({required String itemId});
+}
+
+/// Optional capability: repositories that can persist reviewed garment
+/// attributes and overlapping classifications. Callers fall back to an
+/// explicit "unavailable" state when a repository does not implement it.
+abstract class WardrobeAttributeStore {
+  Future<WardrobeItemData?> updateGarmentMetadata({
+    required String itemId,
+    Map<String, dynamic>? attributes,
+    List<String>? secondaryCategories,
+    bool clearAttributes = false,
+    bool clearSecondaryCategories = false,
+  });
+}
+
 abstract class WardrobeRepository {
   /// Returns the current list of wardrobe items, filtered and paginated.
   /// API is the primary source; propagates errors when unreachable.
@@ -350,7 +372,11 @@ final RegExp _backendUuidPattern = RegExp(
 ///
 /// API success → domain model (mapped from [WardrobeItem] DTO)
 /// API failure → truthful failure propagation (throw on listItems, null on getItem)
-class WardrobeRepositoryImpl implements WardrobeRepository {
+class WardrobeRepositoryImpl
+    implements
+        WardrobeRepository,
+        WardrobeDeletionImpactSource,
+        WardrobeAttributeStore {
   final WardrobeClient _client;
 
   /// Creates a [WardrobeRepositoryImpl] with an optional [WardrobeClient] for testing.
@@ -540,6 +566,31 @@ class WardrobeRepositoryImpl implements WardrobeRepository {
     // Failure: do not remove from mock data; return null so the caller
     // can handle the fallback independently without losing existing items.
     return null;
+  }
+
+  @override
+  Future<Map<String, dynamic>?> getDeletionImpact({required String itemId}) {
+    return _client.getDeletionImpact(itemId: itemId);
+  }
+
+  @override
+  Future<WardrobeItemData?> updateGarmentMetadata({
+    required String itemId,
+    Map<String, dynamic>? attributes,
+    List<String>? secondaryCategories,
+    bool clearAttributes = false,
+    bool clearSecondaryCategories = false,
+  }) async {
+    final account = WardrobeAccountScope.capture();
+    final apiItem = await _client.updateItem(
+      itemId: itemId,
+      attributes: attributes,
+      secondaryCategories: secondaryCategories,
+      clearAttributes: clearAttributes,
+      clearSecondaryCategories: clearSecondaryCategories,
+    );
+    if (!account.isCurrent) return null;
+    return apiItem == null ? null : mapItemDtoToUi(apiItem);
   }
 
   @override
