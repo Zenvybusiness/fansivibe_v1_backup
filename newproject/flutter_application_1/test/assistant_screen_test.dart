@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import 'package:fansivibe/app/app.dart';
 import 'package:fansivibe/app/router/app_router.dart';
-import 'package:fansivibe/features/wardrobe/presentation/wardrobe_overview.dart';
 import 'package:fansivibe/features/assistant/domain/assistant_service.dart';
 
 Widget _app({AssistantService? service}) {
@@ -91,7 +90,7 @@ void main() {
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Create Your Look'), findsOneWidget);
+    expect(find.text('Build an Outfit'), findsOneWidget);
   });
 
   testWidgets('empty suggestion prompt triggers a reply', (
@@ -134,11 +133,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
 
-<<<<<<< HEAD
       expect(find.text('My Wardrobe'), findsWidgets);
-=======
-      expect(find.byType(WardrobeNavigationHeader), findsWidgets);
->>>>>>> c11adc3559e04911619b0ae252df3e444f7ae18e
       expect(tester.takeException(), isNull);
     },
   );

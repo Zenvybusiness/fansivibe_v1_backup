@@ -1664,6 +1664,7 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
               ),
               const SizedBox(height: FansivibeSpacing.md),
             ],
+
             FansiButton.tertiary(
               label: _isDeleting ? 'Removing…' : 'Remove from Saved Looks',
               onPressed: _isDeleting ? null : _handleDelete,

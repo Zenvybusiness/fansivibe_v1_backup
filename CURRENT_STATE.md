@@ -1,5 +1,14 @@
 # Fansivibe Current State
 
+## Final local + remote main sync (2026-12-21)
+
+Merged local `1ca3235` with remote main `ff6e623`. Three conflicts were resolved by
+hand: this document (both contributors' sections kept), and the Profile saved-look
+details and Wardrobe screens (empty conflict markers left by an earlier merge
+removed; widget behavior unchanged). The 13 files already staged by the merge were
+preserved. Flutter analysis of both Dart files reported no issues and the relevant
+Wardrobe and saved-look test suites passed 57/57. Not yet committed or pushed.
+
 ## Home and Discover regression investigation (2026-12-21)
 
 The source routes already select H07 Home and D08 adaptive Discover by default
@@ -17,8 +26,26 @@ connector could expose the private local application. No screenshots were
 captured. The user's running build and launch defines remain unverified.
 See [investigation report](docs/validation/HOME_DISCOVER_REGRESSION.md).
 
-<<<<<<< HEAD
+## H07 / D08 runtime acceptance (2026-12-20)
+
+- Served the existing Flutter Web build locally and inspected it in headless Brave at 390 × 844. Guest Home displayed the adaptive layout, Quick Assistance, wardrobe building, Personal Style Space and Style Progress. The Discover category rail opened Clothing and its back control returned to Discover.
+- The For You tab displayed Recommendations unavailable without a local backend. Guest Home does not render the authenticated Today's Look / Daily Value surface. Authenticated data and progress sections remain unverified in the browser.
+- Both configuration constants default to true without production or release guards. The repair commit changed only these two constants in app_config.dart. Explicit false values still select the legacy branches.
+- Screenshots are under docs/validation/h07_d08_runtime/. No UI changes were made. Browser category content displayed a Prototype fixture badge.
+
+
+## Build Outfit From My Wardrobe Three-Screen Reference-Aligned UI (2026-12-20)
+
+- Rebuilt the three-screen **Build Outfit From My Wardrobe** flow (`BuildOutfitScreen`, `OutfitGenerationScreen`, `OutfitRecommendationScreen`, and `outfit_builder_widgets.dart`) using the Digital Atelier theme (`#FAF8F3`, `#204735`, `#E3E9D8`, `#F0E9D8`, Noto Serif + Inter) while preserving all existing recommendation engine, anchoring, personalization, slot replacement, wear logging, saving, and Virtual Try-On contracts:
+  - **Shared Header**: Left back arrow, centered `Fansivibe` in Noto Serif, subtle bottom divider across all three screens.
+  - **Screen 1 (`BuildOutfitScreen`)**: `Build an Outfit` heading & subtitle, sage/cream wardrobe banner (`Use your wardrobe to create new looks`), 2×2 compact preference grid (`Occasion`, `Mood`, `Fit`, `Colour palette` opening existing `BuilderOption` pickers and preserving state), `Natural-language request (optional)` input card, `Anchor a wardrobe item (optional)` single-item picker backed by `WardrobeRepository` with remove control, and pinned safe-area-aware `Find outfits →` CTA.
+  - **Screen 2 (`OutfitGenerationScreen`)**: `Finding your best combinations` heading & subtitle, circular neutral composition, honest 3-stage stepper (`Analyzing wardrobe`, `Matching & combining`, `Preparing looks`) reflecting the single in-flight request without fabricated milestones, `Using your wardrobe` / `Only your saved clothes are considered.` card, plus empty, error, retry, and guest sign-in states.
+  - **Screen 3 (`OutfitRecommendationScreen`)**: `Your outfit` heading & subtitle, `Look 1` / `Look 2` / `Look 3` selector bounded to actual returned `candidates`, two-column honest `Wardrobe preview` garment collage + compact garment cards (`Pin`, `Replace`, garment detail sheet), `Why this works` card backed by `displayReasons`, side-by-side `Save outfit` + `Try on`, and `Log wear` + `More options` (Regenerate, Saved Outfits, Compatibility & details).
+- Validation: `flutter analyze --no-pub` on `lib/features/outfit_builder` and all 8 `outfit_builder` test files (`0` issues); all 8 `outfit_builder` test suites passed (`110/110`); 390×844 widget-rendered screenshots captured under `docs/validation/outfit_builder_ui_rebuild/`.
+
 ## INT-SYNC-01 — Preparation only (2026-12-21)
+
+Historical preparation snapshot. The merge described by the current working tree has since started.
 
 Local main remains dafe77e; fetched origin/main is c11adc3, zero ahead and
 five behind. The index is clean, with 51 modified tracked files and untracked
@@ -68,7 +95,6 @@ failure is cwd-relative and passes from the repository root, and the two
 the resolved hunks. Wardrobe WD-UI-03 stays accepted and unchanged. Local
 checkpoint: `INT01_CHECKPOINT_20261220_210757.zip` in the temp directory (not
 committed). No commit or push was made.
-=======
 ## Home & Discover UI Regression Investigation & Repair (2026-12-20)
 
 - **Root cause**: Both the H07 Adaptive Home (`HomeFoundationScreen`) and D08 Discover (`AdaptiveForYouView` + `DiscoverCategoryScreen` from `Explore by Category`) implementations were present and wired in `app_router.dart` and `discover_screen.dart`, but gated off by default in `newproject/flutter_application_1/lib/core/config/app_config.dart`:
@@ -93,7 +119,6 @@ committed). No commit or push was made.
   - **Screen 2 (`TryOnStepChooseLook`)**: `Choose a look` heading & subtitle, compact `Your photo` card with green check and `Change` button, `My Wardrobe (<count>)` / `Explore` segmented selector (honest coming-soon state for Explore), scrollable rounded category pills (`All`, `Tops`, `Bottoms`, `Jackets`, `Shoes`, `Accessories`), three-column 65/35 garment grid with forest-green selection border, check badge, and attribute pills (`category`, `colour`, `fit`), and pinned `Preview this look →` CTA.
   - **Screen 3 (`TryOnStepPreview`)**: `Your Try-On Preview` heading & subtitle, side-by-side portrait preview (with overlaid `Before` / `After` pill toggle and full-screen tap) + three vertical soft-sage refinement cards (`Change top`, `Change fit`, `Change colour`), sand `Preview concept` / `AI-generated preview` disclosure card, side-by-side `Save look` (outlined) and `Refine outfit` (solid forest green) buttons, fit disclaimer card, and secondary `Save to Device` / `Delete Result` / `Wardrobe` / `AI Stylist` actions.
 - Validation: `flutter analyze` on `lib/features/try_on` and all 6 Try-On test files (`0` issues); `flutter test` on all 6 Try-On suites (`51 passed`); full `flutter test` (`2488 passed`, `4 skipped`, `1` unrelated `flutter_to_fastapi_integration_test.dart` DB setup failure). Visual verification rendered at `390 × 844` with bundled Noto Serif and Inter fonts.
->>>>>>> c11adc3559e04911619b0ae252df3e444f7ae18e
 
 ## WD-UI-01-B — Wardrobe visual refinement
 
@@ -3009,8 +3034,8 @@ Home, Today and Wardrobe cross-tab reads were gated. Backend regression returned
 
 ## WD-UI-02 Wardrobe reference refinement (2026-12-20)
 
-Partial targeted visual refinement is recorded in `docs/domains/wardrobe/WD_UI_02_REVIEW.md`, with 21 fresh 2x captures in `docs/validation/wardrobe_ui_02/`. Overview hero spacing and labels, category sizing, responsive styling cards, the Add clothes layout, and Describe clothes candidate previews were refined. D1-D5 business logic and the backend contracts were not changed. The local 17-file pre-edit checkpoint is `WD_UI_02_LOCAL_CHECKPOINT.zip` and must remain outside commits. Seven Wardrobe widget/regression suites passed (41 tests); targeted Dart analysis had no errors or warnings and two existing style infos. The full application-shell capture is blocked by merge markers already committed in `lib/features/profile/presentation/saved_look_details_screen.dart`; the Profile file was not modified. The merge markers already committed near the top of this `CURRENT_STATE.md` also remain unresolved. Brown remains unsupported by the current color taxonomy. Founder review and Profile integration are needed before claiming complete reference parity or release acceptance.
+Partial targeted visual refinement is recorded in `docs/domains/wardrobe/WD_UI_02_REVIEW.md`, with 21 fresh 2x captures in `docs/validation/wardrobe_ui_02/`. Overview hero spacing and labels, category sizing, responsive styling cards, the Add clothes layout, and Describe clothes candidate previews were refined. D1-D5 business logic and the backend contracts were not changed. The local 17-file pre-edit checkpoint is `WD_UI_02_LOCAL_CHECKPOINT.zip` and must remain outside commits. Seven Wardrobe widget/regression suites passed (41 tests); targeted Dart analysis had no errors or warnings and two existing style infos. The full application-shell capture is blocked by merge markers already committed in `lib/features/profile/presentation/saved_look_details_screen.dart`; the Profile file was not modified. At this checkpoint, committed markers remained near the top of `CURRENT_STATE.md`. See INT-01 for the subsequent repair. Brown remains unsupported by the current color taxonomy. Founder review and Profile integration are needed before claiming complete reference parity or release acceptance.
 
 ## WD-UI-03 consolidated Wardrobe UI refinement (2026-12-20)
 
-The founder-authorized Wardrobe-local refinement is documented in `docs/domains/wardrobe/WD_UI_03_REVIEW.md`. It improves card and action hierarchy, missing-slot borders, Describe and extraction review, garment details, composition-first Studio, Recreate, occasion selection, saved outfits, and grounded insight visualization. Existing D1–D5 behavior and backend contracts were preserved. The local pre-edit SHA-256-verified archive is `WD_UI_03_LOCAL_CHECKPOINT.zip`; keep it outside commits. New 2x synthetic captures of 16 screen states, five expanded page views and eleven dialogs or expanded interaction views are in `docs/validation/wardrobe_ui_03/`; prior captures remain. Focused Flutter widget/regression tests, targeted analysis and diff checks are recorded in the review. Profile, Home, Discovery, AI Stylist and shared source were not changed. The committed Profile merge-marker blocker still prevents application-shell acceptance; native-device/keyboard checks and founder visual acceptance remain. Brown remains unsupported by the current color taxonomy. No commit or push was made.
+The founder-authorized Wardrobe-local refinement is documented in `docs/domains/wardrobe/WD_UI_03_REVIEW.md`. It improves card and action hierarchy, missing-slot borders, Describe and extraction review, garment details, composition-first Studio, Recreate, occasion selection, saved outfits, and grounded insight visualization. Existing D1–D5 behavior and backend contracts were preserved. The local pre-edit SHA-256-verified archive is `WD_UI_03_LOCAL_CHECKPOINT.zip`; keep it outside commits. New 2x synthetic captures of 16 screen states, five expanded page views and eleven dialogs or expanded interaction views are in `docs/validation/wardrobe_ui_03/`; prior captures remain. Focused Flutter widget/regression tests, targeted analysis and diff checks are recorded in the review. Profile, Home, Discovery, AI Stylist and shared source were not changed. At this checkpoint, the committed Profile merge-marker blocker prevented application-shell acceptance. See INT-01 and INT-02A-R1 for subsequent repairs. Native-device/keyboard checks and founder visual acceptance remain. Brown remains unsupported by the current color taxonomy. No commit or push was made.

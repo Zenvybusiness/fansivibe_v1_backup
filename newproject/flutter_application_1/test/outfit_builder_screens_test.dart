@@ -526,7 +526,6 @@ void main() {
       expect(find.text('generation reached'), findsOneWidget);
     });
 
-<<<<<<< HEAD
     testWidgets('generation requires the saved UUID in anchored composition', (
       WidgetTester tester,
     ) async {
@@ -546,18 +545,6 @@ void main() {
       await tester.pump();
 
       expect(repo.requiredIds, [_uuid1]);
-=======
-    testWidgets('generation forwards the saved UUID as preferredItemIds when not anchored', (
-      WidgetTester tester,
-    ) async {
-      final repo = ScriptedOutfitRepository()
-        ..genHandler = () => Completer<OutfitResult>().future;
-      await tester.pumpWidget(_generationWith(repo));
-      await tester.pump();
-
-      expect(repo.genCalls, 1);
-      expect(repo.genPreferredIds, [isNull]);
->>>>>>> c11adc3559e04911619b0ae252df3e444f7ae18e
     });
 
     testWidgets('generation without a saved UUID keeps baseline (null)', (

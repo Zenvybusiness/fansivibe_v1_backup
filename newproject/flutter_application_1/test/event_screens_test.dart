@@ -834,7 +834,7 @@ void main() {
       expect(buildExtra?['eventId'], isNotEmpty);
       expect(find.text('Styling for: Rooftop Party'), findsOneWidget);
       // Party matches a builder occasion, so it preselects.
-      expect(find.text('Build Outfit'), findsWidgets);
+      expect(find.text('Build an Outfit'), findsOneWidget);
     });
 
     testWidgets('build outfit without event shows no event chip', (
@@ -842,7 +842,7 @@ void main() {
     ) async {
       await tester.pumpWidget(wrapApp(const BuildOutfitScreen()));
 
-      expect(find.text('Create Your Look'), findsOneWidget);
+      expect(find.text('Build an Outfit'), findsOneWidget);
       expect(find.textContaining('Styling for:'), findsNothing);
     });
   });

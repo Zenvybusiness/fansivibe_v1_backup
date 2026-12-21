@@ -10,7 +10,6 @@ import 'package:fansivibe/features/wardrobe/data/wardrobe_api_models.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_client.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
-import 'package:fansivibe/features/wardrobe/presentation/wardrobe_overview.dart';
 import 'package:fansivibe/features/wardrobe/presentation/wardrobe_screen.dart';
 import 'package:fansivibe/features/wardrobe/presentation/widgets/wardrobe_presentation.dart';
 import 'package:fansivibe/features/wardrobe/presentation/widgets/wardrobe_widgets.dart';
@@ -336,11 +335,7 @@ void main() {
       expect(find.text('Wardrobe Gaps'), findsOneWidget);
       expect(find.text(_savedLookInsightText), findsOneWidget);
       // Item list, filters, and header render independently of insight.
-<<<<<<< HEAD
       expect(find.text('My Wardrobe'), findsOneWidget);
-=======
-      expect(find.byType(WardrobeNavigationHeader), findsOneWidget);
->>>>>>> c11adc3559e04911619b0ae252df3e444f7ae18e
       expect(find.text('Merino Crew Neck'), findsOneWidget);
       expect(find.byType(WardrobeCategoryCard), findsWidgets);
     });
@@ -365,11 +360,7 @@ void main() {
         find.textContaining('Your wardrobe is balanced across seasons'),
         findsNothing,
       );
-<<<<<<< HEAD
       expect(find.text('My Wardrobe'), findsOneWidget);
-=======
-      expect(find.byType(WardrobeNavigationHeader), findsOneWidget);
->>>>>>> c11adc3559e04911619b0ae252df3e444f7ae18e
       expect(find.text('Merino Crew Neck'), findsOneWidget);
     });
 
@@ -389,11 +380,7 @@ void main() {
       );
       await tester.pump();
 
-<<<<<<< HEAD
       expect(find.text('My Wardrobe'), findsOneWidget);
-=======
-      expect(find.byType(WardrobeNavigationHeader), findsOneWidget);
->>>>>>> c11adc3559e04911619b0ae252df3e444f7ae18e
       expect(find.text('Merino Crew Neck'), findsOneWidget);
       expect(find.text('AI Insight'), findsNothing);
 
@@ -439,11 +426,7 @@ void main() {
         findsNothing,
       );
       // List stays independently usable.
-<<<<<<< HEAD
       expect(find.text('My Wardrobe'), findsOneWidget);
-=======
-      expect(find.byType(WardrobeNavigationHeader), findsOneWidget);
->>>>>>> c11adc3559e04911619b0ae252df3e444f7ae18e
       expect(find.text('Merino Crew Neck'), findsOneWidget);
     });
   });

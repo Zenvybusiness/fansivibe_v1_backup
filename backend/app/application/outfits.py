@@ -1227,10 +1227,6 @@ class ComposeOutfits:
             item for item in confirmed
             if item not in occasions
         )
-<<<<<<< HEAD
-        confirmed = [item for item in saved_occasions if isinstance(item, str)]
-=======
->>>>>>> c11adc3559e04911619b0ae252df3e444f7ae18e
 
         feedback_context = build_feedback_context(
             user_id=user_id,
@@ -1553,26 +1549,6 @@ class ComposeOutfits:
                     "was evaluated against the available wardrobe information."
                 )
 
-<<<<<<< HEAD
-            # AI reasoning enrichment for top candidate if model available
-            if idx == 0 and not required and llm_backend.is_available():
-                try:
-                    missing_cat_names = [mp.category for mp in missing_pieces]
-                    enriched = llm_backend.enrich_stylist_recommendation(
-                        user_query=clean_query or f"{effective_occasion} outfit",
-                        occasion=effective_occasion,
-                        selected_components=component_dicts,
-                        missing_categories=missing_cat_names if missing_cat_names else None,
-                        weather_context=effective_weather,
-                        base_text=styling_rationale,
-                    )
-                    if enriched and enriched != styling_rationale:
-                        styling_rationale = enriched
-                except Exception:
-                    pass
-
-=======
->>>>>>> c11adc3559e04911619b0ae252df3e444f7ae18e
             if idx == 0 and not required:
                 styling_rationale = _safe_styling_rationale(styling_rationale, styling_tips, occasion_evidence)
 
