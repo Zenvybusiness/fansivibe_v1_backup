@@ -74,6 +74,8 @@ class _OutfitSlotSwapSheetState extends State<OutfitSlotSwapSheet> {
   late final OutfitBuilderRepository _outfitRepository;
   late final WardrobeRepository _wardrobeRepository;
 
+  final int _account = AuthSession.authVersion.value;
+
   bool _loadingCandidates = true;
   String? _candidateError;
   List<WardrobeItemData> _candidates = [];
@@ -86,6 +88,7 @@ class _OutfitSlotSwapSheetState extends State<OutfitSlotSwapSheet> {
   @override
   void initState() {
     super.initState();
+    AuthSession.authVersion.addListener(_onAccountChanged);
     _outfitRepository =
         widget.outfitRepository ?? OutfitBuilderRepositoryImpl();
     _wardrobeRepository =
@@ -94,6 +97,21 @@ class _OutfitSlotSwapSheetState extends State<OutfitSlotSwapSheet> {
             ? LocalWardrobeRepository()
             : WardrobeRepositoryImpl());
     _loadCandidates();
+  }
+
+  void _onAccountChanged() {
+    if (!mounted) return;
+    setState(() {
+      _candidates.clear();
+      _selectedCandidate = null;
+      _previewResponse = null;
+    });
+  }
+
+  @override
+  void dispose() {
+    AuthSession.authVersion.removeListener(_onAccountChanged);
+    super.dispose();
   }
 
   Future<void> _loadCandidates() async {
@@ -183,6 +201,16 @@ class _OutfitSlotSwapSheetState extends State<OutfitSlotSwapSheet> {
   }
 
   Future<void> _selectCandidateForPreview(WardrobeItemData candidate) async {
+    if (_account != AuthSession.authVersion.value ||
+        (widget.request.requiredItemIds?.contains(widget.targetComponent.id) ??
+            false) ||
+        (widget.pinnedGarmentIds?.contains(widget.targetComponent.id) ??
+            false) ||
+        widget.currentOutfit.components.any(
+          (piece) => piece.id == candidate.id,
+        )) {
+      return;
+    }
     setState(() {
       _selectedCandidate = candidate;
       _previewLoading = true;
@@ -209,9 +237,12 @@ class _OutfitSlotSwapSheetState extends State<OutfitSlotSwapSheet> {
         }).toList();
 
         final previous = widget.currentOutfit;
-        final reasons = OutfitOccasionExplanation.legacyReasons(previous.reasons)
-            .where((reason) => reason != previous.occasionExplanation?.summary)
-            .toList();
+        final reasons =
+            OutfitOccasionExplanation.legacyReasons(previous.reasons)
+                .where(
+                  (reason) => reason != previous.occasionExplanation?.summary,
+                )
+                .toList();
         final occasionSummary = OutfitOccasionExplanation.legacySummary(
           previous.selectedOccasion,
         );
@@ -228,13 +259,18 @@ class _OutfitSlotSwapSheetState extends State<OutfitSlotSwapSheet> {
           selectedOccasion: widget.currentOutfit.selectedOccasion,
           selectedMood: widget.currentOutfit.selectedMood,
           selectedColorPalette: widget.currentOutfit.selectedColorPalette,
-          snapshot: {
-            ...widget.currentOutfit.snapshot,
-            'components': updatedComponents.map((c) => c.toJson()).toList(),
-            'occasionMatch': occasionSummary,
-            'matchScore': null,
-            'reasons': reasons,
-          }..remove('occasionExplanation')..remove('scoreSemantics'),
+          snapshot:
+              {
+                  ...widget.currentOutfit.snapshot,
+                  'components': updatedComponents
+                      .map((c) => c.toJson())
+                      .toList(),
+                  'occasionMatch': occasionSummary,
+                  'matchScore': null,
+                  'reasons': reasons,
+                }
+                ..remove('occasionExplanation')
+                ..remove('scoreSemantics'),
         );
 
         if (mounted) {
@@ -266,13 +302,16 @@ class _OutfitSlotSwapSheetState extends State<OutfitSlotSwapSheet> {
         currentGarmentIds: currentIds,
         slot: widget.targetComponent.category,
         replacementGarmentId: candidate.id,
-        pinnedGarmentIds: widget.pinnedGarmentIds?.toList(),
+        pinnedGarmentIds: {
+          ...?widget.pinnedGarmentIds,
+          ...?widget.request.requiredItemIds,
+        }.toList(),
         weatherContext: widget.request.weatherContext,
       );
 
       final response = await _outfitRepository.swapSlot(request: swapReq);
 
-      if (!mounted) return;
+      if (!mounted || _account != AuthSession.authVersion.value) return;
 
       if (response != null) {
         setState(() {
@@ -313,6 +352,11 @@ class _OutfitSlotSwapSheetState extends State<OutfitSlotSwapSheet> {
 
   @override
   Widget build(BuildContext context) {
+    if (_account != AuthSession.authVersion.value) {
+      return const SafeArea(
+        child: Center(child: Text('Session changed. Close and try again.')),
+      );
+    }
     final theme = Theme.of(context);
     final isPreviewMode = _selectedCandidate != null;
 
@@ -631,7 +675,9 @@ class _OutfitSlotSwapSheetState extends State<OutfitSlotSwapSheet> {
     final resp = _previewResponse;
     if (resp == null) return const SizedBox.shrink();
 
-    final previousPoints = compatibilityDisplayPoints(resp.previousCompatibilityScore);
+    final previousPoints = compatibilityDisplayPoints(
+      resp.previousCompatibilityScore,
+    );
     final newPoints = compatibilityDisplayPoints(resp.compatibilityScore);
 
     return SingleChildScrollView(

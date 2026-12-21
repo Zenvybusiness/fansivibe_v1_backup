@@ -124,3 +124,12 @@ None required for receiver work beyond what already exists: `requiredItemIds` is
 - Protected receiver implementation (Outfit Builder/Stylist) is not authorized on Windows.
 - Home and Discovery sender changes are protected-feature work requiring coordination.
 - Migration `0046` execution and PostgreSQL verification belong to WD-CLOSE-03A.
+
+## Linux receiver implementation follow-up
+
+WD-CLOSE-02B-L implements the Builder receiver and Wardrobe reference entry.
+The current composition API consumes occasion, weather, query and required IDs.
+Event and reference identity remain in the client context and new saved
+snapshots. Home and Discovery sender changes require their owners' approval.
+See [the Linux implementation report](WD_CLOSE_02B_L_REPORT.md) for the
+remaining sender handoff and verification limits.

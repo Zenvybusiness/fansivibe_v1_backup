@@ -53,6 +53,7 @@ class WardrobeExperienceScreen extends StatefulWidget {
     this.initialWeather,
     this.discoveryLookId,
     this.initialGoal,
+    this.initialStylingContext = const WardrobeStylingContext(),
     this.discoverRepository,
     this.repository,
   });
@@ -65,6 +66,7 @@ class WardrobeExperienceScreen extends StatefulWidget {
   final String? initialWeather;
   final String? discoveryLookId;
   final String? initialGoal;
+  final WardrobeStylingContext initialStylingContext;
   final DiscoverRepository? discoverRepository;
   final WardrobeRepository? repository;
   @override
@@ -135,7 +137,16 @@ class _WardrobeExperienceState extends State<WardrobeExperienceScreen> {
     LearningService.instance.addListener(_collectionChanged);
     UserSession.profileVersion.addListener(_preferencesChanged);
     UserSession.savedLooksVersion.addListener(_savedChanged);
-    if (widget.mode == WardrobeExperience.saved ||
+    if (widget.mode == WardrobeExperience.recreate &&
+        widget.discoveryLookId != null &&
+        signedIn) {
+      openReference(widget.discoveryLookId!, discovery: true);
+    } else if (widget.mode == WardrobeExperience.recreate &&
+        widget.initialStylingContext.referenceSource == 'saved' &&
+        widget.initialStylingContext.referenceId != null &&
+        signedIn) {
+      openReference(widget.initialStylingContext.referenceId!);
+    } else if (widget.mode == WardrobeExperience.saved ||
         widget.mode == WardrobeExperience.recreate) {
       _loadReferences();
     }
@@ -334,47 +345,30 @@ class _WardrobeExperienceState extends State<WardrobeExperienceScreen> {
   }
 
   Future<void> openStylist() async {
-    // The existing receiving contract accepts one anchor, an occasion and an
-    // event. The typed context carries the full approved context additively;
-    // older receivers ignore the extra keys (see WD_CLOSE_02B_L_HANDOFF).
     final stylingContext = WardrobeStylingContext(
       requiredItemIds: selected.values.map((item) => item.id).toList(),
       occasion: wardrobeOccasions[occasion],
       eventId: linkedEventId,
-      eventTitle: event?.title,
+      eventTitle:
+          event?.title ??
+          (linkedEventId == widget.initialStylingContext.eventId
+              ? widget.initialStylingContext.eventTitle
+              : null),
       weatherContext: weather,
       stylingGoal: goal.isEmpty ? null : goal,
-      referenceId: linkedDiscoveryId,
-      referenceSource: linkedDiscoveryId == null ? null : 'discovery',
-      returnDestination: RouteNames.wardrobe,
+      referenceId:
+          linkedDiscoveryId ??
+          (widget.initialStylingContext.referenceSource == 'saved'
+              ? widget.initialStylingContext.referenceId
+              : null),
+      referenceSource: linkedDiscoveryId != null
+          ? 'discovery'
+          : (widget.initialStylingContext.referenceSource == 'saved'
+                ? 'saved'
+                : null),
+      returnDestination:
+          widget.initialStylingContext.returnDestination ?? RouteNames.wardrobe,
     );
-    if (selected.length > 1 ||
-        weather != null ||
-        goal.isNotEmpty ||
-        linkedDiscoveryId != null) {
-      final confirm = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: const Text('Continue with your selections?'),
-          content: const Text(
-            'The Stylist handoff supports one garment. Find suggestions here to retain your full context.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Find suggestions'),
-            ),
-          ],
-        ),
-      );
-      if (!mounted || !current || confirm != true) return;
-      await suggest();
-      return;
-    }
     await context.pushNamed(
       RouteNames.buildOutfit,
       extra: stylingContext.toRouteExtra(),
@@ -599,6 +593,7 @@ class _WardrobeExperienceState extends State<WardrobeExperienceScreen> {
     String? initialWeather,
     String? discoveryLookId,
     String? initialGoal,
+    WardrobeStylingContext? stylingContext,
   }) async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -612,6 +607,7 @@ class _WardrobeExperienceState extends State<WardrobeExperienceScreen> {
           initialWeather: initialWeather,
           discoveryLookId: discoveryLookId,
           initialGoal: initialGoal,
+          initialStylingContext: stylingContext ?? widget.initialStylingContext,
         ),
       ),
     );
@@ -1013,6 +1009,12 @@ class _WardrobeExperienceState extends State<WardrobeExperienceScreen> {
                   final inspiration = snapshot['inspirationReference'];
                   openStudio(
                     ids,
+                    stylingContext: WardrobeStylingContext(
+                      referenceId: row['id'] as String?,
+                      referenceSource: row['id'] == null ? null : 'saved',
+                      returnDestination:
+                          widget.initialStylingContext.returnDestination,
+                    ),
                     selectedOccasion: label,
                     initialGoal: snapshot['stylingGoal'] is String
                         ? snapshot['stylingGoal'] as String

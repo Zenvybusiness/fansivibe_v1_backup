@@ -1,3 +1,9 @@
+import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart';
+import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
+import 'package:fansivibe/shared/auth/auth_session.dart';
+import 'package:fansivibe/shared/auth/secure_token_storage.dart';
+import 'package:fansivibe/shared/utils/local_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -23,6 +29,22 @@ Widget _freshApp() {
 const String _uuid1 = '78ff3686-c950-4cd6-84c3-7e18d6634dfa';
 const String _uuid2 = '4412f646-56a9-4afa-8717-b330da03b3d0';
 
+class _OwnedAnchorWardrobe implements WardrobeRepository {
+  @override
+  Future<WardrobeItemData?> getItem({required String itemId}) async =>
+      itemId == _uuid1
+      ? const WardrobeItemData(
+          id: _uuid1,
+          name: 'Blazer',
+          category: 'outerwear',
+          color: 'navy',
+        )
+      : null;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 class _RecordingAnchoredOutfitRepository extends OutfitBuilderRepositoryImpl {
   List<String>? requiredIds;
 
@@ -42,6 +64,7 @@ class _RecordingAnchoredOutfitRepository extends OutfitBuilderRepositoryImpl {
     return Completer<OutfitCompositionResult>().future;
   }
 }
+
 const String _uuid3 = '9d8f2c1a-3b4e-4f5a-8c6d-7e8f9a0b1c2d';
 
 Map<String, dynamic> _wire({String title = 'Office Outfit'}) => {
@@ -346,7 +369,9 @@ void main() {
       expect(find.text('Colour palette'), findsOneWidget);
     });
 
-    testWidgets('render all option chips in pickers', (WidgetTester tester) async {
+    testWidgets('render all option chips in pickers', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(MaterialApp(home: const BuildOutfitScreen()));
 
       await tester.tap(find.byKey(const Key('pref_card_occasion')));
@@ -489,14 +514,26 @@ void main() {
     testWidgets('builder carries the saved UUID into generation extra', (
       WidgetTester tester,
     ) async {
+      await tester.runAsync(() async {
+        SharedPreferences.setMockInitialValues({
+          'fansivibe_auth_token': 'test-token',
+        });
+        LocalStorage.init(prefs: await SharedPreferences.getInstance());
+        SecureTokenStorage.resetForTest();
+        await SecureTokenStorage.init();
+        await AuthSession.saveSession('test-token');
+      });
+      addTearDown(AuthSession.resetForTest);
       Map<String, String>? seenExtra;
       final router = GoRouter(
         initialLocation: '/build',
         routes: [
           GoRoute(
             path: '/build',
-            builder: (context, state) =>
-                const BuildOutfitScreen(preferredItemId: _uuid1),
+            builder: (context, state) => BuildOutfitScreen(
+              preferredItemId: _uuid1,
+              wardrobeRepository: _OwnedAnchorWardrobe(),
+            ),
           ),
           GoRoute(
             path: '/gen',
@@ -615,7 +652,10 @@ void main() {
       await tester.pump();
 
       expect(find.text('Using your wardrobe'), findsOneWidget);
-      expect(find.text('Only your saved clothes are considered.'), findsOneWidget);
+      expect(
+        find.text('Only your saved clothes are considered.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('renders generation stages without fake progress', (

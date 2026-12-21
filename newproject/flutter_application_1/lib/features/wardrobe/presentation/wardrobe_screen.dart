@@ -82,6 +82,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
   int _weekRevision = 0;
   bool _hasLoaded = false;
   Future<void>? _itemsLoad;
+  bool _initialRecreationOpened = false;
   Future<void>? _summaryLoad;
   late Future<WardrobeInsightData?> _insightFuture;
   late Future<WearSummary?> _wearSummaryFuture;
@@ -273,6 +274,20 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
         _hasLoaded = true;
         _isLoading = false;
       });
+      final incoming = widget.initialContext;
+      if (!_initialRecreationOpened &&
+          incoming?.referenceSource == 'discovery' &&
+          incoming?.referenceId != null &&
+          incoming?.returnDestination == RouteNames.discover) {
+        _initialRecreationOpened = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || account != AuthSession.authVersion.value) return;
+          _openExperience(
+            WardrobeExperience.recreate,
+            stylingContext: incoming,
+          );
+        });
+      }
     } catch (e) {
       if (!mounted ||
           generation != _loadGeneration ||
@@ -405,8 +420,9 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
       if (_selectedCategory != 'all' &&
           item.category != _selectedCategory &&
           !(_includeSecondary &&
-              (item.secondaryCategories ?? const [])
-                  .contains(_selectedCategory))) {
+              (item.secondaryCategories ?? const []).contains(
+                _selectedCategory,
+              ))) {
         return false;
       }
       if (_selectedColor != null && item.color != _selectedColor) {
@@ -1030,10 +1046,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
   }) async {
     final account = AuthSession.authVersion.value;
     final contextIds = stylingContext?.requiredItemIds ?? const <String>[];
-    final mergedIds = <String>{
-      ...initialIds,
-      ...contextIds,
-    }.toList();
+    final mergedIds = <String>{...initialIds, ...contextIds}.toList();
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => WardrobeExperienceScreen(
@@ -1044,6 +1057,8 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
           initialEventId: stylingContext?.eventId,
           initialWeather: stylingContext?.weatherContext,
           initialGoal: stylingContext?.stylingGoal,
+          initialStylingContext:
+              stylingContext ?? const WardrobeStylingContext(),
           discoveryLookId: stylingContext?.referenceSource == 'discovery'
               ? stylingContext?.referenceId
               : null,
@@ -1202,8 +1217,9 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
     }
     context.pushNamed(
       RouteNames.buildOutfit,
-      extra: WardrobeStylingContext(requiredItemIds: [selected.id])
-          .toRouteExtra(),
+      extra: WardrobeStylingContext(
+        requiredItemIds: [selected.id],
+      ).toRouteExtra(),
     );
   }
 

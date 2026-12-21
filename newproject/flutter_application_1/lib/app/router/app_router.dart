@@ -430,6 +430,9 @@ List<RouteBase> buildAppRoutes({
                     eventTitle: extra?['eventTitle'],
                     initialOccasion: extra?['occasion'],
                     preferredItemId: extra?['preferredItemId'],
+                    stylingContext: WardrobeStylingContext.fromRouteExtra(
+                      extra,
+                    ),
                   );
                 },
                 routes: [
@@ -456,6 +459,9 @@ List<RouteBase> buildAppRoutes({
                         eventId: data['eventId'],
                         eventTitle: data['eventTitle'],
                         preferredItemId: data['preferredItemId'],
+                        stylingContext: WardrobeStylingContext.fromRouteExtra(
+                          data,
+                        ),
                       );
                     },
                     routes: [

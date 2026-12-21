@@ -1,5 +1,17 @@
 # Fansivibe Current State
 
+## WD-CLOSE-02B-L receiver integration (2026-12-21)
+
+Implemented typed Wardrobe context and mandatory multi-anchor reception in
+Outfit Builder, including one-piece swaps, account guards, context-preserving
+navigation and new-save provenance. Wardrobe can open governed Discovery
+recreation from the incoming reference. Focused verification passed 111
+Flutter and 72 backend tests. Targeted Flutter analysis found no issues.
+Home and Discovery sender edits await protected-feature ownership authorization.
+Event and reference metadata are retained; composition does not consume them
+as dedicated inputs. See [the implementation report](docs/domains/wardrobe/WD_CLOSE_02B_L_REPORT.md).
+No migration or live database work was performed.
+
 ## WD-SYNC-02-L-R1 Linux integration (2026-12-21)
 
 The Linux Outfit Builder checkpoint and published Wardrobe baseline were

@@ -1,3 +1,4 @@
+import 'package:fansivibe/features/wardrobe/domain/wardrobe_styling_context.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:fansivibe/app/router/route_names.dart';
@@ -25,6 +26,7 @@ class BuildOutfitScreen extends StatefulWidget {
     this.eventTitle,
     this.initialOccasion,
     this.preferredItemId,
+    this.stylingContext = const WardrobeStylingContext(),
     this.userProfileRepository,
     this.wardrobeRepository,
   });
@@ -37,6 +39,7 @@ class BuildOutfitScreen extends StatefulWidget {
   /// anchored item. Display-neutral — the user can keep, replace, or
   /// remove the anchor before submitting.
   final String? preferredItemId;
+  final WardrobeStylingContext stylingContext;
 
   /// Optional canonical profile repository; defaults to [UserProfileRepositoryImpl].
   final UserProfileRepository? userProfileRepository;
@@ -54,17 +57,46 @@ class _BuildOutfitScreenState extends State<BuildOutfitScreen> {
   late final UserProfileRepository _profileRepository;
   late final WardrobeRepository _wardrobeRepository;
 
+  List<BuilderOption> get _occasionOptions => [
+    ...BuilderOption.occasionOptions,
+    if (widget.initialOccasion == 'interview')
+      const BuilderOption(
+        id: 'interview',
+        label: 'Interview',
+        icon: Icons.work_outline,
+        description: 'Interview attire',
+      ),
+    if (widget.initialOccasion == 'wedding')
+      const BuilderOption(
+        id: 'wedding',
+        label: 'Wedding',
+        icon: Icons.event_outlined,
+        description: 'Wedding attire',
+      ),
+  ];
+
   String? _selectedOccasion;
   String? _selectedMood;
   String? _selectedFit;
   String? _selectedColorPalette;
-  String? _anchorItemId;
-  WardrobeItemData? _anchorItem;
+  List<String> _requiredIds = [];
+  final Map<String, WardrobeItemData> _anchors = {};
+  bool _resolvingAnchors = false;
+  int _anchorEpoch = 0;
+  String? get _anchorItemId => _requiredIds.isEmpty ? null : _requiredIds.first;
+  WardrobeItemData? get _anchorItem => _anchors[_anchorItemId];
+  bool get _anchorsValid =>
+      !_resolvingAnchors &&
+      _requiredIds.every(_anchors.containsKey) &&
+      _requiredIds.length <= 5 &&
+      _requiredIds.map((id) => _anchors[id]?.category).toSet().length ==
+          _requiredIds.length;
 
   bool _userTouchedOccasion = false;
   bool _userTouchedMood = false;
   bool _userTouchedFit = false;
   bool _submitting = false;
+  bool _sessionInvalid = false;
 
   int _lastAuthVersion = AuthSession.authVersion.value;
   String? _lastAuthToken = AuthSession.token;
@@ -84,15 +116,16 @@ class _BuildOutfitScreenState extends State<BuildOutfitScreen> {
     // Event-derived occasion preselects only on an exact option match —
     // never an invented mapping.
     final initial = widget.initialOccasion;
-    if (initial != null &&
-        BuilderOption.occasionOptions.any((o) => o.id == initial)) {
+    if (initial != null && _occasionOptions.any((o) => o.id == initial)) {
       _selectedOccasion = initial;
     }
 
-    if (widget.preferredItemId != null && widget.preferredItemId!.isNotEmpty) {
-      _anchorItemId = widget.preferredItemId;
-      _resolveAnchorItem(widget.preferredItemId!);
-    }
+    _requiredIds = WardrobeStylingContext.fromRouteExtra({
+      ...widget.stylingContext.toRouteExtra(),
+      if (widget.preferredItemId != null)
+        'preferredItemId': widget.preferredItemId!,
+    }).requiredItemIds;
+    if (_requiredIds.isNotEmpty) _resolveAnchors();
 
     _lastAuthVersion = AuthSession.authVersion.value;
     _lastAuthToken = AuthSession.token;
@@ -108,15 +141,37 @@ class _BuildOutfitScreenState extends State<BuildOutfitScreen> {
     super.dispose();
   }
 
-  Future<void> _resolveAnchorItem(String itemId) async {
+  Future<void> _resolveAnchors() async {
+    final epoch = ++_anchorEpoch;
+    final account = AuthSession.authVersion.value;
+    final ids = List<String>.of(_requiredIds);
     if (isGuestUser || !AuthSession.isAuthenticated) return;
-    try {
-      final item = await _wardrobeRepository.getItem(itemId: itemId);
-      if (!mounted || _anchorItemId != itemId || item == null) return;
-      setState(() => _anchorItem = item);
-    } catch (_) {
-      // Keep the anchor ID even if metadata lookup fails.
+    _resolvingAnchors = true;
+    final found = <String, WardrobeItemData>{};
+    for (final id in ids) {
+      try {
+        final item = await _wardrobeRepository.getItem(itemId: id);
+        if (item != null && item.id == id) found[id] = item;
+      } catch (_) {
+        // Keep unresolved IDs visible and block generation until removed.
+      }
+      if (!mounted ||
+          epoch != _anchorEpoch ||
+          account != AuthSession.authVersion.value) {
+        return;
+      }
     }
+    if (!mounted ||
+        epoch != _anchorEpoch ||
+        account != AuthSession.authVersion.value) {
+      return;
+    }
+    setState(() {
+      _anchors
+        ..clear()
+        ..addAll(found);
+      _resolvingAnchors = false;
+    });
   }
 
   void _onAuthChanged() {
@@ -130,11 +185,14 @@ class _BuildOutfitScreenState extends State<BuildOutfitScreen> {
     _hydrationEpoch++;
     if (!mounted) return;
     setState(() {
+      _sessionInvalid =
+          !widget.stylingContext.isEmpty ||
+          _requiredIds.isNotEmpty ||
+          widget.eventId != null;
       if (!_userTouchedOccasion) {
         final initial = widget.initialOccasion;
         _selectedOccasion =
-            (initial != null &&
-                BuilderOption.occasionOptions.any((o) => o.id == initial))
+            (initial != null && _occasionOptions.any((o) => o.id == initial))
             ? initial
             : null;
       }
@@ -144,8 +202,9 @@ class _BuildOutfitScreenState extends State<BuildOutfitScreen> {
       if (!_userTouchedFit) {
         _selectedFit = null;
       }
-      _anchorItem = null;
-      _anchorItemId = widget.preferredItemId;
+      _anchorEpoch++;
+      _anchors.clear();
+      _resolvingAnchors = false;
     });
     _hydrateProfileIfEligible();
   }
@@ -207,7 +266,8 @@ class _BuildOutfitScreenState extends State<BuildOutfitScreen> {
       _selectedColorPalette != null;
 
   bool get _canBuild =>
-      _allSelected || _naturalLanguageController.text.trim().isNotEmpty;
+      _anchorsValid &&
+      (_allSelected || _naturalLanguageController.text.trim().isNotEmpty);
 
   String? _labelFor(List<BuilderOption> options, String? id) {
     if (id == null) return null;
@@ -222,7 +282,7 @@ class _BuildOutfitScreenState extends State<BuildOutfitScreen> {
       context: context,
       title: 'Occasion',
       subtitle: 'What\'s the event?',
-      options: BuilderOption.occasionOptions,
+      options: _occasionOptions,
       selectedId: _selectedOccasion,
       helper: _buildOccasionTransparencyNotice(context),
     );
@@ -275,24 +335,44 @@ class _BuildOutfitScreenState extends State<BuildOutfitScreen> {
     setState(() => _selectedColorPalette = picked);
   }
 
-  Future<void> _pickAnchorItem() async {
+  Future<void> _pickAnchorItem({bool add = false}) async {
+    final account = AuthSession.authVersion.value;
     final picked = await showWardrobeAnchorPicker(
       context: context,
       wardrobeRepository: _wardrobeRepository,
-      selectedItemId: _anchorItemId,
+      selectedItemId: add ? null : _anchorItemId,
     );
-    if (!mounted || picked == null) return;
+    if (!mounted ||
+        picked == null ||
+        account != AuthSession.authVersion.value) {
+      return;
+    }
     setState(() {
-      _anchorItem = picked;
-      _anchorItemId = picked.id;
+      if (add || _requiredIds.isEmpty) {
+        if (!_requiredIds.contains(picked.id)) {
+          _requiredIds = [..._requiredIds, picked.id];
+        }
+      } else {
+        _requiredIds = [
+          picked.id,
+          ..._requiredIds.skip(1).where((id) => id != picked.id),
+        ];
+      }
+      _anchors[picked.id] = picked;
     });
+    _resolveAnchors();
+  }
+
+  void _removeAnchor(String id) {
+    setState(() {
+      _requiredIds = _requiredIds.where((item) => item != id).toList();
+      _anchors.remove(id);
+    });
+    _resolveAnchors();
   }
 
   void _clearAnchorItem() {
-    setState(() {
-      _anchorItem = null;
-      _anchorItemId = null;
-    });
+    if (_anchorItemId != null) _removeAnchor(_anchorItemId!);
   }
 
   Future<void> _buildOutfit() async {
@@ -319,12 +399,28 @@ class _BuildOutfitScreenState extends State<BuildOutfitScreen> {
     final pal =
         _selectedColorPalette ??
         OutfitProfilePersonalizer.defaultNaturalLanguageColorPalette;
-    final queryText = _naturalLanguageController.text.trim();
+    final queryText = [
+      _naturalLanguageController.text.trim(),
+      if (widget.stylingContext.stylingGoal != null)
+        widget.stylingContext.stylingGoal!,
+    ].where((text) => text.isNotEmpty).join('\n');
+    if (queryText.length > 500) {
+      setState(() => _submitting = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Keep your styling request under 500 characters.'),
+        ),
+      );
+      return;
+    }
 
     try {
       await context.pushNamed(
         RouteNames.outfitGeneration,
         extra: <String, String>{
+          ...widget.stylingContext
+              .copyWith(requiredItemIds: _requiredIds)
+              .toRouteExtra(),
           'occasion': occ,
           'mood': mood,
           'fit': fit,
@@ -332,8 +428,6 @@ class _BuildOutfitScreenState extends State<BuildOutfitScreen> {
           if (queryText.isNotEmpty) 'query': queryText,
           if (widget.eventId != null) 'eventId': widget.eventId!,
           if (widget.eventTitle != null) 'eventTitle': widget.eventTitle!,
-          if (_anchorItemId != null && _anchorItemId!.isNotEmpty)
-            'preferredItemId': _anchorItemId!,
         },
       );
     } finally {
@@ -738,6 +832,25 @@ class _BuildOutfitScreenState extends State<BuildOutfitScreen> {
                 ),
               ),
             ),
+          for (final id in _requiredIds.skip(1))
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(_anchors[id]?.name ?? 'Unavailable garment'),
+              trailing: IconButton(
+                tooltip: 'Remove anchor',
+                onPressed: () => _removeAnchor(id),
+                icon: const Icon(Icons.close_rounded),
+              ),
+            ),
+          if (hasAnchor && _requiredIds.length < 5)
+            TextButton(
+              onPressed: () => _pickAnchorItem(add: true),
+              child: const Text('Add another garment'),
+            ),
+          if (hasAnchor && !_anchorsValid && !_resolvingAnchors)
+            const Text(
+              'Remove unavailable garments or choose different categories.',
+            ),
         ],
       ),
     );
@@ -787,10 +900,21 @@ class _BuildOutfitScreenState extends State<BuildOutfitScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final occasionLabel = _labelFor(
-      BuilderOption.occasionOptions,
-      _selectedOccasion,
-    );
+    if (_sessionInvalid) {
+      return Scaffold(
+        appBar: buildOutfitAtelierAppBar(
+          context,
+          onBack: () => returnFromOutfitBuilder(
+            context,
+            widget.stylingContext.returnDestination,
+          ),
+        ),
+        body: const Center(
+          child: Text('Session changed. Return and start again.'),
+        ),
+      );
+    }
+    final occasionLabel = _labelFor(_occasionOptions, _selectedOccasion);
     final moodLabel = _labelFor(BuilderOption.moodOptions, _selectedMood);
     final fitLabel = _labelFor(BuilderOption.fitOptions, _selectedFit);
     final paletteLabel = _labelFor(
@@ -800,7 +924,13 @@ class _BuildOutfitScreenState extends State<BuildOutfitScreen> {
 
     return Scaffold(
       backgroundColor: FansivibeColors.surface,
-      appBar: buildOutfitAtelierAppBar(context),
+      appBar: buildOutfitAtelierAppBar(
+        context,
+        onBack: () => returnFromOutfitBuilder(
+          context,
+          widget.stylingContext.returnDestination,
+        ),
+      ),
       body: SafeArea(
         child: Column(
           children: [

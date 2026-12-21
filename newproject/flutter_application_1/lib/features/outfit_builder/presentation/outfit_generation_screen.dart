@@ -1,3 +1,4 @@
+import 'package:fansivibe/features/wardrobe/domain/wardrobe_styling_context.dart';
 import 'package:flutter/material.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
@@ -34,6 +35,7 @@ class OutfitGenerationScreen extends StatefulWidget {
     this.eventId,
     this.eventTitle,
     this.preferredItemId,
+    this.stylingContext = const WardrobeStylingContext(),
     this.outfitRepository,
     this.wardrobeRepository,
     super.key,
@@ -54,6 +56,12 @@ class OutfitGenerationScreen extends StatefulWidget {
   /// C-04 handoff: saved wardrobe UUID sent as the single C-03
   /// preferred item. Null/empty ≡ baseline (omitted from the wire).
   final String? preferredItemId;
+  final WardrobeStylingContext stylingContext;
+
+  List<String> get requiredIds => WardrobeStylingContext.fromRouteExtra({
+    ...stylingContext.toRouteExtra(),
+    if (preferredItemId != null) 'preferredItemId': preferredItemId!,
+  }).requiredItemIds;
 
   /// Backend outfit source. Defaults to the live repository; tests
   /// inject a fake.
@@ -97,16 +105,16 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
 
   void _generate() {
     if (isGuestUser) return;
-    final preferredItemId = widget.preferredItemId;
     _wardrobeFailed = false;
     _garments = [];
     setState(() {
       _forwarded = false;
-      _generationFuture = _fetchOutfits(preferredItemId);
+      _generationFuture = _fetchOutfits();
     });
   }
 
-  Future<OutfitResult> _fetchOutfits(String? preferredItemId) async {
+  Future<OutfitResult> _fetchOutfits() async {
+    final requiredIds = widget.requiredIds;
     final account = AuthSession.authVersion.value;
     // Injected outfit repositories may be used in isolated widget tests.
     // The live flow always loads the signed-in account's wardrobe.
@@ -114,17 +122,37 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
       final wardrobe = widget.wardrobeRepository ?? WardrobeRepositoryImpl();
       try {
         final items = await wardrobe.listItems(pageSize: 100);
-        WardrobeItemData? anchor;
-        if (preferredItemId != null &&
-            preferredItemId.isNotEmpty &&
-            !items.any((item) => item.id == preferredItemId)) {
-          anchor = await wardrobe.getItem(itemId: preferredItemId);
+        final anchors = <WardrobeItemData>[];
+        for (final id in requiredIds) {
+          if (!mounted || account != AuthSession.authVersion.value) {
+            return const OutfitResult.failure(OutfitFailure.unauthorized);
+          }
+          WardrobeItemData? item;
+          try {
+            item =
+                items.where((entry) => entry.id == id).firstOrNull ??
+                await wardrobe.getItem(itemId: id);
+          } catch (_) {
+            item = null;
+          }
+          if (item == null || item.id != id) {
+            return const OutfitResult.failure(OutfitFailure.invalidInput);
+          }
+          anchors.add(item);
+        }
+        if (anchors.map((item) => item.category).toSet().length !=
+                anchors.length ||
+            anchors.length > 5) {
+          return const OutfitResult.failure(OutfitFailure.invalidInput);
         }
         if (!mounted || account != AuthSession.authVersion.value) {
           return const OutfitResult.failure(OutfitFailure.unauthorized);
         }
         setState(() {
-          _garments = [if (anchor != null) anchor, ...items];
+          _garments = [
+            ...anchors,
+            ...items.where((item) => !requiredIds.contains(item.id)),
+          ];
         });
       } catch (error) {
         debugPrint('Outfit wardrobe load failed (${error.runtimeType}).');
@@ -134,10 +162,10 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
         return const OutfitResult.failure(OutfitFailure.networkError);
       }
     }
-    final compResult = preferredItemId != null && preferredItemId.isNotEmpty
+    final compResult = requiredIds.isNotEmpty
         ? _repository is OutfitBuilderRepositoryImpl
               ? await _repository.composeAnchored(
-                  requiredItemIds: [preferredItemId],
+                  requiredItemIds: requiredIds,
                   occasion: widget.occasion,
                   mood: widget.mood,
                   fit: widget.fit,
@@ -152,9 +180,7 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
             fit: widget.fit,
             colorPalette: widget.colorPalette,
             query: widget.query,
-            preferredItemIds: preferredItemId == null || preferredItemId.isEmpty
-                ? null
-                : [preferredItemId],
+            preferredItemIds: null,
             weatherContext: widget.weatherContext,
           );
 
@@ -164,13 +190,14 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
     if (compResult.available &&
         compResult.composition != null &&
         compResult.composition!.candidates.isNotEmpty) {
-      if (preferredItemId != null &&
-          preferredItemId.isNotEmpty &&
-          compResult.composition!.candidates.any(
-            (candidate) => !candidate.components.any(
-              (piece) => piece.id == preferredItemId,
-            ),
-          )) {
+      if (compResult.composition!.candidates.any(
+        (candidate) =>
+            requiredIds.any(
+              (id) => !candidate.components.any((piece) => piece.id == id),
+            ) ||
+            candidate.components.map((piece) => piece.id).toSet().length !=
+                candidate.components.length,
+      )) {
         return const OutfitResult.failure(OutfitFailure.invalidInput);
       }
       _forwardComposition(compResult.composition!);
@@ -194,7 +221,7 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
       return;
     }
     _forwarded = true;
-    final preferredItemId = widget.preferredItemId;
+    final requiredIds = widget.requiredIds;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _account != AuthSession.authVersion.value) return;
       context.replaceNamed(
@@ -211,8 +238,10 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
               'weatherContext': widget.weatherContext,
             if (widget.query != null && widget.query!.isNotEmpty)
               'query': widget.query,
-            if (preferredItemId != null && preferredItemId.isNotEmpty)
-              'requiredItemIds': [preferredItemId],
+            'stylingContext': widget.stylingContext
+                .copyWith(requiredItemIds: requiredIds)
+                .toRouteExtra(),
+            if (requiredIds.isNotEmpty) 'requiredItemIds': requiredIds,
           },
         },
       );
@@ -224,7 +253,7 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
       return;
     }
     _forwarded = true;
-    final preferredItemId = widget.preferredItemId;
+    final requiredIds = widget.requiredIds;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _account != AuthSession.authVersion.value) return;
       context.replaceNamed(
@@ -240,8 +269,10 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
               'weatherContext': widget.weatherContext,
             if (widget.query != null && widget.query!.isNotEmpty)
               'query': widget.query,
-            if (preferredItemId != null && preferredItemId.isNotEmpty)
-              'requiredItemIds': [preferredItemId],
+            'stylingContext': widget.stylingContext
+                .copyWith(requiredItemIds: requiredIds)
+                .toRouteExtra(),
+            if (requiredIds.isNotEmpty) 'requiredItemIds': requiredIds,
           },
         },
       );
@@ -253,7 +284,7 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
       case OutfitFailure.unauthorized:
         return 'Please sign in again to build an outfit.';
       case OutfitFailure.invalidInput:
-        return 'Those preferences look invalid. Please go back and reselect.';
+        return 'These garments cannot be combined or are unavailable. Go back and review your selections.';
       case OutfitFailure.rateLimited:
         return 'Too many requests. Please wait and try again.';
       case OutfitFailure.serviceUnavailable:
@@ -290,7 +321,13 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
 
     return Scaffold(
       backgroundColor: FansivibeColors.surface,
-      appBar: buildOutfitAtelierAppBar(context),
+      appBar: buildOutfitAtelierAppBar(
+        context,
+        onBack: () => returnFromOutfitBuilder(
+          context,
+          widget.stylingContext.returnDestination,
+        ),
+      ),
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -426,19 +463,24 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
 
   Widget _wardrobeComposition() {
     final selected = <WardrobeItemData>[];
-    final anchor = widget.preferredItemId;
-    for (final item in _garments) {
-      if (item.id == anchor) {
-        selected.add(item);
-        break;
+    for (final id in widget.requiredIds) {
+      for (final item in _garments) {
+        if (item.id == id) {
+          selected.add(item);
+          break;
+        }
       }
     }
-    for (final category in ['tops', 'bottoms', 'outerwear', 'footwear']) {
-      if (selected.any((item) => item.category.toLowerCase() == category)) {
-        continue;
-      }
+    final hasOnePiece = selected.any((item) => item.category == 'one_piece');
+    for (final category in [
+      if (!hasOnePiece) 'tops',
+      if (!hasOnePiece) 'bottoms',
+      'outerwear',
+      'footwear',
+    ]) {
+      if (selected.any((item) => item.category == category)) continue;
       for (final item in _garments) {
-        if (item.category.toLowerCase() == category &&
+        if (item.category == category &&
             !selected.any((entry) => entry.id == item.id)) {
           selected.add(item);
           break;
@@ -548,7 +590,10 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
         ),
         const SizedBox(height: 8),
         Text(
-          emptyMessageFor(emptyReason),
+          emptyReason == OutfitEmptyReason.noLegalCandidate &&
+                  widget.requiredIds.isNotEmpty
+              ? 'Your selected garments cannot be combined. Go back and review your selections.'
+              : emptyMessageFor(emptyReason),
           textAlign: TextAlign.center,
           style: FansivibeTypography.bodyMediumWithFamily.copyWith(
             color: FansivibeColors.secondary,

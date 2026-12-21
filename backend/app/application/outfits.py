@@ -795,6 +795,7 @@ def normalize_slot_name(slot: str) -> str:
         "tops": "tops",
         "bottom": "bottoms",
         "bottoms": "bottoms",
+        "one_piece": "one_piece",
         "footwear": "footwear",
         "shoe": "footwear",
         "shoes": "footwear",
@@ -806,7 +807,7 @@ def normalize_slot_name(slot: str) -> str:
         raise ApiError(
             status_code=422,
             code="VALIDATION_ERROR",
-            message=f"Unsupported slot '{slot}'. Supported slots: tops, bottoms, footwear, outerwear, accessories.",
+            message=f"Unsupported slot '{slot}'. Supported slots: tops, bottoms, one_piece, footwear, outerwear, accessories.",
             details={"field_errors": [{"field": "slot", "error": f"unsupported slot '{slot}'"}]},
         )
     return mapping[clean]

@@ -162,6 +162,7 @@ def test_normalize_slot_name():
     assert normalize_slot_name("Tops") == "tops"
     assert normalize_slot_name("bottom") == "bottoms"
     assert normalize_slot_name("bottoms") == "bottoms"
+    assert normalize_slot_name("one_piece") == "one_piece"
     assert normalize_slot_name("shoe") == "footwear"
     assert normalize_slot_name("shoes") == "footwear"
     assert normalize_slot_name("footwear") == "footwear"
@@ -684,3 +685,26 @@ def test_api_swap_slot_pinned_conflict_status_409():
         outfits_router.SwapOutfitSlot.__init__ = orig
         app.dependency_overrides.clear()
 
+
+
+def test_one_piece_swap_preserves_pinned_footwear():
+    first = FakeWardrobeItem(uuid4(), USER_A, "Olive coverall", "one_piece", "olive")
+    replacement = FakeWardrobeItem(uuid4(), USER_A, "Navy jumpsuit", "one_piece", "navy")
+    repo = _build_repo()
+    repo.items.extend([first, replacement])
+    use_case = SwapOutfitSlot(wardrobe_items=repo, user_state=FakeUserStateRepository())
+    rec, previous, _, _ = use_case.execute(
+        user_id=USER_A,
+        occasion="casual",
+        mood="relaxed",
+        fit="regular",
+        color_palette="neutral",
+        current_garment_ids=[first.id, SHOES_A1.id],
+        slot="one_piece",
+        replacement_garment_id=replacement.id,
+        pinned_garment_ids=[SHOES_A1.id],
+    )
+    assert previous == str(first.id)
+    assert {component.id for component in rec.components} == {
+        str(replacement.id), str(SHOES_A1.id)
+    }

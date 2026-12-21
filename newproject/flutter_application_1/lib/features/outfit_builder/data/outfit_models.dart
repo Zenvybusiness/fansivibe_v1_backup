@@ -1,3 +1,4 @@
+import 'package:fansivibe/features/wardrobe/domain/wardrobe_styling_context.dart';
 import 'package:fansivibe/shared/outfit_score/outfit_score.dart';
 import 'package:fansivibe/shared/outfit_explanation/outfit_occasion_explanation.dart';
 
@@ -122,7 +123,8 @@ class OutfitRecommendation {
   final OutfitOccasionExplanation? occasionExplanation;
   final OutfitScoreSemantics? scoreSemantics;
 
-  String get occasionSummary => occasionExplanation?.summary ??
+  String get occasionSummary =>
+      occasionExplanation?.summary ??
       OutfitOccasionExplanation.legacySummary(selectedOccasion);
 
   List<String> get displayReasons => occasionExplanation == null
@@ -142,7 +144,10 @@ class OutfitRecommendation {
   factory OutfitRecommendation.fromJson(Map<String, dynamic> json) =>
       OutfitRecommendation(
         title: json['title'] as String,
-        matchScore: normalizedOutfitScore(json['matchScore'], semantics: json['scoreSemantics']),
+        matchScore: normalizedOutfitScore(
+          json['matchScore'],
+          semantics: json['scoreSemantics'],
+        ),
         scoreSemantics: OutfitScoreSemantics.tryParse(json['scoreSemantics']),
         components: (json['components'] as List<dynamic>)
             .map((e) => OutfitComponent.fromJson(e as Map<String, dynamic>))
@@ -153,7 +158,9 @@ class OutfitRecommendation {
         colorHarmony: json['colorHarmony'] as String,
         bodyFit: json['bodyFit'] as String,
         occasionMatch: json['occasionMatch'] as String,
-        occasionExplanation: OutfitOccasionExplanation.tryParse(json['occasionExplanation']),
+        occasionExplanation: OutfitOccasionExplanation.tryParse(
+          json['occasionExplanation'],
+        ),
         styleScoreImpact: json['styleScoreImpact'] as String,
         improvementSuggestion: json['improvementSuggestion'] as String,
         selectedOccasion: json['selectedOccasion'] as String,
@@ -191,7 +198,8 @@ class OutfitRecommendation {
     'colorHarmony': colorHarmony,
     'bodyFit': bodyFit,
     'occasionMatch': occasionMatch,
-    if (occasionExplanation != null) 'occasionExplanation': occasionExplanation!.toJson(),
+    if (occasionExplanation != null)
+      'occasionExplanation': occasionExplanation!.toJson(),
     'styleScoreImpact': styleScoreImpact,
     'improvementSuggestion': improvementSuggestion,
     'selectedOccasion': selectedOccasion,
@@ -233,6 +241,7 @@ class OutfitGenerateRequest {
     this.requiredItemIds,
     this.query,
     this.weatherContext,
+    this.stylingContext = const WardrobeStylingContext(),
   });
 
   final String occasion;
@@ -246,6 +255,7 @@ class OutfitGenerateRequest {
   final List<String>? requiredItemIds;
   final String? query;
   final String? weatherContext;
+  final WardrobeStylingContext stylingContext;
 
   factory OutfitGenerateRequest.fromJson(Map<String, dynamic> json) =>
       OutfitGenerateRequest(
@@ -253,6 +263,9 @@ class OutfitGenerateRequest {
         mood: json['mood'] as String,
         fit: json['fit'] as String,
         colorPalette: json['colorPalette'] as String,
+        stylingContext: WardrobeStylingContext.fromRouteExtra(
+          json['stylingContext'],
+        ),
         query: json['query'] as String?,
         weatherContext: json['weatherContext'] as String?,
         requiredItemIds: (json['requiredItemIds'] as List?)
@@ -268,6 +281,7 @@ class OutfitGenerateRequest {
     'mood': mood,
     'fit': fit,
     'colorPalette': colorPalette,
+    'stylingContext': stylingContext.toRouteExtra(),
     if (query != null) 'query': query,
     if (weatherContext != null) 'weatherContext': weatherContext,
     if (requiredItemIds != null && requiredItemIds!.isNotEmpty)
@@ -520,7 +534,9 @@ class OutfitSlotSwapResponse {
             .map((e) => e as String)
             .toList(),
         previousGarmentId: json['previousGarmentId'] as String?,
-        previousCompatibilityScore: normalizedOutfitScore(json['previousCompatibilityScore']),
+        previousCompatibilityScore: normalizedOutfitScore(
+          json['previousCompatibilityScore'],
+        ),
         warnings:
             (json['warnings'] as List<dynamic>?)
                 ?.map((e) => e as String)
@@ -646,51 +662,55 @@ class OutfitCandidate {
   final String selectedColorPalette;
   final Map<String, dynamic> snapshot;
 
-  factory OutfitCandidate.fromJson(Map<String, dynamic> json) =>
-      OutfitCandidate(
-        id: json['id'] as String,
-        title: json['title'] as String,
-        occasion: json['occasion'] as String,
-        styleDescription: (json['styleDescription'] as String?) ?? '',
-        matchScore: normalizedOutfitScore(json['matchScore'], semantics: json['scoreSemantics']),
-        scoreSemantics: OutfitScoreSemantics.tryParse(json['scoreSemantics']),
-        occasionExplanation: OutfitOccasionExplanation.tryParse(
-          json['occasionExplanation'] ?? (json['snapshot'] as Map?)?['occasionExplanation'],
-        ),
-        scoreBreakdown: json['scoreBreakdown'] is Map<String, dynamic> &&
-                (json['scoreSemantics'] == null ||
-                    OutfitScoreSemantics.tryParse(json['scoreSemantics']) != null)
-            ? ScoreBreakdown.fromJson(
-                json['scoreBreakdown'] as Map<String, dynamic>,
-              )
-            : null,
-        components: (json['components'] as List<dynamic>)
-            .map((e) => OutfitComponent.fromJson(e as Map<String, dynamic>))
-            .toList(),
-        reasons: (json['reasons'] as List<dynamic>)
-            .map((e) => e as String)
-            .toList(),
-        stylingRationale: (json['stylingRationale'] as String?) ?? '',
-        colorHarmony: (json['colorHarmony'] as String?) ?? '',
-        stylingTips:
-            (json['stylingTips'] as List<dynamic>?)
-                ?.map((e) => e as String)
-                .toList() ??
-            const [],
-        missingPieces:
-            (json['missingPieces'] as List<dynamic>?)
-                ?.map(
-                  (e) => MissingPieceSuggestion.fromJson(
-                    e as Map<String, dynamic>,
-                  ),
-                )
-                .toList() ??
-            const [],
-        selectedOccasion: (json['selectedOccasion'] as String?) ?? '',
-        selectedMood: (json['selectedMood'] as String?) ?? '',
-        selectedColorPalette: (json['selectedColorPalette'] as String?) ?? '',
-        snapshot: (json['snapshot'] as Map<String, dynamic>?) ?? json,
-      );
+  factory OutfitCandidate.fromJson(
+    Map<String, dynamic> json,
+  ) => OutfitCandidate(
+    id: json['id'] as String,
+    title: json['title'] as String,
+    occasion: json['occasion'] as String,
+    styleDescription: (json['styleDescription'] as String?) ?? '',
+    matchScore: normalizedOutfitScore(
+      json['matchScore'],
+      semantics: json['scoreSemantics'],
+    ),
+    scoreSemantics: OutfitScoreSemantics.tryParse(json['scoreSemantics']),
+    occasionExplanation: OutfitOccasionExplanation.tryParse(
+      json['occasionExplanation'] ??
+          (json['snapshot'] as Map?)?['occasionExplanation'],
+    ),
+    scoreBreakdown:
+        json['scoreBreakdown'] is Map<String, dynamic> &&
+            (json['scoreSemantics'] == null ||
+                OutfitScoreSemantics.tryParse(json['scoreSemantics']) != null)
+        ? ScoreBreakdown.fromJson(
+            json['scoreBreakdown'] as Map<String, dynamic>,
+          )
+        : null,
+    components: (json['components'] as List<dynamic>)
+        .map((e) => OutfitComponent.fromJson(e as Map<String, dynamic>))
+        .toList(),
+    reasons: (json['reasons'] as List<dynamic>)
+        .map((e) => e as String)
+        .toList(),
+    stylingRationale: (json['stylingRationale'] as String?) ?? '',
+    colorHarmony: (json['colorHarmony'] as String?) ?? '',
+    stylingTips:
+        (json['stylingTips'] as List<dynamic>?)
+            ?.map((e) => e as String)
+            .toList() ??
+        const [],
+    missingPieces:
+        (json['missingPieces'] as List<dynamic>?)
+            ?.map(
+              (e) => MissingPieceSuggestion.fromJson(e as Map<String, dynamic>),
+            )
+            .toList() ??
+        const [],
+    selectedOccasion: (json['selectedOccasion'] as String?) ?? '',
+    selectedMood: (json['selectedMood'] as String?) ?? '',
+    selectedColorPalette: (json['selectedColorPalette'] as String?) ?? '',
+    snapshot: (json['snapshot'] as Map<String, dynamic>?) ?? json,
+  );
 
   /// Preserve candidate metadata as well as the saveable recommendation.
   Map<String, dynamic> toJson() => {
@@ -722,7 +742,9 @@ class OutfitCandidate {
     reasons: reasons,
     colorHarmony: colorHarmony,
     bodyFit: 'Assembled for a $selectedMood and $occasion fit.',
-    occasionMatch: occasionExplanation?.summary ?? OutfitOccasionExplanation.legacySummary(occasion),
+    occasionMatch:
+        occasionExplanation?.summary ??
+        OutfitOccasionExplanation.legacySummary(occasion),
     occasionExplanation: occasionExplanation,
     scoreSemantics: scoreSemantics,
     styleScoreImpact: compatibilityText(matchScore),

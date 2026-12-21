@@ -1,3 +1,5 @@
+import 'package:go_router/go_router.dart';
+import 'package:fansivibe/app/router/route_names.dart';
 import 'package:fansivibe/shared/outfit_score/outfit_score.dart';
 import 'package:flutter/material.dart';
 import 'package:fansivibe/features/outfit_builder/data/outfit_builder_mock_data.dart'
@@ -441,6 +443,8 @@ class OutfitComponentCard extends StatelessWidget {
         return Icons.person_rounded;
       case 'bottoms':
         return Icons.accessibility_rounded;
+      case 'one_piece':
+        return Icons.checkroom_outlined;
       case 'footwear':
         return Icons.directions_walk_rounded;
       case 'accessories':
@@ -650,6 +654,27 @@ class MissingPiecesSection extends StatelessWidget {
 }
 
 /// Shared Digital Atelier header for the three-screen Build Outfit flow.
+/// Prefer the existing stack. Only known destinations may be used when a
+/// handoff opened the builder without a return stack.
+void returnFromOutfitBuilder(BuildContext context, String? destination) {
+  if (Navigator.of(context).canPop()) {
+    Navigator.of(context).pop();
+    return;
+  }
+  final router = GoRouter.maybeOf(context);
+  if (router == null) {
+    Navigator.of(context).pop();
+    return;
+  }
+  final safeDestination = switch (destination) {
+    RouteNames.wardrobe => RouteNames.wardrobe,
+    RouteNames.discover => RouteNames.discover,
+    RouteNames.home => RouteNames.home,
+    _ => RouteNames.stylist,
+  };
+  router.goNamed(safeDestination);
+}
+
 PreferredSizeWidget buildOutfitAtelierAppBar(
   BuildContext context, {
   VoidCallback? onBack,

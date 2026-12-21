@@ -200,35 +200,42 @@ class _OutfitRecommendationScreenState
       return;
     }
     if ((widget.request.requiredItemIds ?? const <String>[]).any(
-      (id) => !updatedOutfit.components.any((piece) => piece.id == id),
-    )) {
+          (id) => !updatedOutfit.components.any((piece) => piece.id == id),
+        ) ||
+        updatedOutfit.components.map((piece) => piece.id).toSet().length !=
+            updatedOutfit.components.length) {
       _showSnackBar('The selected garment must remain in the outfit.');
       return;
     }
 
     // Swap responses can omit image URLs. Resolve missing thumbnails from
     // the same account's wardrobe without changing the save snapshot.
-    final components = await Future.wait(updatedOutfit.components.map((piece) async {
-      if (piece.imageUrl?.isNotEmpty == true) return piece;
-      try {
-        final item = await _wardrobeRepository.getItem(itemId: piece.id);
-        final url = item?.imageUrl ?? item?.imageRef?.downloadUrl ?? item?.imageRef?.url;
-        if (url == null || url.isEmpty) return piece;
-        return OutfitComponent(
-          id: piece.id,
-          name: piece.name,
-          category: piece.category,
-          color: piece.color,
-          reason: piece.reason,
-          material: piece.material,
-          role: piece.role,
-          imageRef: piece.imageRef,
-          imageUrl: url,
-        );
-      } catch (_) {
-        return piece;
-      }
-    }));
+    final components = await Future.wait(
+      updatedOutfit.components.map((piece) async {
+        if (piece.imageUrl?.isNotEmpty == true) return piece;
+        try {
+          final item = await _wardrobeRepository.getItem(itemId: piece.id);
+          final url =
+              item?.imageUrl ??
+              item?.imageRef?.downloadUrl ??
+              item?.imageRef?.url;
+          if (url == null || url.isEmpty) return piece;
+          return OutfitComponent(
+            id: piece.id,
+            name: piece.name,
+            category: piece.category,
+            color: piece.color,
+            reason: piece.reason,
+            material: piece.material,
+            role: piece.role,
+            imageRef: piece.imageRef,
+            imageUrl: url,
+          );
+        } catch (_) {
+          return piece;
+        }
+      }),
+    );
     if (!mounted || _account != AuthSession.authVersion.value) return;
     final hydrated = updatedOutfit.withComponents(components);
     setState(() {
@@ -281,9 +288,12 @@ class _OutfitRecommendationScreenState
     if (compResult.available &&
         required != null &&
         compResult.composition!.candidates.any(
-          (candidate) => required.any(
-            (id) => !candidate.components.any((piece) => piece.id == id),
-          ),
+          (candidate) =>
+              required.any(
+                (id) => !candidate.components.any((piece) => piece.id == id),
+              ) ||
+              candidate.components.map((piece) => piece.id).toSet().length !=
+                  candidate.components.length,
         )) {
       setState(() => _regenerating = false);
       _showSnackBar(
@@ -309,6 +319,21 @@ class _OutfitRecommendationScreenState
       setState(() => _regenerating = false);
       _showSnackBar(
         'No matching outfit available. Check your wardrobe and try again.',
+      );
+      return;
+    }
+    final context = widget.request.stylingContext;
+    if (widget.request.query?.isNotEmpty == true ||
+        widget.request.weatherContext?.isNotEmpty == true ||
+        context.eventId != null ||
+        context.eventTitle != null ||
+        context.stylingGoal != null ||
+        context.referenceId != null ||
+        context.returnDestination != null) {
+      // The legacy single-look endpoint cannot carry these inputs.
+      setState(() => _regenerating = false);
+      _showSnackBar(
+        'Could not regenerate with your styling context. Please retry.',
       );
       return;
     }
@@ -361,11 +386,18 @@ class _OutfitRecommendationScreenState
       return;
     }
     setState(() => _saving = true);
+    // Keep handoff provenance with new saves without mutating the server
+    // snapshot or rewriting historical records.
+    final context = widget.request.stylingContext;
+    final snapshot = <String, dynamic>{
+      ..._rec.snapshot,
+      if (!context.isEmpty) 'stylingContext': context.toRouteExtra(),
+    };
     final saved = await _repository.saveOutfit(
       title: _rec.title,
-      snapshot: _rec.snapshot,
+      snapshot: snapshot,
       idempotencyKey: _saveKeys.putIfAbsent(
-        jsonEncode(_rec.snapshot),
+        jsonEncode(snapshot),
         newOutfitBuilderIdempotencyKey,
       ),
     );
@@ -665,7 +697,13 @@ class _OutfitRecommendationScreenState
 
     return Scaffold(
       backgroundColor: FansivibeColors.surface,
-      appBar: buildOutfitAtelierAppBar(context),
+      appBar: buildOutfitAtelierAppBar(
+        context,
+        onBack: () => returnFromOutfitBuilder(
+          context,
+          widget.request.stylingContext.returnDestination,
+        ),
+      ),
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {

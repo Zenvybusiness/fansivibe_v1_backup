@@ -51,25 +51,30 @@ class FixtureDiscovery implements DiscoverRepository {
 
 class FixtureComposition extends WardrobeCompositionClient {
   String? lookId;
+  String? requestedDiscoveryId;
   @override
   Future<Map<String, dynamic>?> references(int page) async => {
     'items': <Object>[],
     'hasMore': false,
   };
   @override
-  Future<Map<String, dynamic>?> discoveryMatches(String id) async => {
-    'id': id,
-    'title': 'Discovery look',
-    'source': 'discovery_complete_look',
-    'requirements': [
-      {
-        'reference': {'category': 'tops', 'name': 'Catalog shirt'},
-        'matches': [
-          {'id': 'owned', 'kind': 'recorded_match'},
-        ],
-      },
-    ],
-  };
+  Future<Map<String, dynamic>?> discoveryMatches(String id) async {
+    requestedDiscoveryId = id;
+    return {
+      'id': id,
+      'title': 'Discovery look',
+      'source': 'discovery_complete_look',
+      'requirements': [
+        {
+          'reference': {'category': 'tops', 'name': 'Catalog shirt'},
+          'matches': [
+            {'id': 'owned', 'kind': 'recorded_match'},
+          ],
+        },
+      ],
+    };
+  }
+
   @override
   Future<Map<String, dynamic>?> evaluate(
     List<String> ids,
@@ -99,6 +104,25 @@ void main() {
   tearDown(() async {
     await AuthSession.clearSession();
     AuthSession.resetForTest();
+  });
+
+  testWidgets('Incoming Discovery reference opens governed recreation', (
+    tester,
+  ) async {
+    final client = FixtureComposition();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: WardrobeExperienceScreen(
+          mode: WardrobeExperience.recreate,
+          client: client,
+          discoveryLookId: 'look_0123456789abcdef',
+          items: const [],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(client.requestedDiscoveryId, 'look_0123456789abcdef');
+    expect(find.text('Discovery look'), findsOneWidget);
   });
 
   testWidgets(
