@@ -206,10 +206,35 @@ class _OutfitRecommendationScreenState
       return;
     }
 
+    // Swap responses can omit image URLs. Resolve missing thumbnails from
+    // the same account's wardrobe without changing the save snapshot.
+    final components = await Future.wait(updatedOutfit.components.map((piece) async {
+      if (piece.imageUrl?.isNotEmpty == true) return piece;
+      try {
+        final item = await _wardrobeRepository.getItem(itemId: piece.id);
+        final url = item?.imageUrl ?? item?.imageRef?.downloadUrl ?? item?.imageRef?.url;
+        if (url == null || url.isEmpty) return piece;
+        return OutfitComponent(
+          id: piece.id,
+          name: piece.name,
+          category: piece.category,
+          color: piece.color,
+          reason: piece.reason,
+          material: piece.material,
+          role: piece.role,
+          imageRef: piece.imageRef,
+          imageUrl: url,
+        );
+      } catch (_) {
+        return piece;
+      }
+    }));
+    if (!mounted || _account != AuthSession.authVersion.value) return;
+    final hydrated = updatedOutfit.withComponents(components);
     setState(() {
-      _rec = updatedOutfit;
+      _rec = hydrated;
       if (_selectedCandidateIndex < _candidates.length) {
-        _candidates[_selectedCandidateIndex] = updatedOutfit.toCandidate(
+        _candidates[_selectedCandidateIndex] = hydrated.toCandidate(
           id: _candidates[_selectedCandidateIndex].id,
         );
       }

@@ -362,6 +362,19 @@ void _setViewport(WidgetTester tester) {
 // ---------------------------------------------------------------------------
 
 void main() {
+  test('Candidate navigation preserves metadata and the save snapshot', () {
+    final candidate = _buildCandidate(id: 'cand-1', title: 'Office look', score: 0.88);
+    final restored = OutfitCandidate.fromJson(candidate.toJson());
+    expect(restored.id, candidate.id);
+    expect(restored.occasion, candidate.occasion);
+    expect(restored.components.map((piece) => piece.id),
+        candidate.components.map((piece) => piece.id));
+    expect(restored.reasons, candidate.reasons);
+    expect(restored.scoreBreakdown?.toJson(), candidate.scoreBreakdown?.toJson());
+    expect(restored.snapshot, candidate.snapshot);
+    expect(OutfitRecommendation.fromJson(restored.snapshot).title, candidate.title);
+  });
+
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() async {

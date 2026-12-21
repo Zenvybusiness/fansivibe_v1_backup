@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart';
+import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
+import 'package:fansivibe/features/wardrobe/presentation/widgets/wardrobe_widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:fansivibe/app/router/route_names.dart';
 import 'package:fansivibe/features/outfit_builder/data/outfit_builder_mock_data.dart'
@@ -32,6 +35,7 @@ class OutfitGenerationScreen extends StatefulWidget {
     this.eventTitle,
     this.preferredItemId,
     this.outfitRepository,
+    this.wardrobeRepository,
     super.key,
   });
 
@@ -55,6 +59,8 @@ class OutfitGenerationScreen extends StatefulWidget {
   /// inject a fake.
   final OutfitBuilderRepository? outfitRepository;
 
+  final WardrobeRepository? wardrobeRepository;
+
   @override
   State<OutfitGenerationScreen> createState() => _OutfitGenerationScreenState();
 }
@@ -64,6 +70,8 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
   final int _account = AuthSession.authVersion.value;
   Future<OutfitResult>? _generationFuture;
   bool _forwarded = false;
+  bool _wardrobeFailed = false;
+  List<WardrobeItemData> _garments = [];
 
   @override
   void initState() {
@@ -90,6 +98,8 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
   void _generate() {
     if (isGuestUser) return;
     final preferredItemId = widget.preferredItemId;
+    _wardrobeFailed = false;
+    _garments = [];
     setState(() {
       _forwarded = false;
       _generationFuture = _fetchOutfits(preferredItemId);
@@ -98,6 +108,32 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
 
   Future<OutfitResult> _fetchOutfits(String? preferredItemId) async {
     final account = AuthSession.authVersion.value;
+    // Injected outfit repositories may be used in isolated widget tests.
+    // The live flow always loads the signed-in account's wardrobe.
+    if (widget.wardrobeRepository != null || widget.outfitRepository == null) {
+      final wardrobe = widget.wardrobeRepository ?? WardrobeRepositoryImpl();
+      try {
+        final items = await wardrobe.listItems(pageSize: 100);
+        WardrobeItemData? anchor;
+        if (preferredItemId != null &&
+            preferredItemId.isNotEmpty &&
+            !items.any((item) => item.id == preferredItemId)) {
+          anchor = await wardrobe.getItem(itemId: preferredItemId);
+        }
+        if (!mounted || account != AuthSession.authVersion.value) {
+          return const OutfitResult.failure(OutfitFailure.unauthorized);
+        }
+        setState(() {
+          _garments = [if (anchor != null) anchor, ...items];
+        });
+      } catch (error) {
+        debugPrint('Outfit wardrobe load failed (${error.runtimeType}).');
+        if (mounted && account == AuthSession.authVersion.value) {
+          setState(() => _wardrobeFailed = true);
+        }
+        return const OutfitResult.failure(OutfitFailure.networkError);
+      }
+    }
     final compResult = preferredItemId != null && preferredItemId.isNotEmpty
         ? _repository is OutfitBuilderRepositoryImpl
               ? await _repository.composeAnchored(
@@ -148,24 +184,9 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
     if (compResult.failure != null) {
       return OutfitResult.failure(compResult.failure!);
     }
-    // The legacy single endpoint cannot guarantee a mandatory anchor.
-    if (preferredItemId != null && preferredItemId.isNotEmpty) {
-      return const OutfitResult.failure(OutfitFailure.unknown);
-    }
-    // Fallback to single generateOutfit for test doubles that only stub generateOutfit
-    final singleResult = await _repository.generateOutfit(
-      occasion: widget.occasion,
-      mood: widget.mood,
-      fit: widget.fit,
-      colorPalette: widget.colorPalette,
-      preferredItemIds: preferredItemId == null || preferredItemId.isEmpty
-          ? null
-          : [preferredItemId],
-    );
-    if (singleResult.available && singleResult.outfit != null) {
-      _forward(singleResult.outfit!);
-    }
-    return singleResult;
+    // A successful response without candidates is malformed. Do not send a
+    // second request to the single-look endpoint with different preferences.
+    return const OutfitResult.failure(OutfitFailure.unknown);
   }
 
   void _forwardComposition(OutfitCompositionResponse composition) {
@@ -180,7 +201,7 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
         RouteNames.outfitRecommendation,
         extra: <String, dynamic>{
           'recommendation': composition.candidates.first.snapshot,
-          'candidates': composition.candidates.map((c) => c.snapshot).toList(),
+          'candidates': composition.candidates.map((c) => c.toJson()).toList(),
           'request': <String, dynamic>{
             'occasion': widget.occasion,
             'mood': widget.mood,
@@ -311,7 +332,11 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
                         if (result != null && result.noneAvailable) {
                           return _buildEmpty(context, result.emptyReason);
                         }
-                        return _buildError(context, result?.failure);
+                        return _buildError(
+                          context,
+                          result?.failure,
+                          wardrobeFailed: _wardrobeFailed,
+                        );
                       },
                     ),
                   ),
@@ -361,55 +386,37 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                if (!isComplete)
-                  SizedBox(
-                    width: 224,
-                    height: 224,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.5,
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        FansivibeColors.primary.withValues(alpha: 0.45),
-                      ),
-                    ),
+                if (_garments.isNotEmpty)
+                  _wardrobeComposition()
+                else
+                  Icon(
+                    Icons.checkroom_outlined,
+                    size: 56,
+                    color: FansivibeColors.primary,
                   ),
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _garmentBadge(Icons.checkroom_outlined, size: 54),
-                        const SizedBox(width: 12),
-                        _garmentBadge(Icons.dry_cleaning_outlined, size: 46),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _garmentBadge(Icons.style_outlined, size: 42),
-                        const SizedBox(width: 12),
-                        _garmentBadge(Icons.hiking_outlined, size: 42),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      isComplete
-                          ? 'Looks ready'
-                          : '${_labelForId(BuilderOption.occasionOptions, widget.occasion)} · ${_labelForId(BuilderOption.moodOptions, widget.mood)}',
-                      style: FansivibeTypography.labelSmallWithFamily.copyWith(
-                        color: FansivibeColors.primary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
               ],
             ),
           ),
         ),
         const SizedBox(height: 32),
-        _buildThreeStageStepper(isComplete: isComplete),
+        Row(
+          children: [
+            if (!isComplete) ...[
+              const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+              const SizedBox(width: 12),
+            ],
+            Expanded(
+              child: Text(
+                isComplete ? 'Looks ready' : 'Generating outfit combinations',
+                style: FansivibeTypography.bodyMediumWithFamily,
+              ),
+            ),
+          ],
+        ),
         const SizedBox(height: 28),
         _buildWardrobeInfoCard(),
         const SizedBox(height: 28),
@@ -417,75 +424,51 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
     );
   }
 
-  Widget _garmentBadge(IconData icon, {required double size}) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: FansivibeColors.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: FansivibeColors.outlineVariant.withValues(alpha: 0.8),
-        ),
-      ),
-      child: Icon(icon, color: FansivibeColors.primary, size: size * 0.5),
-    );
-  }
-
-  Widget _buildThreeStageStepper({required bool isComplete}) {
-    const stages = [
-      'Analyzing\nwardrobe',
-      'Matching &\ncombining',
-      'Preparing\nlooks',
-    ];
-    return SizedBox(
-      width: double.infinity,
-      child: Stack(
-        alignment: Alignment.topCenter,
+  Widget _wardrobeComposition() {
+    final selected = <WardrobeItemData>[];
+    final anchor = widget.preferredItemId;
+    for (final item in _garments) {
+      if (item.id == anchor) {
+        selected.add(item);
+        break;
+      }
+    }
+    for (final category in ['tops', 'bottoms', 'outerwear', 'footwear']) {
+      if (selected.any((item) => item.category.toLowerCase() == category)) {
+        continue;
+      }
+      for (final item in _garments) {
+        if (item.category.toLowerCase() == category &&
+            !selected.any((entry) => entry.id == item.id)) {
+          selected.add(item);
+          break;
+        }
+      }
+    }
+    final pieces = selected.take(4).toList();
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
         children: [
-          Positioned(
-            top: 12,
-            left: 52,
-            right: 52,
-            child: Container(
-              height: 2,
-              color: isComplete
-                  ? FansivibeColors.primary
-                  : FansivibeColors.outlineVariant.withValues(alpha: 0.7),
+          for (var row = 0; row < 2; row++)
+            Expanded(
+              child: Row(
+                children: [
+                  for (var col = 0; col < 2; col++)
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.all(4),
+                        child: row * 2 + col < pieces.length
+                            ? WardrobeItemImage(
+                                item: pieces[row * 2 + col],
+                                fit: BoxFit.contain,
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                    ),
+                ],
+              ),
             ),
-          ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (var i = 0; i < stages.length; i++)
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _StageNode(
-                        completed: isComplete,
-                        active: !isComplete && i == 0,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        stages[i],
-                        textAlign: TextAlign.center,
-                        style: FansivibeTypography.labelSmallWithFamily.copyWith(
-                          fontSize: 12,
-                          fontWeight: (isComplete || i == 0)
-                              ? FontWeight.w600
-                              : FontWeight.w400,
-                          color: (isComplete || i == 0)
-                              ? FansivibeColors.onSurface
-                              : FansivibeColors.secondary,
-                          height: 1.25,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-            ],
-          ),
         ],
       ),
     );
@@ -593,7 +576,11 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
     );
   }
 
-  Widget _buildError(BuildContext context, OutfitFailure? failure) {
+  Widget _buildError(
+    BuildContext context,
+    OutfitFailure? failure, {
+    bool wardrobeFailed = false,
+  }) {
     return Column(
       children: [
         const SizedBox(height: 40),
@@ -612,7 +599,9 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
         ),
         const SizedBox(height: 8),
         Text(
-          _failureMessage(failure),
+          wardrobeFailed
+              ? 'Could not load your wardrobe. Check your connection and retry.'
+              : _failureMessage(failure),
           textAlign: TextAlign.center,
           style: FansivibeTypography.bodyMediumWithFamily.copyWith(
             color: FansivibeColors.secondary,
@@ -624,6 +613,10 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
           label: 'Try Again',
           icon: Icons.refresh_rounded,
           onPressed: _generate,
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Back to preferences'),
         ),
         const SizedBox(height: 32),
       ],
@@ -720,51 +713,5 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
       if (option.id == id) return option.label;
     }
     return id;
-  }
-}
-
-class _StageNode extends StatelessWidget {
-  const _StageNode({required this.completed, required this.active});
-
-  final bool completed;
-  final bool active;
-
-  @override
-  Widget build(BuildContext context) {
-    if (completed) {
-      return Container(
-        width: 26,
-        height: 26,
-        decoration: const BoxDecoration(
-          color: FansivibeColors.primary,
-          shape: BoxShape.circle,
-        ),
-        child: const Icon(
-          Icons.check_rounded,
-          size: 16,
-          color: FansivibeColors.onPrimary,
-        ),
-      );
-    }
-    if (active) {
-      return Container(
-        width: 26,
-        height: 26,
-        decoration: BoxDecoration(
-          color: FansivibeColors.surfaceContainerLowest,
-          shape: BoxShape.circle,
-          border: Border.all(color: FansivibeColors.primary, width: 3),
-        ),
-      );
-    }
-    return Container(
-      width: 26,
-      height: 26,
-      decoration: BoxDecoration(
-        color: FansivibeColors.surfaceContainerLowest,
-        shape: BoxShape.circle,
-        border: Border.all(color: FansivibeColors.outlineVariant, width: 2),
-      ),
-    );
   }
 }

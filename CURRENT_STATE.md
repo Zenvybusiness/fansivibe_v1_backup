@@ -1,5 +1,47 @@
 # Fansivibe Current State
 
+## WD-SYNC-02-L Linux synchronization inspection (2026-12-21)
+
+Fetched and verified published baseline `1038225` from Linux HEAD `3ca4482`.
+The working tree contains eight modified and eleven untracked development files.
+A private external checkpoint passed SHA-256 and independent restore checks for
+all 19 changed files. Two untracked screenshots differ from published versions.
+No integration or commit was performed. Developer approval is required for a
+scoped development checkpoint and controlled merge. See
+[WD-SYNC-02-L report](docs/domains/wardrobe/WD_SYNC_02_L_REPORT.md).
+
+
+## Outfit Builder regression investigation (2026-12-21)
+
+The original 88 failures were compared against HEAD `3ca4482` in isolated
+checkouts. Both reruns reported 85 failures before restoring missing fixture
+paths. Three screenshot permission failures, two missing manifest failures,
+and the integration setup failure passed with their required fixtures.
+The remaining 82 failures also occurred on HEAD. No Outfit Builder regression
+was identified. The four analyzer diagnostics also matched HEAD.
+
+A live browser selected Look 2 and passed all four matching garment IDs and
+the title to Try On. Returning retained the selected look. See the
+[regression report](docs/validation/outfit_builder_ui_rebuild/REGRESSION_INVESTIGATION.md)
+for individual failures and screenshots. No UI or application code changed
+during this investigation.
+
+## Outfit Builder generation recovery (2026-12-21)
+
+The results route expected full candidate metadata but received only recommendation
+snapshots. Candidate serialization now retains the metadata and the save snapshot.
+The generation screen loads the signed-in wardrobe, displays its garment images,
+and offers retry and return to preferences on failure. It shows a single
+generation state during the synchronous request.
+
+Live isolated PostgreSQL/browser verification returned real recommendations and
+confirmed results navigation, pinning, saving and wear logging. Photo and
+replacement verification details are recorded with the acceptance evidence.
+Targeted tests and Outfit Builder analysis passed. The full Flutter suite
+reported 2,552 passed, 88 failed and 4 skipped in the isolated copy. Failures
+include unrelated Home, Profile and scan tests. See the acceptance report for
+remaining limitations.
+
 ## Final local + remote main sync (2026-12-21)
 
 Merged local `1ca3235` with remote main `ff6e623`. Three conflicts were resolved by

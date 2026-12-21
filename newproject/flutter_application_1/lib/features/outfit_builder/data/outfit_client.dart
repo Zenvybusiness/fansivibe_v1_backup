@@ -157,7 +157,9 @@ class OutfitBuilderClient {
             OutfitCompositionResponse.fromJson(decoded),
           );
         } catch (error) {
-          debugPrint('Outfit compose: malformed 200 body: $error');
+          debugPrint(
+            'Outfit compose: invalid response (${error.runtimeType}).',
+          );
           return const OutfitCompositionResult.failure(OutfitFailure.unknown);
         }
       }
@@ -166,12 +168,10 @@ class OutfitBuilderClient {
           emptyReason: response.headers['x-outfit-empty-reason'],
         );
       }
-      debugPrint(
-        'Outfit compose responded ${response.statusCode}: ${response.body}',
-      );
+      debugPrint('Outfit compose HTTP ${response.statusCode}.');
       return OutfitCompositionResult.failure(_failureFor(response.statusCode));
     } catch (error) {
-      debugPrint('Outfit backend unreachable during compose: $error');
+      debugPrint('Outfit compose transport failure (${error.runtimeType}).');
       return const OutfitCompositionResult.failure(OutfitFailure.networkError);
     }
   }

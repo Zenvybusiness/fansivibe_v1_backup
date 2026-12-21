@@ -162,6 +162,26 @@ class OutfitRecommendation {
         snapshot: json,
       );
 
+  /// Update display components while retaining the server's save snapshot.
+  OutfitRecommendation withComponents(List<OutfitComponent> items) =>
+      OutfitRecommendation(
+        title: title,
+        matchScore: matchScore,
+        scoreSemantics: scoreSemantics,
+        components: items,
+        reasons: reasons,
+        colorHarmony: colorHarmony,
+        bodyFit: bodyFit,
+        occasionMatch: occasionMatch,
+        occasionExplanation: occasionExplanation,
+        styleScoreImpact: styleScoreImpact,
+        improvementSuggestion: improvementSuggestion,
+        selectedOccasion: selectedOccasion,
+        selectedMood: selectedMood,
+        selectedColorPalette: selectedColorPalette,
+        snapshot: snapshot,
+      );
+
   Map<String, dynamic> toJson() => {
     'title': title,
     'matchScore': matchScore,
@@ -671,6 +691,29 @@ class OutfitCandidate {
         selectedColorPalette: (json['selectedColorPalette'] as String?) ?? '',
         snapshot: (json['snapshot'] as Map<String, dynamic>?) ?? json,
       );
+
+  /// Preserve candidate metadata as well as the saveable recommendation.
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'title': title,
+    'occasion': occasion,
+    'styleDescription': styleDescription,
+    'matchScore': matchScore,
+    if (scoreBreakdown != null) 'scoreBreakdown': scoreBreakdown!.toJson(),
+    if (scoreSemantics != null) 'scoreSemantics': scoreSemantics!.toJson(),
+    if (occasionExplanation != null)
+      'occasionExplanation': occasionExplanation!.toJson(),
+    'components': components.map((component) => component.toJson()).toList(),
+    'reasons': reasons,
+    'stylingRationale': stylingRationale,
+    'colorHarmony': colorHarmony,
+    'stylingTips': stylingTips,
+    'missingPieces': missingPieces.map((piece) => piece.toJson()).toList(),
+    'selectedOccasion': selectedOccasion,
+    'selectedMood': selectedMood,
+    'selectedColorPalette': selectedColorPalette,
+    'snapshot': snapshot,
+  };
 
   OutfitRecommendation toRecommendation() => OutfitRecommendation(
     title: title,

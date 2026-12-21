@@ -626,9 +626,10 @@ void main() {
       await tester.pumpWidget(_generationWith(repo));
       await tester.pump();
 
-      expect(find.text('Analyzing\nwardrobe'), findsOneWidget);
-      expect(find.text('Matching &\ncombining'), findsOneWidget);
-      expect(find.text('Preparing\nlooks'), findsOneWidget);
+      expect(find.text('Generating outfit combinations'), findsOneWidget);
+      expect(find.text('Analyzing\nwardrobe'), findsNothing);
+      expect(find.text('Matching &\ncombining'), findsNothing);
+      expect(find.text('Preparing\nlooks'), findsNothing);
       // No fake completion state while the request is pending.
       expect(find.byIcon(Icons.check_rounded), findsNothing);
       expect(find.text('Looks ready'), findsNothing);
