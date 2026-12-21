@@ -14,11 +14,11 @@ import 'package:fansivibe/features/assistant/presentation/assistant_screen.dart'
 import 'package:fansivibe/features/events/data/event_models.dart';
 import 'package:fansivibe/features/events/data/events_repository.dart';
 import 'package:fansivibe/features/profile/presentation/profile_screen.dart';
+import 'package:fansivibe/features/profile/presentation/widgets/profile_landing_sections.dart';
 import 'package:fansivibe/features/stylist/presentation/stylist_screen.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
-import 'package:fansivibe/shared/components/fansi_editorial.dart';
 import 'package:fansivibe/shared/utils/local_storage.dart';
 
 class _EmptyWardrobeRepo implements WardrobeRepository {
@@ -176,7 +176,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(ProfileScreen), findsOneWidget);
-        expect(find.byType(FansiBrandHeader), findsOneWidget);
+        expect(find.byType(ProfileTopBar), findsOneWidget);
         expect(find.byKey(const Key('profile_back_button')), findsOneWidget);
         expect(find.byTooltip('Back'), findsOneWidget);
 
@@ -206,7 +206,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(ProfileScreen), findsOneWidget);
-        expect(find.byType(FansiBrandHeader), findsOneWidget);
+        expect(find.byType(ProfileTopBar), findsOneWidget);
         expect(find.byKey(const Key('profile_back_button')), findsNothing);
       },
     );

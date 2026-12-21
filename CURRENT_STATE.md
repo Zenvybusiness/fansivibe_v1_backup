@@ -17,6 +17,58 @@
   - **Screen 3 (`OutfitRecommendationScreen`)**: `Your outfit` heading & subtitle, `Look 1` / `Look 2` / `Look 3` selector bounded to actual returned `candidates`, two-column honest `Wardrobe preview` garment collage + compact garment cards (`Pin`, `Replace`, garment detail sheet), `Why this works` card backed by `displayReasons`, side-by-side `Save outfit` + `Try on`, and `Log wear` + `More options` (Regenerate, Saved Outfits, Compatibility & details).
 - Validation: `flutter analyze --no-pub` on `lib/features/outfit_builder` and all 8 `outfit_builder` test files (`0` issues); all 8 `outfit_builder` test suites passed (`110/110`); 390×844 widget-rendered screenshots captured under `docs/validation/outfit_builder_ui_rebuild/`.
 
+## INT-SYNC-01 — Preparation only (2026-12-21)
+
+Historical preparation snapshot. The merge described by the current working tree has since started.
+
+Local main remains dafe77e; fetched origin/main is c11adc3, zero ahead and
+five behind. The index is clean, with 51 modified tracked files and untracked
+development and validation artifacts. Existing worktrees remain untouched.
+The verified local recovery archive and approved reference archive are outside
+the repository. The report records their location and verification evidence.
+
+The comparison identified 17 overlapping tracked paths. Two have identical
+Git-normalized working contents to origin/main. The remaining 15 require the
+review described in the reconciliation matrix. No application files were
+changed during preparation. See
+[INT-SYNC-01 report](docs/validation/int_sync_01/INT_SYNC_01_REPORT.md) and
+[remote commit inventory](docs/validation/int_sync_01/REMOTE_COMMIT_FILES.md).
+
+Synchronization requires a separate founder approval and coordination with the
+Linux developer. No merge, commit or push was performed. Full regression
+evidence remains as recorded below. INT-SYNC-02 and INT-02B have not started.
+
+## INT-02A-R1 regression reconciliation (2026-12-21)
+
+The original Windows `main` remains at `dafe77e` with its unfinished working tree intact. An earlier fetch saw `origin/main` at `719a005` (zero ahead, three behind). The tracking ref later advanced to `39cbcfc` (zero ahead, four behind) with 15 overlapping dirty tracked paths, then to `c11adc3` (zero ahead, five behind) with 17 overlaps after an Outfit Builder UI commit. See `docs/validation/int02a/REMOTE_OVERLAP.md`; no synchronization, commit, or push occurred.
+
+The committed INT-01 conflict markers remain resolved in active source, tests, and this document. Saved-look planning and grooming sharing, owner-scoped analysis context, outfit composition, wardrobe contracts, and five-tab routing remain present. Three provisional backend corrections were verified with 89 focused tests passing and two skipping; the outfit consumer suite passes 11/11 from the repository root. The diagnostic result fields already exist in the owner-scoped analysis payload and remain additive. The required-garment styling guard preserves mandatory anchors while leaving optional enrichment available for unanchored recommendations.
+
+The focused Flutter reconciliation corrected obsolete Wardrobe expectations and a Profile navigation defect that had placed the pushed-screen Back control inside collapsed details. The Back control is now in the Profile top bar on pushed routes and absent on the shell tab; the 32-test navigation suite passes. A later full Flutter run collected 2,629 results: 2,565 passed, four skipped, 60 failed across 15 other suites. A subsequent targeted correction made circular progress semantics numeric, and affected event/outfit tests passed except an obsolete anchored test double. The anchor-aware test double was updated and its 40-test suite passes. The full suite was not repeated after these narrow corrections, so the 60-failure run remains the last complete count. Full Flutter analysis reported three existing informational notices, with no errors or warnings. Web build results and final targeted checks are retained under `docs/validation/int02a/`.
+
+The backend full run collected 5,390 tests but was stopped at 45% under the bounded execution instruction, with no final pass/fail/skip summary. The slowdown occurs in GG33 protected staging tests that run multiple Windows child processes and include 45-second joins. One cross-process case passed in isolation. The partial log is retained as `docs/validation/int02a/backend_full_final.log`; it must not be reported as a passing full suite. The post-correction web build passed, targeted Flutter analysis found no issues, and `git diff --check` passed. PostgreSQL and live Ollama verification remain deferred. INT-02B is not started or ready for acceptance while the wider regression failures and complete offline backend count remain unresolved. See `docs/validation/int02a/TODO.md` and `INT02A_RECONCILIATION.md` for the checklist and detailed evidence.
+
+## INT-01 — Application shell recovery (2026-12-20)
+
+Resolved all 15 committed merge-conflict blocks left by `dafe77e` across eight
+files without dropping either side's valid work: `saved_look_details_screen.dart`
+(kept both "Plan this look" and grooming share), `CURRENT_STATE.md` (kept both
+state sections), backend `outfits` router and `analysis` imports (kept both used
+import sets), `application/outfits.py` (kept the resolved User Model block plus
+`confirmed`, and the deterministic reasons plus the safe styling tip), and three
+Flutter test files (kept HEAD expectations, which match the live WD-UI-03 code).
+The five-tab shell (`RouterShell`: Home, Discover, Stylist, Wardrobe, Profile) is
+intact and the app compiles end-to-end (`flutter build web` succeeded).
+`flutter analyze` reports only 3 pre-existing info-level style notices. Targeted
+Flutter suite: 93 passed, 10 failed; targeted backend suite: 136 passed, 52
+skipped, 3 failed. The 10 Flutter failures are stale test expectations outside
+the conflict regions against the approved WD-UI-03/Profile UI (`Style not set`,
+`FansiBrandHeader`, `Your Wardrobe`-era copy); the backend `outfit_consumer`
+failure is cwd-relative and passes from the repository root, and the two
+`test_analysis_use_case` failures assert on result payload keys not touched by
+the resolved hunks. Wardrobe WD-UI-03 stays accepted and unchanged. Local
+checkpoint: `INT01_CHECKPOINT_20261220_210757.zip` in the temp directory (not
+committed). No commit or push was made.
 ## Home & Discover UI Regression Investigation & Repair (2026-12-20)
 
 - **Root cause**: Both the H07 Adaptive Home (`HomeFoundationScreen`) and D08 Discover (`AdaptiveForYouView` + `DiscoverCategoryScreen` from `Explore by Category`) implementations were present and wired in `app_router.dart` and `discover_screen.dart`, but gated off by default in `newproject/flutter_application_1/lib/core/config/app_config.dart`:
@@ -2953,3 +3005,11 @@ KE9A U1 (`72ff7a4d...`) imported 15 updates to existing garment terms with sourc
 
 ## Final cross-tab verification
 Home, Today and Wardrobe cross-tab reads were gated. Backend regression returned 58 passed and 19 skipped. See I11A_RECOVERY_B_TODO.md for the consumer matrix, skip classification and verification limits. I11-B remains blocked pending isolated database isolation tests and static analysis.
+
+## WD-UI-02 Wardrobe reference refinement (2026-12-20)
+
+Partial targeted visual refinement is recorded in `docs/domains/wardrobe/WD_UI_02_REVIEW.md`, with 21 fresh 2x captures in `docs/validation/wardrobe_ui_02/`. Overview hero spacing and labels, category sizing, responsive styling cards, the Add clothes layout, and Describe clothes candidate previews were refined. D1-D5 business logic and the backend contracts were not changed. The local 17-file pre-edit checkpoint is `WD_UI_02_LOCAL_CHECKPOINT.zip` and must remain outside commits. Seven Wardrobe widget/regression suites passed (41 tests); targeted Dart analysis had no errors or warnings and two existing style infos. The full application-shell capture is blocked by merge markers already committed in `lib/features/profile/presentation/saved_look_details_screen.dart`; the Profile file was not modified. At this checkpoint, committed markers remained near the top of `CURRENT_STATE.md`. See INT-01 for the subsequent repair. Brown remains unsupported by the current color taxonomy. Founder review and Profile integration are needed before claiming complete reference parity or release acceptance.
+
+## WD-UI-03 consolidated Wardrobe UI refinement (2026-12-20)
+
+The founder-authorized Wardrobe-local refinement is documented in `docs/domains/wardrobe/WD_UI_03_REVIEW.md`. It improves card and action hierarchy, missing-slot borders, Describe and extraction review, garment details, composition-first Studio, Recreate, occasion selection, saved outfits, and grounded insight visualization. Existing D1–D5 behavior and backend contracts were preserved. The local pre-edit SHA-256-verified archive is `WD_UI_03_LOCAL_CHECKPOINT.zip`; keep it outside commits. New 2x synthetic captures of 16 screen states, five expanded page views and eleven dialogs or expanded interaction views are in `docs/validation/wardrobe_ui_03/`; prior captures remain. Focused Flutter widget/regression tests, targeted analysis and diff checks are recorded in the review. Profile, Home, Discovery, AI Stylist and shared source were not changed. At this checkpoint, the committed Profile merge-marker blocker prevented application-shell acceptance. See INT-01 and INT-02A-R1 for subsequent repairs. Native-device/keyboard checks and founder visual acceptance remain. Brown remains unsupported by the current color taxonomy. No commit or push was made.

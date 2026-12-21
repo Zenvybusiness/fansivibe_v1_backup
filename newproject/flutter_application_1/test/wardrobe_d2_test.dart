@@ -203,7 +203,9 @@ void main() {
     );
     await render([]);
     expect(find.text('YOUR SMART WARDROBE'), findsOneWidget);
-    expect(find.text('Example'), findsNWidgets(3));
+    expect(find.text('Example top'), findsOneWidget);
+    expect(find.text('Example bottom'), findsOneWidget);
+    expect(find.text('Example footwear'), findsOneWidget);
     expect(
       tester
           .widget<WardrobeCategoryCard>(

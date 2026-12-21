@@ -675,6 +675,13 @@ def test_outfit_run_with_development_adapter_full_structure():
         "recommendations",
         "garment",
         "profile_persistence",
+        "suitabilityDiagnostics",
+        "attributeAssessability",
+        "observationDispositions",
+        "observationUncertainty",
+        "recaptureGuidance",
+        "subjectAssociation",
+        "missingDependencies",
     }
     assert result["profile_persistence"] == "saved"
     assert result["garment"]["sourceRunId"] == str(run_id)
@@ -754,7 +761,12 @@ def test_outfit_run_keeps_garment_when_appearance_fails():
     assert record.status == "completed"
     result = record.result
     assert result is not None
-    assert set(result.keys()) == {"garment", "appearance_error", "profile_persistence"}
+    assert set(result.keys()) == {
+        "garment", "appearance_error", "profile_persistence",
+        "suitabilityDiagnostics", "attributeAssessability",
+        "observationDispositions", "observationUncertainty", "recaptureGuidance",
+        "subjectAssociation", "missingDependencies",
+    }
     assert result["profile_persistence"] == "not_applicable"
     assert result["appearance_error"] == {"reason": "no_face_detected"}
     assert result["garment"]["sourceRunId"] == str(run_id)

@@ -10,7 +10,6 @@ import 'package:fansivibe/features/wardrobe/data/wardrobe_api_models.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_client.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
-import 'package:fansivibe/features/wardrobe/presentation/wardrobe_overview.dart';
 import 'package:fansivibe/features/wardrobe/presentation/wardrobe_screen.dart';
 import 'package:fansivibe/features/wardrobe/presentation/widgets/wardrobe_widgets.dart';
 
@@ -387,7 +386,7 @@ void main() {
         findsNothing,
       );
       // List stays independently usable.
-      expect(find.byType(WardrobeNavigationHeader), findsOneWidget);
+      expect(find.text('My clothes'), findsOneWidget);
       expect(find.text('Merino Crew Neck'), findsOneWidget);
     });
 
@@ -416,7 +415,7 @@ void main() {
 
       expect(find.text('Wear Summary'), findsNothing);
       expect(find.text('Wardrobe Gaps'), findsOneWidget);
-      expect(find.byType(WardrobeNavigationHeader), findsOneWidget);
+      expect(find.text('My clothes'), findsOneWidget);
       expect(find.text('Merino Crew Neck'), findsOneWidget);
     });
 
@@ -438,7 +437,7 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.byType(WardrobeNavigationHeader), findsOneWidget);
+      expect(find.text('My clothes'), findsOneWidget);
       expect(find.text('Merino Crew Neck'), findsOneWidget);
       expect(find.text('Wear Summary'), findsNothing);
       expect(find.text('AI Insight'), findsNothing);

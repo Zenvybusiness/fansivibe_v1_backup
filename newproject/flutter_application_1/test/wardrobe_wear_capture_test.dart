@@ -31,6 +31,12 @@ Widget _wrapScreen(_FakeCaptureRepository repo, String itemId) => MaterialApp(
   home: WardrobeItemDetailsScreen(itemId: itemId, repository: repo),
 );
 
+Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pump();
+  await tester.tap(finder);
+}
+
 void main() {
   group('wear capture availability (UUID gate)', () {
     testWidgets('backend UUID item shows the capture action', (
@@ -82,9 +88,7 @@ void main() {
       await tester.pumpWidget(_wrapScreen(repo, _uuidItem));
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(find.text('I wore this'));
-      await tester.pump();
-      await tester.tap(find.text('I wore this'));
+      await _tapVisible(tester, find.text('I wore this'));
       await tester.pumpAndSettle();
 
       expect(repo.logCalls, 1);
@@ -101,18 +105,14 @@ void main() {
       await tester.pumpWidget(_wrapScreen(repo, _uuidItem));
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(find.text('I wore this'));
-      await tester.pump();
-      await tester.tap(find.text('I wore this'));
+      await _tapVisible(tester, find.text('I wore this'));
       await tester.pump();
       expect(repo.logCalls, 1);
       // Pending: label stays visible with a spinner; the action is disabled.
       expect(find.text('I wore this'), findsOneWidget);
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
       // Second tap while pending is ignored.
-      await tester.ensureVisible(find.text('I wore this'));
-      await tester.pump();
-      await tester.tap(find.text('I wore this'));
+      await _tapVisible(tester, find.text('I wore this'));
       await tester.pump();
       expect(repo.logCalls, 1);
 
@@ -132,9 +132,7 @@ void main() {
       await tester.pumpWidget(_wrapScreen(repo, _uuidItem));
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(find.text('I wore this'));
-      await tester.pump();
-      await tester.tap(find.text('I wore this'));
+      await _tapVisible(tester, find.text('I wore this'));
       await tester.pumpAndSettle();
 
       expect(repo.logCalls, 1);
@@ -152,9 +150,7 @@ void main() {
       await tester.pumpWidget(_wrapScreen(repo, _uuidItem));
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(find.text('I wore this'));
-      await tester.pump();
-      await tester.tap(find.text('I wore this'));
+      await _tapVisible(tester, find.text('I wore this'));
       await tester.pumpAndSettle();
 
       expect(repo.logCalls, 1);
@@ -183,9 +179,7 @@ void main() {
 
       // First attempt fails; let its snackbar expire so the retry
       // confirmation is observable on its own (SnackBars queue).
-      await tester.ensureVisible(find.text('I wore this'));
-      await tester.pump();
-      await tester.tap(find.text('I wore this'));
+      await _tapVisible(tester, find.text('I wore this'));
       await tester.pumpAndSettle();
       final firstKey = repo.lastKey;
       expect(firstKey, isNotNull);
@@ -195,9 +189,7 @@ void main() {
       );
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('I wore this'));
-      await tester.pump();
-      await tester.tap(find.text('I wore this'));
+      await _tapVisible(tester, find.text('I wore this'));
       await tester.pumpAndSettle();
       expect(repo.logCalls, 2);
       expect(repo.lastKey, firstKey);
@@ -206,9 +198,7 @@ void main() {
       // Success clears the action: the next tap is a new logical action.
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('I wore this'));
-      await tester.pump();
-      await tester.tap(find.text('I wore this'));
+      await _tapVisible(tester, find.text('I wore this'));
       await tester.pumpAndSettle();
       expect(repo.logCalls, 3);
       expect(repo.lastKey, isNotNull);
@@ -238,9 +228,9 @@ void main() {
       await tester.tap(find.byIcon(Icons.edit_rounded).first);
       await tester.pump();
       await tester.pump();
-      await tester.tap(find.text('Favorite'));
+      await _tapVisible(tester, find.text('Favorite'));
       await tester.pump();
-      await tester.tap(find.text('Favorite'));
+      await _tapVisible(tester, find.text('Favorite'));
       await tester.pump();
       // Save via the always-visible app-bar action (no scrolling needed).
       await tester.tap(find.byIcon(Icons.save_rounded));
@@ -261,9 +251,7 @@ void main() {
       await tester.pumpWidget(_wrapScreen(repo, _uuidItem));
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(find.text('I wore this'));
-      await tester.pump();
-      await tester.tap(find.text('I wore this'));
+      await _tapVisible(tester, find.text('I wore this'));
       await tester.pumpAndSettle();
 
       expect(find.text('Wear logged'), findsOneWidget);

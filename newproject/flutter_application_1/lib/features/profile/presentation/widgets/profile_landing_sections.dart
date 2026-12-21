@@ -10,14 +10,22 @@ import 'package:fansivibe/shared/theme/fansivibe_typography.dart';
 /// structure with the existing cream-and-green design system.
 
 class ProfileTopBar extends StatelessWidget {
-  const ProfileTopBar({super.key, required this.onSettings});
+  const ProfileTopBar({super.key, required this.onSettings, this.onBack});
 
   final VoidCallback onSettings;
+  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
+        if (onBack != null)
+          IconButton(
+            key: const Key('profile_back_button'),
+            tooltip: 'Back',
+            onPressed: onBack,
+            icon: const Icon(Icons.arrow_back_rounded),
+          ),
         Expanded(
           child: Text(
             'FANSIVIBE',

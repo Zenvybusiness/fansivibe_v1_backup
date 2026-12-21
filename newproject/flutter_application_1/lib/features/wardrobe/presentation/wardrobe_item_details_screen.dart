@@ -623,6 +623,7 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
+            style: TextButton.styleFrom(foregroundColor: FansivibeColors.error),
             child: const Text('Delete'),
           ),
         ],
@@ -1101,8 +1102,7 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
         children: [
           Text(
             item.name,
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w600,
+            style: theme.textTheme.headlineMedium?.copyWith(
               color: FansivibeColors.textPrimary,
             ),
           ),
@@ -1463,6 +1463,10 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
                 ),
               OutlinedButton.icon(
                 onPressed: _isDeleting ? null : _deleteItem,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: FansivibeColors.error,
+                  side: const BorderSide(color: FansivibeColors.error),
+                ),
                 icon: const Icon(Icons.delete_rounded, size: 16),
                 label: _isDeleting
                     ? const SizedBox(

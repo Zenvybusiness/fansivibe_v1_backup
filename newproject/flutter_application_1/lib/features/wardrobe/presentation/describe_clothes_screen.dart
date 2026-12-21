@@ -1,5 +1,9 @@
 import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:flutter/material.dart';
+import 'package:fansivibe/features/wardrobe/presentation/widgets/wardrobe_presentation.dart';
+import 'package:fansivibe/features/wardrobe/presentation/widgets/wardrobe_widgets.dart';
+import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
+import 'package:fansivibe/shared/theme/fansivibe_radius.dart';
 import 'package:fansivibe/features/wardrobe/data/garment_models.dart';
 import 'package:fansivibe/features/wardrobe/data/local_wardrobe_repository.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_client.dart';
@@ -312,19 +316,63 @@ class _DescribeClothesScreenState extends State<DescribeClothesScreen> {
           ),
           for (var i = 0; i < _candidates.length; i++)
             Card(
+              elevation: 0,
+              color: FansivibeColors.surfaceContainerLowest,
+              shape: RoundedRectangleBorder(
+                borderRadius: FansivibeRadius.baseBorder,
+                side: const BorderSide(color: FansivibeColors.outlineVariant),
+              ),
               child: Padding(
                 padding: const EdgeInsets.all(14),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      _candidates[i].subcategory ?? 'Unclassified garment',
-                      style: Theme.of(context).textTheme.titleMedium,
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: SizedBox(
+                            width: 58,
+                            height: 68,
+                            child: ColoredBox(
+                              color: Theme.of(context).colorScheme.surface,
+                              child: WardrobeIllustration(
+                                category: _candidates[i].category ?? '',
+                                color: wardrobeSwatchFor(
+                                  _candidates[i].color ?? '',
+                                ),
+                                type: _candidates[i].subcategory,
+                                padding: 4,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _candidates[i].subcategory ??
+                                    'Unclassified garment',
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Category · ${_candidates[i].category ?? 'Unknown'}',
+                              ),
+                              Text(
+                                'Colour · ${_candidates[i].color ?? 'Unknown'}',
+                              ),
+                              Text(
+                                'Material · ${_candidates[i].material ?? 'Unknown'}',
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 8),
-                    Text('Category · ${_candidates[i].category ?? 'Unknown'}'),
-                    Text('Colour · ${_candidates[i].color ?? 'Unknown'}'),
-                    Text('Material · ${_candidates[i].material ?? 'Unknown'}'),
                     if (_candidates[i].description?.isNotEmpty == true)
                       ExpansionTile(
                         tilePadding: EdgeInsets.zero,

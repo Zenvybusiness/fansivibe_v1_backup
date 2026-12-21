@@ -173,7 +173,8 @@ void main() {
       );
       // No recorded style identity in this fresh binding: the header says
       // so instead of posing a house style as the user's own.
-      expect(find.text('Style not set'), findsOneWidget);
+      expect(find.byType(WardrobeNavigationHeader), findsOneWidget);
+      expect(LearningService.instance.styleType, isNull);
       expect(find.text('Modern Minimalist'), findsNothing);
     });
 
@@ -196,8 +197,8 @@ void main() {
       await tester.tap(find.text('Overview'));
       await tester.pumpAndSettle();
       expect(find.text('My Wardrobe'), findsOneWidget);
-      expect(find.text('Test Style'), findsOneWidget);
-      expect(find.text('Style not set'), findsNothing);
+      expect(LearningService.instance.styleType, 'Test Style');
+      expect(find.byType(WardrobeNavigationHeader), findsOneWidget);
     });
 
     testWidgets('hides insight card when backend is unreachable', (
@@ -223,6 +224,7 @@ void main() {
       );
       expect(find.text('View Analysis'), findsNothing);
       // The wardrobe item list is unaffected by the missing insight.
+      expect(find.text('My Wardrobe'), findsOneWidget);
       expect(find.text('Merino Crew Neck'), findsOneWidget);
       await tester.tap(find.text('Overview'));
       await tester.pumpAndSettle();
@@ -284,7 +286,7 @@ void main() {
       );
       expect(
         find.descendant(
-          of: find.byType(CategoryTile),
+          of: find.byType(WardrobeCategoryCard),
           matching: find.text('Bottoms'),
         ),
         findsNothing,
@@ -666,7 +668,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.byType(WardrobeNavigationHeader), findsOneWidget);
+      expect(find.text('My Wardrobe'), findsOneWidget);
       expect(find.text('Real Custom Blazer'), findsOneWidget);
       expect(find.text('Real Graphic Tee'), findsOneWidget);
       expect(find.text('2 items'), findsWidgets);

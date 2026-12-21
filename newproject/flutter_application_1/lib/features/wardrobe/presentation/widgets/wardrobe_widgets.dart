@@ -119,19 +119,19 @@ class WardrobeDashboardHeader extends StatelessWidget {
             const Spacer(),
             SizedBox(
               height: 30,
-              child: _buildGlassmorphicButton(
-                icon: Icons.tune_rounded,
+              child: IconButton(
+                icon: const Icon(Icons.tune_rounded),
                 tooltip: 'Filter wardrobe',
-                onTap: onFilterTap ?? () {},
+                onPressed: onFilterTap,
               ),
             ),
             const SizedBox(width: FansivibeSpacing.xs),
             SizedBox(
               height: 30,
-              child: _buildGlassmorphicButton(
-                icon: Icons.sort_rounded,
+              child: IconButton(
+                icon: const Icon(Icons.sort_rounded),
                 tooltip: 'Sort wardrobe',
-                onTap: onSortTap ?? () {},
+                onPressed: onSortTap,
               ),
             ),
           ],
@@ -349,6 +349,25 @@ class WardrobeInsightCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (data.title == 'Wear Summary' && data.actionLabel == null) {
+      return Container(
+        width: double.infinity,
+        margin: const EdgeInsets.only(top: FansivibeSpacing.md),
+        padding: const EdgeInsets.all(FansivibeSpacing.md),
+        decoration: BoxDecoration(
+          color: FansivibeColors.surfaceContainerLow,
+          borderRadius: FansivibeRadius.baseBorder,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(data.title, style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: FansivibeSpacing.xs),
+            Text(data.insight, style: Theme.of(context).textTheme.bodyMedium),
+          ],
+        ),
+      );
+    }
     return FansiInsightCard(
       icon: iconFromName(data.iconName),
       title: data.title,

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:fansivibe/app/app.dart';
 import 'package:fansivibe/app/router/app_router.dart';
+import 'package:fansivibe/features/profile/presentation/widgets/profile_landing_sections.dart';
 
 /// Creates a [FansivibeApp] with an isolated router that boots directly into
 /// the main shell (skipping the onboarding entry screen).
@@ -77,7 +78,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Verify Wardrobe screen is shown.
-    expect(find.text('Your Wardrobe'), findsOneWidget);
+    expect(find.text('My Wardrobe'), findsOneWidget);
 
     // Tap Profile tab.
     await tester.tap(
@@ -89,7 +90,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Verify Profile screen is shown.
-    expect(find.text('Your Style Profile'), findsOneWidget);
+    expect(find.byType(ProfileTopBar), findsOneWidget);
     expect(find.text('Alex'), findsNothing);
 
     // Tap Home tab to return.

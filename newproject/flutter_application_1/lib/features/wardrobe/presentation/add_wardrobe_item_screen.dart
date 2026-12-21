@@ -604,7 +604,7 @@ class _AddWardrobeItemScreenState extends State<AddWardrobeItemScreen> {
                             });
                           },
                         ),
-                      SizedBox(height: widget.embedded ? 14 : 28),
+                      SizedBox(height: widget.embedded ? 10 : 28),
 
                       // Color selection
                       if (!widget.embedded) ...[
@@ -639,10 +639,12 @@ class _AddWardrobeItemScreenState extends State<AddWardrobeItemScreen> {
                             style: theme.textTheme.bodySmall,
                           ),
                         ),
-                      SizedBox(height: widget.embedded ? 14 : 28),
+                      SizedBox(height: widget.embedded ? 10 : 28),
 
                       if (!widget.embedded) ...[
-                        _SectionLabel(label: 'Item name (optional, type included)'),
+                        _SectionLabel(
+                          label: 'Item name (optional, type included)',
+                        ),
                         const SizedBox(height: 12),
                       ],
                       TextField(
@@ -654,7 +656,7 @@ class _AddWardrobeItemScreenState extends State<AddWardrobeItemScreen> {
                           border: OutlineInputBorder(),
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      SizedBox(height: widget.embedded ? 8 : 16),
 
                       if (widget.embedded)
                         ExpansionTile(
