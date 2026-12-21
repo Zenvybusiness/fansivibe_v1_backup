@@ -203,7 +203,11 @@ void main() {
 
       // Real backend vocabulary chips (wardrobe_categories codes).
       for (final label in ['All Items', 'Tops', 'Bottoms']) {
+<<<<<<< HEAD
         expect(find.text(label), findsOneWidget);
+=======
+        expect(find.text(label), findsAtLeastNWidgets(1));
+>>>>>>> c11adc3559e04911619b0ae252df3e444f7ae18e
       }
       expect(find.text('Navy Oxford Shirt'), findsOneWidget);
       expect(find.text('Black Jeans'), findsOneWidget);
@@ -301,10 +305,17 @@ void main() {
       await tester.pumpWidget(MaterialApp.router(routerConfig: router));
       await tester.pumpAndSettle();
 
+<<<<<<< HEAD
       final addButton = find.byTooltip('Add clothes');
       await tester.ensureVisible(addButton);
       await tester.pumpAndSettle();
       await tester.tap(addButton);
+=======
+      final addBtn = find.byTooltip('Add clothes');
+      await tester.ensureVisible(addBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(addBtn);
+>>>>>>> c11adc3559e04911619b0ae252df3e444f7ae18e
       await tester.pumpAndSettle();
       addVisited = find.text('save stub').evaluate().isNotEmpty;
       expect(addVisited, isTrue);

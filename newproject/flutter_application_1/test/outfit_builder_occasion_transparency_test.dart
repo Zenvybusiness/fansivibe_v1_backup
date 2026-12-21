@@ -32,6 +32,22 @@ Widget _buildTestApp({
   );
 }
 
+Future<void> _openOccasionPicker(WidgetTester tester) async {
+  await tester.tap(find.byKey(const Key('pref_card_occasion')));
+  await tester.pumpAndSettle();
+}
+
+Future<void> _selectPref(
+  WidgetTester tester,
+  String cardKey,
+  String optionId,
+) async {
+  await tester.tap(find.byKey(Key(cardKey)));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(Key('picker_option_$optionId')));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   const explanationCopy =
       'Your outfit recommendations are tailored to the occasion you select. '
@@ -52,21 +68,17 @@ void main() {
   });
 
   group('Occasion Context Transparency — Visibility & Display', () {
-    testWidgets('1. Occasion transparency explanation is visible on initial render', (
+    testWidgets('1. Occasion transparency explanation is visible in Occasion picker', (
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(_buildTestApp());
+      await _openOccasionPicker(tester);
 
-      // Find by key
       expect(
         find.byKey(const Key('occasion_context_transparency_notice')),
         findsOneWidget,
       );
-
-      // Find by exact text
       expect(find.text(explanationCopy), findsOneWidget);
-
-      // Verify information icon is present
       expect(find.byIcon(Icons.info_outline_rounded), findsOneWidget);
     });
 
@@ -81,13 +93,11 @@ void main() {
         ),
       );
 
-      // Event chip is visible
       expect(find.text('Styling for: Annual Gala Dinner'), findsOneWidget);
+      expect(find.text('Office'), findsOneWidget);
 
-      // Transparency notice is visible
+      await _openOccasionPicker(tester);
       expect(find.text(explanationCopy), findsOneWidget);
-
-      // The office option is preselected from event type
       expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
     });
   });
@@ -98,28 +108,13 @@ void main() {
     ) async {
       await tester.pumpWidget(_buildTestApp());
 
-      expect(find.text(explanationCopy), findsOneWidget);
-
-      // Tap 'Casual'
-      await tester.tap(find.text('Casual'));
-      await tester.pumpAndSettle();
-      expect(find.text(explanationCopy), findsOneWidget);
-
-      // Change to 'Office'
-      await tester.tap(find.text('Office'));
-      await tester.pumpAndSettle();
-      expect(find.text(explanationCopy), findsOneWidget);
-
-      // Change to 'Date'
-      await tester.tap(find.text('Date'));
-      await tester.pumpAndSettle();
-      expect(find.text(explanationCopy), findsOneWidget);
-
-      // Change to 'Travel' (with scroll)
-      await tester.scrollUntilVisible(find.text('Travel'), 100);
-      await tester.tap(find.text('Travel'));
-      await tester.pumpAndSettle();
-      expect(find.text(explanationCopy), findsOneWidget);
+      for (final id in ['casual', 'office', 'date', 'travel']) {
+        await _openOccasionPicker(tester);
+        expect(find.text(explanationCopy), findsOneWidget);
+        await tester.tap(find.byKey(Key('picker_option_$id')));
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('Travel'), findsOneWidget);
     });
 
     testWidgets('3. Existing occasion selection continues to work correctly', (
@@ -127,34 +122,26 @@ void main() {
     ) async {
       await tester.pumpWidget(_buildTestApp());
 
-      // Initially no check icons
+      await _openOccasionPicker(tester);
       expect(find.byIcon(Icons.check_circle_rounded), findsNothing);
-
-      // Select 'Casual'
-      await tester.tap(find.text('Casual'));
+      await tester.tap(find.byKey(const Key('picker_option_casual')));
       await tester.pumpAndSettle();
-      expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
+      expect(find.text('Casual'), findsOneWidget);
 
-      // Select 'Office' — previous selection replaced
-      await tester.tap(find.text('Office'));
+      await _openOccasionPicker(tester);
+      expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
+      await tester.tap(find.byKey(const Key('picker_option_office')));
       await tester.pumpAndSettle();
-      expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
+      expect(find.text('Office'), findsOneWidget);
 
-      // Other sections can still be selected independently with scrolling
-      await tester.scrollUntilVisible(find.text('Minimal'), 200);
-      await tester.tap(find.text('Minimal')); // Mood
-      await tester.pump();
+      await _selectPref(tester, 'pref_card_mood', 'minimal');
+      await _selectPref(tester, 'pref_card_fit', 'slim');
+      await _selectPref(tester, 'pref_card_color_palette', 'monochrome');
 
-      await tester.scrollUntilVisible(find.text('Slim'), 200);
-      await tester.tap(find.text('Slim')); // Fit
-      await tester.pump();
-
-      await tester.scrollUntilVisible(find.text('Monochrome'), 200);
-      await tester.tap(find.text('Monochrome')); // Palette
-      await tester.pump();
-
-      // Four options selected in total
-      expect(find.byIcon(Icons.check_circle_rounded), findsNWidgets(4));
+      expect(find.text('Office'), findsOneWidget);
+      expect(find.text('Minimal'), findsOneWidget);
+      expect(find.text('Slim'), findsOneWidget);
+      expect(find.text('Monochrome'), findsOneWidget);
     });
   });
 
@@ -189,32 +176,18 @@ void main() {
 
       await tester.pumpWidget(_buildTestApp(router: router));
 
-      // Notice is visible
+      await _openOccasionPicker(tester);
       expect(find.text(explanationCopy), findsOneWidget);
-
-      // Office preselected; select the remaining 3 preferences with scroll
-      await tester.scrollUntilVisible(find.text('Bold'), 200);
-      await tester.tap(find.text('Bold'));
-      await tester.pump();
-
-      await tester.scrollUntilVisible(find.text('Tailored'), 200);
-      await tester.tap(find.text('Tailored'));
-      await tester.pump();
-
-      await tester.scrollUntilVisible(find.text('Warm'), 200);
-      await tester.tap(find.text('Warm'));
-      await tester.pump();
-
-      // Tap Build Outfit
-      final buildBtn = find.ancestor(
-        of: find.text('Build Outfit'),
-        matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
-      );
-      await tester.scrollUntilVisible(buildBtn, 200);
-      await tester.tap(buildBtn);
+      await tester.tap(find.byKey(const Key('picker_option_office')));
       await tester.pumpAndSettle();
 
-      // Verified navigated to generation screen
+      await _selectPref(tester, 'pref_card_mood', 'bold');
+      await _selectPref(tester, 'pref_card_fit', 'tailored');
+      await _selectPref(tester, 'pref_card_color_palette', 'warm');
+
+      await tester.tap(find.byKey(const Key('btn_find_outfits')));
+      await tester.pumpAndSettle();
+
       expect(find.text('Generation Screen'), findsOneWidget);
       expect(pushedExtra, isNotNull);
       expect(pushedExtra!['occasion'], 'office');
@@ -225,12 +198,12 @@ void main() {
       expect(pushedExtra!['eventTitle'], 'Product Launch');
     });
 
-    testWidgets('Guest user tapping Build Outfit triggers sign-in prompt', (
+    testWidgets('Guest user tapping Find outfits triggers sign-in prompt', (
       WidgetTester tester,
     ) async {
       AuthSession.resetForTest();
       SecureTokenStorage.clearSync();
-      LocalStorage.savedLocally = true; // Guest mode
+      LocalStorage.savedLocally = true;
       addTearDown(() {
         SecureTokenStorage.clearSync();
         LocalStorage.savedLocally = false;
@@ -255,33 +228,18 @@ void main() {
 
       await tester.pumpWidget(_buildTestApp(router: router));
 
-      // Select all 4 preferences with scroll
-      await tester.tap(find.text('Casual'));
-      await tester.pump();
+      await _selectPref(tester, 'pref_card_occasion', 'casual');
+      await _selectPref(tester, 'pref_card_mood', 'minimal');
+      await _selectPref(tester, 'pref_card_fit', 'slim');
+      await _selectPref(tester, 'pref_card_color_palette', 'monochrome');
 
-      await tester.scrollUntilVisible(find.text('Minimal'), 200);
-      await tester.tap(find.text('Minimal'));
-      await tester.pump();
-
-      await tester.scrollUntilVisible(find.text('Slim'), 200);
-      await tester.tap(find.text('Slim'));
-      await tester.pump();
-
-      await tester.scrollUntilVisible(find.text('Monochrome'), 200);
-      await tester.tap(find.text('Monochrome'));
-      await tester.pump();
-
-      // Tap Build Outfit as guest
-      final buildBtn = find.ancestor(
-        of: find.text('Build Outfit'),
-        matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
-      );
-      await tester.scrollUntilVisible(buildBtn, 200);
-      await tester.tap(buildBtn);
+      await tester.tap(find.byKey(const Key('btn_find_outfits')));
       await tester.pumpAndSettle();
 
-      // Verify guest dialog prompt appears and pushes sign-in route
-      expect(find.text('Sign in to build outfits. Browsing stays free.'), findsOneWidget);
+      expect(
+        find.text('Sign in to build outfits. Browsing stays free.'),
+        findsOneWidget,
+      );
       expect(find.text('Sign In Screen'), findsOneWidget);
     });
   });
@@ -297,14 +255,12 @@ void main() {
           initialOccasion: 'travel',
         ),
       );
+      await _openOccasionPicker(tester);
 
-      // Explicit statement that date and location are NOT automatically considered
       expect(
         find.textContaining('Date and location are not automatically considered.'),
         findsOneWidget,
       );
-
-      // Negative checks: verify no false claims exist in the UI
       expect(find.textContaining('considering your location'), findsNothing);
       expect(find.textContaining('tailored to your location'), findsNothing);
       expect(find.textContaining('weather-aware'), findsNothing);
@@ -345,9 +301,7 @@ void main() {
         return http.Response('{}', 404);
       });
 
-      final outfitClient = OutfitBuilderClient(
-        client: mockClient,
-      );
+      final outfitClient = OutfitBuilderClient(client: mockClient);
 
       final result = await outfitClient.generateOutfit(
         occasion: 'casual',
@@ -361,13 +315,11 @@ void main() {
 
       final decoded = jsonDecode(capturedRequest!.body) as Map<String, dynamic>;
 
-      // Only the 4 frozen preferences are sent
       expect(decoded['occasion'], 'casual');
       expect(decoded['mood'], 'minimal');
       expect(decoded['fit'], 'slim');
       expect(decoded['colorPalette'], 'monochrome');
 
-      // Date, location, weather, eventId are strictly absent from HTTP wire payload
       expect(decoded.containsKey('date'), isFalse);
       expect(decoded.containsKey('time'), isFalse);
       expect(decoded.containsKey('location'), isFalse);
@@ -389,12 +341,14 @@ void main() {
       });
 
       await tester.pumpWidget(_buildTestApp());
-
-      // No overflow errors
       expect(tester.takeException(), isNull);
 
-      // Transparency notice is fully visible and rendered
-      expect(find.byKey(const Key('occasion_context_transparency_notice')), findsOneWidget);
+      await _openOccasionPicker(tester);
+      expect(tester.takeException(), isNull);
+      expect(
+        find.byKey(const Key('occasion_context_transparency_notice')),
+        findsOneWidget,
+      );
       expect(find.text(explanationCopy), findsOneWidget);
     });
 
@@ -402,6 +356,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(_buildTestApp());
+      await _openOccasionPicker(tester);
 
       final semanticsFinder = find.ancestor(
         of: find.byKey(const Key('occasion_context_transparency_notice')),

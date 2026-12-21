@@ -1,5 +1,6 @@
 # Fansivibe Current State
 
+<<<<<<< HEAD
 ## INT-SYNC-01 — Preparation only (2026-12-21)
 
 Local main remains dafe77e; fetched origin/main is c11adc3, zero ahead and
@@ -50,6 +51,32 @@ failure is cwd-relative and passes from the repository root, and the two
 the resolved hunks. Wardrobe WD-UI-03 stays accepted and unchanged. Local
 checkpoint: `INT01_CHECKPOINT_20261220_210757.zip` in the temp directory (not
 committed). No commit or push was made.
+=======
+## Home & Discover UI Regression Investigation & Repair (2026-12-20)
+
+- **Root cause**: Both the H07 Adaptive Home (`HomeFoundationScreen`) and D08 Discover (`AdaptiveForYouView` + `DiscoverCategoryScreen` from `Explore by Category`) implementations were present and wired in `app_router.dart` and `discover_screen.dart`, but gated off by default in `newproject/flutter_application_1/lib/core/config/app_config.dart`:
+  - `AppConfig.adaptiveHomeEnabled` defaulted to `false` (`FANSIVIBE_HOME_2`) and was forced `false` when `dart.vm.product` or `PRODUCTION=true` was set, causing `/home` to mount legacy `HomeScreen` / `FirstTimeHomeScreen`.
+  - `AppConfig.discoverCategoryExperienceEnabled` defaulted to `false` (`FANSIVIBE_DISCOVER_CATEGORIES`) and was forced `false` when `dart.vm.product` or `PRODUCTION=true` was set, causing `/discover` to render the legacy `_buildForYouContent` and ignore `Explore by Category` taps (`_handleCategoryTap`).
+- **Repair**: Updated `AppConfig.adaptiveHomeEnabled` and `AppConfig.discoverCategoryExperienceEnabled` in `newproject/flutter_application_1/lib/core/config/app_config.dart` to default to `true` (retaining `--dart-define=FANSIVIBE_HOME_2=false` / `FANSIVIBE_DISCOVER_CATEGORIES=false` overrides), updated the doc comment in `discover_screen.dart`, and updated the two default-flag assertions in `test/home_foundation_test.dart` and `test/discover_category_integration_d03_r1_test.dart` (preserving explicit `false` fallback coverage).
+- **Validation**: `flutter analyze --no-pub` (`0` errors, `0` warnings, `3` pre-existing `info` notices); focused Home & Discover suite (`app_config_test.dart`, `home_foundation_test.dart`, `home_reconstruction_test.dart`, `home_intention_h06_r1_test.dart`, `home_today_look_sheet_h06_r4_test.dart`, `home_style_progress_h06_r3_1_test.dart`, `discover_category_integration_d03_r1_test.dart`, `discover_d06_a_preparation_test.dart`, `discover_d06_b_integration_test.dart`, `discover_d06_d_acceptance_test.dart`, `discover_for_you_acceptance_d05_d_test.dart`, `discover_for_you_integration_d05_c_test.dart`, `discover_catalog_feed_d03_r4_test.dart`) passed `95/95`; `flutter build web --no-pub` succeeded (`build/web`). Browser screenshot verification was not run because Chrome remote debugging was not active on the host.
+
+## Post-Merge Pre-Commit Audit & Backend Regression Repair (2026-12-20)
+
+- Completed full pre-commit audit on `main` (`HEAD` `fc3d7d7`) across Flutter, backend Python, `test/failures/`, and `CURRENT_STATE.md`.
+- **Backend regression repaired**: In `backend/app/application/outfits.py` (`ComposeOutfits`), the earlier merge conflict resolution omitted the `confirmed` variable definition while retaining `_occasion_explanation(candidate, effective_occasion, confirmed, occasion_source)`, causing `NameError` in 4 `test_wardrobe_d3_matching.py` tests. Defined `confirmed = [item for item in saved_occasions if isinstance(item, str)]` before extending `occasions`; `test_wardrobe_d3_matching.py`, `test_wardrobe_d4.py`, and `test_wardrobe_d5_integration.py` now pass `19/19`.
+- **Backend offline validation**: `py_compile`/AST checks passed on all 3 modified backend files; `test_p1_1_outfit_swap.py` (`21 passed`), `test_ephemeral_analysis.py` (`41 passed`), `test_wardrobe_d3_matching.py` + `test_wardrobe_d4.py` + `test_wardrobe_d5_integration.py` (`19 passed`), and `test_k11_outfit_access.py` + `test_k11_outfit_guidance.py` + `test_appearance_collection_gate.py` + `test_analysis_rules.py` (`125 passed`); `test_outfit_consumer.py` had 1 pre-existing `FileNotFoundError` (`outfit_consumer.py` absent). Database-dependent suites (`test_m13_outfits_api.py`, `test_c10_analysis_idempotency.py`, `flutter_to_fastapi_integration_test.dart`) require a running PostgreSQL instance.
+- **Flutter validation**: `flutter analyze --no-pub` reported `0` errors, `0` warnings (`3` pre-existing `info` notices); `flutter build web --no-pub` succeeded; targeted modified Wardrobe/Assistant/Guest tests passed `136/136`; full `flutter test --no-pub` returned `2,588` passed, `4` skipped, `42` failed (16 intentional I11-A `persistentAppearancePhotosAvailable = false` photo-gate changes, 20 outdated pre-redesign Profile/golden expectations, 5 outdated Wardrobe/OutfitBuilder expectations, 1 PostgreSQL environment setup failure).
+- **Golden failure artifacts**: `newproject/flutter_application_1/test/failures/` contains 36 PNGs (4 tracked `style-domain-body-390_*.png` from `c6b17fe`, 32 untracked from the latest golden run) — all excluded from commit.
+
+## Virtual Try-On Three-Screen Reference-Aligned UI (2026-12-20)
+
+- Refined `TryOnScreen` (`newproject/flutter_application_1/lib/features/try_on/presentation/try_on_screen.dart`) and its three step widgets to match the three-screen Digital Atelier reference image while preserving all backend contracts, idempotency, job recovery, ownership enforcement, and privacy/AI-disclosure guarantees:
+  - **Shared Header**: Left back arrow, centered `Fansivibe` in Noto Serif typography, subtle bottom divider across all three screens.
+  - **Screen 1 (`TryOnStepStartPhoto`)**: `Virtual Try-On` heading & subtitle, three equally distributed benefit columns (`Your style on you`, `Use your wardrobe`, `Explore new looks`) with vertical dividers, soft-sage upload panel with dashed full-body silhouette + four corner framing brackets + `Choose a photo` / `Take photo` (or `Replace Photo` / `Remove` after selection), sand privacy & consent card, and pinned safe-area-aware `Continue →` CTA.
+  - **Screen 2 (`TryOnStepChooseLook`)**: `Choose a look` heading & subtitle, compact `Your photo` card with green check and `Change` button, `My Wardrobe (<count>)` / `Explore` segmented selector (honest coming-soon state for Explore), scrollable rounded category pills (`All`, `Tops`, `Bottoms`, `Jackets`, `Shoes`, `Accessories`), three-column 65/35 garment grid with forest-green selection border, check badge, and attribute pills (`category`, `colour`, `fit`), and pinned `Preview this look →` CTA.
+  - **Screen 3 (`TryOnStepPreview`)**: `Your Try-On Preview` heading & subtitle, side-by-side portrait preview (with overlaid `Before` / `After` pill toggle and full-screen tap) + three vertical soft-sage refinement cards (`Change top`, `Change fit`, `Change colour`), sand `Preview concept` / `AI-generated preview` disclosure card, side-by-side `Save look` (outlined) and `Refine outfit` (solid forest green) buttons, fit disclaimer card, and secondary `Save to Device` / `Delete Result` / `Wardrobe` / `AI Stylist` actions.
+- Validation: `flutter analyze` on `lib/features/try_on` and all 6 Try-On test files (`0` issues); `flutter test` on all 6 Try-On suites (`51 passed`); full `flutter test` (`2488 passed`, `4 skipped`, `1` unrelated `flutter_to_fastapi_integration_test.dart` DB setup failure). Visual verification rendered at `390 × 844` with bundled Noto Serif and Inter fonts.
+>>>>>>> c11adc3559e04911619b0ae252df3e444f7ae18e
 
 ## WD-UI-01-B — Wardrobe visual refinement
 

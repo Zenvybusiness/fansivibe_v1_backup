@@ -83,7 +83,7 @@ class DiscoverScreen extends StatefulWidget {
   final TrendIntelligenceService Function()? trendIntelligenceServiceFactory;
 
   /// Optional override for D03-R1 category-specific Discover 2.0 experiences.
-  /// Defaults to [AppConfig.discoverCategoryExperienceEnabled] (`false` by default).
+  /// Defaults to [AppConfig.discoverCategoryExperienceEnabled] (`true` by default).
   final bool? enableCategoryExperience;
 
   /// When true (offline development candidate), labels the Catalog Feed

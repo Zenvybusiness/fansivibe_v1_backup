@@ -120,7 +120,7 @@ void main() {
       await tester.pumpWidget(_harness(rec));
       await tester.pumpAndSettle();
 
-      expect(find.text('Why This Look Works'), findsOneWidget);
+      expect(find.text('Why this works'), findsOneWidget);
       expect(find.text('Matches your preferred palette'), findsOneWidget);
       expect(find.text('Matches your preferred fit'), findsOneWidget);
       expect(find.text('Uses an item you selected'), findsOneWidget);
@@ -136,7 +136,7 @@ void main() {
       await tester.pumpWidget(_harness(rec));
       await tester.pumpAndSettle();
 
-      expect(find.text('Why This Look Works'), findsOneWidget);
+      expect(find.text('Why this works'), findsOneWidget);
       expect(find.text('No grounded explanation available.'), findsOneWidget);
     });
 

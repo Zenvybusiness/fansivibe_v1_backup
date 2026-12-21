@@ -197,8 +197,13 @@ void main() {
       await tester.tap(find.text('Overview'));
       await tester.pumpAndSettle();
       expect(find.text('My Wardrobe'), findsOneWidget);
+<<<<<<< HEAD
       expect(LearningService.instance.styleType, 'Test Style');
       expect(find.byType(WardrobeNavigationHeader), findsOneWidget);
+=======
+      expect(find.text('Test Style'), findsOneWidget);
+      expect(find.text('Style not set'), findsNothing);
+>>>>>>> c11adc3559e04911619b0ae252df3e444f7ae18e
     });
 
     testWidgets('hides insight card when backend is unreachable', (
@@ -224,8 +229,14 @@ void main() {
       );
       expect(find.text('View Analysis'), findsNothing);
       // The wardrobe item list is unaffected by the missing insight.
+<<<<<<< HEAD
       expect(find.text('My Wardrobe'), findsOneWidget);
+=======
+>>>>>>> c11adc3559e04911619b0ae252df3e444f7ae18e
       expect(find.text('Merino Crew Neck'), findsOneWidget);
+      await tester.tap(find.text('Overview'));
+      await tester.pumpAndSettle();
+      expect(find.text('My Wardrobe'), findsOneWidget);
     });
 
     testWidgets('renders category filters', (WidgetTester tester) async {
@@ -267,6 +278,12 @@ void main() {
           matching: find.text('Tops'),
         ),
         findsOneWidget,
+      );
+      await tester.ensureVisible(
+        find.descendant(
+          of: find.byType(WardrobeCategoryCard),
+          matching: find.text('Layering'),
+        ),
       );
       expect(
         find.descendant(
@@ -659,7 +676,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+<<<<<<< HEAD
       expect(find.text('My Wardrobe'), findsOneWidget);
+=======
+      expect(find.byType(WardrobeNavigationHeader), findsOneWidget);
+>>>>>>> c11adc3559e04911619b0ae252df3e444f7ae18e
       expect(find.text('Real Custom Blazer'), findsOneWidget);
       expect(find.text('Real Graphic Tee'), findsOneWidget);
       expect(find.text('2 items'), findsWidgets);

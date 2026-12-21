@@ -95,10 +95,34 @@ UserProfile _profile({
 }
 
 String? _selectedIdForSection(WidgetTester tester, String sectionTitle) {
-  final section = tester.widget<OptionSection>(
-    find.widgetWithText(OptionSection, sectionTitle),
-  );
-  return section.selectedId;
+  final (String cardKey, List<BuilderOption> options) = switch (sectionTitle) {
+    'Occasion' => ('pref_card_occasion', BuilderOption.occasionOptions),
+    'Mood' => ('pref_card_mood', BuilderOption.moodOptions),
+    'Preferred Fit' => ('pref_card_fit', BuilderOption.fitOptions),
+    'Color Palette' => (
+      'pref_card_color_palette',
+      BuilderOption.colorPaletteOptions,
+    ),
+    _ => throw ArgumentError('Unknown section: $sectionTitle'),
+  };
+  final card = tester.widget<OutfitPreferenceCard>(find.byKey(Key(cardKey)));
+  final label = card.valueLabel;
+  if (label == null) return null;
+  for (final option in options) {
+    if (option.label == label) return option.id;
+  }
+  return null;
+}
+
+Future<void> _selectPref(
+  WidgetTester tester,
+  String cardKey,
+  String optionId,
+) async {
+  await tester.tap(find.byKey(Key(cardKey)));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(Key('picker_option_$optionId')));
+  await tester.pumpAndSettle();
 }
 
 GoRouter _buildRouter({
@@ -318,46 +342,17 @@ void main() {
       expect(_selectedIdForSection(tester, 'Mood'), 'minimal');
       expect(_selectedIdForSection(tester, 'Preferred Fit'), 'slim');
 
-      await tester.scrollUntilVisible(
-        find.text('Party'),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.tap(find.text('Party'));
-      await tester.pump();
-      await tester.scrollUntilVisible(
-        find.text('Bold'),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.tap(find.text('Bold'));
-      await tester.pump();
-      await tester.scrollUntilVisible(
-        find.text('Relaxed'),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.tap(find.text('Relaxed'));
-      await tester.pump();
-      await tester.scrollUntilVisible(
-        find.text('Warm'),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.tap(find.text('Warm'));
-      await tester.pump();
+      await _selectPref(tester, 'pref_card_occasion', 'party');
+      await _selectPref(tester, 'pref_card_mood', 'bold');
+      await _selectPref(tester, 'pref_card_fit', 'relaxed');
+      await _selectPref(tester, 'pref_card_color_palette', 'warm');
 
       expect(_selectedIdForSection(tester, 'Occasion'), 'party');
       expect(_selectedIdForSection(tester, 'Mood'), 'bold');
       expect(_selectedIdForSection(tester, 'Preferred Fit'), 'relaxed');
       expect(_selectedIdForSection(tester, 'Color Palette'), 'warm');
 
-      final buildButton = find.ancestor(
-        of: find.text('Build Outfit'),
-        matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
-      );
-      await tester.scrollUntilVisible(buildButton, 200);
-      await tester.tap(buildButton);
+      await tester.tap(find.byKey(const Key('btn_find_outfits')));
       await tester.pumpAndSettle();
 
       expect(capturedExtras, hasLength(1));
@@ -379,20 +374,8 @@ void main() {
       await tester.pump();
 
       // User taps selections before profile fetch resolves.
-      await tester.scrollUntilVisible(
-        find.text('Travel'),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.tap(find.text('Travel'));
-      await tester.pump();
-      await tester.scrollUntilVisible(
-        find.text('Classic'),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.tap(find.text('Classic'));
-      await tester.pump();
+      await _selectPref(tester, 'pref_card_occasion', 'travel');
+      await _selectPref(tester, 'pref_card_mood', 'classic');
 
       completer.complete(
         _profile(
@@ -516,24 +499,12 @@ void main() {
       await tester.pumpWidget(MaterialApp.router(routerConfig: router));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Casual'));
-      await tester.pump();
-      await tester.scrollUntilVisible(find.text('Classic'), 200);
-      await tester.tap(find.text('Classic'));
-      await tester.pump();
-      await tester.scrollUntilVisible(find.text('Slim'), 200);
-      await tester.tap(find.text('Slim'));
-      await tester.pump();
-      await tester.scrollUntilVisible(find.text('Cool'), 200);
-      await tester.tap(find.text('Cool'));
-      await tester.pump();
+      await _selectPref(tester, 'pref_card_occasion', 'casual');
+      await _selectPref(tester, 'pref_card_mood', 'classic');
+      await _selectPref(tester, 'pref_card_fit', 'slim');
+      await _selectPref(tester, 'pref_card_color_palette', 'cool');
 
-      final buildButton = find.ancestor(
-        of: find.text('Build Outfit'),
-        matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
-      );
-      await tester.scrollUntilVisible(buildButton, 200);
-      await tester.tap(buildButton);
+      await tester.tap(find.byKey(const Key('btn_find_outfits')));
       await tester.pumpAndSettle();
 
       expect(capturedExtras, hasLength(1));
@@ -559,24 +530,13 @@ void main() {
         await tester.pumpWidget(MaterialApp.router(routerConfig: router));
         await tester.pumpAndSettle();
 
-        await tester.tap(find.byKey(const Key('btn_toggle_natural_language')));
-        await tester.pump();
         await tester.enterText(
           find.byKey(const Key('input_outfit_natural_language')),
           'Smart casual evening outfit',
         );
         await tester.pump();
 
-        final buildButton = find.ancestor(
-          of: find.text('Build Outfit'),
-          matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
-        );
-        await tester.scrollUntilVisible(
-          buildButton,
-          200,
-          scrollable: find.byType(Scrollable).first,
-        );
-        await tester.tap(buildButton);
+        await tester.tap(find.byKey(const Key('btn_find_outfits')));
         await tester.pumpAndSettle();
 
         expect(capturedExtras, hasLength(1));

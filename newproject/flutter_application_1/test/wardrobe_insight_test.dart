@@ -10,6 +10,7 @@ import 'package:fansivibe/features/wardrobe/data/wardrobe_api_models.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_client.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
+import 'package:fansivibe/features/wardrobe/presentation/wardrobe_overview.dart';
 import 'package:fansivibe/features/wardrobe/presentation/wardrobe_screen.dart';
 import 'package:fansivibe/features/wardrobe/presentation/widgets/wardrobe_presentation.dart';
 import 'package:fansivibe/features/wardrobe/presentation/widgets/wardrobe_widgets.dart';
@@ -130,27 +131,31 @@ void main() {
       expect(await client.getInsight(), isNull);
     });
 
-    test('returns null on 200 with a malformed body instead of throwing',
-        () async {
-      // Non-JSON body: jsonDecode throws inside the client and must be
-      // contained — a malformed 200 hides the card, never crashes.
-      final nonJson = WardrobeClient(
-        client: MockClient((request) async => http.Response('not-json{{{', 200)),
-      );
-      expect(await nonJson.getInsight(), isNull);
-
-      // Wrong-typed fields: `as String` throws inside fromJson and must be
-      // contained the same way (e.g. a future backend shape we do not know).
-      final wrongTypes = WardrobeClient(
-        client: MockClient(
-          (request) async => http.Response(
-            jsonEncode({'title': 123, 'insight': null, 'route': 456}),
-            200,
+    test(
+      'returns null on 200 with a malformed body instead of throwing',
+      () async {
+        // Non-JSON body: jsonDecode throws inside the client and must be
+        // contained — a malformed 200 hides the card, never crashes.
+        final nonJson = WardrobeClient(
+          client: MockClient(
+            (request) async => http.Response('not-json{{{', 200),
           ),
-        ),
-      );
-      expect(await wrongTypes.getInsight(), isNull);
-    });
+        );
+        expect(await nonJson.getInsight(), isNull);
+
+        // Wrong-typed fields: `as String` throws inside fromJson and must be
+        // contained the same way (e.g. a future backend shape we do not know).
+        final wrongTypes = WardrobeClient(
+          client: MockClient(
+            (request) async => http.Response(
+              jsonEncode({'title': 123, 'insight': null, 'route': 456}),
+              200,
+            ),
+          ),
+        );
+        expect(await wrongTypes.getInsight(), isNull);
+      },
+    );
   });
 
   group('WardrobeRepository.getInsight', () {
@@ -158,8 +163,7 @@ void main() {
       final repo = WardrobeRepositoryImpl(
         client: WardrobeClient(
           client: MockClient(
-            (request) async =>
-                http.Response(jsonEncode(_insightJson), 200),
+            (request) async => http.Response(jsonEncode(_insightJson), 200),
           ),
         ),
       );
@@ -223,33 +227,35 @@ void main() {
       expect(WardrobeInsightData.mock.insight, contains('8+ combinations'));
     });
 
-    test('action+route present pass through without inventing navigation',
-        () async {
-      final repo = WardrobeRepositoryImpl(
-        client: WardrobeClient(
-          client: MockClient(
-            (request) async => http.Response(
-              jsonEncode({
-                'title': 'Wardrobe Gaps',
-                'insight': 'Missing: accessories.',
-                'action': 'View Gaps',
-                'route': '/wardrobe/gaps',
-              }),
-              200,
+    test(
+      'action+route present pass through without inventing navigation',
+      () async {
+        final repo = WardrobeRepositoryImpl(
+          client: WardrobeClient(
+            client: MockClient(
+              (request) async => http.Response(
+                jsonEncode({
+                  'title': 'Wardrobe Gaps',
+                  'insight': 'Missing: accessories.',
+                  'action': 'View Gaps',
+                  'route': '/wardrobe/gaps',
+                }),
+                200,
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      final result = await repo.getInsight();
+        final result = await repo.getInsight();
 
-      // The label passes through verbatim; the UI model carries no route,
-      // so there is nothing to navigate to — no route semantics invented.
-      expect(result, isNotNull);
-      expect(result!.title, 'Wardrobe Gaps');
-      expect(result.insight, 'Missing: accessories.');
-      expect(result.actionLabel, 'View Gaps');
-    });
+        // The label passes through verbatim; the UI model carries no route,
+        // so there is nothing to navigate to — no route semantics invented.
+        expect(result, isNotNull);
+        expect(result!.title, 'Wardrobe Gaps');
+        expect(result.insight, 'Missing: accessories.');
+        expect(result.actionLabel, 'View Gaps');
+      },
+    );
   });
 
   group('WardrobeInsightCard with live data', () {
@@ -330,7 +336,11 @@ void main() {
       expect(find.text('Wardrobe Gaps'), findsOneWidget);
       expect(find.text(_savedLookInsightText), findsOneWidget);
       // Item list, filters, and header render independently of insight.
+<<<<<<< HEAD
       expect(find.text('My Wardrobe'), findsOneWidget);
+=======
+      expect(find.byType(WardrobeNavigationHeader), findsOneWidget);
+>>>>>>> c11adc3559e04911619b0ae252df3e444f7ae18e
       expect(find.text('Merino Crew Neck'), findsOneWidget);
       expect(find.byType(WardrobeCategoryCard), findsWidgets);
     });
@@ -355,7 +365,11 @@ void main() {
         find.textContaining('Your wardrobe is balanced across seasons'),
         findsNothing,
       );
+<<<<<<< HEAD
       expect(find.text('My Wardrobe'), findsOneWidget);
+=======
+      expect(find.byType(WardrobeNavigationHeader), findsOneWidget);
+>>>>>>> c11adc3559e04911619b0ae252df3e444f7ae18e
       expect(find.text('Merino Crew Neck'), findsOneWidget);
     });
 
@@ -375,7 +389,11 @@ void main() {
       );
       await tester.pump();
 
+<<<<<<< HEAD
       expect(find.text('My Wardrobe'), findsOneWidget);
+=======
+      expect(find.byType(WardrobeNavigationHeader), findsOneWidget);
+>>>>>>> c11adc3559e04911619b0ae252df3e444f7ae18e
       expect(find.text('Merino Crew Neck'), findsOneWidget);
       expect(find.text('AI Insight'), findsNothing);
 
@@ -421,7 +439,11 @@ void main() {
         findsNothing,
       );
       // List stays independently usable.
+<<<<<<< HEAD
       expect(find.text('My Wardrobe'), findsOneWidget);
+=======
+      expect(find.byType(WardrobeNavigationHeader), findsOneWidget);
+>>>>>>> c11adc3559e04911619b0ae252df3e444f7ae18e
       expect(find.text('Merino Crew Neck'), findsOneWidget);
     });
   });
@@ -445,8 +467,7 @@ class _FakeInsightRepository implements WardrobeRepository {
     String? order,
     int page = 1,
     int pageSize = 20,
-  }) async =>
-      WardrobeMockData.itemsForCategory(category ?? 'all');
+  }) async => WardrobeMockData.itemsForCategory(category ?? 'all');
 
   @override
   Future<WardrobeItemData?> getItem({required String itemId}) =>
@@ -461,8 +482,7 @@ class _FakeInsightRepository implements WardrobeRepository {
     MediaRef? imageRef,
     String? fit,
     double? fitConfidence,
-  }) =>
-      throw UnimplementedError();
+  }) => throw UnimplementedError();
 
   @override
   Future<WardrobeItemData?> updateItem({
@@ -474,8 +494,7 @@ class _FakeInsightRepository implements WardrobeRepository {
     bool? isFavorite,
     String? fit,
     double? fitConfidence,
-  }) =>
-      throw UnimplementedError();
+  }) => throw UnimplementedError();
 
   @override
   Future<bool?> deleteItem({required String itemId}) =>
@@ -486,8 +505,7 @@ class _FakeInsightRepository implements WardrobeRepository {
     required List<String> itemIds,
     DateTime? wornAt,
     String? idempotencyKey,
-  }) =>
-      throw UnimplementedError();
+  }) => throw UnimplementedError();
 
   @override
   Future<WearEventLogResponse?> logEnsembleWear({
@@ -495,12 +513,7 @@ class _FakeInsightRepository implements WardrobeRepository {
     DateTime? wornAt,
     String? idempotencyKey,
   }) =>
-      logWear(
-        itemIds: itemIds,
-        wornAt: wornAt,
-        idempotencyKey: idempotencyKey,
-      );
-
+      logWear(itemIds: itemIds, wornAt: wornAt, idempotencyKey: idempotencyKey);
 
   @override
   Future<WearSummary?> getWearSummary() => throw UnimplementedError();
@@ -523,8 +536,7 @@ class _FutureInsightRepository implements WardrobeRepository {
     String? order,
     int page = 1,
     int pageSize = 20,
-  }) async =>
-      WardrobeMockData.itemsForCategory(category ?? 'all');
+  }) async => WardrobeMockData.itemsForCategory(category ?? 'all');
 
   @override
   Future<WardrobeItemData?> getItem({required String itemId}) =>
@@ -539,8 +551,7 @@ class _FutureInsightRepository implements WardrobeRepository {
     MediaRef? imageRef,
     String? fit,
     double? fitConfidence,
-  }) =>
-      throw UnimplementedError();
+  }) => throw UnimplementedError();
 
   @override
   Future<WardrobeItemData?> updateItem({
@@ -552,8 +563,7 @@ class _FutureInsightRepository implements WardrobeRepository {
     bool? isFavorite,
     String? fit,
     double? fitConfidence,
-  }) =>
-      throw UnimplementedError();
+  }) => throw UnimplementedError();
 
   @override
   Future<bool?> deleteItem({required String itemId}) =>
@@ -564,8 +574,7 @@ class _FutureInsightRepository implements WardrobeRepository {
     required List<String> itemIds,
     DateTime? wornAt,
     String? idempotencyKey,
-  }) =>
-      throw UnimplementedError();
+  }) => throw UnimplementedError();
 
   @override
   Future<WearEventLogResponse?> logEnsembleWear({
@@ -573,12 +582,7 @@ class _FutureInsightRepository implements WardrobeRepository {
     DateTime? wornAt,
     String? idempotencyKey,
   }) =>
-      logWear(
-        itemIds: itemIds,
-        wornAt: wornAt,
-        idempotencyKey: idempotencyKey,
-      );
-
+      logWear(itemIds: itemIds, wornAt: wornAt, idempotencyKey: idempotencyKey);
 
   @override
   Future<WearSummary?> getWearSummary() => throw UnimplementedError();

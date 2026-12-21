@@ -21,8 +21,30 @@ final Uint8List kTestPngBytes = base64Decode(
 
 /// Valid JPEG header bytes (at least 3 bytes FF D8 FF).
 final Uint8List kTestJpegBytes = Uint8List.fromList([
-  0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46, 0x49, 0x46, 0x00, 0x01,
-  0x01, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00, 0xFF, 0xDB, 0x00, 0x43,
+  0xFF,
+  0xD8,
+  0xFF,
+  0xE0,
+  0x00,
+  0x10,
+  0x4A,
+  0x46,
+  0x49,
+  0x46,
+  0x00,
+  0x01,
+  0x01,
+  0x00,
+  0x00,
+  0x01,
+  0x00,
+  0x01,
+  0x00,
+  0x00,
+  0xFF,
+  0xDB,
+  0x00,
+  0x43,
 ]);
 
 /// Valid WebP header bytes (RIFF .... WEBP).
@@ -111,11 +133,8 @@ class _MockWardrobeRepository implements WardrobeRepository {
     required List<String> itemIds,
     DateTime? wornAt,
     String? idempotencyKey,
-  }) => logWear(
-    itemIds: itemIds,
-    wornAt: wornAt,
-    idempotencyKey: idempotencyKey,
-  );
+  }) =>
+      logWear(itemIds: itemIds, wornAt: wornAt, idempotencyKey: idempotencyKey);
 
   @override
   Future<WearSummary?> getWearSummary() async => null;
@@ -148,13 +167,8 @@ class _ScriptedGarmentClient extends GarmentClient {
   }
 }
 
-Widget _wrapScreen({
-  required Widget child,
-}) {
-  return MaterialApp(
-    theme: FansivibeTheme.darkTheme,
-    home: child,
-  );
+Widget _wrapScreen({required Widget child}) {
+  return MaterialApp(theme: FansivibeTheme.darkTheme, home: child);
 }
 
 void main() {
@@ -191,23 +205,24 @@ void main() {
       garmentClient = _ScriptedGarmentClient();
     });
 
-    testWidgets('renders initial upload screen with camera and gallery actions', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _wrapScreen(
-          child: WardrobeExtractionScreen(
-            repository: repository,
-            garmentClient: garmentClient,
+    testWidgets(
+      'renders initial upload screen with camera and gallery actions',
+      (tester) async {
+        await tester.pumpWidget(
+          _wrapScreen(
+            child: WardrobeExtractionScreen(
+              repository: repository,
+              garmentClient: garmentClient,
+            ),
           ),
-        ),
-      );
+        );
 
-      expect(find.text('Add via AI Extraction'), findsOneWidget);
-      expect(find.text('Extract Garments with AI'), findsOneWidget);
-      expect(find.text('Take Photo'), findsOneWidget);
-      expect(find.text('Choose from Gallery'), findsOneWidget);
-    });
+        expect(find.text('Add via AI Extraction'), findsOneWidget);
+        expect(find.text('Extract Garments with AI'), findsOneWidget);
+        expect(find.text('Take Photo'), findsOneWidget);
+        expect(find.text('Choose from Gallery'), findsOneWidget);
+      },
+    );
 
     testWidgets('rejects empty image files with truthful error', (
       tester,
@@ -217,10 +232,8 @@ void main() {
           child: WardrobeExtractionScreen(
             repository: repository,
             garmentClient: garmentClient,
-            takePhoto: () async => XFile.fromData(
-              Uint8List(0),
-              name: 'empty.jpg',
-            ),
+            takePhoto: () async =>
+                XFile.fromData(Uint8List(0), name: 'empty.jpg'),
           ),
         ),
       );
@@ -233,16 +246,19 @@ void main() {
     });
 
     testWidgets('rejects unsupported image format', (tester) async {
-      final unsupportedBytes = Uint8List.fromList([0x47, 0x49, 0x46, 0x38]); // GIF
+      final unsupportedBytes = Uint8List.fromList([
+        0x47,
+        0x49,
+        0x46,
+        0x38,
+      ]); // GIF
       await tester.pumpWidget(
         _wrapScreen(
           child: WardrobeExtractionScreen(
             repository: repository,
             garmentClient: garmentClient,
-            takePhoto: () async => XFile.fromData(
-              unsupportedBytes,
-              name: 'animation.gif',
-            ),
+            takePhoto: () async =>
+                XFile.fromData(unsupportedBytes, name: 'animation.gif'),
           ),
         ),
       );
@@ -373,7 +389,11 @@ void main() {
         expect(find.text('Save Selected to Wardrobe (1)'), findsOneWidget);
 
         // Tap Save Selected to Wardrobe
-        await tester.tap(find.text('Save Selected to Wardrobe (1)'));
+        await tester.ensureVisible(find.text('Save Selected to Wardrobe (1)'));
+        await tester.pump();
+        await tester.ensureVisible(find.text('Save Selected to Wardrobe (1)'));
+      await tester.pump();
+      await tester.tap(find.text('Save Selected to Wardrobe (1)'));
         await tester.pumpAndSettle();
 
         // Verify persistence: ONLY the selected item was saved!
@@ -446,6 +466,8 @@ void main() {
       expect(find.text('Bespoke Italian Shirt'), findsOneWidget);
 
       // Now save
+      await tester.ensureVisible(find.text('Save Selected to Wardrobe (1)'));
+      await tester.pump();
       await tester.tap(find.text('Save Selected to Wardrobe (1)'));
       await tester.pumpAndSettle();
 
@@ -564,10 +586,7 @@ void main() {
       await tester.pump();
       await tester.pumpAndSettle();
 
-      expect(
-        find.textContaining('Garment analysis timed out'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('Garment analysis timed out'), findsOneWidget);
       expect(find.text('Try Another Photo'), findsOneWidget);
       expect(repository.createCalls, 0);
     });

@@ -63,18 +63,18 @@ void main() {
     LocalStorage.init(prefs: await SharedPreferences.getInstance());
   });
 
-  testWidgets('default route builder is the existing HomeScreen', (
+  testWidgets('default route builder is HomeFoundationScreen', (
     tester,
   ) async {
     late Widget built;
-    final legacy = home(buildAppRoutes());
+    final defaultHome = home(buildAppRoutes());
     final router = GoRouter(
       initialLocation: '/home',
       routes: [
         GoRoute(
           path: '/home',
           builder: (context, state) {
-            built = legacy.builder!(context, state);
+            built = defaultHome.builder!(context, state);
             return const SizedBox();
           },
         ),
@@ -82,7 +82,7 @@ void main() {
     );
     addTearDown(router.dispose);
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
-    expect(built, isA<HomeScreen>());
+    expect(built, isA<HomeFoundationScreen>());
   });
 
   testWidgets(

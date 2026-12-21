@@ -1288,7 +1288,9 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
                         'Saved ${look.createdAt.toIso8601String()} · Source ${look.sourceContext ?? 'unknown'} · ${look.selectedItemIds.isEmpty ? 'No recorded selection' : 'Selected items recorded'}',
                         style: FansivibeTypography.bodyMediumWithFamily,
                       ),
-                      const Text('Confirmation and confidence are not recorded for this saved look. Use Delete to remove the saved record.'),
+                      const Text(
+                        'Confirmation and confidence are not recorded for this saved look. Use Delete to remove the saved record.',
+                      ),
                       if (look.sourceRunId != null) ...[
                         const SizedBox(height: 4),
                         Text(
@@ -1662,7 +1664,10 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
               ),
               const SizedBox(height: FansivibeSpacing.md),
             ],
+<<<<<<< HEAD
 
+=======
+>>>>>>> c11adc3559e04911619b0ae252df3e444f7ae18e
             FansiButton.tertiary(
               label: _isDeleting ? 'Removing…' : 'Remove from Saved Looks',
               onPressed: _isDeleting ? null : _handleDelete,

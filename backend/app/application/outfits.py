@@ -1222,11 +1222,15 @@ class ComposeOutfits:
             except (AttributeError, TypeError, ValueError):
                 # Incomplete legacy profiles remain usable for basic matching.
                 pass
-        occasions.extend(
-            item for item in saved_occasions
-            if isinstance(item, str) and item not in occasions
-        )
         confirmed = [item for item in saved_occasions if isinstance(item, str)]
+        occasions.extend(
+            item for item in confirmed
+            if item not in occasions
+        )
+<<<<<<< HEAD
+        confirmed = [item for item in saved_occasions if isinstance(item, str)]
+=======
+>>>>>>> c11adc3559e04911619b0ae252df3e444f7ae18e
 
         feedback_context = build_feedback_context(
             user_id=user_id,
@@ -1549,6 +1553,7 @@ class ComposeOutfits:
                     "was evaluated against the available wardrobe information."
                 )
 
+<<<<<<< HEAD
             # AI reasoning enrichment for top candidate if model available
             if idx == 0 and not required and llm_backend.is_available():
                 try:
@@ -1566,6 +1571,8 @@ class ComposeOutfits:
                 except Exception:
                     pass
 
+=======
+>>>>>>> c11adc3559e04911619b0ae252df3e444f7ae18e
             if idx == 0 and not required:
                 styling_rationale = _safe_styling_rationale(styling_rationale, styling_tips, occasion_evidence)
 

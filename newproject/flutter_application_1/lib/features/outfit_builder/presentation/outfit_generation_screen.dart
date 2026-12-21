@@ -4,23 +4,22 @@ import 'package:fansivibe/app/router/route_names.dart';
 import 'package:fansivibe/features/outfit_builder/data/outfit_builder_mock_data.dart'
     hide OutfitComponent, OutfitRecommendation;
 import 'package:fansivibe/features/outfit_builder/outfit_builder.dart';
+import 'package:fansivibe/features/outfit_builder/presentation/widgets/outfit_builder_widgets.dart';
+import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/components/fansi_button.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 import 'package:fansivibe/shared/theme/fansivibe_radius.dart';
+import 'package:fansivibe/shared/theme/fansivibe_typography.dart';
 import 'package:fansivibe/shared/utils/guest_mode.dart';
-import 'package:fansivibe/shared/auth/auth_session.dart';
 
-/// Step 2 of the builder flow: derives one outfit from the step-1
-/// preferences via the M13 backend (#41 `POST /v1/outfits/generate`).
+/// Step 2 of the builder flow: derives outfits from the step-1
+/// preferences via the M13 backend (`POST /v1/outfits/compose` /
+/// `POST /v1/outfits/generate`).
 ///
-/// The stage list below is static process copy (what the derivation
-/// does), never timed fake progress: a single request runs on entry and
-/// the screen forwards on its response. 200 auto-forwards the verbatim
-/// recommendation (plus the request prefs for regenerate) to the
-/// recommendation surface; 204 renders an honest empty state; any
-/// failure renders an error with retry. Nothing here fabricates an
-/// outfit, and no wardrobe/event fetch happens in this layer — the
-/// backend owns all data.
+/// The three-stage stepper reflects the actual single-request lifecycle
+/// honestly: while the request is in flight, no stage is marked complete;
+/// once the backend responds with outfits, all stages resolve and the screen
+/// forwards to [RouteNames.outfitRecommendation].
 class OutfitGenerationScreen extends StatefulWidget {
   const OutfitGenerationScreen({
     required this.occasion,
@@ -245,6 +244,21 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
     }
   }
 
+  /// M11 P4: maps the verbatim backend empty reason to truthful copy.
+  static String emptyMessageFor(String? reason) {
+    switch (reason) {
+      case OutfitEmptyReason.emptyWardrobe:
+        return 'Add some wardrobe items to build an outfit.';
+      case OutfitEmptyReason.missingRequiredCategory:
+        return 'Add the missing clothing category to build an outfit.';
+      case OutfitEmptyReason.noLegalCandidate:
+        return 'No compatible outfit is available from your wardrobe right now.';
+      default:
+        return 'Your wardrobe doesn\'t have the pieces for this combination yet. '
+            'Add wardrobe items to unlock outfit generation.';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_account != AuthSession.authVersion.value) {
@@ -252,26 +266,16 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
         body: Center(child: Text('Session changed. Return to Wardrobe.')),
       );
     }
-    final theme = Theme.of(context);
 
     return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
-      appBar: AppBar(
-        title: const Text('Building Outfit'),
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_rounded,
-            color: FansivibeColors.textPrimary,
-          ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-      ),
+      backgroundColor: FansivibeColors.surface,
+      appBar: buildOutfitAtelierAppBar(context),
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
             final maxWidth = constraints.maxWidth;
             final horizontalPadding = maxWidth > 600 ? 48.0 : 20.0;
-            final contentMaxWidth = maxWidth > 600 ? 440.0 : double.infinity;
+            final contentMaxWidth = maxWidth > 600 ? 460.0 : double.infinity;
 
             return SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
@@ -285,9 +289,6 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
                     child: FutureBuilder<OutfitResult>(
                       future: _generationFuture,
                       builder: (context, snapshot) {
-                        // Phase 2 guests: honest sign-in prompt — the
-                        // derive call above never fired, so there is
-                        // nothing to forward and no 401 to explain.
                         if (isGuestUser) {
                           return const Padding(
                             padding: EdgeInsets.only(top: 40),
@@ -300,12 +301,12 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
                         }
                         if (snapshot.connectionState ==
                             ConnectionState.waiting) {
-                          return _buildLoading(context);
+                          return _buildLoading(context, isComplete: false);
                         }
                         final result = snapshot.data;
                         if (result != null && result.available) {
                           _forward(result.outfit!);
-                          return _buildForwarding(context);
+                          return _buildLoading(context, isComplete: true);
                         }
                         if (result != null && result.noneAvailable) {
                           return _buildEmpty(context, result.emptyReason);
@@ -323,138 +324,257 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
     );
   }
 
-  Widget _buildLoading(BuildContext context) {
+  Widget _buildLoading(BuildContext context, {required bool isComplete}) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: 40),
-
-        // Visual indicator
-        Container(
-          width: 160,
-          height: 160,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: FansivibeColors.surface,
-            border: Border.all(
-              color: FansivibeColors.accentGold.withValues(alpha: 0.3),
-            ),
+        const SizedBox(height: 16),
+        Text(
+          'Finding your best combinations',
+          style: FansivibeTypography.headlineMediumWithFamily.copyWith(
+            fontSize: 28,
+            fontWeight: FontWeight.w600,
+            color: FansivibeColors.onSurface,
+            height: 1.18,
           ),
-          child: const Center(
-            child: SizedBox(
-              width: 48,
-              height: 48,
-              child: CircularProgressIndicator(
-                strokeWidth: 4,
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  FansivibeColors.accentGold,
-                ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'Checking colour, occasion and wardrobe compatibility.',
+          style: FansivibeTypography.bodyMediumWithFamily.copyWith(
+            fontSize: 14,
+            color: FansivibeColors.secondary,
+          ),
+        ),
+        const SizedBox(height: 30),
+        Center(
+          child: Container(
+            width: 248,
+            height: 248,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: FansivibeColors.surfaceContainerLow,
+              border: Border.all(
+                color: FansivibeColors.outlineVariant.withValues(alpha: 0.65),
               ),
             ),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                if (!isComplete)
+                  SizedBox(
+                    width: 224,
+                    height: 224,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        FansivibeColors.primary.withValues(alpha: 0.45),
+                      ),
+                    ),
+                  ),
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _garmentBadge(Icons.checkroom_outlined, size: 54),
+                        const SizedBox(width: 12),
+                        _garmentBadge(Icons.dry_cleaning_outlined, size: 46),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _garmentBadge(Icons.style_outlined, size: 42),
+                        const SizedBox(width: 12),
+                        _garmentBadge(Icons.hiking_outlined, size: 42),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      isComplete
+                          ? 'Looks ready'
+                          : '${_labelForId(BuilderOption.occasionOptions, widget.occasion)} · ${_labelForId(BuilderOption.moodOptions, widget.mood)}',
+                      style: FansivibeTypography.labelSmallWithFamily.copyWith(
+                        color: FansivibeColors.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
-
-        const SizedBox(height: 40),
-
-        // Selection summary
-        _buildSelectionSummary(context),
-
+        const SizedBox(height: 32),
+        _buildThreeStageStepper(isComplete: isComplete),
         const SizedBox(height: 28),
-
-        // Processing stages (static process copy — no timed fake progress)
-        ...GenerationStage.mockStages.map(
-          (stage) => _buildStageIndicator(stage: stage),
-        ),
-
-        const SizedBox(height: 32),
+        _buildWardrobeInfoCard(),
+        const SizedBox(height: 28),
       ],
     );
   }
 
-  Widget _buildForwarding(BuildContext context) {
-    return Column(
-      children: [
-        const SizedBox(height: 40),
-        Container(
-          width: 160,
-          height: 160,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: FansivibeColors.surface,
-            border: Border.all(
-              color: FansivibeColors.success.withValues(alpha: 0.3),
-            ),
-          ),
-          child: const Center(
-            child: Icon(
-              Icons.check_circle_rounded,
-              size: 64,
-              color: FansivibeColors.success,
-            ),
-          ),
+  Widget _garmentBadge(IconData icon, {required double size}) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: FansivibeColors.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: FansivibeColors.outlineVariant.withValues(alpha: 0.8),
         ),
-        const SizedBox(height: 24),
-        Text(
-          'Generation Complete',
-          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: FansivibeColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 32),
-      ],
+      ),
+      child: Icon(icon, color: FansivibeColors.primary, size: size * 0.5),
     );
   }
 
-  /// M11 P4: maps the verbatim backend empty reason to truthful copy.
-  /// Unknown/null codes fall back to the existing generic state — never
-  /// a more specific message than the backend reason supports.
-  static String emptyMessageFor(String? reason) {
-    switch (reason) {
-      case OutfitEmptyReason.emptyWardrobe:
-        return 'Add some wardrobe items to build an outfit.';
-      case OutfitEmptyReason.missingRequiredCategory:
-        return 'Add the missing clothing category to build an outfit.';
-      case OutfitEmptyReason.noLegalCandidate:
-        return 'No compatible outfit is available from your wardrobe right now.';
-      default:
-        return 'Your wardrobe doesn\'t have the pieces for this combination yet. '
-            'Add wardrobe items to unlock outfit generation.';
-    }
+  Widget _buildThreeStageStepper({required bool isComplete}) {
+    const stages = [
+      'Analyzing\nwardrobe',
+      'Matching &\ncombining',
+      'Preparing\nlooks',
+    ];
+    return SizedBox(
+      width: double.infinity,
+      child: Stack(
+        alignment: Alignment.topCenter,
+        children: [
+          Positioned(
+            top: 12,
+            left: 52,
+            right: 52,
+            child: Container(
+              height: 2,
+              color: isComplete
+                  ? FansivibeColors.primary
+                  : FansivibeColors.outlineVariant.withValues(alpha: 0.7),
+            ),
+          ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var i = 0; i < stages.length; i++)
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _StageNode(
+                        completed: isComplete,
+                        active: !isComplete && i == 0,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        stages[i],
+                        textAlign: TextAlign.center,
+                        style: FansivibeTypography.labelSmallWithFamily.copyWith(
+                          fontSize: 12,
+                          fontWeight: (isComplete || i == 0)
+                              ? FontWeight.w600
+                              : FontWeight.w400,
+                          color: (isComplete || i == 0)
+                              ? FansivibeColors.onSurface
+                              : FansivibeColors.secondary,
+                          height: 1.25,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildWardrobeInfoCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      decoration: BoxDecoration(
+        color: FansivibeColors.sand.withValues(alpha: 0.72),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: FansivibeColors.outlineVariant.withValues(alpha: 0.75),
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: FansivibeColors.primaryContainer,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: const Icon(
+              Icons.checkroom_outlined,
+              color: FansivibeColors.primary,
+              size: 20,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Using your wardrobe',
+                  style: FansivibeTypography.bodyMediumWithFamily.copyWith(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: FansivibeColors.onSurface,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Only your saved clothes are considered.',
+                  style: FansivibeTypography.bodyMediumWithFamily.copyWith(
+                    fontSize: 12.5,
+                    color: FansivibeColors.secondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildEmpty(BuildContext context, String? emptyReason) {
-    final theme = Theme.of(context);
     return Column(
       children: [
         const SizedBox(height: 40),
         const Icon(
           Icons.checkroom_outlined,
           size: 64,
-          color: FansivibeColors.textSecondary,
+          color: FansivibeColors.secondary,
         ),
         const SizedBox(height: 24),
         Text(
           'No matching outfit',
-          style: theme.textTheme.headlineMedium?.copyWith(
+          style: FansivibeTypography.headlineMediumWithFamily.copyWith(
             fontWeight: FontWeight.w600,
-            color: FansivibeColors.textPrimary,
+            color: FansivibeColors.onSurface,
           ),
         ),
         const SizedBox(height: 8),
         Text(
           emptyMessageFor(emptyReason),
           textAlign: TextAlign.center,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: FansivibeColors.textSecondary,
+          style: FansivibeTypography.bodyMediumWithFamily.copyWith(
+            color: FansivibeColors.secondary,
             height: 1.5,
           ),
         ),
         const SizedBox(height: 24),
         _buildSelectionSummary(context),
         const SizedBox(height: 24),
-        // Honest empty state: 204 means the wardrobe has no legal
-        // candidate for these prefs. Retrying the identical request is
-        // offered alongside actions that actually change the outcome.
         FansiButton.primary(
           label: 'Add wardrobe items',
           icon: Icons.checkroom_rounded,
@@ -474,29 +594,28 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
   }
 
   Widget _buildError(BuildContext context, OutfitFailure? failure) {
-    final theme = Theme.of(context);
     return Column(
       children: [
         const SizedBox(height: 40),
         const Icon(
           Icons.error_outline_rounded,
           size: 64,
-          color: FansivibeColors.textSecondary,
+          color: FansivibeColors.secondary,
         ),
         const SizedBox(height: 24),
         Text(
           'Couldn\'t build your outfit',
-          style: theme.textTheme.headlineMedium?.copyWith(
+          style: FansivibeTypography.headlineMediumWithFamily.copyWith(
             fontWeight: FontWeight.w600,
-            color: FansivibeColors.textPrimary,
+            color: FansivibeColors.onSurface,
           ),
         ),
         const SizedBox(height: 8),
         Text(
           _failureMessage(failure),
           textAlign: TextAlign.center,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: FansivibeColors.textSecondary,
+          style: FansivibeTypography.bodyMediumWithFamily.copyWith(
+            color: FansivibeColors.secondary,
             height: 1.5,
           ),
         ),
@@ -512,9 +631,7 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
   }
 
   Widget _buildSelectionSummary(BuildContext context) {
-    final theme = Theme.of(context);
     final eventTitle = widget.eventTitle;
-
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -527,14 +644,14 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
                 const Icon(
                   Icons.event_outlined,
                   size: 16,
-                  color: FansivibeColors.accentGold,
+                  color: FansivibeColors.primary,
                 ),
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
                     'Styling for: $eventTitle',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: FansivibeColors.textPrimary,
+                    style: FansivibeTypography.bodyMediumWithFamily.copyWith(
+                      color: FansivibeColors.onSurface,
                       fontWeight: FontWeight.w600,
                     ),
                     overflow: TextOverflow.ellipsis,
@@ -545,51 +662,34 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
           ),
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             color: FansivibeColors.surfaceContainerLow,
             borderRadius: FansivibeRadius.baseBorder,
           ),
-          child: Column(
+          child: Wrap(
+            spacing: 16,
+            runSpacing: 10,
+            alignment: WrapAlignment.center,
             children: [
-              Text(
-                'Your Preferences',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: FansivibeColors.textSecondary,
-                  fontWeight: FontWeight.w500,
-                ),
+              _summaryItem(
+                _labelForId(BuilderOption.occasionOptions, widget.occasion),
+                Icons.calendar_today_outlined,
               ),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 16,
-                runSpacing: 12,
-                alignment: WrapAlignment.center,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  _buildPreferenceChip(
-                    context,
-                    _labelForId(BuilderOption.occasionOptions, widget.occasion),
-                    Icons.event_outlined,
-                  ),
-                  _buildPreferenceChip(
-                    context,
-                    _labelForId(BuilderOption.moodOptions, widget.mood),
-                    Icons.explore_outlined,
-                  ),
-                  _buildPreferenceChip(
-                    context,
-                    _labelForId(BuilderOption.fitOptions, widget.fit),
-                    Icons.tune_rounded,
-                  ),
-                  _buildPreferenceChip(
-                    context,
-                    _labelForId(
-                      BuilderOption.colorPaletteOptions,
-                      widget.colorPalette,
-                    ),
-                    Icons.palette_outlined,
-                  ),
-                ],
+              _summaryItem(
+                _labelForId(BuilderOption.moodOptions, widget.mood),
+                Icons.auto_awesome_outlined,
+              ),
+              _summaryItem(
+                _labelForId(BuilderOption.fitOptions, widget.fit),
+                Icons.tune_rounded,
+              ),
+              _summaryItem(
+                _labelForId(
+                  BuilderOption.colorPaletteOptions,
+                  widget.colorPalette,
+                ),
+                Icons.palette_outlined,
               ),
             ],
           ),
@@ -598,23 +698,16 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
     );
   }
 
-  Widget _buildPreferenceChip(
-    BuildContext context,
-    String label,
-    IconData icon,
-  ) {
-    final theme = Theme.of(context);
-
-    return Column(
+  Widget _summaryItem(String label, IconData icon) {
+    return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 18, color: FansivibeColors.accentGold),
-        const SizedBox(height: 4),
+        Icon(icon, size: 15, color: FansivibeColors.primary),
+        const SizedBox(width: 5),
         Text(
           label,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: FansivibeColors.textPrimary,
-            fontSize: 11,
+          style: FansivibeTypography.labelSmallWithFamily.copyWith(
+            color: FansivibeColors.onSurface,
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -622,39 +715,56 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
     );
   }
 
-  Widget _buildStageIndicator({required GenerationStage stage}) {
-    final theme = Theme.of(context);
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        children: [
-          Icon(
-            Icons.radio_button_unchecked_rounded,
-            size: 22,
-            color: FansivibeColors.textSecondary.withValues(alpha: 0.3),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Text(
-              stage.label,
-              style: theme.textTheme.bodyLarge?.copyWith(
-                color: FansivibeColors.textSecondary.withValues(alpha: 0.4),
-              ),
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   String _labelForId(List<BuilderOption> options, String id) {
-    // Prefs always come from the step-1 picker ids; unknown ids fall back
-    // to the raw id instead of crashing the flow.
     for (final option in options) {
       if (option.id == id) return option.label;
     }
     return id;
+  }
+}
+
+class _StageNode extends StatelessWidget {
+  const _StageNode({required this.completed, required this.active});
+
+  final bool completed;
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) {
+    if (completed) {
+      return Container(
+        width: 26,
+        height: 26,
+        decoration: const BoxDecoration(
+          color: FansivibeColors.primary,
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(
+          Icons.check_rounded,
+          size: 16,
+          color: FansivibeColors.onPrimary,
+        ),
+      );
+    }
+    if (active) {
+      return Container(
+        width: 26,
+        height: 26,
+        decoration: BoxDecoration(
+          color: FansivibeColors.surfaceContainerLowest,
+          shape: BoxShape.circle,
+          border: Border.all(color: FansivibeColors.primary, width: 3),
+        ),
+      );
+    }
+    return Container(
+      width: 26,
+      height: 26,
+      decoration: BoxDecoration(
+        color: FansivibeColors.surfaceContainerLowest,
+        shape: BoxShape.circle,
+        border: Border.all(color: FansivibeColors.outlineVariant, width: 2),
+      ),
+    );
   }
 }

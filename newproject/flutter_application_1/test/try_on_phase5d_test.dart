@@ -197,13 +197,18 @@ void main() {
       await pumpTryOnScreen(tester, repository: repo);
 
       // Select photo and accept consent
-      await tester.tap(find.text('Choose Photo'));
+      await tester.tap(find.text('Choose a photo'));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byType(Checkbox));
       await tester.tap(find.byType(Checkbox));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Continue'));
+      await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
 
       // Submit
-      await tester.tap(find.text('Preview Try-On (Test Data)'));
+      await tester.ensureVisible(find.text('Preview this look'));
+      await tester.tap(find.text('Preview this look'));
       await tester.pumpAndSettle();
 
       expect(
@@ -221,12 +226,17 @@ void main() {
       );
       await pumpTryOnScreen(tester, repository: repo);
 
-      await tester.tap(find.text('Choose Photo'));
+      await tester.tap(find.text('Choose a photo'));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byType(Checkbox));
       await tester.tap(find.byType(Checkbox));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Continue'));
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Preview Try-On (Test Data)'));
+      await tester.ensureVisible(find.text('Preview this look'));
+      await tester.tap(find.text('Preview this look'));
       await tester.pumpAndSettle();
 
       expect(
@@ -244,12 +254,17 @@ void main() {
       );
       await pumpTryOnScreen(tester, repository: repo);
 
-      await tester.tap(find.text('Choose Photo'));
+      await tester.tap(find.text('Choose a photo'));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byType(Checkbox));
       await tester.tap(find.byType(Checkbox));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Continue'));
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Preview Try-On (Test Data)'));
+      await tester.ensureVisible(find.text('Preview this look'));
+      await tester.tap(find.text('Preview this look'));
       await tester.pumpAndSettle();
 
       expect(
@@ -267,12 +282,17 @@ void main() {
       );
       await pumpTryOnScreen(tester, repository: repo);
 
-      await tester.tap(find.text('Choose Photo'));
+      await tester.tap(find.text('Choose a photo'));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byType(Checkbox));
       await tester.tap(find.byType(Checkbox));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Continue'));
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Preview Try-On (Test Data)'));
+      await tester.ensureVisible(find.text('Preview this look'));
+      await tester.tap(find.text('Preview this look'));
       await tester.pumpAndSettle();
 
       expect(

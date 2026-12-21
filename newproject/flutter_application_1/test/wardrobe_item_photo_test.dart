@@ -14,6 +14,7 @@ import 'package:fansivibe/features/wardrobe/data/wardrobe_item_photo.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
 import 'package:fansivibe/features/wardrobe/presentation/add_wardrobe_item_screen.dart';
+import 'package:fansivibe/features/wardrobe/presentation/widgets/wardrobe_presentation.dart';
 import 'package:fansivibe/features/wardrobe/presentation/widgets/wardrobe_widgets.dart';
 import 'package:fansivibe/features/wardrobe/presentation/wardrobe_item_details_screen.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
@@ -29,17 +30,15 @@ final Uint8List kPhoto = base64Decode(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
 );
 
-WardrobeItemData photoItem({
-  String id = 'photo-1',
-  Uint8List? bytes,
-}) => WardrobeItemData(
-  id: id,
-  name: 'Photo Tee',
-  category: 'tops',
-  color: 'Black',
-  material: 'Cotton',
-  imageBytes: bytes ?? kPhoto,
-);
+WardrobeItemData photoItem({String id = 'photo-1', Uint8List? bytes}) =>
+    WardrobeItemData(
+      id: id,
+      name: 'Photo Tee',
+      category: 'tops',
+      color: 'Black',
+      material: 'Cotton',
+      imageBytes: bytes ?? kPhoto,
+    );
 
 WardrobeItemData manualItem() => const WardrobeItemData(
   id: 'manual-1',
@@ -120,12 +119,7 @@ class _RecordingRepo implements WardrobeRepository {
     DateTime? wornAt,
     String? idempotencyKey,
   }) =>
-      logWear(
-        itemIds: itemIds,
-        wornAt: wornAt,
-        idempotencyKey: idempotencyKey,
-      );
-
+      logWear(itemIds: itemIds, wornAt: wornAt, idempotencyKey: idempotencyKey);
 }
 
 Future<void> resetEnv() async {
@@ -148,7 +142,10 @@ void main() {
 
   group('photo bytes helpers', () {
     test('encode/decode round-trips the exact bytes', () {
-      expect(decodeWardrobePhoto(encodeWardrobePhoto(kPhoto)), orderedEquals(kPhoto));
+      expect(
+        decodeWardrobePhoto(encodeWardrobePhoto(kPhoto)),
+        orderedEquals(kPhoto),
+      );
     });
 
     test('null and empty stay null (imageless shape unchanged)', () {
@@ -213,7 +210,10 @@ void main() {
     });
 
     test('DTO mapping preserves the backend imageRef verbatim', () {
-      const ref = MediaRef(objectKey: 'users/u/scans/r/input.jpg', mediaType: 'image/jpeg');
+      const ref = MediaRef(
+        objectKey: 'users/u/scans/r/input.jpg',
+        mediaType: 'image/jpeg',
+      );
       const dto = WardrobeItem(
         id: 'uuid-1',
         name: 'Tee',
@@ -229,28 +229,31 @@ void main() {
   });
 
   group('guest save/load cycle', () {
-    test('photo survives create/list/get through the local repository', () async {
-      final repo = LocalWardrobeRepository();
-      final created = await repo.createItem(
-        name: 'Photo Tee',
-        category: 'tops',
-        color: 'Black',
-        material: 'Cotton',
-      );
-      expect(created, isNotNull);
-      // The add screen binds the photo to the saved id (real path).
-      LearningService.instance.updateItem(
-        created!.id,
-        wardrobeEntryFromItem(created.copyWith(imageBytes: kPhoto)),
-      );
+    test(
+      'photo survives create/list/get through the local repository',
+      () async {
+        final repo = LocalWardrobeRepository();
+        final created = await repo.createItem(
+          name: 'Photo Tee',
+          category: 'tops',
+          color: 'Black',
+          material: 'Cotton',
+        );
+        expect(created, isNotNull);
+        // The add screen binds the photo to the saved id (real path).
+        LearningService.instance.updateItem(
+          created!.id,
+          wardrobeEntryFromItem(created.copyWith(imageBytes: kPhoto)),
+        );
 
-      final listed = await repo.listItems(pageSize: 100);
-      final reloaded = listed.firstWhere((e) => e.id == created.id);
-      expect(reloaded.imageBytes, orderedEquals(kPhoto));
+        final listed = await repo.listItems(pageSize: 100);
+        final reloaded = listed.firstWhere((e) => e.id == created.id);
+        expect(reloaded.imageBytes, orderedEquals(kPhoto));
 
-      final fetched = await repo.getItem(itemId: created.id);
-      expect(fetched!.imageBytes, orderedEquals(kPhoto));
-    });
+        final fetched = await repo.getItem(itemId: created.id);
+        expect(fetched!.imageBytes, orderedEquals(kPhoto));
+      },
+    );
 
     test('photo survives a JSON restart cycle', () async {
       final repo = LocalWardrobeRepository();
@@ -297,16 +300,19 @@ void main() {
       expect(await repo.getItem(itemId: created.id), isNull);
     });
 
-    test('manual imageless entries keep working with the empty state', () async {
-      final repo = LocalWardrobeRepository();
-      final created = await repo.createItem(
-        name: 'Oxford Shirt',
-        category: 'tops',
-        color: 'White',
-      );
-      expect(created!.imageBytes, isNull);
-      expect((await repo.getItem(itemId: created.id))!.imageBytes, isNull);
-    });
+    test(
+      'manual imageless entries keep working with the empty state',
+      () async {
+        final repo = LocalWardrobeRepository();
+        final created = await repo.createItem(
+          name: 'Oxford Shirt',
+          category: 'tops',
+          color: 'White',
+        );
+        expect(created!.imageBytes, isNull);
+        expect((await repo.getItem(itemId: created.id))!.imageBytes, isNull);
+      },
+    );
   });
 
   group('mirror overlay for account items', () {
@@ -326,10 +332,7 @@ void main() {
         category: 'tops',
         color: 'Black',
       );
-      expect(
-        attachLocalPhoto(serverItem).imageBytes,
-        orderedEquals(kPhoto),
-      );
+      expect(attachLocalPhoto(serverItem).imageBytes, orderedEquals(kPhoto));
       const unknown = WardrobeItemData(
         id: 'other-uuid',
         name: 'Tee',
@@ -357,17 +360,16 @@ void main() {
       );
       final merged = wardrobeEntryFromItem(edited);
       expect(merged.name, 'Photo Tee Renamed');
-      expect(
-        decodeWardrobePhoto(merged.imageBase64),
-        orderedEquals(kPhoto),
-      );
+      expect(decodeWardrobePhoto(merged.imageBase64), orderedEquals(kPhoto));
     });
   });
 
   group('ClothingItemCard', () {
     testWidgets('photo item renders the exact image', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(home: Scaffold(body: ClothingItemCard(item: photoItem()))),
+        MaterialApp(
+          home: Scaffold(body: ClothingItemCard(item: photoItem())),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -382,11 +384,13 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(home: Scaffold(body: ClothingItemCard(item: manualItem()))),
+        MaterialApp(
+          home: Scaffold(body: ClothingItemCard(item: manualItem())),
+        ),
       );
       await tester.pumpAndSettle();
 
-      expect(find.byType(FansiImageWell), findsOneWidget);
+      expect(find.byType(WardrobeIllustration), findsOneWidget);
       expect(find.byType(Image), findsNothing);
       expect(find.text('Oxford Shirt'), findsOneWidget);
     });
@@ -406,7 +410,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
-      expect(find.byType(FansiImageWell), findsOneWidget);
+      expect(find.byType(WardrobeIllustration), findsOneWidget);
       expect(find.text('Photo Tee'), findsOneWidget);
     });
   });
@@ -493,21 +497,19 @@ void main() {
           home: Builder(
             builder: (context) => TextButton(
               onPressed: () async {
-                popped = await Navigator.of(context)
-                    .push<WardrobeItemData>(
-                      MaterialPageRoute(
-                        builder: (_) => AddWardrobeItemScreen(
-                          category: category,
-                          repository: repo,
-                          photoGalleryPick: (source) async =>
-                              XFile.fromData(
-                                kPhoto,
-                                name: 'shirt.jpg',
-                                mimeType: 'image/jpeg',
-                              ),
-                        ),
+                popped = await Navigator.of(context).push<WardrobeItemData>(
+                  MaterialPageRoute(
+                    builder: (_) => AddWardrobeItemScreen(
+                      category: category,
+                      repository: repo,
+                      photoGalleryPick: (source) async => XFile.fromData(
+                        kPhoto,
+                        name: 'shirt.jpg',
+                        mimeType: 'image/jpeg',
                       ),
-                    );
+                    ),
+                  ),
+                );
               },
               child: const Text('open'),
             ),

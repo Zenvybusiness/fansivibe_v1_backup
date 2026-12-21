@@ -240,20 +240,14 @@ Future<void> _pumpTryOnScreen(
 }
 
 Future<void> _openGarmentPicker(WidgetTester tester) async {
-  final selectButton = find.text('Select from Digital Wardrobe');
-  final changeButton = find.text('Change');
-  final selectTextButton = find.text('Select');
-  Finder target;
-  if (selectButton.evaluate().isNotEmpty) {
-    target = selectButton;
-  } else if (changeButton.evaluate().isNotEmpty) {
-    target = changeButton;
-  } else {
-    target = selectTextButton;
-  }
-  await tester.scrollUntilVisible(target, 200);
+  await tester.ensureVisible(find.text('Choose a photo'));
+  await tester.tap(find.text('Choose a photo'));
   await tester.pumpAndSettle();
-  await tester.tap(target);
+  await tester.ensureVisible(find.byKey(const ValueKey('tryon_consent_checkbox')));
+  await tester.tap(find.byKey(const ValueKey('tryon_consent_checkbox')));
+  await tester.pumpAndSettle();
+  await tester.ensureVisible(find.text('Continue'));
+  await tester.tap(find.text('Continue'));
   await tester.pumpAndSettle();
 }
 
@@ -275,16 +269,8 @@ void main() {
 
         await _openGarmentPicker(tester);
 
-        final pickerList = find.byType(ListView).last;
         final item135Finder = find.text('Garment 135');
-        await tester.scrollUntilVisible(
-          item135Finder,
-          400,
-          scrollable: find.descendant(
-            of: pickerList,
-            matching: find.byType(Scrollable),
-          ),
-        );
+        await tester.ensureVisible(item135Finder);
         await tester.pumpAndSettle();
 
         expect(item135Finder, findsOneWidget);
@@ -292,8 +278,8 @@ void main() {
         await tester.tap(item135Finder);
         await tester.pumpAndSettle();
 
-        expect(find.text('Selected Garments (1)'), findsOneWidget);
-        expect(find.text('Garment 135'), findsOneWidget);
+        expect(find.text('Selected Outfit (1/1)'), findsOneWidget);
+        expect(find.text('Garment 135'), findsWidgets);
       },
     );
 
@@ -309,8 +295,9 @@ void main() {
       );
 
       expect(repo.requestedPages, ['page=1,size=100', 'page=2,size=100']);
-      expect(find.text('Selected Garments (1)'), findsOneWidget);
-      expect(find.text('Garment 135'), findsOneWidget);
+      await _openGarmentPicker(tester);
+      expect(find.text('Selected Outfit (1/1)'), findsOneWidget);
+      expect(find.text('Garment 135'), findsWidgets);
       expect(
         find.text(
           'Removed garment selection that does not belong to your Digital Wardrobe.',
@@ -330,22 +317,11 @@ void main() {
 
         await _openGarmentPicker(tester);
 
-        final pickerList = find.byType(ListView).last;
-        // Garment 1 appears once at the top.
-        expect(
-          find.descendant(of: pickerList, matching: find.text('Garment 1')),
-          findsOneWidget,
-        );
+        // Garment 1 appears once in the grid.
+        expect(find.text('Garment 1'), findsOneWidget);
 
-        // Scroll to the end and verify Garment 105 is present and Garment 1 is not duplicated.
-        await tester.scrollUntilVisible(
-          find.text('Garment 105'),
-          400,
-          scrollable: find.descendant(
-            of: pickerList,
-            matching: find.byType(Scrollable),
-          ),
-        );
+        // Verify Garment 105 is present and Garment 1 is not duplicated.
+        await tester.ensureVisible(find.text('Garment 105'));
         await tester.pumpAndSettle();
         expect(find.text('Garment 105'), findsOneWidget);
       },
@@ -383,6 +359,7 @@ void main() {
           failPage2Once: true,
         );
         await _pumpTryOnScreen(tester, wardrobeRepository: repo);
+        await _openGarmentPicker(tester);
 
         expect(
           find.text('Could not load your Digital Wardrobe.'),
@@ -390,9 +367,9 @@ void main() {
         );
         final retryButton = find.text('Retry Loading Wardrobe');
         expect(retryButton, findsOneWidget);
-        expect(find.text('Select from Digital Wardrobe'), findsNothing);
+        expect(find.text('Garment 1'), findsNothing);
 
-        await tester.scrollUntilVisible(retryButton, 200);
+        await tester.ensureVisible(retryButton);
         await tester.pumpAndSettle();
         await tester.tap(retryButton);
         await tester.pumpAndSettle();
@@ -401,18 +378,7 @@ void main() {
           find.text('Could not load your Digital Wardrobe.'),
           findsNothing,
         );
-        expect(find.text('Select from Digital Wardrobe'), findsOneWidget);
-
-        await _openGarmentPicker(tester);
-        final pickerList = find.byType(ListView).last;
-        await tester.scrollUntilVisible(
-          find.text('Garment 120'),
-          400,
-          scrollable: find.descendant(
-            of: pickerList,
-            matching: find.byType(Scrollable),
-          ),
-        );
+        await tester.ensureVisible(find.text('Garment 120'));
         await tester.pumpAndSettle();
         expect(find.text('Garment 120'), findsOneWidget);
       },
@@ -432,26 +398,17 @@ void main() {
           garmentIds: const ['item-1'],
           capabilities: _genlookSingleCap,
         );
-        expect(find.text('Selected Garments (1)'), findsOneWidget);
-        expect(find.text('Garment 1'), findsOneWidget);
-
         await _openGarmentPicker(tester);
-        final pickerList = find.byType(ListView).last;
-        await tester.scrollUntilVisible(
-          find.text('Garment 135'),
-          400,
-          scrollable: find.descendant(
-            of: pickerList,
-            matching: find.byType(Scrollable),
-          ),
-        );
+        expect(find.text('Selected Outfit (1/1)'), findsOneWidget);
+        expect(find.text('Garment 1'), findsWidgets);
+
+        await tester.ensureVisible(find.text('Garment 135'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Garment 135'));
         await tester.pumpAndSettle();
 
-        expect(find.text('Selected Garments (1)'), findsOneWidget);
-        expect(find.text('Garment 135'), findsOneWidget);
-        expect(find.text('Garment 1'), findsNothing);
+        expect(find.text('Selected Outfit (1/1)'), findsOneWidget);
+        expect(find.text('Garment 135'), findsWidgets);
 
         // Local multi-garment (maxGarments: 3): allows selecting across pages up to limit.
         await _pumpTryOnScreen(
@@ -460,26 +417,16 @@ void main() {
           garmentIds: const ['item-1', 'item-2'],
           capabilities: _localMultiCap,
         );
-        expect(find.text('Selected Garments (2)'), findsOneWidget);
-
         await _openGarmentPicker(tester);
-        final multiPickerList = find.byType(ListView).last;
-        await tester.scrollUntilVisible(
-          find.text('Garment 135'),
-          400,
-          scrollable: find.descendant(
-            of: multiPickerList,
-            matching: find.byType(Scrollable),
-          ),
-        );
+        expect(find.text('Selected Outfit (2/3)'), findsOneWidget);
+
+        await tester.ensureVisible(find.text('Garment 135'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Garment 135'));
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text('Done (3)'));
-        await tester.pumpAndSettle();
-        expect(find.text('Selected Garments (3)'), findsOneWidget);
-        expect(find.text('Garment 135'), findsOneWidget);
+        expect(find.text('Selected Outfit (3/3)'), findsOneWidget);
+        expect(find.text('Garment 135'), findsWidgets);
       },
     );
 

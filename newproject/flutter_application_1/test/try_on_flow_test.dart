@@ -179,7 +179,7 @@ Future<void> pumpScreen(
 
 /// Taps a button that may sit below the fold of the scroll view.
 Future<void> tapVisible(WidgetTester tester, Finder finder) async {
-  await tester.scrollUntilVisible(finder, 200);
+  await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
   await tester.tap(finder);
   await tester.pumpAndSettle();
@@ -187,35 +187,40 @@ Future<void> tapVisible(WidgetTester tester, Finder finder) async {
 
 void main() {
   group('TryOnScreen Stage F0', () {
-    testWidgets('every view carries the TEST DATA banner', (tester) async {
+    testWidgets('every view carries the Fansivibe header and Screen 1 copy', (tester) async {
       await pumpScreen(tester, repository: FakeTryOnRepository());
-      expect(find.text('TEST DATA — NOT AI TRY-ON'), findsOneWidget);
+      expect(find.text('Fansivibe'), findsOneWidget);
+      expect(find.text('Virtual Try-On'), findsOneWidget);
     });
 
     testWidgets('submit without consent is blocked honestly', (tester) async {
       final repository = FakeTryOnRepository();
       await pumpScreen(tester, repository: repository);
-      await tester.tap(find.text('Choose Photo'));
-      await tester.pumpAndSettle();
-      await tapVisible(tester, find.text('Preview Try-On (Test Data)'));
+      await tapVisible(tester, find.text('Choose a photo'));
+      await tapVisible(tester, find.text('Continue'));
       expect(repository.submits, 0);
       expect(
-        find.text('Please accept the test-preview consent first.'),
+        find.text('Please accept the privacy and photo processing consent.'),
         findsOneWidget,
       );
     });
 
-    testWidgets('consent + photo reaches done with mock label', (tester) async {
+    testWidgets('consent + photo reaches done with simulated preview disclosure', (tester) async {
       await pumpScreen(tester, repository: FakeTryOnRepository());
-      await tester.tap(find.text('Choose Photo'));
-      await tester.pumpAndSettle();
-      await tapVisible(tester, find.byType(Checkbox));
-      await tapVisible(tester, find.text('Preview Try-On (Test Data)'));
-      expect(find.text('TEST DATA — NOT AI TRY-ON'), findsOneWidget);
-      expect(find.textContaining('not an AI-generated'), findsOneWidget);
-      expect(find.text('Navy Blazer'), findsOneWidget);
-      // No save/share/export path exists for mock output.
-      expect(find.text('Save Look'), findsNothing);
+      await tapVisible(tester, find.text('Choose a photo'));
+      await tapVisible(tester, find.byKey(const ValueKey('tryon_consent_checkbox')));
+      await tapVisible(tester, find.text('Continue'));
+      await tapVisible(tester, find.text('Preview this look'));
+      expect(find.text('Preview concept'), findsOneWidget);
+      expect(find.text('Simulated preview — not guaranteed photorealistic fit.'), findsOneWidget);
+      // Save look is disabled for mock output.
+      final saveBtn = tester.widget<OutlinedButton>(
+        find.ancestor(
+          of: find.text('Save look'),
+          matching: find.byWidgetPredicate((w) => w is OutlinedButton),
+        ),
+      );
+      expect(saveBtn.onPressed, isNull);
       expect(find.text('Share'), findsNothing);
     });
 
@@ -226,13 +231,12 @@ void main() {
         ),
       );
       await pumpScreen(tester, repository: repository);
-      await tester.tap(find.text('Choose Photo'));
-      await tester.pumpAndSettle();
-      await tapVisible(tester, find.byType(Checkbox));
-      await tapVisible(tester, find.text('Preview Try-On (Test Data)'));
+      await tapVisible(tester, find.text('Choose a photo'));
+      await tapVisible(tester, find.byKey(const ValueKey('tryon_consent_checkbox')));
+      await tapVisible(tester, find.text('Continue'));
+      await tapVisible(tester, find.text('Preview this look'));
       expect(find.text('Daily preview limit reached. Please try again tomorrow.'), findsOneWidget);
       expect(find.text('Try Again'), findsOneWidget);
-      expect(find.text('TEST DATA — NOT AI TRY-ON'), findsOneWidget);
     });
 
     testWidgets('empty outfit fails closed', (tester) async {
@@ -242,16 +246,16 @@ void main() {
         garmentIds: const <String>[],
       );
       expect(find.text('No outfit selected. Go back and pick a look.'), findsOneWidget);
-      expect(find.text('Preview Try-On (Test Data)'), findsNothing);
+      expect(find.text('Preview this look'), findsNothing);
     });
 
     testWidgets('done state displays delete result button and calls deleteJob', (tester) async {
       final repository = FakeTryOnRepository();
       await pumpScreen(tester, repository: repository);
-      await tester.tap(find.text('Choose Photo'));
-      await tester.pumpAndSettle();
-      await tapVisible(tester, find.byType(Checkbox));
-      await tapVisible(tester, find.text('Preview Try-On (Test Data)'));
+      await tapVisible(tester, find.text('Choose a photo'));
+      await tapVisible(tester, find.byKey(const ValueKey('tryon_consent_checkbox')));
+      await tapVisible(tester, find.text('Continue'));
+      await tapVisible(tester, find.text('Preview this look'));
 
       expect(find.text('Delete Result'), findsOneWidget);
       await tapVisible(tester, find.text('Delete Result'));
@@ -271,13 +275,14 @@ void main() {
         ),
       );
       await pumpScreen(tester, repository: repository);
-      await tester.tap(find.text('Choose Photo'));
-      await tester.pumpAndSettle();
-      await tapVisible(tester, find.byType(Checkbox));
-      await tapVisible(tester, find.text('Preview Try-On (Test Data)'));
+      await tapVisible(tester, find.text('Choose a photo'));
+      await tapVisible(tester, find.byKey(const ValueKey('tryon_consent_checkbox')));
+      await tapVisible(tester, find.text('Continue'));
+      await tapVisible(tester, find.text('Preview this look'));
 
-      expect(find.text('AI Try-On Result'), findsOneWidget);
-      expect(find.textContaining('does not represent physical garment sizing'), findsOneWidget);
+      expect(find.text('AI-generated preview'), findsOneWidget);
+      expect(find.text('AI MODIFIED'), findsOneWidget);
+      expect(find.textContaining('Fit, drape and exact sizing may differ in reality'), findsOneWidget);
     });
 
     testWidgets('retry button in failure state triggers repository retryJob', (tester) async {
@@ -294,10 +299,10 @@ void main() {
         ),
       );
       await pumpScreen(tester, repository: repository);
-      await tester.tap(find.text('Choose Photo'));
-      await tester.pumpAndSettle();
-      await tapVisible(tester, find.byType(Checkbox));
-      await tapVisible(tester, find.text('Preview Try-On (Test Data)'));
+      await tapVisible(tester, find.text('Choose a photo'));
+      await tapVisible(tester, find.byKey(const ValueKey('tryon_consent_checkbox')));
+      await tapVisible(tester, find.text('Continue'));
+      await tapVisible(tester, find.text('Preview this look'));
 
       expect(find.text('CUDA out of memory'), findsOneWidget);
       expect(find.text('Try Again'), findsOneWidget);
