@@ -7,8 +7,9 @@ from app.domain.services.analysis_rules import (
 )
 from app.domain.value_objects import OutfitCandidate
 
-SLOTS = {"tops": "top_ids", "bottoms": "bottom_ids", "footwear": "footwear_ids",
-         "outerwear": "outerwear_ids", "accessories": "accessory_ids"}
+SLOTS = {"tops": "top_ids", "bottoms": "bottom_ids", "one_piece": "one_piece_ids",
+         "footwear": "footwear_ids", "outerwear": "outerwear_ids",
+         "accessories": "accessory_ids"}
 
 
 def evaluate_wardrobe_draft(*, user_id, item_ids, occasion, weather, wardrobe,
@@ -27,7 +28,9 @@ def evaluate_wardrobe_draft(*, user_id, item_ids, occasion, weather, wardrobe,
             raise validation([{"field": "itemIds", "error": "One garment per supported slot"}])
         slots[SLOTS[item.category]] = (str(item.id),)
         records.append(item)
-    missing = [c for c in ("tops", "bottoms") if SLOTS[c] not in slots]
+    missing = [] if "one_piece_ids" in slots else [
+        c for c in ("tops", "bottoms") if SLOTS[c] not in slots
+    ]
     if not records:
         return {"complete": False, "status": "incomplete", "missing": missing,
                 "reasons": [], "snapshot": None}

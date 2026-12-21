@@ -1651,6 +1651,8 @@ class WardrobeItemRepositorySQL:
         image_ref: Optional[dict[str, Any]] = None,
         fit: Optional[str] = None,
         fit_confidence: Optional[float] = None,
+        attributes: Optional[dict[str, Any]] = None,
+        secondary_categories: Optional[list[str]] = None,
     ) -> "WardrobeItemRecord":
         row = WardrobeItems(
             user_id=user_id,
@@ -1662,6 +1664,8 @@ class WardrobeItemRepositorySQL:
             image_ref=image_ref,
             fit=fit,
             fit_confidence=fit_confidence,
+            attributes=attributes,
+            secondary_categories=secondary_categories,
         )
         self._session.add(row)
         self._session.flush()
@@ -1685,6 +1689,10 @@ class WardrobeItemRepositorySQL:
         fit_set: bool = False,
         fit_confidence: Optional[float] = None,
         fit_confidence_set: bool = False,
+        attributes: Optional[dict[str, Any]] = None,
+        attributes_set: bool = False,
+        secondary_categories: Optional[list[str]] = None,
+        secondary_categories_set: bool = False,
     ) -> Optional["WardrobeItemRecord"]:
         row = self._session.execute(
             select(WardrobeItems).where(
@@ -1717,6 +1725,12 @@ class WardrobeItemRepositorySQL:
             # Explicit null clears the fit confidence; an omitted field never
             # reaches here (the use case passes fit_confidence_set=False).
             row.fit_confidence = fit_confidence
+        if attributes_set:
+            # Explicit null clears the whole envelope; per-attribute clears are
+            # merged by the use case before reaching here.
+            row.attributes = attributes
+        if secondary_categories_set:
+            row.secondary_categories = secondary_categories
         # W-4 contract: the server refreshes updatedAt on every update.
         row.updated_at = func.now()
         self._session.flush()
@@ -1789,6 +1803,8 @@ class WardrobeItemRepositorySQL:
             image_ref=row.image_ref,
             created_at=row.created_at,
             updated_at=row.updated_at,
+            attributes=row.attributes,
+            secondary_categories=row.secondary_categories,
         )
 
 

@@ -48,12 +48,12 @@ ADAPTER_ID = "ollama-garment-v1"
 
 # Canonical wardrobe category codes (wardrobe_categories seed). The prompt
 # constrains the model to these; anything else observed is coerced to None.
-_CANONICAL_CATEGORIES = frozenset(
-    {"tops", "bottoms", "outerwear", "footwear", "accessories"}
-)
+from app.domain.garment_classification import CANONICAL_GARMENT_CATEGORIES
+
+_CANONICAL_CATEGORIES = CANONICAL_GARMENT_CATEGORIES
 
 _CANONICAL_COLORS = frozenset({
-    "black", "white", "navy", "charcoal", "grey", "beige", "burgundy",
+    "black", "white", "navy", "charcoal", "grey", "beige", "brown", "burgundy",
     "olive", "khaki", "cream", "light_blue", "blush", "tan", "silver",
     "gold", "indigo", "stone",
 })
@@ -71,8 +71,8 @@ _COLOR_ALIASES = {
     "dark gray": "charcoal",
     "charcoal grey": "charcoal",
     "charcoal gray": "charcoal",
-    "brown": "tan",
-    "dark brown": "tan",
+    "dark brown": "brown",
+    "brown": "brown",
     "red": "burgundy",
     "maroon": "burgundy",
     "wine": "burgundy",
@@ -146,7 +146,7 @@ def _prompt() -> str:
         '  "items": [\n'
         '    {\n'
         '      "id": "<candidate identifier, e.g. cand_1>",\n'
-        '      "category": "<code: tops, bottoms, outerwear, footwear, or accessories>",\n'
+        '      "category": "<code: tops, bottoms, one_piece, outerwear, footwear, or accessories>",\n'
         '      "subcategory": "<string or null>",\n'
         '      "color": "<string or null>",\n'
         '      "secondary_colors": ["<string>"] or null,\n'
@@ -163,7 +163,7 @@ def _prompt() -> str:
         '      "confidence": <number 0-1>\n'
         '    }\n'
         '  ],\n'
-        '  "category": "<primary category code: tops, bottoms, outerwear, footwear, or accessories>",\n'
+        '  "category": "<primary category code: tops, bottoms, one_piece, outerwear, footwear, or accessories>",\n'
         '  "subcategory": "<string or null>",\n'
         '  "color": "<string or null>",\n'
         '  "pattern": "<string or null>",\n'
@@ -175,7 +175,7 @@ def _prompt() -> str:
         "Rules:\n"
         "- Include EVERY clothing item and accessory visible in the photo as a separate entry in the 'items' list.\n"
         "- If multiple garments are present (e.g. both top and bottom, shoes, jacket), list each item in 'items'.\n"
-        "- Category codes are strictly: tops, bottoms, outerwear, footwear, accessories.\n"
+        "- Category codes are strictly: tops, bottoms, one_piece, outerwear, footwear, accessories. Use one_piece for jumpsuits, overalls, coveralls, boiler suits, dresses, rompers and similar single garments that replace a top and bottom.\n"
         "- For each item, provide bbox_2d as [x1, y1, x2, y2] integer coordinates on a 0..1000 scale relative to image width/height (left, top, right, bottom), or null if localization is uncertain.\n"
         "- Reply null (JSON null, not the string) for any attribute you cannot clearly see. Never invent hidden details.\n"
         "- Only report material when visually supportable from fabric texture/weave/sheen; otherwise reply null.\n"
@@ -204,6 +204,8 @@ def _normalize_category(raw: object) -> str | None:
         raise GarmentAnalysisError("ambiguous_subject")
     # ponytail: describing instead of classifying (e.g. "shirt") is not a
     # run failure — it coerces to None and the user confirms the category.
+    if label in ("dress", "dresses", "jumpsuit", "jump suit", "romper", "one-piece", "one piece"):
+        return "one_piece"
     if label not in _CANONICAL_CATEGORIES:
         return None
     return label

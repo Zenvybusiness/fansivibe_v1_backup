@@ -15,6 +15,7 @@ import 'package:fansivibe/features/wardrobe/presentation/wardrobe_item_coach.dar
 import 'package:fansivibe/features/wardrobe/data/wardrobe_client.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_item_photo.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
+import 'package:fansivibe/features/wardrobe/domain/wardrobe_styling_context.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart';
 import 'package:fansivibe/features/wardrobe/data/local_wardrobe_repository.dart';
 import 'package:fansivibe/features/wardrobe/presentation/widgets/wardrobe_widgets.dart';
@@ -594,6 +595,177 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
     }
   }
 
+  static const _attributeLabels = {
+    'pattern': 'Pattern',
+    'sleeve': 'Sleeve',
+    'neckline': 'Neckline',
+    'length': 'Length',
+    'condition': 'Condition',
+    'secondaryColors': 'Secondary colors',
+  };
+
+  bool _hasRecordedDetails(WardrobeItemData item) =>
+      _attributeEntries(item).isNotEmpty ||
+      (item.secondaryCategories?.isNotEmpty ?? false);
+
+  List<MapEntry<String, dynamic>> _attributeEntries(WardrobeItemData item) =>
+      (item.attributes ?? const {}).entries
+          .where((entry) => entry.key != 'version')
+          .toList();
+
+  String _attributeDisplay(dynamic entry) {
+    final value = entry is Map ? entry['value'] : null;
+    if (value is List) return value.join(', ');
+    return value?.toString() ?? 'Unknown';
+  }
+
+  String _attributeSource(dynamic entry) {
+    final source = entry is Map ? entry['source'] : null;
+    switch (source) {
+      case 'ai_estimated':
+        return 'AI estimate';
+      case 'customer_provided':
+        return 'you provided';
+      case 'customer_confirmed':
+        return 'you confirmed';
+      default:
+        return 'unknown';
+    }
+  }
+
+  String? _attributeRawValue(dynamic entry) {
+    final value = entry is Map ? entry['value'] : null;
+    if (value is List) return value.join(', ');
+    return value?.toString();
+  }
+
+  Future<void> _editAttribute(String key, String? current) async {
+    final controller = TextEditingController(text: current ?? '');
+    final action = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('Correct ${_attributeLabels[key] ?? key}'),
+        content: TextField(
+          controller: controller,
+          decoration: const InputDecoration(
+            labelText: 'Value',
+            hintText: 'Leave empty to clear',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop('clear'),
+            child: const Text('Clear'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop('save'),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || action == null) return;
+    final value = controller.text.trim();
+    if (action == 'save' && value.isEmpty) return;
+    final store = _repository;
+    if (store is! WardrobeAttributeStore) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Attributes are unavailable for this item.')),
+      );
+      return;
+    }
+    final Object? entryValue;
+    if (action == 'clear') {
+      entryValue = null;
+    } else if (key == 'secondaryColors') {
+      entryValue = value
+          .split(',')
+          .map((part) => part.trim())
+          .where((part) => part.isNotEmpty)
+          .toList();
+    } else {
+      entryValue = value;
+    }
+    final updated = await (store as WardrobeAttributeStore).updateGarmentMetadata(
+      itemId: widget.itemId,
+      attributes: {
+        'version': 1,
+        key: {
+          'value': entryValue,
+          'source': action == 'clear' ? 'unknown' : 'customer_confirmed',
+          'confidence': null,
+        },
+      },
+    );
+    if (!mounted) return;
+    if (updated != null) setState(() => _item = updated);
+  }
+
+  Future<void> _editClassifications(WardrobeItemData item) async {
+    final store = _repository;
+    if (store is! WardrobeAttributeStore) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Classifications are unavailable for this item.'),
+        ),
+      );
+      return;
+    }
+    final selected = {...?item.secondaryCategories};
+    final result = await showDialog<List<String>>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Classifications'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final config in AddItemConfig.categories)
+                  if (config.wardrobeCategoryId != item.category)
+                    CheckboxListTile(
+                      value: selected.contains(config.wardrobeCategoryId),
+                      title: Text(config.name),
+                      onChanged: (checked) => setDialogState(() {
+                        if (checked == true) {
+                          if (selected.length < 5) {
+                            selected.add(config.wardrobeCategoryId);
+                          }
+                        } else {
+                          selected.remove(config.wardrobeCategoryId);
+                        }
+                      }),
+                    ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () =>
+                  Navigator.of(dialogContext).pop(selected.toList()),
+              child: const Text('Save'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || result == null) return;
+    final updated = await (store as WardrobeAttributeStore).updateGarmentMetadata(
+      itemId: widget.itemId,
+      secondaryCategories: result,
+    );
+    if (!mounted) return;
+    if (updated != null) setState(() => _item = updated);
+  }
+
   Future<void> _deleteItem() async {
     final account = WardrobeAccountScope.capture();
     // Phase 2.1 guests delete on-device through the local repository —
@@ -601,6 +773,16 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
     if (_isDeleting) return;
 
     final itemId = widget.itemId;
+    final impact = _repository is WardrobeDeletionImpactSource
+        ? await (_repository as WardrobeDeletionImpactSource).getDeletionImpact(
+            itemId: itemId,
+          )
+        : null;
+    if (!mounted || !account.isCurrent) return;
+    final savedCount = impact?['savedOutfitCount'];
+    final wearCount = impact?['wearRecordCount'];
+    final savedAvailable = impact?['savedOutfitsAvailable'] == true;
+    final wearAvailable = impact?['wearHistoryAvailable'] == true;
     final shouldConfirm = await showDialog<bool?>(
       context: context,
       builder: (_) => AlertDialog(
@@ -611,9 +793,26 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
           children: [
             Text('Are you sure you want to remove "${_item?.name}"?'),
             const SizedBox(height: 8),
-            const Text(
-              'Previously saved outfits retain their historical information.',
-            ),
+            if (impact == null)
+              const Text(
+                'Saved outfit and wear history impact is unavailable.',
+              )
+            else ...[
+              Text(
+                savedAvailable
+                    ? '$savedCount saved outfit${savedCount == 1 ? '' : 's'} reference this item.'
+                    : 'Saved outfit impact is unavailable.',
+              ),
+              Text(
+                wearAvailable
+                    ? '$wearCount recorded wear${wearCount == 1 ? '' : 's'} reference this item.'
+                    : 'Wear history impact is unavailable.',
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Previously saved outfits and wear history retain their historical information.',
+              ),
+            ],
           ],
         ),
         actions: [
@@ -924,6 +1123,7 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
               items: const [
                 DropdownMenuItem(value: 'tops', child: Text('Tops')),
                 DropdownMenuItem(value: 'bottoms', child: Text('Bottoms')),
+                DropdownMenuItem(value: 'one_piece', child: Text('One-piece')),
                 DropdownMenuItem(value: 'outerwear', child: Text('Outerwear')),
                 DropdownMenuItem(value: 'footwear', child: Text('Footwear')),
                 DropdownMenuItem(
@@ -1149,7 +1349,8 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
                 }
                 context.pushNamed(
                   RouteNames.buildOutfit,
-                  extra: <String, String>{'preferredItemId': item.id},
+                  extra: WardrobeStylingContext(requiredItemIds: [item.id])
+                      .toRouteExtra(),
                 );
               },
               label: const Text('Style this piece'),
@@ -1213,6 +1414,48 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
                 value: item.fitConfidence!.toStringAsFixed(2),
               ),
             if (item.fitConfidence != null) const SizedBox(height: 12),
+          ],
+
+          // Recorded garment attributes and overlapping classifications.
+          if (_hasRecordedDetails(item)) ...[
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Garment details',
+                    style: theme.textTheme.titleMedium,
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => _editClassifications(item),
+                  child: const Text('Classifications'),
+                ),
+              ],
+            ),
+            for (final entry in _attributeEntries(item))
+              _metadataRow(
+                theme,
+                icon: Icons.auto_awesome_outlined,
+                label: _attributeLabels[entry.key] ?? entry.key,
+                value:
+                    '${_attributeDisplay(entry.value)} · ${_attributeSource(entry.value)}',
+                trailing: IconButton(
+                  tooltip: 'Correct or clear',
+                  onPressed: () => _editAttribute(
+                    entry.key,
+                    _attributeRawValue(entry.value),
+                  ),
+                  icon: const Icon(Icons.edit_outlined, size: 18),
+                ),
+              ),
+            if ((item.secondaryCategories ?? const []).isNotEmpty)
+              _metadataRow(
+                theme,
+                icon: Icons.layers_outlined,
+                label: 'Also classified as',
+                value: item.secondaryCategories!.join(', '),
+              ),
+            const SizedBox(height: 12),
           ],
 
           // Favorite

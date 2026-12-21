@@ -78,7 +78,7 @@ from app.domain.value_objects import OutfitCandidate, WeatherContext
 
 # Canonical ensemble slot order for component rendering (tops first —
 # same order as the M8-C event outfit and M9 adapters).
-_OUTFIT_SLOT_ORDER = ("tops", "bottoms", "outerwear", "footwear", "accessories")
+_OUTFIT_SLOT_ORDER = ("tops", "bottoms", "one_piece", "outerwear", "footwear", "accessories")
 
 # M11 P4 typed empty reasons (endpoint #41 204 `X-Outfit-Empty-Reason`).
 # Stable machine-readable codes proven by backend state only — never
@@ -93,6 +93,7 @@ EMPTY_OUTFIT_REASON_HEADER = "X-Outfit-Empty-Reason"
 _SLOT_ATTRS = {
     "tops": "top_ids",
     "bottoms": "bottom_ids",
+    "one_piece": "one_piece_ids",
     "outerwear": "outerwear_ids",
     "footwear": "footwear_ids",
     "accessories": "accessory_ids",
@@ -407,12 +408,14 @@ def _to_recommendation(
         for category in _OUTFIT_SLOT_ORDER
         if not getattr(winner, _SLOT_ATTRS[category], ())
     ]
+    if getattr(winner, "one_piece_ids", ()):
+        missing = [category for category in missing if category not in ("tops", "bottoms")]
     if missing:
         improvement = (
             f"Consider adding {missing[0]} to complete the coverage."
         )
     else:
-        improvement = "Full coverage across all five categories."
+        improvement = "Full coverage across the supported categories."
     piece_word = "piece" if len(member_ids) == 1 else "pieces"
     if color_palette and _palette_hit:
         color_harmony = (
@@ -636,7 +639,9 @@ def _derive_outfit(
         raise _DerivationFailed from exc
     if not ranked:
         categories = {item.category for item in adapted}
-        if "tops" not in categories or "bottoms" not in categories:
+        if "one_piece" not in categories and (
+            "tops" not in categories or "bottoms" not in categories
+        ):
             return None, MISSING_REQUIRED_CATEGORY
         return None, NO_LEGAL_CANDIDATE  # pragma: no cover — defensive; tops+bottoms always pair today.
     if key is None:
@@ -934,11 +939,14 @@ class SwapOutfitSlot:
         prev_buckets = {
             "top_ids": tuple(str(item.id) for item in current_items.values() if item.category == "tops"),
             "bottom_ids": tuple(str(item.id) for item in current_items.values() if item.category == "bottoms"),
+            "one_piece_ids": tuple(str(item.id) for item in current_items.values() if item.category == "one_piece"),
             "outerwear_ids": tuple(str(item.id) for item in current_items.values() if item.category == "outerwear"),
             "footwear_ids": tuple(str(item.id) for item in current_items.values() if item.category == "footwear"),
             "accessory_ids": tuple(str(item.id) for item in current_items.values() if item.category == "accessories"),
         }
-        if prev_buckets["top_ids"] and prev_buckets["bottom_ids"]:
+        if prev_buckets["one_piece_ids"] or (
+            prev_buckets["top_ids"] and prev_buckets["bottom_ids"]
+        ):
             try:
                 prev_cand = OutfitCandidate(**prev_buckets)
                 prev_items_by_id = {
@@ -986,16 +994,19 @@ class SwapOutfitSlot:
         buckets = {
             "top_ids": tuple(str(item.id) for item in resulting_items if item.category == "tops"),
             "bottom_ids": tuple(str(item.id) for item in resulting_items if item.category == "bottoms"),
+            "one_piece_ids": tuple(str(item.id) for item in resulting_items if item.category == "one_piece"),
             "outerwear_ids": tuple(str(item.id) for item in resulting_items if item.category == "outerwear"),
             "footwear_ids": tuple(str(item.id) for item in resulting_items if item.category == "footwear"),
             "accessory_ids": tuple(str(item.id) for item in resulting_items if item.category == "accessories"),
         }
         candidate = OutfitCandidate(**buckets)
 
-        if not candidate.top_ids or not candidate.bottom_ids:
+        if not candidate.one_piece_ids and (
+            not candidate.top_ids or not candidate.bottom_ids
+        ):
             raise _field_error(
                 "slot",
-                "Resulting outfit must contain at least tops and bottoms.",
+                "Resulting outfit must contain at least tops and bottoms or a one-piece garment.",
             )
 
         confirmed = [item for item in _preferred_occasions(user_state=self._user_state, user_id=user_id) if isinstance(item, str)]
@@ -1181,7 +1192,9 @@ class ComposeOutfits:
 
         # 3. Category requirements validation
         categories = {item.category for item in wardrobe}
-        if "tops" not in categories or "bottoms" not in categories:
+        if "one_piece" not in categories and (
+            "tops" not in categories or "bottoms" not in categories
+        ):
             return None, MISSING_REQUIRED_CATEGORY
 
         learning = owner_learning_controls(self._user_state, user_id)
@@ -1293,16 +1306,20 @@ class ComposeOutfits:
         if preferred_norm:
             preferred_ranked = [
                 c for c in ordered_ranked
-                if preferred_norm.intersection(set(c.top_ids + c.bottom_ids + c.outerwear_ids + c.footwear_ids + c.accessory_ids))
+                if preferred_norm.intersection(set(c.top_ids + c.bottom_ids + c.one_piece_ids + c.outerwear_ids + c.footwear_ids + c.accessory_ids))
             ]
             other_ranked = [
                 c for c in ordered_ranked
-                if not preferred_norm.intersection(set(c.top_ids + c.bottom_ids + c.outerwear_ids + c.footwear_ids + c.accessory_ids))
+                if not preferred_norm.intersection(set(c.top_ids + c.bottom_ids + c.one_piece_ids + c.outerwear_ids + c.footwear_ids + c.accessory_ids))
             ]
             ordered_ranked = preferred_ranked + other_ranked
 
         for c in ordered_ranked:
-            pair = (tuple(sorted(c.top_ids)), tuple(sorted(c.bottom_ids)))
+            pair = (
+                tuple(sorted(c.top_ids)),
+                tuple(sorted(c.bottom_ids)),
+                tuple(sorted(c.one_piece_ids)),
+            )
             if pair not in seen_pairs:
                 seen_pairs.add(pair)
                 selected_scored.append(c)
@@ -1314,6 +1331,7 @@ class ComposeOutfits:
                 (
                     tuple(sorted(c.top_ids)),
                     tuple(sorted(c.bottom_ids)),
+                    tuple(sorted(c.one_piece_ids)),
                     tuple(sorted(c.outerwear_ids)),
                     tuple(sorted(c.footwear_ids)),
                     tuple(sorted(c.accessory_ids)),
@@ -1324,6 +1342,7 @@ class ComposeOutfits:
                 fsig = (
                     tuple(sorted(c.top_ids)),
                     tuple(sorted(c.bottom_ids)),
+                    tuple(sorted(c.one_piece_ids)),
                     tuple(sorted(c.outerwear_ids)),
                     tuple(sorted(c.footwear_ids)),
                     tuple(sorted(c.accessory_ids)),
@@ -1338,6 +1357,7 @@ class ComposeOutfits:
         role_map = {
             "tops": "top",
             "bottoms": "bottom",
+            "one_piece": "one-piece",
             "outerwear": "outerwear",
             "footwear": "footwear",
             "accessories": "accessory",

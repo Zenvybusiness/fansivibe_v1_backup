@@ -37,6 +37,8 @@ class WardrobeItemData {
     this.sourceRunId,
     this.candidateId,
     this.extractionConfidence,
+    this.attributes,
+    this.secondaryCategories,
     this.imageBytes,
     this.imageRef,
     this.imageUrl,
@@ -57,6 +59,12 @@ class WardrobeItemData {
   final String? sourceRunId;
   final String? candidateId;
   final double? extractionConfidence;
+
+  /// Versioned attribute envelope with provenance (null = no information).
+  final Map<String, dynamic>? attributes;
+
+  /// Overlapping classification membership (never a second garment).
+  final List<String>? secondaryCategories;
 
   /// Exact user photo bytes, or null when the item has no photo.
   final Uint8List? imageBytes;
@@ -90,6 +98,10 @@ class WardrobeItemData {
     String? sourceRunId,
     String? candidateId,
     double? extractionConfidence,
+    Map<String, dynamic>? attributes,
+    bool clearAttributes = false,
+    List<String>? secondaryCategories,
+    bool clearSecondaryCategories = false,
     Uint8List? imageBytes,
     bool clearImageBytes = false,
     MediaRef? imageRef,
@@ -113,6 +125,10 @@ class WardrobeItemData {
     sourceRunId: sourceRunId ?? this.sourceRunId,
     candidateId: candidateId ?? this.candidateId,
     extractionConfidence: extractionConfidence ?? this.extractionConfidence,
+    attributes: clearAttributes ? null : (attributes ?? this.attributes),
+    secondaryCategories: clearSecondaryCategories
+        ? null
+        : (secondaryCategories ?? this.secondaryCategories),
     imageBytes: clearImageBytes ? null : (imageBytes ?? this.imageBytes),
     imageRef: clearImageRef ? null : (imageRef ?? this.imageRef),
     imageUrl: clearImageUrl ? null : (imageUrl ?? this.imageUrl),
@@ -474,6 +490,20 @@ abstract final class AddItemConfig {
       ],
     ),
     AddItemCategoryConfig(
+      id: 'one_piece',
+      name: 'One-piece',
+      iconName: 'woman_rounded',
+      types: [
+        'Jumpsuit',
+        'Overalls',
+        'Coveralls',
+        'Boiler Suit',
+        'Dungarees',
+        'Romper',
+        'Dress',
+      ],
+    ),
+    AddItemCategoryConfig(
       id: 'shoes',
       name: 'Footwear',
       iconName: 'directions_walk_rounded',
@@ -524,13 +554,13 @@ abstract final class AddItemConfig {
   ];
 
   // The persisted vocabulary is defined by the backend reference tables.
-  // Brown is a useful observation but has no current canonical color code.
+  // Brown and tan are distinct canonical colors.
   static String? supportedColor(String? value) {
     if (value == null) return null;
     final normalized = value.trim().toLowerCase().replaceAll('_', ' ');
     if (normalized == 'gray') return 'Grey';
     for (final color in colors) {
-      if (color.name != 'Brown' && color.name.toLowerCase() == normalized) {
+      if (color.name.toLowerCase() == normalized) {
         return color.name;
       }
     }
@@ -606,6 +636,13 @@ abstract final class AddItemConfig {
         code.contains('outer') ||
         code.contains('coat')) {
       return categories.firstWhere((c) => c.id == 'layers');
+    }
+    if (code.contains('dress') ||
+        code.contains('jumpsuit') ||
+        code.contains('romper') ||
+        code.contains('gown') ||
+        code.contains('one_piece')) {
+      return categories.firstWhere((c) => c.id == 'one_piece');
     }
     if (code.contains('bottom') ||
         code.contains('pant') ||

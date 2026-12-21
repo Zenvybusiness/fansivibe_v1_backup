@@ -550,6 +550,8 @@ IconData wardrobeIconFor(String category) {
       return Icons.accessibility_rounded;
     case 'footwear':
       return Icons.directions_walk_rounded;
+    case 'one_piece':
+      return Icons.dry_cleaning_rounded;
     case 'accessories':
       return Icons.diamond_rounded;
     default:

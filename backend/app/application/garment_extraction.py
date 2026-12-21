@@ -61,12 +61,12 @@ logger = logging.getLogger("fansivibe.garment_extraction")
 CROP_MAX_EDGE = 1280
 MAX_CROP_BYTES = 2 * 1024 * 1024  # 2 MB canonical WebP ceiling
 
-_CANONICAL_CATEGORIES = frozenset(
-    {"tops", "bottoms", "outerwear", "footwear", "accessories"}
-)
+from app.domain.garment_classification import CANONICAL_GARMENT_CATEGORIES
+
+_CANONICAL_CATEGORIES = CANONICAL_GARMENT_CATEGORIES
 
 _CANONICAL_COLORS = frozenset({
-    "black", "white", "navy", "charcoal", "grey", "beige", "burgundy",
+    "black", "white", "navy", "charcoal", "grey", "beige", "brown", "burgundy",
     "olive", "khaki", "cream", "light_blue", "blush", "tan", "silver",
     "gold", "indigo", "stone",
 })
@@ -92,9 +92,9 @@ _COLOR_ALIASES = {
     "charcoal_grey": "charcoal",
     "charcoal gray": "charcoal",
     "charcoal_gray": "charcoal",
-    "brown": "tan",
-    "dark brown": "tan",
-    "dark_brown": "tan",
+    "dark brown": "brown",
+    "dark_brown": "brown",
+    "brown": "brown",
     "red": "burgundy",
     "maroon": "burgundy",
     "wine": "burgundy",
@@ -626,6 +626,8 @@ def normalize_wardrobe_vocab(
         cat_clean = "footwear"
     elif cat_clean == "layers":
         cat_clean = "outerwear"
+    elif cat_clean in ("dress", "dresses", "jumpsuit", "jump_suit", "one-piece", "one-piece_garment"):
+        cat_clean = "one_piece"
 
     color_raw = color.strip().lower()
     color_clean = color_raw.replace(" ", "_")
@@ -1551,6 +1553,28 @@ class SaveExtractedGarments:
 
             item_committed = False
             try:
+                from app.domain.garment_attributes import (
+                    extraction_attribute_envelope,
+                )
+
+                envelope = extraction_attribute_envelope(
+                    {
+                        "pattern": sel.get("pattern"),
+                        "sleeve": sel.get("sleeveType"),
+                        "neckline": sel.get("neckline"),
+                        "length": sel.get("length"),
+                        "condition": sel.get("condition"),
+                        "secondaryColors": sel.get("secondaryColors"),
+                    }
+                )
+                corrected = set(sel.get("correctedAttributeKeys") or [])
+                if envelope and corrected:
+                    for key in corrected:
+                        if key in envelope:
+                            envelope[key] = {
+                                **envelope[key],
+                                "source": "customer_confirmed",
+                            }
                 created = add_item(
                     user_id=user_id,
                     name=name,
@@ -1562,6 +1586,8 @@ class SaveExtractedGarments:
                     fit=sel.get("fit"),
                     fit_confidence=fit_confidence,
                     extraction_provenance=extraction_meta,
+                    attributes=envelope,
+                    allow_ai_provenance=True,
                 )
                 item_committed = True
             except ApiError as exc:

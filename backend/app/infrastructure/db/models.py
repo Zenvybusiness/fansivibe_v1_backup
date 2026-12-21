@@ -665,6 +665,17 @@ class WardrobeItems(Base):
     image_ref: Mapped[Optional[dict[str, Any]]] = mapped_column(
         JSONB, nullable=True
     )
+    # WD-CLOSE-02A-R1 (DB-W02 / DB-W03): versioned attribute envelope with
+    # provenance and overlapping classification membership. NULL means "no
+    # information" - never confirmed absence. Shapes are validated by
+    # app.domain.garment_attributes and the API schemas; the migration adds
+    # only structural CHECKs.
+    attributes: Mapped[Optional[dict[str, Any]]] = mapped_column(
+        JSONB, nullable=True
+    )
+    secondary_categories: Mapped[Optional[list[str]]] = mapped_column(
+        JSONB, nullable=True
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )

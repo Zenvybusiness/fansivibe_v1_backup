@@ -252,6 +252,7 @@ class GarmentAnalysisResult {
   static const Set<String> categories = {
     'tops',
     'bottoms',
+    'one_piece',
     'outerwear',
     'footwear',
     'accessories',

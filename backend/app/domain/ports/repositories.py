@@ -290,6 +290,9 @@ class WardrobeItemRecord:
     # keep every existing construction valid (absent = None = neutral).
     fit: Optional[str] = None
     fit_confidence: Optional[float] = None
+    # WD-CLOSE-02A-R1: trailing defaults keep every existing construction valid.
+    attributes: Optional[dict[str, Any]] = None
+    secondary_categories: Optional[list[str]] = None
 
 
 @dataclass(frozen=True)

@@ -20,6 +20,8 @@ class WardrobeEntry {
     this.sourceRunId,
     this.candidateId,
     this.extractionConfidence,
+    this.attributes,
+    this.secondaryCategories,
     this.imageBase64,
     this.isAuthenticatedMirror = false,
     this.createdAt,
@@ -39,6 +41,11 @@ class WardrobeEntry {
   final String? sourceRunId;
   final String? candidateId;
   final double? extractionConfidence;
+
+  /// Optional persisted garment attributes and overlapping classifications.
+  /// Older stored records simply lack these keys (null = no information).
+  final Map<String, dynamic>? attributes;
+  final List<String>? secondaryCategories;
 
   /// Base64 photo bytes for the item, or null when it has no photo.
   final String? imageBase64;
@@ -72,6 +79,10 @@ class WardrobeEntry {
     String? sourceRunId,
     String? candidateId,
     double? extractionConfidence,
+    Map<String, dynamic>? attributes,
+    bool clearAttributes = false,
+    List<String>? secondaryCategories,
+    bool clearSecondaryCategories = false,
     String? imageBase64,
     bool clearImageBase64 = false,
     bool? isAuthenticatedMirror,
@@ -89,6 +100,10 @@ class WardrobeEntry {
     sourceRunId: sourceRunId ?? this.sourceRunId,
     candidateId: candidateId ?? this.candidateId,
     extractionConfidence: extractionConfidence ?? this.extractionConfidence,
+    attributes: clearAttributes ? null : (attributes ?? this.attributes),
+    secondaryCategories: clearSecondaryCategories
+        ? null
+        : (secondaryCategories ?? this.secondaryCategories),
     imageBase64: clearImageBase64 ? null : (imageBase64 ?? this.imageBase64),
     isAuthenticatedMirror: isAuthenticatedMirror ?? this.isAuthenticatedMirror,
     createdAt: createdAt ?? this.createdAt,
@@ -108,6 +123,9 @@ class WardrobeEntry {
     if (candidateId != null) 'candidateId': candidateId,
     if (extractionConfidence != null)
       'extractionConfidence': extractionConfidence,
+    if (attributes != null) 'attributes': attributes,
+    if (secondaryCategories != null)
+      'secondaryCategories': secondaryCategories,
     if (imageBase64 != null) 'imageBase64': imageBase64,
     if (isAuthenticatedMirror) 'isAuthenticatedMirror': true,
     if (createdAt != null) 'createdAt': createdAt!.toIso8601String(),
@@ -126,6 +144,12 @@ class WardrobeEntry {
     sourceRunId: json['sourceRunId'] as String?,
     candidateId: json['candidateId'] as String?,
     extractionConfidence: (json['extractionConfidence'] as num?)?.toDouble(),
+    attributes: json['attributes'] is Map<String, dynamic>
+        ? json['attributes'] as Map<String, dynamic>
+        : null,
+    secondaryCategories: (json['secondaryCategories'] as List?)
+        ?.whereType<String>()
+        .toList(),
     imageBase64: json['imageBase64'] as String?,
     isAuthenticatedMirror: json['isAuthenticatedMirror'] as bool? ?? false,
     createdAt: json['createdAt'] != null

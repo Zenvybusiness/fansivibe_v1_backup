@@ -1,5 +1,16 @@
 # Fansivibe Current State
 
+## WD-SYNC-02-L-R1 Linux integration (2026-12-21)
+
+The Linux Outfit Builder checkpoint and published Wardrobe baseline were
+integrated on `codex/linux-wardrobe-sync`. Both records were retained in this
+file. Focused verification passed 71 backend and 114 Flutter tests. Flutter
+analysis reported the two existing Wardrobe diagnostics. Revision 0046 follows
+0045 and was not executed. Local screenshots and acceptance reports remain
+outside the Linux checkpoint commit. See
+[the integration report](docs/domains/wardrobe/WD_SYNC_02_L_R1_REPORT.md).
+Receiver implementation and protected Home/Discovery sender work remain pending.
+
 ## WD-SYNC-02-L Linux synchronization inspection (2026-12-21)
 
 Fetched and verified published baseline `1038225` from Linux HEAD `3ca4482`.
@@ -41,6 +52,26 @@ Targeted tests and Outfit Builder analysis passed. The full Flutter suite
 reported 2,552 passed, 88 failed and 4 skipped in the isolated copy. Failures
 include unrelated Home, Profile and scan tests. See the acceptance report for
 remaining limitations.
+
+## WD-SYNC-01 Wardrobe synchronization preparation (2026-12-21)
+
+Inspection-only preparation on `main` at `3ca4482`. After an authorized `git fetch --prune`, `origin/main` is also `3ca4482` with zero divergence; no remote migration exists after `0045`, and local migration `0046` is a single child of `0045` (no renumbering or merge migration proposed). The complete 02A/R1/02B-W/MEN-W01 implementation is present, including all four required reports. A recovery checkpoint was created outside the repository at `C:\Users\user\AppData\Local\Temp\opencode\wd_sync_01_checkpoint_20261221_180134` (49 entries, SHA-256 manifest, all hashes re-verified from the ZIP with 0 mismatches). No conflict markers; `git diff --check` clean. Twenty-eight previously committed local checkpoint/archive artifacts and the machine-specific `.lnk` were identified but not deleted. No commit, push, merge, stash or source change was performed. See [WD_SYNC_01_REPORT.md](docs/domains/wardrobe/WD_SYNC_01_REPORT.md).
+
+## WD-CLOSE-02B-W cross-tab context and men's scope (2026-12-21)
+
+Windows-side integration batch on baseline `3ca4482`, preserving 02A/R1 work. Added a typed additive `WardrobeStylingContext` (deduplicated mandatory garment anchors, occasion, event, weather, goal, Discovery/saved reference, return destination) used by Studio, garment details, matching and add-item senders while keeping legacy route keys. `/wardrobe` now receives structured context and forwards it to Studio/Recreation/Occasion/Insights; Home and Discovery senders remain protected dependencies documented for coordination. One-piece entry types and illustration were refocused on men's garments (jumpsuit, overalls, coveralls, boiler suit, dungarees, romper) while keeping factual recognition of a dress; founder scope recorded as MEN-W01. No protected receiver source was modified. Verification: Flutter 70 passed; backend 58 passed; analysis 0 errors (2 pre-existing issues); `git diff --check` clean. GAP-01 sender implemented, GAP-02 receiver prepared for WD-CLOSE-02B-L, GAP-20 partially implemented. See [WD_CLOSE_02B_W_REPORT.md](docs/domains/wardrobe/WD_CLOSE_02B_W_REPORT.md) and [WD_CLOSE_02B_L_HANDOFF.md](docs/domains/wardrobe/WD_CLOSE_02B_L_HANDOFF.md).
+
+## WD-CLOSE-02A-R1 garment persistence and classification (2026-12-21)
+
+Applied founder approvals DB-W01–DB-W03 on baseline `3ca4482`. Created Alembic revision `0046` (down_revision `0045`, not executed) adding the `brown` colour and `one_piece` category reference rows plus nullable `wardrobe_items.attributes` and `secondary_categories` JSONB columns with structural CHECK constraints and data-safe downgrades. Backend now validates the versioned attribute envelope at the trust boundary, persists it through create/update/read and extraction save, merges partial updates, supports per-attribute and full clears, and prevents AI estimates from overwriting customer-confirmed values. Secondary classifications are validated (canonical, no duplicates, no primary repetition) and reconciled when the primary changes. Flutter carries both fields through API models, clients, repository mapping, guest `WardrobeEntry` JSON (backward compatible), extraction save, garment details correction/clear controls and an optional secondary-classification collection filter. Deployment requires migration-before-backend-before-Flutter. Offline verification: backend 91 passed; Flutter 129 + 4 passed; analysis 0 errors (4 pre-existing issues); `git diff --check` clean. PostgreSQL execution, concurrency, live AI and native acceptance remain for WD-CLOSE-03A. See [WD_CLOSE_02A_R1_REPORT.md](docs/domains/wardrobe/WD_CLOSE_02A_R1_REPORT.md).
+
+## WD-CLOSE-02A Wardrobe functional and data completion (2026-12-21)
+
+Applied founder decisions FD-W01 (one-piece), FD-W02 (brown), FD-W03 (overlapping classification) and FD-W04 (attribute persistence) on baseline `3ca4482`. One-piece garments are now a canonical sixth category across backend extraction, generation, composition, draft evaluation, colour roles and Flutter entry, collection, overview, Studio, details, matching and insights, satisfying the outfit core without a separate top and bottom. Brown is canonical and distinct from tan; silent brown-to-tan conversion was removed. Primary-category authority and deduplicated counts were enforced and tested. A new owner-scoped `GET /v1/wardrobe/items/{item_id}/deletion-impact` endpoint plus Flutter confirmation preview distinguishes unavailable information from zero affected saved outfits/wears. FD-W04 persistence and the PostgreSQL reference-data rows (`brown`, `one_piece`) require separate migration approval and were not applied; exact proposals are in the report. Verification: backend 65 passed; Flutter 92 passed; analysis 0 errors (4 pre-existing issues); `git diff --check` clean. PostgreSQL, live Ollama and native acceptance remain for WD-CLOSE-03A. See [WD_CLOSE_02A_REPORT.md](docs/domains/wardrobe/WD_CLOSE_02A_REPORT.md).
+
+## WD-CLOSE-01 consolidated Wardrobe completion investigation (2026-12-21)
+
+Investigation-only batch on baseline `3ca4482`; no source, UI, schema, infrastructure or Git history was changed. Reconciled F01–F14, J01–J14, the 56 Phase B findings, WP01–WP12, FD01–FD13 and RG1–RG10 against Phase A/B, D1–D5, WD-UI-01-B/02/03, INT-01, INT-02A and INT-SYNC evidence. All 14 functional areas have real implementation paths, but F05, F07, F08, F10, F12 and F13 remain partially implemented, J01 is blocked, only 14 of the 56 findings have full text (23 are irrecoverable), and the 112 original acceptance criteria remain unavailable. Preserved the synchronized evidence (216 targeted Flutter, 148 backend with the cwd-dependent migration test passing from `backend/`, 22 privacy/access, web build, 0 errors/1 warning/3 info) and re-ran a bounded check: 12 Wardrobe backend tests passed. Verdict: **INCOMPLETE** (option 3). See [WD_CLOSE_01_REPORT.md](docs/domains/wardrobe/WD_CLOSE_01_REPORT.md). WD-CLOSE-02 was not started.
 
 ## Final local + remote main sync (2026-12-21)
 

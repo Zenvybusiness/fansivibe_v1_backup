@@ -163,6 +163,16 @@ class ExtractedGarmentSelection(BaseModel):
     extractionConfidence: Optional[float] = Field(default=None, ge=0.0, le=1.0)
     fitConfidence: Optional[float] = Field(default=None, ge=0.0, le=1.0)
     isFavorite: bool = False
+    # WD-CLOSE-02A-R1: reviewed extraction observations. Provenance is
+    # assigned server-side (AI) except for keys the customer explicitly
+    # corrected in review.
+    pattern: Optional[str] = Field(default=None, max_length=100)
+    sleeveType: Optional[str] = Field(default=None, max_length=100)
+    neckline: Optional[str] = Field(default=None, max_length=100)
+    length: Optional[str] = Field(default=None, max_length=100)
+    condition: Optional[str] = Field(default=None, max_length=100)
+    secondaryColors: Optional[list[str]] = Field(default=None, max_length=5)
+    correctedAttributeKeys: Optional[list[str]] = Field(default=None, max_length=6)
 
 
 class SaveExtractedGarmentsRequest(BaseModel):

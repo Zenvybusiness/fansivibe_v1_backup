@@ -380,6 +380,7 @@ class GarmentClient {
     required String runId,
     required List<GarmentCandidate> candidates,
     String? idempotencyKey,
+    Map<String, Set<String>> correctedAttributeKeysByCandidate = const {},
   }) async {
     final account = WardrobeAccountScope.capture();
     if (candidates.isEmpty ||
@@ -395,6 +396,8 @@ class GarmentClient {
           final name = (c.subcategory?.trim().isNotEmpty ?? false)
               ? c.subcategory!.trim()
               : '${c.color ?? ''} ${c.category ?? 'Garment'}'.trim();
+          final corrected =
+              correctedAttributeKeysByCandidate[c.id]?.toList() ?? const [];
           return {
             'candidateId': c.id ?? 'cand_1',
             'name': name.length > 100 ? name.substring(0, 100) : name,
@@ -404,6 +407,14 @@ class GarmentClient {
             if (c.fit != null) 'fit': c.fit,
             if (c.confidence != null) 'extractionConfidence': c.confidence,
             'isFavorite': false,
+            if (c.pattern != null) 'pattern': c.pattern,
+            if (c.sleeveType != null) 'sleeveType': c.sleeveType,
+            if (c.neckline != null) 'neckline': c.neckline,
+            if (c.length != null) 'length': c.length,
+            if (c.condition != null) 'condition': c.condition,
+            if (c.secondaryColors != null && c.secondaryColors!.isNotEmpty)
+              'secondaryColors': c.secondaryColors,
+            if (corrected.isNotEmpty) 'correctedAttributeKeys': corrected,
           };
         }).toList(),
       };

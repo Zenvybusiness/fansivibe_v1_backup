@@ -859,9 +859,10 @@ _CATEGORY_SEASON_MAP: dict[str, set[str]] = {
 _COMPATIBLE_PAIRINGS: dict[str, list[str]] = {
     "tops": ["bottoms", "outerwear"],
     "bottoms": ["tops", "footwear"],
-    "outerwear": ["tops", "bottoms"],
-    "footwear": ["bottoms", "accessories"],
-    "accessories": ["footwear", "tops"],
+    "outerwear": ["tops", "bottoms", "one_piece"],
+    "footwear": ["bottoms", "accessories", "one_piece"],
+    "accessories": ["footwear", "tops", "one_piece"],
+    "one_piece": ["outerwear", "footwear", "accessories"],
 }
 
 # Preferred occasion mappings per category
@@ -1355,6 +1356,11 @@ CANDIDATE_SKELETONS: tuple[tuple[str, ...], ...] = (
     ("tops", "bottoms", "outerwear", "footwear"),
     ("tops", "bottoms", "footwear", "accessories"),
     ("tops", "bottoms", "outerwear", "footwear", "accessories"),
+    ("one_piece",),
+    ("one_piece", "footwear"),
+    ("one_piece", "outerwear", "footwear"),
+    ("one_piece", "footwear", "accessories"),
+    ("one_piece", "outerwear", "footwear", "accessories"),
 )
 
 # STEP 13.11 generation bounds (not configurable; no config infrastructure).
@@ -1774,6 +1780,7 @@ def candidate_item_ids(candidate: OutfitCandidate) -> tuple[str, ...]:
                 for bucket in (
                     candidate.top_ids,
                     candidate.bottom_ids,
+                    candidate.one_piece_ids,
                     candidate.outerwear_ids,
                     candidate.footwear_ids,
                     candidate.accessory_ids,
@@ -1842,16 +1849,29 @@ def select_outfit_alternatives(ranked_candidates: list) -> list:
 # ---------------------------------------------------------------------------
 
 # Categories the generator understands (the only legal wardrobe categories).
-_GENERATOR_CATEGORIES = ("tops", "bottoms", "outerwear", "footwear", "accessories")
+_GENERATOR_CATEGORIES = ("tops", "bottoms", "one_piece", "outerwear", "footwear", "accessories")
 
 # Skeleton attribute on OutfitCandidate per category, in skeleton order.
 _SKELETON_ATTRS: dict[str, str] = {
     "tops": "top_ids",
     "bottoms": "bottom_ids",
+    "one_piece": "one_piece_ids",
     "outerwear": "outerwear_ids",
     "footwear": "footwear_ids",
     "accessories": "accessory_ids",
 }
+
+
+def _has_core_garment(categories) -> bool:
+    """A complete core is separates (top + bottom) or one one-piece garment.
+
+    Accepts a skeleton tuple or a mapping whose empty buckets mean absent.
+    """
+    if hasattr(categories, "items"):
+        members = {name for name, value in categories.items() if value}
+    else:
+        members = set(categories)
+    return "one_piece" in members or {"tops", "bottoms"} <= members
 
 
 def _skeleton_compatible(skeleton: tuple[str, ...]) -> bool:
@@ -1862,16 +1882,14 @@ def _skeleton_compatible(skeleton: tuple[str, ...]) -> bool:
     direction. Item-level compatibility data does not exist, so the gate is
     category-level only. Unknown categories fail closed.
     """
-    if len(skeleton) < 2 or "tops" not in skeleton or "bottoms" not in skeleton:
+    if not _has_core_garment(skeleton):
         return False
     members = set(skeleton)
     if not members <= set(_GENERATOR_CATEGORIES):
         return False
-    if "bottoms" not in _COMPATIBLE_PAIRINGS.get(
-        "tops", []
-    ) and "tops" not in _COMPATIBLE_PAIRINGS.get("bottoms", []):
-        return False
-    accepted: set[str] = {"tops", "bottoms"}
+    accepted: set[str] = (
+        {"one_piece"} if "one_piece" in members else {"tops", "bottoms"}
+    )
     for category in skeleton:
         if category in accepted:
             continue
@@ -1928,7 +1946,7 @@ def generate_outfit_candidates(
         )[:_MAX_REPRESENTATIVES_PER_CATEGORY]
     if represented_required != required_ids:
         return []
-    if not representatives["tops"] or not representatives["bottoms"]:
+    if not _has_core_garment(representatives):
         return []
     if priority is not None:
         # Visit each legal skeleton in turn and vary the ranked slots before
@@ -2638,7 +2656,7 @@ def compute_outfit_intelligence(
         data_availability=data_availability,
         explanation=explanation,
         selected_item_ids=[],  # will be populated by Assistant engine
-        outfit_composition=OutfitComposition(top_ids=[], bottom_ids=[], outerwear_ids=[], footwear_ids=[], accessory_ids=[]),
+        outfit_composition=OutfitComposition(top_ids=[], bottom_ids=[], outerwear_ids=[], footwear_ids=[], accessory_ids=[], one_piece_ids=[]),
     )
 
     return result

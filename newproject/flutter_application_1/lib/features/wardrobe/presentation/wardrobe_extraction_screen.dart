@@ -1,8 +1,8 @@
 import 'package:fansivibe/features/wardrobe/data/wardrobe_client.dart'
     show WardrobeAccountScope, WardrobeSessionHttpClient;
 import 'dart:async';
-import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -75,6 +75,7 @@ class _WardrobeExtractionScreenState extends State<WardrobeExtractionScreen> {
 
   final Map<String, WardrobeItemData> _savedItemsByCandidateId = {};
   final Map<String, String> _candidateSaveErrorsById = {};
+  final Map<String, Set<String>> _correctedAttributes = {};
   List<GarmentCandidate> _candidates = [];
   String? _idempotencyKey;
   String? _currentRunId;
@@ -642,6 +643,22 @@ class _WardrobeExtractionScreenState extends State<WardrobeExtractionScreen> {
 
     if (updated != null && mounted) {
       setState(() {
+        final changed = <String>{
+          if (candidate.pattern != updated.pattern) 'pattern',
+          if (candidate.sleeveType != updated.sleeveType) 'sleeve',
+          if (candidate.neckline != updated.neckline) 'neckline',
+          if (candidate.length != updated.length) 'length',
+          if (candidate.condition != updated.condition) 'condition',
+          if (!listEquals(candidate.secondaryColors, updated.secondaryColors))
+            'secondaryColors',
+        };
+        if (changed.isNotEmpty) {
+          final corrected = _correctedAttributes.putIfAbsent(
+            candidate.id ?? '',
+            () => <String>{},
+          );
+          corrected.addAll(changed);
+        }
         _candidates[index] = updated;
         _saveIdempotencyKey = null;
       });
@@ -704,6 +721,7 @@ class _WardrobeExtractionScreenState extends State<WardrobeExtractionScreen> {
       runId: runId,
       candidates: selectedCandidates,
       idempotencyKey: saveKey,
+      correctedAttributeKeysByCandidate: _correctedAttributes,
     );
     if (!mounted || !account.isCurrent) return;
 
@@ -713,6 +731,7 @@ class _WardrobeExtractionScreenState extends State<WardrobeExtractionScreen> {
         runId: runId,
         candidates: selectedCandidates,
         idempotencyKey: saveKey,
+        correctedAttributeKeysByCandidate: _correctedAttributes,
       );
       if (!mounted || !account.isCurrent) return;
     }
@@ -2162,6 +2181,7 @@ class _CandidateEditSheetState extends State<_CandidateEditSheet> {
               items: const [
                 DropdownMenuItem(value: 'tops', child: Text('Tops')),
                 DropdownMenuItem(value: 'bottoms', child: Text('Bottoms')),
+                DropdownMenuItem(value: 'one_piece', child: Text('One-piece')),
                 DropdownMenuItem(value: 'outerwear', child: Text('Outerwear')),
                 DropdownMenuItem(value: 'footwear', child: Text('Footwear')),
                 DropdownMenuItem(

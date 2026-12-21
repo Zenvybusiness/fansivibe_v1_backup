@@ -15,6 +15,7 @@ import 'package:fansivibe/features/wardrobe/data/garment_models.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_api_models.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_item_photo.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
+import 'package:fansivibe/features/wardrobe/domain/wardrobe_styling_context.dart';
 import 'package:fansivibe/features/learning/domain/learning_service.dart';
 import 'package:fansivibe/features/wardrobe/data/local_wardrobe_repository.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart';
@@ -326,7 +327,7 @@ class _AddWardrobeItemScreenState extends State<AddWardrobeItemScreen> {
   void _buildWithThisItem(String itemId) {
     context.pushNamed(
       RouteNames.buildOutfit,
-      extra: <String, String>{'preferredItemId': itemId},
+      extra: WardrobeStylingContext(requiredItemIds: [itemId]).toRouteExtra(),
     );
   }
 
@@ -631,14 +632,6 @@ class _AddWardrobeItemScreenState extends State<AddWardrobeItemScreen> {
                         )
                       else
                         _buildColorChipRow(theme),
-                      if (widget.embedded)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 8),
-                          child: Text(
-                            'Brown is unavailable in the current color taxonomy.',
-                            style: theme.textTheme.bodySmall,
-                          ),
-                        ),
                       SizedBox(height: widget.embedded ? 10 : 28),
 
                       if (!widget.embedded) ...[
