@@ -644,11 +644,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Log Wear Today'), findsOneWidget);
+      expect(find.text('Log wear'), findsOneWidget);
 
-      await tester.ensureVisible(find.text('Log Wear Today'));
+      await tester.ensureVisible(find.text('Log wear'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Log Wear Today'));
+      await tester.tap(find.text('Log wear'));
       await tester.pumpAndSettle();
 
       // Sheet opens
@@ -666,8 +666,8 @@ void main() {
       await tester.tap(find.byKey(const Key('wear_success_done_button')));
       await tester.pumpAndSettle();
 
-      // Button updates to Worn Today
-      expect(find.text('Worn Today'), findsOneWidget);
+      // Button updates to Worn today
+      expect(find.text('Worn today'), findsOneWidget);
     });
 
     testWidgets('prompts sign in when guest taps Log Wear Today', (
@@ -707,9 +707,9 @@ void main() {
       await tester.pumpWidget(MaterialApp.router(routerConfig: router));
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(find.text('Log Wear Today'));
+      await tester.ensureVisible(find.text('Log wear'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Log Wear Today'));
+      await tester.tap(find.text('Log wear'));
       await tester.pumpAndSettle();
 
       expect(wardrobeRepo.logCallCount, 0);

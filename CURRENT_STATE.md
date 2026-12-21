@@ -1,5 +1,22 @@
 # Fansivibe Current State
 
+## H07 / D08 runtime acceptance (2026-12-20)
+
+- Served the existing Flutter Web build locally and inspected it in headless Brave at 390 × 844. Guest Home displayed the adaptive layout, Quick Assistance, wardrobe building, Personal Style Space and Style Progress. The Discover category rail opened Clothing and its back control returned to Discover.
+- The For You tab displayed Recommendations unavailable without a local backend. Guest Home does not render the authenticated Today's Look / Daily Value surface. Authenticated data and progress sections remain unverified in the browser.
+- Both configuration constants default to true without production or release guards. The repair commit changed only these two constants in app_config.dart. Explicit false values still select the legacy branches.
+- Screenshots are under docs/validation/h07_d08_runtime/. No UI changes were made. Browser category content displayed a Prototype fixture badge.
+
+
+## Build Outfit From My Wardrobe Three-Screen Reference-Aligned UI (2026-12-20)
+
+- Rebuilt the three-screen **Build Outfit From My Wardrobe** flow (`BuildOutfitScreen`, `OutfitGenerationScreen`, `OutfitRecommendationScreen`, and `outfit_builder_widgets.dart`) using the Digital Atelier theme (`#FAF8F3`, `#204735`, `#E3E9D8`, `#F0E9D8`, Noto Serif + Inter) while preserving all existing recommendation engine, anchoring, personalization, slot replacement, wear logging, saving, and Virtual Try-On contracts:
+  - **Shared Header**: Left back arrow, centered `Fansivibe` in Noto Serif, subtle bottom divider across all three screens.
+  - **Screen 1 (`BuildOutfitScreen`)**: `Build an Outfit` heading & subtitle, sage/cream wardrobe banner (`Use your wardrobe to create new looks`), 2×2 compact preference grid (`Occasion`, `Mood`, `Fit`, `Colour palette` opening existing `BuilderOption` pickers and preserving state), `Natural-language request (optional)` input card, `Anchor a wardrobe item (optional)` single-item picker backed by `WardrobeRepository` with remove control, and pinned safe-area-aware `Find outfits →` CTA.
+  - **Screen 2 (`OutfitGenerationScreen`)**: `Finding your best combinations` heading & subtitle, circular neutral composition, honest 3-stage stepper (`Analyzing wardrobe`, `Matching & combining`, `Preparing looks`) reflecting the single in-flight request without fabricated milestones, `Using your wardrobe` / `Only your saved clothes are considered.` card, plus empty, error, retry, and guest sign-in states.
+  - **Screen 3 (`OutfitRecommendationScreen`)**: `Your outfit` heading & subtitle, `Look 1` / `Look 2` / `Look 3` selector bounded to actual returned `candidates`, two-column honest `Wardrobe preview` garment collage + compact garment cards (`Pin`, `Replace`, garment detail sheet), `Why this works` card backed by `displayReasons`, side-by-side `Save outfit` + `Try on`, and `Log wear` + `More options` (Regenerate, Saved Outfits, Compatibility & details).
+- Validation: `flutter analyze --no-pub` on `lib/features/outfit_builder` and all 8 `outfit_builder` test files (`0` issues); all 8 `outfit_builder` test suites passed (`110/110`); 390×844 widget-rendered screenshots captured under `docs/validation/outfit_builder_ui_rebuild/`.
+
 ## Home & Discover UI Regression Investigation & Repair (2026-12-20)
 
 - **Root cause**: Both the H07 Adaptive Home (`HomeFoundationScreen`) and D08 Discover (`AdaptiveForYouView` + `DiscoverCategoryScreen` from `Explore by Category`) implementations were present and wired in `app_router.dart` and `discover_screen.dart`, but gated off by default in `newproject/flutter_application_1/lib/core/config/app_config.dart`:
