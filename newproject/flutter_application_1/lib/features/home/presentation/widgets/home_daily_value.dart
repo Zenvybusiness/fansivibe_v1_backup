@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
+import '../../../../features/wardrobe/domain/wardrobe_styling_context.dart';
 import '../../../../shared/components/fansi_editorial.dart';
 import '../../../../shared/theme/fansivibe_radius.dart';
 import '../../domain/home_experience.dart';
@@ -194,7 +195,19 @@ class DailyValue extends StatelessWidget {
                   TextButton(
                     onPressed: () {
                       Navigator.pop(sheet);
-                      context.goNamed(RouteNames.wardrobe);
+                      final weatherCode = look.weather?.conditionCode?.trim();
+                      context.pushNamed(
+                        RouteNames.wardrobe,
+                        extra: WardrobeStylingContext(
+                          requiredItemIds: look.selectedItemIds,
+                          occasion: look.occasion,
+                          weatherContext:
+                              (weatherCode == null || weatherCode.isEmpty)
+                              ? null
+                              : weatherCode,
+                          returnDestination: RouteNames.home,
+                        ).toRouteExtra(),
+                      );
                     },
                     child: const Text('Open wardrobe'),
                   ),

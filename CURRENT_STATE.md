@@ -1,5 +1,9 @@
 # Fansivibe Current State
 
+## WD-CLOSE-02B-FINAL-W sender completion and Windows reconciliation (2026-12-21)
+
+Published Wardrobe receiver work `8e4cd25` was safely received on the original Windows `main` by verified fast-forward from `1038225`. The untracked WD-SYNC-02-W-R1 report was preserved in an external SHA-256 checkpoint and remains untracked. Remaining Home and Discovery senders now carry typed `WardrobeStylingContext`: the Home event row and Daily “Open wardrobe” action push Wardrobe with real event/occasion, owned selected IDs and recognized weather; Discovery Look Details gains “Recreate in Wardrobe” with the actual catalog reference only. Context-free shell entries, auth/epoch guards, existing Discovery actions and all governed wardrobe handling remain unchanged. No Profile, Stylist, Try-On, migration, database, live infrastructure, recommendation-engine or knowledge work was performed. Focused verification: 41 Flutter tests passed, targeted analysis found no issues, and `git diff --check` was clean. Event/reference identity remains metadata, not dedicated scoring input, pending any separately approved API extension. PostgreSQL, live AI and native acceptance remain with WD-CLOSE-03A. No commit or push was made. See [the final reconciliation report](docs/domains/wardrobe/WD_CLOSE_02B_FINAL_W_REPORT.md).
+
 ## WD-CLOSE-02B-L receiver integration (2026-12-21)
 
 Implemented typed Wardrobe context and mandatory multi-anchor reception in
@@ -7,7 +11,7 @@ Outfit Builder, including one-piece swaps, account guards, context-preserving
 navigation and new-save provenance. Wardrobe can open governed Discovery
 recreation from the incoming reference. Focused verification passed 111
 Flutter and 72 backend tests. Targeted Flutter analysis found no issues.
-Home and Discovery sender edits await protected-feature ownership authorization.
+At this receiver stage, Home and Discovery sender edits awaited protected-feature ownership authorization; they were completed in WD-CLOSE-02B-FINAL-W.
 Event and reference metadata are retained; composition does not consume them
 as dedicated inputs. See [the implementation report](docs/domains/wardrobe/WD_CLOSE_02B_L_REPORT.md).
 No migration or live database work was performed.

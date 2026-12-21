@@ -19,6 +19,7 @@ import '../../features/profile/data/saved_looks_repository.dart';
 import '../../features/profile/data/user_profile_models.dart';
 import '../../features/profile/data/user_profile_repository.dart';
 import '../../features/wardrobe/data/wardrobe_repository.dart';
+import '../../features/wardrobe/domain/wardrobe_styling_context.dart';
 import '../../shared/auth/auth_session.dart';
 import '../../shared/utils/local_storage.dart';
 import 'route_names.dart';
@@ -663,6 +664,20 @@ Future<void> navigateFromHome(BuildContext context, HomeAction action) async {
     HomeDestination.progress || HomeDestination.notifications => null,
   };
   if (route == null) return;
+  final stylingOccasion = event?.eventType ?? action.occasion;
+  if (route == RouteNames.wardrobe &&
+      (event != null || (stylingOccasion?.trim().isNotEmpty ?? false))) {
+    await context.pushNamed<void>(
+      route,
+      extra: WardrobeStylingContext(
+        occasion: stylingOccasion == 'business' ? 'office' : stylingOccasion,
+        eventId: event?.id,
+        eventTitle: event?.title,
+        returnDestination: RouteNames.home,
+      ).toRouteExtra(),
+    );
+    return;
+  }
   if (route == RouteNames.discover ||
       route == RouteNames.wardrobe ||
       route == RouteNames.profile) {

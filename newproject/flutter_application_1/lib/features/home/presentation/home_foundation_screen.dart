@@ -462,7 +462,7 @@ class _HomeFoundationScreenState extends State<HomeFoundationScreen> {
                               'Plan my look · ${event.displayDate ?? event.eventDate}',
                           onTap: () => _open(
                             HomeAction(
-                              HomeDestination.outfit,
+                              HomeDestination.wardrobe,
                               event: event,
                               epoch: model.customer.epoch,
                             ),

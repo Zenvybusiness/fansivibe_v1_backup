@@ -426,7 +426,15 @@ void main() {
       });
 
       // 3. Open wardrobe
-      nav = await _openSheet(tester, look: look);
+      final contextualLook = _multiItemLook(
+        weather: const {
+          'applied': true,
+          'condition': 'Rain',
+          'conditionCode': 'rain',
+          'summary': 'Rain in Tokyo',
+        },
+      );
+      nav = await _openSheet(tester, look: contextualLook);
       await tester.scrollUntilVisible(
         find.text('Open wardrobe'),
         150,
@@ -435,6 +443,13 @@ void main() {
       await tester.tap(find.text('Open wardrobe'));
       await tester.pumpAndSettle();
       expect(nav.pushedRoutes, [RouteNames.wardrobe]);
+      expect(nav.pushedExtras.single, <String, String>{
+        'preferredItemId': 'item-coat',
+        'requiredItemIds': 'item-coat,item-shirt,item-trouser',
+        'occasion': 'smart_casual',
+        'weatherContext': 'rain',
+        'returnDestination': RouteNames.home,
+      });
     },
   );
 }

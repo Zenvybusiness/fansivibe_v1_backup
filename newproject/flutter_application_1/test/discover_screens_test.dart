@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:fansivibe/app/router/route_names.dart';
 import 'package:fansivibe/features/discover/discover.dart';
 import 'package:fansivibe/features/discover/presentation/discover_screen.dart';
 import 'package:fansivibe/features/discover/presentation/look_details_screen.dart';
@@ -507,6 +508,46 @@ void main() {
       expect(find.text('Complete The Look'), findsNothing);
       expect(find.text('Wardrobe Alternatives'), findsNothing);
       expect(find.text('Share'), findsOneWidget);
+    });
+
+    testWidgets('recreation sends the catalog reference to Wardrobe', (
+      WidgetTester tester,
+    ) async {
+      final repo = ScriptedDiscoverRepository()
+        ..detailHandler = (_) async => LookDetailResult.available(detail());
+      Object? pushedExtra;
+      final router = GoRouter(
+        initialLocation: '/look-details',
+        routes: [
+          GoRoute(
+            path: '/look-details',
+            name: RouteNames.lookDetails,
+            builder: (_, _) =>
+                LookDetailsScreen(lookId: 'textured_quiff', repository: repo),
+          ),
+          GoRoute(
+            path: '/wardrobe',
+            name: RouteNames.wardrobe,
+            builder: (_, state) {
+              pushedExtra = state.extra;
+              return const Scaffold(body: Text('Wardrobe destination'));
+            },
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Recreate in Wardrobe'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Recreate in Wardrobe'));
+      await tester.pumpAndSettle();
+      expect(find.text('Wardrobe destination'), findsOneWidget);
+      expect(pushedExtra, <String, String>{
+        'referenceId': 'textured_quiff',
+        'referenceSource': 'discovery',
+        'returnDestination': RouteNames.discover,
+      });
     });
   });
 }

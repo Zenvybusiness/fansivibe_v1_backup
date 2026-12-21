@@ -5,6 +5,7 @@ import 'package:fansivibe/app/router/route_names.dart';
 import 'package:fansivibe/features/discover/discover.dart';
 import 'package:fansivibe/features/discover/presentation/widgets/discover_editorial_widgets.dart';
 import 'package:fansivibe/features/discover/presentation/widgets/look_details_widgets.dart';
+import 'package:fansivibe/features/wardrobe/domain/wardrobe_styling_context.dart';
 import 'package:fansivibe/shared/components/fansi_button.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 import 'package:fansivibe/shared/theme/fansivibe_radius.dart';
@@ -405,27 +406,45 @@ class _LookDetailsScreenState extends State<LookDetailsScreen> {
   }
 
   Widget _buildActionsSection(BuildContext context, LookDetail look) {
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: FansiButton.secondary(
-            label: 'Share',
-            icon: Icons.share_rounded,
-            onPressed: () => _handleShare(context),
-          ),
-        ),
-        const SizedBox(width: FansivibeSpacing.sm),
-        Expanded(
-          child: FansiButton.primary(
-            label: 'Ask stylist',
-            icon: Icons.auto_awesome,
-            onPressed: () => context.pushNamed(
-              RouteNames.assistant,
-              extra: {
-                'initialQuery':
-                    'Help me decide if this look suits me: "${look.title}" (reference ${look.id}).',
-              },
+        Row(
+          children: [
+            Expanded(
+              child: FansiButton.secondary(
+                label: 'Share',
+                icon: Icons.share_rounded,
+                onPressed: () => _handleShare(context),
+              ),
             ),
+            const SizedBox(width: FansivibeSpacing.sm),
+            Expanded(
+              child: FansiButton.primary(
+                label: 'Ask stylist',
+                icon: Icons.auto_awesome,
+                onPressed: () => context.pushNamed(
+                  RouteNames.assistant,
+                  extra: {
+                    'initialQuery':
+                        'Help me decide if this look suits me: "${look.title}" (reference ${look.id}).',
+                  },
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: FansivibeSpacing.sm),
+        FansiButton.secondary(
+          label: 'Recreate in Wardrobe',
+          icon: Icons.checkroom_outlined,
+          onPressed: () => context.pushNamed(
+            RouteNames.wardrobe,
+            extra: WardrobeStylingContext(
+              referenceId: look.id,
+              referenceSource: 'discovery',
+              returnDestination: RouteNames.discover,
+            ).toRouteExtra(),
           ),
         ),
       ],

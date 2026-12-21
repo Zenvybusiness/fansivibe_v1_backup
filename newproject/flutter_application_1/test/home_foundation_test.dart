@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:fansivibe/app/router/app_router.dart';
 import 'package:fansivibe/app/router/home_foundation_binding.dart';
+import 'package:fansivibe/app/router/route_names.dart';
 import 'package:fansivibe/app/router/router_shell.dart';
 import 'package:fansivibe/features/assistant/presentation/assistant_screen.dart';
 import 'package:fansivibe/features/home/data/home_experience_repository.dart';
@@ -406,4 +407,57 @@ void main() {
       expect(find.text('An interview'), findsOneWidget);
     },
   );
+
+  testWidgets('event wardrobe guidance pushes context to Wardrobe', (
+    tester,
+  ) async {
+    await AuthSession.saveSession('wardrobe-event-token');
+    addTearDown(AuthSession.resetForTest);
+    Object? pushedExtra;
+    const event = HomeOccasionSummary(
+      id: 'event-1',
+      title: 'Gallery Opening',
+      eventType: 'cocktail',
+      eventDate: '2030-05-15',
+    );
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, _) => Scaffold(
+            body: TextButton(
+              onPressed: () => navigateFromHome(
+                context,
+                HomeAction(
+                  HomeDestination.wardrobe,
+                  event: event,
+                  epoch: AuthSession.authVersion.value,
+                ),
+              ),
+              child: const Text('Event wardrobe'),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: '/wardrobe',
+          name: RouteNames.wardrobe,
+          builder: (_, state) {
+            pushedExtra = state.extra;
+            return const Scaffold(body: Text('Wardrobe destination'));
+          },
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.tap(find.text('Event wardrobe'));
+    await tester.pumpAndSettle();
+    expect(find.text('Wardrobe destination'), findsOneWidget);
+    expect(pushedExtra, <String, String>{
+      'eventId': 'event-1',
+      'eventTitle': 'Gallery Opening',
+      'occasion': 'cocktail',
+      'returnDestination': RouteNames.home,
+    });
+  });
 }
