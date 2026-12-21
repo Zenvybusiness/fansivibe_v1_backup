@@ -1,5 +1,22 @@
 # Fansivibe Current State
 
+## Home and Discover regression investigation (2026-12-21)
+
+The source routes already select H07 Home and D08 adaptive Discover by default
+through the configuration change in 39cbcfc, included in merge cd5f4ac.
+Earlier defaults selected legacy Home and legacy For You/category behavior.
+The merge also committed empty conflict markers in two imported Dart files,
+blocking compilation. Only those markers were removed from the Profile saved
+look and Wardrobe screen files. Their widget behavior is unchanged.
+
+Focused Home/Discover/config tests passed 27/27 and the default shell navigation
+regression test passed 1/1. The web build succeeded. Full Flutter analysis failed
+with 482 issues, chiefly committed conflict markers in unrelated test files.
+Browser verification was denied by automatic approval review because the browser
+connector could expose the private local application. No screenshots were
+captured. The user's running build and launch defines remain unverified.
+See [investigation report](docs/validation/HOME_DISCOVER_REGRESSION.md).
+
 <<<<<<< HEAD
 ## INT-SYNC-01 — Preparation only (2026-12-21)
 

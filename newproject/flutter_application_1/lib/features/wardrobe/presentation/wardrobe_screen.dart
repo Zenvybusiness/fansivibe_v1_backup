@@ -1,9 +1,5 @@
 import 'dart:async';
 import 'package:fansivibe/features/wardrobe/presentation/wardrobe_experience_screen.dart';
-<<<<<<< HEAD
-
-=======
->>>>>>> c11adc3559e04911619b0ae252df3e444f7ae18e
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:fansivibe/app/router/route_names.dart';
