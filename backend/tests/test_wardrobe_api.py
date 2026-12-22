@@ -709,16 +709,16 @@ def test_insight_populated_counts(db, dev_user_id, dev_user_state):
     body = resp.json()
     assert body["title"] == "Wardrobe Gaps"
     assert body["insight"] == (
-        "You have 3 items across 2 of 5 categories (bottoms, tops), "
+        "You have 3 items across 2 of 6 categories (bottoms, tops), "
         "with 1 marked as favorite. "
-        "Missing: accessories, footwear, outerwear."
+        "Missing: accessories, footwear, one_piece, outerwear."
     )
 
 
 def test_insight_complete_wardrobe(db, dev_user_id, dev_user_state):
     """All canonical categories covered → health text, zero favorites."""
     _seed_wardrobe_categories(db)
-    for category in ("tops", "bottoms", "outerwear", "footwear", "accessories"):
+    for category in ("tops", "bottoms", "outerwear", "footwear", "accessories", "one_piece"):
         _seed_wardrobe_item(db, dev_user_id, name=f"Item {category}", category=category)
 
     resp = client.get("/v1/wardrobe/insight", headers=HEADERS)
@@ -726,8 +726,8 @@ def test_insight_complete_wardrobe(db, dev_user_id, dev_user_state):
     body = resp.json()
     assert body["title"] == "Wardrobe Health"
     assert body["insight"] == (
-        "You have 5 items covering all 5 wardrobe categories "
-        "(accessories, bottoms, footwear, outerwear, tops), "
+        "You have 6 items covering all 6 wardrobe categories "
+        "(accessories, bottoms, footwear, one_piece, outerwear, tops), "
         "with 0 marked as favorites."
     )
 
@@ -741,9 +741,9 @@ def test_insight_is_deterministic(db, dev_user_id, dev_user_state):
     second = client.get("/v1/wardrobe/insight", headers=HEADERS).json()
     assert first == second
     assert first["insight"] == (
-        "You have 1 item across 1 of 5 categories (tops), "
+        "You have 1 item across 1 of 6 categories (tops), "
         "with 1 marked as favorite. "
-        "Missing: accessories, bottoms, footwear, outerwear."
+        "Missing: accessories, bottoms, footwear, one_piece, outerwear."
     )
 
 
@@ -771,7 +771,7 @@ def test_insight_owner_isolated(db, dev_user_id, dev_user_state):
     _seed_wardrobe_item(db, dev_user_id, name="My Top", category="tops")
     resp = client.get("/v1/wardrobe/insight", headers=HEADERS)
     assert resp.status_code == 200
-    assert "1 item across 1 of 5 categories (tops)" in resp.json()["insight"]
+    assert "1 item across 1 of 6 categories (tops)" in resp.json()["insight"]
 
 
 def test_insight_does_not_mutate(db, dev_user_id, dev_user_state):
@@ -803,9 +803,9 @@ def test_insight_without_saved_looks_has_no_saved_look_claim(db, dev_user_id, de
     body = resp.json()
     assert body["title"] == "Wardrobe Gaps"
     assert body["insight"] == (
-        "You have 3 items across 2 of 5 categories (bottoms, tops), "
+        "You have 3 items across 2 of 6 categories (bottoms, tops), "
         "with 1 marked as favorite. "
-        "Missing: accessories, footwear, outerwear."
+        "Missing: accessories, footwear, one_piece, outerwear."
     )
     assert "Saved looks" not in body["insight"]
 
@@ -835,9 +835,9 @@ def test_insight_reflects_saved_outfit_representation(db, dev_user_id, dev_user_
     body = resp.json()
     assert body["title"] == "Wardrobe Gaps"
     assert body["insight"] == (
-        "You have 4 items across 3 of 5 categories (bottoms, footwear, tops), "
+        "You have 4 items across 3 of 6 categories (bottoms, footwear, tops), "
         "with 0 marked as favorites. "
-        "Missing: accessories, outerwear. "
+        "Missing: accessories, one_piece, outerwear. "
         "Saved looks include items from 1 of your 3 covered categories (tops). "
         "Not represented in saved looks: bottoms, footwear."
     )
@@ -847,7 +847,7 @@ def test_insight_unrepresented_category_in_full_wardrobe(db, dev_user_id, dev_us
     """All categories covered but the save names one → health + representation gap."""
     _seed_wardrobe_categories(db)
     top = _seed_wardrobe_item(db, dev_user_id, name="Top", category="tops")
-    for category in ("bottoms", "outerwear", "footwear", "accessories"):
+    for category in ("bottoms", "outerwear", "footwear", "accessories", "one_piece"):
         _seed_wardrobe_item(db, dev_user_id, name=f"Item {category}", category=category)
     _seed_saved_look(
         db,
@@ -861,11 +861,11 @@ def test_insight_unrepresented_category_in_full_wardrobe(db, dev_user_id, dev_us
     body = resp.json()
     assert body["title"] == "Wardrobe Health"
     assert body["insight"] == (
-        "You have 5 items covering all 5 wardrobe categories "
-        "(accessories, bottoms, footwear, outerwear, tops), "
+        "You have 6 items covering all 6 wardrobe categories "
+        "(accessories, bottoms, footwear, one_piece, outerwear, tops), "
         "with 0 marked as favorites. "
-        "Saved looks include items from 1 of your 5 covered categories (tops). "
-        "Not represented in saved looks: accessories, bottoms, footwear, outerwear."
+        "Saved looks include items from 1 of your 6 covered categories (tops). "
+        "Not represented in saved looks: accessories, bottoms, footwear, one_piece, outerwear."
     )
 
 
@@ -886,9 +886,9 @@ def test_insight_missing_category_takes_precedence(db, dev_user_id, dev_user_sta
     body = resp.json()
     assert body["title"] == "Wardrobe Gaps"
     assert body["insight"] == (
-        "You have 2 items across 2 of 5 categories (bottoms, tops), "
+        "You have 2 items across 2 of 6 categories (bottoms, tops), "
         "with 0 marked as favorites. "
-        "Missing: accessories, footwear, outerwear. "
+        "Missing: accessories, footwear, one_piece, outerwear. "
         "Saved looks include items from 2 of your 2 covered categories (bottoms, tops)."
     )
     assert "Not represented" not in body["insight"]
@@ -921,9 +921,9 @@ def test_insight_ignores_other_users_saved_looks(db, dev_user_id, dev_user_state
     assert resp.status_code == 200
     body = resp.json()
     assert body["insight"] == (
-        "You have 1 item across 1 of 5 categories (tops), "
+        "You have 1 item across 1 of 6 categories (tops), "
         "with 0 marked as favorites. "
-        "Missing: accessories, bottoms, footwear, outerwear."
+        "Missing: accessories, bottoms, footwear, one_piece, outerwear."
     )
     assert "Saved looks" not in body["insight"]
 
@@ -964,9 +964,9 @@ def test_insight_ignores_stale_and_non_outfit_saved_looks(db, dev_user_id, dev_u
     assert resp.status_code == 200
     body = resp.json()
     assert body["insight"] == (
-        "You have 1 item across 1 of 5 categories (tops), "
+        "You have 1 item across 1 of 6 categories (tops), "
         "with 0 marked as favorites. "
-        "Missing: accessories, bottoms, footwear, outerwear."
+        "Missing: accessories, bottoms, footwear, one_piece, outerwear."
     )
     assert "Saved looks" not in body["insight"]
 
@@ -989,9 +989,9 @@ def test_insight_ignores_deleted_item_references(db, dev_user_id, dev_user_state
     assert resp.status_code == 200
     body = resp.json()
     assert body["insight"] == (
-        "You have 1 item across 1 of 5 categories (tops), "
+        "You have 1 item across 1 of 6 categories (tops), "
         "with 0 marked as favorites. "
-        "Missing: accessories, bottoms, footwear, outerwear."
+        "Missing: accessories, bottoms, footwear, one_piece, outerwear."
     )
     assert "Saved looks" not in body["insight"]
 
@@ -1013,9 +1013,9 @@ def test_insight_with_saved_looks_is_deterministic(db, dev_user_id, dev_user_sta
     assert second.status_code == 200
     assert first.json() == second.json()
     assert first.json()["insight"] == (
-        "You have 2 items across 2 of 5 categories (bottoms, tops), "
+        "You have 2 items across 2 of 6 categories (bottoms, tops), "
         "with 0 marked as favorites. "
-        "Missing: accessories, footwear, outerwear. "
+        "Missing: accessories, footwear, one_piece, outerwear. "
         "Saved looks include items from 1 of your 2 covered categories (tops). "
         "Not represented in saved looks: bottoms."
     )
@@ -1075,8 +1075,8 @@ def test_insight_duplicate_saved_look_references_do_not_inflate(db, dev_user_id,
     resp = client.get("/v1/wardrobe/insight", headers=HEADERS)
     assert resp.status_code == 200
     assert resp.json()["insight"] == (
-        "You have 1 item across 1 of 5 categories (tops), "
+        "You have 1 item across 1 of 6 categories (tops), "
         "with 0 marked as favorites. "
-        "Missing: accessories, bottoms, footwear, outerwear. "
+        "Missing: accessories, bottoms, footwear, one_piece, outerwear. "
         "Saved looks include items from 1 of your 1 covered categories (tops)."
     )

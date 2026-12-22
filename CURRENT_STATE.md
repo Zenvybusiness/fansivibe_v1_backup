@@ -1,5 +1,30 @@
 # Fansivibe Current State
 
+## WD-CLOSE-03A-R1 reconciliation
+
+The isolated database is at 0046 after the guarded additive upgrade.
+Restricted-role password authentication and the unchanged target guard
+passed. The final combined suite passed 222 tests and focused guest widgets
+passed 30. Corrected nullable JSONB writes, partial attribute provenance
+validation, concurrent SQL edits and saved-look replay serialization. Migration 0046 remains unchanged and
+its downgrade is unsafe for pre-existing vocabulary rows. Deployment history
+remains unconfirmed. Independent Stylist chat lacks mandatory anchors.
+GAP-23 is accepted as optional visual refinement; native and shell acceptance
+remain separate. See [R1 report](docs/domains/wardrobe/WD_CLOSE_03A_R1_REPORT.md).
+
+
+WD-CLOSE-03A verification is in progress. The retained PostgreSQL target is
+at 0045 and was started for approved read-only checks. Focused Flutter
+verification passed 32 tests and the R1 backend suite passed 26. Synthetic
+local vision checks showed colour uncertainty. Database writes and migration
+remain pending authorization and approved credentials. See
+[verification report](docs/domains/wardrobe/WD_CLOSE_03A_REPORT.md).
+
+WD-CLOSE-03A-R0 completed the existing rebase onto the published Wardrobe
+baseline. Both development records and acceptance evidence were preserved.
+Focused Stylist and Try-On tests passed (21). Live verification remains pending
+founder review. See [recovery report](docs/domains/wardrobe/WD_CLOSE_03A_R0_REPORT.md).
+
 Removed Appearance Assessment from the AI Stylist landing page. The three
 advisor entries and styling tools remain unchanged. Focused Stylist and
 Try-On widget tests passed (21 tests).

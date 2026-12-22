@@ -1200,6 +1200,13 @@ class SavedLookRepositorySQL:
     def rollback(self) -> None:
         self._session.rollback()
 
+    def lock_idempotency(self, *, user_id: UUID, idempotency_key: str) -> None:
+        # Serialize saves for this owner and key until commit or rollback.
+        self._session.execute(
+            text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
+            {"key": f"saved-look:{user_id}:{idempotency_key}"},
+        )
+
     def insert(
         self,
         *,
@@ -1623,6 +1630,18 @@ class WardrobeItemRepositorySQL:
             select(WardrobeItems).where(
                 WardrobeItems.id == item_id, WardrobeItems.user_id == user_id
             )
+        ).scalar_one_or_none()
+        return self._to_record(row) if row else None
+
+    def get_by_id_for_update(
+        self, *, user_id: UUID, item_id: UUID
+    ) -> Optional["WardrobeItemRecord"]:
+        """Lock the owned row before merging partial metadata updates."""
+        row = self._session.execute(
+            select(WardrobeItems)
+            .where(WardrobeItems.id == item_id, WardrobeItems.user_id == user_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
         ).scalar_one_or_none()
         return self._to_record(row) if row else None
 

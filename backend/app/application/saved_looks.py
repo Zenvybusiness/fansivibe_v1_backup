@@ -178,6 +178,9 @@ class SaveRecommendation:
                 user_id=user_id, snapshot=snapshot, validate_ownership=False
             )
 
+        lock = getattr(self._saved_looks, "lock_idempotency", None)
+        if lock is not None:
+            lock(user_id=user_id, idempotency_key=idempotency_key)
         existing = self._saved_looks.get_by_idempotency(
             user_id=user_id, idempotency_key=idempotency_key
         )

@@ -2076,3 +2076,21 @@ Status: **Accepted (2026-12-21) by the founder; migration source created, not ex
 Status: **Accepted (2026-12-21) by the founder.**
 
 The current Fansivibe customer experience focuses on men's clothing, styling and journeys while the underlying garment data model remains generic and extensible. One-piece entry options prioritize jumpsuits, overalls, coveralls, boiler suits, dungarees and rompers; a dress remains factually recognizable and is never rejected solely by gender. No gender-based eligibility rule, unsupported cultural classification or new fashion-knowledge claim is introduced. Women's fashion journeys are not part of the current customer experience.
+
+
+## FD-DB01 — Isolated restricted-role credential recovery
+
+Status: **Approved by the founder for WD-CLOSE-03A-R1.**
+
+Credential recovery was limited to the existing isolated test role and
+container. Password authentication and the unchanged isolation guard were
+verified. Credentials remain outside Git.
+
+## FD-DB02 — Migration downgrade safety
+
+Status: **Conditional approval. Deployment history remains unconfirmed.**
+
+The founder directed that 0046 remain unchanged and that its downgrade not
+be executed. No replacement migration is approved. A proposed downgrade
+floor and recovery procedure are documented in the WD-CLOSE-03A-R1 report
+for separate review.

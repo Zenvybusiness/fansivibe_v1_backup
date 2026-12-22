@@ -20,7 +20,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 
-from app.infrastructure.db.models import LearningSignals, SavedLooks, Users
+from app.infrastructure.db.models import LearningSignals, SavedLooks, Users, UserState
 from tests.conftest import make_session
 
 pytestmark = pytest.mark.usefixtures("db")
@@ -59,7 +59,10 @@ def _make_user():
         if user is None:
             user = Users(auth_provider="dev", auth_subject="dev-user", display_name="Dev User")
             session.add(user)
-            session.commit()
+            session.flush()
+        if session.get(UserState, user.id) is None:
+            session.add(UserState(user_id=user.id))
+        session.commit()
         return user.id
 
 

@@ -475,7 +475,10 @@ class UpdateWardrobeItem:
         secondary_categories_set: bool = False,
         allow_ai_provenance: bool = False,
     ) -> tuple[WardrobeItemRecord, Any]:
-        record = self._wardrobe.get_by_id(user_id=user_id, item_id=item_id)
+        # SQL adapters lock before reading so concurrent partial merges use
+        # the latest committed metadata. In-memory adapters have no DB lock.
+        get_record = getattr(self._wardrobe, "get_by_id_for_update", self._wardrobe.get_by_id)
+        record = get_record(user_id=user_id, item_id=item_id)
         if record is None:
             raise not_found()
 
@@ -501,10 +504,10 @@ class UpdateWardrobeItem:
                     raise validation(
                         [{"field": "attributes", "error": str(exc)}]
                     ) from exc
-            if not allow_ai_provenance and merged_attributes:
+            if not allow_ai_provenance and attributes:
                 has_ai = any(
                     entry["source"] == "ai_estimated"
-                    for key, entry in merged_attributes.items()
+                    for key, entry in attributes.items()
                     if key != "version"
                 )
                 if has_ai:

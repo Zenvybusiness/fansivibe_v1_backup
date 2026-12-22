@@ -12,7 +12,7 @@ from uuid import UUID
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 
-from app.infrastructure.db.models import AnalysisRuns, LearningSignals, SavedLooks, Users
+from app.infrastructure.db.models import AnalysisRuns, LearningSignals, SavedLooks, Users, UserState
 from tests.conftest import make_session
 
 pytestmark = pytest.mark.usefixtures("db")
@@ -63,6 +63,8 @@ def _make_user():
             user = Users(auth_provider="dev", auth_subject="dev-user", display_name="Dev User")
             session.add(user)
             session.flush()
+        if session.get(UserState, user.id) is None:
+            session.add(UserState(user_id=user.id))
         run_id = UUID("00000000-0000-0000-0000-000000000001")
         run = session.execute(select(AnalysisRuns).where(AnalysisRuns.id == run_id)).scalar_one_or_none()
         if run is None:

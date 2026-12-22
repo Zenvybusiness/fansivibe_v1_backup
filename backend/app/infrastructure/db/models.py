@@ -671,10 +671,10 @@ class WardrobeItems(Base):
     # app.domain.garment_attributes and the API schemas; the migration adds
     # only structural CHECKs.
     attributes: Mapped[Optional[dict[str, Any]]] = mapped_column(
-        JSONB, nullable=True
+        JSONB(none_as_null=True), nullable=True
     )
     secondary_categories: Mapped[Optional[list[str]]] = mapped_column(
-        JSONB, nullable=True
+        JSONB(none_as_null=True), nullable=True
     )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
