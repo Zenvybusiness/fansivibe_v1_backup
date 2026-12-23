@@ -31,6 +31,7 @@ class AssistantScreen extends StatefulWidget {
     this.pickImage,
     this.initialQuery,
     this.initialDraft,
+    this.initialImage,
     this.request,
   });
 
@@ -46,6 +47,7 @@ class AssistantScreen extends StatefulWidget {
 
   /// An editable handoff draft. Only explicit Send submits it.
   final String? initialDraft;
+  final Uint8List? initialImage;
   final StylistRequest? request;
 
   @override
@@ -76,6 +78,15 @@ class _AssistantScreenState extends State<AssistantScreen> {
     _service.addListener(_onServiceChanged);
     AuthSession.authVersion.addListener(_onAuthChanged);
     _input.text = widget.initialDraft ?? '';
+    _attachedImageBytes = widget.initialImage;
+    if (_attachedImageBytes case final Uint8List bytes) {
+      _attachedName = bytes.length >= 8 && bytes[0] == 0x89 && bytes[1] == 0x50
+          ? 'outfit.png'
+          : bytes.length >= 12 &&
+                String.fromCharCodes(bytes.sublist(8, 12)) == 'WEBP'
+          ? 'outfit.webp'
+          : 'outfit.jpg';
+    }
 
     final request = widget.request;
     if (request != null) {

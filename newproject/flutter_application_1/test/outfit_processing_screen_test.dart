@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:fansivibe/app/router/route_names.dart';
 import 'package:fansivibe/features/outfit_scan/data/outfit_scan_client.dart';
-import 'package:fansivibe/features/outfit_scan/presentation/outfit_analysis_screen.dart';
 import 'package:fansivibe/features/outfit_scan/presentation/outfit_processing_screen.dart';
 
 /// Scripted client: exact poll responses with a call counter, no network.
@@ -36,11 +35,8 @@ GoRouter _pollRouter(_ScriptedOutfitScanClient client) {
       ),
       GoRoute(
         path: '/analysis',
-        name: RouteNames.scanAnalysis,
-        builder: (context, state) {
-          final extra = state.extra as Map<String, dynamic>?;
-          return OutfitAnalysisScreen(analysisResult: extra);
-        },
+        name: RouteNames.scanStylist,
+        builder: (context, state) => const Text('stylist-marker'),
       ),
     ],
   );
@@ -55,7 +51,7 @@ void main() {
         MaterialApp(home: const OutfitProcessingScreen(runId: 'test-run-123')),
       );
 
-      expect(find.text('Analyzing Outfit'), findsOneWidget);
+      expect(find.text('Analysing Your Look'), findsOneWidget);
     });
 
     testWidgets('renders processing indicator during polling', (
@@ -65,7 +61,8 @@ void main() {
         MaterialApp(home: const OutfitProcessingScreen(runId: 'test-run-123')),
       );
 
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      expect(find.text('Analysing outfit observations…'), findsOneWidget);
     });
 
     testWidgets('back button pops', (WidgetTester tester) async {
@@ -90,19 +87,15 @@ void main() {
         ),
       );
 
-      expect(find.text('Analyzing Outfit'), findsOneWidget);
+      expect(find.text('Analysing Your Look'), findsOneWidget);
     });
 
     testWidgets('handles failed run', (WidgetTester tester) async {
       await tester.pumpWidget(
-        MaterialApp(
-          home: OutfitProcessingScreen(
-            runId: 'failed-run-789',
-          ),
-        ),
+        MaterialApp(home: OutfitProcessingScreen(runId: 'failed-run-789')),
       );
 
-      expect(find.text('Analyzing Outfit'), findsOneWidget);
+      expect(find.text('Analysing Your Look'), findsOneWidget);
     });
   });
 
@@ -154,7 +147,11 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(client.calls, equals(1));
-      expect(find.text('Outfit Analysis'), findsOneWidget);
+      expect(find.text('Scan observations ready'), findsOneWidget);
+      await tester.ensureVisible(find.text('Continue to AI Stylist'));
+      await tester.tap(find.text('Continue to AI Stylist'));
+      await tester.pumpAndSettle();
+      expect(find.text('stylist-marker'), findsOneWidget);
     });
 
     testWidgets('failed run with a Map error shows the typed reason', (
@@ -220,7 +217,8 @@ void main() {
       await tester.pump();
 
       expect(client.calls, equals(1));
-      expect(find.byType(CircularProgressIndicator), findsWidgets);
+      expect(find.byType(LinearProgressIndicator), findsWidgets);
+      expect(find.text('Analysing Your Look'), findsOneWidget);
 
       // Advance past the first 3 s backoff: a second attempt fires.
       await tester.pump(const Duration(seconds: 3));

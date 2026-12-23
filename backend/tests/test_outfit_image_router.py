@@ -225,8 +225,28 @@ def _client(monkeypatch, user: UUID = USER) -> TestClient:
     )
     monkeypatch.setattr(analysis_router, "CreateHairstyleImageRun", _boom_hairstyle_image)
 
-    from app.api.deps import get_current_user_id
+    from app.api.deps import get_current_user_id, get_storage_adapter
     from app.infrastructure.db.session import get_db
+    from app.infrastructure.db import scan_jobs
+    from app.application.analysis import CreateOutfitRun
+    from io import BytesIO
+    from types import SimpleNamespace
+
+    class Storage:
+        async def put_object(self, *args, **kwargs): pass
+        async def delete_object(self, *args, **kwargs): pass
+
+    def process(run_id, user_id, content, content_type, media):
+        CreateOutfitRun(
+            runs=FakeRuns(), knowledge=analysis_router.CatalogKnowledgeSource(),
+            appearance_port=RecordingOutfitVisionPort(), garment_port=RecordingGarmentPort(),
+            persist_observations=False,
+        )(user_id=user_id, image=SimpleNamespace(file=BytesIO(content), content_type=content_type,
+                                                  size=len(content)),
+          prepared_run_id=run_id, prepared_media_ref=media)
+
+    monkeypatch.setattr(scan_jobs, "process_scan", process)
+    monkeypatch.setitem(app.dependency_overrides, get_storage_adapter, lambda: Storage())
 
     monkeypatch.setitem(app.dependency_overrides, get_db, lambda: object())
     monkeypatch.setitem(app.dependency_overrides, get_current_user_id, lambda: user)

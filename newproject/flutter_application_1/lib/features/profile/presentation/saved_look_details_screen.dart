@@ -1272,6 +1272,27 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (look.snapshot['scanImageUrl'] case final String imageUrl) ...[
+              ClipRRect(
+                borderRadius: BorderRadius.circular(FansivibeRadius.base),
+                child: AspectRatio(
+                  aspectRatio: 4 / 3,
+                  child: Image.network(
+                    imageUrl,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, _, _) =>
+                        const Center(child: Text('Saved image unavailable')),
+                  ),
+                ),
+              ),
+              const SizedBox(height: FansivibeSpacing.md),
+            ],
+            if (look.snapshot['stylistAnswers'] is Map &&
+                (look.snapshot['stylistAnswers'] as Map).isNotEmpty)
+              for (final entry
+                  in (look.snapshot['stylistAnswers'] as Map).entries)
+                if (entry.value != 'Skipped')
+                  Text('Your ${entry.key}: ${entry.value}'),
             // Title & Score Header
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,

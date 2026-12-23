@@ -38,6 +38,7 @@ from app.domain.services.ffo_bridge import ProductFfoBridgeResult
 CANONICAL_SLOT_CATEGORIES: dict[str, str] = {
     "top": "tops",
     "bottom": "bottoms",
+    "one_piece": "one_piece",
     "footwear": "footwear",
     "outerwear": "outerwear",
     "accessories": "accessories",
@@ -222,7 +223,10 @@ def evaluate_look_compatibility(
     # 1. Category Completeness (0–25 pts)
     completeness = 0.0
     slots_present = set(items.keys())
-    if "top" in slots_present and "bottom" in slots_present:
+    if "one_piece" in slots_present:
+        completeness += 15.0
+        reasons.append("Complete one-piece foundation")
+    elif "top" in slots_present and "bottom" in slots_present:
         completeness += 15.0
         reasons.append("Complete top and bottom foundation")
     elif "top" in slots_present or "bottom" in slots_present:

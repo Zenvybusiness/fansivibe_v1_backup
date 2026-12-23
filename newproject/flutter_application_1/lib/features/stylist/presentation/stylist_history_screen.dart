@@ -111,7 +111,10 @@ class _StylistHistoryScreenState extends State<StylistHistoryScreen> {
                       child: InkWell(
                         key: Key('analysis_run_${run.runId}'),
                         onTap: () => context.pushNamed(
-                          RouteNames.analysisHistoryDetail,
+                          run.runType == 'outfit' &&
+                                  run.engineVersion == 'vision-v1'
+                              ? RouteNames.scanRestore
+                              : RouteNames.analysisHistoryDetail,
                           extra: run.runId,
                         ),
                         borderRadius: FansivibeRadius.baseBorder,

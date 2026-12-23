@@ -22,7 +22,6 @@ Uint8List _png() => base64Decode(
 Future<XFile?> _fakePick(ImageSource source) async =>
     XFile.fromData(_png(), name: 'outfit.jpg', mimeType: 'image/jpeg');
 
-
 final GoRouter _scanRouter = GoRouter(
   initialLocation: '/',
   routes: [
@@ -87,7 +86,10 @@ void main() {
     ) async {
       await tester.pumpWidget(MaterialApp(home: const OutfitScanScreen()));
 
-      expect(find.text('PHOTO TIPS'), findsOneWidget);
+      expect(find.text('Photo tips'), findsOneWidget);
+      await tester.ensureVisible(find.text('Photo tips'));
+      await tester.tap(find.text('Photo tips'));
+      await tester.pump(const Duration(milliseconds: 300));
       expect(find.textContaining('Lighting:'), findsOneWidget);
       expect(find.textContaining('Framing:'), findsOneWidget);
       expect(find.textContaining('Posture:'), findsOneWidget);
@@ -117,13 +119,15 @@ void main() {
     ) async {
       await tester.pumpWidget(MaterialApp.router(routerConfig: _scanRouter));
 
+      await tester.ensureVisible(find.text('Capture Photo'));
+      await tester.pump();
       await tester.tap(find.text('Capture Photo'));
       for (var i = 0; i < 30; i++) {
         await tester.pump(const Duration(milliseconds: 16));
       }
 
       expect(find.byType(OutfitProcessingScreen), findsOneWidget);
-      expect(find.text('Analysis Status'), findsOneWidget);
+      expect(find.text('Analysing Your Look'), findsOneWidget);
     });
 
     testWidgets('back button pops', (WidgetTester tester) async {
@@ -176,69 +180,65 @@ void main() {
       },
     );
 
-    testWidgets(
-      'renders saved guest-analysis banner with its controls',
-      (WidgetTester tester) async {
-        stashPendingEphemeralResult(
-          feature: EphemeralFeature.outfit,
-          snapshot: const {'appearance': {'faceShape': 'oval'}},
-        );
+    testWidgets('renders saved guest-analysis banner with its controls', (
+      WidgetTester tester,
+    ) async {
+      stashPendingEphemeralResult(
+        feature: EphemeralFeature.outfit,
+        snapshot: const {
+          'appearance': {'faceShape': 'oval'},
+        },
+      );
 
-        await tester.pumpWidget(
-          const MaterialApp(home: OutfitScanScreen()),
-        );
+      await tester.pumpWidget(const MaterialApp(home: OutfitScanScreen()));
 
-        expect(tester.takeException(), isNull);
-        expect(find.text('Your outfit analysis is saved'), findsOneWidget);
-        expect(find.text('View Result'), findsOneWidget);
-        expect(find.text('Dismiss'), findsOneWidget);
-        expect(find.text('Choose from Gallery'), findsOneWidget);
-        expect(find.text('Switch Camera'), findsOneWidget);
-        expect(find.text('Capture Photo'), findsOneWidget);
-        expect(find.byType(CameraPreviewPlaceholder), findsOneWidget);
-      },
-    );
+      expect(tester.takeException(), isNull);
+      expect(find.text('Your outfit analysis is saved'), findsOneWidget);
+      expect(find.text('View Result'), findsOneWidget);
+      expect(find.text('Dismiss'), findsOneWidget);
+      expect(find.text('Choose from Gallery'), findsOneWidget);
+      expect(find.text('Switch Camera'), findsOneWidget);
+      expect(find.text('Capture Photo'), findsOneWidget);
+      expect(find.byType(CameraPreviewPlaceholder), findsOneWidget);
+    });
 
-    testWidgets(
-      'dismissing the banner clears it without breaking layout',
-      (WidgetTester tester) async {
-        stashPendingEphemeralResult(
-          feature: EphemeralFeature.outfit,
-          snapshot: const {'appearance': {'faceShape': 'oval'}},
-        );
+    testWidgets('dismissing the banner clears it without breaking layout', (
+      WidgetTester tester,
+    ) async {
+      stashPendingEphemeralResult(
+        feature: EphemeralFeature.outfit,
+        snapshot: const {
+          'appearance': {'faceShape': 'oval'},
+        },
+      );
 
-        await tester.pumpWidget(
-          const MaterialApp(home: OutfitScanScreen()),
-        );
-        expect(find.text('View Result'), findsOneWidget);
+      await tester.pumpWidget(const MaterialApp(home: OutfitScanScreen()));
+      expect(find.text('View Result'), findsOneWidget);
 
-        await tester.tap(find.text('Dismiss'));
-        await tester.pump();
+      await tester.tap(find.text('Dismiss'));
+      await tester.pump();
 
-        expect(tester.takeException(), isNull);
-        expect(find.text('Your outfit analysis is saved'), findsNothing);
-        expect(find.text('View Result'), findsNothing);
-        expect(peekPendingEphemeralResult(), isNull);
-        expect(find.text('Choose from Gallery'), findsOneWidget);
-        expect(find.text('Switch Camera'), findsOneWidget);
-      },
-    );
+      expect(tester.takeException(), isNull);
+      expect(find.text('Your outfit analysis is saved'), findsNothing);
+      expect(find.text('View Result'), findsNothing);
+      expect(peekPendingEphemeralResult(), isNull);
+      expect(find.text('Choose from Gallery'), findsOneWidget);
+      expect(find.text('Switch Camera'), findsOneWidget);
+    });
 
     testWidgets(
       'selecting a new image clears any pending ephemeral result so previous results cannot leak',
       (WidgetTester tester) async {
         stashPendingEphemeralResult(
           feature: EphemeralFeature.outfit,
-          snapshot: const {'appearance': {'faceShape': 'oval'}},
+          snapshot: const {
+            'appearance': {'faceShape': 'oval'},
+          },
         );
         expect(peekPendingEphemeralResult(), isNotNull);
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: OutfitScanScreen(
-              pickImage: _fakePick,
-            ),
-          ),
+          MaterialApp(home: OutfitScanScreen(pickImage: _fakePick)),
         );
 
         await tester.ensureVisible(find.text('Choose from Gallery'));

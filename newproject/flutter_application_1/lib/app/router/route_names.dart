@@ -26,6 +26,8 @@ abstract final class RouteNames {
   static const scanOutfit = 'scan-outfit';
   static const scanProcessing = 'scan-processing';
   static const scanAnalysis = 'scan-analysis';
+  static const scanStylist = 'scan-stylist';
+  static const scanRestore = 'scan-restore';
 
   static const buildOutfit = 'build-outfit';
   static const outfitGeneration = 'outfit-generation';

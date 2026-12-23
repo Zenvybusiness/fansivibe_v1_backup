@@ -66,6 +66,61 @@ class OutfitScanClient {
   static String get devToken => AuthSession.effectiveToken(_devTokenDefault);
 
   final http.Client _client;
+
+  Future<String?> submitGuestOutfitBytes(
+    Uint8List bytes, {
+    required String filename,
+    required String guestToken,
+    required String idempotencyKey,
+  }) async {
+    try {
+      final request = http.MultipartRequest(
+        'POST',
+        _endpoint('/v1/analysis/outfit/guest-jobs'),
+      );
+      request.headers['X-Guest-Scan-Token'] = guestToken;
+      request.headers['Idempotency-Key'] = idempotencyKey;
+      request.files.add(
+        http.MultipartFile.fromBytes(
+          'image',
+          bytes,
+          filename: filename,
+          contentType: MediaType.parse(_contentTypeForBytes(bytes, filename)),
+        ),
+      );
+      final response = await http.Response.fromStream(
+        await _client.send(request).timeout(_timeout),
+      );
+      if (response.statusCode != 202) return null;
+      return (jsonDecode(response.body) as Map<String, dynamic>)['run_id']
+          as String?;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<OutfitAnalysisRunResult> getGuestAnalysisRun(
+    String runId,
+    String guestToken,
+  ) async {
+    try {
+      final response = await _client
+          .get(
+            _endpoint('/v1/analysis/outfit/guest-jobs/$runId'),
+            headers: {'X-Guest-Scan-Token': guestToken},
+          )
+          .timeout(_timeout);
+      return OutfitAnalysisRunResult(
+        statusCode: response.statusCode,
+        data: response.statusCode == 200
+            ? jsonDecode(response.body) as Map<String, dynamic>
+            : null,
+      );
+    } catch (_) {
+      return const OutfitAnalysisRunResult(statusCode: 0);
+    }
+  }
+
   // Phase 4A: 30s exceeds the backend 20s vision budget + overhead, so a
   // legitimate synchronous analysis never surfaces as a client timeout.
   static const Duration _timeout = Duration(seconds: 30);
@@ -191,11 +246,51 @@ class OutfitScanClient {
           'image',
           bytes,
           filename: filename,
-          contentType: MediaType.parse(_contentTypeForFilename(filename)),
+          contentType: MediaType.parse(_contentTypeForBytes(bytes, filename)),
         ),
       );
     final streamed = await _client.send(request).timeout(timeout);
     return http.Response.fromStream(streamed).timeout(timeout);
+  }
+
+  Future<Uint8List?> getScanImage(String runId) async {
+    final token = AuthSession.token;
+    final epoch = AuthSession.authVersion.value;
+    if (token == null) return null;
+    try {
+      final response = await _client
+          .get(
+            _endpoint('/v1/analysis/runs/$runId/scan-image'),
+            headers: {'Authorization': 'Bearer $token'},
+          )
+          .timeout(_timeout);
+      if (epoch != AuthSession.authVersion.value ||
+          token != AuthSession.token) {
+        return null;
+      }
+      return response.statusCode == 200 ? response.bodyBytes : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<bool> deleteScan(String runId) async {
+    final token = AuthSession.token;
+    final epoch = AuthSession.authVersion.value;
+    if (token == null) return false;
+    try {
+      final response = await _client
+          .delete(
+            _endpoint('/v1/analysis/runs/$runId/scan'),
+            headers: {'Authorization': 'Bearer $token'},
+          )
+          .timeout(_timeout);
+      return epoch == AuthSession.authVersion.value &&
+          token == AuthSession.token &&
+          response.statusCode == 204;
+    } catch (_) {
+      return false;
+    }
   }
 
   /// Polls the analysis run status (`GET /v1/analysis/runs/{run_id}`).
@@ -223,6 +318,38 @@ class OutfitScanClient {
       debugPrint('Outfit scan backend unreachable during poll: $error');
       return const OutfitAnalysisRunResult(statusCode: 0);
     }
+  }
+
+  static String _contentTypeForBytes(Uint8List bytes, String filename) {
+    if (bytes.length >= 3 &&
+        bytes[0] == 0xff &&
+        bytes[1] == 0xd8 &&
+        bytes[2] == 0xff) {
+      return 'image/jpeg';
+    }
+    if (bytes.length >= 8 &&
+        bytes[0] == 0x89 &&
+        bytes[1] == 0x50 &&
+        bytes[2] == 0x4e &&
+        bytes[3] == 0x47 &&
+        bytes[4] == 0x0d &&
+        bytes[5] == 0x0a &&
+        bytes[6] == 0x1a &&
+        bytes[7] == 0x0a) {
+      return 'image/png';
+    }
+    if (bytes.length >= 12 &&
+        bytes[0] == 0x52 &&
+        bytes[1] == 0x49 &&
+        bytes[2] == 0x46 &&
+        bytes[3] == 0x46 &&
+        bytes[8] == 0x57 &&
+        bytes[9] == 0x45 &&
+        bytes[10] == 0x42 &&
+        bytes[11] == 0x50) {
+      return 'image/webp';
+    }
+    return _contentTypeForFilename(filename);
   }
 
   static String _contentTypeForFilename(String filename) {
@@ -255,7 +382,7 @@ class OutfitScanClient {
       final uri = _endpoint('/v1/analysis/outfit/ephemeral');
       final request = http.MultipartRequest('POST', uri);
 
-      final contentType = _contentTypeForFilename(filename);
+      final contentType = _contentTypeForBytes(bytes, filename);
 
       request.files.add(
         http.MultipartFile.fromBytes(

@@ -6,6 +6,104 @@ WD-CLOSE-04 documentation reconciliation completed on original main@f9a08a6 (no 
 
 # Fansivibe Current State
 
+## Scan My Outfit critical journey audit (2026-12-22)
+
+Applied migrations through 0048 to a disposable PostgreSQL 16 `scan_test`
+database. Guest and authenticated owner-scoped integration journeys passed;
+an added guest test executes the actual background processor with deterministic
+analysis adapters and verifies a persisted garment result. The scan camera
+controller now invalidates older initialization attempts after disposal or
+replacement. Stylist question cards remain interactive when initial context
+loading fails, and final navigation refreshes persisted guidance after visual
+analysis completes. Corrected the photo-tips widget test for the current
+collapsed section. Focused backend tests: 12 passed. Focused Flutter tests:
+22 passed. Targeted Dart analysis: clean. Full Flutter analysis reports four
+pre-existing unrelated wardrobe lint findings. Real Web/Android camera permission,
+live AI provider processing, and screenshots of a complete live journey remain
+unverified; do not describe the feature as fully fixed or release ready.
+
+## Guest direct-to-stylist correction (2026-12-22)
+
+Removed the normal guest navigation to the visible Processing screen. Guest uploads
+now request an expiring, token-owned backend job and enter the same AI Stylist
+route as authenticated uploads. Migration 0048 adds a temporary guest job record with hashed bearer ownership, one-hour
+expiry, idempotency, private input bytes cleared after processing, and periodic
+cleanup. All three questions are enabled during pending analysis. The legacy
+Processing route remains for recovery and a widget-test-only camera fallback.
+Targeted Flutter analysis and backend Python compilation pass. Six existing
+backend context tests pass; the new guest PostgreSQL integration test skips
+without a disposable database. Flutter widget tests, live backend acceptance
+and a pending-state screenshot remain unverified because local socket and Docker
+approval did not complete. Do not claim release readiness.
+
+
+## Scan analysis alongside AI Stylist (2026-12-22)
+
+Authenticated outfit uploads now create the backend-owned analysis job before opening
+AI Stylist, without waiting for detection. Pending runs accept owner-scoped stylist
+answers. The stylist polls status, updates its honest context when the result
+arrives, preserves answers through failure and replacement-run retry, and waits
+for completion after Continue. Stylist and result routes are siblings of the
+legacy processing route. A disposable PostgreSQL 16 migration and synthetic
+pending-answer journey passed (1 test); backend context tests passed (6);
+focused Flutter parallel/journey/viewport tests passed (6); targeted analysis
+found no issues. Guest ephemeral scans still use the existing synchronous
+processing path because there is no guest-owned asynchronous job contract.
+Live provider/browser acceptance remains pending.
+
+## AI Stylist editorial layout verification (2026-12-22)
+
+The Scan My Outfit stylist screen uses the existing session image in a portrait
+panel with a floating identity card and responsive question cards. Corrected
+tablet portrait width and forest-green selected pill color after inspecting
+Flutter-rendered captures at 1440x900, 768x1024 and 390x844 in
+`/tmp/fansivibe-stylist-visual`. Focused journey and three viewport tests pass.
+Targeted Flutter analysis is clean. Flutter's supported
+`FLUTTER_SUPPRESS_ANALYTICS=true` avoids the read-only home telemetry write;
+widget tests still need local sockets allowed by the sandbox. The wider scan
+regression has four pre-existing processing progress-indicator expectations
+that fail after its earlier linear-indicator redesign. Live authenticated
+persistence, final-route navigation and full browser acceptance remain pending.
+
+## Scan UI reference redesign pass (2026-12-22)
+
+Reworked the first three screen compositions with portrait emphasis, persistent
+scan controls, cream conversation cards and selectable replies. Final result and
+backend files were unchanged in this pass. Visual captures are under
+/tmp/scan-redesign. Six journey/result tests and 15 upload-client tests passed.
+Targeted analysis reported no issues. Visual comparison remains incomplete for
+the reference's corner markers, contextual side cards and positioned detection
+labels. This pass does not yet meet full visual acceptance.
+
+
+## Scan My Outfit four-screen journey (2026-12-22)
+
+Connected scan selection, real job status, optional contextual stylist questions
+and the existing result screen. Added owner-scoped private scan images,
+recovery, deletion and optional answers in migration 0047. Existing profile
+preferences are reused without automatically storing visual estimates.
+PostgreSQL 16 migration and synthetic journey integration passed. Focused
+backend tests passed 21 and focused Flutter tests passed 44. Full backend
+regression timed out with failures. Full Flutter regression reported 2,587 passed,
+86 failed and 4 skipped after the scan test corrections. Live provider and storage acceptance remains
+pending. See [journey audit and verification](docs/SCAN_MY_OUTFIT_JOURNEY.md).
+
+
+## Scan My Outfit final analysis screen (2026-12-22)
+
+Added a scan summary with the original image, evidence and unavailable states,
+rule-based compatibility when sufficient garment observations exist, details,
+and a handoff to the existing stylist. Explicit Save Look stores the matching
+original image and owner-scoped result through saved looks. Saved-image access
+uses a short-lived owner-authorized URL and deletion removes the stored image.
+The scan API keeps unconfirmed appearance observations in the run without
+writing them to the unified profile. Existing profile review remains separate.
+No database migration was added. Physical fit and occasion remain unscored
+when evidence is unavailable. Live provider, storage and PostgreSQL acceptance
+remain unverified. Focused scan tests and Dart analysis passed. Full suites
+did not complete successfully within the time limit.
+
+
 ## WD-CLOSE-03A-R1 reconciliation
 
 The isolated database is at 0046 after the guarded additive upgrade.
