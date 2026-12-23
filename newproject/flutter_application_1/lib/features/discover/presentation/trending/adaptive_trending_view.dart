@@ -1,7 +1,9 @@
 import 'package:fansivibe/app/router/route_names.dart';
 import 'package:fansivibe/features/discover/data/discover_models.dart';
 import 'package:fansivibe/features/discover/data/discover_repository.dart';
+import 'package:fansivibe/features/discover/domain/discover_2_session.dart';
 import 'package:fansivibe/features/discover/domain/discover_category_taxonomy.dart';
+import 'package:fansivibe/features/discover/presentation/category_experience/discover_category_screen.dart';
 import 'package:fansivibe/features/discover/presentation/widgets/discover_widgets.dart';
 import 'package:fansivibe/features/discover/presentation/widgets/product_offer_comparison_sheet.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
@@ -110,6 +112,7 @@ class _AdaptiveTrendingViewState extends State<AdaptiveTrendingView> {
   DiscoveryTrendingResponse? _response;
 
   DiscoverCategoryEntryPoint? _selectedCategory;
+  final DiscoverySession _categorySession = DiscoverySession();
   TrendDisplayStatus? _selectedStatus;
   _TrendFreshnessFilter? _selectedFreshness;
   String _searchText = '';
@@ -136,6 +139,7 @@ class _AdaptiveTrendingViewState extends State<AdaptiveTrendingView> {
   @override
   void dispose() {
     AuthSession.authVersion.removeListener(_onAuthChanged);
+    _categorySession.dispose();
     _searchController.dispose();
     _searchFocusNode.dispose();
     super.dispose();
@@ -977,9 +981,18 @@ class _AdaptiveTrendingViewState extends State<AdaptiveTrendingView> {
                 selected: selected,
                 label: entry.label,
                 child: InkWell(
-                  onTap: () => setState(() {
-                    _selectedCategory = selected ? null : entry;
-                  }),
+                  onTap: () {
+                    Navigator.of(context).push<void>(
+                      MaterialPageRoute<void>(
+                        builder: (_) => DiscoverCategoryScreen(
+                          entryPoint: entry,
+                          session: _categorySession,
+                          sourceMode: DiscoveryMode.trending,
+                          isGuest: isGuestUser || !AuthSession.isAuthenticated,
+                        ),
+                      ),
+                    );
+                  },
                   borderRadius: BorderRadius.circular(14),
                   child: SizedBox(
                     width: 68,

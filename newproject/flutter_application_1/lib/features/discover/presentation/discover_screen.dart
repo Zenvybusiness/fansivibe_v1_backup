@@ -198,6 +198,9 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         builder: (_) => DiscoverCategoryScreen(
           entryPoint: entryPoint,
           session: _categorySession,
+          sourceMode: _tab == _DiscoverTab.forYou
+              ? DiscoveryMode.forYou
+              : DiscoveryMode.trending,
         ),
       ),
     );
@@ -925,6 +928,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         builder: (_) => DiscoverCategoryScreen(
           entryPoint: DiscoverCategoryEntryPoint.outfits,
           session: _categorySession,
+          sourceMode: DiscoveryMode.trending,
         ),
       ),
     );

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show ChangeNotifier;
 
 import '../data/discover_2_catalogue.dart';
+import '../data/discover_models.dart';
 import 'discover_category_taxonomy.dart';
 
 enum DiscoveryMode { trending, forYou }
@@ -56,6 +57,56 @@ List<String> relevance(Entry entry) => [
     'Includes a piece in Avery\u2019s sample wardrobe.',
 ];
 
+/// Real personalization reasons matched strictly against verified
+/// [UserPersonalizationContextSummary] signals — never fabricated traits.
+/// Returns empty for guests or when no real attribute matches.
+List<String> realRelevanceReasons(
+  Entry entry,
+  UserPersonalizationContextSummary? ctx,
+) {
+  if (ctx == null || ctx.isGuest) return const [];
+  final reasons = <String>[];
+  String norm(String s) => s.trim().toLowerCase();
+
+  final palette = norm(entry.attributes['Palette'] ?? entry.attributes['Color'] ?? '');
+  final colors = {...ctx.preferredColors.map(norm), ...ctx.frequentColors.map(norm)};
+  if (palette.isNotEmpty && colors.any((c) => c.isNotEmpty && palette.contains(c))) {
+    reasons.add('Matches your preferred color palette.');
+  }
+
+  final fit = norm(entry.attributes['Fit'] ?? '');
+  final fits = ctx.preferredFits.map(norm).toSet();
+  if (fit.isNotEmpty && fits.any((f) => f.isNotEmpty && fit.contains(f))) {
+    reasons.add('Matches your preferred fit.');
+  }
+
+  final aesthetic = norm(entry.attributes['Aesthetic'] ?? '');
+  final aesthetics = {
+    if (ctx.styleType != null && ctx.styleType!.trim().isNotEmpty)
+      norm(ctx.styleType!),
+    ...ctx.preferredAesthetics.map(norm),
+  };
+  if (aesthetic.isNotEmpty &&
+      aesthetics.any((a) => a.isNotEmpty && aesthetic.contains(a))) {
+    reasons.add('Aligns with your style direction.');
+  }
+
+  final occasion = norm(entry.attributes['Occasion'] ?? '');
+  final occasions = ctx.preferredOccasions.map(norm).toSet();
+  if (occasion.isNotEmpty &&
+      occasions.any((o) => o.isNotEmpty && occasion.contains(o))) {
+    reasons.add('Fits your occasion preference.');
+  }
+
+  final ownedCats = ctx.ownedCategories.map(norm).toSet();
+  if (ctx.hasWardrobe &&
+      ownedCats.contains(norm(entry.category.label))) {
+    reasons.add('Complements items in your wardrobe.');
+  }
+
+  return reasons;
+}
+
 typedef Filters = Map<String, Set<String>>;
 
 List<Entry> discover({
@@ -66,6 +117,8 @@ List<Entry> discover({
   Filters filters = const {},
   DiscoveryMode mode = DiscoveryMode.trending,
   bool sample = true,
+  UserPersonalizationContextSummary? personalizationContext,
+  bool isGuest = false,
 }) {
   final words = _searchText(query)
       .split(RegExp(r'\s+'))
@@ -102,16 +155,29 @@ List<Entry> discover({
     );
     return words.every(haystack.contains);
   }).toList();
-  if (mode == DiscoveryMode.forYou && sample) {
+  // Always starts from the category's trending candidate pool above.
+  // Trending mode never applies user personalization.
+  if (mode == DiscoveryMode.forYou && !isGuest) {
     final editorialOrder = {
       for (final (index, entry) in catalogue.indexed) entry.id: index,
     };
-    result.sort((a, b) {
-      final order = relevance(b).length.compareTo(relevance(a).length);
-      return order == 0
-          ? editorialOrder[a.id]!.compareTo(editorialOrder[b.id]!)
-          : order;
-    });
+    if (personalizationContext != null && !personalizationContext.isGuest) {
+      result.sort((a, b) {
+        final order = realRelevanceReasons(b, personalizationContext)
+            .length
+            .compareTo(realRelevanceReasons(a, personalizationContext).length);
+        return order == 0
+            ? editorialOrder[a.id]!.compareTo(editorialOrder[b.id]!)
+            : order;
+      });
+    } else if (sample && personalizationContext == null) {
+      result.sort((a, b) {
+        final order = relevance(b).length.compareTo(relevance(a).length);
+        return order == 0
+            ? editorialOrder[a.id]!.compareTo(editorialOrder[b.id]!)
+            : order;
+      });
+    }
   }
   return result;
 }
@@ -150,6 +216,8 @@ class DiscoverySession extends ChangeNotifier {
   Filters filters = {};
   DiscoveryMode mode = DiscoveryMode.trending;
   bool sample = true;
+  UserPersonalizationContextSummary? personalizationContext;
+  bool isGuest = false;
   DiscoverCategoryLoadState loadState = DiscoverCategoryLoadState.ready;
   int _visibleLimit = pageSize;
   final Set<String> _saved = {};
@@ -163,6 +231,8 @@ class DiscoverySession extends ChangeNotifier {
     filters: filters,
     mode: mode,
     sample: sample,
+    personalizationContext: personalizationContext,
+    isGuest: isGuest,
   );
 
   List<Entry> get visibleResults => results.take(_visibleLimit).toList();
@@ -175,13 +245,21 @@ class DiscoverySession extends ChangeNotifier {
   bool isSaved(String id) => _saved.contains(id);
   bool hasReference(String id) => _references.contains(id);
 
-  void openEntryPoint(DiscoverCategoryEntryPoint point) {
+  void openEntryPoint(
+    DiscoverCategoryEntryPoint point, {
+    DiscoveryMode sourceMode = DiscoveryMode.trending,
+    UserPersonalizationContextSummary? personalizationContext,
+    bool isGuest = false,
+  }) {
     entryPoint = point;
     category = point.canonicalCategory;
     scopedCollection = point.scopedCollection;
     collection = null;
     query = '';
     filters = {};
+    mode = sourceMode;
+    this.personalizationContext = personalizationContext;
+    this.isGuest = isGuest;
     _visibleLimit = pageSize;
     loadState = DiscoverCategoryLoadState.ready;
     notifyListeners();

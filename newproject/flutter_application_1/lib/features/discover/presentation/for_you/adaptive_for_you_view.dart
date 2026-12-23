@@ -1,6 +1,8 @@
 import 'package:fansivibe/app/router/route_names.dart';
 import 'package:fansivibe/features/discover/discover.dart';
+import 'package:fansivibe/features/discover/domain/discover_2_session.dart';
 import 'package:fansivibe/features/discover/domain/discover_category_taxonomy.dart';
+import 'package:fansivibe/features/discover/presentation/category_experience/discover_category_screen.dart';
 import 'package:fansivibe/features/discover/presentation/widgets/discover_widgets.dart';
 import 'package:fansivibe/features/discover/presentation/widgets/product_offer_comparison_sheet.dart';
 import 'package:fansivibe/features/profile/data/user_profile_repository.dart';
@@ -158,6 +160,7 @@ class _AdaptiveForYouViewState extends State<AdaptiveForYouView> {
   CompleteLooksDiscoveryResponse? _completeLooks;
 
   DiscoverCategoryEntryPoint? _selectedCategory;
+  final DiscoverySession _categorySession = DiscoverySession();
   _BudgetPreset? _selectedBudget;
   String? _selectedGoal;
   String _searchText = '';
@@ -206,6 +209,7 @@ class _AdaptiveForYouViewState extends State<AdaptiveForYouView> {
   @override
   void dispose() {
     AuthSession.authVersion.removeListener(_onAuthChanged);
+    _categorySession.dispose();
     _localSearchController.dispose();
     _localSearchFocusNode.dispose();
     super.dispose();
@@ -1413,10 +1417,19 @@ class _AdaptiveForYouViewState extends State<AdaptiveForYouView> {
                 label: entry.label,
                 child: InkWell(
                   onTap: () {
-                    setState(() {
-                      _selectedCategory = selected ? null : entry;
-                    });
-                    _load();
+                    Navigator.of(context).push<void>(
+                      MaterialPageRoute<void>(
+                        builder: (_) => DiscoverCategoryScreen(
+                          entryPoint: entry,
+                          session: _categorySession,
+                          sourceMode: DiscoveryMode.forYou,
+                          personalizationContext: _isGuest
+                              ? null
+                              : _discoveryResponse?.appliedContext,
+                          isGuest: _isGuest,
+                        ),
+                      ),
+                    );
                   },
                   borderRadius: BorderRadius.circular(14),
                   child: SizedBox(

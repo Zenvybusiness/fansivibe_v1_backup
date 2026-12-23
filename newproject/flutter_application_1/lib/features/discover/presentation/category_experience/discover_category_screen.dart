@@ -1,8 +1,10 @@
+import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/theme/fansivibe_radius.dart';
-import 'package:fansivibe/shared/theme/fansivibe_spacing.dart';
+import 'package:fansivibe/shared/utils/guest_mode.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/discover_2_catalogue.dart';
+import '../../data/discover_models.dart';
 import '../../domain/discover_2_session.dart';
 import '../../domain/discover_category_taxonomy.dart';
 import 'discover_category_detail_screen.dart';
@@ -11,11 +13,17 @@ import 'discover_category_visuals.dart';
 /// Category-scoped Discover 2.0 experience launched from Explore by Category
 /// (D03-R1). Preserves strict category isolation across search, filters,
 /// collections, trending, personal relevance, and pagination.
+///
+/// The content mode (`sourceMode`) is explicitly determined by the originating
+/// Discover section (`Trending` or `For You`) — there is no inner mode toggle.
 class DiscoverCategoryScreen extends StatefulWidget {
   const DiscoverCategoryScreen({
     super.key,
     required DiscoverCategoryEntryPoint this.entryPoint,
     required this.session,
+    this.sourceMode = DiscoveryMode.trending,
+    this.personalizationContext,
+    this.isGuest,
     this.initialLoadState = DiscoverCategoryLoadState.ready,
   });
 
@@ -24,10 +32,23 @@ class DiscoverCategoryScreen extends StatefulWidget {
     super.key,
     required this.session,
     this.initialLoadState = DiscoverCategoryLoadState.ready,
-  }) : entryPoint = null;
+  }) : entryPoint = null,
+       sourceMode = DiscoveryMode.trending,
+       personalizationContext = null,
+       isGuest = null;
 
   final DiscoverCategoryEntryPoint? entryPoint;
   final DiscoverySession session;
+
+  /// Explicit origin mode from Discover (`trending` or `forYou`).
+  final DiscoveryMode sourceMode;
+
+  /// Optional real backend personalization context when entering from For You.
+  final UserPersonalizationContextSummary? personalizationContext;
+
+  /// Optional guest override for testing; defaults to live auth state.
+  final bool? isGuest;
+
   final DiscoverCategoryLoadState initialLoadState;
 
   @override
@@ -40,9 +61,20 @@ class _DiscoverCategoryScreenState extends State<DiscoverCategoryScreen> {
 
   DiscoverySession get session => widget.session;
 
+  bool get _effectiveIsGuest =>
+      widget.isGuest ?? (isGuestUser || !AuthSession.isAuthenticated);
+
   void _syncSession() {
     if (widget.entryPoint case final point?) {
-      session.openEntryPoint(point);
+      session.openEntryPoint(
+        point,
+        sourceMode: widget.sourceMode,
+        personalizationContext: widget.sourceMode == DiscoveryMode.forYou &&
+                !_effectiveIsGuest
+            ? widget.personalizationContext
+            : null,
+        isGuest: _effectiveIsGuest,
+      );
     } else {
       session.openTrending();
     }
@@ -61,7 +93,9 @@ class _DiscoverCategoryScreenState extends State<DiscoverCategoryScreen> {
   @override
   void didUpdateWidget(covariant DiscoverCategoryScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.entryPoint != widget.entryPoint) {
+    if (oldWidget.entryPoint != widget.entryPoint ||
+        oldWidget.sourceMode != widget.sourceMode ||
+        oldWidget.personalizationContext != widget.personalizationContext) {
       _syncSession();
       _search.clear();
       if (_scroll.hasClients) _scroll.jumpTo(0);
@@ -142,15 +176,16 @@ class _DiscoverCategoryScreenState extends State<DiscoverCategoryScreen> {
                   ],
                   const SizedBox(height: 12),
                   _searchRow(theme),
-                  const SizedBox(height: 10),
-                  _modeStrip(theme),
                   if (session.scopedCollection == null &&
                       session.category != null) ...[
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 10),
                     _collectionStrip(),
                   ],
-                  if (session.mode == DiscoveryMode.forYou)
-                    _sampleProfile(theme),
+                  if (widget.sourceMode == DiscoveryMode.forYou &&
+                      !_effectiveIsGuest &&
+                      widget.personalizationContext != null &&
+                      widget.personalizationContext!.displayTraits.isNotEmpty)
+                    _realContextBanner(theme),
                   const SizedBox(height: 12),
                   ..._content(theme),
                 ],
@@ -165,11 +200,29 @@ class _DiscoverCategoryScreenState extends State<DiscoverCategoryScreen> {
   Widget _headerBlock(ThemeData theme) {
     final point = widget.entryPoint;
     final activeCategory = session.category;
-    final subtitle = point == null
-        ? 'Editorial baseline \u00b7 Live trending demand signals are not connected yet.'
-        : (activeCategory != null && activeCategory != point.canonicalCategory)
-        ? '${activeCategory.label} references \u00b7 Scoped to ${point.label}'
-        : point.subtitle;
+    final ctx = widget.personalizationContext;
+    final hasRealContext =
+        widget.sourceMode == DiscoveryMode.forYou &&
+        !_effectiveIsGuest &&
+        ctx != null &&
+        ctx.displayTraits.isNotEmpty;
+    final isSparse = hasRealContext && ctx.displayTraits.length <= 1;
+
+    final String subtitle;
+    if (point == null) {
+      subtitle =
+          'Editorial baseline \u00b7 Live trending demand signals are not connected yet.';
+    } else if (activeCategory != null &&
+        activeCategory != point.canonicalCategory) {
+      subtitle =
+          '${activeCategory.label} references \u00b7 Scoped to ${point.label}';
+    } else if (widget.sourceMode == DiscoveryMode.forYou && hasRealContext) {
+      subtitle = isSparse
+          ? 'Trending ${point.label.toLowerCase()} · Starting with what you like'
+          : 'Trending ${point.label.toLowerCase()} selected for your style';
+    } else {
+      subtitle = 'Trending ${point.label.toLowerCase()} · ${point.subtitle}';
+    }
     final badgeLabel = point == null ? 'Curated fixture' : 'Prototype fixture';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -285,24 +338,37 @@ class _DiscoverCategoryScreenState extends State<DiscoverCategoryScreen> {
     );
   }
 
-  Widget _modeStrip(ThemeData theme) {
-    return _Strip(
-      children: [
-        for (final (mode, label) in [
-          (DiscoveryMode.trending, 'Trending'),
-          (DiscoveryMode.forYou, 'For You'),
-        ])
-          ChoiceChip(
-            showCheckmark: false,
-            label: Text(label),
-            selectedColor: theme.colorScheme.primary,
-            labelStyle: session.mode == mode
-                ? TextStyle(color: theme.colorScheme.onPrimary)
-                : null,
-            selected: session.mode == mode,
-            onSelected: (_) => session.selectMode(mode),
-          ),
-      ],
+  Widget _realContextBanner(ThemeData theme) {
+    final traits =
+        widget.personalizationContext?.displayTraits
+            .where((t) => t.trim().isNotEmpty)
+            .take(4)
+            .toList() ??
+        const <String>[];
+    if (traits.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Wrap(
+        spacing: 6,
+        runSpacing: 6,
+        children: [
+          for (final trait in traits)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.primaryContainer,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Text(
+                trait,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: theme.colorScheme.onPrimaryContainer,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 
@@ -319,41 +385,6 @@ class _DiscoverCategoryScreenState extends State<DiscoverCategoryScreen> {
                 session.selectCollection(index == 0 ? null : label),
           ),
       ],
-    );
-  }
-
-  Widget _sampleProfile(ThemeData theme) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 10),
-      child: Material(
-        color: theme.colorScheme.primaryContainer,
-        borderRadius: FansivibeRadius.smdBorder,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  session.sample
-                      ? 'Sample profile · Avery\nWarm neutrals, low upkeep, interview goal'
-                      : 'Limited information\nShowing the editorial order.',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onPrimaryContainer,
-                  ),
-                ),
-              ),
-              IconButton(
-                tooltip: 'Change sample profile',
-                icon: Icon(
-                  Icons.tune,
-                  color: theme.colorScheme.onPrimaryContainer,
-                ),
-                onPressed: () => openSheet(context, _ProfileChoices(session)),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 
@@ -572,39 +603,6 @@ class _CategoryReferenceCard extends StatelessWidget {
       ),
     );
   }
-}
-
-class _ProfileChoices extends StatelessWidget {
-  const _ProfileChoices(this.session);
-  final DiscoverySession session;
-
-  @override
-  Widget build(BuildContext context) => ListView(
-    padding: const EdgeInsets.all(FansivibeSpacing.lg),
-    children: [
-      Text(
-        'Choose a sample profile',
-        style: Theme.of(context).textTheme.headlineMedium,
-      ),
-      const SizedBox(height: 12),
-      const Text(
-        'Avery is a hypothetical customer who prefers warm neutrals and low upkeep, has straight-to-wavy hair, and is preparing for an interview.',
-      ),
-      const SizedBox(height: 8),
-      for (final (value, label) in [
-        (true, 'Use Avery\u2019s sample profile'),
-        (false, 'Explore with limited information'),
-      ])
-        ListTile(
-          title: Text(label),
-          trailing: session.sample == value ? const Icon(Icons.check) : null,
-          onTap: () {
-            session.setSample(value);
-            Navigator.pop(context);
-          },
-        ),
-    ],
-  );
 }
 
 class SavedInspirationScreen extends StatelessWidget {

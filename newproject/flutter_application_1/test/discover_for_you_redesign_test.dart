@@ -1,6 +1,9 @@
 import 'package:fansivibe/features/discover/data/discover_models.dart';
 import 'package:fansivibe/features/discover/data/discover_repository.dart';
 import 'package:fansivibe/features/discover/presentation/discover_screen.dart';
+import 'package:fansivibe/features/discover/domain/discover_2_session.dart';
+import 'package:fansivibe/features/discover/domain/discover_category_taxonomy.dart';
+import 'package:fansivibe/features/discover/presentation/category_experience/discover_category_screen.dart';
 import 'package:fansivibe/features/discover/presentation/for_you/adaptive_for_you_view.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/theme/fansivibe_theme.dart';
@@ -398,11 +401,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Item 5'), findsOneWidget);
 
-    // Category filter calls backend
+    // Category rail navigates to DiscoverCategoryScreen(forYou) and pops back
     await tester.ensureVisible(find.text('Sneakers'));
     await tester.tap(find.text('Sneakers'));
     await tester.pumpAndSettle();
-    expect(repo.calls.last.categories, contains('footwear'));
+    final catScreen = tester.widget<DiscoverCategoryScreen>(
+      find.byType(DiscoverCategoryScreen),
+    );
+    expect(catScreen.entryPoint, DiscoverCategoryEntryPoint.sneakers);
+    expect(catScreen.sourceMode, DiscoveryMode.forYou);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
 
     // Filter sheet opens and sets budget + goal
     await tester.ensureVisible(find.byIcon(Icons.tune_rounded));
