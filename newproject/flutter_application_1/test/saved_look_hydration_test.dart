@@ -465,7 +465,7 @@ void main() {
         expect(find.text('WHY THIS WORKS'), findsOneWidget);
         expect(find.text('Linen Button Down'), findsOneWidget);
         expect(find.text('Navy Chino Shorts'), findsOneWidget);
-        expect(find.text('Log Wear Today'), findsOneWidget);
+        expect(find.text('Wear this outfit'), findsOneWidget);
       },
     );
 
@@ -520,8 +520,8 @@ void main() {
         await tester.pumpAndSettle();
 
         // Tap Log Wear Today
-        await tester.ensureVisible(find.text('Log Wear Today'));
-        await tester.tap(find.text('Log Wear Today'));
+        await tester.ensureVisible(find.text('Wear this outfit'));
+        await tester.tap(find.text('Wear this outfit'));
         await tester.pumpAndSettle();
 
         // Confirmation sheet is displayed
@@ -544,12 +544,11 @@ void main() {
           'a0000000-0000-0000-0000-000000000002',
         ]);
 
-        // Success feedback is shown and button state reflects worn today
         expect(
           find.text('Look successfully logged as worn today!'),
           findsOneWidget,
         );
-        expect(find.text('Worn Today ✓'), findsOneWidget);
+        expect(find.text('Wear this outfit'), findsOneWidget);
       },
     );
 
@@ -566,8 +565,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(find.text('Log Wear Today'));
-      await tester.tap(find.text('Log Wear Today'));
+      await tester.ensureVisible(find.text('Wear this outfit'));
+      await tester.tap(find.text('Wear this outfit'));
       await tester.pumpAndSettle();
 
       // Confirmation sheet only has 1 active garment
@@ -646,8 +645,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(find.text('Log Wear Today'));
-      await tester.tap(find.text('Log Wear Today'));
+      await tester.ensureVisible(find.text('Wear this outfit'));
+      await tester.tap(find.text('Wear this outfit'));
       await tester.pumpAndSettle();
 
       // Zero wear calls executed

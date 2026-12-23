@@ -7,6 +7,7 @@ import 'package:fansivibe/app/router/route_names.dart';
 import 'package:fansivibe/features/profile/data/saved_looks_models.dart';
 import 'package:fansivibe/features/profile/data/saved_looks_repository.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
+import 'package:fansivibe/features/wardrobe/domain/wardrobe_styling_context.dart';
 import 'package:fansivibe/features/wardrobe/presentation/ensemble_wear_confirmation_sheet.dart';
 import 'package:fansivibe/features/wardrobe/presentation/widgets/wardrobe_widgets.dart';
 import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_models.dart';
@@ -81,7 +82,6 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
   );
 
   bool _isDeleting = false;
-  bool _isWornToday = false;
 
   @override
   void initState() {
@@ -114,6 +114,31 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
       'outfit' => 'OUTFIT LOOK',
       _ => 'SAVED LOOK',
     };
+  }
+
+  String? _fullOutfitId(SavedLookItem look) {
+    if (look.sourceContext != 'outfit' &&
+        look.sourceContext != 'daily') {
+      return null;
+    }
+    if (!_uuidRegex.hasMatch(look.id)) return null;
+    final snapshotIds = look.selectedItemIds;
+    if (snapshotIds.isEmpty ||
+        snapshotIds.any((id) => !_uuidRegex.hasMatch(id))) {
+      return null;
+    }
+    final items = look.items;
+    if (items == null) return null;
+    final expected = snapshotIds.toSet();
+    if (expected.length != snapshotIds.length) return null;
+    final seen = <String>{};
+    for (final item in items) {
+      if (item.isArchived || !expected.remove(item.id)) return null;
+      seen.add(item.id);
+    }
+    return expected.isEmpty && seen.length == snapshotIds.length
+        ? look.id
+        : null;
   }
 
   Future<void> _handleLogWearToday() async {
@@ -159,12 +184,11 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
       outfitTitle: look.title.isNotEmpty ? look.title : 'Saved Ensemble',
       garments: ensembleGarments,
       wardrobeRepository: _wardrobeRepository,
+      savedLookId: _fullOutfitId(look),
     );
 
     if (result != null && mounted) {
-      setState(() {
-        _isWornToday = true;
-      });
+      UserSession.notifySavedLooksChanged();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Look successfully logged as worn today!'),
@@ -1238,7 +1262,10 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
     final colorHarmony = look.snapshot['colorHarmony'] as String?;
 
     final activeGarments = items.where((g) => !g.isArchived).toList();
-    final canLogWear = activeGarments.isNotEmpty && !_isWornToday;
+    final canLogWear = activeGarments.isNotEmpty;
+    final wearLabel = look.wear == null
+        ? null
+        : (look.wear!.summaryLabel ?? 'No wear recorded');
 
     return Scaffold(
       backgroundColor: scaffoldBg,
@@ -1518,10 +1545,20 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
             if (look.sourceContext == 'outfit' ||
                 look.sourceContext == 'daily') ...[
               FansiButton.primary(
-                label: _isWornToday ? 'Worn Today ✓' : 'Log Wear Today',
+                label: 'Wear this outfit',
                 icon: Icons.checkroom_rounded,
                 onPressed: canLogWear ? _handleLogWearToday : null,
               ),
+              if (wearLabel != null) ...[
+                const SizedBox(height: FansivibeSpacing.xs),
+                Text(
+                  wearLabel,
+                  style: FansivibeTypography.labelMediumWithFamily.copyWith(
+                    color: secondaryText,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ],
               const SizedBox(height: FansivibeSpacing.md),
             ],
 
@@ -1663,6 +1700,39 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
                 },
               ),
               const SizedBox(height: FansivibeSpacing.lg),
+            ],
+
+            if ((look.sourceContext == 'outfit' ||
+                    look.sourceContext == 'daily') &&
+                AuthSession.isAuthenticated) ...[
+              FansiButton.primary(
+                label: 'Customize this look',
+                icon: Icons.tune_rounded,
+                onPressed: () {
+                  final categories = <String>{};
+                  final anchors = <String>[];
+                  for (final garment
+                      in look.items ?? const <HydratedGarmentItem>[]) {
+                    if (garment.isArchived || garment.id.isEmpty) continue;
+                    if (!categories.add(garment.category)) continue;
+                    anchors.add(garment.id);
+                    if (anchors.length == 5) break;
+                  }
+                  final occasion = look.snapshot['selectedOccasion'] as String? ??
+                      look.snapshot['occasion'] as String?;
+                  context.pushNamed(
+                    RouteNames.buildOutfit,
+                    extra: WardrobeStylingContext(
+                      requiredItemIds: anchors,
+                      occasion: occasion,
+                      referenceId: look.id,
+                      referenceSource: 'saved',
+                      returnDestination: RouteNames.wardrobe,
+                    ).toRouteExtra(),
+                  );
+                },
+              ),
+              const SizedBox(height: FansivibeSpacing.md),
             ],
 
             FansiButton.secondary(

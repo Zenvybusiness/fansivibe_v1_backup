@@ -419,12 +419,14 @@ def log_wear_events(
         wardrobe=WardrobeItemRepositorySQL(db),
         wears=WearEventRepositorySQL(db),
         groups=WearGroupRepositorySQL(db),
+        saved_looks=SavedLookRepositorySQL(db),
     )
     records, created = use_case(
         user_id=user_id,
         item_ids=request.itemIds,
         worn_at=request.wornAt,
         idempotency_key=idempotency_key,
+        saved_look_id=request.savedLookId,
     )
     return WearEventLogResponse(
         wears=[_wear_to_wire(record) for record in records],

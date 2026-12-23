@@ -35,6 +35,7 @@ import 'package:fansivibe/shared/trend_intelligence/trend_intelligence_models.da
 import 'package:fansivibe/shared/trend_intelligence/trend_intelligence_panel.dart';
 import 'package:fansivibe/shared/trend_intelligence/trend_intelligence_service.dart';
 import 'package:fansivibe/shared/utils/guest_mode.dart';
+import 'package:fansivibe/shared/utils/user_session.dart';
 
 /// Step 3 of the builder flow: renders backend-derived outfits verbatim
 /// with look switching, garment-level pin & replace, grounded "Why this works"
@@ -405,6 +406,7 @@ class _OutfitRecommendationScreenState
     setState(() => _saving = false);
     if (saved != null) {
       setState(() => _saved = true);
+      UserSession.notifySavedLooksChanged();
       _showSnackBar('Outfit saved');
     } else {
       _showSnackBar('Couldn\'t save this outfit. Please try again.');

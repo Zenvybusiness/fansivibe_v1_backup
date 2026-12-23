@@ -175,7 +175,7 @@ void main() {
     expect(find.text('Search your clothes'), findsOneWidget);
     await tester.tap(find.text('Outfits'));
     await tester.pumpAndSettle();
-    expect(find.text('Saved outfits'), findsOneWidget);
+    expect(find.text('Saved looks'), findsOneWidget);
     await tester.tap(find.text('Overview'));
     await tester.pumpAndSettle();
     expect(find.text('FROM YOUR COLLECTION'), findsOneWidget);

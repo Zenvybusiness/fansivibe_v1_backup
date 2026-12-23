@@ -10,7 +10,7 @@ from dataclasses import replace
 from datetime import date, datetime, time, timedelta, timezone
 import hashlib
 import json
-from typing import Any, Callable, Literal, Optional
+from typing import Any, Callable, Literal, Optional, Sequence
 from uuid import UUID, uuid4
 
 from sqlalchemy import Boolean, Float, Text, and_, cast, delete, func, or_, select, text, update
@@ -2033,12 +2033,14 @@ class WearGroupRepositorySQL:
         idempotency_key: str,
         item_ids: list[str],
         worn_at,
+        saved_look_id: Optional[UUID] = None,
     ) -> "WearGroupRecord":
         row = WardrobeWearGroups(
             user_id=user_id,
             idempotency_key=idempotency_key,
             item_ids=list(item_ids),
             worn_at=worn_at,
+            saved_look_id=saved_look_id,
         )
         self._session.add(row)
         self._session.flush()
@@ -2054,6 +2056,32 @@ class WearGroupRepositorySQL:
             )
         ).scalar_one_or_none()
         return self._to_record(row) if row else None
+
+    def outfit_wear_stats(
+        self, *, user_id: UUID, saved_look_ids: Sequence[UUID]
+    ) -> dict[UUID, tuple[int, datetime]]:
+        if not saved_look_ids:
+            return {}
+        rows = self._session.execute(
+            select(
+                WardrobeWearGroups.saved_look_id,
+                func.count(WardrobeWearGroups.id),
+                func.max(WardrobeWearGroups.worn_at),
+            )
+            .where(
+                WardrobeWearGroups.user_id == user_id,
+                WardrobeWearGroups.saved_look_id.in_(list(saved_look_ids)),
+            )
+            .group_by(WardrobeWearGroups.saved_look_id)
+        ).all()
+        result: dict[UUID, tuple[int, datetime]] = {}
+        for saved_look_id, count, last_worn_at in rows:
+            if saved_look_id is None or last_worn_at is None:
+                continue
+            if last_worn_at.tzinfo is not None:
+                last_worn_at = last_worn_at.astimezone(timezone.utc)
+            result[saved_look_id] = (int(count), last_worn_at)
+        return result
 
     def commit(self) -> None:
         self._session.commit()
@@ -2078,6 +2106,7 @@ class WearGroupRepositorySQL:
             item_ids=list(row.item_ids or []),
             worn_at=worn_at,
             created_at=created_at,
+            saved_look_id=row.saved_look_id,
         )
 
 

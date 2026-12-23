@@ -32,6 +32,7 @@ Future<WearEventLogResponse?> showEnsembleWearConfirmationSheet({
   required String outfitTitle,
   required List<EnsembleWearGarment> garments,
   WardrobeRepository? wardrobeRepository,
+  String? savedLookId,
   ValueChanged<WearEventLogResponse>? onWearLogged,
 }) {
   return showModalBottomSheet<WearEventLogResponse?>(
@@ -45,6 +46,7 @@ Future<WearEventLogResponse?> showEnsembleWearConfirmationSheet({
       outfitTitle: outfitTitle,
       garments: garments,
       wardrobeRepository: wardrobeRepository,
+      savedLookId: savedLookId,
       onWearLogged: onWearLogged,
     ),
   );
@@ -60,6 +62,7 @@ class EnsembleWearConfirmationSheet extends StatefulWidget {
     required this.outfitTitle,
     required this.garments,
     this.wardrobeRepository,
+    this.savedLookId,
     this.onWearLogged,
     super.key,
   });
@@ -67,6 +70,7 @@ class EnsembleWearConfirmationSheet extends StatefulWidget {
   final String outfitTitle;
   final List<EnsembleWearGarment> garments;
   final WardrobeRepository? wardrobeRepository;
+  final String? savedLookId;
   final ValueChanged<WearEventLogResponse>? onWearLogged;
 
   @override
@@ -153,12 +157,20 @@ class _EnsembleWearConfirmationSheetState
 
     final key = _idempotencyKey ??= newWearIdempotencyKey();
 
+    final isFullOutfit = widget.savedLookId != null &&
+        _selectedIds.length == widget.garments.length;
     WearEventLogResponse? response;
     try {
-      response = await _repository.logEnsembleWear(
-        itemIds: _selectedIds.toList(),
-        idempotencyKey: key,
-      );
+      response = isFullOutfit
+          ? await _repository.logSavedOutfitWear(
+              itemIds: _selectedIds.toList(),
+              savedLookId: widget.savedLookId!,
+              idempotencyKey: key,
+            )
+          : await _repository.logEnsembleWear(
+              itemIds: _selectedIds.toList(),
+              idempotencyKey: key,
+            );
     } catch (_) {
       response = null;
     }
@@ -311,6 +323,16 @@ class _EnsembleWearConfirmationSheetState
             height: 1.4,
           ),
         ),
+        const SizedBox(height: 6),
+        if (widget.savedLookId != null &&
+            _selectedIds.length != widget.garments.length)
+          Text(
+            'Selected garments will be logged. Full outfit wear is only '
+            'recorded when every piece is selected.',
+            style: FansivibeTypography.bodyMediumWithFamily.copyWith(
+              color: FansivibeColors.warning,
+            ),
+          ),
         const SizedBox(height: 18),
 
         // Garment count badge

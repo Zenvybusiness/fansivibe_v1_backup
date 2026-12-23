@@ -636,6 +636,31 @@ class WardrobeRepositoryImpl
     required List<String> itemIds,
     DateTime? wornAt,
     String? idempotencyKey,
+  }) =>
+      _logEnsembleWear(
+        itemIds: itemIds,
+        wornAt: wornAt,
+        idempotencyKey: idempotencyKey,
+      );
+
+  Future<WearEventLogResponse?> logSavedOutfitWear({
+    required List<String> itemIds,
+    required String savedLookId,
+    DateTime? wornAt,
+    String? idempotencyKey,
+  }) =>
+      _logEnsembleWear(
+        itemIds: itemIds,
+        wornAt: wornAt,
+        idempotencyKey: idempotencyKey,
+        savedLookId: savedLookId,
+      );
+
+  Future<WearEventLogResponse?> _logEnsembleWear({
+    required List<String> itemIds,
+    DateTime? wornAt,
+    String? idempotencyKey,
+    String? savedLookId,
   }) async {
     // 1. Guard against empty item list
     if (itemIds.isEmpty) return null;
@@ -663,7 +688,29 @@ class WardrobeRepositoryImpl
       itemIds: canonicalIds,
       wornAt: wornAt,
       idempotencyKey: idempotencyKey,
+      savedLookId: savedLookId,
     );
     return account.isCurrent ? result : null;
+  }
+}
+
+extension WardrobeRepositoryOutfitWearExtension on WardrobeRepository {
+  Future<WearEventLogResponse?> logSavedOutfitWear({
+    required List<String> itemIds,
+    required String savedLookId,
+    DateTime? wornAt,
+    String? idempotencyKey,
+  }) {
+    final self = this;
+    if (self is WardrobeRepositoryImpl) {
+      return self.logSavedOutfitWear(
+        itemIds: itemIds,
+        savedLookId: savedLookId,
+        wornAt: wornAt,
+        idempotencyKey: idempotencyKey,
+      );
+    }
+    // Never downgrade explicit outfit attribution to garment-only wear.
+    return Future<WearEventLogResponse?>.value(null);
   }
 }

@@ -963,10 +963,12 @@ class LogWearEvents:
         wardrobe: WardrobeItemRepository,
         wears: WearEventRepository,
         groups: WearGroupRepository,
+        saved_looks: SavedLookRepository | None = None,
     ) -> None:
         self._wardrobe = wardrobe
         self._wears = wears
         self._groups = groups
+        self._saved_looks = saved_looks
 
     def __call__(
         self,
@@ -975,6 +977,7 @@ class LogWearEvents:
         item_ids: list[UUID],
         worn_at: datetime | None,
         idempotency_key: str,
+        saved_look_id: UUID | None = None,
     ) -> tuple[list[WearEventRecord], bool]:
         """Returns (wear records in canonical order, created)."""
         canonical_ids = sorted(set(item_ids))
@@ -1002,7 +1005,15 @@ class LogWearEvents:
         existing = self._groups.get_by_idempotency(user_id=user_id, idempotency_key=idempotency_key)
         if existing is not None:
             return self._replay_or_conflict(existing, canonical_ids=canonical_ids,
-                                            compare_worn_at=compare_worn_at)
+                                            compare_worn_at=compare_worn_at,
+                                            compare_saved_look_id=saved_look_id)
+        canonical_strs = [str(item_id) for item_id in canonical_ids]
+        if saved_look_id is not None:
+            self._validate_saved_outfit(
+                user_id=user_id,
+                saved_look_id=saved_look_id,
+                canonical_strs=canonical_strs,
+            )
         for item_id in canonical_ids:
             if self._wardrobe.get_by_id(user_id=user_id, item_id=item_id) is None:
                 # Owner-scoped lookup: nonexistent and foreign IDs are
@@ -1011,13 +1022,13 @@ class LogWearEvents:
                 # before its deletion remain readable history.
                 raise not_found()
 
-        canonical_strs = [str(item_id) for item_id in canonical_ids]
         try:
             group = self._groups.create_group(
                 user_id=user_id,
                 idempotency_key=idempotency_key,
                 item_ids=canonical_strs,
                 worn_at=effective_worn_at,
+                saved_look_id=saved_look_id,
             )
         except IntegrityError:
             # Another action owns this key: either a committed group (plain
@@ -1036,6 +1047,7 @@ class LogWearEvents:
                 group,
                 canonical_ids=canonical_ids,
                 compare_worn_at=compare_worn_at,
+                compare_saved_look_id=saved_look_id,
             )
 
         try:
@@ -1057,17 +1069,54 @@ class LogWearEvents:
             raise database_failure()
         return records, True
 
+    def _validate_saved_outfit(
+        self, *, user_id: UUID, saved_look_id: UUID, canonical_strs: list[str]
+    ) -> None:
+        if self._saved_looks is None:
+            raise database_failure()
+        record = self._saved_looks.get_for_user(
+            user_id=user_id, saved_look_id=saved_look_id
+        )
+        if record is None:
+            raise not_found()
+        if record.source_context not in ("outfit", "daily"):
+            raise validation(
+                [{"field": "savedLookId", "error": "only saved outfits can be attributed as worn"}]
+            )
+        raw_ids = (
+            record.snapshot.get("selectedItemIds")
+            if isinstance(record.snapshot, dict)
+            else None
+        )
+        if not isinstance(raw_ids, list) or not raw_ids:
+            raise validation(
+                [{"field": "savedLookId", "error": "saved outfit has no valid garment set"}]
+            )
+        try:
+            outfit_ids = sorted({str(UUID(str(raw))) for raw in raw_ids})
+        except (ValueError, TypeError):
+            raise validation(
+                [{"field": "savedLookId", "error": "saved outfit has no valid garment set"}]
+            )
+        if outfit_ids != canonical_strs:
+            raise validation(
+                [{"field": "savedLookId", "error": "itemIds do not match the saved outfit"}]
+            )
+
     def _replay_or_conflict(
         self,
         group: WearGroupRecord,
         *,
         canonical_ids: list[UUID],
         compare_worn_at: datetime | None,
+        compare_saved_look_id: UUID | None = None,
     ) -> tuple[list[WearEventRecord], bool]:
         """Replay the durable group's rows, or 409 on payload mismatch."""
         if group.item_ids != [str(item_id) for item_id in canonical_ids]:
             raise conflict("duplicate")
         if compare_worn_at is not None and group.worn_at != compare_worn_at:
+            raise conflict("duplicate")
+        if group.saved_look_id != compare_saved_look_id:
             raise conflict("duplicate")
         rows = self._wears.get_by_idempotency(
             user_id=group.user_id, idempotency_key=group.idempotency_key

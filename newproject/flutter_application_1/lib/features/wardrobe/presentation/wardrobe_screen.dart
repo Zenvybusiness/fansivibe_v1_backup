@@ -14,6 +14,7 @@ import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart';
 import 'package:fansivibe/features/wardrobe/data/local_wardrobe_repository.dart';
 import 'package:fansivibe/features/wardrobe/presentation/wardrobe_week_panel.dart';
 import 'package:fansivibe/features/wardrobe/presentation/wardrobe_overview.dart';
+import 'package:fansivibe/features/wardrobe/presentation/outfits_tab.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
 import 'package:fansivibe/features/wardrobe/domain/wardrobe_styling_context.dart';
 import 'package:fansivibe/features/wardrobe/presentation/wardrobe_extraction_screen.dart';
@@ -65,6 +66,7 @@ class WardrobeScreen extends StatefulWidget {
 }
 
 class _WardrobeScreenState extends State<WardrobeScreen> {
+  final ValueNotifier<int> _outfitsRefresh = ValueNotifier<int>(0);
   late WardrobeSection _section;
   String _selectedCategory = 'all';
   String? _selectedColor;
@@ -188,6 +190,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
     UserSession.profileVersion.removeListener(_onLocalChanged);
     UserSession.eventsVersion.removeListener(_onLocalChanged);
     _searchController.dispose();
+    _outfitsRefresh.dispose();
     super.dispose();
   }
 
@@ -342,6 +345,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
   }
 
   Future<void> _refreshAll({bool invalidate = false}) async {
+    _outfitsRefresh.value++;
     await Future.wait([
       _loadItems(invalidate: invalidate),
       _refreshOverview(invalidate: invalidate),
@@ -700,33 +704,11 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                           future: _wearSummaryFuture,
                         ),
                       ] else ...[
-                        Text('Outfits', style: theme.textTheme.titleLarge),
-                        const SizedBox(height: 12),
-                        ListTile(
-                          title: const Text('Outfit Studio'),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () => _openAction(1),
-                        ),
-                        ListTile(
-                          title: const Text('Saved outfits'),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () =>
-                              _openExperience(WardrobeExperience.saved),
-                        ),
-                        ListTile(
-                          title: const Text('Recreate a look'),
-                          onTap: () =>
-                              _openExperience(WardrobeExperience.recreate),
-                        ),
-                        ListTile(
-                          title: const Text('Plan an occasion'),
-                          onTap: () =>
-                              _openExperience(WardrobeExperience.occasion),
-                        ),
-                        ListTile(
-                          title: const Text('Wardrobe insights'),
-                          onTap: () =>
-                              _openExperience(WardrobeExperience.insights),
+                        OutfitsTab(
+                          onCreateOutfit: () => _openAction(1),
+                          onAddClothes: () => _handleAddItem(context),
+                          hasGarments: _items.isNotEmpty,
+                          refreshNotifier: _outfitsRefresh,
                         ),
                       ],
                     ],

@@ -21,6 +21,7 @@ class SavedLookItem {
     this.snapshot = const {},
     this.sourceRunId,
     this.items,
+    this.wear,
   });
 
   /// Backend UUID of the saved look (the DELETE path parameter).
@@ -47,6 +48,9 @@ class SavedLookItem {
 
   /// Hydrated wardrobe garments (null when unhydrated, empty for non-outfit looks).
   final List<HydratedGarmentItem>? items;
+
+  /// Verified linked outfit wear counts (null if backend did not supply stats).
+  final SavedLookWearStats? wear;
 
   /// `selectedItemIds` carried by outfit snapshots (canonical backend
   /// wardrobe UUID strings). Empty for non-outfit snapshots. Read-only:
@@ -82,6 +86,9 @@ class SavedLookItem {
               )
               .toList()
         : null,
+    wear: json['wear'] != null
+        ? SavedLookWearStats.fromJson(json['wear'] as Map<String, dynamic>)
+        : null,
   );
 
   /// Serializes this item back to the backend wire shape.
@@ -94,6 +101,7 @@ class SavedLookItem {
     if (sourceRunId != null) 'sourceRunId': sourceRunId,
     'createdAt': createdAt.toIso8601String(),
     if (items != null) 'items': items!.map((e) => e.toJson()).toList(),
+    if (wear != null) 'wear': wear!.toJson(),
   };
 
   /// Copy with modified fields.
@@ -106,6 +114,7 @@ class SavedLookItem {
     String? Function()? sourceRunId,
     DateTime? createdAt,
     List<HydratedGarmentItem>? Function()? items,
+    SavedLookWearStats? Function()? wear,
   }) {
     return SavedLookItem(
       id: id ?? this.id,
@@ -118,7 +127,50 @@ class SavedLookItem {
       sourceRunId: sourceRunId != null ? sourceRunId() : this.sourceRunId,
       createdAt: createdAt ?? this.createdAt,
       items: items != null ? items() : this.items,
+      wear: wear != null ? wear() : this.wear,
     );
+  }
+}
+
+/// Verified linked wear facts for one saved outfit (OUT-03).
+class SavedLookWearStats {
+  const SavedLookWearStats({
+    required this.wearCount,
+    this.lastWornAt,
+    this.hasRecordedWear = false,
+  });
+
+  final int wearCount;
+  final DateTime? lastWornAt;
+  final bool hasRecordedWear;
+
+  factory SavedLookWearStats.fromJson(Map<String, dynamic> json) =>
+      SavedLookWearStats(
+        wearCount: json['wearCount'] as int? ?? 0,
+        lastWornAt: json['lastWornAt'] != null
+            ? DateTime.tryParse(json['lastWornAt'] as String)
+            : null,
+        hasRecordedWear: json['hasRecordedWear'] as bool? ?? false,
+      );
+
+  Map<String, dynamic> toJson() => {
+    'wearCount': wearCount,
+    if (lastWornAt != null) 'lastWornAt': lastWornAt!.toUtc().toIso8601String(),
+    'hasRecordedWear': hasRecordedWear,
+  };
+}
+
+extension SavedLookWearStatsDisplay on SavedLookWearStats {
+  String? get summaryLabel {
+    if (!hasRecordedWear || wearCount <= 0) return null;
+    final count = 'Worn $wearCount ${wearCount == 1 ? 'time' : 'times'}';
+    final last = lastWornAt?.toLocal();
+    if (last == null) return count;
+    const months = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    ];
+    return '$count · Last worn ${last.day} ${months[last.month - 1]}';
   }
 }
 

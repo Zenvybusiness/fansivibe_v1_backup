@@ -25,7 +25,7 @@ FIELDS = {
     "style_journey_weekly_snapshots": "id user_id week_start week_end timezone style_score base_points wardrobe_points saved_points styled_days_count signals_count aggregation_policy recorded_at",
     "wardrobe_items": "id user_id name category_id color_id material_id is_favorite fit fit_confidence created_at updated_at",
     "wardrobe_wear_events": "id user_id wardrobe_item_id worn_at wear_group_id created_at",
-    "wardrobe_wear_groups": "id user_id item_ids worn_at created_at",
+    "wardrobe_wear_groups": "id user_id item_ids saved_look_id worn_at created_at",
     "user_events": "id user_id title event_type_id event_date event_time location notes created_at updated_at",
     "discovery_events": "id user_id event_type target_type target_id product_id surface position client_occurred_at received_at",
     "media_upload_authorizations": "user_id upload_id content_type size_bytes created_at expires_at status canonical_size_bytes canonical_width canonical_height completed_at",

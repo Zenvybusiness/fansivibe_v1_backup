@@ -366,6 +366,7 @@ class WearGroupRecord:
     item_ids: list[str]
     worn_at: datetime
     created_at: datetime
+    saved_look_id: Optional[UUID] = None
 
 
 @dataclass(frozen=True)
@@ -897,11 +898,16 @@ class WearGroupRepository(Protocol):
         idempotency_key: str,
         item_ids: list[str],
         worn_at: datetime,
+        saved_look_id: Optional[UUID] = None,
     ) -> "WearGroupRecord": ...
 
     def get_by_idempotency(
         self, *, user_id: UUID, idempotency_key: str
     ) -> Optional["WearGroupRecord"]: ...
+
+    def outfit_wear_stats(
+        self, *, user_id: UUID, saved_look_ids: Sequence[UUID]
+    ) -> dict[UUID, tuple[int, datetime]]: ...
 
     def commit(self) -> None: ...
 

@@ -35,6 +35,14 @@ class HydratedGarmentItem(BaseModel):
     isArchived: bool = False
 
 
+class SavedLookWearStats(BaseModel):
+    """Grounded outfit-wear facts from linked `wardrobe_wear_groups` (OUT-03)."""
+
+    wearCount: int
+    lastWornAt: Optional[datetime] = None
+    hasRecordedWear: bool
+
+
 class SavedLook(BaseModel):
     id: UUID
     lookId: Optional[str] = None
@@ -44,6 +52,7 @@ class SavedLook(BaseModel):
     sourceRunId: Optional[UUID] = None
     createdAt: datetime
     items: Optional[list[HydratedGarmentItem]] = None
+    wear: Optional[SavedLookWearStats] = None
 
 
 class SavedLookList(BaseModel):

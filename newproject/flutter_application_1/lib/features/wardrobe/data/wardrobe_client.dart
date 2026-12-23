@@ -429,10 +429,15 @@ class WardrobeClient {
     required List<String> itemIds,
     DateTime? wornAt,
     String? idempotencyKey,
+    String? savedLookId,
   }) async {
     final account = WardrobeAccountScope.capture();
     try {
-      final request = WearEventLogRequest(itemIds: itemIds, wornAt: wornAt);
+      final request = WearEventLogRequest(
+        itemIds: itemIds,
+        wornAt: wornAt,
+        savedLookId: savedLookId,
+      );
       final response = await _client
           .post(
             Uri.parse('$_baseUrl/v1/wardrobe/wears'),
@@ -464,8 +469,14 @@ class WardrobeClient {
     required List<String> itemIds,
     DateTime? wornAt,
     String? idempotencyKey,
+    String? savedLookId,
   }) =>
-      logWear(itemIds: itemIds, wornAt: wornAt, idempotencyKey: idempotencyKey);
+      logWear(
+        itemIds: itemIds,
+        wornAt: wornAt,
+        idempotencyKey: idempotencyKey,
+        savedLookId: savedLookId,
+      );
 
   /// Most recent confirmed wear rows for the signed-in owner.
   Future<({List<WearEvent> items, int total})?> recentWears() async {

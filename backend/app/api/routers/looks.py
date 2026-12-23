@@ -24,6 +24,7 @@ from app.api.schemas.saved_looks import (
     SaveLookRequest,
     SavedLook,
     SavedLookList,
+    SavedLookWearStats,
 )
 from app.api.schemas.today import (
     TodayLook,
@@ -57,6 +58,7 @@ from app.infrastructure.db.repositories import (
     UserEventRepositorySQL,
     UserStateRepositorySQL,
     WardrobeItemRepositorySQL,
+    WearGroupRepositorySQL,
 )
 from app.infrastructure.db.session import get_db
 from app.infrastructure.external.knowledge import CatalogKnowledgeSource
@@ -65,7 +67,9 @@ router = APIRouter(prefix="/v1/looks", tags=["looks"])
 
 
 def _record_to_schema(
-    record, items: list[HydratedGarmentItem] | None = None
+    record,
+    items: list[HydratedGarmentItem] | None = None,
+    wear: SavedLookWearStats | None = None,
 ) -> SavedLook:
     return SavedLook(
         id=record.id,
@@ -76,7 +80,23 @@ def _record_to_schema(
         sourceRunId=record.source_run_id,
         createdAt=record.created_at,
         items=items,
+        wear=wear,
     )
+
+
+def _outfit_wear_map(db: Session, user_id: UUID, records) -> dict[UUID, SavedLookWearStats]:
+    stats = WearGroupRepositorySQL(db).outfit_wear_stats(
+        user_id=user_id,
+        saved_look_ids=[record.id for record in records],
+    )
+    return {
+        saved_look_id: SavedLookWearStats(
+            wearCount=count,
+            lastWornAt=last_worn_at,
+            hasRecordedWear=count > 0,
+        )
+        for saved_look_id, (count, last_worn_at) in stats.items()
+    }
 
 
 
@@ -421,12 +441,15 @@ async def list_saved_looks(
             storage=storage,
         )
         hydrated_map = await hydrator(user_id=user_id, records=items)
+    wear_map = _outfit_wear_map(db, user_id, items)
+    zero_wear = SavedLookWearStats(wearCount=0, lastWornAt=None, hasRecordedWear=False)
 
     return SavedLookList(
         items=[
             _record_to_schema(
                 item,
                 items=hydrated_map.get(item.id) if include_items else None,
+                wear=wear_map.get(item.id, zero_wear),
             )
             for item in items
         ],
@@ -459,7 +482,15 @@ async def get_saved_look(
         )
         hydrated_map = await hydrator(user_id=user_id, records=[record])
         hydrated_items = hydrated_map.get(record.id, [])
-    response = _record_to_schema(record, items=hydrated_items)
+    wear_map = _outfit_wear_map(db, user_id, [record])
+    response = _record_to_schema(
+        record,
+        items=hydrated_items,
+        wear=wear_map.get(
+            record.id,
+            SavedLookWearStats(wearCount=0, lastWornAt=None, hasRecordedWear=False),
+        ),
+    )
     image_key = record.snapshot.get("scanImageKey")
     run_id = record.snapshot.get("scanRunId")
     if isinstance(run_id, str) and isinstance(image_key, str) and image_key in {

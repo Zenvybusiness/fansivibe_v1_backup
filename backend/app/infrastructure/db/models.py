@@ -728,6 +728,7 @@ class WardrobeWearGroups(Base):
     __tablename__ = "wardrobe_wear_groups"
     __table_args__ = (
         UniqueConstraint("user_id", "idempotency_key", name="uq_wardrobe_wear_groups_idempotency"),
+        Index("ix_wardrobe_wear_groups_user_saved_look_worn_at", "user_id", "saved_look_id", "worn_at"),
     )
 
     id: Mapped[UUID] = mapped_column(
@@ -745,6 +746,11 @@ class WardrobeWearGroups(Base):
     # by the action's `wardrobe_wear_events` rows.
     item_ids: Mapped[list[str]] = mapped_column(
         JSONB, nullable=False
+    )
+    saved_look_id: Mapped[Optional[UUID]] = mapped_column(
+        Uuid,
+        ForeignKey("saved_looks.id", ondelete="SET NULL", name="fk_wardrobe_wear_groups_saved_look"),
+        nullable=True,
     )
     worn_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False

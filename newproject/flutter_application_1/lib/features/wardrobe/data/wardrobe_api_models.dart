@@ -606,15 +606,25 @@ class WardrobeInsight {
 /// client never translates local mock IDs into backend UUIDs. [wornAt]
 /// is omitted from the wire body when null (server defaults to now).
 class WearEventLogRequest {
-  const WearEventLogRequest({required this.itemIds, this.wornAt});
+  const WearEventLogRequest({
+    required this.itemIds,
+    this.wornAt,
+    this.savedLookId,
+  });
 
   final List<String> itemIds;
   final DateTime? wornAt;
+  final String? savedLookId;
 
-  WearEventLogRequest copyWith({List<String>? itemIds, DateTime? wornAt}) =>
+  WearEventLogRequest copyWith({
+    List<String>? itemIds,
+    DateTime? wornAt,
+    String? Function()? savedLookId,
+  }) =>
       WearEventLogRequest(
         itemIds: itemIds ?? this.itemIds,
         wornAt: wornAt ?? this.wornAt,
+        savedLookId: savedLookId != null ? savedLookId() : this.savedLookId,
       );
 
   factory WearEventLogRequest.fromJson(Map<String, dynamic> json) =>
@@ -625,11 +635,13 @@ class WearEventLogRequest {
         wornAt: json['wornAt'] != null
             ? DateTime.tryParse(json['wornAt'] as String)
             : null,
+        savedLookId: json['savedLookId'] as String?,
       );
 
   Map<String, dynamic> toJson() => {
     'itemIds': itemIds,
     if (wornAt != null) 'wornAt': wornAt!.toUtc().toIso8601String(),
+    if (savedLookId != null) 'savedLookId': savedLookId,
   };
 }
 

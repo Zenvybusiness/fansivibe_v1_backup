@@ -141,10 +141,12 @@ class WearEventLogRequest(BaseModel):
 
     `wornAt` omitted → server now. At most 10 *canonical* item IDs is
     enforced in the use case (raw duplicates canonicalize first).
+    `savedLookId` is optional exact full-set outfit attribution (OUT-03).
     """
 
     itemIds: list[UUID] = Field(min_length=1)
     wornAt: Optional[datetime] = None
+    savedLookId: Optional[UUID] = None
 
 
 class WearEvent(BaseModel):
