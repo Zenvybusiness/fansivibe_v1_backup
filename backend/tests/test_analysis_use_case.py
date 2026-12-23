@@ -472,6 +472,39 @@ def test_outfit_run_creates_with_development_adapter():
     assert isinstance(record.result["needs_more_data"], bool)
 
 
+def test_scan_outfit_does_not_persist_unconfirmed_observations():
+    """Scan observations stay in the run until explicitly confirmed."""
+    from app.application.analysis import CreateOutfitRun
+    from app.ai.appearance_adapter import DevelopmentAppearanceAnalysisAdapter
+
+    runs = FakeRuns()
+    user_state = FakeUserState(None)
+
+    use_case = CreateOutfitRun(
+        persist_observations=False,
+        runs=runs,
+        knowledge=_knowledge_with_catalog(),
+        appearance_port=DevelopmentAppearanceAnalysisAdapter(),
+        user_state=user_state,
+        learning_signal=None,
+        garment_port=StubGarmentPort(),
+    )
+
+    class MockImage:
+        content_type = "image/jpeg"
+        size = 1_000_000
+        file = io.BytesIO(_DEFAULT_VALID_JPEG)
+
+    run_id = use_case(user_id=USER, image=MockImage())
+    record = runs.get_for_user(user_id=USER, run_id=run_id)
+    assert record is not None
+    assert record.status == "completed"
+
+    assert user_state.get_style_profile(user_id=USER) is None
+    assert record.result["profile_persistence"] == "not_applicable"
+    assert "garment" in record.result
+
+
 def test_outfit_run_profile_updated_with_image_attributes():
     """TRX-6 updates user_state.style_profile with image-derived attributes
     after CreateOutfitRun completion."""
@@ -674,6 +707,7 @@ def test_outfit_run_with_development_adapter_full_structure():
         "needs_more_data",
         "recommendations",
         "garment",
+        "outfitSummary",
         "profile_persistence",
         "suitabilityDiagnostics",
         "attributeAssessability",
@@ -762,7 +796,7 @@ def test_outfit_run_keeps_garment_when_appearance_fails():
     result = record.result
     assert result is not None
     assert set(result.keys()) == {
-        "garment", "appearance_error", "profile_persistence",
+        "garment", "outfitSummary", "appearance_error", "profile_persistence",
         "suitabilityDiagnostics", "attributeAssessability",
         "observationDispositions", "observationUncertainty", "recaptureGuidance",
         "subjectAssociation", "missingDependencies",

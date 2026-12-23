@@ -2428,3 +2428,18 @@ class StylePreparationTask(Base):
         onupdate=func.now(),
     )
 
+
+
+class ScanStylistContext(Base):
+    __tablename__ = "scan_stylist_context"
+    __table_args__ = (
+        ForeignKeyConstraint(["user_id", "run_id"], ["analysis_runs.user_id", "analysis_runs.id"], ondelete="CASCADE"),
+        CheckConstraint("jsonb_typeof(answers) = 'object'", name="ck_scan_stylist_answers"),
+        CheckConstraint("version > 0", name="ck_scan_stylist_version"),
+    )
+    run_id: Mapped[UUID] = mapped_column(Uuid, primary_key=True)
+    user_id: Mapped[UUID] = mapped_column(Uuid, nullable=False)
+    answers: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    version: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("1"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())

@@ -1,17 +1,44 @@
 import 'dart:math';
 import 'dart:async';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:fansivibe/app/router/route_names.dart';
 import 'package:fansivibe/core/config/app_config.dart';
 import 'package:fansivibe/features/outfit_scan/data/outfit_scan_client.dart';
+import 'package:fansivibe/features/outfit_scan/data/scan_stylist_client.dart';
 import 'package:fansivibe/shared/components/fansi_button.dart';
+import 'package:fansivibe/shared/utils/guest_mode.dart';
+import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 
 import 'package:fansivibe/shared/theme/fansivibe_radius.dart';
 
 class OutfitProcessingScreen extends StatefulWidget {
-  const OutfitProcessingScreen({super.key, this.runId, this.client});
+  const OutfitProcessingScreen({
+    super.key,
+    this.runId,
+    this.client,
+    this.imageBytes,
+    this.filename,
+    this.requestKey,
+    this.guest = false,
+    this.guestToken,
+    this.answers,
+    this.guidance,
+    this.stylistClient,
+    this.autoOpenResult = false,
+  });
+
+  final Uint8List? imageBytes;
+  final String? filename;
+  final String? requestKey;
+  final bool guest;
+  final String? guestToken;
+  final Map<String, String>? answers;
+  final Map<String, dynamic>? guidance;
+  final ScanStylistClient? stylistClient;
+  final bool autoOpenResult;
 
   final String? runId;
   final OutfitScanClient? client;
@@ -24,9 +51,7 @@ class _OutfitProcessingScreenState extends State<OutfitProcessingScreen> {
   Object? _resultExtra(Map<String, dynamic>? envelope) {
     final snapshot = envelope?['result'] as Map<String, dynamic>?;
     if (snapshot == null) return envelope;
-    return snapshot['hairBeardObservations'] is Map
-        ? (snapshot: snapshot, runId: _runId)
-        : snapshot;
+    return (snapshot: snapshot, runId: _runId, image: widget.imageBytes);
   }
 
   static const _pollInterval = Duration(seconds: 3);
@@ -34,8 +59,11 @@ class _OutfitProcessingScreenState extends State<OutfitProcessingScreen> {
 
   late final OutfitScanClient _client;
   String? _runId;
+  String? _requestKey;
   Map<String, dynamic>? _runStatus;
   bool _isLoading = true;
+  bool _isPolling = false;
+  bool _navigated = false;
   String? _errorMessage;
   Timer? _pollTimer;
 
@@ -48,7 +76,14 @@ class _OutfitProcessingScreenState extends State<OutfitProcessingScreen> {
     super.initState();
     _client = widget.client ?? OutfitScanClient();
     _runId = widget.runId;
+    _requestKey = widget.requestKey;
     _pollStart = DateTime.now();
+    if (_runId == null &&
+        widget.imageBytes != null &&
+        widget.requestKey != null) {
+      _submit();
+      return;
+    }
     // Phase 2: never poll a missing run id (guest-gated submits and
     // failed uploads both land here with null). The honest error + Back
     // to Scan below owns recovery — no request, no timer, no 401 storm.
@@ -68,8 +103,185 @@ class _OutfitProcessingScreenState extends State<OutfitProcessingScreen> {
     super.dispose();
   }
 
-  Future<void> _pollRunStatus({int attempts = 0}) async {
+  final int _accountEpoch = AuthSession.authVersion.value;
+
+  Future<void> _submit() async {
     if (!mounted) return;
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+    final bytes = widget.imageBytes!;
+    if (widget.guest) {
+      final result = await _client.submitOutfitEphemeralBytes(
+        bytes,
+        filename: widget.filename!,
+      );
+      if (!mounted) return;
+      if (result.snapshot != null) {
+        stashPendingEphemeralResult(
+          feature: EphemeralFeature.outfit,
+          snapshot: result.snapshot!,
+        );
+        setState(() {
+          _isLoading = false;
+          _runStatus = {'status': 'completed', 'result': result.snapshot};
+        });
+        return;
+      }
+    } else {
+      final id = await _client.submitOutfitAnalysisBytes(
+        bytes,
+        filename: widget.filename!,
+        idempotencyKey: _requestKey,
+      );
+      if (!mounted) return;
+      if (_accountEpoch != AuthSession.authVersion.value) {
+        setState(() {
+          _isLoading = false;
+          _errorMessage = 'Account changed. Please scan again.';
+        });
+        return;
+      }
+      if (id != null) {
+        _runId = id;
+        await _pollRunStatus();
+        return;
+      }
+    }
+    if (mounted) {
+      setState(() {
+        _isLoading = false;
+        _errorMessage =
+            'The scan could not be completed. Check your connection and retry.';
+      });
+    }
+  }
+
+  void _retry() {
+    _pollTimer?.cancel();
+    if (widget.autoOpenResult &&
+        _runStatus?['status'] == 'failed' &&
+        widget.imageBytes != null &&
+        widget.filename != null) {
+      _requestKey = newOutfitScanIdempotencyKey();
+      _runStatus = null;
+      _runId = null;
+      _submitReplacement();
+      return;
+    }
+    if (_runStatus?['status'] == 'failed' && widget.requestKey != null) {
+      // A terminal failure cannot be resumed. An explicit retry starts a new run.
+      _requestKey = newOutfitScanIdempotencyKey();
+      _runStatus = null;
+      _runId = null;
+      _submit();
+    } else if (widget.requestKey != null && _runId == null) {
+      _runId = null;
+      _submit();
+    } else if (_runId != null) {
+      setState(() {
+        _isLoading = true;
+        _errorMessage = null;
+      });
+      _pollRunStatus();
+    }
+  }
+
+  Future<void> _submitReplacement() async {
+    if (!mounted) return;
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+    final bytes = widget.imageBytes!;
+    final filename = widget.filename!;
+    final key = _requestKey ??= newOutfitScanIdempotencyKey();
+    final id = widget.guestToken != null
+        ? await _client.submitGuestOutfitBytes(
+            bytes,
+            filename: filename,
+            guestToken: widget.guestToken!,
+            idempotencyKey: key,
+          )
+        : await _client.submitOutfitAnalysisBytes(
+            bytes,
+            filename: filename,
+            idempotencyKey: key,
+          );
+    if (!mounted) return;
+    if (widget.guestToken == null &&
+        _accountEpoch != AuthSession.authVersion.value) {
+      setState(() {
+        _isLoading = false;
+        _errorMessage = 'Account changed. Please scan again.';
+      });
+      return;
+    }
+    if (id == null) {
+      setState(() {
+        _isLoading = false;
+        _errorMessage =
+            'The scan could not be completed. Check your connection and retry.';
+      });
+      return;
+    }
+    _runId = id;
+    final savedAnswers = widget.answers;
+    if (savedAnswers != null && savedAnswers.isNotEmpty) {
+      final stylist =
+          widget.stylistClient ??
+          ScanStylistClient(guestToken: widget.guestToken);
+      await stylist.save(id, savedAnswers, 0);
+      if (!mounted) return;
+    }
+    _pollRunStatus();
+  }
+
+  Future<void> _openCompletedResult(Map<String, dynamic> data) async {
+    if (_navigated || !mounted) return;
+    _navigated = true;
+    _pollTimer?.cancel();
+    final snapshot = data['result'] as Map<String, dynamic>?;
+    if (snapshot == null) {
+      _navigated = false;
+      setState(() {
+        _isLoading = false;
+        _errorMessage = 'Analysis completed without outfit data. Please retry.';
+      });
+      return;
+    }
+    var answers = Map<String, String>.from(widget.answers ?? const {});
+    var guidance = Map<String, dynamic>.from(widget.guidance ?? const {});
+    final runId = _runId;
+    if (runId != null && runId.isNotEmpty) {
+      final stylist =
+          widget.stylistClient ??
+          ScanStylistClient(guestToken: widget.guestToken);
+      final fresh = await stylist.load(runId);
+      if (!mounted) return;
+      if (fresh != null) {
+        guidance = fresh;
+        if (fresh['answers'] is Map) {
+          answers = Map<String, String>.from(fresh['answers'] as Map);
+        }
+      }
+    }
+    if (!mounted) return;
+    context.pushReplacementNamed(
+      RouteNames.scanAnalysis,
+      extra: (
+        snapshot: snapshot,
+        runId: runId,
+        image: widget.imageBytes,
+        answers: answers,
+        guidance: guidance,
+      ),
+    );
+  }
+
+  Future<void> _pollRunStatus({int attempts = 0}) async {
+    if (!mounted || _isPolling || _navigated) return;
 
     if (_runId == null || _runId!.isEmpty) {
       setState(() {
@@ -87,8 +299,11 @@ class _OutfitProcessingScreenState extends State<OutfitProcessingScreen> {
       return;
     }
 
+    _isPolling = true;
     try {
-      final result = await _client.getAnalysisRun(_runId!);
+      final result = widget.guestToken != null
+          ? await _client.getGuestAnalysisRun(_runId!, widget.guestToken!)
+          : await _client.getAnalysisRun(_runId!);
 
       if (!mounted) return;
 
@@ -105,10 +320,12 @@ class _OutfitProcessingScreenState extends State<OutfitProcessingScreen> {
             'Outfit analysis polling completed: run_id=$_runId, '
             'elapsed_ms=${DateTime.now().difference(_pollStart).inMilliseconds}',
           );
+          if (widget.autoOpenResult && data != null) {
+            await _openCompletedResult(data);
+          }
           // The run envelope carries status metadata; the analysis UI
           // reads the `result` snapshot (appearance/confidence/
           // recommendations). Forward the snapshot, never the envelope.
-          context.pushNamed(RouteNames.scanAnalysis, extra: _resultExtra(data));
           return;
         }
 
@@ -139,7 +356,7 @@ class _OutfitProcessingScreenState extends State<OutfitProcessingScreen> {
           });
           return;
         }
-      } else if (result.statusCode == 401) {
+      } else if (result.statusCode == 401 && widget.guestToken == null) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -191,9 +408,11 @@ class _OutfitProcessingScreenState extends State<OutfitProcessingScreen> {
         _errorMessage = 'Polling error: $e';
         _isLoading = false;
       });
+    } finally {
+      _isPolling = false;
     }
 
-    if (!mounted) return;
+    if (!mounted || _navigated) return;
     final backoff = _pollInterval * (1 << min(attempts, 4));
     _pollTimer = Timer(backoff, () => _pollRunStatus(attempts: attempts + 1));
   }
@@ -205,7 +424,12 @@ class _OutfitProcessingScreenState extends State<OutfitProcessingScreen> {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        title: Text(_isLoading ? 'Analyzing Outfit' : 'Analysis Status'),
+        title: Text(
+          widget.autoOpenResult
+              ? 'Analysing Your Outfit'
+              : 'Analysing Your Look',
+          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+        ),
         leading: IconButton(
           icon: Icon(
             Icons.arrow_back_rounded,
@@ -232,14 +456,53 @@ class _OutfitProcessingScreenState extends State<OutfitProcessingScreen> {
                     ),
                     child: Column(
                       children: [
-                        const SizedBox(height: 40),
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 12),
+                          child: Icon(
+                            Icons.auto_awesome_outlined,
+                            color: FansivibeColors.primary,
+                          ),
+                        ),
+                        if (widget.imageBytes != null) ...[
+                          ClipRRect(
+                            borderRadius: FansivibeRadius.baseBorder,
+                            child: Image.memory(
+                              widget.imageBytes!,
+                              height: 340,
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, _, _) =>
+                                  const Text('Image preview unavailable'),
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                        ],
 
-                        if (_isLoading || _runStatus == null)
+                        if (_isLoading ||
+                            (_runStatus != null &&
+                                (_runStatus!['status'] == 'pending' ||
+                                    _runStatus!['status'] == 'processing')))
                           _buildProcessingIndicator()
-                        else
+                        else if (_runStatus != null)
                           _buildResultSummary(),
+                        if (_runStatus?['result'] is Map)
+                          for (final item in _detections(
+                            _runStatus!['result'] as Map,
+                          ))
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 6),
+                              child: Chip(
+                                avatar: const Icon(
+                                  Icons.checkroom,
+                                  color: FansivibeColors.primary,
+                                ),
+                                label: Text(item),
+                                backgroundColor:
+                                    FansivibeColors.primaryContainer,
+                                side: BorderSide.none,
+                              ),
+                            ),
 
-                        const SizedBox(height: 40),
+                        const SizedBox(height: 16),
 
                         if (_runStatus != null &&
                             _runStatus!['status'] != 'completed' &&
@@ -254,20 +517,32 @@ class _OutfitProcessingScreenState extends State<OutfitProcessingScreen> {
                             textAlign: TextAlign.center,
                           ),
 
-                        const SizedBox(height: 40),
+                        const SizedBox(height: 16),
 
                         if (_runStatus != null &&
                             _runStatus!['status'] == 'completed')
                           FansiButton.primary(
-                            label: 'View Results',
+                            label: 'Continue to AI Stylist',
                             icon: Icons.check_circle_outline,
                             onPressed: () {
                               if (!mounted) return;
                               context.pushNamed(
-                                RouteNames.scanAnalysis,
+                                RouteNames.scanStylist,
                                 extra: _resultExtra(_runStatus),
                               );
                             },
+                          ),
+
+                        if (_runStatus != null &&
+                            _runStatus!['status'] == 'failed' &&
+                            (widget.requestKey != null ||
+                                (widget.autoOpenResult &&
+                                    widget.imageBytes != null &&
+                                    widget.filename != null)))
+                          FansiButton.primary(
+                            label: 'Retry',
+                            icon: Icons.refresh_rounded,
+                            onPressed: _retry,
                           ),
 
                         if (_runStatus != null &&
@@ -296,13 +571,16 @@ class _OutfitProcessingScreenState extends State<OutfitProcessingScreen> {
                             textAlign: TextAlign.center,
                           ),
                           const SizedBox(height: 24),
+                          if (_runId != null || widget.requestKey != null)
+                            FansiButton.primary(
+                              label: 'Retry',
+                              icon: Icons.refresh_rounded,
+                              onPressed: _retry,
+                            ),
                           FansiButton.secondary(
                             label: 'Back to Scan',
-                            icon: Icons.refresh_rounded,
-                            onPressed: () {
-                              if (!mounted) return;
-                              context.pop();
-                            },
+                            icon: Icons.arrow_back,
+                            onPressed: () => context.pop(),
                           ),
                         ],
 
@@ -319,71 +597,65 @@ class _OutfitProcessingScreenState extends State<OutfitProcessingScreen> {
     );
   }
 
-  Widget _buildProcessingIndicator() {
-    return Container(
-      width: 160,
-      height: 160,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: FansivibeColors.surface,
-        border: Border.all(
-          color: FansivibeColors.accentGold.withValues(alpha: 0.3),
-        ),
-      ),
-      child: Center(
-        child: CircularProgressIndicator(
-          strokeWidth: 4,
-          valueColor: AlwaysStoppedAnimation<Color>(FansivibeColors.accentGold),
-        ),
-      ),
-    );
+  List<String> _detections(Map<dynamic, dynamic> result) {
+    final garment = result['garment'];
+    if (garment is! Map) return const [];
+    final candidates = garment['candidates'];
+    if (candidates is! List) return const [];
+    return [
+      for (final item in candidates)
+        if (item is Map)
+          [
+            for (final key in [
+              'subcategory',
+              'category',
+              'color',
+              'pattern',
+              'fit',
+            ])
+              if (item[key] is String && (item[key] as String).isNotEmpty)
+                item[key] as String,
+          ].join(' · '),
+    ];
   }
 
-  Widget _buildResultSummary() {
-    final status = _runStatus?['status'] ?? 'unknown';
+  Widget _buildProcessingIndicator() => const Padding(
+    padding: EdgeInsets.symmetric(vertical: 16),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Analysing outfit observations…'),
+        SizedBox(height: 12),
+        LinearProgressIndicator(),
+        SizedBox(height: 8),
+        Text('Your photo is being processed. Results appear when ready.'),
+      ],
+    ),
+  );
 
+  Widget _buildResultSummary() {
+    final status = _runStatus?['status'];
     return Column(
       children: [
-        Container(
-          width: 160,
-          height: 160,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: status == 'completed'
-                ? FansivibeColors.success.withValues(alpha: 0.1)
-                : FansivibeColors.error.withValues(alpha: 0.1),
-            border: Border.all(
-              color: status == 'completed'
-                  ? FansivibeColors.success.withValues(alpha: 0.3)
-                  : FansivibeColors.error.withValues(alpha: 0.3),
-            ),
-          ),
-          child: status == 'completed'
-              ? Icon(
-                  Icons.check_circle_rounded,
-                  size: 64,
-                  color: FansivibeColors.success,
-                )
-              : Icon(
-                  Icons.error_rounded,
-                  size: 64,
-                  color: FansivibeColors.error,
-                ),
+        Icon(
+          status == 'completed'
+              ? Icons.check_circle_outline
+              : Icons.error_outline,
+          size: 44,
+          color: status == 'completed'
+              ? FansivibeColors.success
+              : FansivibeColors.error,
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 12),
         Text(
-          status == 'completed' ? 'Analysis Complete' : 'Analysis Failed',
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: status == 'completed'
-                ? FansivibeColors.success
-                : FansivibeColors.error,
-          ),
+          status == 'completed' ? 'Scan observations ready' : 'Analysis failed',
+          style: Theme.of(context).textTheme.titleLarge,
+          textAlign: TextAlign.center,
         ),
         const SizedBox(height: 8),
         Text(
-          _runStatus?['status'] == 'completed'
-              ? 'Your outfit appearance has been analyzed'
+          status == 'completed'
+              ? 'Review the visible pieces before adding your preferences.'
               : 'We were unable to analyze your outfit. Please try again.',
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
             color: FansivibeColors.textSecondary,

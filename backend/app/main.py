@@ -115,6 +115,49 @@ async def lifespan(app: FastAPI):
             type(exc).__name__,
         )
 
+    # Resume interrupted outfit scans from their private originals. Recovery
+    # runs off the event loop and uses per-run PostgreSQL advisory locks.
+    import asyncio
+    from app.api.deps import get_storage_adapter
+    from app.infrastructure.db.scan_jobs import recover_pending_scans
+
+    scan_recovery = None
+    try:
+        storage = app.dependency_overrides.get(get_storage_adapter, get_storage_adapter)()
+        scan_recovery = asyncio.create_task(asyncio.to_thread(recover_pending_scans, storage))
+        scan_recovery.add_done_callback(
+            lambda task: task.exception() if not task.cancelled() else None
+        )
+    except Exception:
+        logger.warning("Scan recovery could not be started.")
+
+    guest_scan_recovery = None
+    try:
+        from app.infrastructure.db.guest_outfit_jobs import recover_pending_guest_outfits
+        guest_scan_recovery = asyncio.create_task(
+            asyncio.to_thread(recover_pending_guest_outfits)
+        )
+        guest_scan_recovery.add_done_callback(
+            lambda task: task.exception() if not task.cancelled() else None
+        )
+    except Exception:
+        logger.warning("Guest scan recovery could not be started.")
+
+    async def prune_guest_scans_periodically():
+        from app.infrastructure.db.guest_outfit_jobs import prune_expired
+        from app.infrastructure.db.session import SessionLocal
+        while True:
+            await asyncio.sleep(900)
+            def prune_once():
+                with SessionLocal() as db_session:
+                    prune_expired(db_session)
+            try:
+                await asyncio.to_thread(prune_once)
+            except Exception:
+                logger.warning("Expired guest scan cleanup failed.")
+
+    guest_scan_cleanup = asyncio.create_task(prune_guest_scans_periodically())
+
     if not current_settings.disable_reasoning:
         try:
             probe_provider = app.dependency_overrides.get(
@@ -136,6 +179,11 @@ async def lifespan(app: FastAPI):
             logger.warning("Ollama startup probe failed: %s", exc)
 
     yield
+    guest_scan_cleanup.cancel()
+    if scan_recovery is not None and not scan_recovery.done():
+        scan_recovery.cancel()
+    if guest_scan_recovery is not None and not guest_scan_recovery.done():
+        guest_scan_recovery.cancel()
 
 
 
@@ -198,6 +246,7 @@ _CORS_ALLOW_HEADERS = [
     "Authorization",
     "Content-Type",
     "Idempotency-Key",
+    "X-Guest-Scan-Token",
     "X-Request-Id",
     "Accept",
     "Origin",

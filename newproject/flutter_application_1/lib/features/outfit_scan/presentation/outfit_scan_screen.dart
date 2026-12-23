@@ -61,6 +61,7 @@ class _OutfitScanScreenState extends State<OutfitScanScreen>
   List<CameraDescription> _availableCameras = const [];
   int _selectedCameraIndex = 0;
   CameraLifecycleState _sessionState = CameraLifecycleState.off;
+  int _cameraGeneration = 0;
 
   /// Visible for testing to verify controller lifecycle release.
   CameraController? get cameraController => _controller;
@@ -81,17 +82,15 @@ class _OutfitScanScreenState extends State<OutfitScanScreen>
   bool _isUploading = false;
   String? _statusMessage;
   String? _outfitScanIdempotencyKey;
+  String? _guestScanToken;
   bool get _isTestMode {
     final bindingType = WidgetsBinding.instance.runtimeType.toString();
     return bindingType.contains('TestWidgetsFlutterBinding');
   }
 
-  late final OutfitScanClient _client;
-
   @override
   void initState() {
     super.initState();
-    _client = widget.client ?? OutfitScanClient();
     WidgetsBinding.instance.addObserver(this);
     CameraLifecycleCoordinator.register(_disposeCamera);
 
@@ -107,6 +106,7 @@ class _OutfitScanScreenState extends State<OutfitScanScreen>
 
   /// Stops any active image stream and safely disposes the camera controller.
   Future<void> _disposeCamera() async {
+    _cameraGeneration++;
     if (_sessionState == CameraLifecycleState.off && _controller == null) {
       return;
     }
@@ -162,6 +162,7 @@ class _OutfitScanScreenState extends State<OutfitScanScreen>
       return;
     }
     _sessionState = CameraLifecycleState.opening;
+    final generation = ++_cameraGeneration;
 
     setState(() {
       _uiState = _CameraUiState.loading;
@@ -170,8 +171,9 @@ class _OutfitScanScreenState extends State<OutfitScanScreen>
 
     try {
       final cameras = await availableCameras();
-      if (!mounted || _sessionState != CameraLifecycleState.opening) {
-        _sessionState = CameraLifecycleState.off;
+      if (!mounted ||
+          generation != _cameraGeneration ||
+          _sessionState != CameraLifecycleState.opening) {
         return;
       }
       if (cameras.isEmpty) {
@@ -183,8 +185,7 @@ class _OutfitScanScreenState extends State<OutfitScanScreen>
       _availableCameras = cameras;
 
       // Prefer rear camera by default if present.
-      if (_selectedCameraIndex < 0 ||
-          _selectedCameraIndex >= cameras.length) {
+      if (_selectedCameraIndex < 0 || _selectedCameraIndex >= cameras.length) {
         final rearIndex = cameras.indexWhere(
           (c) => c.lensDirection == CameraLensDirection.back,
         );
@@ -201,11 +202,12 @@ class _OutfitScanScreenState extends State<OutfitScanScreen>
       await controller.initialize();
 
       // Guard against race condition: if cancelled/disposed while initializing
-      if (!mounted || _sessionState != CameraLifecycleState.opening) {
+      if (!mounted ||
+          generation != _cameraGeneration ||
+          _sessionState != CameraLifecycleState.opening) {
         try {
           await controller.dispose();
         } catch (_) {}
-        _sessionState = CameraLifecycleState.off;
         return;
       }
 
@@ -213,6 +215,7 @@ class _OutfitScanScreenState extends State<OutfitScanScreen>
       _sessionState = CameraLifecycleState.active;
       setState(() => _uiState = _CameraUiState.ready);
     } on CameraException catch (e) {
+      if (generation != _cameraGeneration) return;
       _sessionState = CameraLifecycleState.off;
       if (!mounted) return;
 
@@ -228,6 +231,7 @@ class _OutfitScanScreenState extends State<OutfitScanScreen>
         });
       }
     } catch (e) {
+      if (generation != _cameraGeneration) return;
       _sessionState = CameraLifecycleState.off;
       if (!mounted) return;
       setState(() {
@@ -251,17 +255,68 @@ class _OutfitScanScreenState extends State<OutfitScanScreen>
       _selectedImage = null;
       _selectedImageBytes = null;
       _statusMessage = null;
+      _errorMessage = null;
       _outfitScanIdempotencyKey = null;
+      _guestScanToken = null;
     });
     if (!_isTestMode) {
       _initializeCamerasAndController();
     }
   }
 
+  String _mimeTypeForBytes(Uint8List bytes) {
+    if (bytes.length >= 8 &&
+        bytes[0] == 0x89 &&
+        bytes[1] == 0x50 &&
+        bytes[2] == 0x4e &&
+        bytes[3] == 0x47) {
+      return 'image/png';
+    }
+    if (bytes.length >= 12 &&
+        String.fromCharCodes(bytes.take(4)) == 'RIFF' &&
+        String.fromCharCodes(bytes.skip(8).take(4)) == 'WEBP') {
+      return 'image/webp';
+    }
+    return 'image/jpeg';
+  }
+
+  bool _acceptImage(Uint8List bytes) {
+    final jpeg =
+        bytes.length >= 3 &&
+        bytes[0] == 0xff &&
+        bytes[1] == 0xd8 &&
+        bytes[2] == 0xff;
+    final png =
+        bytes.length >= 8 &&
+        bytes[0] == 0x89 &&
+        bytes[1] == 0x50 &&
+        bytes[2] == 0x4e &&
+        bytes[3] == 0x47 &&
+        bytes[4] == 0x0d &&
+        bytes[5] == 0x0a &&
+        bytes[6] == 0x1a &&
+        bytes[7] == 0x0a;
+    final webp =
+        bytes.length >= 12 &&
+        String.fromCharCodes(bytes.take(4)) == 'RIFF' &&
+        String.fromCharCodes(bytes.skip(8).take(4)) == 'WEBP';
+    if (bytes.length <= 20 * 1024 * 1024 && (jpeg || png || webp)) return true;
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Choose a JPEG, PNG or WebP photo under 20 MB.'),
+        ),
+      );
+    }
+    return false;
+  }
+
   Future<void> _pickImage(ImageSource source) async {
     try {
-      final pickedFile = await (widget.pickImage ??
-          OutfitScanScreen._defaultPickImage)(source);
+      final pickedFile =
+          await (widget.pickImage ?? OutfitScanScreen._defaultPickImage)(
+            source,
+          );
 
       if (pickedFile == null) return;
 
@@ -269,7 +324,7 @@ class _OutfitScanScreenState extends State<OutfitScanScreen>
       // On Web this avoids `dart:io File`; on mobile `XFile` works too.
       // Browser permission/cancel is handled: null means user cancelled.
       final bytes = await pickedFile.readAsBytes();
-      if (!mounted || bytes.isEmpty) return;
+      if (!mounted || !_acceptImage(bytes)) return;
       clearPendingEphemeralResult();
       setState(() {
         _selectedImage = XFile.fromData(
@@ -277,19 +332,23 @@ class _OutfitScanScreenState extends State<OutfitScanScreen>
           name: pickedFile.name.isNotEmpty
               ? pickedFile.name
               : 'outfit_scan.jpg',
-          mimeType: 'image/jpeg',
+          mimeType: _mimeTypeForBytes(bytes),
         );
         _selectedImageBytes = bytes;
         // IMAGE_SELECTED: preview renders immediately; the user submits
         // explicitly via Analyze Photo (no silent auto-upload).
         _statusMessage = 'Photo selected';
+        _errorMessage = null;
         _outfitScanIdempotencyKey = null;
+        _guestScanToken = null;
       });
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Could not open photo library. ${AppConfig.connectionHint} ($e)'),
+          content: Text(
+            'Could not open photo library. ${AppConfig.connectionHint} ($e)',
+          ),
           backgroundColor: FansivibeColors.error,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
@@ -306,166 +365,78 @@ class _OutfitScanScreenState extends State<OutfitScanScreen>
   /// safe metadata is logged (byte length, filename, HTTP outcome,
   /// elapsed time) — never image bytes or content.
   Future<void> _submitSelected(BuildContext context) async {
-    final imageFile = _selectedImage;
-    if (imageFile == null || _isUploading) return;
-    // Guests run the synchronous ephemeral analysis (D-01): the same
-    // uploading UI and result navigation as the authenticated path — only
-    // the transport differs (no auth, no run id, no polling).
-    if (isGuestUser) {
-      await _submitEphemeral(context, imageFile);
+    final image = _selectedImage;
+    final bytes = _selectedImageBytes;
+    if (image == null || bytes == null || bytes.isEmpty || _isUploading) return;
+    final key = _outfitScanIdempotencyKey ??= newOutfitScanIdempotencyKey();
+    await _disposeCamera();
+    if (!context.mounted) return;
+    if (!isGuestUser) {
+      setState(() {
+        _isUploading = true;
+        _errorMessage = null;
+      });
+      final runId = await (widget.client ?? OutfitScanClient())
+          .submitOutfitAnalysisBytes(
+            bytes,
+            filename: image.name.isEmpty ? 'outfit_scan.jpg' : image.name,
+            idempotencyKey: key,
+          );
+      if (!context.mounted) return;
+      setState(() => _isUploading = false);
+      if (runId == null) {
+        setState(
+          () => _errorMessage = 'Could not upload your outfit. Please retry.',
+        );
+        return;
+      }
+      context.pushNamed(
+        RouteNames.scanStylist,
+        extra: (
+          snapshot: <String, dynamic>{},
+          runId: runId,
+          image: bytes,
+          requestKey: key,
+          filename: image.name.isEmpty ? 'outfit_scan.jpg' : image.name,
+        ),
+      );
       return;
     }
     setState(() {
       _isUploading = true;
-      _statusMessage = 'Uploading photo…';
+      _errorMessage = null;
     });
-    final stopwatch = Stopwatch()..start();
-    try {
-      final key = _outfitScanIdempotencyKey ??= newOutfitScanIdempotencyKey();
-      final runId = await _client.submitOutfitAnalysis(
-        imageFile,
-        idempotencyKey: key,
-      );
-
-      if (!context.mounted) return;
-
-      if (runId != null) {
-        _outfitScanIdempotencyKey = null;
-        debugPrint(
-          'Outfit scan upload ok: '
-          'bytes=${_selectedImageBytes?.length ?? -1}, '
-          'run_id=$runId, elapsed_ms=${stopwatch.elapsedMilliseconds}',
+    final guestToken = _guestScanToken ??=
+        '${newOutfitScanIdempotencyKey().replaceAll('-', '')}${newOutfitScanIdempotencyKey().replaceAll('-', '')}';
+    final filename = image.name.isEmpty ? 'outfit_scan.jpg' : image.name;
+    final runId = await (widget.client ?? OutfitScanClient())
+        .submitGuestOutfitBytes(
+          bytes,
+          filename: filename,
+          guestToken: guestToken,
+          idempotencyKey: key,
         );
-        await _disposeCamera();
-        if (!context.mounted) return;
-        context.pushNamed(RouteNames.scanProcessing, extra: runId);
-      } else {
-        if (!mounted) return;
-        setState(() {
-          _statusMessage =
-              'Upload failed. ${AppConfig.connectionHint}';
-        });
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Upload failed. ${AppConfig.connectionHint}'),
-            backgroundColor: FansivibeColors.error,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: FansivibeRadius.smdBorder,
-            ),
-          ),
-        );
-      }
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _statusMessage = 'Upload error. ${AppConfig.connectionHint} ($e)';
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Upload error. ${AppConfig.connectionHint} ($e)'),
-          backgroundColor: FansivibeColors.error,
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: FansivibeRadius.smdBorder,
-          ),
-        ),
+    if (!context.mounted) return;
+    setState(() => _isUploading = false);
+    if (runId == null) {
+      setState(
+        () => _errorMessage = 'Could not upload your outfit. Please retry.',
       );
-    } finally {
-      stopwatch.stop();
-      if (mounted) {
-        setState(() {
-          _isUploading = false;
-          if (_statusMessage == 'Uploading photo…') {
-            _statusMessage = 'Photo selected';
-          }
-        });
-      }
+      return;
     }
-  }
-
-  /// Guest ephemeral submit (D-01): one synchronous analysis over the
-  /// selected bytes, then the same result navigation as the polled path
-  /// (the snapshot map is exactly what the analysis screen renders). The
-  /// raw snapshot is stashed for a later Save → sign-in replay.
-  Future<void> _submitEphemeral(BuildContext context, XFile imageFile) async {
-    setState(() {
-      _isUploading = true;
-      _statusMessage = 'Analyzing photo…';
-    });
-    try {
-      final bytes = await imageFile.readAsBytes();
-      if (!context.mounted) return;
-      if (bytes.isEmpty) {
-        setState(() {
-          _isUploading = false;
-          _statusMessage = 'Photo selected';
-        });
-        return;
-      }
-      final filename = imageFile.name.isNotEmpty
-          ? imageFile.name
-          : 'outfit_scan.jpg';
-      final outcome = await _client.submitOutfitEphemeralBytes(
-        bytes,
+    context.pushNamed(
+      RouteNames.scanStylist,
+      extra: (
+        snapshot: <String, dynamic>{},
+        runId: runId,
+        image: bytes,
+        requestKey: key,
         filename: filename,
-      );
-      if (!context.mounted) return;
-      final snapshot = outcome.snapshot;
-      setState(() {
-        _isUploading = false;
-        _statusMessage = 'Photo selected';
-      });
-      if (snapshot != null) {
-        stashPendingEphemeralResult(
-          feature: EphemeralFeature.outfit,
-          snapshot: snapshot,
-        );
-        await _disposeCamera();
-        if (!context.mounted) return;
-        context.pushNamed(RouteNames.scanAnalysis, extra: snapshot);
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(_ephemeralFailureMessage(outcome.failureReason)),
-            backgroundColor: FansivibeColors.error,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: FansivibeRadius.smdBorder,
-            ),
-          ),
-        );
-      }
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _isUploading = false;
-        _statusMessage = 'Photo selected';
-      });
-    }
+        guestToken: guestToken,
+      ),
+    );
   }
 
-  /// Maps an ephemeral failure reason to the same truthful copy the
-  /// polling path uses (rate-limit/timeout/connection guidance preserved).
-  String _ephemeralFailureMessage(String? reason) {
-    if (reason == 'rate_limited') {
-      return 'Too many requests — please wait a moment and try again.';
-    }
-    if (reason == 'service_unavailable' || reason == 'unreachable') {
-      return 'Analysis service unavailable. ${AppConfig.connectionHint}';
-    }
-    if (reason == 'empty_image') {
-      return 'Could not read the photo. Please try another.';
-    }
-    if (reason != null && reason.isNotEmpty && reason != 'request_failed') {
-      return 'Analysis failed ($reason). Please try again.';
-    }
-    return 'Analysis failed. ${AppConfig.connectionHint}';
-  }
-
-  /// Resume banner for the stashed guest result (D-01): explicit View
-  /// restores the exact snapshot for replay, Dismiss clears the slot.
-  /// Renders only when this feature's snapshot is stashed.
   Widget _buildPendingResultBanner(BuildContext context) {
     final pending = peekPendingEphemeralResult();
     if (pending == null || pending.feature != EphemeralFeature.outfit) {
@@ -534,10 +505,7 @@ class _OutfitScanScreenState extends State<OutfitScanScreen>
       // Camera capture is finished: release camera resources immediately!
       await _disposeCamera();
       if (!context.mounted) return;
-      if (bytes.isEmpty) {
-        context.pushNamed(RouteNames.scanProcessing);
-        return;
-      }
+      if (!_acceptImage(bytes)) return;
       clearPendingEphemeralResult();
       setState(() {
         _selectedImage = xFile;
@@ -546,10 +514,15 @@ class _OutfitScanScreenState extends State<OutfitScanScreen>
         _statusMessage = 'Photo selected';
       });
     } catch (e) {
-      // If capture fails, clean up camera and continue to processing flow.
       await _disposeCamera();
       if (!context.mounted) return;
-      context.pushNamed(RouteNames.scanProcessing);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Could not capture the photo. Try again or choose from gallery.',
+          ),
+        ),
+      );
     }
   }
 
@@ -560,7 +533,7 @@ class _OutfitScanScreenState extends State<OutfitScanScreen>
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text('Scan My Outfit'),
+        toolbarHeight: 40,
         leading: IconButton(
           icon: Icon(
             Icons.arrow_back_rounded,
@@ -572,6 +545,22 @@ class _OutfitScanScreenState extends State<OutfitScanScreen>
               Navigator.of(context).pop();
             }
           },
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (_selectedImageBytes == null)
+                _buildCaptureButton(context)
+              else
+                _buildAnalyzeButton(context),
+              const SizedBox(height: 8),
+              _buildSecondaryActions(context),
+            ],
+          ),
         ),
       ),
       body: SafeArea(
@@ -592,22 +581,58 @@ class _OutfitScanScreenState extends State<OutfitScanScreen>
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(height: 8),
-                      _buildPendingResultBanner(context),
-                      _buildCameraPreview(context),
+                      children: [
+                        const SizedBox(height: 8),
+                        _buildPendingResultBanner(context),
+                        Center(
+                          child: Chip(
+                            label: const Text('AI Style Coach'),
+                            backgroundColor: FansivibeColors.primaryContainer,
+                            side: BorderSide.none,
+                          ),
+                        ),
+                        Center(
+                          child: Text(
+                            'Scan My Outfit',
+                            style: Theme.of(context).textTheme.headlineSmall,
+                          ),
+                        ),
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 12),
+                          child: Text(
+                            'Show your look and discover how the pieces work together.',
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                        Stack(
+                          children: [
+                            _buildCameraPreview(context),
+                            Positioned.fill(
+                              child: IgnorePointer(
+                                child: Padding(
+                                  padding: const EdgeInsets.all(16),
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      border: Border.all(
+                                        color: FansivibeColors.primary
+                                            .withValues(alpha: .45),
+                                        width: 2,
+                                      ),
+                                      borderRadius: FansivibeRadius.baseBorder,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                         const SizedBox(height: 12),
                         _buildStatusLine(context),
                         const SizedBox(height: 20),
-                        _buildCheckRow(),
-                        const SizedBox(height: 24),
-                        _buildCaptureButton(context),
-                        if (_selectedImageBytes != null) ...[
-                          const SizedBox(height: 12),
-                          _buildAnalyzeButton(context),
-                        ],
-                        const SizedBox(height: 12),
-                        _buildSecondaryActions(context),
+                        ExpansionTile(
+                          title: const Text('Photo tips'),
+                          children: [_buildCheckRow()],
+                        ),
                         const SizedBox(height: 32),
                       ],
                     ),
@@ -635,7 +660,7 @@ class _OutfitScanScreenState extends State<OutfitScanScreen>
 
     if (_uiState == _CameraUiState.initial) {
       return SizedBox(
-        height: 280,
+        height: 340,
         width: double.infinity,
         child: _sessionState == CameraLifecycleState.off
             ? _buildCameraErrorCard(
@@ -650,7 +675,7 @@ class _OutfitScanScreenState extends State<OutfitScanScreen>
 
     if (_uiState == _CameraUiState.loading) {
       return const SizedBox(
-        height: 280,
+        height: 340,
         width: double.infinity,
         child: CameraPreviewPlaceholder(),
       );
@@ -658,7 +683,7 @@ class _OutfitScanScreenState extends State<OutfitScanScreen>
 
     if (_uiState == _CameraUiState.permissionDenied) {
       return SizedBox(
-        height: 280,
+        height: 340,
         width: double.infinity,
         child: _buildCameraErrorCard(
           title: 'Camera permission denied',
@@ -672,7 +697,7 @@ class _OutfitScanScreenState extends State<OutfitScanScreen>
 
     if (_uiState == _CameraUiState.unavailable) {
       return SizedBox(
-        height: 280,
+        height: 340,
         width: double.infinity,
         child: _buildCameraErrorCard(
           title: 'Camera unavailable',
@@ -685,7 +710,7 @@ class _OutfitScanScreenState extends State<OutfitScanScreen>
 
     if (_uiState == _CameraUiState.error || _controller == null) {
       return SizedBox(
-        height: 280,
+        height: 340,
         width: double.infinity,
         child: _buildCameraErrorCard(
           title: 'Camera error',
@@ -701,7 +726,7 @@ class _OutfitScanScreenState extends State<OutfitScanScreen>
     }
 
     return SizedBox(
-      height: 280,
+      height: 340,
       width: double.infinity,
       child: ClipRRect(
         borderRadius: FansivibeRadius.baseBorder,
@@ -765,7 +790,7 @@ class _OutfitScanScreenState extends State<OutfitScanScreen>
       return const CameraPreviewPlaceholder();
     }
     return SizedBox(
-      height: 280,
+      height: 340,
       width: double.infinity,
       child: ClipRRect(
         borderRadius: FansivibeRadius.baseBorder,
@@ -774,7 +799,7 @@ class _OutfitScanScreenState extends State<OutfitScanScreen>
           children: [
             Image.memory(
               bytes,
-              fit: BoxFit.cover,
+              fit: BoxFit.contain,
               width: double.infinity,
               height: double.infinity,
               gaplessPlayback: true,
@@ -833,7 +858,7 @@ class _OutfitScanScreenState extends State<OutfitScanScreen>
     required VoidCallback onAction,
   }) {
     return Container(
-      height: 280,
+      height: 340,
       width: double.infinity,
       decoration: BoxDecoration(
         color: FansivibeColors.surface,
@@ -931,7 +956,6 @@ class _OutfitScanScreenState extends State<OutfitScanScreen>
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
                     ),
-                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],
@@ -945,7 +969,8 @@ class _OutfitScanScreenState extends State<OutfitScanScreen>
 
   /// Current upload-stage status (indeterminate — no fake percentages).
   Widget _buildStatusLine(BuildContext context) {
-    final message = _statusMessage;
+    final error = _selectedImage != null ? _errorMessage : null;
+    final message = error ?? _statusMessage;
     if (message == null) return const SizedBox.shrink();
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -958,20 +983,27 @@ class _OutfitScanScreenState extends State<OutfitScanScreen>
           )
         else
           Icon(
-            _statusMessage == 'Photo selected'
+            error != null
+                ? Icons.error_outline_rounded
+                : _statusMessage == 'Photo selected'
                 ? Icons.check_circle_outline_rounded
                 : Icons.info_outline_rounded,
             size: 16,
-            color: FansivibeColors.accentGold,
+            color: error != null
+                ? FansivibeColors.error
+                : FansivibeColors.accentGold,
           ),
         const SizedBox(width: 8),
         Flexible(
           child: Text(
             message,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: FansivibeColors.textSecondary,
+              color: error != null
+                  ? FansivibeColors.error
+                  : FansivibeColors.textSecondary,
               fontWeight: FontWeight.w500,
             ),
+            maxLines: error != null ? 2 : 1,
             overflow: TextOverflow.ellipsis,
           ),
         ),
@@ -989,7 +1021,7 @@ class _OutfitScanScreenState extends State<OutfitScanScreen>
 
   /// Explicit submit for the selected image (IMAGE_SELECTED → UPLOADING).
   Widget _buildAnalyzeButton(BuildContext context) {
-    return FansiButton.secondary(
+    return FansiButton.primary(
       label: _isUploading ? 'Uploading…' : 'Analyze Photo',
       icon: Icons.auto_awesome_rounded,
       onPressed: _isUploading ? null : () => _submitSelected(context),
@@ -1012,7 +1044,9 @@ class _OutfitScanScreenState extends State<OutfitScanScreen>
             child: FansiButton.secondary(
               label: 'Choose from Gallery',
               icon: Icons.photo_library_rounded,
-              onPressed: _isUploading ? null : () => _pickImage(ImageSource.gallery),
+              onPressed: _isUploading
+                  ? null
+                  : () => _pickImage(ImageSource.gallery),
             ),
           ),
         ],
@@ -1024,7 +1058,9 @@ class _OutfitScanScreenState extends State<OutfitScanScreen>
           child: FansiButton.secondary(
             label: 'Choose from Gallery',
             icon: Icons.photo_library_rounded,
-            onPressed: _isUploading ? null : () => _pickImage(ImageSource.gallery),
+            onPressed: _isUploading
+                ? null
+                : () => _pickImage(ImageSource.gallery),
           ),
         ),
         const SizedBox(width: 12),

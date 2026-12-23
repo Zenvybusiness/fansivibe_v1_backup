@@ -2562,6 +2562,13 @@ class AuthRepositorySQL:
             _extract_dict_keys(person_ref)
             _extract_dict_keys(result_ref)
 
+        saved_snapshots = self._session.execute(
+            select(SavedLooks.snapshot).where(SavedLooks.user_id == user_id)
+        ).scalars()
+        for snapshot in saved_snapshots:
+            if isinstance(snapshot, dict):
+                _add_key(snapshot.get("scanImageKey"))
+
         run_media = self._session.execute(
             select(AnalysisRuns.input_media).where(AnalysisRuns.user_id == user_id)
         ).scalars()

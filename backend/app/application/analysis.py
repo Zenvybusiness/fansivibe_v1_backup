@@ -30,6 +30,7 @@ from app.application.image_validation import (
     validate_upload_metadata,
 )
 from app.application.learning import mark_styled_today
+from app.application.scan_outfit_summary import scan_outfit_summary
 from app.config.settings import get_settings
 from app.application.media import build_media_ref, read_image_bytes
 from app.ai.vision_appearance_adapter import AppearanceAnalysisError
@@ -604,6 +605,7 @@ class CreateOutfitRun:
         user_state: Optional[UserStateRepository] = None,
         learning_signal: Optional[LearningSignalRepository] = None,
         activity_days: Optional[ActivityDayRepository] = None,
+        persist_observations: bool = True,
     ) -> None:
         self._runs = runs
         self._knowledge = knowledge
@@ -612,9 +614,11 @@ class CreateOutfitRun:
         self._user_state = user_state
         self._learning_signal = learning_signal
         self._activity_days = activity_days
+        self._persist_observations = persist_observations
 
     def __call__(
-        self, *, user_id: UUID, image: any, idempotency_key: Optional[str] = None
+        self, *, user_id: UUID, image: any, idempotency_key: Optional[str] = None,
+        prepared_run_id: UUID | None = None, prepared_media_ref: dict | None = None,
     ) -> UUID:
         content, normalized = validate_and_normalize_upload(image)
         content_type = getattr(image, "content_type", None)
@@ -631,31 +635,11 @@ class CreateOutfitRun:
             analyzer=getattr(self._garment_port, "adapter_id", "unknown"),
         )
 
-        if idempotency_key is not None:
-            existing = self._runs.get_by_idempotency(
-                user_id=user_id, idempotency_key=idempotency_key
-            )
-            if existing is not None:
-                if existing.run_type != "outfit" or existing.engine_version == BODY_APPEARANCE_ENGINE:
-                    raise conflict("duplicate")
-                if existing.input_media and media_ref:
-                    existing_hash = existing.input_media.get("contentHash") or existing.input_media.get("sha256")
-                    incoming_hash = media_ref.get("contentHash") or media_ref.get("sha256")
-                    if existing_hash and incoming_hash and existing_hash != incoming_hash:
-                        raise conflict("duplicate")
-                return existing.id
-
-        # Step 1: Create analysis run (pending)
-        try:
-            run_id = self._runs.create(
-                user_id=user_id,
-                run_type="outfit",
-                engine_version="vision-v1",
-                input_media=media_ref,
-                knowledge_version=knowledge_provenance(),
-                idempotency_key=idempotency_key,
-            )
-        except IntegrityError:
+        if prepared_run_id is not None:
+            run_id = prepared_run_id
+            if prepared_media_ref is not None:
+                media_ref = prepared_media_ref
+        else:
             if idempotency_key is not None:
                 existing = self._runs.get_by_idempotency(
                     user_id=user_id, idempotency_key=idempotency_key
@@ -669,7 +653,32 @@ class CreateOutfitRun:
                         if existing_hash and incoming_hash and existing_hash != incoming_hash:
                             raise conflict("duplicate")
                     return existing.id
-            raise
+
+            # Step 1: Create analysis run (pending)
+            try:
+                run_id = self._runs.create(
+                    user_id=user_id,
+                    run_type="outfit",
+                    engine_version="vision-v1",
+                    input_media=media_ref,
+                    knowledge_version=knowledge_provenance(),
+                    idempotency_key=idempotency_key,
+                )
+            except IntegrityError:
+                if idempotency_key is not None:
+                    existing = self._runs.get_by_idempotency(
+                        user_id=user_id, idempotency_key=idempotency_key
+                    )
+                    if existing is not None:
+                        if existing.run_type != "outfit" or existing.engine_version == BODY_APPEARANCE_ENGINE:
+                            raise conflict("duplicate")
+                        if existing.input_media and media_ref:
+                            existing_hash = existing.input_media.get("contentHash") or existing.input_media.get("sha256")
+                            incoming_hash = media_ref.get("contentHash") or media_ref.get("sha256")
+                            if existing_hash and incoming_hash and existing_hash != incoming_hash:
+                                raise conflict("duplicate")
+                        return existing.id
+                raise
 
         # Step 2: Run the two independent observation branches sequentially.
         appearance_profile = None
@@ -742,7 +751,7 @@ class CreateOutfitRun:
         profile_persistence: str = "unknown"
         history_enabled = getattr(self._user_state, "records_attribute_history", False) is True
         recorded_facial_result = None
-        if hairstyle_result is not None and appearance_profile is not None:
+        if self._persist_observations and hairstyle_result is not None and appearance_profile is not None:
             if history_enabled:
                 try:
                     recorded_facial_result = FacialProfileService(
@@ -832,10 +841,10 @@ class CreateOutfitRun:
             fp, fp_assessment = recorded_facial_result
             snapshot["facialProfile"] = fp.to_wire_dict()
             snapshot["facialProfileAssessment"] = fp_assessment.to_dict()
-        elif appearance_profile is not None and not history_enabled:
+        elif appearance_profile is not None and (not history_enabled or not self._persist_observations):
             try:
                 facial_service = FacialProfileService(user_state=self._user_state)
-                if self._user_state is not None:
+                if self._persist_observations and self._user_state is not None:
                     fp, fp_assessment = facial_service.analyze_and_persist(
                         user_id=user_id,
                         journey="initial",
@@ -863,6 +872,7 @@ class CreateOutfitRun:
                 pass
         if garment_profile is not None:
             snapshot["garment"] = garment_profile.to_snapshot()
+            snapshot["outfitSummary"] = scan_outfit_summary(snapshot["garment"])
         else:
             snapshot["garment_error"] = {"reason": garment_reason}
         if appearance_reason is not None:
@@ -1867,6 +1877,7 @@ class EphemeralOutfitAnalysis:
                 pass
         if garment_profile is not None:
             snapshot["garment"] = garment_profile.to_snapshot()
+            snapshot["outfitSummary"] = scan_outfit_summary(snapshot["garment"])
         else:
             snapshot["garment_error"] = {"reason": garment_reason}
         if appearance_reason is not None:

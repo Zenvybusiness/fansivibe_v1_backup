@@ -12,7 +12,7 @@ returns the original save; on a conflicting replay returns 409.
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Header, Path, Query
+from fastapi import APIRouter, Depends, File, Form, Header, Path, Query, UploadFile
 from sqlalchemy.orm import Session
 from uuid import UUID
 
@@ -48,6 +48,7 @@ from app.domain.facial_profile import project_facial_result
 from app.domain.ports.storage import ObjectStoragePort
 from app.config.settings import get_settings
 from app.infrastructure.db.repositories import (
+    AnalysisRunRepositorySQL,
     ActivityDayRepositorySQL,
     EventTypeRepositorySQL,
     LearningSignalRepositorySQL,
@@ -328,6 +329,75 @@ def save_look(
     return _record_to_schema(record)
 
 
+@router.post("/saved/scan", response_model=SavedLook, status_code=201)
+async def save_scanned_look(
+    run_id: UUID = Form(...),
+    image: UploadFile = File(...),
+    user_id: UUID = Depends(get_current_user_id),
+    db: Session = Depends(get_db),
+    storage: ObjectStoragePort = Depends(get_storage_adapter),
+) -> SavedLook:
+    """Save a completed owned scan and its original image with one stable key."""
+    import hashlib
+    from app.api.errors import ApiError
+
+    run = AnalysisRunRepositorySQL(db).get_for_user(user_id=user_id, run_id=run_id)
+    if run is None or run.run_type != "outfit":
+        raise not_found()
+    if (run.status != "completed" or not run.result or not run.input_media
+            or run.engine_version == "body-appearance-v1"):
+        raise validation([{"field": "run_id", "error": "completed scan required"}])
+    media = run.input_media
+    content_type = media.get("mediaType")
+    extension = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp"}.get(content_type)
+    if extension is None:
+        raise validation([{"field": "image", "error": "unsupported image type"}])
+    content = await image.read(20 * 1024 * 1024 + 1)
+    if not content or len(content) > 20 * 1024 * 1024 or hashlib.sha256(content).hexdigest() != media.get("contentHash"):
+        raise validation([{"field": "image", "error": "image must match the original scan"}])
+
+    repo = SavedLookRepositorySQL(db)
+    key = f"scan:{run_id}"
+    repo.lock_idempotency(user_id=user_id, idempotency_key=key)
+    existing = repo.get_by_idempotency(user_id=user_id, idempotency_key=key)
+    if existing is not None:
+        if (existing.snapshot.get("scanRunId") != str(run_id)
+                or not existing.snapshot.get("scanImageKey")):
+            from app.api.errors import conflict
+            raise conflict("duplicate")
+        return _record_to_schema(existing)
+    image_key = f"users/{user_id}/saved-scans/{run_id}/input.{extension}"
+    try:
+        await storage.put_object(image_key, content, content_type=content_type)
+    except Exception:
+        db.rollback()
+        raise ApiError(status_code=503, code="STORAGE_UNAVAILABLE",
+                       message="Could not save the outfit image. Please try again.")
+    use_case = SaveRecommendation(
+        saved_looks=repo, signals=LearningSignalRepositorySQL(db),
+        knowledge=CatalogKnowledgeSource(), wardrobe_items=WardrobeItemRepositorySQL(db),
+        activity_days=ActivityDayRepositorySQL(db),
+    )
+    from app.infrastructure.db.models import ScanStylistContext
+    context = db.get(ScanStylistContext, run_id)
+    snapshot = {
+        "scanRunId": str(run.id), "analysis": project_facial_result(run.result),
+        "stylistAnswers": dict(context.answers) if context and context.user_id == user_id else {},
+        "scanImageKey": image_key, "createdAt": run.created_at.isoformat(),
+        "appearance": {"sourceRunId": str(run.id)},
+    }
+    try:
+        record, _ = use_case(user_id=user_id, look_id=None, title="Scanned outfit",
+                             snapshot=snapshot, source_context="outfit", idempotency_key=key)
+    except Exception:
+        try:
+            await storage.delete_object(image_key)
+        except Exception:
+            pass  # Account erasure also scans the owner namespace.
+        raise
+    return _record_to_schema(record)
+
+
 @router.get(
     "/saved",
     response_model=SavedLookList,
@@ -389,7 +459,17 @@ async def get_saved_look(
         )
         hydrated_map = await hydrator(user_id=user_id, records=[record])
         hydrated_items = hydrated_map.get(record.id, [])
-    return _record_to_schema(record, items=hydrated_items)
+    response = _record_to_schema(record, items=hydrated_items)
+    image_key = record.snapshot.get("scanImageKey")
+    run_id = record.snapshot.get("scanRunId")
+    if isinstance(run_id, str) and isinstance(image_key, str) and image_key in {
+        f"users/{user_id}/saved-scans/{run_id}/input.{ext}" for ext in ("jpg", "png", "webp")
+    }:
+        try:
+            response.snapshot["scanImageUrl"] = await storage.generate_presigned_get_url(key=image_key)
+        except Exception:
+            pass
+    return response
 
 
 
@@ -398,10 +478,11 @@ async def get_saved_look(
     status_code=204,
     responses={401: {"model": dict}, 404: {"model": dict}, 422: {"model": dict}},
 )
-def delete_saved_look(
+async def delete_saved_look(
     saved_look_id: UUID = Path(..., description="UUID of the saved look to delete"),
     user_id: UUID = Depends(get_current_user_id),
     db: Session = Depends(get_db),
+    storage: ObjectStoragePort = Depends(get_storage_adapter),
 ) -> None:
     """Delete one owned saved look (DEC-013).
 
@@ -409,7 +490,22 @@ def delete_saved_look(
     Successful delete → 204 No Content. The row (snapshot included) is
     physically removed; learning signals are preserved.
     """
-    use_case = DeleteSavedLook(saved_looks=SavedLookRepositorySQL(db))
+    repo = SavedLookRepositorySQL(db)
+    record = repo.get_for_user(user_id=user_id, saved_look_id=saved_look_id)
+    if record is None:
+        raise not_found()
+    image_key = record.snapshot.get("scanImageKey")
+    run_id = record.snapshot.get("scanRunId")
+    if isinstance(run_id, str) and isinstance(image_key, str) and image_key in {
+        f"users/{user_id}/saved-scans/{run_id}/input.{ext}" for ext in ("jpg", "png", "webp")
+    }:
+        from app.api.errors import ApiError
+        try:
+            await storage.delete_object(image_key)
+        except Exception:
+            raise ApiError(status_code=503, code="STORAGE_UNAVAILABLE",
+                           message="Could not delete the saved image. Please try again.")
+    use_case = DeleteSavedLook(saved_looks=repo)
     use_case(user_id=user_id, saved_look_id=saved_look_id)
     return None
 

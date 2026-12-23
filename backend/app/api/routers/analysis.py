@@ -9,10 +9,11 @@ Mounts the hairstyle analysis surface per `HAIRSTYLE_RECOMMENDATION_API.md`:
 
 from __future__ import annotations
 
+import hashlib
 from typing import Optional
 from uuid import UUID
 
-from fastapi import APIRouter, Body, Depends, File, Header, Path, Query, Response, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Body, Depends, File, Header, Path, Query, Response, UploadFile
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user_id, get_storage_adapter
@@ -24,6 +25,7 @@ from app.api.routers.garment_guidance import router as garment_guidance_router
 from app.api.routers.grooming_guidance import router as grooming_guidance_router
 from app.api.routers.occasion_guidance import router as occasion_guidance_router
 from app.api.routers.outfit_guidance import router as outfit_guidance_router
+from app.api.routers.scan_stylist import router as scan_stylist_router
 from app.api.routers.wardrobe import _to_wire as wardrobe_item_to_wire
 from app.api.schemas.analysis import (
     AnalysisRun,
@@ -85,6 +87,9 @@ router.include_router(grooming_guidance_router)
 router.include_router(color_guidance_router)
 router.include_router(garment_guidance_router)
 router.include_router(outfit_guidance_router)
+router.include_router(scan_stylist_router)
+from app.api.routers.guest_outfit_jobs import router as guest_outfit_jobs_router
+router.include_router(guest_outfit_jobs_router)
 router.include_router(aesthetic_guidance_router)
 router.include_router(occasion_guidance_router)
 
@@ -179,6 +184,60 @@ def create_hairstyle_run(
     )
     run_id = use_case(user_id=user_id, idempotency_key=idempotency_key)
     return AsyncAccepted(run_id=run_id)
+
+
+@router.get("/runs/{run_id}/scan-image")
+async def get_scan_image(
+    run_id: UUID, user_id: UUID = Depends(get_current_user_id),
+    db: Session = Depends(get_db), storage: ObjectStoragePort = Depends(get_storage_adapter),
+):
+    from app.api.errors import not_found
+    from app.domain.ports.storage import StorageNotFoundError
+    import re
+    run = AnalysisRunRepositorySQL(db).get_for_user(user_id=user_id, run_id=run_id)
+    media = run.input_media if run and run.run_type == "outfit" else None
+    key = (media or {}).get("key")
+    if (not media or not media.get("storedPrivate") or not isinstance(key, str)
+        or not re.fullmatch(rf"users/{user_id}/scans/[0-9a-f-]{{36}}/input\.(jpg|png|webp)", key)):
+        raise not_found()
+    try:
+        content = await storage.read_object(key, max_bytes=20 * 1024 * 1024)
+    except StorageNotFoundError:
+        raise not_found()
+    except Exception:
+        raise ApiError(status_code=503, code="SERVICE_UNAVAILABLE", message="Scan image unavailable.")
+    return Response(content, media_type=media["mediaType"], headers={"Cache-Control": "private, no-store"})
+
+
+@router.delete("/runs/{run_id}/scan", status_code=204)
+async def delete_outfit_scan(
+    run_id: UUID, user_id: UUID = Depends(get_current_user_id),
+    db: Session = Depends(get_db), storage: ObjectStoragePort = Depends(get_storage_adapter),
+):
+    """Remove an owned scan and its private original. Saved looks remain independent."""
+    from sqlalchemy import select
+    from app.infrastructure.db.models import AnalysisRuns
+    from app.api.errors import not_found
+    row = db.execute(
+        select(AnalysisRuns).where(
+            AnalysisRuns.id == run_id, AnalysisRuns.user_id == user_id
+        ).with_for_update()
+    ).scalar_one_or_none()
+    if row is None or row.run_type != "outfit" or not (row.input_media or {}).get("storedPrivate"):
+        raise not_found()
+    key = row.input_media.get("key")
+    import re
+    if not isinstance(key, str) or not re.fullmatch(
+        rf"users/{user_id}/scans/[0-9a-f-]{{36}}/input\.(jpg|png|webp)", key
+    ):
+        raise not_found()
+    try:
+        await storage.delete_object(key)
+    except Exception:
+        raise ApiError(status_code=503, code="SERVICE_UNAVAILABLE", message="Could not remove the scan image. Please retry.")
+    db.delete(row)
+    db.commit()
+    return Response(status_code=204)
 
 
 @router.get(
@@ -280,31 +339,55 @@ def create_body_appearance_run(
         503: {"model": dict},
     },
 )
-def create_outfit_run(
+async def create_outfit_run(
+    background: BackgroundTasks,
     image: UploadFile = File(...),
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
     user_id: UUID = Depends(get_current_user_id),
     db: Session = Depends(get_db),
+    storage: ObjectStoragePort = Depends(get_storage_adapter),
 ) -> AsyncAccepted:
-    """Submit an outfit/appearance analysis (image-based pass, S-1). Returns `run_id`."""
-    if image.content_type not in {"image/jpeg", "image/png", "image/webp"}:
-        raise validation(
-            [{"field": "image", "error": "unsupported media type, must be JPEG, PNG or WebP"}]
-        )
-    if image.size is not None and image.size > 20 * 1024 * 1024:
-        raise validation(
-            [{"field": "image", "error": f"image too large ({image.size} bytes), max 20 MB"}]
-        )
-    use_case = CreateOutfitRun(
-        runs=AnalysisRunRepositorySQL(db),
-        knowledge=CatalogKnowledgeSource(),
-        appearance_port=OllamaVisionAppearanceAdapter(),
-        garment_port=OllamaVisionGarmentAdapter(),
-        user_state=UserStateRepositorySQL(db),
-        learning_signal=LearningSignalRepositorySQL(db),
-        activity_days=ActivityDayRepositorySQL(db),
-    )
-    run_id = use_case(user_id=user_id, image=image, idempotency_key=idempotency_key)
+    """Create an owned job before running the existing analysis engine."""
+    from sqlalchemy.exc import IntegrityError
+    from app.api.errors import conflict
+    from app.application.image_validation import validate_and_normalize_upload
+    from app.application.media import build_media_ref
+    from app.domain.services.analysis_rules import knowledge_provenance
+    from app.infrastructure.db.scan_jobs import process_scan
+
+    content, _ = validate_and_normalize_upload(image)
+    runs = AnalysisRunRepositorySQL(db)
+    existing = runs.get_by_idempotency(user_id=user_id, idempotency_key=idempotency_key) if idempotency_key else None
+    if existing:
+        if (existing.run_type != "outfit" or not existing.input_media or
+            existing.input_media.get("contentHash") != hashlib.sha256(content).hexdigest()):
+            raise conflict("duplicate")
+        if existing.status == "pending":
+            background.add_task(process_scan, existing.id, user_id, content, image.content_type, existing.input_media)
+        return AsyncAccepted(run_id=existing.id)
+
+    media = build_media_ref(user_id=user_id, content_type=image.content_type, content=content,
+                            analyzer=OllamaVisionAppearanceAdapter.adapter_id)
+    media["storedPrivate"] = True
+    try:
+        await storage.put_object(media["key"], content, content_type=image.content_type)
+    except Exception:
+        raise ApiError(status_code=503, code="SERVICE_UNAVAILABLE", message="Could not store the scan. Please retry.")
+    try:
+        run_id = runs.create(user_id=user_id, run_type="outfit", engine_version="vision-v1",
+                             input_media=media, knowledge_version=knowledge_provenance(),
+                             idempotency_key=idempotency_key)
+    except IntegrityError:
+        db.rollback()
+        await storage.delete_object(media["key"])
+        existing = runs.get_by_idempotency(user_id=user_id, idempotency_key=idempotency_key) if idempotency_key else None
+        if not existing or existing.run_type != "outfit" or not existing.input_media or existing.input_media.get("contentHash") != media["contentHash"]:
+            raise conflict("duplicate")
+        run_id, media = existing.id, existing.input_media
+    except Exception:
+        await storage.delete_object(media["key"])
+        raise
+    background.add_task(process_scan, run_id, user_id, content, image.content_type, media)
     return AsyncAccepted(run_id=run_id)
 
 

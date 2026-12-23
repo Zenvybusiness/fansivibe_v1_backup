@@ -1,3 +1,5 @@
+import 'package:fansivibe/features/outfit_scan/presentation/scan_restore_screen.dart';
+import 'package:fansivibe/features/outfit_scan/presentation/scan_stylist_screen.dart';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -73,6 +75,7 @@ import 'package:fansivibe/features/outfit_builder/outfit_builder.dart';
 import 'package:fansivibe/features/outfit_builder/presentation/outfit_generation_screen.dart';
 import 'package:fansivibe/features/outfit_builder/presentation/outfit_recommendation_screen.dart';
 import 'package:fansivibe/features/outfit_scan/presentation/outfit_analysis_screen.dart';
+import 'package:fansivibe/features/outfit_scan/presentation/outfit_result_screen.dart';
 import 'package:fansivibe/features/outfit_scan/presentation/outfit_processing_screen.dart';
 import 'package:fansivibe/features/outfit_scan/presentation/outfit_scan_screen.dart';
 import 'package:fansivibe/features/profile/data/saved_looks_models.dart';
@@ -226,6 +229,20 @@ List<RouteBase> buildAppRoutes({
     path: '/assistant',
     name: RouteNames.assistant,
     builder: (context, state) {
+      if (state.extra case (
+        draft: final String draft,
+        image: final Uint8List? image,
+        epoch: final int epoch,
+      )) {
+        return ValueListenableBuilder<int>(
+          valueListenable: AuthSession.authVersion,
+          builder: (_, current, _) => AssistantScreen(
+            key: ValueKey(current),
+            initialDraft: current == epoch ? draft : null,
+            initialImage: current == epoch ? image : null,
+          ),
+        );
+      }
       if (state.extra case final StylistRequest request) {
         return ValueListenableBuilder<int>(
           valueListenable: AuthSession.authVersion,
@@ -388,31 +405,154 @@ List<RouteBase> buildAppRoutes({
                     path: 'processing',
                     name: RouteNames.scanProcessing,
                     builder: (context, state) {
-                      final runId = state.extra as String?;
-                      return OutfitProcessingScreen(runId: runId);
+                      final extra = state.extra;
+                      if (extra case (
+                        runId: final String runId,
+                        image: final Uint8List? image,
+                        filename: final String? filename,
+                        requestKey: final String? requestKey,
+                        guestToken: final String? guestToken,
+                        answers: final Map<String, String> answers,
+                        guidance: final Map<String, dynamic> guidance,
+                        autoOpenResult: final bool autoOpenResult,
+                      )) {
+                        return OutfitProcessingScreen(
+                          runId: runId,
+                          imageBytes: image,
+                          filename: filename,
+                          requestKey: requestKey,
+                          guestToken: guestToken,
+                          answers: answers,
+                          guidance: guidance,
+                          autoOpenResult: autoOpenResult,
+                        );
+                      }
+                      if (extra case (
+                        image: final Uint8List image,
+                        filename: final String filename,
+                        key: final String key,
+                        guest: final bool guest,
+                      )) {
+                        return OutfitProcessingScreen(
+                          imageBytes: image,
+                          filename: filename,
+                          requestKey: key,
+                          guest: guest,
+                        );
+                      }
+                      if (extra case (
+                        runId: final String runId,
+                        image: final Uint8List? image,
+                      )) {
+                        return OutfitProcessingScreen(
+                          runId: runId,
+                          imageBytes: image,
+                        );
+                      }
+                      return OutfitProcessingScreen(runId: extra as String?);
                     },
                     routes: [
                       GoRoute(
-                        path: 'analysis',
-                        name: RouteNames.scanAnalysis,
-                        builder: (context, state) {
-                          final extra = state.extra;
-                          if (extra case (
-                            snapshot: final Map<String, dynamic> result,
-                            runId: final String? runId,
-                          )) {
-                            return OutfitAnalysisScreen(
-                              analysisResult: result,
-                              reviewRunId: runId,
-                            );
-                          }
-                          final analysisResult = extra as Map<String, dynamic>?;
-                          return OutfitAnalysisScreen(
-                            analysisResult: analysisResult,
-                          );
-                        },
+                        path: 'restored',
+                        name: RouteNames.scanRestore,
+                        builder: (_, state) =>
+                            ScanRestoreScreen(runId: state.extra as String),
                       ),
                     ],
+                  ),
+                  GoRoute(
+                    path: 'stylist',
+                    name: RouteNames.scanStylist,
+                    builder: (context, state) {
+                      if (state.extra case (
+                        snapshot: final Map<String, dynamic> snapshot,
+                        runId: final String? runId,
+                        image: final Uint8List? image,
+                        requestKey: final String requestKey,
+                        filename: final String filename,
+                        guestToken: final String guestToken,
+                      )) {
+                        return ScanStylistScreen(
+                          snapshot: snapshot,
+                          runId: runId,
+                          image: image,
+                          requestKey: requestKey,
+                          filename: filename,
+                          guestToken: guestToken,
+                        );
+                      }
+                      if (state.extra case (
+                        snapshot: final Map<String, dynamic> snapshot,
+                        runId: final String? runId,
+                        image: final Uint8List? image,
+                        requestKey: final String requestKey,
+                        filename: final String filename,
+                      )) {
+                        return ScanStylistScreen(
+                          snapshot: snapshot,
+                          runId: runId,
+                          image: image,
+                          requestKey: requestKey,
+                          filename: filename,
+                        );
+                      }
+                      final extra =
+                          state.extra
+                              as ({
+                                Map<String, dynamic> snapshot,
+                                String? runId,
+                                Uint8List? image,
+                              });
+                      return ScanStylistScreen(
+                        snapshot: extra.snapshot,
+                        runId: extra.runId,
+                        image: extra.image,
+                      );
+                    },
+                  ),
+                  GoRoute(
+                    path: 'analysis',
+                    name: RouteNames.scanAnalysis,
+                    builder: (context, state) {
+                      final extra = state.extra;
+                      if (extra case (
+                        snapshot: final Map<String, dynamic> result,
+                        runId: final String? runId,
+                        image: final Uint8List? image,
+                        answers: final Map<String, String> answers,
+                        guidance: final Map<String, dynamic> guidance,
+                      )) {
+                        return OutfitResultScreen(
+                          analysisResult: result,
+                          runId: runId,
+                          imageBytes: image,
+                          answers: answers,
+                          guidance: guidance,
+                        );
+                      }
+                      if (extra case (
+                        snapshot: final Map<String, dynamic> result,
+                        runId: final String? runId,
+                        image: final Uint8List? image,
+                      )) {
+                        return OutfitResultScreen(
+                          analysisResult: result,
+                          runId: runId,
+                          imageBytes: image,
+                        );
+                      }
+                      if (extra case (
+                        snapshot: final Map<String, dynamic> result,
+                        runId: final String? runId,
+                      )) {
+                        return OutfitAnalysisScreen(
+                          analysisResult: result,
+                          reviewRunId: runId,
+                        );
+                      }
+                      final analysisResult = extra as Map<String, dynamic>?;
+                      return OutfitResultScreen(analysisResult: analysisResult);
+                    },
                   ),
                 ],
               ),

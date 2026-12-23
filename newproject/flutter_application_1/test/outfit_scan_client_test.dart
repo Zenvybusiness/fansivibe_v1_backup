@@ -356,5 +356,42 @@ void main() {
         expect(content.contains("static const _baseUrl"), isFalse);
       }
     });
+
+    test('sniffs PNG and WebP MIME type from magic bytes when filename has no extension', () async {
+      final capturedTypes = <String>[];
+      final client = OutfitScanClient(
+        client: MockClient((request) async {
+          capturedTypes.add(String.fromCharCodes(request.bodyBytes));
+          return http.Response(jsonEncode({'run_id': 'run-mime'}), 202);
+        }),
+      );
+      final pngBytes = Uint8List.fromList([
+        0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x00,
+      ]);
+      final webpBytes = Uint8List.fromList([
+        0x52, 0x49, 0x46, 0x46, 0x00, 0x00, 0x00, 0x00, 0x57, 0x45, 0x42, 0x50,
+      ]);
+
+      expect(
+        await client.submitGuestOutfitBytes(
+          pngBytes,
+          filename: 'photo',
+          guestToken: 'guest-token-000000000000000000000000',
+          idempotencyKey: 'k-png',
+        ),
+        'run-mime',
+      );
+      expect(
+        await client.submitGuestOutfitBytes(
+          webpBytes,
+          filename: 'photo',
+          guestToken: 'guest-token-000000000000000000000000',
+          idempotencyKey: 'k-webp',
+        ),
+        'run-mime',
+      );
+      expect(capturedTypes[0], contains('content-type: image/png'));
+      expect(capturedTypes[1], contains('content-type: image/webp'));
+    });
   });
 }
