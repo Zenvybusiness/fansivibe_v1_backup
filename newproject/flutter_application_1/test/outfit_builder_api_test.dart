@@ -153,6 +153,7 @@ void main() {
         'mood': 'classic',
         'fit': 'tailored',
         'colorPalette': 'warm',
+        'stylingContext': const <String, dynamic>{},
       });
       expect(
         OutfitGenerateRequest.fromJson(request.toJson()).occasion,

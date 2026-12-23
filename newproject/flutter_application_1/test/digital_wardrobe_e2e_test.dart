@@ -389,11 +389,10 @@ void main() {
         expect(find.text('Save Selected to Wardrobe (1)'), findsOneWidget);
 
         // Tap Save Selected to Wardrobe
-        await tester.ensureVisible(find.text('Save Selected to Wardrobe (1)'));
-        await tester.pump();
-        await tester.ensureVisible(find.text('Save Selected to Wardrobe (1)'));
-      await tester.pump();
-      await tester.tap(find.text('Save Selected to Wardrobe (1)'));
+        final saveBtn = find.widgetWithText(FilledButton, 'Save Selected to Wardrobe (1)');
+        await tester.ensureVisible(saveBtn);
+        await tester.pumpAndSettle();
+        await tester.tap(saveBtn);
         await tester.pumpAndSettle();
 
         // Verify persistence: ONLY the selected item was saved!
@@ -466,9 +465,10 @@ void main() {
       expect(find.text('Bespoke Italian Shirt'), findsOneWidget);
 
       // Now save
-      await tester.ensureVisible(find.text('Save Selected to Wardrobe (1)'));
-      await tester.pump();
-      await tester.tap(find.text('Save Selected to Wardrobe (1)'));
+      final saveBtn = find.widgetWithText(FilledButton, 'Save Selected to Wardrobe (1)');
+      await tester.ensureVisible(saveBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(saveBtn);
       await tester.pumpAndSettle();
 
       // Verify created item received edited name

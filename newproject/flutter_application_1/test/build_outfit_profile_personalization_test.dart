@@ -517,6 +517,7 @@ void main() {
     testWidgets(
       '13 & 14. Natural-language fallback uses valid supported option IDs and preserves request contract',
       (tester) async {
+        await AuthSession.saveSession('token-natural-language');
         final capturedExtras = <Map<String, String>>[];
         final repo = _FakeUserProfileRepository(onFetch: () async => null);
         final router = _buildRouter(
@@ -536,7 +537,10 @@ void main() {
         );
         await tester.pump();
 
-        await tester.tap(find.byKey(const Key('btn_find_outfits')));
+        final findBtn = find.byKey(const Key('btn_find_outfits'));
+        await tester.ensureVisible(findBtn);
+        await tester.pumpAndSettle();
+        await tester.tap(findBtn);
         await tester.pumpAndSettle();
 
         expect(capturedExtras, hasLength(1));

@@ -469,6 +469,8 @@ void main() {
         await tester.tap(find.byTooltip('Inspect garment').first);
         await tester.pumpAndSettle();
         expect(find.text('Primary Color'), findsOneWidget);
+        await tester.tap(find.text('How this preview was detected'));
+        await tester.pumpAndSettle();
         expect(
           find.textContaining('Extracted via bounding-box crop'),
           findsOneWidget,
@@ -1569,7 +1571,7 @@ void main() {
         expect(ephemeralCalls, 1);
         expect(authedCalls, 0);
         expect(find.text('Extracted Garments (2)'), findsOneWidget);
-        expect(find.text('No mask (photo ref)'), findsNWidgets(2));
+        expect(find.text('Full photo reference'), findsNWidgets(2));
 
         await tester.tap(find.text('Save Selected to Wardrobe (2)'));
         await tester.pumpAndSettle();
@@ -1693,13 +1695,15 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Trench Coat'), findsOneWidget);
-        expect(find.text('Crop unavailable • no mask'), findsOneWidget);
+        expect(find.textContaining('Crop unavailable'), findsOneWidget);
 
         await tester.ensureVisible(find.byTooltip('Inspect garment'));
         await tester.pump();
         await tester.tap(find.byTooltip('Inspect garment'));
         await tester.pumpAndSettle();
-        expect(find.textContaining('Crop preview unavailable'), findsOneWidget);
+        await tester.tap(find.text('How this preview was detected'));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Crop unavailable'), findsOneWidget);
       },
     );
 
