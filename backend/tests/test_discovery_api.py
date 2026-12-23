@@ -442,11 +442,32 @@ def test_complete_looks_anchor_wardrobe_privacy_guards() -> None:
 # ---------------------------------------------------------------------------
 
 
-def test_discovery_trending_requires_auth() -> None:
-    """Verify that GET /v1/discovery/trending requires Bearer authentication."""
-    res = client.get("/v1/discovery/trending")
-    assert res.status_code == 401
-    assert res.json()["error"]["code"] == "AUTHENTICATION_ERROR"
+def test_discovery_trending_allows_guest_with_public_data_only() -> None:
+    """Verify GET /v1/discovery/trending is safely guest-readable with no private data."""
+    now = datetime.now(timezone.utc)
+    obs = ObservationEvidence(
+        product_id=uuid4(),
+        category="outerwear",
+        source="public_catalog",
+        observed_at=now - timedelta(days=1),
+        price=2999.0,
+        availability=True,
+    )
+    app.dependency_overrides[get_trend_repository] = lambda: FakeTrendRepository([obs])
+    app.dependency_overrides[get_optional_user_id] = lambda: None
+
+    try:
+        res = client.get("/v1/discovery/trending")
+        assert res.status_code == 200
+        data = res.json()
+        assert data["evidenceType"] == "catalog_activity"
+        assert data["directDemandAvailable"] is False
+        assert data["observationCount"] == 1
+        # Zero private/user/wardrobe fields may be returned
+        for forbidden_key in ("userId", "displayName", "wardrobe", "styleProfile", "preferences"):
+            assert forbidden_key not in data
+    finally:
+        app.dependency_overrides.clear()
 
 
 def test_discovery_trending_preserves_demand_unavailable_and_null_metrics() -> None:

@@ -4,7 +4,9 @@ import 'package:fansivibe/features/discover/domain/discover_2_session.dart';
 import 'package:fansivibe/features/discover/domain/discover_category_taxonomy.dart';
 import 'package:fansivibe/features/discover/presentation/category_experience/discover_category_detail_screen.dart';
 import 'package:fansivibe/features/discover/presentation/category_experience/discover_category_screen.dart';
+import 'package:fansivibe/features/discover/presentation/complete_looks/adaptive_complete_looks_view.dart';
 import 'package:fansivibe/features/discover/presentation/for_you/adaptive_for_you_view.dart';
+import 'package:fansivibe/features/discover/presentation/trending/adaptive_trending_view.dart';
 import 'package:fansivibe/features/discover/presentation/look_details_screen.dart';
 import 'package:fansivibe/shared/components/fansi_editorial.dart';
 import 'package:flutter/material.dart';
@@ -15,6 +17,7 @@ import 'package:fansivibe/features/discover/data/discover_mock_data.dart';
 import 'package:fansivibe/features/discover/discover.dart';
 import 'package:fansivibe/features/discover/presentation/widgets/discover_widgets.dart';
 import 'package:fansivibe/features/learning/domain/learning_service.dart';
+import 'package:fansivibe/features/profile/data/user_profile_repository.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
 import 'package:fansivibe/shared/aesthetic_guidance/aesthetic_guidance_service.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
@@ -22,8 +25,6 @@ import 'package:fansivibe/shared/color_guidance/color_guidance_service.dart';
 import 'package:fansivibe/shared/garment_guidance/garment_guidance_service.dart';
 import 'package:fansivibe/shared/outfit_guidance/outfit_guidance_service.dart';
 import 'package:fansivibe/shared/occasion_guidance/occasion_guidance_service.dart';
-import 'package:fansivibe/shared/trend_intelligence/trend_intelligence_models.dart';
-import 'package:fansivibe/shared/trend_intelligence/trend_intelligence_panel.dart';
 import 'package:fansivibe/shared/trend_intelligence/trend_intelligence_service.dart';
 import 'package:fansivibe/shared/components/fansi_button.dart';
 import 'package:fansivibe/shared/utils/guest_mode.dart';
@@ -48,6 +49,7 @@ class DiscoverScreen extends StatefulWidget {
     super.key,
     this.repository,
     this.wardrobeRepository,
+    this.userProfileRepository,
     this.isEstablishedUser,
     this.colorGuidanceServiceFactory,
     this.garmentGuidanceServiceFactory,
@@ -64,6 +66,9 @@ class DiscoverScreen extends StatefulWidget {
 
   /// Wardrobe source for clothes; injectable for tests.
   final WardrobeRepository? wardrobeRepository;
+
+  /// Optional profile repository for persisting supported Refine choices.
+  final UserProfileRepository? userProfileRepository;
 
   /// Override for whether the user is considered an established user.
   /// When null, computes authoritative status dynamically via user/learning state.
@@ -97,8 +102,15 @@ class DiscoverScreen extends StatefulWidget {
 class _DiscoverScreenState extends State<DiscoverScreen> {
   String _searchQuery = '';
   final TextEditingController _searchController = TextEditingController();
+  final TextEditingController _forYouSearchController = TextEditingController();
+  final FocusNode _forYouSearchFocusNode = FocusNode();
+  final TextEditingController _completeLooksSearchController =
+      TextEditingController();
+  final FocusNode _completeLooksSearchFocusNode = FocusNode();
   final ScrollController _landingScrollController = ScrollController();
   final DiscoverySession _categorySession = DiscoverySession();
+  int _forYouSavedCount = 0;
+  int _completeLooksSavedCount = 0;
 
   // Initial state for new user: TRENDING is active!
   _DiscoverTab _tab = _DiscoverTab.trending;
@@ -141,7 +153,6 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
 
   // Trending intelligence state (GET /v1/discovery/trending)
   bool _trendingLoading = false;
-  DiscoverFailure? _trendingFailure;
   DiscoveryTrendingResponse? _trendingResponse;
   TrendIntelligenceService? _trendIntelligenceService;
 
@@ -167,6 +178,10 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     AuthSession.authVersion.removeListener(_handleAuthVersionChanged);
     _trendIntelligenceService?.dispose();
     _searchController.dispose();
+    _forYouSearchController.dispose();
+    _forYouSearchFocusNode.dispose();
+    _completeLooksSearchController.dispose();
+    _completeLooksSearchFocusNode.dispose();
     _landingScrollController.dispose();
     _categorySession.dispose();
     super.dispose();
@@ -208,8 +223,9 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       _forYouFailure = null;
       _trendingLoading = false;
       _trendingResponse = null;
-      _trendingFailure = null;
       _savedLookIds = Set<String>.from(LocalStorage.savedLookIds);
+      _forYouSavedCount = 0;
+      _completeLooksSavedCount = 0;
     });
     if (AuthSession.isAuthenticated) {
       _refresh();
@@ -225,7 +241,6 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
 
     setState(() {
       _trendingLoading = true;
-      _trendingFailure = null;
     });
 
     try {
@@ -236,14 +251,14 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         if (result.isSuccess) {
           _trendingResponse = result.response;
         } else {
-          _trendingFailure = result.failure;
+          _trendingResponse = null;
         }
       });
     } catch (_) {
       if (!mounted || account != AuthSession.authVersion.value) return;
       setState(() {
         _trendingLoading = false;
-        _trendingFailure = DiscoverFailure.unknown;
+        _trendingResponse = null;
       });
     }
   }
@@ -644,63 +659,174 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                       children: [
                         const SizedBox(height: 14),
 
-                        const FansiBrandHeader(),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Discover',
-                          style: FansivibeTypography.headlineMedium.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        const Text('Explore styles, trends and new looks.'),
-                        const SizedBox(height: 10),
-                        // 3. Search Bar + Filter
-                        DiscoverSearchBarWidget(
-                          controller: _searchController,
-                          onChanged: _onSearchChanged,
-                          onFilterTap: () => _showFilterSheet(context),
-                          activeFilterCount: _activeFilterCount(),
-                          onClear: _clearSearch,
-                          hintText:
-                              _tab == _DiscoverTab.forYou && _isEstablishedUser
-                              ? 'Search products, brands, styles...'
-                              : 'Search outfits, styles, brands...',
-                        ),
-
-                        const SizedBox(height: 20),
-
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 4,
-                          children: [
-                            for (final (label, tab) in [
-                              ('For You', _DiscoverTab.forYou),
-                              ('Trending', _DiscoverTab.trending),
-                              ('Complete Looks', _DiscoverTab.complete),
-                            ])
-                              ChoiceChip(
-                                label: Text(label),
-                                selected: _tab == tab,
-                                onSelected: (_) => _selectTab(tab),
+                        if (_tab == _DiscoverTab.forYou) ...[
+                          Row(
+                            children: [
+                              const Expanded(child: FansiBrandHeader()),
+                              _DiscoverHeaderIconButton(
+                                icon: Icons.favorite_border_rounded,
+                                semanticLabel: 'Wishlist',
+                                badgeCount: _forYouSavedCount,
+                                onTap: () {
+                                  if (isGuestUser ||
+                                      !AuthSession.isAuthenticated) {
+                                    promptGuestSignIn(
+                                      context,
+                                      action:
+                                          'Sign in to view your saved items.',
+                                    );
+                                    return;
+                                  }
+                                  context.pushNamed(
+                                    RouteNames.profileSavedLooks,
+                                  );
+                                },
                               ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        if (_tab == _DiscoverTab.complete)
-                          EstablishedUserForYouFeed(
+                              const SizedBox(width: 6),
+                              _DiscoverHeaderIconButton(
+                                icon: Icons.search_rounded,
+                                semanticLabel: 'Search recommendations',
+                                onTap: () {
+                                  _forYouSearchFocusNode.requestFocus();
+                                },
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Discover',
+                            style: FansivibeTypography.headlineMedium.copyWith(
+                              fontSize: 32,
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xFF1D1D1B),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          const Text(
+                            'Explore styles, trends and new looks.',
+                            style: TextStyle(
+                              fontFamily: FansivibeTypography.textFamily,
+                              fontSize: 13.5,
+                              color: Color(0xFF595852),
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          _DiscoverSegmentedSwitcher(
+                            activeTab: _tab,
+                            onSelect: _selectTab,
+                          ),
+                          const SizedBox(height: 16),
+                          _buildForYouContent(context),
+                        ] else if (_tab == _DiscoverTab.complete) ...[
+                          Row(
+                            children: [
+                              const Expanded(child: FansiBrandHeader()),
+                              _DiscoverHeaderIconButton(
+                                icon: Icons.bookmark_border_rounded,
+                                semanticLabel: 'Saved looks',
+                                badgeCount: _completeLooksSavedCount,
+                                onTap: () {
+                                  if (isGuestUser ||
+                                      !AuthSession.isAuthenticated) {
+                                    promptGuestSignIn(
+                                      context,
+                                      action:
+                                          'Sign in to view your saved looks.',
+                                    );
+                                    return;
+                                  }
+                                  context.pushNamed(
+                                    RouteNames.profileSavedLooks,
+                                  );
+                                },
+                              ),
+                              const SizedBox(width: 6),
+                              _DiscoverHeaderIconButton(
+                                icon: Icons.search_rounded,
+                                semanticLabel: 'Search complete looks',
+                                onTap: () {
+                                  _completeLooksSearchFocusNode.requestFocus();
+                                },
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Discover',
+                            style: FansivibeTypography.headlineMedium.copyWith(
+                              fontSize: 32,
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xFF1D1D1B),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          const Text(
+                            'Explore styles, trends and new looks.',
+                            style: TextStyle(
+                              fontFamily: FansivibeTypography.textFamily,
+                              fontSize: 13.5,
+                              color: Color(0xFF595852),
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          _DiscoverSegmentedSwitcher(
+                            activeTab: _tab,
+                            onSelect: _selectTab,
+                          ),
+                          const SizedBox(height: 16),
+                          AdaptiveCompleteLooksView(
                             repository: _repository,
                             wardrobeRepository: widget.wardrobeRepository,
-                            completeOnly: true,
-                          )
-                        else ...[
-                          if (_tab == _DiscoverTab.trending &&
-                              !(widget.repository != null &&
-                                  (_loading ||
-                                      _failure != null ||
-                                      (_feedLoaded &&
-                                          _items.isEmpty &&
-                                          !_loading)))) ...[
+                            searchController: _completeLooksSearchController,
+                            searchFocusNode: _completeLooksSearchFocusNode,
+                            onSignInTap: () => promptGuestSignIn(
+                              context,
+                              action:
+                                  'Sign in to save looks or recreate them with your wardrobe.',
+                            ),
+                            onOpenWardrobe: () =>
+                                context.goNamed(RouteNames.wardrobe),
+                            onSavedCountChanged: (count) {
+                              if (mounted) {
+                                setState(
+                                  () => _completeLooksSavedCount = count,
+                                );
+                              }
+                            },
+                          ),
+                        ] else ...[
+                          const FansiBrandHeader(),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Discover',
+                            style: FansivibeTypography.headlineMedium.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          const Text('Explore styles, trends and new looks.'),
+                          const SizedBox(height: 10),
+                          // 3. Search Bar + Filter
+                          DiscoverSearchBarWidget(
+                            controller: _searchController,
+                            onChanged: _onSearchChanged,
+                            onFilterTap: () => _showFilterSheet(context),
+                            activeFilterCount: _activeFilterCount(),
+                            onClear: _clearSearch,
+                            hintText: 'Search outfits, styles, brands...',
+                          ),
+                          const SizedBox(height: 20),
+                          _DiscoverSegmentedSwitcher(
+                            activeTab: _tab,
+                            onSelect: _selectTab,
+                          ),
+                          const SizedBox(height: 12),
+                          if (!(widget.repository != null &&
+                              (_loading ||
+                                  _failure != null ||
+                                  (_feedLoaded &&
+                                      _items.isEmpty &&
+                                      !_loading)))) ...[
                             _buildTrendingHeroSection(context),
                             const SizedBox(height: 18),
                           ],
@@ -717,10 +843,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                                 widget.occasionGuidanceServiceFactory,
                           ),
                           const SizedBox(height: 18),
-                          if (_tab == _DiscoverTab.trending)
-                            _buildTrendingContent(context)
-                          else
-                            _buildForYouContent(context),
+                          _buildTrendingContent(context),
                         ],
                         const SizedBox(height: 48),
                       ],
@@ -1045,9 +1168,14 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         const SizedBox(height: 32),
 
         // ----------------------------------------------------
-        // SECTION 3.5: CATALOG OBSERVATION INTELLIGENCE
+        // SECTION 3.5: TREND INTELLIGENCE (Dedicated Trending View)
         // ----------------------------------------------------
-        _buildTrendingIntelligenceSection(context),
+        AdaptiveTrendingView(
+          repository: _repository,
+          showCategoryRail: false,
+          showHeading: false,
+          onSignInTap: () => context.pushNamed(RouteNames.signIn),
+        ),
 
         const SizedBox(height: 32),
 
@@ -1117,164 +1245,6 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     );
   }
 
-  Widget _buildTrendingIntelligenceSection(BuildContext context) {
-    if (!AuthSession.isAuthenticated) {
-      return TrendingGuestNoticeCard(
-        onSignInTap: () => context.pushNamed(RouteNames.signIn),
-      );
-    }
-
-    if (_trendingLoading) {
-      return const Center(
-        child: Padding(
-          padding: EdgeInsets.symmetric(vertical: 24),
-          child: CircularProgressIndicator(),
-        ),
-      );
-    }
-
-    if (_trendingFailure != null) {
-      return Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: FansivibeColors.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.redAccent.withValues(alpha: 0.2)),
-        ),
-        child: Row(
-          children: [
-            const Icon(Icons.cloud_off, color: Colors.redAccent, size: 20),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                _failureCopy(_trendingFailure),
-                style: const TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 12.5,
-                  color: FansivibeColors.onSurface,
-                ),
-              ),
-            ),
-            TextButton(
-              onPressed: _loadTrendingIntelligence,
-              child: const Text(
-                'Retry',
-                style: TextStyle(color: FansivibeColors.primary),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    if (_trendingResponse != null) {
-      final publishableItems = _trendingResponse!.items
-          .where((i) => i.publishable)
-          .toList();
-
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          TrendingEvidenceStatusCard(
-            response: _trendingResponse!,
-            onRetry: _loadTrendingIntelligence,
-          ),
-          if (publishableItems.isNotEmpty) ...[
-            const SizedBox(height: 16),
-            _buildTrendingCandidatesGrid(publishableItems),
-          ] else ...[
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: FansivibeColors.surfaceContainerLow,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.04),
-                  width: 1,
-                ),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Icon(
-                    Icons.rule_folder_outlined,
-                    size: 16,
-                    color: FansivibeColors.secondary,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      'No candidate trends currently meet publishable evidence thresholds (${_trendingResponse!.items.length} observations in evaluation). Missing consumer demand signals remain unmeasured.',
-                      style: FansivibeTypography.bodyMediumWithFamily.copyWith(
-                        fontSize: 12,
-                        height: 1.4,
-                        color: FansivibeColors.secondary,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ],
-      );
-    }
-
-    return const SizedBox.shrink();
-  }
-
-  Widget _buildTrendingCandidatesGrid(List<DiscoveryTrendItem> items) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        const gap = 14.0;
-        final columnWidth = (constraints.maxWidth - gap) / 2;
-
-        return Wrap(
-          spacing: gap,
-          runSpacing: gap,
-          children: items.map((item) {
-            final concept = item.canonicalName.trim().isNotEmpty
-                ? item.canonicalName.trim()
-                : item.concept.trim();
-            final canExplore =
-                _trendIntelligenceService != null && concept.isNotEmpty;
-            return SizedBox(
-              width: columnWidth,
-              child: TrendingCandidateCard(
-                item: item,
-                onExploreTrend: canExplore
-                    ? () => _openTrendIntelligenceSheet(concept)
-                    : null,
-              ),
-            );
-          }).toList(),
-        );
-      },
-    );
-  }
-
-  void _openTrendIntelligenceSheet(String concept) {
-    final service = _trendIntelligenceService;
-    if (service == null || concept.trim().isEmpty) return;
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: FansivibeColors.surface,
-      builder: (sheetContext) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: SingleChildScrollView(
-            child: TrendIntelligencePanel(
-              service: service,
-              request: TrendEvaluationRequest(conceptQuery: concept),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   // ==========================================================
   // FOR YOU TAB CONTENT (matching ForYou.jpg)
   // ==========================================================
@@ -1285,9 +1255,21 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     if (candidateEnabled) {
       return AdaptiveForYouView(
         repository: _repository,
+        userProfileRepository: widget.userProfileRepository,
         searchQuery: _searchQuery,
         onResetFilters: _resetAll,
         isPrototypeDemo: widget.isPrototypeCatalogFeed,
+        searchController: _forYouSearchController,
+        searchFocusNode: _forYouSearchFocusNode,
+        onSavedCountChanged: (count) {
+          if (mounted) setState(() => _forYouSavedCount = count);
+        },
+        onOpenWardrobe: () {
+          final router = GoRouter.maybeOf(context);
+          if (router != null) {
+            router.goNamed(RouteNames.wardrobe);
+          }
+        },
       );
     }
 
@@ -1691,6 +1673,174 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _DiscoverSegmentedSwitcher extends StatelessWidget {
+  const _DiscoverSegmentedSwitcher({
+    required this.activeTab,
+    required this.onSelect,
+  });
+
+  final _DiscoverTab activeTab;
+  final ValueChanged<_DiscoverTab> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final tabs = [
+      ('Trending', _DiscoverTab.trending),
+      ('For You', _DiscoverTab.forYou),
+      ('Complete Looks', _DiscoverTab.complete),
+    ];
+
+    return Semantics(
+      label: 'Discover sections',
+      child: Container(
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          color: FansivibeColors.sand,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(
+            color: const Color(0xFF1D1D1B).withValues(alpha: 0.09),
+          ),
+        ),
+        child: Row(
+          children: [
+            for (final (label, tab) in tabs)
+              Expanded(
+                flex: tab == _DiscoverTab.complete ? 13 : 10,
+                child: Semantics(
+                  button: true,
+                  selected: activeTab == tab,
+                  child: InkWell(
+                    onTap: () => onSelect(tab),
+                    borderRadius: BorderRadius.circular(999),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      constraints: const BoxConstraints(minHeight: 38),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: activeTab == tab
+                            ? FansivibeColors.primary
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(999),
+                        boxShadow: activeTab == tab
+                            ? [
+                                BoxShadow(
+                                  color: FansivibeColors.primary.withValues(
+                                    alpha: 0.24,
+                                  ),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ]
+                            : null,
+                      ),
+                      alignment: Alignment.center,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          style: TextStyle(
+                            fontFamily: FansivibeTypography.textFamily,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color: activeTab == tab
+                                ? FansivibeColors.surface
+                                : const Color(0xFF595852),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DiscoverHeaderIconButton extends StatelessWidget {
+  const _DiscoverHeaderIconButton({
+    required this.icon,
+    required this.semanticLabel,
+    required this.onTap,
+    this.badgeCount = 0,
+  });
+
+  final IconData icon;
+  final String semanticLabel;
+  final VoidCallback onTap;
+  final int badgeCount;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: semanticLabel,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Material(
+            color: Colors.white,
+            shape: CircleBorder(
+              side: BorderSide(
+                color: badgeCount > 0
+                    ? FansivibeColors.primary.withValues(alpha: 0.28)
+                    : const Color(0xFF1D1D1B).withValues(alpha: 0.09),
+              ),
+            ),
+            child: InkWell(
+              onTap: onTap,
+              customBorder: const CircleBorder(),
+              child: SizedBox(
+                width: 42,
+                height: 42,
+                child: Icon(
+                  icon,
+                  size: 19,
+                  color: badgeCount > 0
+                      ? FansivibeColors.primary
+                      : const Color(0xFF1D1D1B),
+                ),
+              ),
+            ),
+          ),
+          if (badgeCount > 0)
+            Positioned(
+              top: -2,
+              right: -2,
+              child: Container(
+                constraints: const BoxConstraints(minWidth: 17, minHeight: 17),
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                decoration: BoxDecoration(
+                  color: FansivibeColors.primary,
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(
+                    color: FansivibeColors.surface,
+                    width: 1.5,
+                  ),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  '$badgeCount',
+                  style: const TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

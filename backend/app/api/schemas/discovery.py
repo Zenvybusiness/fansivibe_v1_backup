@@ -129,6 +129,42 @@ class UserPersonalizationContextSummarySchema(BaseModel):
     styleType: Optional[str] = Field(
         default=None, description="Style profile style type if configured"
     )
+    preferredAesthetics: list[str] = Field(
+        default_factory=list,
+        description="Verified preferred aesthetics from user preferences",
+    )
+    preferredColors: list[str] = Field(
+        default_factory=list,
+        description="Verified preferred colors from user preferences",
+    )
+    preferredFits: list[str] = Field(
+        default_factory=list,
+        description="Verified preferred fits from user preferences",
+    )
+    preferredOccasions: list[str] = Field(
+        default_factory=list,
+        description="Verified preferred occasions from user preferences",
+    )
+    preferredCategories: list[str] = Field(
+        default_factory=list,
+        description="Verified preferred categories from user preferences",
+    )
+    maxPrice: Optional[float] = Field(
+        default=None,
+        description="Configured max price budget from user preferences",
+    )
+    currency: Optional[str] = Field(
+        default=None,
+        description="Configured budget currency from user preferences",
+    )
+    ownedCategories: list[str] = Field(
+        default_factory=list,
+        description="Privacy-safe owned wardrobe categories summary",
+    )
+    frequentColors: list[str] = Field(
+        default_factory=list,
+        description="Privacy-safe frequent wardrobe colors summary",
+    )
 
 
 class ForYouDiscoveryResponse(BaseModel):

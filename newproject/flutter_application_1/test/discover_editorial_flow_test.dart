@@ -1,8 +1,145 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:fansivibe/features/discover/data/discover_models.dart';
+import 'package:fansivibe/features/discover/data/discover_repository.dart';
 import 'package:fansivibe/features/discover/presentation/discover_screen.dart';
 import 'package:fansivibe/shared/utils/local_storage.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+class _StubGuestForYouRepo implements DiscoverRepository {
+  @override
+  Future<ForYouDiscoveryResult> getForYouRecommendations({
+    int page = 1,
+    int pageSize = 20,
+    String? q,
+    List<String>? categories,
+    List<String>? excludeCategories,
+    List<String>? brands,
+    List<String>? excludeBrands,
+    double? minPrice,
+    double? maxPrice,
+    String? currency,
+    List<String>? colors,
+    List<String>? materials,
+    List<String>? fits,
+    List<String>? silhouettes,
+    bool? inStockOnly,
+    bool includeSynthetic = true,
+    bool isGuest = false,
+  }) async {
+    return const ForYouDiscoveryResult.success(
+      ForYouDiscoveryResponse(
+        items: [
+          ProductRecommendationItem(
+            id: 'guest_p1',
+            title: 'Linen Blend Shirt',
+            brand: 'Kora Studio',
+            category: 'tops',
+            price: 1799,
+            currency: 'INR',
+            score: 80,
+            rank: 1,
+            scoreBreakdown: ProductScoreBreakdown(
+              preferenceMatch: 0,
+              styleProfileMatch: 0,
+              wardrobeComplementarity: 0,
+              budgetAvailability: 15,
+              totalScore: 15,
+            ),
+            explanation: ProductExplanation(
+              summary: 'Catalog recommendation in tops.',
+              reasons: [],
+              isSyntheticFixture: false,
+              provenance: 'verified_catalog',
+            ),
+          ),
+        ],
+        totalCount: 1,
+        page: 1,
+        pageSize: 20,
+        totalPages: 1,
+        hasNext: false,
+        hasPrev: false,
+        isPersonalized: false,
+        appliedContext: UserPersonalizationContextSummary(isGuest: true),
+      ),
+    );
+  }
+
+  @override
+  Future<CompleteLooksDiscoveryResult> getCompleteLooks({
+    int limit = 10,
+    double? maxBudget,
+    String? targetOccasion,
+    String? targetAesthetic,
+    String? anchorProductId,
+    String? anchorWardrobeItemId,
+    bool allowWardrobe = true,
+    bool includeSynthetic = true,
+  }) async => const CompleteLooksDiscoveryResult.success(
+    CompleteLooksDiscoveryResponse(
+      looks: [],
+      totalLooks: 0,
+      isWardrobeAware: false,
+      containsSyntheticFixtures: false,
+    ),
+  );
+
+  @override
+  Future<ForYouFeedResult> getForYouFeed({String? cursor, int? limit}) async =>
+      const ForYouFeedResult.page(
+        ForYouFeedPage(
+          items: [],
+          nextCursor: null,
+          hasMore: false,
+          personalized: false,
+        ),
+      );
+
+  @override
+  Future<DiscoverFeedResult> getLookFeed({
+    String? occasion,
+    String? style,
+    String? fit,
+    String? cursor,
+    int? limit,
+  }) async => const DiscoverFeedResult.page(
+    LookFeedPage(items: [], nextCursor: null, hasMore: false),
+  );
+
+  @override
+  Future<LookDetailResult> getLookDetail({required String lookId}) async =>
+      const LookDetailResult.notFound();
+
+  @override
+  Future<DiscoveryTrendingResult> getTrending({
+    DateTime? windowStart,
+    DateTime? windowEnd,
+    int limit = 20,
+    String? category,
+  }) async =>
+      const DiscoveryTrendingResult.failure(DiscoverFailure.networkError);
+
+  @override
+  Future<DiscoveryEventsResult> recordEvents(
+    List<DiscoveryEventItem> events, {
+    String? guestSessionId,
+  }) async => const DiscoveryEventsResult.success(
+    DiscoveryEventsBatchResponse(acceptedCount: 0, events: []),
+  );
+
+  @override
+  Future<ProductOffersResult> getProductOffers(String productId) async =>
+      const ProductOffersResult.failure(DiscoverFailure.networkError);
+
+  @override
+  Uri getOfferRedirectUri({
+    required String offerId,
+    String? guestSessionId,
+    String surface = 'product_offers',
+    int? position,
+  }) => Uri.parse('https://example.com/offers/$offerId/redirect');
+}
 
 void main() {
   setUp(() async {
@@ -97,71 +234,65 @@ void main() {
       },
     );
 
-    testWidgets('TEST 3 & 4: Tap For You switches to ForYou.jpg experience', (
-      WidgetTester tester,
-    ) async {
-      tester.view.physicalSize = const Size(1080, 2400);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() => tester.view.resetPhysicalSize());
+    testWidgets(
+      'TEST 3 & 4: Tap For You switches to dedicated For You experience',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(1080, 2400);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() => tester.view.resetPhysicalSize());
 
-      await tester.pumpWidget(createHarness());
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          MaterialApp(home: DiscoverScreen(repository: _StubGuestForYouRepo())),
+        );
+        await tester.pumpAndSettle();
 
-      // Explicitly tap For You tab
-      await tester.tap(find.text('For You'));
-      await tester.pumpAndSettle();
+        // Explicitly tap For You tab
+        await tester.tap(find.text('For You'));
+        await tester.pumpAndSettle();
 
-      // Trending sections must disappear
-      expect(find.text('Trending Now'), findsNothing);
-      expect(find.text('Trending Looks'), findsNothing);
-      expect(find.text('Trending Items'), findsNothing);
-      expect(find.text('Style Inspiration'), findsNothing);
+        // Trending sections must disappear
+        expect(find.text('Trending Now'), findsNothing);
+        expect(find.text('Trending Looks'), findsNothing);
+        expect(find.text('Trending Items'), findsNothing);
+        expect(find.text('Style Inspiration'), findsNothing);
 
-      // For You sections must appear
-      expect(find.textContaining('Your personal'), findsOneWidget);
-      expect(find.text('EXPLORE TRENDING LOOKS →'), findsOneWidget);
-      expect(find.text('SET YOUR STYLE PREFERENCES'), findsOneWidget);
+        // Dedicated For You sections must appear with honest guest state
+        expect(find.text('YOUR PERSONAL EDIT'), findsOneWidget);
+        expect(find.text('Find your direction'), findsOneWidget);
+        expect(find.text('Sign in to personalize'), findsOneWidget);
+        expect(find.text('Explore by Category'), findsOneWidget);
+        expect(find.text('Selected for You'), findsOneWidget);
+        expect(find.text('Linen Blend Shirt'), findsOneWidget);
+        expect(find.text('Works with Your Wardrobe'), findsOneWidget);
+        expect(find.text('Sign in to unlock'), findsOneWidget);
+      },
+    );
 
-      // Calibration Path
-      expect(find.text('CALIBRATION PATH'), findsOneWidget);
-      expect(find.text('How to unlock your feed'), findsOneWidget);
-      expect(find.text('01'), findsOneWidget);
-      expect(find.text('Explore Curations'), findsOneWidget);
-      expect(find.text('02'), findsOneWidget);
-      expect(find.text('Save What Resonates'), findsOneWidget);
-      expect(find.text('03'), findsOneWidget);
-      expect(find.text('Catalog Wardrobe Pieces'), findsOneWidget);
-      expect(find.text('04'), findsOneWidget);
-      expect(find.text('Receive AI Directives'), findsOneWidget);
+    testWidgets(
+      'TEST 5: For You shows honest error state when API fails and Trending tab recovers',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(1080, 2400);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() => tester.view.resetPhysicalSize());
 
-      // Preview Archive
-      expect(find.text('PREVIEW ARCHIVE'), findsOneWidget);
-      expect(find.text('Personalized Daily Directives'), findsOneWidget);
-    });
+        await tester.pumpWidget(createHarness());
+        await tester.pumpAndSettle();
 
-    testWidgets('TEST 5: Tap EXPLORE TRENDING LOOKS returns to Trending tab', (
-      WidgetTester tester,
-    ) async {
-      tester.view.physicalSize = const Size(1080, 2400);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() => tester.view.resetPhysicalSize());
+        // Tap For You without a reachable backend
+        await tester.tap(find.text('For You'));
+        await tester.pumpAndSettle();
+        expect(find.text('Recommendations unavailable'), findsOneWidget);
+        expect(find.text('Retry'), findsOneWidget);
 
-      await tester.pumpWidget(createHarness());
-      await tester.pumpAndSettle();
+        // Return to Trending via tab switcher
+        await tester.tap(find.text('Trending'));
+        await tester.pumpAndSettle();
 
-      // Tap For You
-      await tester.tap(find.text('For You'));
-      await tester.pumpAndSettle();
-      expect(find.textContaining('Your personal'), findsOneWidget);
-
-      // Tap Primary CTA: EXPLORE TRENDING LOOKS →
-      await tester.tap(find.text('EXPLORE TRENDING LOOKS →'));
-      await tester.pumpAndSettle();
-
-      // Should return to Trending
-      expect(find.text('City layers'), findsOneWidget);
-      expect(find.textContaining('Your personal'), findsNothing);
-    });
+        // Should return to Trending
+        expect(find.text('City layers'), findsOneWidget);
+        expect(find.text('Recommendations unavailable'), findsNothing);
+      },
+    );
 
     testWidgets('TEST 6: Tap Trending tab returns from For You to Trending', (
       WidgetTester tester,
@@ -170,13 +301,15 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() => tester.view.resetPhysicalSize());
 
-      await tester.pumpWidget(createHarness());
+      await tester.pumpWidget(
+        MaterialApp(home: DiscoverScreen(repository: _StubGuestForYouRepo())),
+      );
       await tester.pumpAndSettle();
 
       // Tap For You
       await tester.tap(find.text('For You'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('Your personal'), findsOneWidget);
+      expect(find.text('YOUR PERSONAL EDIT'), findsOneWidget);
 
       // Tap Trending Tab
       await tester.tap(find.text('Trending'));
@@ -184,7 +317,7 @@ void main() {
 
       // Should return to Trending
       expect(find.text('City layers'), findsOneWidget);
-      expect(find.textContaining('Your personal'), findsNothing);
+      expect(find.text('YOUR PERSONAL EDIT'), findsNothing);
     });
   });
 }

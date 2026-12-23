@@ -1,0 +1,2284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Fansivibe — Discover · For You (Prototype)</title>
+  <style>
+    /* Fansivibe Design Tokens */
+    :root {
+      --cream: #FAF8F3;
+      --cream-soft: #F5F1E8;
+      --paper: #FFFFFF;
+      --forest: #204735;
+      --forest-deep: #173527;
+      --forest-soft: rgba(32, 71, 53, 0.08);
+      --sage: #E3E9D8;
+      --sage-mid: #CFD9BF;
+      --sand: #F0E9D8;
+      --sand-dark: #E2D7BE;
+      --ink: #1D1D1B;
+      --ink-muted: #595852;
+      --ink-subtle: #6F6D65;
+      --border: rgba(29, 29, 27, 0.09);
+      --border-strong: rgba(32, 71, 53, 0.24);
+      --shadow-sm: 0 2px 8px rgba(29, 29, 27, 0.045);
+      --shadow-md: 0 8px 24px rgba(29, 29, 27, 0.075);
+      --shadow-nav: 0 -6px 24px rgba(29, 29, 27, 0.06);
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --radius-pill: 999px;
+      --font-serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #ECE7DC;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: 0;
+      background: none;
+      padding: 0;
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--forest);
+      outline-offset: 2px;
+    }
+
+    /* Desktop presentation frame */
+    .stage {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 32px;
+    }
+
+    .stage-note {
+      width: 100%;
+      max-width: 390px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+      padding: 0 4px;
+    }
+
+    .stage-note .dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--forest);
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    .phone-shell {
+      position: relative;
+      width: 100%;
+      max-width: 390px;
+      height: 844px;
+      max-height: calc(100vh - 64px);
+      background: var(--cream);
+      border-radius: 36px;
+      box-shadow:
+        0 24px 60px rgba(29, 29, 27, 0.14),
+        0 2px 6px rgba(29, 29, 27, 0.06),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.65);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .status-bar {
+      height: 30px;
+      padding: 10px 22px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--cream);
+      flex-shrink: 0;
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-bottom: 92px;
+      scroll-behavior: smooth;
+    }
+
+    .scroll-area::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* 1. Top header */
+    .top-header {
+      padding: 12px 20px 14px;
+      background: var(--cream);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .wordmark {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--forest);
+    }
+
+    .wordmark-mark {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    .icon-btn.has-items {
+      border-color: var(--border-strong);
+      color: var(--forest);
+    }
+
+    .badge-count {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--forest);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--cream);
+    }
+
+    .badge-count[hidden] {
+      display: none;
+    }
+
+    .page-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+
+    .page-subtitle {
+      margin: 5px 0 0;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      font-weight: 400;
+    }
+
+    /* 2. Discover section switcher */
+    .switcher-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding: 6px 20px 12px;
+      background: rgba(250, 248, 243, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .section-switcher {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 4px;
+      background: var(--sand);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+    }
+
+    .switcher-tab {
+      min-height: 38px;
+      padding: 8px 6px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .switcher-tab[aria-selected="true"] {
+      background: var(--forest);
+      color: #FAF8F3;
+      box-shadow: 0 3px 10px rgba(32, 71, 53, 0.24);
+    }
+
+    /* Main content sections */
+    .section {
+      padding: 0 20px;
+      margin-top: 22px;
+    }
+
+    .section:first-of-type {
+      margin-top: 6px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    .section-subtitle {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .text-link {
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--forest);
+      padding: 6px 2px;
+      white-space: nowrap;
+      text-decoration: underline;
+      text-decoration-color: rgba(32, 71, 53, 0.35);
+      text-underline-offset: 4px;
+      line-height: 1.1;
+      transition: opacity 0.15s ease;
+    }
+
+    .text-link:hover {
+      opacity: 0.78;
+    }
+
+    /* 3. Personalization introduction card */
+    .edit-card {
+      position: relative;
+      background: linear-gradient(150deg, #E8EFE0 0%, #E3E9D8 55%, #F0E9D8 100%);
+      border: 1px solid rgba(32, 71, 53, 0.14);
+      border-radius: var(--radius-lg);
+      padding: 18px 18px 16px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .edit-card::after {
+      content: "";
+      position: absolute;
+      width: 120px;
+      height: 120px;
+      right: -34px;
+      top: -38px;
+      border-radius: 50%;
+      background: rgba(32, 71, 53, 0.06);
+      pointer-events: none;
+    }
+
+    .edit-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .eyebrow {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--forest);
+    }
+
+    .refine-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 34px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(32, 71, 53, 0.2);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--forest);
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .refine-btn:active {
+      transform: scale(0.96);
+    }
+
+    .edit-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--ink);
+      position: relative;
+      z-index: 1;
+    }
+
+    .edit-desc {
+      margin: 6px 0 14px;
+      font-size: 13px;
+      color: #41423B;
+      max-width: 92%;
+      position: relative;
+      z-index: 1;
+    }
+
+    .profile-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .profile-chip {
+      padding: 6px 11px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(32, 71, 53, 0.14);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--forest);
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .profile-chip.muted {
+      opacity: 0.55;
+      font-style: italic;
+    }
+
+    /* 4. Explore by Category */
+    .category-rail {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 4px 20px 8px;
+      margin: 0 -20px;
+      scrollbar-width: none;
+      scroll-snap-type: x proximity;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .category-rail::-webkit-scrollbar {
+      display: none;
+    }
+
+    .category-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+      width: 68px;
+      scroll-snap-align: start;
+      color: var(--ink-muted);
+      transition: color 0.15s ease;
+    }
+
+    .category-ring {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      padding: 3px;
+      border: 2px solid transparent;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .category-item[aria-pressed="true"] .category-ring {
+      border-color: var(--forest);
+      transform: translateY(-1px);
+    }
+
+    .category-item[aria-pressed="true"] {
+      color: var(--forest);
+    }
+
+    .category-item[aria-pressed="true"] .category-label {
+      font-weight: 700;
+    }
+
+    .category-thumb {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--sand);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .category-label {
+      font-size: 11.5px;
+      font-weight: 500;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    /* 5. Search and filters */
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .search-box {
+      flex: 1;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 0 14px;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.18s ease;
+    }
+
+    .search-box:focus-within {
+      border-color: var(--forest);
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      font-size: 13px;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .search-input::placeholder {
+      color: var(--ink-subtle);
+    }
+
+    .clear-search {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--sand);
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .clear-search[hidden] {
+      display: none;
+    }
+
+    .filter-btn {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+      flex-shrink: 0;
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .filter-btn .filter-badge {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: #FAF8F3;
+      color: var(--forest);
+      font-size: 10px;
+      font-weight: 700;
+      border: 1.5px solid var(--forest);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .filter-btn .filter-badge[hidden] {
+      display: none;
+    }
+
+    .filter-btn.active {
+      background: var(--forest);
+      color: #fff;
+      border-color: var(--forest);
+    }
+
+    .active-filter-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .active-filter-bar[hidden] {
+      display: none;
+    }
+
+    .active-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--sage);
+      color: var(--forest);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .reset-link {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      text-decoration: underline;
+      margin-left: 2px;
+    }
+
+    /* 6. Selected for You — 2-column grid */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .product-card {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .product-card:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .product-media {
+      position: relative;
+      aspect-ratio: 4 / 4.2;
+      background: var(--cream-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .product-media svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .heart-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(29, 29, 27, 0.08);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-muted);
+      box-shadow: 0 2px 8px rgba(29, 29, 27, 0.08);
+      transition: transform 0.18s ease, color 0.18s ease, background 0.18s ease;
+    }
+
+    .heart-btn[aria-pressed="true"] {
+      color: #B43F3B;
+      background: #FFF9F8;
+      border-color: rgba(180, 63, 59, 0.22);
+    }
+
+    .heart-btn.pop {
+      animation: heartPop 0.28s ease;
+    }
+
+    @keyframes heartPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.22); }
+      100% { transform: scale(1); }
+    }
+
+    .product-body {
+      padding: 10px 10px 11px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .product-brand {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--ink-subtle);
+      margin-bottom: 2px;
+    }
+
+    .product-name {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.28;
+      color: var(--ink);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 35px;
+    }
+
+    .product-reason {
+      margin: 6px 0 9px;
+      font-size: 11.5px;
+      line-height: 1.32;
+      color: var(--forest);
+      background: var(--sage);
+      padding: 5px 8px;
+      border-radius: 8px;
+      display: flex;
+      align-items: flex-start;
+      gap: 5px;
+    }
+
+    .product-reason svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: auto;
+      margin-bottom: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .price-now {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+
+    .price-mrp {
+      font-size: 11.5px;
+      color: var(--ink-subtle);
+      text-decoration: line-through;
+    }
+
+    .price-off {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--forest);
+    }
+
+    .buy-btn {
+      width: 100%;
+      height: 40px;
+      border-radius: 11px;
+      background: var(--forest);
+      color: #FAF8F3;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background 0.16s ease, transform 0.12s ease;
+    }
+
+    .buy-btn:hover {
+      background: var(--forest-deep);
+    }
+
+    .buy-btn:active {
+      transform: scale(0.97);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 30px 18px;
+      background: var(--paper);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .empty-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--sage);
+      color: var(--forest);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 2px;
+    }
+
+    .empty-state h3 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 18px;
+      color: var(--ink);
+    }
+
+    .empty-state p {
+      margin: 0 0 6px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      max-width: 240px;
+    }
+
+    /* 7. Works with Your Wardrobe editorial card */
+    .wardrobe-card {
+      position: relative;
+      background: var(--forest);
+      color: #FAF8F3;
+      border-radius: var(--radius-lg);
+      padding: 20px 18px 18px;
+      overflow: hidden;
+      box-shadow: 0 12px 28px rgba(32, 71, 53, 0.2);
+    }
+
+    .wardrobe-card::before {
+      content: "";
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      right: -55px;
+      bottom: -60px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(227, 233, 216, 0.18) 0%, rgba(227, 233, 216, 0) 72%);
+      pointer-events: none;
+    }
+
+    .wardrobe-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .wardrobe-eyebrow {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--sage);
+    }
+
+    .wardrobe-swatches {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .swatch-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(250, 248, 243, 0.7);
+    }
+
+    .wardrobe-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 23px;
+      font-weight: 700;
+      line-height: 1.16;
+      color: #FAF8F3;
+      position: relative;
+      z-index: 1;
+    }
+
+    .wardrobe-desc {
+      margin: 7px 0 14px;
+      font-size: 13px;
+      color: rgba(250, 248, 243, 0.84);
+      max-width: 92%;
+      position: relative;
+      z-index: 1;
+    }
+
+    .wardrobe-preview {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .owned-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 12px;
+      background: rgba(250, 248, 243, 0.12);
+      border: 1px solid rgba(250, 248, 243, 0.2);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #FAF8F3;
+    }
+
+    .wardrobe-cta {
+      position: relative;
+      z-index: 1;
+      min-height: 44px;
+      padding: 0 20px;
+      border-radius: var(--radius-pill);
+      background: #FAF8F3;
+      color: var(--forest);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.14s ease, background 0.15s ease;
+    }
+
+    .wardrobe-cta:hover {
+      background: var(--sage);
+    }
+
+    .wardrobe-cta:active {
+      transform: scale(0.97);
+    }
+
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .select-chip {
+      flex-shrink: 0;
+      padding: 9px 15px;
+      border-radius: var(--radius-pill);
+      background: var(--paper);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+      white-space: nowrap;
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    }
+
+    .select-chip:active {
+      transform: scale(0.96);
+    }
+
+    .select-chip[aria-pressed="true"] {
+      background: var(--forest);
+      color: #FAF8F3;
+      border-color: var(--forest);
+      box-shadow: 0 4px 12px rgba(32, 71, 53, 0.22);
+    }
+
+    .select-chip.sage-chip {
+      background: var(--sand);
+      border-color: var(--sand-dark);
+    }
+
+    .select-chip.sage-chip[aria-pressed="true"] {
+      background: var(--forest);
+      color: #FAF8F3;
+      border-color: var(--forest);
+    }
+
+    /* Prototype footer note */
+    .demo-footnote {
+      margin: 20px 20px 6px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--ink-subtle);
+      text-align: center;
+      line-height: 1.45;
+    }
+
+    /* Alternate tab views (Trending / Complete Looks — intentionally untouched) */
+    .other-tab-panel {
+      padding: 28px 20px 20px;
+    }
+
+    .other-tab-card {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px 20px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .other-tab-card h2 {
+      margin: 10px 0 6px;
+      font-family: var(--font-serif);
+      font-size: 22px;
+      color: var(--ink);
+    }
+
+    .other-tab-card p {
+      margin: 0 0 18px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .ghost-back-btn {
+      height: 38px;
+      padding: 0 18px;
+      border-radius: var(--radius-pill);
+      background: var(--forest);
+      color: #FAF8F3;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    /* 10. Bottom navigation */
+    .bottom-nav {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      height: 74px;
+      padding: 8px 10px 14px;
+      background: rgba(250, 248, 243, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      box-shadow: var(--shadow-nav);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--ink-subtle);
+      font-size: 10.5px;
+      font-weight: 500;
+      transition: color 0.16s ease;
+    }
+
+    .nav-item.active {
+      color: var(--forest);
+      font-weight: 700;
+    }
+
+    .nav-icon-wrap {
+      position: relative;
+      width: 34px;
+      height: 24px;
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.16s ease;
+    }
+
+    .nav-item.active .nav-icon-wrap {
+      background: var(--sage);
+    }
+
+    /* Filter sheet modal */
+    .sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      background: rgba(29, 29, 27, 0.34);
+      display: flex;
+      align-items: flex-end;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .filter-sheet {
+      width: 100%;
+      background: var(--cream);
+      border-radius: 24px 24px 0 0;
+      padding: 12px 20px 26px;
+      box-shadow: 0 -10px 30px rgba(29, 29, 27, 0.18);
+      transform: translateY(100%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sheet-backdrop.open .filter-sheet {
+      transform: translateY(0);
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--sand-dark);
+      margin: 0 auto 14px;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .sheet-header h3 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 20px;
+    }
+
+    .sheet-group {
+      margin-bottom: 16px;
+    }
+
+    .sheet-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-subtle);
+      margin-bottom: 8px;
+    }
+
+    .sheet-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .btn-secondary {
+      height: 42px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background: var(--paper);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .btn-primary {
+      height: 42px;
+      border-radius: var(--radius-pill);
+      background: var(--forest);
+      color: #FAF8F3;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    /* Toast notification */
+    .toast {
+      position: absolute;
+      left: 50%;
+      bottom: 86px;
+      transform: translate(-50%, 14px);
+      z-index: 50;
+      max-width: calc(100% - 36px);
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      background: var(--ink);
+      color: #FAF8F3;
+      font-size: 12.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      box-shadow: 0 10px 26px rgba(29, 29, 27, 0.24);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @media (max-width: 440px) {
+      .stage {
+        padding: 0;
+        background: var(--cream);
+      }
+
+      .stage-note,
+      .status-bar {
+        display: none;
+      }
+
+      .phone-shell {
+        max-width: 100%;
+        height: 100dvh;
+        max-height: none;
+        min-height: 100vh;
+        border-radius: 0;
+        box-shadow: none;
+      }
+
+      .top-header {
+        padding-top: max(14px, env(safe-area-inset-top));
+      }
+
+      .bottom-nav {
+        padding-bottom: max(12px, env(safe-area-inset-bottom));
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="stage-note">
+      <span><span class="dot"></span>Fansivibe · Discover → For You</span>
+      <span>Interactive prototype</span>
+    </div>
+
+    <div class="phone-shell" id="app">
+      <!-- Simulated mobile status bar -->
+      <div class="status-bar" aria-hidden="true">
+        <span>9:41</span>
+        <div class="status-icons">
+          <svg width="15" height="10" viewBox="0 0 15 10" fill="none">
+            <rect x="0" y="6" width="2.4" height="4" rx="0.8" fill="currentColor"/>
+            <rect x="4" y="4" width="2.4" height="6" rx="0.8" fill="currentColor"/>
+            <rect x="8" y="2" width="2.4" height="8" rx="0.8" fill="currentColor"/>
+            <rect x="12" y="0" width="2.4" height="10" rx="0.8" fill="currentColor"/>
+          </svg>
+          <svg width="20" height="10" viewBox="0 0 20 10" fill="none">
+            <rect x="0.6" y="0.6" width="16" height="8.8" rx="2.2" stroke="currentColor" stroke-width="1.1"/>
+            <rect x="2.4" y="2.4" width="11.2" height="5.2" rx="1" fill="currentColor"/>
+            <path d="M18 3.2v3.6c.8-.3 1.2-.9 1.2-1.8s-.4-1.5-1.2-1.8z" fill="currentColor"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="scroll-area" id="scrollArea">
+        <!-- 1. Top header -->
+        <header class="top-header">
+          <div class="brand-row">
+            <div class="wordmark" aria-label="Fansivibe">
+              <svg class="wordmark-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z" fill="#204735"/>
+                <circle cx="12" cy="12" r="2.2" fill="#FAF8F3"/>
+              </svg>
+              <span>Fansivibe</span>
+            </div>
+            <div class="header-actions">
+              <button class="icon-btn" id="headerWishlistBtn" aria-label="Wishlist" type="button">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 20.4s-7-4.6-9.2-8.8C1.2 8.5 3.1 4.8 6.8 4.8c2 0 3.5 1.1 5.2 2.9 1.7-1.8 3.2-2.9 5.2-2.9 3.7 0 5.6 3.7 4 6.8-2.2 4.2-9.2 8.8-9.2 8.8z"/>
+                </svg>
+                <span class="badge-count" id="wishlistBadge" hidden>0</span>
+              </button>
+              <button class="icon-btn" id="headerSearchBtn" aria-label="Search recommendations" type="button">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7"/>
+                  <path d="M20 20l-3.6-3.6"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <h1 class="page-title">Discover</h1>
+          <p class="page-subtitle">Explore styles, trends and new looks.</p>
+        </header>
+
+        <!-- 2. Discover section switcher -->
+        <div class="switcher-wrap">
+          <div class="section-switcher" role="tablist" aria-label="Discover sections">
+            <button class="switcher-tab" role="tab" aria-selected="false" data-section="trending" type="button">Trending</button>
+            <button class="switcher-tab" role="tab" aria-selected="true" data-section="for-you" type="button">For You</button>
+            <button class="switcher-tab" role="tab" aria-selected="false" data-section="complete-looks" type="button">Complete Looks</button>
+          </div>
+        </div>
+
+        <!-- Dedicated For You section -->
+        <main id="panelForYou" role="tabpanel" aria-label="For You personalized shopping">
+          <!-- 3. Personalization introduction -->
+          <section class="section" aria-label="Your Personal Edit">
+            <div class="edit-card">
+              <div class="edit-top">
+                <span class="eyebrow">YOUR PERSONAL EDIT</span>
+                <button class="refine-btn" id="refineBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="refineSheet" type="button">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 20h9"/>
+                    <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>
+                  </svg>
+                  Refine
+                </button>
+              </div>
+              <h2 class="edit-title">Made for your style</h2>
+              <p class="edit-desc">Curated from your preferences, wardrobe and saved looks.</p>
+              <div class="profile-chips" id="profileChips" aria-label="Active style preferences"></div>
+            </div>
+          </section>
+
+          <!-- 4. Explore by Category -->
+          <section class="section" aria-labelledby="catHeading">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title" id="catHeading">Explore by Category</h2>
+                <p class="section-subtitle">Browse thematic collections</p>
+              </div>
+            </div>
+            <div class="category-rail" id="categoryRail" role="group" aria-label="Categories"></div>
+          </section>
+
+          <!-- 5. Search and filters -->
+          <section class="section" aria-label="Search and filter recommendations">
+            <div class="search-row">
+              <div class="search-box">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7B7970" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7"/>
+                  <path d="M20 20l-3.6-3.6"/>
+                </svg>
+                <input
+                  id="searchInput"
+                  class="search-input"
+                  type="search"
+                  placeholder="Search your recommendations"
+                  aria-label="Search your recommendations"
+                />
+                <button class="clear-search" id="clearSearchBtn" type="button" aria-label="Clear search" hidden>×</button>
+              </div>
+              <button class="filter-btn" id="openFilterBtn" type="button" aria-label="Open filters" aria-haspopup="dialog" aria-controls="filterSheet">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="4" y1="7" x2="20" y2="7"/>
+                  <circle cx="9" cy="7" r="2.2" fill="currentColor"/>
+                  <line x1="4" y1="17" x2="20" y2="17"/>
+                  <circle cx="15" cy="17" r="2.2" fill="currentColor"/>
+                </svg>
+                <span class="filter-badge" id="filterBadge" hidden>0</span>
+              </button>
+            </div>
+            <div class="active-filter-bar" id="activeFilterBar" hidden></div>
+          </section>
+
+          <!-- 6. Selected for You -->
+          <section class="section" aria-labelledby="selectedHeading">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title" id="selectedHeading">Selected for You</h2>
+                <p class="section-subtitle">Personalized picks you can shop</p>
+              </div>
+              <button class="text-link" id="viewAllBtn" type="button">View all</button>
+            </div>
+            <div class="product-grid" id="productGrid"></div>
+          </section>
+
+          <!-- 7. Works with Your Wardrobe -->
+          <section class="section" aria-labelledby="wardrobeHeading">
+            <div class="wardrobe-card">
+              <div class="wardrobe-top">
+                <span class="wardrobe-eyebrow">Wardrobe Intelligence</span>
+                <div class="wardrobe-swatches" aria-hidden="true">
+                  <span class="swatch-dot" style="background:#FAF8F3"></span>
+                  <span class="swatch-dot" style="background:#C6BDA9"></span>
+                  <span class="swatch-dot" style="background:#556B52"></span>
+                </div>
+              </div>
+              <h2 class="wardrobe-title" id="wardrobeHeading">Works with Your Wardrobe</h2>
+              <p class="wardrobe-desc">Find products that pair with clothes you already own.</p>
+              <div class="wardrobe-preview" aria-label="Example wardrobe items">
+                <span class="owned-chip">
+                  <span class="swatch-dot" style="width:9px;height:9px;background:#556B52;border:0"></span>
+                  Olive Chinos
+                </span>
+                <span class="owned-chip">
+                  <span class="swatch-dot" style="width:9px;height:9px;background:#E8E2D4;border:0"></span>
+                  White Oxford
+                </span>
+                <span class="owned-chip">
+                  <span class="swatch-dot" style="width:9px;height:9px;background:#4A3F35;border:0"></span>
+                  Brown Belt
+                </span>
+              </div>
+              <button class="wardrobe-cta" id="wardrobeCtaBtn" type="button">
+                Shop wardrobe matches
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14"/>
+                  <path d="M13 6l6 6-6 6"/>
+                </svg>
+              </button>
+            </div>
+          </section>
+
+          <p class="demo-footnote">
+            Prototype demo · Products &amp; INR prices are examples only.<br/>
+            No live retailer inventory. Buy Now opens an external retailer handoff.
+          </p>
+        </main>
+
+        <!-- Intentionally separate, untouched placeholder panels for Trending & Complete Looks -->
+        <section id="panelTrending" class="other-tab-panel" role="tabpanel" aria-label="Trending" hidden>
+          <div class="other-tab-card">
+            <span class="eyebrow">Separate Section</span>
+            <h2>Trending</h2>
+            <p>Existing Trending feed stays unchanged and isolated from personalized shopping. For You lives exclusively in its own tab.</p>
+            <button class="ghost-back-btn" type="button" data-back-to-for-you>Back to For You</button>
+          </div>
+        </section>
+
+        <section id="panelCompleteLooks" class="other-tab-panel" role="tabpanel" aria-label="Complete Looks" hidden>
+          <div class="other-tab-card">
+            <span class="eyebrow">Separate Section</span>
+            <h2>Complete Looks</h2>
+            <p>Existing Complete Looks feed stays unchanged in this prototype. Switch back to view your dedicated For You edit.</p>
+            <button class="ghost-back-btn" type="button" data-back-to-for-you>Back to For You</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- 10. Bottom navigation -->
+      <nav class="bottom-nav" aria-label="Primary navigation">
+        <button class="nav-item" type="button" data-nav="Home">
+          <span class="nav-icon-wrap">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 10.5L12 3l9 7.5"/>
+              <path d="M5.5 9.5V20h13V9.5"/>
+            </svg>
+          </span>
+          <span>Home</span>
+        </button>
+        <button class="nav-item active" type="button" data-nav="Discover" aria-current="page">
+          <span class="nav-icon-wrap">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/>
+              <polygon points="15.8 8.2 13.7 13.7 8.2 15.8 10.3 10.3 15.8 8.2" fill="currentColor" fill-opacity="0.16"/>
+            </svg>
+          </span>
+          <span>Discover</span>
+        </button>
+        <button class="nav-item" type="button" data-nav="Stylist">
+          <span class="nav-icon-wrap">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3l1.8 4.8L18.5 9.5l-4.7 1.7L12 16l-1.8-4.8L5.5 9.5l4.7-1.7L12 3z"/>
+              <path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/>
+            </svg>
+          </span>
+          <span>Stylist</span>
+        </button>
+        <button class="nav-item" type="button" data-nav="Wardrobe">
+          <span class="nav-icon-wrap">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="3" width="16" height="18" rx="2"/>
+              <line x1="12" y1="3" x2="12" y2="21"/>
+              <circle cx="9.5" cy="12" r="0.8" fill="currentColor"/>
+              <circle cx="14.5" cy="12" r="0.8" fill="currentColor"/>
+            </svg>
+          </span>
+          <span>Wardrobe</span>
+        </button>
+        <button class="nav-item" type="button" data-nav="Profile">
+          <span class="nav-icon-wrap">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8.5" r="3.6"/>
+              <path d="M5 20c1.4-3.7 4-5.4 7-5.4s5.6 1.7 7 5.4"/>
+            </svg>
+          </span>
+          <span>Profile</span>
+        </button>
+      </nav>
+
+      <!-- Refine preferences sheet -->
+      <div class="sheet-backdrop" id="refineSheet" aria-hidden="true">
+        <div class="filter-sheet" role="dialog" aria-modal="true" aria-labelledby="refineSheetTitle">
+          <div class="sheet-handle"></div>
+          <div class="sheet-header">
+            <h3 id="refineSheetTitle">Refine your edit</h3>
+            <button class="icon-btn" id="closeRefineBtn" type="button" aria-label="Close refine preferences" style="width:36px;height:36px;">×</button>
+          </div>
+          <div class="sheet-group">
+            <span class="sheet-label">Style direction</span>
+            <div class="chip-wrap" id="refineStyleChips"></div>
+          </div>
+          <div class="sheet-group">
+            <span class="sheet-label">Fit &amp; palette</span>
+            <div class="chip-wrap" id="refineFitChips"></div>
+          </div>
+          <div class="sheet-actions">
+            <button class="btn-secondary" id="refineResetBtn" type="button">Restore default</button>
+            <button class="btn-primary" id="refineSaveBtn" type="button">Save preferences</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter sheet -->
+      <div class="sheet-backdrop" id="filterSheet" aria-hidden="true">
+        <div class="filter-sheet" role="dialog" aria-modal="true" aria-labelledby="filterSheetTitle">
+          <div class="sheet-handle"></div>
+          <div class="sheet-header">
+            <h3 id="filterSheetTitle">Filter your edit</h3>
+            <button class="icon-btn" id="closeFilterBtn" type="button" aria-label="Close filters" style="width:36px;height:36px;">×</button>
+          </div>
+          <div class="sheet-group">
+            <span class="sheet-label">Budget</span>
+            <div class="chip-wrap" id="sheetBudgetChips"></div>
+          </div>
+          <div class="sheet-group">
+            <span class="sheet-label">For Your Goals</span>
+            <div class="chip-wrap" id="sheetGoalChips"></div>
+          </div>
+          <div class="sheet-actions">
+            <button class="btn-secondary" id="sheetResetBtn" type="button">Reset all</button>
+            <button class="btn-primary" id="sheetApplyBtn" type="button">Show results</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toast -->
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const CATEGORIES = [
+        { id: "Clothing", label: "Clothing" },
+        { id: "Sneakers", label: "Sneakers" },
+        { id: "Hairstyles", label: "Hairstyles" },
+        { id: "Beards", label: "Beards" },
+        { id: "Accessories", label: "Accessories" },
+        { id: "Outfits", label: "Outfits" },
+        { id: "Grooming", label: "Grooming" }
+      ];
+
+      const BUDGETS = ["Under ₹999", "Under ₹1,999", "Under ₹2,999", "Premium"];
+      const GOALS = ["Work", "Weekend", "Date", "Party", "Travel"];
+      const STYLE_OPTIONS = ["Minimal", "Smart casual", "Classic", "Street"];
+      const FIT_OPTIONS = ["Neutral", "Relaxed fit", "Tailored", "Earth tones"];
+      const DEFAULT_TRAITS = ["Minimal", "Neutral", "Relaxed fit", "Smart casual"];
+
+      // Demo prototype catalog (clearly labeled in UI as prototype data)
+      const PRODUCTS = [
+        {
+          id: "knit-polo",
+          brand: "Kora Studio",
+          name: "Textured Knit Polo",
+          reason: "Matches your minimal style",
+          price: 1799,
+          mrp: 2499,
+          category: "Clothing",
+          budget: "Under ₹1,999",
+          goals: ["Work", "Weekend", "Date"],
+          featured: true
+        },
+        {
+          id: "pleat-trousers",
+          brand: "Atelier Loom",
+          name: "Tailored Pleat Trousers",
+          reason: "Complements your wardrobe",
+          price: 2299,
+          mrp: 3199,
+          category: "Clothing",
+          budget: "Under ₹2,999",
+          goals: ["Work", "Date", "Party"],
+          featured: true
+        },
+        {
+          id: "leather-sneakers",
+          brand: "Nori Craft",
+          name: "Classic Leather Sneakers",
+          reason: "Fits your everyday palette",
+          price: 2699,
+          mrp: 3999,
+          category: "Sneakers",
+          budget: "Under ₹2,999",
+          goals: ["Weekend", "Travel", "Work"],
+          featured: true
+        },
+        {
+          id: "minimal-watch",
+          brand: "Verve & Oak",
+          name: "Minimal Leather Watch",
+          reason: "Works with smart casual looks",
+          price: 3499,
+          mrp: 4999,
+          category: "Accessories",
+          budget: "Premium",
+          goals: ["Work", "Date", "Party"],
+          featured: true
+        },
+        {
+          id: "clay-paste",
+          brand: "Cedar & Co.",
+          name: "Matte Clay Hair Paste",
+          reason: "Suits your textured crop",
+          price: 699,
+          mrp: 899,
+          category: "Hairstyles",
+          budget: "Under ₹999",
+          goals: ["Work", "Date", "Weekend"],
+          featured: false
+        },
+        {
+          id: "beard-oil",
+          brand: "Aranya Groom",
+          name: "Botanical Beard Oil",
+          reason: "Keeps neat stubble soft",
+          price: 849,
+          mrp: 1199,
+          category: "Beards",
+          budget: "Under ₹999",
+          goals: ["Date", "Party", "Travel"],
+          featured: false
+        },
+        {
+          id: "linen-set",
+          brand: "Sora Edit",
+          name: "Linen Overshirt Set",
+          reason: "Pairs with your olive chinos",
+          price: 3299,
+          mrp: 4599,
+          category: "Outfits",
+          budget: "Premium",
+          goals: ["Travel", "Weekend", "Date"],
+          featured: false
+        },
+        {
+          id: "face-wash",
+          brand: "Kaya Botanica",
+          name: "Gentle Daily Face Wash",
+          reason: "Low-fuss daily grooming pick",
+          price: 599,
+          mrp: 799,
+          category: "Grooming",
+          budget: "Under ₹999",
+          goals: ["Travel", "Work", "Weekend"],
+          featured: false
+        }
+      ];
+
+      const state = {
+        activeSection: "for-you",
+        selectedCategory: null,
+        selectedBudget: null,
+        selectedGoal: null,
+        searchQuery: "",
+        showAll: false,
+        savedIds: new Set(["knit-polo"]),
+        traits: new Set(DEFAULT_TRAITS),
+        draftTraits: new Set(DEFAULT_TRAITS)
+      };
+
+      const $ = (sel) => document.querySelector(sel);
+      const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const toast = $("#toast");
+        toast.textContent = msg;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2100);
+      }
+
+      function formatINR(num) {
+        return "₹" + num.toLocaleString("en-IN");
+      }
+
+      function discountPct(price, mrp) {
+        return Math.round(((mrp - price) / mrp) * 100);
+      }
+
+      function categorySvg(id) {
+        const icons = {
+          Clothing: `<svg viewBox="0 0 64 64" width="44" height="44" fill="none">
+            <path d="M22 14l10 5 10-5 10 8-7 9-5-3v24H24V28l-5 3-7-9 10-8z" fill="#204735"/>
+            <path d="M28 16l4 7 4-7" stroke="#FAF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>`,
+          Sneakers: `<svg viewBox="0 0 64 64" width="46" height="46" fill="none">
+            <path d="M10 38c6-1 11-5 15-12 5 5 10 7 17 7h6c4 0 7 3 7 7v4H10v-6z" fill="#FAF8F3" stroke="#1D1D1B" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M10 41h45v4H10z" fill="#C9BEA5"/>
+            <path d="M29 29l4 4M35 31l3 3" stroke="#204735" stroke-width="2" stroke-linecap="round"/>
+          </svg>`,
+          Hairstyles: `<svg viewBox="0 0 64 64" width="44" height="44" fill="none">
+            <circle cx="32" cy="36" r="14" fill="#DFC3A6"/>
+            <path d="M17 31c1-12 10-18 20-16 8 1 11 6 11 13-3-3-7-4-11-3-6 1-11 4-15 9-3-1-4-2-5-3z" fill="#2B2621"/>
+          </svg>`,
+          Beards: `<svg viewBox="0 0 64 64" width="44" height="44" fill="none">
+            <circle cx="32" cy="30" r="13" fill="#DFC3A6"/>
+            <path d="M19 30c1 10 6 19 13 21 7-2 12-11 13-21-3 5-7 7-13 7s-10-2-13-7z" fill="#2F2924"/>
+            <path d="M26 35c2 2 10 2 12 0" stroke="#DFC3A6" stroke-width="2" stroke-linecap="round"/>
+          </svg>`,
+          Accessories: `<svg viewBox="0 0 64 64" width="44" height="44" fill="none">
+            <rect x="27" y="10" width="10" height="44" rx="4" fill="#6F4E37"/>
+            <circle cx="32" cy="32" r="12" fill="#FAF8F3" stroke="#204735" stroke-width="2.5"/>
+            <path d="M32 25v7l5 3" stroke="#1D1D1B" stroke-width="2" stroke-linecap="round"/>
+          </svg>`,
+          Outfits: `<svg viewBox="0 0 64 64" width="44" height="44" fill="none">
+            <path d="M22 14h20l6 8-5 4-3-3v13H24V23l-3 3-5-4 6-8z" fill="#556B52"/>
+            <path d="M24 37h16l2 17h-7l-3-11-3 11h-7l2-17z" fill="#1D1D1B"/>
+          </svg>`,
+          Grooming: `<svg viewBox="0 0 64 64" width="44" height="44" fill="none">
+            <rect x="22" y="20" width="20" height="32" rx="6" fill="#204735"/>
+            <rect x="27" y="12" width="10" height="8" rx="2" fill="#C9BEA5"/>
+            <rect x="25" y="29" width="14" height="14" rx="3" fill="#FAF8F3"/>
+            <line x1="28" y1="34" x2="36" y2="34" stroke="#204735" stroke-width="1.6"/>
+            <line x1="28" y1="38" x2="34" y2="38" stroke="#8C9984" stroke-width="1.6"/>
+          </svg>`
+        };
+        return icons[id] || icons.Clothing;
+      }
+
+      // Bespoke editorial product illustrations (offline-safe SVG)
+      function productSvg(id) {
+        const scenes = {
+          "knit-polo": `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
+            <rect width="200" height="220" fill="#F0E9D8"/>
+            <circle cx="100" cy="112" r="76" fill="#E3E9D8" opacity="0.72"/>
+            <ellipse cx="100" cy="186" rx="48" ry="8" fill="#1D1D1B" opacity="0.08"/>
+            <path d="M62 56 L84 44 L116 44 L138 56 L160 88 L138 102 L128 88 L128 176 Q100 182 72 176 L72 88 L62 102 L40 88 Z" fill="#204735"/>
+            <path d="M84 44 L100 72 L116 44" fill="#173527"/>
+            <path d="M81 44 L100 66 L119 44" stroke="#FAF8F3" stroke-width="2" fill="none" stroke-opacity="0.28"/>
+            <path d="M98 70 L102 98" stroke="#FAF8F3" stroke-width="2" stroke-opacity="0.35"/>
+            <circle cx="100" cy="79" r="2.2" fill="#E3E9D8"/>
+            <circle cx="100" cy="91" r="2.2" fill="#E3E9D8"/>
+            <g stroke="#E3E9D8" stroke-opacity="0.14" stroke-width="1.5">
+              <line x1="78" y1="108" x2="122" y2="108"/>
+              <line x1="76" y1="122" x2="124" y2="122"/>
+              <line x1="76" y1="136" x2="124" y2="136"/>
+              <line x1="76" y1="150" x2="124" y2="150"/>
+              <line x1="76" y1="164" x2="124" y2="164"/>
+            </g>
+          </svg>`,
+          "pleat-trousers": `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
+            <rect width="200" height="220" fill="#EAE4D6"/>
+            <circle cx="100" cy="112" r="76" fill="#FAF8F3" opacity="0.65"/>
+            <ellipse cx="100" cy="192" rx="46" ry="7" fill="#1D1D1B" opacity="0.08"/>
+            <path d="M64 40 H136 L142 186 H112 L100 100 L88 186 H58 Z" fill="#C7BCA6"/>
+            <rect x="64" y="40" width="72" height="14" rx="2" fill="#B6AA92"/>
+            <rect x="96" y="41" width="8" height="12" rx="1.5" fill="#9E927A"/>
+            <line x1="82" y1="54" x2="76" y2="180" stroke="#9B8F78" stroke-width="2" opacity="0.65"/>
+            <line x1="118" y1="54" x2="124" y2="180" stroke="#9B8F78" stroke-width="2" opacity="0.65"/>
+            <path d="M74 56 L78 88 M126 56 L122 88" stroke="#FAF8F3" stroke-opacity="0.35" stroke-width="1.5"/>
+            <rect x="58" y="180" width="30" height="6" fill="#B4A890"/>
+            <rect x="112" y="180" width="30" height="6" fill="#B4A890"/>
+          </svg>`,
+          "leather-sneakers": `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
+            <rect width="200" height="220" fill="#E3E9D8"/>
+            <circle cx="100" cy="112" r="76" fill="#FAF8F3" opacity="0.58"/>
+            <ellipse cx="100" cy="158" rx="68" ry="10" fill="#1D1D1B" opacity="0.1"/>
+            <path d="M28 128 C44 126 58 112 72 86 C86 100 102 108 126 108 H144 C162 108 172 119 172 134 V145 H28 Z" fill="#FAF8F3" stroke="#1D1D1B" stroke-opacity="0.18" stroke-width="2"/>
+            <path d="M28 138 H172 V149 Q172 153 166 153 H34 Q28 153 28 148 Z" fill="#D4C7AD"/>
+            <path d="M32 146 H168" stroke="#B7A98C" stroke-width="1.5"/>
+            <path d="M74 96 L92 114 M86 99 L102 114 M98 103 L112 114" stroke="#204735" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M48 125 L62 109" stroke="#204735" stroke-opacity="0.18" stroke-width="6" stroke-linecap="round"/>
+          </svg>`,
+          "minimal-watch": `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
+            <rect width="200" height="220" fill="#F0E9D8"/>
+            <circle cx="100" cy="110" r="74" fill="#E6DDCA" opacity="0.72"/>
+            <ellipse cx="100" cy="186" rx="34" ry="7" fill="#1D1D1B" opacity="0.09"/>
+            <rect x="83" y="28" width="34" height="164" rx="10" fill="#5A3F2E"/>
+            <rect x="88" y="34" width="24" height="152" rx="7" fill="none" stroke="#85654E" stroke-dasharray="3 4" stroke-width="1.3"/>
+            <circle cx="100" cy="110" r="38" fill="#1D1D1B"/>
+            <circle cx="100" cy="110" r="34" fill="#FAF8F3"/>
+            <g stroke="#1D1D1B" stroke-linecap="round">
+              <line x1="100" y1="81" x2="100" y2="86" stroke-width="2"/>
+              <line x1="100" y1="134" x2="100" y2="139" stroke-width="2"/>
+              <line x1="71" y1="110" x2="76" y2="110" stroke-width="2"/>
+              <line x1="124" y1="110" x2="129" y2="110" stroke-width="2"/>
+              <line x1="100" y1="110" x2="100" y2="90" stroke-width="2.4"/>
+              <line x1="100" y1="110" x2="116" y2="118" stroke-width="2"/>
+            </g>
+            <circle cx="100" cy="110" r="3.2" fill="#204735"/>
+            <rect x="137" y="104" width="6" height="12" rx="2" fill="#B5A486"/>
+          </svg>`,
+          "clay-paste": `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
+            <rect width="200" height="220" fill="#E3E9D8"/>
+            <circle cx="100" cy="112" r="74" fill="#FAF8F3" opacity="0.5"/>
+            <ellipse cx="100" cy="166" rx="48" ry="8" fill="#1D1D1B" opacity="0.1"/>
+            <rect x="54" y="104" width="92" height="58" rx="14" fill="#204735"/>
+            <rect x="50" y="84" width="100" height="26" rx="8" fill="#1D1D1B"/>
+            <rect x="66" y="116" width="68" height="32" rx="5" fill="#FAF8F3"/>
+            <line x1="78" y1="128" x2="122" y2="128" stroke="#204735" stroke-width="2.2"/>
+            <line x1="84" y1="138" x2="116" y2="138" stroke="#8C9984" stroke-width="2"/>
+          </svg>`,
+          "beard-oil": `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
+            <rect width="200" height="220" fill="#F0E9D8"/>
+            <circle cx="100" cy="112" r="74" fill="#E3E9D8" opacity="0.68"/>
+            <ellipse cx="100" cy="178" rx="34" ry="7" fill="#1D1D1B" opacity="0.1"/>
+            <rect x="74" y="86" width="52" height="90" rx="14" fill="#6F4E37"/>
+            <rect x="90" y="64" width="20" height="24" rx="4" fill="#1D1D1B"/>
+            <rect x="95" y="42" width="10" height="24" rx="5" fill="#2C2824"/>
+            <rect x="78" y="106" width="44" height="46" rx="4" fill="#FAF8F3"/>
+            <line x1="86" y1="124" x2="114" y2="124" stroke="#204735" stroke-width="2.2"/>
+            <line x1="90" y1="136" x2="110" y2="136" stroke="#8C9984" stroke-width="1.8"/>
+          </svg>`,
+          "linen-set": `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
+            <rect width="200" height="220" fill="#E8E4DA"/>
+            <circle cx="100" cy="112" r="76" fill="#E3E9D8" opacity="0.7"/>
+            <ellipse cx="100" cy="186" rx="46" ry="8" fill="#1D1D1B" opacity="0.08"/>
+            <path d="M58 50 L82 42 H118 L142 50 L156 90 L138 96 L128 74 V134 H72 V74 L62 96 L44 90 Z" fill="#60735B"/>
+            <rect x="74" y="132" width="52" height="52" rx="3" fill="#C9BEA5"/>
+            <line x1="100" y1="134" x2="100" y2="184" stroke="#9B8F78" stroke-width="2"/>
+          </svg>`,
+          "face-wash": `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
+            <rect width="200" height="220" fill="#E3E9D8"/>
+            <circle cx="100" cy="112" r="74" fill="#FAF8F3" opacity="0.58"/>
+            <ellipse cx="100" cy="178" rx="32" ry="7" fill="#1D1D1B" opacity="0.1"/>
+            <path d="M72 46 H128 L120 156 H80 Z" fill="#FAF8F3" stroke="#204735" stroke-opacity="0.22" stroke-width="2"/>
+            <rect x="86" y="156" width="28" height="20" rx="4" fill="#204735"/>
+            <rect x="84" y="76" width="32" height="46" rx="4" fill="#E3E9D8"/>
+            <line x1="90" y1="94" x2="110" y2="94" stroke="#204735" stroke-width="2.2"/>
+            <line x1="92" y1="106" x2="108" y2="106" stroke="#7B8B75" stroke-width="1.8"/>
+          </svg>`
+        };
+        return scenes[id] || scenes["knit-polo"];
+      }
+
+      function renderProfileChips() {
+        const container = $("#profileChips");
+        const active = Array.from(state.traits);
+        if (!active.length) {
+          container.innerHTML = `<span class="profile-chip muted">No style traits selected</span>`;
+          return;
+        }
+        container.innerHTML = active.map((trait) => `<span class="profile-chip">${trait}</span>`).join("");
+      }
+
+      function renderRefineSheetChips() {
+        const makeChips = (containerSel, items) => {
+          const el = $(containerSel);
+          el.innerHTML = items.map((label) => {
+            const active = state.draftTraits.has(label);
+            return `<button class="select-chip sage-chip" type="button" aria-pressed="${active}" data-trait="${label}">${label}</button>`;
+          }).join("");
+          el.querySelectorAll(".select-chip").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const t = btn.dataset.trait;
+              if (state.draftTraits.has(t)) {
+                state.draftTraits.delete(t);
+              } else {
+                state.draftTraits.add(t);
+              }
+              btn.setAttribute("aria-pressed", String(state.draftTraits.has(t)));
+            });
+          });
+        };
+        makeChips("#refineStyleChips", STYLE_OPTIONS);
+        makeChips("#refineFitChips", FIT_OPTIONS);
+      }
+
+      function renderCategories() {
+        const rail = $("#categoryRail");
+        rail.innerHTML = CATEGORIES.map((cat) => {
+          const active = state.selectedCategory === cat.id;
+          return `
+            <button class="category-item" type="button" data-cat="${cat.id}" aria-pressed="${active}">
+              <span class="category-ring">
+                <span class="category-thumb">${categorySvg(cat.id)}</span>
+              </span>
+              <span class="category-label">${cat.label}</span>
+            </button>
+          `;
+        }).join("");
+
+        $$("#categoryRail .category-item").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const cat = btn.dataset.cat;
+            if (state.selectedCategory === cat) {
+              state.selectedCategory = null;
+              showToast("Showing all categories");
+            } else {
+              state.selectedCategory = cat;
+              showToast(`Browsing ${cat} for you`);
+            }
+            renderCategories();
+            syncFilterUI();
+          });
+        });
+      }
+
+      function renderChips(containerSel, items, selectedValue, onSelect, extraClass = "") {
+        const el = $(containerSel);
+        el.innerHTML = items.map((label) => {
+          const active = selectedValue === label;
+          return `<button class="select-chip ${extraClass}" type="button" aria-pressed="${active}" data-val="${label}">${label}</button>`;
+        }).join("");
+
+        el.querySelectorAll(".select-chip").forEach((btn) => {
+          btn.addEventListener("click", () => onSelect(btn.dataset.val));
+        });
+      }
+
+      function toggleBudget(val) {
+        state.selectedBudget = state.selectedBudget === val ? null : val;
+        syncFilterUI();
+        if (state.selectedBudget) {
+          showToast(`Filtered by ${state.selectedBudget}`);
+        }
+      }
+
+      function toggleGoal(val) {
+        state.selectedGoal = state.selectedGoal === val ? null : val;
+        syncFilterUI();
+        if (state.selectedGoal) {
+          showToast(`Showing picks for ${state.selectedGoal}`);
+        }
+      }
+
+      function syncFilterUI() {
+        renderChips("#sheetBudgetChips", BUDGETS, state.selectedBudget, toggleBudget);
+        renderChips("#sheetGoalChips", GOALS, state.selectedGoal, toggleGoal, "sage-chip");
+
+        const sheetFilterCount = (state.selectedBudget ? 1 : 0) + (state.selectedGoal ? 1 : 0);
+        const filterBadge = $("#filterBadge");
+        filterBadge.textContent = String(sheetFilterCount);
+        filterBadge.hidden = sheetFilterCount === 0;
+        $("#openFilterBtn").classList.toggle("active", sheetFilterCount > 0);
+        renderActiveFilters();
+        renderProducts();
+      }
+
+      function renderActiveFilters() {
+        const bar = $("#activeFilterBar");
+        const pills = [];
+        if (state.selectedCategory) pills.push({ label: state.selectedCategory, clear: () => { state.selectedCategory = null; renderCategories(); } });
+        if (state.selectedBudget) pills.push({ label: state.selectedBudget, clear: () => { state.selectedBudget = null; } });
+        if (state.selectedGoal) pills.push({ label: state.selectedGoal, clear: () => { state.selectedGoal = null; } });
+        if (state.searchQuery.trim()) pills.push({ label: `“${state.searchQuery.trim()}”`, clear: () => { state.searchQuery = ""; $("#searchInput").value = ""; $("#clearSearchBtn").hidden = true; } });
+
+        if (!pills.length) {
+          bar.hidden = true;
+          bar.innerHTML = "";
+          return;
+        }
+
+        bar.hidden = false;
+        bar.innerHTML = pills.map((p, i) => `
+          <button class="active-pill" type="button" data-pill="${i}" aria-label="Remove filter ${p.label}">
+            ${p.label} ×
+          </button>
+        `).join("") + `<button class="reset-link" type="button" id="inlineResetBtn">Clear all</button>`;
+
+        bar.querySelectorAll(".active-pill").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            pills[Number(btn.dataset.pill)].clear();
+            syncFilterUI();
+          });
+        });
+
+        $("#inlineResetBtn").addEventListener("click", resetAllFilters);
+      }
+
+      function resetAllFilters() {
+        state.selectedCategory = null;
+        state.selectedBudget = null;
+        state.selectedGoal = null;
+        state.searchQuery = "";
+        $("#searchInput").value = "";
+        $("#clearSearchBtn").hidden = true;
+        renderCategories();
+        syncFilterUI();
+      }
+
+      function filteredProducts() {
+        const q = state.searchQuery.trim().toLowerCase();
+        const hasActiveFilter = Boolean(state.selectedCategory || state.selectedBudget || state.selectedGoal || q);
+
+        let list = PRODUCTS.filter((p) => {
+          if (state.selectedCategory && p.category !== state.selectedCategory) return false;
+          if (state.selectedBudget && p.budget !== state.selectedBudget) return false;
+          if (state.selectedGoal && !p.goals.includes(state.selectedGoal)) return false;
+          if (q) {
+            const hay = `${p.brand} ${p.name} ${p.reason} ${p.category} ${p.goals.join(" ")}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        if (!hasActiveFilter && !state.showAll) {
+          list = list.filter((p) => p.featured);
+        }
+        return list;
+      }
+
+      function updateWishlistBadge() {
+        const count = state.savedIds.size;
+        const badge = $("#wishlistBadge");
+        const btn = $("#headerWishlistBtn");
+        badge.textContent = String(count);
+        badge.hidden = count === 0;
+        btn.classList.toggle("has-items", count > 0);
+      }
+
+      function renderProducts() {
+        const grid = $("#productGrid");
+        const list = filteredProducts();
+        const hasActiveFilter = Boolean(state.selectedCategory || state.selectedBudget || state.selectedGoal || state.searchQuery.trim());
+        const viewAllBtn = $("#viewAllBtn");
+        viewAllBtn.hidden = hasActiveFilter;
+        viewAllBtn.textContent = state.showAll ? "Show top 4" : `View all (${PRODUCTS.length})`;
+
+        if (!list.length) {
+          grid.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="7"/>
+                  <path d="M20 20l-3.6-3.6"/>
+                  <path d="M8.5 11h5"/>
+                </svg>
+              </div>
+              <h3>No matching picks</h3>
+              <p>No demo items match your current search and filters. Try broadening them to explore more.</p>
+              <button class="ghost-back-btn" id="emptyResetBtn" type="button">Reset filters</button>
+            </div>
+          `;
+          $("#emptyResetBtn").addEventListener("click", resetAllFilters);
+          return;
+        }
+
+        grid.innerHTML = list.map((p) => {
+          const saved = state.savedIds.has(p.id);
+          const off = discountPct(p.price, p.mrp);
+          return `
+            <article class="product-card" data-id="${p.id}">
+              <div class="product-media">
+                ${productSvg(p.id)}
+                <button class="heart-btn" type="button" data-wish="${p.id}" aria-pressed="${saved}" aria-label="${saved ? "Remove from wishlist" : "Save to wishlist"}: ${p.name}">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="${saved ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 20.4s-7-4.6-9.2-8.8C1.2 8.5 3.1 4.8 6.8 4.8c2 0 3.5 1.1 5.2 2.9 1.7-1.8 3.2-2.9 5.2-2.9 3.7 0 5.6 3.7 4 6.8-2.2 4.2-9.2 8.8-9.2 8.8z"/>
+                  </svg>
+                </button>
+              </div>
+              <div class="product-body">
+                <span class="product-brand">${p.brand}</span>
+                <h3 class="product-name">${p.name}</h3>
+                <div class="product-reason">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 2l2.3 6.2L20.5 10.5l-6.2 2.3L12 19l-2.3-6.2L3.5 10.5l6.2-2.3L12 2z"/>
+                  </svg>
+                  <span>${p.reason}</span>
+                </div>
+                <div class="price-row">
+                  <span class="price-now">${formatINR(p.price)}</span>
+                  <span class="price-mrp">${formatINR(p.mrp)}</span>
+                  <span class="price-off">${off}% off</span>
+                </div>
+                <button class="buy-btn" type="button" data-buy="${p.id}">Buy Now</button>
+              </div>
+            </article>
+          `;
+        }).join("");
+
+        grid.querySelectorAll("[data-wish]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.dataset.wish;
+            const willSave = !state.savedIds.has(id);
+            if (willSave) {
+              state.savedIds.add(id);
+              showToast("Saved to your wishlist");
+            } else {
+              state.savedIds.delete(id);
+              showToast("Removed from wishlist");
+            }
+            btn.setAttribute("aria-pressed", String(willSave));
+            const path = btn.querySelector("svg");
+            path.setAttribute("fill", willSave ? "currentColor" : "none");
+            btn.classList.remove("pop");
+            void btn.offsetWidth;
+            btn.classList.add("pop");
+            updateWishlistBadge();
+          });
+        });
+
+        grid.querySelectorAll("[data-buy]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            showToast("Opening retailer product page…");
+          });
+        });
+      }
+
+      // Discover section switcher (keeps For You strictly separate)
+      function switchSection(target) {
+        state.activeSection = target;
+        $$(".switcher-tab").forEach((tab) => {
+          tab.setAttribute("aria-selected", String(tab.dataset.section === target));
+        });
+        $("#panelForYou").hidden = target !== "for-you";
+        $("#panelTrending").hidden = target !== "trending";
+        $("#panelCompleteLooks").hidden = target !== "complete-looks";
+        $("#scrollArea").scrollTop = 0;
+      }
+
+      $$(".switcher-tab").forEach((tab) => {
+        tab.addEventListener("click", () => switchSection(tab.dataset.section));
+      });
+
+      $$("[data-back-to-for-you]").forEach((btn) => {
+        btn.addEventListener("click", () => switchSection("for-you"));
+      });
+
+      // Refine preferences sheet
+      function setRefineSheetOpen(open) {
+        const sheet = $("#refineSheet");
+        sheet.classList.toggle("open", open);
+        sheet.setAttribute("aria-hidden", String(!open));
+        $("#refineBtn").setAttribute("aria-expanded", String(open));
+        if (open) {
+          state.draftTraits = new Set(state.traits);
+          renderRefineSheetChips();
+          $("#closeRefineBtn").focus();
+        } else {
+          $("#refineBtn").focus();
+        }
+      }
+
+      $("#refineBtn").addEventListener("click", () => setRefineSheetOpen(true));
+      $("#closeRefineBtn").addEventListener("click", () => setRefineSheetOpen(false));
+      $("#refineSaveBtn").addEventListener("click", () => {
+        state.traits = new Set(state.draftTraits);
+        renderProfileChips();
+        setRefineSheetOpen(false);
+        showToast("Demo preferences updated");
+      });
+      $("#refineResetBtn").addEventListener("click", () => {
+        state.draftTraits = new Set(DEFAULT_TRAITS);
+        state.traits = new Set(DEFAULT_TRAITS);
+        renderRefineSheetChips();
+        renderProfileChips();
+        setRefineSheetOpen(false);
+        showToast("Style profile restored");
+      });
+      $("#refineSheet").addEventListener("click", (e) => {
+        if (e.target === $("#refineSheet")) setRefineSheetOpen(false);
+      });
+
+      // Search
+      $("#headerSearchBtn").addEventListener("click", () => {
+        switchSection("for-you");
+        const input = $("#searchInput");
+        input.scrollIntoView({ behavior: "smooth", block: "center" });
+        setTimeout(() => input.focus(), 220);
+      });
+
+      $("#headerWishlistBtn").addEventListener("click", () => {
+        const n = state.savedIds.size;
+        showToast(n ? `${n} saved ${n === 1 ? "item" : "items"} in wishlist` : "Wishlist is empty");
+      });
+
+      $("#searchInput").addEventListener("input", (e) => {
+        state.searchQuery = e.target.value;
+        $("#clearSearchBtn").hidden = !state.searchQuery.length;
+        renderProducts();
+        renderActiveFilters();
+      });
+
+      $("#clearSearchBtn").addEventListener("click", () => {
+        state.searchQuery = "";
+        $("#searchInput").value = "";
+        $("#clearSearchBtn").hidden = true;
+        renderProducts();
+        renderActiveFilters();
+      });
+
+      // View all toggle
+      $("#viewAllBtn").addEventListener("click", () => {
+        state.showAll = !state.showAll;
+        renderProducts();
+      });
+
+      // Wardrobe CTA
+      $("#wardrobeCtaBtn").addEventListener("click", () => {
+        showToast("Opening wardrobe matches…");
+      });
+
+      // Filter sheet
+      function setSheetOpen(open) {
+        const sheet = $("#filterSheet");
+        sheet.classList.toggle("open", open);
+        sheet.setAttribute("aria-hidden", String(!open));
+        if (open) {
+          $("#closeFilterBtn").focus();
+        } else {
+          $("#openFilterBtn").focus();
+        }
+      }
+
+      $("#openFilterBtn").addEventListener("click", () => setSheetOpen(true));
+      $("#closeFilterBtn").addEventListener("click", () => setSheetOpen(false));
+      $("#sheetApplyBtn").addEventListener("click", () => setSheetOpen(false));
+      $("#sheetResetBtn").addEventListener("click", () => {
+        resetAllFilters();
+        setSheetOpen(false);
+        showToast("Filters reset");
+      });
+      $("#filterSheet").addEventListener("click", (e) => {
+        if (e.target === $("#filterSheet")) setSheetOpen(false);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        if ($("#refineSheet").classList.contains("open")) setRefineSheetOpen(false);
+        if ($("#filterSheet").classList.contains("open")) setSheetOpen(false);
+      });
+
+      // Bottom nav
+      $$(".bottom-nav .nav-item").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const name = btn.dataset.nav;
+          if (name === "Discover") {
+            switchSection("for-you");
+            return;
+          }
+          showToast(`${name} tab is outside this prototype`);
+        });
+      });
+
+      // Initialize
+      renderProfileChips();
+      renderCategories();
+      syncFilterUI();
+      updateWishlistBadge();
+    })();
+  </script>
+</body>
+</html>
