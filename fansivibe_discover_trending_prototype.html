@@ -1,0 +1,3795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Fansivibe — Discover · Trending (Prototype)</title>
+  <style>
+    /* Fansivibe Design Tokens */
+    :root {
+      --cream: #FAF8F3;
+      --cream-soft: #F5F1E8;
+      --paper: #FFFFFF;
+      --forest: #204735;
+      --forest-deep: #163326;
+      --forest-soft: rgba(32, 71, 53, 0.08);
+      --sage: #E3E9D8;
+      --sage-mid: #CFD9BF;
+      --sand: #F0E9D8;
+      --sand-dark: #E2D7BE;
+      --ink: #1D1D1B;
+      --ink-muted: #595852;
+      --ink-subtle: #6E6C64;
+      --border: rgba(29, 29, 27, 0.09);
+      --border-strong: rgba(32, 71, 53, 0.24);
+      --amber-bg: #F6ECD4;
+      --amber-ink: #6A4D16;
+      --slate-bg: #EAECE9;
+      --slate-ink: #3E4A44;
+      --rose-ink: #A33B37;
+      --shadow-sm: 0 2px 8px rgba(29, 29, 27, 0.045);
+      --shadow-md: 0 10px 26px rgba(29, 29, 27, 0.08);
+      --shadow-nav: 0 -6px 24px rgba(29, 29, 27, 0.06);
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --radius-pill: 999px;
+      --font-serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #ECE7DC;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: 0;
+      background: none;
+      padding: 0;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--forest);
+      outline-offset: 2px;
+    }
+
+    /* Desktop presentation frame */
+    .stage {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 32px;
+    }
+
+    .stage-note {
+      width: 100%;
+      max-width: 390px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+      padding: 0 4px;
+    }
+
+    .stage-note .dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--forest);
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    .stage-mode-btn {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--forest);
+      background: var(--sage);
+      border: 1px solid var(--sage-mid);
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+    }
+
+    .phone-shell {
+      position: relative;
+      width: 100%;
+      max-width: 390px;
+      height: 844px;
+      max-height: calc(100vh - 64px);
+      background: var(--cream);
+      border-radius: 36px;
+      box-shadow:
+        0 24px 60px rgba(29, 29, 27, 0.14),
+        0 2px 6px rgba(29, 29, 27, 0.06),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.65);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .status-bar {
+      height: 30px;
+      padding: 10px 22px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--cream);
+      flex-shrink: 0;
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-bottom: 92px;
+      scroll-behavior: smooth;
+    }
+
+    .scroll-area::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* 1. Header */
+    .top-header {
+      padding: 12px 20px 12px;
+      background: var(--cream);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .wordmark {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 0.015em;
+      color: var(--forest);
+    }
+
+    .wordmark-mark {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    .icon-btn.has-items {
+      border-color: var(--border-strong);
+      color: var(--forest);
+    }
+
+    .badge-count {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--forest);
+      color: #FAF8F3;
+      font-size: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--cream);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge-count[hidden] {
+      display: none;
+    }
+
+    .page-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1.06;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+
+    .page-subtitle {
+      margin: 5px 0 0;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+
+    /* 2. Discover Switcher */
+    .switcher-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding: 8px 20px 10px;
+      background: rgba(250, 248, 243, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(29, 29, 27, 0.05);
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 4px;
+      background: var(--sand);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+    }
+
+    .seg-btn {
+      min-height: 36px;
+      padding: 0 8px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .seg-btn[aria-selected="true"] {
+      background: var(--forest);
+      color: #FAF8F3;
+      box-shadow: 0 3px 10px rgba(32, 71, 53, 0.22);
+    }
+
+    /* 3. Trending Introduction */
+    .section {
+      padding: 18px 20px 0;
+    }
+
+    .intro-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .eyebrow {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--forest);
+    }
+
+    .region-pill {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 30px;
+      padding: 0 10px 0 9px;
+      border-radius: var(--radius-pill);
+      background: var(--paper);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .region-pill select {
+      appearance: none;
+      -webkit-appearance: none;
+      background: transparent;
+      border: 0;
+      padding-right: 12px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .region-chevron {
+      position: absolute;
+      right: 8px;
+      pointer-events: none;
+      color: var(--ink-subtle);
+    }
+
+    .intro-heading {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .intro-copy {
+      margin: 5px 0 0;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+
+    .demo-notice {
+      margin-top: 10px;
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: var(--cream-soft);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      line-height: 1.35;
+      color: var(--ink-muted);
+    }
+
+    .demo-notice svg {
+      flex-shrink: 0;
+      margin-top: 1px;
+      color: var(--forest);
+    }
+
+    /* Search & single Filter button */
+    .search-filter-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 0;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 12px;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .search-box:focus-within {
+      border-color: var(--forest);
+    }
+
+    .search-box svg {
+      flex-shrink: 0;
+      color: var(--ink-subtle);
+    }
+
+    .search-box input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      font-size: 13.5px;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .search-box input::placeholder {
+      color: var(--ink-subtle);
+    }
+
+    .search-clear {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--cream-soft);
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .search-clear[hidden] {
+      display: none;
+    }
+
+    .filter-trigger {
+      position: relative;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      background: var(--paper);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .filter-trigger.active {
+      background: var(--forest);
+      color: #FAF8F3;
+      border-color: var(--forest);
+    }
+
+    .filter-count {
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: #FAF8F3;
+      color: var(--forest);
+      font-size: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .filter-count[hidden] {
+      display: none;
+    }
+
+    .search-hints {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      align-items: center;
+    }
+
+    .search-hints-label {
+      font-size: 11px;
+      color: var(--ink-subtle);
+      margin-right: 2px;
+    }
+
+    .hint-chip {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      background: var(--cream-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 3px 9px;
+    }
+
+    .hint-chip:active {
+      background: var(--sage);
+      color: var(--forest);
+    }
+
+    .active-filter-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      background: var(--sage);
+      font-size: 11.5px;
+      color: var(--forest);
+    }
+
+    .active-filter-strip[hidden] {
+      display: none;
+    }
+
+    .text-reset-btn {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--forest);
+      text-decoration: underline;
+      white-space: nowrap;
+    }
+
+    /* 4. Featured Trend Hero */
+    .hero-card {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+
+    .hero-media {
+      position: relative;
+      aspect-ratio: 4 / 3.4;
+      background: var(--sand);
+      overflow: hidden;
+    }
+
+    .hero-media svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .hero-overlay-top {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .trend-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .badge-rising {
+      background: var(--forest);
+      color: #FAF8F3;
+    }
+
+    .badge-signal {
+      background: rgba(250, 248, 243, 0.94);
+      color: var(--forest);
+      border: 1px solid rgba(32, 71, 53, 0.2);
+    }
+
+    .badge-emerging {
+      background: var(--amber-bg);
+      color: var(--amber-ink);
+      border: 1px solid rgba(106, 77, 22, 0.16);
+    }
+
+    .badge-sustained {
+      background: var(--sage);
+      color: var(--forest);
+      border: 1px solid var(--sage-mid);
+    }
+
+    .badge-neutral {
+      background: var(--slate-bg);
+      color: var(--slate-ink);
+    }
+
+    .save-icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(29, 29, 27, 0.1);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+      transition: transform 0.16s ease, color 0.16s ease, background 0.16s ease;
+    }
+
+    .save-icon-btn[aria-pressed="true"] {
+      background: var(--forest);
+      color: #FAF8F3;
+      border-color: var(--forest);
+    }
+
+    .save-icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    .hero-caption-strip {
+      position: absolute;
+      left: 12px;
+      bottom: 10px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(29, 29, 27, 0.62);
+      color: #FAF8F3;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      backdrop-filter: blur(4px);
+    }
+
+    .hero-body {
+      padding: 16px 16px 16px;
+    }
+
+    .hero-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--ink-subtle);
+      margin-bottom: 4px;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 27px;
+      font-weight: 700;
+      line-height: 1.12;
+      color: var(--ink);
+    }
+
+    .hero-subtitle {
+      margin: 6px 0 0;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    .hero-explanation {
+      margin: 8px 0 0;
+      font-size: 12.5px;
+      color: var(--ink-subtle);
+      line-height: 1.45;
+    }
+
+    /* Evidence dossier block */
+    .evidence-block {
+      margin-top: 14px;
+      padding: 12px 13px;
+      border-radius: var(--radius-md);
+      background: var(--cream-soft);
+      border: 1px solid var(--border);
+    }
+
+    .evidence-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .evidence-title {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .demo-tag {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--forest);
+      background: var(--sage);
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+    }
+
+    .evidence-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+
+    .evidence-list li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .ev-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--forest);
+      flex-shrink: 0;
+    }
+
+    .hero-actions {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background 0.16s ease, transform 0.12s ease, border-color 0.16s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--forest);
+      color: #FAF8F3;
+    }
+
+    .btn-primary:hover {
+      background: var(--forest-deep);
+    }
+
+    .btn-secondary {
+      background: var(--sand);
+      color: var(--ink);
+      border: 1px solid var(--sand-dark);
+    }
+
+    .btn-wardrobe {
+      margin-top: 8px;
+      width: 100%;
+      min-height: 44px;
+      background: var(--sage);
+      color: var(--forest);
+      border: 1px solid var(--sage-mid);
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .btn-wardrobe:hover {
+      background: #D8E1C9;
+    }
+
+    .btn-ghost {
+      background: var(--paper);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+
+    /* Section Header */
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1.18;
+      color: var(--ink);
+    }
+
+    .section-meta {
+      font-size: 11.5px;
+      color: var(--ink-subtle);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 5. Category Horizontal Rail */
+    .category-rail {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 20px 6px;
+      margin: 0 -20px;
+      scrollbar-width: none;
+    }
+
+    .category-rail::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-chip {
+      flex-shrink: 0;
+      height: 38px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      background: var(--paper);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
+      white-space: nowrap;
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .cat-chip[aria-pressed="true"] {
+      background: var(--forest);
+      color: #FAF8F3;
+      border-color: var(--forest);
+    }
+
+    .cat-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--sand-dark);
+    }
+
+    .cat-chip[aria-pressed="true"] .cat-dot {
+      background: var(--sage);
+    }
+
+    /* 6. Trend Feed Cards */
+    .trend-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .trend-card {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.18s ease;
+    }
+
+    .trend-card:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .trend-card-media {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      background: var(--sand);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .trend-card-media svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .trend-card-badges {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .trend-card-body {
+      padding: 14px 15px 15px;
+    }
+
+    .trend-card-kicker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--ink-subtle);
+      margin-bottom: 3px;
+    }
+
+    .trend-card-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1.18;
+      color: var(--ink);
+    }
+
+    .trend-card-desc {
+      margin: 5px 0 0;
+      font-size: 13px;
+      color: var(--ink-muted);
+      line-height: 1.42;
+    }
+
+    .evidence-mini {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--cream-soft);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      line-height: 1.35;
+    }
+
+    .evidence-mini svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: var(--forest);
+    }
+
+    .trend-card-footer {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .trend-card-footer .btn {
+      flex: 1;
+      min-height: 40px;
+      font-size: 12.5px;
+      border-radius: 11px;
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 28px 18px;
+      background: var(--paper);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .empty-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--sage);
+      color: var(--forest);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty-state h3 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 19px;
+      color: var(--ink);
+    }
+
+    .empty-state p {
+      margin: 0 0 6px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      max-width: 250px;
+    }
+
+    /* Wardrobe editorial banner */
+    .wardrobe-banner {
+      position: relative;
+      background: var(--forest);
+      color: #FAF8F3;
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      overflow: hidden;
+      box-shadow: 0 12px 26px rgba(32, 71, 53, 0.2);
+    }
+
+    .wardrobe-banner::before {
+      content: "";
+      position: absolute;
+      width: 170px;
+      height: 170px;
+      right: -50px;
+      bottom: -55px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(227, 233, 216, 0.2) 0%, rgba(227, 233, 216, 0) 70%);
+      pointer-events: none;
+    }
+
+    .wardrobe-banner .eyebrow {
+      color: var(--sage);
+    }
+
+    .wardrobe-banner h3 {
+      margin: 6px 0 0;
+      font-family: var(--font-serif);
+      font-size: 22px;
+      line-height: 1.18;
+      color: #FAF8F3;
+      position: relative;
+      z-index: 1;
+    }
+
+    .wardrobe-banner p {
+      margin: 7px 0 14px;
+      font-size: 12.5px;
+      color: rgba(250, 248, 243, 0.85);
+      position: relative;
+      z-index: 1;
+    }
+
+    .owned-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .owned-pill {
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(250, 248, 243, 0.12);
+      border: 1px solid rgba(250, 248, 243, 0.22);
+      font-size: 11px;
+      color: #FAF8F3;
+    }
+
+    .wardrobe-banner-cta {
+      position: relative;
+      z-index: 1;
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: var(--radius-pill);
+      background: #FAF8F3;
+      color: var(--forest);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    /* 19. Secondary Shelves (Emerging, Sustained, Worth Watching) */
+    .mini-rail {
+      display: flex;
+      gap: 11px;
+      overflow-x: auto;
+      padding: 2px 20px 6px;
+      margin: 0 -20px;
+      scrollbar-width: none;
+    }
+
+    .mini-rail::-webkit-scrollbar {
+      display: none;
+    }
+
+    .mini-trend-card {
+      width: 210px;
+      flex-shrink: 0;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mini-trend-media {
+      aspect-ratio: 16 / 10;
+      background: var(--sand);
+      overflow: hidden;
+    }
+
+    .mini-trend-media svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .mini-trend-body {
+      padding: 10px 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .mini-trend-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .mini-trend-meta {
+      font-size: 11px;
+      color: var(--ink-subtle);
+    }
+
+    .watch-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .watch-row {
+      width: 100%;
+      text-align: left;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .watch-row-left {
+      min-width: 0;
+    }
+
+    .watch-row-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .watch-row-desc {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Prototype Honesty Footnote */
+    .honesty-card {
+      margin: 22px 20px 8px;
+      padding: 14px 15px;
+      border-radius: var(--radius-md);
+      background: var(--cream-soft);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      line-height: 1.48;
+      color: var(--ink-muted);
+    }
+
+    .honesty-card strong {
+      color: var(--ink);
+    }
+
+    .honesty-card ul {
+      margin: 6px 0 0;
+      padding-left: 16px;
+    }
+
+    .honesty-card li {
+      margin-bottom: 2px;
+    }
+
+    /* Alternate tab panels */
+    .other-tab-panel {
+      padding: 28px 20px 20px;
+    }
+
+    .other-tab-card {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px 18px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .other-tab-card h2 {
+      margin: 10px 0 6px;
+      font-family: var(--font-serif);
+      font-size: 22px;
+    }
+
+    .other-tab-card p {
+      margin: 0 0 16px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    /* 20. Bottom Navigation */
+    .bottom-nav {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      height: 74px;
+      padding: 8px 8px 14px;
+      background: rgba(250, 248, 243, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      box-shadow: var(--shadow-nav);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--ink-subtle);
+      font-size: 10.5px;
+      font-weight: 500;
+      min-height: 44px;
+    }
+
+    .nav-item.active {
+      color: var(--forest);
+      font-weight: 700;
+    }
+
+    .nav-icon-wrap {
+      width: 34px;
+      height: 24px;
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-item.active .nav-icon-wrap {
+      background: var(--sage);
+    }
+
+    /* Sheets & Modals */
+    .sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      background: rgba(29, 29, 27, 0.4);
+      display: flex;
+      align-items: flex-end;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sheet {
+      width: 100%;
+      max-height: 90%;
+      background: var(--cream);
+      border-radius: 26px 26px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -12px 36px rgba(29, 29, 27, 0.22);
+      transform: translateY(100%);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sheet-backdrop.open .sheet {
+      transform: translateY(0);
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(29, 29, 27, 0.18);
+      margin: 10px auto 4px;
+      flex-shrink: 0;
+    }
+
+    .sheet-header {
+      padding: 8px 18px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .sheet-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .sheet-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+
+    .sheet-body {
+      padding: 16px 18px 22px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .sheet-footer {
+      padding: 12px 18px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--cream);
+      display: flex;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .sheet-footer .btn {
+      flex: 1;
+    }
+
+    /* Filter Groups */
+    .filter-group {
+      margin-bottom: 18px;
+    }
+
+    .filter-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .filter-group-label {
+      margin: 0 0 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: 0.02em;
+    }
+
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .select-chip {
+      min-height: 36px;
+      padding: 0 13px;
+      border-radius: var(--radius-pill);
+      background: var(--paper);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .select-chip[aria-pressed="true"] {
+      background: var(--forest);
+      color: #FAF8F3;
+      border-color: var(--forest);
+    }
+
+    /* Trend Detail Sheet */
+    .detail-hero {
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: var(--sand);
+      aspect-ratio: 16 / 10;
+      margin-bottom: 14px;
+      position: relative;
+    }
+
+    .detail-hero svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .detail-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0 14px;
+    }
+
+    .meta-cell {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 9px;
+    }
+
+    .meta-cell-label {
+      font-size: 10px;
+      color: var(--ink-subtle);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+    }
+
+    .meta-cell-value {
+      margin-top: 2px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .signal-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .signal-card {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .signal-card strong {
+      display: block;
+      font-size: 12.5px;
+      color: var(--forest);
+      margin-bottom: 2px;
+    }
+
+    .signal-card span {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .source-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .source-pill {
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--sand);
+      border: 1px solid var(--sand-dark);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .detail-subhead {
+      margin: 18px 0 10px;
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* 8. Shop the Trend 2-column grid */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .product-card {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .product-media {
+      position: relative;
+      aspect-ratio: 4 / 4.2;
+      background: var(--cream-soft);
+      overflow: hidden;
+    }
+
+    .product-media svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .heart-btn {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(29, 29, 27, 0.08);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-muted);
+    }
+
+    .heart-btn[aria-pressed="true"] {
+      color: var(--rose-ink);
+      background: #FFF8F7;
+      border-color: rgba(163, 59, 55, 0.24);
+    }
+
+    .product-body {
+      padding: 9px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .product-brand {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ink-subtle);
+      text-transform: uppercase;
+    }
+
+    .product-name {
+      margin: 2px 0 4px;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.28;
+      color: var(--ink);
+      min-height: 32px;
+    }
+
+    .product-source {
+      font-size: 10.5px;
+      color: var(--forest);
+      margin-bottom: 6px;
+    }
+
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: auto;
+      margin-bottom: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .price-now {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .price-mrp {
+      font-size: 10.5px;
+      color: var(--ink-subtle);
+      text-decoration: line-through;
+    }
+
+    .price-off {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--forest);
+    }
+
+    .buy-btn {
+      width: 100%;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--forest);
+      color: #FAF8F3;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .shop-note {
+      margin: 8px 0 0;
+      font-size: 11px;
+      color: var(--ink-subtle);
+    }
+
+    /* Wardrobe Pairing Sheet */
+    .pairing-card {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px;
+      margin-bottom: 12px;
+    }
+
+    .pairing-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--forest);
+      margin-bottom: 6px;
+    }
+
+    .pairing-items {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .pairing-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--cream-soft);
+      font-size: 12.5px;
+    }
+
+    .pairing-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: var(--sage);
+      color: var(--forest);
+    }
+
+    .pairing-tag.suggested {
+      background: var(--forest);
+      color: #FAF8F3;
+    }
+
+    .outfit-preview-box {
+      border-radius: var(--radius-md);
+      background: var(--sand);
+      padding: 14px;
+      text-align: center;
+      border: 1px solid var(--sand-dark);
+      margin-bottom: 12px;
+    }
+
+    .outfit-preview-box h4 {
+      margin: 6px 0 4px;
+      font-family: var(--font-serif);
+      font-size: 17px;
+    }
+
+    .outfit-preview-box p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Saved drawer items */
+    .saved-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+
+    .saved-item-title {
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--ink);
+    }
+
+    .saved-item-sub {
+      font-size: 11.5px;
+      color: var(--ink-subtle);
+    }
+
+    /* Guest modal */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      background: rgba(29, 29, 27, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 340px;
+      background: var(--cream);
+      border-radius: 24px;
+      padding: 22px 20px 20px;
+      box-shadow: 0 20px 50px rgba(29, 29, 27, 0.28);
+      text-align: center;
+    }
+
+    .modal-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--sage);
+      color: var(--forest);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .modal-card h3 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 22px;
+      color: var(--ink);
+    }
+
+    .modal-card p {
+      margin: 8px 0 18px;
+      font-size: 13px;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Toast */
+    .toast {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 84px;
+      z-index: 70;
+      background: var(--ink);
+      color: #FAF8F3;
+      padding: 11px 14px;
+      border-radius: 14px;
+      font-size: 12.5px;
+      line-height: 1.35;
+      box-shadow: 0 10px 26px rgba(29, 29, 27, 0.26);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive: full-width mobile mode */
+    @media (max-width: 430px) {
+      .stage {
+        padding: 0;
+      }
+
+      .stage-note {
+        display: none;
+      }
+
+      .phone-shell {
+        max-width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        max-height: none;
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+
+    @media (max-width: 340px) {
+      .hero-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .detail-meta-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .product-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .seg-btn {
+        font-size: 11.5px;
+        padding: 0 4px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="stage-note">
+      <span><span class="dot"></span>Fansivibe · Discover / Trending (390×844)</span>
+      <button type="button" class="stage-mode-btn" id="authModeToggle" aria-pressed="false">Mode: Guest</button>
+    </div>
+
+    <div class="phone-shell" id="phoneShell">
+      <!-- Status bar -->
+      <div class="status-bar" aria-hidden="true">
+        <span>9:41</span>
+        <div class="status-icons">
+          <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor">
+            <rect x="0" y="7" width="3" height="4" rx="1"/>
+            <rect x="4.3" y="5" width="3" height="6" rx="1"/>
+            <rect x="8.6" y="2.5" width="3" height="8.5" rx="1"/>
+            <rect x="13" y="0" width="3" height="11" rx="1"/>
+          </svg>
+          <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <path d="M1.5 4.2C4.9 1.4 10.1 1.4 13.5 4.2"/>
+            <path d="M4 6.9C6 5.2 9 5.2 11 6.9"/>
+            <circle cx="7.5" cy="9.4" r="1" fill="currentColor" stroke="none"/>
+          </svg>
+          <svg width="22" height="11" viewBox="0 0 22 11" fill="none">
+            <rect x="0.7" y="0.7" width="18" height="9.6" rx="2.2" stroke="currentColor" stroke-width="1.2"/>
+            <rect x="2.5" y="2.5" width="13.5" height="6" rx="1" fill="currentColor"/>
+            <path d="M20.2 3.5V7.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Main scrollable area -->
+      <main class="scroll-area" id="scrollArea">
+        <!-- 1. Header -->
+        <header class="top-header">
+          <div class="brand-row">
+            <div class="wordmark" aria-label="Fansivibe">
+              <svg class="wordmark-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="2" y="2" width="20" height="20" rx="6" fill="#204735"/>
+                <path d="M8.2 17V7.2H16M8.2 12H14.2" stroke="#FAF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Fansivibe</span>
+            </div>
+            <div class="header-actions">
+              <button type="button" class="icon-btn" id="headerSearchBtn" aria-label="Focus trend search">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+                  <circle cx="11" cy="11" r="7"/>
+                  <path d="M20 20L16.2 16.2"/>
+                </svg>
+              </button>
+              <button type="button" class="icon-btn" id="savedBtn" aria-label="View saved trends and items">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 4.5C6 3.67 6.67 3 7.5 3H16.5C17.33 3 18 3.67 18 4.5V20.5L12 16.5L6 20.5V4.5Z"/>
+                </svg>
+                <span class="badge-count" id="savedCountBadge" hidden>0</span>
+              </button>
+            </div>
+          </div>
+          <h1 class="page-title">Discover</h1>
+          <p class="page-subtitle">Explore styles, trends and new looks.</p>
+        </header>
+
+        <!-- 2. Discover Switcher -->
+        <div class="switcher-wrap">
+          <div class="segmented" role="tablist" aria-label="Discover sections">
+            <button type="button" class="seg-btn" role="tab" id="tabTrending" aria-selected="true" data-tab="trending">Trending</button>
+            <button type="button" class="seg-btn" role="tab" id="tabForYou" aria-selected="false" data-tab="foryou">For You</button>
+            <button type="button" class="seg-btn" role="tab" id="tabLooks" aria-selected="false" data-tab="looks">Complete Looks</button>
+          </div>
+        </div>
+
+        <!-- TRENDING VIEW -->
+        <div id="trendingView">
+          <!-- 3. Trending Introduction + 12. Region Selector -->
+          <section class="section" aria-labelledby="trendingHeading">
+            <div class="intro-top-row">
+              <span class="eyebrow">Trend Intelligence</span>
+              <label class="region-pill" title="Demo region filtering only — not live regional data">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#204735" stroke-width="2" stroke-linecap="round">
+                  <path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10Z"/>
+                  <circle cx="12" cy="11" r="2.2"/>
+                </svg>
+                <select id="regionSelect" aria-label="Filter demo region">
+                  <option value="India">India</option>
+                  <option value="Global">Global</option>
+                  <option value="Bengaluru">Bengaluru</option>
+                  <option value="Mumbai">Mumbai</option>
+                  <option value="Delhi">Delhi</option>
+                </select>
+                <svg class="region-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                  <path d="M6 9l6 6 6-6"/>
+                </svg>
+              </label>
+            </div>
+            <h2 class="intro-heading" id="trendingHeading">Trending Now</h2>
+            <p class="intro-copy">What’s gaining momentum across fashion and style.</p>
+            <div class="demo-notice" role="note">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M12 11v5"/>
+                <circle cx="12" cy="7.5" r="0.8" fill="currentColor" stroke="none"/>
+              </svg>
+              <span><strong>Prototype trend signals — not live data.</strong> Region selection uses demo filtering only.</span>
+            </div>
+
+            <!-- 10. Search & 11. Single Filter button -->
+            <div class="search-filter-row">
+              <div class="search-box">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <circle cx="11" cy="11" r="7"/>
+                  <path d="M20 20L16.2 16.2"/>
+                </svg>
+                <input type="search" id="searchInput" placeholder="Search trends" aria-label="Search trends" autocomplete="off" />
+                <button type="button" class="search-clear" id="searchClearBtn" aria-label="Clear search" hidden>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                    <path d="M6 6l12 12M18 6L6 18"/>
+                  </svg>
+                </button>
+              </div>
+              <button type="button" class="filter-trigger" id="filterBtn" aria-haspopup="dialog" aria-expanded="false">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <path d="M4 6h16M7 12h10M10 18h4"/>
+                </svg>
+                <span>Filters</span>
+                <span class="filter-count" id="filterCountBadge" hidden>0</span>
+              </button>
+            </div>
+            <div class="search-hints" aria-label="Example searches">
+              <span class="search-hints-label">Try:</span>
+              <button type="button" class="hint-chip" data-hint="denim">denim</button>
+              <button type="button" class="hint-chip" data-hint="sneakers">sneakers</button>
+              <button type="button" class="hint-chip" data-hint="summer">summer</button>
+              <button type="button" class="hint-chip" data-hint="hair">hair</button>
+              <button type="button" class="hint-chip" data-hint="accessories">accessories</button>
+              <button type="button" class="hint-chip" data-hint="minimal">minimal</button>
+            </div>
+            <div class="active-filter-strip" id="activeFilterStrip" hidden>
+              <span id="activeFilterSummary"></span>
+              <button type="button" class="text-reset-btn" id="inlineResetBtn">Reset</button>
+            </div>
+          </section>
+
+          <!-- 4. Featured Trend Hero -->
+          <section class="section" aria-label="Featured trend" id="heroSection">
+            <article class="hero-card" id="heroCard"></article>
+          </section>
+
+          <!-- 5. Explore by Category -->
+          <section class="section" aria-labelledby="catHeading">
+            <div class="section-head">
+              <h2 class="section-title" id="catHeading">Explore by Category</h2>
+              <span class="section-meta" id="catSelectedLabel">All</span>
+            </div>
+            <div class="category-rail" id="categoryRail" role="group" aria-label="Trend categories"></div>
+          </section>
+
+          <!-- 6. Main Trend Feed -->
+          <section class="section" aria-labelledby="feedHeading">
+            <div class="section-head">
+              <h2 class="section-title" id="feedHeading">Trend Feed</h2>
+              <span class="section-meta" id="feedCount">6 trends</span>
+            </div>
+            <div class="trend-list" id="trendList"></div>
+          </section>
+
+          <!-- 9. Wardrobe Bridge -->
+          <section class="section" aria-label="Style with your wardrobe">
+            <div class="wardrobe-banner">
+              <span class="eyebrow">Fansivibe Wardrobe Match</span>
+              <h3>Wear what’s rising with what you already own</h3>
+              <p>Connect any trend to your saved closet before buying something new. Sign in required for personal matches.</p>
+              <div class="owned-pills">
+                <span class="owned-pill">White T-shirt</span>
+                <span class="owned-pill">Black trousers</span>
+                <span class="owned-pill">White sneakers</span>
+              </div>
+              <button type="button" class="wardrobe-banner-cta" id="bannerWardrobeBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 6.5a2 2 0 1 1 2-2c0 1.4-2 2-2 3.5l8 5.2a1.4 1.4 0 0 1-.8 2.6H4.8a1.4 1.4 0 0 1-.8-2.6L12 8Z"/>
+                </svg>
+                <span>Style With My Wardrobe</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- 19. Emerging -->
+          <section class="section" aria-labelledby="emergingHeading">
+            <div class="section-head">
+              <h2 class="section-title" id="emergingHeading">Emerging</h2>
+              <span class="section-meta">Early demo signals</span>
+            </div>
+            <div class="mini-rail" id="emergingRail"></div>
+          </section>
+
+          <!-- 19. Sustained -->
+          <section class="section" aria-labelledby="sustainedHeading">
+            <div class="section-head">
+              <h2 class="section-title" id="sustainedHeading">Sustained</h2>
+              <span class="section-meta">Longer-running</span>
+            </div>
+            <div class="mini-rail" id="sustainedRail"></div>
+          </section>
+
+          <!-- 19. Worth Watching -->
+          <section class="section" aria-labelledby="watchHeading">
+            <div class="section-head">
+              <h2 class="section-title" id="watchHeading">Worth Watching</h2>
+              <span class="section-meta">Low confidence</span>
+            </div>
+            <div class="watch-list" id="watchList"></div>
+          </section>
+
+          <!-- 23. Prototype Honesty Disclosures -->
+          <aside class="honesty-card" aria-label="Prototype disclosures">
+            <strong>Prototype intelligence preview</strong>
+            <ul>
+              <li>Trend data, confidence labels, and region filters are illustrative demo data.</li>
+              <li>Signal sources (Search, Editorial, Video, Product availability) do not represent live scraping or connected APIs.</li>
+              <li>Product prices are example INR prices; retailer availability is not live.</li>
+              <li>Buy Now represents an external retailer handoff — no checkout, cart, or payment happens here.</li>
+            </ul>
+          </aside>
+        </div>
+
+        <!-- Untouched sibling tabs -->
+        <div id="forYouView" hidden class="other-tab-panel">
+          <div class="other-tab-card">
+            <span class="eyebrow">Separate Prototype</span>
+            <h2>For You</h2>
+            <p>Personalized discovery lives in its own standalone prototype and was not modified in this Trending pass.</p>
+            <button type="button" class="btn btn-primary" data-back-trending>Back to Trending</button>
+          </div>
+        </div>
+
+        <div id="looksView" hidden class="other-tab-panel">
+          <div class="other-tab-card">
+            <span class="eyebrow">Separate Prototype</span>
+            <h2>Complete Looks</h2>
+            <p>Complete Looks outfit curation lives in its own standalone prototype and was not modified in this Trending pass.</p>
+            <button type="button" class="btn btn-primary" data-back-trending>Back to Trending</button>
+          </div>
+        </div>
+      </main>
+
+      <!-- 20. Bottom Navigation -->
+      <nav class="bottom-nav" aria-label="Primary navigation">
+        <button type="button" class="nav-item" data-nav="Home">
+          <span class="nav-icon-wrap">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 10.5L12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19v-8.5Z"/>
+            </svg>
+          </span>
+          <span>Home</span>
+        </button>
+        <button type="button" class="nav-item active" aria-current="page" data-nav="Discover">
+          <span class="nav-icon-wrap">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="8.5"/>
+              <path d="M15.2 8.8l-2 4.4-4.4 2 2-4.4 4.4-2Z"/>
+            </svg>
+          </span>
+          <span>Discover</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="Stylist">
+          <span class="nav-icon-wrap">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z"/>
+            </svg>
+          </span>
+          <span>Stylist</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="Wardrobe">
+          <span class="nav-icon-wrap">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 6.5a2 2 0 1 1 2-2c0 1.4-2 2-2 3.5l8 5.2a1.4 1.4 0 0 1-.8 2.6H4.8a1.4 1.4 0 0 1-.8-2.6L12 8Z"/>
+            </svg>
+          </span>
+          <span>Wardrobe</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="Profile">
+          <span class="nav-icon-wrap">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="8.5" r="3.5"/>
+              <path d="M5 19.5c1.5-3.3 4.1-5 7-5s5.5 1.7 7 5"/>
+            </svg>
+          </span>
+          <span>Profile</span>
+        </button>
+      </nav>
+
+      <!-- Filter Bottom Sheet -->
+      <div class="sheet-backdrop" id="filterSheetBackdrop" role="dialog" aria-modal="true" aria-labelledby="filterSheetTitle">
+        <div class="sheet">
+          <div class="sheet-handle"></div>
+          <div class="sheet-header">
+            <h3 class="sheet-title" id="filterSheetTitle">Filter Trends</h3>
+            <button type="button" class="sheet-close" id="filterCloseBtn" aria-label="Close filters">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <path d="M6 6l12 12M18 6L6 18"/>
+              </svg>
+            </button>
+          </div>
+          <div class="sheet-body">
+            <div class="filter-group">
+              <p class="filter-group-label">Category</p>
+              <div class="chip-wrap" id="filterCategoryChips"></div>
+            </div>
+            <div class="filter-group">
+              <p class="filter-group-label">Trend status</p>
+              <div class="chip-wrap" id="filterStatusChips"></div>
+            </div>
+            <div class="filter-group">
+              <p class="filter-group-label">Freshness</p>
+              <div class="chip-wrap" id="filterFreshnessChips"></div>
+            </div>
+          </div>
+          <div class="sheet-footer">
+            <button type="button" class="btn btn-ghost" id="filterResetBtn">Reset all</button>
+            <button type="button" class="btn btn-primary" id="filterApplyBtn">Apply filters</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trend Detail Bottom Sheet -->
+      <div class="sheet-backdrop" id="detailSheetBackdrop" role="dialog" aria-modal="true" aria-labelledby="detailSheetTitle">
+        <div class="sheet">
+          <div class="sheet-handle"></div>
+          <div class="sheet-header">
+            <h3 class="sheet-title" id="detailSheetTitle">Trend Detail</h3>
+            <button type="button" class="sheet-close" id="detailCloseBtn" aria-label="Close trend detail">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <path d="M6 6l12 12M18 6L6 18"/>
+              </svg>
+            </button>
+          </div>
+          <div class="sheet-body" id="detailSheetBody"></div>
+          <div class="sheet-footer" id="detailSheetFooter"></div>
+        </div>
+      </div>
+
+      <!-- Style With My Wardrobe Sheet -->
+      <div class="sheet-backdrop" id="wardrobeSheetBackdrop" role="dialog" aria-modal="true" aria-labelledby="wardrobeSheetTitle">
+        <div class="sheet">
+          <div class="sheet-handle"></div>
+          <div class="sheet-header">
+            <h3 class="sheet-title" id="wardrobeSheetTitle">Style With My Wardrobe</h3>
+            <button type="button" class="sheet-close" id="wardrobeCloseBtn" aria-label="Close wardrobe styling">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <path d="M6 6l12 12M18 6L6 18"/>
+              </svg>
+            </button>
+          </div>
+          <div class="sheet-body" id="wardrobeSheetBody"></div>
+          <div class="sheet-footer">
+            <button type="button" class="btn btn-primary" id="buildOutfitBtn">Build this outfit</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Saved Items Sheet -->
+      <div class="sheet-backdrop" id="savedSheetBackdrop" role="dialog" aria-modal="true" aria-labelledby="savedSheetTitle">
+        <div class="sheet">
+          <div class="sheet-handle"></div>
+          <div class="sheet-header">
+            <h3 class="sheet-title" id="savedSheetTitle">Saved (Demo)</h3>
+            <button type="button" class="sheet-close" id="savedCloseBtn" aria-label="Close saved items">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <path d="M6 6l12 12M18 6L6 18"/>
+              </svg>
+            </button>
+          </div>
+          <div class="sheet-body" id="savedSheetBody"></div>
+        </div>
+      </div>
+
+      <!-- Guest Sign-In Modal -->
+      <div class="modal-backdrop" id="guestModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="guestModalTitle">
+        <div class="modal-card">
+          <div class="modal-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 6.5a2 2 0 1 1 2-2c0 1.4-2 2-2 3.5l8 5.2a1.4 1.4 0 0 1-.8 2.6H4.8a1.4 1.4 0 0 1-.8-2.6L12 8Z"/>
+            </svg>
+          </div>
+          <h3 id="guestModalTitle">Sign in to personalize</h3>
+          <p id="guestModalDesc">General trending discovery stays open to guests. Sign in to connect trends to your wardrobe, build outfits, or save personalized trends.</p>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-primary" id="guestSignInBtn">Continue as Signed-In User (Demo)</button>
+            <button type="button" class="btn btn-ghost" id="guestCancelBtn">Keep browsing as Guest</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toast -->
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ---------------------------------------------------------
+         Embedded Editorial SVG Artwork (zero external URLs)
+      --------------------------------------------------------- */
+      function artSvg(kind) {
+        const scenes = {
+          tailoring: `
+            <svg viewBox="0 0 400 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Editorial illustration of relaxed tailoring silhouette">
+              <defs>
+                <linearGradient id="gtBg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#EDE5D2"/>
+                  <stop offset="100%" stop-color="#D9DFCE"/>
+                </linearGradient>
+              </defs>
+              <rect width="400" height="320" fill="url(#gtBg)"/>
+              <circle cx="318" cy="76" r="82" fill="#204735" opacity="0.08"/>
+              <path d="M0 248 Q120 220 240 246 T400 236 V320 H0Z" fill="#204735" opacity="0.1"/>
+              <!-- Soft structured blazer -->
+              <g transform="translate(118,48)">
+                <path d="M36 28 L72 16 L96 16 L132 28 L160 112 L134 122 L120 74 L126 196 L38 196 L44 74 L30 122 L4 112 Z" fill="#204735"/>
+                <path d="M72 16 L84 96 L96 16 Z" fill="#FAF8F3"/>
+                <path d="M72 16 L60 72 L84 96" fill="#2B5943"/>
+                <path d="M96 16 L108 72 L84 96" fill="#2B5943"/>
+                <circle cx="77" cy="118" r="3" fill="#E3E9D8"/>
+                <circle cx="77" cy="144" r="3" fill="#E3E9D8"/>
+                <path d="M52 152 H74" stroke="#E3E9D8" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+                <path d="M96 152 H116" stroke="#E3E9D8" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+              </g>
+              <!-- Wide pleated trousers swatch -->
+              <g transform="translate(56,192)">
+                <rect x="0" y="0" width="54" height="94" rx="10" fill="#B6A58A" opacity="0.92"/>
+                <path d="M16 0 V94 M36 0 V94" stroke="#9A896E" stroke-width="1.5" opacity="0.6"/>
+              </g>
+              <!-- Accent swatch cards -->
+              <rect x="292" y="180" width="66" height="84" rx="12" fill="#FAF8F3" opacity="0.92"/>
+              <rect x="304" y="194" width="42" height="22" rx="4" fill="#204735"/>
+              <rect x="304" y="222" width="42" height="14" rx="4" fill="#E3E9D8"/>
+              <rect x="304" y="242" width="42" height="10" rx="4" fill="#B6A58A"/>
+            </svg>`,
+          denim: `
+            <svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Editorial illustration of oversized denim jacket">
+              <rect width="400" height="250" fill="#EAE4D6"/>
+              <circle cx="92" cy="64" r="68" fill="#3B536D" opacity="0.1"/>
+              <path d="M132 38 L178 24 H222 L268 38 L298 118 L266 130 L248 80 V206 H152 V80 L134 130 L102 118 Z" fill="#36516E"/>
+              <path d="M178 24 L200 66 L222 24" fill="#283E56"/>
+              <path d="M200 66 V206" stroke="#89A4BE" stroke-width="2" stroke-dasharray="4 3"/>
+              <rect x="164" y="102" width="24" height="22" rx="3" fill="#2C445D" stroke="#A7BDD1" stroke-width="1.2"/>
+              <rect x="212" y="102" width="24" height="22" rx="3" fill="#2C445D" stroke="#A7BDD1" stroke-width="1.2"/>
+              <circle cx="195" cy="96" r="2.6" fill="#E2D7BE"/>
+              <circle cx="195" cy="126" r="2.6" fill="#E2D7BE"/>
+              <circle cx="195" cy="156" r="2.6" fill="#E2D7BE"/>
+              <circle cx="195" cy="186" r="2.6" fill="#E2D7BE"/>
+              <rect x="30" y="158" width="52" height="58" rx="10" fill="#FAF8F3"/>
+              <rect x="40" y="170" width="32" height="32" rx="6" fill="#526F8D"/>
+            </svg>`,
+          sneakers: `
+            <svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Editorial illustration of retro leather sneakers">
+              <rect width="400" height="250" fill="#E3E9D8"/>
+              <path d="M0 194 H400 V250 H0Z" fill="#204735" opacity="0.1"/>
+              <g transform="translate(58,82) rotate(-6 140 60)">
+                <path d="M18 82 C18 60, 44 38, 84 36 L132 10 L176 48 C210 56, 250 64, 268 82 C276 90, 274 106, 260 110 H24 C10 110, 10 92, 18 82Z" fill="#FAF8F3" stroke="#1D1D1B" stroke-width="2"/>
+                <path d="M14 96 H270 V112 C270 118, 264 122, 256 122 H24 C16 122, 12 116, 14 96Z" fill="#D5C29E"/>
+                <path d="M108 82 L176 54 L208 66 L134 94 Z" fill="#204735"/>
+                <path d="M132 10 L154 29 M144 21 L162 36 M156 32 L172 44" stroke="#204735" stroke-width="3" stroke-linecap="round"/>
+                <path d="M22 92 C48 80, 68 80, 86 96" fill="none" stroke="#B6A58A" stroke-width="3"/>
+              </g>
+              <circle cx="332" cy="58" r="34" fill="#FAF8F3" opacity="0.72"/>
+              <circle cx="332" cy="58" r="16" fill="#204735" opacity="0.18"/>
+            </svg>`,
+          silver: `
+            <svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Editorial illustration of silver accessories">
+              <defs>
+                <linearGradient id="svM" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#F7F8F7"/>
+                  <stop offset="50%" stop-color="#B9C1BC"/>
+                  <stop offset="100%" stop-color="#6F7772"/>
+                </linearGradient>
+              </defs>
+              <rect width="400" height="250" fill="#ECEAE2"/>
+              <rect x="44" y="34" width="312" height="182" rx="22" fill="#FAF8F3" opacity="0.65"/>
+              <circle cx="148" cy="126" r="56" fill="none" stroke="url(#svM)" stroke-width="16"/>
+              <circle cx="244" cy="134" r="40" fill="none" stroke="url(#svM)" stroke-width="12"/>
+              <path d="M214 76 L264 44 L298 62 L248 94 Z" fill="url(#svM)"/>
+              <circle cx="116" cy="78" r="10" fill="url(#svM)"/>
+              <circle cx="300" cy="176" r="14" fill="url(#svM)"/>
+              <path d="M294 176 H306 M300 170 V182" stroke="#FAF8F3" stroke-width="2" stroke-linecap="round"/>
+            </svg>`,
+          hair: `
+            <svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Editorial illustration of textured quiff hairstyle">
+              <rect width="400" height="250" fill="#F0E9D8"/>
+              <circle cx="200" cy="125" r="92" fill="#E3E9D8"/>
+              <!-- Stylized minimalist profile -->
+              <path d="M168 214 V178 C150 166, 146 138, 152 110 C158 84, 184 72, 214 82 C240 90, 246 118, 242 138 L252 154 L236 164 C230 182, 224 192, 218 214 Z" fill="#D9B79C"/>
+              <!-- Textured quiff hair volume -->
+              <path d="M148 112 C136 86, 146 58, 178 48 C206 40, 246 42, 260 66 C268 80, 250 96, 232 92 C214 88, 188 84, 170 100 C162 108, 158 128, 150 130 Z" fill="#2A2622"/>
+              <path d="M166 72 C188 60, 222 58, 244 70" fill="none" stroke="#4B433B" stroke-width="4" stroke-linecap="round"/>
+              <path d="M174 84 C194 74, 216 74, 234 82" fill="none" stroke="#4B433B" stroke-width="3" stroke-linecap="round"/>
+              <!-- Comb accent -->
+              <g transform="translate(278,128) rotate(22)">
+                <rect x="0" y="0" width="76" height="22" rx="5" fill="#204735"/>
+                <path d="M10 22 V30 M18 22 V30 M26 22 V30 M34 22 V30 M42 22 V30 M50 22 V30 M58 22 V30 M66 22 V30" stroke="#204735" stroke-width="3" stroke-linecap="round"/>
+              </g>
+            </svg>`,
+          quiet: `
+            <svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Editorial illustration of quiet luxury tonal knitwear">
+              <rect width="400" height="250" fill="#F2EDE1"/>
+              <!-- Folded tonal cashmere stack -->
+              <rect x="66" y="142" width="268" height="44" rx="14" fill="#CFC2AB"/>
+              <rect x="82" y="102" width="236" height="44" rx="14" fill="#E1D6C2"/>
+              <rect x="102" y="64" width="196" height="42" rx="14" fill="#FAF8F3" stroke="#DED4C0"/>
+              <path d="M102 85 H298" stroke="#E5DEC9" stroke-width="1.5"/>
+              <path d="M82 124 H318" stroke="#CFC2AB" stroke-width="1.5"/>
+              <path d="M66 164 H334" stroke="#B6A58A" stroke-width="1.5"/>
+              <!-- Subtle leaf accent -->
+              <path d="M326 62 C348 48, 362 66, 344 82 C332 92, 318 76, 326 62Z" fill="#204735" opacity="0.22"/>
+            </svg>`,
+          trousers: `
+            <svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Editorial illustration of relaxed pleated trousers">
+              <rect width="400" height="250" fill="#E6EAE0"/>
+              <g transform="translate(124,24)">
+                <path d="M18 0 H134 L152 204 H92 L76 74 L60 204 H0 Z" fill="#2D4A3B"/>
+                <rect x="18" y="0" width="116" height="22" rx="4" fill="#204735"/>
+                <path d="M46 22 V198 M106 22 V198" stroke="#E3E9D8" stroke-width="1.6" opacity="0.5"/>
+                <rect x="66" y="7" width="20" height="8" rx="2" fill="#D5C29E"/>
+              </g>
+              <rect x="40" y="138" width="52" height="68" rx="10" fill="#FAF8F3"/>
+              <path d="M52 154 H80 M52 168 H80 M52 182 H70" stroke="#204735" stroke-width="2" opacity="0.35" stroke-linecap="round"/>
+            </svg>`,
+          bag: `
+            <svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Editorial illustration of structured shoulder bag">
+              <rect width="400" height="250" fill="#F0E9D8"/>
+              <path d="M142 108 C142 42, 258 42, 258 108" fill="none" stroke="#204735" stroke-width="10" stroke-linecap="round"/>
+              <rect x="108" y="102" width="184" height="106" rx="24" fill="#204735"/>
+              <path d="M114 134 C166 154, 234 154, 286 134" fill="none" stroke="#E3E9D8" stroke-width="2" opacity="0.55"/>
+              <rect x="186" y="138" width="28" height="18" rx="4" fill="#E2D7BE"/>
+            </svg>`,
+          watch: `
+            <svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Editorial illustration of vintage field watch">
+              <rect width="400" height="250" fill="#E3E9D8"/>
+              <rect x="176" y="20" width="48" height="210" rx="12" fill="#5D4B3C"/>
+              <circle cx="200" cy="125" r="56" fill="#C9CFD0" stroke="#1D1D1B" stroke-width="2"/>
+              <circle cx="200" cy="125" r="46" fill="#FAF8F3"/>
+              <path d="M200 125 V92 M200 125 L224 136" stroke="#204735" stroke-width="3.5" stroke-linecap="round"/>
+              <circle cx="200" cy="125" r="4" fill="#204735"/>
+            </svg>`,
+          beard: `
+            <svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Editorial illustration of soft natural grooming">
+              <rect width="400" height="250" fill="#EAE4D6"/>
+              <rect x="148" y="76" width="104" height="132" rx="18" fill="#204735"/>
+              <rect x="176" y="42" width="48" height="34" rx="8" fill="#163326"/>
+              <rect x="166" y="114" width="68" height="58" rx="8" fill="#FAF8F3"/>
+              <path d="M180 136 H220 M180 148 H212" stroke="#204735" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+            </svg>`,
+          linen: `
+            <svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Editorial illustration of breathable linen layering">
+              <rect width="400" height="250" fill="#F3EFE4"/>
+              <path d="M126 36 L176 26 L200 66 L224 26 L274 36 L300 116 L264 128 L250 78 V208 H150 V78 L136 128 L100 116 Z" fill="#FAF8F3" stroke="#D7CEB9" stroke-width="2"/>
+              <path d="M200 66 V208" stroke="#D7CEB9" stroke-width="1.8"/>
+              <circle cx="294" cy="60" r="24" fill="#E6C992" opacity="0.5"/>
+            </svg>`,
+          shirt: `
+            <svg viewBox="0 0 240 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Product illustration">
+              <rect width="240" height="250" fill="#F4F0E6"/>
+              <path d="M56 54 L96 42 Q120 62 144 42 L184 54 L208 112 L176 124 L164 88 V208 H76 V88 L64 124 L32 112 Z" fill="#204735"/>
+            </svg>`,
+          prodDenim: `
+            <svg viewBox="0 0 240 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Oversized denim jacket product">
+              <rect width="240" height="250" fill="#EFEBE1"/>
+              <path d="M54 52 L96 38 H144 L186 52 L208 118 L178 128 L166 86 V208 H74 V86 L62 128 L32 118 Z" fill="#3B5775"/>
+              <path d="M120 38 V208" stroke="#9BB3C9" stroke-width="2" stroke-dasharray="4 3"/>
+              <rect x="86" y="106" width="22" height="20" rx="2" fill="#304862"/>
+              <rect x="132" y="106" width="22" height="20" rx="2" fill="#304862"/>
+            </svg>`,
+          prodTrouser: `
+            <svg viewBox="0 0 240 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Relaxed pleat trouser product">
+              <rect width="240" height="250" fill="#EAECE3"/>
+              <path d="M68 38 H172 L186 216 H134 L120 96 L106 216 H54 Z" fill="#8C7E67"/>
+              <rect x="68" y="38" width="104" height="18" rx="3" fill="#6F634F"/>
+            </svg>`,
+          prodSneaker: `
+            <svg viewBox="0 0 240 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Retro leather sneaker product">
+              <rect width="240" height="250" fill="#E3E9D8"/>
+              <g transform="translate(22,86)">
+                <path d="M14 54 C14 34, 42 22, 66 20 L102 4 L132 34 C158 40, 180 48, 186 60 C190 70, 184 78, 174 78 H20 C10 78, 8 66, 14 54Z" fill="#FAF8F3" stroke="#1D1D1B" stroke-width="1.8"/>
+                <rect x="12" y="68" width="174" height="14" rx="5" fill="#D5C29E"/>
+                <path d="M76 58 L128 38 L146 46 L94 66 Z" fill="#204735"/>
+              </g>
+            </svg>`,
+          prodBag: `
+            <svg viewBox="0 0 240 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Silver shoulder bag product">
+              <rect width="240" height="250" fill="#EFECE6"/>
+              <path d="M74 114 C74 52, 166 52, 166 114" fill="none" stroke="#8C9690" stroke-width="8" stroke-linecap="round"/>
+              <rect x="48" y="110" width="144" height="84" rx="20" fill="#BFC7C2" stroke="#8A938E" stroke-width="2"/>
+            </svg>`
+        };
+        return scenes[kind] || scenes.tailoring;
+      }
+
+      /* ---------------------------------------------------------
+         Prototype Data (clearly illustrative demo signals)
+      --------------------------------------------------------- */
+      const CATEGORIES = [
+        "All",
+        "Clothing",
+        "Sneakers",
+        "Bags",
+        "Watches",
+        "Jewelry",
+        "Accessories",
+        "Hairstyles",
+        "Beards",
+        "Grooming",
+        "Outfits"
+      ];
+
+      const FILTER_CATEGORIES = ["Clothing", "Footwear", "Accessories", "Hair", "Grooming", "Outfits"];
+      const FILTER_STATUSES = ["Rising", "Emerging", "Sustained"];
+      const FILTER_FRESHNESS = ["Today", "This week", "This month"];
+
+      const PRODUCTS = [
+        {
+          id: "p1",
+          brand: "Atelier K",
+          name: "Oversized Denim Jacket",
+          price: 2499,
+          mrp: 3299,
+          discount: "24% off",
+          source: "Demo Store · Example listing",
+          art: "prodDenim",
+          trends: ["relaxed-tailoring", "oversized-denim", "summer-linen"]
+        },
+        {
+          id: "p2",
+          brand: "Marrow Studio",
+          name: "Relaxed Pleat Trouser",
+          price: 2299,
+          mrp: 2999,
+          discount: "23% off",
+          source: "Demo Retail · Example listing",
+          art: "prodTrouser",
+          trends: ["relaxed-tailoring", "relaxed-trousers", "quiet-luxury"]
+        },
+        {
+          id: "p3",
+          brand: "Solstice Runner",
+          name: "Retro Leather Sneaker",
+          price: 2899,
+          mrp: 3699,
+          discount: "22% off",
+          source: "Demo Marketplace · Example listing",
+          art: "prodSneaker",
+          trends: ["retro-sneakers", "oversized-denim", "relaxed-trousers"]
+        },
+        {
+          id: "p4",
+          brand: "Noma Metal",
+          name: "Silver Shoulder Bag",
+          price: 1999,
+          mrp: 2499,
+          discount: "20% off",
+          source: "Demo Boutique · Example listing",
+          art: "prodBag",
+          trends: ["silver-accessories", "quiet-luxury", "minimal-bags"]
+        }
+      ];
+
+      const TRENDS = [
+        {
+          id: "relaxed-tailoring",
+          hero: true,
+          section: "hero",
+          name: "Relaxed Tailoring",
+          category: "Clothing",
+          filterCategory: "Clothing",
+          subtitle: "Structured pieces are getting softer, wider and easier to wear.",
+          description: "Unlined blazers, softer shoulders, and fluid pleated trousers are replacing stiff slim fits for both office and weekend dressing.",
+          status: "Rising",
+          statusClass: "badge-rising",
+          confidence: "Strong signal",
+          freshness: "This week",
+          regions: ["India", "Global", "Bengaluru", "Mumbai", "Delhi"],
+          art: "tailoring",
+          keywords: ["office", "minimal", "tailoring", "blazer", "trousers", "summer", "workwear"],
+          evidenceShort: [
+            "Search interest rising (demo signal)",
+            "Editorial coverage increasing (demo signal)",
+            "More product availability (demo signal)",
+            "Strong presence across multiple style sources (demo signal)"
+          ],
+          why: [
+            { label: "Search", text: "Interest in relaxed blazers and wide trousers has risen recently (demo signal)." },
+            { label: "Editorial", text: "More seasonal styling stories are featuring softer tailoring silhouettes (demo signal)." },
+            { label: "Products", text: "Retail availability across linen and cotton-blend tailoring is expanding (demo signal)." },
+            { label: "Cross-source", text: "The same direction appears across multiple independent illustrative sources." }
+          ],
+          sources: ["Search", "Editorial", "Video", "Product availability"],
+          wardrobe: {
+            owned: ["White T-shirt", "Black trousers", "White sneakers"],
+            suggested: "Unlined relaxed blazer",
+            note: "Drape a soft neutral blazer over your white tee and black trousers for an easy smart-casual upgrade."
+          }
+        },
+        {
+          id: "oversized-denim",
+          section: "feed",
+          name: "Oversized Denim",
+          category: "Outerwear",
+          chipCategories: ["Clothing", "Outfits"],
+          filterCategory: "Clothing",
+          description: "Boxy denim jackets and relaxed indigo layers paired with clean monochrome basics.",
+          status: "Rising",
+          statusClass: "badge-rising",
+          confidence: "Strong signal",
+          freshness: "Today",
+          regions: ["India", "Global", "Bengaluru", "Delhi"],
+          art: "denim",
+          keywords: ["denim", "jacket", "outerwear", "streetwear", "casual", "indigo"],
+          evidenceMini: "Demo signal: steady search pickup and broader mid-weight jacket availability.",
+          why: [
+            { label: "Search", text: "Queries for boxy and oversized denim layers are trending up (demo signal)." },
+            { label: "Editorial", text: "Street-style roundups continue highlighting relaxed indigo layering (demo signal)." },
+            { label: "Products", text: "More affordable washed denim cuts are appearing in seasonal edits (demo signal)." },
+            { label: "Cross-source", text: "Consistent interest noted across several illustrative style signals." }
+          ],
+          sources: ["Search", "Editorial", "Video", "Product availability"],
+          wardrobe: {
+            owned: ["White T-shirt", "Black trousers", "White sneakers"],
+            suggested: "Oversized denim jacket",
+            note: "Layer the boxy denim jacket directly over your crisp white tee, black trousers, and white sneakers."
+          }
+        },
+        {
+          id: "retro-sneakers",
+          section: "feed",
+          name: "Retro Sneakers",
+          category: "Footwear",
+          chipCategories: ["Sneakers", "Outfits"],
+          filterCategory: "Footwear",
+          description: "Low-profile leather runners with gum soles and understated contrast stripes.",
+          status: "Rising fast",
+          statusBucket: "Rising",
+          statusClass: "badge-rising",
+          confidence: "Strong signal",
+          freshness: "Today",
+          regions: ["India", "Global", "Mumbai", "Bengaluru"],
+          art: "sneakers",
+          keywords: ["sneakers", "shoes", "footwear", "retro", "gum sole", "casual", "summer"],
+          evidenceMini: "Demo signal: frequent appearances paired with relaxed trousers and everyday denim.",
+          why: [
+            { label: "Search", text: "Low-profile suede and gum-sole sneaker interest is accelerating (demo signal)." },
+            { label: "Editorial", text: "Wardrobe guides favor slim retro silhouettes over chunky trainers (demo signal)." },
+            { label: "Products", text: "New colorways in cream and forest green are widely stocked in examples." },
+            { label: "Cross-source", text: "Strong alignment across illustrative lookbook and retail signals." }
+          ],
+          sources: ["Search", "Editorial", "Video", "Product availability"],
+          wardrobe: {
+            owned: ["White T-shirt", "Black trousers", "Relaxed tote"],
+            suggested: "Retro leather sneaker (gum sole)",
+            note: "Swap plain sneakers for cream-and-forest retro runners to add subtle heritage texture."
+          }
+        },
+        {
+          id: "silver-accessories",
+          section: "feed",
+          name: "Silver Accessories",
+          category: "Accessories",
+          chipCategories: ["Accessories", "Jewelry", "Bags"],
+          filterCategory: "Accessories",
+          description: "Brushed silver cuffs, minimalist rings, and metallic shoulder bags replacing heavy gold.",
+          status: "Emerging",
+          statusClass: "badge-emerging",
+          confidence: "Moderate signal",
+          freshness: "This week",
+          regions: ["India", "Global", "Mumbai", "Delhi"],
+          art: "silver",
+          keywords: ["silver", "accessories", "jewelry", "bag", "minimal", "metallic"],
+          evidenceMini: "Demo signal: growing cool-tone accessory pairing alongside black and cream outfits.",
+          why: [
+            { label: "Search", text: "Cool-toned silver jewelry and bag searches are edging higher (demo signal)." },
+            { label: "Editorial", text: "Stylists are pairing brushed silver accents with warm beige palettes (demo signal)." },
+            { label: "Products", text: "Entry-level minimalist silver pieces are expanding across demo edits." },
+            { label: "Cross-source", text: "Moderate momentum seen across editorial and video summaries." }
+          ],
+          sources: ["Search", "Editorial", "Video"],
+          wardrobe: {
+            owned: ["White T-shirt", "Black trousers", "White sneakers"],
+            suggested: "Brushed silver cuff or shoulder bag",
+            note: "A single brushed silver piece keeps a neutral monochrome look sharp without feeling busy."
+          }
+        },
+        {
+          id: "textured-quiff",
+          section: "feed",
+          name: "Textured Quiff",
+          category: "Hair",
+          chipCategories: ["Hairstyles", "Grooming"],
+          filterCategory: "Hair",
+          description: "Natural matte volume up front with tapered sides for effortless everyday shaping.",
+          status: "Gaining attention",
+          statusBucket: "Emerging",
+          statusClass: "badge-emerging",
+          confidence: "Moderate signal",
+          freshness: "This week",
+          regions: ["India", "Bengaluru", "Mumbai", "Delhi"],
+          art: "hair",
+          keywords: ["hair", "hairstyles", "quiff", "grooming", "matte", "barber"],
+          evidenceMini: "Demo signal: rising interest in low-shine, flexible styling pastes and natural cuts.",
+          why: [
+            { label: "Search", text: "Matte-finish quiff and soft taper reference searches are increasing (demo signal)." },
+            { label: "Editorial", text: "Grooming guides emphasize lived-in texture over stiff gel finishes (demo signal)." },
+            { label: "Products", text: "Lightweight sea-salt sprays and clay pastes are showing up more often." },
+            { label: "Cross-source", text: "Early convergence across illustrative grooming and video signals." }
+          ],
+          sources: ["Search", "Video", "Editorial"],
+          wardrobe: {
+            owned: ["White T-shirt", "Black trousers", "Relaxed blazer"],
+            suggested: "Matte texturizing clay",
+            note: "Balances clean tailored shoulders with relaxed, natural everyday energy."
+          }
+        },
+        {
+          id: "quiet-luxury",
+          section: "feed",
+          name: "Quiet Luxury",
+          category: "Aesthetic",
+          chipCategories: ["Clothing", "Outfits", "Bags"],
+          filterCategory: "Outfits",
+          description: "Logo-free essentials in cream, oatmeal, charcoal, and forest tones focused on drape.",
+          status: "Sustained",
+          statusClass: "badge-sustained",
+          confidence: "Strong signal",
+          freshness: "This month",
+          regions: ["India", "Global", "Bengaluru", "Mumbai", "Delhi"],
+          art: "quiet",
+          keywords: ["minimal", "quiet", "luxury", "office", "tonal", "beige", "cream"],
+          evidenceMini: "Demo signal: durable multi-month demand across neutral knitwear and tailoring.",
+          why: [
+            { label: "Search", text: "Consistent interest in tonal neutrals and unbranded wardrobe staples (demo signal)." },
+            { label: "Editorial", text: "Continues to anchor capsule-wardrobe stories across seasons (demo signal)." },
+            { label: "Products", text: "Broad retail availability in cotton, linen, and knit basics." },
+            { label: "Cross-source", text: "Long-running alignment across every illustrative signal type." }
+          ],
+          sources: ["Search", "Editorial", "Video", "Product availability"],
+          wardrobe: {
+            owned: ["White T-shirt", "Black trousers", "White sneakers"],
+            suggested: "Oatmeal fine-gauge knit",
+            note: "Drape a tonal knit over your white tee and trousers to elevate daily basics quietly."
+          }
+        },
+        {
+          id: "relaxed-trousers",
+          section: "feed",
+          name: "Relaxed Trousers",
+          category: "Clothing",
+          chipCategories: ["Clothing", "Outfits"],
+          filterCategory: "Clothing",
+          description: "High-waisted double-pleated pants with roomy legs built for warm-weather movement.",
+          status: "Rising",
+          statusClass: "badge-rising",
+          confidence: "Strong signal",
+          freshness: "This week",
+          regions: ["India", "Global", "Bengaluru", "Mumbai", "Delhi"],
+          art: "trousers",
+          keywords: ["trousers", "pants", "office", "summer", "minimal", "pleated"],
+          evidenceMini: "Demo signal: strong pairing demand with crisp tees, polo knits, and loafers.",
+          why: [
+            { label: "Search", text: "Pleated relaxed-fit trousers continue climbing vs. slim chinos (demo signal)." },
+            { label: "Editorial", text: "Featured repeatedly in warm-weather commute and dinner edits (demo signal)." },
+            { label: "Products", text: "Expanded size runs and breathable twill blends in demo listings." },
+            { label: "Cross-source", text: "Consistent direction across illustrative search and retail sources." }
+          ],
+          sources: ["Search", "Editorial", "Product availability"],
+          wardrobe: {
+            owned: ["White T-shirt", "White sneakers"],
+            suggested: "Relaxed pleat trouser (sand/olive)",
+            note: "Replacing slim bottoms with pleated trousers instantly relaxes the silhouette."
+          }
+        },
+        /* Secondary shelves */
+        {
+          id: "minimal-bags",
+          section: "emerging",
+          name: "Soft Shoulder Bags",
+          category: "Bags",
+          chipCategories: ["Bags", "Accessories"],
+          filterCategory: "Accessories",
+          description: "Slouchy curved leather and canvas carryalls built for daily essentials.",
+          status: "Emerging",
+          statusClass: "badge-emerging",
+          confidence: "Early signal",
+          freshness: "This week",
+          regions: ["India", "Global", "Mumbai", "Bengaluru"],
+          art: "bag",
+          keywords: ["bags", "minimal", "accessories", "shoulder"],
+          why: [
+            { label: "Search", text: "Curved shoulder bag silhouettes are gaining early traction (demo signal)." },
+            { label: "Editorial", text: "Appearing in minimalist daily-carry features (demo signal)." },
+            { label: "Products", text: "Gradual increase in mid-price leather alternatives." }
+          ],
+          sources: ["Search", "Editorial"],
+          wardrobe: {
+            owned: ["White T-shirt", "Black trousers", "White sneakers"],
+            suggested: "Forest curved shoulder bag",
+            note: "Adds structure and color depth against light neutral outfits."
+          }
+        },
+        {
+          id: "field-watches",
+          section: "emerging",
+          name: "Compact Field Watches",
+          category: "Watches",
+          chipCategories: ["Watches", "Accessories"],
+          filterCategory: "Accessories",
+          description: "36–38mm brushed steel dials on warm leather or canvas straps.",
+          status: "Emerging",
+          statusClass: "badge-emerging",
+          confidence: "Early signal",
+          freshness: "This month",
+          regions: ["India", "Global", "Delhi", "Bengaluru"],
+          art: "watch",
+          keywords: ["watches", "accessories", "minimal", "vintage"],
+          why: [
+            { label: "Search", text: "Smaller case sizes are drawing fresh collector curiosity (demo signal)." },
+            { label: "Editorial", text: "Highlighted as an everyday alternative to oversized smartwatches." }
+          ],
+          sources: ["Search", "Video"],
+          wardrobe: {
+            owned: ["White T-shirt", "Black trousers"],
+            suggested: "38mm cream-dial field watch",
+            note: "An understated leather strap bridges casual and office dressing."
+          }
+        },
+        {
+          id: "summer-linen",
+          section: "sustained",
+          name: "Breathable Linen Layers",
+          category: "Clothing",
+          chipCategories: ["Clothing", "Outfits"],
+          filterCategory: "Clothing",
+          description: "Open-weave shirts and overshirts built for humid Indian afternoons.",
+          status: "Sustained",
+          statusClass: "badge-sustained",
+          confidence: "Strong signal",
+          freshness: "This month",
+          regions: ["India", "Bengaluru", "Mumbai", "Delhi"],
+          art: "linen",
+          keywords: ["summer", "linen", "shirts", "breathable", "office"],
+          why: [
+            { label: "Search", text: "Reliable warm-weather demand across metro regions (demo signal)." },
+            { label: "Products", text: "Broad assortment across camp-collar and relaxed button-down cuts." }
+          ],
+          sources: ["Search", "Product availability"],
+          wardrobe: {
+            owned: ["White T-shirt", "Black trousers", "White sneakers"],
+            suggested: "Open ivory linen overshirt",
+            note: "Wear unbuttoned over your white tee for airflow and effortless layering."
+          }
+        },
+        {
+          id: "soft-grooming",
+          section: "sustained",
+          name: "Natural Beard & Skin",
+          category: "Beards",
+          chipCategories: ["Beards", "Grooming"],
+          filterCategory: "Grooming",
+          description: "Trimmed natural contours paired with simple matte-finish hydration.",
+          status: "Sustained",
+          statusClass: "badge-sustained",
+          confidence: "Moderate signal",
+          freshness: "This month",
+          regions: ["India", "Global", "Mumbai", "Delhi"],
+          art: "beard",
+          keywords: ["beard", "beards", "grooming", "skincare", "natural"],
+          why: [
+            { label: "Search", text: "Steady demand for low-maintenance beard oils and balms (demo signal)." },
+            { label: "Video", text: "Short tutorials favor clean cheek lines over sculpted fades." }
+          ],
+          sources: ["Search", "Video"],
+          wardrobe: {
+            owned: ["White T-shirt", "Black trousers"],
+            suggested: "Lightweight beard & matte moisturizer",
+            note: "Clean grooming anchors minimalist outfits better than extra accessories."
+          }
+        },
+        {
+          id: "tonal-cap",
+          section: "watch",
+          name: "Unstructured Twill Caps",
+          category: "Accessories",
+          filterCategory: "Accessories",
+          description: "Washed sage and espresso caps without visible logos.",
+          status: "Emerging",
+          statusClass: "badge-neutral",
+          confidence: "Early signal",
+          freshness: "This week",
+          regions: ["India", "Global", "Bengaluru"],
+          art: "bag",
+          keywords: ["cap", "accessories", "casual", "summer"],
+          why: [
+            { label: "Editorial", text: "Spotted in a handful of weekend lookbooks (demo signal)." }
+          ],
+          sources: ["Editorial"],
+          wardrobe: {
+            owned: ["White T-shirt", "White sneakers"],
+            suggested: "Washed sage twill cap",
+            note: "Brings quiet color to errands and coffee runs."
+          }
+        },
+        {
+          id: "espresso-leather",
+          section: "watch",
+          name: "Espresso Leather Accents",
+          category: "Accessories",
+          filterCategory: "Accessories",
+          description: "Deep brown belts and loafers replacing stark black in softer palettes.",
+          status: "Emerging",
+          statusClass: "badge-neutral",
+          confidence: "Early signal",
+          freshness: "This month",
+          regions: ["India", "Global", "Mumbai"],
+          art: "watch",
+          keywords: ["brown", "leather", "belt", "minimal", "office"],
+          why: [
+            { label: "Editorial", text: "Early pairing notes alongside cream and forest green tailoring." }
+          ],
+          sources: ["Editorial", "Product availability"],
+          wardrobe: {
+            owned: ["White T-shirt", "Black trousers"],
+            suggested: "Espresso grain leather belt",
+            note: "Warms up monochrome basics with subtle contrast."
+          }
+        }
+      ];
+
+      /* ---------------------------------------------------------
+         State
+      --------------------------------------------------------- */
+      const state = {
+        activeTab: "trending",
+        region: "India",
+        searchQuery: "",
+        activeCategoryChip: "All",
+        filters: {
+          categories: [],
+          statuses: [],
+          freshness: []
+        },
+        draftFilters: {
+          categories: [],
+          statuses: [],
+          freshness: []
+        },
+        savedTrends: new Set(),
+        savedProducts: new Set(),
+        isSignedIn: false,
+        pendingAction: null,
+        selectedTrendId: null,
+        wardrobeTrendId: "oversized-denim",
+        toastTimer: null
+      };
+
+      /* ---------------------------------------------------------
+         DOM References
+      --------------------------------------------------------- */
+      const el = {
+        authModeToggle: document.getElementById("authModeToggle"),
+        headerSearchBtn: document.getElementById("headerSearchBtn"),
+        savedBtn: document.getElementById("savedBtn"),
+        savedCountBadge: document.getElementById("savedCountBadge"),
+        tabTrending: document.getElementById("tabTrending"),
+        tabForYou: document.getElementById("tabForYou"),
+        tabLooks: document.getElementById("tabLooks"),
+        trendingView: document.getElementById("trendingView"),
+        forYouView: document.getElementById("forYouView"),
+        looksView: document.getElementById("looksView"),
+        regionSelect: document.getElementById("regionSelect"),
+        searchInput: document.getElementById("searchInput"),
+        searchClearBtn: document.getElementById("searchClearBtn"),
+        filterBtn: document.getElementById("filterBtn"),
+        filterCountBadge: document.getElementById("filterCountBadge"),
+        activeFilterStrip: document.getElementById("activeFilterStrip"),
+        activeFilterSummary: document.getElementById("activeFilterSummary"),
+        inlineResetBtn: document.getElementById("inlineResetBtn"),
+        heroSection: document.getElementById("heroSection"),
+        heroCard: document.getElementById("heroCard"),
+        categoryRail: document.getElementById("categoryRail"),
+        catSelectedLabel: document.getElementById("catSelectedLabel"),
+        trendList: document.getElementById("trendList"),
+        feedCount: document.getElementById("feedCount"),
+        bannerWardrobeBtn: document.getElementById("bannerWardrobeBtn"),
+        emergingRail: document.getElementById("emergingRail"),
+        sustainedRail: document.getElementById("sustainedRail"),
+        watchList: document.getElementById("watchList"),
+        filterSheetBackdrop: document.getElementById("filterSheetBackdrop"),
+        filterCloseBtn: document.getElementById("filterCloseBtn"),
+        filterCategoryChips: document.getElementById("filterCategoryChips"),
+        filterStatusChips: document.getElementById("filterStatusChips"),
+        filterFreshnessChips: document.getElementById("filterFreshnessChips"),
+        filterResetBtn: document.getElementById("filterResetBtn"),
+        filterApplyBtn: document.getElementById("filterApplyBtn"),
+        detailSheetBackdrop: document.getElementById("detailSheetBackdrop"),
+        detailSheetTitle: document.getElementById("detailSheetTitle"),
+        detailSheetBody: document.getElementById("detailSheetBody"),
+        detailSheetFooter: document.getElementById("detailSheetFooter"),
+        detailCloseBtn: document.getElementById("detailCloseBtn"),
+        wardrobeSheetBackdrop: document.getElementById("wardrobeSheetBackdrop"),
+        wardrobeSheetBody: document.getElementById("wardrobeSheetBody"),
+        wardrobeCloseBtn: document.getElementById("wardrobeCloseBtn"),
+        buildOutfitBtn: document.getElementById("buildOutfitBtn"),
+        savedSheetBackdrop: document.getElementById("savedSheetBackdrop"),
+        savedSheetBody: document.getElementById("savedSheetBody"),
+        savedCloseBtn: document.getElementById("savedCloseBtn"),
+        guestModalBackdrop: document.getElementById("guestModalBackdrop"),
+        guestModalDesc: document.getElementById("guestModalDesc"),
+        guestSignInBtn: document.getElementById("guestSignInBtn"),
+        guestCancelBtn: document.getElementById("guestCancelBtn"),
+        toast: document.getElementById("toast"),
+        scrollArea: document.getElementById("scrollArea")
+      };
+
+      /* ---------------------------------------------------------
+         Helpers
+      --------------------------------------------------------- */
+      function formatINR(num) {
+        return "₹" + num.toLocaleString("en-IN");
+      }
+
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add("show");
+        clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => {
+          el.toast.classList.remove("show");
+        }, 2800);
+      }
+
+      function getTrend(id) {
+        return TRENDS.find((t) => t.id === id);
+      }
+
+      function totalSavedCount() {
+        return state.savedTrends.size + state.savedProducts.size;
+      }
+
+      function updateSavedBadge() {
+        const count = totalSavedCount();
+        el.savedCountBadge.textContent = String(count);
+        el.savedCountBadge.hidden = count === 0;
+        el.savedBtn.classList.toggle("has-items", count > 0);
+      }
+
+      function activeFilterTotal() {
+        return (
+          state.filters.categories.length +
+          state.filters.statuses.length +
+          state.filters.freshness.length
+        );
+      }
+
+      function bookmarkIcon(filled) {
+        return `<svg width="16" height="16" viewBox="0 0 24 24" fill="${filled ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 4.5C6 3.67 6.67 3 7.5 3H16.5C17.33 3 18 3.67 18 4.5V20.5L12 16.5L6 20.5V4.5Z"/>
+        </svg>`;
+      }
+
+      function heartIcon(filled) {
+        return `<svg width="15" height="15" viewBox="0 0 24 24" fill="${filled ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 20.2C12 20.2 4 15.1 4 9.2A4.4 4.4 0 0 1 12 6.6a4.4 4.4 0 0 1 8 2.6c0 5.9-8 11-8 11Z"/>
+        </svg>`;
+      }
+
+      function matchesFilters(trend) {
+        if (!trend.regions.includes(state.region)) return false;
+
+        if (state.activeCategoryChip !== "All") {
+          const cats = trend.chipCategories || [trend.category];
+          const matchChip =
+            cats.includes(state.activeCategoryChip) ||
+            trend.category.toLowerCase() === state.activeCategoryChip.toLowerCase();
+          if (!matchChip) return false;
+        }
+
+        if (state.filters.categories.length > 0) {
+          if (!state.filters.categories.includes(trend.filterCategory)) return false;
+        }
+
+        if (state.filters.statuses.length > 0) {
+          const bucket = trend.statusBucket || trend.status;
+          if (!state.filters.statuses.includes(bucket)) return false;
+        }
+
+        if (state.filters.freshness.length > 0) {
+          if (!state.filters.freshness.includes(trend.freshness)) return false;
+        }
+
+        const q = state.searchQuery.trim().toLowerCase();
+        if (q) {
+          const hay = [
+            trend.name,
+            trend.category,
+            trend.description,
+            trend.subtitle || "",
+            (trend.keywords || []).join(" ")
+          ].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+
+        return true;
+      }
+
+      function requireAuth(reason, callback) {
+        if (state.isSignedIn) {
+          callback();
+          return;
+        }
+        state.pendingAction = callback;
+        el.guestModalDesc.textContent = reason;
+        el.guestModalBackdrop.classList.add("open");
+      }
+
+      /* ---------------------------------------------------------
+         Renderers
+      --------------------------------------------------------- */
+      function renderHero() {
+        const hero = getTrend("relaxed-tailoring");
+        if (!hero) return;
+        const isSaved = state.savedTrends.has(hero.id);
+        el.heroCard.innerHTML = `
+          <div class="hero-media" data-open-trend="${hero.id}">
+            ${artSvg(hero.art)}
+            <div class="hero-overlay-top">
+              <div class="badge-row">
+                <span class="trend-badge badge-rising">Rising</span>
+                <span class="trend-badge badge-signal">High Signal · Demo</span>
+              </div>
+              <button type="button" class="save-icon-btn" data-save-trend="${hero.id}" aria-pressed="${isSaved}" aria-label="${isSaved ? "Remove saved trend" : "Save trend"} ${hero.name}">
+                ${bookmarkIcon(isSaved)}
+              </button>
+            </div>
+            <span class="hero-caption-strip">Featured · ${state.region} demo</span>
+          </div>
+          <div class="hero-body">
+            <div class="hero-meta">
+              <span>${hero.category} · ${hero.freshness}</span>
+              <span>${hero.confidence}</span>
+            </div>
+            <h3 class="hero-title">${hero.name}</h3>
+            <p class="hero-subtitle">${hero.subtitle}</p>
+            <p class="hero-explanation">${hero.description}</p>
+
+            <div class="evidence-block">
+              <div class="evidence-head">
+                <h4 class="evidence-title">Why it’s trending</h4>
+                <span class="demo-tag">Demo signals</span>
+              </div>
+              <ul class="evidence-list">
+                ${hero.evidenceShort.map((item) => `<li><span class="ev-dot" aria-hidden="true"></span><span>${item}</span></li>`).join("")}
+              </ul>
+            </div>
+
+            <div class="hero-actions">
+              <button type="button" class="btn btn-primary" data-open-trend="${hero.id}">Explore the Trend</button>
+              <button type="button" class="btn btn-secondary" data-shop-trend="${hero.id}">Shop the Trend</button>
+            </div>
+            <button type="button" class="btn-wardrobe" data-wardrobe-trend="${hero.id}">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 6.5a2 2 0 1 1 2-2c0 1.4-2 2-2 3.5l8 5.2a1.4 1.4 0 0 1-.8 2.6H4.8a1.4 1.4 0 0 1-.8-2.6L12 8Z"/>
+              </svg>
+              <span>Style with My Wardrobe</span>
+            </button>
+          </div>
+        `;
+      }
+
+      function renderCategories() {
+        el.catSelectedLabel.textContent = state.activeCategoryChip;
+        el.categoryRail.innerHTML = CATEGORIES.map((cat) => {
+          const active = state.activeCategoryChip === cat;
+          return `<button type="button" class="cat-chip" data-cat-chip="${cat}" aria-pressed="${active}">
+            <span class="cat-dot" aria-hidden="true"></span>
+            <span>${cat}</span>
+          </button>`;
+        }).join("");
+      }
+
+      function renderFeed() {
+        const feedTrends = TRENDS.filter((t) => t.section === "feed" && matchesFilters(t));
+        el.feedCount.textContent = `${feedTrends.length} ${feedTrends.length === 1 ? "trend" : "trends"}`;
+
+        if (feedTrends.length === 0) {
+          el.trendList.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <circle cx="11" cy="11" r="7"/>
+                  <path d="M20 20l-3.8-3.8"/>
+                </svg>
+              </div>
+              <h3>No matching trends</h3>
+              <p>Try a broader keyword, switch demo region, or reset your active filters.</p>
+              <button type="button" class="btn btn-primary" id="emptyResetBtn">Reset all filters</button>
+            </div>`;
+          const resetBtn = document.getElementById("emptyResetBtn");
+          if (resetBtn) resetBtn.addEventListener("click", resetAllFilters);
+          return;
+        }
+
+        el.trendList.innerHTML = feedTrends.map((t) => {
+          const saved = state.savedTrends.has(t.id);
+          return `
+            <article class="trend-card">
+              <div class="trend-card-media" data-open-trend="${t.id}">
+                ${artSvg(t.art)}
+                <div class="trend-card-badges">
+                  <div class="badge-row">
+                    <span class="trend-badge ${t.statusClass}">${t.status}</span>
+                  </div>
+                  <button type="button" class="save-icon-btn" data-save-trend="${t.id}" aria-pressed="${saved}" aria-label="${saved ? "Unsave" : "Save"} ${t.name}">
+                    ${bookmarkIcon(saved)}
+                  </button>
+                </div>
+              </div>
+              <div class="trend-card-body">
+                <div class="trend-card-kicker">
+                  <span>${t.category} · ${t.freshness}</span>
+                  <span>${t.confidence}</span>
+                </div>
+                <h3 class="trend-card-title">${t.name}</h3>
+                <p class="trend-card-desc">${t.description}</p>
+                <div class="evidence-mini">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M4 17l5-5 4 4 7-8"/>
+                    <path d="M15 8h5v5"/>
+                  </svg>
+                  <span>${t.evidenceMini}</span>
+                </div>
+                <div class="trend-card-footer">
+                  <button type="button" class="btn btn-primary" data-open-trend="${t.id}">View Trend</button>
+                  <button type="button" class="btn btn-secondary" data-shop-trend="${t.id}">Shop</button>
+                </div>
+              </div>
+            </article>`;
+        }).join("");
+      }
+
+      function renderSecondaryShelves() {
+        const emerging = TRENDS.filter((t) => t.section === "emerging");
+        const sustained = TRENDS.filter((t) => t.section === "sustained");
+        const watch = TRENDS.filter((t) => t.section === "watch");
+
+        const miniCard = (t) => `
+          <button type="button" class="mini-trend-card" data-open-trend="${t.id}">
+            <div class="mini-trend-media">${artSvg(t.art)}</div>
+            <div class="mini-trend-body">
+              <span class="trend-badge ${t.statusClass}" style="align-self:flex-start">${t.status}</span>
+              <h4 class="mini-trend-title">${t.name}</h4>
+              <span class="mini-trend-meta">${t.category} · ${t.confidence}</span>
+            </div>
+          </button>`;
+
+        el.emergingRail.innerHTML = emerging.map(miniCard).join("");
+        el.sustainedRail.innerHTML = sustained.map(miniCard).join("");
+
+        el.watchList.innerHTML = watch.map((t) => `
+          <button type="button" class="watch-row" data-open-trend="${t.id}">
+            <div class="watch-row-left">
+              <h4 class="watch-row-title">${t.name}</h4>
+              <p class="watch-row-desc">${t.description}</p>
+            </div>
+            <span class="trend-badge badge-neutral">${t.confidence}</span>
+          </button>`).join("");
+      }
+
+      function updateFilterUI() {
+        const count = activeFilterTotal();
+        el.filterBtn.classList.toggle("active", count > 0);
+        el.filterCountBadge.textContent = String(count);
+        el.filterCountBadge.hidden = count === 0;
+
+        const parts = [];
+        if (state.activeCategoryChip !== "All") parts.push(state.activeCategoryChip);
+        if (state.filters.categories.length) parts.push(state.filters.categories.join(", "));
+        if (state.filters.statuses.length) parts.push(state.filters.statuses.join(", "));
+        if (state.filters.freshness.length) parts.push(state.filters.freshness.join(", "));
+        if (state.searchQuery.trim()) parts.push(`"${state.searchQuery.trim()}"`);
+
+        if (parts.length > 0) {
+          el.activeFilterStrip.hidden = false;
+          el.activeFilterSummary.textContent = `Filtered: ${parts.join(" · ")}`;
+        } else {
+          el.activeFilterStrip.hidden = true;
+        }
+      }
+
+      function renderFilterSheetChips() {
+        const makeChips = (items, selected, group) =>
+          items.map((item) => `
+            <button type="button" class="select-chip" data-filter-group="${group}" data-filter-val="${item}" aria-pressed="${selected.includes(item)}">${item}</button>
+          `).join("");
+
+        el.filterCategoryChips.innerHTML = makeChips(FILTER_CATEGORIES, state.draftFilters.categories, "categories");
+        el.filterStatusChips.innerHTML = makeChips(FILTER_STATUSES, state.draftFilters.statuses, "statuses");
+        el.filterFreshnessChips.innerHTML = makeChips(FILTER_FRESHNESS, state.draftFilters.freshness, "freshness");
+      }
+
+      function openTrendDetail(trendId, scrollToShop) {
+        const trend = getTrend(trendId);
+        if (!trend) return;
+        state.selectedTrendId = trend.id;
+        const saved = state.savedTrends.has(trend.id);
+
+        el.detailSheetTitle.textContent = trend.name;
+
+        const relatedProducts = PRODUCTS.filter((p) => p.trends.includes(trend.id));
+        const shopProducts = relatedProducts.length >= 2 ? relatedProducts : PRODUCTS.slice(0, 4);
+
+        el.detailSheetBody.innerHTML = `
+          <div class="detail-hero">
+            ${artSvg(trend.art)}
+            <div class="trend-card-badges">
+              <span class="trend-badge ${trend.statusClass}">${trend.status}</span>
+              <button type="button" class="save-icon-btn" data-save-trend="${trend.id}" aria-pressed="${saved}" aria-label="${saved ? "Unsave" : "Save"} ${trend.name}">
+                ${bookmarkIcon(saved)}
+              </button>
+            </div>
+          </div>
+
+          <p style="margin:0;font-size:13.5px;color:var(--ink-muted);line-height:1.45">${trend.description}</p>
+
+          <div class="detail-meta-grid">
+            <div class="meta-cell">
+              <div class="meta-cell-label">Status</div>
+              <div class="meta-cell-value">${trend.status}</div>
+            </div>
+            <div class="meta-cell">
+              <div class="meta-cell-label">Freshness</div>
+              <div class="meta-cell-value">${trend.freshness}</div>
+            </div>
+            <div class="meta-cell">
+              <div class="meta-cell-label">Confidence</div>
+              <div class="meta-cell-value">${trend.confidence}</div>
+            </div>
+          </div>
+
+          <div class="detail-subhead">
+            <span>Why it is trending</span>
+            <span class="demo-tag">Demo signals</span>
+          </div>
+          <div class="signal-cards">
+            ${trend.why.map((item) => `
+              <div class="signal-card">
+                <strong>${item.label}</strong>
+                <span>${item.text}</span>
+              </div>`).join("")}
+          </div>
+
+          <div class="detail-subhead">
+            <span>Signal sources</span>
+            <span style="font-size:11px;font-weight:500;color:var(--ink-subtle)">Illustrative only</span>
+          </div>
+          <div class="source-pills">
+            ${trend.sources.map((s) => `<span class="source-pill">${s}</span>`).join("")}
+          </div>
+
+          <div class="detail-subhead" id="shopTrendAnchor">
+            <span>Shop the Trend</span>
+            <span style="font-size:11px;font-weight:500;color:var(--ink-subtle)">Example INR prices</span>
+          </div>
+          <div class="product-grid">
+            ${shopProducts.map((p) => {
+              const liked = state.savedProducts.has(p.id);
+              return `
+                <article class="product-card">
+                  <div class="product-media">
+                    ${artSvg(p.art)}
+                    <button type="button" class="heart-btn" data-like-product="${p.id}" aria-pressed="${liked}" aria-label="${liked ? "Remove from wishlist" : "Add to wishlist"} ${p.name}">
+                      ${heartIcon(liked)}
+                    </button>
+                  </div>
+                  <div class="product-body">
+                    <span class="product-brand">${p.brand}</span>
+                    <h4 class="product-name">${p.name}</h4>
+                    <span class="product-source">${p.source}</span>
+                    <div class="price-row">
+                      <span class="price-now">${formatINR(p.price)}</span>
+                      <span class="price-mrp">${formatINR(p.mrp)}</span>
+                      <span class="price-off">${p.discount}</span>
+                    </div>
+                    <button type="button" class="buy-btn" data-buy-product="${p.id}">Buy Now</button>
+                  </div>
+                </article>`;
+            }).join("")}
+          </div>
+          <p class="shop-note">Illustrative retailer listings only — no live inventory, checkout, or payment flow. Buy Now previews an external handoff.</p>
+        `;
+
+        el.detailSheetFooter.innerHTML = `
+          <button type="button" class="btn btn-wardrobe" style="margin-top:0" data-wardrobe-trend="${trend.id}">Style With My Wardrobe</button>
+        `;
+
+        el.detailSheetBackdrop.classList.add("open");
+        if (scrollToShop) {
+          setTimeout(() => {
+            const anchor = document.getElementById("shopTrendAnchor");
+            if (anchor) anchor.scrollIntoView({ behavior: "smooth", block: "start" });
+          }, 120);
+        } else {
+          el.detailSheetBody.scrollTop = 0;
+        }
+      }
+
+      function openWardrobeSheet(trendId) {
+        const trend = getTrend(trendId) || getTrend("oversized-denim");
+        requireAuth(
+          "Sign in to match trending pieces against your saved wardrobe and build an outfit. General browsing remains available in Guest mode.",
+          () => {
+            state.wardrobeTrendId = trend.id;
+            el.wardrobeSheetBody.innerHTML = `
+              <p style="margin:0 0 12px;font-size:13.5px;color:var(--ink-muted)">Here’s how this trend could work with clothes you already own.</p>
+              <div class="pairing-card">
+                <div class="pairing-label">Trend: ${trend.name}</div>
+                <div class="pairing-items">
+                  ${trend.wardrobe.owned.map((item) => `
+                    <div class="pairing-row">
+                      <span>${item}</span>
+                      <span class="pairing-tag">Owned</span>
+                    </div>`).join("")}
+                  <div class="pairing-row" style="border:1px solid var(--forest);background:var(--sage)">
+                    <strong>${trend.wardrobe.suggested}</strong>
+                    <span class="pairing-tag suggested">Suggested</span>
+                  </div>
+                </div>
+              </div>
+              <div class="outfit-preview-box">
+                <span class="trend-badge badge-sustained">Composed outfit suggestion (Demo)</span>
+                <h4>${trend.name} · Everyday Pairing</h4>
+                <p>${trend.wardrobe.note}</p>
+              </div>
+              <p style="margin:0;font-size:11.5px;color:var(--ink-subtle)">Wardrobe items shown here are prototype demo entries.</p>
+            `;
+            el.wardrobeSheetBackdrop.classList.add("open");
+          }
+        );
+      }
+
+      function openSavedSheet() {
+        const trends = [...state.savedTrends].map(getTrend).filter(Boolean);
+        const prods = [...state.savedProducts].map((id) => PRODUCTS.find((p) => p.id === id)).filter(Boolean);
+
+        if (trends.length === 0 && prods.length === 0) {
+          el.savedSheetBody.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">${bookmarkIcon(false)}</div>
+              <h3>Nothing saved yet</h3>
+              <p>Tap the bookmark on any trend or the heart on a product to save it in demo mode.</p>
+            </div>`;
+        } else {
+          let html = "";
+          if (trends.length) {
+            html += `<p class="filter-group-label">Saved trends (${trends.length})</p>`;
+            html += trends.map((t) => `
+              <div class="saved-item-row">
+                <div>
+                  <div class="saved-item-title">${t.name}</div>
+                  <div class="saved-item-sub">${t.category} · ${t.status}</div>
+                </div>
+                <button type="button" class="btn btn-secondary" style="min-height:34px;padding:0 12px;font-size:12px" data-open-trend="${t.id}">Open</button>
+              </div>`).join("");
+          }
+          if (prods.length) {
+            html += `<p class="filter-group-label" style="margin-top:14px">Wishlist items (${prods.length})</p>`;
+            html += prods.map((p) => `
+              <div class="saved-item-row">
+                <div>
+                  <div class="saved-item-title">${p.name}</div>
+                  <div class="saved-item-sub">${p.brand} · ${formatINR(p.price)} (example)</div>
+                </div>
+                <button type="button" class="btn btn-primary" style="min-height:34px;padding:0 12px;font-size:12px" data-buy-product="${p.id}">Buy Now</button>
+              </div>`).join("");
+          }
+          el.savedSheetBody.innerHTML = html;
+        }
+        el.savedSheetBackdrop.classList.add("open");
+      }
+
+      function renderAll() {
+        renderHero();
+        renderCategories();
+        renderFeed();
+        renderSecondaryShelves();
+        updateFilterUI();
+        updateSavedBadge();
+      }
+
+      function resetAllFilters() {
+        state.activeCategoryChip = "All";
+        state.searchQuery = "";
+        el.searchInput.value = "";
+        el.searchClearBtn.hidden = true;
+        state.filters = { categories: [], statuses: [], freshness: [] };
+        state.draftFilters = { categories: [], statuses: [], freshness: [] };
+        renderAll();
+        showToast("Filters reset.");
+      }
+
+      function switchTab(tab) {
+        state.activeTab = tab;
+        el.tabTrending.setAttribute("aria-selected", String(tab === "trending"));
+        el.tabForYou.setAttribute("aria-selected", String(tab === "foryou"));
+        el.tabLooks.setAttribute("aria-selected", String(tab === "looks"));
+        el.trendingView.hidden = tab !== "trending";
+        el.forYouView.hidden = tab !== "foryou";
+        el.looksView.hidden = tab !== "looks";
+        el.scrollArea.scrollTop = 0;
+      }
+
+      /* ---------------------------------------------------------
+         Event Listeners
+      --------------------------------------------------------- */
+      el.authModeToggle.addEventListener("click", () => {
+        state.isSignedIn = !state.isSignedIn;
+        el.authModeToggle.textContent = state.isSignedIn ? "Mode: Signed In" : "Mode: Guest";
+        el.authModeToggle.setAttribute("aria-pressed", String(state.isSignedIn));
+        showToast(state.isSignedIn ? "Demo mode: signed-in user enabled." : "Demo mode: switched back to Guest.");
+      });
+
+      el.headerSearchBtn.addEventListener("click", () => {
+        if (state.activeTab !== "trending") switchTab("trending");
+        el.searchInput.scrollIntoView({ behavior: "smooth", block: "center" });
+        setTimeout(() => el.searchInput.focus(), 200);
+      });
+
+      el.savedBtn.addEventListener("click", openSavedSheet);
+
+      [el.tabTrending, el.tabForYou, el.tabLooks].forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      document.querySelectorAll("[data-back-trending]").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab("trending"));
+      });
+
+      el.regionSelect.addEventListener("change", () => {
+        state.region = el.regionSelect.value;
+        renderAll();
+        showToast(`Showing demo trend filtering for ${state.region}.`);
+      });
+
+      el.searchInput.addEventListener("input", () => {
+        state.searchQuery = el.searchInput.value;
+        el.searchClearBtn.hidden = !state.searchQuery;
+        renderFeed();
+        updateFilterUI();
+      });
+
+      el.searchClearBtn.addEventListener("click", () => {
+        state.searchQuery = "";
+        el.searchInput.value = "";
+        el.searchClearBtn.hidden = true;
+        renderFeed();
+        updateFilterUI();
+        el.searchInput.focus();
+      });
+
+      document.querySelectorAll(".hint-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          state.searchQuery = chip.dataset.hint;
+          el.searchInput.value = state.searchQuery;
+          el.searchClearBtn.hidden = false;
+          renderFeed();
+          updateFilterUI();
+        });
+      });
+
+      el.inlineResetBtn.addEventListener("click", resetAllFilters);
+
+      el.filterBtn.addEventListener("click", () => {
+        state.draftFilters = {
+          categories: [...state.filters.categories],
+          statuses: [...state.filters.statuses],
+          freshness: [...state.filters.freshness]
+        };
+        renderFilterSheetChips();
+        el.filterSheetBackdrop.classList.add("open");
+        el.filterBtn.setAttribute("aria-expanded", "true");
+      });
+
+      function closeFilterSheet() {
+        el.filterSheetBackdrop.classList.remove("open");
+        el.filterBtn.setAttribute("aria-expanded", "false");
+      }
+
+      el.filterCloseBtn.addEventListener("click", closeFilterSheet);
+      el.filterResetBtn.addEventListener("click", () => {
+        state.draftFilters = { categories: [], statuses: [], freshness: [] };
+        renderFilterSheetChips();
+      });
+      el.filterApplyBtn.addEventListener("click", () => {
+        state.filters = {
+          categories: [...state.draftFilters.categories],
+          statuses: [...state.draftFilters.statuses],
+          freshness: [...state.draftFilters.freshness]
+        };
+        closeFilterSheet();
+        renderFeed();
+        updateFilterUI();
+      });
+
+      el.filterSheetBackdrop.addEventListener("click", (e) => {
+        if (e.target === el.filterSheetBackdrop) closeFilterSheet();
+        const chip = e.target.closest("[data-filter-group]");
+        if (!chip) return;
+        const group = chip.dataset.filterGroup;
+        const val = chip.dataset.filterVal;
+        const arr = state.draftFilters[group];
+        const idx = arr.indexOf(val);
+        if (idx >= 0) arr.splice(idx, 1);
+        else arr.push(val);
+        chip.setAttribute("aria-pressed", String(idx < 0));
+      });
+
+      el.detailCloseBtn.addEventListener("click", () => el.detailSheetBackdrop.classList.remove("open"));
+      el.detailSheetBackdrop.addEventListener("click", (e) => {
+        if (e.target === el.detailSheetBackdrop) el.detailSheetBackdrop.classList.remove("open");
+      });
+
+      el.wardrobeCloseBtn.addEventListener("click", () => el.wardrobeSheetBackdrop.classList.remove("open"));
+      el.wardrobeSheetBackdrop.addEventListener("click", (e) => {
+        if (e.target === el.wardrobeSheetBackdrop) el.wardrobeSheetBackdrop.classList.remove("open");
+      });
+
+      el.buildOutfitBtn.addEventListener("click", () => {
+        const trend = getTrend(state.wardrobeTrendId);
+        el.wardrobeSheetBackdrop.classList.remove("open");
+        showToast(`Outfit draft created for ${trend ? trend.name : "this trend"} (demo).`);
+      });
+
+      el.bannerWardrobeBtn.addEventListener("click", () => openWardrobeSheet("oversized-denim"));
+
+      el.savedCloseBtn.addEventListener("click", () => el.savedSheetBackdrop.classList.remove("open"));
+      el.savedSheetBackdrop.addEventListener("click", (e) => {
+        if (e.target === el.savedSheetBackdrop) el.savedSheetBackdrop.classList.remove("open");
+      });
+
+      el.guestSignInBtn.addEventListener("click", () => {
+        state.isSignedIn = true;
+        el.authModeToggle.textContent = "Mode: Signed In";
+        el.authModeToggle.setAttribute("aria-pressed", "true");
+        el.guestModalBackdrop.classList.remove("open");
+        showToast("Signed in (demo).");
+        if (typeof state.pendingAction === "function") {
+          const fn = state.pendingAction;
+          state.pendingAction = null;
+          fn();
+        }
+      });
+
+      el.guestCancelBtn.addEventListener("click", () => {
+        state.pendingAction = null;
+        el.guestModalBackdrop.classList.remove("open");
+      });
+
+      document.querySelectorAll(".nav-item").forEach((nav) => {
+        nav.addEventListener("click", () => {
+          const name = nav.dataset.nav;
+          if (name === "Discover") {
+            switchTab("trending");
+            return;
+          }
+          showToast(`${name} is outside this standalone Discover → Trending prototype.`);
+        });
+      });
+
+      /* Event delegation inside phoneShell for dynamic cards & sheets */
+      document.getElementById("phoneShell").addEventListener("click", (e) => {
+        const catChip = e.target.closest("[data-cat-chip]");
+        if (catChip) {
+          state.activeCategoryChip = catChip.dataset.catChip;
+          renderCategories();
+          renderFeed();
+          updateFilterUI();
+          return;
+        }
+
+        const saveBtn = e.target.closest("[data-save-trend]");
+        if (saveBtn) {
+          e.stopPropagation();
+          const id = saveBtn.dataset.saveTrend;
+          const trend = getTrend(id);
+          if (state.savedTrends.has(id)) {
+            state.savedTrends.delete(id);
+            showToast(`Removed "${trend ? trend.name : "trend"}" from saved (demo).`);
+          } else {
+            state.savedTrends.add(id);
+            showToast(`Saved "${trend ? trend.name : "trend"}" in demo mode.`);
+          }
+          updateSavedBadge();
+          renderHero();
+          renderFeed();
+          if (el.detailSheetBackdrop.classList.contains("open") && state.selectedTrendId === id) {
+            const detailSave = el.detailSheetBody.querySelector(`[data-save-trend="${id}"]`);
+            if (detailSave) {
+              const nowSaved = state.savedTrends.has(id);
+              detailSave.setAttribute("aria-pressed", String(nowSaved));
+              detailSave.innerHTML = bookmarkIcon(nowSaved);
+            }
+          }
+          return;
+        }
+
+        const likeBtn = e.target.closest("[data-like-product]");
+        if (likeBtn) {
+          const id = likeBtn.dataset.likeProduct;
+          const prod = PRODUCTS.find((p) => p.id === id);
+          if (state.savedProducts.has(id)) {
+            state.savedProducts.delete(id);
+            likeBtn.setAttribute("aria-pressed", "false");
+            likeBtn.innerHTML = heartIcon(false);
+            showToast(`Removed ${prod ? prod.name : "item"} from wishlist (demo).`);
+          } else {
+            state.savedProducts.add(id);
+            likeBtn.setAttribute("aria-pressed", "true");
+            likeBtn.innerHTML = heartIcon(true);
+            showToast(`Added ${prod ? prod.name : "item"} to wishlist (demo).`);
+          }
+          updateSavedBadge();
+          return;
+        }
+
+        const buyBtn = e.target.closest("[data-buy-product]");
+        if (buyBtn) {
+          const prod = PRODUCTS.find((p) => p.id === buyBtn.dataset.buyProduct);
+          showToast(`External retailer handoff preview: ${prod ? prod.name : "Item"} (${prod ? formatINR(prod.price) : ""}). No live checkout.`);
+          return;
+        }
+
+        const wardrobeBtn = e.target.closest("[data-wardrobe-trend]");
+        if (wardrobeBtn) {
+          openWardrobeSheet(wardrobeBtn.dataset.wardrobeTrend);
+          return;
+        }
+
+        const shopBtn = e.target.closest("[data-shop-trend]");
+        if (shopBtn) {
+          openTrendDetail(shopBtn.dataset.shopTrend, true);
+          return;
+        }
+
+        const openBtn = e.target.closest("[data-open-trend]");
+        if (openBtn) {
+          el.savedSheetBackdrop.classList.remove("open");
+          openTrendDetail(openBtn.dataset.openTrend, false);
+        }
+      });
+
+      /* Escape key closes open sheets/modal */
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        [
+          el.filterSheetBackdrop,
+          el.detailSheetBackdrop,
+          el.wardrobeSheetBackdrop,
+          el.savedSheetBackdrop,
+          el.guestModalBackdrop
+        ].forEach((node) => node.classList.remove("open"));
+        el.filterBtn.setAttribute("aria-expanded", "false");
+      });
+
+      /* Initial render */
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

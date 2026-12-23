@@ -294,12 +294,24 @@ def get_for_you_recommendations(
             )
         )
 
+    applied_ctx = result.applied_context
+    prefs = applied_ctx.preferences
+    w_ctx = applied_ctx.wardrobe_context
     context_summary = UserPersonalizationContextSummarySchema(
-        isGuest=result.applied_context.is_guest,
-        userId=result.applied_context.user_id,
-        displayName=result.applied_context.display_name,
-        hasWardrobe=result.applied_context.wardrobe_context.has_wardrobe,
-        styleType=result.applied_context.style_profile.get("style_type"),
+        isGuest=applied_ctx.is_guest,
+        userId=applied_ctx.user_id,
+        displayName=applied_ctx.display_name,
+        hasWardrobe=w_ctx.has_wardrobe,
+        styleType=applied_ctx.style_profile.get("style_type"),
+        preferredAesthetics=[] if applied_ctx.is_guest else list(prefs.preferred_aesthetics),
+        preferredColors=[] if applied_ctx.is_guest else list(prefs.preferred_colors),
+        preferredFits=[] if applied_ctx.is_guest else list(prefs.preferred_fits),
+        preferredOccasions=[] if applied_ctx.is_guest else list(prefs.preferred_occasions),
+        preferredCategories=[] if applied_ctx.is_guest else list(prefs.preferred_categories),
+        maxPrice=None if applied_ctx.is_guest else prefs.max_price,
+        currency=None if applied_ctx.is_guest else prefs.currency,
+        ownedCategories=[] if applied_ctx.is_guest else list(w_ctx.owned_categories),
+        frequentColors=[] if applied_ctx.is_guest else list(w_ctx.frequent_colors),
     )
 
     return ForYouDiscoveryResponse(
@@ -532,11 +544,15 @@ def get_discovery_trending(
     category: Optional[str] = Query(
         default=None, description="Optional category filter (e.g. outerwear, tops)"
     ),
-    user_id: UUID = Depends(get_current_user_id),
+    user_id: Optional[UUID] = Depends(get_optional_user_id),
     repository=Depends(get_trend_repository),
 ) -> DiscoveryTrendingResponse:
-    """Analyze catalog observation history for trend candidates."""
-    del user_id  # Authentication required; trend intelligence is system-wide
+    """Analyze catalog observation history for trend candidates.
+
+    Safe for guest and authenticated callers alike: returns only system-wide
+    catalog observation intelligence with zero user profile or wardrobe data.
+    """
+    del user_id  # System-wide public catalog intelligence; no user-scoped data returned
     now = datetime.now(timezone.utc)
     start, end = _resolve_window(window_start, window_end, now=now)
 

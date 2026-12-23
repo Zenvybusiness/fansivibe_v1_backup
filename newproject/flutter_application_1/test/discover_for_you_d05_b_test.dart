@@ -108,10 +108,12 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Curated For You'), findsOneWidget);
+      expect(find.text('YOUR PERSONAL EDIT'), findsOneWidget);
+      expect(find.text('Find your direction'), findsOneWidget);
       expect(find.text('Sign in to personalize'), findsOneWidget);
-      expect(find.text('Inspired by Your Saves'), findsNothing);
-      expect(find.text('Style With Your Wardrobe'), findsNothing);
+      expect(find.text('Sign in to unlock'), findsOneWidget);
+      expect(find.text('Minimalist Tailoring'), findsNothing);
+      expect(find.text('Shop wardrobe matches'), findsNothing);
       await _captureBoundary(tester, boundaryKey, 'for-you-guest-light.png');
 
       // 2. New Authenticated
@@ -127,9 +129,10 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('COLD START'), findsOneWidget);
-      expect(find.text('Inspired by Your Saves'), findsNothing);
-      expect(find.text('Style With Your Wardrobe'), findsNothing);
+      expect(find.text('2. NEW AUTH'), findsOneWidget);
+      expect(find.text('Starting with what you like'), findsOneWidget);
+      expect(find.text('Add clothes to wardrobe'), findsOneWidget);
+      expect(find.text('Shop wardrobe matches'), findsNothing);
 
       // 3. Partial Prefs
       await tester.pumpWidget(
@@ -144,8 +147,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('PERSONALIZED'), findsWidgets);
-      expect(find.text('Inspired by Your Saves'), findsNothing);
+      expect(find.text('Starting with what you like'), findsOneWidget);
+      expect(find.text('Add clothes to wardrobe'), findsOneWidget);
 
       // 4. Returning Prefs (hard exclusion hides footwear)
       await tester.pumpWidget(
@@ -162,6 +165,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Suede Court Sneakers'), findsNothing);
       expect(find.text('Relaxed Linen Oxford'), findsOneWidget);
+      expect(find.text('Minimalist Tailoring'), findsOneWidget);
 
       // 5. Saved Looks
       await tester.pumpWidget(
@@ -174,9 +178,9 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Inspired by Your Saves'), findsOneWidget);
-      expect(find.text('Textured Quiff'), findsOneWidget);
-      expect(find.text('Style With Your Wardrobe'), findsNothing);
+      expect(find.text('Selected for You'), findsOneWidget);
+      expect(find.text('Add clothes to wardrobe'), findsOneWidget);
+      expect(find.text('Shop wardrobe matches'), findsNothing);
 
       // 6. Wardrobe Data
       await tester.pumpWidget(
@@ -191,9 +195,9 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Style With Your Wardrobe'), findsOneWidget);
-      expect(find.text('Navy Merino Crew Neck (Owned)'), findsOneWidget);
-      expect(find.text('Inspired by Your Saves'), findsNothing);
+      expect(find.text('Works with Your Wardrobe'), findsOneWidget);
+      expect(find.text('Shop wardrobe matches'), findsOneWidget);
+      expect(find.text('1 wardrobe-matched look ready'), findsOneWidget);
 
       // 7. Multi-Signal (Light + Dark captures)
       await tester.pumpWidget(
@@ -210,9 +214,10 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Inspired by Your Saves'), findsOneWidget);
-      expect(find.text('Style With Your Wardrobe'), findsOneWidget);
-      expect(find.text('Category Discovery'), findsOneWidget);
+      expect(find.text('Minimalist Tailoring'), findsOneWidget);
+      expect(find.text('Works with Your Wardrobe'), findsOneWidget);
+      expect(find.text('Shop wardrobe matches'), findsOneWidget);
+      expect(find.text('1 wardrobe-matched look ready'), findsOneWidget);
       await _captureBoundary(
         tester,
         boundaryKey,
@@ -262,34 +267,37 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Expand explanation
-      final whyFinder = find.text('Why this was chosen ▼').first;
-      await tester.ensureVisible(whyFinder);
-      await tester.pumpAndSettle();
-      await tester.tap(whyFinder);
-      await tester.pumpAndSettle();
-      expect(find.text('• Category match: tops'), findsOneWidget);
-
-      // Save product
-      final saveFinder = find.text('Save').first;
+      // Save product via wishlist icon button
+      final saveFinder = find.bySemanticsLabel(
+        'Save to wishlist: Relaxed Linen Oxford',
+      );
       await tester.ensureVisible(saveFinder);
       await tester.pumpAndSettle();
       await tester.tap(saveFinder);
       await tester.pumpAndSettle();
-      expect(find.text('Saved'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Remove from wishlist: Relaxed Linen Oxford'),
+        findsOneWidget,
+      );
 
-      // Not interested hides item
-      final hideFinder = find.text('Not interested').first;
-      await tester.ensureVisible(hideFinder);
+      // Open filter sheet
+      final filterFinder = find.bySemanticsLabel('Open filters');
+      await tester.ensureVisible(filterFinder);
       await tester.pumpAndSettle();
-      await tester.tap(hideFinder);
+      await tester.tap(filterFinder);
       await tester.pumpAndSettle();
-      expect(find.text('Relaxed Linen Oxford'), findsNothing);
+      expect(find.text('Filter your edit'), findsOneWidget);
+      final showResultsFinder = find.text('Show results');
+      await tester.ensureVisible(showResultsFinder);
+      await tester.pumpAndSettle();
+      await tester.tap(showResultsFinder);
+      await tester.pumpAndSettle();
 
       // Auth change clears session state cleanly
       await AuthSession.clearSession();
       await tester.pumpAndSettle();
-      expect(find.text('Curated For You'), findsOneWidget);
+      expect(find.text('YOUR PERSONAL EDIT'), findsOneWidget);
+      expect(find.text('Sign in to personalize'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

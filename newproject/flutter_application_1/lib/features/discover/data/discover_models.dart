@@ -466,6 +466,15 @@ class UserPersonalizationContextSummary {
     this.displayName,
     this.hasWardrobe = false,
     this.styleType,
+    this.preferredAesthetics = const [],
+    this.preferredColors = const [],
+    this.preferredFits = const [],
+    this.preferredOccasions = const [],
+    this.preferredCategories = const [],
+    this.maxPrice,
+    this.currency,
+    this.ownedCategories = const [],
+    this.frequentColors = const [],
   });
 
   final bool isGuest;
@@ -473,6 +482,49 @@ class UserPersonalizationContextSummary {
   final String? displayName;
   final bool hasWardrobe;
   final String? styleType;
+  final List<String> preferredAesthetics;
+  final List<String> preferredColors;
+  final List<String> preferredFits;
+  final List<String> preferredOccasions;
+  final List<String> preferredCategories;
+  final double? maxPrice;
+  final String? currency;
+  final List<String> ownedCategories;
+  final List<String> frequentColors;
+
+  /// Real profile traits suitable for display in "Your Personal Edit".
+  /// Never fabricated; strictly derived from verified server fields.
+  List<String> get displayTraits {
+    final seen = <String>{};
+    final traits = <String>[];
+    void add(String raw) {
+      final clean = raw.trim();
+      if (clean.isEmpty) return;
+      final key = clean.toLowerCase();
+      if (!seen.add(key)) return;
+      final formatted = clean
+          .split(RegExp(r'[\s_-]+'))
+          .where((part) => part.isNotEmpty)
+          .map((part) => '${part[0].toUpperCase()}${part.substring(1)}')
+          .join(' ');
+      if (formatted.isNotEmpty) traits.add(formatted);
+    }
+
+    if (styleType != null) add(styleType!);
+    for (final v in preferredAesthetics) {
+      add(v);
+    }
+    for (final v in preferredColors) {
+      add(v);
+    }
+    for (final v in preferredFits) {
+      add(v);
+    }
+    for (final v in preferredOccasions) {
+      add(v);
+    }
+    return traits;
+  }
 
   factory UserPersonalizationContextSummary.fromJson(
     Map<String, dynamic> json,
@@ -482,6 +534,41 @@ class UserPersonalizationContextSummary {
     displayName: json['displayName'] as String?,
     hasWardrobe: json['hasWardrobe'] as bool? ?? false,
     styleType: json['styleType'] as String?,
+    preferredAesthetics:
+        (json['preferredAesthetics'] as List?)
+            ?.map((e) => e.toString())
+            .toList() ??
+        const [],
+    preferredColors:
+        (json['preferredColors'] as List?)
+            ?.map((e) => e.toString())
+            .toList() ??
+        const [],
+    preferredFits:
+        (json['preferredFits'] as List?)?.map((e) => e.toString()).toList() ??
+        const [],
+    preferredOccasions:
+        (json['preferredOccasions'] as List?)
+            ?.map((e) => e.toString())
+            .toList() ??
+        const [],
+    preferredCategories:
+        (json['preferredCategories'] as List?)
+            ?.map((e) => e.toString())
+            .toList() ??
+        const [],
+    maxPrice: (json['maxPrice'] as num?)?.toDouble(),
+    currency: json['currency'] as String?,
+    ownedCategories:
+        (json['ownedCategories'] as List?)
+            ?.map((e) => e.toString())
+            .toList() ??
+        const [],
+    frequentColors:
+        (json['frequentColors'] as List?)
+            ?.map((e) => e.toString())
+            .toList() ??
+        const [],
   );
 
   Map<String, dynamic> toJson() => {
@@ -490,6 +577,17 @@ class UserPersonalizationContextSummary {
     'displayName': displayName,
     'hasWardrobe': hasWardrobe,
     'styleType': styleType,
+    if (preferredAesthetics.isNotEmpty)
+      'preferredAesthetics': preferredAesthetics,
+    if (preferredColors.isNotEmpty) 'preferredColors': preferredColors,
+    if (preferredFits.isNotEmpty) 'preferredFits': preferredFits,
+    if (preferredOccasions.isNotEmpty) 'preferredOccasions': preferredOccasions,
+    if (preferredCategories.isNotEmpty)
+      'preferredCategories': preferredCategories,
+    if (maxPrice != null) 'maxPrice': maxPrice,
+    if (currency != null) 'currency': currency,
+    if (ownedCategories.isNotEmpty) 'ownedCategories': ownedCategories,
+    if (frequentColors.isNotEmpty) 'frequentColors': frequentColors,
   };
 }
 
