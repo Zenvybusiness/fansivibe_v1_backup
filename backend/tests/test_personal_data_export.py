@@ -79,3 +79,66 @@ def test_endpoint_rejects_unauthenticated_request():
     # HTTPBearer rejects a missing credential before any export query.
     response = TestClient(app, raise_server_exceptions=False).get("/v1/users/me/export")
     assert response.status_code in (401, 403)
+
+
+def test_scan_stylist_context_and_wardrobe_metadata_export_contract():
+    assert FIELDS["scan_stylist_context"].split() == [
+        "run_id", "user_id", "answers", "version", "created_at", "updated_at",
+    ]
+    wardrobe_cols = set(FIELDS["wardrobe_items"].split())
+    assert {"attributes", "secondary_categories"} <= wardrobe_cols
+
+    owner = uuid4()
+    records = {key: [] for key in FIELDS}
+    records["users"] = [{"id": str(owner)}]
+    records["scan_stylist_context"] = [{
+        "run_id": str(uuid4()),
+        "user_id": str(owner),
+        "answers": {"comfort": "Just right", "occasion": "Work", "style": "Minimal", "token": "redact-me"},
+        "version": 1,
+        "created_at": "2026-12-24T00:00:00Z",
+        "updated_at": "2026-12-24T00:00:00Z",
+    }]
+    records["wardrobe_items"] = [
+        {
+            "id": str(uuid4()),
+            "user_id": str(owner),
+            "attributes": {"version": "1", "nested": {"fit": "relaxed"}},
+            "secondary_categories": ["outerwear", "tops"],
+        },
+        {
+            "id": str(uuid4()),
+            "user_id": str(owner),
+            "attributes": None,
+            "secondary_categories": [],
+        },
+        {
+            "id": str(uuid4()),
+            "user_id": str(owner),
+            "attributes": {},
+            "secondary_categories": None,
+        },
+    ]
+
+    data = export_personal_data(fake_session(records), owner)
+    assert data["records"]["scan_stylist_context"][0]["answers"] == {
+        "comfort": "Just right",
+        "occasion": "Work",
+        "style": "Minimal",
+    }
+    assert data["records"]["wardrobe_items"][0]["attributes"] == {
+        "version": "1", "nested": {"fit": "relaxed"},
+    }
+    assert data["records"]["wardrobe_items"][0]["secondary_categories"] == ["outerwear", "tops"]
+    assert data["records"]["wardrobe_items"][1]["attributes"] is None
+    assert data["records"]["wardrobe_items"][1]["secondary_categories"] == []
+    assert data["records"]["wardrobe_items"][2]["attributes"] == {}
+    assert data["records"]["wardrobe_items"][2]["secondary_categories"] is None
+
+    empty_records = {key: [] for key in FIELDS}
+    empty_records["users"] = [{"id": str(owner)}]
+    empty_data = export_personal_data(fake_session(empty_records), owner)
+    assert empty_data["records"]["scan_stylist_context"] == []
+    assert empty_data["records"]["wardrobe_items"] == []
+    assert "scan_stylist_context" in empty_data["scope"]["includedFamilies"]
+    assert "wardrobe_items" in empty_data["scope"]["includedFamilies"]
