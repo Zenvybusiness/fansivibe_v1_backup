@@ -127,3 +127,28 @@ class TestStorageDependencyInjection:
         reset_default_storage_adapter()
         s3 = get_default_storage_adapter(Settings())
         assert s3 is not s1
+
+    @pytest.mark.parametrize("env", ["production", "staging"])
+    def test_factory_rejects_fake_storage_in_production_and_staging(self, env: str):
+        """FA-G19: production/staging must never silently import or use FakeStorageAdapter."""
+        from app.domain.ports.storage import StorageConfigurationError
+
+        settings = Settings.model_construct(
+            environment=env,
+            media_storage_provider="fake",
+            r2_bucket_name="prod-bucket",
+        )
+        with pytest.raises(StorageConfigurationError, match="fake storage is forbidden"):
+            create_storage_adapter(settings)
+
+    def test_factory_rejects_unknown_provider_without_fake_fallback(self):
+        """FA-G19: unknown provider strings must fail loudly, never fall back to fake."""
+        from app.domain.ports.storage import StorageConfigurationError
+
+        settings = Settings.model_construct(
+            environment="development",
+            media_storage_provider="s3_typo",
+            r2_bucket_name=None,
+        )
+        with pytest.raises(StorageConfigurationError, match="Unsupported MEDIA_STORAGE_PROVIDER"):
+            create_storage_adapter(settings)
