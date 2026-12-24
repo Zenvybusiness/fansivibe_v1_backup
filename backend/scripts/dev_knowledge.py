@@ -329,6 +329,558 @@ def cmd_validate(args):
     print(json.dumps({"summary": report.get("summary"), "contract_errors": report.get("contract_errors"), "batch_id": report.get("batch_id")}, indent=2))
 
 
+def compare_decisions(root: Path) -> dict:
+    from app.application.hairstyle_consumer import evaluate_hairstyle_internal
+    from app.application.knowledge_resolution import resolve_domain_knowledge
+    from app.domain.services.context_builder import ContextBuilder
+    from app.domain.services.knowledge_resolver import KnowledgeQuery
+
+    dev_environment()
+    root = root.resolve()
+    base, dev, docs, index, base_ids = merged(root)
+    customer_boundary(root, base, dev, index, base_ids)
+    ctx = ContextBuilder.build()
+    queries = (
+        KnowledgeQuery(domain="hair", concept="hair-box-braids", usage_purpose="internal_inspection"),
+        KnowledgeQuery(domain="hair", concept="hair-natural-swept-back", usage_purpose="internal_inspection"),
+        KnowledgeQuery(domain="grooming", concept="grooming-anchor-beard", usage_purpose="internal_inspection"),
+        KnowledgeQuery(domain="color", concept="color-chocolate-brown", usage_purpose="internal_inspection"),
+        KnowledgeQuery(domain="garment", concept="shirt", usage_purpose="internal_inspection"),
+        KnowledgeQuery(domain="garment", concept="pleat", usage_purpose="internal_inspection"),
+    )
+    results = {}
+    for label, corpus_documents in (("authoritative", base), ("development_overlay", docs)):
+        combined = resolve_domain_knowledge(
+            ctx,
+            decision_task="r4_development_integration",
+            domain="hair",
+            queries=queries,
+            corpus_documents=corpus_documents,
+            isolated_inspection=True,
+            usage_purpose="internal_inspection",
+        )
+        hairstyle = evaluate_hairstyle_internal(
+            ctx,
+            queries=(
+                KnowledgeQuery(domain="hair", concept="hair-textured-quiff", usage_purpose="internal_inspection"),
+                KnowledgeQuery(domain="hair", concept="hair-box-braids", usage_purpose="internal_inspection"),
+            ),
+            corpus_documents=corpus_documents,
+            isolated_inspection=True,
+            usage_purpose="internal_inspection",
+        )
+        results[label] = {
+            "snapshot_digest": combined.knowledge_result.snapshot_digest,
+            "missing_information_count": len(combined.missing_information),
+            "items": [
+                {
+                    "domain": item.domain,
+                    "concept": item.requested_concept,
+                    "status": item.resolution_status,
+                    "doc_id": item.doc_id,
+                    "eligible": item.eligibility.eligible,
+                    "customer_eligible": item.eligibility.customer_eligible,
+                    "reason": item.eligibility.reason,
+                    "claims": len(item.claims),
+                    "relationships": len(item.relationships),
+                    "attributes": len(item.attributes),
+                }
+                for item in combined.knowledge_result.items
+            ],
+            "hairstyle_trace": [
+                {
+                    "concept": entry.requested_knowledge,
+                    "resolved": entry.resolved,
+                    "eligible": entry.eligible,
+                    "claim_reference_count": entry.claim_reference_count,
+                }
+                for entry in hairstyle.trace.knowledge_entries
+            ],
+            "hairstyle_top": hairstyle.recommendation.top.name,
+            "consumed_by_evaluator": any(
+                entry.consumed_by_evaluator for entry in hairstyle.trace.knowledge_entries
+            ),
+        }
+    return {
+        "base_documents": len(base),
+        "overlay_documents": len(dev),
+        "merged_documents": len(docs),
+        "customer_terms": len(corpus.customer_canonical_index(index)["by_canonical"]),
+        "authoritative": results["authoritative"],
+        "development_overlay": results["development_overlay"],
+    }
+
+
+def cmd_compare(args):
+    print(json.dumps(compare_decisions(Path(args.root)), indent=2))
+
+
+_CANDIDATE_CONCEPTS = {
+    "textured_quiff": "hair-textured-quiff",
+    "classic_pompadour": "hair-classic-pompadour",
+    "side_part": "hair-classic-side-part",
+    "brushed_up_undercut": "hair-brushed-up-undercut",
+}
+_NEED_CAPABILITIES = {
+    "volume_lift": ("lifted_front",),
+    "textured_finish": ("separated_top",),
+    "short_sides": ("compact_sides", "disconnected_sides"),
+    "side_part": ("parted_side",),
+    "sweep_back": ("backward_sweep",),
+    "retained_length": ("retained_top_length",),
+    "professional": ("parted_side", "blended_sides", "tapered_nape"),
+    "low_maintenance": ("parted_side", "compact_sides", "blended_sides"),
+}
+_NEED_RULE_KEYWORDS = {
+    "low_maintenance": ("no between-cut upkeep", "refresh internal layers"),
+    "professional": ("conservative side-parted cut",),
+    "natural_pattern": ("natural curl pattern", "moisturizing care"),
+}
+_MAX_CANDIDATE_DELTA = 0.08
+
+
+def _capabilities(attrs):
+    construction = attrs.get("construction") or {}
+    regions = construction.get("regions") or {}
+    front = regions.get("front") or {}
+    top = regions.get("top") or {}
+    sides = regions.get("sides") or {}
+    crown = regions.get("crown") or {}
+    nape = regions.get("nape") or {}
+    return {
+        "lifted_front": front.get("volume") == "lifted" and front.get("direction") == "upward",
+        "separated_top": construction.get("finish") == "separated" or top.get("arrangement") == "separated",
+        "blended_sides": sides.get("connection") == "blended",
+        "disconnected_sides": sides.get("connection") == "disconnected",
+        "compact_sides": sides.get("length") == "compact",
+        "retained_top_length": top.get("length") == "retained" or front.get("length") == "retained",
+        "parted_side": construction.get("part_placement") == "side" or attrs.get("family") == "parted",
+        "backward_sweep": top.get("direction") == "backward" or crown.get("direction") == "backward",
+        "tapered_nape": nape.get("transition") == "tapered",
+    }
+
+
+def _context_needs(ctx):
+    hair = ctx.appearance.hair
+    text = " ".join(
+        str(v or "")
+        for v in (
+            ctx.goals.appearance_goals,
+            ctx.preferences.dislikes_note,
+            ctx.preferences.appearance_boundaries,
+            ctx.request.occasion,
+            *(g.desired_outcome or "" for g in (ctx.goals.structured_goals or ())),
+        )
+    ).lower()
+    style = (ctx.appearance.style_type or "").lower()
+    needs = set()
+    if any(k in text for k in ("volume", "lift", "height")):
+        needs.add("volume_lift")
+    if any(k in text for k in ("textured", "texture", "messy", "casual")):
+        needs.add("textured_finish")
+    if "short sides" in text or "undercut" in text or "fade" in text or (hair.hair_length_category or "").lower() == "short":
+        needs.add("short_sides")
+    if "side part" in text or "parted" in text or "side" in (hair.hair_growth_direction or "").lower():
+        needs.add("side_part")
+    if "swept back" in text or "backward" in text or "slick" in text:
+        needs.add("sweep_back")
+    if "retain length" in text or (hair.hair_length_category or "").lower() == "medium":
+        needs.add("retained_length")
+    if any(k in text for k in ("office", "professional", "formal", "classic", "business")) or style in ("classic", "professional", "business"):
+        needs.add("professional")
+    if any(k in text for k in ("low maintenance", "low-maintenance", "minimal upkeep", "easy upkeep")) or (
+        ctx.request.request_styling_minutes is not None and ctx.request.request_styling_minutes <= 5
+    ):
+        needs.add("low_maintenance")
+    if (hair.hair_texture or "").lower() in ("curly", "coily"):
+        needs.add("natural_pattern")
+    return needs
+
+
+def _eligible_rules(corpus_index, needs):
+    matched = {}
+    for need_name in needs:
+        keywords = _NEED_RULE_KEYWORDS.get(need_name, ())
+        if not keywords:
+            continue
+        for doc_id, doc in sorted(corpus_index["by_id"].items()):
+            if doc.get("doc_type") != "rule" or doc.get("status") != "draft":
+                continue
+            if doc.get("entity_kind") != "hair":
+                continue
+            effect = str((doc.get("payload") or {}).get("effect") or "").lower()
+            if any(keyword in effect for keyword in keywords):
+                claims = doc.get("claims") or []
+                if any(c.get("evidence") and c.get("support") != "unsupported" for c in claims):
+                    matched[need_name] = (doc_id, str((doc.get("payload") or {}).get("effect") or "")[:160], claims[0].get("support", "limited"))
+                    break
+    return matched
+
+
+def build_hairstyle_signals(combined_input, corpus_index):
+    """Derive bounded, evidence-aware hairstyle evaluation signals from resolved FFO drafts."""
+    ctx = combined_input.context_result.context
+    needs = _context_needs(ctx)
+    rules = _eligible_rules(corpus_index, needs)
+    eligible_items = {
+        item.identity.canonical_id: item
+        for item in combined_input.knowledge_result.items
+        if (
+            item.eligibility.eligible
+            and not item.eligibility.customer_eligible
+            and item.lifecycle_status == "draft"
+            and item.usage_purpose == "internal_inspection"
+            and item.evidence_available
+            and item.identity is not None
+            and item.identity.canonical_id is not None
+            and all(c.support != "unsupported" for c in item.claims)
+        )
+    }
+    face = (ctx.appearance.face.face_shape or "").lower()
+    signals = {}
+    for candidate_id, canonical in _CANDIDATE_CONCEPTS.items():
+        item = eligible_items.get(canonical)
+        if item is None:
+            continue
+        caps = _capabilities(item.attributes)
+        contributions = []
+        for need_name in sorted(needs):
+            matched = [c for c in _NEED_CAPABILITIES.get(need_name, ()) if caps.get(c)]
+            if not matched:
+                continue
+            rule = rules.get(need_name)
+            weight = 0.02 * len(matched) + (0.01 if rule else 0.0)
+            detail = ", ".join(f"{c}=true" for c in matched)
+            extra = f"; supporting rule {rule[0]} ({rule[2]} support): {rule[1]}" if rule else ""
+            contributions.append(
+                {
+                    "canonical_id": canonical,
+                    "doc_id": item.doc_id,
+                    "rule_ids": (rule[0],) if rule else (),
+                    "claim_ids": tuple(c.claim_id for c in item.claims),
+                    "attribute_paths": tuple(f"payload.profile.{c}" for c in matched),
+                    "need": need_name,
+                    "weight": weight,
+                    "support": "limited",
+                    "reason": f"Development FFO draft (limited support) {canonical}: structured {detail} matches {need_name} need{extra}.",
+                }
+            )
+        if face in ("round", "square", "rectangular") and caps.get("lifted_front"):
+            contributions.append(
+                {
+                    "canonical_id": canonical,
+                    "doc_id": item.doc_id,
+                    "rule_ids": (),
+                    "claim_ids": tuple(c.claim_id for c in item.claims),
+                    "attribute_paths": ("payload.profile.construction.front.volume", "payload.profile.construction.volume_placement"),
+                    "need": "appearance_compatibility",
+                    "weight": 0.0,
+                    "support": "limited",
+                    "reason": f"Development FFO draft (limited support) {canonical}: front-volume construction grounds existing {face} face-shape lift fit.",
+                }
+            )
+        if contributions:
+            signals[candidate_id] = {
+                "score_delta": round(min(_MAX_CANDIDATE_DELTA, sum(c["weight"] for c in contributions)), 2),
+                "reasons": tuple(c["reason"] for c in contributions),
+                "contributions": tuple(contributions),
+                "capabilities": tuple(sorted(k for k, v in caps.items() if v)),
+                "needs": tuple(sorted(needs)),
+            }
+    return signals
+
+
+_PILOT_SCENARIOS = (
+    ("S01_oval_baseline", {"face": "oval", "skin": "w02", "body": "slim", "style": "smart_casual", "goals": None, "occasion": None, "texture": "straight", "length": "short", "styling_minutes": None}),
+    ("S02_round_volume_goal", {"face": "round", "skin": "w03", "body": "athletic", "style": "casual", "goals": "Add height and volume on top", "occasion": None, "texture": "straight", "length": "short", "styling_minutes": None}),
+    ("S03_office_side_part", {"face": "square", "skin": "w02", "body": "broad", "style": "classic", "goals": "Professional polished look", "occasion": "office", "texture": "straight", "length": "short", "styling_minutes": 5}),
+    ("S04_low_maintenance_undercut", {"face": "oval", "skin": "w04", "body": "slim", "style": "casual", "goals": "Low maintenance with short sides", "occasion": None, "texture": "straight", "length": "short", "styling_minutes": 3}),
+    ("S05_textured_finish_preference", {"face": "heart", "skin": "w01", "body": "slim", "style": "smart_casual", "goals": "Textured messy finish", "occasion": None, "texture": "wavy", "length": "short", "styling_minutes": 10}),
+    ("S06_medium_retained_length", {"face": "diamond", "skin": "w03", "body": "athletic", "style": "smart_casual", "goals": "Retain length on top", "occasion": None, "texture": "wavy", "length": "medium", "styling_minutes": 8}),
+    ("S07_curly_natural_pattern", {"face": "oval", "skin": "w05", "body": "broad", "style": "casual", "goals": "Work with natural curl pattern", "occasion": None, "texture": "curly", "length": "short", "styling_minutes": 12}),
+    ("S08_coily_low_upkeep", {"face": "round", "skin": "w06", "body": "athletic", "style": "casual", "goals": "Minimal upkeep, curly texture", "occasion": None, "texture": "coily", "length": "short", "styling_minutes": 4}),
+    ("S09_swept_back_classic", {"face": "rectangular", "skin": "w02", "body": "broad", "style": "professional", "goals": "Swept back formal office style", "occasion": "formal", "texture": "straight", "length": "medium", "styling_minutes": 10}),
+    ("S10_preferred_excluded_look", {"face": "oval", "skin": "w02", "body": "slim", "style": "smart_casual", "goals": "Add texture", "occasion": None, "texture": "wavy", "length": "short", "styling_minutes": 8, "preferred": ("side_part",), "excluded": ("classic_pompadour",)}),
+    ("S11_rectangular_lift_and_sides", {"face": "rectangular", "skin": "w03", "body": "broad", "style": "classic", "goals": "Height with short sides for work", "occasion": "office", "texture": "straight", "length": "short", "styling_minutes": 5}),
+    ("S12_sparse_profile", {"face": "", "skin": "", "body": "", "style": "", "goals": None, "occasion": None, "texture": None, "length": None, "styling_minutes": None}),
+)
+
+
+def _scenario_context(spec):
+    from app.domain.services.context_builder import ContextBuilder, RequestContext
+    from app.domain.services.decision_context import KnowledgeMetadataSnapshot
+    from app.domain.value_objects import AppearanceProfile
+
+    legacy = AppearanceProfile(
+        faceShape=spec.get("face", ""),
+        skinTone=spec.get("skin", ""),
+        bodyType=spec.get("body", ""),
+        styleType=spec.get("style", ""),
+        sourceRunId="r4b-pilot-run",
+    )
+    style_profile = {}
+    if spec.get("texture"):
+        style_profile["hair_texture"] = spec["texture"]
+    if spec.get("length"):
+        style_profile["hair_length_category"] = spec["length"]
+    preferences = {}
+    if spec.get("goals"):
+        preferences["appearance_goals"] = spec["goals"]
+    request_context = RequestContext(
+        occasion=spec.get("occasion"),
+        request_styling_minutes=spec.get("styling_minutes"),
+    )
+    return ContextBuilder.build(
+        legacy_appearance=legacy,
+        style_profile=style_profile or None,
+        preferences=preferences or None,
+        excluded_look_ids=spec.get("excluded", ()),
+        preferred_look_ids=spec.get("preferred", ()),
+        request_context=request_context,
+        knowledge=KnowledgeMetadataSnapshot(),
+    )
+
+
+def _pilot_queries(spec):
+    from app.domain.services.knowledge_resolver import KnowledgeQuery
+
+    queries = [
+        KnowledgeQuery(domain="hair", concept=concept, usage_purpose="internal_inspection")
+        for concept in dict.fromkeys(_CANDIDATE_CONCEPTS.values())
+    ]
+    if "box_braids" in spec:
+        queries.append(KnowledgeQuery(domain="hair", concept="hair-box-braids", usage_purpose="internal_inspection"))
+    return tuple(queries)
+
+
+def _evaluate_pilot_scenario(context_result, docs, corpus_index, signals, queries):
+    from app.application.hairstyle_consumer import evaluate_hairstyle_internal
+    from app.infrastructure.external.knowledge import CatalogKnowledgeSource
+
+    result = evaluate_hairstyle_internal(
+        context_result,
+        queries=queries,
+        corpus_documents=docs,
+        isolated_inspection=True,
+        usage_purpose="internal_inspection",
+        knowledge_signals=signals,
+        operational_source=CatalogKnowledgeSource(),
+    )
+    consumed_docs = sorted(
+        {
+            c["doc_id"]
+            for s in (signals or {}).values()
+            for c in s["contributions"]
+        }
+    )
+    return {
+        "documents": len(docs),
+        "top": result.recommendation.top.name,
+        "rankings": [
+            {"id": r.id, "name": r.name, "score": r.matchScore, "reasons": list(r.reasons)}
+            for r in [result.recommendation.top, *result.recommendation.alternatives]
+        ],
+        "consumed_docs": consumed_docs,
+        "signals": {
+            cid: {
+                "score_delta": s["score_delta"],
+                "capabilities": list(s["capabilities"]),
+                "needs": list(s["needs"]),
+                "contributions": [dict(c) for c in s["contributions"]],
+            }
+            for cid, s in (signals or {}).items()
+        },
+        "knowledge_trace": [
+            {
+                "requested": e.requested_knowledge,
+                "resolved_identity": e.resolved_identity,
+                "eligible": e.eligible,
+                "eligibility_result": e.eligibility_result,
+                "consumed_by_evaluator": e.consumed_by_evaluator,
+            }
+            for e in result.knowledge_result.trace
+            if e.source == "ffo_corpus"
+        ],
+        "missing_information": list(result.knowledge_result.limitations),
+        "unsupported_mappings": list(result.trace.unsupported_mappings),
+        "confidence": result.recommendation.confidence if hasattr(result.recommendation, "confidence") else None,
+    }
+
+
+def run_hairstyle_pilot(root: Path) -> dict:
+    from app.application.hairstyle_consumer import evaluate_hairstyle_internal
+    from app.application.knowledge_resolution import resolve_domain_knowledge
+    from app.domain.services.knowledge_resolver import KnowledgeQuery
+    from app.infrastructure.external.knowledge import CatalogKnowledgeSource
+
+    dev_environment()
+    root = root.resolve()
+    base, dev, docs, index, base_ids = merged(root)
+    customer_boundary(root, base, dev, index, base_ids)
+    auth_index = corpus.build_index(base)
+    source = CatalogKnowledgeSource()
+    scenarios = []
+
+    for name, spec in _PILOT_SCENARIOS:
+        context_result = _scenario_context(spec)
+        queries = _pilot_queries(spec)
+        auth_combined = resolve_domain_knowledge(
+            context_result,
+            decision_task="hairstyle_recommendation",
+            domain="hair",
+            queries=queries,
+            corpus_documents=base,
+            operational_source=source,
+            isolated_inspection=True,
+            usage_purpose="internal_inspection",
+        )
+        dev_combined = resolve_domain_knowledge(
+            context_result,
+            decision_task="hairstyle_recommendation",
+            domain="hair",
+            queries=queries,
+            corpus_documents=docs,
+            operational_source=source,
+            isolated_inspection=True,
+            usage_purpose="internal_inspection",
+        )
+        auth_signals = build_hairstyle_signals(auth_combined, auth_index)
+        dev_signals = build_hairstyle_signals(dev_combined, index)
+        a = _evaluate_pilot_scenario(context_result, base, auth_index, auth_signals, queries)
+        b = _evaluate_pilot_scenario(context_result, docs, index, dev_signals, queries)
+        a_consumed = any(e["consumed_by_evaluator"] for e in a["knowledge_trace"])
+        b_consumed = any(e["consumed_by_evaluator"] for e in b["knowledge_trace"])
+        ranking_changed = [r["id"] for r in a["rankings"]] != [r["id"] for r in b["rankings"]]
+        score_changed = any(
+            a["rankings"][i]["score"] != b["rankings"][i]["score"]
+            for i in range(min(len(a["rankings"]), len(b["rankings"])))
+        )
+        matched_needs = {c["need"] for s in b["signals"].values() for c in s["contributions"] if c["weight"] > 0}
+        needs = _context_needs(context_result.context)
+        if b_consumed and ranking_changed and matched_needs:
+            assessment = "improved"
+        elif not b_consumed and not ranking_changed and not score_changed:
+            assessment = "unchanged"
+        elif b_consumed and not ranking_changed:
+            assessment = "unchanged"
+        else:
+            assessment = "regressed"
+        scenarios.append(
+            {
+                "scenario": name,
+                "customer_context": spec,
+                "candidates": [r["name"] for r in a["rankings"]],
+                "detected_needs": sorted(needs),
+                "matched_needs": sorted(matched_needs),
+                "unmatched_needs": sorted(needs - matched_needs),
+                "authoritative": a,
+                "development_overlay": b,
+                "consumed_by_evaluator": {"authoritative": a_consumed, "development_overlay": b_consumed},
+                "ranking_changed": ranking_changed,
+                "score_changed": score_changed,
+                "assessment": assessment,
+            }
+        )
+
+    negative = {}
+    nc_ctx = _scenario_context(_PILOT_SCENARIOS[2][1])
+    nc_queries = _pilot_queries(_PILOT_SCENARIOS[2][1])
+    unauth_combined = resolve_domain_knowledge(
+        nc_ctx,
+        decision_task="hairstyle_recommendation",
+        domain="hair",
+        queries=nc_queries,
+        corpus_documents=docs,
+        operational_source=source,
+        isolated_inspection=False,
+        usage_purpose="decision_evaluation",
+    )
+    unauth_signals = build_hairstyle_signals(unauth_combined, index)
+    unauth_res = evaluate_hairstyle_internal(
+        nc_ctx,
+        queries=nc_queries,
+        corpus_documents=docs,
+        isolated_inspection=False,
+        usage_purpose="decision_evaluation",
+        operational_source=source,
+        knowledge_signals=unauth_signals,
+    )
+    negative["unauthorized_purpose_no_signals"] = {
+        "signals": len(unauth_signals),
+        "consumed_by_evaluator": any(e.consumed_by_evaluator for e in unauth_res.knowledge_result.trace if e.source == "ffo_corpus"),
+        "top": unauth_res.recommendation.top.name,
+    }
+    irrelevant_queries = (
+        KnowledgeQuery(domain="hair", concept="hair-box-braids", usage_purpose="internal_inspection"),
+        KnowledgeQuery(domain="color", concept="color-chocolate-brown", usage_purpose="internal_inspection"),
+    )
+    irr_combined = resolve_domain_knowledge(
+        nc_ctx,
+        decision_task="hairstyle_recommendation",
+        domain="hair",
+        queries=irrelevant_queries,
+        corpus_documents=docs,
+        operational_source=source,
+        isolated_inspection=True,
+        usage_purpose="internal_inspection",
+    )
+    irr_signals = build_hairstyle_signals(irr_combined, index)
+    irr_res = evaluate_hairstyle_internal(
+        nc_ctx,
+        queries=irrelevant_queries,
+        corpus_documents=docs,
+        isolated_inspection=True,
+        usage_purpose="internal_inspection",
+        operational_source=source,
+        knowledge_signals=irr_signals,
+    )
+    negative["irrelevant_queries_no_signals"] = {
+        "signals": len(irr_signals),
+        "consumed_by_evaluator": any(e.consumed_by_evaluator for e in irr_res.knowledge_result.trace if e.source == "ffo_corpus"),
+        "top": irr_res.recommendation.top.name,
+    }
+    import copy
+    bogus_doc = copy.deepcopy(index["by_canonical"][("term", "hair-textured-quiff")])
+    bogus_doc["doc_id"] = "term-hair-unsupported-negative-control"
+    bogus_doc["canonical_id"] = "hair-unsupported-negative-control"
+    bogus_doc["claims"][0]["claim_id"] = "unsupported-control"
+    bogus_doc["claims"][0]["support"] = "unknown"
+    bogus_doc["claims"][0]["evidence"] = []
+    bogus_doc["claims"][0]["uncertainty"] = "no evidence; negative control"
+    bogus_doc["provenance"]["source"] = "negative-control"
+    bogus_docs = [*docs, bogus_doc]
+    bogus_index = corpus.build_index(bogus_docs)
+    bogus_queries = (KnowledgeQuery(domain="hair", concept="hair-unsupported-negative-control", usage_purpose="internal_inspection"),)
+    bogus_combined = resolve_domain_knowledge(
+        nc_ctx,
+        decision_task="hairstyle_recommendation",
+        domain="hair",
+        queries=bogus_queries,
+        corpus_documents=bogus_docs,
+        operational_source=source,
+        isolated_inspection=True,
+        usage_purpose="internal_inspection",
+    )
+    negative["unsupported_claim_ignored"] = {
+        "signals": len(build_hairstyle_signals(bogus_combined, bogus_index)),
+        "consumed_by_evaluator": any(e.consumed_by_evaluator for e in bogus_combined.knowledge_result.trace if e.source == "ffo_corpus"),
+    }
+
+    return {
+        "base_documents": len(base),
+        "overlay_documents": len(dev),
+        "merged_documents": len(docs),
+        "customer_index_authoritative": len(corpus.customer_canonical_index(auth_index)["by_canonical"]),
+        "customer_index_combined": len(corpus.customer_canonical_index(index)["by_canonical"]),
+        "scenarios": scenarios,
+        "negative_controls": negative,
+    }
+
+
+def cmd_pilot(args):
+    print(json.dumps(run_hairstyle_pilot(Path(args.root)), indent=2))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Development-only FFO knowledge overlay")
     ap.add_argument("--root", default=str(DEFAULT_ROOT))
@@ -337,6 +889,8 @@ def main(argv=None):
     p = sub.add_parser("import-batch"); p.add_argument("--batch", required=True); p.set_defaults(fn=cmd_import_batch)
     sub.add_parser("verify").set_defaults(fn=cmd_verify)
     sub.add_parser("stats").set_defaults(fn=cmd_stats)
+    sub.add_parser("compare").set_defaults(fn=cmd_compare)
+    sub.add_parser("pilot").set_defaults(fn=cmd_pilot)
     p = sub.add_parser("get"); p.add_argument("doc_id"); p.set_defaults(fn=cmd_get)
     p = sub.add_parser("search"); p.add_argument("query"); p.set_defaults(fn=cmd_search)
     p = sub.add_parser("validate"); p.add_argument("--workbook", required=True); p.add_argument("--claims-csv"); p.add_argument("--base-manifest"); p.set_defaults(fn=cmd_validate)

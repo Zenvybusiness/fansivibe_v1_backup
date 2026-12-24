@@ -19,9 +19,10 @@ The LLM (when wired) may only rewrite *wording* — never structure or scores
 """
 
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from itertools import product
-from typing import FrozenSet, Optional, List
+from typing import Any, FrozenSet, Optional, List
 from uuid import UUID
 
 from app.domain.ports.external import KnowledgeError, KnowledgeSource
@@ -288,6 +289,7 @@ def score_candidates(
     candidates: list[HairstyleRecommendation],
     context: DecisionContext,
     saved_look_ids: frozenset[str] = frozenset(),
+    knowledge_signals: Mapping[str, Mapping[str, Any]] | None = None,
 ) -> list[ScoredCandidate]:
     """Compose weighted scoring signals per candidate (stage 4).
 
@@ -306,17 +308,28 @@ def score_candidates(
         face_boost = _BOOSTS.get(look.id, {}).get(face, 0.0) if face else 0.0
         preference_boost = _PREFERENCE_BOOST if look.id in preferred else 0.0
         saved_look_boost = 0.03 if look.id in saved_look_ids else 0.0
-        score = min(1.0, look.matchScore + face_boost + preference_boost + saved_look_boost)
+        knowledge_boost = (
+            float((knowledge_signals or {}).get(look.id, {}).get("score_delta", 0.0))
+            if knowledge_signals is not None
+            else 0.0
+        )
+        score = min(
+            1.0,
+            look.matchScore + face_boost + preference_boost + saved_look_boost + knowledge_boost,
+        )
+        signals = {
+            "seed": look.matchScore,
+            "face_shape": face_boost,
+            "preference": preference_boost,
+            "saved_look": saved_look_boost,
+        }
+        if knowledge_signals is not None:
+            signals["development_knowledge"] = knowledge_boost
         scored.append(
             ScoredCandidate(
                 id=look.id,
                 score=round(score, 2),
-                signals={
-                    "seed": look.matchScore,
-                    "face_shape": face_boost,
-                    "preference": preference_boost,
-                    "saved_look": saved_look_boost,
-                },
+                signals=signals,
                 look=look,
             )
         )
@@ -339,7 +352,9 @@ def rank_candidates(scored: list[ScoredCandidate]) -> list[ScoredCandidate]:
 
 
 def build_explanations(
-    ranked: list[ScoredCandidate], context: DecisionContext
+    ranked: list[ScoredCandidate],
+    context: DecisionContext,
+    knowledge_signals: Mapping[str, Mapping[str, Any]] | None = None,
 ) -> list[Explanation]:
     """Produce grounded human reasons for each ranked candidate (stage 6).
 
@@ -353,6 +368,9 @@ def build_explanations(
         reasons = list(candidate.look.reasons)
         if face_reason and face_reason not in reasons:
             reasons = [face_reason] + reasons
+        for extra in (knowledge_signals or {}).get(candidate.id, {}).get("reasons", ()):
+            if extra and extra not in reasons:
+                reasons.append(extra)
         explanations.append(
             Explanation(
                 id=candidate.id,
@@ -424,6 +442,7 @@ def recommend_hairstyle(
     preferences: Optional[HairstylePreferences] = None,
     *,
     personalization_context: Optional[PersonalizationContext] = None,
+    knowledge_signals: Mapping[str, Mapping[str, Any]] | None = None,
 ) -> HairstyleResult:
     """Run the full hairstyle recommendation pipeline (thin orchestrator).
 
@@ -453,13 +472,15 @@ def recommend_hairstyle(
             look.look_id for look in personalization_context.saved_looks if look.look_id
         )
 
-    scored = score_candidates(filtered, context, saved_look_ids=saved_look_ids)
+    scored = score_candidates(
+        filtered, context, saved_look_ids=saved_look_ids, knowledge_signals=knowledge_signals
+    )
     ranked = rank_candidates(scored)
 
     if not ranked:
         raise KnowledgeError("no hairstyle looks after filtering")
 
-    explanations = build_explanations(ranked, context)
+    explanations = build_explanations(ranked, context, knowledge_signals=knowledge_signals)
     confidence = derive_confidence(context, ranked)
     needs_more_data = context.completeness < 1.0
 
