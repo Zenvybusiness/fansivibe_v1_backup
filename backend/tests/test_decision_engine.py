@@ -660,31 +660,26 @@ def test_11_4_1_wardrobe_behavior_unchanged(monkeypatch):
 
 
 def test_11_4_1_outfit_no_longer_raises_name_error(monkeypatch):
-    """B. INTENT_OUTFIT with an occasion returns a reply (was NameError)."""
+    """B. INTENT_OUTFIT with empty wardrobe asks a bounded clarifying question (CT02)."""
     reply = _handle_no_llm(
         monkeypatch, _assistant_request("what should i wear for date night")
     )
     assert reply.intent == "outfit"
-    assert len(reply.cards) > 0
-    assert "date" in reply.text
+    assert reply.cards == []
+    assert reply.outfitIntelligence is None
+    assert len(reply.clarifications) > 0
+    assert "wardrobe" in reply.text.lower()
 
 
 def test_11_4_1_outfit_carries_wire_level_shape(monkeypatch):
-    """C. OUTFIT reply carries schemas.OutfitIntelligence built from existing outputs."""
-    from app.models.schemas import OutfitIntelligence as WireOutfitIntelligence
-
+    """C. Empty-wardrobe OUTFIT returns honest clarification with outfitIntelligence=None (CT02)."""
     reply = _handle_no_llm(
         monkeypatch, _assistant_request("what should i wear for date night")
     )
-    wire = reply.outfitIntelligence
-    assert isinstance(wire, WireOutfitIntelligence)
-    assert wire.occasion == "date"
-    assert wire.stylingRationale == reply.cards[0].subtitle
-    # Untouched schema defaults — no invented scoring or selection.
-    assert wire.selectedItemIds == []
-    assert wire.confidence == 0.0
-    assert wire.explanation == ""
-    assert wire.dataAvailability == "full"
+    assert reply.intent == "outfit"
+    assert reply.cards == []
+    assert reply.outfitIntelligence is None
+    assert any(c.value for c in reply.clarifications)
 
 
 def test_11_4_1_non_outfit_intents_unaffected(monkeypatch):
@@ -728,12 +723,13 @@ def test_11_4_1_no_saved_look_personalization_introduced(monkeypatch):
             _assistant_user(savedLooks=["classic_stubble", "textured_quiff"]),
         ),
     )
-    assert with_saves.outfitIntelligence.occasion == plain.outfitIntelligence.occasion
-    assert (
-        with_saves.outfitIntelligence.stylingRationale
-        == plain.outfitIntelligence.stylingRationale
-    )
+    assert with_saves.outfitIntelligence is None
+    assert plain.outfitIntelligence is None
+    assert with_saves.text == plain.text
     assert [c.title for c in with_saves.cards] == [c.title for c in plain.cards]
+    assert [c.value for c in with_saves.clarifications] == [
+        c.value for c in plain.clarifications
+    ]
 
 
 # ============================================================================
@@ -989,7 +985,9 @@ def test_11_10_missing_profile_falls_back_to_client(monkeypatch):
         headers={"Authorization": "Bearer dev"},
     )
     assert resp.status_code == 200
-    assert captured.get("preferred_occasions") == ["weekend"]
+    # CT04 fail-closed privacy: authenticated user with missing user_state row
+    # must not trust volatile client preferred_occasions.
+    assert captured.get("preferred_occasions") == []
 
 
 def test_11_10_malformed_server_falls_back_to_client(monkeypatch):
@@ -1775,14 +1773,13 @@ def test_13_12_no_score_confidence_stylescore_leakage(monkeypatch):
 
 
 def test_13_12_outfit_intent_untouched(monkeypatch):
-    """OUTFIT still serves catalog cards + empty wire shell (no pipeline)."""
-    from app.models.schemas import OutfitIntelligence as WireOI
+    """Empty-wardrobe OUTFIT hits CT02 clarification gate instead of fabricating catalog cards."""
     engine = _13_6_no_llm(monkeypatch)
     reply = engine.handle(_13_6_request([], message="what should i wear for date night"))
     assert reply.intent == "outfit"
-    assert reply.cards and reply.cards[0].kind == "outfit"
-    assert isinstance(reply.outfitIntelligence, WireOI)
-    assert reply.outfitIntelligence.selectedItemIds == []
+    assert reply.cards == []
+    assert reply.outfitIntelligence is None
+    assert len(reply.clarifications) > 0
     assert _13_12_alt_cards(reply) == []
 
 
@@ -1871,35 +1868,29 @@ def test_13_13_outfit_reversed_input_identical_selection(monkeypatch):
 
 
 def test_13_13_outfit_empty_wardrobe_static_fallback(monkeypatch):
-    """Empty wardrobe → catalog card, empty selection, default composition."""
-    from app.models.schemas import OutfitIntelligence as WireOI
+    """Empty wardrobe → CT02 clarification gate, no fabricated cards, outfitIntelligence=None."""
     engine = _13_6_no_llm(monkeypatch)
     reply = engine.handle(_13_13_outfit_request([]))
     assert reply.intent == "outfit"
-    assert reply.cards and reply.cards[0].kind == "outfit"
-    assert isinstance(reply.outfitIntelligence, WireOI)
-    assert reply.outfitIntelligence.selectedItemIds == []
-    comp = reply.outfitIntelligence.outfitComposition
-    assert (comp.topIds, comp.bottomIds, comp.outerwearIds,
-            comp.footwearIds, comp.accessoryIds) == ([], [], [], [], [])
+    assert reply.cards == []
+    assert reply.outfitIntelligence is None
+    assert len(reply.clarifications) > 0
     assert _13_12_alt_cards(reply) == []
 
 
 def test_13_13_outfit_sparse_wardrobes_static_fallback(monkeypatch):
-    """Tops-only / no-bottoms → catalog fallback, empty selection."""
+    """Tops-only / no-bottoms → CT02 honest insufficient-evidence response (outfitIntelligence=None)."""
     engine = _13_6_no_llm(monkeypatch)
     single = engine.handle(_13_13_outfit_request(
         [_13_6_item(str(_13_6_uuid4()), "tops")]))
     assert single.intent == "outfit"
-    assert single.cards and single.cards[0].kind == "outfit"
-    assert single.outfitIntelligence.selectedItemIds == []
+    assert single.outfitIntelligence is None
     assert _13_12_alt_cards(single) == []
     nobottom = engine.handle(_13_13_outfit_request(
         [_13_6_item(str(_13_6_uuid4()), "tops"),
          _13_6_item(str(_13_6_uuid4()), "tops")]))
     assert nobottom.intent == "outfit"
-    assert nobottom.cards and nobottom.cards[0].kind == "outfit"
-    assert nobottom.outfitIntelligence.selectedItemIds == []
+    assert nobottom.outfitIntelligence is None
     assert _13_12_alt_cards(nobottom) == []
 
 
@@ -1927,27 +1918,26 @@ def test_13_13_outfit_no_occasion_clarification_no_scoring(monkeypatch):
 
 
 def test_13_13_outfit_preferred_set_reaches_scorer(monkeypatch):
-    """Resolved preferred IDs flow into the existing scorer per candidate."""
-    from app.ai import engine as assistant_engine
+    """Resolved preferred IDs flow into the canonical outfits scorer via occasion_journeys → tools."""
+    from app.ai import occasion_journeys
     engine = _13_6_no_llm(monkeypatch)
     top, bottom = str(_13_6_uuid4()), str(_13_6_uuid4())
     items = [_13_6_item(top, "tops"), _13_6_item(bottom, "bottoms")]
     seen = []
-    real_score = assistant_engine.score_outfit_candidate
+    real_derive = occasion_journeys.tools.derive_canonical_outfit_recommendation
 
-    def spy(candidate, items_by_id, preferred, occasions):
-        seen.append((candidate, preferred, occasions))
-        return real_score(candidate, items_by_id, preferred, occasions)
+    def spy(*args, **kwargs):
+        seen.append(kwargs.get("preferred_item_ids"))
+        return real_derive(*args, **kwargs)
 
-    monkeypatch.setattr(assistant_engine, "score_outfit_candidate", spy)
+    monkeypatch.setattr(occasion_journeys.tools, "derive_canonical_outfit_recommendation", spy)
     base = engine.handle(_13_13_outfit_request(items))
-    assert seen and all(p == frozenset() for _, p, _ in seen)
-    assert all(o == ["date"] for _, _, o in seen)
+    assert seen and seen[-1] == []
     assert base.outfitIntelligence.selectedItemIds
     seen.clear()
     pref = engine.handle(_13_13_outfit_request(items),
                          preferred_item_ids=[top])
-    assert seen and all(p == frozenset([top]) for _, p, _ in seen)
+    assert seen and seen[-1] == [top]
     assert pref.outfitIntelligence.selectedItemIds
 
 

@@ -568,7 +568,18 @@ def create_storage_adapter(settings: Settings) -> ObjectStoragePort:
             max_retries=settings.r2_max_retries,
         )
 
-    # In-memory fake double for local development and test runs
+    if settings.is_production or settings.is_staging:
+        raise StorageConfigurationError(
+            "Cloudflare R2 storage is required in staging and production environments; "
+            "fake storage is forbidden."
+        )
+
+    if provider != "fake":
+        raise StorageConfigurationError(
+            f"Unsupported MEDIA_STORAGE_PROVIDER: {provider!r}. Expected 'r2' or 'fake'."
+        )
+
+    # In-memory fake double allowed exclusively in local development and test runs.
     from tests.fakes.fake_storage import FakeStorageAdapter
 
     return FakeStorageAdapter(
