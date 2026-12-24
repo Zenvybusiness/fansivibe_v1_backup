@@ -585,16 +585,28 @@ List<RouteBase> buildAppRoutes({
                       final data = state.extra is Map<String, String>
                           ? state.extra as Map<String, String>
                           : null;
-                      if (data == null) {
+                      final occasion = data?['occasion'];
+                      final mood = data?['mood'];
+                      final fit = data?['fit'];
+                      final colorPalette = data?['colorPalette'];
+                      if (data == null ||
+                          occasion == null ||
+                          occasion.isEmpty ||
+                          mood == null ||
+                          mood.isEmpty ||
+                          fit == null ||
+                          fit.isEmpty ||
+                          colorPalette == null ||
+                          colorPalette.isEmpty) {
                         return _missingDataScreenWithText(
                           'Missing outfit preferences.',
                         );
                       }
                       return OutfitGenerationScreen(
-                        occasion: data['occasion']!,
-                        mood: data['mood']!,
-                        fit: data['fit']!,
-                        colorPalette: data['colorPalette']!,
+                        occasion: occasion,
+                        mood: mood,
+                        fit: fit,
+                        colorPalette: colorPalette,
                         query: data['query'],
                         // ponytail: event context rides along for display
                         // only; the backend derive call stays prefs-only.

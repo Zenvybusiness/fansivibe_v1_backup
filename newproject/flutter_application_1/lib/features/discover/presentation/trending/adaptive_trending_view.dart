@@ -1,4 +1,5 @@
 import 'package:fansivibe/app/router/route_names.dart';
+import 'package:fansivibe/features/discover/data/discover_client.dart';
 import 'package:fansivibe/features/discover/data/discover_models.dart';
 import 'package:fansivibe/features/discover/data/discover_repository.dart';
 import 'package:fansivibe/features/discover/domain/discover_2_session.dart';
@@ -339,8 +340,7 @@ class _AdaptiveTrendingViewState extends State<AdaptiveTrendingView> {
     final now = DateTime.now().toUtc();
     widget.repository.recordEvents([
       DiscoveryEventItem(
-        eventId:
-            '${nowSaved ? 'trend_save' : 'trend_unsave'}_${item.concept}_${now.microsecondsSinceEpoch}',
+        eventId: newDiscoveryEventId(),
         eventType: nowSaved ? 'trend_save' : 'trend_unsave',
         targetType: 'trend',
         targetId: item.concept,

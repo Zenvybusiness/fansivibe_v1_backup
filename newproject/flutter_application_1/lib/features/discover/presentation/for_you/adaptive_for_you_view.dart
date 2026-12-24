@@ -1,4 +1,5 @@
 import 'package:fansivibe/app/router/route_names.dart';
+import 'package:fansivibe/features/discover/data/discover_client.dart';
 import 'package:fansivibe/features/discover/discover.dart';
 import 'package:fansivibe/features/discover/domain/discover_2_session.dart';
 import 'package:fansivibe/features/discover/domain/discover_category_taxonomy.dart';
@@ -393,8 +394,7 @@ class _AdaptiveForYouViewState extends State<AdaptiveForYouView> {
     final now = DateTime.now().toUtc();
     widget.repository.recordEvents([
       DiscoveryEventItem(
-        eventId:
-            '${nowSaved ? 'save' : 'unsave'}_${item.id}_${now.microsecondsSinceEpoch}',
+        eventId: newDiscoveryEventId(),
         eventType: nowSaved ? 'product_save' : 'product_unsave',
         targetType: 'product',
         targetId: item.id,
