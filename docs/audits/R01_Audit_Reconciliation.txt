@@ -1,0 +1,371 @@
+ FANSIVIBE — R01: Audit Reconciliation and Verification Readiness 
+  
+  R01 Status: COMPLETE — Repository baseline, toolchain discovery, test reproduction, root-cause reconciliation of
+  all 8 test_decision_engine.py failures (FA-G01), export failure analysis (FA-G02), and parallel R02 plan are all
+  verified read-only with zero source edits. 
+  ──────                                                                                                            
+  A. Repository Baseline and Audit Freshness                                                                        
+  
+  • Root: /home/tony/projects/fansivibe_v1_backup
+  • Branch: main (tracking origin/main)
+  • HEAD / origin/main: e5068469382b73a537b222871d700d75e2633b5f (identical to audited commit — zero commits or file
+  changes since FA01–FA06)
+  • Branches: main, backup/pre-sync-2b514ed, codex/linux-wardrobe-sync
+  • Working tree: M CURRENT_STATE.md (+13/-1, pre-existing OUT-03V update; preserved untouched)
+  • Finding freshness: Zero FA-G01–FA-G21 findings are stale due to code changes. One environment finding (FA-G21   
+  "Flutter SDK missing on Linux") is corrected below — Flutter is installed at /home/tony/development/flutter/bin.  
+  ──────
+  B. Environment Readiness Matrix
+  
+   Component            │ Status                     │ Exact Path / Version / Finding
+  ──────────────────────┼────────────────────────────┼──────────────────────────────────────────────────────────────
+   Flutter SDK          │ READY (corrects FA01–FA06) │ /home/tony/development/flutter/bin/flutter — Flutter 3.35.7
+                        │                            │ stable (was hidden from restricted sandbox $PATH; note minor
+                        │                            │ parity gap vs Windows 3.41.7 reported in OUT-02)
+   Dart SDK             │ READY (corrects FA01–FA06) │ /home/tony/development/flutter/bin/dart — Dart 3.9.2 stable
+                        │                            │ (satisfies pubspec.yaml sdk: ^3.9.0)
+   Android adb          │ PRESENT                    │ /home/tony/Android/Sdk/platform-tools/adb (no emulator
+                        │                            │ binary/device check run)
+   Browser              │ PRESENT                    │ /opt/brave.com/brave/brave
+   Backend Python       │ READY                      │ backend/.venv/bin/python — Python 3.12.3 (pytest 9.1.1)
+   Isolated Test DB     │ READY                      │ fansivibe-b03-postgres18 (postgres:18-alpine, PG 18.6,
+                        │                            │ NetworkMode: "none", 127.0.0.1:55432 inside container
+                        │                            │ namespace, revision 0049 (head), zero user rows)
+   Authoritative/Dev DB │ UNTOUCHED                  │ fansivibe-postgres18 (Up, healthy — never accessed or
+                        │                            │ mutated)
+   Local Ollama         │ READY                      │ http://127.0.0.1:11434 serving qwen3-vl:4b-instruct (4.4B,
+                        │                            │ Q4_K_M, completion/vision/tools)
+  
+  Note: Because Flutter 3.35.7 is already installed, no SDK installation is required on this host. Only add         
+  /home/tony/development/flutter/bin to the runner PATH (or invoke it directly) and decide whether to align minor   
+  version parity with Windows 3.41.7.
+  ──────
+  C. Reproduced Test Results and Blockers
+                                                                                                                    
+   Suite / Check                            │ Execution Basis                     │ Result
+  ──────────────────────────────────────────┼─────────────────────────────────────┼─────────────────────────────────
+   backend/tests/test_decision_engine.py (8 │ Live R01.3 (offline, deterministic) │ 0 passed, 8 failed (2.12s) —
+   previously failed tests, -vv --tb=short) │                                     │ byte-for-byte identical failure
+                                            │                                     │ assertions to FA05 task-151
+   backend/tests/test_personal_data_export. │ Live R01.3 (offline)                │ 5 passed, 1 failed (1.63s) —
+   py (offline schema/unit)                 │                                     │ test_every_owned_family_has_an_
+                                            │                                     │ explicit_export_or_exclusion
+   flutter analyze --no-pub on 4 affected   │ Live R01.3 (Flutter 3.35.7)         │ No issues found (1.7s)
+   files (outfits_tab.dart,                 │                                     │
+   home_foundation_screen.dart,             │                                     │
+   discover_screen.dart,                    │                                     │
+   create_account_screen.dart)              │                                     │
+   flutter test --no-pub                    │ Live R01.3 (Flutter 3.35.7)         │ 15 passed, 0 failed (2s)
+   test/outfits_rediscovery_test.dart       │                                     │
+   test/outfit_wear_tracking_test.dart      │                                     │
+   test/outfits_tab_test.dart               │                                     │
+   Prior historical evidence (NOT rerun in  │ Prior isolated PG18 run             │ 35 passed, 0 failed, 0 skipped;
+   R01): OUT-03V PG18 wear tests            │                                     │ 12/12 safeguard script PASS
+   Prior historical evidence (NOT rerun in  │ Prior isolated PG18 run             │ 52 passed, 1 failed
+   R01): OUT-03V related DB suite           │                                     │ (test_every_owned_family_has_an
+                                            │                                     │ _explicit_export_or_exclusion)
+  
+  Remaining verification blockers: Live external providers (R2, Genlook, YouTube, Amazon, Open-Meteo), live Ollama  
+  inference quality, Android emulator / physical device camera QA, and formal CE01–CE12 requirement documents.      
+  ──────
+  D. Individual Root-Cause Analysis — All 8 test_decision_engine.py Failures (FA-G01)
+  
+  Key Finding: All 8 failures are deterministic outdated test expectations caused by two intentional product/privacy
+  upgrades — no fabricated items or silent bugs were introduced.
+  
+  Group 1 — 7 Tests Hit occasion_journeys.handle_occasion_journey Empty-Wardrobe Gate
+  
+  In backend/app/ai/engine.py:326-341, occasion_journeys.detect_occasion_journey(messages, it) runs before the      
+  generic else: outfit branch (backend/app/ai/engine.py:364-396). Every one of these 7 tests sends "what should i   
+  wear for date night".
+                                                                                                                    
+  • For empty wardrobes, backend/app/ai/occasion_journeys.py:355-384 intentionally returns a single bounded         
+  clarifying question (cards=[], outfitIntelligence=None, 4 clarification chips including Skip & recommend now)     
+  instead of returning a fabricated catalog card.
+  • For sparse/owned wardrobes, occasion_journeys.handle_occasion_journey calls tools.
+  derive_canonical_outfit_recommendation directly, bypassing the engine.py:383-387 score_outfit_candidate spy hook. 
+                                                                                                                    
+   # │ Test Name      │ Line       │ Expected     │ Actual       │ Classification │ Customer       │ Smallest
+     │                │            │              │              │                │ Impact         │ Remediation
+  ───┼────────────────┼────────────┼──────────────┼──────────────┼────────────────┼────────────────┼────────────────
+   1 │ test_11_4_1_ou │ test_decis │ len(reply.ca │ cards=[] +   │ Test outdated  │ Positive —     │ Update test to
+     │ tfit_no_longer │ ion_engine │ rds) > 0     │ date vibe    │                │ honestly asks  │ assert
+     │ _raises_name_e │ .py:668    │              │ clarificatio │                │ vibe instead   │ clarification
+     │ rror           │            │              │ n            │                │ of fabricating │ on empty
+     │                │            │              │              │                │ catalog items  │ wardrobe (or
+     │                │            │              │              │                │                │ send skip)
+   2 │ test_11_4_1_ou │ test_decis │ isinstance(w │ outfitIntell │ Test outdated  │ None /         │ Test with
+     │ tfit_carries_w │ ion_engine │ ire,         │ igence=None  │                │ Positive — no  │ owned wardrobe
+     │ ire_level_shap │ .py:680    │ WireOutfitIn │              │                │ empty wire     │ or skip reply
+     │ e              │            │ telligence)  │              │                │ shell before   │
+     │                │            │              │              │                │ user           │
+     │                │            │              │              │                │ answers/skips  │
+   3 │ test_11_4_1_no │ test_decis │ with_saves.o │ AttributeErr │ Test outdated  │ None — saved-  │ Run invariance
+     │ _saved_look_pe │ ion_engine │ utfitIntelli │ or           │                │ look           │ assertion with
+     │ rsonalization_ │ .py:731    │ gence.occasi │ (NoneType)   │                │ invariance     │ skip or owned
+     │ introduced     │            │ on ==        │              │                │ still holds    │ 2-item
+     │                │            │ plain.outfit │              │                │                │ wardrobe
+     │                │            │ Intelligence │              │                │                │
+     │                │            │ .occasion    │              │                │                │
+   4 │ test_13_12_out │ test_decis │ reply.cards[ │ cards=[] +   │ Test outdated  │ Positive —     │ Update test to
+     │ fit_intent_unt │ ion_engine │ 0].kind ==   │ clarificatio │                │ reflects       │ match
+     │ ouched         │ .py:1783   │ "outfit"     │ n            │                │ adaptive date  │ occasion_journ
+     │                │            │              │              │                │ journey        │ eys gate or
+     │                │            │              │              │                │                │ test non-
+     │                │            │              │              │                │                │ journey
+     │                │            │              │              │                │                │ occasion
+   5 │ test_13_13_out │ test_decis │ Static       │ cards=[] +   │ Test outdated  │ Positive —     │ Update test to
+     │ fit_empty_ward │ ion_engine │ catalog card │ clarificatio │                │ avoids fake    │ assert
+     │ robe_static_fa │ .py:1879   │ + empty wire │ n            │                │ outfit when    │ clarification
+     │ llback         │            │ shell        │              │                │ wardrobe is    │ gate on empty
+     │                │            │              │              │                │ empty          │ wardrobe
+   6 │ test_13_13_out │ test_decis │ single.outfi │ AttributeErr │ Contract       │ Minor — verify │ Confirm
+     │ fit_sparse_war │ ion_engine │ tIntelligenc │ or           │ ambiguity /    │ whether sparse │ contract:
+     │ drobes_static_ │ .py:1895   │ e.selectedIt │ (NoneType)   │ outdated       │ (tops-only)    │ either keep
+     │ fallback       │            │ emIds == []  │              │                │ wardrobe       │ None and
+     │                │            │              │              │                │ should return  │ update test,
+     │                │            │              │              │                │ outfitIntellig │ or return
+     │                │            │              │              │                │ ence with      │ empty
+     │                │            │              │              │                │ selectedItemId │ OutfitIntellig
+     │                │            │              │              │                │ s=[] or None   │ ence shell on
+     │                │            │              │              │                │                │ sparse owned
+     │                │            │              │              │                │                │ wardrobe
+   7 │ test_13_13_out │ test_decis │ engine.score │ seen == []   │ Test outdated  │ None — scorer  │ Spy at
+     │ fit_preferred_ │ ion_engine │ _outfit_cand │ (routed      │ (spy location  │ still runs     │ analysis_rules
+     │ set_reaches_sc │ .py:1944   │ idate spy    │ through      │ mismatch)      │ inside         │ .score_outfit_
+     │ orer           │            │ invoked      │ occasion_jou │                │ tools.derive_c │ candidate (or
+     │                │            │              │ rneys →      │                │ anonical_outfi │ test non-
+     │                │            │              │ tools.derive │                │ t_recommendati │ journey
+     │                │            │              │ _canonical_o │                │ on             │ occasion)
+     │                │            │              │ utfit_recomm │                │                │
+     │                │            │              │ endation,    │                │                │
+     │                │            │              │ bypassing    │                │                │
+     │                │            │              │ engine.py:38 │                │                │
+     │                │            │              │ 3-387 spy)   │                │                │
+  
+  Group 2 — 1 Test Hits Fail-Closed Privacy Authority in main.py
+  
+   # │ Test Name     │ Line      │ Expected    │ Actual    │ Classification   │ Customer Impact │ Smallest
+     │               │           │             │           │                  │                 │ Remediation
+  ───┼───────────────┼───────────┼─────────────┼───────────┼──────────────────┼─────────────────┼───────────────────
+   8 │ test_11_10_mi │ test_deci │ preferred_o │ preferred │ Test outdated —  │ Positive        │ Confirm founder
+     │ ssing_profile │ sion_engi │ ccasions == │ _occasion │ backend/app/main │ (privacy/author │ wants fail-closed
+     │ _falls_back_t │ ne.py:992 │ ["weekend"] │ s == []   │ .py:660-663 sets │ ity) —          │ privacy ([]) and
+     │ o_client      │           │ when        │           │ shared_context = │ authenticated   │ update test to
+     │               │           │ user_state  │           │ record is not    │ user with       │ match (do not
+     │               │           │ row is      │           │ None and         │ missing         │ weaken
+     │               │           │ missing     │           │ PrivacyControls. │ user_state row  │ shared_context
+     │               │           │ (record is  │           │ from_preferences │ fails closed    │ guard!)
+     │               │           │ None)       │           │ (record.preferen │ instead of      │
+     │               │           │             │           │ ces).allows_shar │ trusting        │
+     │               │           │             │           │ ed_context and   │ volatile client │
+     │               │           │             │           │ passes [] when   │ snapshot        │
+     │               │           │             │           │ shared_context   │                 │
+     │               │           │             │           │ is False         │                 │
+  ──────
+  E. Personal Data Export Failure Analysis (FA-G02 & FA-G11)
+  
+  • Reproduced live in R01.3 (offline, no DB mutation needed): backend/tests/test_personal_data_export.             
+  py::test_every_owned_family_has_an_explicit_export_or_exclusion fails deterministically.
+  • Exact cause: backend/app/infrastructure/db/personal_data_export.py:17-40 defines FIELDS without                 
+  scan_stylist_context (added in migration 0047), and the test's explicit exclusion set ({"user_sessions",          
+  "user_attribute_history"}) does not include it either.
+  • Secondary completeness gap (FA-G11): Line 26 (wardrobe_items) omits attributes and secondary_categories added in
+  migration 0046.
+  • Smallest remediation: Explicitly add scan_stylist_context (run_id user_id answers version created_at updated_at)
+  to FIELDS in personal_data_export.py (user-authored stylist answers belong in personal data export; no            
+  secrets/images stored there) and add attributes secondary_categories to FIELDS["wardrobe_items"].
+  ──────
+  F. Reconciled FA-G01–FA-G21 Gap Register
+                                                                                                                    
+   ID     │ Current Status         │ Rec. Sev.    │ Customer / Sec       │ Proposed Scope       │ Founder Decision
+          │                        │              │ Impact               │                      │ Needed
+  ────────┼────────────────────────┼──────────────┼──────────────────────┼──────────────────────┼───────────────────
+   FA-G01 │ IMPLEMENTED_UNVERIFIED │ P2           │ Clarifying gate &    │ Update 8 tests in    │ Confirm fail-
+          │ (outdated tests, not   │ (downgraded  │ fail-closed privacy  │ test_decision_engine │ closed
+          │ prod crash)            │ from P0)     │ are safer than old   │ .py (and confirm #6  │ main.py:663 &
+          │                        │              │ catalog fallback     │ sparse-wardrobe wire │ occasion_journeys
+          │                        │              │                      │ shape)               │ gate
+   FA-G02 │ NOT_WORKING            │ P1           │ GDPR/export          │ Add to               │ Confirm export vs
+          │                        │              │ completeness gap     │ personal_data_export │ exclude
+          │                        │              │ (scan_stylist_contex │ .py FIELDS           │
+          │                        │              │ t)                   │                      │
+   FA-G03 │ NOT_WORKING            │ P1           │ Broken empty-        │ Pass                 │ None
+          │                        │              │ wardrobe CTA on Home │ AddWardrobeItemArgs  │
+          │                        │              │ →                    │ / config in          │
+          │                        │              │ _missingDataScreen() │ home_foundation_scre │
+          │                        │              │                      │ en.dart:168,456      │
+   FA-G04 │ PARTIALLY_WORKING      │ P1           │ Data-loss risk if    │ Retain policy: never │ Confirm 
+          │                        │              │ downgraded < 0046    │ downgrade below 0046 │ immutable-0046
+          │                        │              │                      │                      │ policy
+   FA-G05 │ PARTIALLY_WORKING      │ P1           │ Android emulator API │ Switch 4 clients to  │ None
+          │                        │              │ unreachable          │ AppConfig.resolvedAp │
+          │                        │              │                      │ iBaseUrl             │
+   FA-G06 │ PARTIALLY_WORKING      │ P1           │ Silent null-image    │ Align authoritative  │ Confirm canonical
+          │                        │              │ items / 'ready'      │ status contract      │ server status
+          │                        │              │ rejected             │ ('ready' ||          │ ('published' vs
+          │                        │              │                      │ 'published'),        │ 'ready')
+          │                        │              │                      │ send/remove declared │
+          │                        │              │                      │ dims, surface upload │
+          │                        │              │                      │ errors               │
+   FA-G07 │ DISCONNECTED           │ P1           │ Suppressed Discover  │ Wire repository &    │ None
+          │                        │              │ errors & non-        │ userProfileRepositor │
+          │                        │              │ persistent Refine    │ y in                 │
+          │                        │              │                      │ app_router.dart:369- │
+          │                        │              │                      │ 376                  │
+   FA-G08 │ DISCONNECTED           │ P1           │ Dormant K8–K14 gates │ Do not bypass. Plan  │ Approve
+          │ (intentional)          │              │ (None → 503) &       │ governance supplier  │ governance
+          │                        │              │ QualitativeRuleAppro │ separately           │ roadmap
+          │                        │              │ val                  │                      │
+   FA-G09 │ PARTIALLY_WORKING      │ P1           │ Fragmented           │ Connect              │ Prioritize
+          │                        │              │ personalization      │ ExplicitStylePrefere │ consumer scope
+          │                        │              │ across engines       │ nces & OwnerContext  │
+          │                        │              │                      │ to Outfits/Stylist   │
+   FA-G10 │ PARTIALLY_WORKING      │ P2           │ Casual-only          │ Improve              │ None
+          │                        │              │ _CATEGORY_FORMALITY  │ formality/candidate  │
+          │                        │              │ & 3/cat cap          │ search               │
+   FA-G11 │ PARTIALLY_WORKING      │ P2           │ Missing 0046 cols in │ Add attributes       │ Bundle with FA-
+          │                        │              │ wardrobe_items       │ secondary_categories │ G02
+          │                        │              │ export               │ to                   │
+          │                        │              │                      │ personal_data_export │
+          │                        │              │                      │ .py:26               │
+   FA-G12 │ PARTIALLY_WORKING      │ P1           │ Account-switch       │ Add authVersion      │ None
+          │                        │ (upgraded)   │ isolation risk       │ guards/listeners to  │
+          │                        │              │ (stale async cross-  │ 5 Profile screens    │
+          │                        │              │ account UI)          │                      │
+   FA-G13 │ DISCONNECTED           │ P2           │ Avery fixtures &     │ Replace Category 2.0 │ Product scope for
+          │                        │              │ local/telemetry-only │ fixtures & connect   │ Category 2.0
+          │                        │              │ Discover saves       │ saves/handoff        │
+   FA-G14 │ DISCONNECTED           │ P2           │ Split Hairstyle      │ Unify                │ Product decision
+          │                        │              │ routes & mock        │ /stylist/hairstyle   │
+          │                        │              │ fallback             │ with photo API /     │
+          │                        │              │                      │ honest error         │
+   FA-G15 │ PARTIALLY_WORKING      │ P2           │ Blank confirm        │ Require              │ None
+          │                        │              │ password bypasses    │ unconditional        │
+          │                        │              │ mismatch check       │ equality in          │
+          │                        │              │                      │ create_account_scree │
+          │                        │              │                      │ n.dart:154           │
+   FA-G16 │ PARTIALLY_WORKING      │ P2           │ Unauthenticated      │ Gate /metrics &      │ Confirm ingress
+          │                        │              │ /metrics,            │ /static by           │ design
+          │                        │              │ unconditional        │ env/ingress          │
+          │                        │              │ /static, fail-open   │                      │
+          │                        │              │ limiter              │                      │
+   FA-G17 │ DISCONNECTED           │ P2           │ eventId display-only │ Forward eventId to   │ None
+          │                        │              │ in Outfit Builder    │ /v1/outfits/compose  │
+   FA-G18 │ PARTIALLY_WORKING      │ P2/P3 (split │ Functional/auth/pers │ Split functional     │ None
+          │                        │ below)       │ istence:             │ fixes into R02;      │
+          │                        │              │ StyleProgressClient  │ cosmetic into        │
+          │                        │              │ missing 401 hook,    │ cleanup              │
+          │                        │              │ WardrobeRepository.c │                      │
+          │                        │              │ reateItem omits      │                      │
+          │                        │              │ metadata, pageSize < │                      │
+          │                        │              │ 20 dropped, silent   │                      │
+          │                        │              │ metadata edit        │                      │
+          │                        │              │ failures,            │                      │
+          │                        │              │ GuestSessionManager  │                      │
+          │                        │              │ non-persistent,      │                      │
+          │                        │              │ sourceMode collapse, │                      │
+          │                        │              │ duplicate trending   │                      │
+          │                        │              │ fetch. Cosmetic:     │                      │
+          │                        │              │ fake notif dot, 'Â·' │                      │
+          │                        │              │ mojibake             │                      │
+   FA-G19 │ PARTIALLY_WORKING      │ P3           │ storage.py:572       │ Move fake /          │ None
+          │                        │              │ imports tests.fakes; │ namespace advisory   │
+          │                        │              │ un-namespaced lock   │ lock                 │
+          │                        │              │ hash                 │                      │
+   FA-G20 │ PARTIALLY_WORKING      │ P3           │ Dead                 │ Prune when touching  │ None
+          │                        │              │ recommend_grooming,  │ neighbors            │
+          │                        │              │ unused               │                      │
+          │                        │              │ UserEvent.mockEvents │                      │
+   FA-G21 │ PARTIALLY_WORKING      │ P2           │ Flutter is installed │ Confirm SDK parity;  │ Supply CE01–CE12
+          │ (updated)              │ (downgraded) │ (3.35.7 vs Windows   │ supply CE01–CE12 &   │ & asset policy
+          │                        │              │ 3.41.7); asset       │ asset clearance      │
+          │                        │              │ licenses & CE01–CE12 │                      │
+          │                        │              │ docs remain open     │                      │
+  ──────                                                                                                            
+  G. Security, Privacy and Governance Considerations                                                                
+                                                                                                                    
+  • Preserve fail-closed privacy (main.py:660-663): Never weaken PrivacyControls.allows_shared_context to satisfy   
+  test_11_10_missing_profile_falls_back_to_client.                                                                  
+  • Preserve migration 0046 & 0049 guards: Never downgrade below 0046; keep 0049 populated-link downgrade guard     
+  intact.                                                                                                           
+  • Preserve dormant K8–K14 knowledge gates: Do not bypass None gates or fabricate QualitativeRuleApproval receipts.
+  • Account-switch isolation (FA-G12): Prioritize authVersion guards across the 5 Profile screens ahead of cosmetic 
+  work.                                                                                                             
+  • Export completeness (FA-G02 + FA-G11): Include scan_stylist_context and wardrobe_items.{attributes,             
+  secondary_categories} with owner-scoped projection.                                                               
+  ──────                                                                                                            
+  H. Outstanding Acceptance and Release Requirements                                                                
+                                                                                                                    
+  • OUT-04 customer acceptance: Customize save-as-new e2e, original snapshot preservation, guest auth continuation, 
+  account-switch isolation, live pagination/media, cross-tab refresh, full visual audit.                            
+  • WD-CLOSE-04 release gates (RG1–RG10): Remain OPEN (extraction-save e2e, Outfit Builder NL fallback, Stylist     
+  mandatory-anchor enforcement, live DB/AI verification, 0046 downgrade safety, catalog/fit governance, native      
+  acceptance).                                                                                                      
+  • Attribute history activation: FANSIVIBE_ATTRIBUTE_HISTORY_ENABLED=false, ReadAttributeHistory unmounted.        
+  • K8–K14 knowledge release: Requires founder-approved production supplier for QualitativeRuleApproval.            
+  • Visual asset clearance: 19/35 beard/grooming assets documented not_production_cleared; inline license metadata  
+  missing for hairstyle/beard/grooming assets.                                                                      
+  • CE01–CE12: Formal definition document not found in repository — founders must supply it.                        
+  • Final onboarding redesign & Option F: Deferred per founder direction.                                           
+  ──────                                                                                                            
+  I. Proposed R02 Implementation Scope (Requires Authorization)                                                     
+                                                                                                                    
+  Tight, high-value, low-risk batch:                                                                                
+                                                                                                                    
+  1. WP-A (Backend): FA-G02 + FA-G11 (personal_data_export.py), FA-G01 (update outdated test_decision_engine.py     
+  assertions once founder confirms #6 & #8).                                                                        
+  2. WP-B (Flutter Critical/Auth/Media): FA-G03 (Home empty-wardrobe CTA), FA-G05 (resolvedApiBaseUrl on 4 clients),
+  FA-G06 (media status + upload error surfacing), FA-G12 (authVersion guards on 5 Profile screens), FA-G15 (blank   
+  Confirm Password), FA-G18 functional subset (StyleProgressClient 401 hook, silent metadata edit errors).          
+                                                                                                                    
+  (Defer FA-G07, FA-G08, FA-G09, FA-G10, FA-G13, FA-G14, FA-G16, FA-G17, and cosmetic FA-G18 items to R03+.)        
+  ──────                                                                                                            
+  J. Parallel Development Dependency & File-Overlap Map                                                             
+                                                                                                                    
+   Work    │ Files Owned                    │ Overlap Risk    │ Integration Order    │ Regression Tests
+   Package │                                │                 │                      │
+  ─────────┼────────────────────────────────┼─────────────────┼──────────────────────┼──────────────────────────────
+   Dev 1 — │ backend/app/infrastructure/db/ │ None with Dev 2 │ Independent (merge   │ test_personal_data_export.py
+   Backend │ personal_data_export.py,       │                 │ first or in          │ (PG18),
+   (WP-A)  │ backend/tests/test_personal_da │                 │ parallel)            │ test_decision_engine.py
+           │ ta_export.py,                  │                 │                      │
+           │ backend/tests/test_decision_en │                 │                      │
+           │ gine.py                        │                 │                      │
+   Dev 2 — │ home_foundation_screen.dart,   │ None with Dev 1 │ Independent (verify  │ flutter analyze --no-pub,
+   Flutter │ {today_look,style_progress,dis │                 │ FA-G06 contract if   │ affected widget/unit tests
+   (WP-B)  │ cover,trending}_client.dart,   │                 │ backend status       │
+           │ media_client.dart,             │                 │ changes)             │
+           │ add_wardrobe_item_screen.dart, │                 │                      │
+           │ wardrobe_item_details_screen.d │                 │                      │
+           │ art,                           │                 │                      │
+           │ {profile,settings,saved_look_d │                 │                      │
+           │ etails,my_looks,style_progress │                 │                      │
+           │ }_screen.dart,                 │                 │                      │
+           │ create_account_screen.dart     │                 │                      │
+  ──────                                                                                                            
+  K. Exact Founder Authorizations Required                                                                          
+                                                                                                                    
+  1. Authorize R02 (WP-A + WP-B) and confirm whether Dev 1 and Dev 2 execute in parallel.                           
+  2. Confirm FA-G01 contracts:
+      • Fail-closed privacy on missing user_state row (main.py:663, [] instead of client snapshot).
+      • Sparse-wardrobe (tops-only) outfitIntelligence shape (None vs empty shell).
+  3. Confirm FA-G02: Include scan_stylist_context in personal_data_export.py FIELDS (vs explicit exclusion).        
+  4. Confirm FA-G06: Canonical completed media status ('published' vs 'ready').
+  5. Confirm Flutter SDK parity: Continue on Linux 3.35.7 / Dart 3.9.2 or align with Windows 3.41.7.
+  6. Supply missing inputs (non-blocking for R02): CE01–CE12 definitions and asset clearance /
+  QualitativeRuleApproval governance plan.
+  ──────
+  L. Confirmation of Files, Environments, and Services Changed or Accessed
+  
+  • Repository files modified: NONE (M CURRENT_STATE.md predates R01 from OUT-03V).
+  • Git commits/branches/pushes: NONE.
+  • Authoritative/dev DB (fansivibe-postgres18): NOT accessed or mutated.
+  • Isolated test DB (fansivibe-b03-postgres18): Read-only SELECT version_num FROM alembic_version; (0049).         
+  • Local Ollama (127.0.0.1:11434): Read-only GET /api/tags.
+  • Flutter SDK (/home/tony/development/flutter/bin/flutter): Read-only --version, analyze --no-pub, and test --no- 
+  pub (3 existing tests).
+  ──────
+  Skipped/unchecked: Did not rerun full backend/Flutter suites, Android emulator/browser E2E, or live external      
+  provider checks (read-only R01 scope). Risk: FA-G02, FA-G03, FA-G05, FA-G06, and FA-G12 remain open until R02 is  
+  authorized.

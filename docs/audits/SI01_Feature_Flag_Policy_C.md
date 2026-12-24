@@ -1,0 +1,8 @@
+# SI01-R1-NEW-01 — Founder policy Option C
+Decision: preserve current development functionality and establish separate production eligibility. Approved policy direction only; no implementation authorized.
+
+Reported evidence: commit 39cbcfca167278749709d74ec22ff7a76ac76657 changed adaptiveHomeEnabled and discoverCategoryExperienceEnabled defaults to true and removed production guards. No corresponding DECISIONS.md authorization was found by the investigator. Closure documentation conflicts with current code. Treat this as an open P1 finding, not a resolved defect.
+
+Preserve both experiences, their approved designs and existing functionality. Do not revert flags, restore guards, change build defaults, edit DECISIONS.md or authorize production exposure in this investigation. Current development defaults are not production approval. Determine explicit environment/build eligibility, approved production content, fixture isolation, real repository connectivity, failure behaviour and rollback requirements before proposing implementation. Verify actual release build route selection and override behaviour later. Do not expose local Avery fixtures as real personalized content. Keep existing knowledge, privacy and asset release gates intact.
+
+Reconcile the original FA audit, supplied R01 report and SI01-R1 evidence. R01 is historical evidence at e5068469382b73a537b222871d700d75e2633b5f; SDK availability in a different sandbox remains unverified. CE consolidation is pending founder review. Preserve missing A03–A07/B02–B05 criteria as unresolved. No automatic SI02, R02 or onboarding implementation.
