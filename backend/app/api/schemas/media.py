@@ -141,7 +141,7 @@ class PublishedMediaRefResponse(BaseModel):
     height: int = Field(..., description="Height of canonical image in pixels")
     sizeBytes: int = Field(..., description="Size in bytes of canonical image")
     contentHash: str = Field(..., description="Canonical SHA-256 hex digest")
-    uploadedAt: datetime = Field(..., description="Publication timestamp")
+    uploadedAt: Optional[datetime] = Field(default=None, description="Publication timestamp (null for legacy records)")
     status: str = Field(default="ready", description="Publication status")
 
 

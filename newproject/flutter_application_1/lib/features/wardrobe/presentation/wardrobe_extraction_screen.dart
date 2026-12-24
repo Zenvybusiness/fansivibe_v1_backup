@@ -910,8 +910,7 @@ class _WardrobeExtractionScreenState extends State<WardrobeExtractionScreen> {
                 uploadId: authRes.uploadId,
               );
               if (!mounted || !account.isCurrent) return;
-              if (pubRes != null &&
-                  (pubRes.status == 'ready' || pubRes.status == 'published')) {
+              if (pubRes != null && pubRes.isReady) {
                 cloudMediaRef = MediaRef(
                   objectKey: pubRes.canonicalKey,
                   mediaType: pubRes.mediaType,

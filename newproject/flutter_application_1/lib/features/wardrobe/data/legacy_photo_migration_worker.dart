@@ -194,9 +194,7 @@ class LegacyPhotoMigrationWorker {
       uploadId: authRes.uploadId,
     );
 
-    if (completeRes == null ||
-        (completeRes.status != 'ready' &&
-            completeRes.status != 'published')) {
+    if (completeRes == null || !completeRes.isReady) {
       return MigrationItemState.failed;
     }
 

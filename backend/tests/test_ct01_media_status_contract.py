@@ -115,3 +115,20 @@ def test_ct01_invalid_dimensions_rejected(bad_width, bad_height):
         )
     assert exc_info.value.status_code == 422
     assert exc_info.value.code == "CORRUPT_MEDIA_METADATA"
+
+
+def test_ct01_legacy_record_with_null_completed_at_parses_ready():
+    user_id = uuid4()
+    upload_id = uuid4()
+    row = _published_auth(user_id, upload_id, completed_at=None)
+
+    payload = validate_media_association(
+        db=_fake_db(row),
+        user_id=user_id,
+        image_ref={"uploadId": str(upload_id)},
+    )
+    assert payload["uploadedAt"] is None
+    assert payload["status"] == "ready"
+    parsed = PublishedMediaRefResponse(**payload)
+    assert parsed.uploadedAt is None
+    assert parsed.status == "ready"

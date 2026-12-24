@@ -54,33 +54,49 @@ class PublishedMediaRefResponse {
   final int width;
   final int height;
   final String sha256;
-  final DateTime completedAt;
+  final DateTime? completedAt;
   final String status;
 
-  factory PublishedMediaRefResponse.fromJson(Map<String, dynamic> json) =>
-      PublishedMediaRefResponse(
-        uploadId: (json['uploadId'] ?? json['upload_id']) as String,
-        canonicalKey: (json['objectKey'] ??
-            json['object_key'] ??
-            json['canonicalKey'] ??
-            json['canonical_key']) as String,
-        mediaType:
-            (json['mediaType'] ?? json['media_type']) as String? ?? 'image/webp',
-        sizeBytes: (json['sizeBytes'] ?? json['size_bytes']) as int,
-        width: (json['width'] as num).toInt(),
-        height: (json['height'] as num).toInt(),
-        sha256: (json['contentHash'] ??
-            json['content_hash'] ??
-            json['sha256'] ??
-            '') as String,
-        completedAt: DateTime.parse(
-          (json['uploadedAt'] ??
-              json['uploaded_at'] ??
-              json['completedAt'] ??
-              json['completed_at']) as String,
-        ),
-        status: (json['status'] as String?) ?? 'ready',
-      );
+  static final RegExp _sha256Pattern = RegExp(r'^[0-9a-f]{64}$');
+  static const int maxSizeBytes = 2 * 1024 * 1024;
+
+  /// True only when the backend reports `ready` with valid canonical metadata.
+  bool get isReady =>
+      status == 'ready' &&
+      mediaType == 'image/webp' &&
+      canonicalKey.isNotEmpty &&
+      width > 0 &&
+      height > 0 &&
+      sizeBytes >= 1 &&
+      sizeBytes <= maxSizeBytes &&
+      _sha256Pattern.hasMatch(sha256);
+
+  factory PublishedMediaRefResponse.fromJson(Map<String, dynamic> json) {
+    final rawUploadedAt = json['uploadedAt'] ??
+        json['uploaded_at'] ??
+        json['completedAt'] ??
+        json['completed_at'];
+    return PublishedMediaRefResponse(
+      uploadId: (json['uploadId'] ?? json['upload_id']) as String,
+      canonicalKey: (json['objectKey'] ??
+          json['object_key'] ??
+          json['canonicalKey'] ??
+          json['canonical_key']) as String,
+      mediaType:
+          (json['mediaType'] ?? json['media_type']) as String? ?? 'image/webp',
+      sizeBytes: (json['sizeBytes'] ?? json['size_bytes']) as int,
+      width: (json['width'] as num).toInt(),
+      height: (json['height'] as num).toInt(),
+      sha256: (json['contentHash'] ??
+          json['content_hash'] ??
+          json['sha256'] ??
+          '') as String,
+      completedAt: rawUploadedAt is String && rawUploadedAt.isNotEmpty
+          ? DateTime.tryParse(rawUploadedAt)
+          : null,
+      status: (json['status'] as String?) ?? '',
+    );
+  }
 }
 
 class MediaDownloadUrlResponse {
@@ -116,11 +132,19 @@ class MediaDownloadUrlResponse {
 class MediaClient {
   MediaClient({http.Client? client, String? baseUrl})
       : _client = client ?? http.Client(),
-        _baseUrl = baseUrl ?? AppConfig.apiBaseUrl;
+        _baseUrl = baseUrl ?? AppConfig.resolvedApiBaseUrl;
 
   final http.Client _client;
   final String _baseUrl;
   static const Duration _timeout = Duration(seconds: 15);
+  String? _lastErrorCode;
+  int? _lastStatusCode;
+
+  /// Error code from the most recent [completeUpload] call, if it failed.
+  String? get lastErrorCode => _lastErrorCode;
+
+  /// HTTP status code from the most recent [completeUpload] call, if it failed.
+  int? get lastStatusCode => _lastStatusCode;
 
   static const String _devTokenDefault = String.fromEnvironment(
     'FANSIVIBE_DEV_TOKEN',
@@ -202,6 +226,8 @@ class MediaClient {
   Future<PublishedMediaRefResponse?> completeUpload({
     required String uploadId,
   }) async {
+    _lastErrorCode = null;
+    _lastStatusCode = null;
     try {
       final uri = Uri.parse('$_baseUrl/v1/media/uploads/$uploadId/complete');
       final response = await _client
@@ -211,8 +237,28 @@ class MediaClient {
       AuthSession.noteStatus(response.statusCode);
       if (response.statusCode == 200) {
         final decoded = jsonDecode(response.body) as Map<String, dynamic>;
-        return PublishedMediaRefResponse.fromJson(decoded);
+        final ref = PublishedMediaRefResponse.fromJson(decoded);
+        if (!ref.isReady) {
+          _lastStatusCode = response.statusCode;
+          _lastErrorCode = ref.status.isEmpty
+              ? 'CORRUPT_MEDIA_METADATA'
+              : 'UNPUBLISHED_MEDIA';
+          return null;
+        }
+        return ref;
       }
+      _lastStatusCode = response.statusCode;
+      try {
+        final decoded = jsonDecode(response.body);
+        if (decoded is Map<String, dynamic>) {
+          final error = decoded['error'];
+          if (error is Map<String, dynamic> && error['code'] is String) {
+            _lastErrorCode = error['code'] as String;
+          } else if (decoded['code'] is String) {
+            _lastErrorCode = decoded['code'] as String;
+          }
+        }
+      } catch (_) {}
       return null;
     } catch (_) {
       return null;

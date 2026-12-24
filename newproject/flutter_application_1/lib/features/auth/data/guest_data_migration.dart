@@ -167,8 +167,7 @@ class GuestDataMigration {
     final completed = await _mediaClient.completeUpload(
       uploadId: authRes.uploadId,
     );
-    if (completed == null ||
-        (completed.status != 'ready' && completed.status != 'published')) {
+    if (completed == null || !completed.isReady) {
       return null;
     }
 

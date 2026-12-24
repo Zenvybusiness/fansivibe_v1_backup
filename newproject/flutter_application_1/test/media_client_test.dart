@@ -152,7 +152,93 @@ void main() {
       expect(res.height, 1200);
       expect(res.sha256, 'f' * 64);
       expect(res.status, 'ready');
+      expect(res.isReady, isTrue);
     });
+
+    test('completeUpload accepts legacy record with null uploadedAt when ready', () async {
+      final mockHttpClient = MockClient((request) async {
+        return http.Response(
+          jsonEncode({
+            'uploadId': 'up-legacy',
+            'objectKey': 'users/u1/wardrobe/up-legacy/item.webp',
+            'mediaType': 'image/webp',
+            'width': 640,
+            'height': 800,
+            'sizeBytes': 4096,
+            'contentHash': 'a' * 64,
+            'uploadedAt': null,
+            'status': 'ready',
+          }),
+          200,
+        );
+      });
+
+      final mediaClient = MediaClient(
+        client: mockHttpClient,
+        baseUrl: 'https://api.test',
+      );
+
+      final res = await mediaClient.completeUpload(uploadId: 'up-legacy');
+      expect(res, isNotNull);
+      expect(res!.completedAt, isNull);
+      expect(res.isReady, isTrue);
+      expect(mediaClient.lastErrorCode, isNull);
+    });
+
+    test('completeUpload rejects unready or corrupt media payloads', () async {
+      final mockHttpClient = MockClient((request) async {
+        return http.Response(
+          jsonEncode({
+            'uploadId': 'up-proc',
+            'objectKey': 'users/u1/wardrobe/up-proc/item.webp',
+            'mediaType': 'image/webp',
+            'width': 640,
+            'height': 800,
+            'sizeBytes': 4096,
+            'contentHash': 'a' * 64,
+            'uploadedAt': null,
+            'status': 'processing',
+          }),
+          200,
+        );
+      });
+
+      final mediaClient = MediaClient(
+        client: mockHttpClient,
+        baseUrl: 'https://api.test',
+      );
+
+      final res = await mediaClient.completeUpload(uploadId: 'up-proc');
+      expect(res, isNull);
+      expect(mediaClient.lastErrorCode, 'UNPUBLISHED_MEDIA');
+    });
+
+    for (final entry in <(int, String)>[
+      (409, 'UNPUBLISHED_MEDIA'),
+      (422, 'FAILED_MEDIA'),
+      (422, 'CORRUPT_MEDIA_METADATA'),
+    ]) {
+      test('completeUpload surfaces ${entry.$1} ${entry.$2}', () async {
+        final mockHttpClient = MockClient((request) async {
+          return http.Response(
+            jsonEncode({
+              'error': {'code': entry.$2, 'message': 'rejected'},
+            }),
+            entry.$1,
+          );
+        });
+
+        final mediaClient = MediaClient(
+          client: mockHttpClient,
+          baseUrl: 'https://api.test',
+        );
+
+        final res = await mediaClient.completeUpload(uploadId: 'up-err');
+        expect(res, isNull);
+        expect(mediaClient.lastStatusCode, entry.$1);
+        expect(mediaClient.lastErrorCode, entry.$2);
+      });
+    }
 
     test('getDownloadUrl fetches 15-minute temporary presigned GET URL', () async {
       final mockHttpClient = MockClient((request) async {

@@ -230,7 +230,7 @@ class _AddWardrobeItemScreenState extends State<AddWardrobeItemScreen> {
                 uploadId: authRes.uploadId,
               );
               if (!mounted || !account.isCurrent) return;
-              if (pubRes != null && pubRes.status == 'published') {
+              if (pubRes != null && pubRes.isReady) {
                 cloudMediaRef = MediaRef(
                   objectKey: pubRes.canonicalKey,
                   mediaType: pubRes.mediaType,

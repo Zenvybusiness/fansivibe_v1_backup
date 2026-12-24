@@ -468,7 +468,7 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
             uploadId: authRes.uploadId,
           );
           if (!mounted || !account.isCurrent) return;
-          if (pubRes == null || pubRes.status != 'published') {
+          if (pubRes == null || !pubRes.isReady) {
             if (!mounted) return;
             setState(() {
               _isSaving = false;
