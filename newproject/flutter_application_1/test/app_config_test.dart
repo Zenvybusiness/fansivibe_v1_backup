@@ -9,12 +9,14 @@ import 'package:fansivibe/features/events/data/events_client.dart';
 import 'package:fansivibe/features/feedback/data/feedback_client.dart';
 import 'package:fansivibe/features/grooming/data/grooming_client.dart';
 import 'package:fansivibe/features/hairstyle/data/hairstyle_client.dart';
+import 'package:fansivibe/features/home/data/style_progress_client.dart';
 import 'package:fansivibe/features/home/data/today_look_client.dart';
 import 'package:fansivibe/features/knowledge/data/knowledge_client.dart';
 import 'package:fansivibe/features/learning/data/learning_summary_client.dart';
 import 'package:fansivibe/features/outfit_builder/data/outfit_client.dart';
 import 'package:fansivibe/features/outfit_scan/data/outfit_scan_client.dart';
 import 'package:fansivibe/features/profile/data/saved_looks_client.dart';
+import 'package:fansivibe/features/trending/data/trending_client.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_client.dart';
 
 /// P0-4 — centralized Flutter production API configuration.
@@ -113,16 +115,80 @@ void main() {
       expect(AppConfig.apiBaseUrl, 'http://localhost:8000');
     });
 
+    group('Policy C / Option A production feature gating', () {
+      test('development flags control eligibility when not production', () {
+        expect(
+          AppConfig.isFeatureEnabled(
+            devFlag: true,
+            productionApproval: false,
+            production: false,
+          ),
+          isTrue,
+        );
+        expect(
+          AppConfig.isFeatureEnabled(
+            devFlag: false,
+            productionApproval: false,
+            production: false,
+          ),
+          isFalse,
+        );
+        expect(
+          AppConfig.isFeatureEnabled(
+            devFlag: false,
+            productionApproval: true,
+            production: false,
+          ),
+          isFalse,
+        );
+      });
+
+      test('production ignores dev flags and missing approval stays disabled', () {
+        expect(
+          AppConfig.isFeatureEnabled(
+            devFlag: true,
+            productionApproval: false,
+            production: true,
+          ),
+          isFalse,
+        );
+        expect(
+          AppConfig.isFeatureEnabled(
+            devFlag: true,
+            productionApproval: true,
+            production: true,
+          ),
+          isTrue,
+        );
+        expect(
+          AppConfig.isFeatureEnabled(
+            devFlag: false,
+            productionApproval: true,
+            production: true,
+          ),
+          isTrue,
+        );
+      });
+
+      test('default build eligibility follows dev flags outside production', () {
+        expect(AppConfig.adaptiveHomeProductionApproved, isFalse);
+        expect(AppConfig.discoverCategoryProductionApproved, isFalse);
+        expect(AppConfig.adaptiveHomeEnabledForBuild, AppConfig.adaptiveHomeEnabled);
+        expect(
+          AppConfig.discoverCategoryExperienceEnabledForBuild,
+          AppConfig.discoverCategoryExperienceEnabled,
+        );
+      });
+    });
+
     test('all API clients use the centralized configuration', () {
       final clients = <String, String>{
         'AssistantClient': AssistantClient.baseUrl,
         'AuthClient': AuthClient.baseUrl,
-        'DiscoverClient': DiscoverClient.baseUrl,
         'EventsClient': EventsClient.baseUrl,
         'FeedbackClient': FeedbackClient.baseUrl,
         'GroomingClient': GroomingClient.baseUrl,
         'HairstyleClient': HairstyleClient.baseUrl,
-        'TodayLookClient': TodayLookClient.baseUrl,
         'KnowledgeClient': KnowledgeClient.baseUrl,
         'LearningSummaryClient': LearningSummaryClient.baseUrl,
         'OutfitClient': OutfitBuilderClient.baseUrl,
@@ -130,7 +196,7 @@ void main() {
         'SavedLooksClient': SavedLooksClient.baseUrl,
         'WardrobeClient': WardrobeClient.baseUrl,
       };
-      expect(clients.length, 14);
+      expect(clients.length, 12);
       for (final entry in clients.entries) {
         expect(
           entry.value,
@@ -138,6 +204,35 @@ void main() {
           reason: '${entry.key}.baseUrl must equal AppConfig.apiBaseUrl',
         );
       }
+      final resolvedClients = <String, String>{
+        'TodayLookClient': TodayLookClient.baseUrl,
+        'StyleProgressClient': StyleProgressClient.baseUrl,
+        'DiscoverClient': DiscoverClient.baseUrl,
+        'TrendingClient': TrendingClient.baseUrl,
+      };
+      for (final entry in resolvedClients.entries) {
+        expect(
+          entry.value,
+          AppConfig.resolvedApiBaseUrl,
+          reason:
+              '${entry.key}.baseUrl must equal AppConfig.resolvedApiBaseUrl',
+        );
+      }
+    });
+
+    test('FA-G05 four clients resolve Android emulator loopback', () {
+      final previous = debugDefaultTargetPlatformOverride;
+      addTearDown(() => debugDefaultTargetPlatformOverride = previous);
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      final expected = AppConfig.resolveApiBaseUrl(
+        platform: TargetPlatform.android,
+        isWeb: false,
+      );
+      expect(expected, contains(AppConfig.androidEmulatorHost));
+      expect(TodayLookClient.baseUrl, expected);
+      expect(StyleProgressClient.baseUrl, expected);
+      expect(DiscoverClient.baseUrl, expected);
+      expect(TrendingClient.baseUrl, expected);
     });
 
     test(

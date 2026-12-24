@@ -120,6 +120,10 @@ void main() {
         find.widgetWithText(TextField, 'Password'),
         'Passw0rd1',
       );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Confirm Password'),
+        'Passw0rd1',
+      );
       await tester.pump();
       final createCta = find.text('Create Account').first;
       await tester.ensureVisible(createCta);
@@ -152,6 +156,10 @@ void main() {
         find.widgetWithText(TextField, 'Password'),
         'Passw0rd1',
       );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Confirm Password'),
+        'Passw0rd1',
+      );
       await tester.pump();
       final createCta = find.text('Create Account').first;
       await tester.ensureVisible(createCta);
@@ -163,6 +171,34 @@ void main() {
       expect(AuthSession.token, isNull);
       expect(find.textContaining('already exists'), findsOneWidget);
       expect(find.byType(NavigationBar), findsNothing);
+    });
+
+    testWidgets('blank confirm password does not bypass mismatch check',
+        (WidgetTester tester) async {
+      final fake = FakeAuthRepository();
+      await tester.pumpWidget(
+        _routerHarness(AccountCreationScreen(authRepository: fake)),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Email address'),
+        'alex@example.com',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Password'),
+        'Passw0rd1',
+      );
+      await tester.pump();
+      final createCta = find.text('Create Account').first;
+      await tester.ensureVisible(createCta);
+      await tester.pumpAndSettle();
+      await tester.tap(createCta);
+      await tester.pumpAndSettle();
+
+      expect(fake.registerCalls, 0);
+      expect(AuthSession.token, isNull);
+      expect(find.text('Passwords do not match.'), findsOneWidget);
     });
 
     testWidgets('login mode signs in through the login endpoint', (

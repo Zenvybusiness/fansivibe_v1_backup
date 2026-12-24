@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:fansivibe/app/router/route_names.dart';
 import 'package:fansivibe/features/profile/data/saved_looks_models.dart';
 import 'package:fansivibe/features/profile/data/saved_looks_repository.dart';
+import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 import 'package:fansivibe/shared/theme/fansivibe_radius.dart';
 import 'package:fansivibe/shared/theme/fansivibe_spacing.dart';
@@ -42,21 +43,40 @@ class _MyLooksScreenState extends State<MyLooksScreen> {
   @override
   void initState() {
     super.initState();
+    AuthSession.authVersion.addListener(_onAuthChanged);
+    _load();
+  }
+
+  @override
+  void dispose() {
+    AuthSession.authVersion.removeListener(_onAuthChanged);
+    super.dispose();
+  }
+
+  void _onAuthChanged() {
+    if (!mounted) return;
+    setState(() {
+      _saved = const [];
+      _category = 'All';
+      _loading = true;
+      _error = null;
+    });
     _load();
   }
 
   Future<void> _load() async {
+    final authVersion = AuthSession.authVersion.value;
     setState(() => _loading = true);
     try {
       final page = await _repository.listSavedLooks(page: 1, pageSize: 50);
-      if (!mounted) return;
+      if (!mounted || authVersion != AuthSession.authVersion.value) return;
       setState(() {
         _saved = page?.items ?? const [];
         _loading = false;
         _error = null;
       });
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || authVersion != AuthSession.authVersion.value) return;
       setState(() {
         _loading = false;
         _error = 'Could not load your looks.';

@@ -82,6 +82,7 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
   );
 
   bool _isDeleting = false;
+  final int _account = AuthSession.authVersion.value;
 
   @override
   void initState() {
@@ -92,14 +93,20 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
     _outfitGuidanceService = widget.outfitGuidanceServiceFactory?.call();
     _aestheticGuidanceService = widget.aestheticGuidanceServiceFactory?.call();
     _occasionGuidanceService = widget.occasionGuidanceServiceFactory?.call();
+    AuthSession.authVersion.addListener(_onAuthChanged);
   }
 
   @override
   void dispose() {
+    AuthSession.authVersion.removeListener(_onAuthChanged);
     _outfitGuidanceService?.dispose();
     _aestheticGuidanceService?.dispose();
     _occasionGuidanceService?.dispose();
     super.dispose();
+  }
+
+  void _onAuthChanged() {
+    if (mounted) setState(() => _isDeleting = false);
   }
 
   String get _eyebrow {
@@ -179,6 +186,7 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
         )
         .toList();
 
+    final authVersion = AuthSession.authVersion.value;
     final result = await showEnsembleWearConfirmationSheet(
       context: context,
       outfitTitle: look.title.isNotEmpty ? look.title : 'Saved Ensemble',
@@ -187,7 +195,9 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
       savedLookId: _fullOutfitId(look),
     );
 
-    if (result != null && mounted) {
+    if (result != null &&
+        mounted &&
+        authVersion == AuthSession.authVersion.value) {
       UserSession.notifySavedLooksChanged();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -210,6 +220,7 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
       return;
     }
 
+    final authVersion = AuthSession.authVersion.value;
     final shouldDelete = await showDialog<bool?>(
       context: context,
       builder: (_) => AlertDialog(
@@ -227,7 +238,11 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
         ],
       ),
     );
-    if (shouldDelete != true || !mounted) return;
+    if (shouldDelete != true ||
+        !mounted ||
+        authVersion != AuthSession.authVersion.value) {
+      return;
+    }
 
     setState(() => _isDeleting = true);
     SavedLookDeleteOutcome? outcome;
@@ -236,7 +251,7 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
     } catch (_) {
       outcome = null;
     }
-    if (!mounted) return;
+    if (!mounted || authVersion != AuthSession.authVersion.value) return;
 
     if (outcome == SavedLookDeleteOutcome.deleted ||
         outcome == SavedLookDeleteOutcome.alreadyGone) {
@@ -1211,6 +1226,15 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (_account != AuthSession.authVersion.value) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Saved Look')),
+        body: FansiErrorView(
+          message: 'This saved look belongs to a previous session.',
+          onRetry: () => Navigator.of(context).maybePop(),
+        ),
+      );
+    }
     final theme = Theme.of(context);
     final isLight = theme.brightness == Brightness.light;
     final scaffoldBg = isLight
@@ -1799,17 +1823,34 @@ class _SavedLookDetailsLoaderState extends State<SavedLookDetailsLoader> {
   void initState() {
     super.initState();
     _repository = widget.repository ?? SavedLooksRepositoryImpl();
+    AuthSession.authVersion.addListener(_onAuthChanged);
+    _load();
+  }
+
+  @override
+  void dispose() {
+    AuthSession.authVersion.removeListener(_onAuthChanged);
+    super.dispose();
+  }
+
+  void _onAuthChanged() {
+    if (!mounted) return;
+    setState(() {
+      _look = null;
+      _isLoading = true;
+    });
     _load();
   }
 
   Future<void> _load() async {
+    final authVersion = AuthSession.authVersion.value;
     SavedLookItem? look;
     try {
       look = await _repository.getSavedLook(id: widget.savedLookId);
     } catch (_) {
       look = null;
     }
-    if (!mounted) return;
+    if (!mounted || authVersion != AuthSession.authVersion.value) return;
     setState(() {
       _look = look;
       _isLoading = false;

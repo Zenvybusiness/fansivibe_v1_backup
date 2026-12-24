@@ -11,7 +11,9 @@ import 'home_experience_controller.dart';
 import 'home_daily_controller.dart';
 import 'widgets/home_daily_value.dart';
 import 'widgets/daily_planning_actions.dart';
+import '../../../app/router/app_router.dart' show AddWardrobeItemArgs;
 import '../../../app/router/route_names.dart';
+import '../../wardrobe/data/wardrobe_mock_data.dart' show AddItemConfig;
 import 'style_progress/home_progress_workspace.dart';
 export 'style_progress/home_progress_workspace.dart';
 
@@ -178,7 +180,12 @@ class _HomeFoundationScreenState extends State<HomeFoundationScreen> {
       if (task == StylistTask.wardrobe) {
         final availability = model.resources[HomeSource.wardrobe]?.availability;
         if (availability == HomeAvailability.empty) {
-          await context.pushNamed(RouteNames.wardrobeAddItem);
+          await context.pushNamed(
+            RouteNames.wardrobeAddItem,
+            extra: AddWardrobeItemArgs(
+              category: AddItemConfig.categories.first,
+            ),
+          );
           return;
         }
         if (availability != HomeAvailability.ready) {
@@ -540,8 +547,12 @@ class _HomeFoundationScreenState extends State<HomeFoundationScreen> {
                       if (model.customer.authenticated &&
                           wardrobe == HomeAvailability.empty)
                         TextButton(
-                          onPressed: () =>
-                              context.pushNamed(RouteNames.wardrobeAddItem),
+                          onPressed: () => context.pushNamed(
+                            RouteNames.wardrobeAddItem,
+                            extra: AddWardrobeItemArgs(
+                              category: AddItemConfig.categories.first,
+                            ),
+                          ),
                           child: const Text('Add your first garment'),
                         ),
                       if (!model.customer.authenticated)

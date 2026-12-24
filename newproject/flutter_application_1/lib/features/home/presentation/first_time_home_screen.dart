@@ -3,7 +3,10 @@ import 'package:fansivibe/shared/components/fansi_editorial.dart';
 import 'package:flutter/material.dart';
 import 'package:fansivibe/features/home/presentation/widgets/daily_planning_actions.dart';
 import 'package:go_router/go_router.dart';
+import 'package:fansivibe/app/router/app_router.dart' show AddWardrobeItemArgs;
 import 'package:fansivibe/app/router/route_names.dart';
+import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart'
+    show AddItemConfig;
 import 'package:fansivibe/features/home/presentation/widgets/first_time_home_widgets.dart';
 import 'package:fansivibe/features/learning/domain/learning_service.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
@@ -192,6 +195,9 @@ class _FirstTimeHomeScreenState extends State<FirstTimeHomeScreen>
                               ? _onBuildWardrobe
                               : () => context.pushNamed(
                                   RouteNames.wardrobeAddItem,
+                                  extra: AddWardrobeItemArgs(
+                                    category: AddItemConfig.categories.first,
+                                  ),
                                 ),
                         ),
                         FansiActionRow(

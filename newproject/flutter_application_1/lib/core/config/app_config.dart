@@ -33,18 +33,57 @@ abstract final class AppConfig {
 
   /// Enables the H07 Adaptive Home experience ([HomeFoundationScreen]) by default.
   /// Can be overridden via `--dart-define=FANSIVIBE_HOME_2=false`.
+  /// Development-only: production eligibility requires [adaptiveHomeProductionApproved].
   static const bool adaptiveHomeEnabled = bool.fromEnvironment(
     'FANSIVIBE_HOME_2',
     defaultValue: true,
   );
 
+  /// Explicit production approval for adaptive Home (Policy C / Option A).
+  /// Missing or false never enables the experience in production.
+  static const bool adaptiveHomeProductionApproved = bool.fromEnvironment(
+    'FANSIVIBE_HOME_2_PRODUCTION_APPROVED',
+    defaultValue: false,
+  );
+
   /// Enables the D08 Discover experience ([AdaptiveForYouView] and
   /// [DiscoverCategoryScreen] from Explore by Category) by default.
   /// Can be overridden via `--dart-define=FANSIVIBE_DISCOVER_CATEGORIES=false`.
+  /// Development-only: production eligibility requires [discoverCategoryProductionApproved].
   static const bool discoverCategoryExperienceEnabled = bool.fromEnvironment(
     'FANSIVIBE_DISCOVER_CATEGORIES',
     defaultValue: true,
   );
+
+  /// Explicit production approval for Discover Categories (Policy C / Option A).
+  /// Missing or false never enables the experience in production.
+  static const bool discoverCategoryProductionApproved = bool.fromEnvironment(
+    'FANSIVIBE_DISCOVER_CATEGORIES_PRODUCTION_APPROVED',
+    defaultValue: false,
+  );
+
+  /// Policy C / Option A feature gate: development flags never authorize
+  /// production exposure; production requires its own explicit approval define.
+  static bool isFeatureEnabled({
+    required bool devFlag,
+    required bool productionApproval,
+    bool? production,
+  }) {
+    final bool prod = production ?? isProduction;
+    return (!prod && devFlag) || (prod && productionApproval);
+  }
+
+  /// Whether adaptive Home is eligible for the current build.
+  static bool get adaptiveHomeEnabledForBuild => isFeatureEnabled(
+        devFlag: adaptiveHomeEnabled,
+        productionApproval: adaptiveHomeProductionApproved,
+      );
+
+  /// Whether Discover Categories are eligible for the current build.
+  static bool get discoverCategoryExperienceEnabledForBuild => isFeatureEnabled(
+        devFlag: discoverCategoryExperienceEnabled,
+        productionApproval: discoverCategoryProductionApproved,
+      );
 
   /// Production reasoning request deadline (Phase 3AL timeout hierarchy).
   ///

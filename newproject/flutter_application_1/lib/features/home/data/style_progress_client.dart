@@ -15,7 +15,7 @@ class StyleProgressClient {
   StyleProgressClient({http.Client? client})
     : _client = client ?? http.Client();
 
-  static const String baseUrl = AppConfig.apiBaseUrl;
+  static String get baseUrl => AppConfig.resolvedApiBaseUrl;
   static const String _devTokenDefault = String.fromEnvironment(
     'FANSIVIBE_DEV_TOKEN',
     defaultValue: 'dev',
