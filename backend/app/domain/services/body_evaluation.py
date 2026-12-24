@@ -486,6 +486,7 @@ def build_body_appearance_input(
         "inseam_cm": body_snap.inseam_cm,
         "arm_length_cm": body_snap.arm_length_cm,
         "torso_length_cm": body_snap.torso_length_cm,
+        "foot_length_cm": getattr(body_snap, "foot_length_cm", None),
         "torso_leg_proportion": body_snap.torso_leg_proportion,
         "shoulder_slope": body_snap.shoulder_slope,
         "usual_posture_appearance": body_snap.usual_posture_appearance,
