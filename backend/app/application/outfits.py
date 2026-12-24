@@ -209,7 +209,7 @@ def _preferred_occasions(*, user_state: UserStateRepository, user_id: UUID) -> l
         profile = user_state.get_profile(user_id=user_id)
     except Exception:
         return []
-    if profile is None:
+    if profile is None or not isinstance(getattr(profile, "preferences", None), dict):
         return []
     from app.domain.privacy_controls import PrivacyControls
     if not PrivacyControls.from_preferences(profile.preferences).allows_shared_context:
@@ -218,6 +218,58 @@ def _preferred_occasions(*, user_state: UserStateRepository, user_id: UUID) -> l
     if not isinstance(raw, list):
         return []
     return [item for item in raw if isinstance(item, str)]
+
+
+def _load_owner_explicit_preferences(*, user_state: UserStateRepository, user_id: UUID):
+    """Read authoritative ExplicitStylePreferences and OwnerContext for the owner.
+
+    Returns ``(None, None)`` when the profile is absent, malformed, or disallows
+    shared context — never falls back to another user's preferences.
+    """
+    try:
+        profile = user_state.get_profile(user_id=user_id)
+    except Exception:
+        return None, None
+    prefs = getattr(profile, "preferences", None) if profile is not None else None
+    if not isinstance(prefs, dict):
+        return None, None
+    from app.domain.owner_context import OwnerContext
+    from app.domain.privacy_controls import PrivacyControls
+    from app.domain.style_preferences import ExplicitStylePreferences
+    if not PrivacyControls.from_preferences(prefs).allows_shared_context:
+        return None, None
+    return (
+        ExplicitStylePreferences.from_preferences(prefs),
+        OwnerContext.from_preferences(prefs),
+    )
+
+
+def _filter_by_explicit_exclusions(items: list, explicit) -> list:
+    """Drop items violating explicit owner exclusions (category/material/color).
+
+    Explicit exclusions always override weaker inferred signals (favorites,
+    wear history, feedback). ``None`` or empty tuples exclude nothing.
+    """
+    if explicit is None:
+        return items
+    excluded_categories = frozenset(explicit.excluded_garment_categories or ())
+    excluded_materials = frozenset(explicit.excluded_materials or ())
+    disliked_colors = frozenset(explicit.disliked_colors or ())
+    if not (excluded_categories or excluded_materials or disliked_colors):
+        return items
+    kept: list = []
+    for item in items:
+        cat = str(getattr(item, "category", "") or "").strip().lower()
+        mat = str(getattr(item, "material", "") or "").strip().lower()
+        col = str(getattr(item, "color", "") or "").strip().lower()
+        if cat in excluded_categories:
+            continue
+        if mat and mat in excluded_materials:
+            continue
+        if col and col in disliked_colors:
+            continue
+        kept.append(item)
+    return kept
 
 
 def _candidate_member_ids(candidate) -> list[str]:
@@ -617,18 +669,26 @@ def _derive_outfit(
         else list(dict.fromkeys(([occasion] if occasion is not None else []) + preferences))
     )
 
-    adapted = [
-        SimpleNamespace(
-            id=str(record.id),
-            category=record.category,
-            color=record.color,
-            material=record.material,
-            is_favorite=learning.allows_undated and record.is_favorite,
-            fit=getattr(record, "fit", None),
-            fit_confidence=getattr(record, "fit_confidence", None),
-        )
-        for record in wardrobe
-    ]
+    explicit_prefs, _owner_context = _load_owner_explicit_preferences(
+        user_state=user_state, user_id=user_id
+    )
+    adapted = _filter_by_explicit_exclusions(
+        [
+            SimpleNamespace(
+                id=str(record.id),
+                category=record.category,
+                color=record.color,
+                material=record.material,
+                is_favorite=learning.allows_undated and record.is_favorite,
+                fit=getattr(record, "fit", None),
+                fit_confidence=getattr(record, "fit_confidence", None),
+            )
+            for record in wardrobe
+        ],
+        explicit_prefs,
+    )
+    if not adapted:
+        return None, MISSING_REQUIRED_CATEGORY
     items_by_id = {item.id: item for item in adapted}
     feedback_context = build_feedback_context(
         user_id=user_id,
