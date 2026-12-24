@@ -387,8 +387,9 @@ class GarmentClient {
         candidates.any(
           (c) =>
               c.category == null || c.color == null || c.color!.trim().isEmpty,
-        ))
+        )) {
       return null;
+    }
     try {
       final uri = Uri.parse('$_baseUrl/v1/analysis/garment/runs/$runId/save');
       final payload = {

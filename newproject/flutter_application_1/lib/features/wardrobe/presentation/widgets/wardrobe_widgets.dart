@@ -191,31 +191,6 @@ class WardrobeDashboardHeader extends StatelessWidget {
       ),
     );
   }
-
-  Widget _buildGlassmorphicButton({
-    required IconData icon,
-    required VoidCallback onTap,
-    required String tooltip,
-  }) {
-    return Material(
-      color: Colors.transparent,
-      child: Tooltip(
-        message: tooltip,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: FansivibeRadius.fullBorder,
-          child: Container(
-            width: 30,
-            decoration: BoxDecoration(
-              color: FansivibeColors.surfaceContainerLow.withValues(alpha: 0.6),
-              borderRadius: FansivibeRadius.fullBorder,
-            ),
-            child: Icon(icon, size: 14, color: FansivibeColors.secondary),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class CategoryTile extends StatelessWidget {

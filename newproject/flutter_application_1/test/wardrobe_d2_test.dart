@@ -505,9 +505,7 @@ void main() {
           final image = await render.toImage();
           final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
           await File(
-            '.dart_tool/wardrobe-d2-overview-' +
-                width.toInt().toString() +
-                '.png',
+            '.dart_tool/wardrobe-d2-overview-${width.toInt()}.png',
           ).writeAsBytes(bytes!.buffer.asUint8List());
           image.dispose();
         });
@@ -576,7 +574,7 @@ void main() {
           final image = await render.toImage();
           final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
           await File(
-            '.dart_tool/wardrobe-d2-add-' + width.toInt().toString() + '.png',
+            '.dart_tool/wardrobe-d2-add-${width.toInt()}.png',
           ).writeAsBytes(bytes!.buffer.asUint8List());
           image.dispose();
         });
