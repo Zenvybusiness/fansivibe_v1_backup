@@ -197,18 +197,18 @@ void main() {
       await tester.pumpAndSettle();
 
       await expandHomeDestination(tester, 'Style activity and details');
-      // Top brand bar
-      expect(find.text('FANSIVIBE'), findsOneWidget);
+      // Top brand bar + expanded Style ID card
+      expect(find.text('FANSIVIBE'), findsNWidgets(2));
 
-      // Profile hero: real session name, no fabricated rank or style copy
-      expect(find.text('Alex Rivera'), findsNWidgets(2));
-      expect(find.text('@alexrivera'), findsOneWidget);
+      // Profile hero + expanded header + Style ID card: real session name, no fabricated rank or style copy
+      expect(find.text('Alex Rivera'), findsNWidgets(3));
+      expect(find.text('@alexrivera'), findsNWidgets(2));
       expect(find.textContaining('STYLE LEVEL: ADVANCED'), findsOneWidget);
       expect(find.textContaining('TOP 8% GLOBAL'), findsNothing);
       expect(find.text('MODERN MINIMAL'), findsNothing);
       expect(find.text('SMART CASUAL'), findsNothing);
       expect(find.text('QUIET LUXURY'), findsNothing);
-      expect(find.descendant(of: find.byType(ExpansionTile), matching: find.text('Edit Profile')), findsOneWidget);
+      expect(find.descendant(of: find.byType(ExpansionTile), matching: find.text('Edit Profile')), findsNWidgets(2));
       expect(find.text('Share'), findsOneWidget);
 
       // Primary archetype: neutral copy without a recorded style
@@ -255,7 +255,7 @@ void main() {
       expect(find.text('DISCOVER COMPLEMENTARY PIECES →'), findsOneWidget);
 
       // Saved looks
-      expect(find.descendant(of: find.byType(ExpansionTile), matching: find.text('Saved Looks')), findsOneWidget);
+      expect(find.descendant(of: find.byType(ExpansionTile), matching: find.text('Saved Looks')), findsNWidgets(2));
       expect(find.text('Archived Ensembles →'), findsOneWidget);
       expect(find.text('Modern Minimal Evening'), findsOneWidget);
       expect(find.text('Structured Autumn Layer'), findsOneWidget);
@@ -291,7 +291,7 @@ void main() {
       expect(find.text('Fansivibe Atelier'), findsOneWidget);
       expect(find.textContaining('Pro Tier'), findsNothing);
       expect(find.text('MANAGE →'), findsOneWidget);
-      expect(find.descendant(of: find.byType(ExpansionTile), matching: find.text('Preferences')), findsOneWidget);
+      expect(find.descendant(of: find.byType(ExpansionTile), matching: find.text('Preferences')), findsNWidgets(2));
       expect(find.text('Style Profile & Measurements'), findsOneWidget);
       expect(find.text('Wardrobe Sync'), findsOneWidget);
       expect(find.text('Notifications & Drops'), findsOneWidget);
@@ -313,7 +313,7 @@ void main() {
 
       expect(find.text('Elena Rostova'), findsOneWidget);
       await expandHomeDestination(tester, 'Style activity and details');
-      expect(find.text('@elenarostova'), findsOneWidget);
+      expect(find.text('@elenarostova'), findsNWidgets(2));
     });
 
     testWidgets(
