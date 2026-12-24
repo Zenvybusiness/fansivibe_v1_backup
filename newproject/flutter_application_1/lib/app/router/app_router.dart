@@ -140,7 +140,7 @@ final List<RouteBase> appRoutes = buildAppRoutes();
 
 /// The app supplies no guidance factories. Isolated fixtures can inject them.
 List<RouteBase> buildAppRoutes({
-  bool adaptiveHomeEnabled = AppConfig.adaptiveHomeEnabled,
+  bool? adaptiveHomeEnabled,
   Widget Function()? isolatedHomeFoundation,
   AssistantService? isolatedAssistantService,
   GroomingService Function()? isolatedGroomingService,
@@ -301,7 +301,9 @@ List<RouteBase> buildAppRoutes({
             path: '/home',
             name: RouteNames.home,
             builder: (context, state) {
-              if (adaptiveHomeEnabled) {
+              if ((adaptiveHomeEnabled ??
+                      AppConfig.adaptiveHomeEnabledForBuild) &&
+                  AppConfig.adaptiveHomeEnabledForBuild) {
                 return isolatedHomeFoundation?.call() ??
                     buildHomeFoundation(isolatedWardrobeRepository);
               }

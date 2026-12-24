@@ -88,7 +88,8 @@ class DiscoverScreen extends StatefulWidget {
   final TrendIntelligenceService Function()? trendIntelligenceServiceFactory;
 
   /// Optional override for D03-R1 category-specific Discover 2.0 experiences.
-  /// Defaults to [AppConfig.discoverCategoryExperienceEnabled] (`true` by default).
+  /// Defaults to [AppConfig.discoverCategoryExperienceEnabledForBuild];
+  /// production eligibility still requires its explicit approval define.
   final bool? enableCategoryExperience;
 
   /// When true (offline development candidate), labels the Catalog Feed
@@ -100,6 +101,10 @@ class DiscoverScreen extends StatefulWidget {
 }
 
 class _DiscoverScreenState extends State<DiscoverScreen> {
+  bool get _categoryExperienceEnabled =>
+      AppConfig.discoverCategoryExperienceEnabledForBuild &&
+      (widget.enableCategoryExperience ?? true);
+
   String _searchQuery = '';
   final TextEditingController _searchController = TextEditingController();
   final TextEditingController _forYouSearchController = TextEditingController();
@@ -189,10 +194,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
 
   void _handleCategoryTap(DiscoverCategoryEntryPoint entryPoint) {
     setState(() => _selectedCategory = entryPoint.label);
-    final enabled =
-        widget.enableCategoryExperience ??
-        AppConfig.discoverCategoryExperienceEnabled;
-    if (!enabled) return;
+    if (!_categoryExperienceEnabled) return;
     Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (_) => DiscoverCategoryScreen(
@@ -1253,10 +1255,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   // FOR YOU TAB CONTENT (matching ForYou.jpg)
   // ==========================================================
   Widget _buildForYouContent(BuildContext context) {
-    final candidateEnabled =
-        widget.enableCategoryExperience ??
-        AppConfig.discoverCategoryExperienceEnabled;
-    if (candidateEnabled) {
+    if (_categoryExperienceEnabled) {
       return AdaptiveForYouView(
         repository: _repository,
         userProfileRepository: widget.userProfileRepository,

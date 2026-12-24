@@ -31,9 +31,8 @@ class DiscoverClient {
   /// Creates a [DiscoverClient] with an optional client for testing.
   DiscoverClient({http.Client? client}) : _client = client ?? http.Client();
 
-  /// Backend base URL.
-  /// Canonical base URL — single source of truth is [AppConfig.apiBaseUrl].
-  static const String baseUrl = AppConfig.apiBaseUrl;
+  /// Backend base URL (platform-resolved via [AppConfig.resolvedApiBaseUrl]).
+  static String get baseUrl => AppConfig.resolvedApiBaseUrl;
 
   static const String _devTokenDefault = String.fromEnvironment(
     'FANSIVIBE_DEV_TOKEN',

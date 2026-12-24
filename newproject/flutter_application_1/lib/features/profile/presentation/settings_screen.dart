@@ -103,6 +103,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (key == null) return;
 
     final oldVal = item.switchValue;
+    final authVersion = AuthSession.authVersion.value;
     setState(() {
       _items[index] = SettingsItem(
         label: item.label,
@@ -122,7 +123,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     try {
       final res = await _userProfileRepo.updateSettings({key: val});
-      if (!mounted) return;
+      if (!mounted || authVersion != AuthSession.authVersion.value) return;
       if (res == null) {
         setState(() {
           _items[index] = SettingsItem(
@@ -141,7 +142,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         );
       }
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || authVersion != AuthSession.authVersion.value) return;
       setState(() {
         _items[index] = SettingsItem(
           label: item.label,
@@ -219,7 +220,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         error: false,
       );
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || authVersion != AuthSession.authVersion.value) return;
       _showCityFeedback(
         'Failed to update weather city. Please try again.',
         error: true,
@@ -271,15 +272,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _showDeleteConfirmation() async {
+    final authVersion = AuthSession.authVersion.value;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (_) => const _DeleteAccountDialog(),
     );
-    if (confirmed != true || !mounted) return;
+    if (confirmed != true ||
+        !mounted ||
+        authVersion != AuthSession.authVersion.value) {
+      return;
+    }
 
     setState(() => _busy = true);
     final deleted = await _userProfileRepo.deleteAccount();
-    if (!mounted) return;
+    if (!mounted || authVersion != AuthSession.authVersion.value) return;
     setState(() => _busy = false);
     if (!deleted) {
       _showCityFeedback(

@@ -294,12 +294,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
     // Session fetches require a session: guests and any other
     // signed-out state never touch account endpoints.
     if (!AuthSession.isAuthenticated) return;
+    final authVersion = AuthSession.authVersion.value;
     try {
       final page = await _savedLooksRepository.listSavedLooks(
         page: 1,
         pageSize: 20,
       );
-      if (mounted && page != null) {
+      if (!mounted || authVersion != AuthSession.authVersion.value) return;
+      if (page != null) {
         setState(() {
           _backendSavedLooks = page.items;
           _savedLooksTotal = page.total;
@@ -310,15 +312,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _loadWardrobeData() async {
     if (!AuthSession.isAuthenticated) return;
+    final authVersion = AuthSession.authVersion.value;
     try {
       final items = await _wardrobeRepository.listItems(pageSize: 20);
+      if (!mounted || authVersion != AuthSession.authVersion.value) return;
       final insight = await _wardrobeRepository.getInsight();
-      if (mounted) {
-        setState(() {
-          _wardrobeItems = items;
-          _wardrobeInsight = insight;
-        });
-      }
+      if (!mounted || authVersion != AuthSession.authVersion.value) return;
+      setState(() {
+        _wardrobeItems = items;
+        _wardrobeInsight = insight;
+      });
     } catch (_) {}
   }
 

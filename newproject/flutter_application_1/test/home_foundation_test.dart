@@ -6,6 +6,8 @@ import 'package:fansivibe/app/router/home_foundation_binding.dart';
 import 'package:fansivibe/app/router/route_names.dart';
 import 'package:fansivibe/app/router/router_shell.dart';
 import 'package:fansivibe/features/assistant/presentation/assistant_screen.dart';
+import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart';
+import 'package:fansivibe/features/wardrobe/presentation/add_wardrobe_item_screen.dart';
 import 'package:fansivibe/features/home/data/home_experience_repository.dart';
 import 'package:fansivibe/features/home/domain/home_experience.dart';
 import 'package:fansivibe/features/home/presentation/home_experience_controller.dart';
@@ -84,6 +86,35 @@ void main() {
     addTearDown(router.dispose);
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
     expect(built, isA<HomeFoundationScreen>());
+  });
+
+  testWidgets('empty wardrobe CTA args resolve to AddWardrobeItemScreen', (
+    tester,
+  ) async {
+    final router = GoRouter(
+      initialLocation: '/splash',
+      routes: buildAppRoutes(),
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: FansivibeTheme.lightTheme,
+        routerConfig: router,
+      ),
+    );
+    router.goNamed(
+      RouteNames.wardrobeAddItem,
+      extra: AddWardrobeItemArgs(
+        category: AddItemConfig.categories.first,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AddWardrobeItemScreen), findsOneWidget);
+    expect(
+      find.text('Could not load the requested content. Please go back and try again.'),
+      findsNothing,
+    );
   });
 
   testWidgets(

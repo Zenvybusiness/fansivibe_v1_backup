@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:fansivibe/features/home/presentation/widgets/daily_planning_actions.dart';
 import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
+import 'package:fansivibe/app/router/app_router.dart' show AddWardrobeItemArgs;
 import 'package:fansivibe/app/router/route_names.dart';
 import 'package:fansivibe/features/discover/discover.dart';
 import 'package:fansivibe/features/events/data/event_mock_data.dart';
@@ -26,7 +27,7 @@ import 'package:fansivibe/features/profile/data/saved_looks_models.dart';
 import 'package:fansivibe/features/profile/data/saved_looks_repository.dart';
 import 'package:fansivibe/features/trending/data/trending_repository.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart'
-    show WardrobeInsightData;
+    show AddItemConfig, WardrobeInsightData;
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/components/curated_outfit_card.dart';
@@ -1438,7 +1439,12 @@ class _HomeScreenState extends State<HomeScreen> {
             case true:
               context.pushNamed(RouteNames.buildOutfit);
             case false:
-              context.pushNamed(RouteNames.wardrobeAddItem);
+              context.pushNamed(
+                RouteNames.wardrobeAddItem,
+                extra: AddWardrobeItemArgs(
+                  category: AddItemConfig.categories.first,
+                ),
+              );
             case null:
               context.goNamed(RouteNames.wardrobe);
           }

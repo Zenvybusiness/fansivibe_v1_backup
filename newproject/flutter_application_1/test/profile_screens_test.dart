@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -6,12 +7,16 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fansivibe/features/assistant/data/assistant_client.dart';
+import 'package:fansivibe/features/home/data/style_progress_client.dart';
 import 'package:fansivibe/features/profile/data/saved_looks_models.dart';
 import 'package:fansivibe/features/profile/data/saved_looks_repository.dart';
 import 'package:fansivibe/features/profile/data/user_profile_client.dart';
 import 'package:fansivibe/features/profile/data/user_profile_repository.dart';
+import 'package:fansivibe/features/profile/presentation/my_looks_screen.dart';
 import 'package:fansivibe/features/profile/presentation/preferences_screen.dart';
+import 'package:fansivibe/features/profile/presentation/saved_look_details_screen.dart';
 import 'package:fansivibe/features/profile/presentation/saved_looks_screen.dart';
+import 'package:fansivibe/features/profile/presentation/style_progress_screen.dart';
 import 'package:fansivibe/features/profile/presentation/subscription_screen.dart';
 import 'package:fansivibe/features/profile/presentation/support_screen.dart';
 import 'package:fansivibe/features/profile/presentation/settings_screen.dart';
@@ -394,4 +399,116 @@ void main() {
       await tester.pumpAndSettle();
     });
   });
+
+  group('Profile account-switch stale-response protection', () {
+    testWidgets('MyLooksScreen discards previous-account delayed list', (
+      WidgetTester tester,
+    ) async {
+      final stale = Completer<SavedLookListPage?>();
+      final repo = _DeferredFirstCallSavedLooksRepo(list: stale);
+
+      await tester.pumpWidget(wrapApp(MyLooksScreen(repository: repo)));
+      await tester.pump();
+      await AuthSession.saveSession('profile-screens-test-account-b');
+      await tester.pump();
+
+      stale.complete(
+        SavedLookListPage(
+          items: [
+            SavedLookItem(
+              id: 'a',
+              title: 'ALICE-ONLY-LOOK',
+              createdAt: DateTime.utc(2026, 9, 1, 10),
+              sourceContext: 'outfit',
+              snapshot: const {'selectedItemIds': ['item-a']},
+            ),
+          ],
+          page: 1,
+          pageSize: 50,
+          total: 1,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('ALICE-ONLY-LOOK'), findsNothing);
+    });
+
+    testWidgets('SavedLookDetailsLoader discards previous-account delayed look', (
+      WidgetTester tester,
+    ) async {
+      final stale = Completer<SavedLookItem?>();
+      final repo = _DeferredFirstCallSavedLooksRepo(look: stale);
+
+      await tester.pumpWidget(
+        wrapApp(
+          SavedLookDetailsLoader(savedLookId: 'look-a', repository: repo),
+        ),
+      );
+      await tester.pump();
+      await AuthSession.saveSession('profile-screens-test-account-b');
+      await tester.pump();
+
+      stale.complete(_row('a', 'ALICE-ONLY-LOOK', 'outfit'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('ALICE-ONLY-LOOK'), findsNothing);
+      expect(
+        find.text('This saved look is no longer available.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('StyleProgressScreen discards previous-account delayed error', (
+      WidgetTester tester,
+    ) async {
+      final stale = Completer<http.Response>();
+      var calls = 0;
+      final client = StyleProgressClient(
+        client: MockClient((request) async {
+          if (calls++ == 0) return stale.future;
+          return http.Response('{"dataStatus":"ready"}', 200);
+        }),
+      );
+
+      await tester.pumpWidget(wrapApp(StyleProgressScreen(client: client)));
+      await tester.pump();
+      await AuthSession.saveSession('profile-screens-test-account-b');
+      await tester.pump();
+
+      stale.complete(http.Response('{}', 500));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Style Progress'), findsOneWidget);
+      expect(find.text('Could not load your style progress.'), findsNothing);
+    });
+  });
+}
+
+class _DeferredFirstCallSavedLooksRepo implements SavedLooksRepository {
+  _DeferredFirstCallSavedLooksRepo({this.list, this.look});
+
+  final Completer<SavedLookListPage?>? list;
+  final Completer<SavedLookItem?>? look;
+  var _listCalls = 0;
+  var _lookCalls = 0;
+
+  @override
+  Future<SavedLookListPage?> listSavedLooks({
+    int page = 1,
+    int pageSize = 20,
+  }) =>
+      _listCalls++ == 0 && list != null
+          ? list!.future
+          : Future.value(null);
+
+  @override
+  Future<SavedLookItem?> getSavedLook({
+    required String id,
+    bool includeItems = true,
+  }) =>
+      _lookCalls++ == 0 && look != null ? look!.future : Future.value(null);
+
+  @override
+  Future<SavedLookDeleteOutcome?> deleteSavedLook({required String id}) =>
+      Future.value(SavedLookDeleteOutcome.deleted);
 }

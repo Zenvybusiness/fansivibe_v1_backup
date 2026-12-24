@@ -34,10 +34,28 @@ class _StyleProgressScreenState extends State<StyleProgressScreen> {
   @override
   void initState() {
     super.initState();
+    AuthSession.authVersion.addListener(_onAuthChanged);
+    _load();
+  }
+
+  @override
+  void dispose() {
+    AuthSession.authVersion.removeListener(_onAuthChanged);
+    super.dispose();
+  }
+
+  void _onAuthChanged() {
+    if (!mounted) return;
+    setState(() {
+      _snapshot = null;
+      _loading = true;
+      _error = null;
+    });
     _load();
   }
 
   Future<void> _load() async {
+    final authVersion = AuthSession.authVersion.value;
     setState(() {
       _loading = true;
       _error = null;
@@ -47,7 +65,7 @@ class _StyleProgressScreenState extends State<StyleProgressScreen> {
       return;
     }
     final response = await _client.getUnifiedProgress();
-    if (!mounted) return;
+    if (!mounted || authVersion != AuthSession.authVersion.value) return;
     final body = response.body;
     final snapshot = response.status == 200 && body != null
         ? HomeUnifiedProgressSnapshot.fromApiJson(body, epoch: 0)

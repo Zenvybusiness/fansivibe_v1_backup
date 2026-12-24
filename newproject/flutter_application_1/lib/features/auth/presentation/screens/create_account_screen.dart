@@ -151,7 +151,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen>
       return;
     }
 
-    if (confirmPassword.isNotEmpty && password != confirmPassword) {
+    if (password != confirmPassword) {
       setState(() {
         _authError = 'Passwords do not match.';
         _emailTaken = false;
