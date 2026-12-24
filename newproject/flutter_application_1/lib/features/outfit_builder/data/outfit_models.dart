@@ -356,6 +356,8 @@ class OutfitEmptyReason {
   static const String emptyWardrobe = 'empty_wardrobe';
   static const String missingRequiredCategory = 'missing_required_category';
   static const String noLegalCandidate = 'no_legal_candidate';
+  static const String mandatoryOccasionUnsatisfied =
+      'mandatory_occasion_unsatisfied';
 }
 
 /// Outcome of `POST /v1/outfits/generate`.

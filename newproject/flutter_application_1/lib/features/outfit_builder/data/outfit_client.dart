@@ -69,6 +69,7 @@ class OutfitBuilderClient {
     required String colorPalette,
     String? seed,
     List<String>? preferredItemIds,
+    String? occasionRequirement,
   }) async {
     try {
       final payload = <String, dynamic>{
@@ -79,6 +80,8 @@ class OutfitBuilderClient {
         if (seed != null) 'seed': seed,
         if (preferredItemIds != null && preferredItemIds.isNotEmpty)
           'preferredItemIds': preferredItemIds,
+        if (occasionRequirement != null)
+          'occasionRequirement': occasionRequirement,
       };
       final response = await _client
           .post(

@@ -69,6 +69,10 @@ class OutfitGenerationScreen extends StatefulWidget {
 
   final WardrobeRepository? wardrobeRepository;
 
+  /// Public forwarder for backend empty-reason copy (M11 P4 / CT03).
+  static String emptyMessageFor(String? reason) =>
+      _OutfitGenerationScreenState.emptyMessageFor(reason);
+
   @override
   State<OutfitGenerationScreen> createState() => _OutfitGenerationScreenState();
 }
@@ -305,6 +309,9 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
         return 'Add the missing clothing category to build an outfit.';
       case OutfitEmptyReason.noLegalCandidate:
         return 'No compatible outfit is available from your wardrobe right now.';
+      case OutfitEmptyReason.mandatoryOccasionUnsatisfied:
+        return 'No outfit from your wardrobe meets this required occasion constraint. '
+            'Add suitable pieces or adjust the occasion.';
       default:
         return 'Your wardrobe doesn\'t have the pieces for this combination yet. '
             'Add wardrobe items to unlock outfit generation.';

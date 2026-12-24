@@ -43,6 +43,7 @@ class OutfitGenerateRequest(BaseModel):
     colorPalette: str = Field(min_length=1, max_length=200)
     seed: Optional[str] = Field(default=None, min_length=1, max_length=200)
     preferredItemIds: Optional[list[UUID]] = None
+    occasionRequirement: Literal["preferred", "mandatory"] = "preferred"
 
 
 class OutfitComponent(BaseModel):

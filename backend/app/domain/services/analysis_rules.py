@@ -2289,6 +2289,43 @@ def _flatten_occasions() -> set:
     return known
 
 
+def candidate_satisfies_mandatory_occasion(
+    candidate: OutfitCandidate,
+    items_by_id,
+    mandatory_occasion: str,
+) -> bool:
+    """True only when every member in ``candidate`` supports ``mandatory_occasion``.
+
+    Fails closed: missing items, unknown categories, empty occasion, or
+    unsupported occasion codes never fall back to profile preferences.
+    """
+    target = mandatory_occasion.strip().lower() if isinstance(mandatory_occasion, str) else ""
+    if not target:
+        return False
+    members = _candidate_members(candidate, items_by_id)
+    if not members:
+        return False
+    for member in members:
+        category = member.get("category") if isinstance(member, dict) else None
+        supported = _CATEGORY_OCCASIONS.get(category) if isinstance(category, str) else None
+        if supported is None or target not in supported:
+            return False
+    return True
+
+
+def filter_candidates_by_mandatory_occasion(
+    candidates: list[OutfitCandidate],
+    items_by_id,
+    mandatory_occasion: str,
+) -> list[OutfitCandidate]:
+    """Hard-filter candidates to those satisfying a mandatory occasion."""
+    return [
+        candidate
+        for candidate in candidates
+        if candidate_satisfies_mandatory_occasion(candidate, items_by_id, mandatory_occasion)
+    ]
+
+
 def score_outfit_candidate(
     candidate: OutfitCandidate,
     items_by_id=None,

@@ -145,6 +145,7 @@ def generate_outfit(
         color_palette=request.colorPalette,
         seed=request.seed,
         preferred_item_ids=request.preferredItemIds,
+        occasion_requirement=request.occasionRequirement,
     )
     if record is None:
         return Response(

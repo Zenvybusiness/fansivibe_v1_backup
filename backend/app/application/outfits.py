@@ -68,6 +68,7 @@ from app.domain.services.analysis_rules import (
     _fit_points,
     _palette_points,
     build_feedback_context,
+    filter_candidates_by_mandatory_occasion,
     generate_outfit_candidates,
     rank_outfit_candidates,
     score_outfit_candidate,
@@ -88,6 +89,7 @@ _OUTFIT_SLOT_ORDER = ("tops", "bottoms", "one_piece", "outerwear", "footwear", "
 EMPTY_WARDROBE = "empty_wardrobe"
 MISSING_REQUIRED_CATEGORY = "missing_required_category"
 NO_LEGAL_CANDIDATE = "no_legal_candidate"
+MANDATORY_OCCASION_UNSATISFIED = "mandatory_occasion_unsatisfied"
 EMPTY_OUTFIT_REASON_HEADER = "X-Outfit-Empty-Reason"
 
 _SLOT_ATTRS = {
@@ -491,6 +493,7 @@ class GenerateOutfit:
         seed: object = None,
         preferred_item_ids: object = None,
         weather_context: Optional[WeatherContext] = None,
+        occasion_requirement: str = "preferred",
     ) -> Optional[OutfitRecommendation]:
         record, _ = self.derive_with_reason(
             user_id=user_id,
@@ -501,6 +504,7 @@ class GenerateOutfit:
             seed=seed,
             preferred_item_ids=preferred_item_ids,
             weather_context=weather_context,
+            occasion_requirement=occasion_requirement,
         )
         return record
 
@@ -517,6 +521,7 @@ class GenerateOutfit:
         weather_context: Optional[WeatherContext] = None,
         allow_empty_occasion: bool = False,
         allow_empty_preferences: bool = False,
+        occasion_requirement: str = "preferred",
     ) -> tuple[Optional[OutfitRecommendation], Optional[str]]:
         """Derive one outfit plus the M11 P4 typed empty reason.
 
@@ -558,6 +563,7 @@ class GenerateOutfit:
                 saved_looks=self._saved_looks,
                 wears=self._wears,
                 weather_context=weather_context,
+                occasion_requirement=occasion_requirement,
             )
         except _DerivationFailed:
             raise ai_failure()
@@ -578,6 +584,7 @@ def _derive_outfit(
     saved_looks: Optional[SavedLookRepository] = None,
     wears: Optional[WearEventRepository] = None,
     weather_context: Optional[WeatherContext] = None,
+    occasion_requirement: str = "preferred",
 ) -> Optional[OutfitRecommendation]:
     """Shared derivation for UC-28 (no seed) and UC-29 (seeded).
 
@@ -594,12 +601,21 @@ def _derive_outfit(
     if not wardrobe:
         return None, EMPTY_WARDROBE
 
+    mandatory = occasion_requirement == "mandatory"
+    if mandatory and (not occasion or not occasion.strip()):
+        return None, MANDATORY_OCCASION_UNSATISFIED
+
     learning = owner_learning_controls(user_state, user_id)
     preferences = [
         item for item in _preferred_occasions(user_state=user_state, user_id=user_id)
         if isinstance(item, str)
     ]
-    occasions = list(dict.fromkeys(([occasion] if occasion is not None else []) + preferences))
+    # Mandatory occasion is a hard constraint — never dilute it with weaker profile preferences.
+    occasions = (
+        [occasion]
+        if mandatory and occasion is not None
+        else list(dict.fromkeys(([occasion] if occasion is not None else []) + preferences))
+    )
 
     adapted = [
         SimpleNamespace(
@@ -623,6 +639,13 @@ def _derive_outfit(
         profiles=user_state,
     )
     try:
+        candidates = generate_outfit_candidates(adapted)
+        if mandatory and occasion is not None:
+            candidates = filter_candidates_by_mandatory_occasion(
+                candidates, items_by_id, occasion
+            )
+            if not candidates:
+                return None, MANDATORY_OCCASION_UNSATISFIED
         ranked = rank_outfit_candidates(
             [
                 score_outfit_candidate(
@@ -632,7 +655,7 @@ def _derive_outfit(
                     feedback_context=feedback_context,
                     weather_context=weather_context,
                 )
-                for candidate in generate_outfit_candidates(adapted)
+                for candidate in candidates
             ]
         )
     except Exception as exc:
