@@ -14,7 +14,7 @@ IMPORTANT:
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from datetime import datetime
 from typing import Any
 
@@ -54,6 +54,7 @@ def evaluate_hairstyle_internal(
     usage_purpose: str = "decision_evaluation",
     evaluation_time: datetime | None = None,
     saved_look_records: Sequence[SavedLookRecord] | None = None,
+    knowledge_signals: Mapping[str, Mapping[str, Any]] | None = None,
 ) -> HairstyleConsumerResult:
     """Internal-only application entry point for D1.4A hairstyle parity evaluation.
 
@@ -81,4 +82,5 @@ def evaluate_hairstyle_internal(
         combined_input,
         knowledge_source=source,
         saved_look_records=saved_look_records,
+        knowledge_signals=knowledge_signals,
     )

@@ -13,7 +13,8 @@ filtering, ranking, explanations, or operational catalog behavior.
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from typing import Any
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from types import MappingProxyType
 from uuid import UUID
@@ -232,6 +233,7 @@ def evaluate_hairstyle_from_combined_input(
     *,
     knowledge_source: KnowledgeSource,
     saved_look_records: Sequence[SavedLookRecord] | None = None,
+    knowledge_signals: Mapping[str, Mapping[str, Any]] | None = None,
 ) -> HairstyleConsumerResult:
     """Invoke `analysis_rules.recommend_hairstyle` from a `CombinedDecisionInput`.
 
@@ -258,7 +260,34 @@ def evaluate_hairstyle_from_combined_input(
         legacy_ctx.appearance,
         legacy_ctx.preferences,
         personalization_context=personalization_ctx,
+        knowledge_signals=knowledge_signals,
     )
+
+    if knowledge_signals:
+        consumed_canonical: set[str] = set()
+        consumed_rules: set[str] = set()
+        for signal in knowledge_signals.values():
+            for contribution in signal.get("contributions", ()):
+                canonical = contribution.get("canonical_id")
+                if canonical:
+                    consumed_canonical.add(str(canonical))
+                consumed_rules.update(str(r) for r in contribution.get("rule_ids", ()))
+        updated_trace = tuple(
+            replace(entry, consumed_by_evaluator=True)
+            if (
+                entry.source == "ffo_corpus"
+                and entry.eligible
+                and entry.resolved
+                and (
+                    (entry.resolved_identity in consumed_canonical)
+                    or (entry.requested_knowledge in consumed_canonical)
+                    or bool(set(entry.rule_references) & consumed_rules)
+                )
+            )
+            else entry
+            for entry in knowledge_result.trace
+        )
+        knowledge_result = replace(knowledge_result, trace=updated_trace)
 
     consumed_fields: list[str] = [
         "faceShape",
@@ -281,6 +310,8 @@ def evaluate_hairstyle_from_combined_input(
         factors.append("preference_boost")
     if applied_saved_ids:
         factors.append("saved_look_boost")
+    if knowledge_signals:
+        factors.append("development_knowledge_signal")
 
     unsupported = _collect_unsupported_mappings(ctx)
     unsupported.extend(p_unsupported)
