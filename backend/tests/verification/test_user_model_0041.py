@@ -549,6 +549,17 @@ def test_body_run_idempotency_and_owner_scope(create_owner, monkeypatch):
 
     content = image("blue")
     with TestClient(app) as client:
+        # Production privacy kill-switch must fail closed before allowing analysis.
+        blocked = submit(client, a, content)
+        assert blocked.status_code == 503, blocked.text
+        assert blocked.json()["error"]["code"] == "APPEARANCE_PHOTO_UNAVAILABLE"
+        assert called == []
+
+        # Authorized test-only bypass to verify downstream idempotency and owner isolation.
+        monkeypatch.setattr(
+            "app.domain.appearance_collection.require_persistent_appearance_collection",
+            lambda: None,
+        )
         initial = checked(client.get(PROFILE, headers=a))
         first = checked(submit(client, a, content), 202)
         assert checked(submit(client, a, content), 202) == first
@@ -623,7 +634,12 @@ def test_cross_journey_and_saved_run_persistence(create_owner, monkeypatch):
     _, a = create_owner(style_profile={"style_type": "Minimal"}, preferences={"max_budget": 0})
     _, b = create_owner()
     appearance = _StubAppearancePort(shape="Rectangle")
-    monkeypatch.setattr(analysis, "OllamaVisionAppearanceAdapter", lambda: appearance)
+
+    def _adapter_factory():
+        return appearance
+
+    _adapter_factory.adapter_id = "stub-appearance-v1"
+    monkeypatch.setattr(analysis, "OllamaVisionAppearanceAdapter", _adapter_factory)
     monkeypatch.setattr(analysis, "OllamaVisionGarmentAdapter", _StubGarmentPort)
     upload = {"image": ("synthetic.png", _png_bytes(), "image/png")}
     with TestClient(app) as client:
@@ -1074,9 +1090,18 @@ def test_e7c_controls_cutoff_replay_and_owner_isolation(db, create_owner):
             final = checked(apply("resetEvidence", latest["version"]))
             assert final["preferences"]["stylePreferences"]["preferredColors"] == ["black"]
             assert checked(client.get(suggestions, headers=owner))["suggestions"] == []
-            assert look["id"] in {item["id"] for item in checked(
-                client.get("/v1/looks/saved", headers=owner),
-            )["items"]}
+            # At historical revision 0041, wardrobe_items.attributes (added in 0046)
+            # is absent so GET /v1/looks/saved hydration cannot run; verify persisted
+            # saved look ownership directly in PostgreSQL instead.
+            with db() as session:
+                from sqlalchemy import text
+                saved_ids = {
+                    str(v) for v in session.execute(
+                        text("SELECT id FROM public.saved_looks WHERE user_id = :uid"),
+                        {"uid": owner_id},
+                    ).scalars().all()
+                }
+            assert look["id"] in saved_ids
         with db() as session:
             assert session.scalar(select(UserState.preferences).where(UserState.user_id == owner_id))[
                 "behavioral_learning"
@@ -1237,7 +1262,11 @@ def test_e6c_stylist_reads_fresh_owner_context(create_owner, monkeypatch):
         observed.append(engine._context_summary(request.user))
         return AssistantReply(intent="outfit", text="Deterministic fixture")
 
+    import app.main as app_main
     monkeypatch.setattr(engine, "handle", capture)
+    # Historical revision 0041 predates wardrobe_items.attributes (migration 0046);
+    # isolate this test to fresh UserState owner context (budget/lifestyle/preferences).
+    monkeypatch.setattr(app_main, "_load_authoritative_wardrobe", lambda *args, **kwargs: [])
     request = {
         "messages": [{"role": "user", "content": "What should I wear to the office?"}],
         "user": {"profilePreferences": {"maxBudget": 999}},
@@ -1324,7 +1353,7 @@ def test_lifestyle_lifecycle_in_postgresql(db, create_owner):
         initial = checked(client.get(PROFILE, headers=a))
         assert set(initial["lifestyleOptions"]) == {
             "dailyRoutine", "workEnvironment", "regularActivities",
-            "comfortRequirements", "dressRequirements",
+            "comfortRequirements", "dressRequirements", "climateContext",
         }
         assert initial["lifestyleOptions"]["dailyRoutine"]["mixed"] == "Mixed"
         assert "lifestyle" not in initial["preferences"]
