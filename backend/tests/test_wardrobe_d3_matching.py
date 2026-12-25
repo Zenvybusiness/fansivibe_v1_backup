@@ -119,7 +119,7 @@ def test_wear_replay_does_not_require_deleted_garments():
     owner, item = uuid4(), uuid4()
     now = datetime.now(timezone.utc)
     group = SimpleNamespace(id=uuid4(), user_id=owner, idempotency_key="wear-1",
-                            item_ids=[str(item)], worn_at=now)
+                            item_ids=[str(item)], worn_at=now, saved_look_id=None)
     event = SimpleNamespace(wear_group_id=group.id)
     groups, wears, wardrobe = Mock(), Mock(), Mock()
     groups.get_by_idempotency.return_value = group

@@ -657,6 +657,10 @@ class _FakeUserStateRepo:
     def get(self, *, user_id):
         return None
 
+    def get_profile(self, *, user_id):
+        from types import SimpleNamespace
+        return SimpleNamespace(user_id=user_id, preferences={})
+
 
 def test_15_generate_outfit_end_to_end():
     # Wardrobe with 2 tops, 2 bottoms
