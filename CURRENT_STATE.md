@@ -3363,3 +3363,10 @@ FFO inventory reconciliation (`d99fe21..HEAD`): `489` total docs (`66` published
 Regression verification: `test_fra03b_comparison.py` + 12 FFO consumer files **`174/174 passed`** (`RC=0`); reasoning/canary/soak/observability **`107 passed, 3 failed`** (solely unapproved companion `ffo_reasoning.py` frozen SHA `bdb5398d...` -> `1fed175d...`, held untouched); `scripts/dev_knowledge.py` `BASE_DIGEST` (`e6319031...`, 6 overlay tests) also held untouched pending separate approval.
 
 No push, merge, deployment, or knowledge publication was performed.
+
+## Phase 01 Decision 4 applied & Decision 5 scope block (2026-12-26)
+
+- **Decision 4 — APPLIED (`87dea59`)**: Audited `backend/app/domain/services/ffo_reasoning.py` (`+13/-5`, nullable confidence for qualitative published rules only, no fabricated numeric provenance). Rebaselined `bdb5398d5e644bbcb38ea76b3248863cbfe79479712088d15436cee9e588c382` -> `1fed175dbb999045db99837a36b11fa20b759d35680efdecea4866f4f4367279` across 5 files. `test_frozen_python_and_benchmark_artifacts`: **3/3 passed** (`/tmp/fv_d4_reasoning.xml`).
+- **Decision 5 — STOPPED (material scope expansion)**: `backend/scripts/dev_knowledge.py:28` `BASE_DIGEST` (`e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30` -> `ca75648d8ed6abf5b537d32b3cbafb36c632b48dd0c1c5fc34f014e0a1b1db24`) cannot be updated in isolation because `dev_knowledge/registry.json` AND **10/10 sealed batches** (`batches/*/report.json`, each SHA-256 hashed in `batches/*/manifest.json`) are cryptographically pinned to `e6319031...`. Rebasing sealed batches requires explicit founder authorization beyond `BASE_DIGEST`.
+
+Final backend ledger (`5,486` collected, `0` missing): `5,393` passed (XML/log) + `21` skipped + `66` previously re-verified green + `6` Decision 5 overlay nodes held pending sealed-batch rebase authorization. No push, merge, deployment, or publication occurred.
