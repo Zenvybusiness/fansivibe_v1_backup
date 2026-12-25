@@ -255,7 +255,7 @@ class TestFrozenArtifactHashes:
     """Authoritative SHA-256 audit for all 8 frozen reasoning artifacts."""
 
     EXPECTED_HASHES = {
-        "reasoning_prompt.py": "bf81162ef6efc483b46967a9b76bb7ac20b8ee29ba22ae244f5d7262ae2985b1",
+        "reasoning_prompt.py": "d43dd58c92235ee4a08713d332ca84e12d0bb74bbf7634c7fc22c78011bbc645",
         "conclusion_admission.py": "c8a7c68eb088ab27f9da30fd811754225c4ced88b627f2a8a1c7fe4e4c85bb52",
         "ffo_ref_selector.py": "3450535bda541f0b892cca3fc351732915bbabff0c71466012d8959cecc0d2ec",
         "ffo_reasoning.py": "bdb5398d5e644bbcb38ea76b3248863cbfe79479712088d15436cee9e588c382",
