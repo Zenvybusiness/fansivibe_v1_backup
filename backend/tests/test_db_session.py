@@ -515,6 +515,7 @@ def test_15_4b_wear_groups_table_exists_with_required_columns(db):
         ("item_ids", "jsonb", "NO"),
         ("worn_at", "timestamp with time zone", "NO"),
         ("created_at", "timestamp with time zone", "NO"),
+        ("saved_look_id", "uuid", "YES"),  # Added by migration 0049 (OUT-03).
     ]
 
 
@@ -570,9 +571,11 @@ def test_15_4b_wear_groups_user_fk_cascades(db):
                 "AND contype = 'f'"
             )
         ).scalars().all()
-        assert len(fk_defs) == 1
-        assert "users" in fk_defs[0]
-        assert "CASCADE" in fk_defs[0]
+        # Two FKs after migration 0049 (OUT-03): user_id CASCADE + saved_look_id SET NULL.
+        fk_set = set(fk_defs)
+        assert len(fk_set) == 2
+        assert any("users" in d and "CASCADE" in d for d in fk_set)
+        assert any("saved_looks" in d and "SET NULL" in d for d in fk_set)
 
         uid = _signal_user(session)
         session.add(
