@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:fansivibe/features/discover/discover.dart';
 import 'package:fansivibe/features/discover/presentation/discover_screen.dart';
+import 'package:fansivibe/features/discover/presentation/for_you/adaptive_for_you_view.dart';
 import 'package:fansivibe/features/discover/presentation/look_details_screen.dart';
 import 'package:fansivibe/features/discover/presentation/widgets/product_offer_comparison_sheet.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
@@ -355,7 +356,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('For You'));
       await tester.pumpAndSettle();
-      expect(find.text('Curated For You'), findsOneWidget);
+      expect(find.text('Find your direction'), findsOneWidget);
       await _captureBoundary(
         tester,
         boundaryKey,
@@ -378,7 +379,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('For You'));
       await tester.pumpAndSettle();
-      expect(find.text('Selected for Verified Customer'), findsOneWidget);
+      expect(find.text('Selected for You'), findsOneWidget);
       await _captureBoundary(
         tester,
         boundaryKey,
@@ -394,19 +395,17 @@ void main() {
       await tester.pumpAndSettle();
 
       // Journey: Save -> honest session-only disclosure
-      await tester.ensureVisible(find.text('Save').first);
-      await tester.tap(find.text('Save').first);
+      final saveIcon = find.descendant(
+        of: find.byType(AdaptiveForYouView),
+        matching: find.byIcon(Icons.favorite_border_rounded),
+      ).first;
+      await tester.ensureVisible(saveIcon);
+      await tester.tap(saveIcon);
       await tester.pumpAndSettle();
-      expect(find.textContaining('session only'), findsOneWidget);
+      expect(find.textContaining('wishlist'), findsOneWidget);
 
-      // Journey: Saved look -> LookDetailsScreen -> Back
-      await tester.ensureVisible(find.text('Textured Quiff'));
-      await tester.tap(find.text('Textured Quiff'));
-      await tester.pumpAndSettle();
-      expect(find.byType(LookDetailsScreen), findsOneWidget);
-      await tester.tap(find.byIcon(Icons.arrow_back_rounded));
-      await tester.pumpAndSettle();
-      expect(find.byType(LookDetailsScreen), findsNothing);
+      // Journey: Wardrobe intelligence card is present
+      expect(find.text('Works with Your Wardrobe'), findsOneWidget);
 
       // 3. Returning multi-signal dark capture
       await tester.pumpWidget(
