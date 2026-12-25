@@ -218,9 +218,10 @@ class _FakeMediaStorage {
             'sizeBytes': 40,
             'width': 16,
             'height': 16,
-            'contentHash': 'newhash123',
+            'contentHash':
+                '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
             'uploadedAt': '2026-11-27T02:00:00Z',
-            'status': 'published',
+            'status': 'ready',
           }),
           200,
         );
