@@ -90,7 +90,7 @@ def _build_ctx(
 
 def test_pure_domain_ast_boundary():
     """skin_evaluation.py must remain pure Python with zero application/infra/IO imports."""
-    path = Path("backend/app/domain/services/skin_evaluation.py")
+    path = Path(__file__).resolve().parents[1] / "app" / "domain" / "services" / "skin_evaluation.py"
     tree = ast.parse(path.read_text(encoding="utf-8"))
     forbidden_prefixes = (
         "fastapi",
