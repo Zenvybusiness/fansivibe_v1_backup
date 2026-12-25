@@ -293,12 +293,12 @@ def test_0025_revision_chain_and_static_contract():
     script = ScriptDirectory.from_config(config)
 
     # D2 added 0026 (discovery foundation); D5 added 0027 (observations);
-    # Current source head is 0049 (linear 0046->0049 chain).
+    # Current source head is 0050 (additive canonical brown color).
     heads = tuple(script.get_heads())
-    assert heads == ("0049",)
+    assert heads == ("0050",)
 
     chain = [rev.revision for rev in script.walk_revisions(base="0024", head=heads[0])]
-    assert chain[:4] == ["0049", "0048", "0047", "0046"]
+    assert chain[:5] == ["0050", "0049", "0048", "0047", "0046"]
     assert chain[-4:] == ["0027", "0026", "0025", "0024"]
 
     rev27 = script.get_revision("0027")
