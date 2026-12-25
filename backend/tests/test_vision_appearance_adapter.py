@@ -251,6 +251,11 @@ def test_body_endpoint_owner_result_and_abstention(monkeypatch, subject, lightin
     ))
     def forbid_profile_access(*args, **kwargs):
         pytest.fail("body analysis must not read or write UserState")
+    # Authorized test-only bypass of persistent appearance collection kill-switch.
+    monkeypatch.setattr(
+        "app.domain.appearance_collection.require_persistent_appearance_collection",
+        lambda: None,
+    )
     monkeypatch.setattr(analysis, "UserStateRepositorySQL", forbid_profile_access)
     client = TestClient(app)
     path = "/v1/analysis/body-appearance"
