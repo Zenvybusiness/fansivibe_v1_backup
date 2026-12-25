@@ -2282,6 +2282,9 @@ void main() {
 
       // Enter query in search bar
       await tester.enterText(find.byType(TextField), 'Khadi');
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
       await tester.pumpAndSettle();
 
       expect(mockRepo.lastQ, equals('Khadi'));
@@ -2500,11 +2503,14 @@ void main() {
 
       // Enter query
       await tester.enterText(find.byType(TextField), 'Khadi');
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
       await tester.pumpAndSettle();
       expect(mockRepo.lastQ, equals('Khadi'));
 
       // Clear search
-      await tester.tap(find.byIcon(Icons.clear_rounded));
+      await tester.tap(find.byIcon(Icons.close_rounded));
       await tester.pumpAndSettle();
 
       // Restores unsearched query (null)
