@@ -11,8 +11,6 @@
 # - postgres-prod: Managed PostgreSQL 16 cluster with connection pooling (port 5432)
 # - prometheus-prod: Operational metrics scraper monitoring GET /metrics
 
-version: '3.8'
-
 services:
   reverse-proxy:
     image: nginx:1.25-alpine
@@ -91,6 +89,8 @@ services:
       POSTGRES_DB: fansivibe_prod
       POSTGRES_USER: fansivibe_app
       POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
     volumes:
       - postgres_prod_data:/var/lib/postgresql/data
     networks:
@@ -142,3 +142,9 @@ networks:
 volumes:
   postgres_prod_data:
   ollama_prod_models:
+
+# Secret provisioning: provide the password file outside git (chmod 600).
+# Override host path with DB_PASSWORD_SECRET_FILE if stored elsewhere.
+secrets:
+  db_password:
+    file: ${DB_PASSWORD_SECRET_FILE:-./secrets/db_password}

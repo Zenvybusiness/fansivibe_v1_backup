@@ -109,10 +109,11 @@ def test_pure_domain_ast_boundary():
 def test_body_input_boundary_measurements_proportions_correction_and_clear(
     authoritative_corpus,
 ):
-    """Verify 16 body fields, 11 positive-cm measurements, derived proportions, correction & clear."""
+    """Verify 17 body fields, 12 positive-cm measurements (incl. foot_length_cm), derived proportions, correction & clear."""
     docs, _idx, _digest = authoritative_corpus
-    assert len(BODY_MEASUREMENT_FIELDS) == 11
-    assert len(ALL_BODY_FIELDS) == 16
+    assert len(BODY_MEASUREMENT_FIELDS) == 12
+    assert "foot_length_cm" in BODY_MEASUREMENT_FIELDS
+    assert len(ALL_BODY_FIELDS) == 17
 
     full_sp = {
         "body_type": "average",
@@ -128,6 +129,7 @@ def test_body_input_boundary_measurements_proportions_correction_and_clear(
         "inseam_cm": 81.0,
         "arm_length_cm": 62.0,
         "torso_length_cm": 52.0,
+        "foot_length_cm": 27.5,
         "torso_leg_proportion": "balanced",
         "shoulder_slope": "moderately_sloped",
         "usual_posture_appearance": "mostly_upright",
@@ -146,6 +148,7 @@ def test_body_input_boundary_measurements_proportions_correction_and_clear(
     assert res.ranking_influence is False
     assert res.explanation_influence is False
     assert tuple(res.body_input.fields.keys()) == ALL_BODY_FIELDS
+    assert res.body_input.fields["foot_length_cm"].normalized_value == pytest.approx(27.5)
 
     with pytest.raises(Exception):
         res.body_input.fields["height_cm"] = None  # type: ignore[index]

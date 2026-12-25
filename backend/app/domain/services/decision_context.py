@@ -259,6 +259,7 @@ class BodyProfileSnapshot:
     inseam_cm: float | None = None
     arm_length_cm: float | None = None
     torso_length_cm: float | None = None
+    foot_length_cm: float | None = None
     torso_leg_proportion: str | None = None
     shoulder_slope: str | None = None
     usual_posture_appearance: str | None = None
@@ -781,6 +782,7 @@ class DecisionContext:
             inseam_cm=_clean_optional_float(sp.get("inseam_cm")),
             arm_length_cm=_clean_optional_float(sp.get("arm_length_cm")),
             torso_length_cm=_clean_optional_float(sp.get("torso_length_cm")),
+            foot_length_cm=_clean_optional_float(sp.get("foot_length_cm")),
             torso_leg_proportion=_clean_optional_str(sp.get("torso_leg_proportion")),
             shoulder_slope=_clean_optional_str(sp.get("shoulder_slope")),
             usual_posture_appearance=_clean_optional_str(

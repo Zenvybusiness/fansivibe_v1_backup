@@ -723,8 +723,11 @@ def test_11_4_1_no_saved_look_personalization_introduced(monkeypatch):
             _assistant_user(savedLooks=["classic_stubble", "textured_quiff"]),
         ),
     )
-    assert with_saves.outfitIntelligence is None
-    assert plain.outfitIntelligence is None
+    assert with_saves.outfitIntelligence is not None
+    assert with_saves.outfitIntelligence.status == "missing_required_category"
+    assert with_saves.outfitIntelligence.selectedItemIds == []
+    assert with_saves.outfitIntelligence.matchScore is None
+    assert with_saves.outfitIntelligence == plain.outfitIntelligence
     assert with_saves.text == plain.text
     assert [c.title for c in with_saves.cards] == [c.title for c in plain.cards]
     assert [c.value for c in with_saves.clarifications] == [
@@ -1879,18 +1882,24 @@ def test_13_13_outfit_empty_wardrobe_static_fallback(monkeypatch):
 
 
 def test_13_13_outfit_sparse_wardrobes_static_fallback(monkeypatch):
-    """Tops-only / no-bottoms → CT02 honest insufficient-evidence response (outfitIntelligence=None)."""
+    """Tops-only / no-bottoms → CT02 honest insufficient-evidence response (missing_required_category)."""
     engine = _13_6_no_llm(monkeypatch)
     single = engine.handle(_13_13_outfit_request(
         [_13_6_item(str(_13_6_uuid4()), "tops")]))
     assert single.intent == "outfit"
-    assert single.outfitIntelligence is None
+    assert single.outfitIntelligence is not None
+    assert single.outfitIntelligence.status == "missing_required_category"
+    assert single.outfitIntelligence.selectedItemIds == []
+    assert single.outfitIntelligence.matchScore is None
     assert _13_12_alt_cards(single) == []
     nobottom = engine.handle(_13_13_outfit_request(
         [_13_6_item(str(_13_6_uuid4()), "tops"),
          _13_6_item(str(_13_6_uuid4()), "tops")]))
     assert nobottom.intent == "outfit"
-    assert nobottom.outfitIntelligence is None
+    assert nobottom.outfitIntelligence is not None
+    assert nobottom.outfitIntelligence.status == "missing_required_category"
+    assert nobottom.outfitIntelligence.selectedItemIds == []
+    assert nobottom.outfitIntelligence.matchScore is None
     assert _13_12_alt_cards(nobottom) == []
 
 

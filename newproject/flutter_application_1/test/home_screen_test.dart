@@ -17,11 +17,14 @@ import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/utils/local_storage.dart';
 
-/// Creates a [FansivibeApp] with an isolated router to prevent state
-/// leaking across navigation tests.
+/// Creates a [FansivibeApp] with an isolated router targeting [HomeScreen]
+/// directly to prevent state leaking across navigation tests.
 Widget _freshApp() {
   return FansivibeApp(
-    router: GoRouter(initialLocation: '/home', routes: appRoutes),
+    router: GoRouter(
+      initialLocation: '/home',
+      routes: buildAppRoutes(adaptiveHomeEnabled: false),
+    ),
   );
 }
 
