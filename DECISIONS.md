@@ -2094,3 +2094,11 @@ The founder directed that 0046 remain unchanged and that its downgrade not
 be executed. No replacement migration is approved. A proposed downgrade
 floor and recovery procedure are documented in the WD-CLOSE-03A-R1 report
 for separate review.
+
+## FD-P01-01 — Phase 01 governance approvals (Decisions 1, 2, and 3)
+
+Status: **Approved by the founder (2026-12-26). Applied on `feature/p01-final-integration`; NOT pushed or merged.**
+
+1. **Decision 1 — Migration `0051` (`ca43cb1`)**: Approved forward migration removing the 2 legacy hardcoded `textured_quiff` reasons so DB matches `backend/app/data/catalog.py`. Historical `0001` untouched.
+2. **Decision 2 — Reasoning prompt re-freeze (`e69a45b`)**: Approved updating `reasoning_prompt.py` SHA-256 to `d43dd58c92235ee4a08713d332ca84e12d0bb74bbf7634c7fc22c78011bbc645`. Companion `ffo_reasoning.py` (`bdb5398d...` -> `1fed175d...`) was **not** included and awaits separate approval.
+3. **Decision 3 — FFO corpus re-freeze (`b2d338c`, `30dcb62`)**: Approved full content digest `69c81623...`, published-only `ffo-content/2` digest `ebc7d76e...`, and raw-directory hash `cee0bcbb...`. No draft or reviewed documents were promoted. Dev-overlay `scripts/dev_knowledge.py` `BASE_DIGEST` (`e6319031...`) awaits separate approval.
