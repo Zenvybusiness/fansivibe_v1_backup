@@ -27,6 +27,7 @@ void main() {
     return MaterialApp(
       home: DiscoverScreen(
         isEstablishedUser: isEstablished ?? true,
+        enableCategoryExperience: false,
       ),
     );
   }
@@ -59,7 +60,7 @@ void main() {
 
         // Search Bar with products placeholder
         expect(
-          find.text('Search products, brands, styles...'),
+          find.text('Search outfits, styles, brands...'),
           findsOneWidget,
         );
 
