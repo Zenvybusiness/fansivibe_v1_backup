@@ -416,7 +416,14 @@ def test_hairstyle_image_idempotency_prevents_adapter_and_side_effects():
         learning_signal=signals,
     )
 
-    image_a = MockImage(b"test-face-image-bytes-a")
+    def _valid_jpeg(color: str) -> bytes:
+        import io
+        from PIL import Image
+        buf = io.BytesIO()
+        Image.new("RGB", (64, 64), color).save(buf, format="JPEG")
+        return buf.getvalue()
+
+    image_a = MockImage(_valid_jpeg("red"))
 
     # Initial run
     run_id = use_case(user_id=USER_1, image=image_a, idempotency_key="key-hs-img")
@@ -440,7 +447,7 @@ def test_hairstyle_image_idempotency_prevents_adapter_and_side_effects():
     assert len(runs.rows) == 1
 
     # Payload mismatch: different image under same key -> 409 CONFLICT
-    image_b = MockImage(b"different-image-bytes-b")
+    image_b = MockImage(_valid_jpeg("blue"))
     with pytest.raises(ApiError) as exc_info:
         use_case(user_id=USER_1, image=image_b, idempotency_key="key-hs-img")
     assert exc_info.value.status_code == 409
@@ -469,7 +476,11 @@ def test_outfit_image_idempotency_flow():
         learning_signal=signals,
     )
 
-    image = MockImage(b"outfit-scan-photo")
+    import io
+    from PIL import Image
+    buf = io.BytesIO()
+    Image.new("RGB", (64, 64), "green").save(buf, format="JPEG")
+    image = MockImage(buf.getvalue())
     run_id = use_case(user_id=USER_1, image=image, idempotency_key="key-outfit-1")
     assert run_id is not None
     assert port.call_count == 1
@@ -488,7 +499,9 @@ def test_outfit_image_idempotency_flow():
     assert len(runs.rows) == 1
 
     # Different image -> 409 conflict
-    diff_image = MockImage(b"different-outfit-scan-photo")
+    diff_buf = io.BytesIO()
+    Image.new("RGB", (64, 64), "yellow").save(diff_buf, format="JPEG")
+    diff_image = MockImage(diff_buf.getvalue())
     with pytest.raises(ApiError) as exc_info:
         use_case(user_id=USER_1, image=diff_image, idempotency_key="key-outfit-1")
     assert exc_info.value.status_code == 409
