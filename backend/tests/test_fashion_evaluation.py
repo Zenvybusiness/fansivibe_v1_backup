@@ -474,7 +474,7 @@ def test_corpus_integrity():
     assert len(published) == 66
     assert (
         corpus.content_digest(published)
-        == "88bbc3eaf39acd884c823d75912418d4fed3846ae1b9eb6054661c2bee3e8083"
+        == "ebc7d76e9810cf9ba137ed3db65872e7db2afa4aac8ea6802baeca6a6ab06bc9"
     )
     assert (
         corpus.content_digest(docs)

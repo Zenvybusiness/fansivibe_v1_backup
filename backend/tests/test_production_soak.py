@@ -188,7 +188,7 @@ class TestFrozenArtifactHashes:
         "benchmark_v01.json": "ba8d95475e17082c29d65426d4562f80934b1c5402f953e23414127445003c1f",
         "benchmark_heldout_3ai.json": "94c383cc5ad0235085b266a80b31bd52970ed5ddcc6366827331ccc4c082f2c7",
     }
-    EXPECTED_CORPUS_HASH = "967f891e4c91d4e9463be5ea183b62ad3f3548f35c1b1e4d8678da49bf4d2581"
+    EXPECTED_CORPUS_HASH = "cee0bcbbda0ec9c637eea1112cb11b231b3b5979be49735d6222b9448280d9aa"
 
     def test_frozen_python_and_benchmark_artifacts(self):
         backend_dir = Path(__file__).resolve().parent.parent

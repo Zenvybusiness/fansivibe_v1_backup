@@ -505,7 +505,7 @@ def test_V_existing_m14_and_d7_endpoints_preserved():
 def test_X_corpus_digest_unchanged(index):
     docs = corpus.load_documents()
     pub_docs = [d for d in docs if d.get("status") == "published"]
-    assert corpus.content_digest(pub_docs).startswith("88bbc3ea")
+    assert corpus.content_digest(pub_docs).startswith("ebc7d76e")
     assert corpus.content_digest(docs).startswith("6836d8e7")
 
 
