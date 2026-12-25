@@ -1,11 +1,23 @@
 """Actual writer boundary with PostgreSQL and test-only recording enabled."""
 
 from concurrent.futures import ThreadPoolExecutor
+from io import BytesIO
 from threading import Event
 from time import monotonic
 from types import SimpleNamespace
 
+from PIL import Image
 import pytest
+
+
+def _jpeg_bytes(color: str = "white") -> bytes:
+    buf = BytesIO()
+    Image.new("RGB", (16, 16), color).save(buf, format="JPEG")
+    return buf.getvalue()
+
+
+_SYNTHETIC_JPEG = _jpeg_bytes("white")
+_GUEST_JPEG = _jpeg_bytes("gray")
 from sqlalchemy import delete, event, select, text
 from sqlalchemy.orm import Session
 
@@ -126,12 +138,12 @@ def test_scan_writers_record_one_selected_face_and_replay_the_run(db, recording,
         common = dict(runs=runs, knowledge=CatalogKnowledgeSource(), appearance_port=port,
                       user_state=UserStateRepositorySQL(session))
         scan = CreateOutfitRun(**common, garment_port=SpyGarmentPort()) if initial else CreateHairstyleImageRun(**common)
-        run_id = scan(user_id=owner, image=MockImage(b"synthetic scan"), idempotency_key="verified-run")
+        run_id = scan(user_id=owner, image=MockImage(_SYNTHETIC_JPEG), idempotency_key="verified-run")
         run = runs.get_for_user(user_id=owner, run_id=run_id)
         assert run.status == "completed", run
         if initial:
             assert run.result["profile_persistence"] == "saved"
-        assert scan(user_id=owner, image=MockImage(b"synthetic scan"), idempotency_key="verified-run") == run_id
+        assert scan(user_id=owner, image=MockImage(_SYNTHETIC_JPEG), idempotency_key="verified-run") == run_id
         assert port.calls == 1
         state = common["user_state"].get_profile(user_id=owner)
         assert state.version == 1
@@ -146,7 +158,7 @@ def test_scan_writers_record_one_selected_face_and_replay_the_run(db, recording,
         assert (face.profile_version_before, face.profile_version_after) == (0, 1)
 
         repeat_run_id = scan(
-            user_id=owner, image=MockImage(b"synthetic scan"), idempotency_key="distinct-run"
+            user_id=owner, image=MockImage(_SYNTHETIC_JPEG), idempotency_key="distinct-run"
         )
         assert repeat_run_id != run_id
     all_rows = _history(db, owner)
@@ -171,7 +183,7 @@ def test_profile_reuse_and_guest_analysis_do_not_record_history(db, recording, m
         FacialProfileService(user_state=repo).mark_journey_completed(user_id=owner, journey="initial")
         EphemeralHairstyleAnalysis(
             knowledge=CatalogKnowledgeSource(), appearance_port=_Appearance()
-        )(image=MockImage(b"guest-synthetic"))
+        )(image=MockImage(_GUEST_JPEG))
         assert _history(db, owner) == []
 
 
@@ -335,7 +347,7 @@ def test_guest_snapshot_save_is_authenticated_and_does_not_promote_history(db, r
     owner = _seed_state(db)
     snapshot = EphemeralHairstyleAnalysis(
         knowledge=CatalogKnowledgeSource(), appearance_port=_Appearance()
-    )(image=MockImage(b"guest-synthetic"))
+    )(image=MockImage(_GUEST_JPEG))
     # The existing Save conversion removes the transient run identifier.
     appearance = dict(snapshot["appearance"])
     appearance.pop("sourceRunId", None)
