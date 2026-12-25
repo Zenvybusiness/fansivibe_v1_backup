@@ -45,6 +45,7 @@ from app.infrastructure.db.models import (
     LearningSignals,
     SavedLooks,
     Users,
+    UserState,
     WardrobeItems,
 )
 from app.infrastructure.db.repositories import (
@@ -90,7 +91,17 @@ def _dev_user_id():
                 display_name="Dev User",
             )
             session.add(user)
-            session.commit()
+            session.flush()
+        state = session.get(UserState, user.id)
+        if state is None:
+            session.add(
+                UserState(
+                    user_id=user.id,
+                    style_profile={},
+                    preferences={"behavioral_learning": {"enabled": True}},
+                )
+            )
+        session.commit()
         return user.id
 
 
@@ -99,6 +110,14 @@ def _seed_user(session, subject: str):
         auth_provider="m10b", auth_subject=subject, display_name="M10-B User"
     )
     session.add(user)
+    session.flush()
+    session.add(
+        UserState(
+            user_id=user.id,
+            style_profile={},
+            preferences={"behavioral_learning": {"enabled": True}},
+        )
+    )
     session.commit()
     return user.id
 
