@@ -573,7 +573,8 @@ def test_api_list_saved_looks_hydrates_garments(sample_wardrobe, sample_saved_lo
     )
 
     class MockSession:
-        pass
+        def execute(self, *args, **kwargs):
+            return type("_EmptyResult", (), {"all": lambda self: []})()
 
     mock_db = MockSession()
     app.dependency_overrides[get_db] = lambda: mock_db
@@ -630,6 +631,7 @@ def test_api_list_saved_looks_unhydrated_compat(sample_wardrobe, sample_saved_lo
 
     app.dependency_overrides[get_current_user_id] = lambda: USER_A
     app.dependency_overrides[get_storage_adapter] = lambda: storage
+    app.dependency_overrides[get_db] = lambda: type("_S", (), {"execute": lambda self, *a, **k: type("_R", (), {"all": lambda self: []})()})()
 
     import app.api.routers.looks as looks_module
 
@@ -661,6 +663,7 @@ def test_api_get_saved_look_detail_success(sample_wardrobe, sample_saved_looks):
 
     app.dependency_overrides[get_current_user_id] = lambda: USER_A
     app.dependency_overrides[get_storage_adapter] = lambda: storage
+    app.dependency_overrides[get_db] = lambda: type("_S", (), {"execute": lambda self, *a, **k: type("_R", (), {"all": lambda self: []})()})()
 
     import app.api.routers.looks as looks_module
 
