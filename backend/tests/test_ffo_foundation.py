@@ -73,7 +73,8 @@ def test_occasion_reuses_dec014_nine():
 
 def test_color_material_keep_canonical_subset():
     color = _load("color")
-    assert len(color["x-canonical-codes"]) == 17
+    assert len(color["x-canonical-codes"]) == 18
+    assert "brown" in color["x-canonical-codes"]
     assert "burgundy" in color["x-canonical-codes"]
     material = _load("material")
     assert len(material["x-canonical-codes"]) == 16

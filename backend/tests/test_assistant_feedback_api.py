@@ -21,7 +21,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 
 from app.application.assistant import SubmitAssistantCardFeedback
-from app.infrastructure.db.models import LearningSignals, Users
+from app.infrastructure.db.models import LearningSignals, Users, UserState
 from tests.conftest import make_session
 
 pytestmark = pytest.mark.usefixtures("db")
@@ -42,7 +42,22 @@ def _make_user():
         if user is None:
             user = Users(auth_provider="dev", auth_subject="dev-user", display_name="Dev User")
             session.add(user)
-            session.commit()
+            session.flush()
+        state = session.get(UserState, user.id)
+        if state is None:
+            session.add(
+                UserState(
+                    user_id=user.id,
+                    style_profile={},
+                    preferences={"behavioral_learning": {"enabled": True}},
+                )
+            )
+        else:
+            state.preferences = {
+                **(state.preferences or {}),
+                "behavioral_learning": {"enabled": True},
+            }
+        session.commit()
         return user.id
 
 

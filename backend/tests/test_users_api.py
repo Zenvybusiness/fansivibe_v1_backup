@@ -107,7 +107,7 @@ def test_get_profile_returns_empty_profile_for_fresh_user(db):
         "styleType": None,
         "sourceRunId": None,
     }
-    assert len(body["styleProfile"]) == 47
+    assert len(body["styleProfile"]) == 48
     assert all(value is None for value in body["styleProfile"].values())
     assert body["preferences"] == {}
     assert body["settings"] == {}
@@ -160,7 +160,7 @@ def test_get_profile_returns_valid_profile(db):
         "styleType": "Modern Classic",
         "sourceRunId": body["styleProfile"]["sourceRunId"],
     })
-    assert len(body["styleProfile"]) == 47
+    assert len(body["styleProfile"]) == 48
     assert body["styleProfile"] == expected_style
     assert body["preferences"] == {"preferredOccasions": ["smart_casual", "business"]}
     assert body["settings"] == {}
@@ -215,7 +215,7 @@ def test_get_profile_is_owner_scoped(db):
     assert body["displayName"] == "Dev User"
     expected_scoped_style = {field: None for field in body["styleProfile"]}
     expected_scoped_style["faceShape"] = "Oval"
-    assert len(body["styleProfile"]) == 47
+    assert len(body["styleProfile"]) == 48
     assert body["styleProfile"] == expected_scoped_style
 
 
