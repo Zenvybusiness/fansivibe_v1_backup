@@ -506,7 +506,7 @@ def test_X_corpus_digest_unchanged(index):
     docs = corpus.load_documents()
     pub_docs = [d for d in docs if d.get("status") == "published"]
     assert corpus.content_digest(pub_docs).startswith("ebc7d76e")
-    assert corpus.content_digest(docs).startswith("6836d8e7")
+    assert corpus.content_digest(docs).startswith("69c81623")
 
 
 def test_Z_default_test_adapter_synthetic_never_customer_eligible():

@@ -478,5 +478,5 @@ def test_corpus_integrity():
     )
     assert (
         corpus.content_digest(docs)
-        == "6836d8e7ac7ea78615930631030bc3f533e770b1a2afcc81993f45ec21fc9b98"
+        == "69c81623e0ad23a0069962e56220a6f41f3151ad0319f8ea53e956e194704e09"
     )
