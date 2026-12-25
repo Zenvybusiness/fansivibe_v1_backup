@@ -585,7 +585,7 @@ def test_14_no_fabricated_ownership_claims():
 
 
 def test_15_existing_assistant_tool_response_compatibility():
-    """Card complies fully with schemas.SuggestionCard and engine integration."""
+    """Cards comply with schemas.SuggestionCard, engine, and AS04-C date journey contracts."""
     user = UserContext(
         wardrobe=_sample_wire_items(),
         preferredOccasions=["date"],
@@ -597,15 +597,41 @@ def test_15_existing_assistant_tool_response_compatibility():
     reply = engine.handle(req)
 
     assert reply.intent == "outfit"
-    assert len(reply.cards) == 1
+    assert len(reply.cards) == 3
+    assert all(isinstance(c, SuggestionCard) for c in reply.cards)
+
+    # Primary card must remain first for Flutter consumers reading cards.first.
     card = reply.cards[0]
-    assert isinstance(card, SuggestionCard)
     assert card.kind == "outfit"
     assert card.title == "Date Outfit"
     assert isinstance(card.score, int)
     assert card.score > 0
     assert card.action == "open_outfit"
+
+    # AS04-C date journey appends grooming basics and preparation checklist cards.
+    assert [(c.kind, c.title) for c in reply.cards[1:]] == [
+        ("grooming", "Grooming & Hair Basics"),
+        ("tip", "Date Preparation Checklist"),
+    ]
+    assert reply.outfitIntelligence is not None
+    assert reply.outfitIntelligence.status == "success"
     assert "date" in reply.text.lower()
+
+    # Non-journey outfit requests still return a single canonical outfit card.
+    casual_reply = engine.handle(
+        AssistantRequest(
+            messages=[ChatMessage(role="user", content="what should i wear for a casual day")],
+            user=UserContext(
+                wardrobe=_sample_wire_items(),
+                preferredOccasions=["casual"],
+            ),
+        )
+    )
+    assert casual_reply.intent == "outfit"
+    assert len(casual_reply.cards) == 1
+    assert casual_reply.cards[0].kind == "outfit"
+    assert casual_reply.cards[0].title == "Casual Outfit"
+    assert casual_reply.cards[0].action == "open_outfit"
 
 
 # ---------------------------------------------------------------------------
