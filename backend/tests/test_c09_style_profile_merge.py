@@ -413,6 +413,7 @@ def test_g_readers_receive_same_style_profile_wire_shape():
         "inseamCm": None,
         "armLengthCm": None,
         "torsoLengthCm": None,
+        "footLengthCm": None,
         "torsoLegProportion": None,
         "shoulderSlope": None,
         "usualPostureAppearance": None,

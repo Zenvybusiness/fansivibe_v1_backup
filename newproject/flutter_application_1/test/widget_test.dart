@@ -9,7 +9,10 @@ import 'package:fansivibe/features/profile/presentation/widgets/profile_landing_
 /// the main shell (skipping the onboarding entry screen).
 Widget _freshApp() {
   return FansivibeApp(
-    router: GoRouter(initialLocation: '/home', routes: appRoutes),
+    router: GoRouter(
+      initialLocation: '/home',
+      routes: buildAppRoutes(adaptiveHomeEnabled: false),
+    ),
   );
 }
 

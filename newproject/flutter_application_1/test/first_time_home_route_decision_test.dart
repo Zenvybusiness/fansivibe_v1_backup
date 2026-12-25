@@ -39,7 +39,10 @@ void main() {
         await AuthSession.saveSession('test_jwt_token');
         expect(AuthSession.isAuthenticated, isTrue);
 
-        final router = GoRouter(initialLocation: '/home', routes: appRoutes);
+        final router = GoRouter(
+          initialLocation: '/home',
+          routes: buildAppRoutes(adaptiveHomeEnabled: false),
+        );
 
         // When navigating to /home with onboarding_complete extra (as AccountCreationScreen does)
         await tester.pumpWidget(_buildAppWithRouter(router));
@@ -68,7 +71,10 @@ void main() {
         LocalStorage.vibe = 'Relaxed Streetwear';
         expect(AuthSession.isAuthenticated, isFalse);
 
-        final router = GoRouter(initialLocation: '/home', routes: appRoutes);
+        final router = GoRouter(
+          initialLocation: '/home',
+          routes: buildAppRoutes(adaptiveHomeEnabled: false),
+        );
 
         await tester.pumpWidget(_buildAppWithRouter(router));
         router.goNamed(RouteNames.home, extra: {'vibe': 'Relaxed Streetwear'});
@@ -93,7 +99,10 @@ void main() {
         LocalStorage.onboardingComplete = true;
         LocalStorage.displayName = 'Jordan';
 
-        final router = GoRouter(initialLocation: '/home', routes: appRoutes);
+        final router = GoRouter(
+          initialLocation: '/home',
+          routes: buildAppRoutes(adaptiveHomeEnabled: false),
+        );
 
         // Cold start or tab switch without extra
         await tester.pumpWidget(_buildAppWithRouter(router));
@@ -114,7 +123,10 @@ void main() {
         // proof exists: neither Home experience may be invented from it.
         UserSession.hasSavedWardrobeItem = true;
 
-        final router = GoRouter(initialLocation: '/home', routes: appRoutes);
+        final router = GoRouter(
+          initialLocation: '/home',
+          routes: buildAppRoutes(adaptiveHomeEnabled: false),
+        );
 
         await tester.pumpWidget(_buildAppWithRouter(router));
         await tester.pumpAndSettle();
@@ -136,7 +148,10 @@ void main() {
         // History built live in this onboarding flow belongs to this user.
         UserSession.hasSavedWardrobeItem = true;
 
-        final router = GoRouter(initialLocation: '/home', routes: appRoutes);
+        final router = GoRouter(
+          initialLocation: '/home',
+          routes: buildAppRoutes(adaptiveHomeEnabled: false),
+        );
 
         await tester.pumpWidget(_buildAppWithRouter(router));
         router.goNamed(
@@ -161,7 +176,10 @@ void main() {
         // learning_summary Q/R).
         await AuthSession.saveSession('test_jwt_token');
 
-        final router = GoRouter(initialLocation: '/home', routes: appRoutes);
+        final router = GoRouter(
+          initialLocation: '/home',
+          routes: buildAppRoutes(adaptiveHomeEnabled: false),
+        );
 
         await tester.pumpWidget(_buildAppWithRouter(router));
         router.goNamed(

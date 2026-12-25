@@ -190,10 +190,19 @@ class TranscoderProcessManager:
                 str(self.quality),
             ]
 
+            # Bound BLAS/OpenMP thread pools so child stays inside the 256MB RLIMIT_AS ceiling
+            # on high-core-count Linux hosts (prevents OpenBLAS pthread_create EAGAIN crashes/hangs).
+            child_env = os.environ.copy()
+            child_env["OPENBLAS_NUM_THREADS"] = "1"
+            child_env["OMP_NUM_THREADS"] = "1"
+            child_env["MKL_NUM_THREADS"] = "1"
+            child_env["NUMEXPR_NUM_THREADS"] = "1"
+
             proc = await asyncio.create_subprocess_exec(
                 *cmd,
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.PIPE,
+                env=child_env,
             )
 
             try:

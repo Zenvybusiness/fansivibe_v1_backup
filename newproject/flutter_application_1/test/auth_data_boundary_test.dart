@@ -93,7 +93,7 @@ GoRouter _guardedRouter(String location) {
       isAuthenticated: AuthSession.isAuthenticated,
       isGuest: !AuthSession.isAuthenticated && LocalStorage.savedLocally,
     ),
-    routes: [...appRoutes],
+    routes: [...buildAppRoutes(adaptiveHomeEnabled: false)],
   );
 }
 
