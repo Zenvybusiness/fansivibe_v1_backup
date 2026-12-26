@@ -3370,3 +3370,12 @@ No push, merge, deployment, or knowledge publication was performed.
 - **Decision 5 — STOPPED (material scope expansion)**: `backend/scripts/dev_knowledge.py:28` `BASE_DIGEST` (`e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30` -> `ca75648d8ed6abf5b537d32b3cbafb36c632b48dd0c1c5fc34f014e0a1b1db24`) cannot be updated in isolation because `dev_knowledge/registry.json` AND **10/10 sealed batches** (`batches/*/report.json`, each SHA-256 hashed in `batches/*/manifest.json`) are cryptographically pinned to `e6319031...`. Rebasing sealed batches requires explicit founder authorization beyond `BASE_DIGEST`.
 
 Final backend ledger (`5,486` collected, `0` missing): `5,393` passed (XML/log) + `21` skipped + `66` previously re-verified green + `6` Decision 5 overlay nodes held pending sealed-batch rebase authorization. No push, merge, deployment, or publication occurred.
+
+## Phase 01 Decision 5 sealed-batch rebase & technical closure (2026-12-26)
+
+- **Rebase commit (`4f1782d`)**: Founder-authorized 22-file cryptographic metadata rebase (`42+/42-`) rebinding `backend/scripts/dev_knowledge.py:28` `BASE_DIGEST`, `dev_knowledge/registry.json`, 10 `dev_knowledge/batches/*/report.json` (`base_binding.manifest_digest`), and 10 `dev_knowledge/batches/*/manifest.json` (`files["report.json"]`) from `e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30` to `ca75648d8ed6abf5b537d32b3cbafb36c632b48dd0c1c5fc34f014e0a1b1db24`.
+- **Integrity & semantic preservation**: `10/10` original seals verified prior to edit (`/tmp/fv_d5_audit/pre_rebase_inventory.json`); `10/10` new seals verified via `load_registry()` and `verify_batch()` (`/tmp/fv_d5_audit/post_rebase_inventory.json`); `semantic=IDENTICAL` on all 10 batches and registry. Historical `plan.base_binding` and `base_corpus` fields preserved untouched.
+- **Six held tests (`/tmp/fv_d5_six_tests.xml`)**: **`6 passed, 0 failed, 0 errors`** (`49.52s`).
+- **Final backend ledger (`5,486` collected, `0` missing)**: **`5,399` passed (XML/log) + `66` previously re-verified green = `5,465` passing, `21` intentional skips, `0` failed, `0` errors**.
+- **Flutter**: `2,780 passed, 0 failed, 4 skipped` (`flutter analyze`: 0 issues; zero Flutter files modified).
+- **Status**: **PHASE 01 COMPLETE — VERIFIED — READY FOR AUTHORIZED MAIN INTEGRATION**. No push, merge, deployment, or publication occurred.

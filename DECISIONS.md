@@ -2109,3 +2109,9 @@ Status: **Conditionally approved by founder (2026-12-26).**
 
 1. **Decision 4 — APPLIED (`87dea59`)**: Audit passed; `ffo_reasoning.py` SHA-256 updated `bdb5398d...` -> `1fed175d...` (3/3 canary/soak/observability checks passed).
 2. **Decision 5 — HELD**: Updating `scripts/dev_knowledge.py` `BASE_DIGEST` (`e6319031...` -> `ca75648d...`) alone would break `load_registry` and `verify_batch` because `dev_knowledge/registry.json` and 10/10 sealed batches (`batches/*/report.json` hashed inside `manifest.json`) pin `e6319031...`. Left untouched pending explicit authorization for a full 10-batch overlay rebase.
+
+## FD-P01-03 — Controlled 10-batch sealed dev-knowledge metadata rebase
+
+Status: **Approved by the founder and applied (`4f1782d`, 2026-12-26). NOT pushed or merged.**
+
+Authorized cryptographic metadata rebinding only (`22` files, `42+/42-`): `BASE_DIGEST` `e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30` -> `ca75648d8ed6abf5b537d32b3cbafb36c632b48dd0c1c5fc34f014e0a1b1db24`, plus matching `registry.json` (`base_manifest_digest`, `manifest_sha256`), 10 `report.json` (`base_binding.manifest_digest`), and 10 `manifest.json` (`files["report.json"]`). Zero knowledge, claim, provenance, status, or batch-identity changes. All 6 held tests passed (`49.52s`).
