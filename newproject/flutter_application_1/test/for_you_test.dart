@@ -259,7 +259,12 @@ void main() {
       ScriptedForYouRepository repo,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(home: DiscoverScreen(repository: repo)),
+        MaterialApp(
+          home: DiscoverScreen(
+            repository: repo,
+            enableCategoryExperience: false,
+          ),
+        ),
       );
       await tester.pumpAndSettle();
       await tester.tap(find.text('For You'));
@@ -394,7 +399,12 @@ void main() {
     ) async {
       final repo = ScriptedForYouRepository();
       await tester.pumpWidget(
-        MaterialApp(home: DiscoverScreen(repository: repo)),
+        MaterialApp(
+          home: DiscoverScreen(
+            repository: repo,
+            enableCategoryExperience: false,
+          ),
+        ),
       );
       await tester.pumpAndSettle();
       // Trending is the default tab: backend error surfaces, no for-you call.

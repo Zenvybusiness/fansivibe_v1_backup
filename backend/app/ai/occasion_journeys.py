@@ -351,12 +351,14 @@ def handle_occasion_journey(
     auth_profile = adaptive_support.read_authorized_profile(user)
     has_wardrobe = bool(user and user.wardrobe)
 
-    # Bounded single-question gate when wardrobe is empty and formality is unknown.
+    # Bounded single-question gate when guest/snapshot wardrobe is empty and formality is unknown.
+    # Never bypass authoritative authenticated wardrobe repository checks (which may have items or fail).
     if (
         not has_wardrobe
         and ctx.formality is None
         and not ctx.skipped
         and not ctx.question_asked
+        and not (user_id is not None and wardrobe_items is not None)
     ):
         if domain == "wedding_formal":
             return adaptive_support.select_single_missing_question(
@@ -546,5 +548,5 @@ def handle_occasion_journey(
         text=text,
         cards=cards,
         clarifications=clarifications,
-        outfitIntelligence=outfit_intel if has_owned_outfit else None,
+        outfitIntelligence=outfit_intel,
     )

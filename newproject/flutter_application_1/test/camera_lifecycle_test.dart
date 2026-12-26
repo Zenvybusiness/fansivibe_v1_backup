@@ -180,6 +180,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: FaceScanScreen(
+            photoCollectionAvailable: true,
             takePhoto: () async => _sampleXFile(),
           ),
         ),
@@ -215,6 +216,7 @@ void main() {
           GoRoute(
             path: '/scan',
             builder: (_, __) => FaceScanScreen(
+              photoCollectionAvailable: true,
               takePhoto: () async => _sampleXFile(),
             ),
           ),
@@ -259,7 +261,8 @@ void main() {
         routes: [
           GoRoute(
             path: '/scan',
-            builder: (_, __) => const FaceScanScreen(),
+            builder: (_, __) =>
+                const FaceScanScreen(photoCollectionAvailable: true),
           ),
           GoRoute(
             path: '/processing',
@@ -287,7 +290,10 @@ void main() {
               body: ElevatedButton(
                 onPressed: () {
                   Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => const FaceScanScreen()),
+                    MaterialPageRoute<void>(
+                      builder: (_) =>
+                          const FaceScanScreen(photoCollectionAvailable: true),
+                    ),
                   );
                 },
                 child: const Text('Open Face Scan'),

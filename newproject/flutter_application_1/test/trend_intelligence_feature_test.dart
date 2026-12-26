@@ -365,7 +365,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Existing recommendation preserved
-      expect(find.text('Minimalist Work Look'), findsOneWidget);
+      expect(find.text('Your outfit'), findsOneWidget);
+      expect(find.text('Relaxed Wool Blazer'), findsWidgets);
       // Both K13 and K14 panels present and user-triggered
       expect(find.text('Occasion Guidance'), findsOneWidget);
       expect(find.text('Trend Intelligence'), findsOneWidget);

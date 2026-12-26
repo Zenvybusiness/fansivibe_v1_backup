@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:fansivibe/app/router/app_router.dart';
+import 'package:fansivibe/app/router/auth_guard.dart';
+import 'package:go_router/go_router.dart';
 import 'package:fansivibe/features/discover/presentation/discover_screen.dart';
 import 'package:fansivibe/features/home/presentation/home_screen.dart';
 import 'package:fansivibe/features/learning/domain/learning_service.dart';
@@ -24,12 +26,28 @@ class _MissingOutfitImageBundle extends PlatformAssetBundle {
   }
 }
 
+late GoRouter _entryRouter;
+
 Future<void> openEntry(WidgetTester tester) async {
-  appRouter.go('/entry');
+  _entryRouter = GoRouter(
+    initialLocation: '/entry',
+    refreshListenable: AuthSession.authVersion,
+    redirect: (context, state) {
+      final isAuthenticated = AuthSession.isAuthenticated;
+      final isGuest = !isAuthenticated && LocalStorage.savedLocally;
+      if (isGuest && state.uri.path == '/entry') return '/home';
+      return authRedirect(
+        state.uri.path,
+        isAuthenticated: isAuthenticated,
+        isGuest: isGuest,
+      );
+    },
+    routes: buildAppRoutes(adaptiveHomeEnabled: false),
+  );
   await tester.pumpWidget(
     MaterialApp.router(
       theme: FansivibeTheme.darkTheme,
-      routerConfig: appRouter,
+      routerConfig: _entryRouter,
     ),
   );
   await tester.pumpAndSettle();
@@ -80,7 +98,7 @@ void main() {
     expect(LearningService.instance.signals, isEmpty);
     expect(AuthSession.isAuthenticated, isFalse);
 
-    appRouter.go('/entry');
+    _entryRouter.go('/entry');
     await tester.pumpAndSettle();
     expect(find.byType(EntryScreen), findsNothing);
     expect(find.byType(HomeScreen), findsOneWidget);

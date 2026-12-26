@@ -14,11 +14,16 @@ class BodyAppearanceDialog extends StatefulWidget {
     this.client,
     this.pickPhoto,
     this.repository,
+    this.photoCollectionAvailable = persistentAppearancePhotosAvailable,
   });
 
   final OutfitScanClient? client;
   final Future<XFile?> Function()? pickPhoto;
   final UserProfileRepositoryImpl? repository;
+
+  /// Defaults to [persistentAppearancePhotosAvailable]; overridable only in
+  /// isolated tests exercising the upload/review flow.
+  final bool photoCollectionAvailable;
 
   @override
   State<BodyAppearanceDialog> createState() => _BodyAppearanceDialogState();
@@ -121,7 +126,7 @@ class _BodyAppearanceDialogState extends State<BodyAppearanceDialog> {
   }
 
   Future<void> _submit() async {
-    if (!persistentAppearancePhotosAvailable) return;
+    if (!widget.photoCollectionAvailable) return;
     final photo = _photo;
     if (photo == null ||
         _busy ||
@@ -236,7 +241,7 @@ class _BodyAppearanceDialogState extends State<BodyAppearanceDialog> {
               children: [
                 const Text('Photo collection is temporarily unavailable. You can enter body characteristics manually.'),
                 TextButton(
-                  onPressed: _busy || !persistentAppearancePhotosAvailable ? null : _pick,
+                  onPressed: _busy || !widget.photoCollectionAvailable ? null : _pick,
                   child: Text(
                     _photo != null || _observations != null
                         ? 'Replace photo'

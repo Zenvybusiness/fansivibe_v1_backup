@@ -93,7 +93,7 @@ GoRouter _guardedRouter(String location) {
       isAuthenticated: AuthSession.isAuthenticated,
       isGuest: !AuthSession.isAuthenticated && LocalStorage.savedLocally,
     ),
-    routes: [...appRoutes],
+    routes: [...buildAppRoutes(adaptiveHomeEnabled: false)],
   );
 }
 
@@ -161,8 +161,12 @@ void main() {
       expect(find.text('Shivu'), findsNothing);
       await tester.tap(find.text('For You'));
       await _pump(tester);
-      // Guest For You hero, never the personalized feed.
-      expect(find.text('EXPLORE TRENDING LOOKS →'), findsOneWidget);
+      // Guest For You (AdaptiveForYouView), never the personalized feed.
+      // Unmocked HTTP returns 400 in tests, so the guest view fails closed
+      // to Recommendations unavailable with zero account data exposed.
+      expect(find.text('Recommendations unavailable'), findsOneWidget);
+      expect(find.text('Your Edit Today'), findsNothing);
+      expect(find.text('Selected for You'), findsNothing);
       expect(find.text('CURATED FOR YOU'), findsNothing);
       expect(find.text('94% STYLE MATCH'), findsNothing);
     });

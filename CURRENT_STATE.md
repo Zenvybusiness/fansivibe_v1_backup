@@ -3359,3 +3359,33 @@ Partial targeted visual refinement is recorded in `docs/domains/wardrobe/WD_UI_0
 
 The founder-authorized Wardrobe-local refinement is documented in `docs/domains/wardrobe/WD_UI_03_REVIEW.md`. It improves card and action hierarchy, missing-slot borders, Describe and extraction review, garment details, composition-first Studio, Recreate, occasion selection, saved outfits, and grounded insight visualization. Existing D1â€“D5 behavior and backend contracts were preserved. The local pre-edit SHA-256-verified archive is `WD_UI_03_LOCAL_CHECKPOINT.zip`; keep it outside commits. New 2x synthetic captures of 16 screen states, five expanded page views and eleven dialogs or expanded interaction views are in `docs/validation/wardrobe_ui_03/`; prior captures remain. Focused Flutter widget/regression tests, targeted analysis and diff checks are recorded in the review. Profile, Home, Discovery, AI Stylist and shared source were not changed. At this checkpoint, the committed Profile merge-marker blocker prevented application-shell acceptance. See INT-01 and INT-02A-R1 for subsequent repairs. Native-device/keyboard checks and founder visual acceptance remain. Brown remains unsupported by the current color taxonomy. No commit or push was made.
 
+
+## Phase 01 founder-approved governance closure (2026-12-26)
+
+Founder-approved Decisions 1, 2, and 3 were applied in isolated worktree `/tmp/fv_p01_integration` on branch `feature/p01-final-integration` (base `d6f96b5`):
+- `ca43cb1` — `fix(db): add 0051 textured_quiff catalog parity migration` (forward migration `0051`, `down_revision = "0050"`; `0001` untouched). Verified `0050 -> 0051 -> 0050 -> 0051 (head)` and `test_12_5_catalog_db_content_parity` **1/1 passed** on disposable PG16.
+- `e69a45b` — `test(governance): rebaseline approved reasoning prompt SHA` (`reasoning_prompt.py`: `bf81162e...` -> `d43dd58c92235ee4a08713d332ca84e12d0bb74bbf7634c7fc22c78011bbc645`).
+- `b2d338c` — `test(governance): rebaseline approved FFO corpus digests` (5 raw-directory hashes -> `cee0bcbb...`; 12 published-only `ffo-content/2` digests -> `ebc7d76e...`).
+- `30dcb62` — `test(governance): update approved FFO full content digest baselines` (13 `6836d8e7...` -> `69c81623...` references, including `test_fra03b_comparison.py`).
+
+FFO inventory reconciliation (`d99fe21..HEAD`): `489` total docs (`66` published unchanged, `414` draft, `9` reviewed), `432` newly added files (`413` draft docs + `19` non-doc modules/schema), `431` claims, `0` docs missing provenance.
+
+Regression verification: `test_fra03b_comparison.py` + 12 FFO consumer files **`174/174 passed`** (`RC=0`); reasoning/canary/soak/observability **`107 passed, 3 failed`** (solely unapproved companion `ffo_reasoning.py` frozen SHA `bdb5398d...` -> `1fed175d...`, held untouched); `scripts/dev_knowledge.py` `BASE_DIGEST` (`e6319031...`, 6 overlay tests) also held untouched pending separate approval.
+
+No push, merge, deployment, or knowledge publication was performed.
+
+## Phase 01 Decision 4 applied & Decision 5 scope block (2026-12-26)
+
+- **Decision 4 — APPLIED (`87dea59`)**: Audited `backend/app/domain/services/ffo_reasoning.py` (`+13/-5`, nullable confidence for qualitative published rules only, no fabricated numeric provenance). Rebaselined `bdb5398d5e644bbcb38ea76b3248863cbfe79479712088d15436cee9e588c382` -> `1fed175dbb999045db99837a36b11fa20b759d35680efdecea4866f4f4367279` across 5 files. `test_frozen_python_and_benchmark_artifacts`: **3/3 passed** (`/tmp/fv_d4_reasoning.xml`).
+- **Decision 5 — STOPPED (material scope expansion)**: `backend/scripts/dev_knowledge.py:28` `BASE_DIGEST` (`e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30` -> `ca75648d8ed6abf5b537d32b3cbafb36c632b48dd0c1c5fc34f014e0a1b1db24`) cannot be updated in isolation because `dev_knowledge/registry.json` AND **10/10 sealed batches** (`batches/*/report.json`, each SHA-256 hashed in `batches/*/manifest.json`) are cryptographically pinned to `e6319031...`. Rebasing sealed batches requires explicit founder authorization beyond `BASE_DIGEST`.
+
+Final backend ledger (`5,486` collected, `0` missing): `5,393` passed (XML/log) + `21` skipped + `66` previously re-verified green + `6` Decision 5 overlay nodes held pending sealed-batch rebase authorization. No push, merge, deployment, or publication occurred.
+
+## Phase 01 Decision 5 sealed-batch rebase & technical closure (2026-12-26)
+
+- **Rebase commit (`4f1782d`)**: Founder-authorized 22-file cryptographic metadata rebase (`42+/42-`) rebinding `backend/scripts/dev_knowledge.py:28` `BASE_DIGEST`, `dev_knowledge/registry.json`, 10 `dev_knowledge/batches/*/report.json` (`base_binding.manifest_digest`), and 10 `dev_knowledge/batches/*/manifest.json` (`files["report.json"]`) from `e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30` to `ca75648d8ed6abf5b537d32b3cbafb36c632b48dd0c1c5fc34f014e0a1b1db24`.
+- **Integrity & semantic preservation**: `10/10` original seals verified prior to edit (`/tmp/fv_d5_audit/pre_rebase_inventory.json`); `10/10` new seals verified via `load_registry()` and `verify_batch()` (`/tmp/fv_d5_audit/post_rebase_inventory.json`); `semantic=IDENTICAL` on all 10 batches and registry. Historical `plan.base_binding` and `base_corpus` fields preserved untouched.
+- **Six held tests (`/tmp/fv_d5_six_tests.xml`)**: **`6 passed, 0 failed, 0 errors`** (`49.52s`).
+- **Final backend ledger (`5,486` collected, `0` missing)**: **`5,399` passed (XML/log) + `66` previously re-verified green = `5,465` passing, `21` intentional skips, `0` failed, `0` errors**.
+- **Flutter**: `2,780 passed, 0 failed, 4 skipped` (`flutter analyze`: 0 issues; zero Flutter files modified).
+- **Status**: **PHASE 01 COMPLETE — VERIFIED — READY FOR AUTHORIZED MAIN INTEGRATION**. No push, merge, deployment, or publication occurred.

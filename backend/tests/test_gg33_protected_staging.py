@@ -450,7 +450,10 @@ def test_gg33_historical_ke5_inventory():
     selected = {}
     for row in rows:
         data = (excel_import.ROOT / row["staged_path"]).read_bytes()
-        assert gg.digest(data) == row["record_sha256"]
+        # Register hashes were generated on CRLF bytes; accept exact bytes or LF->CRLF equivalence only.
+        assert gg.digest(data) == row["record_sha256"] or (
+            b"\r\n" not in data and gg.digest(data.replace(b"\n", b"\r\n")) == row["record_sha256"]
+        )
         if row["batch_id"] != "ca001a24e54c78b3":
             doc = json.loads(data)
             assert doc["status"] == "draft" and doc["doc_id"] not in selected

@@ -148,7 +148,17 @@ def test_setup(monkeypatch):
     authenticated_user_id = uuid.uuid4()
     wardrobe_repo = SpyWardrobeRepo()
     saved_look_repo = SpySavedLookRepo()
-    user_state_repo = SpyUserStateRepo()
+    user_state_repo = SpyUserStateRepo(
+        profile=UserProfileRecord(
+            user_id=authenticated_user_id,
+            display_name="Authenticated User",
+            style_profile={},
+            preferences={},
+            settings={},
+            flags={},
+            version=1,
+        )
+    )
 
     monkeypatch.setattr(main_module, "WardrobeItemRepositorySQL", lambda db: wardrobe_repo)
     monkeypatch.setattr(main_module, "SavedLookRepositorySQL", lambda db: saved_look_repo)
@@ -781,3 +791,61 @@ def test_16_saved_looks_error_degrades_safely(test_setup):
     effective_user = captured[0]["request"].user
     assert effective_user.savedLooks == []
     assert captured[0]["kwargs"].get("preferred_item_ids") == []
+
+
+def test_17_missing_or_failed_profile_fails_closed_on_shared_context(test_setup):
+    """17. Missing or unreadable profile fails closed and never reads wardrobe/saved looks."""
+    client = test_setup["client"]
+    wardrobe_repo = test_setup["wardrobe_repo"]
+    saved_look_repo = test_setup["saved_look_repo"]
+    user_state_repo = test_setup["user_state_repo"]
+
+    # Case A: profile record is missing (None)
+    user_state_repo.profile = None
+    body = {
+        "messages": [{"role": "user", "content": "show my wardrobe"}],
+        "user": {
+            "wardrobe": [{"id": "spoof-1", "name": "Spoof Tee", "category": "tops", "color": "red"}],
+            "savedLooks": ["Spoof Look"],
+            "preferredOccasions": ["casual"],
+        },
+    }
+    resp_missing = client.post("/v1/assistant/chat", json=body, headers={"Authorization": "Bearer valid-auth-token"})
+    assert resp_missing.status_code == 200
+    assert len(wardrobe_repo.calls) == 0
+    assert len(saved_look_repo.calls) == 0
+
+    # Case B: profile read fails with exception
+    user_state_repo.fail = True
+    resp_fail = client.post("/v1/assistant/chat", json=body, headers={"Authorization": "Bearer valid-auth-token"})
+    assert resp_fail.status_code == 200
+    assert len(wardrobe_repo.calls) == 0
+    assert len(saved_look_repo.calls) == 0
+
+
+def test_18_client_user_id_cannot_override_authenticated_owner(test_setup):
+    """18. Client-supplied userId/ownerId fields cannot redirect repository queries to another user."""
+    client = test_setup["client"]
+    uid = test_setup["user_id"]
+    other_uid = uuid.uuid4()
+    wardrobe_repo = test_setup["wardrobe_repo"]
+    saved_look_repo = test_setup["saved_look_repo"]
+    user_state_repo = test_setup["user_state_repo"]
+
+    body = {
+        "messages": [{"role": "user", "content": "show my wardrobe"}],
+        "user": {
+            "userId": str(other_uid),
+            "ownerId": str(other_uid),
+            "wardrobe": [],
+            "savedLooks": [],
+            "preferredOccasions": [],
+        },
+    }
+    resp = client.post("/v1/assistant/chat", json=body, headers={"Authorization": "Bearer valid-auth-token"})
+    assert resp.status_code == 200
+    assert all(call[1]["user_id"] == uid for call in wardrobe_repo.calls)
+    assert all(call[1]["user_id"] == uid for call in saved_look_repo.calls)
+    assert all(call[1]["user_id"] == uid for call in user_state_repo.calls)
+    assert not any(call[1]["user_id"] == other_uid for call in wardrobe_repo.calls)
+    assert not any(call[1]["user_id"] == other_uid for call in saved_look_repo.calls)

@@ -46,7 +46,7 @@ from app.application.learning import (
     mark_styled_today,
     utc_today,
 )
-from app.infrastructure.db.models import ActivityDays, LearningSignals, Users, UserState
+from app.infrastructure.db.models import ActivityDays, LearningSignals, Users, UserState, UserState
 from app.infrastructure.db.repositories import (
     ActivityDayRepositorySQL,
     LearningSignalRepositorySQL,
@@ -72,6 +72,14 @@ def _seed_user(session, subject: str):
         auth_provider="m10a", auth_subject=subject, display_name="M10-A User"
     )
     session.add(user)
+    session.flush()
+    session.add(
+        UserState(
+            user_id=user.id,
+            style_profile={},
+            preferences={"behavioral_learning": {"enabled": True}},
+        )
+    )
     session.commit()
     return user.id
 
@@ -389,7 +397,17 @@ def _dev_user_id():
                 display_name="Dev User",
             )
             session.add(user)
-            session.commit()
+            session.flush()
+        state = session.get(UserState, user.id)
+        if state is None:
+            session.add(
+                UserState(
+                    user_id=user.id,
+                    style_profile={},
+                    preferences={"behavioral_learning": {"enabled": True}},
+                )
+            )
+        session.commit()
         return user.id
 
 
@@ -535,8 +553,6 @@ def test_P_outfit_run_signals_share_one_activity_day(db):
     Session = make_session()
     with Session() as session:
         user_id = _seed_user(session, "p-outfit-user")
-        session.add(UserState(user_id=user_id))
-        session.commit()
         use_case = CreateOutfitRun(
             runs=_FakeRuns(),
             knowledge=CatalogKnowledgeSource(),
@@ -546,7 +562,12 @@ def test_P_outfit_run_signals_share_one_activity_day(db):
             learning_signal=LearningSignalRepositorySQL(session),
             activity_days=ActivityDayRepositorySQL(session),
         )
-        run_id = use_case(user_id=user_id, image=_MockImage())
+        from io import BytesIO
+        from PIL import Image
+
+        buf = BytesIO()
+        Image.new("RGB", (16, 16), "white").save(buf, format="JPEG")
+        run_id = use_case(user_id=user_id, image=_MockImage(buf.getvalue()))
         assert run_id is not None
         assert session.execute(
             select(func.count()).select_from(LearningSignals)
@@ -619,7 +640,12 @@ def test_P_hairstyle_run_marks_day_exactly_once():
         learning_signal=signals,
         activity_days=activity,
     )
-    run_id = use_case(user_id=user_id, image=_MockImage(b"m10a-hair-bytes"))
+    from io import BytesIO
+    from PIL import Image
+
+    buf = BytesIO()
+    Image.new("RGB", (16, 16), "white").save(buf, format="JPEG")
+    run_id = use_case(user_id=user_id, image=_MockImage(buf.getvalue()))
     assert run_id is not None
     assert [c["signal_type"] for c in signals.calls] == ["analysis_updated"]
     assert signals.commits == 1

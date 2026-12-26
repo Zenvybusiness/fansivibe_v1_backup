@@ -2106,3 +2106,24 @@ The development-only knowledge workflow may use real canonical identities for al
 Status: **Recorded as mandatory R9 work (2026-12-25); not implemented.**
 
 KE10 outfit formulas are imported with their components in claims/staging sidecar only; there is no 08_Outfits transform and outfit.payload does not yet carry structured components. R9 must add the supported payload integration and reconcile the existing KE10 formula records without altering the authoritative corpus or production/customer boundaries.
+
+## FD-P01-01 — Phase 01 governance approvals (Decisions 1, 2, and 3)
+
+Status: **Approved by the founder (2026-12-26). Applied on `feature/p01-final-integration`; NOT pushed or merged.**
+
+1. **Decision 1 — Migration `0051` (`ca43cb1`)**: Approved forward migration removing the 2 legacy hardcoded `textured_quiff` reasons so DB matches `backend/app/data/catalog.py`. Historical `0001` untouched.
+2. **Decision 2 — Reasoning prompt re-freeze (`e69a45b`)**: Approved updating `reasoning_prompt.py` SHA-256 to `d43dd58c92235ee4a08713d332ca84e12d0bb74bbf7634c7fc22c78011bbc645`. Companion `ffo_reasoning.py` (`bdb5398d...` -> `1fed175d...`) was **not** included and awaits separate approval.
+3. **Decision 3 — FFO corpus re-freeze (`b2d338c`, `30dcb62`)**: Approved full content digest `69c81623...`, published-only `ffo-content/2` digest `ebc7d76e...`, and raw-directory hash `cee0bcbb...`. No draft or reviewed documents were promoted. Dev-overlay `scripts/dev_knowledge.py` `BASE_DIGEST` (`e6319031...`) awaits separate approval.
+
+## FD-P01-02 — Decision 4 applied; Decision 5 held on sealed-batch rebase scope
+
+Status: **Conditionally approved by founder (2026-12-26).**
+
+1. **Decision 4 — APPLIED (`87dea59`)**: Audit passed; `ffo_reasoning.py` SHA-256 updated `bdb5398d...` -> `1fed175d...` (3/3 canary/soak/observability checks passed).
+2. **Decision 5 — HELD**: Updating `scripts/dev_knowledge.py` `BASE_DIGEST` (`e6319031...` -> `ca75648d...`) alone would break `load_registry` and `verify_batch` because `dev_knowledge/registry.json` and 10/10 sealed batches (`batches/*/report.json` hashed inside `manifest.json`) pin `e6319031...`. Left untouched pending explicit authorization for a full 10-batch overlay rebase.
+
+## FD-P01-03 — Controlled 10-batch sealed dev-knowledge metadata rebase
+
+Status: **Approved by the founder and applied (`4f1782d`, 2026-12-26). NOT pushed or merged.**
+
+Authorized cryptographic metadata rebinding only (`22` files, `42+/42-`): `BASE_DIGEST` `e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30` -> `ca75648d8ed6abf5b537d32b3cbafb36c632b48dd0c1c5fc34f014e0a1b1db24`, plus matching `registry.json` (`base_manifest_digest`, `manifest_sha256`), 10 `report.json` (`base_binding.manifest_digest`), and 10 `manifest.json` (`files["report.json"]`). Zero knowledge, claim, provenance, status, or batch-identity changes. All 6 held tests passed (`49.52s`).

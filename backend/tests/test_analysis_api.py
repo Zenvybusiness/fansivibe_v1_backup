@@ -81,6 +81,7 @@ def test_submit_ignores_obsolete_face_profile_ref(db):
 
 
 def test_image_upload_reaches_production_image_run(db, monkeypatch):
+    monkeypatch.setattr("app.domain.appearance_collection.require_persistent_appearance_collection", lambda: None)
     # STEP 10.5: the hairstyle image branch now wires CreateHairstyleImageRun
     # with the production adapter (202 {run_id}) instead of refusing honestly.
     seen: dict = {}
@@ -136,6 +137,7 @@ def test_image_upload_reaches_production_image_run(db, monkeypatch):
 
 
 def test_hairstyle_image_does_not_route_through_outfit(db, monkeypatch):
+    monkeypatch.setattr("app.domain.appearance_collection.require_persistent_appearance_collection", lambda: None)
     # STEP 10.5: the hairstyle image branch must invoke CreateHairstyleImageRun
     # with the production adapter — never CreateOutfitRun and never the
     # development/hash adapter.
@@ -191,6 +193,7 @@ def test_hairstyle_image_does_not_route_through_outfit(db, monkeypatch):
 
 
 def test_hairstyle_image_ignores_obsolete_ref(db, monkeypatch):
+    monkeypatch.setattr("app.domain.appearance_collection.require_persistent_appearance_collection", lambda: None)
     # Phase 28: obsolete faceProfileRef is ignored — image + extra field
     # follows the image branch (202), never a mutual-exclusivity 422.
     from app.domain.value_objects import AppearanceProfile
@@ -230,6 +233,7 @@ def test_hairstyle_image_ignores_obsolete_ref(db, monkeypatch):
 
 
 def test_hairstyle_image_failed_analyzer_marks_run_failed(db, monkeypatch):
+    monkeypatch.setattr("app.domain.appearance_collection.require_persistent_appearance_collection", lambda: None)
     # Analyzer failure → honest terminal `failed` run with PROCESSING_FAILURE.
     from app.ai.vision_appearance_adapter import AppearanceAnalysisError
 
@@ -426,6 +430,10 @@ def test_create_outfit_run_success_db(db, monkeypatch):
         "app.api.routers.analysis.OllamaVisionAppearanceAdapter",
         RecordingOutfitVisionPort,
     )
+    monkeypatch.setattr(
+        "app.infrastructure.db.scan_jobs.OllamaVisionAppearanceAdapter",
+        RecordingOutfitVisionPort,
+    )
 
     class RecordingOutfitGarmentPort:
         adapter_id = "ollama-garment-v1"
@@ -443,6 +451,10 @@ def test_create_outfit_run_success_db(db, monkeypatch):
 
     monkeypatch.setattr(
         "app.api.routers.analysis.OllamaVisionGarmentAdapter",
+        RecordingOutfitGarmentPort,
+    )
+    monkeypatch.setattr(
+        "app.infrastructure.db.scan_jobs.OllamaVisionGarmentAdapter",
         RecordingOutfitGarmentPort,
     )
 
@@ -511,6 +523,10 @@ def test_create_outfit_run_does_not_use_development_adapter(db, monkeypatch):
         "app.api.routers.analysis.OllamaVisionAppearanceAdapter",
         RecordingOutfitVisionPort,
     )
+    monkeypatch.setattr(
+        "app.infrastructure.db.scan_jobs.OllamaVisionAppearanceAdapter",
+        RecordingOutfitVisionPort,
+    )
 
     class RecordingOutfitGarmentPort:
         adapter_id = "ollama-garment-v1"
@@ -527,6 +543,10 @@ def test_create_outfit_run_does_not_use_development_adapter(db, monkeypatch):
 
     monkeypatch.setattr(
         "app.api.routers.analysis.OllamaVisionGarmentAdapter",
+        RecordingOutfitGarmentPort,
+    )
+    monkeypatch.setattr(
+        "app.infrastructure.db.scan_jobs.OllamaVisionGarmentAdapter",
         RecordingOutfitGarmentPort,
     )
     from PIL import Image
@@ -562,6 +582,10 @@ def test_create_outfit_failed_analyzer_marks_run_failed(db, monkeypatch):
         "app.api.routers.analysis.OllamaVisionAppearanceAdapter",
         FailingOutfitVisionPort,
     )
+    monkeypatch.setattr(
+        "app.infrastructure.db.scan_jobs.OllamaVisionAppearanceAdapter",
+        FailingOutfitVisionPort,
+    )
 
     class FailingOutfitGarmentPort:
         adapter_id = "ollama-garment-v1"
@@ -576,6 +600,10 @@ def test_create_outfit_failed_analyzer_marks_run_failed(db, monkeypatch):
 
     monkeypatch.setattr(
         "app.api.routers.analysis.OllamaVisionGarmentAdapter",
+        FailingOutfitGarmentPort,
+    )
+    monkeypatch.setattr(
+        "app.infrastructure.db.scan_jobs.OllamaVisionGarmentAdapter",
         FailingOutfitGarmentPort,
     )
     from PIL import Image

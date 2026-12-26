@@ -27,6 +27,7 @@ void main() {
     return MaterialApp(
       home: DiscoverScreen(
         isEstablishedUser: isEstablished ?? true,
+        enableCategoryExperience: false,
       ),
     );
   }
@@ -57,11 +58,8 @@ void main() {
           findsOneWidget,
         );
 
-        // Search Bar with products placeholder
-        expect(
-          find.text('Search products, brands, styles...'),
-          findsOneWidget,
-        );
+        // Search bar action icon in header
+        expect(find.byIcon(Icons.search_rounded), findsOneWidget);
 
         // Established feed container must be mounted
         expect(find.byType(EstablishedUserForYouFeed), findsOneWidget);

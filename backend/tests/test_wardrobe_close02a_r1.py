@@ -95,10 +95,11 @@ def test_migration_is_the_single_head_after_0045():
         if revision is not None:
             revisions[revision] = down
     heads = [rev for rev in revisions if rev not in set(revisions.values())]
-    assert heads == ["0049"]
+    assert heads == ["0050"]
     assert revisions["0046"] == "0045"
     assert revisions["0047"] == "0046"
     assert revisions["0048"] == "0047"
+    assert revisions["0050"] == "0049"
     assert revisions["0049"] == "0048"
 
 

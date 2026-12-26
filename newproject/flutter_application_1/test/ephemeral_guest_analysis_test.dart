@@ -453,10 +453,17 @@ void main() {
     ) async {
       _asGuest();
       String? seenAuth;
+      String? seenGuestHeader;
+      String? capturedRunId;
+      String? capturedGuestToken;
       final client = OutfitScanClient(
         client: MockClient((request) async {
           seenAuth = request.headers['Authorization'];
-          return http.Response(jsonEncode(_hairstyleSnapshot()), 200);
+          seenGuestHeader = request.headers['X-Guest-Scan-Token'];
+          return http.Response(
+            jsonEncode({'run_id': 'guest-run-1', 'status': 'queued'}),
+            202,
+          );
         }),
       );
       final router = GoRouter(
@@ -474,11 +481,44 @@ void main() {
             ),
           ),
           GoRoute(
+            path: '/scan-stylist',
+            name: RouteNames.scanStylist,
+            builder: (_, state) {
+              final extra = state.extra;
+              if (extra
+                  case (
+                    snapshot: _,
+                    runId: final String? runId,
+                    image: _,
+                    requestKey: _,
+                    filename: _,
+                    guestToken: final String? guestToken,
+                  )) {
+                capturedRunId = runId;
+                capturedGuestToken = guestToken;
+              }
+              return const Scaffold(body: Text('scan-stylist-marker'));
+            },
+          ),
+          GoRoute(
             path: '/analysis',
             name: RouteNames.scanAnalysis,
-            builder: (_, state) => OutfitAnalysisScreen(
-              analysisResult: state.extra as Map<String, dynamic>?,
-            ),
+            builder: (_, state) {
+              final extra = state.extra;
+              final Map<String, dynamic>? result = switch (extra) {
+                final Map<String, dynamic> map => map,
+                (
+                  snapshot: final Map<String, dynamic> snap,
+                  runId: _,
+                  image: _,
+                  answers: _,
+                  guidance: _,
+                ) =>
+                  snap,
+                _ => null,
+              };
+              return OutfitAnalysisScreen(analysisResult: result);
+            },
           ),
           GoRoute(
             path: '/sign-in',
@@ -501,9 +541,12 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(seenAuth, isNull);
-      expect(find.text('Outfit Analysis'), findsOneWidget);
+      expect(seenGuestHeader, isNotNull);
+      expect(seenGuestHeader, isNotEmpty);
+      expect(capturedRunId, 'guest-run-1');
+      expect(capturedGuestToken, seenGuestHeader);
+      expect(find.text('scan-stylist-marker'), findsOneWidget);
       expect(find.text('sign-in-marker'), findsNothing);
-      expect(peekPendingEphemeralResult()?.feature, EphemeralFeature.outfit);
     });
   });
 
@@ -673,9 +716,22 @@ void main() {
           GoRoute(
             path: '/analysis',
             name: RouteNames.scanAnalysis,
-            builder: (_, state) => OutfitAnalysisScreen(
-              analysisResult: state.extra as Map<String, dynamic>?,
-            ),
+            builder: (_, state) {
+              final extra = state.extra;
+              final Map<String, dynamic>? result = switch (extra) {
+                final Map<String, dynamic> map => map,
+                (
+                  snapshot: final Map<String, dynamic> snap,
+                  runId: _,
+                  image: _,
+                  answers: _,
+                  guidance: _,
+                ) =>
+                  snap,
+                _ => null,
+              };
+              return OutfitAnalysisScreen(analysisResult: result);
+            },
           ),
         ],
       );

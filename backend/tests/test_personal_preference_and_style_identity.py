@@ -109,18 +109,19 @@ def test_d43_pure_domain_ast_boundary():
         "app.infrastructure",
         "app.api",
     )
-    for rel in (
-        "backend/app/domain/services/personalization_evaluation.py",
-        "backend/app/domain/services/aesthetic_evaluation.py",
-        "backend/app/domain/services/outfit_evaluation.py",
+    base = Path(__file__).resolve().parents[1] / "app" / "domain" / "services"
+    for fname in (
+        "personalization_evaluation.py",
+        "aesthetic_evaluation.py",
+        "outfit_evaluation.py",
     ):
-        tree = ast.parse(Path(rel).read_text())
+        tree = ast.parse((base / fname).read_text())
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):
                 for alias in node.names:
-                    assert not alias.name.startswith(forbidden_prefixes), f"{rel}: {alias.name}"
+                    assert not alias.name.startswith(forbidden_prefixes), f"{fname}: {alias.name}"
             elif isinstance(node, ast.ImportFrom) and node.module:
-                assert not node.module.startswith(forbidden_prefixes), f"{rel}: {node.module}"
+                assert not node.module.startswith(forbidden_prefixes), f"{fname}: {node.module}"
 
 
 def test_d43_exact_equivalent_and_broad_semantic_preference_alignment():

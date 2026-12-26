@@ -63,15 +63,21 @@ def test_bare_occasion_reply_returns_card():
 
 
 def test_outfit_with_empty_wardrobe_returns_truthful_empty_card():
-    # Canonical contract (Batch 4B): Empty wardrobe (or user=None) returns truthful Empty Wardrobe card
+    # Canonical contract (Batch 4B): Non-journey empty wardrobe returns truthful Empty Wardrobe card
     # with action="open_wardrobe", score=None, and never fabricates outfits.
-    reply = _chat("what should I wear to a date?")
+    reply = _chat("what should I wear for a casual day?")
     assert reply.intent == "outfit"
     assert reply.cards
     assert reply.cards[0].kind == "outfit"
     assert reply.cards[0].title == "Empty Wardrobe"
     assert reply.cards[0].action == "open_wardrobe"
     assert reply.cards[0].score is None
+
+    # AS04-C date journey asks one bounded vibe question when wardrobe is empty.
+    date_reply = _chat("what should I wear to a date?")
+    assert date_reply.intent == "outfit"
+    assert "vibe" in date_reply.text.lower()
+    assert any(c.value == "skip" for c in date_reply.clarifications)
 
 
 def test_hairstyle_returns_cards():

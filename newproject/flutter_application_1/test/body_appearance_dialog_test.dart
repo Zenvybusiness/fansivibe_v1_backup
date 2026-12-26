@@ -21,7 +21,11 @@ XFile _file(String name) => XFile.fromData(_png, path: name, name: name);
 Widget _host(OutfitScanClient client, Future<XFile?> Function() picker) =>
     MaterialApp(
       home: Scaffold(
-        body: BodyAppearanceDialog(client: client, pickPhoto: picker),
+        body: BodyAppearanceDialog(
+          client: client,
+          pickPhoto: picker,
+          photoCollectionAvailable: true,
+        ),
       ),
     );
 

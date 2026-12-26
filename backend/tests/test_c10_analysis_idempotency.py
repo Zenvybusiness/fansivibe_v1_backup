@@ -293,12 +293,12 @@ def test_0025_revision_chain_and_static_contract():
     script = ScriptDirectory.from_config(config)
 
     # D2 added 0026 (discovery foundation); D5 added 0027 (observations);
-    # Current source head is 0042 (user attribute history, following weekly snapshots).
+    # Current source head is 0050 (additive canonical brown color).
     heads = tuple(script.get_heads())
-    assert heads == ("0042",)
+    assert heads == ("0050",)
 
     chain = [rev.revision for rev in script.walk_revisions(base="0024", head=heads[0])]
-    assert chain[:2] == ["0042", "0041"]
+    assert chain[:5] == ["0050", "0049", "0048", "0047", "0046"]
     assert chain[-4:] == ["0027", "0026", "0025", "0024"]
 
     rev27 = script.get_revision("0027")
@@ -416,7 +416,14 @@ def test_hairstyle_image_idempotency_prevents_adapter_and_side_effects():
         learning_signal=signals,
     )
 
-    image_a = MockImage(b"test-face-image-bytes-a")
+    def _valid_jpeg(color: str) -> bytes:
+        import io
+        from PIL import Image
+        buf = io.BytesIO()
+        Image.new("RGB", (64, 64), color).save(buf, format="JPEG")
+        return buf.getvalue()
+
+    image_a = MockImage(_valid_jpeg("red"))
 
     # Initial run
     run_id = use_case(user_id=USER_1, image=image_a, idempotency_key="key-hs-img")
@@ -440,7 +447,7 @@ def test_hairstyle_image_idempotency_prevents_adapter_and_side_effects():
     assert len(runs.rows) == 1
 
     # Payload mismatch: different image under same key -> 409 CONFLICT
-    image_b = MockImage(b"different-image-bytes-b")
+    image_b = MockImage(_valid_jpeg("blue"))
     with pytest.raises(ApiError) as exc_info:
         use_case(user_id=USER_1, image=image_b, idempotency_key="key-hs-img")
     assert exc_info.value.status_code == 409
@@ -469,7 +476,11 @@ def test_outfit_image_idempotency_flow():
         learning_signal=signals,
     )
 
-    image = MockImage(b"outfit-scan-photo")
+    import io
+    from PIL import Image
+    buf = io.BytesIO()
+    Image.new("RGB", (64, 64), "green").save(buf, format="JPEG")
+    image = MockImage(buf.getvalue())
     run_id = use_case(user_id=USER_1, image=image, idempotency_key="key-outfit-1")
     assert run_id is not None
     assert port.call_count == 1
@@ -488,7 +499,9 @@ def test_outfit_image_idempotency_flow():
     assert len(runs.rows) == 1
 
     # Different image -> 409 conflict
-    diff_image = MockImage(b"different-outfit-scan-photo")
+    diff_buf = io.BytesIO()
+    Image.new("RGB", (64, 64), "yellow").save(diff_buf, format="JPEG")
+    diff_image = MockImage(diff_buf.getvalue())
     with pytest.raises(ApiError) as exc_info:
         use_case(user_id=USER_1, image=diff_image, idempotency_key="key-outfit-1")
     assert exc_info.value.status_code == 409

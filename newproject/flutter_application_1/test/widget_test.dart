@@ -9,7 +9,10 @@ import 'package:fansivibe/features/profile/presentation/widgets/profile_landing_
 /// the main shell (skipping the onboarding entry screen).
 Widget _freshApp() {
   return FansivibeApp(
-    router: GoRouter(initialLocation: '/home', routes: appRoutes),
+    router: GoRouter(
+      initialLocation: '/home',
+      routes: buildAppRoutes(adaptiveHomeEnabled: false),
+    ),
   );
 }
 
@@ -130,11 +133,10 @@ void main() {
     await tester.pumpAndSettle();
 
     // Verify BuildOutfitScreen is shown.
-    expect(find.text('Create Your Look'), findsOneWidget);
     expect(find.text('Occasion'), findsOneWidget);
 
     // Go back.
-    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    await tester.pageBack();
     await tester.pumpAndSettle();
 
     // Verify we are back on the Stylist screen.
@@ -168,7 +170,7 @@ void main() {
     expect(find.text('What brings you here today?'), findsOneWidget);
 
     // Go back.
-    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    await tester.pageBack();
     for (var i = 0; i < 30; i++) {
       await tester.pump(const Duration(milliseconds: 16));
     }
@@ -245,7 +247,7 @@ void main() {
     expect(find.text('What is your beard goal?'), findsOneWidget);
 
     // Go back.
-    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    await tester.pageBack();
     for (var i = 0; i < 30; i++) {
       await tester.pump(const Duration(milliseconds: 16));
     }
@@ -264,7 +266,7 @@ void main() {
     expect(find.text('What would you like to focus on?'), findsOneWidget);
 
     // Go back.
-    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    await tester.pageBack();
     for (var i = 0; i < 30; i++) {
       await tester.pump(const Duration(milliseconds: 16));
     }

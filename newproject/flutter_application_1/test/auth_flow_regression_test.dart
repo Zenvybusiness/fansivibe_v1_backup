@@ -388,15 +388,37 @@ void main() {
         routes: [
           GoRoute(
             path: '/processing',
-            builder: (_, __) =>
-                OutfitProcessingScreen(runId: 'r1', client: client),
+            builder: (_, __) => OutfitProcessingScreen(
+              runId: 'r1',
+              client: client,
+              autoOpenResult: true,
+            ),
             routes: [
               GoRoute(
                 path: 'analysis',
                 name: RouteNames.scanAnalysis,
-                builder: (_, state) => OutfitAnalysisScreen(
-                  analysisResult: state.extra as Map<String, dynamic>?,
-                ),
+                builder: (_, state) {
+                  final extra = state.extra;
+                  final Map<String, dynamic>? result = switch (extra) {
+                    final Map<String, dynamic> map => map,
+                    (
+                      snapshot: final Map<String, dynamic> snap,
+                      runId: _,
+                      image: _,
+                    ) =>
+                      snap,
+                    (
+                      snapshot: final Map<String, dynamic> snap,
+                      runId: _,
+                      image: _,
+                      answers: _,
+                      guidance: _,
+                    ) =>
+                      snap,
+                    _ => null,
+                  };
+                  return OutfitAnalysisScreen(analysisResult: result);
+                },
               ),
             ],
           ),

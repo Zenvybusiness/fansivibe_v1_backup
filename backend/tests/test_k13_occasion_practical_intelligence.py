@@ -220,7 +220,7 @@ def test_multi_context_alternatives_and_interaction(index: dict) -> None:
 
 def test_eligibility_fail_closed_and_published_digest_preserved(docs: list[dict], index: dict) -> None:
     published_docs = [d for d in docs if d["status"] == "published"]
-    assert corpus.content_digest(published_docs) == "88bbc3eaf39acd884c823d75912418d4fed3846ae1b9eb6054661c2bee3e8083"
+    assert corpus.content_digest(published_docs) == "ebc7d76e9810cf9ba137ed3db65872e7db2afa4aac8ea6802baeca6a6ab06bc9"
 
     # Default eligibility (synthetic_internal=False) fails closed
     closed_eval = k13.evaluate_occasion_practical(k13.OccasionPracticalRequest(

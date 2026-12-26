@@ -54,7 +54,6 @@ def reject_migration(*args, **kwargs):
     raise RuntimeError("Migrations are forbidden during 0041 verification.")
 
 
-@event.listens_for(Engine, "do_connect")
 def guard_connection(dialect, connection_record, args, kwargs):
     check_settings()
     if args or any(kwargs.get(key) != expected for key, expected in {
@@ -63,7 +62,6 @@ def guard_connection(dialect, connection_record, args, kwargs):
         raise RuntimeError("Refusing a connection outside the approved 0041 target.")
 
 
-@event.listens_for(Engine, "before_cursor_execute")
 def guard_sql(conn, cursor, statement, parameters, context, executemany):
     if statement.lstrip().split(None, 1)[0].upper() in {"TRUNCATE", "DROP", "ALTER", "CREATE"}:
         raise RuntimeError("DDL and truncation are forbidden during verification.")
@@ -80,6 +78,10 @@ def pytest_sessionstart(session):
         return connect(sock, address)
 
     patch.setattr(socket.socket, "connect", loopback_only)
+    # Register global SQLAlchemy guards only when guard_0041 is active as a pytest plugin,
+    # never at module import time during normal test collection.
+    event.listen(Engine, "do_connect", guard_connection)
+    event.listen(Engine, "before_cursor_execute", guard_sql)
     command.upgrade = command.downgrade = command.stamp = reject_migration
     session.config._verify_baseline = check_target(audit=True)
     print(f"Verified {DATABASE}, role {ROLE}, loopback, 0041, no history table.")
@@ -103,4 +105,8 @@ def pytest_sessionfinish(session, exitstatus):
             raise RuntimeError(f"Database contents differ after cleanup: {', '.join(changed)}")
         print("Final 0041, history-disabled and table-content checks passed.")
     finally:
+        if event.contains(Engine, "do_connect", guard_connection):
+            event.remove(Engine, "do_connect", guard_connection)
+        if event.contains(Engine, "before_cursor_execute", guard_sql):
+            event.remove(Engine, "before_cursor_execute", guard_sql)
         session.config._verify_socket_patch.undo()

@@ -721,6 +721,7 @@ class ContextBuilder:
             inseam_cm=resolved_body_measurements["inseam_cm"],
             arm_length_cm=resolved_body_measurements["arm_length_cm"],
             torso_length_cm=resolved_body_measurements["torso_length_cm"],
+            foot_length_cm=resolved_body_measurements["foot_length_cm"],
             torso_leg_proportion=resolve_attr("torso_leg_proportion", wire="torsoLegProportion"),
             shoulder_slope=resolve_attr("shoulder_slope", wire="shoulderSlope"),
             usual_posture_appearance=resolve_attr("usual_posture_appearance", wire="usualPostureAppearance"),

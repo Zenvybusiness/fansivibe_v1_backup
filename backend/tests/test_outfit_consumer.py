@@ -238,7 +238,7 @@ class _StubWearRepo:
 
 
 def test_outfit_consumer_is_pure_domain_ba3() -> None:
-    src_path = Path("backend/app/domain/services/outfit_consumer.py")
+    src_path = Path(__file__).resolve().parents[1] / "app" / "domain" / "services" / "outfit_consumer.py"
     tree = ast.parse(src_path.read_text(encoding="utf-8"))
     forbidden_prefixes = (
         "app.application",

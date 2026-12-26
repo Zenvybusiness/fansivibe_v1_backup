@@ -169,6 +169,12 @@ class FakeActivityDays:
 
 
 def _client(monkeypatch) -> TestClient:
+    # Authorized test-only bypass of the persistent appearance collection kill-switch
+    # so downstream routing/adapter behavior can be tested without enabling it in prod.
+    monkeypatch.setattr(
+        "app.domain.appearance_collection.require_persistent_appearance_collection",
+        lambda: None,
+    )
     from app.main import app
 
     FakeRuns.rows = {}
@@ -216,6 +222,26 @@ def _post_image(client: TestClient, payload: bytes = _VALID_JPEG_BYTES):
 
 
 # --- STEP 10.5 wiring --------------------------------------------------------
+
+
+def test_production_hairstyle_image_returns_503_when_gate_active(monkeypatch):
+    """Unmocked production path must keep failing closed with 503 APPEARANCE_PHOTO_UNAVAILABLE."""
+    monkeypatch.setitem(
+        analysis_router.app.dependency_overrides
+        if hasattr(analysis_router, "app")
+        else __import__("app.main", fromlist=["app"]).app.dependency_overrides,
+        analysis_router.get_current_user_id,
+        lambda: USER,
+    )
+    from app.main import app as main_app
+    monkeypatch.setitem(main_app.dependency_overrides, analysis_router.get_db, lambda: object())
+    client = TestClient(main_app)
+    resp = client.post(
+        "/v1/analysis/hairstyle",
+        files={"image": ("face.jpg", b"\xff\xd8\xff\xe0" + b"\x00" * 32, "image/jpeg")},
+    )
+    assert resp.status_code == 503
+    assert resp.json()["error"]["code"] == "APPEARANCE_PHOTO_UNAVAILABLE"
 
 
 def test_image_returns_202_with_run_id(monkeypatch):

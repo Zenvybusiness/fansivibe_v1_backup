@@ -269,21 +269,46 @@ def test_4_only_one_canonical_recommendation_execution_per_turn():
 def test_5_empty_wardrobe_represented_consistently():
     """Empty wardrobe returns consistent empty representation across card and intelligence."""
     user = UserContext(wardrobe=[])
-    req = _req("what should i wear for date night", user=user)
 
-    reply = engine.handle(req)
+    # Non-journey outfit request directly returns canonical Empty Wardrobe card + intelligence.
+    casual_reply = engine.handle(_req("what should i wear for a casual day", user=user))
+    casual_card = next((c for c in casual_reply.cards if c.kind == "outfit"), None)
+    assert casual_card is not None
+    assert casual_card.title == "Empty Wardrobe"
+    assert casual_card.score is None
+    assert casual_card.action == "open_wardrobe"
+    assert casual_reply.outfitIntelligence is not None
+    assert casual_reply.outfitIntelligence.status == "empty_wardrobe"
+    assert casual_reply.outfitIntelligence.matchScore is None
+    assert casual_reply.outfitIntelligence.selectedItemIds == []
+    assert casual_reply.outfitIntelligence.confidence == 0.0
 
-    outfit_card = next((c for c in reply.cards if c.kind == "outfit"), None)
-    assert outfit_card is not None
+    # AS04-C date-night journey with empty wardrobe asks vibe first; after skip,
+    # primary card and outfitIntelligence agree on empty_wardrobe.
+    q_reply = engine.handle(_req("what should i wear for date night", user=user))
+    assert "vibe" in q_reply.text.lower()
+    assert any(c.value == "skip" for c in q_reply.clarifications)
+
+    skip_reply = engine.handle(
+        AssistantRequest(
+            messages=[
+                ChatMessage(role="user", content="what should i wear for date night"),
+                ChatMessage(role="assistant", content=q_reply.text),
+                ChatMessage(role="user", content="skip"),
+            ],
+            user=user,
+        )
+    )
+    outfit_card = skip_reply.cards[0]
+    assert outfit_card.kind == "outfit"
     assert outfit_card.title == "Empty Wardrobe"
     assert outfit_card.score is None
     assert outfit_card.action == "open_wardrobe"
-
-    assert reply.outfitIntelligence is not None
-    assert reply.outfitIntelligence.status == "empty_wardrobe"
-    assert reply.outfitIntelligence.matchScore is None
-    assert reply.outfitIntelligence.selectedItemIds == []
-    assert reply.outfitIntelligence.confidence == 0.0
+    assert skip_reply.outfitIntelligence is not None
+    assert skip_reply.outfitIntelligence.status == "empty_wardrobe"
+    assert skip_reply.outfitIntelligence.matchScore is None
+    assert skip_reply.outfitIntelligence.selectedItemIds == []
+    assert skip_reply.outfitIntelligence.confidence == 0.0
 
 
 # ---------------------------------------------------------------------------

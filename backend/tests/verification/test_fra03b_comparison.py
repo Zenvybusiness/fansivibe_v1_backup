@@ -75,7 +75,7 @@ def _a(response):
 def test_fra03b_comparison(db, monkeypatch):
     assert not any(x.active for x in inspect_guidance_gate_dormancy())
     source_digest = corpus.content_digest(corpus.load_documents())
-    assert source_digest == "6836d8e7ac7ea78615930631030bc3f533e770b1a2afcc81993f45ec21fc9b98"
+    assert source_digest == "69c81623e0ad23a0069962e56220a6f41f3151ad0319f8ea53e956e194704e09"
     empty_index = corpus.build_index([])
     monkeypatch.setattr(contextual_evaluation, "default_index", lambda: empty_index)
     original_convert = recommendation_intelligence.wardrobe_item_to_look_item
