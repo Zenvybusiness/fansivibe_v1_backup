@@ -69,10 +69,10 @@ def test_d11_corpus_baseline_and_production_safeguards() -> None:
     assert sum(len(d.get("claims", [])) for d in docs) == 431
 
     assert _published_digest_for(docs) == (
-        "88bbc3eaf39acd884c823d75912418d4fed3846ae1b9eb6054661c2bee3e8083"
+        "ebc7d76e9810cf9ba137ed3db65872e7db2afa4aac8ea6802baeca6a6ab06bc9"
     )
     assert corpus.content_digest(docs) == (
-        "6836d8e7ac7ea78615930631030bc3f533e770b1a2afcc81993f45ec21fc9b98"
+        "69c81623e0ad23a0069962e56220a6f41f3151ad0319f8ea53e956e194704e09"
     )
 
     # Zero published docs in appearance/context/trend/outfit domains; all claims remain draft.

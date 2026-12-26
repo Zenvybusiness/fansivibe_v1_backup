@@ -45,6 +45,7 @@ GoRouter _router({
         name: RouteNames.hairstyle,
         builder: (_, __) => FaceScanScreen(
           pickImage: pickImage ?? _neverPick,
+          photoCollectionAvailable: true,
         ),
         routes: [
           GoRoute(
@@ -98,7 +99,9 @@ void main() {
     testWidgets('renders stepper, guidance, actions, and consent', (
       WidgetTester tester,
     ) async {
-      await tester.pumpWidget(MaterialApp(home: const FaceScanScreen()));
+      await tester.pumpWidget(
+        MaterialApp(home: const FaceScanScreen(photoCollectionAvailable: true)),
+      );
 
       expect(find.text('Face Scan'), findsOneWidget);
       expect(find.text('Front'), findsOneWidget);
@@ -130,7 +133,10 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          home: FaceScanScreen(pickImage: countingPick),
+          home: FaceScanScreen(
+            pickImage: countingPick,
+            photoCollectionAvailable: true,
+          ),
         ),
       );
 
@@ -279,7 +285,9 @@ void main() {
     testWidgets('renders face preview placeholder', (
       WidgetTester tester,
     ) async {
-      await tester.pumpWidget(MaterialApp(home: const FaceScanScreen()));
+      await tester.pumpWidget(
+        MaterialApp(home: const FaceScanScreen(photoCollectionAvailable: true)),
+      );
 
       expect(find.byType(FacePreviewPlaceholder), findsOneWidget);
       expect(
@@ -289,7 +297,9 @@ void main() {
     });
 
     testWidgets('back button pops', (WidgetTester tester) async {
-      await tester.pumpWidget(MaterialApp(home: const FaceScanScreen()));
+      await tester.pumpWidget(
+        MaterialApp(home: const FaceScanScreen(photoCollectionAvailable: true)),
+      );
 
       await tester.tap(find.byIcon(Icons.arrow_back_rounded));
       await tester.pumpAndSettle();
@@ -303,6 +313,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: FaceScanScreen(
+            photoCollectionAvailable: true,
             pickImage: (_) async =>
                 XFile.fromData(Uint8List(0), name: 'empty.png'),
           ),
@@ -338,7 +349,10 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
-            home: FaceScanScreen(takePhoto: fakeTakePhoto),
+            home: FaceScanScreen(
+              takePhoto: fakeTakePhoto,
+              photoCollectionAvailable: true,
+            ),
           ),
         );
 
@@ -381,7 +395,10 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
-            home: FaceScanScreen(takePhoto: emptyTakePhoto),
+            home: FaceScanScreen(
+              takePhoto: emptyTakePhoto,
+              photoCollectionAvailable: true,
+            ),
           ),
         );
 
@@ -411,7 +428,7 @@ void main() {
       (WidgetTester tester) async {
         await tester.pumpWidget(
           const MaterialApp(
-            home: FaceScanScreen(),
+            home: FaceScanScreen(photoCollectionAvailable: true),
           ),
         );
 

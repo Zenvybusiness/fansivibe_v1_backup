@@ -14,12 +14,14 @@ class SkinBodyEditor extends StatefulWidget {
     required this.repository,
     this.bodyClient,
     this.pickBodyPhoto,
+    this.photoCollectionAvailable = false,
   });
 
   final UserProfile profile;
   final UserProfileRepository repository;
   final OutfitScanClient? bodyClient;
   final Future<XFile?> Function()? pickBodyPhoto;
+  final bool photoCollectionAvailable;
 
   @override
   State<SkinBodyEditor> createState() => _SkinBodyEditorState();
@@ -318,6 +320,8 @@ class _SkinBodyEditorState extends State<SkinBodyEditor> {
                                   builder: (_) => BodyAppearanceDialog(
                                     client: widget.bodyClient,
                                     pickPhoto: widget.pickBodyPhoto,
+                                    photoCollectionAvailable:
+                                        widget.photoCollectionAvailable,
                                     repository:
                                         repository is UserProfileRepositoryImpl
                                         ? repository

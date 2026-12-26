@@ -107,7 +107,7 @@ def _sample_wardrobe_item(
 
 def test_pure_domain_ast_boundary():
     """Verify accessory_evaluation.py obeys BA-3 pure-domain boundary."""
-    path = Path("backend/app/domain/services/accessory_evaluation.py")
+    path = Path(__file__).resolve().parents[1] / "app" / "domain" / "services" / "accessory_evaluation.py"
     tree = ast.parse(path.read_text(encoding="utf-8"))
     forbidden_prefixes = (
         "fastapi",

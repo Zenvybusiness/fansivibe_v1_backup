@@ -390,11 +390,11 @@ void main() {
 
       // Search isolates results and shows empty state on 0 matches
       await tester.scrollUntilVisible(
-        find.byType(TextField),
+        find.byType(TextField).first,
         -300,
         scrollable: downScroll,
       );
-      await tester.enterText(find.byType(TextField), 'zzz_nomatch');
+      await tester.enterText(find.byType(TextField).first, 'zzz_nomatch');
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
         find.text('No looks found'),

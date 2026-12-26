@@ -326,13 +326,18 @@ def test_13_2_output_mapping_preserves_ids_without_schema_change():
 
 
 def test_13_2_skeletons_cover_five_legal_structures():
-    """F. Exactly the five audited skeletons over the five categories."""
+    """F. Audited skeletons over standard five categories plus one_piece variants."""
     assert CANDIDATE_SKELETONS == (
         ("tops", "bottoms"),
         ("tops", "bottoms", "footwear"),
         ("tops", "bottoms", "outerwear", "footwear"),
         ("tops", "bottoms", "footwear", "accessories"),
         ("tops", "bottoms", "outerwear", "footwear", "accessories"),
+        ("one_piece",),
+        ("one_piece", "footwear"),
+        ("one_piece", "outerwear", "footwear"),
+        ("one_piece", "footwear", "accessories"),
+        ("one_piece", "outerwear", "footwear", "accessories"),
     )
 
 

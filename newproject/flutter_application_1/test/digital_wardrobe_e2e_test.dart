@@ -346,7 +346,7 @@ void main() {
                 {
                   'category': 'tops',
                   'subcategory': 'Denim Jacket',
-                  'color': 'Blue',
+                  'color': 'Navy',
                   'material': 'Denim',
                   'confidence': 0.92,
                 },
@@ -389,7 +389,7 @@ void main() {
         expect(find.text('Save Selected to Wardrobe (1)'), findsOneWidget);
 
         // Tap Save Selected to Wardrobe
-        final saveBtn = find.widgetWithText(FilledButton, 'Save Selected to Wardrobe (1)');
+        final saveBtn = find.text('Save Selected to Wardrobe (1)');
         await tester.ensureVisible(saveBtn);
         await tester.pumpAndSettle();
         await tester.tap(saveBtn);
@@ -400,7 +400,7 @@ void main() {
         expect(repository.createdItems.length, 1);
         expect(repository.createdItems[0]['name'], 'Denim Jacket');
         expect(repository.createdItems[0]['category'], 'tops');
-        expect(repository.createdItems[0]['color'], 'Blue');
+        expect(repository.createdItems[0]['color'], 'Navy');
         expect(repository.createdItems[0]['material'], 'Denim');
       },
     );
@@ -418,7 +418,7 @@ void main() {
               {
                 'category': 'tops',
                 'subcategory': 'Oxford Shirt',
-                'color': 'Blue',
+                'color': 'Navy',
                 'material': 'Linen',
                 'confidence': 0.95,
               },
@@ -465,7 +465,7 @@ void main() {
       expect(find.text('Bespoke Italian Shirt'), findsOneWidget);
 
       // Now save
-      final saveBtn = find.widgetWithText(FilledButton, 'Save Selected to Wardrobe (1)');
+      final saveBtn = find.text('Save Selected to Wardrobe (1)');
       await tester.ensureVisible(saveBtn);
       await tester.pumpAndSettle();
       await tester.tap(saveBtn);
@@ -475,7 +475,7 @@ void main() {
       expect(repository.createCalls, 1);
       expect(repository.createdItems[0]['name'], 'Bespoke Italian Shirt');
       expect(repository.createdItems[0]['category'], 'tops');
-      expect(repository.createdItems[0]['color'], 'Blue');
+      expect(repository.createdItems[0]['color'], 'Navy');
     });
 
     testWidgets('cancelling candidate selection does not persist anything', (

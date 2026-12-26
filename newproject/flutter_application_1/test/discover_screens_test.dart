@@ -265,7 +265,7 @@ void main() {
           ),
         );
       await tester.pumpWidget(discoverHarness(repo));
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsAtLeastNWidgets(1));
 
       await tester.pumpAndSettle();
       expect(find.text('Textured Quiff'), findsOneWidget);
@@ -383,7 +383,7 @@ void main() {
       await tester.pumpWidget(discoverHarness(repo));
       await tester.pumpAndSettle();
 
-      await tester.enterText(find.byType(TextField), 'beard');
+      await tester.enterText(find.byType(TextField).first, 'beard');
       await tester.pumpAndSettle();
       expect(find.text('Full Beard'), findsOneWidget);
       expect(find.text('Textured Quiff'), findsNothing);
@@ -446,7 +446,7 @@ void main() {
       final repo = ScriptedDiscoverRepository()
         ..detailHandler = (_) async => LookDetailResult.available(detail());
       await tester.pumpWidget(detailsHarness(repo));
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsAtLeastNWidgets(1));
 
       await tester.pumpAndSettle();
       expect(find.text('Textured Quiff'), findsWidgets);

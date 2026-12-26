@@ -116,7 +116,10 @@ class _FakeUserProfileRepository implements UserProfileRepository {
 
 Widget _freshApp() {
   return FansivibeApp(
-    router: GoRouter(initialLocation: '/home', routes: appRoutes),
+    router: GoRouter(
+      initialLocation: '/home',
+      routes: buildAppRoutes(adaptiveHomeEnabled: false),
+    ),
   );
 }
 
@@ -164,7 +167,7 @@ void main() {
 
       // Top level badge & neutral profile header
       expect(find.text('NOVICE'), findsOneWidget);
-      expect(find.text('Style Profile'), findsNWidgets(2));
+      expect(find.text('Style Profile'), findsNWidgets(3));
       expect(find.textContaining('NEW STYLE JOURNEY'), findsOneWidget);
       expect(find.text('Edit Profile'), findsWidgets);
       expect(find.text('Share'), findsOneWidget);
@@ -183,12 +186,12 @@ void main() {
       expect(find.text('No score yet'), findsOneWidget);
 
       // Achievements
-      expect(find.text('Achievements'), findsOneWidget);
+      expect(find.text('Achievements'), findsNWidgets(2));
       expect(find.text('0 OF 4 UNLOCKED'), findsOneWidget);
 
       // Saved looks
       expect(find.text('Saved Looks'), findsWidgets);
-      expect(find.text('No saved looks yet'), findsOneWidget);
+      expect(find.text('No saved looks yet'), findsNWidgets(4));
       expect(find.text('Curate First Outfit'), findsOneWidget);
 
       // Style DNA
@@ -287,7 +290,7 @@ void main() {
       await tester.pumpAndSettle();
       await _openStyleDetails(tester);
 
-      expect(find.text('No saved looks yet'), findsOneWidget);
+      expect(find.text('No saved looks yet'), findsNWidgets(4));
       expect(find.text('Curate First Outfit'), findsOneWidget);
       expect(find.text('EXPLORE LOOKS'), findsOneWidget);
     });
@@ -379,7 +382,7 @@ void main() {
       await _openStyleDetails(tester);
 
       expect(find.text('0 items'), findsOneWidget);
-      expect(find.text('No saved looks yet'), findsOneWidget);
+      expect(find.text('No saved looks yet'), findsNWidgets(4));
 
       // Simulate saving a look in LearningService
       LearningService.instance.addSavedLook('look-abc');
@@ -425,7 +428,7 @@ void main() {
       // Everything remains intact and rendered
       expect(find.text('NOVICE'), findsOneWidget);
       expect(find.text('Style Progress'), findsOneWidget);
-      expect(find.text('Achievements'), findsOneWidget);
+      expect(find.text('Achievements'), findsNWidgets(2));
     });
 
     testWidgets('13. Profile remains correct after restart with stored name', (
@@ -471,7 +474,7 @@ void main() {
         await tester.pumpAndSettle();
         await _openStyleDetails(tester);
 
-        expect(find.text('Alexandre'), findsNWidgets(2));
+        expect(find.text('Alexandre'), findsNWidgets(3));
         expect(find.text('82'), findsWidgets);
         expect(find.text('Current score'), findsOneWidget);
         expect(find.text('+4.2% this week'), findsNothing);
@@ -751,11 +754,11 @@ void main() {
         await tester.pumpAndSettle();
         await _openStyleDetails(tester);
 
-        expect(find.text('Beatrice Portinari'), findsNWidgets(2));
+        expect(find.text('Beatrice Portinari'), findsNWidgets(3));
         expect(find.textContaining('@BEATRICEPORTINARI'), findsOneWidget);
-        expect(find.text('Oval'), findsOneWidget);
-        expect(find.text('Olive'), findsOneWidget);
-        expect(find.text('Inverted Triangle'), findsOneWidget);
+        expect(find.text('Oval'), findsNWidgets(2));
+        expect(find.text('Olive'), findsNWidgets(2));
+        expect(find.text('Inverted Triangle'), findsNWidgets(2));
         expect(find.text('Avant-Garde'), findsOneWidget);
         expect(find.text('ASSESSED'), findsOneWidget);
         expect(find.text('About your Style DNA'), findsOneWidget);
@@ -1044,9 +1047,9 @@ void main() {
           ),
           findsOneWidget,
         );
-        expect(find.text('Heart'), findsOneWidget);
-        expect(find.text('Porcelain'), findsOneWidget);
-        expect(find.text('Cached Persona'), findsNWidgets(2));
+        expect(find.text('Heart'), findsNWidgets(2));
+        expect(find.text('Porcelain'), findsNWidgets(2));
+        expect(find.text('Cached Persona'), findsNWidgets(3));
 
         expect(fakeRepo.fetchCalls, 1);
         await tester.ensureVisible(find.text('Retry'));

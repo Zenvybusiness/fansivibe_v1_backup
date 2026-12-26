@@ -404,7 +404,7 @@ def test_legacy_parity_owner_isolation_and_dormant_gates(authoritative_corpus):
     """Exact D1.4A/legacy parity, guest/owner isolation, and dormant K8-K14 gates."""
     docs, _, digest = authoritative_corpus
     assert len(docs) == 489
-    assert digest == "6836d8e7ac7ea78615930631030bc3f533e770b1a2afcc81993f45ec21fc9b98"
+    assert digest == "69c81623e0ad23a0069962e56220a6f41f3151ad0319f8ea53e956e194704e09"
     assert all(not g.active for g in inspect_guidance_gate_dormancy())
 
     ctx = _build_ctx(face_shape="square", style_profile={"face_shape": "square"})

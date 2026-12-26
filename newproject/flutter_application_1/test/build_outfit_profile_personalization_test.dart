@@ -7,6 +7,8 @@ import 'package:fansivibe/features/outfit_builder/presentation/build_outfit_scre
 import 'package:fansivibe/features/outfit_builder/presentation/widgets/outfit_builder_widgets.dart';
 import 'package:fansivibe/features/profile/data/user_profile_models.dart';
 import 'package:fansivibe/features/profile/data/user_profile_repository.dart';
+import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart';
+import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/utils/local_storage.dart';
 import 'package:flutter/material.dart';
@@ -125,6 +127,19 @@ Future<void> _selectPref(
   await tester.pumpAndSettle();
 }
 
+class _FakeAnchorWardrobeRepo extends WardrobeRepositoryImpl {
+  @override
+  Future<WardrobeItemData?> getItem({required String itemId}) async =>
+      itemId == 'item-uuid-123'
+      ? const WardrobeItemData(
+          id: 'item-uuid-123',
+          name: 'Navy Linen Shirt',
+          category: 'tops',
+          color: 'Navy',
+        )
+      : null;
+}
+
 GoRouter _buildRouter({
   required UserProfileRepository repo,
   required List<Map<String, String>> capturedExtras,
@@ -132,6 +147,7 @@ GoRouter _buildRouter({
   String? eventTitle,
   String? initialOccasion,
   String? preferredItemId,
+  WardrobeRepository? wardrobeRepository,
 }) {
   return GoRouter(
     initialLocation: '/build',
@@ -144,6 +160,7 @@ GoRouter _buildRouter({
           initialOccasion: initialOccasion,
           preferredItemId: preferredItemId,
           userProfileRepository: repo,
+          wardrobeRepository: wardrobeRepository,
         ),
       ),
       GoRoute(
@@ -526,6 +543,7 @@ void main() {
           eventId: 'evt-99',
           eventTitle: 'Rooftop Mixer',
           preferredItemId: 'item-uuid-123',
+          wardrobeRepository: _FakeAnchorWardrobeRepo(),
         );
 
         await tester.pumpWidget(MaterialApp.router(routerConfig: router));

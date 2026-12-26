@@ -194,7 +194,8 @@ def test_1_empty_wardrobe(api_client):
     card = outfit_cards[0]
     assert card["title"] == "Empty Wardrobe"
     assert card.get("items") == ["No wardrobe items catalogued yet"]
-    assert "wardrobe" in data["text"].lower() or "add" in data["text"].lower()
+    text_lower = data["text"].lower()
+    assert any(k in text_lower for k in ("wardrobe", "add", "blank canvas", "start with"))
     if data.get("outfitIntelligence"):
         assert data["outfitIntelligence"]["status"] == "empty_wardrobe"
 

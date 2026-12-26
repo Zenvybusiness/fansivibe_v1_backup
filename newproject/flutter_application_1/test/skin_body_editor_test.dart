@@ -418,6 +418,7 @@ void main() {
             profile: UserProfile.fromJson(bodyProfile(7)),
             repository: repository,
             bodyClient: scan,
+            photoCollectionAvailable: true,
             pickBodyPhoto: () async =>
                 XFile.fromData(png, path: 'body.png', name: 'body.png'),
           ),

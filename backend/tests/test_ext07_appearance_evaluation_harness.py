@@ -31,7 +31,7 @@ from app.domain.skin_body_observations import SkinBodyObservations, approved_ref
 
 def test_pure_domain_ast_boundary():
     """appearance_extraction_eval.py must remain pure Python (BA-3)."""
-    path = Path("backend/app/domain/services/appearance_extraction_eval.py")
+    path = Path(__file__).resolve().parents[1] / "app" / "domain" / "services" / "appearance_extraction_eval.py"
     tree = ast.parse(path.read_text(encoding="utf-8"))
     forbidden = {"fastapi", "sqlalchemy", "httpx", "requests", "os", "pathlib", "subprocess"}
     for node in ast.walk(tree):

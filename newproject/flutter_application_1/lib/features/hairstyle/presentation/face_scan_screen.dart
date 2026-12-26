@@ -45,6 +45,7 @@ class FaceScanScreen extends StatefulWidget {
     this.takePhoto,
     this.analytics,
     this.fetchFacialProfile,
+    this.photoCollectionAvailable = persistentAppearancePhotosAvailable,
   });
 
   /// Injectable gallery picker (defaults to [ImagePicker]); tests supply
@@ -60,6 +61,10 @@ class FaceScanScreen extends StatefulWidget {
 
   /// Optional override for fetching the shared facial profile assessment.
   final Future<FacialProfileState?> Function()? fetchFacialProfile;
+
+  /// Defaults to [persistentAppearancePhotosAvailable]; overridable only in
+  /// isolated tests exercising the camera/preview lifecycle.
+  final bool photoCollectionAvailable;
 
   static Future<XFile?> _defaultPickImage(ImageSource source) {
     // Gallery-only: camera capture goes through the live preview below.
@@ -124,7 +129,8 @@ class _FaceScanScreenState extends State<FaceScanScreen>
   AngleCapture? get _currentCapture => _captures[_currentAngle];
 
   bool get _allCaptured => FaceScanAngle.values.every(_captures.containsKey);
-  bool get _photoCollectionAvailable => isGuestUser || persistentAppearancePhotosAvailable;
+  bool get _photoCollectionAvailable =>
+      isGuestUser || widget.photoCollectionAvailable;
   bool get _canAnalyze => _photoCollectionAvailable && _allCaptured && _consent;
 
   @override

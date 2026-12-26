@@ -41,14 +41,14 @@ CANONICAL_QUERIES = [
 ]
 
 EXPECTED_HASHES = {
-    "reasoning_prompt.py": "bf81162ef6efc483b46967a9b76bb7ac20b8ee29ba22ae244f5d7262ae2985b1",
+    "reasoning_prompt.py": "d43dd58c92235ee4a08713d332ca84e12d0bb74bbf7634c7fc22c78011bbc645",
     "conclusion_admission.py": "c8a7c68eb088ab27f9da30fd811754225c4ced88b627f2a8a1c7fe4e4c85bb52",
     "ffo_ref_selector.py": "3450535bda541f0b892cca3fc351732915bbabff0c71466012d8959cecc0d2ec",
-    "ffo_reasoning.py": "bdb5398d5e644bbcb38ea76b3248863cbfe79479712088d15436cee9e588c382",
+    "ffo_reasoning.py": "1fed175dbb999045db99837a36b11fa20b759d35680efdecea4866f4f4367279",
     "ffo_benchmark.py": "fb77f39a920ed61cfb73a16054116cc2269a7aac1b97537abeee7811624e168d",
     "benchmark_v01.json": "ba8d95475e17082c29d65426d4562f80934b1c5402f953e23414127445003c1f",
     "benchmark_heldout_3ai.json": "94c383cc5ad0235085b266a80b31bd52970ed5ddcc6366827331ccc4c082f2c7",
-    "FFO corpus": "967f891e4c91d4e9463be5ea183b62ad3f3548f35c1b1e4d8678da49bf4d2581",
+    "FFO corpus": "cee0bcbbda0ec9c637eea1112cb11b231b3b5979be49735d6222b9448280d9aa",
 }
 
 

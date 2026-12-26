@@ -38,6 +38,7 @@ EXPECTED_CATEGORIES = {
     "outerwear": "Outerwear",
     "footwear": "Footwear",
     "accessories": "Accessories",
+    "one_piece": "One-piece",
 }
 
 EXPECTED_COLORS = {
@@ -47,6 +48,7 @@ EXPECTED_COLORS = {
     "charcoal": "Charcoal",
     "grey": "Grey",
     "beige": "Beige",
+    "brown": "Brown",
     "burgundy": "Burgundy",
     "olive": "Olive",
     "khaki": "Khaki",
@@ -187,7 +189,7 @@ def test_categories_exact_codes_labels_order_envelope_version():
     body = resp.json()
     assert body["page"] == 1
     assert body["page_size"] == 20
-    assert body["total"] == 5
+    assert body["total"] == 6
     items = body["items"]
     assert {item["code"] for item in items} == set(EXPECTED_CATEGORIES)
     for item in items:
@@ -205,7 +207,7 @@ def test_colors_exact_catalog_order_envelope_version():
     assert resp.status_code == 200
     _versioned(resp)
     body = resp.json()
-    assert body["total"] == 17
+    assert body["total"] == 18
     items = body["items"]
     assert {item["code"] for item in items} == set(EXPECTED_COLORS)
     for item in items:

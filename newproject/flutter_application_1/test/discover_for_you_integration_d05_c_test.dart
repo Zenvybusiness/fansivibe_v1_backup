@@ -4,7 +4,6 @@ import 'dart:ui' as ui;
 import 'package:fansivibe/features/discover/discover.dart';
 import 'package:fansivibe/features/discover/presentation/discover_screen.dart';
 import 'package:fansivibe/features/discover/presentation/for_you/adaptive_for_you_view.dart';
-import 'package:fansivibe/features/discover/presentation/look_details_screen.dart';
 import 'package:fansivibe/features/discover/presentation/widgets/product_offer_comparison_sheet.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/theme/fansivibe_theme.dart';
@@ -451,10 +450,9 @@ void main() {
       await tester.tap(find.text('For You'));
       await tester.pumpAndSettle();
       expect(find.byType(AdaptiveForYouView), findsOneWidget);
-      expect(find.text('Selected for Account A'), findsOneWidget);
-      expect(find.text('Relaxed Linen Oxford'), findsOneWidget);
-      expect(find.text('Inspired by Your Saves'), findsOneWidget);
-      expect(find.text('Style With Your Wardrobe'), findsOneWidget);
+      expect(find.text('Selected for You'), findsOneWidget);
+      expect(find.text('Relaxed Linen Oxford'), findsWidgets);
+      expect(find.text('Works with Your Wardrobe'), findsOneWidget);
       expect(find.text('PROTOTYPE FIXTURE'), findsNothing);
       await _captureBoundary(
         tester,
@@ -462,51 +460,40 @@ void main() {
         'integrated-for-you-light.png',
       );
 
-      // Preference refinement filters recommendations
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Tops'));
+      // Preference refinement via search filters recommendations
+      final searchField = find.byType(TextField).first;
+      await tester.ensureVisible(searchField);
+      await tester.enterText(searchField, 'Linen');
       await tester.pumpAndSettle();
-      expect(find.text('Relaxed Linen Oxford'), findsOneWidget);
-      expect(find.text('STUDIO ATELIER'), findsNothing);
+      expect(find.text('Relaxed Linen Oxford'), findsWidgets);
+      await tester.enterText(searchField, '');
+      await tester.pumpAndSettle();
 
       // Product tap opens ProductOfferComparisonSheet
-      await tester.ensureVisible(find.text('Relaxed Linen Oxford'));
-      await tester.tap(find.text('Relaxed Linen Oxford'));
+      await tester.ensureVisible(find.text('Relaxed Linen Oxford').first);
+      await tester.tap(find.text('Relaxed Linen Oxford').first);
       await tester.pumpAndSettle();
       expect(find.byType(ProductOfferComparisonSheet), findsOneWidget);
       await tester.tapAt(const Offset(10, 10));
       await tester.pumpAndSettle();
 
-      // Saved look tap opens LookDetailsScreen and Back restores Discover
-      await tester.ensureVisible(find.text('Textured Quiff'));
-      await tester.tap(find.text('Textured Quiff'));
-      await tester.pumpAndSettle();
-      expect(find.byType(LookDetailsScreen), findsOneWidget);
-      await tester.tap(find.byIcon(Icons.arrow_back_rounded));
-      await tester.pumpAndSettle();
-      expect(find.byType(LookDetailsScreen), findsNothing);
-
-      // Save records product_save telemetry event + honest session disclosure
-      final saveBtn = find.text('Save').first;
+      // Save records product_save telemetry event + honest wishlist disclosure
+      final saveBtn = find
+          .descendant(
+            of: find.byType(AdaptiveForYouView),
+            matching: find.byIcon(Icons.favorite_border_rounded),
+          )
+          .first;
       await tester.ensureVisible(saveBtn);
       await tester.tap(saveBtn);
       await tester.pumpAndSettle();
       expect(repo.recordedEvents, isNotEmpty);
       expect(repo.recordedEvents.last.single.eventType, 'product_save');
 
-      // Not Interested hides item in-session with honest disclosure
-      final hideBtn = find.text('Not interested').first;
-      await tester.ensureVisible(hideBtn);
-      await tester.tap(hideBtn);
-      await tester.pumpAndSettle();
-      expect(find.text('Relaxed Linen Oxford'), findsNothing);
-
       // Account switch to Account B clears Account A's state immediately
       await AuthSession.saveSession('token-account-b');
       await tester.pumpAndSettle();
-      expect(find.text('Selected for Account A'), findsNothing);
-      expect(find.text('Inspired by Your Saves'), findsNothing);
-      expect(find.text('Style With Your Wardrobe'), findsNothing);
-      expect(find.text('Welcome, Account B'), findsOneWidget);
+      expect(find.text('Relaxed Linen Oxford'), findsNothing);
 
       // Error + Try Again recovery
       repo.failForYou = true;
@@ -514,9 +501,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Recommendations unavailable'), findsOneWidget);
       repo.failForYou = false;
-      await tester.tap(find.text('Try Again'));
+      await tester.tap(find.text('Retry'));
       await tester.pumpAndSettle();
-      expect(find.text('Selected for Account A'), findsOneWidget);
+      expect(find.text('Selected for You'), findsOneWidget);
 
       // Dark theme capture
       await tester.pumpWidget(

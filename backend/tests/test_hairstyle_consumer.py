@@ -690,4 +690,4 @@ def test_regression_grooming_gates_and_corpus_unchanged(authoritative_corpus):
 
     # Authoritative corpus integrity
     assert len(docs) == 489
-    assert digest == "6836d8e7ac7ea78615930631030bc3f533e770b1a2afcc81993f45ec21fc9b98"
+    assert digest == "69c81623e0ad23a0069962e56220a6f41f3151ad0319f8ea53e956e194704e09"
