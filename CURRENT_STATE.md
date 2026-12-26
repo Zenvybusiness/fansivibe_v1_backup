@@ -3399,6 +3399,7 @@ Final backend ledger (`5,486` collected, `0` missing): `5,393` passed (XML/log) 
 - **Flutter**: `2,780 passed, 0 failed, 4 skipped` (`flutter analyze`: 0 issues; zero Flutter files modified).
 - **Status**: **PHASE 01 COMPLETE — VERIFIED — READY FOR AUTHORIZED MAIN INTEGRATION**. No push, merge, deployment, or publication occurred.
 
+<<<<<<< HEAD
 ## R9C — Actual Fashion Knowledge Consumption (Development-Only; Complete)
 
 - Added the guarded `fashion-consumption-pilot` command to `backend/scripts/dev_knowledge.py`. It loads the archive-backed corpus once and reuses Module 4 D3 fashion and D2.4 grooming evaluators across two preference/occasion contexts and two beard profiles. It emits retrieved identities, evaluator-consumed fields, dimension deltas, and eligibility. Existing R4B hairstyle pilot remains intact.
@@ -3450,3 +3451,69 @@ Final backend ledger (`5,486` collected, `0` missing): `5,393` passed (XML/log) 
 - Actual retrieval verified for `term-face-round`, `rule-face-assessment-context`, and `rule-grooming-beard-care-practical`. Face records are not rankable or explanation-eligible. D2.3 preserves known/missing hair fields but remains blocked by absent eligible candidate construction constraints. D2.4 preserves beard coverage but does not consume draft guidance for personal suitability. Existing R4B and D3/D5 color paths remain the only demonstrated decision consumption; no new color suitability claims were added.
 - Eight scenario results, candidate dispositions, source locators, evidence limitations, and incomplete hairstyle/color expansion are documented in `R9E_1B_APPEARANCE_KNOWLEDGE_IMPROVEMENT.md`. No production activation, commit or push.
 - Final archive check: 28/28 registry archives verified; byte-level record parity passed for all 23 metadata-rebound batches; all nine active face/grooming records and claims were present; `customer_boundary()` passed. Consolidated suite had 129 passed plus three stale digest/count assertions; those exact three tests passed after updating expected constants. The consolidated suite was not rerun.
+=======
+## Phase 02 five-tab product acceptance (2026-12-26)
+
+Audited on isolated branch `feature/p02-five-tab-completion` (worktree `/tmp/fv_p02`) from `origin/main` `32c88de87510092e7cbf10d22a397958d31e9c2a` (`7d4523d9` + `32c88de8` `scripts/r9q_correction_stage.py`).
+- All 5 `StatefulShellBranch` tabs (`/home`, `/discover`, `/stylist`, `/wardrobe`, `/profile`) and 26 backend API routers audited; `0` `UnimplementedError`/`TODO()` stubs found in `lib/features/`.
+- No code defects discovered in audited scope (`0` production code edits required).
+- `flutter analyze --no-pub`: **No issues found!** (`8.4s`).
+- 18-file Flutter 5-tab & cross-tab suite: **258 passed, 0 failed** (`27s`).
+- 10-file backend 5-tab PG16 suite (`0051`, restricted role `fansivibe_test_user`): **130 passed, 0 failed** (`270.42s`, `/tmp/fv_p02_backend_5tab.xml`).
+- 4-file assistant authority/save/harmonization/delegation suite: **50 passed, 10 skipped (DB-gated), 0 failed** (`2.61s`, `/tmp/fv_p02_assistant.xml`).
+- Explicitly deferred outside Phase 02: physical Android/iOS device testing, V03 external media-source provider (deferred per V02.5), Phase 03 shared-intelligence E2E (`R9` KE10 structured outfit components), and production appearance-photo collection (intentionally disabled).
+- No push, merge into `main`, deployment, or knowledge publication performed.
+
+## Phase 03 shared intelligence acceptance (2026-12-26)
+
+Verified on isolated branch `feature/p03-shared-intelligence` (worktree `/tmp/fv_p03`) from `origin/main` `6d4e6d6220f840b0f5961c93186a96ad17190cc0`.
+- **R9 (`KE10` structured outfit-component payload)**: **COMPLETE & VERIFIED** on `main` (`test_ffo_excel_import.py::test_outfit_structured_components_transform` **1/1 passed**, `1.91s`; batch `e9424a96` `ke10-r9a-dev-grant-001` supersedes `e498234a` in `dev_knowledge/registry.json`).
+- **M3 / KM05 / reasoning baselines**: all verified exact (`489` base docs, `66` published, `20` overlay batches, `BASE_DIGEST=ca75648d...`, full `69c81623...`, pub `ebc7d76e...`, `reasoning_prompt.py=d43dd58c...`, `ffo_reasoning.py=1fed175d...`).
+- **16-file M2/M3/M4 & feedback/learning PG16 acceptance suite** (disposable PG16 `0051`, restricted role `fansivibe_test_user`): **`277 passed, 0 failed`** (`71.36s`, `/tmp/fv_p03_shared_intel.xml`).
+- **Code changes required**: `0` (no genuine M2/M3/M4 integration gap found in audited scope).
+- No push, merge into `main`, deployment, or knowledge publication performed.
+
+## Phase 04 production environment readiness (2026-12-26)
+
+Executed on isolated branch `feature/p04-production-readiness` (worktree `/tmp/fv_p04`) from `origin/main` `d47610fd73576d34a1f9b286e6f0ac2e7404eb72`.
+- **Added**: `.github/workflows/ci.yml` (non-deploying PR/`main` CI: backend security/governance/PG16 migration checks + `flutter analyze` + `flutter test`; validated via YAML parser `CI_YAML_OK=YES`).
+- **Secrets & container hygiene**: `docker-compose.production.yml` uses `POSTGRES_PASSWORD_FILE` secret mount, internal-only Prometheus, Nginx TLS/HSTS/2MB limit; `Dockerfile` uses non-root `appuser` (UID `10001`) + `requirements-prod.txt`. Secret scan found `0` exposed credentials (only `AKIAIOSFODNN7EXAMPLE` test fixture in `test_storage_adapter.py`).
+- **PG16 backup/restore rehearsal**: `alembic upgrade head` (`0051`) -> `pg_dump -Fc` -> `pg_restore --exit-on-error` -> verified `src_ver=0051 rst_ver=0051 src_tables=46 rst_tables=46` (`BACKUP_RESTORE_OK=YES`).
+- **7-file production/security/storage/media/observability suite**: **`173 passed, 1 skipped, 0 failed`** (`74.17s`, `/tmp/fv_p04_prod_checks.xml`).
+- **Unverified / requires live infra & founder decisions**: real TLS certificates, hosted staging/production deployment, live R2/Ollama/alerting credentials, production Android/iOS signing keys, and formal RPO/RTO/backup-retention policies.
+- No push, merge into `main`, deployment, or knowledge publication performed.
+
+## Phase 04C staging hardening (2026-12-26)
+
+Implemented on isolated branch `feature/p04c-staging-hardening` (worktree `/tmp/fv_p04c`) from `origin/main` `51f617be0e8e2156990cc4d4df9cda9d9cace9d0`.
+- Hardened `backend/docker-compose.staging.yml`: removed public host bindings for `api` (`8000`), `postgres` (`5432`), and `ollama` (`11434`); placed all services on internal `fansivibe-staging-network` (only `reverse-proxy` publishes `80`/`443`); replaced `${POSTGRES_PASSWORD:-fansivibe_dev}` fallback with required `POSTGRES_PASSWORD_FILE: /run/secrets/db_password` secret mount; added `FANSIVIBE_ENV: staging` and `api` healthcheck.
+- Updated `backend/deploy/nginx/staging.conf` upstream from `127.0.0.1:8000` to `api:8000` for container-to-container routing over the internal network.
+- Added `backend/tests/test_staging_compose_security.py` (3 regression checks); `docker-compose.production.yml` untouched.
+- Verification: `docker compose config -q` (`STAGING_COMPOSE_SYNTAX=OK`); `test_staging_compose_security.py` + `test_staging_observability.py` + `test_gg33_protected_staging.py` → **`64 passed, 0 failed`** (`65.46s`, `/tmp/fv_p04c_security.xml`).
+- GitHub Actions run for `51f617be`: **NOT VERIFIED** (`gh` CLI not installed; no authenticated API client available).
+- Backup/recovery policy (RPO 24h, RTO 4h, 30d retention, encryption at rest/transit, monthly restore rehearsal, isolated bucket) remains **proposed only**, not approved or recorded in `DECISIONS.md`.
+- No push, merge into `main`, deployment, or knowledge publication performed.
+
+## Phase 04D infrastructure and recovery readiness (2026-12-26)
+
+Implemented on isolated branch `feature/p04d-infrastructure-recovery` (worktree `/tmp/fv_p04d`) from `origin/main` `d9e193a1f2e5400fc00179b96dd9706b1f0f9ad9`.
+- Recorded founder-approved backup & recovery policy as `FD-P04D-01` in `DECISIONS.md` (RPO 24h, RTO 4h, 30d retention, encryption at rest & in transit, monthly restore rehearsal, isolated backup storage; explicitly marked as policy-only, not live infra).
+- Added secret-free backup helper `backend/scripts/pg_backup.py` (`pg_dump -Fc`, `pg_restore --list`, `.sha256` sidecar, dry-run-default 30d pruning), unit tests `backend/tests/test_pg_backup.py`, and runbook `docs/ops/BACKUP_AND_STAGING_RUNBOOK.md`.
+- Verification: `test_pg_backup.py` + `test_staging_compose_security.py` + `test_db_safety.py` -> **`39 passed, 0 failed`** (`2.54s`, `/tmp/fv_p04d_tests.xml`).
+- Timed disposable PG16 DR rehearsal (synthetic user row): **`backup_ms=239 restore_ms=498 ver=0051 tables=46 synthetic_users=1`** (`DR_REHEARSAL_OK=YES`).
+- GitHub Actions (`51f617be`): **NOT VERIFIED** (`gh` CLI not installed; no authenticated API client available).
+- No push, merge into `main`, deployment, cloud provisioning, live key generation, or Phase 05 work performed.
+
+## Phase 04E CI verification and staging readiness (2026-12-26)
+
+Implemented on isolated branch `feature/p04e-ci-staging-readiness` (worktree `/tmp/fv_p04e`) from `main` `2e56098d01a6d29bda397ac5054a84ebf3b1bf0a`.
+- **Live GitHub Actions audit** (public API, 3 runs verified: `51f617be`, `d9e193a1`, `2e56098d`):
+  - `Backend tests & PostgreSQL 16 migration check`: **SUCCESS** (3/3 runs).
+  - `Flutter analyze & tests`: **FAILURE** (3/3 runs) at `Run flutter analyze --no-pub` due to unpinned `channel: stable` pulling a newer Flutter SDK than local verified `3.35.7`.
+- **Fixes & readiness artifacts**:
+  - Pinned `flutter-version: "3.35.7"` in `.github/workflows/ci.yml` (`CI_YAML_PINNED_OK=YES`).
+  - Added secret-free `backend/.env.staging.example` (`STAGING_COMPOSE_WITH_TEMPLATE=OK`).
+  - Added `docs/ops/STAGING_INFRASTRUCTURE_DECISION.md` (3 cost-conscious staging options, no invented prices, proposal only).
+- **Local verification**: `test_pg_backup.py` + `test_staging_compose_security.py` + `test_db_safety.py` -> **`39 passed, 0 failed`**.
+- **Not pushed or merged**; live infra provisioning and `FD-P04D-01` operational activation remain pending founder authorization.
+>>>>>>> aede2edd1f72631591d91dd7a3e10af8cd7ac8b8

@@ -1,0 +1,82 @@
+name: Fansivibe CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  backend-checks:
+    name: Backend tests & PostgreSQL 16 migration check
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: fansivibe_test_admin
+          POSTGRES_PASSWORD: ci_isolated_admin_pw
+          POSTGRES_DB: fansivibe_test
+        ports:
+          - 127.0.0.1:55432:5432
+        options: >-
+          --health-cmd="pg_isready -U fansivibe_test_admin -d fansivibe_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      FANSIVIBE_DISABLE_DOTENV: "1"
+      DATABASE_URL: postgresql+psycopg://fansivibe_test_user:ci_isolated_user_pw@127.0.0.1:55432/fansivibe_test
+      FANSIVIBE_TEST_DATABASE_URL: postgresql+psycopg://fansivibe_test_user:ci_isolated_user_pw@127.0.0.1:55432/fansivibe_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install backend dependencies
+        run: pip install -r requirements.txt
+      - name: Create restricted DB role and migrate to head
+        env:
+          OWNER_DATABASE_URL: postgresql+psycopg://fansivibe_test_admin:ci_isolated_admin_pw@127.0.0.1:55432/fansivibe_test
+        run: |
+          psql "postgresql://fansivibe_test_admin:ci_isolated_admin_pw@127.0.0.1:55432/fansivibe_test" \
+            -c "CREATE ROLE fansivibe_test_user LOGIN PASSWORD 'ci_isolated_user_pw' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION;" \
+            -c "GRANT CONNECT ON DATABASE fansivibe_test TO fansivibe_test_user;" \
+            -c "GRANT USAGE ON SCHEMA public TO fansivibe_test_user;"
+          DATABASE_URL="$OWNER_DATABASE_URL" python -m alembic upgrade head
+          psql "postgresql://fansivibe_test_admin:ci_isolated_admin_pw@127.0.0.1:55432/fansivibe_test" \
+            -c "GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE ON ALL TABLES IN SCHEMA public TO fansivibe_test_user;" \
+            -c "GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO fansivibe_test_user;"
+      - name: Run core security, governance, and DB tests
+        run: |
+          python -m pytest -q --tb=short \
+            tests/test_db_safety.py \
+            tests/test_production_canary.py \
+            tests/test_production_soak.py \
+            tests/test_staging_observability.py \
+            tests/test_gg33_protected_staging.py \
+            tests/test_storage_adapter.py \
+            tests/test_media_verification.py \
+            tests/test_db_session.py::test_12_5_catalog_db_content_parity
+
+  flutter-checks:
+    name: Flutter analyze & tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: newproject/flutter_application_1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.35.7"
+          channel: stable
+      - run: flutter pub get
+      - run: flutter analyze --no-pub
+      - run: flutter test --no-pub --exclude-tags integration

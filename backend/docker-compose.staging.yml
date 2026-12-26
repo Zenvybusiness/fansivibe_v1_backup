@@ -11,6 +11,8 @@ services:
       - ./deploy/nginx/certs:/etc/nginx/certs:ro
     depends_on:
       - api
+    networks:
+      - fansivibe-staging-network
 
   api:
     build: .
@@ -19,30 +21,42 @@ services:
     env_file:
       - .env.staging
     environment:
-      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-fansivibe}:${POSTGRES_PASSWORD:-fansivibe_dev}@postgres:5432/${POSTGRES_DB:-fansivibe}
+      FANSIVIBE_ENV: staging
       FANSIVIBE_OLLAMA_BASE_URL: http://ollama:11434
-    ports:
-      - "8000:8000"
+    expose:
+      - "8000"
     depends_on:
       postgres:
         condition: service_healthy
       ollama:
         condition: service_started
+    networks:
+      - fansivibe-staging-network
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
 
   postgres:
     image: postgres:16-alpine
     container_name: fansivibe-staging-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-fansivibe}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fansivibe_dev}
-      POSTGRES_DB: ${POSTGRES_DB:-fansivibe}
-    ports:
-      - "5432:5432"
+      POSTGRES_USER: ${POSTGRES_USER:-fansivibe_staging}
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+      POSTGRES_DB: ${POSTGRES_DB:-fansivibe_staging}
+    secrets:
+      - db_password
+    expose:
+      - "5432"
     volumes:
       - staging_postgres_data:/var/lib/postgresql/data
+    networks:
+      - fansivibe-staging-network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-fansivibe} -d ${POSTGRES_DB:-fansivibe}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-fansivibe_staging} -d ${POSTGRES_DB:-fansivibe_staging}"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -51,12 +65,24 @@ services:
     image: ollama/ollama:0.5.7
     container_name: fansivibe-staging-ollama
     restart: unless-stopped
-    ports:
-      - "11434:11434"
+    expose:
+      - "11434"
     volumes:
       - staging_ollama_data:/root/.ollama
+    networks:
+      - fansivibe-staging-network
     command: serve
+
+networks:
+  fansivibe-staging-network:
+    driver: bridge
 
 volumes:
   staging_postgres_data:
   staging_ollama_data:
+
+# Secret provisioning: provide the password file outside git (chmod 600).
+# Override host path with DB_PASSWORD_SECRET_FILE if stored elsewhere.
+secrets:
+  db_password:
+    file: ${DB_PASSWORD_SECRET_FILE:-./secrets/db_password}
