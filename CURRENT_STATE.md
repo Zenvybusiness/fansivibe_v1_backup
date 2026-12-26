@@ -3410,3 +3410,13 @@ Verified on isolated branch `feature/p03-shared-intelligence` (worktree `/tmp/fv
 - **16-file M2/M3/M4 & feedback/learning PG16 acceptance suite** (disposable PG16 `0051`, restricted role `fansivibe_test_user`): **`277 passed, 0 failed`** (`71.36s`, `/tmp/fv_p03_shared_intel.xml`).
 - **Code changes required**: `0` (no genuine M2/M3/M4 integration gap found in audited scope).
 - No push, merge into `main`, deployment, or knowledge publication performed.
+
+## Phase 04 production environment readiness (2026-12-26)
+
+Executed on isolated branch `feature/p04-production-readiness` (worktree `/tmp/fv_p04`) from `origin/main` `d47610fd73576d34a1f9b286e6f0ac2e7404eb72`.
+- **Added**: `.github/workflows/ci.yml` (non-deploying PR/`main` CI: backend security/governance/PG16 migration checks + `flutter analyze` + `flutter test`; validated via YAML parser `CI_YAML_OK=YES`).
+- **Secrets & container hygiene**: `docker-compose.production.yml` uses `POSTGRES_PASSWORD_FILE` secret mount, internal-only Prometheus, Nginx TLS/HSTS/2MB limit; `Dockerfile` uses non-root `appuser` (UID `10001`) + `requirements-prod.txt`. Secret scan found `0` exposed credentials (only `AKIAIOSFODNN7EXAMPLE` test fixture in `test_storage_adapter.py`).
+- **PG16 backup/restore rehearsal**: `alembic upgrade head` (`0051`) -> `pg_dump -Fc` -> `pg_restore --exit-on-error` -> verified `src_ver=0051 rst_ver=0051 src_tables=46 rst_tables=46` (`BACKUP_RESTORE_OK=YES`).
+- **7-file production/security/storage/media/observability suite**: **`173 passed, 1 skipped, 0 failed`** (`74.17s`, `/tmp/fv_p04_prod_checks.xml`).
+- **Unverified / requires live infra & founder decisions**: real TLS certificates, hosted staging/production deployment, live R2/Ollama/alerting credentials, production Android/iOS signing keys, and formal RPO/RTO/backup-retention policies.
+- No push, merge into `main`, deployment, or knowledge publication performed.
