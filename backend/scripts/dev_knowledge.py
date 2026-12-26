@@ -25,7 +25,7 @@ from app.data.ffo import corpus, excel_import, staging_governance as gg  # noqa:
 
 REPO = BACKEND.parent
 DEFAULT_ROOT = REPO / "dev_knowledge"
-BASE_DIGEST = "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30"
+BASE_DIGEST = "ca75648d8ed6abf5b537d32b3cbafb36c632b48dd0c1c5fc34f014e0a1b1db24"
 OVERLAY_FORMAT = "fansivibe-dev-knowledge-overlay/1"
 SCOPE_FIELDS = ("domain", "sheet", "record_class", "operation", "doc_type", "entity_kind", "doc_id")
 

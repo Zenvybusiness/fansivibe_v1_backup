@@ -1,85 +1,85 @@
 {
   "format": "fansivibe-dev-knowledge-overlay/1",
-  "base_manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
+  "base_manifest_digest": "ca75648d8ed6abf5b537d32b3cbafb36c632b48dd0c1c5fc34f014e0a1b1db24",
   "batches": [
     {
       "batch_id": "5e861d5971dcc8c0e6bb96e2dc657117b633b223db770de38d852e9c6e8d89bf",
       "source": "C:\\Users\\user\\AppData\\Local\\Temp\\opencode\\ke6_validation\\staging\\5e861d5971dcc8c0e6bb96e2dc657117b633b223db770de38d852e9c6e8d89bf",
       "records": 7,
-      "base_manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
-      "manifest_sha256": "7117fdad9974d27278cfa2b1fa3e75222505369e8f10f88eabcab6b5737eab31",
+      "base_manifest_digest": "ca75648d8ed6abf5b537d32b3cbafb36c632b48dd0c1c5fc34f014e0a1b1db24",
+      "manifest_sha256": "32ad9ea2154ff3ec3055718ca82ef9714ad82dc770a8bb69f36ac3c8f3e4f507",
       "imported_at": "2026-12-14T07:36:36.360688+00:00"
     },
     {
       "batch_id": "d3abd0d1f8f658a73f654bb4bbcd888e9abead77ba70121d5856dec3bd5509f3",
       "source": "C:\\Users\\user\\AppData\\Local\\Temp\\opencode\\ke6_validation\\staging\\d3abd0d1f8f658a73f654bb4bbcd888e9abead77ba70121d5856dec3bd5509f3",
       "records": 39,
-      "base_manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
-      "manifest_sha256": "1c226f974df839af97cd42834b76bed9632b9d5b8908a01ec8df986cde88db2b",
+      "base_manifest_digest": "ca75648d8ed6abf5b537d32b3cbafb36c632b48dd0c1c5fc34f014e0a1b1db24",
+      "manifest_sha256": "b6b7027e97a9dc90dbed7e876461cdac310dbd0e02cf4e3ba9aff64e428b9d31",
       "imported_at": "2026-12-14T07:36:43.854085+00:00"
     },
     {
       "batch_id": "ee7184cde24b7d510631199a9f351a839ab7905595b5612486348b0a059f3e01",
       "source": "C:\\Users\\user\\AppData\\Local\\Temp\\opencode\\dev_fixture_21\\ee7184cde24b7d510631199a9f351a839ab7905595b5612486348b0a059f3e01",
       "records": 21,
-      "base_manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
-      "manifest_sha256": "77718450ad32e24f692f98967cd28ae0af1f1d515971c22a04ea73c3e01caf9f",
+      "base_manifest_digest": "ca75648d8ed6abf5b537d32b3cbafb36c632b48dd0c1c5fc34f014e0a1b1db24",
+      "manifest_sha256": "5e3e26fbd062024c5c6e1a840085129decbd4938742310230f3e3b84c19ee69d",
       "imported_at": "2026-12-14T07:38:17.567528+00:00"
     },
     {
       "batch_id": "b0b33d69571b20d7006176d550f6b34ff1c2efc572fbee67753c7230145835b5",
       "source": "C:\\Users\\user\\AppData\\Local\\Temp\\opencode\\dev_fixture_g1\\b0b33d69571b20d7006176d550f6b34ff1c2efc572fbee67753c7230145835b5",
       "records": 14,
-      "base_manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
-      "manifest_sha256": "2764b94d2dca3f011bd14a250ebc9bf7159795de0354cac3371dd0d2a86caa30",
+      "base_manifest_digest": "ca75648d8ed6abf5b537d32b3cbafb36c632b48dd0c1c5fc34f014e0a1b1db24",
+      "manifest_sha256": "b2b69cda75ddd928c7a6acead0b86d47c8ae0b96028c0618243cea72afbf39ad",
       "imported_at": "2026-12-14T08:13:29.164753+00:00"
     },
     {
       "batch_id": "745f20049101f4a13d165d753ee70f1e91c25583f2367ee6869ab6923c9eaf73",
       "source": "C:\\Users\\user\\AppData\\Local\\Temp\\opencode\\dev_fixture_g2\\745f20049101f4a13d165d753ee70f1e91c25583f2367ee6869ab6923c9eaf73",
       "records": 6,
-      "base_manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
-      "manifest_sha256": "d31abc146c305a697bc1b7bc7b26df838c95d7c23b4e67d32ae0c39d25a26bfd",
+      "base_manifest_digest": "ca75648d8ed6abf5b537d32b3cbafb36c632b48dd0c1c5fc34f014e0a1b1db24",
+      "manifest_sha256": "f28cada87a179d061113be20c7cd4246398c45d344087e9ba897219e08b7baa2",
       "imported_at": "2026-12-14T08:38:36.516171+00:00"
     },
     {
       "batch_id": "5975f7ed68904fc1021f1e56596804d24867a5257675ca4bfe970d772d432c35",
       "source": "C:\\Users\\user\\AppData\\Local\\Temp\\opencode\\dev_fixture_ke7_u1\\5975f7ed68904fc1021f1e56596804d24867a5257675ca4bfe970d772d432c35",
       "records": 23,
-      "base_manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
-      "manifest_sha256": "2298fe96004bcd69fd24db7bd04ae31ec55fd3c0e417446eb3e1966c2d642c21",
+      "base_manifest_digest": "ca75648d8ed6abf5b537d32b3cbafb36c632b48dd0c1c5fc34f014e0a1b1db24",
+      "manifest_sha256": "6ae31d89ac54e4d8c14d8bd695e85545af46b5b8d7139169eabd5ef798237307",
       "imported_at": "2026-12-14T15:34:13.412310+00:00"
     },
     {
       "batch_id": "e575f106338c62d8ac3d6cbc0cc71d966c10b6a66edc67ef8c698098435169c7",
       "source": "C:\\Users\\user\\AppData\\Local\\Temp\\opencode\\dev_fixture_ke8_u1_palettes\\e575f106338c62d8ac3d6cbc0cc71d966c10b6a66edc67ef8c698098435169c7",
       "records": 12,
-      "base_manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
-      "manifest_sha256": "c6b3db355f8e2d815661e2d98b9715c4ba3a01051ce431d2758282cd20b5469e",
+      "base_manifest_digest": "ca75648d8ed6abf5b537d32b3cbafb36c632b48dd0c1c5fc34f014e0a1b1db24",
+      "manifest_sha256": "7833ac1a8902cd2f935dbc164feea92d975224c568f7e67b407f3f614b0ceac1",
       "imported_at": "2026-12-14T16:11:42.522936+00:00"
     },
     {
       "batch_id": "08b01452aa7186616d852e758c2e3fd5c9a3d2a98eefe4c5257443da46986717",
       "source": "C:\\Users\\user\\AppData\\Local\\Temp\\opencode\\dev_fixture_ke8_u2_colors\\08b01452aa7186616d852e758c2e3fd5c9a3d2a98eefe4c5257443da46986717",
       "records": 12,
-      "base_manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
-      "manifest_sha256": "3ef31bd782609114c0f31f1cf4d4420726a7b8f08fc480ed9ee3cdb6bb145559",
+      "base_manifest_digest": "ca75648d8ed6abf5b537d32b3cbafb36c632b48dd0c1c5fc34f014e0a1b1db24",
+      "manifest_sha256": "a1b959891318d8fe9f0454402f7c08f5c92eeb6fb53fb36ce6a80bac9a866b76",
       "imported_at": "2026-12-14T17:09:54.346362+00:00"
     },
     {
       "batch_id": "72ff7a4dfe3eb8a109fdcf8f1b52d567669e072bdc3e31e04f24bc239add37eb",
       "source": "C:\\Users\\user\\AppData\\Local\\Temp\\opencode\\dev_fixture_ke9a_u1\\72ff7a4dfe3eb8a109fdcf8f1b52d567669e072bdc3e31e04f24bc239add37eb",
       "records": 15,
-      "base_manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
-      "manifest_sha256": "47d381359ab0194e8b60930ac2397ae52083fc979d7f9950d0001aa8a1d674dd",
+      "base_manifest_digest": "ca75648d8ed6abf5b537d32b3cbafb36c632b48dd0c1c5fc34f014e0a1b1db24",
+      "manifest_sha256": "834709463f316cff054c9adec418cbb272a04a4f4a1cfa583d497cc01c31868d",
       "imported_at": "2026-12-14T17:37:38.345028+00:00"
     },
     {
       "batch_id": "365629f85a5edb1d4c1c39b17d62a9da187400d1a3fb70d7b51d266cbcd3d994",
       "source": "C:\\Users\\user\\AppData\\Local\\Temp\\opencode\\ke9a_u2\\fixture\\365629f85a5edb1d4c1c39b17d62a9da187400d1a3fb70d7b51d266cbcd3d994",
       "records": 7,
-      "base_manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
-      "manifest_sha256": "5a20049e86646a34a4f9629e9654ed9aadb90ed575e7dccc57782d78b30520a1",
+      "base_manifest_digest": "ca75648d8ed6abf5b537d32b3cbafb36c632b48dd0c1c5fc34f014e0a1b1db24",
+      "manifest_sha256": "8071694f7431ed56f0c89f80ac59ca4527d0cf1e666e0c0ae09a121c19b868db",
       "imported_at": "2026-12-15T14:20:43.195691+00:00"
     }
   ]
