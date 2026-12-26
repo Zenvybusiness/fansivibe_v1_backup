@@ -268,6 +268,7 @@ class StylePreferencePatch(BaseModel):
     dislikedPatterns: list[str] | None = Field(default=None, max_length=64)
     preferredGarmentCategories: list[str] | None = Field(default=None, max_length=64)
     excludedGarmentCategories: list[str] | None = Field(default=None, max_length=64)
+    neverRecommendAesthetics: list[str] | None = Field(default=None, max_length=64)
 
 
 class LifestylePatch(BaseModel):

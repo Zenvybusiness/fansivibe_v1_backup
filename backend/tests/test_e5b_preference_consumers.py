@@ -140,6 +140,7 @@ def test_discovery_context_is_owner_scoped_and_does_not_mutate_preferences() -> 
 
 
 def test_disliked_and_excluded_values_do_not_add_new_ranking_effects() -> None:
+    """Updated per POL-DQR-01 (DQR-01 Batch 3): ordinary disliked aesthetics apply -10.0."""
     product = _make_sample_product(color="black", material="suede")
     bridge = map_product_attributes_to_ffo(product)
     neutral = UserPersonalizationContext(
@@ -159,10 +160,15 @@ def test_disliked_and_excluded_values_do_not_add_new_ranking_effects() -> None:
 
     neutral_score = score_product_candidate(product, bridge, neutral)
     negative_score = score_product_candidate(product, bridge, negative)
-    assert replace(negative_score, match_reasons=neutral_score.match_reasons) == neutral_score
+    assert negative_score.total_score == neutral_score.total_score - 10.0
+    assert replace(
+        negative_score,
+        match_reasons=neutral_score.match_reasons,
+        total_score=neutral_score.total_score,
+    ) == neutral_score
     assert negative_score.match_reasons == (
         "Matches preferred color 'black'",
-        "Matches soft disliked aesthetic 'minimalist' (soft preference noted; no arbitrary score penalty applied)",
+        "Matches ordinary disliked aesthetic 'minimalist' (-10 pts soft preference penalty)",
         "In stock and available",
     )
 

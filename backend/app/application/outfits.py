@@ -253,9 +253,17 @@ def _filter_by_explicit_exclusions(items: list, explicit) -> list:
     """
     if explicit is None:
         return items
+    from app.domain.style_preferences import item_matches_excluded_aesthetics
+
     excluded_categories = frozenset(explicit.excluded_garment_categories or ())
     excluded_materials = frozenset(explicit.excluded_materials or ())
+<<<<<<< HEAD
     if not (excluded_categories or excluded_materials):
+=======
+    disliked_colors = frozenset(explicit.disliked_colors or ())
+    never_recommend_aesthetics = explicit.never_recommend_aesthetics or ()
+    if not (excluded_categories or excluded_materials or disliked_colors or never_recommend_aesthetics):
+>>>>>>> aeda80b952b21c8d07adcdc34fd63d67eebbf158
         return items
     kept: list = []
     for item in items:
@@ -265,6 +273,17 @@ def _filter_by_explicit_exclusions(items: list, explicit) -> list:
             continue
         if mat and mat in excluded_materials:
             continue
+<<<<<<< HEAD
+=======
+        if col and col in disliked_colors:
+            continue
+        if never_recommend_aesthetics and item_matches_excluded_aesthetics(
+            style_tags=getattr(item, "style_tags", None),
+            ffo_concepts=getattr(item, "ffo_concepts", None),
+            excluded_aesthetics=never_recommend_aesthetics,
+        ):
+            continue
+>>>>>>> aeda80b952b21c8d07adcdc34fd63d67eebbf158
         kept.append(item)
     return kept
 

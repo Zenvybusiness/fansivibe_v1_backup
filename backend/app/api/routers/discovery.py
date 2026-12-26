@@ -186,6 +186,14 @@ def get_for_you_recommendations(
         max_length=200,
         description="Optional text search query to filter candidates across title, brand, category, subcategory",
     ),
+    override_disliked_aesthetics: Optional[list[str]] = Query(
+        default=None,
+        description=(
+            "Request-scoped aesthetic identifiers that temporarily suspend matching ordinary "
+            "dislike penalties for this request only. Never modifies saved preferences and "
+            "never overrides permanent never_recommend_aesthetics."
+        ),
+    ),
     user_id: Optional[UUID] = Depends(get_optional_user_id),
     candidate_repo=Depends(get_candidate_repository),
     user_state_repo=Depends(get_user_state_repository),
@@ -237,6 +245,7 @@ def get_for_you_recommendations(
         page_size=page_size,
         is_guest=effective_is_guest,
         default_currency="INR",
+        override_disliked_aesthetics=override_disliked_aesthetics,
     )
 
     items: list[ProductRecommendationItemSchema] = []
@@ -304,6 +313,8 @@ def get_for_you_recommendations(
         hasWardrobe=w_ctx.has_wardrobe,
         styleType=applied_ctx.style_profile.get("style_type"),
         preferredAesthetics=[] if applied_ctx.is_guest else list(prefs.preferred_aesthetics),
+        neverRecommendAesthetics=[] if applied_ctx.is_guest else list(prefs.never_recommend_aesthetics),
+        overrideDislikedAesthetics=[] if applied_ctx.is_guest else list(prefs.override_disliked_aesthetics),
         preferredColors=[] if applied_ctx.is_guest else list(prefs.preferred_colors),
         preferredFits=[] if applied_ctx.is_guest else list(prefs.preferred_fits),
         preferredOccasions=[] if applied_ctx.is_guest else list(prefs.preferred_occasions),
@@ -378,6 +389,7 @@ def get_complete_looks(
     user_id: Optional[UUID] = Depends(get_optional_user_id),
     candidate_repo=Depends(get_candidate_repository),
     wardrobe_repo=Depends(get_wardrobe_repository),
+    user_state_repo=Depends(get_user_state_repository),
     request: Request = None,  # type: ignore[assignment]
 ) -> CompleteLooksDiscoveryResponse:
     """Assemble compatible complete looks."""
@@ -399,6 +411,7 @@ def get_complete_looks(
     use_case = AssembleCompleteLooks(
         candidate_retrieval=retrieval,
         wardrobe_repo=wardrobe_repo,
+        user_state_repo=user_state_repo,
     )
 
     try:

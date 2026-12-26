@@ -8,6 +8,7 @@ import 'package:fansivibe/features/discover/presentation/widgets/discover_widget
 import 'package:fansivibe/features/discover/presentation/widgets/product_offer_comparison_sheet.dart';
 import 'package:fansivibe/features/profile/data/user_profile_repository.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
+import 'package:fansivibe/shared/utils/user_session.dart';
 import 'package:fansivibe/shared/components/fansi_button.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 import 'package:fansivibe/shared/theme/fansivibe_typography.dart';
@@ -189,6 +190,7 @@ class _AdaptiveForYouViewState extends State<AdaptiveForYouView> {
       widget.searchController!.text = widget.searchQuery;
     }
     AuthSession.authVersion.addListener(_onAuthChanged);
+    UserSession.profileVersion.addListener(_onProfileChanged);
     _load();
   }
 
@@ -210,6 +212,7 @@ class _AdaptiveForYouViewState extends State<AdaptiveForYouView> {
   @override
   void dispose() {
     AuthSession.authVersion.removeListener(_onAuthChanged);
+    UserSession.profileVersion.removeListener(_onProfileChanged);
     _categorySession.dispose();
     _localSearchController.dispose();
     _localSearchFocusNode.dispose();
@@ -240,10 +243,26 @@ class _AdaptiveForYouViewState extends State<AdaptiveForYouView> {
     _load();
   }
 
+  void _onProfileChanged() {
+    if (!mounted || _isGuest) return;
+    // Drop cached recommendations immediately so newly excluded aesthetics cannot
+    // remain visible while fresh server-filtered data loads. Preserve filters/navigation.
+    setState(() {
+      _requestEpoch++;
+      _discoveryResponse = null;
+      _loadedItems = const [];
+      _completeLooks = null;
+      _currentPage = 1;
+      _hasNextPage = false;
+    });
+    _load();
+  }
+
   bool get _isGuest => isGuestUser || !AuthSession.isAuthenticated;
 
   Future<void> _load({bool append = false}) async {
     final authEpoch = AuthSession.authVersion.value;
+    final profileEpoch = UserSession.profileVersion.value;
     final reqEpoch = ++_requestEpoch;
     final guest = _isGuest;
     final targetPage = append ? _currentPage + 1 : 1;
@@ -288,6 +307,7 @@ class _AdaptiveForYouViewState extends State<AdaptiveForYouView> {
 
     if (!mounted ||
         authEpoch != AuthSession.authVersion.value ||
+        profileEpoch != UserSession.profileVersion.value ||
         reqEpoch != _requestEpoch) {
       return;
     }

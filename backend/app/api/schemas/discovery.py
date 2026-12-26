@@ -133,6 +133,14 @@ class UserPersonalizationContextSummarySchema(BaseModel):
         default_factory=list,
         description="Verified preferred aesthetics from user preferences",
     )
+    neverRecommendAesthetics: list[str] = Field(
+        default_factory=list,
+        description="Permanent aesthetic exclusions applied before ranking",
+    )
+    overrideDislikedAesthetics: list[str] = Field(
+        default_factory=list,
+        description="Request-scoped temporary overrides suspending matching ordinary dislikes only",
+    )
     preferredColors: list[str] = Field(
         default_factory=list,
         description="Verified preferred colors from user preferences",

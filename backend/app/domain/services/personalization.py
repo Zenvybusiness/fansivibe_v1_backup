@@ -25,7 +25,10 @@ from app.domain.services.analysis_rules import (
     _is_neutral_color,
 )
 from app.domain.services.ffo_bridge import ProductFfoBridgeResult
-from app.domain.style_preferences import ExplicitStylePreferences
+from app.domain.style_preferences import (
+    ExplicitStylePreferences,
+    item_matches_excluded_aesthetics,
+)
 
 
 @dataclass(frozen=True)
@@ -45,6 +48,8 @@ class PersonalizationPreferences:
     preferred_occasions: tuple[str, ...] = ()
     preferred_aesthetics: tuple[str, ...] = ()
     disliked_aesthetics: tuple[str, ...] = ()
+    never_recommend_aesthetics: tuple[str, ...] = ()
+    override_disliked_aesthetics: tuple[str, ...] = ()
     max_price: Optional[float] = None
     min_price: Optional[float] = None
     currency: Optional[str] = None
@@ -238,6 +243,13 @@ def normalize_preferences(
             explicit.preferred_aesthetics, "preferred_aesthetics", "preferredAesthetics"
         ),
         disliked_aesthetics=explicit.disliked_aesthetics or (),
+        never_recommend_aesthetics=explicit_or_legacy(
+            explicit.never_recommend_aesthetics,
+            "never_recommend_aesthetics",
+            "neverRecommendAesthetics",
+        ),
+        # Request-scoped overrides are never loaded from persisted storage.
+        override_disliked_aesthetics=(),
         max_price=_extract_float(
             raw_preferences, "max_price", "maxPrice"
         ),
@@ -412,6 +424,46 @@ def _exact_bridge_ids(
     }
 
 
+def _candidate_aesthetic_tokens(
+    product: CatalogProductRecord,
+    ffo_bridge: ProductFfoBridgeResult,
+) -> set[str]:
+    """Return normalized exact aesthetic tokens known for a candidate.
+
+    Missing metadata returns an empty set conservatively (never claims a match).
+    """
+    exact_aesthetic_ids = _exact_bridge_ids(ffo_bridge, ("aesthetic",))
+    raw_norm_tags = {
+        _normalize_color_value(t)
+        for t in (product.style_tags or ())
+        if isinstance(t, str) and t.strip()
+    }
+    return exact_aesthetic_ids | raw_norm_tags
+
+
+def filter_excluded_candidates(
+    candidates: Sequence[tuple[CatalogProductRecord, ProductFfoBridgeResult]],
+    never_recommend_aesthetics: Sequence[str],
+) -> list[tuple[CatalogProductRecord, ProductFfoBridgeResult]]:
+    """Remove candidates matching permanent never-recommend aesthetic exclusions.
+
+    Applied strictly BEFORE scoring/ranking so excluded items cannot re-enter
+    via diversity reranking or fallback logic. Candidates with missing aesthetic
+    metadata are kept conservatively without claiming a known match.
+    """
+    if not never_recommend_aesthetics:
+        return list(candidates)
+    return [
+        (product, bridge)
+        for product, bridge in candidates
+        if not item_matches_excluded_aesthetics(
+            style_tags=product.style_tags,
+            ffo_concepts=_exact_bridge_ids(bridge, ("aesthetic",)),
+            excluded_aesthetics=never_recommend_aesthetics,
+        )
+    ]
+
+
 def score_product_candidate(
     product: CatalogProductRecord,
     ffo_bridge: ProductFfoBridgeResult,
@@ -548,19 +600,40 @@ def score_product_candidate(
     else:
         neutrals.append("style_aesthetic")
 
-    # Soft disliked aesthetics: propagate qualitative finding without inventing
-    # an arbitrary scoring penalty or hard-excluding the candidate.
+    # Soft disliked aesthetics (POL-DQR-01) with request-scoped overrides (DQR-01 Batch 4).
+    # Ordinary dislikes apply a single bounded penalty (-10.0 pts). An explicit
+    # request-scoped override suspends ONLY matching ordinary dislikes for this
+    # request and NEVER overrides permanent never_recommend_aesthetics.
+    dislike_penalty = 0.0
     if prefs.disliked_aesthetics:
-        disliked_set = {
-            _normalize_color_value(a) for a in prefs.disliked_aesthetics if str(a).strip()
+        candidate_aesthetics = _candidate_aesthetic_tokens(product, ffo_bridge)
+        never_set = {
+            _normalize_color_value(a)
+            for a in prefs.never_recommend_aesthetics
+            if isinstance(a, str) and a.strip()
+        }
+        override_set = {
+            _normalize_color_value(a)
+            for a in prefs.override_disliked_aesthetics
+            if isinstance(a, str) and a.strip()
+        } - never_set
+        raw_disliked_set = {
+            _normalize_color_value(a)
+            for a in prefs.disliked_aesthetics
+            if isinstance(a, str) and a.strip()
         } - wanted_aesthetics
-        if disliked_set:
-            exact_aesthetic_ids = _exact_bridge_ids(ffo_bridge, ("aesthetic",))
-            raw_norm_tags = {_normalize_color_value(t) for t in product.style_tags}
-            matched_dislikes = sorted((exact_aesthetic_ids | raw_norm_tags) & disliked_set)
+        overridden_matches = sorted(candidate_aesthetics & raw_disliked_set & override_set)
+        if overridden_matches:
+            reasons.append(
+                f"Temporary override applied for disliked aesthetic '{overridden_matches[0]}' (saved preference unchanged)"
+            )
+        effective_disliked_set = raw_disliked_set - override_set
+        if effective_disliked_set:
+            matched_dislikes = sorted(candidate_aesthetics & effective_disliked_set)
             if matched_dislikes:
+                dislike_penalty = 10.0
                 reasons.append(
-                    f"Matches soft disliked aesthetic '{matched_dislikes[0]}' (soft preference noted; no arbitrary score penalty applied)"
+                    f"Matches ordinary disliked aesthetic '{matched_dislikes[0]}' (-{dislike_penalty:g} pts soft preference penalty)"
                 )
 
     # Occasion alignment (+10.0 pts)
@@ -648,18 +721,16 @@ def score_product_candidate(
         else:
             neutrals.append("budget_currency_or_price_unknown")
     else:
-        # User specified no budget limit: neutral +5.0 pts if price is present
-        if product.price is not None:
-            budget_score += 5.0
-        else:
-            neutrals.append("budget_limit")
+        # POL-DQR-02: unspecified budget never grants an affordability bonus;
+        # price availability (+5.0 above) remains separate from affordability.
+        neutrals.append("budget_limit")
 
     budget_score = min(15.0, budget_score)
 
     # -----------------------------------------------------------------------
-    # Total Score Composition
+    # Total Score Composition (clamped 0.0 - 100.0)
     # -----------------------------------------------------------------------
-    total = round(pref_score + style_score + wardrobe_score + budget_score, 2)
+    total = round(pref_score + style_score + wardrobe_score + budget_score - dislike_penalty, 2)
     total = max(0.0, min(100.0, total))
 
     return PersonalizationScoreBreakdown(
@@ -684,8 +755,13 @@ def rank_personalized_candidates(
     2. Product created_at descending (newest first).
     3. Product ID ascending (lexical UUID tie-breaker).
     """
+    # Hard exclusion gate BEFORE scoring or sorting: excluded candidates can
+    # never appear in ranked output via reranking or fallback.
+    eligible_candidates = filter_excluded_candidates(
+        candidates, context.preferences.never_recommend_aesthetics
+    )
     scored: list[RankedCandidate] = []
-    for product, bridge in candidates:
+    for product, bridge in eligible_candidates:
         breakdown = score_product_candidate(product, bridge, context)
         # Placeholder rank 0, assigned after sorting
         scored.append(

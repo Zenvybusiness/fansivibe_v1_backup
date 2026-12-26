@@ -63,7 +63,17 @@ jobs:
             tests/test_gg33_protected_staging.py \
             tests/test_storage_adapter.py \
             tests/test_media_verification.py \
-            tests/test_db_session.py::test_12_5_catalog_db_content_parity
+            tests/test_db_session.py::test_12_5_catalog_db_content_parity \
+            tests/test_dqr01_benchmark.py \
+            tests/test_for_you_personalization.py \
+            tests/test_e5b_preference_consumers.py \
+            tests/test_analysis_rules.py \
+            tests/test_c02_palette.py \
+            tests/test_ffo_compatibility.py \
+            tests/test_recommendation_intelligence.py \
+            tests/test_explanation_intelligence.py \
+            tests/test_shared_decision_quality.py \
+            tests/test_outfit_and_aesthetic_evaluation.py
 
   flutter-checks:
     name: Flutter analyze & tests

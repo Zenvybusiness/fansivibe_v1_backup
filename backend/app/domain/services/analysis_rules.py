@@ -874,6 +874,7 @@ _CATEGORY_SEASON_MAP: dict[str, set[str]] = {
     "outerwear": {"spring", "fall", "winter"},
     "footwear": {"spring", "summer", "fall", "winter"},
     "accessories": {"spring", "summer", "fall", "winter"},
+    "one_piece": {"spring", "summer", "fall", "winter"},
 }
 
 # Compatible category pairings
@@ -893,13 +894,54 @@ _CATEGORY_OCCASIONS: dict[str, set[str]] = {
     "outerwear": {"casual", "party", "date"},
     "footwear": {"casual", "office", "travel"},
     "accessories": {"casual", "office", "date"},
+    "one_piece": {"casual", "office", "date", "party"},
 }
 
-# Neutral color codes. Navy and beige carry the published NEUTRAL term
-# relationship, so they join the legacy neutral set used by scoring.
+# Neutral color codes. Canonical brown (migration 0050 / FD-W02) joins navy,
+# beige, and monochrome neutrals as a neutral anchor for outfit coordination.
+# Locked c02-p/1 _PALETTE_COLOR_SETS stays unchanged.
 _NEUTRAL_COLOR_CODES = frozenset(
-    {"black", "white", "charcoal", "grey", "navy", "beige"}
+    {"black", "white", "charcoal", "grey", "navy", "beige", "brown"}
 )
+
+_FORMALITY_SUBTYPE_KEYWORDS: tuple[tuple[tuple[str, ...], dict[str, bool]], ...] = (
+    (
+        ("formal_dress", "formal dress", "tuxedo", "tailored_trousers", "tailored trousers", "dress_trousers", "dress trousers", "suit_trousers", "suit trousers", "dress_shoes", "dress shoes", "oxford_shoe", "oxford shoe", "evening"),
+        {"is_formal": True, "is_casual": False, "is_business": False},
+    ),
+    (
+        ("oxford_shirt", "oxford shirt", "dress_shirt", "dress shirt", "blazer", "suit_jacket", "suit jacket", "loafer", "loafers", "derby", "chinos", "slacks", "polo", "button_down", "button down"),
+        {"is_formal": False, "is_casual": False, "is_business": True},
+    ),
+    (
+        ("casual_dress", "casual dress", "hoodie", "sweatshirt", "joggers", "sweatpants", "sneaker", "sneakers", "bomber", "bomber_jacket", "bomber jacket", "denim_jacket", "denim jacket", "tee", "t_shirt", "t-shirt", "tank", "shorts", "jeans", "sandal", "flip_flop", "flip-flop"),
+        {"is_formal": False, "is_casual": True, "is_business": False},
+    ),
+)
+
+
+def resolve_item_formality(
+    category: str,
+    *,
+    subcategory: str | None = None,
+    title: str | None = None,
+) -> dict[str, bool]:
+    """Resolve garment-specific formality using subcategory/title cues.
+
+    Preserves the frozen category-level `_CATEGORY_FORMALITY` dict for legacy
+    callers while avoiding coarse casual-only defaults when specific garment
+    evidence is present. Unspecified `one_piece` returns `{}` (unknown).
+    """
+    text = " ".join(
+        part.strip().lower() for part in (subcategory or "", title or "") if part and part.strip()
+    )
+    if text:
+        for keywords, flags in _FORMALITY_SUBTYPE_KEYWORDS:
+            if any(kw in text for kw in keywords):
+                return dict(flags)
+    if category == "one_piece":
+        return {}
+    return dict(_CATEGORY_FORMALITY.get(category, {}))
 
 
 # ---------------------------------------------------------------------------
@@ -920,6 +962,42 @@ def _get_season_for_material(material: str) -> set[str]:
         if material in materials:
             result.add(season)
     return result
+
+
+# Category-aware seasonal overrides for materials whose seasonal suitability
+# depends on garment category (e.g., leather footwear/accessories vs jackets).
+_CATEGORY_AWARE_MATERIAL_SEASONS: dict[str, set[str]] = {
+    "cotton": {"spring", "summer", "fall", "winter"},
+    "wool": {"fall", "winter"},
+    "cashmere": {"fall", "winter"},
+    "heavy_wool": {"fall", "winter"},
+    "fleece": {"fall", "winter"},
+    "linen": {"spring", "summer"},
+    "silk": {"spring", "summer", "fall"},
+}
+
+
+def resolve_item_seasons(category: str, material: str | None = None) -> set[str]:
+    """Resolve supported seasons for a garment given its category and material.
+
+    Preserves the legacy `_MATERIAL_SEASON_MAP` / `_get_season_for_material`
+    contract while avoiding false winter-only conflicts for leather footwear
+    and accessories, or fall-vs-winter conflicts between wool and heavy wool.
+    Unknown materials return an empty set (caller handles neutral fallback).
+    """
+    cat = (category or "").strip().lower()
+    mat = (material or "").strip().lower()
+    if not mat:
+        return set()
+    if mat == "leather":
+        if cat in ("footwear", "accessories"):
+            return {"spring", "summer", "fall", "winter"}
+        if cat == "outerwear":
+            return {"fall", "winter"}
+        return _get_season_for_material(mat)
+    if mat in _CATEGORY_AWARE_MATERIAL_SEASONS:
+        return set(_CATEGORY_AWARE_MATERIAL_SEASONS[mat])
+    return _get_season_for_material(mat)
 
 
 def _get_formality(category: str) -> Formality:

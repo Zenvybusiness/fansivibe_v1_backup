@@ -12,8 +12,10 @@ from uuid import UUID
 from app.application.candidate_retrieval import RetrieveProductCandidates
 from app.domain.ports.repositories import (
     ProductFilterCriteria,
+    UserStateRepository,
     WardrobeItemRepository,
 )
+from app.domain.style_preferences import never_recommend_aesthetics_from_profile
 from app.domain.services.ffo_bridge import map_product_attributes_to_ffo
 from app.domain.services.outfit_compatibility import (
     CANONICAL_SLOT_CATEGORIES,
@@ -59,9 +61,11 @@ class AssembleCompleteLooks:
         self,
         candidate_retrieval: RetrieveProductCandidates,
         wardrobe_repo: Optional[WardrobeItemRepository] = None,
+        user_state_repo: Optional[UserStateRepository] = None,
     ) -> None:
         self._retrieval = candidate_retrieval
         self._wardrobe_repo = wardrobe_repo
+        self._user_state_repo = user_state_repo
 
     def __call__(
         self,
@@ -79,6 +83,7 @@ class AssembleCompleteLooks:
         include_synthetic: bool = True,
         candidates_per_slot: int = 10,
         diversity_weight: float = DEFAULT_DIVERSITY_WEIGHT,
+        never_recommend_aesthetics: Optional[Sequence[str]] = None,
     ) -> CompleteLooksResult:
         if limit < 1:
             raise ValueError("limit must be >= 1")
@@ -86,6 +91,16 @@ class AssembleCompleteLooks:
             raise ValueError("max_budget must be non-negative")
 
         effective_slots = tuple(slot_definitions or DEFAULT_OUTFIT_SLOTS)
+
+        # Load owner-scoped permanent aesthetic exclusions (guests never read profiles)
+        saved_exclusions: tuple[str, ...] = ()
+        if user_id is not None and self._user_state_repo is not None:
+            profile = self._user_state_repo.get_profile(user_id=user_id)
+            saved_exclusions = never_recommend_aesthetics_from_profile(profile)
+        effective_exclusions = tuple(dict.fromkeys((
+            *saved_exclusions,
+            *(a for a in (never_recommend_aesthetics or ()) if isinstance(a, str) and a.strip()),
+        )))
 
         # 1. Resolve Anchor Item if specified
         resolved_anchor_item: Optional[LookItem] = None
@@ -229,6 +244,7 @@ class AssembleCompleteLooks:
             target_aesthetic=target_aesthetic,
             max_combinations=limit,
             diversity_weight=diversity_weight,
+            never_recommend_aesthetics=effective_exclusions,
         )
 
         return CompleteLooksResult(

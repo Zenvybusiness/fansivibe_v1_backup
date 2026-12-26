@@ -117,6 +117,15 @@ def evaluate_wardrobe_draft(*, user_id, item_ids, occasion, weather, wardrobe,
             reasons.append("Includes a color you explicitly prefer.")
         elif colors.match_kind in ("disliked_exact", "disliked_alias"):
             reasons.append("Includes a color you marked as disliked.")
+        if explicit.never_recommend_aesthetics:
+            from app.domain.style_preferences import item_matches_excluded_aesthetics
+            for record in records:
+                if item_matches_excluded_aesthetics(
+                    style_tags=getattr(record, "style_tags", None),
+                    ffo_concepts=getattr(record, "ffo_concepts", None),
+                    excluded_aesthetics=explicit.never_recommend_aesthetics,
+                ):
+                    reasons.append(f"Review {record.name} against your never-recommend aesthetic preference.")
         for record in records:
             piece = build_personalization_candidate_from_wardrobe_item(record)
             if not _usable_fit_evidence(record.fit, record.fit_confidence):
@@ -171,11 +180,13 @@ def match_reference(snapshot, items):
     return result
 
 
-def resolve_discovery_reference(*, look_id, user_id, candidates, wardrobe):
+def resolve_discovery_reference(*, look_id, user_id, candidates, wardrobe, profiles=None):
     """Resolve only a currently eligible, non-synthetic Discovery catalog look."""
     from app.application.candidate_retrieval import RetrieveProductCandidates
     from app.application.complete_looks import AssembleCompleteLooks
-    result = AssembleCompleteLooks(RetrieveProductCandidates(candidates), wardrobe)(
+    result = AssembleCompleteLooks(
+        RetrieveProductCandidates(candidates), wardrobe, user_state_repo=profiles,
+    )(
         user_id=user_id, allow_wardrobe=False, include_synthetic=False, limit=50)
     look = next((r for r in result.looks if r.look_id == look_id
                  and not r.contains_synthetic_fixtures

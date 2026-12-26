@@ -422,6 +422,7 @@ def home_outfit_guard(record, task: str) -> AssistantReply | None:
     explicit = ExplicitStylePreferences.from_preferences(prefs)
     if (explicit.excluded_garment_categories or explicit.excluded_materials
             or explicit.disliked_colors or explicit.disliked_patterns or explicit.disliked_aesthetics
+            or explicit.never_recommend_aesthetics
             or any(prefs.get(key) for key in (
                 "dislikes", "excluded_brands", "brand_exclusions", "avoid_brands",
                 "avoid_categories", "avoid_materials", "excluded_materials",
@@ -472,8 +473,13 @@ def general_outfit(record, occasion, repository) -> AssistantReply:
     from app.application.complete_looks import AssembleCompleteLooks
 
     from app.domain.owner_context import OwnerContext
+    from app.domain.style_preferences import (
+        item_matches_excluded_aesthetics,
+        never_recommend_aesthetics_from_profile,
+    )
 
     budget = OwnerContext.from_preferences(record.preferences or {})
+    never_recommend = never_recommend_aesthetics_from_profile(record)
     style = (record.style_profile or {}).get("style_type")
     if not style or not occasion:
         return AssistantReply(intent="outfit", text="Choose an occasion and style in the guided outfit builder.")
@@ -481,6 +487,7 @@ def general_outfit(record, occasion, repository) -> AssistantReply:
         target_occasion="office" if occasion == "business" else occasion,
         target_aesthetic=style, allow_wardrobe=False, include_synthetic=False, limit=3,
         max_budget=budget.max_budget, budget_currency=budget.budget_currency,
+        never_recommend_aesthetics=never_recommend,
     )
     cards = []
     for look in result.looks:
@@ -491,7 +498,15 @@ def general_outfit(record, occasion, repository) -> AssistantReply:
         ):
             continue
         if (not pieces or look.contains_synthetic_fixtures or look.unresolved_constraints
-                or any(p.is_fixture or p.is_synthetic or p.source != "catalog" for p in pieces)):
+                or any(p.is_fixture or p.is_synthetic or p.source != "catalog" for p in pieces)
+                or (never_recommend and any(
+                    item_matches_excluded_aesthetics(
+                        style_tags=(p.attributes or {}).get("style_tags"),
+                        ffo_concepts=p.ffo_concepts,
+                        excluded_aesthetics=never_recommend,
+                    )
+                    for p in pieces
+                ))):
             continue
         cards.append(SuggestionCard(
             kind="outfit", referenceId=look.look_id, componentIds=[str(p.item_id) for p in pieces],

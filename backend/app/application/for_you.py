@@ -31,6 +31,7 @@ from app.domain.services.personalization import (
     UserPersonalizationContext,
     WardrobeAffinityContext,
     build_wardrobe_affinity_context,
+    filter_excluded_candidates,
     normalize_preferences,
     rank_personalized_candidates,
 )
@@ -80,16 +81,26 @@ class PersonalizeForYou:
         is_guest: bool,
         explicit_prefs: Optional[PersonalizationPreferences],
         explicit_style: Optional[ExplicitStylePreferences] = None,
+        override_disliked_aesthetics: Optional[Sequence[str]] = None,
     ) -> UserPersonalizationContext:
         """Resolve verified user context or construct an unauthenticated guest context."""
+        request_overrides = tuple(dict.fromkeys(
+            a.strip().lower()
+            for a in (override_disliked_aesthetics or ())
+            if isinstance(a, str) and a.strip()
+        ))
         # Privacy guard: guest or unauthenticated contexts must never query user repositories
         if user_id is None or is_guest:
+            base_prefs = explicit_prefs or PersonalizationPreferences()
             return UserPersonalizationContext(
                 user_id=None,
                 is_guest=True,
                 display_name=None,
                 style_profile={},
-                preferences=explicit_prefs or PersonalizationPreferences(),
+                preferences=replace(
+                    base_prefs,
+                    override_disliked_aesthetics=request_overrides,
+                ),
                 wardrobe_context=WardrobeAffinityContext(has_wardrobe=False),
             )
 
@@ -202,6 +213,14 @@ class PersonalizeForYou:
                 else stored.disliked_aesthetics
             )
         )
+        merged_never_recommend_aesthetics = (
+            explicit_style.never_recommend_aesthetics
+            if (explicit_style is not None and explicit_style.never_recommend_aesthetics is not None)
+            else tuple(dict.fromkeys((
+                *stored.never_recommend_aesthetics,
+                *(explicit_prefs.never_recommend_aesthetics if explicit_prefs else ()),
+            )))
+        )
         merged_max_price = (
             explicit_prefs.max_price
             if (explicit_prefs and explicit_prefs.max_price is not None)
@@ -232,6 +251,8 @@ class PersonalizeForYou:
             preferred_occasions=merged_occasions,
             preferred_aesthetics=merged_aesthetics,
             disliked_aesthetics=merged_disliked_aesthetics,
+            never_recommend_aesthetics=merged_never_recommend_aesthetics,
+            override_disliked_aesthetics=request_overrides,
             max_price=merged_max_price,
             min_price=merged_min_price,
             currency=merged_currency,
@@ -278,6 +299,7 @@ class PersonalizeForYou:
         page_size: int = 20,
         is_guest: bool = False,
         default_currency: Optional[str] = None,
+        override_disliked_aesthetics: Optional[Sequence[str]] = None,
     ) -> ForYouPersonalizationResult:
         validate_pagination(page, page_size)
 
@@ -293,7 +315,13 @@ class PersonalizeForYou:
         )
 
         # 1. Resolve user personalization context
-        context = self._resolve_context(user_id, is_guest, explicit_prefs, explicit_style=explicit_style)
+        context = self._resolve_context(
+            user_id,
+            is_guest,
+            explicit_prefs,
+            explicit_style=explicit_style,
+            override_disliked_aesthetics=override_disliked_aesthetics,
+        )
 
         # 2. Build effective hard criteria merging criteria with hard user exclusions / budget limits
         user_prefs = context.preferences
@@ -327,6 +355,7 @@ class PersonalizeForYou:
         has_saved_constraints = (
             set(effective_exclude_categories) != set(request_exclusions)
             or bool(user_prefs.excluded_brands and not requested.exclude_brands)
+            or bool(user_prefs.never_recommend_aesthetics)
             or effective_min_price != requested.min_price
             or effective_max_price != requested.max_price
             or bool(user_prefs.currency and not requested.currency and user_prefs.currency != default_currency)
@@ -354,10 +383,11 @@ class PersonalizeForYou:
                 )
                 items_accum.extend(result.items)
 
-        # 4. Rank candidates deterministically
-        candidate_pairs = [
-            (c.product, c.ffo_bridge) for c in items_accum
-        ]
+        # 4. Enforce permanent aesthetic exclusions BEFORE ranking, then rank deterministically
+        candidate_pairs = filter_excluded_candidates(
+            [(c.product, c.ffo_bridge) for c in items_accum],
+            context.preferences.never_recommend_aesthetics,
+        )
         ranked_items = rank_personalized_candidates(candidate_pairs, context)
 
         # 5. Apply bounded pagination over ranked candidates
