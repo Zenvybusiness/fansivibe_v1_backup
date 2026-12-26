@@ -104,6 +104,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
   static const List<String> _stylePreferenceFields = [
     'preferredAesthetics',
     'dislikedAesthetics',
+    'neverRecommendAesthetics',
     'preferredColors',
     'dislikedColors',
     'preferredMaterials',
@@ -117,6 +118,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
   static const Map<String, String> _stylePreferenceOpposites = {
     'preferredAesthetics': 'dislikedAesthetics',
     'dislikedAesthetics': 'preferredAesthetics',
+    'neverRecommendAesthetics': 'preferredAesthetics',
     'preferredColors': 'dislikedColors',
     'dislikedColors': 'preferredColors',
     'preferredMaterials': 'excludedMaterials',
@@ -130,6 +132,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
   static const Map<String, String> _stylePreferenceLabels = {
     'preferredAesthetics': 'Preferred aesthetics',
     'dislikedAesthetics': 'Disliked aesthetics',
+    'neverRecommendAesthetics': 'Never recommend aesthetics',
     'preferredColors': 'Preferred colors',
     'dislikedColors': 'Disliked colors',
     'preferredMaterials': 'Preferred materials',
@@ -143,6 +146,8 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
   static const Map<String, String> _stylePreferenceHints = {
     'preferredAesthetics': 'Styles you want to see more of.',
     'dislikedAesthetics': 'Styles you avoid, without making them off-limits.',
+    'neverRecommendAesthetics':
+        'Permanently exclude these styles from recommendations. Owned wardrobe items are never hidden or deleted.',
     'preferredColors': 'Colors you enjoy wearing.',
     'dislikedColors': 'Colors you would rather avoid.',
     'preferredMaterials': 'Materials you prefer.',
@@ -518,8 +523,11 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
       } else {
         selected.add(value);
         final moved =
-            opposite != null &&
-            (_stylePreferences[opposite]?.remove(value) ?? false);
+            (opposite != null &&
+                (_stylePreferences[opposite]?.remove(value) ?? false)) ||
+            (field == 'preferredAesthetics' &&
+                (_stylePreferences['neverRecommendAesthetics']?.remove(value) ??
+                    false));
         _stylePreferenceNotice = moved
             ? 'Moved ${value.replaceAll('_', ' ')} to '
                   '${_stylePreferenceLabels[field]!.toLowerCase()}.'

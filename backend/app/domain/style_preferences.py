@@ -28,10 +28,14 @@ G4_PAIRS = (
     ("preferredGarmentCategories", "excludedGarmentCategories", "garment_category"),
 )
 
+# Permanent aesthetic exclusions (distinct from ordinary dislikes and learning pilot).
+NEVER_RECOMMEND_AESTHETICS_FIELD = "neverRecommendAesthetics"
+EXTRA_FIELDS = (NEVER_RECOMMEND_AESTHETICS_FIELD,)
+
 FIELDS = tuple(
     field for positive, negative, _ in (*PAIRS, *G4_PAIRS)
     for field in (positive, negative)
-)
+) + EXTRA_FIELDS
 
 
 @dataclass(frozen=True)
@@ -53,6 +57,7 @@ class ExplicitStylePreferences:
     disliked_patterns: tuple[str, ...] | None = None
     preferred_garment_categories: tuple[str, ...] | None = None
     excluded_garment_categories: tuple[str, ...] | None = None
+    never_recommend_aesthetics: tuple[str, ...] | None = None
 
     @classmethod
     def from_preferences(cls, preferences: object) -> "ExplicitStylePreferences":
@@ -85,6 +90,7 @@ class ExplicitStylePreferences:
             disliked_patterns=group("dislikedPatterns"),
             preferred_garment_categories=group("preferredGarmentCategories"),
             excluded_garment_categories=group("excludedGarmentCategories"),
+            never_recommend_aesthetics=group(NEVER_RECOMMEND_AESTHETICS_FIELD),
         )
 
 
@@ -109,11 +115,69 @@ def catalog() -> dict[str, dict[str, str]]:
         for code in wardrobe["properties"]["category"]["enum"]
     }
     choices["aesthetic"].update(vibe_labels())
-    return {
+    result = {
         field: dict(sorted(choices[kind].items()))
         for positive, negative, kind in (*PAIRS, *G4_PAIRS)
         for field in (positive, negative)
     }
+    result[NEVER_RECOMMEND_AESTHETICS_FIELD] = dict(sorted(choices["aesthetic"].items()))
+    return result
+
+
+def normalize_aesthetic_tokens(values: object) -> frozenset[str]:
+    """Normalize aesthetic identifiers for consistent cross-feature matching."""
+    if not isinstance(values, (list, tuple, set, frozenset)):
+        return frozenset()
+    return frozenset(
+        " ".join(str(v).lower().replace("-", " ").replace("_", " ").split())
+        for v in values
+        if isinstance(v, str) and v.strip()
+    )
+
+
+def item_matches_excluded_aesthetics(
+    *,
+    style_tags: object = None,
+    ffo_concepts: object = None,
+    excluded_aesthetics: object = None,
+) -> bool:
+    """Return True only when known item aesthetics match an excluded aesthetic.
+
+    Missing metadata returns False conservatively (never claims a known match).
+    """
+    excluded = normalize_aesthetic_tokens(excluded_aesthetics)
+    if not excluded:
+        return False
+    tokens = normalize_aesthetic_tokens(style_tags) | normalize_aesthetic_tokens(ffo_concepts)
+    return bool(tokens & excluded)
+
+
+def never_recommend_aesthetics_from_profile(profile: object | None) -> tuple[str, ...]:
+    """Read permanent never-recommend aesthetic exclusions honoring privacy controls."""
+    if profile is None:
+        return ()
+    prefs = getattr(profile, "preferences", None)
+    if not isinstance(prefs, Mapping):
+        return ()
+    from app.domain.privacy_controls import PrivacyControls
+    if not PrivacyControls.from_preferences(prefs).allows_shared_context:
+        return ()
+    explicit = ExplicitStylePreferences.from_preferences(prefs)
+    return explicit.never_recommend_aesthetics or ()
+
+
+def _normalize_catalog_token(value: str, allowed: dict[str, str]) -> str:
+    """Normalize whitespace/case and separator aliases when matching allowed IDs."""
+    token = value.strip().lower()
+    if token in allowed:
+        return token
+    hyphenated = "-".join(token.replace("_", " ").split())
+    if hyphenated in allowed:
+        return hyphenated
+    underscored = "_".join(token.replace("-", " ").split())
+    if underscored in allowed:
+        return underscored
+    return token
 
 
 def merge_preferences(current: object, patch: dict) -> dict[str, list[str]]:
@@ -142,7 +206,9 @@ def merge_preferences(current: object, patch: dict) -> dict[str, list[str]]:
             errors.append({"field": f"stylePreferences.{field}",
                            "error": "Use supported catalog identifiers"})
             continue
-        canonical = sorted({value.strip().lower() for value in values})
+        canonical = sorted({
+            _normalize_catalog_token(value, allowed) for value in values
+        })
         if not set(canonical) <= allowed.keys():
             errors.append({"field": f"stylePreferences.{field}",
                            "error": "Use supported catalog identifiers"})
@@ -150,7 +216,11 @@ def merge_preferences(current: object, patch: dict) -> dict[str, list[str]]:
         result[field] = canonical
     if errors:
         raise validation(errors)
-    for positive, negative, _ in (*PAIRS, *G4_PAIRS):
+    for positive, negative, _ in (
+        *PAIRS,
+        *G4_PAIRS,
+        ("preferredAesthetics", NEVER_RECOMMEND_AESTHETICS_FIELD, "aesthetic"),
+    ):
         positive_values = result.get(positive)
         negative_values = result.get(negative)
         overlap = (

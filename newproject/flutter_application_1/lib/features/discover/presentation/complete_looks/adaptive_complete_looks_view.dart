@@ -6,6 +6,7 @@ import 'package:fansivibe/features/discover/presentation/widgets/existing_user_f
 import 'package:fansivibe/features/discover/presentation/widgets/product_offer_comparison_sheet.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
+import 'package:fansivibe/shared/utils/user_session.dart';
 import 'package:fansivibe/shared/theme/fansivibe_typography.dart';
 import 'package:fansivibe/shared/utils/guest_mode.dart';
 import 'package:fansivibe/shared/utils/local_storage.dart';
@@ -311,6 +312,7 @@ class _AdaptiveCompleteLooksViewState extends State<AdaptiveCompleteLooksView> {
       _savedLookIds = Set<String>.from(LocalStorage.savedLookIds);
     }
     AuthSession.authVersion.addListener(_handleAuthChanged);
+    UserSession.profileVersion.addListener(_handleProfileChanged);
     _load();
   }
 
@@ -329,6 +331,7 @@ class _AdaptiveCompleteLooksViewState extends State<AdaptiveCompleteLooksView> {
   @override
   void dispose() {
     AuthSession.authVersion.removeListener(_handleAuthChanged);
+    UserSession.profileVersion.removeListener(_handleProfileChanged);
     if (_ownsSearchCtrl) _localSearchCtrl.dispose();
     if (_ownsSearchFocus) _localSearchFocus.dispose();
     super.dispose();
@@ -356,8 +359,22 @@ class _AdaptiveCompleteLooksViewState extends State<AdaptiveCompleteLooksView> {
     _load();
   }
 
+  void _handleProfileChanged() {
+    if (!mounted || _isGuest) return;
+    setState(() {
+      _requestEpoch++;
+      _loading = true;
+      _failure = null;
+      _looksResponse = null;
+      _personalizationContext = null;
+      _catalogPool = const [];
+    });
+    _load();
+  }
+
   Future<void> _load() async {
     final authEpoch = AuthSession.authVersion.value;
+    final profileEpoch = UserSession.profileVersion.value;
     final reqEpoch = ++_requestEpoch;
     final guest = _isGuest;
 
@@ -387,6 +404,7 @@ class _AdaptiveCompleteLooksViewState extends State<AdaptiveCompleteLooksView> {
 
     if (!mounted ||
         authEpoch != AuthSession.authVersion.value ||
+        profileEpoch != UserSession.profileVersion.value ||
         reqEpoch != _requestEpoch) {
       return;
     }

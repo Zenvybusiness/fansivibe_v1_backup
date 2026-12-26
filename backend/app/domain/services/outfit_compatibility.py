@@ -33,6 +33,7 @@ from app.domain.services.analysis_rules import (
     resolve_item_seasons,
 )
 from app.domain.services.ffo_bridge import ProductFfoBridgeResult
+from app.domain.style_preferences import item_matches_excluded_aesthetics
 
 # Standard supported slot names and their canonical category mappings
 CANONICAL_SLOT_CATEGORIES: dict[str, str] = {
@@ -566,6 +567,7 @@ def assemble_look_combinations(
     max_combinations: int = 50,
     diversity_weight: float = DEFAULT_DIVERSITY_WEIGHT,
     limit: Optional[int] = None,
+    never_recommend_aesthetics: Optional[Sequence[str]] = None,
 ) -> list[CompleteLook]:
     """Assemble valid complete looks from per-slot candidate pools.
 
@@ -600,6 +602,19 @@ def assemble_look_combinations(
 
     # Enforce currency matching when a budget cap is active. Unknown prices,
     # unknown currencies, and mismatched currencies must not be summed.
+    # Also enforce permanent never-recommend aesthetic exclusions BEFORE assembly,
+    # fallback cardinality reduction, or diversity reranking.
+    if never_recommend_aesthetics:
+        for name, items in list(avail_slots.items()):
+            avail_slots[name] = [
+                it for it in items
+                if not item_matches_excluded_aesthetics(
+                    style_tags=(it.attributes or {}).get("style_tags"),
+                    ffo_concepts=it.ffo_concepts,
+                    excluded_aesthetics=never_recommend_aesthetics,
+                )
+            ]
+
     target_currency = (budget_currency or "").strip().upper() or None
     if max_budget is not None:
         if not isfinite(max_budget) or max_budget < 0 or target_currency is None:

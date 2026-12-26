@@ -211,6 +211,7 @@ class DiscoverClient {
     List<String>? materials,
     List<String>? fits,
     List<String>? silhouettes,
+    List<String>? overrideDislikedAesthetics,
     bool? inStockOnly,
     bool includeSynthetic = true,
     bool isGuest = false,
@@ -238,6 +239,10 @@ class DiscoverClient {
         if (fits != null && fits.isNotEmpty) 'fits': fits,
         if (silhouettes != null && silhouettes.isNotEmpty)
           'silhouettes': silhouettes,
+        // Request-scoped only: never persisted and never overrides permanent exclusions.
+        if (overrideDislikedAesthetics != null &&
+            overrideDislikedAesthetics.isNotEmpty)
+          'override_disliked_aesthetics': overrideDislikedAesthetics,
         if (inStockOnly != null) 'in_stock_only': '$inStockOnly',
       };
 

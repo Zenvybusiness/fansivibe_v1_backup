@@ -467,6 +467,8 @@ class UserPersonalizationContextSummary {
     this.hasWardrobe = false,
     this.styleType,
     this.preferredAesthetics = const [],
+    this.neverRecommendAesthetics = const [],
+    this.overrideDislikedAesthetics = const [],
     this.preferredColors = const [],
     this.preferredFits = const [],
     this.preferredOccasions = const [],
@@ -483,6 +485,8 @@ class UserPersonalizationContextSummary {
   final bool hasWardrobe;
   final String? styleType;
   final List<String> preferredAesthetics;
+  final List<String> neverRecommendAesthetics;
+  final List<String> overrideDislikedAesthetics;
   final List<String> preferredColors;
   final List<String> preferredFits;
   final List<String> preferredOccasions;
@@ -539,6 +543,16 @@ class UserPersonalizationContextSummary {
             ?.map((e) => e.toString())
             .toList() ??
         const [],
+    neverRecommendAesthetics:
+        (json['neverRecommendAesthetics'] as List?)
+            ?.map((e) => e.toString())
+            .toList() ??
+        const [],
+    overrideDislikedAesthetics:
+        (json['overrideDislikedAesthetics'] as List?)
+            ?.map((e) => e.toString())
+            .toList() ??
+        const [],
     preferredColors:
         (json['preferredColors'] as List?)
             ?.map((e) => e.toString())
@@ -573,6 +587,10 @@ class UserPersonalizationContextSummary {
 
   Map<String, dynamic> toJson() => {
     'isGuest': isGuest,
+    if (neverRecommendAesthetics.isNotEmpty)
+      'neverRecommendAesthetics': neverRecommendAesthetics,
+    if (overrideDislikedAesthetics.isNotEmpty)
+      'overrideDislikedAesthetics': overrideDislikedAesthetics,
     'userId': userId,
     'displayName': displayName,
     'hasWardrobe': hasWardrobe,
