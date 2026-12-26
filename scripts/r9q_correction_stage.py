@@ -191,6 +191,10 @@ changed = {
     "rel-ke12-u1-rainy-commute", "rel-ke12-u1-wedding-black-tie",
     "rule-k14-trend-evidence-eligibility", "rule-k14-trend-fundamentals",
 }
+for doc in merged:
+    refs = doc.get("payload", {}).get("profile", {}).get("claim_references", [])
+    if any(ref["doc_id"] in changed for ref in refs):
+        changed.add(doc["doc_id"])
 
 batch_docs = {}
 for batch in dk.overlay_batches(KNOWLEDGE_ROOT):
@@ -210,6 +214,11 @@ for doc_id in changed:
         doc["version"] += 1
         doc["provenance"]["source"] += "; R9Q-C scoped source verification"
         base_corrections[doc_id] = doc
+
+for doc in [*batch_docs.values(), *base_corrections.values()]:
+    for ref in doc.get("payload", {}).get("profile", {}).get("claim_references", []):
+        if ref["doc_id"] in changed:
+            ref["revision"] = by_id[ref["doc_id"]]["version"] + 1
 
 records = {**batch_docs, **base_corrections}
 assert len(records) == len(batch_docs) + len(base_corrections)
