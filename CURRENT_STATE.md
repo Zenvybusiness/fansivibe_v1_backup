@@ -3431,3 +3431,13 @@ Implemented on isolated branch `feature/p04c-staging-hardening` (worktree `/tmp/
 - GitHub Actions run for `51f617be`: **NOT VERIFIED** (`gh` CLI not installed; no authenticated API client available).
 - Backup/recovery policy (RPO 24h, RTO 4h, 30d retention, encryption at rest/transit, monthly restore rehearsal, isolated bucket) remains **proposed only**, not approved or recorded in `DECISIONS.md`.
 - No push, merge into `main`, deployment, or knowledge publication performed.
+
+## Phase 04D infrastructure and recovery readiness (2026-12-26)
+
+Implemented on isolated branch `feature/p04d-infrastructure-recovery` (worktree `/tmp/fv_p04d`) from `origin/main` `d9e193a1f2e5400fc00179b96dd9706b1f0f9ad9`.
+- Recorded founder-approved backup & recovery policy as `FD-P04D-01` in `DECISIONS.md` (RPO 24h, RTO 4h, 30d retention, encryption at rest & in transit, monthly restore rehearsal, isolated backup storage; explicitly marked as policy-only, not live infra).
+- Added secret-free backup helper `backend/scripts/pg_backup.py` (`pg_dump -Fc`, `pg_restore --list`, `.sha256` sidecar, dry-run-default 30d pruning), unit tests `backend/tests/test_pg_backup.py`, and runbook `docs/ops/BACKUP_AND_STAGING_RUNBOOK.md`.
+- Verification: `test_pg_backup.py` + `test_staging_compose_security.py` + `test_db_safety.py` -> **`39 passed, 0 failed`** (`2.54s`, `/tmp/fv_p04d_tests.xml`).
+- Timed disposable PG16 DR rehearsal (synthetic user row): **`backup_ms=239 restore_ms=498 ver=0051 tables=46 synthetic_users=1`** (`DR_REHEARSAL_OK=YES`).
+- GitHub Actions (`51f617be`): **NOT VERIFIED** (`gh` CLI not installed; no authenticated API client available).
+- No push, merge into `main`, deployment, cloud provisioning, live key generation, or Phase 05 work performed.

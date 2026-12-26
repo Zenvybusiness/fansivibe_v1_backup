@@ -2127,3 +2127,17 @@ Status: **Conditionally approved by founder (2026-12-26).**
 Status: **Approved by the founder and applied (`4f1782d`, 2026-12-26). NOT pushed or merged.**
 
 Authorized cryptographic metadata rebinding only (`22` files, `42+/42-`): `BASE_DIGEST` `e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30` -> `ca75648d8ed6abf5b537d32b3cbafb36c632b48dd0c1c5fc34f014e0a1b1db24`, plus matching `registry.json` (`base_manifest_digest`, `manifest_sha256`), 10 `report.json` (`base_binding.manifest_digest`), and 10 `manifest.json` (`files["report.json"]`). Zero knowledge, claim, provenance, status, or batch-identity changes. All 6 held tests passed (`49.52s`).
+
+## FD-P04D-01 — Production database backup and recovery policy
+
+Status: **Accepted (2026-12-26) by the founder.**
+
+Approved policy targets for Fansivibe production PostgreSQL backups:
+- **Database RPO:** 24 hours
+- **Database RTO:** 4 hours
+- **Daily backup retention:** 30 days
+- **Encryption:** At rest and in transit
+- **Restore rehearsal:** Monthly against disposable PostgreSQL 16
+- **Backup storage:** Isolated from primary database infrastructure
+
+**Operational boundary:** Policy approval authorizes local backup tooling and runbook preparation only. It does **not** mean live backup infrastructure, encryption keys, isolated buckets, or scheduled cron jobs are provisioned or operational. Separate authorization is required before creating paid resources or activating production schedules.
