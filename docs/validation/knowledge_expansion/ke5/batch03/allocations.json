@@ -1,0 +1,146 @@
+[
+  {
+    "scope": {
+      "domain": "KE5",
+      "sheet": "01_Face",
+      "record_class": "term",
+      "operation": "create",
+      "doc_type": "term",
+      "entity_kind": "face",
+      "doc_id": "term-face-oval"
+    },
+    "proposed_label": "face-oval",
+    "canonical_id": "face-oval",
+    "name": "Oval face shape",
+    "aliases": [],
+    "status": "reserved"
+  },
+  {
+    "scope": {
+      "domain": "KE5",
+      "sheet": "01_Face",
+      "record_class": "term",
+      "operation": "create",
+      "doc_type": "term",
+      "entity_kind": "face",
+      "doc_id": "term-face-round"
+    },
+    "proposed_label": "face-round",
+    "canonical_id": "face-round",
+    "name": "Round face shape",
+    "aliases": [],
+    "status": "reserved"
+  },
+  {
+    "scope": {
+      "domain": "KE5",
+      "sheet": "01_Face",
+      "record_class": "term",
+      "operation": "create",
+      "doc_type": "term",
+      "entity_kind": "face",
+      "doc_id": "term-face-rectangular"
+    },
+    "proposed_label": "face-rectangular",
+    "canonical_id": "face-rectangular",
+    "name": "Rectangular face shape",
+    "aliases": [],
+    "status": "reserved"
+  },
+  {
+    "scope": {
+      "domain": "KE5",
+      "sheet": "01_Face",
+      "record_class": "term",
+      "operation": "create",
+      "doc_type": "term",
+      "entity_kind": "face",
+      "doc_id": "term-face-square"
+    },
+    "proposed_label": "face-square",
+    "canonical_id": "face-square",
+    "name": "Square face shape",
+    "aliases": [],
+    "status": "reserved"
+  },
+  {
+    "scope": {
+      "domain": "KE5",
+      "sheet": "01_Face",
+      "record_class": "term",
+      "operation": "create",
+      "doc_type": "term",
+      "entity_kind": "face",
+      "doc_id": "term-face-heart"
+    },
+    "proposed_label": "face-heart",
+    "canonical_id": "face-heart",
+    "name": "Heart face shape",
+    "aliases": [],
+    "status": "reserved"
+  },
+  {
+    "scope": {
+      "domain": "KE5",
+      "sheet": "01_Face",
+      "record_class": "term",
+      "operation": "create",
+      "doc_type": "term",
+      "entity_kind": "face",
+      "doc_id": "term-face-diamond"
+    },
+    "proposed_label": "face-diamond",
+    "canonical_id": "face-diamond",
+    "name": "Diamond face shape",
+    "aliases": [],
+    "status": "reserved"
+  },
+  {
+    "scope": {
+      "domain": "KE5",
+      "sheet": "01_Face",
+      "record_class": "term",
+      "operation": "create",
+      "doc_type": "term",
+      "entity_kind": "face",
+      "doc_id": "term-face-pear"
+    },
+    "proposed_label": "face-pear",
+    "canonical_id": "face-pear",
+    "name": "Pear face shape",
+    "aliases": [],
+    "status": "reserved"
+  },
+  {
+    "scope": {
+      "domain": "KE5",
+      "sheet": "13_Rules",
+      "record_class": "rule",
+      "operation": "create",
+      "doc_type": "rule",
+      "entity_kind": "face",
+      "doc_id": "rule-face-assessment-context"
+    },
+    "proposed_label": "rule-face-assessment-context",
+    "canonical_id": null,
+    "name": "rule-face-assessment-context",
+    "aliases": [],
+    "status": "reserved"
+  },
+  {
+    "scope": {
+      "domain": "KE7",
+      "sheet": "13_Rules",
+      "record_class": "rule",
+      "operation": "create",
+      "doc_type": "rule",
+      "entity_kind": "grooming",
+      "doc_id": "rule-grooming-beard-care-practical"
+    },
+    "proposed_label": "rule-grooming-beard-care-practical",
+    "canonical_id": null,
+    "name": "rule-grooming-beard-care-practical",
+    "aliases": [],
+    "status": "reserved"
+  }
+]

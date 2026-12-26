@@ -235,8 +235,13 @@ def test_appearance_and_outfit_replay_preserves_independent_legacy_scores():
     ):
         legacy = source.legacy_consumer_result.recommendation
         assert output.candidates[0].candidate_id == legacy.top.id
-        assert output.candidates[0].score.score == legacy.top.matchScore
-        assert output.candidates[0].score.factors == ()
+        if output is explained.grooming:
+            assert output.status == "informational_only_suitability_unverified"
+            assert output.candidates[0].rank is None
+            assert output.candidates[0].score is None
+        else:
+            assert output.candidates[0].score.score == legacy.top.matchScore
+            assert output.candidates[0].score.factors == ()
         assert all(not row.customer_eligible for row in output.candidates)
     assert explained.relationship_findings == tuple(
         row.dimension_evaluation for row in actual.appearance.cross_domain_relationships

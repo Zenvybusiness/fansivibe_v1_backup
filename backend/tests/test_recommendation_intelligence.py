@@ -200,6 +200,75 @@ def test_published_aesthetic_affects_order_through_existing_compatibility_factor
     assert without_association.ranked[0].look.compatibility_breakdown.style_concept_match == 7.5
 
 
+def test_explicit_color_preference_reaches_outfit_evaluation_and_explanation():
+    from app.application.explanation_intelligence import explain_outfits_internal
+
+    wardrobe = tuple(WardrobeItemRecord(
+        UUID(int=key), OWNER, name, category, color, material,
+        False, None, NOW, NOW,
+    ) for key, name, category, color, material in (
+        (711, "Navy shirt", "tops", "navy", "cotton"),
+        (712, "Beige chinos", "bottoms", "beige", "cotton"),
+        (713, "Brown loafers", "footwear", "brown", "leather"),
+        (714, "White T-shirt", "tops", "white", "cotton"),
+        (715, "White sneakers", "footwear", "white", "canvas"),
+        (716, "Leather jacket", "outerwear", "black", "leather"),
+    ))
+    retrieval = RetrieveProductCandidates(Catalog([]))
+    request = RequestContext(occasion="office")
+    cases = {
+        "navy": session({"explicit_style_preferences": {"preferredColors": ["navy"], "excludedGarmentCategories": ["outerwear"]}}),
+        "white": session({"explicit_style_preferences": {"preferredColors": ["white"], "excludedGarmentCategories": ["outerwear"]}}),
+        "none": session({"explicit_style_preferences": {"excludedGarmentCategories": ["outerwear"]}}),
+    }
+    traced = {}
+    for name, shared in cases.items():
+        evaluated = recommend_outfits_internal(
+            shared, retrieval, wardrobe=wardrobe, request_context=request,
+        )
+        explained = explain_outfits_internal(
+            shared, retrieval, wardrobe=wardrobe, request_context=request,
+        )
+        assert evaluated.ranked
+        ranks = tuple((
+            entry.look.look_id, entry.look.compatibility_score,
+            entry.look.compatibility_breakdown.reasons,
+        ) for entry in evaluated.ranked)
+        component_preferences = {}
+        for item_id in (711, 714):
+            candidate_id = f"wardrobe:{UUID(int=item_id)}"
+            component = next(row for row in evaluated.components if row.contextual.candidate_id == candidate_id)
+            preference = component.fashion.personalization_evaluation.explicit_preference_alignment
+            component_preferences[item_id] = (preference.status, preference.reasons, preference.consumed_personal_fields)
+            explanation = explained.decisions.why_not(candidate_id)
+            assert any(f.evaluation == preference for f in explanation.findings)
+        outfit_alignment = evaluated.ranked[0].assessment.fashion.personalization_evaluation.explicit_preference_alignment
+        selected_explanation = next(row for row in explained.decisions.candidates if row.rank == 1)
+        traced[name] = (
+            ranks, component_preferences, evaluated.ranked[0].look.slots,
+            outfit_alignment.status, outfit_alignment.reasons,
+            evaluated.ranked[0].preference_tie_break_applied,
+            selected_explanation.ranking_mechanism,
+        )
+    assert "preferences.explicit_style_preferences.preferred_colors" in traced["navy"][1][711][2]
+    assert "exact_preferred_color" in traced["navy"][1][711][1]
+    assert "preferences.explicit_style_preferences.preferred_colors" in traced["white"][1][714][2]
+    assert "exact_preferred_color" in traced["white"][1][714][1]
+    assert "preferences.explicit_style_preferences.preferred_colors" not in traced["none"][1][711][2]
+    assert traced["navy"][2]["top"].item_id == UUID(int=711)
+    assert traced["white"][2]["top"].item_id == UUID(int=714)
+    assert traced["navy"][0][0][1:] == traced["white"][0][0][1:] == traced["none"][0][0][1:]
+    for name in ("navy", "white"):
+        assert traced[name][3] == "information_available"
+        assert "partial_component_preference_alignment_only" in traced[name][4]
+    assert traced["none"][5] is False
+    assert traced["navy"][5] or traced["white"][5]
+    assert all(
+        not applied or mechanism == "compatibility_tie_then_component_preference"
+        for *_, applied, mechanism in traced.values()
+    )
+
+
 def test_d4_exclusions_hold_verified_conflicts_and_unknown_but_dislikes_remain_ranked():
     leather = product(1, "tops", "navy", "leather", 40)
     cotton = product(2, "tops", "white", "cotton", 40)

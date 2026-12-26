@@ -29,7 +29,7 @@ import knowledge_store as ks  # noqa: E402
 
 REPO = BACKEND.parent
 DEFAULT_ROOT = REPO / "dev_knowledge"
-BASE_DIGEST = "ca75648d8ed6abf5b537d32b3cbafb36c632b48dd0c1c5fc34f014e0a1b1db24"
+BASE_DIGEST = "58b1e6fb070ffc2830038985ac44b84099ab328a32d2975b6bd7330cb0e0cbb2"
 OVERLAY_FORMAT = "fansivibe-dev-knowledge-overlay/1"
 SCOPE_FIELDS = ("domain", "sheet", "record_class", "operation", "doc_type", "entity_kind", "doc_id")
 
@@ -951,6 +951,284 @@ def cmd_pilot(args):
         print(json.dumps(run_hairstyle_pilot(root), indent=2))
 
 
+def run_fashion_consumption_pilot(root: Path) -> dict:
+    """Compare the shared Module 4 fashion evaluator with active dev drafts."""
+    from app.application.fashion_evaluation import evaluate_fashion_candidates_internal
+    from app.application.grooming_evaluation import evaluate_grooming_intelligence_internal
+    from app.domain.services.context_builder import ContextBuilder
+    from app.domain.services.decision_context import RequestContext
+    from app.domain.services.fashion_evaluation import FashionCandidateInput
+    from app.domain.services.outfit_evaluation import OutfitComponentInput
+    from app.domain.services.knowledge_resolver import KnowledgeQuery
+
+    dev_environment()
+    root = root.resolve()
+    base, overlay, docs, index, base_ids = merged(root)
+    customer_boundary(root, base, overlay, index, base_ids)
+
+    def context(occasion, preferences):
+        return ContextBuilder.build(
+            preferences=preferences,
+            request_context=RequestContext(occasion=occasion),
+        )
+
+    formula_rules = (
+        "rule-k11-occasion-lifestyle-practical",
+        "rule-ke10-u1-layering-order",
+        "rule-ke11-u1-aesthetic-coherence",
+        "rule-ke12-u1-dress-code-hierarchy",
+    )
+    scenarios = (
+        (
+            "office_classic",
+            "office",
+            {
+                "explicit_style_preferences": {
+                    "preferredColors": ["navy"],
+                    "dislikedColors": ["red"],
+                    "preferredAesthetics": ["classic"],
+                    "excludedGarmentCategories": ["leather jacket"],
+                },
+                "practical_restrictions": "walking commute",
+            },
+            "everyday-separates",
+            "classic",
+        ),
+        (
+            "weekend_minimal",
+            "casual",
+            {
+                "explicit_style_preferences": {
+                    "preferredColors": ["burgundy"],
+                    "dislikedColors": ["beige"],
+                    "preferredAesthetics": ["minimal"],
+                    "excludedGarmentCategories": ["leather jacket"],
+                },
+                "practical_restrictions": "walking commute",
+            },
+            "relaxed-casual",
+            "minimal",
+        ),
+    )
+
+    def candidates(occasion, formula_id, aesthetic):
+        return (
+            FashionCandidateInput(
+                candidate_id=f"{occasion}-navy-color",
+                fashion_category="color_palette",
+                color="navy",
+            ),
+            FashionCandidateInput(
+                candidate_id=f"{occasion}-color-pair",
+                fashion_category="color_palette",
+                colors=("burgundy", "beige"),
+            ),
+            FashionCandidateInput(
+                candidate_id=f"{occasion}-shirt",
+                fashion_category="garment",
+                subcategory="shirt",
+                knowledge_concept_queries=("shirt",),
+                occasion=occasion,
+            ),
+            FashionCandidateInput(
+                candidate_id=f"{occasion}-excluded-leather-jacket",
+                fashion_category="garment",
+                category="leather jacket",
+                subcategory="Leather Jacket",
+                knowledge_concept_queries=("leather-jacket",),
+                occasion=occasion,
+            ),
+            FashionCandidateInput(
+                candidate_id=f"{occasion}-chelsea-boots",
+                fashion_category="footwear",
+                subcategory="Chelsea Boots",
+                knowledge_concept_queries=("chelsea-boots",),
+                occasion=occasion,
+            ),
+            FashionCandidateInput(
+                candidate_id=f"{occasion}-belt",
+                fashion_category="accessory",
+                subcategory="Leather Belt",
+                knowledge_concept_queries=("leather-belt",),
+                bottom_concept="trousers",
+                occasion=occasion,
+            ),
+            FashionCandidateInput(
+                candidate_id=f"{occasion}-outfit",
+                fashion_category="outfit",
+                requested_formula_id=formula_id,
+                knowledge_rule_ids=formula_rules,
+                occasion=occasion,
+                aesthetic=aesthetic,
+                outfit_components=(
+                    OutfitComponentInput(component_id="top", slot="top", subcategory="shirt", color="navy"),
+                    OutfitComponentInput(component_id="bottom", slot="bottom", subcategory="trousers", color="tan"),
+                    OutfitComponentInput(component_id="footwear", slot="footwear", subcategory="Chelsea Boots"),
+                    OutfitComponentInput(component_id="accessory", slot="accessories", subcategory="Leather Belt"),
+                ),
+            ),
+            FashionCandidateInput(
+                candidate_id=f"{occasion}-aesthetic",
+                fashion_category="aesthetic",
+                aesthetic=aesthetic,
+                occasion=occasion,
+            ),
+        )
+
+    def evaluation_summary(result, corpus_index):
+        out = []
+        for evaluation in result.evaluations:
+            dimensions = list(evaluation.as_dimension_map().values())
+            if evaluation.request_occasion_suitability is not None:
+                dimensions.append(evaluation.request_occasion_suitability)
+            for name in (
+                "color_evaluation", "garment_evaluation", "footwear_evaluation",
+                "accessory_evaluation", "outfit_evaluation", "aesthetic_evaluation",
+            ):
+                nested = getattr(evaluation, name)
+                if nested is not None:
+                    dimensions.extend(
+                        value for value in vars(nested).values()
+                        if hasattr(value, "consumed_knowledge_fields")
+                    )
+            fields = sorted({
+                field for dim in dimensions
+                for field in getattr(dim, "consumed_knowledge_fields", ())
+            })
+            consumed_ids = sorted({
+                doc_id for field in fields
+                for doc_id in corpus_index["by_id"]
+                if field == doc_id or field.startswith(f"{doc_id}.")
+            })
+            out.append({
+                "candidate_id": evaluation.candidate_id,
+                "category": evaluation.fashion_category,
+                "customer_eligible": evaluation.customer_eligible,
+                "dimensions": {
+                    dim.dimension: {"status": dim.status, "reasons": list(dim.reasons)}
+                    for dim in dimensions
+                },
+                "consumed_fields": fields,
+                "consumed_doc_ids": consumed_ids,
+            })
+        return out
+
+    fashion_scenarios = []
+    for name, occasion, preferences, formula_id, aesthetic in scenarios:
+        ctx = context(occasion, preferences)
+        scenario_results = []
+        for label, corpus_docs, corpus_index in (
+            ("authoritative", base, corpus.build_index(base)),
+            ("development", docs, index),
+        ):
+            result = evaluate_fashion_candidates_internal(
+                ctx,
+                candidates(occasion, formula_id, aesthetic),
+                corpus_documents=corpus_docs,
+                isolated_inspection=True,
+                usage_purpose="internal_inspection",
+            )
+            scenario_results.append({
+                "corpus": label,
+                "candidates": evaluation_summary(result, corpus_index),
+                "retrieved": [
+                    {
+                        "domain": trace.domain,
+                        "identity": trace.resolved_identity,
+                        "resolved": trace.resolved,
+                        "eligible": trace.eligible,
+                        "customer_eligible": False,
+                        "reason": trace.eligibility_result,
+                    }
+                    for trace in result.knowledge_trace_entries
+                    if trace.source == "ffo_corpus"
+                ],
+                "limitations": list(result.limitations),
+            })
+        base_candidates = {item["candidate_id"]: item for item in scenario_results[0]["candidates"]}
+        dev_candidates = {item["candidate_id"]: item for item in scenario_results[1]["candidates"]}
+        deltas = []
+        for candidate_id in base_candidates.keys() | dev_candidates.keys():
+            before = base_candidates.get(candidate_id)
+            after = dev_candidates.get(candidate_id)
+            before_dims = {name: value["status"] for name, value in (before or {}).get("dimensions", {}).items()}
+            after_dims = {name: value["status"] for name, value in (after or {}).get("dimensions", {}).items()}
+            changed = sorted(name for name in before_dims.keys() | after_dims.keys() if before_dims.get(name) != after_dims.get(name))
+            deltas.append({
+                "candidate_id": candidate_id,
+                "changed_dimensions": changed,
+                "newly_consumed_doc_ids": sorted(set((after or {}).get("consumed_doc_ids", ())) - set((before or {}).get("consumed_doc_ids", ()))),
+                "ranking": "not produced by this evaluator",
+            })
+        fashion_scenarios.append({
+            "scenario": name,
+            "user_context": {"occasion": occasion, "preferences": preferences, "face_and_skin": "unknown"},
+            "formula_id": formula_id,
+            "outcome_deltas": deltas,
+            "authoritative": scenario_results[0],
+            "development": scenario_results[1],
+        })
+
+    grooming_scenarios = []
+    for name, profile in (
+        ("declared_short_even_beard", {
+            "beard_present": True, "current_beard_style_id": "classic_stubble",
+            "beard_density": "medium", "beard_length_category": "short",
+            "beard_length_cm": 1.2, "beard_coverage_pattern": "even",
+            "beard_growth_direction": "downward",
+        }),
+        ("beard_profile_missing", {}),
+    ):
+        ctx = ContextBuilder.build(style_profile=profile or None)
+        compared = []
+        for label, corpus_docs in (("authoritative", base), ("development", docs)):
+            result = evaluate_grooming_intelligence_internal(
+                ctx,
+                corpus_documents=corpus_docs,
+                isolated_inspection=True,
+                usage_purpose="internal_inspection",
+            )
+            first = result.candidate_evaluations[0]
+            compared.append({
+                "corpus": label,
+                "candidate": first.candidate_id,
+                "customer_eligible": first.customer_eligible,
+                "dimensions": {d.dimension: d.status for d in first.dimensions},
+                "consumed_fields": sorted({
+                    field for candidate in result.candidate_evaluations
+                    for dimension in candidate.dimensions
+                    for field in dimension.consumed_knowledge_fields
+                }),
+                "score_ranking_explanation_influence": [
+                    result.score_influence, result.ranking_influence, result.explanation_influence,
+                ],
+                "limitations": list(result.limitations),
+            })
+        grooming_scenarios.append({"scenario": name, "user_profile": profile, "authoritative": compared[0], "development": compared[1]})
+
+    held_ids = (
+        "rel-ke9c-u1-backpack-contrasts-messenger",
+        "rel-ke11-u1-indian-vs-western-tailoring",
+    )
+    return {
+        "base_documents": len(base),
+        "overlay_documents": len(overlay),
+        "merged_documents": len(docs),
+        "customer_boundary_unchanged": True,
+        "face_queries": 0,
+        "held_ids_present": [doc_id for doc_id in held_ids if doc_id in index["by_id"]],
+        "trend_queries": 0,
+        "fashion_scenarios": fashion_scenarios,
+        "grooming_scenarios": grooming_scenarios,
+    }
+
+
+def cmd_fashion_consumption_pilot(args):
+    root = Path(args.root).resolve()
+    with knowledge_context(root):
+        print(json.dumps(run_fashion_consumption_pilot(root), indent=2))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Development-only FFO knowledge overlay")
     ap.add_argument("--root", default=str(DEFAULT_ROOT))
@@ -963,6 +1241,7 @@ def main(argv=None):
     sub.add_parser("stats").set_defaults(fn=cmd_stats)
     sub.add_parser("compare").set_defaults(fn=cmd_compare)
     sub.add_parser("pilot").set_defaults(fn=cmd_pilot)
+    sub.add_parser("fashion-consumption-pilot").set_defaults(fn=cmd_fashion_consumption_pilot)
     p = sub.add_parser("get"); p.add_argument("doc_id"); p.set_defaults(fn=cmd_get)
     p = sub.add_parser("search"); p.add_argument("query"); p.set_defaults(fn=cmd_search)
     p = sub.add_parser("validate"); p.add_argument("--workbook", required=True); p.add_argument("--claims-csv"); p.add_argument("--base-manifest"); p.set_defaults(fn=cmd_validate)

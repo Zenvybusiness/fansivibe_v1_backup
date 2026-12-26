@@ -263,8 +263,11 @@ _LOOK_LIMITS = {
 
 def _knowledge(
     findings: Sequence[Finding],
+    corpus_documents: Sequence[dict[str, object]] | None = None,
 ) -> tuple[KnowledgeAttribution, ...]:
-    by_id = default_index()["by_id"]
+    by_id = default_index()["by_id"] if corpus_documents is None else {
+        document["doc_id"]: document for document in corpus_documents
+    }
     references = dict.fromkeys(
         ref for finding in findings for ref in finding.evaluation.consumed_knowledge_fields
     )
@@ -283,6 +286,7 @@ def _candidate(
     assessment: RecommendationAssessment, *, disposition: str, rank: int | None = None,
     operational_rank: int | None = None, ranking_mechanism: str | None = None,
     score: ScoreExplanation | None = None, diversity_score: float | None = None,
+    corpus_documents: Sequence[dict[str, object]] | None = None,
 ) -> CandidateExplanation:
     trace = assessment.fashion.trace
     findings = _fashion_findings(assessment)
@@ -301,7 +305,7 @@ def _candidate(
         identity_resolution=trace.knowledge_identity_resolution,
         knowledge_eligibility=trace.knowledge_eligibility,
         diversity_adjusted_score=diversity_score,
-        knowledge_attribution=_knowledge(findings),
+        knowledge_attribution=_knowledge(findings, corpus_documents),
     )
 
 
@@ -463,6 +467,7 @@ def _substitution(
 
 def _outfits(
     result: OutfitRecommendations, when: datetime, target_aesthetic: str | None = None,
+    corpus_documents: Sequence[dict[str, object]] | None = None,
 ) -> OutfitExplanationRun:
     ranks = {entry.look.look_id: rank for rank, entry in enumerate(result.ranked, 1)}
     explained = {}
@@ -472,11 +477,12 @@ def _outfits(
         rank = ranks.get(look.look_id)
         grounded = format_complete_look_explanation(look)
         marginal = None
-        mechanism = "compatibility_then_price_slots_and_identity"
+        mechanism = "compatibility_tie_then_component_preference" if entry.preference_tie_break_applied else "compatibility_then_price_slots_and_identity"
         if generated:
             similarity = max(compute_look_similarity(look, previous) for previous in generated)
             marginal = round(look.compatibility_score - DEFAULT_DIVERSITY_WEIGHT * 100.0 * similarity, 4)
-            mechanism = "greedy_diversity_then_compatibility_price_slots_and_identity"
+            if not entry.preference_tie_break_applied:
+                mechanism = "greedy_diversity_then_compatibility_price_slots_and_identity"
         generated.append(look)
         budget = entry.assessment.contextual.dimensions["budget_feasibility"]
         status = ("selected" if rank == 1 else "ranked_alternative") if rank else (
@@ -490,11 +496,14 @@ def _outfits(
                 look.compatibility_score, grounded.reasons, grounded.neutral_dimensions,
             ),
             diversity_score=marginal,
+            corpus_documents=corpus_documents,
         )
         cited = explanation.knowledge_attribution
         if target_aesthetic and f"Curated for {target_aesthetic} aesthetic" in grounded.reasons:
             concept = target_aesthetic.strip().lower()
-            term = default_index()["by_canonical"].get(("term", concept))
+            term = next((document for document in corpus_documents or ()
+                         if document.get("doc_type") == "term" and document.get("canonical_id") == concept), None) \
+                if corpus_documents is not None else default_index()["by_canonical"].get(("term", concept))
             if term is not None and term["status"] == "published":
                 cited += (KnowledgeAttribution(
                     term["doc_id"], term["version"], term["status"], concept,
@@ -512,7 +521,9 @@ def _outfits(
             disposition = f"component_budget_{budget.status}"
         else:
             disposition = "component_evaluated"
-        components.append(_candidate(assessment, disposition=disposition))
+        components.append(_candidate(
+            assessment, disposition=disposition, corpus_documents=corpus_documents,
+        ))
     substitutions = ()
     if result.ranked:
         primary = result.ranked[0]
@@ -544,7 +555,7 @@ def explain_outfits_internal(
         request_context=request_context, evaluation_time=when, slots=slots,
         target_aesthetic=target_aesthetic, limit=limit, candidates_per_slot=candidates_per_slot,
     )
-    return _outfits(actual, when, target_aesthetic)
+    return _outfits(actual, when, target_aesthetic, session.development_knowledge_documents)
 
 
 @dataclass(frozen=True)
@@ -598,14 +609,27 @@ def explain_appearance_and_outfits_internal(
                 ),
                 findings, ExplanationBinding.from_evaluation(context),
                 ("Only the operational score total and recorded reasons are available.",),
-                knowledge_attribution=_knowledge(findings),
+                knowledge_attribution=_knowledge(findings, session.development_knowledge_documents),
             ))
-        runs.append(ExplanationRun(
-            "ranked" if entries else "no_bound_appearance_candidates", tuple(entries), when,
-            ("Appearance positions preserve the original operational ranking.",),
-        ))
+        grooming_customer_eligible = bool(domain.candidate_evaluations) and all(
+            candidate.customer_eligible for candidate in domain.candidate_evaluations
+        )
+        if name == "grooming" and not grooming_customer_eligible:
+            entries = [replace(
+                entry, disposition="general_information", rank=None, operational_rank=None,
+                ranking_mechanism=None, score=None,
+                limitations=(*entry.limitations, "Personalized grooming suitability is not evidence-eligible; this option is informational only."),
+            ) for entry in entries]
+            run_status = "informational_only_suitability_unverified" if entries else "suitability_unverified_no_options"
+            run_limitations = ("No personalized grooming suitability ranking was returned because the evidence gate is closed.",)
+        else:
+            run_status = "ranked" if entries else "no_bound_appearance_candidates"
+            run_limitations = ("Appearance positions preserve the original operational ranking.",)
+        runs.append(ExplanationRun(run_status, tuple(entries), when, run_limitations))
     return CombinedExplanation(
-        runs[0], runs[1], _outfits(actual.outfits, when),
+        runs[0], runs[1], _outfits(
+            actual.outfits, when, corpus_documents=session.development_knowledge_documents,
+        ),
         tuple(link.dimension_evaluation for link in actual.appearance.cross_domain_relationships),
         (*actual.appearance.limitations, "No joint appearance-to-outfit ranking was applied."),
     )

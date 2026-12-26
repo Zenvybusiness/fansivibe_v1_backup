@@ -1,0 +1,10 @@
+domain,sheet,record_class,operation,doc_type,entity_kind,doc_id
+KE5,01_Face,term,create,term,face,term-face-oval
+KE5,01_Face,term,create,term,face,term-face-round
+KE5,01_Face,term,create,term,face,term-face-rectangular
+KE5,01_Face,term,create,term,face,term-face-square
+KE5,01_Face,term,create,term,face,term-face-heart
+KE5,01_Face,term,create,term,face,term-face-diamond
+KE5,01_Face,term,create,term,face,term-face-pear
+KE5,13_Rules,rule,create,rule,face,rule-face-assessment-context
+KE7,13_Rules,rule,create,rule,grooming,rule-grooming-beard-care-practical

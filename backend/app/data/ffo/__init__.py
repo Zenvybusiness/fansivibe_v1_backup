@@ -32,6 +32,7 @@ SCHEMA_NAMES = [
     "jewelry",
     "bag",
     "hair",
+    "face",
     "grooming",
     "makeup",
     "color",

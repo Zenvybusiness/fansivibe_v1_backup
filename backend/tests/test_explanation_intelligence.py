@@ -110,7 +110,11 @@ def test_shared_appearance_binding_and_owner_isolation():
     )
     selected = next(entry for entry in actual.outfits.decisions.candidates if entry.rank == 1)
     assert actual.hairstyle.candidates[0].binding == selected.binding
+    assert actual.grooming.status == "informational_only_suitability_unverified"
     assert actual.grooming.candidates[0].binding == selected.binding
+    assert actual.grooming.candidates[0].rank is None
+    assert actual.grooming.candidates[0].score is None
+    assert actual.grooming.candidates[0].disposition == "general_information"
     assert actual.hairstyle.candidates[0].score.factors == ()
     foreign = WardrobeItemRecord(
         top.id, bottom.id, "Another owner's shirt", "tops", "white", "cotton",

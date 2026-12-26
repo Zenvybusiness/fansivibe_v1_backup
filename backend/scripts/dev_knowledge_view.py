@@ -131,6 +131,8 @@ def _build(root):
     )
     batch_by_id = {}
     for batch in dk.overlay_batches(root):
+        if batch.get("superseded_by"):
+            continue
         for d in batch["docs"]:
             batch_by_id[d["doc_id"]] = batch["batch_id"]
     con.executemany(
@@ -168,7 +170,17 @@ def _build(root):
     }
     expected = {d["doc_id"]: d for d in docs}
     assert written == expected, "view parity mismatch"
-    assert len(written) == 1004, f"expected 1004 active docs, got {len(written)}"
+    assert len(written) == len(expected), "view count differs from verified active resolver inventory"
+    con = sqlite3.connect(tmp_db)
+    sqlite_docs = {doc_id: json.loads(doc_json) for doc_id, doc_json in con.execute(
+        "SELECT doc_id, doc_json FROM documents"
+    )}
+    sqlite_fts_ids = {row[0] for row in con.execute("SELECT doc_id FROM fts")}
+    con.close()
+    assert sqlite_docs == expected, "SQLite document parity mismatch"
+    assert sqlite_fts_ids == set(expected), "SQLite search index parity mismatch"
+    active_batches = {b["batch_id"] for b in dk.overlay_batches(root) if not b.get("superseded_by")}
+    assert set(batch_by_id.values()) <= active_batches, "SQLite references a held or superseded batch"
     assert corpus.customer_canonical_index(corpus.build_index(list(written.values()))) == merged_customer, "customer boundary drift"
 
     VIEWS.mkdir(parents=True, exist_ok=True)
@@ -196,6 +208,8 @@ def _build(root):
                 "documents": len(docs),
                 "domains": len(by_domain),
                 "view_files": len(written),
+                "sqlite_documents": len(sqlite_docs),
+                "sqlite_search_documents": len(sqlite_fts_ids),
                 "view_bytes": view_bytes,
                 "view_mib": round(view_bytes / 1048576, 2),
                 "sqlite_bytes": DB.stat().st_size,

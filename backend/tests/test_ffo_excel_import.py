@@ -391,14 +391,27 @@ def test_authority_values_ignored(tmp_path, contract, corpus_docs):
     assert any('authority-claiming' in w for w in rec['warnings'])
 
 
-# face hold (RG-01)
-def test_face_rows_held(tmp_path, contract):
+# bounded descriptive face term (DEC-054)
+def test_face_rows_create_draft_descriptive_terms(tmp_path, contract):
     rows = [_row('01_Face', contract, collection_record_id='KE2-COLL-FACE1', operation='create',
-                 proposed_new_identity='synthetic-face', domain='KE5', record_type='term',
-                 characteristic_description='test', visual_effect='test',
+                 proposed_new_identity='synthetic-face', display_name='Synthetic face description', domain='KE5', record_type='term',
+                 characteristic_description='test',
                  collection_status='collected', validation_status='not-run', review_status='not-reviewed')]
     report = run_imp(build_workbook(tmp_path / 'face.xlsx', full_sheets(contract, {'01_Face': rows})))
-    assert by_id(report, 'KE2-COLL-FACE1')['outcome'] == 'hold'
+    record = by_id(report, 'KE2-COLL-FACE1')
+    assert record['outcome'] == 'create'
+    assert record['doc_id'] == 'synthetic-face'
+    assert record['has_proposal'] is True
+    fields, errors = xi.normalize_record({'sheet': '01_Face', 'fields': rows[0]}, contract)
+    assert not errors
+    planned = xi.plan_record(
+        {'sheet': '01_Face', 'row': 2, 'fields': rows[0]}, fields,
+        xi.CorpusIndex(ffo_corpus.load_documents()), contract, set(),
+    )
+    assert planned['proposal']['entity_kind'] == 'face'
+    assert planned['proposal']['status'] == 'draft'
+    assert planned['proposal']['payload']['characteristic_description'] == 'test'
+    assert 'visual_effect' not in planned['proposal']['payload']
 
 
 # 24 deterministic dry-run

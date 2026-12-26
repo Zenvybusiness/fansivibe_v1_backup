@@ -37,6 +37,8 @@ _OPERATIONAL_SOURCE_SHAPES = frozenset({
     ("KE6", "12_Principles", "principle", "hair"),
 })
 CREATE_SHAPES = set(_OPERATIONAL_SOURCE_SHAPES) | {
+    ("KE5", "01_Face", "term", "face"),
+    ("KE5", "13_Rules", "rule", "face"),
     ("KE7", "03_Beard_Grooming", "term", "grooming"),
     ("KE9A", "05_Garments", "term", "garment"),
     ("KE9B", "06_Footwear", "term", "footwear"),

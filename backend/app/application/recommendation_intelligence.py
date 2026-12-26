@@ -17,7 +17,7 @@ from app.domain.ports.repositories import (
     CatalogProductRecord, ProductFilterCriteria, WardrobeItemRecord, WardrobeItemRepository,
 )
 from app.domain.services.appearance_evaluation import (
-    CONFLICTING_INFORMATION, POLICY_BLOCKED, SUPPORTED_CONSTRAINT,
+    CONFLICTING_INFORMATION, POLICY_BLOCKED, SUPPORTED_COMPATIBLE, SUPPORTED_CONSTRAINT,
     SUPPORTED_FEASIBLE, SUPPORTED_INCOMPATIBLE, UNKNOWN, DimensionEvaluation,
 )
 from app.domain.services.candidate_filters import filter_candidate
@@ -55,6 +55,7 @@ class RecommendationAssessment:
 class OutfitRecommendation:
     look: CompleteLook
     assessment: RecommendationAssessment
+    preference_tie_break_applied: bool = False
 
 
 @dataclass(frozen=True)
@@ -257,6 +258,32 @@ def recommend_outfits_internal(
         OutfitRecommendation(replace(look, slots=MappingProxyType(dict(look.slots))), finding)
         for look, finding in zip(generated, outcomes, strict=True)
     )
+    if evaluated:
+        first = next((entry for entry in evaluated if entry.assessment.rankable), evaluated[0])
+        tied = [entry for entry in evaluated if entry.assessment.rankable and (
+            entry.look.compatibility_score == first.look.compatibility_score
+            and entry.look.total_catalog_price == first.look.total_catalog_price
+            and len(entry.look.slots) == len(first.look.slots)
+        )]
+        def preference_component_count(entry: OutfitRecommendation) -> int:
+            evaluation = entry.assessment.fashion.personalization_evaluation
+            if evaluation is None:
+                return 0
+            candidate = evaluation.candidate
+            return sum(status == SUPPORTED_COMPATIBLE for status in (
+                candidate.component_preference_statuses if candidate is not None else ()
+            ))
+
+        best_preference_count = max((preference_component_count(entry) for entry in tied), default=0)
+        preferred = next((entry for entry in tied if (
+            preference_component_count(entry) == best_preference_count
+            and best_preference_count > preference_component_count(first)
+        )), None)
+        if preferred is not None and preferred.look.look_id != first.look.look_id:
+            evaluated = (
+                replace(preferred, preference_tie_break_applied=True),
+                *(entry for entry in evaluated if entry.look.look_id != preferred.look.look_id),
+            )
     ranked = tuple(
         entry for entry in evaluated if entry.assessment.rankable
         and (

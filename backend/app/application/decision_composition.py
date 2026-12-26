@@ -16,6 +16,7 @@ IMPORTANT:
 from __future__ import annotations
 
 import json
+import os
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import datetime
@@ -112,6 +113,13 @@ class SharedDecisionSession:
     operational_source: KnowledgeSource
     evaluation_time: datetime | None = None
     weather_max_age_seconds: int | None = None
+    development_knowledge_documents: tuple[dict[str, Any], ...] | None = None
+
+    def __post_init__(self) -> None:
+        if self.development_knowledge_documents is not None and os.environ.get(
+            "FANSIVIBE_ENV", "development",
+        ).strip().lower() in {"production", "staging"}:
+            raise ValueError("development knowledge injection is disabled in production/staging")
 
     def for_task_request(
         self,

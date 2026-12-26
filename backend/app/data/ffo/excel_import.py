@@ -461,6 +461,9 @@ def transform_termsheet(sheet, fields, base_doc, index=None):
             payload['material'] = ', '.join(fields['materials']) if isinstance(fields['materials'], list) else fields['materials']
         if fields.get('scale') and doc.get('entity_kind') == 'bag':
             payload['size'] = fields['scale'] if not isinstance(fields['scale'], list) else ', '.join(fields['scale'])
+    if sheet == '01_Face':
+        if fields.get('characteristic_description'):
+            payload['characteristic_description'] = fields['characteristic_description']
     if sheet == '02_Hairstyles':
         if fields.get('construction'):
             payload['construction_notes'] = fields['construction']
@@ -510,7 +513,7 @@ def _new_doc(doc_type, entity_kind, proposed_id, fields):
 # Primary entity kind per domain (used for creates). Updates may target any
 # kind the domain legitimately owns, e.g. a construction term in KE9A.
 DOMAIN_KINDS = {
-    'KE5': ('grooming',), 'KE6': ('hair',), 'KE7': ('grooming',), 'KE8': ('color',),
+    'KE5': ('grooming', 'face'), 'KE6': ('hair',), 'KE7': ('grooming',), 'KE8': ('color',),
     'KE9A': ('garment', 'garment_construction'), 'KE9B': ('footwear',),
     'KE9C': ('accessory', 'bag', 'jewelry'), 'KE10': ('outfit',),
     'KE11': ('aesthetic',), 'KE12': ('occasion',), 'KE13': ('trend',),
@@ -555,12 +558,11 @@ def plan_record(rec, fields, index: CorpusIndex, contract, batch_proposed, base_
         outcome['outcome'] = 'reject'
         return outcome
     # face sheet: all domain content held (RG-01)
-    if sheet == '01_Face':
-        outcome['errors'].append('RG-01/AD-1: face characteristics have no FFO entity representation; linked completion only')
-        return outcome
     existing_ref = fields.get('existing_canonical_id')
     proposed_id = fields.get('proposed_new_identity')
-    kind = allocation.scope.entity_kind if allocation else DOMAIN_KIND.get(fields.get('domain') or '', '')
+    kind = allocation.scope.entity_kind if allocation else (
+        'face' if sheet == '01_Face' else DOMAIN_KIND.get(fields.get('domain') or '', '')
+    )
 
     def _finish(doc, canonical_id=None):
         if isinstance(doc, dict) and doc.get('status') in ('published', 'reviewed'):

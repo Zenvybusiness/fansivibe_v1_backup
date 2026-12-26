@@ -19,7 +19,7 @@ F-S17,(shared),review_status,Review status,professional review state (confers NO
 F-S18,(shared),visual_ref_ids,Visual references,"VIS-#### IDs from 16_Visuals, separated by ;",all domain sheets,ref list,optional,,,multi,blank = no visual (explicit),n/a,IDs exist,none (metadata gap RG-05),presentation
 F-S19,(shared),notes_unresolved,Notes / unresolved,free-text caveats and open questions,all domain sheets,text,optional,,,single,,n/a,none,collection-only,KE3/KE4
 F-Face-01,01_Face,um_attribute_ref,User Model attribute ref,existing Module 2 appearance attribute this concept maps to,01_Face,ref,required,must be existing UM field,,single,UNKNOWN if UM lacks field (G13),n/a,ref check,NO FFO entity path (RG-01),appearance evaluation (Module 4 D2)
-F-Face-02,01_Face,characteristic_description,Characteristic description,general-knowledge description of the characteristic,01_Face,text,required,,,single,,n/a,,NO FFO path (RG-01),D2
+F-Face-02,01_Face,characteristic_description,Characteristic description,evidence-scoped general-knowledge description of the characteristic,01_Face,text,required,,,single,,n/a,,face.characteristic_description (draft only; DEC-054),controlled face resolver retrieval
 F-Face-03,01_Face,visual_effect,Visual effect (general),general styling visual effect claimed,01_Face,text,required,,,single,,n/a,must be evidence-linked,NO FFO path (RG-01),D2/D7
 F-Face-04,01_Face,principle_refs,Principle refs,12_Principles record IDs,01_Face,ref list,optional,,,multi,,n/a,refs exist,linked records,D2
 F-Hairstyles-01,02_Hairstyles,construction,Construction,hair construction description,02_Hairstyles,text,required,,,single,UNKNOWN allowed,n/a,,payload.construction_notes (partial),K7 evaluator

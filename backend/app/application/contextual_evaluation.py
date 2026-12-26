@@ -690,7 +690,11 @@ def evaluate_contextual_fashion_internal(
         for candidate in candidates
     )
     scoped, when = _scope(session, request_context, evaluation_time)
-    documents = list(default_index()["by_id"].values())
+    documents = (
+        list(session.development_knowledge_documents)
+        if session.development_knowledge_documents is not None
+        else list(default_index()["by_id"].values())
+    )
     snapshot_digest = corpus.content_digest(documents)
     evaluated = evaluate_fashion_candidates_internal(
         scoped, candidates, decision_task="contextual_fashion",
@@ -715,7 +719,11 @@ def evaluate_contextual_appearance_internal(
     from app.application.combined_appearance_evaluation import evaluate_combined_appearance_internal
 
     scoped, when = _scope(session, request_context, evaluation_time)
-    documents = list(default_index()["by_id"].values())
+    documents = (
+        list(session.development_knowledge_documents)
+        if session.development_knowledge_documents is not None
+        else list(default_index()["by_id"].values())
+    )
     snapshot_digest = corpus.content_digest(documents)
     evaluated = evaluate_combined_appearance_internal(
         scoped, request=request, operational_source=session.operational_source,

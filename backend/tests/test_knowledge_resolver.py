@@ -325,14 +325,46 @@ def test_term_rule_relationship_claim_and_representation_limits(authoritative_co
     # Accessory representation gap preserved
     assert "m4_8_accessory_construction_unrepresentable_in_schema" in belt.representation_limitations
 
-    # Face representation gap preserved
-    assert "ke5_face_has_zero_dedicated_canonical_entities" in face_rule.representation_limitations
+    # Standalone face terms now have a dedicated representation; the old gap is gone.
+    assert "ke5_face_has_zero_dedicated_canonical_entities" not in face_rule.representation_limitations
 
     # Trend draft rule has claims & is ineligible
     assert trend_rule.lifecycle_status == "draft"
     assert len(trend_rule.claims) >= 1
     assert trend_rule.eligibility.eligible is False
     assert trend_rule.eligibility.reason == "draft_not_eligible"
+
+
+def test_face_term_retrieval_is_descriptive_and_draft_only():
+    face = {
+        "doc_id": "term-face-test-oval",
+        "doc_type": "term",
+        "entity_kind": "face",
+        "canonical_id": "test-face-oval",
+        "payload": {
+            "name": "Oval face shape",
+            "characteristic_description": "A stylist vocabulary label for an outline described as longer than wide.",
+        },
+        "status": "draft",
+        "version": 1,
+        "language": "en",
+        "provenance": {"source": "test fixture", "source_type": "PROFESSIONAL", "confidence": None},
+    }
+    ctx = _guest_context()
+    result = resolve_domain_knowledge(
+        ctx,
+        decision_task="face_description",
+        domain="face",
+        queries=(KnowledgeQuery(domain="face", concept="test-face-oval", usage_purpose="internal_inspection"),),
+        corpus_documents=[face],
+        isolated_inspection=True,
+        usage_purpose="internal_inspection",
+    )
+    item = result.knowledge_result.items[0]
+    assert item.resolution_status == "resolved"
+    assert item.attributes["characteristic_description"].startswith("A stylist vocabulary")
+    assert item.lifecycle_status == "draft"
+    assert item.eligibility.customer_eligible is False
 
 
 # ---------------------------------------------------------------------------

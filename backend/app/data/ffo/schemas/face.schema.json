@@ -1,0 +1,14 @@
+{
+  "$id": "https://fansivibe.local/ffo/v1/face.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FFO Face Description",
+  "description": "Evidence-scoped descriptive face terminology. This schema does not represent user observations or suitability judgments.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "name": { "type": "string", "minLength": 1 },
+    "characteristic_description": { "type": "string", "minLength": 1 }
+  },
+  "required": ["name", "characteristic_description"],
+  "x-ffo-version": "1.0"
+}

@@ -2127,3 +2127,14 @@ Status: **Conditionally approved by founder (2026-12-26).**
 Status: **Approved by the founder and applied (`4f1782d`, 2026-12-26). NOT pushed or merged.**
 
 Authorized cryptographic metadata rebinding only (`22` files, `42+/42-`): `BASE_DIGEST` `e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30` -> `ca75648d8ed6abf5b537d32b3cbafb36c632b48dd0c1c5fc34f014e0a1b1db24`, plus matching `registry.json` (`base_manifest_digest`, `manifest_sha256`), 10 `report.json` (`base_binding.manifest_digest`), and 10 `manifest.json` (`files["report.json"]`). Zero knowledge, claim, provenance, status, or batch-identity changes. All 6 held tests passed (`49.52s`).
+
+## DEC-054 — Bounded descriptive face knowledge representation and development retrieval
+
+Status: **Approved by the founder (2026-12-26), recorded from the R9E-1B authorization.**
+
+Authorize standalone FFO `face` term records, evidence-backed descriptive claims, descriptive relationships/rules, and bounded `face` resolver retrieval in the development knowledge corpus. The record type may contain stable canonical identity, human-readable name, and an evidence-scoped characteristic description. Claim evidence, support, applicability, limitations, and uncertainty remain on the existing claim contract. Module 2 personal observations continue to distinguish customer-provided, observed, inferred, conflicting, stale, and unknown states; FFO records are not customer observations.
+
+This decision reconciles K5-D5/RG-01/AD-1 only for the descriptive face scope above. All such records remain draft and customer-ineligible. No new inference, suitability scoring, or evidence eligibility is authorized. K5-D11 remains unchanged: face proportions and symmetry protocol claims stay collection-only unless a separate named protocol is approved. Ideal proportions, attractiveness scoring, universal face-shape suitability, and unsupported appearance inference remain prohibited.
+
+
+R9E-1B implementation note for DEC-054: registering the approved face schema changed the schema-inclusive development base manifest from ca75648d8ed6abf5b537d32b3cbafb36c632b48dd0c1c5fc34f014e0a1b1db24 to 58b1e6fb070ffc2830038985ac44b84099ab328a32d2975b6bd7330cb0e0cbb2. The existing 23 draft batches were rebound through new archive copies; original archive files and record bodies were preserved. Only report base bindings, batch manifest hashes, and registry archive pointers changed. Three face ingestion batches were retained as superseded history; the final active nine records remain draft-only.

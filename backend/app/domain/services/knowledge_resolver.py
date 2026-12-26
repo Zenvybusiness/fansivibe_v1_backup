@@ -62,7 +62,7 @@ USAGE_PURPOSES: tuple[str, ...] = (
 )
 
 _DOMAIN_ENTITY_KINDS: dict[str, tuple[str, ...]] = {
-    "face": (),
+    "face": ("face",),
     "hair": ("hair",),
     "grooming": ("grooming",),
     "color": ("color",),
@@ -841,6 +841,7 @@ def _bounded_term_attributes(doc: dict[str, Any], domain: str) -> dict[str, Any]
     attrs: dict[str, Any] = {}
     for key in (
         "name",
+        "characteristic_description",
         "category",
         "subcategory",
         "family",
@@ -1042,9 +1043,7 @@ def _resolve_single_query(
     source_limitations: list[str] = []
 
     # Domain-level representation & dormancy notes
-    if domain == "face":
-        rep_limitations.append("ke5_face_has_zero_dedicated_canonical_entities")
-    elif domain == "accessory":
+    if domain == "accessory":
         rep_limitations.append("m4_8_accessory_construction_unrepresentable_in_schema")
     elif domain == "footwear":
         rep_limitations.append("m4_3_footwear_payload_unused_by_k11_subtypes")
