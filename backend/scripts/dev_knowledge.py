@@ -8,6 +8,7 @@ development overlay and retrieves them through the existing corpus index.
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
 import csv
 from datetime import datetime, timedelta, timezone
 import json
@@ -18,10 +19,13 @@ import sys
 from tempfile import gettempdir
 
 BACKEND = Path(__file__).resolve().parents[1]
-if str(BACKEND) not in sys.path:
-    sys.path.insert(0, str(BACKEND))
+SCRIPTS = Path(__file__).resolve().parent
+for _p in (BACKEND, SCRIPTS):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
 
 from app.data.ffo import corpus, excel_import, staging_governance as gg  # noqa: E402
+import knowledge_store as ks  # noqa: E402
 
 REPO = BACKEND.parent
 DEFAULT_ROOT = REPO / "dev_knowledge"
@@ -105,35 +109,61 @@ def load_registry(root: Path) -> dict:
 
 def overlay_batches(root: Path) -> list[dict]:
     reg = load_registry(root)
+    store = ks.BatchStore(root)
     out = []
     for entry in reg["batches"]:
-        batch = root / "batches" / entry["batch_id"]
+        try:
+            batch = store.resolve(entry)
+        except (ValueError, OSError) as exc:
+            raise SystemExit(str(exc))
         info = verify_batch(batch, reg["base_manifest_digest"])
         out.append({**entry, **info})
     return out
 
 
+@contextmanager
+def knowledge_context(root: Path):
+    root = Path(root).resolve()
+    try:
+        extracted = ks.BatchStore(root).authoritative_root(load_registry(root))
+    except (ValueError, OSError) as exc:
+        raise SystemExit(str(exc))
+    token = corpus.set_knowledge_root(extracted)
+    try:
+        yield
+    finally:
+        corpus.reset_knowledge_root(token)
+
+
 def merged(root: Path):
     dev_environment()
-    base = corpus.load_documents()
-    current = excel_import.build_base_manifest(base)
-    need(current["manifest_digest"] == BASE_DIGEST, "authoritative corpus base digest changed; rebase the overlay")
-    base_ids = {d["doc_id"] for d in base}
-    dev = []
-    seen = {}
-    for entry in overlay_batches(root):
-        for doc in entry["docs"]:
-            need(doc["doc_id"] not in seen, f"record appears in more than one overlay batch: {doc['doc_id']}")
-            seen[doc["doc_id"]] = entry["batch_id"]
-            dev.append(doc)
-    ids = set(seen)
-    docs = [d for d in base if d["doc_id"] not in ids] + dev
-    index = corpus.build_index(docs)
+    reg = load_registry(root)
+    try:
+        base = ks.BatchStore(root).authoritative_documents(reg)
+    except (ValueError, OSError) as exc:
+        raise SystemExit(str(exc))
+    with knowledge_context(root):
+        current = excel_import.build_base_manifest(base)
+        need(current["manifest_digest"] == BASE_DIGEST, "authoritative corpus base digest changed; rebase the overlay")
+        base_ids = {d["doc_id"] for d in base}
+        dev = []
+        seen = {}
+        for entry in overlay_batches(root):
+            if entry.get("superseded_by"):
+                continue
+            for doc in entry["docs"]:
+                need(doc["doc_id"] not in seen, f"record appears in more than one overlay batch: {doc['doc_id']}")
+                seen[doc["doc_id"]] = entry["batch_id"]
+                dev.append(doc)
+        ids = set(seen)
+        docs = [d for d in base if d["doc_id"] not in ids] + dev
+        index = corpus.build_index(docs)
     return base, dev, docs, index, base_ids
 
 
 def customer_boundary(root, base, dev, index, base_ids):
-    base_customer = corpus.customer_canonical_index(corpus.build_index(base))
+    with knowledge_context(root):
+        base_customer = corpus.customer_canonical_index(corpus.build_index(base))
     base_canon = {canonical for _, canonical in base_customer["by_canonical"]}
     new_overlay = {d.get("canonical_id") for d in dev if d["doc_id"] not in base_ids and d.get("canonical_id")}
     need(new_overlay.isdisjoint(base_canon), "overlay-only identity entered the customer canonical index")
@@ -156,40 +186,70 @@ def cmd_import_batch(args):
     src = Path(args.batch).resolve()
     reg = load_registry(root)
     info = verify_batch(src, reg["base_manifest_digest"])
-    dst = root / "batches" / info["batch_id"]
-    if dst.exists():
-        verify_batch(dst, reg["base_manifest_digest"])
+    store = ks.BatchStore(root)
+    existing = next((e for e in reg["batches"] if e["batch_id"] == info["batch_id"]), None)
+    if existing is not None:
+        verify_batch(store.resolve(existing), reg["base_manifest_digest"])
         status = "existing"
+        archived = None
     else:
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        tmp = dst.with_name(dst.name + ".tmp")
-        if tmp.exists():
-            shutil.rmtree(tmp)
-        shutil.copytree(src, tmp)
-        tmp.replace(dst)
-        verify_batch(dst, reg["base_manifest_digest"])
+        archived = store.import_batch(src, info["batch_id"])
         status = "imported"
-    if not any(e["batch_id"] == info["batch_id"] for e in reg["batches"]):
-        reg["batches"].append({
+    supersedes = args.supersedes or []
+    known = {e["batch_id"] for e in reg["batches"]}
+    for old in supersedes:
+        need(old in known, f"superseded batch not in registry: {old}")
+        need(old != info["batch_id"], "batch cannot supersede itself")
+    if existing is None:
+        entry = {
             "batch_id": info["batch_id"],
             "source": str(src),
             "records": info["records"],
             "base_manifest_digest": info["base_manifest_digest"],
             "manifest_sha256": info["manifest_sha256"],
             "imported_at": datetime.now(timezone.utc).isoformat(),
-        })
-        write_json(root / "registry.json", reg)
-    print(json.dumps({"status": status, "batch_id": info["batch_id"], "records": info["records"]}))
+        }
+        entry.update(archived)
+        reg["batches"].append(entry)
+    for e in reg["batches"]:
+        if e["batch_id"] in supersedes:
+            e["superseded_by"] = info["batch_id"]
+    for e in reg["batches"]:
+        if e["batch_id"] == info["batch_id"] and supersedes:
+            e["supersedes"] = supersedes
+    write_json(root / "registry.json", reg)
+    print(json.dumps({"status": status, "batch_id": info["batch_id"], "records": info["records"], "supersedes": supersedes}))
+
+
+def cmd_archive_build(args):
+    root = Path(args.root).resolve()
+    dev_environment()
+    result = ks.archive_existing(root, corpus.DOCUMENTS_DIR.parent, BASE_DIGEST, OVERLAY_FORMAT)
+    print(json.dumps(result, indent=2))
+
+
+def cmd_archive_verify(args):
+    root = Path(args.root).resolve()
+    reg = load_registry(root)
+    try:
+        checked = ks.BatchStore(root).verify_registry(reg)
+    except (ValueError, OSError) as exc:
+        raise SystemExit(str(exc))
+    print(json.dumps({"ok": True, "archives": len(checked), "checked": checked}, indent=2))
 
 
 def cmd_verify(args):
     root = Path(args.root).resolve()
     base, dev, docs, index, base_ids = merged(root)
-    customer_boundary(root, base, dev, index, base_ids)
-    batch_ids = [e["batch_id"] for e in overlay_batches(root)]
+    with knowledge_context(root):
+        customer_boundary(root, base, dev, index, base_ids)
+        batches = overlay_batches(root)
+    batch_ids = [e["batch_id"] for e in batches]
     print(json.dumps({
         "ok": True,
         "batches": len(batch_ids),
+        "active_batches": sum(1 for e in batches if not e.get("superseded_by")),
+        "superseded_batches": [e["batch_id"] for e in batches if e.get("superseded_by")],
         "batch_ids": batch_ids,
         "base_documents": len(base),
         "overlay_documents": len(dev),
@@ -277,6 +337,7 @@ def cmd_stage_fixture(args):
     allocs = allocation_rows(Path(args.allocations)) if args.allocations else []
     now = datetime.now(timezone.utc)
     operational = args.mode == "dev-operational"
+    development = args.mode == "dev-knowledge"
     grant = gg.FixtureGrant(
         registry_id=args.registry_id,
         registry_revision=1,
@@ -292,7 +353,8 @@ def cmd_stage_fixture(args):
         revocation_ref=args.revocation_ref,
         scopes=tuple(scopes),
         allocations=tuple(allocs),
-        format="gg3-o2-update-grant/1" if operational else "gg3.2-fixture-registry/1",
+        format=("gg3-o2-update-grant/1" if operational
+                else "gg3-dev-knowledge-grant/1" if development else "gg3.2-fixture-registry/1"),
     )
     binding = args.registry_binding or ("dev-scope:" + sha256_file(Path(args.scope_csv)))
     if operational:
@@ -301,6 +363,10 @@ def cmd_stage_fixture(args):
         def development_commit(auth, base_digest, plan_id, files):
             return gg.commit_fixture(auth, base_digest, plan_id, files)
         commit = development_commit
+    elif development:
+        authority = gg.DevelopmentKnowledgeAuthority(
+            args.registry_id, args.authority, args.operator, root, grant, (), binding)
+        commit = gg.commit_fixture
     else:
         authority = gg.FixtureAuthority(args.registry_id, args.authority, args.operator, root, grant)
         commit = gg.commit_fixture
@@ -412,7 +478,9 @@ def compare_decisions(root: Path) -> dict:
 
 
 def cmd_compare(args):
-    print(json.dumps(compare_decisions(Path(args.root)), indent=2))
+    root = Path(args.root).resolve()
+    with knowledge_context(root):
+        print(json.dumps(compare_decisions(root), indent=2))
 
 
 _CANDIDATE_CONCEPTS = {
@@ -878,7 +946,9 @@ def run_hairstyle_pilot(root: Path) -> dict:
 
 
 def cmd_pilot(args):
-    print(json.dumps(run_hairstyle_pilot(Path(args.root)), indent=2))
+    root = Path(args.root).resolve()
+    with knowledge_context(root):
+        print(json.dumps(run_hairstyle_pilot(root), indent=2))
 
 
 def main(argv=None):
@@ -886,7 +956,9 @@ def main(argv=None):
     ap.add_argument("--root", default=str(DEFAULT_ROOT))
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("init").set_defaults(fn=cmd_init)
-    p = sub.add_parser("import-batch"); p.add_argument("--batch", required=True); p.set_defaults(fn=cmd_import_batch)
+    p = sub.add_parser("import-batch"); p.add_argument("--batch", required=True); p.add_argument("--supersedes", action="append"); p.set_defaults(fn=cmd_import_batch)
+    sub.add_parser("archive-build").set_defaults(fn=cmd_archive_build)
+    sub.add_parser("archive-verify").set_defaults(fn=cmd_archive_verify)
     sub.add_parser("verify").set_defaults(fn=cmd_verify)
     sub.add_parser("stats").set_defaults(fn=cmd_stats)
     sub.add_parser("compare").set_defaults(fn=cmd_compare)
@@ -904,7 +976,7 @@ def main(argv=None):
     p.add_argument("--grant-id", required=True)
     p.add_argument("--revocation-ref", required=True)
     p.add_argument("--registry-id", default="KE6-DEV")
-    p.add_argument("--mode", choices=("fixture", "dev-operational"), default="fixture")
+    p.add_argument("--mode", choices=("fixture", "dev-knowledge", "dev-operational"), default="fixture")
     p.add_argument("--registry-binding")
     p.add_argument("--authority", default="dev-steward")
     p.add_argument("--operator", default="dev-operator")

@@ -1,0 +1,109 @@
+candidate_id,candidate,inventory_category,classification,target_or_canonical_id,reason
+KE9A-134,A-shirt,underlayer_and_other,variant_or_alias,garment-tank-top,"A-shirt is a sleeveless undershirt, covered as a tank-top variant."
+KE9A-119,Agbada,traditional,independent_garment_identity,garment-agbada,Source-backed identity created in U4.
+KE9A-052,Anorak,outerwear,variant_or_alias,garment-parka,"The parka source defines an anorak as a related, usually shorter pullover hooded jacket; treated as a parka variant."
+KE9A-077,Apron,tailoring,independent_garment_identity,garment-apron,Source-backed identity created in U4.
+KE9A-040,Aran sweater,knitwear,independent_garment_identity,garment-aran-sweater,Source-backed identity created in U4.
+KE9A-101,Athletic shorts,lower_body,variant_or_alias,garment-running-shorts,Generic athletic shorts are grouped with the running-shorts identity; no separate construction.
+KE9A-087,Baggy jeans,lower_body,variant_or_alias,term-wide-leg-jeans,Baggy is a fit or volume variant of existing wide-leg jeans.
+KE9A-070,Bandhgala,tailoring,independent_garment_identity,garment-bandhgala,Source-backed identity created in U4.
+KE9A-131,Barong Tagalog,traditional,independent_garment_identity,garment-barong-tagalog,Source-backed identity created in U4.
+KE9A-111,Base-layer top,activewear,independent_garment_identity,garment-base-layer-top,Source-backed identity created in U4.
+KE9A-060,Bathrobe,outerwear,independent_garment_identity,garment-bathrobe,Source-backed identity created in U4.
+KE9A-023,Biker jacket,upper_body,independent_garment_identity,garment-biker-jacket,Source-backed identity created in U4.
+KE9A-102,Board shorts,lower_body,independent_garment_identity,garment-board-shorts,Source-backed identity created in U4.
+KE9A-075,Boiler suit,tailoring,independent_garment_identity,garment-boiler-suit,Source-backed identity created in U4.
+KE9A-085,Bootcut jeans,lower_body,construction_or_fit_attribute,garment-straight-leg-jeans,"Bootcut is a leg-opening cut attribute applied to jeans, not a separate garment identity."
+KE9A-135,Boxer shorts,underlayer_and_other,independent_garment_identity,garment-boxer-shorts,Source-backed identity created in U4.
+KE9A-136,Briefs,underlayer_and_other,independent_garment_identity,garment-briefs,Source-backed identity created in U4.
+KE9A-050,Cape,outerwear,independent_garment_identity,garment-cape,Source-backed identity created in U4.
+KE9A-100,Cargo shorts,lower_body,independent_garment_identity,garment-cargo-shorts,Source-backed identity created in U4.
+KE9A-008,Chambray shirt,upper_body,construction_or_fit_attribute,term-shirt; term-garment-camp-collar-shirt,Chambray is a plain-weave fabric attribute; a chambray shirt uses the existing shirt construction path rather than a new garment identity.
+KE9A-148,Chef jacket,underlayer_and_other,independent_garment_identity,garment-chef-jacket,Source-backed identity created in U4.
+KE9A-098,Chino shorts,lower_body,variant_or_alias,garment-chinos,Length variant of the U3 chinos identity.
+KE9A-026,Coach jacket,upper_body,variant_or_alias,garment-windbreaker,Lightweight snap/zip coach jacket is treated as a styling variant within the windbreaker identity; no separate source-backed construction claim was collected.
+KE9A-109,Compression shirt,activewear,independent_garment_identity,garment-compression-shirt,Source-backed identity created in U4.
+KE9A-114,Compression tights,activewear,independent_garment_identity,garment-compression-tights,Source-backed identity created in U4.
+KE9A-096,Corduroy trousers,lower_body,construction_or_fit_attribute,garment-chinos,Corduroy is a raised-cord fabric attribute applied to existing trouser identities.
+KE9A-010,Cuban-collar shirt,upper_body,existing_identity,garment-camp-collar-shirt,Same open camp-collar shirt identity already created in U3; alias deferred because overlay-only documents cannot be updated across batches.
+KE9A-110,Cycling jersey,activewear,independent_garment_identity,garment-cycling-jersey,Source-backed identity created in U4.
+KE9A-118,Dashiki,traditional,independent_garment_identity,garment-dashiki,Source-backed identity created in U4.
+KE9A-099,Denim shorts,lower_body,independent_garment_identity,garment-denim-shorts,Source-backed identity created in U4.
+KE9A-124,Dhoti,traditional,independent_garment_identity,garment-dhoti,Source-backed identity created in U4.
+KE9A-067,Dinner jacket,tailoring,variant_or_alias,garment-suit-jacket,"Dinner jacket is the British term for a tuxedo or dinner-suit jacket, a formal variant of the U3 suit jacket."
+KE9A-121,Djellaba,traditional,independent_garment_identity,garment-djellaba,Source-backed identity created in U4.
+KE9A-003,Dress shirt,upper_body,independent_garment_identity,garment-dress-shirt,Source-backed identity created in U4.
+KE9A-053,Duffle coat,outerwear,independent_garment_identity,garment-duffle-coat,Source-backed identity created in U4.
+KE9A-039,Fair Isle sweater,knitwear,construction_or_fit_attribute,garment-crewneck-sweater,Fair Isle is a patterned knitting technique rather than a separate garment structure; treated as a pattern attribute on knitwear.
+KE9A-130,Guayabera,traditional,independent_garment_identity,garment-guayabera,Source-backed identity created in U4.
+KE9A-116,Gym hoodie,activewear,variant_or_alias,garment-hoodie,Gym use is a context variant of the hoodie identity.
+KE9A-126,Hakama,traditional,independent_garment_identity,garment-hakama,Source-backed identity created in U4.
+KE9A-127,Happi coat,traditional,independent_garment_identity,garment-happi-coat,Source-backed identity created in U4.
+KE9A-024,Harrington jacket,upper_body,independent_garment_identity,garment-harrington-jacket,Source-backed identity created in U4.
+KE9A-030,Hawaiian shirt,upper_body,independent_garment_identity,garment-hawaiian-shirt,Source-backed identity created in U4.
+KE9A-016,Hoodie,upper_body,independent_garment_identity,garment-hoodie,Source-backed identity created in U4.
+KE9A-132,Huipil,traditional,independent_garment_identity,garment-huipil,Source-backed identity created in U4.
+KE9A-092,Joggers,lower_body,independent_garment_identity,garment-joggers,Source-backed identity created in U4.
+KE9A-076,Jumpsuit,tailoring,independent_garment_identity,garment-jumpsuit,Source-backed identity created in U4.
+KE9A-120,Kaftan,traditional,independent_garment_identity,garment-kaftan,Source-backed identity created in U4.
+KE9A-105,Kilt,lower_body,independent_garment_identity,garment-kilt,Source-backed identity created in U4.
+KE9A-129,Kimono,traditional,independent_garment_identity,garment-kimono,Source-backed identity created in U4.
+KE9A-072,Kurta,tailoring,independent_garment_identity,garment-kurta,Source-backed identity created in U4.
+KE9A-147,Lab coat,underlayer_and_other,independent_garment_identity,garment-lab-coat,Source-backed identity created in U4.
+KE9A-022,Leather jacket,upper_body,independent_garment_identity,garment-leather-jacket,Source-backed identity created in U4.
+KE9A-097,Leather trousers,lower_body,construction_or_fit_attribute,garment-dress-trousers,Leather is a material attribute applied to existing trouser identities.
+KE9A-095,Linen trousers,lower_body,construction_or_fit_attribute,garment-chinos,Linen is a fiber and fabric attribute applied to existing trouser identities.
+KE9A-138,Long johns,underlayer_and_other,variant_or_alias,garment-thermal-bottoms,"Long johns refers to long underwear, commonly a two-piece thermal set; grouped with the thermal bottoms and base-layer top components."
+KE9A-125,Lungi,traditional,independent_garment_identity,garment-lungi,Source-backed identity created in U4.
+KE9A-115,Mens leggings,activewear,independent_garment_identity,garment-mens-leggings,Source-backed identity created in U4.
+KE9A-035,Mock-neck sweater,knitwear,variant_or_alias,garment-turtleneck,Short standing collar without a folded roll is treated as a turtleneck collar variant.
+KE9A-068,Morning coat,tailoring,independent_garment_identity,garment-morning-coat,Source-backed identity created in U4.
+KE9A-014,Muscle tee,upper_body,variant_or_alias,garment-tank-top,Sleeveless T-shirt with cut or dropped armholes is treated as a tank-top variant.
+KE9A-069,Nehru jacket,tailoring,independent_garment_identity,garment-nehru-jacket,Source-backed identity created in U4.
+KE9A-145,Nightshirt,underlayer_and_other,independent_garment_identity,garment-nightshirt,Source-backed identity created in U4.
+KE9A-103,Overalls,lower_body,independent_garment_identity,garment-overalls,Source-backed identity created in U4.
+KE9A-144,Pajama bottoms,underlayer_and_other,independent_garment_identity,garment-pajama-bottoms,Source-backed identity created in U4.
+KE9A-143,Pajama top,underlayer_and_other,independent_garment_identity,garment-pajama-top,Source-backed identity created in U4.
+KE9A-051,Poncho,outerwear,independent_garment_identity,garment-poncho,Source-backed identity created in U4.
+KE9A-047,Puffer jacket,outerwear,independent_garment_identity,garment-puffer-jacket,Source-backed identity created in U4.
+KE9A-037,Quarter-zip pullover,knitwear,construction_or_fit_attribute,garment-crewneck-sweater,"Quarter-zip describes a neck opening and closure; it is a construction attribute applied to knit tops, not a separate garment identity."
+KE9A-049,Raincoat,outerwear,independent_garment_identity,garment-raincoat,Source-backed identity created in U4.
+KE9A-062,Rash guard,outerwear,independent_garment_identity,garment-rash-guard,Source-backed identity created in U4.
+KE9A-084,Relaxed jeans,lower_body,variant_or_alias,garment-straight-leg-jeans,Relaxed is a fit variant of existing straight-leg jeans.
+KE9A-011,Rugby shirt,upper_body,independent_garment_identity,garment-rugby-shirt,Source-backed identity created in U4.
+KE9A-113,Running shorts,activewear,independent_garment_identity,garment-running-shorts,Source-backed identity created in U4.
+KE9A-108,Running top,activewear,unsupported_or_low_priority,garment-base-layer-top,Generic running top lacks a stable distinct construction beyond base-layer and compression tops; deferred.
+KE9A-106,Sarong,lower_body,independent_garment_identity,garment-sarong,Source-backed identity created in U4.
+KE9A-149,Scrubs top,underlayer_and_other,independent_garment_identity,garment-scrubs-top,Source-backed identity created in U4.
+KE9A-150,Scrubs trousers,underlayer_and_other,independent_garment_identity,garment-scrubs-trousers,Source-backed identity created in U4.
+KE9A-123,Shalwar kameez,traditional,independent_garment_identity,garment-shalwar-kameez,Source-backed identity created in U4.
+KE9A-036,Shawl-collar cardigan,knitwear,variant_or_alias,garment-cardigan,Shawl collar is a collar variant of the U3 cardigan identity.
+KE9A-071,Sherwani,tailoring,independent_garment_identity,garment-sherwani,Source-backed identity created in U4.
+KE9A-083,Skinny jeans,lower_body,variant_or_alias,garment-slim-jeans,Skinny is a tighter fit variant of U3 slim jeans.
+KE9A-058,Smoking jacket,outerwear,independent_garment_identity,garment-smoking-jacket,Source-backed identity created in U4.
+KE9A-141,Speedo,underlayer_and_other,variant_or_alias,garment-swim-brief,Genericized brand term for racing briefs; alias of the swim brief identity.
+KE9A-093,Sweatpants,lower_body,independent_garment_identity,garment-sweatpants,Source-backed identity created in U4.
+KE9A-015,Sweatshirt,upper_body,independent_garment_identity,garment-sweatshirt,Source-backed identity created in U4.
+KE9A-142,Swim brief,underlayer_and_other,independent_garment_identity,garment-swim-brief,Source-backed identity created in U4.
+KE9A-140,Swim trunks,underlayer_and_other,independent_garment_identity,garment-swim-trunks,Source-backed identity created in U4.
+KE9A-013,Tank top,upper_body,independent_garment_identity,garment-tank-top,Source-backed identity created in U4.
+KE9A-117,Tennis polo,activewear,variant_or_alias,garment-polo-shirt,Sport-specific use of the existing polo shirt identity.
+KE9A-146,Thermal bottoms,underlayer_and_other,independent_garment_identity,garment-thermal-bottoms,Source-backed identity created in U4.
+KE9A-112,Thermal top,activewear,variant_or_alias,garment-base-layer-top,Thermal top is an insulating first-layer variant of the base-layer top identity.
+KE9A-122,Thobe,traditional,independent_garment_identity,garment-thobe,Source-backed identity created in U4.
+KE9A-054,Topcoat,outerwear,variant_or_alias,garment-overcoat,"Topcoat is a shorter, lighter-cloth overcoat variant; grouped with the U3 overcoat."
+KE9A-018,Track jacket,upper_body,independent_garment_identity,garment-track-jacket,Source-backed identity created in U4.
+KE9A-094,Track pants,lower_body,independent_garment_identity,garment-track-pants,Source-backed identity created in U4.
+KE9A-021,Trucker jacket,upper_body,existing_identity,garment-denim-jacket,Trucker jacket is an established alias of the U3 denim jacket; the overlay identity is not duplicated.
+KE9A-137,Trunks,underlayer_and_other,variant_or_alias,garment-swim-trunks,In clothing usage trunks commonly means swim trunks; alias of the swim trunks identity.
+KE9A-073,Tuxedo jacket,tailoring,variant_or_alias,garment-suit-jacket,Formal dinner-suit jacket is a lapel and cloth variant of the U3 suit jacket identity; no duplicate created.
+KE9A-133,Undershirt,underlayer_and_other,independent_garment_identity,garment-undershirt,Source-backed identity created in U4.
+KE9A-139,Union suit,underlayer_and_other,variant_or_alias,garment-thermal-bottoms,One-piece long-underwear variant related to the thermal and long-johns identities; no separate schema category path was chosen.
+KE9A-033,V-neck sweater,knitwear,variant_or_alias,garment-crewneck-sweater,V-neck is a neckline variant within the sweater identity.
+KE9A-025,Varsity jacket,upper_body,unsupported_or_low_priority,garment-bomber-jacket,No reliable specific source was collected for the varsity/letterman jacket; deferred rather than inventing construction details. Revisit with a citable fashion-history source.
+KE9A-057,Waistcoat,outerwear,existing_identity,garment-tailored-vest,Waistcoat is the British term for vest; existing U3 tailored vest identity.
+KE9A-029,Western shirt,upper_body,independent_garment_identity,garment-western-shirt,Source-backed identity created in U4.
+KE9A-061,Wetsuit,outerwear,independent_garment_identity,garment-wetsuit,Source-backed identity created in U4.
+KE9A-048,Windbreaker,outerwear,independent_garment_identity,garment-windbreaker,Source-backed identity created in U4.
+KE9A-128,Yukata,traditional,independent_garment_identity,garment-yukata,Source-backed identity created in U4.
+KE9A-017,Zip-up hoodie,upper_body,independent_garment_identity,garment-zip-up-hoodie,Source-backed identity created in U4.

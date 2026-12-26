@@ -1,0 +1,114 @@
+# KE9A U3 deferred representations
+
+Class-5 workbook fields (`waist_rise`, `volume`, `practical_care`) have no supported FFO payload path and are held in sidecar notes.
+Traditional, underlayer, activewear and remaining upper/lower/outerwear/tailoring candidates lack evidence-backed structured claims in the existing approved source set and are deferred pending sourced collection.
+
+Remaining deferred candidates (108):
+- A-shirt
+- Agbada
+- Anorak
+- Apron
+- Aran sweater
+- Athletic shorts
+- Baggy jeans
+- Bandhgala
+- Barong Tagalog
+- Base-layer top
+- Bathrobe
+- Biker jacket
+- Board shorts
+- Boiler suit
+- Bootcut jeans
+- Boxer shorts
+- Briefs
+- Cape
+- Cargo shorts
+- Chambray shirt
+- Chef jacket
+- Chino shorts
+- Coach jacket
+- Compression shirt
+- Compression tights
+- Corduroy trousers
+- Cuban-collar shirt
+- Cycling jersey
+- Dashiki
+- Denim shorts
+- Dhoti
+- Dinner jacket
+- Djellaba
+- Dress shirt
+- Duffle coat
+- Fair Isle sweater
+- Guayabera
+- Gym hoodie
+- Hakama
+- Happi coat
+- Harrington jacket
+- Hawaiian shirt
+- Hoodie
+- Huipil
+- Joggers
+- Jumpsuit
+- Kaftan
+- Kilt
+- Kimono
+- Kurta
+- Lab coat
+- Leather jacket
+- Leather trousers
+- Linen trousers
+- Long johns
+- Lungi
+- Mens leggings
+- Mock-neck sweater
+- Morning coat
+- Muscle tee
+- Nehru jacket
+- Nightshirt
+- Overalls
+- Pajama bottoms
+- Pajama top
+- Poncho
+- Puffer jacket
+- Quarter-zip pullover
+- Raincoat
+- Rash guard
+- Relaxed jeans
+- Rugby shirt
+- Running shorts
+- Running top
+- Sarong
+- Scrubs top
+- Scrubs trousers
+- Shalwar kameez
+- Shawl-collar cardigan
+- Sherwani
+- Skinny jeans
+- Smoking jacket
+- Speedo
+- Sweatpants
+- Sweatshirt
+- Swim brief
+- Swim trunks
+- Tank top
+- Tennis polo
+- Thermal bottoms
+- Thermal top
+- Thobe
+- Topcoat
+- Track jacket
+- Track pants
+- Trucker jacket
+- Trunks
+- Tuxedo jacket
+- Undershirt
+- Union suit
+- V-neck sweater
+- Varsity jacket
+- Waistcoat
+- Western shirt
+- Wetsuit
+- Windbreaker
+- Yukata
+- Zip-up hoodie

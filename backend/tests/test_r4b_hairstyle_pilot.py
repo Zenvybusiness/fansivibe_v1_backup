@@ -15,8 +15,8 @@ def test_pilot_consumes_structured_knowledge_only_in_development_overlay():
     result = dk.run_hairstyle_pilot(ROOT)
 
     assert result["base_documents"] == 489
-    assert result["overlay_documents"] == 156
-    assert result["merged_documents"] == 579
+    assert result["overlay_documents"] == 581
+    assert result["merged_documents"] == 1004
     assert result["customer_index_authoritative"] == 54
     assert result["customer_index_combined"] == 49
 

@@ -36,3 +36,6 @@ experiments/vton_catvton/cache/
 .tmp-gg3o3-pytest-importer/
 .pytest_cache/
 backend/.pytest_cache/
+
+# KM02 — generated active knowledge view and local SQLite index
+dev_knowledge/views/

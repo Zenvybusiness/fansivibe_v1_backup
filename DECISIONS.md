@@ -2094,3 +2094,15 @@ The founder directed that 0046 remain unchanged and that its downgrade not
 be executed. No replacement migration is approved. A proposed downgrade
 floor and recovery procedure are documented in the WD-CLOSE-03A-R1 report
 for separate review.
+
+## DEC-053 - Development-only real-identity creates for Module 3 approved shapes
+
+Status: **Accepted (2026-12-25) by the founder.** Recorded under the next unused decision ID because `DEC-048` is already used for migration 0043 verification.
+
+The development-only knowledge workflow may use real canonical identities for all applicable `DEC-047` creation shapes: `KE7`, `KE9A`, `KE9B`, `KE9C`, `KE10`, `KE11`, `KE12` term/rule/relationship creates and the approved `KE13` rule shape, while `KE6` and `KE8` remain intact. This authorization is limited to approved development allocations and the persistent development overlay; it does not change protected operational shapes, production eligibility, publication, customer consumption, or the authoritative corpus.
+
+## R9 - Mandatory follow-up: KE10 structured outfit-component payload integration
+
+Status: **Recorded as mandatory R9 work (2026-12-25); not implemented.**
+
+KE10 outfit formulas are imported with their components in claims/staging sidecar only; there is no 08_Outfits transform and outfit.payload does not yet carry structured components. R9 must add the supported payload integration and reconcile the existing KE10 formula records without altering the authoritative corpus or production/customer boundaries.

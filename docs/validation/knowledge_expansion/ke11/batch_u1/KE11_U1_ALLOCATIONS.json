@@ -1,0 +1,534 @@
+[
+ {
+  "scope": {
+   "domain": "KE11",
+   "sheet": "09_Aesthetics",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "aesthetic",
+   "doc_id": "term-aesthetic-ke11-smart-casual"
+  },
+  "proposed_label": "Smart Casual",
+  "canonical_id": "aesthetic-ke11-smart-casual",
+  "name": "Smart Casual",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE11",
+   "sheet": "09_Aesthetics",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "aesthetic",
+   "doc_id": "term-aesthetic-ke11-heritage-tailoring"
+  },
+  "proposed_label": "Heritage Tailoring",
+  "canonical_id": "aesthetic-ke11-heritage-tailoring",
+  "name": "Heritage Tailoring",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE11",
+   "sheet": "09_Aesthetics",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "aesthetic",
+   "doc_id": "term-aesthetic-ke11-contemporary-tailoring"
+  },
+  "proposed_label": "Contemporary Tailoring",
+  "canonical_id": "aesthetic-ke11-contemporary-tailoring",
+  "name": "Contemporary Tailoring",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE11",
+   "sheet": "09_Aesthetics",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "aesthetic",
+   "doc_id": "term-aesthetic-ke11-indian-traditional"
+  },
+  "proposed_label": "Indian Traditional",
+  "canonical_id": "aesthetic-ke11-indian-traditional",
+  "name": "Indian Traditional",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE11",
+   "sheet": "09_Aesthetics",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "aesthetic",
+   "doc_id": "term-aesthetic-ke11-classic-business"
+  },
+  "proposed_label": "Classic Business",
+  "canonical_id": "aesthetic-ke11-classic-business",
+  "name": "Classic Business",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE11",
+   "sheet": "09_Aesthetics",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "aesthetic",
+   "doc_id": "term-aesthetic-ke11-ivy-inspired"
+  },
+  "proposed_label": "Ivy-Inspired",
+  "canonical_id": "aesthetic-ke11-ivy-inspired",
+  "name": "Ivy-Inspired",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE11",
+   "sheet": "09_Aesthetics",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "aesthetic",
+   "doc_id": "term-aesthetic-ke11-british-country"
+  },
+  "proposed_label": "British Country",
+  "canonical_id": "aesthetic-ke11-british-country",
+  "name": "British Country",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE11",
+   "sheet": "09_Aesthetics",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "aesthetic",
+   "doc_id": "term-aesthetic-ke11-american-workwear"
+  },
+  "proposed_label": "American Workwear",
+  "canonical_id": "aesthetic-ke11-american-workwear",
+  "name": "American Workwear",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE11",
+   "sheet": "09_Aesthetics",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "aesthetic",
+   "doc_id": "term-aesthetic-ke11-japanese-streetwear"
+  },
+  "proposed_label": "Japanese Streetwear",
+  "canonical_id": "aesthetic-ke11-japanese-streetwear",
+  "name": "Japanese Streetwear",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE11",
+   "sheet": "09_Aesthetics",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "aesthetic",
+   "doc_id": "term-aesthetic-ke11-technical-athleisure"
+  },
+  "proposed_label": "Technical Athleisure",
+  "canonical_id": "aesthetic-ke11-technical-athleisure",
+  "name": "Technical Athleisure",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE11",
+   "sheet": "09_Aesthetics",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "aesthetic",
+   "doc_id": "term-aesthetic-ke11-soft-minimal"
+  },
+  "proposed_label": "Soft Minimal",
+  "canonical_id": "aesthetic-ke11-soft-minimal",
+  "name": "Soft Minimal",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE11",
+   "sheet": "09_Aesthetics",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "aesthetic",
+   "doc_id": "term-aesthetic-ke11-monochrome-minimal"
+  },
+  "proposed_label": "Monochrome Minimal",
+  "canonical_id": "aesthetic-ke11-monochrome-minimal",
+  "name": "Monochrome Minimal",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE11",
+   "sheet": "09_Aesthetics",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "aesthetic",
+   "doc_id": "term-aesthetic-ke11-relaxed-luxury"
+  },
+  "proposed_label": "Relaxed Luxury",
+  "canonical_id": "aesthetic-ke11-relaxed-luxury",
+  "name": "Relaxed Luxury",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE11",
+   "sheet": "09_Aesthetics",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "aesthetic",
+   "doc_id": "term-aesthetic-ke11-modern-formal"
+  },
+  "proposed_label": "Modern Formal",
+  "canonical_id": "aesthetic-ke11-modern-formal",
+  "name": "Modern Formal",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE11",
+   "sheet": "09_Aesthetics",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "aesthetic",
+   "doc_id": "term-aesthetic-ke11-desert-utility"
+  },
+  "proposed_label": "Desert Utility",
+  "canonical_id": "aesthetic-ke11-desert-utility",
+  "name": "Desert Utility",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE11",
+   "sheet": "09_Aesthetics",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "aesthetic",
+   "doc_id": "term-aesthetic-ke11-1970s-retro"
+  },
+  "proposed_label": "1970s Retro",
+  "canonical_id": "aesthetic-ke11-1970s-retro",
+  "name": "1970s Retro",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE11",
+   "sheet": "09_Aesthetics",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "aesthetic",
+   "doc_id": "term-aesthetic-ke11-1990s-minimal"
+  },
+  "proposed_label": "1990s Minimal",
+  "canonical_id": "aesthetic-ke11-1990s-minimal",
+  "name": "1990s Minimal",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE11",
+   "sheet": "09_Aesthetics",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "aesthetic",
+   "doc_id": "term-aesthetic-ke11-festive-indian-fusion"
+  },
+  "proposed_label": "Festive Indian Fusion",
+  "canonical_id": "aesthetic-ke11-festive-indian-fusion",
+  "name": "Festive Indian Fusion",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE11",
+   "sheet": "09_Aesthetics",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "aesthetic",
+   "doc_id": "term-aesthetic-ke11-coastal-casual"
+  },
+  "proposed_label": "Coastal Casual",
+  "canonical_id": "aesthetic-ke11-coastal-casual",
+  "name": "Coastal Casual",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE11",
+   "sheet": "09_Aesthetics",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "aesthetic",
+   "doc_id": "term-aesthetic-ke11-urban-smart"
+  },
+  "proposed_label": "Urban Smart",
+  "canonical_id": "aesthetic-ke11-urban-smart",
+  "name": "Urban Smart",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE11",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "aesthetic",
+   "doc_id": "rule-ke11-u1-aesthetic-coherence"
+  },
+  "proposed_label": "KE11 U1 Aesthetic coherence from repeated cues",
+  "canonical_id": null,
+  "name": "KE11 U1 Aesthetic coherence from repeated cues",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE11",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "aesthetic",
+   "doc_id": "rule-ke11-u1-substyle-vs-expression"
+  },
+  "proposed_label": "KE11 U1 Distinguish canonical aesthetics from visual expressions",
+  "canonical_id": null,
+  "name": "KE11 U1 Distinguish canonical aesthetics from visual expressions",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE11",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "aesthetic",
+   "doc_id": "rule-ke11-u1-context-adaptation"
+  },
+  "proposed_label": "KE11 U1 Adapt aesthetic to practical context",
+  "canonical_id": null,
+  "name": "KE11 U1 Adapt aesthetic to practical context",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE11",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "aesthetic",
+   "doc_id": "rule-ke11-u1-blending-contrast"
+  },
+  "proposed_label": "KE11 U1 Blend or contrast aesthetics with one dominant direction",
+  "canonical_id": null,
+  "name": "KE11 U1 Blend or contrast aesthetics with one dominant direction",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE11",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "aesthetic",
+   "doc_id": "rule-ke11-u1-cultural-specificity"
+  },
+  "proposed_label": "KE11 U1 Scope cultural aesthetics to named traditions",
+  "canonical_id": null,
+  "name": "KE11 U1 Scope cultural aesthetics to named traditions",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE11",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "aesthetic",
+   "doc_id": "rel-ke11-u1-smart-casual-tailoring"
+  },
+  "proposed_label": "KE11 U1 aesthetic-ke11-smart-casual ASSOCIATED_WITH aesthetic-ke11-contemporary-tailoring",
+  "canonical_id": null,
+  "name": "KE11 U1 aesthetic-ke11-smart-casual ASSOCIATED_WITH aesthetic-ke11-contemporary-tailoring",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE11",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "aesthetic",
+   "doc_id": "rel-ke11-u1-heritage-contemporary"
+  },
+  "proposed_label": "KE11 U1 aesthetic-ke11-heritage-tailoring ASSOCIATED_WITH aesthetic-ke11-contemporary-tailoring",
+  "canonical_id": null,
+  "name": "KE11 U1 aesthetic-ke11-heritage-tailoring ASSOCIATED_WITH aesthetic-ke11-contemporary-tailoring",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE11",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "aesthetic",
+   "doc_id": "rel-ke11-u1-indian-vs-western-tailoring"
+  },
+  "proposed_label": "KE11 U1 aesthetic-ke11-indian-traditional CONTRASTS_WITH aesthetic-ke11-contemporary-tailoring",
+  "canonical_id": null,
+  "name": "KE11 U1 aesthetic-ke11-indian-traditional CONTRASTS_WITH aesthetic-ke11-contemporary-tailoring",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ }
+]

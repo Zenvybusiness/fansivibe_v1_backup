@@ -59,6 +59,64 @@ def _scope(domain, sheet, kind, doc_id, record_class='term', doc_type='term'):
     return gg.Scope(domain, sheet, record_class, 'update', doc_type, kind, doc_id)
 
 
+DEC053_CREATE_SHAPES = (
+    ('KE7', '03_Beard_Grooming', 'term', 'term', 'grooming'),
+    ('KE9A', '05_Garments', 'term', 'term', 'garment'),
+    ('KE9B', '06_Footwear', 'term', 'term', 'footwear'),
+    ('KE9C', '07_Accessories', 'term', 'term', 'accessory'),
+    ('KE10', '08_Outfits', 'term', 'term', 'outfit'),
+    ('KE11', '09_Aesthetics', 'term', 'term', 'aesthetic'),
+    ('KE12', '10_Occasions_Lifestyle', 'term', 'term', 'occasion'),
+    ('KE7', '13_Rules', 'rule', 'rule', 'grooming'),
+    ('KE9A', '13_Rules', 'rule', 'rule', 'garment'),
+    ('KE9A', '13_Rules', 'rule', 'rule', 'garment_construction'),
+    ('KE9B', '13_Rules', 'rule', 'rule', 'footwear'),
+    ('KE9C', '13_Rules', 'rule', 'rule', 'accessory'),
+    ('KE10', '13_Rules', 'rule', 'rule', 'outfit'),
+    ('KE11', '13_Rules', 'rule', 'rule', 'aesthetic'),
+    ('KE12', '13_Rules', 'rule', 'rule', 'occasion'),
+    ('KE13', '13_Rules', 'rule', 'rule', 'trend'),
+    ('KE7', '14_Relationships', 'relationship', 'relationship', 'grooming'),
+    ('KE9A', '14_Relationships', 'relationship', 'relationship', 'garment'),
+    ('KE9B', '14_Relationships', 'relationship', 'relationship', 'footwear'),
+    ('KE9C', '14_Relationships', 'relationship', 'relationship', 'accessory'),
+    ('KE10', '14_Relationships', 'relationship', 'relationship', 'outfit'),
+    ('KE11', '14_Relationships', 'relationship', 'relationship', 'aesthetic'),
+    ('KE12', '14_Relationships', 'relationship', 'relationship', 'occasion'),
+)
+
+
+def _dec053_grant(root, scopes, allocations, *, format='gg3-dev-knowledge-grant/1'):
+    now = datetime.now(timezone.utc)
+    return gg.FixtureGrant(
+        'KE9A-DEV', 1, 'dec053-dev-grant', 1, 'DEC-053/test', 'dev-steward', 'dev-operator',
+        dk.BASE_DIGEST, str(root), now - timedelta(minutes=1), now + timedelta(hours=1),
+        'dec053-dev-revocation', tuple(scopes), tuple(allocations), format=format)
+
+
+def _real_create(shape):
+    domain, sheet, record_class, doc_type, kind = shape
+    if doc_type == 'term':
+        doc_id = f'term-dev-{domain.lower()}-{kind}'
+        canonical = f'{kind}-dev-{domain.lower()}'
+    elif doc_type == 'rule':
+        doc_id = f'rule-dev-{domain.lower()}-{kind}'
+        canonical = None
+    else:
+        doc_id = f'rel-dev-{domain.lower()}-{kind}'
+        canonical = None
+    scope = gg.Scope(domain, sheet, record_class, 'create', doc_type, kind, doc_id)
+    allocation = gg.Allocation(scope, f'DEC-053 dev {doc_id}', canonical, f'DEC-053 {doc_id}')
+    return scope, allocation
+
+
+def _development_authority(root, *shapes, format='gg3-dev-knowledge-grant/1'):
+    pairs = [_real_create(shape) for shape in shapes]
+    grant = _dec053_grant(root, [scope for scope, _ in pairs], [alloc for _, alloc in pairs], format=format)
+    return grant, gg.DevelopmentKnowledgeAuthority(
+        'KE9A-DEV', 'dev-steward', 'dev-operator', root, grant, (), 'dec053-binding')
+
+
 @pytest.mark.parametrize(('domain', 'sheet', 'existing', 'doc_id', 'kind'), [
     ('KE7', '03_Beard_Grooming', 'grooming-full-beard', 'term-grooming-full-beard', 'grooming'),
     ('KE9A', '05_Garments', 'shirt', 'term-shirt', 'garment'),
@@ -358,3 +416,49 @@ def test_development_isolation(tmp_path, monkeypatch, docs, index):
     monkeypatch.setenv('FANSIVIBE_ENV', 'production')
     with pytest.raises(SystemExit, match='disabled in production'):
         dk.dev_environment()
+
+
+def test_development_create_shapes_exact_dec053():
+    expected = frozenset(
+        (domain, sheet, record_class, 'create', doc_type, kind)
+        for domain, sheet, record_class, doc_type, kind in DEC053_CREATE_SHAPES)
+    assert gg.DEVELOPMENT_CREATE_SHAPES == expected
+
+
+@pytest.mark.parametrize('shape', DEC053_CREATE_SHAPES)
+def test_development_real_identities_allowed_for_dec053_create_shapes(tmp_path, docs, shape):
+    root = tmp_path / 'dev'
+    root.mkdir()
+    root = root.resolve()
+    _, authority = _development_authority(root, shape)
+    allocations, _, _ = gg.prepare(authority, docs, dk.BASE_DIGEST)
+    assert len(allocations) == 1
+
+
+@pytest.mark.parametrize('shape', DEC053_CREATE_SHAPES)
+def test_protected_operational_authority_rejects_dec053_real_creates(tmp_path, docs, shape):
+    root = tmp_path / 'dev'
+    root.mkdir()
+    root = root.resolve()
+    grant, _ = _development_authority(root, shape, format='gg3-o2-update-grant/1')
+    authority = gg.OperationalUpdateAuthority(
+        'KE9A-DEV', 'dev-steward', 'dev-operator', root, grant, (), 'dec053-binding')
+    with pytest.raises(gg.GovernanceError, match='operational create authority requires exact supported allocations'):
+        gg.prepare(authority, docs, dk.BASE_DIGEST)
+
+
+def test_development_authority_rejects_unapproved_and_fixture_creates(tmp_path):
+    root = tmp_path / 'dev'
+    root.mkdir()
+    root = root.resolve()
+    _, authority = _development_authority(root, ('KE13', '11_Trends', 'term', 'term', 'trend'))
+    with pytest.raises(gg.GovernanceError, match='development create authority requires exact supported allocations'):
+        authority.verify(dk.BASE_DIGEST)
+
+    scope = gg.Scope('KE9A', '05_Garments', 'term', 'create', 'term', 'garment', 'test-garment-polo')
+    allocation = gg.Allocation(scope, 'DEC-053 fixture label', 'test-garment-polo-dev', 'DEC-053 fixture label')
+    grant = _dec053_grant(root, [scope], [allocation])
+    authority = gg.DevelopmentKnowledgeAuthority(
+        'KE9A-DEV', 'dev-steward', 'dev-operator', root, grant, (), 'dec053-binding')
+    with pytest.raises(gg.GovernanceError, match='development create authority requires exact supported allocations'):
+        authority.verify(dk.BASE_DIGEST)

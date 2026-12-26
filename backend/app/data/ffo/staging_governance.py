@@ -78,6 +78,27 @@ def _operational_shapes(operation):
 
 OPERATIONAL_CREATE_SHAPES = _operational_shapes("create")
 OPERATIONAL_UPDATE_SHAPES = _operational_shapes("update")
+DEVELOPMENT_CREATE_SHAPES = frozenset(
+    (d, s, _operational_record_class(d, s, dt), "create", dt, ek)
+    for d, s, dt, ek in CREATE_SHAPES - _OPERATIONAL_SOURCE_SHAPES
+)
+
+
+def _development_create_ok(scope, allocation):
+    shape = (scope.domain, scope.sheet, scope.record_class, scope.operation, scope.doc_type, scope.entity_kind)
+    if shape not in DEVELOPMENT_CREATE_SHAPES or allocation.status != "reserved":
+        return False
+    if scope.doc_type == "term":
+        if allocation.canonical_id is None or not scope.doc_id.startswith("term-"):
+            return False
+        return not FIXTURE_ID.fullmatch(scope.doc_id) and not FIXTURE_ID.fullmatch(allocation.canonical_id)
+    if scope.doc_type in ("rule", "principle"):
+        return (scope.doc_id.startswith("rule-") and allocation.canonical_id is None
+                and not FIXTURE_ID.fullmatch(scope.doc_id))
+    if scope.doc_type == "relationship":
+        return (allocation.canonical_id is None and bool(scope.doc_id)
+                and not FIXTURE_ID.fullmatch(scope.doc_id))
+    return False
 
 
 def _operational_create_ok(scope, allocation):
@@ -238,10 +259,34 @@ class OperationalUpdateAuthority(FixtureAuthority):
         return grant
 
 
+@dataclass(frozen=True)
+class DevelopmentKnowledgeAuthority(FixtureAuthority):
+    """Development-only authority for real identities under approved create shapes."""
+
+    def verify(self, base_digest):
+        root = self.output_root
+        if (not root.is_absolute() or Path(gettempdir()).resolve() not in root.resolve().parents
+                or root != root.resolve() or str(root) != self.grant.root):
+            raise GovernanceError("development output must use the exact trusted temporary root")
+        grant = self._verify_grant(base_digest, "gg3-dev-knowledge-grant/1")
+        if not self.registry_binding:
+            raise GovernanceError("development authority requires a registry binding")
+        if not grant.allocations:
+            raise GovernanceError("development create authority requires exact supported allocations")
+        allocated = {a.scope for a in grant.allocations}
+        by_scope = {a.scope: a for a in grant.allocations}
+        if (len(allocated) != len(grant.allocations) or allocated != set(grant.scopes)
+                or any(s.operation != "create" or not _development_create_ok(s, by_scope[s])
+                       for s in grant.scopes)):
+            raise GovernanceError("development create authority requires exact supported allocations")
+        return grant
+
+
 def prepare(authorization, docs, base_digest):
     """Reconcile only the explicit trusted fixture selection and allocations."""
     grant = authorization.verify(base_digest)
     operational = type(authorization) is OperationalUpdateAuthority
+    development = type(authorization) is DevelopmentKnowledgeAuthority
     by_id = {doc["doc_id"]: doc for doc in docs}
     selected = {}
     for raw in authorization.selected_drafts:
@@ -257,7 +302,12 @@ def prepare(authorization, docs, base_digest):
         if not base:
             operational_pin = (operational and isinstance(doc_id, str) and doc_id.startswith("term-hair-")
                                and (not doc.get("canonical_id") or str(doc["canonical_id"]).startswith("hair-")))
-            if not operational_pin and (not FIXTURE_ID.fullmatch(doc_id) or (
+            development_pin = (development and isinstance(doc_id, str) and not FIXTURE_ID.fullmatch(doc_id)
+                               and (not doc.get("canonical_id")
+                                    or not FIXTURE_ID.fullmatch(str(doc["canonical_id"]))))
+            if development and not development_pin:
+                raise GovernanceError("development candidates must use real identities")
+            if not development and not operational_pin and (not FIXTURE_ID.fullmatch(doc_id) or (
                 doc.get("canonical_id") and not FIXTURE_ID.fullmatch(doc["canonical_id"])
             )):
                 raise GovernanceError("new selected candidates must have fixture identities")
@@ -276,9 +326,9 @@ def prepare(authorization, docs, base_digest):
         ids = {scope.doc_id}
         if allocation.canonical_id is not None:
             ids.add(allocation.canonical_id)
-        if operational:
+        if operational or development:
             if scope.doc_type == "term":
-                if scope.sheet == "02_Hairstyles":
+                if operational and scope.sheet == "02_Hairstyles":
                     identity_ok = (scope.doc_id.startswith("term-hair-")
                                    and allocation.canonical_id is not None
                                    and allocation.canonical_id.startswith("hair-")

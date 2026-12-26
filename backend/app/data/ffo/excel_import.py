@@ -413,7 +413,7 @@ def _set_profile(payload: dict, key: str, value) -> None:
     profile[key] = value
 
 
-def transform_termsheet(sheet, fields, base_doc):
+def transform_termsheet(sheet, fields, base_doc, index=None):
     """Term payload patch for supported fields. Returns (doc, notes)."""
     doc = deepcopy(base_doc)
     payload = doc.setdefault('payload', {})
@@ -421,12 +421,30 @@ def transform_termsheet(sheet, fields, base_doc):
     for src, dst in DIRECT_PAYLOAD.get(sheet, []):
         if fields.get(src) is not None and fields.get(src) != UNKNOWN:
             payload[dst] = fields[src]
+    if sheet == '08_Outfits':
+        for src in ('required_components', 'optional_components', 'compatibility_conditions',
+                    'layering', 'substitutions', 'adaptations'):
+            val = fields.get(src)
+            if not val or val == UNKNOWN:
+                continue
+            items = val if isinstance(val, list) else [val]
+            if src.endswith('_components'):
+                resolved = []
+                for ref in items:
+                    _, target = index.find(str(ref)) if index is not None else (None, None)
+                    resolved.append((target.get('canonical_id') or str(ref)) if target else str(ref))
+                payload[src] = resolved
+                if any((index is None or index.find(str(ref))[1] is None) for ref in items):
+                    notes.append(f'{src}: unresolved component reference retained as label')
+            else:
+                payload[src] = items
     if sheet == '05_Garments':
         if fields.get('neckline_collar'):
             payload['neckline'] = fields['neckline_collar']
             notes.append('neckline_collar→payload.neckline (collar split pending RG-06)')
         if fields.get('material_ref'):
-            payload['material'] = fields['material_ref']
+            refs = fields['material_ref'] if isinstance(fields['material_ref'], list) else fields['material_ref'].split(';')
+            payload['material'] = [ref.strip() for ref in refs if ref.strip()]
         if fields.get('construction'):
             payload['construction_notes'] = fields['construction']
     if sheet == '06_Footwear':
@@ -613,7 +631,7 @@ def plan_record(rec, fields, index: CorpusIndex, contract, batch_proposed, base_
         if sheet == '08_Outfits' or (sheet == '04_Colors_Palettes' and fields.get('record_class') == 'palette'):
             outcome['errors'].append('palette/formula rows must target via create-grouping; use operation=create with the templates rule as grouping target (see planner)')
             return outcome
-        doc, notes = transform_termsheet(sheet, fields, base)
+        doc, notes = transform_termsheet(sheet, fields, base, index)
         outcome['warnings'].extend(notes)
         return _finish(doc, outcome['canonical_id'])
 
@@ -658,7 +676,7 @@ def plan_record(rec, fields, index: CorpusIndex, contract, batch_proposed, base_
         return outcome
     doc = _new_doc('term', kind, proposed_id, fields)
     doc['canonical_id'] = allocation.canonical_id if allocation else proposed_id
-    doc, notes = transform_termsheet(sheet, fields, doc)
+    doc, notes = transform_termsheet(sheet, fields, doc, index)
     outcome['warnings'].extend(notes)
     if fields.get('display_name'):
         doc.setdefault('payload', {})['name'] = fields['display_name']
@@ -979,7 +997,7 @@ def run_import(workbook_path: Path, stage_dir: Path | None = None, base_manifest
                fixture_authority: governance.FixtureAuthority | None = None,
                _fixture_commit=governance.commit_fixture) -> dict:
     if fixture_authority is not None and type(fixture_authority) not in (
-        governance.FixtureAuthority, governance.OperationalUpdateAuthority
+        governance.FixtureAuthority, governance.OperationalUpdateAuthority, governance.DevelopmentKnowledgeAuthority
     ):
         raise IngestError('invalid fixture authority injection')
     if type(fixture_authority) is governance.OperationalUpdateAuthority and _fixture_commit is governance.commit_fixture:
@@ -1021,6 +1039,7 @@ def run_import(workbook_path: Path, stage_dir: Path | None = None, base_manifest
         claims_data = Path(claims_csv).read_bytes() if claims_csv is not None else None
         report['plan'] = {
             'format': ('gg3-o2-update-plan/1' if type(fixture_authority) is governance.OperationalUpdateAuthority
+                       else 'gg3-dev-knowledge-plan/1' if type(fixture_authority) is governance.DevelopmentKnowledgeAuthority
                        else 'gg3.2-fixture-plan/1'),
             'workbook': wb['sha256'],
             'claims': canonical_digest(claims_data) if claims_data is not None else None,

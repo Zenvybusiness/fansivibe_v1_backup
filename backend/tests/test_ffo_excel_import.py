@@ -563,6 +563,25 @@ def test_color_footwear_occasion_transforms(tmp_path, contract, corpus_docs):
     assert _staged_doc(stage, occ_doc_id)['payload']['possible_dress_requirements'] == 'test dress note'
 
 
+def test_outfit_structured_components_transform():
+    index = xi.CorpusIndex([{'doc_id': 'garment-kurta', 'canonical_id': 'garment-kurta'}])
+    doc, notes = xi.transform_termsheet(
+        '08_Outfits',
+        {'required_components': ['garment-kurta', 'garment-dhoti'],
+         'optional_components': ['accessory-bandana'],
+         'compatibility_conditions': ['ceremonial settings']},
+        {'doc_id': 'term-outfit-x', 'payload': {}},
+        index,
+    )
+    assert doc['payload']['required_components'] == ['garment-kurta', 'garment-dhoti']
+    assert doc['payload']['optional_components'] == ['accessory-bandana']
+    assert doc['payload']['compatibility_conditions'] == ['ceremonial settings']
+    assert notes == [
+        'required_components: unresolved component reference retained as label',
+        'optional_components: unresolved component reference retained as label',
+    ]
+
+
 def test_rule_and_relationship_patches(tmp_path, contract, corpus_docs):
     rule = _doc_for(corpus_docs, doc_id='rule-beard-edge-boundaries')
     rule_row = _update_row('13_Rules', contract, corpus_docs, 'KE2-COLL-RU1',
@@ -1063,7 +1082,7 @@ def test_module3_approved_create_shapes_end_to_end(tmp_path, contract):
         ('KE7', '03_Beard_Grooming', 'grooming', 'test-m3-term-grooming', 'test-m3-grooming',
          {'construction': 'M3 fixture grooming construction.'}),
         ('KE9A', '05_Garments', 'garment', 'test-m3-term-garment', 'test-m3-garment',
-         {'category': 'tops'}),
+         {'category': 'tops', 'material_ref': 'cotton;wool'}),
         ('KE9B', '06_Footwear', 'footwear', 'test-m3-term-footwear', 'test-m3-footwear',
          {'category': 'sneaker'}),
         ('KE9C', '07_Accessories', 'accessory', 'test-m3-term-accessory', 'test-m3-accessory',
@@ -1155,6 +1174,7 @@ def test_module3_approved_create_shapes_end_to_end(tmp_path, contract):
     assert groom['style'] == by_scope['test-m3-term-grooming'].name
     assert staged['test-m3-term-garment']['payload']['subcategory'] == by_scope['test-m3-term-garment'].name
     assert staged['test-m3-term-garment']['payload']['category'] == 'tops'
+    assert staged['test-m3-term-garment']['payload']['material'] == ['cotton', 'wool']
     assert staged['test-m3-term-footwear']['payload']['subcategory'] == 'sneaker'
     assert staged['test-m3-term-accessory']['payload']['subcategory'] == 'belt'
     assert staged['test-m3-term-outfit-one']['payload'] == {'name': by_scope['test-m3-term-outfit-one'].name}

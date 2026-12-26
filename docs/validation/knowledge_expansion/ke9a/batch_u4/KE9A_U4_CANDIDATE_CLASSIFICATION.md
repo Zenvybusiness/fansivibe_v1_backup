@@ -1,0 +1,125 @@
+# KE9A U4 candidate classification
+
+Reconciles all 108 U3-deferred candidates: 74 independent garment identities created, 34 reconciled to existing identities, variants, attributes or deferred/low-priority.
+
+## Classification counts
+
+- construction_or_fit_attribute: 7
+- existing_identity: 3
+- independent_garment_identity: 74
+- unsupported_or_low_priority: 2
+- variant_or_alias: 22
+
+## Deferred or non-created candidates
+
+- A-shirt — variant_or_alias → garment-tank-top: A-shirt is a sleeveless undershirt, covered as a tank-top variant.
+- Anorak — variant_or_alias → garment-parka: The parka source defines an anorak as a related, usually shorter pullover hooded jacket; treated as a parka variant.
+- Athletic shorts — variant_or_alias → garment-running-shorts: Generic athletic shorts are grouped with the running-shorts identity; no separate construction.
+- Baggy jeans — variant_or_alias → term-wide-leg-jeans: Baggy is a fit or volume variant of existing wide-leg jeans.
+- Bootcut jeans — construction_or_fit_attribute → garment-straight-leg-jeans: Bootcut is a leg-opening cut attribute applied to jeans, not a separate garment identity.
+- Chambray shirt — construction_or_fit_attribute → term-shirt; term-garment-camp-collar-shirt: Chambray is a plain-weave fabric attribute; a chambray shirt uses the existing shirt construction path rather than a new garment identity.
+- Chino shorts — variant_or_alias → garment-chinos: Length variant of the U3 chinos identity.
+- Coach jacket — variant_or_alias → garment-windbreaker: Lightweight snap/zip coach jacket is treated as a styling variant within the windbreaker identity; no separate source-backed construction claim was collected.
+- Corduroy trousers — construction_or_fit_attribute → garment-chinos: Corduroy is a raised-cord fabric attribute applied to existing trouser identities.
+- Cuban-collar shirt — existing_identity → garment-camp-collar-shirt: Same open camp-collar shirt identity already created in U3; alias deferred because overlay-only documents cannot be updated across batches.
+- Dinner jacket — variant_or_alias → garment-suit-jacket: Dinner jacket is the British term for a tuxedo or dinner-suit jacket, a formal variant of the U3 suit jacket.
+- Fair Isle sweater — construction_or_fit_attribute → garment-crewneck-sweater: Fair Isle is a patterned knitting technique rather than a separate garment structure; treated as a pattern attribute on knitwear.
+- Gym hoodie — variant_or_alias → garment-hoodie: Gym use is a context variant of the hoodie identity.
+- Leather trousers — construction_or_fit_attribute → garment-dress-trousers: Leather is a material attribute applied to existing trouser identities.
+- Linen trousers — construction_or_fit_attribute → garment-chinos: Linen is a fiber and fabric attribute applied to existing trouser identities.
+- Long johns — variant_or_alias → garment-thermal-bottoms: Long johns refers to long underwear, commonly a two-piece thermal set; grouped with the thermal bottoms and base-layer top components.
+- Mock-neck sweater — variant_or_alias → garment-turtleneck: Short standing collar without a folded roll is treated as a turtleneck collar variant.
+- Muscle tee — variant_or_alias → garment-tank-top: Sleeveless T-shirt with cut or dropped armholes is treated as a tank-top variant.
+- Quarter-zip pullover — construction_or_fit_attribute → garment-crewneck-sweater: Quarter-zip describes a neck opening and closure; it is a construction attribute applied to knit tops, not a separate garment identity.
+- Relaxed jeans — variant_or_alias → garment-straight-leg-jeans: Relaxed is a fit variant of existing straight-leg jeans.
+- Running top — unsupported_or_low_priority → garment-base-layer-top: Generic running top lacks a stable distinct construction beyond base-layer and compression tops; deferred.
+- Shawl-collar cardigan — variant_or_alias → garment-cardigan: Shawl collar is a collar variant of the U3 cardigan identity.
+- Skinny jeans — variant_or_alias → garment-slim-jeans: Skinny is a tighter fit variant of U3 slim jeans.
+- Speedo — variant_or_alias → garment-swim-brief: Genericized brand term for racing briefs; alias of the swim brief identity.
+- Tennis polo — variant_or_alias → garment-polo-shirt: Sport-specific use of the existing polo shirt identity.
+- Thermal top — variant_or_alias → garment-base-layer-top: Thermal top is an insulating first-layer variant of the base-layer top identity.
+- Topcoat — variant_or_alias → garment-overcoat: Topcoat is a shorter, lighter-cloth overcoat variant; grouped with the U3 overcoat.
+- Trucker jacket — existing_identity → garment-denim-jacket: Trucker jacket is an established alias of the U3 denim jacket; the overlay identity is not duplicated.
+- Trunks — variant_or_alias → garment-swim-trunks: In clothing usage trunks commonly means swim trunks; alias of the swim trunks identity.
+- Tuxedo jacket — variant_or_alias → garment-suit-jacket: Formal dinner-suit jacket is a lapel and cloth variant of the U3 suit jacket identity; no duplicate created.
+- Union suit — variant_or_alias → garment-thermal-bottoms: One-piece long-underwear variant related to the thermal and long-johns identities; no separate schema category path was chosen.
+- V-neck sweater — variant_or_alias → garment-crewneck-sweater: V-neck is a neckline variant within the sweater identity.
+- Varsity jacket — unsupported_or_low_priority → garment-bomber-jacket: No reliable specific source was collected for the varsity/letterman jacket; deferred rather than inventing construction details. Revisit with a citable fashion-history source.
+- Waistcoat — existing_identity → garment-tailored-vest: Waistcoat is the British term for vest; existing U3 tailored vest identity.
+
+## Created identities (74)
+
+- Biker jacket → garment-biker-jacket
+- Dress shirt → garment-dress-shirt
+- Harrington jacket → garment-harrington-jacket
+- Hawaiian shirt → garment-hawaiian-shirt
+- Hoodie → garment-hoodie
+- Leather jacket → garment-leather-jacket
+- Rugby shirt → garment-rugby-shirt
+- Sweatshirt → garment-sweatshirt
+- Tank top → garment-tank-top
+- Track jacket → garment-track-jacket
+- Western shirt → garment-western-shirt
+- Zip-up hoodie → garment-zip-up-hoodie
+- Aran sweater → garment-aran-sweater
+- Base-layer top → garment-base-layer-top
+- Compression shirt → garment-compression-shirt
+- Compression tights → garment-compression-tights
+- Cycling jersey → garment-cycling-jersey
+- Mens leggings → garment-mens-leggings
+- Running shorts → garment-running-shorts
+- Board shorts → garment-board-shorts
+- Cargo shorts → garment-cargo-shorts
+- Denim shorts → garment-denim-shorts
+- Joggers → garment-joggers
+- Kilt → garment-kilt
+- Overalls → garment-overalls
+- Sarong → garment-sarong
+- Sweatpants → garment-sweatpants
+- Track pants → garment-track-pants
+- Bathrobe → garment-bathrobe
+- Cape → garment-cape
+- Duffle coat → garment-duffle-coat
+- Poncho → garment-poncho
+- Puffer jacket → garment-puffer-jacket
+- Raincoat → garment-raincoat
+- Rash guard → garment-rash-guard
+- Smoking jacket → garment-smoking-jacket
+- Wetsuit → garment-wetsuit
+- Windbreaker → garment-windbreaker
+- Apron → garment-apron
+- Bandhgala → garment-bandhgala
+- Boiler suit → garment-boiler-suit
+- Jumpsuit → garment-jumpsuit
+- Kurta → garment-kurta
+- Morning coat → garment-morning-coat
+- Nehru jacket → garment-nehru-jacket
+- Sherwani → garment-sherwani
+- Agbada → garment-agbada
+- Barong Tagalog → garment-barong-tagalog
+- Dashiki → garment-dashiki
+- Dhoti → garment-dhoti
+- Djellaba → garment-djellaba
+- Guayabera → garment-guayabera
+- Hakama → garment-hakama
+- Happi coat → garment-happi-coat
+- Huipil → garment-huipil
+- Kaftan → garment-kaftan
+- Kimono → garment-kimono
+- Lungi → garment-lungi
+- Shalwar kameez → garment-shalwar-kameez
+- Thobe → garment-thobe
+- Yukata → garment-yukata
+- Boxer shorts → garment-boxer-shorts
+- Briefs → garment-briefs
+- Chef jacket → garment-chef-jacket
+- Lab coat → garment-lab-coat
+- Nightshirt → garment-nightshirt
+- Pajama bottoms → garment-pajama-bottoms
+- Pajama top → garment-pajama-top
+- Scrubs top → garment-scrubs-top
+- Scrubs trousers → garment-scrubs-trousers
+- Swim brief → garment-swim-brief
+- Swim trunks → garment-swim-trunks
+- Thermal bottoms → garment-thermal-bottoms
+- Undershirt → garment-undershirt

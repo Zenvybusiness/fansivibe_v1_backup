@@ -23,7 +23,7 @@ def comparison():
 def test_overlay_resolves_expanded_knowledge_without_customer_eligibility(comparison):
     auth = comparison["authoritative"]
     dev = comparison["development_overlay"]
-    assert (comparison["base_documents"], comparison["overlay_documents"], comparison["merged_documents"]) == (489, 156, 579)
+    assert (comparison["base_documents"], comparison["overlay_documents"], comparison["merged_documents"]) == (489, 581, 1004)
     assert len(corpus.customer_canonical_index(corpus.build_index(corpus.load_documents()))["by_canonical"]) == 54
     assert comparison["customer_terms"] < 54
 

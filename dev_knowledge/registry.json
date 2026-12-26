@@ -8,7 +8,10 @@
       "records": 7,
       "base_manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
       "manifest_sha256": "7117fdad9974d27278cfa2b1fa3e75222505369e8f10f88eabcab6b5737eab31",
-      "imported_at": "2026-12-14T07:36:36.360688+00:00"
+      "imported_at": "2026-12-14T07:36:36.360688+00:00",
+      "archive": "isolated-ke6-preload-5e861d5971dcc8c0e6bb96e2dc657117b633b223db770de38d852e9c6e8d89bf.zip",
+      "archive_sha256": "12c61a0e044f42f90518c1dbf255e8fa5899ff91c8135356a327a91acef0bb57",
+      "archive_entries": 11
     },
     {
       "batch_id": "d3abd0d1f8f658a73f654bb4bbcd888e9abead77ba70121d5856dec3bd5509f3",
@@ -16,7 +19,10 @@
       "records": 39,
       "base_manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
       "manifest_sha256": "1c226f974df839af97cd42834b76bed9632b9d5b8908a01ec8df986cde88db2b",
-      "imported_at": "2026-12-14T07:36:43.854085+00:00"
+      "imported_at": "2026-12-14T07:36:43.854085+00:00",
+      "archive": "isolated-ke6-consolidated-d3abd0d1f8f658a73f654bb4bbcd888e9abead77ba70121d5856dec3bd5509f3.zip",
+      "archive_sha256": "783e1b3868c9d461a1950e7ab64cf16049150f6ae5bdeaaaba79e1dc13c5dd04",
+      "archive_entries": 43
     },
     {
       "batch_id": "ee7184cde24b7d510631199a9f351a839ab7905595b5612486348b0a059f3e01",
@@ -24,7 +30,10 @@
       "records": 21,
       "base_manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
       "manifest_sha256": "77718450ad32e24f692f98967cd28ae0af1f1d515971c22a04ea73c3e01caf9f",
-      "imported_at": "2026-12-14T07:38:17.567528+00:00"
+      "imported_at": "2026-12-14T07:38:17.567528+00:00",
+      "archive": "ke6-dev-hair-updates-21-ee7184cde24b7d510631199a9f351a839ab7905595b5612486348b0a059f3e01.zip",
+      "archive_sha256": "ad5a9ed4a17c30add12328bac80d53531e15d623e28eb6465f9d05717257545a",
+      "archive_entries": 24
     },
     {
       "batch_id": "b0b33d69571b20d7006176d550f6b34ff1c2efc572fbee67753c7230145835b5",
@@ -32,7 +41,10 @@
       "records": 14,
       "base_manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
       "manifest_sha256": "2764b94d2dca3f011bd14a250ebc9bf7159795de0354cac3371dd0d2a86caa30",
-      "imported_at": "2026-12-14T08:13:29.164753+00:00"
+      "imported_at": "2026-12-14T08:13:29.164753+00:00",
+      "archive": "ke6-dev-hair-g1-b0b33d69571b20d7006176d550f6b34ff1c2efc572fbee67753c7230145835b5.zip",
+      "archive_sha256": "06f91c87f9f0605a1faa992fecc264eda73d894a3f137aeada9fac1905f30877",
+      "archive_entries": 17
     },
     {
       "batch_id": "745f20049101f4a13d165d753ee70f1e91c25583f2367ee6869ab6923c9eaf73",
@@ -40,7 +52,10 @@
       "records": 6,
       "base_manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
       "manifest_sha256": "d31abc146c305a697bc1b7bc7b26df838c95d7c23b4e67d32ae0c39d25a26bfd",
-      "imported_at": "2026-12-14T08:38:36.516171+00:00"
+      "imported_at": "2026-12-14T08:38:36.516171+00:00",
+      "archive": "ke6-dev-hair-g2-745f20049101f4a13d165d753ee70f1e91c25583f2367ee6869ab6923c9eaf73.zip",
+      "archive_sha256": "a10497e205f696bba599a594f4b8843c6c52f2d962dbd521cb359d279995eea4",
+      "archive_entries": 9
     },
     {
       "batch_id": "5975f7ed68904fc1021f1e56596804d24867a5257675ca4bfe970d772d432c35",
@@ -48,7 +63,10 @@
       "records": 23,
       "base_manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
       "manifest_sha256": "2298fe96004bcd69fd24db7bd04ae31ec55fd3c0e417446eb3e1966c2d642c21",
-      "imported_at": "2026-12-14T15:34:13.412310+00:00"
+      "imported_at": "2026-12-14T15:34:13.412310+00:00",
+      "archive": "ke7-dev-groom-u1-5975f7ed68904fc1021f1e56596804d24867a5257675ca4bfe970d772d432c35.zip",
+      "archive_sha256": "e086ec920c8095db83c5f5972b0303107c463c1da07e47572a610aa4abe5b611",
+      "archive_entries": 26
     },
     {
       "batch_id": "e575f106338c62d8ac3d6cbc0cc71d966c10b6a66edc67ef8c698098435169c7",
@@ -56,7 +74,10 @@
       "records": 12,
       "base_manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
       "manifest_sha256": "c6b3db355f8e2d815661e2d98b9715c4ba3a01051ce431d2758282cd20b5469e",
-      "imported_at": "2026-12-14T16:11:42.522936+00:00"
+      "imported_at": "2026-12-14T16:11:42.522936+00:00",
+      "archive": "ke8-dev-color-u1-p-e575f106338c62d8ac3d6cbc0cc71d966c10b6a66edc67ef8c698098435169c7.zip",
+      "archive_sha256": "545d90394b44085fe7297aa6079ac4ae60938eb3a5a3b01ba0b6b0a96d552a34",
+      "archive_entries": 15
     },
     {
       "batch_id": "08b01452aa7186616d852e758c2e3fd5c9a3d2a98eefe4c5257443da46986717",
@@ -64,7 +85,10 @@
       "records": 12,
       "base_manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
       "manifest_sha256": "3ef31bd782609114c0f31f1cf4d4420726a7b8f08fc480ed9ee3cdb6bb145559",
-      "imported_at": "2026-12-14T17:09:54.346362+00:00"
+      "imported_at": "2026-12-14T17:09:54.346362+00:00",
+      "archive": "ke8-dev-color-u2-08b01452aa7186616d852e758c2e3fd5c9a3d2a98eefe4c5257443da46986717.zip",
+      "archive_sha256": "f741c244f9b34da791f8b5cbafdd0eb243af941868504036636d08f7eac36743",
+      "archive_entries": 15
     },
     {
       "batch_id": "72ff7a4dfe3eb8a109fdcf8f1b52d567669e072bdc3e31e04f24bc239add37eb",
@@ -72,7 +96,10 @@
       "records": 15,
       "base_manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
       "manifest_sha256": "47d381359ab0194e8b60930ac2397ae52083fc979d7f9950d0001aa8a1d674dd",
-      "imported_at": "2026-12-14T17:37:38.345028+00:00"
+      "imported_at": "2026-12-14T17:37:38.345028+00:00",
+      "archive": "ke9a-dev-garment-u1-72ff7a4dfe3eb8a109fdcf8f1b52d567669e072bdc3e31e04f24bc239add37eb.zip",
+      "archive_sha256": "8be51d9f7a9cfbc24cc8441d5baf35b1f3c27b7c9dca5c7730689fa18064ed0e",
+      "archive_entries": 18
     },
     {
       "batch_id": "365629f85a5edb1d4c1c39b17d62a9da187400d1a3fb70d7b51d266cbcd3d994",
@@ -80,7 +107,127 @@
       "records": 7,
       "base_manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
       "manifest_sha256": "5a20049e86646a34a4f9629e9654ed9aadb90ed575e7dccc57782d78b30520a1",
-      "imported_at": "2026-12-15T14:20:43.195691+00:00"
+      "imported_at": "2026-12-15T14:20:43.195691+00:00",
+      "archive": "ke9a-u2-dev-grant-365629f85a5edb1d4c1c39b17d62a9da187400d1a3fb70d7b51d266cbcd3d994.zip",
+      "archive_sha256": "74f7fdbcecf0fdc619ee14b9e7d13929c8d36b6f8283ca6d5dbc7a034260f37f",
+      "archive_entries": 10
+    },
+    {
+      "batch_id": "4b5c70947321ba44fce86d75d1f036e6af75f074b16e1c505634bf6b90d3d6ec",
+      "source": "C:\\Users\\user\\AppData\\Local\\Temp\\opencode\\ke9a_u3_stage3\\fixture\\4b5c70947321ba44fce86d75d1f036e6af75f074b16e1c505634bf6b90d3d6ec",
+      "records": 45,
+      "base_manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
+      "manifest_sha256": "fd9e573c811dc9c5d88e5b2a990dec9c0de3286b4b435432fc50c554eff8fb96",
+      "imported_at": "2026-12-25T10:26:41.174472+00:00",
+      "archive": "ke9a-u3-dev-grant-4b5c70947321ba44fce86d75d1f036e6af75f074b16e1c505634bf6b90d3d6ec.zip",
+      "archive_sha256": "b7671b6812627f9bb22269edff5e58dfdecfee5440660711271a58e4b3754455",
+      "archive_entries": 48
+    },
+    {
+      "batch_id": "1cde67c4e8f2f797faddb795d276488128be2f3f1fbebc6fad475aa1a02228c0",
+      "source": "C:\\Users\\user\\AppData\\Local\\Temp\\opencode\\ke9a_u4_stage\\1cde67c4e8f2f797faddb795d276488128be2f3f1fbebc6fad475aa1a02228c0",
+      "records": 152,
+      "base_manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
+      "manifest_sha256": "2dcc242d074af66062e271e0c09d2201a6b7c073cbdc131bd91795cdb9b33469",
+      "imported_at": "2026-12-25T11:03:10.650001+00:00",
+      "archive": "ke9a-u4-dev-grant-001-1cde67c4e8f2f797faddb795d276488128be2f3f1fbebc6fad475aa1a02228c0.zip",
+      "archive_sha256": "1cec2c768facabf696592a4e57a4e6253ecf2f11ab230c10d9bf7c69113b84fe",
+      "archive_entries": 155
+    },
+    {
+      "batch_id": "619daa9de44a2f4458fe33f8f461a97c73b6674e5aa53906034cefcb2613c9c9",
+      "source": "C:\\Users\\user\\AppData\\Local\\Temp\\opencode\\ke9b_u1_stage\\619daa9de44a2f4458fe33f8f461a97c73b6674e5aa53906034cefcb2613c9c9",
+      "records": 40,
+      "base_manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
+      "manifest_sha256": "ec8bfd12009094f45fb8f4aa2d1bb61c42f9f223ebeb039c58e58b9dc87a38ff",
+      "imported_at": "2026-12-25T13:15:39.123180+00:00",
+      "archive": "ke9b-u1-dev-grant-001-619daa9de44a2f4458fe33f8f461a97c73b6674e5aa53906034cefcb2613c9c9.zip",
+      "archive_sha256": "5439c491a02ebf8d65869875f9b8ff06dbab561aefee8eecde22f806d49e6fad",
+      "archive_entries": 43
+    },
+    {
+      "batch_id": "c96dbc447565bbbb304cf7ffcd67c88cc426fa981fa55aaec43620572c2da217",
+      "source": "C:\\Users\\user\\AppData\\Local\\Temp\\opencode\\ke9c_u1_stage\\c96dbc447565bbbb304cf7ffcd67c88cc426fa981fa55aaec43620572c2da217",
+      "records": 55,
+      "base_manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
+      "manifest_sha256": "ef0b7e2509bed68cac8ee24f6aec1e52a31f26f527eee4982aa0c1dd016b4511",
+      "imported_at": "2026-12-25T13:29:44.423819+00:00",
+      "archive": "ke9c-u1-dev-grant-001-c96dbc447565bbbb304cf7ffcd67c88cc426fa981fa55aaec43620572c2da217.zip",
+      "archive_sha256": "6c4ae4111db19eb428de05849620d70849a63ffd2811343637870ba7e04559b1",
+      "archive_entries": 58
+    },
+    {
+      "batch_id": "e498234a771986c41d864958950efdbef9cc5c5527f4e81ba253385fc2edb613",
+      "source": "C:\\Users\\user\\AppData\\Local\\Temp\\opencode\\ke10_u1_stage\\e498234a771986c41d864958950efdbef9cc5c5527f4e81ba253385fc2edb613",
+      "records": 38,
+      "base_manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
+      "manifest_sha256": "bab3008fe224e3a3b79db36de2ca2f01aec42951c9df8f15f1c59930e2afb6f5",
+      "imported_at": "2026-12-25T14:52:40.805472+00:00",
+      "superseded_by": "e9424a96a85dc6fcb817399667660bf6d6e30ff63e887931bd5702296aecea93",
+      "archive": "ke10-u1-dev-grant-001-e498234a771986c41d864958950efdbef9cc5c5527f4e81ba253385fc2edb613.zip",
+      "archive_sha256": "8dee7fb3d961bde7388bf640ff5de59d7a76835a34de63b38aa062cb1a16746a",
+      "archive_entries": 41
+    },
+    {
+      "batch_id": "b50d7c9e2b4ea046f33bff6f5a91a6e3c0fd3262b45cebfc906763c225cfbb13",
+      "source": "C:\\Users\\user\\AppData\\Local\\Temp\\opencode\\ke11_u1_stage\\b50d7c9e2b4ea046f33bff6f5a91a6e3c0fd3262b45cebfc906763c225cfbb13",
+      "records": 28,
+      "base_manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
+      "manifest_sha256": "33e01af1eedb426b32f9a5fde9fcf07b7060c9cd5620c86d21d0a5959837b20a",
+      "imported_at": "2026-12-25T15:25:05.934259+00:00",
+      "archive": "ke11-u1-dev-grant-001-b50d7c9e2b4ea046f33bff6f5a91a6e3c0fd3262b45cebfc906763c225cfbb13.zip",
+      "archive_sha256": "c415f78f74b30cbfd5172dcba5f90d21a4e295ee611dba4e83f25608c5a9b46f",
+      "archive_entries": 31
+    },
+    {
+      "batch_id": "9f28c012cb9097dfa38c514470179fc183d1d1a0b374a21683c1d08c7b68ddf6",
+      "source": "C:\\Users\\user\\AppData\\Local\\Temp\\opencode\\ke12_u1_stage\\9f28c012cb9097dfa38c514470179fc183d1d1a0b374a21683c1d08c7b68ddf6",
+      "records": 35,
+      "base_manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
+      "manifest_sha256": "eb628ed43de29a461b342b24119899369158c94ceb12ce2ff6aa53f36ac2d2d0",
+      "imported_at": "2026-12-25T15:26:32.410934+00:00",
+      "archive": "ke12-u1-dev-grant-001-9f28c012cb9097dfa38c514470179fc183d1d1a0b374a21683c1d08c7b68ddf6.zip",
+      "archive_sha256": "5280de1b2f3a4b2d20a8fc6453693d64c251903e892c57b352827319cefa663e",
+      "archive_entries": 38
+    },
+    {
+      "batch_id": "f8393379bf923f30f47688c00fb9157bb9b364e8996c4e2b5c31dbb88cb31dab",
+      "source": "C:\\Users\\user\\AppData\\Local\\Temp\\opencode\\ke13_u1_stage\\f8393379bf923f30f47688c00fb9157bb9b364e8996c4e2b5c31dbb88cb31dab",
+      "records": 7,
+      "base_manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
+      "manifest_sha256": "4f41da2bcb5d0175c5f1f929efc45ac5416e603c6ba1bf7f2197e6a2a2168046",
+      "imported_at": "2026-12-25T15:29:18.804600+00:00",
+      "archive": "ke13-u1-dev-grant-001-f8393379bf923f30f47688c00fb9157bb9b364e8996c4e2b5c31dbb88cb31dab.zip",
+      "archive_sha256": "6f5c10316c0b5040539d4636d401ceeff319d4fa0d8a977c17e7fa8fe2ab0609",
+      "archive_entries": 10
+    },
+    {
+      "batch_id": "e9424a96a85dc6fcb817399667660bf6d6e30ff63e887931bd5702296aecea93",
+      "source": "C:\\Users\\user\\AppData\\Local\\Temp\\opencode\\ke10_r9a_stage\\e9424a96a85dc6fcb817399667660bf6d6e30ff63e887931bd5702296aecea93",
+      "records": 38,
+      "base_manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
+      "manifest_sha256": "1111848fa13456c92d336c3a55f4dd612aaab29add637fd67d6cb5b304a4ce58",
+      "imported_at": "2026-12-25T15:53:27.206552+00:00",
+      "supersedes": [
+        "e498234a771986c41d864958950efdbef9cc5c5527f4e81ba253385fc2edb613"
+      ],
+      "archive": "ke10-r9a-dev-grant-001-e9424a96a85dc6fcb817399667660bf6d6e30ff63e887931bd5702296aecea93.zip",
+      "archive_sha256": "3fda9410ec69c6a895a0d22fc01d5988932f36ec223874270e71c2f52fa26571",
+      "archive_entries": 41
+    },
+    {
+      "batch_id": "0ce72ccd62bc65804326bb218e2bc1ee7103c573d6c0d711a31633f51995ac3f",
+      "source": "C:\\Users\\user\\AppData\\Local\\Temp\\opencode\\r9b_stage\\0ce72ccd62bc65804326bb218e2bc1ee7103c573d6c0d711a31633f51995ac3f",
+      "records": 25,
+      "base_manifest_digest": "e631903138b436e212c247b65843456b868de11a849ad082dfe34dcc72ad1e30",
+      "manifest_sha256": "c84c582480b5f26cb3c49a27eed07ec8565c954e67b5d113d3ec69d48e733207",
+      "imported_at": "2026-12-25T16:42:40.500409+00:00",
+      "archive": "ke9b-r9b-dev-grant-001-0ce72ccd62bc65804326bb218e2bc1ee7103c573d6c0d711a31633f51995ac3f.zip",
+      "archive_sha256": "742afa0d7d56386251db1c1e75c4d15ff22033d5d304d90a9081ec6a5bb501ab",
+      "archive_entries": 28
     }
-  ]
+  ],
+  "authoritative_archive": "authoritative-corpus-e631903138b4.zip",
+  "authoritative_archive_sha256": "e9096a5efad33a4ad534991807c43e96f86c20108b7df7bf7ac68fe67dd29362",
+  "authoritative_archive_entries": 496
 }

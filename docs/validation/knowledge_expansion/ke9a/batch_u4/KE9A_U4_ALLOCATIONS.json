@@ -1,0 +1,2890 @@
+[
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-biker-jacket"
+  },
+  "proposed_label": "Biker jacket",
+  "canonical_id": "garment-biker-jacket",
+  "name": "Biker jacket",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-dress-shirt"
+  },
+  "proposed_label": "Dress shirt",
+  "canonical_id": "garment-dress-shirt",
+  "name": "Dress shirt",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-harrington-jacket"
+  },
+  "proposed_label": "Harrington jacket",
+  "canonical_id": "garment-harrington-jacket",
+  "name": "Harrington jacket",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-hawaiian-shirt"
+  },
+  "proposed_label": "Hawaiian shirt",
+  "canonical_id": "garment-hawaiian-shirt",
+  "name": "Hawaiian shirt",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-hoodie"
+  },
+  "proposed_label": "Hoodie",
+  "canonical_id": "garment-hoodie",
+  "name": "Hoodie",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-leather-jacket"
+  },
+  "proposed_label": "Leather jacket",
+  "canonical_id": "garment-leather-jacket",
+  "name": "Leather jacket",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-rugby-shirt"
+  },
+  "proposed_label": "Rugby shirt",
+  "canonical_id": "garment-rugby-shirt",
+  "name": "Rugby shirt",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-sweatshirt"
+  },
+  "proposed_label": "Sweatshirt",
+  "canonical_id": "garment-sweatshirt",
+  "name": "Sweatshirt",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-tank-top"
+  },
+  "proposed_label": "Tank top",
+  "canonical_id": "garment-tank-top",
+  "name": "Tank top",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-track-jacket"
+  },
+  "proposed_label": "Track jacket",
+  "canonical_id": "garment-track-jacket",
+  "name": "Track jacket",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-western-shirt"
+  },
+  "proposed_label": "Western shirt",
+  "canonical_id": "garment-western-shirt",
+  "name": "Western shirt",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-zip-up-hoodie"
+  },
+  "proposed_label": "Zip-up hoodie",
+  "canonical_id": "garment-zip-up-hoodie",
+  "name": "Zip-up hoodie",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-aran-sweater"
+  },
+  "proposed_label": "Aran sweater",
+  "canonical_id": "garment-aran-sweater",
+  "name": "Aran sweater",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-base-layer-top"
+  },
+  "proposed_label": "Base-layer top",
+  "canonical_id": "garment-base-layer-top",
+  "name": "Base-layer top",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-compression-shirt"
+  },
+  "proposed_label": "Compression shirt",
+  "canonical_id": "garment-compression-shirt",
+  "name": "Compression shirt",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-compression-tights"
+  },
+  "proposed_label": "Compression tights",
+  "canonical_id": "garment-compression-tights",
+  "name": "Compression tights",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-cycling-jersey"
+  },
+  "proposed_label": "Cycling jersey",
+  "canonical_id": "garment-cycling-jersey",
+  "name": "Cycling jersey",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-mens-leggings"
+  },
+  "proposed_label": "Mens leggings",
+  "canonical_id": "garment-mens-leggings",
+  "name": "Mens leggings",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-running-shorts"
+  },
+  "proposed_label": "Running shorts",
+  "canonical_id": "garment-running-shorts",
+  "name": "Running shorts",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-board-shorts"
+  },
+  "proposed_label": "Board shorts",
+  "canonical_id": "garment-board-shorts",
+  "name": "Board shorts",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-cargo-shorts"
+  },
+  "proposed_label": "Cargo shorts",
+  "canonical_id": "garment-cargo-shorts",
+  "name": "Cargo shorts",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-denim-shorts"
+  },
+  "proposed_label": "Denim shorts",
+  "canonical_id": "garment-denim-shorts",
+  "name": "Denim shorts",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-joggers"
+  },
+  "proposed_label": "Joggers",
+  "canonical_id": "garment-joggers",
+  "name": "Joggers",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-kilt"
+  },
+  "proposed_label": "Kilt",
+  "canonical_id": "garment-kilt",
+  "name": "Kilt",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-overalls"
+  },
+  "proposed_label": "Overalls",
+  "canonical_id": "garment-overalls",
+  "name": "Overalls",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-sarong"
+  },
+  "proposed_label": "Sarong",
+  "canonical_id": "garment-sarong",
+  "name": "Sarong",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-sweatpants"
+  },
+  "proposed_label": "Sweatpants",
+  "canonical_id": "garment-sweatpants",
+  "name": "Sweatpants",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-track-pants"
+  },
+  "proposed_label": "Track pants",
+  "canonical_id": "garment-track-pants",
+  "name": "Track pants",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-bathrobe"
+  },
+  "proposed_label": "Bathrobe",
+  "canonical_id": "garment-bathrobe",
+  "name": "Bathrobe",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-cape"
+  },
+  "proposed_label": "Cape",
+  "canonical_id": "garment-cape",
+  "name": "Cape",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-duffle-coat"
+  },
+  "proposed_label": "Duffle coat",
+  "canonical_id": "garment-duffle-coat",
+  "name": "Duffle coat",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-poncho"
+  },
+  "proposed_label": "Poncho",
+  "canonical_id": "garment-poncho",
+  "name": "Poncho",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-puffer-jacket"
+  },
+  "proposed_label": "Puffer jacket",
+  "canonical_id": "garment-puffer-jacket",
+  "name": "Puffer jacket",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-raincoat"
+  },
+  "proposed_label": "Raincoat",
+  "canonical_id": "garment-raincoat",
+  "name": "Raincoat",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-rash-guard"
+  },
+  "proposed_label": "Rash guard",
+  "canonical_id": "garment-rash-guard",
+  "name": "Rash guard",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-smoking-jacket"
+  },
+  "proposed_label": "Smoking jacket",
+  "canonical_id": "garment-smoking-jacket",
+  "name": "Smoking jacket",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-wetsuit"
+  },
+  "proposed_label": "Wetsuit",
+  "canonical_id": "garment-wetsuit",
+  "name": "Wetsuit",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-windbreaker"
+  },
+  "proposed_label": "Windbreaker",
+  "canonical_id": "garment-windbreaker",
+  "name": "Windbreaker",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-apron"
+  },
+  "proposed_label": "Apron",
+  "canonical_id": "garment-apron",
+  "name": "Apron",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-bandhgala"
+  },
+  "proposed_label": "Bandhgala",
+  "canonical_id": "garment-bandhgala",
+  "name": "Bandhgala",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-boiler-suit"
+  },
+  "proposed_label": "Boiler suit",
+  "canonical_id": "garment-boiler-suit",
+  "name": "Boiler suit",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-jumpsuit"
+  },
+  "proposed_label": "Jumpsuit",
+  "canonical_id": "garment-jumpsuit",
+  "name": "Jumpsuit",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-kurta"
+  },
+  "proposed_label": "Kurta",
+  "canonical_id": "garment-kurta",
+  "name": "Kurta",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-morning-coat"
+  },
+  "proposed_label": "Morning coat",
+  "canonical_id": "garment-morning-coat",
+  "name": "Morning coat",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-nehru-jacket"
+  },
+  "proposed_label": "Nehru jacket",
+  "canonical_id": "garment-nehru-jacket",
+  "name": "Nehru jacket",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-sherwani"
+  },
+  "proposed_label": "Sherwani",
+  "canonical_id": "garment-sherwani",
+  "name": "Sherwani",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-agbada"
+  },
+  "proposed_label": "Agbada",
+  "canonical_id": "garment-agbada",
+  "name": "Agbada",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-barong-tagalog"
+  },
+  "proposed_label": "Barong Tagalog",
+  "canonical_id": "garment-barong-tagalog",
+  "name": "Barong Tagalog",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-dashiki"
+  },
+  "proposed_label": "Dashiki",
+  "canonical_id": "garment-dashiki",
+  "name": "Dashiki",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-dhoti"
+  },
+  "proposed_label": "Dhoti",
+  "canonical_id": "garment-dhoti",
+  "name": "Dhoti",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-djellaba"
+  },
+  "proposed_label": "Djellaba",
+  "canonical_id": "garment-djellaba",
+  "name": "Djellaba",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-guayabera"
+  },
+  "proposed_label": "Guayabera",
+  "canonical_id": "garment-guayabera",
+  "name": "Guayabera",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-hakama"
+  },
+  "proposed_label": "Hakama",
+  "canonical_id": "garment-hakama",
+  "name": "Hakama",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-happi-coat"
+  },
+  "proposed_label": "Happi coat",
+  "canonical_id": "garment-happi-coat",
+  "name": "Happi coat",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-huipil"
+  },
+  "proposed_label": "Huipil",
+  "canonical_id": "garment-huipil",
+  "name": "Huipil",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-kaftan"
+  },
+  "proposed_label": "Kaftan",
+  "canonical_id": "garment-kaftan",
+  "name": "Kaftan",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-kimono"
+  },
+  "proposed_label": "Kimono",
+  "canonical_id": "garment-kimono",
+  "name": "Kimono",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-lungi"
+  },
+  "proposed_label": "Lungi",
+  "canonical_id": "garment-lungi",
+  "name": "Lungi",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-shalwar-kameez"
+  },
+  "proposed_label": "Shalwar kameez",
+  "canonical_id": "garment-shalwar-kameez",
+  "name": "Shalwar kameez",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-thobe"
+  },
+  "proposed_label": "Thobe",
+  "canonical_id": "garment-thobe",
+  "name": "Thobe",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-yukata"
+  },
+  "proposed_label": "Yukata",
+  "canonical_id": "garment-yukata",
+  "name": "Yukata",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-boxer-shorts"
+  },
+  "proposed_label": "Boxer shorts",
+  "canonical_id": "garment-boxer-shorts",
+  "name": "Boxer shorts",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-briefs"
+  },
+  "proposed_label": "Briefs",
+  "canonical_id": "garment-briefs",
+  "name": "Briefs",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-chef-jacket"
+  },
+  "proposed_label": "Chef jacket",
+  "canonical_id": "garment-chef-jacket",
+  "name": "Chef jacket",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-lab-coat"
+  },
+  "proposed_label": "Lab coat",
+  "canonical_id": "garment-lab-coat",
+  "name": "Lab coat",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-nightshirt"
+  },
+  "proposed_label": "Nightshirt",
+  "canonical_id": "garment-nightshirt",
+  "name": "Nightshirt",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-pajama-bottoms"
+  },
+  "proposed_label": "Pajama bottoms",
+  "canonical_id": "garment-pajama-bottoms",
+  "name": "Pajama bottoms",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-pajama-top"
+  },
+  "proposed_label": "Pajama top",
+  "canonical_id": "garment-pajama-top",
+  "name": "Pajama top",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-scrubs-top"
+  },
+  "proposed_label": "Scrubs top",
+  "canonical_id": "garment-scrubs-top",
+  "name": "Scrubs top",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-scrubs-trousers"
+  },
+  "proposed_label": "Scrubs trousers",
+  "canonical_id": "garment-scrubs-trousers",
+  "name": "Scrubs trousers",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-swim-brief"
+  },
+  "proposed_label": "Swim brief",
+  "canonical_id": "garment-swim-brief",
+  "name": "Swim brief",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-swim-trunks"
+  },
+  "proposed_label": "Swim trunks",
+  "canonical_id": "garment-swim-trunks",
+  "name": "Swim trunks",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-thermal-bottoms"
+  },
+  "proposed_label": "Thermal bottoms",
+  "canonical_id": "garment-thermal-bottoms",
+  "name": "Thermal bottoms",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "05_Garments",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "garment",
+   "doc_id": "term-garment-undershirt"
+  },
+  "proposed_label": "Undershirt",
+  "canonical_id": "garment-undershirt",
+  "name": "Undershirt",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "garment_construction",
+   "doc_id": "rule-ke9a-u4-hooded-outerwear-closure"
+  },
+  "proposed_label": "KE9A U4 hooded outerwear closure and layering",
+  "canonical_id": null,
+  "name": "KE9A U4 hooded outerwear closure and layering",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "garment",
+   "doc_id": "rule-ke9a-u4-sleepwear-lounge-context"
+  },
+  "proposed_label": "KE9A U4 sleepwear and lounge use context",
+  "canonical_id": null,
+  "name": "KE9A U4 sleepwear and lounge use context",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "garment",
+   "doc_id": "rule-ke9a-u4-swimwear-wet-use"
+  },
+  "proposed_label": "KE9A U4 swimwear wet-use materials",
+  "canonical_id": null,
+  "name": "KE9A U4 swimwear wet-use materials",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "garment",
+   "doc_id": "rule-ke9a-u4-compression-tight-fit"
+  },
+  "proposed_label": "KE9A U4 compression garment tight fit",
+  "canonical_id": null,
+  "name": "KE9A U4 compression garment tight fit",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "garment",
+   "doc_id": "rule-ke9a-u4-wrap-garment-drape"
+  },
+  "proposed_label": "KE9A U4 wrapped garment drape and securing",
+  "canonical_id": null,
+  "name": "KE9A U4 wrapped garment drape and securing",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "garment",
+   "doc_id": "rule-ke9a-u4-occupational-workwear"
+  },
+  "proposed_label": "KE9A U4 occupational workwear function",
+  "canonical_id": null,
+  "name": "KE9A U4 occupational workwear function",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "garment",
+   "doc_id": "rule-ke9a-u4-sport-technical-materials"
+  },
+  "proposed_label": "KE9A U4 sport-specific technical materials",
+  "canonical_id": null,
+  "name": "KE9A U4 sport-specific technical materials",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "garment_construction",
+   "doc_id": "rule-ke9a-u4-heritage-high-collar-coats"
+  },
+  "proposed_label": "KE9A U4 heritage high-collar coats",
+  "canonical_id": null,
+  "name": "KE9A U4 heritage high-collar coats",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-dress-shirt"
+  },
+  "proposed_label": "KE9A U4 dress shirt IS_A shirt",
+  "canonical_id": null,
+  "name": "KE9A U4 dress shirt IS_A shirt",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-hawaiian-shirt"
+  },
+  "proposed_label": "KE9A U4 hawaiian shirt IS_A shirt",
+  "canonical_id": null,
+  "name": "KE9A U4 hawaiian shirt IS_A shirt",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-rugby-shirt"
+  },
+  "proposed_label": "KE9A U4 rugby shirt IS_A shirt",
+  "canonical_id": null,
+  "name": "KE9A U4 rugby shirt IS_A shirt",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-western-shirt"
+  },
+  "proposed_label": "KE9A U4 western shirt IS_A shirt",
+  "canonical_id": null,
+  "name": "KE9A U4 western shirt IS_A shirt",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-tank-top"
+  },
+  "proposed_label": "KE9A U4 tank top IS_A shirt",
+  "canonical_id": null,
+  "name": "KE9A U4 tank top IS_A shirt",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-sweatshirt"
+  },
+  "proposed_label": "KE9A U4 sweatshirt IS_A top",
+  "canonical_id": null,
+  "name": "KE9A U4 sweatshirt IS_A top",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-hoodie"
+  },
+  "proposed_label": "KE9A U4 hoodie IS_A jacket",
+  "canonical_id": null,
+  "name": "KE9A U4 hoodie IS_A jacket",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-zip-up-hoodie"
+  },
+  "proposed_label": "KE9A U4 zip up hoodie IS_A jacket",
+  "canonical_id": null,
+  "name": "KE9A U4 zip up hoodie IS_A jacket",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-harrington-jacket"
+  },
+  "proposed_label": "KE9A U4 harrington jacket IS_A jacket",
+  "canonical_id": null,
+  "name": "KE9A U4 harrington jacket IS_A jacket",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-leather-jacket"
+  },
+  "proposed_label": "KE9A U4 leather jacket IS_A jacket",
+  "canonical_id": null,
+  "name": "KE9A U4 leather jacket IS_A jacket",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-biker-jacket"
+  },
+  "proposed_label": "KE9A U4 biker jacket IS_A jacket",
+  "canonical_id": null,
+  "name": "KE9A U4 biker jacket IS_A jacket",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-track-jacket"
+  },
+  "proposed_label": "KE9A U4 track jacket IS_A jacket",
+  "canonical_id": null,
+  "name": "KE9A U4 track jacket IS_A jacket",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-aran-sweater"
+  },
+  "proposed_label": "KE9A U4 aran sweater IS_A sweater",
+  "canonical_id": null,
+  "name": "KE9A U4 aran sweater IS_A sweater",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-base-layer-top"
+  },
+  "proposed_label": "KE9A U4 base layer top IS_A top",
+  "canonical_id": null,
+  "name": "KE9A U4 base layer top IS_A top",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-compression-shirt"
+  },
+  "proposed_label": "KE9A U4 compression shirt IS_A top",
+  "canonical_id": null,
+  "name": "KE9A U4 compression shirt IS_A top",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-compression-tights"
+  },
+  "proposed_label": "KE9A U4 compression tights IS_A trousers",
+  "canonical_id": null,
+  "name": "KE9A U4 compression tights IS_A trousers",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-cycling-jersey"
+  },
+  "proposed_label": "KE9A U4 cycling jersey IS_A shirt",
+  "canonical_id": null,
+  "name": "KE9A U4 cycling jersey IS_A shirt",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-mens-leggings"
+  },
+  "proposed_label": "KE9A U4 mens leggings IS_A trousers",
+  "canonical_id": null,
+  "name": "KE9A U4 mens leggings IS_A trousers",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-running-shorts"
+  },
+  "proposed_label": "KE9A U4 running shorts IS_A shorts",
+  "canonical_id": null,
+  "name": "KE9A U4 running shorts IS_A shorts",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-board-shorts"
+  },
+  "proposed_label": "KE9A U4 board shorts IS_A shorts",
+  "canonical_id": null,
+  "name": "KE9A U4 board shorts IS_A shorts",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-cargo-shorts"
+  },
+  "proposed_label": "KE9A U4 cargo shorts IS_A shorts",
+  "canonical_id": null,
+  "name": "KE9A U4 cargo shorts IS_A shorts",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-denim-shorts"
+  },
+  "proposed_label": "KE9A U4 denim shorts IS_A shorts",
+  "canonical_id": null,
+  "name": "KE9A U4 denim shorts IS_A shorts",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-joggers"
+  },
+  "proposed_label": "KE9A U4 joggers IS_A trousers",
+  "canonical_id": null,
+  "name": "KE9A U4 joggers IS_A trousers",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-sweatpants"
+  },
+  "proposed_label": "KE9A U4 sweatpants IS_A trousers",
+  "canonical_id": null,
+  "name": "KE9A U4 sweatpants IS_A trousers",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-track-pants"
+  },
+  "proposed_label": "KE9A U4 track pants IS_A trousers",
+  "canonical_id": null,
+  "name": "KE9A U4 track pants IS_A trousers",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-kilt"
+  },
+  "proposed_label": "KE9A U4 kilt IS_A skirt",
+  "canonical_id": null,
+  "name": "KE9A U4 kilt IS_A skirt",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-sarong"
+  },
+  "proposed_label": "KE9A U4 sarong IS_A skirt",
+  "canonical_id": null,
+  "name": "KE9A U4 sarong IS_A skirt",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-overalls"
+  },
+  "proposed_label": "KE9A U4 overalls IS_A trousers",
+  "canonical_id": null,
+  "name": "KE9A U4 overalls IS_A trousers",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-bathrobe"
+  },
+  "proposed_label": "KE9A U4 bathrobe IS_A outerwear",
+  "canonical_id": null,
+  "name": "KE9A U4 bathrobe IS_A outerwear",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-cape"
+  },
+  "proposed_label": "KE9A U4 cape IS_A outerwear",
+  "canonical_id": null,
+  "name": "KE9A U4 cape IS_A outerwear",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-duffle-coat"
+  },
+  "proposed_label": "KE9A U4 duffle coat IS_A coat",
+  "canonical_id": null,
+  "name": "KE9A U4 duffle coat IS_A coat",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-poncho"
+  },
+  "proposed_label": "KE9A U4 poncho IS_A outerwear",
+  "canonical_id": null,
+  "name": "KE9A U4 poncho IS_A outerwear",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-puffer-jacket"
+  },
+  "proposed_label": "KE9A U4 puffer jacket IS_A jacket",
+  "canonical_id": null,
+  "name": "KE9A U4 puffer jacket IS_A jacket",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-raincoat"
+  },
+  "proposed_label": "KE9A U4 raincoat IS_A coat",
+  "canonical_id": null,
+  "name": "KE9A U4 raincoat IS_A coat",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-wetsuit"
+  },
+  "proposed_label": "KE9A U4 wetsuit IS_A outerwear",
+  "canonical_id": null,
+  "name": "KE9A U4 wetsuit IS_A outerwear",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-windbreaker"
+  },
+  "proposed_label": "KE9A U4 windbreaker IS_A jacket",
+  "canonical_id": null,
+  "name": "KE9A U4 windbreaker IS_A jacket",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-rash-guard"
+  },
+  "proposed_label": "KE9A U4 rash guard IS_A shirt",
+  "canonical_id": null,
+  "name": "KE9A U4 rash guard IS_A shirt",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-smoking-jacket"
+  },
+  "proposed_label": "KE9A U4 smoking jacket IS_A jacket",
+  "canonical_id": null,
+  "name": "KE9A U4 smoking jacket IS_A jacket",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-apron"
+  },
+  "proposed_label": "KE9A U4 apron IS_A outerwear",
+  "canonical_id": null,
+  "name": "KE9A U4 apron IS_A outerwear",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-bandhgala"
+  },
+  "proposed_label": "KE9A U4 bandhgala IS_A jacket",
+  "canonical_id": null,
+  "name": "KE9A U4 bandhgala IS_A jacket",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-boiler-suit"
+  },
+  "proposed_label": "KE9A U4 boiler suit IS_A outerwear",
+  "canonical_id": null,
+  "name": "KE9A U4 boiler suit IS_A outerwear",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-jumpsuit"
+  },
+  "proposed_label": "KE9A U4 jumpsuit IS_A outerwear",
+  "canonical_id": null,
+  "name": "KE9A U4 jumpsuit IS_A outerwear",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-kurta"
+  },
+  "proposed_label": "KE9A U4 kurta IS_A shirt",
+  "canonical_id": null,
+  "name": "KE9A U4 kurta IS_A shirt",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-morning-coat"
+  },
+  "proposed_label": "KE9A U4 morning coat IS_A coat",
+  "canonical_id": null,
+  "name": "KE9A U4 morning coat IS_A coat",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-nehru-jacket"
+  },
+  "proposed_label": "KE9A U4 nehru jacket IS_A jacket",
+  "canonical_id": null,
+  "name": "KE9A U4 nehru jacket IS_A jacket",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-sherwani"
+  },
+  "proposed_label": "KE9A U4 sherwani IS_A coat",
+  "canonical_id": null,
+  "name": "KE9A U4 sherwani IS_A coat",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-agbada"
+  },
+  "proposed_label": "KE9A U4 agbada IS_A outerwear",
+  "canonical_id": null,
+  "name": "KE9A U4 agbada IS_A outerwear",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-barong-tagalog"
+  },
+  "proposed_label": "KE9A U4 barong tagalog IS_A shirt",
+  "canonical_id": null,
+  "name": "KE9A U4 barong tagalog IS_A shirt",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-dashiki"
+  },
+  "proposed_label": "KE9A U4 dashiki IS_A top",
+  "canonical_id": null,
+  "name": "KE9A U4 dashiki IS_A top",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-dhoti"
+  },
+  "proposed_label": "KE9A U4 dhoti IS_A trousers",
+  "canonical_id": null,
+  "name": "KE9A U4 dhoti IS_A trousers",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-djellaba"
+  },
+  "proposed_label": "KE9A U4 djellaba IS_A outerwear",
+  "canonical_id": null,
+  "name": "KE9A U4 djellaba IS_A outerwear",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-guayabera"
+  },
+  "proposed_label": "KE9A U4 guayabera IS_A shirt",
+  "canonical_id": null,
+  "name": "KE9A U4 guayabera IS_A shirt",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-hakama"
+  },
+  "proposed_label": "KE9A U4 hakama IS_A trousers",
+  "canonical_id": null,
+  "name": "KE9A U4 hakama IS_A trousers",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-happi-coat"
+  },
+  "proposed_label": "KE9A U4 happi coat IS_A coat",
+  "canonical_id": null,
+  "name": "KE9A U4 happi coat IS_A coat",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-huipil"
+  },
+  "proposed_label": "KE9A U4 huipil IS_A top",
+  "canonical_id": null,
+  "name": "KE9A U4 huipil IS_A top",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-kaftan"
+  },
+  "proposed_label": "KE9A U4 kaftan IS_A outerwear",
+  "canonical_id": null,
+  "name": "KE9A U4 kaftan IS_A outerwear",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-kimono"
+  },
+  "proposed_label": "KE9A U4 kimono IS_A outerwear",
+  "canonical_id": null,
+  "name": "KE9A U4 kimono IS_A outerwear",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-lungi"
+  },
+  "proposed_label": "KE9A U4 lungi IS_A skirt",
+  "canonical_id": null,
+  "name": "KE9A U4 lungi IS_A skirt",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-thobe"
+  },
+  "proposed_label": "KE9A U4 thobe IS_A outerwear",
+  "canonical_id": null,
+  "name": "KE9A U4 thobe IS_A outerwear",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-yukata"
+  },
+  "proposed_label": "KE9A U4 yukata IS_A outerwear",
+  "canonical_id": null,
+  "name": "KE9A U4 yukata IS_A outerwear",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-chef-jacket"
+  },
+  "proposed_label": "KE9A U4 chef jacket IS_A jacket",
+  "canonical_id": null,
+  "name": "KE9A U4 chef jacket IS_A jacket",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-lab-coat"
+  },
+  "proposed_label": "KE9A U4 lab coat IS_A coat",
+  "canonical_id": null,
+  "name": "KE9A U4 lab coat IS_A coat",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-nightshirt"
+  },
+  "proposed_label": "KE9A U4 nightshirt IS_A shirt",
+  "canonical_id": null,
+  "name": "KE9A U4 nightshirt IS_A shirt",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-pajama-bottoms"
+  },
+  "proposed_label": "KE9A U4 pajama bottoms IS_A trousers",
+  "canonical_id": null,
+  "name": "KE9A U4 pajama bottoms IS_A trousers",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-pajama-top"
+  },
+  "proposed_label": "KE9A U4 pajama top IS_A top",
+  "canonical_id": null,
+  "name": "KE9A U4 pajama top IS_A top",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-scrubs-top"
+  },
+  "proposed_label": "KE9A U4 scrubs top IS_A top",
+  "canonical_id": null,
+  "name": "KE9A U4 scrubs top IS_A top",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-scrubs-trousers"
+  },
+  "proposed_label": "KE9A U4 scrubs trousers IS_A trousers",
+  "canonical_id": null,
+  "name": "KE9A U4 scrubs trousers IS_A trousers",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-swim-trunks"
+  },
+  "proposed_label": "KE9A U4 swim trunks IS_A shorts",
+  "canonical_id": null,
+  "name": "KE9A U4 swim trunks IS_A shorts",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-boxer-shorts"
+  },
+  "proposed_label": "KE9A U4 boxer shorts IS_A shorts",
+  "canonical_id": null,
+  "name": "KE9A U4 boxer shorts IS_A shorts",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "garment",
+   "doc_id": "rel-ke9a-u4-undershirt"
+  },
+  "proposed_label": "KE9A U4 undershirt IS_A top",
+  "canonical_id": null,
+  "name": "KE9A U4 undershirt IS_A top",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ }
+]

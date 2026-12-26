@@ -1,0 +1,41 @@
+collection_record_id,candidate,classification,reconciled_target,evidence_ref,rationale
+KE9B-C001,Chelsea boot,existing_identity,term-chelsea-boots,published corpus,Already published in the authoritative corpus; retained without creating a duplicate.
+KE9B-C002,Loafer,existing_identity,term-loafers,published corpus,Already published in the authoritative corpus; retained without creating a duplicate.
+KE9B-C003,White sneaker,existing_identity,term-white-sneakers,published corpus,Already published in the authoritative corpus; retained without creating a duplicate.
+KE9B-C004,Oxford shoe,create,term-footwear-oxford-shoe,EV-KE9B-U1-01,Distinct source-backed construction or footwear family.
+KE9B-C005,Derby shoe,create,term-footwear-derby-shoe,EV-KE9B-U1-02,Distinct source-backed construction or footwear family.
+KE9B-C006,Brogue shoe,create,term-footwear-brogue-shoe,EV-KE9B-U1-03,Distinct source-backed construction or footwear family.
+KE9B-C007,Monk shoe,create,term-footwear-monk-shoe,EV-KE9B-U1-04,Distinct source-backed construction or footwear family.
+KE9B-C008,Wholecut,create,term-footwear-wholecut,EV-KE9B-U1-05,Distinct source-backed construction or footwear family.
+KE9B-C009,Dress boot,create,term-footwear-dress-boot,EV-KE9B-U1-06,Distinct source-backed construction or footwear family.
+KE9B-C010,Boat shoe,create,term-footwear-boat-shoe,EV-KE9B-U1-07,Distinct source-backed construction or footwear family.
+KE9B-C011,Moccasin,create,term-footwear-moccasin,EV-KE9B-U1-08,Distinct source-backed construction or footwear family.
+KE9B-C012,Espadrille,create,term-footwear-espadrille,EV-KE9B-U1-09,Distinct source-backed construction or footwear family.
+KE9B-C013,Clog,create,term-footwear-clog,EV-KE9B-U1-10,Distinct source-backed construction or footwear family.
+KE9B-C014,Mule,create,term-footwear-mule,EV-KE9B-U1-11,Distinct source-backed construction or footwear family.
+KE9B-C015,Athletic sneaker,create,term-footwear-athletic-sneaker,EV-KE9B-U1-12,Distinct source-backed construction or footwear family.
+KE9B-C016,Skate shoe,create,term-footwear-skate-shoe,EV-KE9B-U1-13,Distinct source-backed construction or footwear family.
+KE9B-C017,Chukka boot,create,term-footwear-chukka-boot,EV-KE9B-U1-14,Distinct source-backed construction or footwear family.
+KE9B-C018,Combat boot,create,term-footwear-combat-boot,EV-KE9B-U1-15,Distinct source-backed construction or footwear family.
+KE9B-C019,Hiking boot,create,term-footwear-hiking-boot,EV-KE9B-U1-16,Distinct source-backed construction or footwear family.
+KE9B-C020,Cowboy boot,create,term-footwear-cowboy-boot,EV-KE9B-U1-17,Distinct source-backed construction or footwear family.
+KE9B-C021,Wellington boot,create,term-footwear-wellington-boot,EV-KE9B-U1-18,Distinct source-backed construction or footwear family.
+KE9B-C022,Slide sandal,create,term-footwear-slide-sandal,EV-KE9B-U1-19,Distinct source-backed construction or footwear family.
+KE9B-C023,Flip-flop,create,term-footwear-flip-flop,EV-KE9B-U1-20,Distinct source-backed construction or footwear family.
+KE9B-C024,Sandal,create,term-footwear-sandal,EV-KE9B-U1-21,Distinct source-backed construction or footwear family.
+KE9B-C025,Huarache,create,term-footwear-huarache,EV-KE9B-U1-22,Distinct source-backed construction or footwear family.
+KE9B-C026,Slipper,create,term-footwear-slipper,EV-KE9B-U1-23,Distinct source-backed construction or footwear family.
+KE9B-C027,Mojari,create,term-footwear-mojari,EV-KE9B-U1-24,Distinct source-backed construction or footwear family.
+KE9B-C028,Kolhapuri chappal,create,term-footwear-kolhapuri-chappal,EV-KE9B-U1-25,Distinct source-backed construction or footwear family.
+KE9B-C029,Penny loafer,variant_or_alias,term-loafers,see reconciled target,Penny-strap detail is a loafer variant; covered by the existing published loafer identity.
+KE9B-C030,Tassel loafer,variant_or_alias,term-loafers,see reconciled target,Tassel detail is a loafer variant; covered by the existing published loafer identity.
+KE9B-C031,Horsebit loafer,variant_or_alias,term-loafers,see reconciled target,Horsebit hardware is a loafer variant; covered by the existing published loafer identity.
+KE9B-C032,Cap-toe shoe,construction_or_fit_attribute,term-footwear-oxford-shoe; term-footwear-derby-shoe,see reconciled target,Cap-toe is a toe-cap construction attribute applied across dress shoes rather than a separate footwear family.
+KE9B-C033,Driving shoe,variant_or_alias,term-footwear-moccasin,see reconciled target,No distinct encyclopedia definition was collected; treated as a soft leather moccasin-derived driving variant.
+KE9B-C034,Training shoe,variant_or_alias,term-footwear-athletic-sneaker,see reconciled target,Training shoe redirects to the generic sneaker/trainer definition; grouped under the athletic sneaker identity.
+KE9B-C035,Tennis shoe,variant_or_alias,term-footwear-athletic-sneaker,see reconciled target,Tennis shoe redirects to the generic sneaker definition; grouped under the athletic sneaker identity.
+KE9B-C036,Basketball shoe,variant_or_alias,term-footwear-athletic-sneaker,see reconciled target,Basketball shoe redirects to the generic sneaker definition; grouped under the athletic sneaker identity.
+KE9B-C037,Desert boot,variant_or_alias,term-footwear-chukka-boot,see reconciled target,Chukka boot source states the original chukka boot referred to a form of desert boot; grouped under chukka boot.
+KE9B-C038,Trail running shoe,activity_variant,term-footwear-athletic-sneaker,see reconciled target,"Trail running source defines the activity, not a distinct shoe construction; deferred rather than inventing outsole or upper claims."
+KE9B-C039,Work boot,unsupported_or_low_priority,term-footwear-combat-boot; term-footwear-hiking-boot,see reconciled target,Only the generic Boot article was available; no specific work-boot construction source was collected.
+KE9B-C040,Sport sandal,construction_or_use_attribute,term-footwear-sandal,see reconciled target,Sport sandal lacks a distinct encyclopedia definition beyond the general sandal strap-and-sole construction; deferred as a use attribute.

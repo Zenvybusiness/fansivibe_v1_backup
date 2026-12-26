@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 from collections import defaultdict
+from contextvars import ContextVar
 from copy import deepcopy
 from dataclasses import dataclass
 from hashlib import sha256
@@ -23,6 +24,21 @@ _RELATIONSHIPS_PATH = (
     Path(__file__).resolve().parent / "knowledge" / "relationships" / "relationship_types.json"
 )
 _ALIASES_PATH = DOCUMENTS_DIR.parent / "aliases" / "canonical_aliases.json"
+_KNOWLEDGE_ROOT: ContextVar[Path | None] = ContextVar("ffo_knowledge_root", default=None)
+
+
+def set_knowledge_root(root: Path | None):
+    return _KNOWLEDGE_ROOT.set(Path(root) if root else None)
+
+
+def reset_knowledge_root(token) -> None:
+    _KNOWLEDGE_ROOT.reset(token)
+
+
+def _knowledge_path(default: Path, relative: str) -> Path:
+    root = _KNOWLEDGE_ROOT.get()
+    return root / relative if root is not None else default
+
 
 DOC_TYPES = ("term", "alias", "relationship", "rule")
 STATUSES = ("draft", "reviewed", "published", "deprecated")
@@ -75,7 +91,7 @@ def validate_document(doc: dict) -> list[str]:
         errors.extend(corpus_schema_errors(kind, payload, root="payload"))
 
     if doc.get("doc_type") == "relationship":
-        rel_types = json.loads(_RELATIONSHIPS_PATH.read_text(encoding="utf-8"))["relationships"]
+        rel_types = json.loads(_knowledge_path(_RELATIONSHIPS_PATH, "relationships/relationship_types.json").read_text(encoding="utf-8"))["relationships"]
         if doc.get("rel_type") not in rel_types:
             errors.append("rel_type: must be a known relationship type")
 
@@ -158,7 +174,7 @@ def concept_relationship(index: dict, source: str, target: str) -> str | None:
 
 
 def _alias_mapping_kinds() -> dict[tuple[str, str], str]:
-    config = json.loads(_ALIASES_PATH.read_text(encoding="utf-8"))
+    config = json.loads(_knowledge_path(_ALIASES_PATH, "aliases/canonical_aliases.json").read_text(encoding="utf-8"))
     return {
         (_label_key(alias), entry["canonical"]): entry["mapping_kind"]
         for entry in config["canonical_entities"]
@@ -484,7 +500,7 @@ def stale_claim_review_ids(doc: dict) -> tuple[str, ...]:
 
 def content_digest(documents: list[dict]) -> str:
     """Versioned internal identity of content and its file-backed interpretation."""
-    relationships = json.loads(_RELATIONSHIPS_PATH.read_text(encoding="utf-8"))["relationships"]
+    relationships = json.loads(_knowledge_path(_RELATIONSHIPS_PATH, "relationships/relationship_types.json").read_text(encoding="utf-8"))["relationships"]
     snapshot = {
         "identity_version": "ffo-content/2",
         "ffo_version": FFO_VERSION,

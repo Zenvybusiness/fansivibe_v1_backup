@@ -1,0 +1,762 @@
+[
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "06_Footwear",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "footwear",
+   "doc_id": "term-footwear-oxford-shoe"
+  },
+  "proposed_label": "Oxford shoe",
+  "canonical_id": "footwear-oxford-shoe",
+  "name": "Oxford shoe",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "06_Footwear",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "footwear",
+   "doc_id": "term-footwear-derby-shoe"
+  },
+  "proposed_label": "Derby shoe",
+  "canonical_id": "footwear-derby-shoe",
+  "name": "Derby shoe",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "06_Footwear",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "footwear",
+   "doc_id": "term-footwear-brogue-shoe"
+  },
+  "proposed_label": "Brogue shoe",
+  "canonical_id": "footwear-brogue-shoe",
+  "name": "Brogue shoe",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "06_Footwear",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "footwear",
+   "doc_id": "term-footwear-monk-shoe"
+  },
+  "proposed_label": "Monk shoe",
+  "canonical_id": "footwear-monk-shoe",
+  "name": "Monk shoe",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "06_Footwear",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "footwear",
+   "doc_id": "term-footwear-wholecut"
+  },
+  "proposed_label": "Wholecut",
+  "canonical_id": "footwear-wholecut",
+  "name": "Wholecut",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "06_Footwear",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "footwear",
+   "doc_id": "term-footwear-dress-boot"
+  },
+  "proposed_label": "Dress boot",
+  "canonical_id": "footwear-dress-boot",
+  "name": "Dress boot",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "06_Footwear",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "footwear",
+   "doc_id": "term-footwear-boat-shoe"
+  },
+  "proposed_label": "Boat shoe",
+  "canonical_id": "footwear-boat-shoe",
+  "name": "Boat shoe",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "06_Footwear",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "footwear",
+   "doc_id": "term-footwear-moccasin"
+  },
+  "proposed_label": "Moccasin",
+  "canonical_id": "footwear-moccasin",
+  "name": "Moccasin",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "06_Footwear",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "footwear",
+   "doc_id": "term-footwear-espadrille"
+  },
+  "proposed_label": "Espadrille",
+  "canonical_id": "footwear-espadrille",
+  "name": "Espadrille",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "06_Footwear",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "footwear",
+   "doc_id": "term-footwear-clog"
+  },
+  "proposed_label": "Clog",
+  "canonical_id": "footwear-clog",
+  "name": "Clog",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "06_Footwear",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "footwear",
+   "doc_id": "term-footwear-mule"
+  },
+  "proposed_label": "Mule",
+  "canonical_id": "footwear-mule",
+  "name": "Mule",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "06_Footwear",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "footwear",
+   "doc_id": "term-footwear-athletic-sneaker"
+  },
+  "proposed_label": "Athletic sneaker",
+  "canonical_id": "footwear-athletic-sneaker",
+  "name": "Athletic sneaker",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "06_Footwear",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "footwear",
+   "doc_id": "term-footwear-skate-shoe"
+  },
+  "proposed_label": "Skate shoe",
+  "canonical_id": "footwear-skate-shoe",
+  "name": "Skate shoe",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "06_Footwear",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "footwear",
+   "doc_id": "term-footwear-chukka-boot"
+  },
+  "proposed_label": "Chukka boot",
+  "canonical_id": "footwear-chukka-boot",
+  "name": "Chukka boot",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "06_Footwear",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "footwear",
+   "doc_id": "term-footwear-combat-boot"
+  },
+  "proposed_label": "Combat boot",
+  "canonical_id": "footwear-combat-boot",
+  "name": "Combat boot",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "06_Footwear",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "footwear",
+   "doc_id": "term-footwear-hiking-boot"
+  },
+  "proposed_label": "Hiking boot",
+  "canonical_id": "footwear-hiking-boot",
+  "name": "Hiking boot",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "06_Footwear",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "footwear",
+   "doc_id": "term-footwear-cowboy-boot"
+  },
+  "proposed_label": "Cowboy boot",
+  "canonical_id": "footwear-cowboy-boot",
+  "name": "Cowboy boot",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "06_Footwear",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "footwear",
+   "doc_id": "term-footwear-wellington-boot"
+  },
+  "proposed_label": "Wellington boot",
+  "canonical_id": "footwear-wellington-boot",
+  "name": "Wellington boot",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "06_Footwear",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "footwear",
+   "doc_id": "term-footwear-slide-sandal"
+  },
+  "proposed_label": "Slide sandal",
+  "canonical_id": "footwear-slide-sandal",
+  "name": "Slide sandal",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "06_Footwear",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "footwear",
+   "doc_id": "term-footwear-flip-flop"
+  },
+  "proposed_label": "Flip-flop",
+  "canonical_id": "footwear-flip-flop",
+  "name": "Flip-flop",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "06_Footwear",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "footwear",
+   "doc_id": "term-footwear-sandal"
+  },
+  "proposed_label": "Sandal",
+  "canonical_id": "footwear-sandal",
+  "name": "Sandal",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "06_Footwear",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "footwear",
+   "doc_id": "term-footwear-huarache"
+  },
+  "proposed_label": "Huarache",
+  "canonical_id": "footwear-huarache",
+  "name": "Huarache",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "06_Footwear",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "footwear",
+   "doc_id": "term-footwear-slipper"
+  },
+  "proposed_label": "Slipper",
+  "canonical_id": "footwear-slipper",
+  "name": "Slipper",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "06_Footwear",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "footwear",
+   "doc_id": "term-footwear-mojari"
+  },
+  "proposed_label": "Mojari",
+  "canonical_id": "footwear-mojari",
+  "name": "Mojari",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "06_Footwear",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "footwear",
+   "doc_id": "term-footwear-kolhapuri-chappal"
+  },
+  "proposed_label": "Kolhapuri chappal",
+  "canonical_id": "footwear-kolhapuri-chappal",
+  "name": "Kolhapuri chappal",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "footwear",
+   "doc_id": "rule-ke9b-u1-lacing-construction"
+  },
+  "proposed_label": "KE9B U1 Oxford closed lacing vs Derby open lacing",
+  "canonical_id": null,
+  "name": "KE9B U1 Oxford closed lacing vs Derby open lacing",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "footwear",
+   "doc_id": "rule-ke9b-u1-brogue-perforation"
+  },
+  "proposed_label": "KE9B U1 Broguing perforation and country origin",
+  "canonical_id": null,
+  "name": "KE9B U1 Broguing perforation and country origin",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "footwear",
+   "doc_id": "rule-ke9b-u1-strap-and-slip-on-closure"
+  },
+  "proposed_label": "KE9B U1 Strap, buckle and open-heel closures",
+  "canonical_id": null,
+  "name": "KE9B U1 Strap, buckle and open-heel closures",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "footwear",
+   "doc_id": "rule-ke9b-u1-boot-shaft-and-protection"
+  },
+  "proposed_label": "KE9B U1 Boot shaft height and protective role",
+  "canonical_id": null,
+  "name": "KE9B U1 Boot shaft height and protective role",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "footwear",
+   "doc_id": "rule-ke9b-u1-open-footwear-straps"
+  },
+  "proposed_label": "KE9B U1 Open-toe and strap geometry",
+  "canonical_id": null,
+  "name": "KE9B U1 Open-toe and strap geometry",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "footwear",
+   "doc_id": "rule-ke9b-u1-wet-deck-and-waterproofing"
+  },
+  "proposed_label": "KE9B U1 Wet-surface sole and waterproof material",
+  "canonical_id": null,
+  "name": "KE9B U1 Wet-surface sole and waterproof material",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "footwear",
+   "doc_id": "rule-ke9b-u1-handcrafted-heritage-footwear"
+  },
+  "proposed_label": "KE9B U1 Handcrafted and regional footwear construction",
+  "canonical_id": null,
+  "name": "KE9B U1 Handcrafted and regional footwear construction",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "footwear",
+   "doc_id": "rule-ke9b-u1-athletic-and-skate-sole"
+  },
+  "proposed_label": "KE9B U1 Athletic and skate shoe construction intent",
+  "canonical_id": null,
+  "name": "KE9B U1 Athletic and skate shoe construction intent",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "footwear",
+   "doc_id": "rel-ke9b-u1-slide-is-a-sandal"
+  },
+  "proposed_label": "KE9B U1 slide sandal IS_A sandal",
+  "canonical_id": null,
+  "name": "KE9B U1 slide sandal IS_A sandal",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "footwear",
+   "doc_id": "rel-ke9b-u1-flipflop-is-a-sandal"
+  },
+  "proposed_label": "KE9B U1 flip flop IS_A sandal",
+  "canonical_id": null,
+  "name": "KE9B U1 flip flop IS_A sandal",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "footwear",
+   "doc_id": "rel-ke9b-u1-huarache-is-a-sandal"
+  },
+  "proposed_label": "KE9B U1 huarache IS_A sandal",
+  "canonical_id": null,
+  "name": "KE9B U1 huarache IS_A sandal",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "footwear",
+   "doc_id": "rel-ke9b-u1-kolhapuri-is-a-sandal"
+  },
+  "proposed_label": "KE9B U1 kolhapuri chappal IS_A sandal",
+  "canonical_id": null,
+  "name": "KE9B U1 kolhapuri chappal IS_A sandal",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "footwear",
+   "doc_id": "rel-ke9b-u1-mojari-is-a-mule"
+  },
+  "proposed_label": "KE9B U1 mojari IS_A mule",
+  "canonical_id": null,
+  "name": "KE9B U1 mojari IS_A mule",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "footwear",
+   "doc_id": "rel-ke9b-u1-oxford-contrasts-derby"
+  },
+  "proposed_label": "KE9B U1 oxford shoe CONTRASTS_WITH derby shoe",
+  "canonical_id": null,
+  "name": "KE9B U1 oxford shoe CONTRASTS_WITH derby shoe",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "footwear",
+   "doc_id": "rel-ke9b-u1-slide-contrasts-flipflop"
+  },
+  "proposed_label": "KE9B U1 slide sandal CONTRASTS_WITH flip flop",
+  "canonical_id": null,
+  "name": "KE9B U1 slide sandal CONTRASTS_WITH flip flop",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ }
+]

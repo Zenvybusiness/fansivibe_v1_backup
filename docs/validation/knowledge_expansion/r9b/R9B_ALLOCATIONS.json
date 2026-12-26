@@ -1,0 +1,477 @@
+[
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "garment",
+   "doc_id": "rule-r9b-garment-movement-trial"
+  },
+  "proposed_label": "Fit check through movement before keeping a garment",
+  "canonical_id": null,
+  "name": "Fit check through movement before keeping a garment",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "garment",
+   "doc_id": "rule-r9b-garment-fit-troubleshooting"
+  },
+  "proposed_label": "Diagnose fit faults by tension origin",
+  "canonical_id": null,
+  "name": "Diagnose fit faults by tension origin",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "garment",
+   "doc_id": "rule-r9b-garment-care-label-prewash"
+  },
+  "proposed_label": "Care label and prewash check before first wear",
+  "canonical_id": null,
+  "name": "Care label and prewash check before first wear",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "garment",
+   "doc_id": "rule-r9b-garment-iron-steam-storage"
+  },
+  "proposed_label": "Match pressing heat and storage to fabric",
+  "canonical_id": null,
+  "name": "Match pressing heat and storage to fabric",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "garment",
+   "doc_id": "rule-r9b-garment-alteration-limits"
+  },
+  "proposed_label": "Distinguish easy alterations from structural rework",
+  "canonical_id": null,
+  "name": "Distinguish easy alterations from structural rework",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "garment",
+   "doc_id": "rule-r9b-garment-layering-ease"
+  },
+  "proposed_label": "Check layering room before buying mid or outer layers",
+  "canonical_id": null,
+  "name": "Check layering room before buying mid or outer layers",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "garment",
+   "doc_id": "rule-r9b-garment-laundering-frequency"
+  },
+  "proposed_label": "Wash by soil and odor rather than wear count",
+  "canonical_id": null,
+  "name": "Wash by soil and odor rather than wear count",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9A",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "garment",
+   "doc_id": "rule-r9b-garment-opacity-underlayer"
+  },
+  "proposed_label": "Check fabric opacity with the intended underlayer",
+  "canonical_id": null,
+  "name": "Check fabric opacity with the intended underlayer",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "footwear",
+   "doc_id": "rule-r9b-footwear-break-in"
+  },
+  "proposed_label": "Break in structured footwear gradually",
+  "canonical_id": null,
+  "name": "Break in structured footwear gradually",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "footwear",
+   "doc_id": "rule-r9b-footwear-sizing-width"
+  },
+  "proposed_label": "Fit footwear for width and volume as well as length",
+  "canonical_id": null,
+  "name": "Fit footwear for width and volume as well as length",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "footwear",
+   "doc_id": "rule-r9b-footwear-wet-traction"
+  },
+  "proposed_label": "Match sole and upper to wet or slick surfaces",
+  "canonical_id": null,
+  "name": "Match sole and upper to wet or slick surfaces",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "footwear",
+   "doc_id": "rule-r9b-footwear-care-rotation"
+  },
+  "proposed_label": "Rotate pairs and clean by material to extend service life",
+  "canonical_id": null,
+  "name": "Rotate pairs and clean by material to extend service life",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9B",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "footwear",
+   "doc_id": "rule-r9b-footwear-sock-hem"
+  },
+  "proposed_label": "Coordinate sock, hem and shoe on a walking test",
+  "canonical_id": null,
+  "name": "Coordinate sock, hem and shoe on a walking test",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "accessory",
+   "doc_id": "rule-r9b-accessory-belt-fit"
+  },
+  "proposed_label": "Size belts to the waistband actually worn",
+  "canonical_id": null,
+  "name": "Size belts to the waistband actually worn",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "accessory",
+   "doc_id": "rule-r9b-accessory-bag-load"
+  },
+  "proposed_label": "Check load and weight distribution before all-day carry",
+  "canonical_id": null,
+  "name": "Check load and weight distribution before all-day carry",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "accessory",
+   "doc_id": "rule-r9b-accessory-eyewear-fit"
+  },
+  "proposed_label": "Check on-face contact points beyond frame width",
+  "canonical_id": null,
+  "name": "Check on-face contact points beyond frame width",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "accessory",
+   "doc_id": "rule-r9b-accessory-jewelry-wear"
+  },
+  "proposed_label": "Check jewelry security and skin tolerance for the activity",
+  "canonical_id": null,
+  "name": "Check jewelry security and skin tolerance for the activity",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE10",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "outfit",
+   "doc_id": "rule-r9b-outfit-motion-check"
+  },
+  "proposed_label": "Test the assembled outfit through everyday movement",
+  "canonical_id": null,
+  "name": "Test the assembled outfit through everyday movement",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE10",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "outfit",
+   "doc_id": "rule-r9b-outfit-weather-switch"
+  },
+  "proposed_label": "Build removable weather switches into the outfit plan",
+  "canonical_id": null,
+  "name": "Build removable weather switches into the outfit plan",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE10",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "outfit",
+   "doc_id": "rule-r9b-outfit-travel-rewear"
+  },
+  "proposed_label": "Re-wear base pieces across travel days with one visible change",
+  "canonical_id": null,
+  "name": "Re-wear base pieces across travel days with one visible change",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE10",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "outfit",
+   "doc_id": "rule-r9b-outfit-care-compatibility"
+  },
+  "proposed_label": "Check care compatibility before combining and packing garments",
+  "canonical_id": null,
+  "name": "Check care compatibility before combining and packing garments",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE12",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "occasion",
+   "doc_id": "rule-r9b-occasion-commute-buffer"
+  },
+  "proposed_label": "Add transit and weather margin to practical requirements",
+  "canonical_id": null,
+  "name": "Add transit and weather margin to practical requirements",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE12",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "occasion",
+   "doc_id": "rule-r9b-occasion-conflict-precedence"
+  },
+  "proposed_label": "Resolve practical-versus-dress-code conflicts in explicit order",
+  "canonical_id": null,
+  "name": "Resolve practical-versus-dress-code conflicts in explicit order",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE11",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "aesthetic",
+   "doc_id": "rule-r9b-aesthetic-upkeep"
+  },
+  "proposed_label": "Check maintenance burden before adopting a high-upkeep aesthetic",
+  "canonical_id": null,
+  "name": "Check maintenance burden before adopting a high-upkeep aesthetic",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE13",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "trend",
+   "doc_id": "rule-r9b-trend-practical-longevity"
+  },
+  "proposed_label": "Judge trend adoption by fit, care and reuse",
+  "canonical_id": null,
+  "name": "Judge trend adoption by fit, care and reuse",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ }
+]

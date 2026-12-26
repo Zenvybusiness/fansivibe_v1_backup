@@ -1,0 +1,8 @@
+domain,sheet,record_class,operation,doc_type,entity_kind,doc_id
+KE13,13_Rules,rule,create,rule,trend,rule-ke13-u1-trend-relevance
+KE13,13_Rules,rule,create,rule,trend,rule-ke13-u1-geographic-applicability
+KE13,13_Rules,rule,create,rule,trend,rule-ke13-u1-seasonality
+KE13,13_Rules,rule,create,rule,trend,rule-ke13-u1-freshness
+KE13,13_Rules,rule,create,rule,trend,rule-ke13-u1-personal-suitability
+KE13,13_Rules,rule,create,rule,trend,rule-ke13-u1-uncertainty
+KE13,13_Rules,rule,create,rule,trend,rule-ke13-u1-timeless-alternative

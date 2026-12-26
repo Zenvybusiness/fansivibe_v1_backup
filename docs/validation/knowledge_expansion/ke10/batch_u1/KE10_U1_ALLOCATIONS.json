@@ -1,0 +1,724 @@
+[
+ {
+  "scope": {
+   "domain": "KE10",
+   "sheet": "08_Outfits",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "outfit",
+   "doc_id": "term-outfit-ke10-casual-tee-jeans"
+  },
+  "proposed_label": "Casual Tee and Jeans",
+  "canonical_id": "outfit-ke10-casual-tee-jeans",
+  "name": "Casual Tee and Jeans",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE10",
+   "sheet": "08_Outfits",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "outfit",
+   "doc_id": "term-outfit-ke10-casual-oxford-chinos"
+  },
+  "proposed_label": "Casual Oxford and Chinos",
+  "canonical_id": "outfit-ke10-casual-oxford-chinos",
+  "name": "Casual Oxford and Chinos",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE10",
+   "sheet": "08_Outfits",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "outfit",
+   "doc_id": "term-outfit-ke10-casual-flannel-jeans"
+  },
+  "proposed_label": "Casual Flannel and Denim",
+  "canonical_id": "outfit-ke10-casual-flannel-jeans",
+  "name": "Casual Flannel and Denim",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE10",
+   "sheet": "08_Outfits",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "outfit",
+   "doc_id": "term-outfit-ke10-smart-casual-oxford-chinos-blazer"
+  },
+  "proposed_label": "Smart Casual Oxford and Blazer",
+  "canonical_id": "outfit-ke10-smart-casual-oxford-chinos-blazer",
+  "name": "Smart Casual Oxford and Blazer",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE10",
+   "sheet": "08_Outfits",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "outfit",
+   "doc_id": "term-outfit-ke10-smart-casual-crewneck-chinos"
+  },
+  "proposed_label": "Smart Casual Crewneck and Chinos",
+  "canonical_id": "outfit-ke10-smart-casual-crewneck-chinos",
+  "name": "Smart Casual Crewneck and Chinos",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE10",
+   "sheet": "08_Outfits",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "outfit",
+   "doc_id": "term-outfit-ke10-smart-casual-camp-collar-trousers"
+  },
+  "proposed_label": "Smart Casual Camp Collar and Trousers",
+  "canonical_id": "outfit-ke10-smart-casual-camp-collar-trousers",
+  "name": "Smart Casual Camp Collar and Trousers",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE10",
+   "sheet": "08_Outfits",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "outfit",
+   "doc_id": "term-outfit-ke10-office-dress-shirt-suit"
+  },
+  "proposed_label": "Office Dress Shirt and Suit",
+  "canonical_id": "outfit-ke10-office-dress-shirt-suit",
+  "name": "Office Dress Shirt and Suit",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE10",
+   "sheet": "08_Outfits",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "outfit",
+   "doc_id": "term-outfit-ke10-office-shirt-pleated-trousers"
+  },
+  "proposed_label": "Office Shirt and Pleated Trousers",
+  "canonical_id": "outfit-ke10-office-shirt-pleated-trousers",
+  "name": "Office Shirt and Pleated Trousers",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE10",
+   "sheet": "08_Outfits",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "outfit",
+   "doc_id": "term-outfit-ke10-office-turtleneck-tailored-trousers"
+  },
+  "proposed_label": "Office Turtleneck and Tailored Trousers",
+  "canonical_id": "outfit-ke10-office-turtleneck-tailored-trousers",
+  "name": "Office Turtleneck and Tailored Trousers",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE10",
+   "sheet": "08_Outfits",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "outfit",
+   "doc_id": "term-outfit-ke10-formal-black-tie-suit"
+  },
+  "proposed_label": "Formal Black Tie",
+  "canonical_id": "outfit-ke10-formal-black-tie-suit",
+  "name": "Formal Black Tie",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE10",
+   "sheet": "08_Outfits",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "outfit",
+   "doc_id": "term-outfit-ke10-formal-white-tie-suit"
+  },
+  "proposed_label": "Formal White Tie",
+  "canonical_id": "outfit-ke10-formal-white-tie-suit",
+  "name": "Formal White Tie",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE10",
+   "sheet": "08_Outfits",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "outfit",
+   "doc_id": "term-outfit-ke10-date-smart-casual-blazer"
+  },
+  "proposed_label": "Date Smart Casual Blazer",
+  "canonical_id": "outfit-ke10-date-smart-casual-blazer",
+  "name": "Date Smart Casual Blazer",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE10",
+   "sheet": "08_Outfits",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "outfit",
+   "doc_id": "term-outfit-ke10-date-evening-knit"
+  },
+  "proposed_label": "Date Evening Knit",
+  "canonical_id": "outfit-ke10-date-evening-knit",
+  "name": "Date Evening Knit",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE10",
+   "sheet": "08_Outfits",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "outfit",
+   "doc_id": "term-outfit-ke10-party-smoking-jacket"
+  },
+  "proposed_label": "Party Smoking Jacket",
+  "canonical_id": "outfit-ke10-party-smoking-jacket",
+  "name": "Party Smoking Jacket",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE10",
+   "sheet": "08_Outfits",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "outfit",
+   "doc_id": "term-outfit-ke10-party-layered-streetwear"
+  },
+  "proposed_label": "Party Layered Streetwear",
+  "canonical_id": "outfit-ke10-party-layered-streetwear",
+  "name": "Party Layered Streetwear",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE10",
+   "sheet": "08_Outfits",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "outfit",
+   "doc_id": "term-outfit-ke10-travel-casual-layered"
+  },
+  "proposed_label": "Travel Casual Layered",
+  "canonical_id": "outfit-ke10-travel-casual-layered",
+  "name": "Travel Casual Layered",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE10",
+   "sheet": "08_Outfits",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "outfit",
+   "doc_id": "term-outfit-ke10-travel-active-commute"
+  },
+  "proposed_label": "Travel Active Commute",
+  "canonical_id": "outfit-ke10-travel-active-commute",
+  "name": "Travel Active Commute",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE10",
+   "sheet": "08_Outfits",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "outfit",
+   "doc_id": "term-outfit-ke10-season-winter-coat-knit"
+  },
+  "proposed_label": "Winter Coat and Knit",
+  "canonical_id": "outfit-ke10-season-winter-coat-knit",
+  "name": "Winter Coat and Knit",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE10",
+   "sheet": "08_Outfits",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "outfit",
+   "doc_id": "term-outfit-ke10-season-rain-trench"
+  },
+  "proposed_label": "Rain Trench Layer",
+  "canonical_id": "outfit-ke10-season-rain-trench",
+  "name": "Rain Trench Layer",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE10",
+   "sheet": "08_Outfits",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "outfit",
+   "doc_id": "term-outfit-ke10-season-summer-lightweight"
+  },
+  "proposed_label": "Summer Lightweight Layer",
+  "canonical_id": "outfit-ke10-season-summer-lightweight",
+  "name": "Summer Lightweight Layer",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE10",
+   "sheet": "08_Outfits",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "outfit",
+   "doc_id": "term-outfit-ke10-streetwear-hoodie-cargo"
+  },
+  "proposed_label": "Streetwear Hoodie and Cargo",
+  "canonical_id": "outfit-ke10-streetwear-hoodie-cargo",
+  "name": "Streetwear Hoodie and Cargo",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE10",
+   "sheet": "08_Outfits",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "outfit",
+   "doc_id": "term-outfit-ke10-streetwear-bomber-slim-jeans"
+  },
+  "proposed_label": "Streetwear Bomber and Slim Denim",
+  "canonical_id": "outfit-ke10-streetwear-bomber-slim-jeans",
+  "name": "Streetwear Bomber and Slim Denim",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE10",
+   "sheet": "08_Outfits",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "outfit",
+   "doc_id": "term-outfit-ke10-minimal-monochrome"
+  },
+  "proposed_label": "Minimal Monochrome",
+  "canonical_id": "outfit-ke10-minimal-monochrome",
+  "name": "Minimal Monochrome",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE10",
+   "sheet": "08_Outfits",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "outfit",
+   "doc_id": "term-outfit-ke10-minimal-neutral-tailored"
+  },
+  "proposed_label": "Minimal Neutral Tailored",
+  "canonical_id": "outfit-ke10-minimal-neutral-tailored",
+  "name": "Minimal Neutral Tailored",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE10",
+   "sheet": "08_Outfits",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "outfit",
+   "doc_id": "term-outfit-ke10-indian-kurta-dhoti"
+  },
+  "proposed_label": "Indian Kurta and Dhoti",
+  "canonical_id": "outfit-ke10-indian-kurta-dhoti",
+  "name": "Indian Kurta and Dhoti",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE10",
+   "sheet": "08_Outfits",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "outfit",
+   "doc_id": "term-outfit-ke10-indian-sherwani-trousers"
+  },
+  "proposed_label": "Indian Sherwani and Trousers",
+  "canonical_id": "outfit-ke10-indian-sherwani-trousers",
+  "name": "Indian Sherwani and Trousers",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE10",
+   "sheet": "08_Outfits",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "outfit",
+   "doc_id": "term-outfit-ke10-indian-nehru-jacket-kurta"
+  },
+  "proposed_label": "Indian Nehru Jacket and Kurta",
+  "canonical_id": "outfit-ke10-indian-nehru-jacket-kurta",
+  "name": "Indian Nehru Jacket and Kurta",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE10",
+   "sheet": "08_Outfits",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "outfit",
+   "doc_id": "term-outfit-ke10-athleisure-hoodie-joggers"
+  },
+  "proposed_label": "Athleisure Hoodie and Joggers",
+  "canonical_id": "outfit-ke10-athleisure-hoodie-joggers",
+  "name": "Athleisure Hoodie and Joggers",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE10",
+   "sheet": "08_Outfits",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "outfit",
+   "doc_id": "term-outfit-ke10-athleisure-track-set"
+  },
+  "proposed_label": "Athleisure Track Set",
+  "canonical_id": "outfit-ke10-athleisure-track-set",
+  "name": "Athleisure Track Set",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE10",
+   "sheet": "08_Outfits",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "outfit",
+   "doc_id": "term-outfit-ke10-athleisure-compression-denim"
+  },
+  "proposed_label": "Athleisure Compression and Denim",
+  "canonical_id": "outfit-ke10-athleisure-compression-denim",
+  "name": "Athleisure Compression and Denim",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE10",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "outfit",
+   "doc_id": "rule-ke10-u1-formality-anchor"
+  },
+  "proposed_label": "KE10 U1 Formality anchored by the most formal required component",
+  "canonical_id": null,
+  "name": "KE10 U1 Formality anchored by the most formal required component",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE10",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "outfit",
+   "doc_id": "rule-ke10-u1-silhouette-balance"
+  },
+  "proposed_label": "KE10 U1 Silhouette balance across top, bottom and outerwear",
+  "canonical_id": null,
+  "name": "KE10 U1 Silhouette balance across top, bottom and outerwear",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE10",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "outfit",
+   "doc_id": "rule-ke10-u1-layering-order"
+  },
+  "proposed_label": "KE10 U1 Base, mid and outer layer order",
+  "canonical_id": null,
+  "name": "KE10 U1 Base, mid and outer layer order",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE10",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "outfit",
+   "doc_id": "rule-ke10-u1-color-coordination"
+  },
+  "proposed_label": "KE10 U1 Restricted palette for reusable formulas",
+  "canonical_id": null,
+  "name": "KE10 U1 Restricted palette for reusable formulas",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE10",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "outfit",
+   "doc_id": "rule-ke10-u1-weather-and-activity"
+  },
+  "proposed_label": "KE10 U1 Weather and activity determine protective layers first",
+  "canonical_id": null,
+  "name": "KE10 U1 Weather and activity determine protective layers first",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE10",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "outfit",
+   "doc_id": "rel-ke10-u1-casual-to-smart-casual"
+  },
+  "proposed_label": "KE10 U1 outfit-ke10-casual-oxford-chinos ASSOCIATED_WITH outfit-ke10-smart-casual-oxford-chinos-blazer",
+  "canonical_id": null,
+  "name": "KE10 U1 outfit-ke10-casual-oxford-chinos ASSOCIATED_WITH outfit-ke10-smart-casual-oxford-chinos-blazer",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE10",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "outfit",
+   "doc_id": "rel-ke10-u1-office-contrasts-formal"
+  },
+  "proposed_label": "KE10 U1 outfit-ke10-office-dress-shirt-suit CONTRASTS_WITH outfit-ke10-formal-black-tie-suit",
+  "canonical_id": null,
+  "name": "KE10 U1 outfit-ke10-office-dress-shirt-suit CONTRASTS_WITH outfit-ke10-formal-black-tie-suit",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE10",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "outfit",
+   "doc_id": "rel-ke10-u1-athleisure-contrasts-casual"
+  },
+  "proposed_label": "KE10 U1 outfit-ke10-athleisure-hoodie-joggers CONTRASTS_WITH outfit-ke10-casual-tee-jeans",
+  "canonical_id": null,
+  "name": "KE10 U1 outfit-ke10-athleisure-hoodie-joggers CONTRASTS_WITH outfit-ke10-casual-tee-jeans",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ }
+]

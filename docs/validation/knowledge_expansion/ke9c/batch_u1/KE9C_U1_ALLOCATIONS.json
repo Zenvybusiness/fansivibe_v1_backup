@@ -1,0 +1,1047 @@
+[
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "07_Accessories",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "accessory",
+   "doc_id": "term-accessory-baseball-cap"
+  },
+  "proposed_label": "Baseball cap",
+  "canonical_id": "accessory-baseball-cap",
+  "name": "Baseball cap",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "07_Accessories",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "accessory",
+   "doc_id": "term-accessory-flat-cap"
+  },
+  "proposed_label": "Flat cap",
+  "canonical_id": "accessory-flat-cap",
+  "name": "Flat cap",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "07_Accessories",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "accessory",
+   "doc_id": "term-accessory-fedora"
+  },
+  "proposed_label": "Fedora",
+  "canonical_id": "accessory-fedora",
+  "name": "Fedora",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "07_Accessories",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "accessory",
+   "doc_id": "term-accessory-panama-hat"
+  },
+  "proposed_label": "Panama hat",
+  "canonical_id": "accessory-panama-hat",
+  "name": "Panama hat",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "07_Accessories",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "accessory",
+   "doc_id": "term-accessory-bucket-hat"
+  },
+  "proposed_label": "Bucket hat",
+  "canonical_id": "accessory-bucket-hat",
+  "name": "Bucket hat",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "07_Accessories",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "accessory",
+   "doc_id": "term-accessory-knit-cap"
+  },
+  "proposed_label": "Knit cap",
+  "canonical_id": "accessory-knit-cap",
+  "name": "Knit cap",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "07_Accessories",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "accessory",
+   "doc_id": "term-accessory-cowboy-hat"
+  },
+  "proposed_label": "Cowboy hat",
+  "canonical_id": "accessory-cowboy-hat",
+  "name": "Cowboy hat",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "07_Accessories",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "accessory",
+   "doc_id": "term-accessory-beret"
+  },
+  "proposed_label": "Beret",
+  "canonical_id": "accessory-beret",
+  "name": "Beret",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "07_Accessories",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "accessory",
+   "doc_id": "term-accessory-aviator-sunglasses"
+  },
+  "proposed_label": "Aviator sunglasses",
+  "canonical_id": "accessory-aviator-sunglasses",
+  "name": "Aviator sunglasses",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "07_Accessories",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "accessory",
+   "doc_id": "term-accessory-browline-glasses"
+  },
+  "proposed_label": "Browline glasses",
+  "canonical_id": "accessory-browline-glasses",
+  "name": "Browline glasses",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "07_Accessories",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "accessory",
+   "doc_id": "term-accessory-rimless-glasses"
+  },
+  "proposed_label": "Rimless glasses",
+  "canonical_id": "accessory-rimless-glasses",
+  "name": "Rimless glasses",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "07_Accessories",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "accessory",
+   "doc_id": "term-accessory-dive-watch"
+  },
+  "proposed_label": "Dive watch",
+  "canonical_id": "accessory-dive-watch",
+  "name": "Dive watch",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "07_Accessories",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "accessory",
+   "doc_id": "term-accessory-chronograph-watch"
+  },
+  "proposed_label": "Chronograph watch",
+  "canonical_id": "accessory-chronograph-watch",
+  "name": "Chronograph watch",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "07_Accessories",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "accessory",
+   "doc_id": "term-accessory-smartwatch"
+  },
+  "proposed_label": "Smartwatch",
+  "canonical_id": "accessory-smartwatch",
+  "name": "Smartwatch",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "07_Accessories",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "accessory",
+   "doc_id": "term-accessory-chain-necklace"
+  },
+  "proposed_label": "Chain necklace",
+  "canonical_id": "accessory-chain-necklace",
+  "name": "Chain necklace",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "07_Accessories",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "accessory",
+   "doc_id": "term-accessory-pendant-necklace"
+  },
+  "proposed_label": "Pendant necklace",
+  "canonical_id": "accessory-pendant-necklace",
+  "name": "Pendant necklace",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "07_Accessories",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "accessory",
+   "doc_id": "term-accessory-wedding-band"
+  },
+  "proposed_label": "Wedding band",
+  "canonical_id": "accessory-wedding-band",
+  "name": "Wedding band",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "07_Accessories",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "accessory",
+   "doc_id": "term-accessory-chain-bracelet"
+  },
+  "proposed_label": "Chain bracelet",
+  "canonical_id": "accessory-chain-bracelet",
+  "name": "Chain bracelet",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "07_Accessories",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "accessory",
+   "doc_id": "term-accessory-backpack"
+  },
+  "proposed_label": "Backpack",
+  "canonical_id": "accessory-backpack",
+  "name": "Backpack",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "07_Accessories",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "accessory",
+   "doc_id": "term-accessory-messenger-bag"
+  },
+  "proposed_label": "Messenger bag",
+  "canonical_id": "accessory-messenger-bag",
+  "name": "Messenger bag",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "07_Accessories",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "accessory",
+   "doc_id": "term-accessory-duffle-bag"
+  },
+  "proposed_label": "Duffle bag",
+  "canonical_id": "accessory-duffle-bag",
+  "name": "Duffle bag",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "07_Accessories",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "accessory",
+   "doc_id": "term-accessory-belt-bag"
+  },
+  "proposed_label": "Belt bag",
+  "canonical_id": "accessory-belt-bag",
+  "name": "Belt bag",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "07_Accessories",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "accessory",
+   "doc_id": "term-accessory-bow-tie"
+  },
+  "proposed_label": "Bow tie",
+  "canonical_id": "accessory-bow-tie",
+  "name": "Bow tie",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "07_Accessories",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "accessory",
+   "doc_id": "term-accessory-knit-tie"
+  },
+  "proposed_label": "Knit tie",
+  "canonical_id": "accessory-knit-tie",
+  "name": "Knit tie",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "07_Accessories",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "accessory",
+   "doc_id": "term-accessory-bolo-tie"
+  },
+  "proposed_label": "Bolo tie",
+  "canonical_id": "accessory-bolo-tie",
+  "name": "Bolo tie",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "07_Accessories",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "accessory",
+   "doc_id": "term-accessory-ascot"
+  },
+  "proposed_label": "Ascot",
+  "canonical_id": "accessory-ascot",
+  "name": "Ascot",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "07_Accessories",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "accessory",
+   "doc_id": "term-accessory-cummerbund"
+  },
+  "proposed_label": "Cummerbund",
+  "canonical_id": "accessory-cummerbund",
+  "name": "Cummerbund",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "07_Accessories",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "accessory",
+   "doc_id": "term-accessory-suspenders"
+  },
+  "proposed_label": "Suspenders",
+  "canonical_id": "accessory-suspenders",
+  "name": "Suspenders",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "07_Accessories",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "accessory",
+   "doc_id": "term-accessory-cufflinks"
+  },
+  "proposed_label": "Cufflinks",
+  "canonical_id": "accessory-cufflinks",
+  "name": "Cufflinks",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "07_Accessories",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "accessory",
+   "doc_id": "term-accessory-tie-bar"
+  },
+  "proposed_label": "Tie bar",
+  "canonical_id": "accessory-tie-bar",
+  "name": "Tie bar",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "07_Accessories",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "accessory",
+   "doc_id": "term-accessory-pocket-square"
+  },
+  "proposed_label": "Pocket square",
+  "canonical_id": "accessory-pocket-square",
+  "name": "Pocket square",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "07_Accessories",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "accessory",
+   "doc_id": "term-accessory-lapel-pin"
+  },
+  "proposed_label": "Lapel pin",
+  "canonical_id": "accessory-lapel-pin",
+  "name": "Lapel pin",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "07_Accessories",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "accessory",
+   "doc_id": "term-accessory-gloves"
+  },
+  "proposed_label": "Gloves",
+  "canonical_id": "accessory-gloves",
+  "name": "Gloves",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "07_Accessories",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "accessory",
+   "doc_id": "term-accessory-scarf"
+  },
+  "proposed_label": "Scarf",
+  "canonical_id": "accessory-scarf",
+  "name": "Scarf",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "07_Accessories",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "accessory",
+   "doc_id": "term-accessory-bandana"
+  },
+  "proposed_label": "Bandana",
+  "canonical_id": "accessory-bandana",
+  "name": "Bandana",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "07_Accessories",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "accessory",
+   "doc_id": "term-accessory-umbrella"
+  },
+  "proposed_label": "Umbrella",
+  "canonical_id": "accessory-umbrella",
+  "name": "Umbrella",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "accessory",
+   "doc_id": "rule-ke9c-u1-headwear-crown-brim"
+  },
+  "proposed_label": "KE9C U1 Headwear crown and brim construction",
+  "canonical_id": null,
+  "name": "KE9C U1 Headwear crown and brim construction",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "accessory",
+   "doc_id": "rule-ke9c-u1-eyewear-frame-mounting"
+  },
+  "proposed_label": "KE9C U1 Eyewear frame and lens mounting",
+  "canonical_id": null,
+  "name": "KE9C U1 Eyewear frame and lens mounting",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "accessory",
+   "doc_id": "rule-ke9c-u1-watch-function"
+  },
+  "proposed_label": "KE9C U1 Watch function and complication",
+  "canonical_id": null,
+  "name": "KE9C U1 Watch function and complication",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "accessory",
+   "doc_id": "rule-ke9c-u1-neck-and-wrist-jewelry"
+  },
+  "proposed_label": "KE9C U1 Necklace, pendant, bracelet and wedding band placement",
+  "canonical_id": null,
+  "name": "KE9C U1 Necklace, pendant, bracelet and wedding band placement",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "accessory",
+   "doc_id": "rule-ke9c-u1-bag-carry-placement"
+  },
+  "proposed_label": "KE9C U1 Bag carry placement and handles",
+  "canonical_id": null,
+  "name": "KE9C U1 Bag carry placement and handles",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "accessory",
+   "doc_id": "rule-ke9c-u1-neckwear-geometry"
+  },
+  "proposed_label": "KE9C U1 Neckwear drape and fastening",
+  "canonical_id": null,
+  "name": "KE9C U1 Neckwear drape and fastening",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "accessory",
+   "doc_id": "rule-ke9c-u1-fasteners-and-textile-accessories"
+  },
+  "proposed_label": "KE9C U1 Fasteners and textile accessories",
+  "canonical_id": null,
+  "name": "KE9C U1 Fasteners and textile accessories",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "accessory",
+   "doc_id": "rel-ke9c-u1-baseball-contrasts-flat"
+  },
+  "proposed_label": "KE9C U1 baseball cap CONTRASTS_WITH flat cap",
+  "canonical_id": null,
+  "name": "KE9C U1 baseball cap CONTRASTS_WITH flat cap",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "accessory",
+   "doc_id": "rel-ke9c-u1-browline-contrasts-rimless"
+  },
+  "proposed_label": "KE9C U1 browline glasses CONTRASTS_WITH rimless glasses",
+  "canonical_id": null,
+  "name": "KE9C U1 browline glasses CONTRASTS_WITH rimless glasses",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "accessory",
+   "doc_id": "rel-ke9c-u1-pendant-associated-chain-necklace"
+  },
+  "proposed_label": "KE9C U1 pendant necklace ASSOCIATED_WITH chain necklace",
+  "canonical_id": null,
+  "name": "KE9C U1 pendant necklace ASSOCIATED_WITH chain necklace",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "accessory",
+   "doc_id": "rel-ke9c-u1-dive-contrasts-chronograph"
+  },
+  "proposed_label": "KE9C U1 dive watch CONTRASTS_WITH chronograph watch",
+  "canonical_id": null,
+  "name": "KE9C U1 dive watch CONTRASTS_WITH chronograph watch",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "accessory",
+   "doc_id": "rel-ke9c-u1-smartwatch-contrasts-chronograph"
+  },
+  "proposed_label": "KE9C U1 smartwatch CONTRASTS_WITH chronograph watch",
+  "canonical_id": null,
+  "name": "KE9C U1 smartwatch CONTRASTS_WITH chronograph watch",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "accessory",
+   "doc_id": "rel-ke9c-u1-backpack-contrasts-messenger"
+  },
+  "proposed_label": "KE9C U1 backpack CONTRASTS_WITH messenger bag",
+  "canonical_id": null,
+  "name": "KE9C U1 backpack CONTRASTS_WITH messenger bag",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "accessory",
+   "doc_id": "rel-ke9c-u1-belt-bag-contrasts-backpack"
+  },
+  "proposed_label": "KE9C U1 belt bag CONTRASTS_WITH backpack",
+  "canonical_id": null,
+  "name": "KE9C U1 belt bag CONTRASTS_WITH backpack",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "accessory",
+   "doc_id": "rel-ke9c-u1-duffle-contrasts-messenger"
+  },
+  "proposed_label": "KE9C U1 duffle bag CONTRASTS_WITH messenger bag",
+  "canonical_id": null,
+  "name": "KE9C U1 duffle bag CONTRASTS_WITH messenger bag",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "accessory",
+   "doc_id": "rel-ke9c-u1-bowtie-contrasts-silktie"
+  },
+  "proposed_label": "KE9C U1 bow tie CONTRASTS_WITH silk tie",
+  "canonical_id": null,
+  "name": "KE9C U1 bow tie CONTRASTS_WITH silk tie",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "accessory",
+   "doc_id": "rel-ke9c-u1-knittie-contrasts-bowtie"
+  },
+  "proposed_label": "KE9C U1 knit tie CONTRASTS_WITH bow tie",
+  "canonical_id": null,
+  "name": "KE9C U1 knit tie CONTRASTS_WITH bow tie",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "accessory",
+   "doc_id": "rel-ke9c-u1-bolotie-contrasts-bowtie"
+  },
+  "proposed_label": "KE9C U1 bolo tie CONTRASTS_WITH bow tie",
+  "canonical_id": null,
+  "name": "KE9C U1 bolo tie CONTRASTS_WITH bow tie",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE9C",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "accessory",
+   "doc_id": "rel-ke9c-u1-bandana-contrasts-scarf"
+  },
+  "proposed_label": "KE9C U1 bandana CONTRASTS_WITH scarf",
+  "canonical_id": null,
+  "name": "KE9C U1 bandana CONTRASTS_WITH scarf",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ }
+]

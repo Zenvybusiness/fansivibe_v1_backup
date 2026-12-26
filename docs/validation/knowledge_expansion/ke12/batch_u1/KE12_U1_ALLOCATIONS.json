@@ -1,0 +1,667 @@
+[
+ {
+  "scope": {
+   "domain": "KE12",
+   "sheet": "10_Occasions_Lifestyle",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "occasion",
+   "doc_id": "term-occasion-ke12-office-meeting-day"
+  },
+  "proposed_label": "Office Meeting Day",
+  "canonical_id": "occasion-ke12-office-meeting-day",
+  "name": "Office Meeting Day",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE12",
+   "sheet": "10_Occasions_Lifestyle",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "occasion",
+   "doc_id": "term-occasion-ke12-client-presentation"
+  },
+  "proposed_label": "Client Presentation",
+  "canonical_id": "occasion-ke12-client-presentation",
+  "name": "Client Presentation",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE12",
+   "sheet": "10_Occasions_Lifestyle",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "occasion",
+   "doc_id": "term-occasion-ke12-job-interview-business"
+  },
+  "proposed_label": "Job Interview Business",
+  "canonical_id": "occasion-ke12-job-interview-business",
+  "name": "Job Interview Business",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE12",
+   "sheet": "10_Occasions_Lifestyle",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "occasion",
+   "doc_id": "term-occasion-ke12-conference-day"
+  },
+  "proposed_label": "Conference Day",
+  "canonical_id": "occasion-ke12-conference-day",
+  "name": "Conference Day",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE12",
+   "sheet": "10_Occasions_Lifestyle",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "occasion",
+   "doc_id": "term-occasion-ke12-college-lecture-day"
+  },
+  "proposed_label": "College Lecture Day",
+  "canonical_id": "occasion-ke12-college-lecture-day",
+  "name": "College Lecture Day",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE12",
+   "sheet": "10_Occasions_Lifestyle",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "occasion",
+   "doc_id": "term-occasion-ke12-exam-day"
+  },
+  "proposed_label": "Exam Day",
+  "canonical_id": "occasion-ke12-exam-day",
+  "name": "Exam Day",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE12",
+   "sheet": "10_Occasions_Lifestyle",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "occasion",
+   "doc_id": "term-occasion-ke12-campus-social"
+  },
+  "proposed_label": "Campus Social",
+  "canonical_id": "occasion-ke12-campus-social",
+  "name": "Campus Social",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE12",
+   "sheet": "10_Occasions_Lifestyle",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "occasion",
+   "doc_id": "term-occasion-ke12-creative-studio-day"
+  },
+  "proposed_label": "Creative Studio Day",
+  "canonical_id": "occasion-ke12-creative-studio-day",
+  "name": "Creative Studio Day",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE12",
+   "sheet": "10_Occasions_Lifestyle",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "occasion",
+   "doc_id": "term-occasion-ke12-casual-first-date"
+  },
+  "proposed_label": "Casual First Date",
+  "canonical_id": "occasion-ke12-casual-first-date",
+  "name": "Casual First Date",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE12",
+   "sheet": "10_Occasions_Lifestyle",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "occasion",
+   "doc_id": "term-occasion-ke12-evening-date"
+  },
+  "proposed_label": "Evening Date",
+  "canonical_id": "occasion-ke12-evening-date",
+  "name": "Evening Date",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE12",
+   "sheet": "10_Occasions_Lifestyle",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "occasion",
+   "doc_id": "term-occasion-ke12-family-dinner"
+  },
+  "proposed_label": "Family Dinner",
+  "canonical_id": "occasion-ke12-family-dinner",
+  "name": "Family Dinner",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE12",
+   "sheet": "10_Occasions_Lifestyle",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "occasion",
+   "doc_id": "term-occasion-ke12-wedding-guest-daytime"
+  },
+  "proposed_label": "Daytime Wedding Guest",
+  "canonical_id": "occasion-ke12-wedding-guest-daytime",
+  "name": "Daytime Wedding Guest",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE12",
+   "sheet": "10_Occasions_Lifestyle",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "occasion",
+   "doc_id": "term-occasion-ke12-wedding-guest-black-tie"
+  },
+  "proposed_label": "Black-Tie Wedding Guest",
+  "canonical_id": "occasion-ke12-wedding-guest-black-tie",
+  "name": "Black-Tie Wedding Guest",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE12",
+   "sheet": "10_Occasions_Lifestyle",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "occasion",
+   "doc_id": "term-occasion-ke12-indian-wedding-sangeet"
+  },
+  "proposed_label": "Indian Wedding Sangeet",
+  "canonical_id": "occasion-ke12-indian-wedding-sangeet",
+  "name": "Indian Wedding Sangeet",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE12",
+   "sheet": "10_Occasions_Lifestyle",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "occasion",
+   "doc_id": "term-occasion-ke12-religious-service"
+  },
+  "proposed_label": "Religious Service",
+  "canonical_id": "occasion-ke12-religious-service",
+  "name": "Religious Service",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE12",
+   "sheet": "10_Occasions_Lifestyle",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "occasion",
+   "doc_id": "term-occasion-ke12-festive-family-gathering"
+  },
+  "proposed_label": "Festive Family Gathering",
+  "canonical_id": "occasion-ke12-festive-family-gathering",
+  "name": "Festive Family Gathering",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE12",
+   "sheet": "10_Occasions_Lifestyle",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "occasion",
+   "doc_id": "term-occasion-ke12-party-casual-house"
+  },
+  "proposed_label": "Casual House Party",
+  "canonical_id": "occasion-ke12-party-casual-house",
+  "name": "Casual House Party",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE12",
+   "sheet": "10_Occasions_Lifestyle",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "occasion",
+   "doc_id": "term-occasion-ke12-party-evening-nightlife"
+  },
+  "proposed_label": "Evening Nightlife Party",
+  "canonical_id": "occasion-ke12-party-evening-nightlife",
+  "name": "Evening Nightlife Party",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE12",
+   "sheet": "10_Occasions_Lifestyle",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "occasion",
+   "doc_id": "term-occasion-ke12-business-travel"
+  },
+  "proposed_label": "Business Travel",
+  "canonical_id": "occasion-ke12-business-travel",
+  "name": "Business Travel",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE12",
+   "sheet": "10_Occasions_Lifestyle",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "occasion",
+   "doc_id": "term-occasion-ke12-leisure-travel"
+  },
+  "proposed_label": "Leisure Travel",
+  "canonical_id": "occasion-ke12-leisure-travel",
+  "name": "Leisure Travel",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE12",
+   "sheet": "10_Occasions_Lifestyle",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "occasion",
+   "doc_id": "term-occasion-ke12-airport-commute"
+  },
+  "proposed_label": "Airport and Commute",
+  "canonical_id": "occasion-ke12-airport-commute",
+  "name": "Airport and Commute",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE12",
+   "sheet": "10_Occasions_Lifestyle",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "occasion",
+   "doc_id": "term-occasion-ke12-everyday-errands"
+  },
+  "proposed_label": "Everyday Errands",
+  "canonical_id": "occasion-ke12-everyday-errands",
+  "name": "Everyday Errands",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE12",
+   "sheet": "10_Occasions_Lifestyle",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "occasion",
+   "doc_id": "term-occasion-ke12-gym-to-street"
+  },
+  "proposed_label": "Gym-to-Street",
+  "canonical_id": "occasion-ke12-gym-to-street",
+  "name": "Gym-to-Street",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE12",
+   "sheet": "10_Occasions_Lifestyle",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "occasion",
+   "doc_id": "term-occasion-ke12-outdoor-hike"
+  },
+  "proposed_label": "Outdoor Hike",
+  "canonical_id": "occasion-ke12-outdoor-hike",
+  "name": "Outdoor Hike",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE12",
+   "sheet": "10_Occasions_Lifestyle",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "occasion",
+   "doc_id": "term-occasion-ke12-rainy-commute"
+  },
+  "proposed_label": "Rainy Commute",
+  "canonical_id": "occasion-ke12-rainy-commute",
+  "name": "Rainy Commute",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE12",
+   "sheet": "10_Occasions_Lifestyle",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "occasion",
+   "doc_id": "term-occasion-ke12-hot-weather-day"
+  },
+  "proposed_label": "Hot Weather Day",
+  "canonical_id": "occasion-ke12-hot-weather-day",
+  "name": "Hot Weather Day",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE12",
+   "sheet": "10_Occasions_Lifestyle",
+   "record_class": "term",
+   "operation": "create",
+   "doc_type": "term",
+   "entity_kind": "occasion",
+   "doc_id": "term-occasion-ke12-cold-weather-day"
+  },
+  "proposed_label": "Cold Weather Day",
+  "canonical_id": "occasion-ke12-cold-weather-day",
+  "name": "Cold Weather Day",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE12",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "occasion",
+   "doc_id": "rule-ke12-u1-dress-code-hierarchy"
+  },
+  "proposed_label": "KE12 U1 Explicit dress code overrides generic profile",
+  "canonical_id": null,
+  "name": "KE12 U1 Explicit dress code overrides generic profile",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE12",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "occasion",
+   "doc_id": "rule-ke12-u1-formality-calibration"
+  },
+  "proposed_label": "KE12 U1 Formality calibrated by role and most formal required piece",
+  "canonical_id": null,
+  "name": "KE12 U1 Formality calibrated by role and most formal required piece",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE12",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "occasion",
+   "doc_id": "rule-ke12-u1-practical-first"
+  },
+  "proposed_label": "KE12 U1 Practical needs set the base layer before styling",
+  "canonical_id": null,
+  "name": "KE12 U1 Practical needs set the base layer before styling",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE12",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "occasion",
+   "doc_id": "rule-ke12-u1-cultural-scope"
+  },
+  "proposed_label": "KE12 U1 Religious and cultural occasions remain context-specific",
+  "canonical_id": null,
+  "name": "KE12 U1 Religious and cultural occasions remain context-specific",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE12",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "occasion",
+   "doc_id": "rule-ke12-u1-context-flexibility"
+  },
+  "proposed_label": "KE12 U1 Adjust layers across the stages of a day",
+  "canonical_id": null,
+  "name": "KE12 U1 Adjust layers across the stages of a day",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE12",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "occasion",
+   "doc_id": "rel-ke12-u1-interview-specificity"
+  },
+  "proposed_label": "KE12 U1 occasion-ke12-job-interview-business ASSOCIATED_WITH interview",
+  "canonical_id": null,
+  "name": "KE12 U1 occasion-ke12-job-interview-business ASSOCIATED_WITH interview",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE12",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "occasion",
+   "doc_id": "rel-ke12-u1-wedding-black-tie"
+  },
+  "proposed_label": "KE12 U1 occasion-ke12-wedding-guest-black-tie ASSOCIATED_WITH wedding",
+  "canonical_id": null,
+  "name": "KE12 U1 occasion-ke12-wedding-guest-black-tie ASSOCIATED_WITH wedding",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE12",
+   "sheet": "14_Relationships",
+   "record_class": "relationship",
+   "operation": "create",
+   "doc_type": "relationship",
+   "entity_kind": "occasion",
+   "doc_id": "rel-ke12-u1-rainy-commute"
+  },
+  "proposed_label": "KE12 U1 occasion-ke12-rainy-commute ASSOCIATED_WITH commuting",
+  "canonical_id": null,
+  "name": "KE12 U1 occasion-ke12-rainy-commute ASSOCIATED_WITH commuting",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ }
+]

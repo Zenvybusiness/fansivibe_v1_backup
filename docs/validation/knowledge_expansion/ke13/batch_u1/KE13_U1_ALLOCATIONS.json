@@ -1,0 +1,135 @@
+[
+ {
+  "scope": {
+   "domain": "KE13",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "trend",
+   "doc_id": "rule-ke13-u1-trend-relevance"
+  },
+  "proposed_label": "KE13 U1 Trend relevance is filtered against existing wardrobe and life",
+  "canonical_id": null,
+  "name": "KE13 U1 Trend relevance is filtered against existing wardrobe and life",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE13",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "trend",
+   "doc_id": "rule-ke13-u1-geographic-applicability"
+  },
+  "proposed_label": "KE13 U1 Trend applicability is geographically and culturally bounded",
+  "canonical_id": null,
+  "name": "KE13 U1 Trend applicability is geographically and culturally bounded",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE13",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "trend",
+   "doc_id": "rule-ke13-u1-seasonality"
+  },
+  "proposed_label": "KE13 U1 Seasonality defines the usable window",
+  "canonical_id": null,
+  "name": "KE13 U1 Seasonality defines the usable window",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE13",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "trend",
+   "doc_id": "rule-ke13-u1-freshness"
+  },
+  "proposed_label": "KE13 U1 Freshness requires dated evidence and an explicit window",
+  "canonical_id": null,
+  "name": "KE13 U1 Freshness requires dated evidence and an explicit window",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE13",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "trend",
+   "doc_id": "rule-ke13-u1-personal-suitability"
+  },
+  "proposed_label": "KE13 U1 Personal suitability overrides novelty",
+  "canonical_id": null,
+  "name": "KE13 U1 Personal suitability overrides novelty",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE13",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "trend",
+   "doc_id": "rule-ke13-u1-uncertainty"
+  },
+  "proposed_label": "KE13 U1 State uncertainty and evidence limits explicitly",
+  "canonical_id": null,
+  "name": "KE13 U1 State uncertainty and evidence limits explicitly",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ },
+ {
+  "scope": {
+   "domain": "KE13",
+   "sheet": "13_Rules",
+   "record_class": "rule",
+   "operation": "create",
+   "doc_type": "rule",
+   "entity_kind": "trend",
+   "doc_id": "rule-ke13-u1-timeless-alternative"
+  },
+  "proposed_label": "KE13 U1 Offer a timeless alternative from canonical aesthetics",
+  "canonical_id": null,
+  "name": "KE13 U1 Offer a timeless alternative from canonical aesthetics",
+  "aliases": [],
+  "status": "reserved",
+  "parent": null,
+  "family": null,
+  "hair_profile_json": null
+ }
+]
