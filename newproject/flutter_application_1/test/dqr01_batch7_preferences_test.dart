@@ -40,7 +40,7 @@ void main() {
       captured.add(request.url);
       return http.Response(
         jsonEncode({
-          'items': [],
+          'items': <dynamic>[],
           'totalCount': 0,
           'page': 1,
           'pageSize': 20,
@@ -55,7 +55,7 @@ void main() {
       );
     });
 
-    final client = DiscoverClient(baseUrl: 'https://api.test', client: mock);
+    final client = DiscoverClient(client: mock);
     await client.getForYouRecommendations(
       isGuest: true,
       overrideDislikedAesthetics: ['streetwear'],
