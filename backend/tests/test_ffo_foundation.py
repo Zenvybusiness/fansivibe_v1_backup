@@ -81,6 +81,8 @@ def test_color_material_keep_canonical_subset():
 
 
 def test_knowledge_skeleton_valid():
+    from app.data.ffo import corpus
+
     expected = [
         "taxonomy/ffo_domains.json",
         "relationships/relationship_types.json",
@@ -90,7 +92,7 @@ def test_knowledge_skeleton_valid():
         "evaluation/phase1_checklist.json",
     ]
     for rel in expected:
-        path = FFO_DIR / "knowledge" / rel
+        path = corpus.knowledge_path(FFO_DIR / "knowledge" / rel, rel)
         assert path.exists(), rel
         data = json.loads(path.read_text(encoding="utf-8"))
         assert data["x-ffo-version"] == "1.0", rel

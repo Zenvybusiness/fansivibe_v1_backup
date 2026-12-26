@@ -115,3 +115,53 @@ def test_failed_import_writes_no_archive_or_registry(tmp_path):
         dk.cmd_import_batch(SimpleNamespace(root=str(root), batch=str(bad), supersedes=None))
     assert not (root / "archives").exists()
     assert not (root / "registry.json").exists()
+
+
+def test_corpus_falls_back_to_archive_only_when_loose_default_absent(tmp_path, monkeypatch):
+    extracted = tmp_path / "extracted"
+    (extracted / "documents").mkdir(parents=True)
+    (extracted / "documents" / "d1.json").write_text('{"doc_id": "d1"}', encoding="utf-8")
+    (extracted / "relationships").mkdir()
+    (extracted / "relationships" / "relationship_types.json").write_text('{"relationships": {}}', encoding="utf-8")
+    missing = tmp_path / "loose" / "documents"
+    monkeypatch.setattr(ks.corpus, "DOCUMENTS_DIR", missing)
+    monkeypatch.setattr(ks.corpus, "_DEFAULT_DOCUMENTS_DIR", missing)
+    monkeypatch.setattr(ks.corpus.archive_store, "authoritative_root", lambda: extracted)
+    assert ks.corpus.load_documents() == [{"doc_id": "d1"}]
+    default_rel = tmp_path / "missing.json"
+    assert ks.corpus.knowledge_path(default_rel, "relationships/relationship_types.json") == (
+        extracted / "relationships" / "relationship_types.json"
+    )
+    loose = tmp_path / "custom" / "documents"
+    loose.mkdir(parents=True)
+    (loose / "local.json").write_text('{"doc_id": "local"}', encoding="utf-8")
+    monkeypatch.setattr(ks.corpus, "DOCUMENTS_DIR", loose)
+    monkeypatch.setattr(
+        ks.corpus.archive_store, "authoritative_root", lambda: pytest.fail("archive should not be read")
+    )
+    assert ks.corpus.load_documents() == [{"doc_id": "local"}]
+
+
+def test_archive_build_keeps_registered_archive_without_loose_documents(tmp_path):
+    root = tmp_path / "root"
+    store = ks.BatchStore(root)
+    src = tmp_path / "authoritative"
+    (src / "documents").mkdir(parents=True)
+    (src / "documents" / "d1.json").write_text('{"doc_id": "d1"}', encoding="utf-8")
+    name = ks.authoritative_label(dk.BASE_DIGEST)
+    info = ks.make_archive(src, store.archives / name, manifest_extra={"base_manifest_digest": dk.BASE_DIGEST})
+    reg = {
+        "format": dk.OVERLAY_FORMAT,
+        "base_manifest_digest": dk.BASE_DIGEST,
+        "batches": [],
+        "authoritative_archive": name,
+        "authoritative_archive_sha256": info["archive_sha256"],
+        "authoritative_archive_entries": info["archive_entries"],
+    }
+    (root / "registry.json").write_text(json.dumps(reg), encoding="utf-8")
+    result = ks.archive_existing(root, tmp_path / "missing-knowledge", dk.BASE_DIGEST, dk.OVERLAY_FORMAT)
+    assert result["changed"] is False
+    assert result["total_archives"] == 1
+    assert result["archives"][0]["entries"] == info["archive_entries"]
+    missing = ks.authoritative_label(dk.BASE_DIGEST)
+    assert (store.archives / missing).is_file()

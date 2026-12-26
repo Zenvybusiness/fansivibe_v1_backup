@@ -16,10 +16,11 @@ from hashlib import sha256
 from math import isnan
 from pathlib import Path
 
-from app.data.ffo import FFO_VERSION, list_schemas, load_schema
+from app.data.ffo import FFO_VERSION, list_schemas, load_schema, archive_store
 from app.data.ffo.validation import corpus_schema_errors
 
-DOCUMENTS_DIR = Path(__file__).resolve().parent / "knowledge" / "documents"
+_DEFAULT_DOCUMENTS_DIR = Path(__file__).resolve().parent / "knowledge" / "documents"
+DOCUMENTS_DIR = _DEFAULT_DOCUMENTS_DIR
 _RELATIONSHIPS_PATH = (
     Path(__file__).resolve().parent / "knowledge" / "relationships" / "relationship_types.json"
 )
@@ -35,9 +36,22 @@ def reset_knowledge_root(token) -> None:
     _KNOWLEDGE_ROOT.reset(token)
 
 
-def _knowledge_path(default: Path, relative: str) -> Path:
+def knowledge_path(default: Path, relative: str) -> Path:
     root = _KNOWLEDGE_ROOT.get()
-    return root / relative if root is not None else default
+    if root is not None:
+        return root / relative
+    default = Path(default)
+    if default.exists():
+        return default
+    archive = archive_store.authoritative_root()
+    if archive is not None:
+        candidate = archive / relative
+        if candidate.exists():
+            return candidate
+    return default
+
+
+_knowledge_path = knowledge_path
 
 
 DOC_TYPES = ("term", "alias", "relationship", "rule")
@@ -112,10 +126,23 @@ def validate_document(doc: dict) -> list[str]:
     return [f"{label}: {error}" for error in errors]
 
 
+def _documents_dir() -> Path:
+    root = _KNOWLEDGE_ROOT.get()
+    if root is not None:
+        return root / "documents"
+    loose = Path(DOCUMENTS_DIR)
+    if loose.exists() and any(loose.glob("*.json")):
+        return loose
+    if loose != _DEFAULT_DOCUMENTS_DIR:
+        return loose
+    archive = archive_store.authoritative_root()
+    return archive / "documents" if archive is not None else loose
+
+
 def load_documents(directory: Path | None = None) -> list[dict]:
     """Load `*.json` documents in sorted filename order; JSON errors raise."""
     docs = []
-    for path in sorted(Path(directory or DOCUMENTS_DIR).glob("*.json")):
+    for path in sorted(Path(directory or _documents_dir()).glob("*.json")):
         try:
             docs.append(json.loads(path.read_text(encoding="utf-8")))
         except (json.JSONDecodeError, OSError) as exc:

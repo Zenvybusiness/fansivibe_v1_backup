@@ -14,8 +14,6 @@ from pathlib import Path
 from app.data.ffo import corpus, list_schemas
 from app.infrastructure.external.knowledge import CatalogKnowledgeSource
 
-DOCUMENTS_DIR = Path(corpus.__file__).resolve().parent / "knowledge" / "documents"
-
 # Original v0.1 document identities. Lifecycle and evidence can evolve, while
 # new documents join the full corpus independently of seed completeness.
 SEED_IDS = frozenset("""
@@ -105,7 +103,7 @@ EXTERNAL_CONCEPTS = frozenset({"grunge", "hip-hop", "modernism"})
 
 
 def _docs() -> list[dict]:
-    return corpus.load_documents(DOCUMENTS_DIR)
+    return corpus.load_documents()
 
 
 def test_complete_seed_loads_with_expected_counts():
@@ -128,11 +126,12 @@ def test_every_ffo_reference_resolves():
     schemas = set(list_schemas())
     rel_types = set(
         json.loads(
-            (
+            corpus.knowledge_path(
                 Path(corpus.__file__).resolve().parent
                 / "knowledge"
                 / "relationships"
-                / "relationship_types.json"
+                / "relationship_types.json",
+                "relationships/relationship_types.json",
             ).read_text(encoding="utf-8")
         )["relationships"]
     )
@@ -192,7 +191,7 @@ def test_provenance_present():
 
 def test_deterministic_ordering_preserved():
     first = [doc["doc_id"] for doc in _docs()]
-    second = [doc["doc_id"] for doc in corpus.load_documents(DOCUMENTS_DIR)]
+    second = [doc["doc_id"] for doc in corpus.load_documents()]
     assert first == second  # sorted filenames in, same order every load
     served = CatalogKnowledgeSource().retrieve_corpus_documents()
     assert [doc["doc_id"] for doc in served] == sorted(first)

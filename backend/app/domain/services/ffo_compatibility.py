@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from app.data.ffo import corpus
 from app.domain.services.analysis_rules import (
     _candidate_members,
     _color_points,
@@ -78,7 +79,7 @@ def _silhouette_score(members: list, items_by_id) -> tuple[float | None, str | N
     bottom_sil = getattr(lookup.get(bottom), "silhouette", None)
     if not top_sil or not bottom_sil:
         return None, None
-    heuristics = json.loads(_HEURISTICS_PATH.read_text(encoding="utf-8"))["heuristics"]
+    heuristics = json.loads(corpus.knowledge_path(_HEURISTICS_PATH, "rules/compatibility_heuristics.json").read_text(encoding="utf-8"))["heuristics"]
     for rule in heuristics:
         when = rule.get("when", {})
         if when.get("top") == top_sil and when.get("bottom") == bottom_sil:

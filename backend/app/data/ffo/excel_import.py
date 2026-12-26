@@ -859,8 +859,10 @@ def apply_claims_csv(outcomes: list[dict], claims_rows: list[dict], registry: di
 
 
 def _fixture_contract_inputs():
-    paths = [MAPPING_CSV, DICTIONARY_CSV, VOCAB_CSV, ffo_corpus._RELATIONSHIPS_PATH,
-             ffo_corpus._ALIASES_PATH, *sorted(SCHEMA_DIR.glob('*.schema.json'))]
+    paths = [MAPPING_CSV, DICTIONARY_CSV, VOCAB_CSV,
+             ffo_corpus.knowledge_path(ffo_corpus._RELATIONSHIPS_PATH, 'relationships/relationship_types.json'),
+             ffo_corpus.knowledge_path(ffo_corpus._ALIASES_PATH, 'aliases/canonical_aliases.json'),
+             *sorted(SCHEMA_DIR.glob('*.schema.json'))]
     return {path.name: canonical_digest(path.read_bytes()) for path in paths}
 
 
