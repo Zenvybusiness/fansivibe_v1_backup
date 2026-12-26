@@ -548,8 +548,11 @@ def score_product_candidate(
     else:
         neutrals.append("style_aesthetic")
 
-    # Soft disliked aesthetics: propagate qualitative finding without inventing
-    # an arbitrary scoring penalty or hard-excluding the candidate.
+    # Soft disliked aesthetics (POL-DQR-01): apply a single bounded penalty
+    # (-10.0 pts) when a candidate matches an ordinary disliked aesthetic.
+    # Duplicates/aliases never double-count; hard "never recommend" exclusions
+    # require a separate approved schema field (not overloaded here).
+    dislike_penalty = 0.0
     if prefs.disliked_aesthetics:
         disliked_set = {
             _normalize_color_value(a) for a in prefs.disliked_aesthetics if str(a).strip()
@@ -559,8 +562,9 @@ def score_product_candidate(
             raw_norm_tags = {_normalize_color_value(t) for t in product.style_tags}
             matched_dislikes = sorted((exact_aesthetic_ids | raw_norm_tags) & disliked_set)
             if matched_dislikes:
+                dislike_penalty = 10.0
                 reasons.append(
-                    f"Matches soft disliked aesthetic '{matched_dislikes[0]}' (soft preference noted; no arbitrary score penalty applied)"
+                    f"Matches ordinary disliked aesthetic '{matched_dislikes[0]}' (-{dislike_penalty:g} pts soft preference penalty)"
                 )
 
     # Occasion alignment (+10.0 pts)
@@ -648,18 +652,16 @@ def score_product_candidate(
         else:
             neutrals.append("budget_currency_or_price_unknown")
     else:
-        # User specified no budget limit: neutral +5.0 pts if price is present
-        if product.price is not None:
-            budget_score += 5.0
-        else:
-            neutrals.append("budget_limit")
+        # POL-DQR-02: unspecified budget never grants an affordability bonus;
+        # price availability (+5.0 above) remains separate from affordability.
+        neutrals.append("budget_limit")
 
     budget_score = min(15.0, budget_score)
 
     # -----------------------------------------------------------------------
-    # Total Score Composition
+    # Total Score Composition (clamped 0.0 - 100.0)
     # -----------------------------------------------------------------------
-    total = round(pref_score + style_score + wardrobe_score + budget_score, 2)
+    total = round(pref_score + style_score + wardrobe_score + budget_score - dislike_penalty, 2)
     total = max(0.0, min(100.0, total))
 
     return PersonalizationScoreBreakdown(

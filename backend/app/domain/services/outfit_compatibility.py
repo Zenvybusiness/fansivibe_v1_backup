@@ -24,13 +24,13 @@ from uuid import UUID
 
 from app.domain.ports.repositories import CatalogProductRecord, WardrobeItemRecord
 from app.domain.services.analysis_rules import (
-    _CATEGORY_FORMALITY,
     _CATEGORY_OCCASIONS,
     _CATEGORY_SEASON_MAP,
-    _MATERIAL_SEASON_MAP,
     _PALETTE_COLOR_SETS,
     _is_natural_material,
     _is_neutral_color,
+    resolve_item_formality,
+    resolve_item_seasons,
 )
 from app.domain.services.ffo_bridge import ProductFfoBridgeResult
 
@@ -297,12 +297,20 @@ def evaluate_look_compatibility(
     else:
         material_pts += 5.0  # Neutral when materials unstated
 
-    # Seasonal intersection
+    # Seasonal intersection (category-aware material seasons intersected with
+    # category seasons when both are known; unknown materials stay neutral)
     seasons_per_item: list[set[str]] = []
     for it in item_list:
-        item_seasons = set(_CATEGORY_SEASON_MAP.get(it.category, set()))
-        if it.material:
-            item_seasons |= _MATERIAL_SEASON_MAP.get(it.material.strip().lower(), set())
+        cat_seasons = set(_CATEGORY_SEASON_MAP.get(it.category, set()))
+        mat_seasons = (
+            resolve_item_seasons(it.category, it.material)
+            if it.material
+            else set()
+        )
+        if cat_seasons and mat_seasons:
+            item_seasons = cat_seasons & mat_seasons
+        else:
+            item_seasons = cat_seasons or mat_seasons
         if item_seasons:
             seasons_per_item.append(item_seasons)
 
@@ -357,10 +365,12 @@ def evaluate_look_compatibility(
     # 5. Silhouette & Formality Balance (0–15 pts)
     sil_form_pts = 0.0
 
-    # Formality consistency (+8.0 pts)
+    # Formality consistency (+8.0 pts) using subcategory/title-aware helper
     formality_sets: set[str] = set()
     for it in item_list:
-        form_flags = _CATEGORY_FORMALITY.get(it.category, {})
+        form_flags = resolve_item_formality(
+            it.category, subcategory=it.subcategory, title=it.title
+        )
         for k, v in form_flags.items():
             if v:
                 formality_sets.add(k)

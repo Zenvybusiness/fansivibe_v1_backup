@@ -269,9 +269,10 @@ def test_missing_preferences_remain_neutral() -> None:
     assert breakdown.preference_match == 0.0
     assert breakdown.style_profile_match == 0.0
     assert breakdown.wardrobe_complementarity == 0.0
-    # Availability + Price baseline (5.0 in-stock + 5.0 valid price + 5.0 within budget)
-    assert breakdown.budget_availability == 15.0
-    assert breakdown.total_score == 15.0
+    # Availability + Price baseline (5.0 in-stock + 5.0 valid price; POL-DQR-02: no free budget bonus)
+    assert breakdown.budget_availability == 10.0
+    assert breakdown.total_score == 10.0
+    assert "budget_limit" in breakdown.neutral_dimensions
 
     # Ensure unmapped dimensions are recorded honestly
     assert "category_preference" in breakdown.neutral_dimensions
@@ -466,10 +467,10 @@ def test_snake_case_preferred_occasions_affects_score() -> None:
     assert len(result.items) == 1
     item = result.items[0]
 
-    # Style profile match must be +10.0 pts for occasion alignment
+    # Style profile match must be +10.0 pts for occasion alignment (POL-DQR-02: 10.0 budget_avail)
     assert item.breakdown.style_profile_match == 10.0
-    assert item.breakdown.budget_availability == 15.0
-    assert item.score == 25.0
+    assert item.breakdown.budget_availability == 10.0
+    assert item.score == 20.0
     assert any("Suitable for preferred occasion(s): casual" in r for r in item.breakdown.match_reasons)
     assert "preferred_occasions" not in item.breakdown.neutral_dimensions
 
@@ -556,10 +557,10 @@ def test_supported_camel_case_inputs_remain_compatible() -> None:
     assert item.breakdown.preference_match == 34.0
     # Occasion (+10.0) = 10.0 style
     assert item.breakdown.style_profile_match == 10.0
-    # Availability (+15.0) = 15.0 budget
-    assert item.breakdown.budget_availability == 15.0
-    # Total = 59.0
-    assert item.score == 59.0
+    # Availability (+5 in-stock +5 price; POL-DQR-02: no budget bonus) = 10.0
+    assert item.breakdown.budget_availability == 10.0
+    # Total = 54.0
+    assert item.score == 54.0
 
 
 def test_both_key_forms_present_follow_canonical_precedence() -> None:
@@ -650,8 +651,8 @@ def test_missing_preferences_preserve_cold_start_behavior() -> None:
     assert item.breakdown.preference_match == 0.0
     assert item.breakdown.style_profile_match == 0.0
     assert item.breakdown.wardrobe_complementarity == 0.0
-    assert item.breakdown.budget_availability == 15.0
-    assert item.score == 15.0
+    assert item.breakdown.budget_availability == 10.0
+    assert item.score == 10.0
     assert "preferred_occasions" in item.breakdown.neutral_dimensions
     assert "category_preference" in item.breakdown.neutral_dimensions
 
