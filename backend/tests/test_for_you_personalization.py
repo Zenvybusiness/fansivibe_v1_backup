@@ -506,13 +506,13 @@ def test_snake_case_preferred_categories_affects_score() -> None:
     top_item = result.items[0]
     assert top_item.id == p_top.id
     assert top_item.breakdown.preference_match == 10.0
-    assert top_item.score == 25.0
+    assert top_item.score == 20.0
     assert any("Matches preferred category 'tops'" in r for r in top_item.breakdown.match_reasons)
 
     foot_item = result.items[1]
     assert foot_item.id == p_foot.id
     assert foot_item.breakdown.preference_match == 0.0
-    assert foot_item.score == 15.0
+    assert foot_item.score == 10.0
 
 
 def test_supported_camel_case_inputs_remain_compatible() -> None:
@@ -697,7 +697,7 @@ def test_empty_preference_lists_handled_correctly() -> None:
 
     result = use_case(user_id=user_id)
     item = result.items[0]
-    assert item.score == 15.0
+    assert item.score == 10.0
     assert "preferred_occasions" in item.breakdown.neutral_dimensions
 
 
@@ -754,7 +754,7 @@ def test_malformed_preference_values_do_not_crash_or_create_false_matches() -> N
     assert item.breakdown.preference_match == 10.0
     assert any("Matches preferred brand 'FabIndia'" in r for r in item.breakdown.match_reasons)
     assert not any("Matches preferred category" in r for r in item.breakdown.match_reasons)
-    assert item.score == 25.0
+    assert item.score == 20.0
 
 
 def test_guest_behavior_isolated_from_private_preferences() -> None:
@@ -784,14 +784,14 @@ def test_guest_behavior_isolated_from_private_preferences() -> None:
     assert guest_res.applied_context.is_guest is True
     assert guest_res.applied_context.user_id is None
     assert guest_res.applied_context.preferences.preferred_categories == ()
-    assert guest_res.items[0].score == 15.0
+    assert guest_res.items[0].score == 10.0
 
     # 2. Guest with another user's ID passed
     spoofed_guest_res = use_case(is_guest=True, user_id=user_id)
     assert spoofed_guest_res.applied_context.is_guest is True
     assert spoofed_guest_res.applied_context.user_id is None
     assert spoofed_guest_res.applied_context.preferences.preferred_categories == ()
-    assert spoofed_guest_res.items[0].score == 15.0
+    assert spoofed_guest_res.items[0].score == 10.0
 
 
 def test_wardrobe_budget_availability_and_total_score_integrity() -> None:
