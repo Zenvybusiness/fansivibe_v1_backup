@@ -1,4 +1,12 @@
-﻿## R9Q-D — View parity and face-knowledge closure (2026-12-26)
+﻿## AUDIT-P0-01 — Critical Backend Baseline Recovery (2026-12-27; Ready for Review)
+
+- **Original baseline:** `main @ 06651918a19a9d2bf3bfd82238005f6094fce1e0` (`0 ahead, 0 behind origin/main`).
+- **Critical defect:** Merge commit `06651918` introduced committed unresolved conflict markers in `backend/app/application/outfits.py:260-266,276-286` (`SyntaxError` breaking `app.application.outfits`, `app.ai.tools`, `app.ai.adaptive_support`, and `app.ai.interview_prep`, causing 140 pytest errors). The incoming `aeda80b9` side also re-introduced `disliked_colors` into `_filter_by_explicit_exclusions` with an undefined variable `col`.
+- **Exact repair (`backend/app/application/outfits.py`, `+1/-11`):** Removed conflict markers, retained `never_recommend_aesthetics` hard exclusion (`DQR-93`/`DQR-94`), and removed `disliked_colors` hard exclusion and undefined `col` so ordinary disliked colors remain soft preferences per docstring (`outfits.py:251-253`), `evaluate_color_preference_alignment` (`outfits.py:1630-1639`), and `POL-DQR-02` / DQR-01.
+- **Verification:** `py_compile` PASS; imports (`outfits`, `ai.tools`, `ai.adaptive_support`, `ai.interview_prep`) PASS (`IMPORTS_OK`); `pytest --collect-only -q tests/` → **`5,673 tests collected in 7.74s`, `0` errors**; 11-suite targeted regression → **`254 passed, 20 skipped, 0 failed, 1 warning in 101.97s`**. Full 5,673-test execution is not yet verified.
+- **Remaining blockers:** PostgreSQL (`psql`/`pg_isready`), Docker daemon, and Flutter/Dart SDKs unavailable in this environment (`20` DB-backed tests skipped; `test_personal_data_export.py` for `scan_stylist_context` not re-run here). `docs/expected_product/D07 DATA/` (`01`–`05`) is untracked/incomplete and standalone `D08` Production Requirements remains absent. Not production-ready.
+
+## R9Q-D — View parity and face-knowledge closure (2026-12-26)
 
 - Fixed `backend/scripts/dev_knowledge_view.py` to derive its expected count and document set from the archive-backed active resolver. Build independently checks readable JSON, complete SQLite document bodies, FTS IDs, active batch references, and customer-canonical parity. Superseded batch IDs are skipped when writing SQLite provenance.
 - Verified build, stats, search and inspect: 1,002 resolver documents, 1,002 readable files, 1,002 SQLite rows and 1,002 FTS IDs with exact parity; 23 domains; 749 evidence refs; 2,079 claim-evidence links. The held backpack/messenger and Indian-vs-Western tailoring IDs are absent from the active index/search. Phrase search can return an unrelated token-overlap result; the held IDs themselves do not appear.
@@ -3399,7 +3407,6 @@ Final backend ledger (`5,486` collected, `0` missing): `5,393` passed (XML/log) 
 - **Flutter**: `2,780 passed, 0 failed, 4 skipped` (`flutter analyze`: 0 issues; zero Flutter files modified).
 - **Status**: **PHASE 01 COMPLETE — VERIFIED — READY FOR AUTHORIZED MAIN INTEGRATION**. No push, merge, deployment, or publication occurred.
 
-<<<<<<< HEAD
 ## R9C — Actual Fashion Knowledge Consumption (Development-Only; Complete)
 
 - Added the guarded `fashion-consumption-pilot` command to `backend/scripts/dev_knowledge.py`. It loads the archive-backed corpus once and reuses Module 4 D3 fashion and D2.4 grooming evaluators across two preference/occasion contexts and two beard profiles. It emits retrieved identities, evaluator-consumed fields, dimension deltas, and eligibility. Existing R4B hairstyle pilot remains intact.
@@ -3451,7 +3458,7 @@ Final backend ledger (`5,486` collected, `0` missing): `5,393` passed (XML/log) 
 - Actual retrieval verified for `term-face-round`, `rule-face-assessment-context`, and `rule-grooming-beard-care-practical`. Face records are not rankable or explanation-eligible. D2.3 preserves known/missing hair fields but remains blocked by absent eligible candidate construction constraints. D2.4 preserves beard coverage but does not consume draft guidance for personal suitability. Existing R4B and D3/D5 color paths remain the only demonstrated decision consumption; no new color suitability claims were added.
 - Eight scenario results, candidate dispositions, source locators, evidence limitations, and incomplete hairstyle/color expansion are documented in `R9E_1B_APPEARANCE_KNOWLEDGE_IMPROVEMENT.md`. No production activation, commit or push.
 - Final archive check: 28/28 registry archives verified; byte-level record parity passed for all 23 metadata-rebound batches; all nine active face/grooming records and claims were present; `customer_boundary()` passed. Consolidated suite had 129 passed plus three stale digest/count assertions; those exact three tests passed after updating expected constants. The consolidated suite was not rerun.
-=======
+
 ## Phase 02 five-tab product acceptance (2026-12-26)
 
 Audited on isolated branch `feature/p02-five-tab-completion` (worktree `/tmp/fv_p02`) from `origin/main` `32c88de87510092e7cbf10d22a397958d31e9c2a` (`7d4523d9` + `32c88de8` `scripts/r9q_correction_stage.py`).
@@ -3516,7 +3523,7 @@ Implemented on isolated branch `feature/p04e-ci-staging-readiness` (worktree `/t
   - Added `docs/ops/STAGING_INFRASTRUCTURE_DECISION.md` (3 cost-conscious staging options, no invented prices, proposal only).
 - **Local verification**: `test_pg_backup.py` + `test_staging_compose_security.py` + `test_db_safety.py` -> **`39 passed, 0 failed`**.
 - **Not pushed or merged**; live infra provisioning and `FD-P04D-01` operational activation remain pending founder authorization.
->>>>>>> aede2edd1f72631591d91dd7a3e10af8cd7ac8b8
+
 ## R9E-1B-B — Practical hairstyle knowledge and decision intelligence (2026-12-26)
 
 - Added one development-only batch (`6eaa779fad34f4e35c470a43163f629472a7e2c35d4519876617fc4bc6eec520`) updating 10 existing KE6 rules with 10 bounded, externally evidenced claims. No identities or schemas added; original claims and authoritative records preserved.
