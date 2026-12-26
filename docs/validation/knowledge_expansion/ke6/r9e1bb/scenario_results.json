@@ -1,0 +1,2037 @@
+[
+  {
+    "scenario": "office_low_maintenance",
+    "inputs": {
+      "profile": {
+        "hair_length_category": "medium"
+      },
+      "preferred_look": "classic_pompadour",
+      "occasion": "office",
+      "styling_minutes": 3
+    },
+    "authoritative": {
+      "documents": 489,
+      "top": "Textured Quiff",
+      "rankings": [
+        {
+          "id": "textured_quiff",
+          "name": "Textured Quiff",
+          "score": 0.94,
+          "reasons": [
+            "Oval face shapes benefit from volume on top, which the quiff provides naturally",
+            "Textured finish softens the structured silhouette for a modern, approachable look"
+          ]
+        },
+        {
+          "id": "classic_pompadour",
+          "name": "Classic Pompadour",
+          "score": 0.9,
+          "reasons": [
+            "Provides elegant volume that elongates and balances facial features",
+            "Clean sides keep the silhouette sharp and intentional",
+            "Pairs naturally with structured, tailored wardrobe pieces"
+          ]
+        },
+        {
+          "id": "side_part",
+          "name": "Side Part",
+          "score": 0.82,
+          "reasons": [
+            "Creates asymmetry that adds visual interest to symmetrical face shapes",
+            "Tapered sides prevent the silhouette from feeling too wide",
+            "Easy to transition from professional to casual settings"
+          ]
+        },
+        {
+          "id": "brushed_up_undercut",
+          "name": "Brushed Up Undercut",
+          "score": 0.78,
+          "reasons": [
+            "High contrast silhouette makes a strong style statement",
+            "Undercut keeps the look clean and low-maintenance on the sides",
+            "Brushed-up top adds height that complements oval face proportions"
+          ]
+        }
+      ],
+      "consumed_docs": [],
+      "signals": {},
+      "knowledge_trace": [
+        {
+          "requested": "hair-textured-quiff",
+          "resolved_identity": "hair-textured-quiff",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": false
+        },
+        {
+          "requested": "hair-classic-pompadour",
+          "resolved_identity": "hair-classic-pompadour",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": false
+        },
+        {
+          "requested": "hair-classic-side-part",
+          "resolved_identity": null,
+          "eligible": false,
+          "eligibility_result": "concept_unresolved",
+          "consumed_by_evaluator": false
+        },
+        {
+          "requested": "hair-brushed-up-undercut",
+          "resolved_identity": null,
+          "eligible": false,
+          "eligibility_result": "concept_unresolved",
+          "consumed_by_evaluator": false
+        },
+        {
+          "requested": "rule-hairstyle-feasibility-daily-direction-reset-and-lift",
+          "resolved_identity": "rule-hairstyle-feasibility-daily-direction-reset-and-lift",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": false
+        },
+        {
+          "requested": "rule-hairstyle-lifted-style-dry-hold-check",
+          "resolved_identity": "rule-hairstyle-lifted-style-dry-hold-check",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": false
+        }
+      ],
+      "missing_information": [
+        "concept_unresolved"
+      ],
+      "unsupported_mappings": [
+        "hair_profile_attributes_not_consumed_by_legacy_evaluator",
+        "explicit_style_preferences_not_consumed_by_legacy_evaluator",
+        "request_context_not_consumed_by_legacy_evaluator",
+        "ffo_knowledge_unconsumed:hair-textured-quiff",
+        "ffo_knowledge_unconsumed:hair-classic-pompadour",
+        "ffo_knowledge_unconsumed:hair-classic-side-part",
+        "ffo_knowledge_unconsumed:hair-brushed-up-undercut",
+        "ffo_knowledge_unconsumed:rule-hairstyle-feasibility-daily-direction-reset-and-lift",
+        "ffo_knowledge_unconsumed:rule-hairstyle-lifted-style-dry-hold-check"
+      ],
+      "confidence": 0.2,
+      "practical_contributions": []
+    },
+    "development_before_batch": {
+      "documents": 1011,
+      "top": "Classic Pompadour",
+      "rankings": [
+        {
+          "id": "classic_pompadour",
+          "name": "Classic Pompadour",
+          "score": 0.98,
+          "reasons": [
+            "Provides elegant volume that elongates and balances facial features",
+            "Clean sides keep the silhouette sharp and intentional",
+            "Pairs naturally with structured, tailored wardrobe pieces",
+            "Development FFO draft (limited support) hair-classic-pompadour: structured blended_sides=true matches low_maintenance need; supporting rule rule-hairstyle-natural-side-part-placement (limited support): A natural side part follows the hair's existing growth direction and is combed into place; unlike a hard part it has no shaved line and needs no between-cut upk.",
+            "Development FFO draft (limited support) hair-classic-pompadour: structured blended_sides=true, tapered_nape=true matches professional need; supporting rule rule-hairstyle-comb-over-directional-family (limited support): Comb over names a family of directional arrangements over a part, not one haircut: it can be a conservative side-parted cut, a faded or disconnected version, a ."
+          ]
+        },
+        {
+          "id": "textured_quiff",
+          "name": "Textured Quiff",
+          "score": 0.94,
+          "reasons": [
+            "Oval face shapes benefit from volume on top, which the quiff provides naturally",
+            "Textured finish softens the structured silhouette for a modern, approachable look"
+          ]
+        },
+        {
+          "id": "side_part",
+          "name": "Side Part",
+          "score": 0.9,
+          "reasons": [
+            "Creates asymmetry that adds visual interest to symmetrical face shapes",
+            "Tapered sides prevent the silhouette from feeling too wide",
+            "Easy to transition from professional to casual settings",
+            "Development FFO draft (limited support) hair-classic-side-part: structured parted_side=true, compact_sides=true matches low_maintenance need; supporting rule rule-hairstyle-natural-side-part-placement (limited support): A natural side part follows the hair's existing growth direction and is combed into place; unlike a hard part it has no shaved line and needs no between-cut upk.",
+            "Development FFO draft (limited support) hair-classic-side-part: structured parted_side=true matches professional need; supporting rule rule-hairstyle-comb-over-directional-family (limited support): Comb over names a family of directional arrangements over a part, not one haircut: it can be a conservative side-parted cut, a faded or disconnected version, a .",
+            "Development FFO draft (limited support) hair-classic-side-part: structured retained_top_length=true matches retained_length need."
+          ]
+        },
+        {
+          "id": "brushed_up_undercut",
+          "name": "Brushed Up Undercut",
+          "score": 0.83,
+          "reasons": [
+            "High contrast silhouette makes a strong style statement",
+            "Undercut keeps the look clean and low-maintenance on the sides",
+            "Brushed-up top adds height that complements oval face proportions",
+            "Development FFO draft (limited support) hair-brushed-up-undercut: structured compact_sides=true matches low_maintenance need; supporting rule rule-hairstyle-natural-side-part-placement (limited support): A natural side part follows the hair's existing growth direction and is combed into place; unlike a hard part it has no shaved line and needs no between-cut upk.",
+            "Development FFO draft (limited support) hair-brushed-up-undercut: structured retained_top_length=true matches retained_length need."
+          ]
+        }
+      ],
+      "consumed_docs": [
+        "term-hair-brushed-up-undercut",
+        "term-hair-classic-pompadour",
+        "term-hair-classic-side-part"
+      ],
+      "signals": {
+        "classic_pompadour": {
+          "score_delta": 0.08,
+          "capabilities": [
+            "backward_sweep",
+            "blended_sides",
+            "lifted_front",
+            "tapered_nape"
+          ],
+          "needs": [
+            "low_maintenance",
+            "professional",
+            "retained_length"
+          ],
+          "contributions": [
+            {
+              "canonical_id": "hair-classic-pompadour",
+              "doc_id": "term-hair-classic-pompadour",
+              "rule_ids": [
+                "rule-hairstyle-natural-side-part-placement"
+              ],
+              "claim_ids": [
+                "draft-ke6-r03-classic-pompadour-elevation"
+              ],
+              "attribute_paths": [
+                "payload.profile.blended_sides"
+              ],
+              "need": "low_maintenance",
+              "weight": 0.03,
+              "support": "limited",
+              "reason": "Development FFO draft (limited support) hair-classic-pompadour: structured blended_sides=true matches low_maintenance need; supporting rule rule-hairstyle-natural-side-part-placement (limited support): A natural side part follows the hair's existing growth direction and is combed into place; unlike a hard part it has no shaved line and needs no between-cut upk."
+            },
+            {
+              "canonical_id": "hair-classic-pompadour",
+              "doc_id": "term-hair-classic-pompadour",
+              "rule_ids": [
+                "rule-hairstyle-comb-over-directional-family"
+              ],
+              "claim_ids": [
+                "draft-ke6-r03-classic-pompadour-elevation"
+              ],
+              "attribute_paths": [
+                "payload.profile.blended_sides",
+                "payload.profile.tapered_nape"
+              ],
+              "need": "professional",
+              "weight": 0.05,
+              "support": "limited",
+              "reason": "Development FFO draft (limited support) hair-classic-pompadour: structured blended_sides=true, tapered_nape=true matches professional need; supporting rule rule-hairstyle-comb-over-directional-family (limited support): Comb over names a family of directional arrangements over a part, not one haircut: it can be a conservative side-parted cut, a faded or disconnected version, a ."
+            }
+          ]
+        },
+        "side_part": {
+          "score_delta": 0.08,
+          "capabilities": [
+            "compact_sides",
+            "parted_side",
+            "retained_top_length"
+          ],
+          "needs": [
+            "low_maintenance",
+            "professional",
+            "retained_length"
+          ],
+          "contributions": [
+            {
+              "canonical_id": "hair-classic-side-part",
+              "doc_id": "term-hair-classic-side-part",
+              "rule_ids": [
+                "rule-hairstyle-natural-side-part-placement"
+              ],
+              "claim_ids": [
+                "draft-ke6-create-prep-ke6-026"
+              ],
+              "attribute_paths": [
+                "payload.profile.parted_side",
+                "payload.profile.compact_sides"
+              ],
+              "need": "low_maintenance",
+              "weight": 0.05,
+              "support": "limited",
+              "reason": "Development FFO draft (limited support) hair-classic-side-part: structured parted_side=true, compact_sides=true matches low_maintenance need; supporting rule rule-hairstyle-natural-side-part-placement (limited support): A natural side part follows the hair's existing growth direction and is combed into place; unlike a hard part it has no shaved line and needs no between-cut upk."
+            },
+            {
+              "canonical_id": "hair-classic-side-part",
+              "doc_id": "term-hair-classic-side-part",
+              "rule_ids": [
+                "rule-hairstyle-comb-over-directional-family"
+              ],
+              "claim_ids": [
+                "draft-ke6-create-prep-ke6-026"
+              ],
+              "attribute_paths": [
+                "payload.profile.parted_side"
+              ],
+              "need": "professional",
+              "weight": 0.03,
+              "support": "limited",
+              "reason": "Development FFO draft (limited support) hair-classic-side-part: structured parted_side=true matches professional need; supporting rule rule-hairstyle-comb-over-directional-family (limited support): Comb over names a family of directional arrangements over a part, not one haircut: it can be a conservative side-parted cut, a faded or disconnected version, a ."
+            },
+            {
+              "canonical_id": "hair-classic-side-part",
+              "doc_id": "term-hair-classic-side-part",
+              "rule_ids": [],
+              "claim_ids": [
+                "draft-ke6-create-prep-ke6-026"
+              ],
+              "attribute_paths": [
+                "payload.profile.retained_top_length"
+              ],
+              "need": "retained_length",
+              "weight": 0.02,
+              "support": "limited",
+              "reason": "Development FFO draft (limited support) hair-classic-side-part: structured retained_top_length=true matches retained_length need."
+            }
+          ]
+        },
+        "brushed_up_undercut": {
+          "score_delta": 0.05,
+          "capabilities": [
+            "compact_sides",
+            "disconnected_sides",
+            "retained_top_length"
+          ],
+          "needs": [
+            "low_maintenance",
+            "professional",
+            "retained_length"
+          ],
+          "contributions": [
+            {
+              "canonical_id": "hair-brushed-up-undercut",
+              "doc_id": "term-hair-brushed-up-undercut",
+              "rule_ids": [
+                "rule-hairstyle-natural-side-part-placement"
+              ],
+              "claim_ids": [
+                "draft-consolidated-ke6-021"
+              ],
+              "attribute_paths": [
+                "payload.profile.compact_sides"
+              ],
+              "need": "low_maintenance",
+              "weight": 0.03,
+              "support": "limited",
+              "reason": "Development FFO draft (limited support) hair-brushed-up-undercut: structured compact_sides=true matches low_maintenance need; supporting rule rule-hairstyle-natural-side-part-placement (limited support): A natural side part follows the hair's existing growth direction and is combed into place; unlike a hard part it has no shaved line and needs no between-cut upk."
+            },
+            {
+              "canonical_id": "hair-brushed-up-undercut",
+              "doc_id": "term-hair-brushed-up-undercut",
+              "rule_ids": [],
+              "claim_ids": [
+                "draft-consolidated-ke6-021"
+              ],
+              "attribute_paths": [
+                "payload.profile.retained_top_length"
+              ],
+              "need": "retained_length",
+              "weight": 0.02,
+              "support": "limited",
+              "reason": "Development FFO draft (limited support) hair-brushed-up-undercut: structured retained_top_length=true matches retained_length need."
+            }
+          ]
+        }
+      },
+      "knowledge_trace": [
+        {
+          "requested": "hair-textured-quiff",
+          "resolved_identity": "hair-textured-quiff",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": false
+        },
+        {
+          "requested": "hair-classic-pompadour",
+          "resolved_identity": "hair-classic-pompadour",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": true
+        },
+        {
+          "requested": "hair-classic-side-part",
+          "resolved_identity": "hair-classic-side-part",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": true
+        },
+        {
+          "requested": "hair-brushed-up-undercut",
+          "resolved_identity": "hair-brushed-up-undercut",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": true
+        },
+        {
+          "requested": "rule-hairstyle-feasibility-daily-direction-reset-and-lift",
+          "resolved_identity": "rule-hairstyle-feasibility-daily-direction-reset-and-lift",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": false
+        },
+        {
+          "requested": "rule-hairstyle-lifted-style-dry-hold-check",
+          "resolved_identity": "rule-hairstyle-lifted-style-dry-hold-check",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": false
+        }
+      ],
+      "missing_information": [],
+      "unsupported_mappings": [
+        "hair_profile_attributes_not_consumed_by_legacy_evaluator",
+        "explicit_style_preferences_not_consumed_by_legacy_evaluator",
+        "request_context_not_consumed_by_legacy_evaluator",
+        "ffo_knowledge_unconsumed:hair-textured-quiff",
+        "ffo_knowledge_unconsumed:rule-hairstyle-feasibility-daily-direction-reset-and-lift",
+        "ffo_knowledge_unconsumed:rule-hairstyle-lifted-style-dry-hold-check"
+      ],
+      "confidence": 0.2,
+      "practical_contributions": []
+    },
+    "development": {
+      "documents": 1011,
+      "top": "Classic Pompadour",
+      "rankings": [
+        {
+          "id": "classic_pompadour",
+          "name": "Classic Pompadour",
+          "score": 0.98,
+          "reasons": [
+            "Provides elegant volume that elongates and balances facial features",
+            "Clean sides keep the silhouette sharp and intentional",
+            "Pairs naturally with structured, tailored wardrobe pieces",
+            "Development FFO draft (limited support) hair-classic-pompadour: structured blended_sides=true matches low_maintenance need; supporting rule rule-hairstyle-natural-side-part-placement (limited support): A natural side part follows the hair's existing growth direction and is combed into place; unlike a hard part it has no shaved line and needs no between-cut upk.",
+            "Development FFO draft (limited support) hair-classic-pompadour: structured blended_sides=true, tapered_nape=true matches professional need; supporting rule rule-hairstyle-comb-over-directional-family (limited support): Comb over names a family of directional arrangements over a part, not one haircut: it can be a conservative side-parted cut, a faded or disconnected version, a .",
+            "Conditional development guidance (limited support; rule-hairstyle-feasibility-daily-direction-reset-and-lift): For its straight-hair pompadour example, Great Clips uses styling cream or mousse, a brush and directional blow-drying, then hold product. Its curly example uses curl product and a diffuser. Ask whether this routine is acceptable; do not guarantee a duration. Reported inputs: {'request.request_styling_minutes': 3}. Clarify: dry technique response. Confirm willingness to use the described tools; feasibility within the styling budget is unestablished.",
+            "Conditional development guidance (limited support; rule-hairstyle-lifted-style-dry-hold-check): The Great Clips pompadour example needs top hair that can stand when styled and sweep backward. Its guide provides no universal minimum length. Confirm usable front/top reach and a dry styling trial before asserting immediate feasibility. Reported inputs: {'appearance.hair.hair_length_category': 'medium'}. Clarify: appearance.hair.hair_length_cm. Personal construction feasibility remains unestablished; confirm the relevant observations."
+          ]
+        },
+        {
+          "id": "textured_quiff",
+          "name": "Textured Quiff",
+          "score": 0.94,
+          "reasons": [
+            "Oval face shapes benefit from volume on top, which the quiff provides naturally",
+            "Textured finish softens the structured silhouette for a modern, approachable look"
+          ]
+        },
+        {
+          "id": "side_part",
+          "name": "Side Part",
+          "score": 0.9,
+          "reasons": [
+            "Creates asymmetry that adds visual interest to symmetrical face shapes",
+            "Tapered sides prevent the silhouette from feeling too wide",
+            "Easy to transition from professional to casual settings",
+            "Development FFO draft (limited support) hair-classic-side-part: structured parted_side=true, compact_sides=true matches low_maintenance need; supporting rule rule-hairstyle-natural-side-part-placement (limited support): A natural side part follows the hair's existing growth direction and is combed into place; unlike a hard part it has no shaved line and needs no between-cut upk.",
+            "Development FFO draft (limited support) hair-classic-side-part: structured parted_side=true matches professional need; supporting rule rule-hairstyle-comb-over-directional-family (limited support): Comb over names a family of directional arrangements over a part, not one haircut: it can be a conservative side-parted cut, a faded or disconnected version, a .",
+            "Development FFO draft (limited support) hair-classic-side-part: structured retained_top_length=true matches retained_length need."
+          ]
+        },
+        {
+          "id": "brushed_up_undercut",
+          "name": "Brushed Up Undercut",
+          "score": 0.83,
+          "reasons": [
+            "High contrast silhouette makes a strong style statement",
+            "Undercut keeps the look clean and low-maintenance on the sides",
+            "Brushed-up top adds height that complements oval face proportions",
+            "Development FFO draft (limited support) hair-brushed-up-undercut: structured compact_sides=true matches low_maintenance need; supporting rule rule-hairstyle-natural-side-part-placement (limited support): A natural side part follows the hair's existing growth direction and is combed into place; unlike a hard part it has no shaved line and needs no between-cut upk.",
+            "Development FFO draft (limited support) hair-brushed-up-undercut: structured retained_top_length=true matches retained_length need."
+          ]
+        }
+      ],
+      "consumed_docs": [
+        "rule-hairstyle-feasibility-daily-direction-reset-and-lift",
+        "rule-hairstyle-lifted-style-dry-hold-check",
+        "term-hair-brushed-up-undercut",
+        "term-hair-classic-pompadour",
+        "term-hair-classic-side-part"
+      ],
+      "signals": {
+        "classic_pompadour": {
+          "score_delta": 0.08,
+          "capabilities": [
+            "backward_sweep",
+            "blended_sides",
+            "lifted_front",
+            "tapered_nape"
+          ],
+          "needs": [
+            "length",
+            "low_maintenance",
+            "professional",
+            "retained_length",
+            "styling_budget"
+          ],
+          "contributions": [
+            {
+              "canonical_id": "hair-classic-pompadour",
+              "doc_id": "term-hair-classic-pompadour",
+              "rule_ids": [
+                "rule-hairstyle-natural-side-part-placement"
+              ],
+              "claim_ids": [
+                "draft-ke6-r03-classic-pompadour-elevation"
+              ],
+              "attribute_paths": [
+                "payload.profile.blended_sides"
+              ],
+              "need": "low_maintenance",
+              "weight": 0.03,
+              "support": "limited",
+              "reason": "Development FFO draft (limited support) hair-classic-pompadour: structured blended_sides=true matches low_maintenance need; supporting rule rule-hairstyle-natural-side-part-placement (limited support): A natural side part follows the hair's existing growth direction and is combed into place; unlike a hard part it has no shaved line and needs no between-cut upk."
+            },
+            {
+              "canonical_id": "hair-classic-pompadour",
+              "doc_id": "term-hair-classic-pompadour",
+              "rule_ids": [
+                "rule-hairstyle-comb-over-directional-family"
+              ],
+              "claim_ids": [
+                "draft-ke6-r03-classic-pompadour-elevation"
+              ],
+              "attribute_paths": [
+                "payload.profile.blended_sides",
+                "payload.profile.tapered_nape"
+              ],
+              "need": "professional",
+              "weight": 0.05,
+              "support": "limited",
+              "reason": "Development FFO draft (limited support) hair-classic-pompadour: structured blended_sides=true, tapered_nape=true matches professional need; supporting rule rule-hairstyle-comb-over-directional-family (limited support): Comb over names a family of directional arrangements over a part, not one haircut: it can be a conservative side-parted cut, a faded or disconnected version, a ."
+            },
+            {
+              "canonical_id": "hair-classic-pompadour",
+              "doc_id": "rule-hairstyle-feasibility-daily-direction-reset-and-lift",
+              "rule_ids": [
+                "rule-hairstyle-feasibility-daily-direction-reset-and-lift"
+              ],
+              "claim_ids": [
+                "draft-r9e1bb-04"
+              ],
+              "attribute_paths": [
+                "claims[draft-r9e1bb-04].statement",
+                "claims[draft-r9e1bb-04].evidence"
+              ],
+              "personal_fields": {
+                "request.request_styling_minutes": 3
+              },
+              "missing_personal_fields": [],
+              "need": "styling_budget",
+              "weight": 0.0,
+              "support": "limited",
+              "reason": "Conditional development guidance (limited support; rule-hairstyle-feasibility-daily-direction-reset-and-lift): For its straight-hair pompadour example, Great Clips uses styling cream or mousse, a brush and directional blow-drying, then hold product. Its curly example uses curl product and a diffuser. Ask whether this routine is acceptable; do not guarantee a duration. Reported inputs: {'request.request_styling_minutes': 3}. Clarify: dry technique response. Confirm willingness to use the described tools; feasibility within the styling budget is unestablished."
+            },
+            {
+              "canonical_id": "hair-classic-pompadour",
+              "doc_id": "rule-hairstyle-lifted-style-dry-hold-check",
+              "rule_ids": [
+                "rule-hairstyle-lifted-style-dry-hold-check"
+              ],
+              "claim_ids": [
+                "draft-r9e1bb-03"
+              ],
+              "attribute_paths": [
+                "claims[draft-r9e1bb-03].statement",
+                "claims[draft-r9e1bb-03].evidence"
+              ],
+              "personal_fields": {
+                "appearance.hair.hair_length_category": "medium"
+              },
+              "missing_personal_fields": [
+                "appearance.hair.hair_length_cm"
+              ],
+              "need": "length",
+              "weight": 0.0,
+              "support": "limited",
+              "reason": "Conditional development guidance (limited support; rule-hairstyle-lifted-style-dry-hold-check): The Great Clips pompadour example needs top hair that can stand when styled and sweep backward. Its guide provides no universal minimum length. Confirm usable front/top reach and a dry styling trial before asserting immediate feasibility. Reported inputs: {'appearance.hair.hair_length_category': 'medium'}. Clarify: appearance.hair.hair_length_cm. Personal construction feasibility remains unestablished; confirm the relevant observations."
+            }
+          ]
+        },
+        "side_part": {
+          "score_delta": 0.08,
+          "capabilities": [
+            "compact_sides",
+            "parted_side",
+            "retained_top_length"
+          ],
+          "needs": [
+            "low_maintenance",
+            "professional",
+            "retained_length"
+          ],
+          "contributions": [
+            {
+              "canonical_id": "hair-classic-side-part",
+              "doc_id": "term-hair-classic-side-part",
+              "rule_ids": [
+                "rule-hairstyle-natural-side-part-placement"
+              ],
+              "claim_ids": [
+                "draft-ke6-create-prep-ke6-026"
+              ],
+              "attribute_paths": [
+                "payload.profile.parted_side",
+                "payload.profile.compact_sides"
+              ],
+              "need": "low_maintenance",
+              "weight": 0.05,
+              "support": "limited",
+              "reason": "Development FFO draft (limited support) hair-classic-side-part: structured parted_side=true, compact_sides=true matches low_maintenance need; supporting rule rule-hairstyle-natural-side-part-placement (limited support): A natural side part follows the hair's existing growth direction and is combed into place; unlike a hard part it has no shaved line and needs no between-cut upk."
+            },
+            {
+              "canonical_id": "hair-classic-side-part",
+              "doc_id": "term-hair-classic-side-part",
+              "rule_ids": [
+                "rule-hairstyle-comb-over-directional-family"
+              ],
+              "claim_ids": [
+                "draft-ke6-create-prep-ke6-026"
+              ],
+              "attribute_paths": [
+                "payload.profile.parted_side"
+              ],
+              "need": "professional",
+              "weight": 0.03,
+              "support": "limited",
+              "reason": "Development FFO draft (limited support) hair-classic-side-part: structured parted_side=true matches professional need; supporting rule rule-hairstyle-comb-over-directional-family (limited support): Comb over names a family of directional arrangements over a part, not one haircut: it can be a conservative side-parted cut, a faded or disconnected version, a ."
+            },
+            {
+              "canonical_id": "hair-classic-side-part",
+              "doc_id": "term-hair-classic-side-part",
+              "rule_ids": [],
+              "claim_ids": [
+                "draft-ke6-create-prep-ke6-026"
+              ],
+              "attribute_paths": [
+                "payload.profile.retained_top_length"
+              ],
+              "need": "retained_length",
+              "weight": 0.02,
+              "support": "limited",
+              "reason": "Development FFO draft (limited support) hair-classic-side-part: structured retained_top_length=true matches retained_length need."
+            }
+          ]
+        },
+        "brushed_up_undercut": {
+          "score_delta": 0.05,
+          "capabilities": [
+            "compact_sides",
+            "disconnected_sides",
+            "retained_top_length"
+          ],
+          "needs": [
+            "low_maintenance",
+            "professional",
+            "retained_length"
+          ],
+          "contributions": [
+            {
+              "canonical_id": "hair-brushed-up-undercut",
+              "doc_id": "term-hair-brushed-up-undercut",
+              "rule_ids": [
+                "rule-hairstyle-natural-side-part-placement"
+              ],
+              "claim_ids": [
+                "draft-consolidated-ke6-021"
+              ],
+              "attribute_paths": [
+                "payload.profile.compact_sides"
+              ],
+              "need": "low_maintenance",
+              "weight": 0.03,
+              "support": "limited",
+              "reason": "Development FFO draft (limited support) hair-brushed-up-undercut: structured compact_sides=true matches low_maintenance need; supporting rule rule-hairstyle-natural-side-part-placement (limited support): A natural side part follows the hair's existing growth direction and is combed into place; unlike a hard part it has no shaved line and needs no between-cut upk."
+            },
+            {
+              "canonical_id": "hair-brushed-up-undercut",
+              "doc_id": "term-hair-brushed-up-undercut",
+              "rule_ids": [],
+              "claim_ids": [
+                "draft-consolidated-ke6-021"
+              ],
+              "attribute_paths": [
+                "payload.profile.retained_top_length"
+              ],
+              "need": "retained_length",
+              "weight": 0.02,
+              "support": "limited",
+              "reason": "Development FFO draft (limited support) hair-brushed-up-undercut: structured retained_top_length=true matches retained_length need."
+            }
+          ]
+        }
+      },
+      "knowledge_trace": [
+        {
+          "requested": "hair-textured-quiff",
+          "resolved_identity": "hair-textured-quiff",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": false
+        },
+        {
+          "requested": "hair-classic-pompadour",
+          "resolved_identity": "hair-classic-pompadour",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": true
+        },
+        {
+          "requested": "hair-classic-side-part",
+          "resolved_identity": "hair-classic-side-part",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": true
+        },
+        {
+          "requested": "hair-brushed-up-undercut",
+          "resolved_identity": "hair-brushed-up-undercut",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": true
+        },
+        {
+          "requested": "rule-hairstyle-feasibility-daily-direction-reset-and-lift",
+          "resolved_identity": "rule-hairstyle-feasibility-daily-direction-reset-and-lift",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": true
+        },
+        {
+          "requested": "rule-hairstyle-lifted-style-dry-hold-check",
+          "resolved_identity": "rule-hairstyle-lifted-style-dry-hold-check",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": true
+        }
+      ],
+      "missing_information": [],
+      "unsupported_mappings": [
+        "hair_profile_attributes_not_consumed_by_legacy_evaluator",
+        "explicit_style_preferences_not_consumed_by_legacy_evaluator",
+        "request_context_not_consumed_by_legacy_evaluator",
+        "ffo_knowledge_unconsumed:hair-textured-quiff"
+      ],
+      "confidence": 0.2,
+      "practical_contributions": [
+        {
+          "canonical_id": "hair-classic-pompadour",
+          "doc_id": "rule-hairstyle-feasibility-daily-direction-reset-and-lift",
+          "rule_ids": [
+            "rule-hairstyle-feasibility-daily-direction-reset-and-lift"
+          ],
+          "claim_ids": [
+            "draft-r9e1bb-04"
+          ],
+          "attribute_paths": [
+            "claims[draft-r9e1bb-04].statement",
+            "claims[draft-r9e1bb-04].evidence"
+          ],
+          "personal_fields": {
+            "request.request_styling_minutes": 3
+          },
+          "missing_personal_fields": [],
+          "need": "styling_budget",
+          "weight": 0.0,
+          "support": "limited",
+          "reason": "Conditional development guidance (limited support; rule-hairstyle-feasibility-daily-direction-reset-and-lift): For its straight-hair pompadour example, Great Clips uses styling cream or mousse, a brush and directional blow-drying, then hold product. Its curly example uses curl product and a diffuser. Ask whether this routine is acceptable; do not guarantee a duration. Reported inputs: {'request.request_styling_minutes': 3}. Clarify: dry technique response. Confirm willingness to use the described tools; feasibility within the styling budget is unestablished."
+        },
+        {
+          "canonical_id": "hair-classic-pompadour",
+          "doc_id": "rule-hairstyle-lifted-style-dry-hold-check",
+          "rule_ids": [
+            "rule-hairstyle-lifted-style-dry-hold-check"
+          ],
+          "claim_ids": [
+            "draft-r9e1bb-03"
+          ],
+          "attribute_paths": [
+            "claims[draft-r9e1bb-03].statement",
+            "claims[draft-r9e1bb-03].evidence"
+          ],
+          "personal_fields": {
+            "appearance.hair.hair_length_category": "medium"
+          },
+          "missing_personal_fields": [
+            "appearance.hair.hair_length_cm"
+          ],
+          "need": "length",
+          "weight": 0.0,
+          "support": "limited",
+          "reason": "Conditional development guidance (limited support; rule-hairstyle-lifted-style-dry-hold-check): The Great Clips pompadour example needs top hair that can stand when styled and sweep backward. Its guide provides no universal minimum length. Confirm usable front/top reach and a dry styling trial before asserting immediate feasibility. Reported inputs: {'appearance.hair.hair_length_category': 'medium'}. Clarify: appearance.hair.hair_length_cm. Personal construction feasibility remains unestablished; confirm the relevant observations."
+        }
+      ]
+    }
+  },
+  {
+    "scenario": "short_to_longer_style",
+    "inputs": {
+      "profile": {
+        "hair_length_category": "short",
+        "hair_length_cm": 2
+      },
+      "preferred_look": "classic_pompadour",
+      "occasion": null,
+      "styling_minutes": null
+    },
+    "authoritative": {
+      "documents": 489,
+      "top": "Textured Quiff",
+      "rankings": [
+        {
+          "id": "textured_quiff",
+          "name": "Textured Quiff",
+          "score": 0.94,
+          "reasons": [
+            "Oval face shapes benefit from volume on top, which the quiff provides naturally",
+            "Textured finish softens the structured silhouette for a modern, approachable look"
+          ]
+        },
+        {
+          "id": "classic_pompadour",
+          "name": "Classic Pompadour",
+          "score": 0.9,
+          "reasons": [
+            "Provides elegant volume that elongates and balances facial features",
+            "Clean sides keep the silhouette sharp and intentional",
+            "Pairs naturally with structured, tailored wardrobe pieces"
+          ]
+        },
+        {
+          "id": "side_part",
+          "name": "Side Part",
+          "score": 0.82,
+          "reasons": [
+            "Creates asymmetry that adds visual interest to symmetrical face shapes",
+            "Tapered sides prevent the silhouette from feeling too wide",
+            "Easy to transition from professional to casual settings"
+          ]
+        },
+        {
+          "id": "brushed_up_undercut",
+          "name": "Brushed Up Undercut",
+          "score": 0.78,
+          "reasons": [
+            "High contrast silhouette makes a strong style statement",
+            "Undercut keeps the look clean and low-maintenance on the sides",
+            "Brushed-up top adds height that complements oval face proportions"
+          ]
+        }
+      ],
+      "consumed_docs": [],
+      "signals": {},
+      "knowledge_trace": [
+        {
+          "requested": "hair-textured-quiff",
+          "resolved_identity": "hair-textured-quiff",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": false
+        },
+        {
+          "requested": "hair-classic-pompadour",
+          "resolved_identity": "hair-classic-pompadour",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": false
+        },
+        {
+          "requested": "hair-classic-side-part",
+          "resolved_identity": null,
+          "eligible": false,
+          "eligibility_result": "concept_unresolved",
+          "consumed_by_evaluator": false
+        },
+        {
+          "requested": "hair-brushed-up-undercut",
+          "resolved_identity": null,
+          "eligible": false,
+          "eligibility_result": "concept_unresolved",
+          "consumed_by_evaluator": false
+        },
+        {
+          "requested": "rule-hairstyle-feasibility-daily-direction-reset-and-lift",
+          "resolved_identity": "rule-hairstyle-feasibility-daily-direction-reset-and-lift",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": false
+        },
+        {
+          "requested": "rule-hairstyle-lifted-style-dry-hold-check",
+          "resolved_identity": "rule-hairstyle-lifted-style-dry-hold-check",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": false
+        }
+      ],
+      "missing_information": [
+        "concept_unresolved"
+      ],
+      "unsupported_mappings": [
+        "hair_profile_attributes_not_consumed_by_legacy_evaluator",
+        "explicit_style_preferences_not_consumed_by_legacy_evaluator",
+        "ffo_knowledge_unconsumed:hair-textured-quiff",
+        "ffo_knowledge_unconsumed:hair-classic-pompadour",
+        "ffo_knowledge_unconsumed:hair-classic-side-part",
+        "ffo_knowledge_unconsumed:hair-brushed-up-undercut",
+        "ffo_knowledge_unconsumed:rule-hairstyle-feasibility-daily-direction-reset-and-lift",
+        "ffo_knowledge_unconsumed:rule-hairstyle-lifted-style-dry-hold-check"
+      ],
+      "confidence": 0.2,
+      "practical_contributions": []
+    },
+    "development_before_batch": {
+      "documents": 1011,
+      "top": "Textured Quiff",
+      "rankings": [
+        {
+          "id": "textured_quiff",
+          "name": "Textured Quiff",
+          "score": 0.94,
+          "reasons": [
+            "Oval face shapes benefit from volume on top, which the quiff provides naturally",
+            "Textured finish softens the structured silhouette for a modern, approachable look"
+          ]
+        },
+        {
+          "id": "classic_pompadour",
+          "name": "Classic Pompadour",
+          "score": 0.9,
+          "reasons": [
+            "Provides elegant volume that elongates and balances facial features",
+            "Clean sides keep the silhouette sharp and intentional",
+            "Pairs naturally with structured, tailored wardrobe pieces"
+          ]
+        },
+        {
+          "id": "side_part",
+          "name": "Side Part",
+          "score": 0.84,
+          "reasons": [
+            "Creates asymmetry that adds visual interest to symmetrical face shapes",
+            "Tapered sides prevent the silhouette from feeling too wide",
+            "Easy to transition from professional to casual settings",
+            "Development FFO draft (limited support) hair-classic-side-part: structured compact_sides=true matches short_sides need."
+          ]
+        },
+        {
+          "id": "brushed_up_undercut",
+          "name": "Brushed Up Undercut",
+          "score": 0.82,
+          "reasons": [
+            "High contrast silhouette makes a strong style statement",
+            "Undercut keeps the look clean and low-maintenance on the sides",
+            "Brushed-up top adds height that complements oval face proportions",
+            "Development FFO draft (limited support) hair-brushed-up-undercut: structured compact_sides=true, disconnected_sides=true matches short_sides need."
+          ]
+        }
+      ],
+      "consumed_docs": [
+        "term-hair-brushed-up-undercut",
+        "term-hair-classic-side-part"
+      ],
+      "signals": {
+        "side_part": {
+          "score_delta": 0.02,
+          "capabilities": [
+            "compact_sides",
+            "parted_side",
+            "retained_top_length"
+          ],
+          "needs": [
+            "short_sides"
+          ],
+          "contributions": [
+            {
+              "canonical_id": "hair-classic-side-part",
+              "doc_id": "term-hair-classic-side-part",
+              "rule_ids": [],
+              "claim_ids": [
+                "draft-ke6-create-prep-ke6-026"
+              ],
+              "attribute_paths": [
+                "payload.profile.compact_sides"
+              ],
+              "need": "short_sides",
+              "weight": 0.02,
+              "support": "limited",
+              "reason": "Development FFO draft (limited support) hair-classic-side-part: structured compact_sides=true matches short_sides need."
+            }
+          ]
+        },
+        "brushed_up_undercut": {
+          "score_delta": 0.04,
+          "capabilities": [
+            "compact_sides",
+            "disconnected_sides",
+            "retained_top_length"
+          ],
+          "needs": [
+            "short_sides"
+          ],
+          "contributions": [
+            {
+              "canonical_id": "hair-brushed-up-undercut",
+              "doc_id": "term-hair-brushed-up-undercut",
+              "rule_ids": [],
+              "claim_ids": [
+                "draft-consolidated-ke6-021"
+              ],
+              "attribute_paths": [
+                "payload.profile.compact_sides",
+                "payload.profile.disconnected_sides"
+              ],
+              "need": "short_sides",
+              "weight": 0.04,
+              "support": "limited",
+              "reason": "Development FFO draft (limited support) hair-brushed-up-undercut: structured compact_sides=true, disconnected_sides=true matches short_sides need."
+            }
+          ]
+        }
+      },
+      "knowledge_trace": [
+        {
+          "requested": "hair-textured-quiff",
+          "resolved_identity": "hair-textured-quiff",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": false
+        },
+        {
+          "requested": "hair-classic-pompadour",
+          "resolved_identity": "hair-classic-pompadour",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": false
+        },
+        {
+          "requested": "hair-classic-side-part",
+          "resolved_identity": "hair-classic-side-part",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": true
+        },
+        {
+          "requested": "hair-brushed-up-undercut",
+          "resolved_identity": "hair-brushed-up-undercut",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": true
+        },
+        {
+          "requested": "rule-hairstyle-feasibility-daily-direction-reset-and-lift",
+          "resolved_identity": "rule-hairstyle-feasibility-daily-direction-reset-and-lift",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": false
+        },
+        {
+          "requested": "rule-hairstyle-lifted-style-dry-hold-check",
+          "resolved_identity": "rule-hairstyle-lifted-style-dry-hold-check",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": false
+        }
+      ],
+      "missing_information": [],
+      "unsupported_mappings": [
+        "hair_profile_attributes_not_consumed_by_legacy_evaluator",
+        "explicit_style_preferences_not_consumed_by_legacy_evaluator",
+        "ffo_knowledge_unconsumed:hair-textured-quiff",
+        "ffo_knowledge_unconsumed:hair-classic-pompadour",
+        "ffo_knowledge_unconsumed:rule-hairstyle-feasibility-daily-direction-reset-and-lift",
+        "ffo_knowledge_unconsumed:rule-hairstyle-lifted-style-dry-hold-check"
+      ],
+      "confidence": 0.2,
+      "practical_contributions": []
+    },
+    "development": {
+      "documents": 1011,
+      "top": "Textured Quiff",
+      "rankings": [
+        {
+          "id": "textured_quiff",
+          "name": "Textured Quiff",
+          "score": 0.94,
+          "reasons": [
+            "Oval face shapes benefit from volume on top, which the quiff provides naturally",
+            "Textured finish softens the structured silhouette for a modern, approachable look"
+          ]
+        },
+        {
+          "id": "classic_pompadour",
+          "name": "Classic Pompadour",
+          "score": 0.9,
+          "reasons": [
+            "Provides elegant volume that elongates and balances facial features",
+            "Clean sides keep the silhouette sharp and intentional",
+            "Pairs naturally with structured, tailored wardrobe pieces",
+            "Conditional development guidance (limited support; rule-hairstyle-feasibility-daily-direction-reset-and-lift): For its straight-hair pompadour example, Great Clips uses styling cream or mousse, a brush and directional blow-drying, then hold product. Its curly example uses curl product and a diffuser. Ask whether this routine is acceptable; do not guarantee a duration. Reported inputs: none. Clarify: request.request_styling_minutes. Confirm willingness to use the described tools; feasibility within the styling budget is unestablished.",
+            "Conditional development guidance (limited support; rule-hairstyle-lifted-style-dry-hold-check): The Great Clips pompadour example needs top hair that can stand when styled and sweep backward. Its guide provides no universal minimum length. Confirm usable front/top reach and a dry styling trial before asserting immediate feasibility. Reported inputs: {'appearance.hair.hair_length_cm': 2.0, 'appearance.hair.hair_length_category': 'short'}. Clarify: dry technique response. Personal construction feasibility remains unestablished; confirm the relevant observations."
+          ]
+        },
+        {
+          "id": "side_part",
+          "name": "Side Part",
+          "score": 0.84,
+          "reasons": [
+            "Creates asymmetry that adds visual interest to symmetrical face shapes",
+            "Tapered sides prevent the silhouette from feeling too wide",
+            "Easy to transition from professional to casual settings",
+            "Development FFO draft (limited support) hair-classic-side-part: structured compact_sides=true matches short_sides need."
+          ]
+        },
+        {
+          "id": "brushed_up_undercut",
+          "name": "Brushed Up Undercut",
+          "score": 0.82,
+          "reasons": [
+            "High contrast silhouette makes a strong style statement",
+            "Undercut keeps the look clean and low-maintenance on the sides",
+            "Brushed-up top adds height that complements oval face proportions",
+            "Development FFO draft (limited support) hair-brushed-up-undercut: structured compact_sides=true, disconnected_sides=true matches short_sides need."
+          ]
+        }
+      ],
+      "consumed_docs": [
+        "rule-hairstyle-feasibility-daily-direction-reset-and-lift",
+        "rule-hairstyle-lifted-style-dry-hold-check",
+        "term-hair-brushed-up-undercut",
+        "term-hair-classic-side-part"
+      ],
+      "signals": {
+        "side_part": {
+          "score_delta": 0.02,
+          "capabilities": [
+            "compact_sides",
+            "parted_side",
+            "retained_top_length"
+          ],
+          "needs": [
+            "short_sides"
+          ],
+          "contributions": [
+            {
+              "canonical_id": "hair-classic-side-part",
+              "doc_id": "term-hair-classic-side-part",
+              "rule_ids": [],
+              "claim_ids": [
+                "draft-ke6-create-prep-ke6-026"
+              ],
+              "attribute_paths": [
+                "payload.profile.compact_sides"
+              ],
+              "need": "short_sides",
+              "weight": 0.02,
+              "support": "limited",
+              "reason": "Development FFO draft (limited support) hair-classic-side-part: structured compact_sides=true matches short_sides need."
+            }
+          ]
+        },
+        "brushed_up_undercut": {
+          "score_delta": 0.04,
+          "capabilities": [
+            "compact_sides",
+            "disconnected_sides",
+            "retained_top_length"
+          ],
+          "needs": [
+            "short_sides"
+          ],
+          "contributions": [
+            {
+              "canonical_id": "hair-brushed-up-undercut",
+              "doc_id": "term-hair-brushed-up-undercut",
+              "rule_ids": [],
+              "claim_ids": [
+                "draft-consolidated-ke6-021"
+              ],
+              "attribute_paths": [
+                "payload.profile.compact_sides",
+                "payload.profile.disconnected_sides"
+              ],
+              "need": "short_sides",
+              "weight": 0.04,
+              "support": "limited",
+              "reason": "Development FFO draft (limited support) hair-brushed-up-undercut: structured compact_sides=true, disconnected_sides=true matches short_sides need."
+            }
+          ]
+        },
+        "classic_pompadour": {
+          "score_delta": 0.0,
+          "capabilities": [],
+          "needs": [
+            "length",
+            "styling_budget"
+          ],
+          "contributions": [
+            {
+              "canonical_id": "hair-classic-pompadour",
+              "doc_id": "rule-hairstyle-feasibility-daily-direction-reset-and-lift",
+              "rule_ids": [
+                "rule-hairstyle-feasibility-daily-direction-reset-and-lift"
+              ],
+              "claim_ids": [
+                "draft-r9e1bb-04"
+              ],
+              "attribute_paths": [
+                "claims[draft-r9e1bb-04].statement",
+                "claims[draft-r9e1bb-04].evidence"
+              ],
+              "personal_fields": {},
+              "missing_personal_fields": [
+                "request.request_styling_minutes"
+              ],
+              "need": "styling_budget",
+              "weight": 0.0,
+              "support": "limited",
+              "reason": "Conditional development guidance (limited support; rule-hairstyle-feasibility-daily-direction-reset-and-lift): For its straight-hair pompadour example, Great Clips uses styling cream or mousse, a brush and directional blow-drying, then hold product. Its curly example uses curl product and a diffuser. Ask whether this routine is acceptable; do not guarantee a duration. Reported inputs: none. Clarify: request.request_styling_minutes. Confirm willingness to use the described tools; feasibility within the styling budget is unestablished."
+            },
+            {
+              "canonical_id": "hair-classic-pompadour",
+              "doc_id": "rule-hairstyle-lifted-style-dry-hold-check",
+              "rule_ids": [
+                "rule-hairstyle-lifted-style-dry-hold-check"
+              ],
+              "claim_ids": [
+                "draft-r9e1bb-03"
+              ],
+              "attribute_paths": [
+                "claims[draft-r9e1bb-03].statement",
+                "claims[draft-r9e1bb-03].evidence"
+              ],
+              "personal_fields": {
+                "appearance.hair.hair_length_cm": 2.0,
+                "appearance.hair.hair_length_category": "short"
+              },
+              "missing_personal_fields": [],
+              "need": "length",
+              "weight": 0.0,
+              "support": "limited",
+              "reason": "Conditional development guidance (limited support; rule-hairstyle-lifted-style-dry-hold-check): The Great Clips pompadour example needs top hair that can stand when styled and sweep backward. Its guide provides no universal minimum length. Confirm usable front/top reach and a dry styling trial before asserting immediate feasibility. Reported inputs: {'appearance.hair.hair_length_cm': 2.0, 'appearance.hair.hair_length_category': 'short'}. Clarify: dry technique response. Personal construction feasibility remains unestablished; confirm the relevant observations."
+            }
+          ]
+        }
+      },
+      "knowledge_trace": [
+        {
+          "requested": "hair-textured-quiff",
+          "resolved_identity": "hair-textured-quiff",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": false
+        },
+        {
+          "requested": "hair-classic-pompadour",
+          "resolved_identity": "hair-classic-pompadour",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": true
+        },
+        {
+          "requested": "hair-classic-side-part",
+          "resolved_identity": "hair-classic-side-part",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": true
+        },
+        {
+          "requested": "hair-brushed-up-undercut",
+          "resolved_identity": "hair-brushed-up-undercut",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": true
+        },
+        {
+          "requested": "rule-hairstyle-feasibility-daily-direction-reset-and-lift",
+          "resolved_identity": "rule-hairstyle-feasibility-daily-direction-reset-and-lift",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": true
+        },
+        {
+          "requested": "rule-hairstyle-lifted-style-dry-hold-check",
+          "resolved_identity": "rule-hairstyle-lifted-style-dry-hold-check",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": true
+        }
+      ],
+      "missing_information": [],
+      "unsupported_mappings": [
+        "hair_profile_attributes_not_consumed_by_legacy_evaluator",
+        "explicit_style_preferences_not_consumed_by_legacy_evaluator",
+        "ffo_knowledge_unconsumed:hair-textured-quiff"
+      ],
+      "confidence": 0.2,
+      "practical_contributions": [
+        {
+          "canonical_id": "hair-classic-pompadour",
+          "doc_id": "rule-hairstyle-feasibility-daily-direction-reset-and-lift",
+          "rule_ids": [
+            "rule-hairstyle-feasibility-daily-direction-reset-and-lift"
+          ],
+          "claim_ids": [
+            "draft-r9e1bb-04"
+          ],
+          "attribute_paths": [
+            "claims[draft-r9e1bb-04].statement",
+            "claims[draft-r9e1bb-04].evidence"
+          ],
+          "personal_fields": {},
+          "missing_personal_fields": [
+            "request.request_styling_minutes"
+          ],
+          "need": "styling_budget",
+          "weight": 0.0,
+          "support": "limited",
+          "reason": "Conditional development guidance (limited support; rule-hairstyle-feasibility-daily-direction-reset-and-lift): For its straight-hair pompadour example, Great Clips uses styling cream or mousse, a brush and directional blow-drying, then hold product. Its curly example uses curl product and a diffuser. Ask whether this routine is acceptable; do not guarantee a duration. Reported inputs: none. Clarify: request.request_styling_minutes. Confirm willingness to use the described tools; feasibility within the styling budget is unestablished."
+        },
+        {
+          "canonical_id": "hair-classic-pompadour",
+          "doc_id": "rule-hairstyle-lifted-style-dry-hold-check",
+          "rule_ids": [
+            "rule-hairstyle-lifted-style-dry-hold-check"
+          ],
+          "claim_ids": [
+            "draft-r9e1bb-03"
+          ],
+          "attribute_paths": [
+            "claims[draft-r9e1bb-03].statement",
+            "claims[draft-r9e1bb-03].evidence"
+          ],
+          "personal_fields": {
+            "appearance.hair.hair_length_cm": 2.0,
+            "appearance.hair.hair_length_category": "short"
+          },
+          "missing_personal_fields": [],
+          "need": "length",
+          "weight": 0.0,
+          "support": "limited",
+          "reason": "Conditional development guidance (limited support; rule-hairstyle-lifted-style-dry-hold-check): The Great Clips pompadour example needs top hair that can stand when styled and sweep backward. Its guide provides no universal minimum length. Confirm usable front/top reach and a dry styling trial before asserting immediate feasibility. Reported inputs: {'appearance.hair.hair_length_cm': 2.0, 'appearance.hair.hair_length_category': 'short'}. Clarify: dry technique response. Personal construction feasibility remains unestablished; confirm the relevant observations."
+        }
+      ]
+    }
+  },
+  {
+    "scenario": "known_growth_direction",
+    "inputs": {
+      "profile": {
+        "hair_growth_direction": "forward",
+        "cowlick_present": true
+      },
+      "preferred_look": "side_part",
+      "occasion": null,
+      "styling_minutes": null
+    },
+    "authoritative": {
+      "documents": 489,
+      "top": "Textured Quiff",
+      "rankings": [
+        {
+          "id": "textured_quiff",
+          "name": "Textured Quiff",
+          "score": 0.94,
+          "reasons": [
+            "Oval face shapes benefit from volume on top, which the quiff provides naturally",
+            "Textured finish softens the structured silhouette for a modern, approachable look"
+          ]
+        },
+        {
+          "id": "classic_pompadour",
+          "name": "Classic Pompadour",
+          "score": 0.87,
+          "reasons": [
+            "Provides elegant volume that elongates and balances facial features",
+            "Clean sides keep the silhouette sharp and intentional",
+            "Pairs naturally with structured, tailored wardrobe pieces"
+          ]
+        },
+        {
+          "id": "side_part",
+          "name": "Side Part",
+          "score": 0.85,
+          "reasons": [
+            "Creates asymmetry that adds visual interest to symmetrical face shapes",
+            "Tapered sides prevent the silhouette from feeling too wide",
+            "Easy to transition from professional to casual settings"
+          ]
+        },
+        {
+          "id": "brushed_up_undercut",
+          "name": "Brushed Up Undercut",
+          "score": 0.78,
+          "reasons": [
+            "High contrast silhouette makes a strong style statement",
+            "Undercut keeps the look clean and low-maintenance on the sides",
+            "Brushed-up top adds height that complements oval face proportions"
+          ]
+        }
+      ],
+      "consumed_docs": [],
+      "signals": {},
+      "knowledge_trace": [
+        {
+          "requested": "hair-textured-quiff",
+          "resolved_identity": "hair-textured-quiff",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": false
+        },
+        {
+          "requested": "hair-classic-pompadour",
+          "resolved_identity": "hair-classic-pompadour",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": false
+        },
+        {
+          "requested": "hair-classic-side-part",
+          "resolved_identity": null,
+          "eligible": false,
+          "eligibility_result": "concept_unresolved",
+          "consumed_by_evaluator": false
+        },
+        {
+          "requested": "hair-brushed-up-undercut",
+          "resolved_identity": null,
+          "eligible": false,
+          "eligibility_result": "concept_unresolved",
+          "consumed_by_evaluator": false
+        },
+        {
+          "requested": "rule-hairstyle-classic-natural-side-part-profile",
+          "resolved_identity": "rule-hairstyle-classic-natural-side-part-profile",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": false
+        }
+      ],
+      "missing_information": [
+        "concept_unresolved"
+      ],
+      "unsupported_mappings": [
+        "hair_profile_attributes_not_consumed_by_legacy_evaluator",
+        "explicit_style_preferences_not_consumed_by_legacy_evaluator",
+        "ffo_knowledge_unconsumed:hair-textured-quiff",
+        "ffo_knowledge_unconsumed:hair-classic-pompadour",
+        "ffo_knowledge_unconsumed:hair-classic-side-part",
+        "ffo_knowledge_unconsumed:hair-brushed-up-undercut",
+        "ffo_knowledge_unconsumed:rule-hairstyle-classic-natural-side-part-profile"
+      ],
+      "confidence": 0.35,
+      "practical_contributions": []
+    },
+    "development_before_batch": {
+      "documents": 1011,
+      "top": "Textured Quiff",
+      "rankings": [
+        {
+          "id": "textured_quiff",
+          "name": "Textured Quiff",
+          "score": 0.94,
+          "reasons": [
+            "Oval face shapes benefit from volume on top, which the quiff provides naturally",
+            "Textured finish softens the structured silhouette for a modern, approachable look"
+          ]
+        },
+        {
+          "id": "classic_pompadour",
+          "name": "Classic Pompadour",
+          "score": 0.87,
+          "reasons": [
+            "Provides elegant volume that elongates and balances facial features",
+            "Clean sides keep the silhouette sharp and intentional",
+            "Pairs naturally with structured, tailored wardrobe pieces"
+          ]
+        },
+        {
+          "id": "side_part",
+          "name": "Side Part",
+          "score": 0.85,
+          "reasons": [
+            "Creates asymmetry that adds visual interest to symmetrical face shapes",
+            "Tapered sides prevent the silhouette from feeling too wide",
+            "Easy to transition from professional to casual settings"
+          ]
+        },
+        {
+          "id": "brushed_up_undercut",
+          "name": "Brushed Up Undercut",
+          "score": 0.78,
+          "reasons": [
+            "High contrast silhouette makes a strong style statement",
+            "Undercut keeps the look clean and low-maintenance on the sides",
+            "Brushed-up top adds height that complements oval face proportions"
+          ]
+        }
+      ],
+      "consumed_docs": [],
+      "signals": {},
+      "knowledge_trace": [
+        {
+          "requested": "hair-textured-quiff",
+          "resolved_identity": "hair-textured-quiff",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": false
+        },
+        {
+          "requested": "hair-classic-pompadour",
+          "resolved_identity": "hair-classic-pompadour",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": false
+        },
+        {
+          "requested": "hair-classic-side-part",
+          "resolved_identity": "hair-classic-side-part",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": false
+        },
+        {
+          "requested": "hair-brushed-up-undercut",
+          "resolved_identity": "hair-brushed-up-undercut",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": false
+        },
+        {
+          "requested": "rule-hairstyle-classic-natural-side-part-profile",
+          "resolved_identity": "rule-hairstyle-classic-natural-side-part-profile",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": false
+        }
+      ],
+      "missing_information": [],
+      "unsupported_mappings": [
+        "hair_profile_attributes_not_consumed_by_legacy_evaluator",
+        "explicit_style_preferences_not_consumed_by_legacy_evaluator",
+        "ffo_knowledge_unconsumed:hair-textured-quiff",
+        "ffo_knowledge_unconsumed:hair-classic-pompadour",
+        "ffo_knowledge_unconsumed:hair-classic-side-part",
+        "ffo_knowledge_unconsumed:hair-brushed-up-undercut",
+        "ffo_knowledge_unconsumed:rule-hairstyle-classic-natural-side-part-profile"
+      ],
+      "confidence": 0.35,
+      "practical_contributions": []
+    },
+    "development": {
+      "documents": 1011,
+      "top": "Textured Quiff",
+      "rankings": [
+        {
+          "id": "textured_quiff",
+          "name": "Textured Quiff",
+          "score": 0.94,
+          "reasons": [
+            "Oval face shapes benefit from volume on top, which the quiff provides naturally",
+            "Textured finish softens the structured silhouette for a modern, approachable look"
+          ]
+        },
+        {
+          "id": "classic_pompadour",
+          "name": "Classic Pompadour",
+          "score": 0.87,
+          "reasons": [
+            "Provides elegant volume that elongates and balances facial features",
+            "Clean sides keep the silhouette sharp and intentional",
+            "Pairs naturally with structured, tailored wardrobe pieces"
+          ]
+        },
+        {
+          "id": "side_part",
+          "name": "Side Part",
+          "score": 0.85,
+          "reasons": [
+            "Creates asymmetry that adds visual interest to symmetrical face shapes",
+            "Tapered sides prevent the silhouette from feeling too wide",
+            "Easy to transition from professional to casual settings",
+            "Conditional development guidance (limited support; rule-hairstyle-classic-natural-side-part-profile): Fellow Barber advises observing natural fall and cowlick direction before placing a side part. Styling against that direction may need blow-drying and stronger hold. Local front growth can vary; the desired part is a preference, not proof of root growth direction. Reported inputs: {'appearance.hair.hair_growth_direction': 'forward', 'appearance.hair.cowlick_present': True}. Clarify: dry technique response. Personal construction feasibility remains unestablished; confirm the relevant observations."
+          ]
+        },
+        {
+          "id": "brushed_up_undercut",
+          "name": "Brushed Up Undercut",
+          "score": 0.78,
+          "reasons": [
+            "High contrast silhouette makes a strong style statement",
+            "Undercut keeps the look clean and low-maintenance on the sides",
+            "Brushed-up top adds height that complements oval face proportions"
+          ]
+        }
+      ],
+      "consumed_docs": [
+        "rule-hairstyle-classic-natural-side-part-profile"
+      ],
+      "signals": {
+        "side_part": {
+          "score_delta": 0.0,
+          "capabilities": [],
+          "needs": [
+            "growth"
+          ],
+          "contributions": [
+            {
+              "canonical_id": "hair-classic-side-part",
+              "doc_id": "rule-hairstyle-classic-natural-side-part-profile",
+              "rule_ids": [
+                "rule-hairstyle-classic-natural-side-part-profile"
+              ],
+              "claim_ids": [
+                "draft-r9e1bb-05"
+              ],
+              "attribute_paths": [
+                "claims[draft-r9e1bb-05].statement",
+                "claims[draft-r9e1bb-05].evidence"
+              ],
+              "personal_fields": {
+                "appearance.hair.hair_growth_direction": "forward",
+                "appearance.hair.cowlick_present": true
+              },
+              "missing_personal_fields": [],
+              "need": "growth",
+              "weight": 0.0,
+              "support": "limited",
+              "reason": "Conditional development guidance (limited support; rule-hairstyle-classic-natural-side-part-profile): Fellow Barber advises observing natural fall and cowlick direction before placing a side part. Styling against that direction may need blow-drying and stronger hold. Local front growth can vary; the desired part is a preference, not proof of root growth direction. Reported inputs: {'appearance.hair.hair_growth_direction': 'forward', 'appearance.hair.cowlick_present': True}. Clarify: dry technique response. Personal construction feasibility remains unestablished; confirm the relevant observations."
+            }
+          ]
+        }
+      },
+      "knowledge_trace": [
+        {
+          "requested": "hair-textured-quiff",
+          "resolved_identity": "hair-textured-quiff",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": false
+        },
+        {
+          "requested": "hair-classic-pompadour",
+          "resolved_identity": "hair-classic-pompadour",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": false
+        },
+        {
+          "requested": "hair-classic-side-part",
+          "resolved_identity": "hair-classic-side-part",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": true
+        },
+        {
+          "requested": "hair-brushed-up-undercut",
+          "resolved_identity": "hair-brushed-up-undercut",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": false
+        },
+        {
+          "requested": "rule-hairstyle-classic-natural-side-part-profile",
+          "resolved_identity": "rule-hairstyle-classic-natural-side-part-profile",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": true
+        }
+      ],
+      "missing_information": [],
+      "unsupported_mappings": [
+        "hair_profile_attributes_not_consumed_by_legacy_evaluator",
+        "explicit_style_preferences_not_consumed_by_legacy_evaluator",
+        "ffo_knowledge_unconsumed:hair-textured-quiff",
+        "ffo_knowledge_unconsumed:hair-classic-pompadour",
+        "ffo_knowledge_unconsumed:hair-brushed-up-undercut"
+      ],
+      "confidence": 0.35,
+      "practical_contributions": [
+        {
+          "canonical_id": "hair-classic-side-part",
+          "doc_id": "rule-hairstyle-classic-natural-side-part-profile",
+          "rule_ids": [
+            "rule-hairstyle-classic-natural-side-part-profile"
+          ],
+          "claim_ids": [
+            "draft-r9e1bb-05"
+          ],
+          "attribute_paths": [
+            "claims[draft-r9e1bb-05].statement",
+            "claims[draft-r9e1bb-05].evidence"
+          ],
+          "personal_fields": {
+            "appearance.hair.hair_growth_direction": "forward",
+            "appearance.hair.cowlick_present": true
+          },
+          "missing_personal_fields": [],
+          "need": "growth",
+          "weight": 0.0,
+          "support": "limited",
+          "reason": "Conditional development guidance (limited support; rule-hairstyle-classic-natural-side-part-profile): Fellow Barber advises observing natural fall and cowlick direction before placing a side part. Styling against that direction may need blow-drying and stronger hold. Local front growth can vary; the desired part is a preference, not proof of root growth direction. Reported inputs: {'appearance.hair.hair_growth_direction': 'forward', 'appearance.hair.cowlick_present': True}. Clarify: dry technique response. Personal construction feasibility remains unestablished; confirm the relevant observations."
+        }
+      ]
+    }
+  },
+  {
+    "scenario": "missing_appearance",
+    "inputs": {
+      "profile": {},
+      "preferred_look": "textured_quiff",
+      "occasion": null,
+      "styling_minutes": null
+    },
+    "authoritative": {
+      "documents": 489,
+      "top": "Textured Quiff",
+      "rankings": [
+        {
+          "id": "textured_quiff",
+          "name": "Textured Quiff",
+          "score": 0.97,
+          "reasons": [
+            "Oval face shapes benefit from volume on top, which the quiff provides naturally",
+            "Textured finish softens the structured silhouette for a modern, approachable look"
+          ]
+        },
+        {
+          "id": "classic_pompadour",
+          "name": "Classic Pompadour",
+          "score": 0.87,
+          "reasons": [
+            "Provides elegant volume that elongates and balances facial features",
+            "Clean sides keep the silhouette sharp and intentional",
+            "Pairs naturally with structured, tailored wardrobe pieces"
+          ]
+        },
+        {
+          "id": "side_part",
+          "name": "Side Part",
+          "score": 0.82,
+          "reasons": [
+            "Creates asymmetry that adds visual interest to symmetrical face shapes",
+            "Tapered sides prevent the silhouette from feeling too wide",
+            "Easy to transition from professional to casual settings"
+          ]
+        },
+        {
+          "id": "brushed_up_undercut",
+          "name": "Brushed Up Undercut",
+          "score": 0.78,
+          "reasons": [
+            "High contrast silhouette makes a strong style statement",
+            "Undercut keeps the look clean and low-maintenance on the sides",
+            "Brushed-up top adds height that complements oval face proportions"
+          ]
+        }
+      ],
+      "consumed_docs": [],
+      "signals": {},
+      "knowledge_trace": [
+        {
+          "requested": "hair-textured-quiff",
+          "resolved_identity": "hair-textured-quiff",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": false
+        },
+        {
+          "requested": "hair-classic-pompadour",
+          "resolved_identity": "hair-classic-pompadour",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": false
+        },
+        {
+          "requested": "hair-classic-side-part",
+          "resolved_identity": null,
+          "eligible": false,
+          "eligibility_result": "concept_unresolved",
+          "consumed_by_evaluator": false
+        },
+        {
+          "requested": "hair-brushed-up-undercut",
+          "resolved_identity": null,
+          "eligible": false,
+          "eligibility_result": "concept_unresolved",
+          "consumed_by_evaluator": false
+        },
+        {
+          "requested": "rule-hairstyle-lifted-quiff-construction",
+          "resolved_identity": "rule-hairstyle-lifted-quiff-construction",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": false
+        }
+      ],
+      "missing_information": [
+        "concept_unresolved"
+      ],
+      "unsupported_mappings": [
+        "explicit_style_preferences_not_consumed_by_legacy_evaluator",
+        "ffo_knowledge_unconsumed:hair-textured-quiff",
+        "ffo_knowledge_unconsumed:hair-classic-pompadour",
+        "ffo_knowledge_unconsumed:hair-classic-side-part",
+        "ffo_knowledge_unconsumed:hair-brushed-up-undercut",
+        "ffo_knowledge_unconsumed:rule-hairstyle-lifted-quiff-construction"
+      ],
+      "confidence": 0.5,
+      "practical_contributions": []
+    },
+    "development_before_batch": {
+      "documents": 1011,
+      "top": "Textured Quiff",
+      "rankings": [
+        {
+          "id": "textured_quiff",
+          "name": "Textured Quiff",
+          "score": 0.97,
+          "reasons": [
+            "Oval face shapes benefit from volume on top, which the quiff provides naturally",
+            "Textured finish softens the structured silhouette for a modern, approachable look"
+          ]
+        },
+        {
+          "id": "classic_pompadour",
+          "name": "Classic Pompadour",
+          "score": 0.87,
+          "reasons": [
+            "Provides elegant volume that elongates and balances facial features",
+            "Clean sides keep the silhouette sharp and intentional",
+            "Pairs naturally with structured, tailored wardrobe pieces"
+          ]
+        },
+        {
+          "id": "side_part",
+          "name": "Side Part",
+          "score": 0.82,
+          "reasons": [
+            "Creates asymmetry that adds visual interest to symmetrical face shapes",
+            "Tapered sides prevent the silhouette from feeling too wide",
+            "Easy to transition from professional to casual settings"
+          ]
+        },
+        {
+          "id": "brushed_up_undercut",
+          "name": "Brushed Up Undercut",
+          "score": 0.78,
+          "reasons": [
+            "High contrast silhouette makes a strong style statement",
+            "Undercut keeps the look clean and low-maintenance on the sides",
+            "Brushed-up top adds height that complements oval face proportions"
+          ]
+        }
+      ],
+      "consumed_docs": [],
+      "signals": {},
+      "knowledge_trace": [
+        {
+          "requested": "hair-textured-quiff",
+          "resolved_identity": "hair-textured-quiff",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": false
+        },
+        {
+          "requested": "hair-classic-pompadour",
+          "resolved_identity": "hair-classic-pompadour",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": false
+        },
+        {
+          "requested": "hair-classic-side-part",
+          "resolved_identity": "hair-classic-side-part",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": false
+        },
+        {
+          "requested": "hair-brushed-up-undercut",
+          "resolved_identity": "hair-brushed-up-undercut",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": false
+        },
+        {
+          "requested": "rule-hairstyle-lifted-quiff-construction",
+          "resolved_identity": "rule-hairstyle-lifted-quiff-construction",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": false
+        }
+      ],
+      "missing_information": [],
+      "unsupported_mappings": [
+        "explicit_style_preferences_not_consumed_by_legacy_evaluator",
+        "ffo_knowledge_unconsumed:hair-textured-quiff",
+        "ffo_knowledge_unconsumed:hair-classic-pompadour",
+        "ffo_knowledge_unconsumed:hair-classic-side-part",
+        "ffo_knowledge_unconsumed:hair-brushed-up-undercut",
+        "ffo_knowledge_unconsumed:rule-hairstyle-lifted-quiff-construction"
+      ],
+      "confidence": 0.5,
+      "practical_contributions": []
+    },
+    "development": {
+      "documents": 1011,
+      "top": "Textured Quiff",
+      "rankings": [
+        {
+          "id": "textured_quiff",
+          "name": "Textured Quiff",
+          "score": 0.97,
+          "reasons": [
+            "Oval face shapes benefit from volume on top, which the quiff provides naturally",
+            "Textured finish softens the structured silhouette for a modern, approachable look",
+            "Conditional development guidance (limited support; rule-hairstyle-lifted-quiff-construction): American Salon describes applying molding cream to damp hair to shape a quiff, then adding definition and separation when dry. This is a product-assisted finish example, not evidence of a fixed minimum length, required density or guaranteed hold. Reported inputs: none. Clarify: appearance.hair.hair_texture, appearance.hair.hair_density, appearance.hair.hair_length_cm. Personal construction feasibility remains unestablished; confirm the relevant observations."
+          ]
+        },
+        {
+          "id": "classic_pompadour",
+          "name": "Classic Pompadour",
+          "score": 0.87,
+          "reasons": [
+            "Provides elegant volume that elongates and balances facial features",
+            "Clean sides keep the silhouette sharp and intentional",
+            "Pairs naturally with structured, tailored wardrobe pieces"
+          ]
+        },
+        {
+          "id": "side_part",
+          "name": "Side Part",
+          "score": 0.82,
+          "reasons": [
+            "Creates asymmetry that adds visual interest to symmetrical face shapes",
+            "Tapered sides prevent the silhouette from feeling too wide",
+            "Easy to transition from professional to casual settings"
+          ]
+        },
+        {
+          "id": "brushed_up_undercut",
+          "name": "Brushed Up Undercut",
+          "score": 0.78,
+          "reasons": [
+            "High contrast silhouette makes a strong style statement",
+            "Undercut keeps the look clean and low-maintenance on the sides",
+            "Brushed-up top adds height that complements oval face proportions"
+          ]
+        }
+      ],
+      "consumed_docs": [
+        "rule-hairstyle-lifted-quiff-construction"
+      ],
+      "signals": {
+        "textured_quiff": {
+          "score_delta": 0.0,
+          "capabilities": [],
+          "needs": [
+            "missing_information"
+          ],
+          "contributions": [
+            {
+              "canonical_id": "hair-textured-quiff",
+              "doc_id": "rule-hairstyle-lifted-quiff-construction",
+              "rule_ids": [
+                "rule-hairstyle-lifted-quiff-construction"
+              ],
+              "claim_ids": [
+                "draft-r9e1bb-10"
+              ],
+              "attribute_paths": [
+                "claims[draft-r9e1bb-10].statement",
+                "claims[draft-r9e1bb-10].evidence"
+              ],
+              "personal_fields": {},
+              "missing_personal_fields": [
+                "appearance.hair.hair_texture",
+                "appearance.hair.hair_density",
+                "appearance.hair.hair_length_cm"
+              ],
+              "need": "missing_information",
+              "weight": 0.0,
+              "support": "limited",
+              "reason": "Conditional development guidance (limited support; rule-hairstyle-lifted-quiff-construction): American Salon describes applying molding cream to damp hair to shape a quiff, then adding definition and separation when dry. This is a product-assisted finish example, not evidence of a fixed minimum length, required density or guaranteed hold. Reported inputs: none. Clarify: appearance.hair.hair_texture, appearance.hair.hair_density, appearance.hair.hair_length_cm. Personal construction feasibility remains unestablished; confirm the relevant observations."
+            }
+          ]
+        }
+      },
+      "knowledge_trace": [
+        {
+          "requested": "hair-textured-quiff",
+          "resolved_identity": "hair-textured-quiff",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": true
+        },
+        {
+          "requested": "hair-classic-pompadour",
+          "resolved_identity": "hair-classic-pompadour",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": false
+        },
+        {
+          "requested": "hair-classic-side-part",
+          "resolved_identity": "hair-classic-side-part",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": false
+        },
+        {
+          "requested": "hair-brushed-up-undercut",
+          "resolved_identity": "hair-brushed-up-undercut",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": false
+        },
+        {
+          "requested": "rule-hairstyle-lifted-quiff-construction",
+          "resolved_identity": "rule-hairstyle-lifted-quiff-construction",
+          "eligible": true,
+          "eligibility_result": "isolated_inspection_allowed",
+          "consumed_by_evaluator": true
+        }
+      ],
+      "missing_information": [],
+      "unsupported_mappings": [
+        "explicit_style_preferences_not_consumed_by_legacy_evaluator",
+        "ffo_knowledge_unconsumed:hair-classic-pompadour",
+        "ffo_knowledge_unconsumed:hair-classic-side-part",
+        "ffo_knowledge_unconsumed:hair-brushed-up-undercut"
+      ],
+      "confidence": 0.5,
+      "practical_contributions": [
+        {
+          "canonical_id": "hair-textured-quiff",
+          "doc_id": "rule-hairstyle-lifted-quiff-construction",
+          "rule_ids": [
+            "rule-hairstyle-lifted-quiff-construction"
+          ],
+          "claim_ids": [
+            "draft-r9e1bb-10"
+          ],
+          "attribute_paths": [
+            "claims[draft-r9e1bb-10].statement",
+            "claims[draft-r9e1bb-10].evidence"
+          ],
+          "personal_fields": {},
+          "missing_personal_fields": [
+            "appearance.hair.hair_texture",
+            "appearance.hair.hair_density",
+            "appearance.hair.hair_length_cm"
+          ],
+          "need": "missing_information",
+          "weight": 0.0,
+          "support": "limited",
+          "reason": "Conditional development guidance (limited support; rule-hairstyle-lifted-quiff-construction): American Salon describes applying molding cream to damp hair to shape a quiff, then adding definition and separation when dry. This is a product-assisted finish example, not evidence of a fixed minimum length, required density or guaranteed hold. Reported inputs: none. Clarify: appearance.hair.hair_texture, appearance.hair.hair_density, appearance.hair.hair_length_cm. Personal construction feasibility remains unestablished; confirm the relevant observations."
+        }
+      ]
+    }
+  }
+]

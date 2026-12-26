@@ -33,7 +33,7 @@ Design boundaries (D3.4):
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from types import MappingProxyType
 from typing import Any, Literal
 
@@ -1408,6 +1408,43 @@ def evaluate_footwear_candidate(
         cleared_color_preferences=cleared_color_preferences,
         learning_controls=learning_controls,
     )
+
+    # Development-only source claims may add bounded clarification, never score or eligibility.
+    draft_claims = []
+    for item in matched_items:
+        if (item.doc_id != RULE_K11_FOOTWEAR_ID or item.lifecycle_status != "draft"
+                or item.usage_purpose != "internal_inspection" or not item.eligibility.internal_inspection_allowed
+                or item.eligibility.customer_eligible):
+            continue
+        for claim in item.claims:
+            if (claim.claim_id.startswith("draft-r9e2bc-") and claim.support == "limited"
+                    and claim.evidence and all(e.resolved and e.kind == "external" and e.locator for e in claim.evidence)):
+                draft_claims.append((item, claim))
+    if draft_claims:
+        dims = [
+            ("footwear_physical_fit_and_comfort", fit_dim),
+            ("footwear_practical_and_contextual_suitability", prac_dim),
+        ]
+        for name, dim in dims:
+            applicable = []
+            for item, claim in draft_claims:
+                cid = claim.claim_id
+                if cid.endswith("01") and name == "footwear_physical_fit_and_comfort" and (candidate_size_label is None or not footwear_dimensions):
+                    applicable.append((item, claim))
+                elif cid.endswith("02") and name == "footwear_practical_and_contextual_suitability" and any(x in " ".join(str(v or "").casefold() for v in (occasion, candidate_occasion, candidate_attrs.get("activity"))) for x in ("hike", "trail")):
+                    applicable.append((item, claim))
+                elif cid.endswith("03") and name == "footwear_practical_and_contextual_suitability" and any(x in (practical_restrictions or "").casefold() for x in ("wet", "ice", "snow", "uneven", "traction")):
+                    applicable.append((item, claim))
+                elif cid.endswith("04") and name == "footwear_practical_and_contextual_suitability" and not (candidate_attrs.get("upper_material") or candidate_attrs.get("material")):
+                    applicable.append((item, claim))
+            if applicable:
+                fields = tuple(f"{item.doc_id}.claims.{claim.claim_id}.{field}" for item, claim in applicable for field in ("statement", "evidence"))
+                updated = replace(dim,
+                    consumed_knowledge_fields=tuple(dict.fromkeys((*dim.consumed_knowledge_fields, *fields))),
+                    evidence_notes=tuple(dict.fromkeys((*dim.evidence_notes, "conditional_draft_footwear_claims_inform_unknowns"))),
+                )
+                if name == "footwear_physical_fit_and_comfort": fit_dim = updated
+                else: prac_dim = updated
 
     if is_synthetic:
         classification = "synthetic"

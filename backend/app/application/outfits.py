@@ -245,28 +245,25 @@ def _load_owner_explicit_preferences(*, user_state: UserStateRepository, user_id
 
 
 def _filter_by_explicit_exclusions(items: list, explicit) -> list:
-    """Drop items violating explicit owner exclusions (category/material/color).
+    """Drop items violating explicit owner category or material exclusions.
 
     Explicit exclusions always override weaker inferred signals (favorites,
-    wear history, feedback). ``None`` or empty tuples exclude nothing.
+    wear history, feedback). Disliked colors are ordinary preferences, not
+    hard exclusions. ``None`` or empty tuples exclude nothing.
     """
     if explicit is None:
         return items
     excluded_categories = frozenset(explicit.excluded_garment_categories or ())
     excluded_materials = frozenset(explicit.excluded_materials or ())
-    disliked_colors = frozenset(explicit.disliked_colors or ())
-    if not (excluded_categories or excluded_materials or disliked_colors):
+    if not (excluded_categories or excluded_materials):
         return items
     kept: list = []
     for item in items:
         cat = str(getattr(item, "category", "") or "").strip().lower()
         mat = str(getattr(item, "material", "") or "").strip().lower()
-        col = str(getattr(item, "color", "") or "").strip().lower()
         if cat in excluded_categories:
             continue
         if mat and mat in excluded_materials:
-            continue
-        if col and col in disliked_colors:
             continue
         kept.append(item)
     return kept

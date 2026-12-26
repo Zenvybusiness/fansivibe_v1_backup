@@ -488,12 +488,17 @@ def _outfits(
         status = ("selected" if rank == 1 else "ranked_alternative") if rank else (
             "held" if entry.assessment.holds else f"budget_{budget.status}"
         )
+        preference_reasons = (
+            ("Matched explicit component preferences resolved an otherwise tied compatibility, price and slot count.",)
+            if entry.preference_tie_break_applied else ()
+        )
         explanation = _candidate(
             entry.assessment, disposition=status, rank=rank, operational_rank=position,
             ranking_mechanism=mechanism,
             score=_score(
                 "complete_look_compatibility", look.compatibility_breakdown, _LOOK_LIMITS,
-                look.compatibility_score, grounded.reasons, grounded.neutral_dimensions,
+                look.compatibility_score, (*grounded.reasons, *preference_reasons),
+                grounded.neutral_dimensions,
             ),
             diversity_score=marginal,
             corpus_documents=corpus_documents,

@@ -1,0 +1,398 @@
+[
+  {
+    "scenario": "office_wardrobe",
+    "context": {
+      "occasion": "office",
+      "activity": null,
+      "maintenance_preference": null,
+      "target_aesthetic": null
+    },
+    "supplied_candidates": [
+      {
+        "id": "00000000-0000-0000-0000-000000000001",
+        "category": "tops",
+        "title": "navy oxford shirt"
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000002",
+        "category": "bottoms",
+        "title": "beige chinos"
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000003",
+        "category": "footwear",
+        "title": "brown loafers"
+      }
+    ],
+    "baseline_status": "ranked",
+    "development_status": "ranked",
+    "baseline_ranked_ids": [
+      "look_7d35ea7515ac7e03"
+    ],
+    "development_ranked_ids": [
+      "look_7d35ea7515ac7e03"
+    ],
+    "selected": [
+      {
+        "look_id": "look_7d35ea7515ac7e03",
+        "selected_items": {
+          "top": {
+            "id": "00000000-0000-0000-0000-000000000001",
+            "title": "navy oxford shirt",
+            "category": "tops",
+            "color": "navy",
+            "material": "cotton"
+          },
+          "bottom": {
+            "id": "00000000-0000-0000-0000-000000000002",
+            "title": "beige chinos",
+            "category": "bottoms",
+            "color": "beige",
+            "material": "cotton"
+          },
+          "footwear": {
+            "id": "00000000-0000-0000-0000-000000000003",
+            "title": "brown loafers",
+            "category": "footwear",
+            "color": "brown",
+            "material": "leather"
+          }
+        },
+        "ranking_points": 75.5,
+        "d3_outfit_status": "unknown",
+        "d3_completeness": "supported_feasible",
+        "d3_colors_consumed": [
+          "navy",
+          "beige",
+          "brown"
+        ],
+        "d3_aesthetic_request": [],
+        "d3_consumed_rules": [
+          "term-loafers",
+          "term-cotton",
+          "term-leather"
+        ],
+        "d3_consumed_knowledge_fields": [
+          "rule-color-personal-harmony"
+        ],
+        "holds": []
+      }
+    ],
+    "ranking_changed": false,
+    "limitations": []
+  },
+  {
+    "scenario": "date_aesthetic",
+    "context": {
+      "occasion": "date",
+      "activity": null,
+      "maintenance_preference": null,
+      "target_aesthetic": "classic"
+    },
+    "supplied_candidates": [
+      {
+        "id": "00000000-0000-0000-0000-00000000000b",
+        "category": "tops",
+        "title": "burgundy shirt"
+      },
+      {
+        "id": "00000000-0000-0000-0000-00000000000c",
+        "category": "bottoms",
+        "title": "black trousers"
+      },
+      {
+        "id": "00000000-0000-0000-0000-00000000000d",
+        "category": "footwear",
+        "title": "black loafers"
+      }
+    ],
+    "baseline_status": "ranked",
+    "development_status": "ranked",
+    "baseline_ranked_ids": [
+      "look_5f6e7dde39f4f4c3"
+    ],
+    "development_ranked_ids": [
+      "look_5f6e7dde39f4f4c3"
+    ],
+    "selected": [
+      {
+        "look_id": "look_5f6e7dde39f4f4c3",
+        "selected_items": {
+          "top": {
+            "id": "00000000-0000-0000-0000-00000000000b",
+            "title": "burgundy shirt",
+            "category": "tops",
+            "color": "burgundy",
+            "material": "cotton"
+          },
+          "bottom": {
+            "id": "00000000-0000-0000-0000-00000000000c",
+            "title": "black trousers",
+            "category": "bottoms",
+            "color": "black",
+            "material": "wool"
+          },
+          "footwear": {
+            "id": "00000000-0000-0000-0000-00000000000d",
+            "title": "black loafers",
+            "category": "footwear",
+            "color": "black",
+            "material": "leather"
+          }
+        },
+        "ranking_points": 83.0,
+        "d3_outfit_status": "unknown",
+        "d3_completeness": "supported_feasible",
+        "d3_colors_consumed": [
+          "burgundy",
+          "black"
+        ],
+        "d3_aesthetic_request": [
+          "classic"
+        ],
+        "d3_consumed_rules": [
+          "term-loafers",
+          "term-cotton",
+          "term-classic",
+          "term-wool",
+          "term-leather"
+        ],
+        "d3_consumed_knowledge_fields": [
+          "rule-color-personal-harmony"
+        ],
+        "holds": []
+      }
+    ],
+    "ranking_changed": false,
+    "limitations": []
+  },
+  {
+    "scenario": "hot_weather",
+    "context": {
+      "occasion": "casual",
+      "activity": "walking",
+      "maintenance_preference": "low",
+      "target_aesthetic": null
+    },
+    "supplied_candidates": [
+      {
+        "id": "00000000-0000-0000-0000-000000000015",
+        "category": "tops",
+        "title": "white t-shirt"
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000016",
+        "category": "bottoms",
+        "title": "beige shorts"
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000017",
+        "category": "footwear",
+        "title": "white sneakers"
+      }
+    ],
+    "baseline_status": "ranked",
+    "development_status": "ranked",
+    "baseline_ranked_ids": [
+      "look_33f44da0048188d7"
+    ],
+    "development_ranked_ids": [
+      "look_33f44da0048188d7"
+    ],
+    "selected": [
+      {
+        "look_id": "look_33f44da0048188d7",
+        "selected_items": {
+          "top": {
+            "id": "00000000-0000-0000-0000-000000000015",
+            "title": "white t-shirt",
+            "category": "tops",
+            "color": "white",
+            "material": "cotton"
+          },
+          "bottom": {
+            "id": "00000000-0000-0000-0000-000000000016",
+            "title": "beige shorts",
+            "category": "bottoms",
+            "color": "beige",
+            "material": "linen"
+          },
+          "footwear": {
+            "id": "00000000-0000-0000-0000-000000000017",
+            "title": "white sneakers",
+            "category": "footwear",
+            "color": "white",
+            "material": "canvas"
+          }
+        },
+        "ranking_points": 70.5,
+        "d3_outfit_status": "unknown",
+        "d3_completeness": "supported_feasible",
+        "d3_colors_consumed": [
+          "white",
+          "beige"
+        ],
+        "d3_aesthetic_request": [],
+        "d3_consumed_rules": [
+          "term-cotton",
+          "term-linen"
+        ],
+        "d3_consumed_knowledge_fields": [
+          "term-white"
+        ],
+        "holds": []
+      }
+    ],
+    "ranking_changed": false,
+    "limitations": []
+  },
+  {
+    "scenario": "travel_low_maintenance",
+    "context": {
+      "occasion": "travel",
+      "activity": "walking",
+      "maintenance_preference": "low",
+      "target_aesthetic": null
+    },
+    "supplied_candidates": [
+      {
+        "id": "00000000-0000-0000-0000-00000000001f",
+        "category": "tops",
+        "title": "blue shirt"
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000020",
+        "category": "bottoms",
+        "title": "navy trousers"
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000021",
+        "category": "footwear",
+        "title": "white sneakers"
+      }
+    ],
+    "baseline_status": "ranked",
+    "development_status": "ranked",
+    "baseline_ranked_ids": [
+      "look_3f2e36cf14cfcf20"
+    ],
+    "development_ranked_ids": [
+      "look_3f2e36cf14cfcf20"
+    ],
+    "selected": [
+      {
+        "look_id": "look_3f2e36cf14cfcf20",
+        "selected_items": {
+          "top": {
+            "id": "00000000-0000-0000-0000-00000000001f",
+            "title": "blue shirt",
+            "category": "tops",
+            "color": "blue",
+            "material": "cotton"
+          },
+          "bottom": {
+            "id": "00000000-0000-0000-0000-000000000020",
+            "title": "navy trousers",
+            "category": "bottoms",
+            "color": "navy",
+            "material": "cotton"
+          },
+          "footwear": {
+            "id": "00000000-0000-0000-0000-000000000021",
+            "title": "white sneakers",
+            "category": "footwear",
+            "color": "white",
+            "material": "canvas"
+          }
+        },
+        "ranking_points": 70.5,
+        "d3_outfit_status": "unknown",
+        "d3_completeness": "supported_feasible",
+        "d3_colors_consumed": [
+          "blue",
+          "navy",
+          "white"
+        ],
+        "d3_aesthetic_request": [],
+        "d3_consumed_rules": [
+          "term-cotton"
+        ],
+        "d3_consumed_knowledge_fields": [
+          "rule-color-personal-harmony"
+        ],
+        "holds": []
+      }
+    ],
+    "ranking_changed": false,
+    "limitations": []
+  },
+  {
+    "scenario": "indian_formal_incomplete",
+    "context": {
+      "occasion": "Indian wedding",
+      "activity": null,
+      "maintenance_preference": null,
+      "target_aesthetic": null
+    },
+    "supplied_candidates": [
+      {
+        "id": "00000000-0000-0000-0000-000000000029",
+        "category": "tops",
+        "title": "cream kurta"
+      },
+      {
+        "id": "00000000-0000-0000-0000-00000000002a",
+        "category": "bottoms",
+        "title": "cream churidar"
+      }
+    ],
+    "baseline_status": "ranked",
+    "development_status": "ranked",
+    "baseline_ranked_ids": [
+      "look_050d52842acb7cb3"
+    ],
+    "development_ranked_ids": [
+      "look_050d52842acb7cb3"
+    ],
+    "selected": [
+      {
+        "look_id": "look_050d52842acb7cb3",
+        "selected_items": {
+          "top": {
+            "id": "00000000-0000-0000-0000-000000000029",
+            "title": "cream kurta",
+            "category": "tops",
+            "color": "cream",
+            "material": "cotton"
+          },
+          "bottom": {
+            "id": "00000000-0000-0000-0000-00000000002a",
+            "title": "cream churidar",
+            "category": "bottoms",
+            "color": "cream",
+            "material": "cotton"
+          }
+        },
+        "ranking_points": 79.5,
+        "d3_outfit_status": "unknown",
+        "d3_completeness": "supported_feasible",
+        "d3_colors_consumed": [
+          "cream"
+        ],
+        "d3_aesthetic_request": [],
+        "d3_consumed_rules": [
+          "term-cotton"
+        ],
+        "d3_consumed_knowledge_fields": [
+          "term-cream"
+        ],
+        "holds": []
+      }
+    ],
+    "ranking_changed": false,
+    "limitations": [
+      "Existing D6 ranking is the operational compatibility score; no K11 rule is promoted into ranking.",
+      "Indian event requirements remain unknown without host/venue dress requirements."
+    ]
+  }
+]

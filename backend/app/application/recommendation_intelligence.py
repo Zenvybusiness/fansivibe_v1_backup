@@ -65,6 +65,7 @@ class OutfitRecommendations:
     ranked: tuple[OutfitRecommendation, ...]
     status: str
     wardrobe_retrieval_complete: bool | None = None
+    missing_required_slots: tuple[str, ...] = ()
 
     def substitutions(self, slot: str) -> tuple[OutfitRecommendation, ...]:
         """Return independently evaluated alternatives that change only this slot."""
@@ -121,6 +122,22 @@ def _assess(
                 and "material_exclusion_compliance_unverified" in exclusions.reasons
             ):
                 holds += (exclusions,)
+        hard_finding_statuses = {CONFLICTING_INFORMATION, SUPPORTED_CONSTRAINT, SUPPORTED_INCOMPATIBLE}
+        for dimension in (
+            evaluated.physical_feasibility,
+            *(context.dimensions.get(name) for name in (
+                "activity_suitability", "lifestyle_suitability",
+            )),
+            *(
+                (
+                    evaluated.outfit_evaluation.outfit_component_compatibility,
+                    evaluated.outfit_evaluation.outfit_physical_feasibility,
+                    evaluated.outfit_evaluation.outfit_practical_suitability,
+                ) if evaluated.outfit_evaluation is not None else ()
+            ),
+        ):
+            if dimension is not None and dimension.status in hard_finding_statuses:
+                holds += (dimension,)
         if evaluated.outfit_evaluation is not None:
             completeness = evaluated.outfit_evaluation.outfit_composition_completeness
             if completeness.status != SUPPORTED_FEASIBLE:
@@ -238,6 +255,9 @@ def recommend_outfits_internal(
         slot: [items[key] for key in keys if by_key[key].rankable]
         for slot, keys in pools.items()
     }
+    missing_required_slots = tuple(
+        slot.name for slot in slots if slot.is_required and not pool.get(slot.name)
+    )
     generated = assemble_look_combinations(
         pool, slot_definitions=slots, max_budget=cap, budget_currency=currency,
         target_occasion=request.occasion, target_aesthetic=target_aesthetic,
@@ -246,6 +266,8 @@ def recommend_outfits_internal(
     outfit_inputs = tuple(
         FashionCandidateInput(
             candidate_id=look.look_id, fashion_category="outfit", source_kind="outfit_combination",
+            colors=tuple(dict.fromkeys(item.color for item in look.slots.values() if item.color)),
+            aesthetic=target_aesthetic,
             outfit_components=tuple(
                 _component(candidates[(item.source, item.item_id)], slot, owner.owner_id)
                 for slot, item in look.slots.items()
@@ -295,11 +317,15 @@ def recommend_outfits_internal(
         status = "ranked"
     elif not candidates:
         status = "no_candidates"
+    elif missing_required_slots:
+        status = "requirements_unresolved"
     elif any(not assessment.rankable for assessment in component_findings) or evaluated:
         status = "requirements_unresolved"
     else:
         status = "no_feasible_combination"
-    return OutfitRecommendations(component_findings, evaluated, ranked, status, wardrobe_complete)
+    return OutfitRecommendations(
+        component_findings, evaluated, ranked, status, wardrobe_complete, missing_required_slots,
+    )
 
 
 @dataclass(frozen=True)

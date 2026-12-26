@@ -1,0 +1,2056 @@
+{
+  "overlay_before": 615,
+  "overlay_after": 617,
+  "merged_documents": 1011,
+  "scenarios": [
+    {
+      "scenario": "uneven_growth_full_beard",
+      "inputs": {
+        "beard": {
+          "beard_present": true,
+          "beard_coverage_pattern": "cheeks_less_dense",
+          "beard_density": "medium",
+          "beard_length_category": "medium",
+          "beard_length_cm": 4.0
+        },
+        "requested_style": "full_beard",
+        "available_daily_minutes": null
+      },
+      "authoritative": {
+        "candidate_id": "full_beard",
+        "overall_outcome": "policy_blocked",
+        "dimensions": {
+          "operational_face_shape_compatibility": {
+            "status": "unknown",
+            "reasons": [
+              "Face shape is unknown; legacy face-shape compatibility cannot be determined."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": [
+              "appearance.face.face_shape"
+            ]
+          },
+          "detailed_facial_relationship": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Real facial relationship evaluation for 'jawline_shape' is blocked on APP-01..04 and K6/KE5 readiness."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": [
+              "appearance.face.jawline_shape"
+            ]
+          },
+          "current_beard_state": {
+            "status": "supported_feasible",
+            "reasons": [
+              "Current beard is present (beard_present=True)."
+            ],
+            "consumed_personal_fields": [
+              "appearance.beard.beard_present"
+            ],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "density_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'density_feasibility' for 'full_beard' is blocked on APP-06, APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "coverage_and_connectedness_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'coverage_and_connectedness_feasibility' for 'full_beard' is blocked on APP-06, APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "length_and_construction_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'length_and_construction_feasibility' for 'full_beard' is blocked on APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "growth_related_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'growth_related_feasibility' for 'full_beard' is blocked on APP-06, APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "transformation_feasibility": {
+            "status": "unsupported_knowledge",
+            "reasons": [
+              "No eligible transformation rule exists for 'full_beard'; growth timelines are never predicted."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "maintenance_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Maintenance feasibility for 'full_beard' is blocked on POL-18 and lacks structured numeric maintenance demand."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "explicit_preference_alignment": {
+            "status": "supported_compatible",
+            "reasons": [
+              "Candidate 'full_beard' matches explicit beard-journey request ('full_beard')."
+            ],
+            "consumed_personal_fields": [
+              "request.requested_beard_style"
+            ],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "general_grooming_applicability": {
+            "status": "not_evaluated",
+            "reasons": [
+              "General grooming applicability is separate from the beard-style journey."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "evidence_and_uncertainty": {
+            "status": "ineligible_knowledge",
+            "reasons": [
+              "Resolved FFO grooming knowledge is ineligible for customer evaluation."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          }
+        },
+        "retrieved_rule_ids": [],
+        "consumed_claims": [],
+        "knowledge_eligibility": [
+          {
+            "eligible": false,
+            "customer_eligible": false,
+            "rankable": false,
+            "reason": "draft_not_eligible",
+            "restrictions": [
+              "draft_excluded_from_customer_eligibility"
+            ]
+          }
+        ],
+        "customer_eligible": false,
+        "score_ranking_explanation_influence": [
+          false,
+          false,
+          false
+        ],
+        "limitations": [
+          "operational_catalog_distinct_from_ffo",
+          "Full-beard framing is shared; the catalog does not establish regional coverage or moustache connection.",
+          "Related operational-to-canonical mapping is not exact construction equivalence; canonical construction requirements cannot be transferred automatically.",
+          "Chin framing is shared; upper-lip coverage and the exact perimeter are unresolved.",
+          "The 3 mm catalog target describes stubble; overlapping length ranges do not establish a named variant.",
+          "Both combine chin and upper-lip hair; the catalog does not specify mouth-corner connection."
+        ]
+      },
+      "development_before_batch": {
+        "candidate_id": "full_beard",
+        "overall_outcome": "policy_blocked",
+        "dimensions": {
+          "operational_face_shape_compatibility": {
+            "status": "unknown",
+            "reasons": [
+              "Face shape is unknown; legacy face-shape compatibility cannot be determined."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": [
+              "appearance.face.face_shape"
+            ]
+          },
+          "detailed_facial_relationship": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Real facial relationship evaluation for 'jawline_shape' is blocked on APP-01..04 and K6/KE5 readiness."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": [
+              "appearance.face.jawline_shape"
+            ]
+          },
+          "current_beard_state": {
+            "status": "supported_feasible",
+            "reasons": [
+              "Current beard is present (beard_present=True)."
+            ],
+            "consumed_personal_fields": [
+              "appearance.beard.beard_present"
+            ],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "density_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'density_feasibility' for 'full_beard' is blocked on APP-06, APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "coverage_and_connectedness_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'coverage_and_connectedness_feasibility' for 'full_beard' is blocked on APP-06, APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "length_and_construction_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'length_and_construction_feasibility' for 'full_beard' is blocked on APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "growth_related_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'growth_related_feasibility' for 'full_beard' is blocked on APP-06, APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "transformation_feasibility": {
+            "status": "unsupported_knowledge",
+            "reasons": [
+              "No eligible transformation rule exists for 'full_beard'; growth timelines are never predicted."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "maintenance_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Maintenance feasibility for 'full_beard' is blocked on POL-18 and lacks structured numeric maintenance demand."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "explicit_preference_alignment": {
+            "status": "supported_compatible",
+            "reasons": [
+              "Candidate 'full_beard' matches explicit beard-journey request ('full_beard')."
+            ],
+            "consumed_personal_fields": [
+              "request.requested_beard_style"
+            ],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "general_grooming_applicability": {
+            "status": "not_evaluated",
+            "reasons": [
+              "General grooming applicability is separate from the beard-style journey."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "evidence_and_uncertainty": {
+            "status": "ineligible_knowledge",
+            "reasons": [
+              "Resolved FFO grooming knowledge is ineligible for customer evaluation."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          }
+        },
+        "retrieved_rule_ids": [],
+        "consumed_claims": [],
+        "knowledge_eligibility": [
+          {
+            "eligible": false,
+            "customer_eligible": false,
+            "rankable": false,
+            "reason": "draft_not_eligible",
+            "restrictions": [
+              "draft_excluded_from_customer_eligibility"
+            ]
+          }
+        ],
+        "customer_eligible": false,
+        "score_ranking_explanation_influence": [
+          false,
+          false,
+          false
+        ],
+        "limitations": [
+          "operational_catalog_distinct_from_ffo",
+          "Full-beard framing is shared; the catalog does not establish regional coverage or moustache connection.",
+          "Related operational-to-canonical mapping is not exact construction equivalence; canonical construction requirements cannot be transferred automatically.",
+          "Chin framing is shared; upper-lip coverage and the exact perimeter are unresolved.",
+          "The 3 mm catalog target describes stubble; overlapping length ranges do not establish a named variant.",
+          "Both combine chin and upper-lip hair; the catalog does not specify mouth-corner connection."
+        ]
+      },
+      "development": {
+        "candidate_id": "full_beard",
+        "overall_outcome": "policy_blocked",
+        "dimensions": {
+          "operational_face_shape_compatibility": {
+            "status": "unknown",
+            "reasons": [
+              "Face shape is unknown; legacy face-shape compatibility cannot be determined."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": [
+              "appearance.face.face_shape"
+            ]
+          },
+          "detailed_facial_relationship": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Real facial relationship evaluation for 'jawline_shape' is blocked on APP-01..04 and K6/KE5 readiness."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": [
+              "appearance.face.jawline_shape"
+            ]
+          },
+          "current_beard_state": {
+            "status": "supported_feasible",
+            "reasons": [
+              "Current beard is present (beard_present=True)."
+            ],
+            "consumed_personal_fields": [
+              "appearance.beard.beard_present"
+            ],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "density_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'density_feasibility' for 'full_beard' is blocked on APP-06, APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "coverage_and_connectedness_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'coverage_and_connectedness_feasibility' for 'full_beard' is blocked on APP-06, APP-07.",
+              "Conditional draft guidance: When a customer reports sparse or patchy regions, discuss whether the requested outline can leave those areas short or clear, or whether nearby longer hair can be arranged over them. This is an appearance option, not proof that a named style is feasible, that sparse regions will fill in, or that growth capability can be predicted."
+            ],
+            "consumed_personal_fields": [
+              "appearance.beard.beard_coverage_pattern"
+            ],
+            "consumed_knowledge_fields": [
+              "rule-grooming-beard-construction.draft-draft-r9e1bc-01.statement",
+              "rule-grooming-beard-construction.draft-draft-r9e1bc-01.evidence"
+            ],
+            "missing_personal_fields": []
+          },
+          "length_and_construction_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'length_and_construction_feasibility' for 'full_beard' is blocked on APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "growth_related_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'growth_related_feasibility' for 'full_beard' is blocked on APP-06, APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "transformation_feasibility": {
+            "status": "unsupported_knowledge",
+            "reasons": [
+              "No eligible transformation rule exists for 'full_beard'; growth timelines are never predicted."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "maintenance_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Maintenance feasibility for 'full_beard' is blocked on POL-18 and lacks structured numeric maintenance demand.",
+              "Conditional draft guidance: AAD dermatologist guidance recommends washing the face and beard daily with a gentle cleanser suited to skin type, rinsing well, and moisturizing the skin and retained hair. Conditioner or beard oil is applied sparingly and selected for reported skin needs; this does not establish a fixed routine duration or require a particular product."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [
+              "rule-grooming-maintenance-routine.draft-draft-r9e1bc-03.statement",
+              "rule-grooming-maintenance-routine.draft-draft-r9e1bc-03.evidence"
+            ],
+            "missing_personal_fields": [
+              "maintenance.available_daily_minutes"
+            ]
+          },
+          "explicit_preference_alignment": {
+            "status": "supported_compatible",
+            "reasons": [
+              "Candidate 'full_beard' matches explicit beard-journey request ('full_beard')."
+            ],
+            "consumed_personal_fields": [
+              "request.requested_beard_style"
+            ],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "general_grooming_applicability": {
+            "status": "not_evaluated",
+            "reasons": [
+              "General grooming applicability is separate from the beard-style journey."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "evidence_and_uncertainty": {
+            "status": "ineligible_knowledge",
+            "reasons": [
+              "Resolved FFO grooming knowledge is ineligible for customer evaluation."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          }
+        },
+        "retrieved_rule_ids": [
+          "rule-grooming-beard-construction",
+          "rule-grooming-maintenance-routine"
+        ],
+        "consumed_claims": [
+          "draft-draft-r9e1bc-01",
+          "draft-draft-r9e1bc-03"
+        ],
+        "knowledge_eligibility": [
+          {
+            "eligible": false,
+            "customer_eligible": false,
+            "rankable": false,
+            "reason": "draft_not_eligible",
+            "restrictions": [
+              "draft_excluded_from_customer_eligibility"
+            ]
+          },
+          {
+            "eligible": true,
+            "customer_eligible": false,
+            "rankable": false,
+            "reason": "isolated_inspection_allowed",
+            "restrictions": [
+              "internal_inspection_only",
+              "not_customer_eligible"
+            ]
+          },
+          {
+            "eligible": true,
+            "customer_eligible": false,
+            "rankable": false,
+            "reason": "isolated_inspection_allowed",
+            "restrictions": [
+              "internal_inspection_only",
+              "not_customer_eligible"
+            ]
+          }
+        ],
+        "customer_eligible": false,
+        "score_ranking_explanation_influence": [
+          false,
+          false,
+          false
+        ],
+        "limitations": [
+          "operational_catalog_distinct_from_ffo",
+          "Full-beard framing is shared; the catalog does not establish regional coverage or moustache connection.",
+          "Related operational-to-canonical mapping is not exact construction equivalence; canonical construction requirements cannot be transferred automatically.",
+          "Chin framing is shared; upper-lip coverage and the exact perimeter are unresolved.",
+          "The 3 mm catalog target describes stubble; overlapping length ranges do not establish a named variant.",
+          "Both combine chin and upper-lip hair; the catalog does not specify mouth-corner connection."
+        ]
+      },
+      "legacy_recommendation_ids": [
+        "structured_goatee",
+        "classic_stubble",
+        "full_beard",
+        "goatee_with_mustache"
+      ],
+      "development_legacy_recommendation_ids": [
+        "structured_goatee",
+        "classic_stubble",
+        "full_beard",
+        "goatee_with_mustache"
+      ]
+    },
+    {
+      "scenario": "short_beard_defined_stubble",
+      "inputs": {
+        "beard": {
+          "beard_present": true,
+          "beard_coverage_pattern": "even",
+          "beard_density": "medium",
+          "beard_length_category": "short",
+          "beard_length_cm": 1.2,
+          "beard_growth_direction": "downward"
+        },
+        "requested_style": "classic_stubble",
+        "available_daily_minutes": null
+      },
+      "authoritative": {
+        "candidate_id": "classic_stubble",
+        "overall_outcome": "policy_blocked",
+        "dimensions": {
+          "operational_face_shape_compatibility": {
+            "status": "unknown",
+            "reasons": [
+              "Face shape is unknown; legacy face-shape compatibility cannot be determined."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": [
+              "appearance.face.face_shape"
+            ]
+          },
+          "detailed_facial_relationship": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Real facial relationship evaluation for 'jawline_shape' is blocked on APP-01..04 and K6/KE5 readiness."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": [
+              "appearance.face.jawline_shape"
+            ]
+          },
+          "current_beard_state": {
+            "status": "supported_feasible",
+            "reasons": [
+              "Current beard is present (beard_present=True)."
+            ],
+            "consumed_personal_fields": [
+              "appearance.beard.beard_present"
+            ],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "density_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'density_feasibility' for 'classic_stubble' is blocked on APP-06, APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "coverage_and_connectedness_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'coverage_and_connectedness_feasibility' for 'classic_stubble' is blocked on APP-06, APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "length_and_construction_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'length_and_construction_feasibility' for 'classic_stubble' is blocked on APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "growth_related_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'growth_related_feasibility' for 'classic_stubble' is blocked on APP-06, APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "transformation_feasibility": {
+            "status": "unsupported_knowledge",
+            "reasons": [
+              "No eligible transformation rule exists for 'classic_stubble'; growth timelines are never predicted."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "maintenance_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Maintenance feasibility for 'classic_stubble' is blocked on POL-18 and lacks structured numeric maintenance demand."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "explicit_preference_alignment": {
+            "status": "supported_compatible",
+            "reasons": [
+              "Candidate 'classic_stubble' matches explicit beard-journey request ('classic_stubble')."
+            ],
+            "consumed_personal_fields": [
+              "request.requested_beard_style"
+            ],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "general_grooming_applicability": {
+            "status": "not_evaluated",
+            "reasons": [
+              "General grooming applicability is separate from the beard-style journey."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "evidence_and_uncertainty": {
+            "status": "ineligible_knowledge",
+            "reasons": [
+              "Resolved FFO grooming knowledge is ineligible for customer evaluation."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          }
+        },
+        "retrieved_rule_ids": [],
+        "consumed_claims": [],
+        "knowledge_eligibility": [
+          {
+            "eligible": false,
+            "customer_eligible": false,
+            "rankable": false,
+            "reason": "draft_not_eligible",
+            "restrictions": [
+              "draft_excluded_from_customer_eligibility"
+            ]
+          }
+        ],
+        "customer_eligible": false,
+        "score_ranking_explanation_influence": [
+          false,
+          false,
+          false
+        ],
+        "limitations": [
+          "operational_catalog_distinct_from_ffo",
+          "The 3 mm catalog target describes stubble; overlapping length ranges do not establish a named variant.",
+          "Related operational-to-canonical mapping is not exact construction equivalence; canonical construction requirements cannot be transferred automatically.",
+          "Chin framing is shared; upper-lip coverage and the exact perimeter are unresolved.",
+          "Full-beard framing is shared; the catalog does not establish regional coverage or moustache connection.",
+          "Both combine chin and upper-lip hair; the catalog does not specify mouth-corner connection."
+        ]
+      },
+      "development_before_batch": {
+        "candidate_id": "classic_stubble",
+        "overall_outcome": "policy_blocked",
+        "dimensions": {
+          "operational_face_shape_compatibility": {
+            "status": "unknown",
+            "reasons": [
+              "Face shape is unknown; legacy face-shape compatibility cannot be determined."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": [
+              "appearance.face.face_shape"
+            ]
+          },
+          "detailed_facial_relationship": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Real facial relationship evaluation for 'jawline_shape' is blocked on APP-01..04 and K6/KE5 readiness."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": [
+              "appearance.face.jawline_shape"
+            ]
+          },
+          "current_beard_state": {
+            "status": "supported_feasible",
+            "reasons": [
+              "Current beard is present (beard_present=True)."
+            ],
+            "consumed_personal_fields": [
+              "appearance.beard.beard_present"
+            ],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "density_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'density_feasibility' for 'classic_stubble' is blocked on APP-06, APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "coverage_and_connectedness_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'coverage_and_connectedness_feasibility' for 'classic_stubble' is blocked on APP-06, APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "length_and_construction_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'length_and_construction_feasibility' for 'classic_stubble' is blocked on APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "growth_related_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'growth_related_feasibility' for 'classic_stubble' is blocked on APP-06, APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "transformation_feasibility": {
+            "status": "unsupported_knowledge",
+            "reasons": [
+              "No eligible transformation rule exists for 'classic_stubble'; growth timelines are never predicted."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "maintenance_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Maintenance feasibility for 'classic_stubble' is blocked on POL-18 and lacks structured numeric maintenance demand."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "explicit_preference_alignment": {
+            "status": "supported_compatible",
+            "reasons": [
+              "Candidate 'classic_stubble' matches explicit beard-journey request ('classic_stubble')."
+            ],
+            "consumed_personal_fields": [
+              "request.requested_beard_style"
+            ],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "general_grooming_applicability": {
+            "status": "not_evaluated",
+            "reasons": [
+              "General grooming applicability is separate from the beard-style journey."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "evidence_and_uncertainty": {
+            "status": "ineligible_knowledge",
+            "reasons": [
+              "Resolved FFO grooming knowledge is ineligible for customer evaluation."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          }
+        },
+        "retrieved_rule_ids": [],
+        "consumed_claims": [],
+        "knowledge_eligibility": [
+          {
+            "eligible": false,
+            "customer_eligible": false,
+            "rankable": false,
+            "reason": "draft_not_eligible",
+            "restrictions": [
+              "draft_excluded_from_customer_eligibility"
+            ]
+          }
+        ],
+        "customer_eligible": false,
+        "score_ranking_explanation_influence": [
+          false,
+          false,
+          false
+        ],
+        "limitations": [
+          "operational_catalog_distinct_from_ffo",
+          "The 3 mm catalog target describes stubble; overlapping length ranges do not establish a named variant.",
+          "Related operational-to-canonical mapping is not exact construction equivalence; canonical construction requirements cannot be transferred automatically.",
+          "Chin framing is shared; upper-lip coverage and the exact perimeter are unresolved.",
+          "Full-beard framing is shared; the catalog does not establish regional coverage or moustache connection.",
+          "Both combine chin and upper-lip hair; the catalog does not specify mouth-corner connection."
+        ]
+      },
+      "development": {
+        "candidate_id": "classic_stubble",
+        "overall_outcome": "policy_blocked",
+        "dimensions": {
+          "operational_face_shape_compatibility": {
+            "status": "unknown",
+            "reasons": [
+              "Face shape is unknown; legacy face-shape compatibility cannot be determined."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": [
+              "appearance.face.face_shape"
+            ]
+          },
+          "detailed_facial_relationship": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Real facial relationship evaluation for 'jawline_shape' is blocked on APP-01..04 and K6/KE5 readiness."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": [
+              "appearance.face.jawline_shape"
+            ]
+          },
+          "current_beard_state": {
+            "status": "supported_feasible",
+            "reasons": [
+              "Current beard is present (beard_present=True)."
+            ],
+            "consumed_personal_fields": [
+              "appearance.beard.beard_present"
+            ],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "density_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'density_feasibility' for 'classic_stubble' is blocked on APP-06, APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "coverage_and_connectedness_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'coverage_and_connectedness_feasibility' for 'classic_stubble' is blocked on APP-06, APP-07.",
+              "Conditional draft guidance: Cheek and neckline placement varies with the requested outline and practitioner technique. Confirm the customer's intended edge before cutting; a cited landmark method is an example, not a universal line or face-shape suitability rule."
+            ],
+            "consumed_personal_fields": [
+              "request.requested_beard_style"
+            ],
+            "consumed_knowledge_fields": [
+              "rule-grooming-beard-construction.draft-draft-r9e1bc-02.statement",
+              "rule-grooming-beard-construction.draft-draft-r9e1bc-02.evidence"
+            ],
+            "missing_personal_fields": []
+          },
+          "length_and_construction_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'length_and_construction_feasibility' for 'classic_stubble' is blocked on APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "growth_related_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'growth_related_feasibility' for 'classic_stubble' is blocked on APP-06, APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "transformation_feasibility": {
+            "status": "unsupported_knowledge",
+            "reasons": [
+              "No eligible transformation rule exists for 'classic_stubble'; growth timelines are never predicted."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "maintenance_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Maintenance feasibility for 'classic_stubble' is blocked on POL-18 and lacks structured numeric maintenance demand.",
+              "Conditional draft guidance: AAD dermatologist guidance recommends washing the face and beard daily with a gentle cleanser suited to skin type, rinsing well, and moisturizing the skin and retained hair. Conditioner or beard oil is applied sparingly and selected for reported skin needs; this does not establish a fixed routine duration or require a particular product.",
+              "Conditional draft guidance: For a close shave or edge cleanup, AAD advises shaving with hair growth direction, avoiding skin tension and pressure, rinsing residue, and moisturizing. This is a conditional care precaution, not evidence that this customer has ingrown hairs or a skin condition."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [
+              "rule-grooming-maintenance-routine.draft-draft-r9e1bc-03.statement",
+              "rule-grooming-maintenance-routine.draft-draft-r9e1bc-03.evidence",
+              "rule-grooming-maintenance-routine.draft-draft-r9e1bc-04.statement",
+              "rule-grooming-maintenance-routine.draft-draft-r9e1bc-04.evidence"
+            ],
+            "missing_personal_fields": [
+              "maintenance.available_daily_minutes"
+            ]
+          },
+          "explicit_preference_alignment": {
+            "status": "supported_compatible",
+            "reasons": [
+              "Candidate 'classic_stubble' matches explicit beard-journey request ('classic_stubble')."
+            ],
+            "consumed_personal_fields": [
+              "request.requested_beard_style"
+            ],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "general_grooming_applicability": {
+            "status": "not_evaluated",
+            "reasons": [
+              "General grooming applicability is separate from the beard-style journey."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "evidence_and_uncertainty": {
+            "status": "ineligible_knowledge",
+            "reasons": [
+              "Resolved FFO grooming knowledge is ineligible for customer evaluation."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          }
+        },
+        "retrieved_rule_ids": [
+          "rule-grooming-beard-construction",
+          "rule-grooming-maintenance-routine"
+        ],
+        "consumed_claims": [
+          "draft-draft-r9e1bc-02",
+          "draft-draft-r9e1bc-03",
+          "draft-draft-r9e1bc-04"
+        ],
+        "knowledge_eligibility": [
+          {
+            "eligible": false,
+            "customer_eligible": false,
+            "rankable": false,
+            "reason": "draft_not_eligible",
+            "restrictions": [
+              "draft_excluded_from_customer_eligibility"
+            ]
+          },
+          {
+            "eligible": true,
+            "customer_eligible": false,
+            "rankable": false,
+            "reason": "isolated_inspection_allowed",
+            "restrictions": [
+              "internal_inspection_only",
+              "not_customer_eligible"
+            ]
+          },
+          {
+            "eligible": true,
+            "customer_eligible": false,
+            "rankable": false,
+            "reason": "isolated_inspection_allowed",
+            "restrictions": [
+              "internal_inspection_only",
+              "not_customer_eligible"
+            ]
+          }
+        ],
+        "customer_eligible": false,
+        "score_ranking_explanation_influence": [
+          false,
+          false,
+          false
+        ],
+        "limitations": [
+          "operational_catalog_distinct_from_ffo",
+          "The 3 mm catalog target describes stubble; overlapping length ranges do not establish a named variant.",
+          "Related operational-to-canonical mapping is not exact construction equivalence; canonical construction requirements cannot be transferred automatically.",
+          "Chin framing is shared; upper-lip coverage and the exact perimeter are unresolved.",
+          "Full-beard framing is shared; the catalog does not establish regional coverage or moustache connection.",
+          "Both combine chin and upper-lip hair; the catalog does not specify mouth-corner connection."
+        ]
+      },
+      "legacy_recommendation_ids": [
+        "structured_goatee",
+        "classic_stubble",
+        "full_beard",
+        "goatee_with_mustache"
+      ],
+      "development_legacy_recommendation_ids": [
+        "structured_goatee",
+        "classic_stubble",
+        "full_beard",
+        "goatee_with_mustache"
+      ]
+    },
+    {
+      "scenario": "low_maintenance",
+      "inputs": {
+        "beard": {
+          "beard_present": true,
+          "beard_coverage_pattern": "even",
+          "beard_density": "medium",
+          "beard_length_category": "short",
+          "beard_length_cm": 1.2
+        },
+        "requested_style": "classic_stubble",
+        "available_daily_minutes": 3
+      },
+      "authoritative": {
+        "candidate_id": "classic_stubble",
+        "overall_outcome": "policy_blocked",
+        "dimensions": {
+          "operational_face_shape_compatibility": {
+            "status": "unknown",
+            "reasons": [
+              "Face shape is unknown; legacy face-shape compatibility cannot be determined."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": [
+              "appearance.face.face_shape"
+            ]
+          },
+          "detailed_facial_relationship": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Real facial relationship evaluation for 'jawline_shape' is blocked on APP-01..04 and K6/KE5 readiness."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": [
+              "appearance.face.jawline_shape"
+            ]
+          },
+          "current_beard_state": {
+            "status": "supported_feasible",
+            "reasons": [
+              "Current beard is present (beard_present=True)."
+            ],
+            "consumed_personal_fields": [
+              "appearance.beard.beard_present"
+            ],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "density_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'density_feasibility' for 'classic_stubble' is blocked on APP-06, APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "coverage_and_connectedness_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'coverage_and_connectedness_feasibility' for 'classic_stubble' is blocked on APP-06, APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "length_and_construction_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'length_and_construction_feasibility' for 'classic_stubble' is blocked on APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "growth_related_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'growth_related_feasibility' for 'classic_stubble' is blocked on APP-06, APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "transformation_feasibility": {
+            "status": "unsupported_knowledge",
+            "reasons": [
+              "No eligible transformation rule exists for 'classic_stubble'; growth timelines are never predicted."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "maintenance_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Maintenance feasibility for 'classic_stubble' is blocked on POL-18 and lacks structured numeric maintenance demand."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "explicit_preference_alignment": {
+            "status": "supported_compatible",
+            "reasons": [
+              "Candidate 'classic_stubble' matches explicit beard-journey request ('classic_stubble')."
+            ],
+            "consumed_personal_fields": [
+              "request.requested_beard_style"
+            ],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "general_grooming_applicability": {
+            "status": "not_evaluated",
+            "reasons": [
+              "General grooming applicability is separate from the beard-style journey."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "evidence_and_uncertainty": {
+            "status": "ineligible_knowledge",
+            "reasons": [
+              "Resolved FFO grooming knowledge is ineligible for customer evaluation."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          }
+        },
+        "retrieved_rule_ids": [],
+        "consumed_claims": [],
+        "knowledge_eligibility": [
+          {
+            "eligible": false,
+            "customer_eligible": false,
+            "rankable": false,
+            "reason": "draft_not_eligible",
+            "restrictions": [
+              "draft_excluded_from_customer_eligibility"
+            ]
+          }
+        ],
+        "customer_eligible": false,
+        "score_ranking_explanation_influence": [
+          false,
+          false,
+          false
+        ],
+        "limitations": [
+          "operational_catalog_distinct_from_ffo",
+          "The 3 mm catalog target describes stubble; overlapping length ranges do not establish a named variant.",
+          "Related operational-to-canonical mapping is not exact construction equivalence; canonical construction requirements cannot be transferred automatically.",
+          "Chin framing is shared; upper-lip coverage and the exact perimeter are unresolved.",
+          "Full-beard framing is shared; the catalog does not establish regional coverage or moustache connection.",
+          "Both combine chin and upper-lip hair; the catalog does not specify mouth-corner connection."
+        ]
+      },
+      "development_before_batch": {
+        "candidate_id": "classic_stubble",
+        "overall_outcome": "policy_blocked",
+        "dimensions": {
+          "operational_face_shape_compatibility": {
+            "status": "unknown",
+            "reasons": [
+              "Face shape is unknown; legacy face-shape compatibility cannot be determined."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": [
+              "appearance.face.face_shape"
+            ]
+          },
+          "detailed_facial_relationship": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Real facial relationship evaluation for 'jawline_shape' is blocked on APP-01..04 and K6/KE5 readiness."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": [
+              "appearance.face.jawline_shape"
+            ]
+          },
+          "current_beard_state": {
+            "status": "supported_feasible",
+            "reasons": [
+              "Current beard is present (beard_present=True)."
+            ],
+            "consumed_personal_fields": [
+              "appearance.beard.beard_present"
+            ],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "density_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'density_feasibility' for 'classic_stubble' is blocked on APP-06, APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "coverage_and_connectedness_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'coverage_and_connectedness_feasibility' for 'classic_stubble' is blocked on APP-06, APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "length_and_construction_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'length_and_construction_feasibility' for 'classic_stubble' is blocked on APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "growth_related_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'growth_related_feasibility' for 'classic_stubble' is blocked on APP-06, APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "transformation_feasibility": {
+            "status": "unsupported_knowledge",
+            "reasons": [
+              "No eligible transformation rule exists for 'classic_stubble'; growth timelines are never predicted."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "maintenance_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Maintenance feasibility for 'classic_stubble' is blocked on POL-18 and lacks structured numeric maintenance demand."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "explicit_preference_alignment": {
+            "status": "supported_compatible",
+            "reasons": [
+              "Candidate 'classic_stubble' matches explicit beard-journey request ('classic_stubble')."
+            ],
+            "consumed_personal_fields": [
+              "request.requested_beard_style"
+            ],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "general_grooming_applicability": {
+            "status": "not_evaluated",
+            "reasons": [
+              "General grooming applicability is separate from the beard-style journey."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "evidence_and_uncertainty": {
+            "status": "ineligible_knowledge",
+            "reasons": [
+              "Resolved FFO grooming knowledge is ineligible for customer evaluation."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          }
+        },
+        "retrieved_rule_ids": [],
+        "consumed_claims": [],
+        "knowledge_eligibility": [
+          {
+            "eligible": false,
+            "customer_eligible": false,
+            "rankable": false,
+            "reason": "draft_not_eligible",
+            "restrictions": [
+              "draft_excluded_from_customer_eligibility"
+            ]
+          }
+        ],
+        "customer_eligible": false,
+        "score_ranking_explanation_influence": [
+          false,
+          false,
+          false
+        ],
+        "limitations": [
+          "operational_catalog_distinct_from_ffo",
+          "The 3 mm catalog target describes stubble; overlapping length ranges do not establish a named variant.",
+          "Related operational-to-canonical mapping is not exact construction equivalence; canonical construction requirements cannot be transferred automatically.",
+          "Chin framing is shared; upper-lip coverage and the exact perimeter are unresolved.",
+          "Full-beard framing is shared; the catalog does not establish regional coverage or moustache connection.",
+          "Both combine chin and upper-lip hair; the catalog does not specify mouth-corner connection."
+        ]
+      },
+      "development": {
+        "candidate_id": "classic_stubble",
+        "overall_outcome": "policy_blocked",
+        "dimensions": {
+          "operational_face_shape_compatibility": {
+            "status": "unknown",
+            "reasons": [
+              "Face shape is unknown; legacy face-shape compatibility cannot be determined."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": [
+              "appearance.face.face_shape"
+            ]
+          },
+          "detailed_facial_relationship": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Real facial relationship evaluation for 'jawline_shape' is blocked on APP-01..04 and K6/KE5 readiness."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": [
+              "appearance.face.jawline_shape"
+            ]
+          },
+          "current_beard_state": {
+            "status": "supported_feasible",
+            "reasons": [
+              "Current beard is present (beard_present=True)."
+            ],
+            "consumed_personal_fields": [
+              "appearance.beard.beard_present"
+            ],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "density_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'density_feasibility' for 'classic_stubble' is blocked on APP-06, APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "coverage_and_connectedness_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'coverage_and_connectedness_feasibility' for 'classic_stubble' is blocked on APP-06, APP-07.",
+              "Conditional draft guidance: Cheek and neckline placement varies with the requested outline and practitioner technique. Confirm the customer's intended edge before cutting; a cited landmark method is an example, not a universal line or face-shape suitability rule."
+            ],
+            "consumed_personal_fields": [
+              "request.requested_beard_style"
+            ],
+            "consumed_knowledge_fields": [
+              "rule-grooming-beard-construction.draft-draft-r9e1bc-02.statement",
+              "rule-grooming-beard-construction.draft-draft-r9e1bc-02.evidence"
+            ],
+            "missing_personal_fields": []
+          },
+          "length_and_construction_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'length_and_construction_feasibility' for 'classic_stubble' is blocked on APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "growth_related_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'growth_related_feasibility' for 'classic_stubble' is blocked on APP-06, APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "transformation_feasibility": {
+            "status": "unsupported_knowledge",
+            "reasons": [
+              "No eligible transformation rule exists for 'classic_stubble'; growth timelines are never predicted."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "maintenance_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Maintenance feasibility for 'classic_stubble' is blocked on POL-18 and lacks structured numeric maintenance demand.",
+              "Conditional draft guidance: AAD dermatologist guidance recommends washing the face and beard daily with a gentle cleanser suited to skin type, rinsing well, and moisturizing the skin and retained hair. Conditioner or beard oil is applied sparingly and selected for reported skin needs; this does not establish a fixed routine duration or require a particular product.",
+              "Conditional draft guidance: For a close shave or edge cleanup, AAD advises shaving with hair growth direction, avoiding skin tension and pressure, rinsing residue, and moisturizing. This is a conditional care precaution, not evidence that this customer has ingrown hairs or a skin condition."
+            ],
+            "consumed_personal_fields": [
+              "maintenance.available_daily_minutes"
+            ],
+            "consumed_knowledge_fields": [
+              "rule-grooming-maintenance-routine.draft-draft-r9e1bc-03.statement",
+              "rule-grooming-maintenance-routine.draft-draft-r9e1bc-03.evidence",
+              "rule-grooming-maintenance-routine.draft-draft-r9e1bc-04.statement",
+              "rule-grooming-maintenance-routine.draft-draft-r9e1bc-04.evidence"
+            ],
+            "missing_personal_fields": []
+          },
+          "explicit_preference_alignment": {
+            "status": "supported_compatible",
+            "reasons": [
+              "Candidate 'classic_stubble' matches explicit beard-journey request ('classic_stubble')."
+            ],
+            "consumed_personal_fields": [
+              "request.requested_beard_style"
+            ],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "general_grooming_applicability": {
+            "status": "not_evaluated",
+            "reasons": [
+              "General grooming applicability is separate from the beard-style journey."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "evidence_and_uncertainty": {
+            "status": "ineligible_knowledge",
+            "reasons": [
+              "Resolved FFO grooming knowledge is ineligible for customer evaluation."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          }
+        },
+        "retrieved_rule_ids": [
+          "rule-grooming-beard-construction",
+          "rule-grooming-maintenance-routine"
+        ],
+        "consumed_claims": [
+          "draft-draft-r9e1bc-02",
+          "draft-draft-r9e1bc-03",
+          "draft-draft-r9e1bc-04"
+        ],
+        "knowledge_eligibility": [
+          {
+            "eligible": false,
+            "customer_eligible": false,
+            "rankable": false,
+            "reason": "draft_not_eligible",
+            "restrictions": [
+              "draft_excluded_from_customer_eligibility"
+            ]
+          },
+          {
+            "eligible": true,
+            "customer_eligible": false,
+            "rankable": false,
+            "reason": "isolated_inspection_allowed",
+            "restrictions": [
+              "internal_inspection_only",
+              "not_customer_eligible"
+            ]
+          },
+          {
+            "eligible": true,
+            "customer_eligible": false,
+            "rankable": false,
+            "reason": "isolated_inspection_allowed",
+            "restrictions": [
+              "internal_inspection_only",
+              "not_customer_eligible"
+            ]
+          }
+        ],
+        "customer_eligible": false,
+        "score_ranking_explanation_influence": [
+          false,
+          false,
+          false
+        ],
+        "limitations": [
+          "operational_catalog_distinct_from_ffo",
+          "The 3 mm catalog target describes stubble; overlapping length ranges do not establish a named variant.",
+          "Related operational-to-canonical mapping is not exact construction equivalence; canonical construction requirements cannot be transferred automatically.",
+          "Chin framing is shared; upper-lip coverage and the exact perimeter are unresolved.",
+          "Full-beard framing is shared; the catalog does not establish regional coverage or moustache connection.",
+          "Both combine chin and upper-lip hair; the catalog does not specify mouth-corner connection."
+        ]
+      },
+      "legacy_recommendation_ids": [
+        "structured_goatee",
+        "classic_stubble",
+        "full_beard",
+        "goatee_with_mustache"
+      ],
+      "development_legacy_recommendation_ids": [
+        "structured_goatee",
+        "classic_stubble",
+        "full_beard",
+        "goatee_with_mustache"
+      ]
+    },
+    {
+      "scenario": "unknown_coverage_and_length",
+      "inputs": {
+        "beard": {
+          "beard_present": true
+        },
+        "requested_style": "full_beard",
+        "available_daily_minutes": null
+      },
+      "authoritative": {
+        "candidate_id": "full_beard",
+        "overall_outcome": "policy_blocked",
+        "dimensions": {
+          "operational_face_shape_compatibility": {
+            "status": "unknown",
+            "reasons": [
+              "Face shape is unknown; legacy face-shape compatibility cannot be determined."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": [
+              "appearance.face.face_shape"
+            ]
+          },
+          "detailed_facial_relationship": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Real facial relationship evaluation for 'jawline_shape' is blocked on APP-01..04 and K6/KE5 readiness."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": [
+              "appearance.face.jawline_shape"
+            ]
+          },
+          "current_beard_state": {
+            "status": "supported_feasible",
+            "reasons": [
+              "Current beard is present (beard_present=True)."
+            ],
+            "consumed_personal_fields": [
+              "appearance.beard.beard_present"
+            ],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "density_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'density_feasibility' for 'full_beard' is blocked on APP-06, APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "coverage_and_connectedness_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'coverage_and_connectedness_feasibility' for 'full_beard' is blocked on APP-06, APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "length_and_construction_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'length_and_construction_feasibility' for 'full_beard' is blocked on APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "growth_related_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'growth_related_feasibility' for 'full_beard' is blocked on APP-06, APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "transformation_feasibility": {
+            "status": "unsupported_knowledge",
+            "reasons": [
+              "No eligible transformation rule exists for 'full_beard'; growth timelines are never predicted."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "maintenance_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Maintenance feasibility for 'full_beard' is blocked on POL-18 and lacks structured numeric maintenance demand."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "explicit_preference_alignment": {
+            "status": "supported_compatible",
+            "reasons": [
+              "Candidate 'full_beard' matches explicit beard-journey request ('full_beard')."
+            ],
+            "consumed_personal_fields": [
+              "request.requested_beard_style"
+            ],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "general_grooming_applicability": {
+            "status": "not_evaluated",
+            "reasons": [
+              "General grooming applicability is separate from the beard-style journey."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "evidence_and_uncertainty": {
+            "status": "ineligible_knowledge",
+            "reasons": [
+              "Resolved FFO grooming knowledge is ineligible for customer evaluation."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          }
+        },
+        "retrieved_rule_ids": [],
+        "consumed_claims": [],
+        "knowledge_eligibility": [
+          {
+            "eligible": false,
+            "customer_eligible": false,
+            "rankable": false,
+            "reason": "draft_not_eligible",
+            "restrictions": [
+              "draft_excluded_from_customer_eligibility"
+            ]
+          }
+        ],
+        "customer_eligible": false,
+        "score_ranking_explanation_influence": [
+          false,
+          false,
+          false
+        ],
+        "limitations": [
+          "operational_catalog_distinct_from_ffo",
+          "Full-beard framing is shared; the catalog does not establish regional coverage or moustache connection.",
+          "Related operational-to-canonical mapping is not exact construction equivalence; canonical construction requirements cannot be transferred automatically.",
+          "Chin framing is shared; upper-lip coverage and the exact perimeter are unresolved.",
+          "The 3 mm catalog target describes stubble; overlapping length ranges do not establish a named variant.",
+          "Both combine chin and upper-lip hair; the catalog does not specify mouth-corner connection."
+        ]
+      },
+      "development_before_batch": {
+        "candidate_id": "full_beard",
+        "overall_outcome": "policy_blocked",
+        "dimensions": {
+          "operational_face_shape_compatibility": {
+            "status": "unknown",
+            "reasons": [
+              "Face shape is unknown; legacy face-shape compatibility cannot be determined."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": [
+              "appearance.face.face_shape"
+            ]
+          },
+          "detailed_facial_relationship": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Real facial relationship evaluation for 'jawline_shape' is blocked on APP-01..04 and K6/KE5 readiness."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": [
+              "appearance.face.jawline_shape"
+            ]
+          },
+          "current_beard_state": {
+            "status": "supported_feasible",
+            "reasons": [
+              "Current beard is present (beard_present=True)."
+            ],
+            "consumed_personal_fields": [
+              "appearance.beard.beard_present"
+            ],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "density_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'density_feasibility' for 'full_beard' is blocked on APP-06, APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "coverage_and_connectedness_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'coverage_and_connectedness_feasibility' for 'full_beard' is blocked on APP-06, APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "length_and_construction_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'length_and_construction_feasibility' for 'full_beard' is blocked on APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "growth_related_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'growth_related_feasibility' for 'full_beard' is blocked on APP-06, APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "transformation_feasibility": {
+            "status": "unsupported_knowledge",
+            "reasons": [
+              "No eligible transformation rule exists for 'full_beard'; growth timelines are never predicted."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "maintenance_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Maintenance feasibility for 'full_beard' is blocked on POL-18 and lacks structured numeric maintenance demand."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "explicit_preference_alignment": {
+            "status": "supported_compatible",
+            "reasons": [
+              "Candidate 'full_beard' matches explicit beard-journey request ('full_beard')."
+            ],
+            "consumed_personal_fields": [
+              "request.requested_beard_style"
+            ],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "general_grooming_applicability": {
+            "status": "not_evaluated",
+            "reasons": [
+              "General grooming applicability is separate from the beard-style journey."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "evidence_and_uncertainty": {
+            "status": "ineligible_knowledge",
+            "reasons": [
+              "Resolved FFO grooming knowledge is ineligible for customer evaluation."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          }
+        },
+        "retrieved_rule_ids": [],
+        "consumed_claims": [],
+        "knowledge_eligibility": [
+          {
+            "eligible": false,
+            "customer_eligible": false,
+            "rankable": false,
+            "reason": "draft_not_eligible",
+            "restrictions": [
+              "draft_excluded_from_customer_eligibility"
+            ]
+          }
+        ],
+        "customer_eligible": false,
+        "score_ranking_explanation_influence": [
+          false,
+          false,
+          false
+        ],
+        "limitations": [
+          "operational_catalog_distinct_from_ffo",
+          "Full-beard framing is shared; the catalog does not establish regional coverage or moustache connection.",
+          "Related operational-to-canonical mapping is not exact construction equivalence; canonical construction requirements cannot be transferred automatically.",
+          "Chin framing is shared; upper-lip coverage and the exact perimeter are unresolved.",
+          "The 3 mm catalog target describes stubble; overlapping length ranges do not establish a named variant.",
+          "Both combine chin and upper-lip hair; the catalog does not specify mouth-corner connection."
+        ]
+      },
+      "development": {
+        "candidate_id": "full_beard",
+        "overall_outcome": "policy_blocked",
+        "dimensions": {
+          "operational_face_shape_compatibility": {
+            "status": "unknown",
+            "reasons": [
+              "Face shape is unknown; legacy face-shape compatibility cannot be determined."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": [
+              "appearance.face.face_shape"
+            ]
+          },
+          "detailed_facial_relationship": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Real facial relationship evaluation for 'jawline_shape' is blocked on APP-01..04 and K6/KE5 readiness."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": [
+              "appearance.face.jawline_shape"
+            ]
+          },
+          "current_beard_state": {
+            "status": "supported_feasible",
+            "reasons": [
+              "Current beard is present (beard_present=True)."
+            ],
+            "consumed_personal_fields": [
+              "appearance.beard.beard_present"
+            ],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "density_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'density_feasibility' for 'full_beard' is blocked on APP-06, APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "coverage_and_connectedness_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'coverage_and_connectedness_feasibility' for 'full_beard' is blocked on APP-06, APP-07.",
+              "Conditional draft guidance: When a customer reports sparse or patchy regions, discuss whether the requested outline can leave those areas short or clear, or whether nearby longer hair can be arranged over them. This is an appearance option, not proof that a named style is feasible, that sparse regions will fill in, or that growth capability can be predicted."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [
+              "rule-grooming-beard-construction.draft-draft-r9e1bc-01.statement",
+              "rule-grooming-beard-construction.draft-draft-r9e1bc-01.evidence"
+            ],
+            "missing_personal_fields": [
+              "appearance.beard.beard_coverage_pattern"
+            ]
+          },
+          "length_and_construction_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'length_and_construction_feasibility' for 'full_beard' is blocked on APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "growth_related_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Evaluation of 'growth_related_feasibility' for 'full_beard' is blocked on APP-06, APP-07."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "transformation_feasibility": {
+            "status": "unsupported_knowledge",
+            "reasons": [
+              "No eligible transformation rule exists for 'full_beard'; growth timelines are never predicted."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "maintenance_feasibility": {
+            "status": "policy_blocked",
+            "reasons": [
+              "Maintenance feasibility for 'full_beard' is blocked on POL-18 and lacks structured numeric maintenance demand.",
+              "Conditional draft guidance: AAD dermatologist guidance recommends washing the face and beard daily with a gentle cleanser suited to skin type, rinsing well, and moisturizing the skin and retained hair. Conditioner or beard oil is applied sparingly and selected for reported skin needs; this does not establish a fixed routine duration or require a particular product."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [
+              "rule-grooming-maintenance-routine.draft-draft-r9e1bc-03.statement",
+              "rule-grooming-maintenance-routine.draft-draft-r9e1bc-03.evidence"
+            ],
+            "missing_personal_fields": [
+              "maintenance.available_daily_minutes"
+            ]
+          },
+          "explicit_preference_alignment": {
+            "status": "supported_compatible",
+            "reasons": [
+              "Candidate 'full_beard' matches explicit beard-journey request ('full_beard')."
+            ],
+            "consumed_personal_fields": [
+              "request.requested_beard_style"
+            ],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "general_grooming_applicability": {
+            "status": "not_evaluated",
+            "reasons": [
+              "General grooming applicability is separate from the beard-style journey."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          },
+          "evidence_and_uncertainty": {
+            "status": "ineligible_knowledge",
+            "reasons": [
+              "Resolved FFO grooming knowledge is ineligible for customer evaluation."
+            ],
+            "consumed_personal_fields": [],
+            "consumed_knowledge_fields": [],
+            "missing_personal_fields": []
+          }
+        },
+        "retrieved_rule_ids": [
+          "rule-grooming-beard-construction",
+          "rule-grooming-maintenance-routine"
+        ],
+        "consumed_claims": [
+          "draft-draft-r9e1bc-01",
+          "draft-draft-r9e1bc-03"
+        ],
+        "knowledge_eligibility": [
+          {
+            "eligible": false,
+            "customer_eligible": false,
+            "rankable": false,
+            "reason": "draft_not_eligible",
+            "restrictions": [
+              "draft_excluded_from_customer_eligibility"
+            ]
+          },
+          {
+            "eligible": true,
+            "customer_eligible": false,
+            "rankable": false,
+            "reason": "isolated_inspection_allowed",
+            "restrictions": [
+              "internal_inspection_only",
+              "not_customer_eligible"
+            ]
+          },
+          {
+            "eligible": true,
+            "customer_eligible": false,
+            "rankable": false,
+            "reason": "isolated_inspection_allowed",
+            "restrictions": [
+              "internal_inspection_only",
+              "not_customer_eligible"
+            ]
+          }
+        ],
+        "customer_eligible": false,
+        "score_ranking_explanation_influence": [
+          false,
+          false,
+          false
+        ],
+        "limitations": [
+          "operational_catalog_distinct_from_ffo",
+          "Full-beard framing is shared; the catalog does not establish regional coverage or moustache connection.",
+          "Related operational-to-canonical mapping is not exact construction equivalence; canonical construction requirements cannot be transferred automatically.",
+          "Chin framing is shared; upper-lip coverage and the exact perimeter are unresolved.",
+          "The 3 mm catalog target describes stubble; overlapping length ranges do not establish a named variant.",
+          "Both combine chin and upper-lip hair; the catalog does not specify mouth-corner connection."
+        ]
+      },
+      "legacy_recommendation_ids": [
+        "structured_goatee",
+        "classic_stubble",
+        "full_beard",
+        "goatee_with_mustache"
+      ],
+      "development_legacy_recommendation_ids": [
+        "structured_goatee",
+        "classic_stubble",
+        "full_beard",
+        "goatee_with_mustache"
+      ]
+    }
+  ]
+}

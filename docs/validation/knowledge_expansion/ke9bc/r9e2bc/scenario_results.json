@@ -1,0 +1,285 @@
+[
+  {
+    "scenario": "office_coordination",
+    "customer_context": {
+      "occasion": "office",
+      "activity": null,
+      "practical_restrictions": []
+    },
+    "candidate_inputs_supplied": [
+      "loafer",
+      "belt"
+    ],
+    "baseline_customer_eligible": [
+      false,
+      false
+    ],
+    "development": [
+      {
+        "candidate": "loafer",
+        "classification": "real",
+        "customer_eligible": false,
+        "dimension_statuses": {
+          "footwear_identity_resolution": "supported_feasible",
+          "footwear_construction_and_attributes": "supported_feasible",
+          "footwear_physical_fit_and_comfort": "unknown",
+          "footwear_outfit_compatibility": "supported_compatible",
+          "footwear_practical_and_contextual_suitability": "supported_feasible",
+          "personal_footwear_preference_alignment": "unknown",
+          "knowledge_eligibility": "supported_feasible"
+        },
+        "new_claim_fields": [
+          "rule-k11-footwear.claims.draft-r9e2bc-01.statement",
+          "rule-k11-footwear.claims.draft-r9e2bc-01.evidence",
+          "rule-k11-footwear.claims.draft-r9e2bc-04.statement",
+          "rule-k11-footwear.claims.draft-r9e2bc-04.evidence"
+        ],
+        "evidence_notes": [
+          "conditional_draft_footwear_claims_inform_unknowns",
+          "conditional_draft_footwear_claims_inform_unknowns"
+        ]
+      },
+      {
+        "candidate": "belt",
+        "classification": "real",
+        "customer_eligible": false,
+        "dimension_statuses": {
+          "accessory_identity_resolution": "supported_feasible",
+          "accessory_construction_and_attributes": "supported_feasible",
+          "eyewear_and_face_compatibility": "not_evaluated",
+          "accessory_physical_feasibility": "unsupported_knowledge",
+          "accessory_outfit_compatibility": "unknown",
+          "accessory_practical_and_contextual_suitability": "unknown",
+          "personal_accessory_preference_alignment": "unknown",
+          "knowledge_eligibility": "supported_feasible"
+        },
+        "new_claim_fields": [
+          "rule-k11-accessories.claims.draft-r9e2bc-07.statement",
+          "rule-k11-accessories.claims.draft-r9e2bc-07.evidence"
+        ],
+        "evidence_notes": [
+          "conditional_draft_accessory_claims_inform_unknowns"
+        ]
+      }
+    ],
+    "ranking_change": false,
+    "outcome": "clarification only; statuses and customer eligibility unchanged"
+  },
+  {
+    "scenario": "walking_travel",
+    "customer_context": {
+      "occasion": "travel",
+      "activity": "hiking",
+      "practical_restrictions": []
+    },
+    "candidate_inputs_supplied": [
+      "shoe",
+      "pack"
+    ],
+    "baseline_customer_eligible": [
+      false,
+      false
+    ],
+    "development": [
+      {
+        "candidate": "shoe",
+        "classification": "real",
+        "customer_eligible": false,
+        "dimension_statuses": {
+          "footwear_identity_resolution": "supported_feasible",
+          "footwear_construction_and_attributes": "supported_feasible",
+          "footwear_physical_fit_and_comfort": "unknown",
+          "footwear_outfit_compatibility": "unknown",
+          "footwear_practical_and_contextual_suitability": "unknown",
+          "personal_footwear_preference_alignment": "unknown",
+          "knowledge_eligibility": "supported_feasible"
+        },
+        "new_claim_fields": [
+          "rule-k11-footwear.claims.draft-r9e2bc-01.statement",
+          "rule-k11-footwear.claims.draft-r9e2bc-01.evidence",
+          "rule-k11-footwear.claims.draft-r9e2bc-04.statement",
+          "rule-k11-footwear.claims.draft-r9e2bc-04.evidence"
+        ],
+        "evidence_notes": [
+          "conditional_draft_footwear_claims_inform_unknowns",
+          "conditional_draft_footwear_claims_inform_unknowns"
+        ]
+      },
+      {
+        "candidate": "pack",
+        "classification": "real",
+        "customer_eligible": false,
+        "dimension_statuses": {
+          "accessory_identity_resolution": "supported_feasible",
+          "accessory_construction_and_attributes": "supported_feasible",
+          "eyewear_and_face_compatibility": "not_evaluated",
+          "accessory_physical_feasibility": "unsupported_knowledge",
+          "accessory_outfit_compatibility": "unknown",
+          "accessory_practical_and_contextual_suitability": "unknown",
+          "personal_accessory_preference_alignment": "unknown",
+          "knowledge_eligibility": "supported_feasible"
+        },
+        "new_claim_fields": [
+          "rule-k11-accessories.claims.draft-r9e2bc-05.statement",
+          "rule-k11-accessories.claims.draft-r9e2bc-05.evidence",
+          "rule-k11-accessories.claims.draft-r9e2bc-06.statement",
+          "rule-k11-accessories.claims.draft-r9e2bc-06.evidence",
+          "rule-k11-accessories.claims.draft-r9e2bc-07.statement",
+          "rule-k11-accessories.claims.draft-r9e2bc-07.evidence"
+        ],
+        "evidence_notes": [
+          "conditional_draft_accessory_claims_inform_unknowns",
+          "conditional_draft_accessory_claims_inform_unknowns"
+        ]
+      }
+    ],
+    "ranking_change": false,
+    "outcome": "clarification only; statuses and customer eligibility unchanged"
+  },
+  {
+    "scenario": "weather_constraints",
+    "customer_context": {
+      "occasion": "outdoor travel",
+      "activity": "hiking",
+      "practical_restrictions": [
+        "wet trail; traction required"
+      ]
+    },
+    "candidate_inputs_supplied": [
+      "shoe",
+      "bag"
+    ],
+    "baseline_customer_eligible": [
+      false,
+      false
+    ],
+    "development": [
+      {
+        "candidate": "shoe",
+        "classification": "real",
+        "customer_eligible": false,
+        "dimension_statuses": {
+          "footwear_identity_resolution": "supported_feasible",
+          "footwear_construction_and_attributes": "supported_feasible",
+          "footwear_physical_fit_and_comfort": "unknown",
+          "footwear_outfit_compatibility": "unknown",
+          "footwear_practical_and_contextual_suitability": "unknown",
+          "personal_footwear_preference_alignment": "unknown",
+          "knowledge_eligibility": "supported_feasible"
+        },
+        "new_claim_fields": [
+          "rule-k11-footwear.claims.draft-r9e2bc-01.statement",
+          "rule-k11-footwear.claims.draft-r9e2bc-01.evidence",
+          "rule-k11-footwear.claims.draft-r9e2bc-03.statement",
+          "rule-k11-footwear.claims.draft-r9e2bc-03.evidence",
+          "rule-k11-footwear.claims.draft-r9e2bc-04.statement",
+          "rule-k11-footwear.claims.draft-r9e2bc-04.evidence"
+        ],
+        "evidence_notes": [
+          "conditional_draft_footwear_claims_inform_unknowns",
+          "conditional_draft_footwear_claims_inform_unknowns"
+        ]
+      },
+      {
+        "candidate": "bag",
+        "classification": "real",
+        "customer_eligible": false,
+        "dimension_statuses": {
+          "accessory_identity_resolution": "supported_feasible",
+          "accessory_construction_and_attributes": "supported_feasible",
+          "eyewear_and_face_compatibility": "not_evaluated",
+          "accessory_physical_feasibility": "unsupported_knowledge",
+          "accessory_outfit_compatibility": "unknown",
+          "accessory_practical_and_contextual_suitability": "unknown",
+          "personal_accessory_preference_alignment": "unknown",
+          "knowledge_eligibility": "supported_feasible"
+        },
+        "new_claim_fields": [
+          "rule-k11-accessories.claims.draft-r9e2bc-05.statement",
+          "rule-k11-accessories.claims.draft-r9e2bc-05.evidence",
+          "rule-k11-accessories.claims.draft-r9e2bc-06.statement",
+          "rule-k11-accessories.claims.draft-r9e2bc-06.evidence",
+          "rule-k11-accessories.claims.draft-r9e2bc-07.statement",
+          "rule-k11-accessories.claims.draft-r9e2bc-07.evidence"
+        ],
+        "evidence_notes": [
+          "conditional_draft_accessory_claims_inform_unknowns",
+          "conditional_draft_accessory_claims_inform_unknowns"
+        ]
+      }
+    ],
+    "ranking_change": false,
+    "outcome": "clarification only; statuses and customer eligibility unchanged"
+  },
+  {
+    "scenario": "missing_specs",
+    "customer_context": {
+      "occasion": "travel",
+      "activity": null,
+      "practical_restrictions": []
+    },
+    "candidate_inputs_supplied": [
+      "shoe",
+      "bag"
+    ],
+    "baseline_customer_eligible": [
+      false,
+      false
+    ],
+    "development": [
+      {
+        "candidate": "shoe",
+        "classification": "real",
+        "customer_eligible": false,
+        "dimension_statuses": {
+          "footwear_identity_resolution": "supported_feasible",
+          "footwear_construction_and_attributes": "supported_feasible",
+          "footwear_physical_fit_and_comfort": "unknown",
+          "footwear_outfit_compatibility": "unknown",
+          "footwear_practical_and_contextual_suitability": "unknown",
+          "personal_footwear_preference_alignment": "unknown",
+          "knowledge_eligibility": "supported_feasible"
+        },
+        "new_claim_fields": [
+          "rule-k11-footwear.claims.draft-r9e2bc-01.statement",
+          "rule-k11-footwear.claims.draft-r9e2bc-01.evidence",
+          "rule-k11-footwear.claims.draft-r9e2bc-04.statement",
+          "rule-k11-footwear.claims.draft-r9e2bc-04.evidence"
+        ],
+        "evidence_notes": [
+          "conditional_draft_footwear_claims_inform_unknowns",
+          "conditional_draft_footwear_claims_inform_unknowns"
+        ]
+      },
+      {
+        "candidate": "bag",
+        "classification": "real",
+        "customer_eligible": false,
+        "dimension_statuses": {
+          "accessory_identity_resolution": "supported_feasible",
+          "accessory_construction_and_attributes": "supported_feasible",
+          "eyewear_and_face_compatibility": "not_evaluated",
+          "accessory_physical_feasibility": "unsupported_knowledge",
+          "accessory_outfit_compatibility": "unknown",
+          "accessory_practical_and_contextual_suitability": "unknown",
+          "personal_accessory_preference_alignment": "unknown",
+          "knowledge_eligibility": "supported_feasible"
+        },
+        "new_claim_fields": [
+          "rule-k11-accessories.claims.draft-r9e2bc-05.statement",
+          "rule-k11-accessories.claims.draft-r9e2bc-05.evidence",
+          "rule-k11-accessories.claims.draft-r9e2bc-06.statement",
+          "rule-k11-accessories.claims.draft-r9e2bc-06.evidence",
+          "rule-k11-accessories.claims.draft-r9e2bc-07.statement",
+          "rule-k11-accessories.claims.draft-r9e2bc-07.evidence"
+        ],
+        "evidence_notes": [
+          "conditional_draft_accessory_claims_inform_unknowns",
+          "conditional_draft_accessory_claims_inform_unknowns"
+        ]
+      }
+    ],
+    "ranking_change": false,
+    "outcome": "clarification only; statuses and customer eligibility unchanged"
+  }
+]

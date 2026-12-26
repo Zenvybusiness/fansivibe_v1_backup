@@ -346,6 +346,72 @@
       "supersedes": [
         "e84efd1e2044fe6dcfce1f6c0148951079e6950daee0eba66921ecdda5b6e438"
       ]
+    },
+    {
+      "batch_id": "6eaa779fad34f4e35c470a43163f629472a7e2c35d4519876617fc4bc6eec520",
+      "source": "C:\\Users\\user\\AppData\\Local\\Temp\\r9e1bb-hair-stage\\6eaa779fad34f4e35c470a43163f629472a7e2c35d4519876617fc4bc6eec520",
+      "records": 10,
+      "base_manifest_digest": "58b1e6fb070ffc2830038985ac44b84099ab328a32d2975b6bd7330cb0e0cbb2",
+      "manifest_sha256": "b75cb380282292d472d5c5e116767b1be24c7025e690480e69f71ef8f9b64832",
+      "imported_at": "2026-12-26T13:33:37.422762+00:00",
+      "archive": "r9e1bb-hair-6eaa779fad34f4e35c470a43163f629472a7e2c35d4519876617fc4bc6eec520.zip",
+      "archive_sha256": "2b352042623e61838a7e7d658ac75df5122195fa82069c7394be6b1e74c0ab35",
+      "archive_entries": 13
+    },
+    {
+      "batch_id": "85b3da8fd0cb1208f3818aa5d04c1543fc8d3a57e0eb4e69964448ceb9f52a18",
+      "source": "C:\\Users\\user\\AppData\\Local\\Temp\\r9e1bc-beard-final-stage\\85b3da8fd0cb1208f3818aa5d04c1543fc8d3a57e0eb4e69964448ceb9f52a18",
+      "records": 2,
+      "base_manifest_digest": "58b1e6fb070ffc2830038985ac44b84099ab328a32d2975b6bd7330cb0e0cbb2",
+      "manifest_sha256": "a7780c768713bac483e8e36b384015cac2b663c0e33637e5aa78d76fb6d7c1cd",
+      "imported_at": "2026-12-26T16:14:48.691434+00:00",
+      "archive": "r9e1bc-fixture-002-85b3da8fd0cb1208f3818aa5d04c1543fc8d3a57e0eb4e69964448ceb9f52a18.zip",
+      "archive_sha256": "e6b0c3fcdbdc5d00824e2df10c27e7bbac60913cf24277200a0b5f4648229974",
+      "archive_entries": 5
+    },
+    {
+      "batch_id": "a93299d238490bdb864575e4e864f228187dc1ae013e9442116724eade273c1a",
+      "source": "C:\\Users\\user\\AppData\\Local\\Temp\\r9e1bd-ke8\\a93299d238490bdb864575e4e864f228187dc1ae013e9442116724eade273c1a",
+      "records": 4,
+      "base_manifest_digest": "58b1e6fb070ffc2830038985ac44b84099ab328a32d2975b6bd7330cb0e0cbb2",
+      "manifest_sha256": "e4d9f7c20a556dfe2ca72f135388a78aa2b75a75c1866aef416bfc5f8499a457",
+      "imported_at": "2026-12-26T16:45:29.481297+00:00",
+      "archive": "r9e1bd-dev-a93299d238490bdb864575e4e864f228187dc1ae013e9442116724eade273c1a.zip",
+      "archive_sha256": "18a476397c4608d76a23f550646d244f7f9963b762dac540287e68f861336246",
+      "archive_entries": 7
+    },
+    {
+      "batch_id": "1fa8d5201ee393c1f83d38c75cd812c8efb97d96fc0ee0f75193103657423be5",
+      "source": "C:\\Users\\user\\AppData\\Local\\Temp\\r9e2a-ke9a\\1fa8d5201ee393c1f83d38c75cd812c8efb97d96fc0ee0f75193103657423be5",
+      "records": 4,
+      "base_manifest_digest": "58b1e6fb070ffc2830038985ac44b84099ab328a32d2975b6bd7330cb0e0cbb2",
+      "manifest_sha256": "c3d0411d0253e043b34587108558682d7c77d771fe51d7103dcaad4dfc4fecf4",
+      "imported_at": "2026-12-26T17:12:19.717490+00:00",
+      "archive": "r9e2a-dev-1fa8d5201ee393c1f83d38c75cd812c8efb97d96fc0ee0f75193103657423be5.zip",
+      "archive_sha256": "902c9708bced8193f0b409a99164ac925e22a15be1a031abdcb0b1d5f64c2980",
+      "archive_entries": 7
+    },
+    {
+      "batch_id": "85c0ed468c498caf5d18849ce462529590ef22b242ce61bfee352e4f7adf63a8",
+      "source": "C:\\Users\\user\\AppData\\Local\\Temp\\r9e2bc-footwear-fixture\\85c0ed468c498caf5d18849ce462529590ef22b242ce61bfee352e4f7adf63a8",
+      "records": 1,
+      "base_manifest_digest": "58b1e6fb070ffc2830038985ac44b84099ab328a32d2975b6bd7330cb0e0cbb2",
+      "manifest_sha256": "593a8386473390d5171fabbde501fe886c6021849213e703ec42b40fc43888f2",
+      "imported_at": "2026-12-26T17:29:55.532035+00:00",
+      "archive": "r9e2bc-ke9b-85c0ed468c498caf5d18849ce462529590ef22b242ce61bfee352e4f7adf63a8.zip",
+      "archive_sha256": "0efe4e7d942bbdc47c2c445a92a09b2cf368d476f419f0482b9169086ae83a7a",
+      "archive_entries": 4
+    },
+    {
+      "batch_id": "2f56f7f0186380637ba75e7ab876ee36ec26fb17fd7426e7a28a95090c91541e",
+      "source": "C:\\Users\\user\\AppData\\Local\\Temp\\r9e2bc-accessory-fixture\\2f56f7f0186380637ba75e7ab876ee36ec26fb17fd7426e7a28a95090c91541e",
+      "records": 1,
+      "base_manifest_digest": "58b1e6fb070ffc2830038985ac44b84099ab328a32d2975b6bd7330cb0e0cbb2",
+      "manifest_sha256": "49ba386f67edf49b9f584d8c8df5d50f18342f34650d325445c8eaf7f7576297",
+      "imported_at": "2026-12-26T17:30:14.280916+00:00",
+      "archive": "r9e2bc-ke9c-2f56f7f0186380637ba75e7ab876ee36ec26fb17fd7426e7a28a95090c91541e.zip",
+      "archive_sha256": "b76ae3c194782a7f613471db9ad21dbbf03e43f0b794e8d82d2762df28251aa2",
+      "archive_entries": 4
     }
   ],
   "authoritative_archive": "authoritative-corpus-ca75648d8ed6.zip",

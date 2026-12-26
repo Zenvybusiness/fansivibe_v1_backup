@@ -1,0 +1,77 @@
+{
+  "sources": [
+    {
+      "id": "AAD-PATCHY",
+      "title": "DIY treatment for 5 common beard problems",
+      "publisher": "American Academy of Dermatology",
+      "url": "https://www.aad.org/public/everyday-care/skin-care-secrets/face/diy-treatment-common-beard-problems",
+      "section": "Sparse or patchy hair growth, lines 244-250; Ingrown hairs, lines 226-243"
+    },
+    {
+      "id": "AAD-BEARD",
+      "title": "A dermatologist's top tips for a healthy beard",
+      "publisher": "American Academy of Dermatology",
+      "url": "https://www.aad.org/public/everyday-care/skin-care-secrets/face/healthy-beard",
+      "section": "Daily washing, moisturizer, product application, and trimming guidance, lines 199-251"
+    },
+    {
+      "id": "MH-NECK",
+      "title": "How to Trim a Beard Neckline 2022 - Beard and Cheek Line Tutorial",
+      "publisher": "Men's Health; barber and stylist interviews",
+      "url": "https://www.menshealth.com/grooming/a35367652/beard-neckline-tutorial/",
+      "section": "Different practitioner approaches and neckline/cheek edge choices, lines 490-500"
+    }
+  ],
+  "updates": [
+    {
+      "doc_id": "rule-grooming-beard-construction",
+      "canonical_targets": [
+        "grooming-full-beard",
+        "grooming-short-boxed-beard"
+      ],
+      "claim_id": "draft-r9e1bc-01",
+      "source_ids": [
+        "AAD-PATCHY"
+      ],
+      "statement": "When a customer reports sparse or patchy regions, discuss whether the requested outline can leave those areas short or clear, or whether nearby longer hair can be arranged over them. This is an appearance option, not proof that a named style is feasible, that sparse regions will fill in, or that growth capability can be predicted."
+    },
+    {
+      "doc_id": "rule-grooming-beard-construction",
+      "canonical_targets": [
+        "grooming-full-beard",
+        "grooming-short-boxed-beard"
+      ],
+      "claim_id": "draft-r9e1bc-02",
+      "source_ids": [
+        "MH-NECK"
+      ],
+      "statement": "Cheek and neckline placement varies with the requested outline and practitioner technique. Confirm the customer's intended edge before cutting; a cited landmark method is an example, not a universal line or face-shape suitability rule."
+    },
+    {
+      "doc_id": "rule-grooming-maintenance-routine",
+      "canonical_targets": [
+        "grooming-full-beard",
+        "grooming-stubble",
+        "grooming-short-boxed-beard"
+      ],
+      "claim_id": "draft-r9e1bc-03",
+      "source_ids": [
+        "AAD-BEARD"
+      ],
+      "statement": "AAD dermatologist guidance recommends washing the face and beard daily with a gentle cleanser suited to skin type, rinsing well, and moisturizing the skin and retained hair. Conditioner or beard oil is applied sparingly and selected for reported skin needs; this does not establish a fixed routine duration or require a particular product."
+    },
+    {
+      "doc_id": "rule-grooming-maintenance-routine",
+      "canonical_targets": [
+        "grooming-stubble",
+        "grooming-short-boxed-beard"
+      ],
+      "claim_id": "draft-r9e1bc-04",
+      "source_ids": [
+        "AAD-PATCHY",
+        "AAD-BEARD"
+      ],
+      "statement": "For a close shave or edge cleanup, AAD advises shaving with hair growth direction, avoiding skin tension and pressure, rinsing residue, and moisturizing. This is a conditional care precaution, not evidence that this customer has ingrown hairs or a skin condition."
+    }
+  ]
+}

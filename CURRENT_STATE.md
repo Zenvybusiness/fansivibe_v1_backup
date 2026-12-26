@@ -3517,3 +3517,108 @@ Implemented on isolated branch `feature/p04e-ci-staging-readiness` (worktree `/t
 - **Local verification**: `test_pg_backup.py` + `test_staging_compose_security.py` + `test_db_safety.py` -> **`39 passed, 0 failed`**.
 - **Not pushed or merged**; live infra provisioning and `FD-P04D-01` operational activation remain pending founder authorization.
 >>>>>>> aede2edd1f72631591d91dd7a3e10af8cd7ac8b8
+## R9E-1B-B — Practical hairstyle knowledge and decision intelligence (2026-12-26)
+
+- Added one development-only batch (`6eaa779fad34f4e35c470a43163f629472a7e2c35d4519876617fc4bc6eec520`) updating 10 existing KE6 rules with 10 bounded, externally evidenced claims. No identities or schemas added; original claims and authoritative records preserved.
+- Counts: base 489; overlay 595 → 605; merged/indexed 1,011 unchanged; verified archives 28 → 29. All overlay knowledge remains draft-only; customer eligibility and exact active document set unchanged.
+- Extended the existing isolated R4B hairstyle path to consume exact, evidence-resolved practical claims for preferred pompadour, side-part and quiff cases. New contributions are explanation/clarification only with weight 0; no new ranking effect. Production/staging fail-closed guards remain.
+- Four matched scenarios document low-maintenance office styling, short-to-longer request, growth/cowlick, and missing attributes. Actual new claims consumed: `draft-r9e1bb-04/-03`, `-03`, `-05`, `-10`. The missing case requests texture, density and length; no unknown attribute was inferred. Full traces and sources are in `R9E_1B_B_HAIRSTYLE_INTELLIGENCE.md` and `docs/validation/knowledge_expansion/ke6/r9e1bb/`.
+- Archive verification: 29/29; earlier registry entries unchanged; customer boundary passed. Targeted new tests: 4 passed. Final focused suite (`test_r9e1bb_hairstyle_intelligence.py` + `test_r4b_hairstyle_pilot.py`): 7 passed in 227.48s; one non-fatal pytest cache permission warning.
+- No production activation, commit or push.
+
+## R9E-1B-C — Practical beard and grooming knowledge intelligence (2026-12-26)
+
+- Staged and imported one bounded KE7 development batch (`85b3da8fd0cb1208f3818aa5d04c1543fc8d3a57e0eb4e69964448ceb9f52a18`): two updates to `rule-grooming-beard-construction` and `rule-grooming-maintenance-routine`, with four externally supported, limited claims. No new identities or schemas. Claims cover reported sparse-region styling options, customer-confirmed cheek/neck edges, dermatologist-backed beard/skin care, and conditional close-shave precautions.
+- Development-only D2.4 consumption queries the updated rules only under isolated internal inspection, requires draft/internal eligibility and resolved external evidence, and carries consumed fields plus conditional rationale in the returned dimensions and trace. No candidate status, score, legacy order, customer explanation or eligibility is upgraded.
+- Four matched authoritative / pre-batch development / post-batch scenarios consumed actual claims `draft-draft-r9e1bc-01` through `-04` where applicable. Every outcome remains `policy_blocked`; legacy order is unchanged; unknown coverage/length remain missing. Traces are in `docs/validation/knowledge_expansion/ke7/r9e1bc/scenario_results.json`.
+- Counts: 489 base; overlay 605 → 607 (522 creates, 85 updates); merged/indexed 1,011; archives 29 → 30. `archive-verify` 30/30; `verify` 29 batches, 12 active, 17 superseded; all overlay records draft and customer boundary unchanged.
+- Targeted matched-scenario test: 1 passed. Final post-fix focused suite (`test_r9e1bc_beard_grooming_intelligence.py`, `test_grooming_evaluation.py`, `test_grooming_combined_quality.py`): 62 passed in 141.98s, one non-fatal cache warning. A broader four-file run also had one separate stale authoritative digest assertion in `test_grooming_consumer.py` (expected `69c81623…`, actual `f36119c1…`); no authoritative files changed in this task.
+- Report: `R9E_1B_C_BEARD_GROOMING_INTELLIGENCE.md`. No production activation, commit or push.
+
+## R9E-1B-D — Practical color and personal-color intelligence (2026-12-26)
+
+- Imported one bounded KE8 development batch (`a93299d238490bdb864575e4e864f228187dc1ae013e9442116724eade273c1a`): five limited claims updating four existing rules (`rule-color-relationships-and-combinations`, `rule-color-material-finish-lighting`, `rule-color-identity-and-fundamentals`, `rule-color-personal-harmony`). No color identities or schemas were added; all remain draft-only.
+- Added sourced limits on hue-wheel relations, optional base/accent composition, lighting-dependent color appearance, qualitative color names versus calibrated measures, and limits of complexion/seasonal suitability claims. D3 traces relationship claims in compatibility findings; D2/D3 traces personal-harmony limitation claims while preserving abstention. Lighting-aware evaluation remains blocked by missing observation-condition input. No ranking change is claimed; existing D6 color preference tie-break is unchanged.
+- Counts: 489 authoritative, 611 active overlay, 1,011 merged, 31 verified archives. `archive-verify` and `verify` passed; customer eligibility unchanged.
+- Final focused color, skin, recommendation and explanation suite: 31 passed. Focused scenario and evaluator traces are in `R9E_1B_D_PERSONAL_COLOR_INTELLIGENCE.md`. No production activation, commit or push.
+
+## R9E-2A — Practical garment knowledge and decision intelligence (2026-12-26)
+
+- Imported one governed KE9A development batch (`1fa8d5201ee393c1f83d38c75cd812c8efb97d96fc0ee0f75193103657423be5`): eight limited claims on four existing shared rules for category/item evidence, garment construction, visual effects, fit measurements and care instructions. No identities or schemas were added. Draft claims are returned in existing K10.1 dimension evidence references; there are no new scores or customer outcomes.
+- Five matched authoritative, pre-batch development and post-batch development scenarios cover office separates, hot-weather T-shirt, movement request, layered T-shirt/blazer and missing fit measurements. The movement status difference against authoritative-only input already existed in pre-batch development because of earlier knowledge; this batch did not change scenario status. Missing measurements, stretch and construction remain unknown as appropriate. Shared D6 ranking was not extended.
+- Counts: 489 authoritative, 615 active draft overlay, 1,011 merged, 32 verified archives. `archive-verify` passed 32/32; `verify` passed with customer boundary unchanged.
+- Focused scenario test passed (1). Final affected suite: 70 passed and one known stale authoritative published-digest assertion failed (`test_fashion_evaluation.py::test_corpus_integrity`; expected `ebc7d76e…`, actual `5cf27f67…`). No authoritative source or digest was changed. Full traces, source locators and remaining scope limits: `R9E_2A_GARMENT_INTELLIGENCE.md`.
+- No appearance changes, footwear/accessory implementation, production activation, commit or push.
+
+## R9E-2B/C — Combined footwear and accessory intelligence (2026-12-26)
+
+- Imported two governed draft-only batches, updating existing `rule-k11-footwear` and `rule-k11-accessories`; added eight externally supported limited claims. No terms, schemas or authoritative records changed. New claim IDs: `draft-r9e2bc-01` through `-08`.
+- D3 footwear/accessory evaluators consume eligible isolated-development claim statement/evidence fields for matching missing fit, construction, surface and backpack specifications. This adds clarification only: no dimension status, score, rank or customer eligibility changes. D5/D6 do not consume these claims as ranking signals.
+- Four matched authoritative/pre-batch/post-batch scenarios are recorded in `docs/validation/knowledge_expansion/ke9bc/r9e2bc/scenario_results.json`. Supplied footwear/bag/belt candidates retained unknown fit, comfort, traction, material and capacity where product/user data was absent. Claim `-02` and care-boundary claim `-08` were not consumed in the sample; no accessory care-request input exists.
+- Counts: 489 authoritative; active overlay 615 → 617; merged/indexed 1,011; 33 archive-backed batches plus authoritative archive, all 34 verified. Customer eligibility unchanged.
+- Focused scenario test passed; final footwear/accessory/outfit/K11 suite: 65 passed, with one non-fatal pytest cache permission warning. Known stale authoritative-digest failure was not run or changed.
+- Report: `R9E_2BC_FOOTWEAR_ACCESSORY_INTELLIGENCE.md`. No production activation, commit or push.
+
+## R9E-3 — Combined outfit, aesthetic, occasion and lifestyle intelligence (2026-12-26)
+
+- Reused the existing KE10–KE12 knowledge; no new batch was justified. Existing K11 records already cover outfit components, layering, substitutions, style mixing, occasions and practical constraints. All knowledge remains draft-only.
+- Fixed the narrow D6 → D3 handoff: generated outfit candidates now pass their selected component colors and requested aesthetic into the existing D3 outfit evaluator. D6 scoring and preference tie-breaks are unchanged.
+- Five matched supplied-candidate scenarios passed. Baseline and development produced the same composition and compatibility points in all five. D3 received actual colors in every case and the `classic` aesthetic in the date scenario. D3 component compatibility remained unknown; no ranking or suitability improvement is claimed. Exact traces: `docs/validation/knowledge_expansion/ke9e/scenario_results.json`.
+- Counts unchanged: 489 authoritative, 617 active overlay, 1,011 merged active, 34 verified archives. Customer boundary checked; `archive-verify` passed 34/34.
+- Final focused suite: 81 passed; scenario trace test rerun after adding consumed-reference fields: 1 passed. Both emitted a non-fatal pytest cache permission warning.
+- Remaining gaps: D6 does not rank by K11 formula/occasion guidance; event-specific dress requirements and item-level practical properties remain unknown without inputs. Report: `R9E_3_COMBINED_OUTFIT_INTELLIGENCE.md`. No production activation, commit or push.
+
+## R9E-4 — Current trend knowledge and personalized trend intelligence (2026-12-27)
+
+- Collected ten dated editorial/runway trend observations into a copy of the approved KE13 `11_Trends` collection-only workbook with ten linked source records. Source types span US/UK/European editorial forecasts, runway reporting, and year-end retrospective; none establishes broad popularity, sales or adoption. See `docs/validation/knowledge_expansion/ke13/r9e4/trend_observations.json`.
+- Existing importer returned `noop` with no FFO proposal for the 20 new trend/evidence collection rows. Seven copied KE13 rule rows remained held without governance authorization. No knowledge records were imported or modified; the existing seven KE13 rules remain draft-only.
+- Controlled K14.3 scenarios consumed dated observations only through isolated-test injection. Recent trousers editorial attention matched explicit fit/category preferences and existing wardrobe (`high`, `complementary`); the same direction was excluded under a trouser exclusion. A January coat report was stale; missing user context stayed unknown. All evidence sufficiency remained insufficient, trend strength null, customer eligibility false and release authorization false. No D6 ranking is connected.
+- Static KE13 rules do not supply live observations. Discovery demand remains unavailable; K14.3 API is fail-closed until K15; India-specific popularity and independent demand evidence remain unavailable. Full report: `R9E_4_CURRENT_TREND_INTELLIGENCE.md`; scenario trace: `docs/validation/knowledge_expansion/ke13/r9e4/scenario_results.json`.
+- Counts unchanged: 489 authoritative, 617 active overlay, 1,011 merged, 34 verified archives. Customer boundary/count check passed; archive verification passed 34/34.
+- Final focused backend suite: 87 passed, 5 skipped, 2 known stale published-digest tests deselected; one non-fatal pytest cache warning. Included digest checks still expect `ebc7d76e…` and fail against `5cf27f67…`; these pre-existing failures were not changed. No production activation, commit or push.
+
+## R9F-A — Actual candidate generation and outfit construction (2026-12-27)
+
+- Reused `recommend_outfits_internal`, owner-scoped wardrobe loading, `RetrieveProductCandidates`, existing slot definitions, `_assess` hard holds and `assemble_look_combinations`. D6 already generated combinations from real per-slot wardrobe/catalog pools; no parallel recommender or corpus change was needed.
+- Added `missing_required_slots` to the internal result and made an otherwise-empty nonempty candidate pool report `requirements_unresolved` with the exact missing slot. Empty input retains the existing `no_candidates` status. This exposes incomplete composition instead of returning an undifferentiated empty result.
+- Actual generated scenarios: (A) wardrobe items `…0051` navy shirt, `…0053` beige chinos and `…0054` brown loafers formed a complete office look; (B) matched wardrobe pools selected navy item `…0051` for navy preference and white item `…0052` for white preference; (C) an explicitly requested existing `one_piece` slot generated dress product `…0056`. This is supported slot composition, not formula-derived substitution. (D) explicit `outerwear` exclusion held jacket `…0055` before assembly. (E) top-only input returned no ranked look and `missing_required_slots=("bottom",)`.
+- K11 formulas remain a blocker for automatic substitution: their current allowed substitution payloads are descriptive strings, not machine-actionable category/role mappings. Formula evaluation is also evidence-gated; this change does not promote draft formula knowledge or infer substitutions.
+- Knowledge counts unchanged: 489 authoritative, 617 active development overlay, 1,011 merged active, 34 archives. `archive-verify` passed 34/34. No customer eligibility or production behavior changed.
+- New focused generation test passed. Combined affected suite initially reported 17 passed and one directly introduced empty-pool status regression; the empty-input precedence was corrected, then the exact failing test plus new generation test passed (2 passed). The full combined suite was not rerun after this narrow correction; pytest emitted a cache-permission warning. Report: `R9F_A_CANDIDATE_GENERATION.md`.
+
+## R9F-B — Individual feasibility, compatibility and structured substitution (2026-12-27)
+
+- Extended existing D6 `_assess` to remove candidates with supported hard D3 physical/outfit conflicts and D4/D5 activity/lifestyle constraints. Unknown and policy-blocked fit remains non-positive evidence. Existing exclusion behavior and preference tie-break are preserved.
+- Verified walking case: an explicitly unsupported footwear item was held before composition; a candidate with verified supportive functional data was selected. Explicit outerwear exclusion and the R9F-A missing-slot behavior remain covered.
+- Six bounded scenario results and exact blockers are documented in `R9F_B_FEASIBILITY_COMPATIBILITY.md`. Garment body/garment measurement comparison is not connected through the D6 session and remains POL-14 blocked. Hairstyle/beard feasibility is outside D6 outfit candidate roles. Missing specs remain unknown; D6 has no dedicated required-measurement clarification output.
+- Formula substitutions remain blocked: K11 `permitted_substitutions` are descriptive strings without typed source/replacement/role/condition/evidence mappings. No inferred mappings or knowledge changes were made.
+- Counts unchanged: 489 authoritative, 617 active overlay, 1,011 merged, 34 archives. Archive verification passed 34/34; customer eligibility unchanged.
+- Combined affected suite covering R9F-A, R9F-B, explanations and the previous empty-input regression: **20 passed**; one non-fatal pytest cache permission warning. No production activation, commit or push.
+
+## R9F-C — Personalized ranking, conflict resolution and explanations (2026-12-27)
+
+- Preserved D6 compatibility, budget, hard-hold and component preference tie-break policies. No aggregate D5 weights or duplicate penalties were introduced. D6 occasion/aesthetic handling and R9F-B hard feasibility filtering remain active.
+- D7 now adds a grounded reason when the existing component-preference tie-break actually resolves an otherwise tied compatibility/price/slot-count result. Existing findings retain preference attribution, held conflicts and missing fields.
+- Six scenario outcomes are in `R9F_C_PERSONALIZED_RANKING.md`. Same-wardrobe navy/white preferences selected shirt IDs `…02c7`/`…02ca`; the classic aesthetic counterfactual scored classic-tagged style match 15 versus 7.5 untagged. A preferred unsupported shoe was held for walking and a supported shoe selected. Explicit exclusion still differs from ordinary dislike. Budget caps remain gates; maintenance has no approved outfit scoring policy. Missing fit information remains unknown and is exposed in findings.
+- Remaining policy/contract gaps: no approved D5 component-score aggregation or new outfit weights; no typed D7 clarification prompt; candidate garment/body measurement comparison remains POL-14 blocked; hairstyle/beard candidates are outside D6 outfit slots. No popularity or draft knowledge is used for customer ranking.
+- Counts unchanged: 489 authoritative, 617 active overlay, 1,011 merged, 34 archives. Archive verification passed 34/34; customer boundary unchanged.
+- Targeted tests: 2 passed. Combined R9F-A/B/C affected suite: **20 passed**, with one non-fatal pytest cache permission warning. No production activation, commit or push.
+
+## R9F-D — Shared intelligence integration (2026-12-27)
+
+- Audited actual Home, Discover, AI Stylist, Wardrobe and Profile paths. Discover For You calls `PersonalizeForYou`; Home calls `GetTodayLook`; AI Stylist/wardrobe retain established legacy use cases. `SharedDecisionSession`/R9F D6-D7 remains an internal development seam; K8-K14 are not customer-activated.
+- Corrected the live Today Look application path: explicit excluded garment categories and materials filter wardrobe items before generation; explicit preferred colors affect only the final deterministic tie-break after the existing score and completeness ordering. A kept item matching a hard exclusion yields no candidate. FC-01 below removes disliked colors from this hard filter.
+- Added a matched application-level Home test. Navy vs white preference selects the matching shirt; explicitly excluded outerwear is absent in both outputs. Focused test passed.
+- Discover For You already consumes supported explicit preference fields and filters excluded categories/brands. General AI Stylist catalogue outfit assembly does not consume all explicit style preferences; customer-facing hairstyle responses remain provenance-gated and unscored. Feedback remains append-only; behavioral learning requires existing opt-in/cutoff controls.
+- Archive registry verification found **33** batches, all archive hashes and declared entry counts matched. This conflicts with the inherited 34-archive checkpoint; no archive was recreated or removed. Knowledge record counts and customer eligibility were not changed.
+- Final combined cross-feature/R9F suite: **51 passed, 20 skipped** in 749.81 seconds; skips are existing DB-dependent tests. `git diff --check` clean. No knowledge records or customer eligibility changed; no production activation, commit or push.
+- Full findings and the actionable blocker register: `R9F_D_SHARED_INTELLIGENCE_INTEGRATION.md`, `R9F_FINAL_BLOCKER_REGISTER.md`.
+
+## FC-01 — Disliked-color policy consistency (2026-12-27)
+
+- Removed ordinary `dislikedColors` from hard candidate filtering in Home Today Look and owned outfit generation. Explicit excluded categories and materials still filter candidates.
+- The Home exact preferred-color tie-break is unchanged and remains after score/completeness order. No disliked-color ranking penalty or new soft weight was added.
+- Added counterfactual coverage: Home results are unchanged when a color is marked disliked, and owned-outfit filtering retains a disliked-color item while removing category- and material-excluded items. Existing Discover/D6 tests retain disliked-color candidates.
+- Verified 33-batch registry; no archive was modified. Customer eligibility, storage, and production behavior are unchanged.
+- Focused affected suite (`test_cross_feature_consolidation.py`, `test_recommendation_intelligence.py`, `test_outfit_generation_e2e.py`, `test_exclusions_boundaries_and_conflicts.py`): **48 passed** in 350.06 seconds.
+- Updated blocker status: `R9F_FINAL_BLOCKER_REGISTER.md`.

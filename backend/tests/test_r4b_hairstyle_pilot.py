@@ -5,18 +5,22 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app.data.ffo import corpus
 from scripts import dev_knowledge as dk
 
 ROOT = Path(__file__).resolve().parents[2] / "dev_knowledge"
 
 
-def test_pilot_consumes_structured_knowledge_only_in_development_overlay():
-    result = dk.run_hairstyle_pilot(ROOT)
+@pytest.fixture(scope="module")
+def pilot_result():
+    return dk.run_hairstyle_pilot(ROOT)
+
+
+def test_pilot_consumes_structured_knowledge_only_in_development_overlay(pilot_result):
+    result = pilot_result
 
     assert result["base_documents"] == 489
-    assert result["overlay_documents"] == 586
-    assert result["merged_documents"] == 1002
+    assert result["overlay_documents"] == 605
+    assert result["merged_documents"] == 1011
     assert result["customer_index_authoritative"] == 54
     assert result["customer_index_combined"] == 49
 
@@ -29,8 +33,6 @@ def test_pilot_consumes_structured_knowledge_only_in_development_overlay():
     assert any(s["ranking_changed"] and s["assessment"] == "improved" for s in scenarios.values())
     assert all(s["assessment"] != "regressed" for s in scenarios.values())
 
-    base, _dev, _docs, _index, _base_ids = dk.merged(ROOT)
-    assert len(corpus.customer_canonical_index(corpus.build_index(base))["by_canonical"]) == 54
     assert all(
         e["eligibility_result"] == "isolated_inspection_allowed"
         for s in scenarios.values()
@@ -39,8 +41,8 @@ def test_pilot_consumes_structured_knowledge_only_in_development_overlay():
     )
 
 
-def test_pilot_negative_controls_reject_unauthorized_irrelevant_and_unsupported():
-    result = dk.run_hairstyle_pilot(ROOT)
+def test_pilot_negative_controls_reject_unauthorized_irrelevant_and_unsupported(pilot_result):
+    result = pilot_result
     negative = result["negative_controls"]
 
     assert negative["unauthorized_purpose_no_signals"]["signals"] == 0

@@ -1,0 +1,177 @@
+{
+  "sources": [
+    {
+      "id": "GC-BUZZ",
+      "title": "All Over Clipper Haircut",
+      "publisher": "Great Clips",
+      "url": "https://www.greatclips.com/lookbook/clipper-haircut",
+      "section": "Haircut description and What to tell your stylist"
+    },
+    {
+      "id": "GC-CREW",
+      "title": "Crew Haircut",
+      "publisher": "Great Clips",
+      "url": "https://www.greatclips.com/lookbook/crew-haircut",
+      "section": "What to tell your stylist; Straight Hair and Textured Hair styling examples"
+    },
+    {
+      "id": "GC-POMP",
+      "title": "Pompadour Haircut",
+      "publisher": "Great Clips",
+      "url": "https://www.greatclips.com/lookbook/pompadour-haircut",
+      "section": "Haircut description; Straight Hair; Curly Hair; What to tell your stylist"
+    },
+    {
+      "id": "FELLOW",
+      "title": "Use Your Cowlick to Determine Your Part",
+      "publisher": "Fellow Barber; Soren, Senior Barber",
+      "url": "https://www.fellowbarber.com/blogs/read/use-your-cowlick-to-determine-your-part",
+      "section": "Part placement; tools/products for an unruly cowlick; crown haircut alternatives (2022-03-07)"
+    },
+    {
+      "id": "WAHL",
+      "title": "How to Do a Slick Back Haircut",
+      "publisher": "Wahl USA",
+      "url": "https://wahlusa.com/how-to/haircutting/mens-haircuts/slick-back",
+      "section": "Steps 1-5: Grow, Cut Back and Sides, Trim Top, Neckline, Brush Back"
+    },
+    {
+      "id": "SALON",
+      "title": "Tips for Styling 3 Popular Textured Men's Styles",
+      "publisher": "American Salon Staff",
+      "url": "https://www.americansalon.com/trends/tips-styling-3-popular-textured-mens-styles",
+      "section": "French Crop and Quiff sections (2021-12-02)"
+    },
+    {
+      "id": "AAD-CURL",
+      "title": "6 curly hair care tips from dermatologists",
+      "publisher": "American Academy of Dermatology; Brooke Schleehauf, dermatologist reviewed",
+      "url": "https://www.aad.org/public/everyday-care/hair-scalp-care/hair/curly-hair-care",
+      "section": "Keep your hair moisturized; Detangle your hair; routine variation (updated 2022-06-29)"
+    },
+    {
+      "id": "AAD-TENSION",
+      "title": "Hairstyles that pull can lead to hair loss",
+      "publisher": "American Academy of Dermatology",
+      "url": "https://www.aad.org/public/diseases/hair-loss/causes/hairstyles",
+      "section": "Which hairstyles can lead to traction alopecia; prevent traction alopecia; painful styling"
+    }
+  ],
+  "updates": [
+    {
+      "doc_id": "rule-hairstyle-short-buzz-crew-construction",
+      "canonical_targets": [
+        "hair-buzz",
+        "hair-crew-cut"
+      ],
+      "claim_id": "draft-r9e1bb-01",
+      "source_ids": [
+        "GC-BUZZ",
+        "GC-CREW"
+      ],
+      "statement": "Great Clips distinguishes a uniform all-over clipper example from a crew example retaining finger-length top hair over clippered sides and back. Ask which construction is intended; these examples do not define every buzz or crew variant."
+    },
+    {
+      "doc_id": "rule-hairstyle-short-crown-whorl-assessment",
+      "canonical_targets": [
+        "hair-buzz",
+        "hair-crew-cut"
+      ],
+      "claim_id": "draft-r9e1bb-02",
+      "source_ids": [
+        "FELLOW"
+      ],
+      "statement": "Fellow Barber describes either cutting the crown sufficiently close or retaining enough length to weigh it down. Regrowth can bring the tuft back in the close option. Treat these as consultation alternatives, not a universal guard setting."
+    },
+    {
+      "doc_id": "rule-hairstyle-lifted-style-dry-hold-check",
+      "canonical_targets": [
+        "hair-classic-pompadour"
+      ],
+      "claim_id": "draft-r9e1bb-03",
+      "source_ids": [
+        "GC-POMP"
+      ],
+      "statement": "The Great Clips pompadour example needs top hair that can stand when styled and sweep backward. Its guide provides no universal minimum length. Confirm usable front/top reach and a dry styling trial before asserting immediate feasibility."
+    },
+    {
+      "doc_id": "rule-hairstyle-feasibility-daily-direction-reset-and-lift",
+      "canonical_targets": [
+        "hair-classic-pompadour"
+      ],
+      "claim_id": "draft-r9e1bb-04",
+      "source_ids": [
+        "GC-POMP"
+      ],
+      "statement": "For its straight-hair pompadour example, Great Clips uses styling cream or mousse, a brush and directional blow-drying, then hold product. Its curly example uses curl product and a diffuser. Ask whether this routine is acceptable; do not guarantee a duration."
+    },
+    {
+      "doc_id": "rule-hairstyle-classic-natural-side-part-profile",
+      "canonical_targets": [
+        "hair-classic-side-part"
+      ],
+      "claim_id": "draft-r9e1bb-05",
+      "source_ids": [
+        "FELLOW"
+      ],
+      "statement": "Fellow Barber advises observing natural fall and cowlick direction before placing a side part. Styling against that direction may need blow-drying and stronger hold. Local front growth can vary; the desired part is a preference, not proof of root growth direction."
+    },
+    {
+      "doc_id": "rule-hairstyle-slick-back-front-to-crown-length",
+      "canonical_targets": [
+        "hair-classic-slick-back"
+      ],
+      "claim_id": "draft-r9e1bb-06",
+      "source_ids": [
+        "WAHL"
+      ],
+      "statement": "Wahl describes one slick-back method with retained front length, a shorter crown, blended back and backward brushing. Its six-inch starting example belongs to that method; it is not a universal minimum for every slick-back variation."
+    },
+    {
+      "doc_id": "rule-hairstyle-natural-rounded-afro-perimeter-choice",
+      "canonical_targets": [
+        "hair-rounded-afro",
+        "hair-tapered-afro"
+      ],
+      "claim_id": "draft-r9e1bb-07",
+      "source_ids": [
+        "AAD-CURL"
+      ],
+      "statement": "For curly or coily hair care, AAD advises wet detangling with conditioner, fingers or a suitable wide-toothed comb, working in sections and avoiding dry brushing. Care should follow actual curl characteristics; an Afro label alone does not establish strand thickness or density."
+    },
+    {
+      "doc_id": "rule-hairstyle-braid-individual-parting-grid",
+      "canonical_targets": [
+        "hair-box-braids",
+        "hair-cornrows"
+      ],
+      "claim_id": "draft-r9e1bb-08",
+      "source_ids": [
+        "AAD-TENSION"
+      ],
+      "statement": "AAD warns that repeated tension from tight braids or cornrows can cause hair loss. Painful installation is too tight and should be loosened. This supports a tension precaution, not a named braid minimum length, duration guarantee or suitability rating."
+    },
+    {
+      "doc_id": "rule-hairstyle-french-crop-caesar-differentiation",
+      "canonical_targets": [
+        "hair-french-crop"
+      ],
+      "claim_id": "draft-r9e1bb-09",
+      "source_ids": [
+        "SALON"
+      ],
+      "statement": "American Salon describes a French-crop styling example using warmed clay on damp or dry hair for separated texture. Product use is an optional finishing technique; the crop label does not establish zero daily effort or a mandatory fade."
+    },
+    {
+      "doc_id": "rule-hairstyle-lifted-quiff-construction",
+      "canonical_targets": [
+        "hair-textured-quiff"
+      ],
+      "claim_id": "draft-r9e1bb-10",
+      "source_ids": [
+        "SALON"
+      ],
+      "statement": "American Salon describes applying molding cream to damp hair to shape a quiff, then adding definition and separation when dry. This is a product-assisted finish example, not evidence of a fixed minimum length, required density or guaranteed hold."
+    }
+  ]
+}

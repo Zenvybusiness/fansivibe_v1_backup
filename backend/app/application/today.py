@@ -46,6 +46,7 @@ from uuid import UUID
 from app.api.errors import ApiError, ai_failure, internal_error
 from app.domain.privacy_controls import PrivacyControls, recommendation_profile
 from app.domain.learning_controls import LearningControls
+from app.domain.style_preferences import ExplicitStylePreferences
 from app.domain.ports.external import WeatherError, WeatherProvider
 from app.domain.ports.storage import (
     ObjectStoragePort,
@@ -459,6 +460,20 @@ async def _derive_today_look(
             event_code = nearest[0].event_type
 
     style_dna = _style_dna(profile=profile)
+    explicit_style = ExplicitStylePreferences.from_preferences(
+        profile.preferences if profile is not None else {}
+    )
+    # Hard customer exclusions apply before generation, just as they do in
+    # the owned-outfit path. Keep the owner map for rendering/refinement.
+    excluded_categories = frozenset(explicit_style.excluded_garment_categories or ())
+    excluded_materials = frozenset(explicit_style.excluded_materials or ())
+    eligible_wardrobe = [
+        record for record in wardrobe
+        if str(record.category or "").strip().lower() not in excluded_categories
+        and not (record.material and str(record.material).strip().lower() in excluded_materials)
+    ]
+    if not keep_ids <= {str(record.id) for record in eligible_wardrobe}:
+        return None
     effective_vibe = (
         vibe.strip()
         if isinstance(vibe, str) and vibe.strip()
@@ -521,7 +536,7 @@ async def _derive_today_look(
             fit_confidence=getattr(record, "fit_confidence", None),
             is_favorite=learning.allows_undated and record.is_favorite,
         )
-        for record in wardrobe
+        for record in eligible_wardrobe
     ]
     items_by_id = {item.id: item for item in adapted}
     try:
@@ -548,6 +563,18 @@ async def _derive_today_look(
         raise _DerivationFailed from exc
     if not ranked:
         return None
+    if explicit_style.preferred_colors:
+        preferred_colors = frozenset(explicit_style.preferred_colors)
+        ranked.sort(key=lambda candidate: (
+            -candidate.score,
+            -len(_candidate_member_ids(candidate)),
+            -sum(
+                1 for item_id in _candidate_member_ids(candidate)
+                if (items_by_id.get(str(item_id)) is not None)
+                and str(items_by_id[str(item_id)].color or "").strip().lower() in preferred_colors
+            ),
+            _candidate_member_ids(candidate),
+        ))
     if rank is not None:
         distinct = {}
         for candidate in ranked:
@@ -557,7 +584,7 @@ async def _derive_today_look(
             return None
         winner = ranked[rank]
     elif key is None:
-        winner = select_best_outfit_candidate(ranked)
+        winner = ranked[0] if explicit_style.preferred_colors else select_best_outfit_candidate(ranked)
     else:
         winner = ranked[_select_index(len(ranked), key)]
     if winner is None:  # pragma: no cover — defensive; ranked non-empty.

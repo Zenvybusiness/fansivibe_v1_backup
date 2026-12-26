@@ -1,0 +1,176 @@
+[
+  {
+    "scenario": "recent_editorial_match",
+    "observation_id": "R9E4-OBS-10",
+    "source_title": "The biggest fits of 2026",
+    "source_url": "https://www.gq-magazine.co.uk/gallery/best-menswear-outfits-of-2026-17-12-26",
+    "source_publication_date": "2026-12-22",
+    "observation_date": "2026-12-22",
+    "observation_kind": "editorial media attention; unquantified",
+    "subject_resolution": {
+      "classification": "exact",
+      "ids": [
+        "trousers"
+      ]
+    },
+    "freshness": "aging",
+    "lifecycle": "insufficient_evidence",
+    "trend_strength": null,
+    "evidence_sufficiency": "insufficient",
+    "personal_relevance": "high",
+    "wardrobe_compatibility": "complementary",
+    "reasons": [
+      "preferred_category:['trousers']",
+      "preferred_fit:['wide']",
+      "compatible_with_existing_wardrobe"
+    ],
+    "hard_exclusions": [],
+    "missing_information": [
+      "aesthetic_preferences_unknown",
+      "color_preferences_unknown",
+      "budget_unknown"
+    ],
+    "knowledge_refs": [
+      "rule-k14-trend-fundamentals",
+      "rule-k14-trend-fundamentals",
+      "rule-k14-trend-signal-semantics",
+      "rule-k14-trend-signal-semantics",
+      "rule-k14-trend-taxonomy-resolution",
+      "rule-k14-trend-temporal-geographic",
+      "rule-k14-trend-temporal-geographic",
+      "rule-k14-trend-evidence-eligibility",
+      "rule-k14-trend-relevance-adaptation",
+      "rule-k14-trend-relevance-adaptation"
+    ],
+    "customer_eligible": false,
+    "release_authorized": false,
+    "ranking_effect": "none; K14.3 returns personal relevance separately and no D6 trend ranking is connected"
+  },
+  {
+    "scenario": "reported_direction_with_explicit_exclusion",
+    "observation_id": "R9E4-OBS-10",
+    "source_title": "The biggest fits of 2026",
+    "source_url": "https://www.gq-magazine.co.uk/gallery/best-menswear-outfits-of-2026-17-12-26",
+    "source_publication_date": "2026-12-22",
+    "observation_date": "2026-12-22",
+    "observation_kind": "editorial media attention; unquantified",
+    "subject_resolution": {
+      "classification": "exact",
+      "ids": [
+        "trousers"
+      ]
+    },
+    "freshness": "aging",
+    "lifecycle": "insufficient_evidence",
+    "trend_strength": null,
+    "evidence_sufficiency": "insufficient",
+    "personal_relevance": "excluded",
+    "wardrobe_compatibility": "unknown",
+    "reasons": [],
+    "hard_exclusions": [
+      "excluded_category:['trousers']"
+    ],
+    "missing_information": [
+      "aesthetic_preferences_unknown",
+      "color_preferences_unknown",
+      "budget_unknown"
+    ],
+    "knowledge_refs": [
+      "rule-k14-trend-fundamentals",
+      "rule-k14-trend-fundamentals",
+      "rule-k14-trend-signal-semantics",
+      "rule-k14-trend-signal-semantics",
+      "rule-k14-trend-taxonomy-resolution",
+      "rule-k14-trend-temporal-geographic",
+      "rule-k14-trend-temporal-geographic",
+      "rule-k14-trend-evidence-eligibility",
+      "rule-k14-trend-relevance-adaptation",
+      "rule-k14-trend-relevance-adaptation"
+    ],
+    "customer_eligible": false,
+    "release_authorized": false,
+    "ranking_effect": "none; K14.3 returns personal relevance separately and no D6 trend ranking is connected"
+  },
+  {
+    "scenario": "stale_runway_editorial",
+    "observation_id": "R9E4-OBS-08",
+    "source_title": "The trends at Paris Fashion Week are statement coats, even bigger shoulders and sharp tailoring",
+    "source_url": "https://apnews.com/article/paris-fashion-week-trends-0d39ced8fb9631ba9a55b16b12d921be",
+    "source_publication_date": "2026-01-23",
+    "observation_date": "2026-01-23",
+    "observation_kind": "editorial media attention; unquantified",
+    "subject_resolution": {
+      "classification": "exact",
+      "ids": [
+        "coat"
+      ]
+    },
+    "freshness": "stale",
+    "lifecycle": "insufficient_evidence",
+    "trend_strength": null,
+    "evidence_sufficiency": "insufficient",
+    "personal_relevance": "unknown",
+    "wardrobe_compatibility": "unknown",
+    "reasons": [],
+    "hard_exclusions": [],
+    "missing_information": [
+      "user_model_context_missing"
+    ],
+    "knowledge_refs": [
+      "rule-k14-trend-fundamentals",
+      "rule-k14-trend-fundamentals",
+      "rule-k14-trend-signal-semantics",
+      "rule-k14-trend-signal-semantics",
+      "rule-k14-trend-taxonomy-resolution",
+      "rule-k14-trend-temporal-geographic",
+      "rule-k14-trend-temporal-geographic",
+      "rule-k14-trend-evidence-eligibility",
+      "rule-k14-trend-relevance-adaptation",
+      "rule-k14-trend-relevance-adaptation"
+    ],
+    "customer_eligible": false,
+    "release_authorized": false,
+    "ranking_effect": "none; K14.3 returns personal relevance separately and no D6 trend ranking is connected"
+  },
+  {
+    "scenario": "recent_editorial_missing_preferences",
+    "observation_id": "R9E4-OBS-10",
+    "source_title": "The biggest fits of 2026",
+    "source_url": "https://www.gq-magazine.co.uk/gallery/best-menswear-outfits-of-2026-17-12-26",
+    "source_publication_date": "2026-12-22",
+    "observation_date": "2026-12-22",
+    "observation_kind": "editorial media attention; unquantified",
+    "subject_resolution": {
+      "classification": "exact",
+      "ids": [
+        "trousers"
+      ]
+    },
+    "freshness": "aging",
+    "lifecycle": "insufficient_evidence",
+    "trend_strength": null,
+    "evidence_sufficiency": "insufficient",
+    "personal_relevance": "unknown",
+    "wardrobe_compatibility": "unknown",
+    "reasons": [],
+    "hard_exclusions": [],
+    "missing_information": [
+      "user_model_context_missing"
+    ],
+    "knowledge_refs": [
+      "rule-k14-trend-fundamentals",
+      "rule-k14-trend-fundamentals",
+      "rule-k14-trend-signal-semantics",
+      "rule-k14-trend-signal-semantics",
+      "rule-k14-trend-taxonomy-resolution",
+      "rule-k14-trend-temporal-geographic",
+      "rule-k14-trend-temporal-geographic",
+      "rule-k14-trend-evidence-eligibility",
+      "rule-k14-trend-relevance-adaptation",
+      "rule-k14-trend-relevance-adaptation"
+    ],
+    "customer_eligible": false,
+    "release_authorized": false,
+    "ranking_effect": "none; K14.3 returns personal relevance separately and no D6 trend ranking is connected"
+  }
+]

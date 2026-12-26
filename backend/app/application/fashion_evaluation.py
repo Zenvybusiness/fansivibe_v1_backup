@@ -36,6 +36,7 @@ from app.domain.services.accessory_evaluation import (
 from app.domain.services.body_evaluation import BodyAppearanceResult
 from app.domain.services.color_evaluation import (
     COLOR_RELATIONSHIPS_RULE_ID,
+    COLOR_PERSONAL_HARMONY_RULE_ID,
     PALETTE_VOCABULARY_RULE_ID,
 )
 from app.domain.services.combined_appearance_evaluation import (
@@ -104,9 +105,11 @@ def build_queries_for_fashion_candidates(
             _add(domain, concept=cand.subcategory)
         if cand.color:
             _add("color", concept=cand.color)
+            _add("color", rule_id=COLOR_PERSONAL_HARMONY_RULE_ID)
         for col in cand.colors:
             if col:
                 _add("color", concept=col)
+                _add("color", rule_id=COLOR_PERSONAL_HARMONY_RULE_ID)
         if cand.requested_palette:
             _add("color", rule_id=PALETTE_VOCABULARY_RULE_ID)
         if len(cand.colors) >= 2:

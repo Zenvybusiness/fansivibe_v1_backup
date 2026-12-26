@@ -181,6 +181,138 @@ def test_owned_one_piece_uses_existing_slot_contract_and_zero_purchase_cost():
     assert selected.assessment.contextual.dimensions[f"wardrobe_availability:{owned.id}"].status == "unknown"
 
 
+def test_candidate_generation_reports_components_and_preserves_exclusions_and_preferences():
+    from app.domain.services.outfit_compatibility import LookSlotDefinition
+
+    wardrobe = tuple(WardrobeItemRecord(
+        UUID(int=key), OWNER, name, category, color, material,
+        False, None, NOW, NOW,
+    ) for key, name, category, color, material in (
+        (81, "Navy shirt", "tops", "navy", "cotton"),
+        (82, "White shirt", "tops", "white", "cotton"),
+        (83, "Beige chinos", "bottoms", "beige", "cotton"),
+        (84, "Brown loafers", "footwear", "brown", "leather"),
+        (85, "Leather jacket", "outerwear", "black", "leather"),
+    ))
+    retrieval = RetrieveProductCandidates(Catalog([]))
+
+    office = recommend_outfits_internal(
+        session(), retrieval, wardrobe=wardrobe[:1] + wardrobe[2:4],
+        request_context=RequestContext(occasion="office"),
+    )
+    assert office.ranked
+    assert set(office.ranked[0].look.slots) == {"top", "bottom", "footwear"}
+    assert {item.item_id for item in office.ranked[0].look.slots.values()} == {
+        wardrobe[0].id, wardrobe[2].id, wardrobe[3].id,
+    }
+
+    navy = recommend_outfits_internal(
+        session({"explicit_style_preferences": {"preferredColors": ["navy"]}}), retrieval,
+        wardrobe=wardrobe[:4], request_context=RequestContext(occasion="office"),
+    )
+    white = recommend_outfits_internal(
+        session({"explicit_style_preferences": {"preferredColors": ["white"]}}), retrieval,
+        wardrobe=wardrobe[:4], request_context=RequestContext(occasion="office"),
+    )
+    assert navy.ranked[0].look.slots["top"].item_id == wardrobe[0].id
+    assert white.ranked[0].look.slots["top"].item_id == wardrobe[1].id
+
+    # The supported one-piece slot can generate a complete candidate when callers
+    # explicitly request that garment role; no formula substitution is inferred.
+    dress = product(86, "dresses", "navy", "cotton", 0)
+    substituted = recommend_outfits_internal(
+        session(), RetrieveProductCandidates(Catalog([dress])),
+        slots=(LookSlotDefinition("one_piece", "dresses"),),
+    )
+    assert substituted.ranked[0].look.slots["one_piece"].item_id == dress.id
+
+    excluded = recommend_outfits_internal(
+        session({"explicit_style_preferences": {"excludedGarmentCategories": ["outerwear"]}}),
+        retrieval, wardrobe=wardrobe, request_context=RequestContext(occasion="office"),
+    )
+    assert all("outerwear" not in entry.look.slots for entry in excluded.ranked)
+    jacket = next(row for row in excluded.components if row.contextual.candidate_id == f"wardrobe:{wardrobe[4].id}")
+    assert any(hold.status == "supported_incompatible" for hold in jacket.holds)
+
+    incomplete = recommend_outfits_internal(
+        session(), RetrieveProductCandidates(Catalog([product(87, "tops", "white", "cotton", 20)])),
+        slots=(LookSlotDefinition("top", "tops"), LookSlotDefinition("bottom", "bottoms")),
+    )
+    assert incomplete.ranked == ()
+    assert incomplete.missing_required_slots == ("bottom",)
+    assert incomplete.status == "requirements_unresolved"
+
+
+def test_explicit_activity_conflict_removes_component_before_assembly():
+    from app.domain.services.outfit_compatibility import LookSlotDefinition
+
+    top = product(91, "tops", "white", "cotton", 20)
+    bottom = product(92, "bottoms", "navy", "cotton", 30)
+    incompatible_shoes = replace(
+        product(93, "footwear", "brown", "leather", 40),
+        subcategory="shoes",
+        attributes={"functional_characteristics": {"footwear_support": "unsupportive"}, "activity": "walking"},
+    )
+    supported_shoes = replace(
+        product(94, "footwear", "white", "canvas", 40),
+        subcategory="shoes",
+        attributes={"functional_characteristics": {"footwear_support": "supportive"}, "activity": "walking"},
+    )
+    slots = (
+        LookSlotDefinition("top", "tops"),
+        LookSlotDefinition("bottom", "bottoms"),
+        LookSlotDefinition("footwear", "footwear"),
+    )
+
+    preferred_brown = session({"explicit_style_preferences": {"preferredColors": ["brown"]}})
+    without_activity = recommend_outfits_internal(
+        preferred_brown, RetrieveProductCandidates(Catalog([top, bottom, incompatible_shoes, supported_shoes])),
+        slots=slots,
+    )
+    assert any(entry.look.slots["footwear"].item_id == incompatible_shoes.id for entry in without_activity.ranked)
+
+    incompatible_only = recommend_outfits_internal(
+        preferred_brown, RetrieveProductCandidates(Catalog([top, bottom, incompatible_shoes])),
+        request_context=RequestContext(activity="walking"), slots=slots,
+    )
+    assert incompatible_only.ranked == ()
+    held = next(row for row in incompatible_only.components if row.contextual.candidate_id == f"product:{incompatible_shoes.id}")
+    assert any(hold.dimension == "activity_suitability" and hold.status == "supported_constraint" for hold in held.holds)
+
+    with_supported = recommend_outfits_internal(
+        preferred_brown, RetrieveProductCandidates(Catalog([top, bottom, incompatible_shoes, supported_shoes])),
+        request_context=RequestContext(activity="walking"), slots=slots,
+    )
+    assert with_supported.ranked
+    assert all(entry.look.slots["footwear"].item_id == supported_shoes.id for entry in with_supported.ranked)
+
+
+def test_verified_footwear_width_conflict_is_not_overridden_by_candidate_selection():
+    from app.domain.services.outfit_compatibility import LookSlotDefinition
+
+    top = product(101, "tops", "white", "cotton", 20)
+    bottom = product(102, "bottoms", "navy", "cotton", 30)
+    narrow = replace(
+        product(103, "footwear", "brown", "leather", 40),
+        subcategory="shoes", attributes={"footwear_dimensions": {"width": "narrow"}},
+    )
+    wide = replace(
+        product(104, "footwear", "black", "leather", 40),
+        subcategory="shoes", attributes={"footwear_dimensions": {"width": "wide"}},
+    )
+    result = recommend_outfits_internal(
+        session({"practical_restrictions": "wide_fit_required"}),
+        RetrieveProductCandidates(Catalog([top, bottom, narrow, wide])),
+        slots=(LookSlotDefinition("top", "tops"), LookSlotDefinition("bottom", "bottoms"),
+               LookSlotDefinition("footwear", "footwear")),
+    )
+    assert result.ranked == ()  # remaining candidates are not verified under POL-14
+    held = next(row for row in result.components if row.contextual.candidate_id == f"product:{narrow.id}")
+    assert held.fashion.physical_feasibility.status == "supported_incompatible"
+    assert any(dimension.dimension == "physical_feasibility" for dimension in held.holds)
+    assert wide.id not in {entry.look.slots["footwear"].item_id for entry in result.ranked}
+
+
 def test_published_aesthetic_affects_order_through_existing_compatibility_factor():
     plain = product(1, "tops", "white", "cotton", 40)
     classic = product(2, "tops", "white", "cotton", 50)
@@ -198,6 +330,11 @@ def test_published_aesthetic_affects_order_through_existing_compatibility_factor
     assert result.ranked[0].look.compatibility_breakdown.style_concept_match == 15
     assert without_association.ranked[0].look.slots["top"].item_id == plain.id
     assert without_association.ranked[0].look.compatibility_breakdown.style_concept_match == 7.5
+    outfit_eval = result.ranked[0].assessment.fashion.outfit_evaluation
+    assert outfit_eval is not None
+    assert "classic" in outfit_eval.aesthetic_evaluation.characteristics_summary.explicit_labels
+    assert outfit_eval.color_evaluation is not None
+    assert {item.raw_color for item in outfit_eval.color_evaluation.color_identities} == {"white", "navy"}
 
 
 def test_explicit_color_preference_reaches_outfit_evaluation_and_explanation():
@@ -244,6 +381,9 @@ def test_explicit_color_preference_reaches_outfit_evaluation_and_explanation():
             assert any(f.evaluation == preference for f in explanation.findings)
         outfit_alignment = evaluated.ranked[0].assessment.fashion.personalization_evaluation.explicit_preference_alignment
         selected_explanation = next(row for row in explained.decisions.candidates if row.rank == 1)
+        if evaluated.ranked[0].preference_tie_break_applied:
+            assert selected_explanation.score is not None
+            assert any("explicit component preferences resolved" in reason for reason in selected_explanation.score.reasons)
         traced[name] = (
             ranks, component_preferences, evaluated.ranked[0].look.slots,
             outfit_alignment.status, outfit_alignment.reasons,

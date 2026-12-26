@@ -506,6 +506,16 @@ _NEED_RULE_KEYWORDS = {
 }
 _MAX_CANDIDATE_DELTA = 0.08
 
+# These exact draft claims support conditional guidance, never suitability points.
+_PRACTICAL_HAIR_RULES = {
+    "classic_pompadour": (
+        ("rule-hairstyle-feasibility-daily-direction-reset-and-lift", "draft-r9e1bb-04", "styling_budget"),
+        ("rule-hairstyle-lifted-style-dry-hold-check", "draft-r9e1bb-03", "length"),
+    ),
+    "side_part": (("rule-hairstyle-classic-natural-side-part-profile", "draft-r9e1bb-05", "growth"),),
+    "textured_quiff": (("rule-hairstyle-lifted-quiff-construction", "draft-r9e1bb-10", "missing_information"),),
+}
+
 
 def _capabilities(attrs):
     construction = attrs.get("construction") or {}
@@ -587,6 +597,7 @@ def _eligible_rules(corpus_index, needs):
 
 def build_hairstyle_signals(combined_input, corpus_index):
     """Derive bounded, evidence-aware hairstyle evaluation signals from resolved FFO drafts."""
+    dev_environment()
     ctx = combined_input.context_result.context
     needs = _context_needs(ctx)
     rules = _eligible_rules(corpus_index, needs)
@@ -655,6 +666,55 @@ def build_hairstyle_signals(combined_input, corpus_index):
                 "capabilities": tuple(sorted(k for k, v in caps.items() if v)),
                 "needs": tuple(sorted(needs)),
             }
+    resolved_rules = {item.doc_id: item for item in combined_input.knowledge_result.items
+                      if item.doc_type == "rule" and item.lifecycle_status == "draft"
+                      and item.usage_purpose == "internal_inspection"
+                      and item.eligibility.internal_inspection_allowed
+                      and item.eligibility.eligible and not item.eligibility.customer_eligible}
+    hair = ctx.appearance.hair
+    for candidate_id in ctx.preferences.preferred_look_ids:
+        if candidate_id in ctx.preferences.excluded_look_ids:
+            continue
+        for rule_id, claim_id, finding in _PRACTICAL_HAIR_RULES.get(candidate_id, ()):
+            item = resolved_rules.get(rule_id)
+            claim = next((c for c in item.claims if c.claim_id == claim_id), None) if item else None
+            if not claim or claim.support not in ("supported", "limited") or not claim.evidence:
+                continue
+            if not all(e.resolved and e.kind == "external" and e.locator for e in claim.evidence):
+                continue
+            personal = {}
+            missing = []
+            if finding == "styling_budget":
+                minutes = ctx.request.request_styling_minutes
+                if minutes is None:
+                    missing.append("request.request_styling_minutes")
+                else:
+                    personal["request.request_styling_minutes"] = minutes
+                note = "Confirm willingness to use the described tools; feasibility within the styling budget is unestablished."
+            else:
+                fields = {"length": ("hair_length_cm", "hair_length_category"),
+                          "growth": ("hair_growth_direction", "cowlick_present"),
+                          "missing_information": ("hair_texture", "hair_density", "hair_length_cm")}[finding]
+                for field in fields:
+                    value = getattr(hair, field, None)
+                    path = "appearance.hair." + field
+                    if value is None or value == "":
+                        missing.append(path)
+                    else:
+                        personal[path] = value
+                note = "Personal construction feasibility remains unestablished; confirm the relevant observations."
+            reason = (f"Conditional development guidance ({claim.support} support; {rule_id}): {claim.statement} "
+                      f"Reported inputs: {personal or 'none'}. Clarify: {', '.join(missing) or 'dry technique response'}. {note}")
+            contribution = {"canonical_id": _CANDIDATE_CONCEPTS[candidate_id], "doc_id": rule_id,
+                            "rule_ids": (rule_id,), "claim_ids": (claim_id,),
+                            "attribute_paths": (f"claims[{claim_id}].statement", f"claims[{claim_id}].evidence"),
+                            "personal_fields": personal, "missing_personal_fields": tuple(missing),
+                            "need": finding, "weight": 0.0, "support": claim.support, "reason": reason}
+            signal = signals.setdefault(candidate_id, {"score_delta": 0.0, "reasons": (), "contributions": (),
+                                                       "capabilities": (), "needs": ()})
+            signal["reasons"] += (reason,)
+            signal["contributions"] += (contribution,)
+            signal["needs"] = tuple(sorted(set(signal["needs"]) | {finding}))
     return signals
 
 
@@ -716,6 +776,9 @@ def _pilot_queries(spec):
         KnowledgeQuery(domain="hair", concept=concept, usage_purpose="internal_inspection")
         for concept in dict.fromkeys(_CANDIDATE_CONCEPTS.values())
     ]
+    for candidate in spec.get("preferred", ()):
+        queries.extend(KnowledgeQuery(domain="hair", rule_id=rule, usage_purpose="internal_inspection")
+                       for rule, _claim, _finding in _PRACTICAL_HAIR_RULES.get(candidate, ()))
     if "box_braids" in spec:
         queries.append(KnowledgeQuery(domain="hair", concept="hair-box-braids", usage_purpose="internal_inspection"))
     return tuple(queries)

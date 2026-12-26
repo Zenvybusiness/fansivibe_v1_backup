@@ -1,0 +1,5 @@
+domain,sheet,record_class,operation,doc_type,entity_kind,doc_id
+KE9A,13_Rules,rule,update,rule,garment_construction,rule-construction-and-anatomy
+KE9A,13_Rules,rule,update,rule,garment,rule-evidence-confidence-and-limitations
+KE9A,13_Rules,rule,update,rule,garment,rule-garment-identity-and-taxonomy
+KE9A,13_Rules,rule,update,rule,garment,rule-visual-effects-and-appearance

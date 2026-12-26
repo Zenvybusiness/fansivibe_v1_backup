@@ -1,0 +1,93 @@
+{
+  "sources": [
+    [
+      "NMSU-FIT",
+      "Pattern Alteration 1, Guide C-228",
+      "New Mexico State University Cooperative Extension",
+      "https://pubs.nmsu.edu/_c/C228/index.html",
+      "Sections on ease, fit and alteration, lines 21\u201335, 65\u201375: fit/ease depends on design, fabric and preference; compare measurements and pin-fit; retain ease for comfort. The examples are pattern-construction guidance and not a universal body prescription."
+    ],
+    [
+      "RMCAD-FABRIC",
+      "Fabric Science for Designers: Drape, Hand, and Stretch Explained",
+      "Rocky Mountain College of Art + Design",
+      "https://www.rmcad.edu/blog/fabric-science-for-designers-drape-hand-and-stretch-explained/",
+      "Sections \u2018How Do Weaves and Knits Differ?\u2019, \u2018What Is GSM?\u2019, and \u2018How Do Stretch and Recovery Work?\u2019, lines 532\u2013570 and 594\u2013609: construction and weight affect behavior; GSM alone does not determine performance; stretch and recovery are distinct."
+    ],
+    [
+      "REI-LAYER",
+      "Layering Basics",
+      "REI Expert Advice",
+      "https://www.rei.com/learn/expert-advice/layering-basics.html",
+      "Layer roles and weather/activity caveat, lines 30\u201342; warm-weather moisture guidance, lines 65\u201370; shell/midlayer behavior, lines 74\u2013105. These are outdoor examples, not universal office or comfort claims."
+    ],
+    [
+      "FTC-CARE",
+      "Care Labeling of Textile Wearing Apparel & Certain Piece Goods",
+      "U.S. Federal Trade Commission",
+      "https://www.ftc.gov/legal-library/browse/rules/care-labeling-textile-wearing-apparel-certain-piece-goods-text",
+      "16 CFR 423.2\u2013423.6, lines 27\u201345: care terms must accurately describe regular care and covered apparel must carry regular-care instructions. This supports following the individual product label, not inferring care from a broad category."
+    ]
+  ],
+  "claims": [
+    [
+      "rule-construction-and-anatomy",
+      "For activity-specific outdoor layering, base, insulating and shell layers serve different moisture, warmth and weather-protection roles. Layer thickness and room must be checked together; this is conditional on activity and weather, not a universal outfit formula.",
+      [
+        "REI-LAYER"
+      ]
+    ],
+    [
+      "rule-construction-and-anatomy",
+      "A static appearance does not establish movement comfort. When movement is a stated requirement, check the actual garment while reaching, bending, sitting or walking as relevant; missing stretch, dimensions or wearer feedback remains unknown.",
+      [
+        "NMSU-FIT",
+        "RMCAD-FABRIC"
+      ]
+    ],
+    [
+      "rule-evidence-confidence-and-limitations",
+      "Use the care instructions attached to the individual garment for its regular care. Do not infer wash, drying or cleaning requirements from a category or fiber label alone; when the product label is missing, request it or keep care guidance conditional.",
+      [
+        "FTC-CARE"
+      ]
+    ],
+    [
+      "rule-evidence-confidence-and-limitations",
+      "Body measurements, garment measurements and a size label are distinct evidence. Compare corresponding measurement points and the intended ease; a generic garment category does not establish finished-garment dimensions or individual fit.",
+      [
+        "NMSU-FIT"
+      ]
+    ],
+    [
+      "rule-garment-identity-and-taxonomy",
+      "A garment category identifies a type, not a particular product specification. T-shirt knit structure and chinos fabric composition, stretch, weight and finished measurements can vary; use item-level specifications before a candidate-specific claim.",
+      [
+        "RMCAD-FABRIC",
+        "NMSU-FIT"
+      ]
+    ],
+    [
+      "rule-visual-effects-and-appearance",
+      "Fabric structure, weight, drape and stretch can affect a garment\u2019s silhouette and movement; weight alone is not a complete performance description. Use product-level properties or observation before claiming a particular item will provide a desired shape or feel.",
+      [
+        "RMCAD-FABRIC"
+      ]
+    ],
+    [
+      "rule-visual-effects-and-appearance",
+      "Jersey, rib and interlock knits can differ in surface, stability and elasticity. The T-shirt identity alone does not establish a specific item\u2019s stretch, recovery, warmth or drape.",
+      [
+        "RMCAD-FABRIC"
+      ]
+    ],
+    [
+      "rule-garment-identity-and-taxonomy",
+      "Chinos is a garment identity and does not establish a specific product\u2019s fiber blend, stretch, weight, finished measurements or comfort. Confirm item-level construction and measurements before personalized fit or hot-weather guidance.",
+      [
+        "NMSU-FIT",
+        "RMCAD-FABRIC"
+      ]
+    ]
+  ]
+}

@@ -45,6 +45,11 @@ DEFAULT_D24_GROOMING_QUERIES: tuple[KnowledgeQuery, ...] = (
     ),
 )
 
+_D24_PRACTICAL_RULE_IDS = (
+    "rule-grooming-beard-construction",
+    "rule-grooming-maintenance-routine",
+)
+
 
 def evaluate_grooming_intelligence_internal(
     context_result: ContextBuildResult,
@@ -70,6 +75,10 @@ def evaluate_grooming_intelligence_internal(
 ) -> GroomingIntelligenceResult:
     """Internal-only application entry point for D2.4 Beard & Grooming Intelligence."""
     source = operational_source if operational_source is not None else CatalogKnowledgeSource()
+    if isolated_inspection and usage_purpose == "internal_inspection":
+        queries = (*queries, *(KnowledgeQuery(domain="grooming", rule_id=rule_id,
+                                               usage_purpose="internal_inspection")
+                               for rule_id in _D24_PRACTICAL_RULE_IDS))
     decision_task = (
         "beard_recommendation" if journey == "beard" else "general_grooming_recommendation"
     )

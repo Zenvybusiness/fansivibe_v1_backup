@@ -32,6 +32,7 @@ from app.application.decision_composition import (
 from app.application.discover import GetForYouFeed
 from app.application.knowledge_gates import inspect_guidance_gate_dormancy
 from app.application.today import GetTodayLook
+from app.application.outfits import _filter_by_explicit_exclusions
 from app.data.ffo import corpus
 from app.domain.learning_controls import LearningControls
 from app.domain.ports.repositories import (
@@ -365,6 +366,56 @@ def test_home_today_look_internal_parity() -> None:
         c.id for c in legacy_today.components
     ]
     assert integrated.consumer_result.resolved_occasion == legacy_today.occasion
+
+
+def test_home_today_look_consumes_explicit_color_preference_and_exclusions() -> None:
+    wardrobe = [
+        _wardrobe_item(UUID("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa2"), name="Navy Shirt", category="tops", color="navy"),
+        _wardrobe_item(UUID("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa3"), name="White Shirt", category="tops", color="white"),
+        _wardrobe_item(UUID("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb2"), name="Beige Chinos", category="bottoms", color="beige"),
+        _wardrobe_item(UUID("cccccccc-cccc-cccc-cccc-ccccccccccc2"), name="Canvas Sneakers", category="footwear", color="white", material="canvas"),
+        _wardrobe_item(UUID("dddddddd-dddd-dddd-dddd-ddddddddddd2"), name="Denim Jacket", category="outerwear", color="blue", material="denim"),
+    ]
+
+    def recommend(style_preferences: dict):
+        profile = UserProfileRecord(
+            user_id=_OWNER_A, display_name="Alex", style_profile={},
+            preferences={"explicit_style_preferences": style_preferences},
+            settings={}, flags={}, version=1,
+        )
+        return asyncio.run(GetTodayLook(
+            events=_FakeEventRepo(), event_types=_FakeEventTypeRepo(),
+            wardrobe_items=_FakeWardrobeRepo(wardrobe),
+            user_state=_FakeUserStateRepo(profile),
+        )(user_id=_OWNER_A))
+
+    navy = recommend({"preferredColors": ["navy"], "excludedGarmentCategories": ["outerwear"]})
+    white = recommend({"preferredColors": ["white"], "excludedGarmentCategories": ["outerwear"]})
+    baseline = recommend({"excludedGarmentCategories": ["outerwear"]})
+    disliked_navy = recommend({"dislikedColors": ["navy"], "excludedGarmentCategories": ["outerwear"]})
+    assert navy is not None and white is not None
+    assert "Navy Shirt" in {item.name for item in navy.components}
+    assert "White Shirt" in {item.name for item in white.components}
+    assert "Denim Jacket" not in {item.name for item in navy.components + white.components}
+    assert baseline is not None and disliked_navy is not None
+    assert [item.id for item in baseline.components] == [item.id for item in disliked_navy.components]
+
+
+def test_owned_outfit_filter_keeps_disliked_color_but_enforces_explicit_exclusions() -> None:
+    from app.domain.style_preferences import ExplicitStylePreferences
+
+    items = [
+        SimpleNamespace(id="disliked-red", category="tops", material="cotton", color="red"),
+        SimpleNamespace(id="excluded-category", category="outerwear", material="cotton", color="white"),
+        SimpleNamespace(id="excluded-material", category="footwear", material="leather", color="brown"),
+    ]
+    explicit = ExplicitStylePreferences.from_preferences({"explicit_style_preferences": {
+        "dislikedColors": ["red"],
+        "excludedGarmentCategories": ["outerwear"],
+        "excludedMaterials": ["leather"],
+    }})
+    filtered = _filter_by_explicit_exclusions(items, explicit)
+    assert [item.id for item in filtered] == ["disliked-red"]
 
 
 # ---------------------------------------------------------------------------

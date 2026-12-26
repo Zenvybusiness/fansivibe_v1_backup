@@ -38,7 +38,7 @@ Design boundaries (D3.5):
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from types import MappingProxyType
 from typing import Any, Literal
 
@@ -1647,6 +1647,39 @@ def evaluate_accessory_candidate(
         cleared_color_preferences=cleared_color_preferences,
         learning_controls=learning_controls,
     )
+
+    # Development-only source claims add conditional clarification; they never rank or activate a candidate.
+    draft_claims = []
+    for item in matched_items:
+        if (item.doc_id != RULE_K11_ACCESSORIES_ID or item.lifecycle_status != "draft"
+                or item.usage_purpose != "internal_inspection" or not item.eligibility.internal_inspection_allowed
+                or item.eligibility.customer_eligible):
+            continue
+        for claim in item.claims:
+            if (claim.claim_id.startswith("draft-r9e2bc-") and claim.support == "limited"
+                    and claim.evidence and all(e.resolved and e.kind == "external" and e.locator for e in claim.evidence)):
+                draft_claims.append((item, claim))
+    if draft_claims:
+        is_bag = "bag" in (ident_eval.accessory_family or "").casefold() or "bag" in (canonical_id or "").casefold()
+        for name, dim in (("accessory_physical_feasibility", phys_dim),
+                          ("accessory_practical_and_contextual_suitability", prac_dim)):
+            applicable = []
+            for item, claim in draft_claims:
+                cid = claim.claim_id
+                if cid.endswith("05") and is_bag and name == "accessory_physical_feasibility" and not accessory_dimensions:
+                    applicable.append((item, claim))
+                elif cid.endswith("06") and is_bag and name == "accessory_practical_and_contextual_suitability" and (adjustable is None or bag_capacity_liters is None):
+                    applicable.append((item, claim))
+                elif cid.endswith("07") and name == "accessory_practical_and_contextual_suitability" and not candidate_attrs.get("material"):
+                    applicable.append((item, claim))
+            if applicable:
+                fields = tuple(f"{item.doc_id}.claims.{claim.claim_id}.{field}" for item, claim in applicable for field in ("statement", "evidence"))
+                updated = replace(dim,
+                    consumed_knowledge_fields=tuple(dict.fromkeys((*dim.consumed_knowledge_fields, *fields))),
+                    evidence_notes=tuple(dict.fromkeys((*dim.evidence_notes, "conditional_draft_accessory_claims_inform_unknowns"))),
+                )
+                if name == "accessory_physical_feasibility": phys_dim = updated
+                else: prac_dim = updated
 
     if is_synthetic:
         classification = "synthetic"

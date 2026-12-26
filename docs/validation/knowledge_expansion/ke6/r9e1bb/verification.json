@@ -1,0 +1,40 @@
+{
+  "base_documents": 489,
+  "overlay_before": 595,
+  "overlay_after": 605,
+  "merged_before": 1011,
+  "merged_after": 1011,
+  "indexed": 1011,
+  "archives_verified": 29,
+  "existing_registry_entries_unchanged": 27,
+  "customer_canonical_count_before": 49,
+  "customer_canonical_count_after": 49,
+  "customer_identities_exactly_equal": true,
+  "active_document_ids_exactly_equal": true,
+  "batch_id": "6eaa779fad34f4e35c470a43163f629472a7e2c35d4519876617fc4bc6eec520",
+  "updated_rule_ids": [
+    "rule-hairstyle-braid-individual-parting-grid",
+    "rule-hairstyle-classic-natural-side-part-profile",
+    "rule-hairstyle-feasibility-daily-direction-reset-and-lift",
+    "rule-hairstyle-french-crop-caesar-differentiation",
+    "rule-hairstyle-lifted-quiff-construction",
+    "rule-hairstyle-lifted-style-dry-hold-check",
+    "rule-hairstyle-natural-rounded-afro-perimeter-choice",
+    "rule-hairstyle-short-buzz-crew-construction",
+    "rule-hairstyle-short-crown-whorl-assessment",
+    "rule-hairstyle-slick-back-front-to-crown-length"
+  ],
+  "new_claim_ids": [
+    "draft-r9e1bb-08",
+    "draft-r9e1bb-05",
+    "draft-r9e1bb-04",
+    "draft-r9e1bb-09",
+    "draft-r9e1bb-10",
+    "draft-r9e1bb-03",
+    "draft-r9e1bb-07",
+    "draft-r9e1bb-01",
+    "draft-r9e1bb-02",
+    "draft-r9e1bb-06"
+  ],
+  "all_overlay_draft": true
+}

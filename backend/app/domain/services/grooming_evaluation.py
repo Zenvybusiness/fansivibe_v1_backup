@@ -30,7 +30,7 @@ Guardrails:
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Literal
 
 from app.domain.ports.external import KnowledgeSource
@@ -1460,6 +1460,94 @@ def _evaluate_evidence_and_uncertainty(
     )
 
 
+_DRAFT_GROOMING_GUIDANCE = {
+    "draft-draft-r9e1bc-01": ("rule-grooming-beard-construction", "coverage_and_connectedness_feasibility"),
+    "draft-draft-r9e1bc-02": ("rule-grooming-beard-construction", "coverage_and_connectedness_feasibility"),
+    "draft-draft-r9e1bc-03": ("rule-grooming-maintenance-routine", "maintenance_feasibility"),
+    "draft-draft-r9e1bc-04": ("rule-grooming-maintenance-routine", "maintenance_feasibility"),
+}
+_DRAFT_GROOMING_RULE_IDS = frozenset(rule_id for rule_id, _dimension in _DRAFT_GROOMING_GUIDANCE.values())
+
+
+def _apply_isolated_draft_grooming_guidance(
+    combined_input: CombinedDecisionInput,
+    beard_input: BeardGroomingInputBoundary,
+    candidate_id: str,
+    requested_beard_style: str,
+    dims: tuple[DimensionEvaluation, ...],
+) -> tuple[tuple[DimensionEvaluation, ...], tuple[ResolvedKnowledgeItem, ...]]:
+    """Add source-backed internal clarification without changing eligibility or score."""
+    items = {}
+    for item in combined_input.knowledge_result.items:
+        if (item.doc_id not in _DRAFT_GROOMING_RULE_IDS
+                or item.lifecycle_status != "draft"
+                or item.usage_purpose != "internal_inspection"
+                or not item.eligibility.eligible
+                or not item.eligibility.internal_inspection_allowed
+                or item.eligibility.customer_eligible):
+            continue
+        items[item.doc_id] = item
+
+    additions: dict[str, list[tuple[ResolvedKnowledgeItem, Any]]] = {}
+    coverage = beard_input.fields["beard_coverage_pattern"]
+    for claim_id, (rule_id, dimension) in _DRAFT_GROOMING_GUIDANCE.items():
+        item = items.get(rule_id)
+        claim = next((c for c in item.claims if c.claim_id == claim_id), None) if item else None
+        if (claim is None or claim.support not in ("supported", "limited") or not claim.evidence
+                or not all(e.resolved and e.kind == "external" and e.locator for e in claim.evidence)):
+            continue
+        if claim_id == "draft-draft-r9e1bc-01" and candidate_id != "full_beard":
+            continue
+        if claim_id == "draft-draft-r9e1bc-02" and (candidate_id != "classic_stubble" or not requested_beard_style):
+            continue
+        if claim_id == "draft-draft-r9e1bc-03" and beard_input.beard_present is not True:
+            continue
+        if claim_id == "draft-draft-r9e1bc-04" and candidate_id != "classic_stubble":
+            continue
+        additions.setdefault(dimension, []).append((item, claim))
+
+    applied_items = {}
+    updated = []
+    for dim in dims:
+        additions_for_dim = additions.get(dim.dimension, ())
+        if not additions_for_dim:
+            updated.append(dim)
+            continue
+        consumed_personal = list(dim.consumed_personal_fields)
+        missing = list(dim.missing_personal_fields)
+        consumed_knowledge = list(dim.consumed_knowledge_fields)
+        evidence_notes = list(dim.evidence_notes)
+        reasons = list(dim.reasons)
+        for item, claim in additions_for_dim:
+            applied_items[item.doc_id] = item
+            if claim.claim_id == "draft-draft-r9e1bc-01":
+                key = "appearance.beard.beard_coverage_pattern"
+                if coverage.normalized_value is None:
+                    missing.append(key)
+                else:
+                    consumed_personal.append(key)
+            elif claim.claim_id == "draft-draft-r9e1bc-02":
+                consumed_personal.append("request.requested_beard_style")
+            elif claim.claim_id == "draft-draft-r9e1bc-03":
+                minutes = beard_input.appearance_boundary.maintenance.available_daily_minutes
+                key = "maintenance.available_daily_minutes"
+                if minutes is None:
+                    missing.append(key)
+                else:
+                    consumed_personal.append(key)
+            consumed_knowledge.extend((f"{item.doc_id}.{claim.claim_id}.statement",
+                                       f"{item.doc_id}.{claim.claim_id}.evidence"))
+            evidence_notes.append(f"{item.doc_id}:{claim.claim_id}:draft_internal_only")
+            reasons.append(f"Conditional draft guidance: {claim.statement}")
+        updated.append(replace(dim,
+            consumed_personal_fields=tuple(dict.fromkeys(consumed_personal)),
+            consumed_knowledge_fields=tuple(dict.fromkeys(consumed_knowledge)),
+            missing_personal_fields=tuple(dict.fromkeys(missing)),
+            evidence_notes=tuple(dict.fromkeys(evidence_notes)),
+            reasons=tuple(dict.fromkeys(reasons))))
+    return tuple(updated), tuple(applied_items.values())
+
+
 def _classify_environment(
     *,
     is_synthetic: bool,
@@ -1678,6 +1766,16 @@ def evaluate_grooming_intelligence(
             gen_dim,
             ev_dim,
         )
+        dims, practical_rule_items = _apply_isolated_draft_grooming_guidance(
+            combined_input, beard_input, look.id, requested_beard_style, dims
+        )
+        by_dimension = {dim.dimension: dim for dim in dims}
+        (op_face, det_face, cur_beard, dens_dim, cov_dim, len_dim, growth_dim, trans_dim,
+         maint_dim, pref_dim, gen_dim, ev_dim) = (
+            by_dimension[dim.dimension]
+            for dim in (op_face, det_face, cur_beard, dens_dim, cov_dim, len_dim,
+                        growth_dim, trans_dim, maint_dim, pref_dim, gen_dim, ev_dim)
+        )
         is_synthetic = spec is not None or any(d.is_synthetic for d in dims)
 
         missing_personal = tuple(
@@ -1765,7 +1863,8 @@ def evaluate_grooming_intelligence(
                 item.doc_id or item.requested_concept for item in ffo_items
             ),
             applicable_rule_ids=tuple(
-                dict.fromkeys(d.rule_id for d in dims if d.rule_id)
+                dict.fromkeys((*[d.rule_id for d in dims if d.rule_id],
+                               *[item.doc_id for item in practical_rule_items]))
             ),
             knowledge_docs_and_revisions=tuple(
                 {
@@ -1773,7 +1872,7 @@ def evaluate_grooming_intelligence(
                     "doc_version": item.doc_version,
                     "lifecycle_status": item.lifecycle_status,
                 }
-                for item in ffo_items
+                for item in (*ffo_items, *practical_rule_items)
             ),
             knowledge_eligibility=tuple(
                 {
@@ -1783,7 +1882,7 @@ def evaluate_grooming_intelligence(
                     "reason": item.eligibility.reason,
                     "restrictions": item.eligibility.restrictions,
                 }
-                for item in ffo_items
+                for item in (*ffo_items, *practical_rule_items)
             ),
             dimension_outcomes={d.dimension: d.status for d in dims},
             missing_information=missing_map,

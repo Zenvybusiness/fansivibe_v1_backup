@@ -65,6 +65,7 @@ PALETTE_VOCABULARY_RULE_ID = "rule-color-palette-vocabulary"
 COLOR_RELATIONSHIPS_RULE_ID = "rule-color-relationships-and-combinations"
 COLOR_PERSONAL_HARMONY_RULE_ID = "rule-color-personal-harmony"
 COLOR_APPEARANCE_COORDINATION_RULE_ID = "rule-color-appearance-coordination"
+COLOR_MATERIAL_FINISH_LIGHTING_RULE_ID = "rule-color-material-finish-lighting"
 
 COLOR_EVALUATION_DIMENSIONS: tuple[str, ...] = (
     "color_identity_resolution",
@@ -698,6 +699,11 @@ def evaluate_outfit_color_compatibility(
             (),
         )
 
+    conditional_claim_fields = tuple(
+        f"{rel_rule.doc_id}.claims.{claim.claim_id}"
+        for claim in (rel_rule.claims if rel_rule and rel_rule.eligibility.internal_inspection_allowed else ())
+    )
+
     if any(i.resolution_kind in ("unknown", "cross_domain_mismatch") for i in identities):
         return (
             DimensionEvaluation(
@@ -713,7 +719,7 @@ def evaluate_outfit_color_compatibility(
 
     # Check neutral status via BOTH published FFO NEUTRAL relationship and operational _is_neutral_color
     consumed_rules: list[str] = []
-    consumed_k_fields: list[str] = []
+    consumed_k_fields: list[str] = list(conditional_claim_fields)
     neutral_flags: list[bool] = []
     for ident in identities:
         ffo_neutral = (
@@ -747,7 +753,7 @@ def evaluate_outfit_color_compatibility(
                 reasons=("neutral_anchored_color_coordination",),
                 evidence_notes=(
                     "ffo_neutral_relationship_plus_operational_c02_parity",
-                    "ffo_pairwise_color_rules_draft_only",
+                    "conditional_ffo_color_relationship_claims_consumed",
                 ),
             ),
             tuple(consumed_rules),
@@ -760,7 +766,7 @@ def evaluate_outfit_color_compatibility(
             reasons=("non_neutral_color_pair_without_neutral_anchor",),
             evidence_notes=(
                 "operational_bright_pair_conflict_c02_parity",
-                "ffo_pairwise_color_rules_draft_only",
+                "conditional_ffo_color_relationship_claims_consumed",
             ),
         ),
         tuple(consumed_rules),
@@ -789,6 +795,11 @@ def evaluate_skin_color_relationship(
         )
 
     d2_used = ("d2_5_skin_evaluation.skin_color_relationship",)
+    personal_rule = _find_rule_item(COLOR_PERSONAL_HARMONY_RULE_ID, knowledge_result)
+    claim_fields = tuple(
+        f"{personal_rule.doc_id}.claims.{claim.claim_id}"
+        for claim in (personal_rule.claims if personal_rule and personal_rule.eligibility.internal_inspection_allowed else ())
+    )
     # Preserve APP-08 non-medical policy blocks and conflict/uncertainty from D2.5
     if skin_evaluation.candidate_evaluations:
         skin_rel = skin_evaluation.candidate_evaluations[0].skin_color_relationship
@@ -799,7 +810,11 @@ def evaluate_skin_color_relationship(
                 consumed_personal_fields=skin_rel.consumed_personal_fields,
                 policy_blockers=skin_rel.policy_blockers,
                 reasons=skin_rel.reasons,
-                evidence_notes=("connected_d2_5_skin_color_boundary",),
+                consumed_knowledge_fields=claim_fields,
+                evidence_notes=(
+                    "connected_d2_5_skin_color_boundary",
+                    *(("development_personal_harmony_claims_inform_abstention",) if claim_fields else ()),
+                ),
             ),
             d2_used,
         )
@@ -823,6 +838,7 @@ def evaluate_skin_color_relationship(
             status=POLICY_BLOCKED,
             policy_blockers=("KE8_skin_to_color_draft_only", "APP-08"),
             reasons=(GAP_UNRESOLVED_POLICY,),
+            consumed_knowledge_fields=claim_fields,
             evidence_notes=("connected_d2_5_skin_evaluation_no_candidate_queries",),
         ),
         d2_used,

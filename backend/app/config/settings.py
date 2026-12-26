@@ -268,6 +268,11 @@ class Settings(BaseSettings):
         default=None, alias="YOUTUBE_DATA_API_KEY", repr=False
     )
 
+    # Pixabay is used by a backend-only development adapter.
+    pixabay_api_key: str | None = Field(
+        default=None, alias="PIXABAY_API_KEY", repr=False
+    )
+
     # Amazon PA-API 5.0 and Rainforest API configuration (DISCOVERY-10B-4)
     amazon_associate_tag: str | None = Field(
         default=None, alias="AMAZON_ASSOCIATE_TAG", repr=False
@@ -525,6 +530,16 @@ class Settings(BaseSettings):
     @field_validator("youtube_data_api_key", mode="before")
     @classmethod
     def _sanitize_youtube_data_api_key(cls, v: Any) -> str | None:
+        if v is None:
+            return None
+        if isinstance(v, str):
+            val = v.strip()
+            return val if val else None
+        return v
+
+    @field_validator("pixabay_api_key", mode="before")
+    @classmethod
+    def _sanitize_pixabay_api_key(cls, v: Any) -> str | None:
         if v is None:
             return None
         if isinstance(v, str):

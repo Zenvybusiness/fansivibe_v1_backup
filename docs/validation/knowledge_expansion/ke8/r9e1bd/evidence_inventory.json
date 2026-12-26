@@ -1,0 +1,77 @@
+{
+  "sources": [
+    [
+      "CIE-PERCEIVED",
+      "CIE e-ILV 17-22-040: perceived colour",
+      "International Commission on Illumination",
+      "https://www.cie.co.at/eilvterm/17-22-040",
+      "Definition and Notes 1\u20132: hue, lightness/brightness, colourfulness/saturation/chroma; appearance depends on stimulus spectrum, area, surround and observer adaptation/experience."
+    ],
+    [
+      "ACT-COLOR",
+      "ACT Color Measurement & Communication: Voluntary Guidelines & Glossary",
+      "Association for Contract Textiles",
+      "https://www.contracttextiles.org/wp-content/uploads/2022/08/act_wp_color_white_paper.pdf",
+      "Glossary, page 8, lines 221\u2013241: metamerism, reference/primary light source, light-dark value, and visual color evaluation."
+    ],
+    [
+      "ADOBE-WHEEL",
+      "Colour Wheel Combinations",
+      "Adobe",
+      "https://www.adobe.com/uk/creativecloud/design/discover/color-wheel.html",
+      "Sections \u2018Complementary colours\u2019 and \u2018How to use the colour wheel for your project\u2019, lines 149\u2013159 and 407\u2013420: wheel relationships and use as a design tool; examples are not clothing suitability rules."
+    ],
+    [
+      "PERRETT-2021",
+      "Clothing Aesthetics: Consistent Colour Choices to Match Fair and Tanned Skin Tones",
+      "Perrett & Sprengelmeyer, i-Perception (2021)",
+      "https://journals.sagepub.com/doi/10.1177/20416695211053361",
+      "Sections \u2018Tests of Stylists\u2019 Colour Recommendations\u2019 and \u2018Colour Spaces\u2019, lines 69\u201381: small, specific simulated-face experiments; seasonal-category evidence was described as untested for public agreement."
+    ]
+  ],
+  "claims": [
+    {
+      "doc_id": "rule-color-relationships-and-combinations",
+      "claim_id": "draft-r9e1bd-01",
+      "source_ids": [
+        "ADOBE-WHEEL"
+      ],
+      "statement": "Hue-wheel relationships such as analogous and complementary describe geometric relationships in a selected color model and can help generate palette options. They do not establish that a clothing combination is universally harmonious or personally suitable; evaluate actual shades, contrast, context and customer preference separately."
+    },
+    {
+      "doc_id": "rule-color-relationships-and-combinations",
+      "claim_id": "draft-r9e1bd-02",
+      "source_ids": [
+        "ADOBE-WHEEL"
+      ],
+      "statement": "A neutral or lower-chroma base with a more saturated accent is one possible composition strategy. The balance is a styling choice: color-wheel relationships do not prescribe a fixed base/accent ratio or make the accent suitable for every wearer."
+    },
+    {
+      "doc_id": "rule-color-material-finish-lighting",
+      "claim_id": "draft-r9e1bd-03",
+      "source_ids": [
+        "CIE-PERCEIVED",
+        "ACT-COLOR"
+      ],
+      "statement": "Perceived color can vary with the stimulus spectrum, surrounding colors, viewing area and observer adaptation. Physical fabric samples that appear matched under one illuminant can differ under another; compare garments in the lighting where they will be worn when exact coordination matters."
+    },
+    {
+      "doc_id": "rule-color-identity-and-fundamentals",
+      "claim_id": "draft-r9e1bd-04",
+      "source_ids": [
+        "CIE-PERCEIVED",
+        "ADOBE-WHEEL"
+      ],
+      "statement": "Hue, lightness/value and saturation/chroma are distinct ways to describe color appearance. A qualitative garment name or ordinary photograph does not supply calibrated values, and color-wheel relations based on a chosen model should not be treated as measured properties of that garment."
+    },
+    {
+      "doc_id": "rule-color-personal-harmony",
+      "claim_id": "draft-r9e1bd-05",
+      "source_ids": [
+        "PERRETT-2021",
+        "CIE-PERCEIVED"
+      ],
+      "statement": "Published clothing-color preference experiments used limited simulated face sets and do not establish universal seasonal categories or a reliable individual suitability rule. When the customer\u2019s appearance information or observation conditions are incomplete, keep complexion-based suitability unknown and offer preference-led or general coordination guidance."
+    }
+  ]
+}
