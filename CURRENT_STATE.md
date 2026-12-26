@@ -3420,3 +3420,14 @@ Executed on isolated branch `feature/p04-production-readiness` (worktree `/tmp/f
 - **7-file production/security/storage/media/observability suite**: **`173 passed, 1 skipped, 0 failed`** (`74.17s`, `/tmp/fv_p04_prod_checks.xml`).
 - **Unverified / requires live infra & founder decisions**: real TLS certificates, hosted staging/production deployment, live R2/Ollama/alerting credentials, production Android/iOS signing keys, and formal RPO/RTO/backup-retention policies.
 - No push, merge into `main`, deployment, or knowledge publication performed.
+
+## Phase 04C staging hardening (2026-12-26)
+
+Implemented on isolated branch `feature/p04c-staging-hardening` (worktree `/tmp/fv_p04c`) from `origin/main` `51f617be0e8e2156990cc4d4df9cda9d9cace9d0`.
+- Hardened `backend/docker-compose.staging.yml`: removed public host bindings for `api` (`8000`), `postgres` (`5432`), and `ollama` (`11434`); placed all services on internal `fansivibe-staging-network` (only `reverse-proxy` publishes `80`/`443`); replaced `${POSTGRES_PASSWORD:-fansivibe_dev}` fallback with required `POSTGRES_PASSWORD_FILE: /run/secrets/db_password` secret mount; added `FANSIVIBE_ENV: staging` and `api` healthcheck.
+- Updated `backend/deploy/nginx/staging.conf` upstream from `127.0.0.1:8000` to `api:8000` for container-to-container routing over the internal network.
+- Added `backend/tests/test_staging_compose_security.py` (3 regression checks); `docker-compose.production.yml` untouched.
+- Verification: `docker compose config -q` (`STAGING_COMPOSE_SYNTAX=OK`); `test_staging_compose_security.py` + `test_staging_observability.py` + `test_gg33_protected_staging.py` → **`64 passed, 0 failed`** (`65.46s`, `/tmp/fv_p04c_security.xml`).
+- GitHub Actions run for `51f617be`: **NOT VERIFIED** (`gh` CLI not installed; no authenticated API client available).
+- Backup/recovery policy (RPO 24h, RTO 4h, 30d retention, encryption at rest/transit, monthly restore rehearsal, isolated bucket) remains **proposed only**, not approved or recorded in `DECISIONS.md`.
+- No push, merge into `main`, deployment, or knowledge publication performed.
