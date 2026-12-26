@@ -3441,3 +3441,16 @@ Implemented on isolated branch `feature/p04d-infrastructure-recovery` (worktree 
 - Timed disposable PG16 DR rehearsal (synthetic user row): **`backup_ms=239 restore_ms=498 ver=0051 tables=46 synthetic_users=1`** (`DR_REHEARSAL_OK=YES`).
 - GitHub Actions (`51f617be`): **NOT VERIFIED** (`gh` CLI not installed; no authenticated API client available).
 - No push, merge into `main`, deployment, cloud provisioning, live key generation, or Phase 05 work performed.
+
+## Phase 04E CI verification and staging readiness (2026-12-26)
+
+Implemented on isolated branch `feature/p04e-ci-staging-readiness` (worktree `/tmp/fv_p04e`) from `main` `2e56098d01a6d29bda397ac5054a84ebf3b1bf0a`.
+- **Live GitHub Actions audit** (public API, 3 runs verified: `51f617be`, `d9e193a1`, `2e56098d`):
+  - `Backend tests & PostgreSQL 16 migration check`: **SUCCESS** (3/3 runs).
+  - `Flutter analyze & tests`: **FAILURE** (3/3 runs) at `Run flutter analyze --no-pub` due to unpinned `channel: stable` pulling a newer Flutter SDK than local verified `3.35.7`.
+- **Fixes & readiness artifacts**:
+  - Pinned `flutter-version: "3.35.7"` in `.github/workflows/ci.yml` (`CI_YAML_PINNED_OK=YES`).
+  - Added secret-free `backend/.env.staging.example` (`STAGING_COMPOSE_WITH_TEMPLATE=OK`).
+  - Added `docs/ops/STAGING_INFRASTRUCTURE_DECISION.md` (3 cost-conscious staging options, no invented prices, proposal only).
+- **Local verification**: `test_pg_backup.py` + `test_staging_compose_security.py` + `test_db_safety.py` -> **`39 passed, 0 failed`**.
+- **Not pushed or merged**; live infra provisioning and `FD-P04D-01` operational activation remain pending founder authorization.
