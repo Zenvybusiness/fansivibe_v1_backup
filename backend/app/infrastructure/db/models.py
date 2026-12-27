@@ -33,6 +33,7 @@ from typing import Any, Optional
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
+    BigInteger,
     Boolean,
     CheckConstraint,
     Date,
@@ -42,6 +43,7 @@ from sqlalchemy import (
     ForeignKeyConstraint,
     Index,
     Integer,
+    JSON,
     Numeric,
     String,
     Text,
@@ -2449,3 +2451,139 @@ class ScanStylistContext(Base):
     version: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("1"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+
+
+# --- Production visual catalogue persistence (Phase 2) ---
+
+VISUAL_REVIEW_STATUSES: tuple[str, ...] = (
+    "pending_review",
+    "approved",
+    "rejected",
+    "rights_check_required",
+)
+VISUAL_PUBLICATION_STATUSES: tuple[str, ...] = (
+    "not_published",
+    "published",
+    "unpublished",
+)
+VISUAL_STORAGE_STATUSES: tuple[str, ...] = (
+    "not_stored",
+    "available",
+    "failed",
+    "removed",
+)
+
+
+class VisualItem(Base):
+    """Canonical provider-sourced visual catalogue item (metadata + lifecycle)."""
+
+    __tablename__ = "visual_items"
+    __table_args__ = (
+        UniqueConstraint("provider", "provider_asset_id", name="uq_visual_items_provider_asset"),
+        CheckConstraint(
+            "review_status IN ('pending_review', 'approved', 'rejected', 'rights_check_required')",
+            name="ck_visual_items_review_status",
+        ),
+        CheckConstraint(
+            "publication_status IN ('not_published', 'published', 'unpublished')",
+            name="ck_visual_items_publication_status",
+        ),
+        CheckConstraint("quality_score >= 0", name="ck_visual_items_quality_score_nonneg"),
+        Index("ix_visual_items_status", "review_status", "publication_status"),
+    )
+
+    id: Mapped[UUID] = mapped_column(
+        Uuid, primary_key=True, default=uuid4, server_default=text("gen_random_uuid()")
+    )
+    provider: Mapped[str] = mapped_column(Text, nullable=False)
+    provider_asset_id: Mapped[str] = mapped_column(Text, nullable=False)
+    title: Mapped[str] = mapped_column(Text, nullable=False)
+    categories: Mapped[list[str]] = mapped_column(
+        JSON().with_variant(JSONB(), "postgresql"), nullable=False, default=list
+    )
+    tags: Mapped[list[str]] = mapped_column(
+        JSON().with_variant(JSONB(), "postgresql"), nullable=False, default=list
+    )
+    creator: Mapped[str] = mapped_column(Text, nullable=False)
+    quality_score: Mapped[int] = mapped_column(Integer, nullable=False)
+    review_status: Mapped[str] = mapped_column(
+        Text, nullable=False, default="pending_review", server_default=text("'pending_review'")
+    )
+    publication_status: Mapped[str] = mapped_column(
+        Text, nullable=False, default="not_published", server_default=text("'not_published'")
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
+    )
+
+
+class VisualAssetRow(Base):
+    """Object-storage pointer and integrity metadata for a VisualItem."""
+
+    __tablename__ = "visual_assets"
+    __table_args__ = (
+        UniqueConstraint("visual_item_id", name="uq_visual_assets_visual_item_id"),
+        UniqueConstraint("object_key", name="uq_visual_assets_object_key"),
+        CheckConstraint(
+            "storage_status IN ('not_stored', 'available', 'failed', 'removed')",
+            name="ck_visual_assets_storage_status",
+        ),
+        CheckConstraint("byte_size >= 0", name="ck_visual_assets_byte_size_nonneg"),
+        Index("ix_visual_assets_storage_status", "storage_status"),
+    )
+
+    id: Mapped[UUID] = mapped_column(
+        Uuid, primary_key=True, default=uuid4, server_default=text("gen_random_uuid()")
+    )
+    visual_item_id: Mapped[UUID] = mapped_column(
+        Uuid, ForeignKey("visual_items.id", ondelete="CASCADE"), nullable=False
+    )
+    object_key: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    thumbnail_key: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    content_type: Mapped[str] = mapped_column(Text, nullable=False)
+    byte_size: Mapped[int] = mapped_column(
+        Integer().with_variant(BigInteger(), "postgresql"), nullable=False
+    )
+    checksum_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    storage_status: Mapped[str] = mapped_column(
+        Text, nullable=False, default="not_stored", server_default=text("'not_stored'")
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
+    )
+
+
+class VisualProvenance(Base):
+    """Source attribution, licensing, and rights-review record for a VisualItem."""
+
+    __tablename__ = "visual_provenance"
+    __table_args__ = (
+        UniqueConstraint("visual_item_id", name="uq_visual_provenance_visual_item_id"),
+    )
+
+    id: Mapped[UUID] = mapped_column(
+        Uuid, primary_key=True, default=uuid4, server_default=text("gen_random_uuid()")
+    )
+    visual_item_id: Mapped[UUID] = mapped_column(
+        Uuid, ForeignKey("visual_items.id", ondelete="CASCADE"), nullable=False
+    )
+    source_page_url: Mapped[str] = mapped_column(Text, nullable=False)
+    provider: Mapped[str] = mapped_column(Text, nullable=False)
+    license_label: Mapped[str] = mapped_column(Text, nullable=False)
+    license_source_url: Mapped[str] = mapped_column(Text, nullable=False)
+    attribution_text: Mapped[str] = mapped_column(Text, nullable=False)
+    rights_status: Mapped[str] = mapped_column(Text, nullable=False)
+    rights_notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    reviewed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
+    )

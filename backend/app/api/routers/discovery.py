@@ -104,6 +104,14 @@ router = APIRouter(prefix="/v1/discovery", tags=["discovery"])
 # ---------------------------------------------------------------------------
 
 
+def _resolve_include_synthetic(requested: Optional[bool]) -> bool:
+    """Block synthetic/fixture products unconditionally in production and staging."""
+    settings = get_settings()
+    if settings.is_production or settings.is_staging:
+        return False
+    return True if requested is None else requested
+
+
 def _resolve_image_urls(
     image_urls: list[str] | tuple[str, ...],
     request: Optional[Request] = None,
@@ -175,8 +183,9 @@ def get_for_you_recommendations(
     in_stock_only: Optional[bool] = Query(
         default=None, description="Filter for in-stock products only"
     ),
-    include_synthetic: bool = Query(
-        default=True, description="Include synthetic test fixture products"
+    include_synthetic: Optional[bool] = Query(
+        default=None,
+        description="Include synthetic test fixture products (always disabled in production and staging)",
     ),
     is_guest: bool = Query(
         default=False, description="Force unauthenticated guest access"
@@ -223,7 +232,7 @@ def get_for_you_recommendations(
         fits=tuple(fits) if fits else None,
         silhouettes=tuple(silhouettes) if silhouettes else None,
         in_stock_only=in_stock_only,
-        include_synthetic=include_synthetic,
+        include_synthetic=_resolve_include_synthetic(include_synthetic),
         q=clean_q,
     )
     try:
@@ -389,8 +398,9 @@ def get_complete_looks(
         default=True,
         description="Whether to incorporate owned wardrobe items when available",
     ),
-    include_synthetic: bool = Query(
-        default=True, description="Include synthetic test fixture products"
+    include_synthetic: Optional[bool] = Query(
+        default=None,
+        description="Include synthetic test fixture products (always disabled in production and staging)",
     ),
     user_id: Optional[UUID] = Depends(get_optional_user_id),
     candidate_repo=Depends(get_candidate_repository),
@@ -431,7 +441,7 @@ def get_complete_looks(
             budget_currency="INR" if max_budget is not None else None,
             limit=limit,
             allow_wardrobe=allow_wardrobe,
-            include_synthetic=include_synthetic,
+            include_synthetic=_resolve_include_synthetic(include_synthetic),
             excluded_catalog_item_ids=[str(value) for value in (exclude_product_ids or ())],
             excluded_wardrobe_item_ids=[str(value) for value in (exclude_wardrobe_item_ids or ())],
         )
