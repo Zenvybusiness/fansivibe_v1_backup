@@ -15,6 +15,7 @@ from uuid import uuid4
 import pytest
 
 from app.api.errors import ApiError
+from app.api.schemas.wardrobe import GarmentAttributes
 from app.application.wardrobe import AddWardrobeItem, UpdateWardrobeItem
 from app.domain.garment_attributes import (
     AttributeEnvelopeError,
@@ -149,6 +150,30 @@ def test_valid_envelope_normalizes_values():
     assert envelope["pattern"]["confidence"] == 0.4
     assert envelope["sleeve"]["confidence"] is None
     assert envelope["secondaryColors"]["value"] == ["cream", "olive"]
+
+
+def test_measurement_attribute_contract_is_backward_compatible_and_customer_provenanced():
+    envelope = GarmentAttributes.model_validate({
+        "measurements": [{
+            "point": "chest", "value": 102.0, "unit": "cm", "definition": "circumference",
+            "source": "customer_confirmed", "verificationStatus": "customer_reported",
+            "measuredAt": "2026-12-20T10:00:00Z", "variantId": "owned-shirt-size-m",
+        }],
+        "construction": {"value": ["woven", "lined"], "source": "customer_confirmed"},
+        "stretch": {"value": False, "source": "customer_provided"},
+        "easeRequirements": [{
+            "point": "chest", "minimum": 6.0, "maximum": 14.0, "unit": "cm",
+            "source": "customer_provided", "verificationStatus": "customer_reported",
+        }],
+    }).to_envelope()
+    assert validate_attribute_envelope(envelope)["measurements"][0]["variantId"] == "owned-shirt-size-m"
+    assert validate_attribute_envelope(envelope)["stretch"]["value"] is False
+    assert validate_attribute_envelope(envelope)["easeRequirements"][0]["maximum"] == 14
+    with pytest.raises(AttributeEnvelopeError, match="invalid value"):
+        validate_attribute_envelope({"version": 1, "measurements": [{
+            "point": "chest", "value": 102, "unit": "cm", "definition": "circumference",
+            "source": "ai_estimated", "verificationStatus": "verified_measurement",
+        }]})
 
 
 @pytest.mark.parametrize(

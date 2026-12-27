@@ -84,6 +84,8 @@ class AssembleCompleteLooks:
         candidates_per_slot: int = 10,
         diversity_weight: float = DEFAULT_DIVERSITY_WEIGHT,
         never_recommend_aesthetics: Optional[Sequence[str]] = None,
+        excluded_wardrobe_item_ids: Sequence[str] = (),
+        excluded_catalog_item_ids: Sequence[str] = (),
     ) -> CompleteLooksResult:
         if limit < 1:
             raise ValueError("limit must be >= 1")
@@ -94,9 +96,15 @@ class AssembleCompleteLooks:
 
         # Load owner-scoped permanent aesthetic exclusions (guests never read profiles)
         saved_exclusions: tuple[str, ...] = ()
+        excluded_wardrobe_ids: frozenset[str] = frozenset(str(value) for value in excluded_wardrobe_item_ids)
+        excluded_catalog_ids: frozenset[str] = frozenset(str(value) for value in excluded_catalog_item_ids)
         if user_id is not None and self._user_state_repo is not None:
             profile = self._user_state_repo.get_profile(user_id=user_id)
             saved_exclusions = never_recommend_aesthetics_from_profile(profile)
+            raw_items = (getattr(profile, "preferences", {}) or {}).get("recommendation_exclusions", {}) if profile else {}
+            if isinstance(raw_items, dict):
+                excluded_wardrobe_ids |= frozenset(str(value) for value in raw_items.get("wardrobe_item_ids", ()))
+                excluded_catalog_ids |= frozenset(str(value) for value in raw_items.get("catalog_item_ids", ()))
         effective_exclusions = tuple(dict.fromkeys((
             *saved_exclusions,
             *(a for a in (never_recommend_aesthetics or ()) if isinstance(a, str) and a.strip()),
@@ -123,6 +131,8 @@ class AssembleCompleteLooks:
                 raise ValueError(
                     f"Wardrobe item {anchor_wardrobe_item_id} not found in user's wardrobe"
                 )
+            if str(anchor_wardrobe_item_id) in excluded_wardrobe_ids:
+                raise ValueError("The selected wardrobe item is excluded from recommendations")
 
             # Bridge wardrobe item attributes to FFO concepts
             w_bridge = map_product_attributes_to_ffo(
@@ -154,6 +164,8 @@ class AssembleCompleteLooks:
                 raise ValueError(
                     f"Catalog product {anchor_product_id} not found"
                 )
+            if str(anchor_product_id) in excluded_catalog_ids:
+                raise ValueError("The selected catalog item is excluded from recommendations")
             p_bridge = map_product_attributes_to_ffo(prod_record)
             resolved_anchor_item = catalog_product_to_look_item(
                 prod_record, bridge=p_bridge
@@ -184,6 +196,8 @@ class AssembleCompleteLooks:
                     break
                 w_page += 1
             for w_rec in owned_records:
+                if str(w_rec.id) in excluded_wardrobe_ids:
+                    continue
                 cat = (w_rec.category or "").strip().lower()
                 w_bridge = map_product_attributes_to_ffo(
                     {
@@ -226,6 +240,8 @@ class AssembleCompleteLooks:
                 page_size=candidates_per_slot,
             )
             for cand in catalog_result.items:
+                if str(cand.product.id) in excluded_catalog_ids:
+                    continue
                 items_for_slot.append(
                     catalog_product_to_look_item(cand.product, cand.ffo_bridge)
                 )

@@ -1,6 +1,7 @@
 """K10.3 typed garment-guidance API. The default dependency has no release authority."""
 
 from dataclasses import replace
+from datetime import datetime
 from hashlib import sha256
 import hmac
 import json
@@ -77,6 +78,9 @@ class MeasurementInput(_Model):
     uncertainty: Annotated[
         float, Field(strict=True, ge=0, le=1, allow_inf_nan=False)
     ] | None = None
+    verification_status: Literal["unknown", "customer_reported"] = "unknown"
+    measured_at: datetime | None = None
+    variant_id: Annotated[str, StringConstraints(strict=True, min_length=1, max_length=100)] | None = None
 
 
 class GarmentItemInput(_Model):

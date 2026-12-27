@@ -6,6 +6,19 @@ from app.data.ffo import corpus
 from app.data.ffo import outfit_access
 
 
+def test_only_explicitly_verified_evidence_backed_substitution_mappings_are_executable():
+    prose = {"role": "footwear", "replacement_categories": ["sneakers"]}
+    draft = {**prose, "review_status": "draft", "eligibility_status": "customer_eligible", "evidence_refs": ["x"]}
+    verified = {
+        **prose, "original_category": "formal_shoes", "review_status": "verified",
+        "eligibility_status": "customer_eligible", "evidence_refs": ["local:rule-1"],
+        "conditions": ["casual_office"], "compatibility_constraints": ["dress_code_allows"],
+    }
+    rows = outfit_access._validated_substitutions([prose, draft, verified])
+    assert len(rows) == 1
+    assert rows[0].role == "footwear" and rows[0].replacement_categories == ("sneakers",)
+
+
 @pytest.fixture(scope="module")
 def index() -> dict:
     return corpus.build_index(corpus.load_documents())

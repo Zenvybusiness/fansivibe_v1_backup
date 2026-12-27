@@ -10,6 +10,7 @@ from app.application.recommendation_intelligence import (
     recommend_appearance_and_outfits_internal, recommend_outfits_internal,
     recommend_products_internal,
 )
+from app.application.explanation_intelligence import explain_outfits_internal
 from app.domain.ports.repositories import CatalogProductRecord, WardrobeItemRecord
 from app.domain.services.candidate_filters import filter_candidate
 from app.domain.services.combined_appearance_evaluation import CombinedAppearanceRequest
@@ -70,6 +71,7 @@ def test_retrieval_budget_and_reevaluated_slot_alternatives():
     assert {entry.look.total_catalog_price for entry in result.ranked} == {40, 60}
     assert all(entry.look.is_wardrobe_aware for entry in result.ranked)
     alternate, = result.substitutions("top")
+    assert result.substitutions("top", excluding_item_ids=(str(alternate.look.slots["top"].item_id),)) == ()
     assert alternate.look.slots["bottom"].item_id == owned.id
     assert alternate.assessment.contextual.candidate_id == alternate.look.look_id
     assert alternate.assessment.contextual.dimensions["budget_feasibility"].status == "supported_feasible"
@@ -103,6 +105,27 @@ def test_practical_hold_changes_outfit_pool_without_inventing_score_penalty():
     assert remaining.compatibility_score == next(
         entry.look.compatibility_score for entry in baseline.ranked if entry.look.look_id == remaining.look_id
     )
+
+
+def test_supported_activity_breaks_existing_outfit_tie_and_is_explained():
+    no_tag = product(1, "tops", "white", "cotton", 40)
+    walking = replace(product(2, "tops", "white", "cotton", 40), attributes={
+        "color": "white", "material": "cotton", "composition_percentages": {"cotton": 100},
+        "activity": "walking",
+    })
+    bottom = product(3, "bottoms", "navy", "cotton", 20)
+    retrieve = RetrieveProductCandidates(Catalog([no_tag, walking, bottom]))
+    result = recommend_outfits_internal(
+        session(), retrieve,
+        request_context=RequestContext(activity="walking"),
+    )
+    assert result.ranked[0].look.slots["top"].item_id == walking.id
+    assert result.ranked[0].contextual_tie_breaks_applied == ("activity_suitability",)
+    explained = explain_outfits_internal(
+        session(), retrieve, request_context=RequestContext(activity="walking"),
+    )
+    assert "supported_activity" in (explained.decisions.candidates[0].ranking_mechanism or "")
+    assert any("requested activity" in reason for reason in explained.decisions.candidates[0].score.reasons)
 
 
 def test_product_score_counterfactual_uses_existing_preference_weights():

@@ -152,6 +152,7 @@ class UserProfileRepositoryImpl
     'dislikes': 'dislikes',
     'maintenancePreference': 'maintenance_preference',
     'maxBudget': 'max_budget',
+    'recommendationExclusions': 'recommendation_exclusions',
   };
   static UserProfile? _sharedSessionProfile;
   static int? _sharedProfileAuthVersion;
@@ -1091,6 +1092,7 @@ class UserProfileRepositoryImpl
       return null;
     }
     if (!AuthSession.isAuthenticated || isGuestUser) {
+      if (clean.containsKey('recommendationExclusions')) return null;
       _applyLocalProfilePatch(preferencePatch: clean);
       return _readFromLocalStorage() ?? UserProfile.empty;
     }

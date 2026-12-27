@@ -167,6 +167,19 @@ class PersonalizeForYou:
                 else stored.disliked_colors
             )
         )
+        merged_excluded_colors = (
+            explicit_style.excluded_colors
+            if explicit_style is not None and explicit_style.excluded_colors is not None
+            else (explicit_prefs.excluded_colors if explicit_prefs else ())
+        )
+        merged_excluded_wardrobe_ids = tuple(dict.fromkeys((
+            *stored.excluded_wardrobe_item_ids,
+            *(explicit_prefs.excluded_wardrobe_item_ids if explicit_prefs else ()),
+        )))
+        merged_excluded_catalog_ids = tuple(dict.fromkeys((
+            *stored.excluded_catalog_item_ids,
+            *(explicit_prefs.excluded_catalog_item_ids if explicit_prefs else ()),
+        )))
         merged_materials = (
             explicit_style.preferred_materials
             if (explicit_style is not None and explicit_style.preferred_materials is not None)
@@ -244,6 +257,9 @@ class PersonalizeForYou:
             excluded_brands=merged_excluded_brands,
             preferred_colors=merged_colors,
             disliked_colors=merged_disliked_colors,
+            excluded_colors=merged_excluded_colors,
+            excluded_wardrobe_item_ids=merged_excluded_wardrobe_ids,
+            excluded_catalog_item_ids=merged_excluded_catalog_ids,
             preferred_materials=merged_materials,
             excluded_materials=merged_excluded_materials,
             preferred_fits=merged_fits,
@@ -270,6 +286,8 @@ class PersonalizeForYou:
                 )
                 for rec in batch:
                     rid = getattr(rec, "id", None)
+                    if str(rid) in set(merged_excluded_wardrobe_ids):
+                        continue
                     if rid not in seen_ids:
                         seen_ids.add(rid)
                         items.append(rec)
@@ -300,6 +318,7 @@ class PersonalizeForYou:
         is_guest: bool = False,
         default_currency: Optional[str] = None,
         override_disliked_aesthetics: Optional[Sequence[str]] = None,
+        temporary_excluded_catalog_item_ids: Optional[Sequence[str]] = None,
     ) -> ForYouPersonalizationResult:
         validate_pagination(page, page_size)
 
@@ -322,6 +341,14 @@ class PersonalizeForYou:
             explicit_style=explicit_style,
             override_disliked_aesthetics=override_disliked_aesthetics,
         )
+        if temporary_excluded_catalog_item_ids:
+            context = replace(context, preferences=replace(
+                context.preferences,
+                excluded_catalog_item_ids=tuple(dict.fromkeys((
+                    *context.preferences.excluded_catalog_item_ids,
+                    *(str(value) for value in temporary_excluded_catalog_item_ids),
+                ))),
+            ))
 
         # 2. Build effective hard criteria merging criteria with hard user exclusions / budget limits
         user_prefs = context.preferences

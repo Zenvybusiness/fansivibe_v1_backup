@@ -109,6 +109,9 @@ class GarmentMeasurement:
     source: str = "unknown"
     confirmed: bool = False
     uncertainty: float | None = None
+    verification_status: str = "unknown"
+    measured_at: str | None = None
+    variant_id: str | None = None
 
     def to_dict(self) -> dict:
         return {
@@ -120,6 +123,9 @@ class GarmentMeasurement:
             "source": self.source,
             "confirmed": self.confirmed,
             "uncertainty": self.uncertainty,
+            "verification_status": self.verification_status,
+            "measured_at": self.measured_at,
+            "variant_id": self.variant_id,
         }
 
 
@@ -308,7 +314,7 @@ class GarmentUserContext:
             preferred_silhouettes=_texts(preferences.get("preferred_silhouettes")) or _texts(preferences.get("preferredSilhouettes")),
             preferred_colors=explicit.preferred_colors or (),
             disliked_colors=explicit.disliked_colors or (),
-            color_exclusions=tuple(explicit.disliked_colors or ()),
+            color_exclusions=tuple(explicit.excluded_colors or ()),
             style_identity=style.get("style_type") if isinstance(style.get("style_type"), str) else None,
             aesthetics=explicit.preferred_aesthetics or (),
             goals=_texts(preferences.get("appearance_goals")),

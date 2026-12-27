@@ -262,6 +262,7 @@ class StylePreferencePatch(BaseModel):
     dislikedAesthetics: list[str] | None = Field(default=None, max_length=64)
     preferredColors: list[str] | None = Field(default=None, max_length=64)
     dislikedColors: list[str] | None = Field(default=None, max_length=64)
+    excludedColors: list[str] | None = Field(default=None, max_length=64)
     preferredMaterials: list[str] | None = Field(default=None, max_length=64)
     excludedMaterials: list[str] | None = Field(default=None, max_length=64)
     preferredPatterns: list[str] | None = Field(default=None, max_length=64)
@@ -269,6 +270,15 @@ class StylePreferencePatch(BaseModel):
     preferredGarmentCategories: list[str] | None = Field(default=None, max_length=64)
     excludedGarmentCategories: list[str] | None = Field(default=None, max_length=64)
     neverRecommendAesthetics: list[str] | None = Field(default=None, max_length=64)
+
+
+class RecommendationExclusionsPatch(BaseModel):
+    """Explicit stable item IDs; wardrobe IDs are checked against the caller."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    wardrobeItemIds: list[UUID] | None = Field(default=None, max_length=200)
+    catalogItemIds: list[UUID] | None = Field(default=None, max_length=200)
 
 
 class LifestylePatch(BaseModel):
@@ -372,6 +382,7 @@ class UpdatePreferencesRequest(BaseModel):
     lifestyle: LifestylePatch | None = None
     practicalConstraints: PracticalConstraintsPatch | None = None
     styleDnaDetails: StyleDnaDetailsPatch | None = None
+    recommendationExclusions: RecommendationExclusionsPatch | None = None
     appearanceGoals: Optional[str] = Field(default=None, max_length=500, strict=True)
     dislikes: Optional[str] = Field(default=None, max_length=500)
     maintenancePreference: Optional[str] = Field(default=None, max_length=40)

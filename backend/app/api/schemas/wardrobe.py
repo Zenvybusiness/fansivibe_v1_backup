@@ -24,6 +24,33 @@ class GarmentAttributeValue(BaseModel):
     confidence: Optional[float] = Field(default=None, ge=0.0, le=1.0)
 
 
+class GarmentMeasurementAttribute(BaseModel):
+    """Customer-entered item measurement; never physical-fit evidence by itself."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    point: str = Field(min_length=1, max_length=64)
+    value: float = Field(strict=True, gt=0, le=1_000_000, allow_inf_nan=False)
+    unit: Literal["cm", "mm", "in"]
+    definition: Literal["circumference", "flat_width", "length"]
+    source: Literal["customer_provided", "customer_confirmed", "unknown"] = "customer_provided"
+    verificationStatus: Literal["unknown", "customer_reported"] = "customer_reported"
+    uncertainty: Optional[float] = Field(default=None, strict=True, ge=0.0, le=1.0)
+    measuredAt: Optional[datetime] = None
+    variantId: Optional[str] = Field(default=None, min_length=1, max_length=100)
+
+
+class EaseRequirementAttribute(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    point: str = Field(min_length=1, max_length=64)
+    minimum: float = Field(strict=True, ge=0, le=1_000_000, allow_inf_nan=False)
+    maximum: float = Field(strict=True, ge=0, le=1_000_000, allow_inf_nan=False)
+    unit: Literal["cm", "mm", "in"]
+    source: Literal["customer_provided", "customer_confirmed", "unknown"] = "unknown"
+    verificationStatus: Literal["unknown", "customer_reported"] = "unknown"
+
+
 class GarmentAttributes(BaseModel):
     """Versioned attribute envelope (WD-CLOSE-02A-R1, DB-W02)."""
 
@@ -36,6 +63,10 @@ class GarmentAttributes(BaseModel):
     length: Optional[GarmentAttributeValue] = None
     condition: Optional[GarmentAttributeValue] = None
     secondaryColors: Optional[GarmentAttributeValue] = None
+    measurements: Optional[list[GarmentMeasurementAttribute]] = Field(default=None, max_length=20)
+    construction: Optional[GarmentAttributeValue] = None
+    stretch: Optional[GarmentAttributeValue] = None
+    easeRequirements: Optional[list[EaseRequirementAttribute]] = Field(default=None, max_length=20)
 
     def to_envelope(self) -> dict[str, Any]:
         """Serialize only supplied attributes, always including the version."""

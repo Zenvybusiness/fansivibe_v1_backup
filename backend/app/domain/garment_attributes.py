@@ -31,6 +31,10 @@ ATTRIBUTE_KEYS = (
     "length",
     "condition",
     "secondaryColors",
+    "measurements",
+    "construction",
+    "stretch",
+    "easeRequirements",
 )
 SOURCES = ("ai_estimated", "customer_provided", "customer_confirmed", "unknown")
 SOURCE_RANK = {
@@ -61,6 +65,15 @@ def _clean_value(key: str, value: Any) -> Any:
                 raise AttributeEnvelopeError(f"{key} contains duplicate entries")
             cleaned.append(normalized)
         return cleaned
+    if key == "construction":
+        values = value if isinstance(value, list) else [value]
+        if not values or any(not isinstance(entry, str) or not entry.strip() for entry in values):
+            raise AttributeEnvelopeError("construction must contain non-empty strings")
+        return [entry.strip() for entry in values]
+    if key == "stretch":
+        if type(value) is not bool:
+            raise AttributeEnvelopeError("stretch must be a boolean")
+        return value
     if not isinstance(value, str) or not value.strip():
         raise AttributeEnvelopeError(f"{key} must be a non-empty string or null")
     return value.strip()
@@ -86,6 +99,49 @@ def validate_attribute_envelope(value: Any) -> dict[str, Any] | None:
         if key not in value:
             continue
         entry = value[key]
+        if key in {"measurements", "easeRequirements"}:
+            if not isinstance(entry, list) or len(entry) > 20:
+                raise AttributeEnvelopeError("measurements must be a list of at most 20 entries")
+            normalized_measurements = []
+            for measurement in entry:
+                if not isinstance(measurement, dict):
+                    raise AttributeEnvelopeError("measurement entries must be objects")
+                allowed = {
+                    "point", "value", "unit", "definition", "source", "verificationStatus",
+                    "uncertainty", "measuredAt", "variantId", "minimum", "maximum",
+                }
+                if set(measurement) - allowed:
+                    raise AttributeEnvelopeError("measurement entry contains unsupported fields")
+                if key == "easeRequirements":
+                    valid = (
+                        isinstance(measurement.get("point"), str) and bool(measurement["point"].strip())
+                        and isinstance(measurement.get("minimum"), (int, float))
+                        and not isinstance(measurement.get("minimum"), bool)
+                        and isinstance(measurement.get("maximum"), (int, float))
+                        and not isinstance(measurement.get("maximum"), bool)
+                        and 0 <= measurement["minimum"] <= measurement["maximum"] <= 1_000_000
+                        and measurement.get("unit") in {"cm", "mm", "in"}
+                        and measurement.get("source") in SOURCES
+                        and measurement.get("verificationStatus") in {"unknown", "customer_reported"}
+                    )
+                    if not valid:
+                        raise AttributeEnvelopeError("ease requirement has invalid range, unit, or provenance")
+                    normalized_measurements.append(dict(measurement))
+                    continue
+                if (
+                    not isinstance(measurement.get("point"), str) or not measurement["point"].strip()
+                    or isinstance(measurement.get("value"), bool)
+                    or not isinstance(measurement.get("value"), (int, float))
+                    or not 0 < float(measurement["value"]) <= 1_000_000
+                    or measurement.get("unit") not in {"cm", "mm", "in"}
+                    or measurement.get("definition") not in {"circumference", "flat_width", "length"}
+                    or measurement.get("source") not in SOURCES
+                    or measurement.get("verificationStatus") not in {"unknown", "customer_reported"}
+                ):
+                    raise AttributeEnvelopeError("measurement entry has invalid value, unit, provenance, or definition")
+                normalized_measurements.append(dict(measurement))
+            normalized[key] = normalized_measurements
+            continue
         if not isinstance(entry, dict):
             raise AttributeEnvelopeError(f"attributes.{key} must be an object")
         extra = set(entry) - {"value", "source", "confidence"}

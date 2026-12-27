@@ -33,6 +33,10 @@ _SUMMARIES = {
 
 _MEASUREMENT_KINDS = {"body", "garment", "brand_body_chart", "brand_garment_chart"}
 _MEASUREMENT_DEFINITIONS = {"circumference", "flat_width", "length"}
+_MEASUREMENT_VERIFICATION = {
+    "unknown", "customer_reported", "manufacturer_specification",
+    "verified_measurement", "synthetic_test",
+}
 
 
 @dataclass(frozen=True)
@@ -138,6 +142,18 @@ def measurement_from_wire(value: object) -> gi.GarmentMeasurement:
         raise ValueError("invalid measurement")
     if definition not in _MEASUREMENT_DEFINITIONS:
         raise ValueError("invalid measurement definition")
+    verification_status = _text(
+        _field(value, "verification_status", _field(value, "verificationStatus"))
+    ) or "unknown"
+    if verification_status not in _MEASUREMENT_VERIFICATION:
+        raise ValueError("invalid measurement verification status")
+    measured_at = _text(_field(value, "measured_at", _field(value, "measuredAt")))
+    if measured_at is not None:
+        from datetime import date
+        try:
+            date.fromisoformat(measured_at[:10])
+        except ValueError as exc:
+            raise ValueError("invalid measurement date") from exc
     uncertainty = _field(value, "uncertainty")
     if uncertainty is not None:
         uncertainty = _number(uncertainty, "uncertainty", positive=False)
@@ -152,6 +168,9 @@ def measurement_from_wire(value: object) -> gi.GarmentMeasurement:
         source=_text(_field(value, "source")) or "unknown",
         confirmed=bool(_field(value, "confirmed", False)),
         uncertainty=uncertainty,
+        verification_status=verification_status,
+        measured_at=measured_at,
+        variant_id=_text(_field(value, "variant_id", _field(value, "variantId"))),
     )
 
 
@@ -163,6 +182,8 @@ def garment_item(value: object) -> gi.GarmentItem:
     source = product if product is not None else value
     attributes = _field(source, "attributes", {}) or {}
     attributes = dict(attributes) if isinstance(attributes, Mapping) else {}
+    def attribute_value(raw: object) -> object:
+        return raw.get("value") if isinstance(raw, Mapping) and "value" in raw else raw
     item_id = (
         _field(source, "item_id")
         or _field(source, "itemId")
@@ -181,7 +202,7 @@ def garment_item(value: object) -> gi.GarmentItem:
         available = _field(source, "availability")
     measurements = tuple(
         measurement_from_wire(item)
-        for item in (_field(source, "measurements", ()) or ())
+        for item in (_field(source, "measurements", None) or attributes.get("measurements", ()) or ())
     )
     return gi.GarmentItem(
         item_id=str(item_id) if item_id is not None else None,
@@ -194,7 +215,7 @@ def garment_item(value: object) -> gi.GarmentItem:
             _text(value)
             for value in (
                 _field(source, "construction")
-                or attributes.get("construction")
+                or attribute_value(attributes.get("construction"))
                 or ()
             )
             if _text(value)
@@ -220,7 +241,7 @@ def garment_item(value: object) -> gi.GarmentItem:
             or _field(source, "size")
         ),
         measurements=measurements,
-        stretch=_field(source, "stretch", attributes.get("stretch")),
+        stretch=attribute_value(_field(source, "stretch", attributes.get("stretch"))),
         properties=attributes,
         owned=bool(owned),
         available=available,

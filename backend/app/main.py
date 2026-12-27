@@ -50,6 +50,7 @@ from app.api.routers import (
     trending,
     tryon,
     users,
+    visual_catalogue,
     wardrobe,
 )
 from app.application.outfits import GenerateOutfit
@@ -285,6 +286,8 @@ app.include_router(trending.router)
 app.include_router(tryon.router)
 app.include_router(users.router)
 app.include_router(wardrobe.router)
+if settings.environment.strip().lower() == "development":
+    app.include_router(visual_catalogue.router)
 
 # Mount static asset directory for development fixtures and media assets
 _static_dir = Path(__file__).resolve().parent / "static"
@@ -463,6 +466,8 @@ def _resolve_assistant_profile_preferences(
         else {}
     )
     explicit = ExplicitStylePreferences.from_preferences(prefs)
+    item_exclusions = prefs.get("recommendation_exclusions", {})
+    item_exclusions = item_exclusions if isinstance(item_exclusions, dict) else {}
 
     def wire(values: tuple[str, ...] | None) -> Optional[List[str]]:
         return list(values) if values is not None else None
@@ -478,6 +483,8 @@ def _resolve_assistant_profile_preferences(
         dislikedColors=wire(explicit.disliked_colors),
         preferredMaterials=wire(explicit.preferred_materials),
         excludedMaterials=wire(explicit.excluded_materials),
+        excludedWardrobeItemIds=item_exclusions.get("wardrobe_item_ids"),
+        excludedCatalogItemIds=item_exclusions.get("catalog_item_ids"),
     )
     return resolved if resolved.model_dump(exclude_none=True) else None
 

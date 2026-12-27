@@ -477,11 +477,15 @@ def _outfits(
         rank = ranks.get(look.look_id)
         grounded = format_complete_look_explanation(look)
         marginal = None
-        mechanism = "compatibility_tie_then_component_preference" if entry.preference_tie_break_applied else "compatibility_then_price_slots_and_identity"
+        mechanism = (
+            "compatibility_tie_then_component_preference" if entry.preference_tie_break_applied
+            else "compatibility_tie_then_supported_activity" if entry.contextual_tie_breaks_applied
+            else "compatibility_then_price_slots_and_identity"
+        )
         if generated:
             similarity = max(compute_look_similarity(look, previous) for previous in generated)
             marginal = round(look.compatibility_score - DEFAULT_DIVERSITY_WEIGHT * 100.0 * similarity, 4)
-            if not entry.preference_tie_break_applied:
+            if not entry.preference_tie_break_applied and not entry.contextual_tie_breaks_applied:
                 mechanism = "greedy_diversity_then_compatibility_price_slots_and_identity"
         generated.append(look)
         budget = entry.assessment.contextual.dimensions["budget_feasibility"]
@@ -492,12 +496,16 @@ def _outfits(
             ("Matched explicit component preferences resolved an otherwise tied compatibility, price and slot count.",)
             if entry.preference_tie_break_applied else ()
         )
+        contextual_reasons = tuple(
+            "Matched the requested activity among candidates tied on existing compatibility, price, and component preferences."
+            for factor in entry.contextual_tie_breaks_applied if factor == "activity_suitability"
+        )
         explanation = _candidate(
             entry.assessment, disposition=status, rank=rank, operational_rank=position,
             ranking_mechanism=mechanism,
             score=_score(
                 "complete_look_compatibility", look.compatibility_breakdown, _LOOK_LIMITS,
-                look.compatibility_score, (*grounded.reasons, *preference_reasons),
+                look.compatibility_score, (*grounded.reasons, *preference_reasons, *contextual_reasons),
                 grounded.neutral_dimensions,
             ),
             diversity_score=marginal,

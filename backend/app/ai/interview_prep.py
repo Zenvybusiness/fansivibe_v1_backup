@@ -348,10 +348,12 @@ def handle_interview_prep(
     effective_generate = generate_outfit
     effective_user_id = user_id
 
-    if user is not None and (all_excluded_materials or auth_profile.disliked_colors):
+    if user is not None and (all_excluded_materials or auth_profile.excluded_colors or auth_profile.excluded_wardrobe_item_ids):
         filtered_wardrobe = adaptive_support.filter_excluded_wardrobe(
             user.wardrobe,
             excluded_materials=all_excluded_materials,
+            excluded_colors=auth_profile.excluded_colors,
+            excluded_item_ids=auth_profile.excluded_wardrobe_item_ids,
             disliked_colors=auth_profile.disliked_colors,
         )
         if len(filtered_wardrobe) != len(user.wardrobe):

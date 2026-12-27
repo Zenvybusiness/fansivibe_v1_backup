@@ -107,6 +107,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     'neverRecommendAesthetics',
     'preferredColors',
     'dislikedColors',
+    'excludedColors',
     'preferredMaterials',
     'excludedMaterials',
     'preferredPatterns',
@@ -135,6 +136,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     'neverRecommendAesthetics': 'Never recommend aesthetics',
     'preferredColors': 'Preferred colors',
     'dislikedColors': 'Disliked colors',
+    'excludedColors': 'Never recommend colors',
     'preferredMaterials': 'Preferred materials',
     'excludedMaterials': 'Excluded materials',
     'preferredPatterns': 'Preferred patterns',
@@ -150,6 +152,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
         'Permanently exclude these styles from recommendations. Owned wardrobe items are never hidden or deleted.',
     'preferredColors': 'Colors you enjoy wearing.',
     'dislikedColors': 'Colors you would rather avoid.',
+    'excludedColors': 'Colors that are off-limits for recommendations.',
     'preferredMaterials': 'Materials you prefer.',
     'excludedMaterials': 'Materials that are off-limits for you.',
     'preferredPatterns': 'Patterns you enjoy wearing.',
@@ -525,6 +528,10 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
         final moved =
             (opposite != null &&
                 (_stylePreferences[opposite]?.remove(value) ?? false)) ||
+            ((field == 'excludedColors' || field == 'preferredColors') &&
+                (_stylePreferences[field == 'excludedColors'
+                    ? 'preferredColors'
+                    : 'excludedColors']?.remove(value) ?? false)) ||
             (field == 'preferredAesthetics' &&
                 (_stylePreferences['neverRecommendAesthetics']?.remove(value) ??
                     false));

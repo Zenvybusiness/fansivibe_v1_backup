@@ -56,6 +56,7 @@ class OutfitRecommendation:
     look: CompleteLook
     assessment: RecommendationAssessment
     preference_tie_break_applied: bool = False
+    contextual_tie_breaks_applied: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -67,7 +68,9 @@ class OutfitRecommendations:
     wardrobe_retrieval_complete: bool | None = None
     missing_required_slots: tuple[str, ...] = ()
 
-    def substitutions(self, slot: str) -> tuple[OutfitRecommendation, ...]:
+    def substitutions(
+        self, slot: str, *, excluding_item_ids: Sequence[str] = (),
+    ) -> tuple[OutfitRecommendation, ...]:
         """Return independently evaluated alternatives that change only this slot."""
         if not self.ranked or slot not in self.ranked[0].look.slots:
             return ()
@@ -76,6 +79,7 @@ class OutfitRecommendations:
             entry for entry in self.ranked[1:]
             if entry.look.slots.keys() == primary.keys()
             and entry.look.slots[slot].item_id != primary[slot].item_id
+            and str(entry.look.slots[slot].item_id) not in {str(value) for value in excluding_item_ids}
             and all(
                 entry.look.slots[key].item_id == item.item_id
                 and entry.look.slots[key].source == item.source
@@ -306,6 +310,17 @@ def recommend_outfits_internal(
                 replace(preferred, preference_tie_break_applied=True),
                 *(entry for entry in evaluated if entry.look.look_id != preferred.look.look_id),
             )
+        else:
+            activity_reason = ("candidate_activity_match_without_complete_functional_verification",)
+            activity_tied = [entry for entry in tied if (
+                entry.assessment.contextual.dimensions["activity_suitability"].reasons == activity_reason
+            )]
+            if activity_tied and first.assessment.contextual.dimensions["activity_suitability"].reasons != activity_reason:
+                selected = activity_tied[0]
+                evaluated = (
+                    replace(selected, contextual_tie_breaks_applied=("activity_suitability",)),
+                    *(entry for entry in evaluated if entry.look.look_id != selected.look.look_id),
+                )
     ranked = tuple(
         entry for entry in evaluated if entry.assessment.rankable
         and (

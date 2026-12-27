@@ -69,6 +69,8 @@ from app.infrastructure.db.repositories import (
     AuthRepositorySQL,
     SavedLookRepositorySQL,
     StyleChallengeRepositorySQL,
+    DiscoveryEventRepositorySQL,
+    WardrobeItemRepositorySQL,
     StylePreparationTaskRepositorySQL,
     StyleRealWorldActionRepositorySQL,
     StyleRoutineRepositorySQL,
@@ -152,6 +154,13 @@ def _to_preferences(preferences: dict[str, Any]) -> dict[str, Any]:
 
     if STORAGE_KEY in preferences:
         public["stylePreferences"] = preferences[STORAGE_KEY]
+    item_exclusions = preferences.get("recommendation_exclusions")
+    if isinstance(item_exclusions, dict):
+        public["recommendationExclusions"] = {
+            "wardrobeItemIds": item_exclusions.get("wardrobe_item_ids", []),
+            "catalogItemIds": item_exclusions.get("catalog_item_ids", []),
+        }
+        public.pop("recommendation_exclusions", None)
     return public
 
 
@@ -460,6 +469,8 @@ def update_me(
         routines=StyleRoutineRepositorySQL(db) if hasattr(db, "execute") else None,
         challenges=StyleChallengeRepositorySQL(db) if hasattr(db, "execute") else None,
         actions=StyleRealWorldActionRepositorySQL(db) if hasattr(db, "execute") else None,
+        wardrobe_items=WardrobeItemRepositorySQL(db) if hasattr(db, "execute") else None,
+        catalog_items=DiscoveryEventRepositorySQL(db) if hasattr(db, "execute") else None,
     )
     provided = request.model_fields_set
     kwargs: dict[str, Any] = {}
@@ -467,6 +478,10 @@ def update_me(
         if request.stylePreferences is None:
             raise validation([{"field": "stylePreferences", "error": "Submit a preference object"}])
         kwargs["style_preferences"] = request.stylePreferences.model_dump(exclude_unset=True)
+    if "recommendationExclusions" in provided:
+        if request.recommendationExclusions is None:
+            raise validation([{"field": "recommendationExclusions", "error": "Submit an exclusion object"}])
+        kwargs["recommendation_exclusions"] = request.recommendationExclusions.model_dump(exclude_unset=True)
     if "lifestyle" in provided:
         if request.lifestyle is None:
             raise validation([{"field": "lifestyle", "error": "Submit a lifestyle object"}])

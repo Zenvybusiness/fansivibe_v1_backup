@@ -18,6 +18,7 @@ import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
 import 'package:fansivibe/features/wardrobe/domain/wardrobe_styling_context.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart';
 import 'package:fansivibe/features/wardrobe/data/local_wardrobe_repository.dart';
+import 'package:fansivibe/features/profile/data/user_profile_repository.dart';
 import 'package:fansivibe/features/wardrobe/presentation/widgets/wardrobe_widgets.dart';
 import 'package:fansivibe/shared/components/fansi_image_well.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
@@ -64,6 +65,7 @@ class WardrobeItemDetailsScreen extends StatefulWidget {
     required this.itemId,
     this.item,
     this.repository,
+    this.profileRepository,
     this.mediaClient,
     this.photoGalleryPick,
     this.cacheManager,
@@ -79,6 +81,7 @@ class WardrobeItemDetailsScreen extends StatefulWidget {
   final String itemId;
   final WardrobeItemData? item;
   final WardrobeRepository? repository;
+  final UserProfileRepository? profileRepository;
   final MediaClient? mediaClient;
   final Future<XFile?> Function(ImageSource source)? photoGalleryPick;
   final WardrobeCacheManager? cacheManager;
@@ -289,6 +292,45 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
       }
     } finally {
       if (mounted && account.isCurrent) setState(() => _isSaving = false);
+    }
+  }
+
+  Future<void> _toggleRecommendationExclusion() async {
+    final item = _item;
+    if (item == null ||
+        !AuthSession.isAuthenticated ||
+        isGuestUser ||
+        !_isBackendUuid(item.id)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Sign in to manage this saved item exclusion.')),
+      );
+      return;
+    }
+    final profileRepository =
+        widget.profileRepository ?? UserProfileRepositoryImpl();
+    final profile = await profileRepository.fetchProfile(forceRefresh: true);
+    if (profile == null || !profile.hasServerVersion) return;
+    final exclusions = profile.preferences['recommendationExclusions'];
+    final values = exclusions is Map ? exclusions['wardrobeItemIds'] : null;
+    final ids = values is List ? values.whereType<String>().toSet() : <String>{};
+    final wasExcluded = ids.remove(item.id);
+    if (!wasExcluded) ids.add(item.id);
+    final updated = await profileRepository.updatePreferenceFields({
+      'expectedVersion': profile.version,
+      'recommendationExclusions': {
+        'wardrobeItemIds': ids.toList()..sort(),
+        if (exclusions is Map && exclusions['catalogItemIds'] is List)
+          'catalogItemIds': exclusions['catalogItemIds'],
+      },
+    });
+    if (updated != null && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(
+          wasExcluded
+              ? 'Item can appear in recommendations again.'
+              : 'Item excluded from recommendations.',
+        ),
+      ));
     }
   }
 
@@ -1852,6 +1894,12 @@ class _WardrobeItemDetailsScreenState extends State<WardrobeItemDetailsScreen> {
                           ? Icons.favorite
                           : Icons.favorite_border,
                     ),
+                  ),
+                if (_item != null && _isBackendUuid(_item!.id))
+                  IconButton(
+                    tooltip: 'Toggle item recommendation exclusion',
+                    onPressed: _isSaving ? null : _toggleRecommendationExclusion,
+                    icon: const Icon(Icons.block_rounded),
                   ),
                 TextButton.icon(
                   onPressed: _toggleEdit,

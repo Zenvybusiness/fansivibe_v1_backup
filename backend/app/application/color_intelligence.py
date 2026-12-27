@@ -298,6 +298,7 @@ class ColorUserContext:
         return cls(
             preferred_colors=explicit.preferred_colors,
             disliked_colors=explicit.disliked_colors,
+            color_exclusions=explicit.excluded_colors,
             style_identity=style.get("style_type") if isinstance(style.get("style_type"), str) else None,
             aesthetics=explicit.preferred_aesthetics or (),
             goals=goals,

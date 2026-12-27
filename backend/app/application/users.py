@@ -340,6 +340,8 @@ class UpdatePreferences:
         routines: StyleRoutineRepository | None = None,
         challenges: StyleChallengeRepository | None = None,
         actions: StyleRealWorldActionRepository | None = None,
+        wardrobe_items: Any | None = None,
+        catalog_items: Any | None = None,
     ) -> None:
         self._user_state = user_state
         self._current_style_choices = current_style_choices or {}
@@ -347,6 +349,8 @@ class UpdatePreferences:
         self._routines = routines
         self._challenges = challenges
         self._actions = actions
+        self._wardrobe_items = wardrobe_items
+        self._catalog_items = catalog_items
 
     def __call__(
         self,
@@ -368,6 +372,7 @@ class UpdatePreferences:
         lifestyle: dict | None = None,
         practical_constraints: dict | None = None,
         style_dna_details: dict | None = None,
+        recommendation_exclusions: dict | None = None,
         my_plan_edit: dict | None = None,
     ) -> UserProfileRecord:
         errors: list[dict[str, str]] = []
@@ -599,6 +604,8 @@ class UpdatePreferences:
             errors.append({"field": "expectedVersion", "error": "required for this profile update"})
         if style_preferences is not None and expected_version is None:
             errors.append({"field": "expectedVersion", "error": "required for style preferences"})
+        if recommendation_exclusions is not None and expected_version is None:
+            errors.append({"field": "expectedVersion", "error": "required for recommendation exclusions"})
         if lifestyle is not None and expected_version is None:
             errors.append({"field": "expectedVersion", "error": "required for lifestyle"})
         if practical_constraints is not None:
@@ -615,6 +622,7 @@ class UpdatePreferences:
             contextual
             or structured_goal_edit is not None
             or style_preferences is not None
+            or recommendation_exclusions is not None
             or lifestyle is not None
             or practical_constraints is not None
         ):
@@ -646,6 +654,28 @@ class UpdatePreferences:
                     removed = removed_preferences(record.preferences, merged_prefs)
                     if removed:
                         preferences_patch[REMOVALS_KEY] = removed
+            if recommendation_exclusions is not None:
+                current_exclusions = record.preferences.get("recommendation_exclusions")
+                merged_exclusions = dict(current_exclusions) if isinstance(current_exclusions, dict) else {}
+                submitted_wardrobe_ids = None
+                submitted_catalog_ids = None
+                for wire, key in (("wardrobeItemIds", "wardrobe_item_ids"), ("catalogItemIds", "catalog_item_ids")):
+                    if wire not in recommendation_exclusions:
+                        continue
+                    values = recommendation_exclusions[wire] or []
+                    normalized = sorted({str(value) for value in values})
+                    merged_exclusions[key] = normalized
+                    if key == "wardrobe_item_ids":
+                        submitted_wardrobe_ids = values
+                    else:
+                        submitted_catalog_ids = values
+                if submitted_wardrobe_ids:
+                    if self._wardrobe_items is None or len(self._wardrobe_items.get_by_ids(user_id=user_id, item_ids=submitted_wardrobe_ids)) != len(set(submitted_wardrobe_ids)):
+                        raise validation([{"field": "recommendationExclusions.wardrobeItemIds", "error": "Use only wardrobe items owned by this account"}])
+                if submitted_catalog_ids:
+                    if self._catalog_items is None or self._catalog_items.get_existing_product_ids(set(submitted_catalog_ids)) != set(submitted_catalog_ids):
+                        raise validation([{"field": "recommendationExclusions.catalogItemIds", "error": "Use existing catalog item identifiers"}])
+                preferences_patch["recommendation_exclusions"] = merged_exclusions
             if lifestyle is not None:
                 current_lifestyle = record.preferences.get(LIFESTYLE_KEY)
                 merged_lifestyle = merge_lifestyle(current_lifestyle, lifestyle)
@@ -786,6 +816,7 @@ class UpdatePreferences:
             if (
                 structured_goal_edit is not None
                 or style_preferences is not None
+                or recommendation_exclusions is not None
                 or lifestyle is not None
                 or practical_constraints is not None
             ):

@@ -244,7 +244,7 @@ def _load_owner_explicit_preferences(*, user_state: UserStateRepository, user_id
     )
 
 
-def _filter_by_explicit_exclusions(items: list, explicit) -> list:
+def _filter_by_explicit_exclusions(items: list, explicit, excluded_item_ids=()) -> list:
     """Drop items violating explicit owner category or material exclusions.
 
     Explicit exclusions always override weaker inferred signals (favorites,
@@ -257,16 +257,23 @@ def _filter_by_explicit_exclusions(items: list, explicit) -> list:
 
     excluded_categories = frozenset(explicit.excluded_garment_categories or ())
     excluded_materials = frozenset(explicit.excluded_materials or ())
+    excluded_item_ids = frozenset(str(item_id) for item_id in excluded_item_ids)
+    excluded_colors = frozenset(explicit.excluded_colors or ())
     never_recommend_aesthetics = explicit.never_recommend_aesthetics or ()
-    if not (excluded_categories or excluded_materials or never_recommend_aesthetics):
+    if not (excluded_categories or excluded_materials or excluded_colors or excluded_item_ids or never_recommend_aesthetics):
         return items
     kept: list = []
     for item in items:
         cat = str(getattr(item, "category", "") or "").strip().lower()
+        if str(getattr(item, "id", "")) in excluded_item_ids:
+            continue
         mat = str(getattr(item, "material", "") or "").strip().lower()
+        color = str(getattr(item, "color", "") or "").strip().lower()
         if cat in excluded_categories:
             continue
         if mat and mat in excluded_materials:
+            continue
+        if color and color in excluded_colors:
             continue
         if never_recommend_aesthetics and item_matches_excluded_aesthetics(
             style_tags=getattr(item, "style_tags", None),
@@ -678,6 +685,8 @@ def _derive_outfit(
     explicit_prefs, _owner_context = _load_owner_explicit_preferences(
         user_state=user_state, user_id=user_id
     )
+    item_exclusions = user_state.get_profile(user_id=user_id)
+    item_exclusions = (getattr(item_exclusions, "preferences", {}) or {}).get("recommendation_exclusions", {})
     adapted = _filter_by_explicit_exclusions(
         [
             SimpleNamespace(
@@ -692,6 +701,7 @@ def _derive_outfit(
             for record in wardrobe
         ],
         explicit_prefs,
+        item_exclusions.get("wardrobe_item_ids", ()) if isinstance(item_exclusions, dict) else (),
     )
     if not adapted:
         return None, MISSING_REQUIRED_CATEGORY

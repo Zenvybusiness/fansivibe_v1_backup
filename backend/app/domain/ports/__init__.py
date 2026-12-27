@@ -10,6 +10,7 @@ from app.domain.ports.storage import (
     StoragePermissionError,
     StorageTimeoutError,
 )
+from app.domain.ports.visual_asset_storage import StoredVisualAsset, VisualAssetStorage
 
 __all__ = [
     "ObjectStoragePort",
@@ -20,4 +21,6 @@ __all__ = [
     "StorageTimeoutError",
     "StorageConfigurationError",
     "StoragePayloadError",
+    "StoredVisualAsset",
+    "VisualAssetStorage",
 ]

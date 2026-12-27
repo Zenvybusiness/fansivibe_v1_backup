@@ -41,8 +41,11 @@ class ProfilePreferences(BaseModel):
     dislikedAesthetics: Optional[List[str]] = None
     preferredColors: Optional[List[str]] = None
     dislikedColors: Optional[List[str]] = None
+    excludedColors: Optional[List[str]] = None
     preferredMaterials: Optional[List[str]] = None
     excludedMaterials: Optional[List[str]] = None
+    excludedWardrobeItemIds: Optional[List[str]] = None
+    excludedCatalogItemIds: Optional[List[str]] = None
 
 
 class UserContext(BaseModel):

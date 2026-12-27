@@ -955,3 +955,30 @@ def test_wp4_strict_budget_rejects_unknown_price_and_currency() -> None:
         {"top": [top], "bottom": [bottom]}, max_budget=2000, budget_currency="INR"
     )
     assert matches and matches[0].total_catalog_price == 2000
+
+
+def test_request_item_exclusion_is_hard_and_does_not_persist():
+    owner = uuid4()
+    excluded_top = CatalogProductRecord(
+        id=uuid4(), title="Excluded top", category="tops", price=1000, currency="INR",
+        availability=True, image_urls=("https://example.com/top1.jpg",),
+        attributes={"color": "navy", "material": "cotton", "fixture": True, "synthetic": True},
+    )
+    allowed_top = CatalogProductRecord(
+        id=uuid4(), title="Allowed top", category="tops", price=1000, currency="INR",
+        availability=True, image_urls=("https://example.com/top2.jpg",),
+        attributes={"color": "white", "material": "cotton", "fixture": True, "synthetic": True},
+    )
+    bottom = CatalogProductRecord(
+        id=uuid4(), title="Bottom", category="bottoms", price=1000, currency="INR",
+        availability=True, image_urls=("https://example.com/bottom.jpg",),
+        attributes={"color": "beige", "material": "cotton", "fixture": True, "synthetic": True},
+    )
+    result = AssembleCompleteLooks(RetrieveProductCandidates(
+        FakeCandidateRepository([excluded_top, allowed_top, bottom])
+    ))(
+        user_id=owner, allow_wardrobe=False, include_synthetic=True,
+        excluded_catalog_item_ids=[str(excluded_top.id)], limit=1,
+    )
+    assert result.looks
+    assert str(result.looks[0].slots["top"].item_id) == str(allowed_top.id)

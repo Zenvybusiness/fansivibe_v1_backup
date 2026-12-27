@@ -18,9 +18,14 @@ def evaluate_wardrobe_draft(*, user_id, item_ids, occasion, weather, wardrobe,
     """Evaluate an explicit selection without generating or replacing garments."""
     if len(set(item_ids)) != len(item_ids) or len(item_ids) > len(SLOTS):
         raise validation([{"field": "itemIds", "error": "Duplicate or excessive items"}])
+    profile = profiles.get_profile(user_id=user_id)
+    raw_exclusions = (getattr(profile, "preferences", {}) or {}).get("recommendation_exclusions", {}) if profile else {}
+    excluded_ids = frozenset(raw_exclusions.get("wardrobe_item_ids", ())) if isinstance(raw_exclusions, dict) else frozenset()
     records = []
     slots = {}
     for item_id in item_ids:
+        if str(item_id) in excluded_ids:
+            raise validation([{"field": "itemIds", "error": "An explicitly excluded wardrobe item cannot be selected"}])
         item = wardrobe.get_by_id(user_id=user_id, item_id=item_id)
         if item is None:
             raise not_found()
@@ -71,7 +76,6 @@ def evaluate_wardrobe_draft(*, user_id, item_ids, occasion, weather, wardrobe,
     try:
         from app.domain.services.context_builder import ContextBuilder
         from app.domain.services.decision_context import OwnerScope
-        profile = profiles.get_profile(user_id=user_id)
         if profile is not None:
             resolved = ContextBuilder.build(owner=OwnerScope.authenticated(str(user_id)),
                 style_profile=getattr(profile, "style_profile", {}) or {},

@@ -5,8 +5,9 @@ from uuid import uuid4
 import pytest
 
 from app.application.assistant import general_outfit, hairstyle_ideas, home_outfit_guard
+from app.ai.adaptive_support import filter_excluded_wardrobe
 from app.domain.ports.repositories import CatalogProductRecord
-from app.models.schemas import FaceData
+from app.models.schemas import FaceData, WardrobeItem
 from tests.test_complete_looks import FakeCandidateRepository
 from tests.test_authenticated_assistant_authority import test_setup
 
@@ -32,11 +33,27 @@ def test_hair_requires_confirmed_shape_and_limits_claim():
     assert "length" in reply.text
 
 
-@pytest.mark.parametrize("field", ["excludedGarmentCategories", "excludedMaterials", "dislikedColors"])
+@pytest.mark.parametrize("field", ["excludedGarmentCategories", "excludedMaterials", "excludedColors"])
 def test_exclusions_fail_closed(field):
     profile = SimpleNamespace(preferences={"explicit_style_preferences": {field: ["test"]}})
     for task in ("wardrobe", "outfit"):
         assert "exclusion" in home_outfit_guard(profile, task).text
+
+
+@pytest.mark.parametrize("field", ["dislikedColors", "dislikedPatterns", "dislikedAesthetics"])
+def test_ordinary_dislikes_do_not_block_stylist(field):
+    profile = SimpleNamespace(preferences={"explicit_style_preferences": {field: ["test"]}})
+    assert home_outfit_guard(profile, "outfit") is None
+
+
+def test_adaptive_wardrobe_filter_applies_explicit_color_only():
+    wardrobe = [
+        WardrobeItem(id="1", name="Navy shirt", category="top", color="navy"),
+        WardrobeItem(id="2", name="Red shirt", category="top", color="red"),
+    ]
+    assert [item.id for item in filter_excluded_wardrobe(wardrobe, disliked_colors=("navy",))] == ["1", "2"]
+    assert [item.id for item in filter_excluded_wardrobe(wardrobe, excluded_colors=("navy",))] == ["2"]
+    assert [item.id for item in filter_excluded_wardrobe(wardrobe, excluded_item_ids=("1",))] == ["2"]
 
 
 def test_general_outfit_uses_catalog_identity_without_claiming_ownership():

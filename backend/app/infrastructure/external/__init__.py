@@ -10,6 +10,11 @@ from app.infrastructure.external.storage import (
     get_default_storage_adapter,
     reset_default_storage_adapter,
 )
+from app.infrastructure.external.local_visual_asset_storage import LocalVisualAssetStorage
+from app.infrastructure.external.visual_catalogue_repository import (
+    VisualCatalogueRecord,
+    VisualCatalogueRepository,
+)
 
 __all__ = [
     "EphemeralWardrobeItemRepository",
@@ -18,4 +23,7 @@ __all__ = [
     "create_storage_adapter",
     "get_default_storage_adapter",
     "reset_default_storage_adapter",
+    "LocalVisualAssetStorage",
+    "VisualCatalogueRecord",
+    "VisualCatalogueRepository",
 ]

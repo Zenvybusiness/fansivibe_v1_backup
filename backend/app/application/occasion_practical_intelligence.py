@@ -10,6 +10,7 @@ ranking engine, packing optimizer, or live weather/HTTP integration.
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
+import re
 from typing import Any, Mapping
 
 from app.application import aesthetic_intelligence as k12
@@ -18,6 +19,7 @@ from app.application import garment_intelligence as k10
 from app.application import outfit_intelligence as k11
 from app.data.ffo import corpus, occasion_practical_access as k13_access
 from app.domain.owner_context import OwnerContext
+from app.domain.practical_constraints import CURRENCIES
 
 EVALUATION_VERSION = "k13.2.v1"
 K13_SUBJECTS = k13_access.K13_SUBJECTS
@@ -383,6 +385,21 @@ class OccasionPracticalRequest:
     run_lower_evaluators: bool = False
     knowledge_eligibility: OccasionKnowledgeEligibility = field(default_factory=OccasionKnowledgeEligibility)
     evaluation_index: Mapping[str, Any] | None = None
+
+
+def decision_request_context(request: OccasionPracticalRequest) -> dict[str, Any]:
+    """Project only request-scoped answers into the existing D1 RequestContext wire shape."""
+    return {
+        "occasion": request.occasion,
+        "activity": request.activity,
+        "request_budget_cap": request.max_budget,
+        "request_budget_currency": request.budget_currency,
+        "request_styling_minutes": request.preparation_time_minutes,
+        "answer_provenance": tuple(
+            {"question_id": question_id, "value": value, "source": "temporary_clarification"}
+            for question_id, value in (request.temporary_context.get("clarification_answers", {}) or {}).items()
+        ),
+    }
 
 
 @dataclass(frozen=True)
@@ -1342,6 +1359,15 @@ def _clarification_questions(
     answered = set(request.temporary_context.get("answered_questions", ()))
     questions: list[k10.GarmentQuestion] = []
 
+    if not request.occasion:
+        questions.append(k10.GarmentQuestion(
+            question_id="specify_occasion",
+            prompt="What is the occasion or setting?",
+            reason="The requested setting changes applicable context requirements.",
+            affects=("occasion_taxonomy_and_relationships", "dress_code_intelligence"),
+            kind="text",
+        ))
+
     if resolved_occasion.get("ambiguous"):
         questions.append(k10.GarmentQuestion(
             question_id="clarify_occasion_meaning",
@@ -1373,12 +1399,11 @@ def _clarification_questions(
 
     if request.max_budget is None and request.user_context.max_budget is None and not (request.owned_only or request.no_purchase):
         questions.append(k10.GarmentQuestion(
-            question_id="owned_only_or_budget",
-            prompt="Do you want to use only your existing wardrobe?",
-            reason="Clarifies ownership and purchase boundaries.",
-            affects=("budget_and_affordability_intelligence", "wardrobe_availability_and_resource_intelligence"),
-            kind="choice",
-            options=("yes", "no"),
+            question_id="clarify_budget",
+            prompt="What is your maximum budget and currency (for example, 5000 INR), or do you want wardrobe-only options?",
+            reason="Price feasibility cannot be checked without an amount and currency.",
+            affects=("budget_and_affordability_intelligence",),
+            kind="text",
         ))
 
     if any(i.effective_availability_state() == "unknown" and i.effective_ownership_state() in _OWNED_STATES for i in request.items):
@@ -1713,11 +1738,26 @@ class OccasionPracticalInteraction:
         answered = list(temp.get("answered_questions", ()))
         answered.append(question_id)
         temp["answered_questions"] = answered
+        clarification_answers = dict(temp.get("clarification_answers", {}) or {})
+        clarification_answers[question_id] = value
+        temp["clarification_answers"] = clarification_answers
 
-        if question_id == "indoor_or_outdoor":
+        if question_id == "specify_occasion":
+            req = replace(req, occasion=value.strip(), temporary_context=temp)
+        elif question_id == "indoor_or_outdoor":
             req = replace(req, exposure=value, temporary_context=temp)
-        elif question_id == "owned_only_or_budget":
-            req = replace(req, owned_only=(value == "yes"), temporary_context=temp)
+        elif question_id == "clarify_budget":
+            if value.strip().casefold() in {"wardrobe only", "existing wardrobe only", "no purchase"}:
+                temp["request_budget_source"] = "temporary_clarification"
+                req = replace(req, owned_only=True, no_purchase=True, temporary_context=temp)
+                return OccasionPracticalInteraction(req, evaluate_occasion_practical(req), self.answers + ((question_id, value),))
+            match = re.fullmatch(r"\s*(\d+(?:\.\d{1,2})?)\s+([A-Za-z]{3})\s*", value)
+            amount = float(match.group(1)) if match else -1
+            currency = match.group(2).upper() if match else ""
+            if amount < 0 or amount > 1_000_000 or currency not in CURRENCIES:
+                raise ValueError("Enter a non-negative amount up to 1000000 and a supported currency code.")
+            temp["request_budget_source"] = "temporary_clarification"
+            req = replace(req, max_budget=amount, budget_currency=currency, temporary_context=temp)
         elif question_id == "specify_dress_code":
             new_req = ExplicitRequirement(
                 requirement_id="clarified_dress_code",
@@ -1789,4 +1829,5 @@ __all__ = [
     "USER_MODEL_SUBJECTS",
     "WeatherContext",
     "evaluate_occasion_practical",
+    "decision_request_context",
 ]

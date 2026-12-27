@@ -7,7 +7,9 @@ assets and does not fetch image bytes.
 
 from __future__ import annotations
 
+import logging
 import time
+from datetime import datetime, timezone
 from typing import Any, Optional
 
 import httpx
@@ -27,13 +29,19 @@ PIXABAY_SEARCH_URL = "https://pixabay.com/api/"
 CACHE_TTL_S = 24 * 60 * 60
 MAX_PAGE_SIZE = 200
 ALLOWED_CATEGORIES = {"hair", "accessories", "footwear", "grooming"}
-MANUAL_REVIEW_CATEGORIES = {"beard", "male_office_fashion", "full_body_menswear"}
+MANUAL_REVIEW_CATEGORIES = {"beard"}
 BLOCKED_QUERY_PHRASES = (
     "interview outfit",
     "business casual outfit",
     "streetwear outfit",
-    "complete outfit gallery",
+    "complete outfit",
 )
+
+
+class _PixabayRequestLogFilter(logging.Filter):
+    def filter(self, record: logging.LogRecord) -> bool:
+        message = record.getMessage()
+        return not ("pixabay.com/api/" in message and "key=" in message)
 
 
 class PixabayProviderAdapter:
@@ -57,7 +65,7 @@ class PixabayProviderAdapter:
         self._search_url = search_url
         self._default_query = default_query
         self._default_category = default_category
-        self._cache: dict[tuple[str, str, int, int], tuple[float, dict[str, Any]]] = {}
+        self._cache: dict[tuple[str, str, int, int], tuple[float, datetime, dict[str, Any]]] = {}
 
     @property
     def is_configured(self) -> bool:
@@ -95,7 +103,7 @@ class PixabayProviderAdapter:
         normalized_query = " ".join(query.lower().split())
         if any(phrase in normalized_query for phrase in BLOCKED_QUERY_PHRASES):
             raise SourcePayloadError("query is excluded from automatic Pixabay collection")
-        if category is not None and category not in ALLOWED_CATEGORIES | MANUAL_REVIEW_CATEGORIES:
+        if category not in ALLOWED_CATEGORIES | MANUAL_REVIEW_CATEGORIES:
             raise SourcePayloadError("unsupported Pixabay visual category")
         if (
             not isinstance(page, int) or isinstance(page, bool) or page < 1
@@ -108,9 +116,12 @@ class PixabayProviderAdapter:
         now = time.monotonic()
         cached = self._cache.get(cache_key)
         if cached and now - cached[0] < CACHE_TTL_S:
-            payload = cached[1]
+            fetched_at, payload = cached[1], cached[2]
         else:
             self._cache.pop(cache_key, None)
+            request_log_filter = _PixabayRequestLogFilter()
+            httpx_logger = logging.getLogger("httpx")
+            httpx_logger.addFilter(request_log_filter)
             try:
                 response = self._client.get(
                     self._search_url,
@@ -124,7 +135,10 @@ class PixabayProviderAdapter:
                     },
                 )
             except httpx.RequestError as exc:
-                raise SourceTransientError("Pixabay request failed") from exc
+                # Suppress transport details because httpx may include the key-bearing URL.
+                raise SourceTransientError("Pixabay request failed") from None
+            finally:
+                httpx_logger.removeFilter(request_log_filter)
             if response.status_code == 429:
                 raise SourceRateLimitError("Pixabay API rate limit reached")
             if response.status_code in (401, 403):
@@ -139,23 +153,30 @@ class PixabayProviderAdapter:
                 raise SourcePayloadError("Pixabay returned malformed JSON") from exc
             if not isinstance(payload, dict) or not isinstance(payload.get("hits"), list):
                 raise SourcePayloadError("Pixabay response is missing the hits array")
-            self._cache[cache_key] = (now, payload)
+            fetched_at = datetime.now(timezone.utc)
+            self._cache[cache_key] = (now, fetched_at, payload)
 
         records = tuple(
             record for hit in payload["hits"]
-            if isinstance(hit, dict) and (record := self._normalize_hit(hit, category)) is not None
+            if isinstance(hit, dict) and (record := self._normalize_hit(hit, category, query, fetched_at)) is not None
         )
         next_page = page + 1 if page * per_page < int(payload.get("totalHits", 0) or 0) else None
         return SourceBatch(source=self.source_id, records=records, continuation=str(next_page) if next_page else None)
 
     @staticmethod
-    def _normalize_hit(hit: dict[str, Any], category: Optional[str]) -> Optional[RawSourceRecord]:
+    def _normalize_hit(
+        hit: dict[str, Any], category: str, query: str, fetched_at: datetime
+    ) -> Optional[RawSourceRecord]:
         image_id = hit.get("id")
         if image_id is None:
             return None
         creator = hit.get("user") if isinstance(hit.get("user"), str) else None
         raw_tags = hit.get("tags") if isinstance(hit.get("tags"), str) else ""
-        review_tier = "manual_review" if category in MANUAL_REVIEW_CATEGORIES else "standard_review"
+        image_urls = {
+            name: hit[name]
+            for name in ("previewURL", "webformatURL", "largeImageURL", "imageURL")
+            if isinstance(hit.get(name), str) and hit[name]
+        }
         return RawSourceRecord(
             source=SOURCE_PIXABAY,
             source_record_id=str(image_id),
@@ -166,10 +187,12 @@ class PixabayProviderAdapter:
                 "creator": creator,
                 "license": "Pixabay Content License",
                 "tags": [tag.strip() for tag in raw_tags.split(",") if tag.strip()],
-                # These URLs are for temporary search previews only. Never persist them as app media.
-                "preview_url": hit.get("previewURL"),
+                "image_urls": image_urls,
+                "query": query,
+                "fetched_at": fetched_at.isoformat(),
                 "category": category,
-                "review_tier": review_tier,
+                "review_tier": "manual_review" if category in MANUAL_REVIEW_CATEGORIES else "standard_review",
                 "review_status": "pending_review",
+                "url_policy": "temporary_search_preview_only",
             },
         )

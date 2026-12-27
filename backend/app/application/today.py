@@ -467,10 +467,15 @@ async def _derive_today_look(
     # the owned-outfit path. Keep the owner map for rendering/refinement.
     excluded_categories = frozenset(explicit_style.excluded_garment_categories or ())
     excluded_materials = frozenset(explicit_style.excluded_materials or ())
+    excluded_colors = frozenset(explicit_style.excluded_colors or ())
+    raw_item_exclusions = profile.preferences.get("recommendation_exclusions", {}) if profile else {}
+    excluded_item_ids = frozenset(raw_item_exclusions.get("wardrobe_item_ids", ())) if isinstance(raw_item_exclusions, dict) else frozenset()
     eligible_wardrobe = [
         record for record in wardrobe
         if str(record.category or "").strip().lower() not in excluded_categories
+        and str(record.id) not in excluded_item_ids
         and not (record.material and str(record.material).strip().lower() in excluded_materials)
+        and not (record.color and str(record.color).strip().lower() in excluded_colors)
     ]
     if not keep_ids <= {str(record.id) for record in eligible_wardrobe}:
         return None

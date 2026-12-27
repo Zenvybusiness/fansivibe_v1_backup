@@ -41,6 +41,9 @@ class PersonalizationPreferences:
     excluded_brands: tuple[str, ...] = ()
     preferred_colors: tuple[str, ...] = ()
     disliked_colors: tuple[str, ...] = ()
+    excluded_colors: tuple[str, ...] = ()
+    excluded_wardrobe_item_ids: tuple[str, ...] = ()
+    excluded_catalog_item_ids: tuple[str, ...] = ()
     preferred_materials: tuple[str, ...] = ()
     excluded_materials: tuple[str, ...] = ()
     preferred_fits: tuple[str, ...] = ()
@@ -197,6 +200,8 @@ def normalize_preferences(
         return PersonalizationPreferences()
 
     explicit = ExplicitStylePreferences.from_preferences(raw_preferences)
+    item_exclusions = raw_preferences.get("recommendation_exclusions")
+    item_exclusions = item_exclusions if isinstance(item_exclusions, Mapping) else {}
 
     def explicit_or_legacy(
         explicit_values: tuple[str, ...] | None,
@@ -226,6 +231,9 @@ def normalize_preferences(
             explicit.preferred_colors, "preferred_colors", "preferredColors"
         ),
         disliked_colors=explicit.disliked_colors or (),
+        excluded_colors=explicit.excluded_colors or (),
+        excluded_wardrobe_item_ids=_extract_string_sequence(item_exclusions, "wardrobe_item_ids", "wardrobeItemIds"),
+        excluded_catalog_item_ids=_extract_string_sequence(item_exclusions, "catalog_item_ids", "catalogItemIds"),
         preferred_materials=explicit_or_legacy(
             explicit.preferred_materials, "preferred_materials", "preferredMaterials"
         ),
@@ -444,6 +452,8 @@ def _candidate_aesthetic_tokens(
 def filter_excluded_candidates(
     candidates: Sequence[tuple[CatalogProductRecord, ProductFfoBridgeResult]],
     never_recommend_aesthetics: Sequence[str],
+    excluded_colors: Sequence[str] = (),
+    excluded_catalog_item_ids: Sequence[str] = (),
 ) -> list[tuple[CatalogProductRecord, ProductFfoBridgeResult]]:
     """Remove candidates matching permanent never-recommend aesthetic exclusions.
 
@@ -451,8 +461,9 @@ def filter_excluded_candidates(
     via diversity reranking or fallback logic. Candidates with missing aesthetic
     metadata are kept conservatively without claiming a known match.
     """
-    if not never_recommend_aesthetics:
+    if not never_recommend_aesthetics and not excluded_colors and not excluded_catalog_item_ids:
         return list(candidates)
+    excluded_item_ids = {str(item_id) for item_id in excluded_catalog_item_ids}
     return [
         (product, bridge)
         for product, bridge in candidates
@@ -461,6 +472,9 @@ def filter_excluded_candidates(
             ffo_concepts=_exact_bridge_ids(bridge, ("aesthetic",)),
             excluded_aesthetics=never_recommend_aesthetics,
         )
+        and str((product.attributes or {}).get("color") or "").strip().lower()
+        not in {str(color).strip().lower() for color in excluded_colors}
+        and str(product.id) not in excluded_item_ids
     ]
 
 
@@ -758,7 +772,9 @@ def rank_personalized_candidates(
     # Hard exclusion gate BEFORE scoring or sorting: excluded candidates can
     # never appear in ranked output via reranking or fallback.
     eligible_candidates = filter_excluded_candidates(
-        candidates, context.preferences.never_recommend_aesthetics
+        candidates, context.preferences.never_recommend_aesthetics,
+        context.preferences.excluded_colors,
+        context.preferences.excluded_catalog_item_ids,
     )
     scored: list[RankedCandidate] = []
     for product, bridge in eligible_candidates:

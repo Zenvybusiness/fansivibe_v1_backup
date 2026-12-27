@@ -968,3 +968,26 @@ def test_saved_product_price_cap_intersects_request_caps_and_currency():
     general_budget = use_case(user_id)
     assert not general_budget.is_personalized
     assert general_budget.total_count == 5
+
+
+def test_permanent_and_temporary_catalog_item_exclusions_are_request_scoped():
+    owner = uuid4()
+    item = _make_sample_product()
+    state = FakeUserStateRepository()
+    state.profiles[owner] = UserProfileRecord(
+        user_id=owner, display_name="Owner", style_profile={},
+        preferences={"recommendation_exclusions": {"catalog_item_ids": [str(item.id)]}},
+        settings={}, flags={}, version=1,
+    )
+    use_case = PersonalizeForYou(
+        RetrieveProductCandidates(FakeCandidateRepository([item])), state,
+    )
+    assert use_case(owner).items == ()
+    state.profiles[owner] = UserProfileRecord(
+        user_id=owner, display_name="Owner", style_profile={}, preferences={},
+        settings={}, flags={}, version=2,
+    )
+    before = dict(state.profiles[owner].preferences)
+    assert use_case(owner, temporary_excluded_catalog_item_ids=[str(item.id)]).items == ()
+    assert state.profiles[owner].preferences == before
+    assert use_case(owner).items[0].id == item.id

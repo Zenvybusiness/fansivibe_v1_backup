@@ -422,6 +422,10 @@ def test_continuation_signing_and_tamper_rejection() -> None:
         "answer": {"question_id": "indoor_or_outdoor", "value": "outdoor"},
     })
     assert r2.status_code == 200
+    assert r2.json()["decision_request_context"]["occasion"] == "wedding"
+    assert r2.json()["decision_request_context"]["answer_provenance"] == [{
+        "question_id": "indoor_or_outdoor", "value": "outdoor", "source": "temporary_clarification",
+    }]
     token2 = r2.headers.get("X-Occasion-Continuation")
     assert token2
 
@@ -431,7 +435,7 @@ def test_continuation_signing_and_tamper_rejection() -> None:
         "continuation": token2,
         "initial": initial,
         "answers": [{"question_id": "indoor_or_outdoor", "value": "indoor"}],
-        "answer": {"question_id": "owned_only_or_budget", "value": "yes"},
+        "answer": {"question_id": "clarify_budget", "value": "5000 INR"},
     })
     assert r_ans_tamper.status_code == 409
 
@@ -473,16 +477,18 @@ def test_continuation_signing_and_tamper_rejection() -> None:
         "answer": {"question_id": "indoor_or_outdoor", "value": "outdoor"},
     }).status_code == 409
 
-    # 3. Multi-step interaction state: answer outdoor -> answer no purchase -> correct prep time
+    # 3. Multi-step interaction state: answer outdoor -> set a temporary budget -> correct prep time
     c = _client(owner_id=ALICE, owners=owners, wardrobe=_FakeWardrobe([]), saved_looks=_FakeSavedLooks({}), catalog=_FakeCatalog({}), events=_FakeEvents())
     r3 = c.post(OWNER, json={
         "operation": "answer",
         "continuation": token2,
         "initial": initial,
         "answers": [{"question_id": "indoor_or_outdoor", "value": "outdoor"}],
-        "answer": {"question_id": "owned_only_or_budget", "value": "yes"},
+        "answer": {"question_id": "clarify_budget", "value": "wardrobe only"},
     })
     assert r3.status_code == 200
+    assert r3.json()["decision_request_context"]["request_budget_cap"] is None
+    assert r3.json()["decision_request_context"]["answer_provenance"][-1]["value"] == "wardrobe only"
     token3 = r3.headers.get("X-Occasion-Continuation")
     assert token3
     r4 = c.post(OWNER, json={
@@ -491,7 +497,7 @@ def test_continuation_signing_and_tamper_rejection() -> None:
         "evaluation": initial,
         "answers": [
             {"question_id": "indoor_or_outdoor", "value": "outdoor"},
-            {"question_id": "owned_only_or_budget", "value": "yes"},
+            {"question_id": "clarify_budget", "value": "wardrobe only"},
         ],
         "corrections": {"preparation_time_minutes": 15},
     })

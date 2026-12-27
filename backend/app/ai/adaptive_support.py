@@ -76,6 +76,8 @@ class AuthorizedProfileView:
     face_evidence: tuple[str, ...]
     excluded_materials: tuple[str, ...]
     disliked_colors: tuple[str, ...]
+    excluded_colors: tuple[str, ...]
+    excluded_wardrobe_item_ids: tuple[str, ...]
     budget: Optional[BudgetConstraint]
 
 
@@ -106,6 +108,15 @@ def read_authorized_profile(user: Optional[UserContext]) -> AuthorizedProfileVie
         for c in ((prefs.dislikedColors or []) if prefs else [])
         if isinstance(c, str) and c.strip()
     )
+    excluded_colors = tuple(
+        c.strip().lower()
+        for c in ((prefs.excludedColors or []) if prefs else [])
+        if isinstance(c, str) and c.strip()
+    )
+    excluded_wardrobe_item_ids = tuple(
+        str(item_id) for item_id in ((prefs.excludedWardrobeItemIds or []) if prefs else [])
+        if isinstance(item_id, str) and item_id.strip()
+    )
 
     budget: Optional[BudgetConstraint] = None
     if owner is not None and owner.max_budget is not None:
@@ -125,6 +136,8 @@ def read_authorized_profile(user: Optional[UserContext]) -> AuthorizedProfileVie
         face_evidence=tuple(face_ev),
         excluded_materials=excluded_materials,
         disliked_colors=disliked_colors,
+        excluded_colors=excluded_colors,
+        excluded_wardrobe_item_ids=excluded_wardrobe_item_ids,
         budget=budget,
     )
 
@@ -153,17 +166,22 @@ def filter_excluded_wardrobe(
     wardrobe: Sequence[WardrobeItem],
     *,
     excluded_materials: Iterable[str] = (),
+    excluded_colors: Iterable[str] = (),
+    excluded_item_ids: Iterable[str] = (),
     disliked_colors: Iterable[str] = (),
 ) -> list[WardrobeItem]:
-    """Enforce hard material and color exclusions on wardrobe items."""
+    """Enforce explicit hard material/color exclusions; dislikes stay advisory."""
     mat_set = {m.strip().lower() for m in excluded_materials if m and m.strip()}
-    col_set = {c.strip().lower() for c in disliked_colors if c and c.strip()}
-    if not mat_set and not col_set:
+    col_set = {c.strip().lower() for c in excluded_colors if c and c.strip()}
+    id_set = {str(item_id) for item_id in excluded_item_ids if item_id}
+    if not mat_set and not col_set and not id_set:
         return list(wardrobe)
     kept: list[WardrobeItem] = []
     for item in wardrobe:
         mat = (item.material or "").strip().lower()
         col = (item.color or "").strip().lower()
+        if str(item.id) in id_set:
+            continue
         if mat and any(ex in mat for ex in mat_set):
             continue
         if col and any(dc in col for dc in col_set):
@@ -193,6 +211,8 @@ def select_single_missing_question(
 def format_constraint_notes(
     *,
     excluded_materials: Sequence[str],
+    excluded_colors: Sequence[str] = (),
+    excluded_item_ids: Sequence[str] = (),
     disliked_colors: Sequence[str],
     budget: Optional[BudgetConstraint],
     has_owned_items: bool,
@@ -230,13 +250,16 @@ def apply_wardrobe_exclusions(
     wardrobe_items: Optional[object],
     generate_outfit: Optional[object],
     user_id: Optional[object],
+    excluded_colors: Sequence[str] = (),
 ) -> tuple[Optional[UserContext], Optional[object], Optional[object], Optional[object]]:
-    """Apply hard material/color exclusions without mutating caller state."""
-    if user is None or (not excluded_materials and not disliked_colors):
+    """Apply explicit hard exclusions without mutating caller state."""
+    if user is None or (not excluded_materials and not excluded_colors and not excluded_item_ids):
         return user, wardrobe_items, generate_outfit, user_id
     filtered = filter_excluded_wardrobe(
         user.wardrobe,
         excluded_materials=excluded_materials,
+        excluded_colors=excluded_colors,
+        excluded_item_ids=excluded_item_ids,
         disliked_colors=disliked_colors,
     )
     if len(filtered) == len(user.wardrobe):

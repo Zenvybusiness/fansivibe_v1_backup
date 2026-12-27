@@ -421,10 +421,10 @@ def home_outfit_guard(record, task: str) -> AssistantReply | None:
     prefs = record.preferences or {}
     explicit = ExplicitStylePreferences.from_preferences(prefs)
     if (explicit.excluded_garment_categories or explicit.excluded_materials
-            or explicit.disliked_colors or explicit.disliked_patterns or explicit.disliked_aesthetics
+            or explicit.excluded_colors
             or explicit.never_recommend_aesthetics
             or any(prefs.get(key) for key in (
-                "dislikes", "excluded_brands", "brand_exclusions", "avoid_brands",
+                "excluded_brands", "brand_exclusions", "avoid_brands",
                 "avoid_categories", "avoid_materials", "excluded_materials",
                 "excludedBrands", "avoidCategories", "avoidMaterials", "brandExclusions",
             ))):
@@ -480,6 +480,8 @@ def general_outfit(record, occasion, repository) -> AssistantReply:
 
     budget = OwnerContext.from_preferences(record.preferences or {})
     never_recommend = never_recommend_aesthetics_from_profile(record)
+    item_exclusions = (record.preferences or {}).get("recommendation_exclusions", {})
+    item_exclusions = item_exclusions if isinstance(item_exclusions, dict) else {}
     style = (record.style_profile or {}).get("style_type")
     if not style or not occasion:
         return AssistantReply(intent="outfit", text="Choose an occasion and style in the guided outfit builder.")
@@ -488,6 +490,7 @@ def general_outfit(record, occasion, repository) -> AssistantReply:
         target_aesthetic=style, allow_wardrobe=False, include_synthetic=False, limit=3,
         max_budget=budget.max_budget, budget_currency=budget.budget_currency,
         never_recommend_aesthetics=never_recommend,
+        excluded_catalog_item_ids=item_exclusions.get("catalog_item_ids", ()),
     )
     cards = []
     for look in result.looks:

@@ -2152,3 +2152,69 @@ Approved policy targets for Fansivibe production PostgreSQL backups:
 - **Backup storage:** Isolated from primary database infrastructure
 
 **Operational boundary:** Policy approval authorizes local backup tooling and runbook preparation only. It does **not** mean live backup infrastructure, encryption keys, isolated buckets, or scheduled cron jobs are provisioned or operational. Separate authorization is required before creating paid resources or activating production schedules.
+
+## DEC-055 - Explicit exclusion granularity (B3)
+
+Status: **Direction approved by the founder (2026-12-27); contract details remain implementation-gated.**
+
+Keep ordinary dislikes as soft preferences and distinguish them from hard exclusions. Support explicit category/material exclusions and a separately represented, owner-scoped permanent aesthetic exclusion. Any exact-item exclusion must use stable owned-item identity, remain owner-scoped, and never be inferred from category, material, or free text. Unknown item identity remains unknown.
+
+## DEC-056 - Evidence-bounded physical fit (B4)
+
+Status: **Direction approved by the founder (2026-12-27); measurement contract and evaluator policy remain pending.**
+
+Physical fit may be evaluated only from compatible, provenance-bearing customer and product measurements plus the required construction/ease context. Category labels, appearance assumptions, and unverified size labels cannot establish fit. Missing or incompatible measurements remain unknown; no fit guarantee or customer eligibility change is authorized.
+
+## DEC-057 - Governed structured substitutions (B5)
+
+Status: **Direction approved by the founder (2026-12-27); representation and review workflow remain pending.**
+
+Executable outfit substitutions must identify the original and replacement components, outfit role, applicability conditions, constraints, and supporting evidence/provenance. Descriptive K11 prose is not executable authorization. Draft formulas remain isolated from customer use.
+
+## DEC-058 - Bounded personalization ranking (B6)
+
+Status: **Direction approved by the founder (2026-12-27); exact scoring authorization is limited as stated below.**
+
+Explicit customer preferences may influence ranking under an approved policy, while hard exclusions and supported incompatibilities take precedence. An unspecified budget contributes no affordability bonus. The partner's existing -10.0 ordinary-aesthetic-dislike contribution is retained as development behavior for integration; the reviewed DQR report calls it an uncalibrated heuristic and records founder approval as required. This instruction approves the policy direction, not that exact production score constant. No additional weights are authorized here.
+
+## DEC-059 - Typed clarification and re-evaluation (B7)
+
+Status: **Direction approved by the founder (2026-12-27); API and product contract remain pending.**
+
+When required information is missing, the system may request a bounded clarification and must retain the answer's provenance before re-evaluation. Unknown information must not be fabricated or treated as confirmed compatibility. No new question/answer schema or customer-facing flow is authorized by this direction alone.
+
+## DEC-060 - Dated trend evidence and freshness (B8)
+
+Status: **Direction approved by the founder (2026-12-27); source authorization and release remain pending.**
+
+A trend recommendation must be based on dated observations with source, region/audience where known, evidence type, confidence, and freshness/expiry limitations. Editorial opinion is not popularity evidence; stale observations cannot be presented as current. No provider, live collection, or production activation is authorized here.
+
+## DEC-061 - Behavioral learning boundaries (B10)
+
+Status: **Direction approved by the founder (2026-12-27); signal-to-preference implementation remains pending.**
+
+Observed actions and inferred signals remain distinct from manually declared or user-confirmed preferences. A behavioral signal must not silently become a durable explicit preference; consent, owner isolation, confidence/provenance, correction, and reset semantics must be preserved. No new learning source or automatic preference promotion is authorized here.
+
+## DEC-062 - Evidence-bounded physical fit contract (FC-03 / B4)
+
+Status: **Direction approved by the founder (2026-12-27); live fit activation is not approved.**
+
+Store applicable customer, product-variant and wardrobe-item measurements with units, measurement point and definition, source/provenance, verification state, uncertainty and applicable date. Compare only compatible, applicable evidence and explicit approved ease constraints. Missing or mismatched data remains unknown; size labels and unrelated body measurements never establish fit. Draft or synthetic constraints remain ineligible for customer recommendations.
+
+## DEC-063 - Governed single-slot outfit substitutions (FC-03 / B5)
+
+Status: **Direction approved by the founder (2026-12-27); mapping eligibility remains evidence-gated.**
+
+A replacement changes only the requested component role, retains other components, applies availability, ownership, budget and customer exclusions, and re-evaluates the complete outfit. An executable mapping requires explicit role/category, conditions, compatibility constraints, supporting evidence and review/eligibility status. Descriptive prose is not executable authority.
+
+## DEC-064 - Secondary personalized ranking tie-breaks (FC-03 / B6)
+
+Status: **Direction approved by the founder (2026-12-27); existing score allocation and DQR precedence remain authoritative.**
+
+After hard constraints, supported incompatibility holds, budget/availability, existing compatibility and approved explicit preference handling, eligible supported activity, maintenance and contextual findings may break an otherwise exact tie deterministically. Unknown or evaluation-only findings do not influence ranking. No new score weights or unsupported trend score are authorized.
+
+## DEC-065 - Shared request-scoped clarification and re-evaluation (FC-03 / B7)
+
+Status: **Direction approved by the founder (2026-12-27); existing signed continuation security remains required.**
+
+Ask only for materially missing information, validate and bind answers to the existing customer/session continuation, project answers into request-scoped decision context, and re-evaluate without changing stored preferences. Permanent exclusions remain in force. Existing occasion guidance remains backward compatible; no parallel conversational engine or profile mutation is authorized.

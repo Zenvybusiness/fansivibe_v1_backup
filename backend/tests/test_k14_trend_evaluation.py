@@ -430,7 +430,7 @@ def test_S_explicit_user_exclusions_and_practical_constraints(index):
         _obs(days_ago=0.5, value=95.0, source="s2"),
     ]
     user_ctx = PersonalTrendContext(
-        disliked_colors=("burgundy",),
+        excluded_colors=("burgundy",),
         max_budget=1000.0,
         budget_currency="INR",
     )
@@ -446,6 +446,16 @@ def test_S_explicit_user_exclusions_and_practical_constraints(index):
     assert res.personal_relevance.relevance_status == "excluded"
     assert res.personal_relevance.practical_feasibility == "infeasible"
     assert res.personal_relevance.hard_exclusions
+
+
+def test_ordinary_disliked_color_is_not_a_hard_trend_exclusion(index):
+    obs = [_obs(days_ago=14.0, value=30.0), _obs(days_ago=7.0, value=60.0), _obs(days_ago=0.5, value=95.0)]
+    res = evaluate_trend_concept(
+        term="burgundy", observations=obs, evaluation_time=EVAL_TIME, index=index,
+        user_context=PersonalTrendContext(disliked_colors=("burgundy",)),
+        subject_attributes=TrendSubjectAttributes(colors=("burgundy",)),
+    )
+    assert res.personal_relevance.hard_exclusions == ()
 
 
 def test_T_no_user_model_mutations(index):

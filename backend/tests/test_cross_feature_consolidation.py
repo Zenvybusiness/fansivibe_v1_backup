@@ -408,14 +408,17 @@ def test_owned_outfit_filter_keeps_disliked_color_but_enforces_explicit_exclusio
         SimpleNamespace(id="disliked-red", category="tops", material="cotton", color="red"),
         SimpleNamespace(id="excluded-category", category="outerwear", material="cotton", color="white"),
         SimpleNamespace(id="excluded-material", category="footwear", material="leather", color="brown"),
+        SimpleNamespace(id="excluded-color", category="tops", material="cotton", color="olive"),
     ]
     explicit = ExplicitStylePreferences.from_preferences({"explicit_style_preferences": {
         "dislikedColors": ["red"],
+        "excludedColors": ["olive"],
         "excludedGarmentCategories": ["outerwear"],
         "excludedMaterials": ["leather"],
     }})
     filtered = _filter_by_explicit_exclusions(items, explicit)
     assert [item.id for item in filtered] == ["disliked-red"]
+    assert _filter_by_explicit_exclusions(items, explicit, excluded_item_ids=("disliked-red",)) == []
 
 
 # ---------------------------------------------------------------------------

@@ -30,6 +30,36 @@ def _base_request(index: dict, **overrides) -> k13.OccasionPracticalRequest:
     return k13.OccasionPracticalRequest(**defaults)
 
 
+def test_missing_occasion_question_answers_into_request_context_without_profile_write(index: dict) -> None:
+    interaction = k13.OccasionPracticalInteraction.create(_base_request(index))
+    question = next(q for q in interaction.evaluation.clarification_questions if q.question_id == "specify_occasion")
+    clarified = interaction.answer(question.question_id, "office")
+    assert clarified.request.occasion == "office"
+    assert clarified.evaluation.resolved_occasion["canonical_id"] == "office"
+    assert k13.decision_request_context(clarified.request) == {
+        "occasion": "office", "activity": None, "request_budget_cap": None,
+        "request_budget_currency": None, "request_styling_minutes": None,
+        "answer_provenance": ({"question_id": "specify_occasion", "value": "office", "source": "temporary_clarification"},),
+    }
+
+
+def test_temporary_budget_answer_is_validated_and_projects_without_profile_write(index: dict) -> None:
+    interaction = k13.OccasionPracticalInteraction.create(_base_request(index, occasion="office"))
+    question = next(q for q in interaction.evaluation.clarification_questions if q.question_id == "clarify_budget")
+    clarified = interaction.answer(question.question_id, "5000 INR")
+    assert clarified.request.max_budget == 5000
+    assert clarified.request.budget_currency == "INR"
+    projected = k13.decision_request_context(clarified.request)
+    assert projected["request_budget_cap"] == 5000
+    assert projected["request_budget_currency"] == "INR"
+    assert projected["answer_provenance"] == ({
+        "question_id": "clarify_budget", "value": "5000 INR", "source": "temporary_clarification",
+    },)
+    assert clarified.request.temporary_context["request_budget_source"] == "temporary_clarification"
+    with pytest.raises(ValueError, match="supported currency"):
+        interaction.answer(question.question_id, "5000 XYZ")
+
+
 def test_occasion_and_dress_code_distinctions_and_precedence_policy(index: dict) -> None:
     interview = k13.evaluate_occasion_practical(_base_request(
         index, occasion="interview", operational_vocabulary="ai_stylist_intent", operational_code="interview",

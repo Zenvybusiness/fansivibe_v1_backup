@@ -337,6 +337,17 @@ class OutfitRoleRequirement:
 
 
 @dataclass(frozen=True)
+class ValidatedSubstitution:
+    role: str
+    original_category: str
+    replacement_categories: tuple[str, ...]
+    conditions: tuple[str, ...]
+    compatibility_constraints: tuple[str, ...]
+    evidence_refs: tuple[dict, ...]
+    eligibility_status: str
+
+
+@dataclass(frozen=True)
 class FlexibleOutfitFormula:
     formula_id: str
     name: str
@@ -346,12 +357,35 @@ class FlexibleOutfitFormula:
     conditional_context: tuple[str, ...]
     practical_limitations: tuple[str, ...]
     evidence_refs: tuple[dict, ...]
+    validated_substitutions: tuple[ValidatedSubstitution, ...] = ()
 
 
 def _strings(value: object) -> tuple[str, ...]:
     if not isinstance(value, list):
         return ()
     return tuple(str(item) for item in value if isinstance(item, str))
+
+
+def _validated_substitutions(raw: object) -> tuple[ValidatedSubstitution, ...]:
+    if not isinstance(raw, list):
+        return ()
+    return tuple(
+        ValidatedSubstitution(
+            role=entry["role"], original_category=entry["original_category"],
+            replacement_categories=_strings(entry.get("replacement_categories")),
+            conditions=_strings(entry.get("conditions")),
+            compatibility_constraints=_strings(entry.get("compatibility_constraints")),
+            evidence_refs=tuple(entry["evidence_refs"]), eligibility_status="customer_eligible",
+        )
+        for entry in raw
+        if isinstance(entry, dict)
+        and entry.get("review_status") == "verified"
+        and entry.get("eligibility_status") == "customer_eligible"
+        and isinstance(entry.get("role"), str) and entry["role"].strip()
+        and isinstance(entry.get("original_category"), str) and entry["original_category"].strip()
+        and _strings(entry.get("replacement_categories"))
+        and _strings(entry.get("evidence_refs"))
+    )
 
 
 def reusable_outfit_formulas(index: dict) -> tuple[FlexibleOutfitFormula, ...]:
@@ -376,6 +410,7 @@ def reusable_outfit_formulas(index: dict) -> tuple[FlexibleOutfitFormula, ...]:
             str(role): _strings(options)
             for role, options in raw_substitutions.items()
         } if isinstance(raw_substitutions, dict) else {}
+        validated_substitutions = _validated_substitutions(raw.get("validated_substitutions"))
         formulas.append(
             FlexibleOutfitFormula(
                 formula_id=str(raw.get("formula_id") or ""),
@@ -386,6 +421,7 @@ def reusable_outfit_formulas(index: dict) -> tuple[FlexibleOutfitFormula, ...]:
                 conditional_context=_strings(raw.get("conditional_context")),
                 practical_limitations=_strings(raw.get("practical_limitations")),
                 evidence_refs=tuple(raw.get("evidence_refs") or ()),
+                validated_substitutions=validated_substitutions,
             )
         )
     return tuple(formulas)
@@ -403,6 +439,7 @@ __all__ = [
     "FORMULA_RULE_ID",
     "FOOTWEAR_RULE_ID",
     "FlexibleOutfitFormula",
+    "ValidatedSubstitution",
     "K11_SUBJECTS",
     "LAYERING_RULE_ID",
     "OutfitRoleRequirement",

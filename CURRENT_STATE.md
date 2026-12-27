@@ -3629,3 +3629,26 @@ Implemented on isolated branch `feature/p04e-ci-staging-readiness` (worktree `/t
 - Verified 33-batch registry; no archive was modified. Customer eligibility, storage, and production behavior are unchanged.
 - Focused affected suite (`test_cross_feature_consolidation.py`, `test_recommendation_intelligence.py`, `test_outfit_generation_e2e.py`, `test_exclusions_boundaries_and_conflicts.py`): **48 passed** in 350.06 seconds.
 - Updated blocker status: `R9F_FINAL_BLOCKER_REGISTER.md`.
+
+## FC-02 - Customer intelligence closure (2026-12-27)
+
+- Added `excludedColors` as a canonical, separate hard exclusion. Ordinary disliked colors, aesthetics, and patterns remain advisory; removed AI Stylist and trend hard-exclusion interpretations. Existing customer preferences, budget, feasibility, and ownership policies remain in place.
+- Added versioned `recommendationExclusions` profile contract for stable wardrobe-item and catalog-item UUIDs. Wardrobe IDs are validated against the authenticated owner's rows; catalog IDs are validated against existing products. Existing JSONB stores the contract, so no migration was needed. Consumers include Home, owned outfit generation, Wardrobe composition, Complete Looks, For You, and AI Stylist adaptive filtering. For You and Complete Looks also accept temporary request-only item IDs, never persisted.
+- Added a Wardrobe detail toggle for an owned item. Catalog exclusion can be managed through the API/client profile update contract; a dedicated catalog detail toggle remains open.
+- Existing Profile version listeners already refresh Home, Discover For You, Complete Looks, Wardrobe, and Profile after writes.
+- Continuous learning remains review-gated: 3 distinct active current catalog saves -> owner-scoped suggestion -> customer accept -> explicit preference with provenance -> next For You context. Test covers the resulting For You context. Explicit correction precedence, learning disablement, deduplication, cutoff, and owner isolation remain covered. No passive signal becomes a durable inferred preference; broader sources/promotion remain blocked by DEC-061.
+- Recorded founder-approved DEC-055 through DEC-061 exactly once, reusing the approved text from the preserved FC-02I worktree. No decision authorizes production use of -10.0.
+- Focused affected backend set: 23 passed, 1 skipped. Direct adaptive item-only exclusion test passed after fixing its early-return condition. Compileall passed. Earlier broad affected run: 147 passed, 21 skipped, and only the known stale published corpus digest assertion failed (B11); expected digest unchanged.
+- Flutter test command and version check returned no runner output; redirected retry had only a silent cmd launcher and empty logs, then was stopped. No Flutter test result is claimed. `Get-CimInstance Win32_Process` returned Access denied; this was a process-inspection failure, not a test result.
+- No knowledge/archive changes, shared or production DB writes, migration, production activation, commit, or push. Pre-existing Pixabay provider edits preserved.
+- Report: `FC_02_CUSTOMER_INTELLIGENCE_CLOSURE.md`. Blockers: updated `R9F_FINAL_BLOCKER_REGISTER.md`.
+
+## FC-03 - Practical decision intelligence (2026-12-27)
+
+- **B4 partial:** added backward-compatible measurement provenance fields (verification state, date, variant) and read of measurements from existing product/wardrobe `attributes` JSONB. Existing explicit physical-fit requests remain unknown/conditional/evidence-insufficient; no fit comparison or customer eligibility activation. No schema migration was required or executed.
+- **B5 partial:** added fail-closed typed K11 validated-substitution mappings and exact-item exclusion support when returning existing single-slot outfit alternatives. Existing alternatives retain unaffected slots and are already fully re-evaluated. No current K11 mappings meet the new reviewed/evidence-backed contract, so formula-driven replacement retrieval is not activated.
+- **B6 partial:** added supported exact activity-match as a deterministic tie-break only after existing compatibility/price/component and explicit-preference tie-break. D7 explanation states the activity factor when applied. No score weight added. Maintenance tie-break remains unavailable because candidate maintenance findings lack positive provenance-qualified evidence.
+- **B7 partial:** K13 asks for materially missing occasion and budget, validates request-scoped answers through existing owner-bound signed continuation, re-evaluates, and returns an additive D1 request-context projection with temporary-answer provenance. Stored profile is not written. Other Home/Discover/Stylist routes do not yet consume that projection.
+- Focused affected suite: **168 passed, 1 failed**. Sole failure is the known B11 published corpus digest assertion (expected `ebc7d76e...`; actual `5cf27f67...`); expectation unchanged. Pytest cache permission warnings are environment noise.
+- Added DEC-062 through DEC-065 once each for the approved B4-B7 directions. No knowledge/archive changes, migrations, production activation, commit or push. FC-04 was not started.
+- Full report: `FC_03_PRACTICAL_DECISION_INTELLIGENCE_CLOSURE.md`.

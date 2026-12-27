@@ -27,6 +27,26 @@ ALICE = UUID(int=1)
 BOB = UUID(int=2)
 
 
+def test_versioned_item_measurement_metadata_maps_from_existing_json_attributes():
+    item = adapter.garment_item({
+        "id": "variant-shirt",
+        "category": "tops",
+        "attributes": {"measurements": [{
+            "point": "chest", "value": 102, "unit": "cm",
+            "definition": "circumference", "kind": "garment",
+            "source": "manufacturer_specification", "confirmed": True,
+            "verification_status": "manufacturer_specification",
+            "measured_at": "2026-12-01", "variant_id": "size-m-blue",
+        }]},
+    })
+    measured, = item.measurements
+    assert measured.verification_status == "manufacturer_specification"
+    assert measured.measured_at == "2026-12-01"
+    assert measured.variant_id == "size-m-blue"
+    with pytest.raises(ValueError, match="verification status"):
+        adapter.measurement_from_wire({"point": "chest", "value": 102, "verification_status": "guaranteed"})
+
+
 def profile(preferences=None, style_profile=None, user_id=ALICE) -> UserProfileRecord:
     return UserProfileRecord(
         user_id=user_id,

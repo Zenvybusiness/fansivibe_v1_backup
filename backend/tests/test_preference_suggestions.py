@@ -8,6 +8,7 @@ from unittest.mock import Mock
 
 from app.api.errors import ApiError
 from app.application.preference_suggestions import PreferenceSuggestions
+from app.application.for_you import PersonalizeForYou
 from app.domain.ports.repositories import UserProfileRecord
 from app.domain.preference_suggestions import (
     DISMISSALS_KEY, FRESHNESS, MAX_TRANSITIONS, FavoriteTransition, suggest,
@@ -176,6 +177,16 @@ def test_accept_merges_existing_preference_and_preserves_unrelated_state():
     expired = PreferenceSuggestions(profiles, evidence, lambda: NOW + FRESHNESS + timedelta(days=1))
     assert expired.list(owner)[1] == []
     assert profiles.profile.preferences == result.preferences
+
+
+def test_reviewed_behavioral_suggestion_reaches_next_for_you_context():
+    owner, profiles, evidence, service, version, items = setup_review()
+    choice = next(item for item in items if item.group == "preferredColors")
+    service.review(owner, choice.id, "accept", version)
+    next_context = PersonalizeForYou(Mock(), profiles)._resolve_context(
+        owner, False, None,
+    )
+    assert "navy" in next_context.preferences.preferred_colors
 
 
 def test_dismissal_is_durable_idempotent_and_blocks_acceptance():

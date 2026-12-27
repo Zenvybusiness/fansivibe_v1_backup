@@ -31,16 +31,17 @@ G4_PAIRS = (
 # Permanent aesthetic exclusions (distinct from ordinary dislikes and learning pilot).
 NEVER_RECOMMEND_AESTHETICS_FIELD = "neverRecommendAesthetics"
 EXTRA_FIELDS = (NEVER_RECOMMEND_AESTHETICS_FIELD,)
+EXTRA_COLOR_FIELDS = ("excludedColors",)
 
 FIELDS = tuple(
     field for positive, negative, _ in (*PAIRS, *G4_PAIRS)
     for field in (positive, negative)
-) + EXTRA_FIELDS
+) + EXTRA_FIELDS + EXTRA_COLOR_FIELDS
 
 
 @dataclass(frozen=True)
 class ExplicitStylePreferences:
-    """The ten explicit groups (E5A + G4) with unknown and explicitly-cleared kept apart.
+    """Explicit preference groups with unknown and cleared values kept apart.
 
     ``None`` means the owner never set the group. An empty tuple means the
     owner explicitly cleared it. Consumers must not fall back to legacy or
@@ -51,6 +52,7 @@ class ExplicitStylePreferences:
     disliked_aesthetics: tuple[str, ...] | None = None
     preferred_colors: tuple[str, ...] | None = None
     disliked_colors: tuple[str, ...] | None = None
+    excluded_colors: tuple[str, ...] | None = None
     preferred_materials: tuple[str, ...] | None = None
     excluded_materials: tuple[str, ...] | None = None
     preferred_patterns: tuple[str, ...] | None = None
@@ -84,6 +86,7 @@ class ExplicitStylePreferences:
             disliked_aesthetics=group("dislikedAesthetics"),
             preferred_colors=group("preferredColors"),
             disliked_colors=group("dislikedColors"),
+            excluded_colors=group("excludedColors"),
             preferred_materials=group("preferredMaterials"),
             excluded_materials=group("excludedMaterials"),
             preferred_patterns=group("preferredPatterns"),
@@ -121,6 +124,7 @@ def catalog() -> dict[str, dict[str, str]]:
         for field in (positive, negative)
     }
     result[NEVER_RECOMMEND_AESTHETICS_FIELD] = dict(sorted(choices["aesthetic"].items()))
+    result["excludedColors"] = dict(sorted(choices["color"].items()))
     return result
 
 
@@ -219,6 +223,7 @@ def merge_preferences(current: object, patch: dict) -> dict[str, list[str]]:
     for positive, negative, _ in (
         *PAIRS,
         *G4_PAIRS,
+        ("preferredColors", "excludedColors", "color"),
         ("preferredAesthetics", NEVER_RECOMMEND_AESTHETICS_FIELD, "aesthetic"),
     ):
         positive_values = result.get(positive)

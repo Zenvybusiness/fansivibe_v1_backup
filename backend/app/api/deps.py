@@ -174,6 +174,15 @@ def get_discovery_event_repository(db: Session = Depends(get_db)):
     return DiscoveryEventRepositorySQL(db)
 
 
+def get_visual_catalogue_repository():
+    """Validation-only, file-backed visual catalogue dependency."""
+    from app.infrastructure.external.visual_catalogue_repository import (
+        VisualCatalogueRepository,
+    )
+
+    return VisualCatalogueRepository()
+
+
 def require_operator_auth(
     request: Request,
     x_operator_key: str | None = Header(default=None, alias="X-Operator-Key"),

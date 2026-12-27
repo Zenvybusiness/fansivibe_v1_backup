@@ -13,6 +13,7 @@ key.properties
 *.keystore
 *.p12
 local.properties
+.tmp/pixabay_staging/
 
 # 21.2-A — local virtualenvs and logs
 .venv/

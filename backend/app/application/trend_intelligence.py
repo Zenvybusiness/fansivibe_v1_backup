@@ -1209,8 +1209,10 @@ class PersonalTrendContext:
     excluded_categories: tuple[str, ...] = ()
     preferred_aesthetics: tuple[str, ...] = ()
     disliked_aesthetics: tuple[str, ...] = ()
+    never_recommend_aesthetics: tuple[str, ...] = ()
     preferred_colors: tuple[str, ...] = ()
     disliked_colors: tuple[str, ...] = ()
+    excluded_colors: tuple[str, ...] = ()
     preferred_materials: tuple[str, ...] = ()
     excluded_materials: tuple[str, ...] = ()
     preferred_fits: tuple[str, ...] = ()
@@ -1277,8 +1279,10 @@ class PersonalTrendContext:
             excluded_categories=_str_tuple(prefs.get("excludedCategories") or prefs.get("excluded_categories")),
             preferred_aesthetics=explicit.preferred_aesthetics or (),
             disliked_aesthetics=explicit.disliked_aesthetics or (),
+            never_recommend_aesthetics=explicit.never_recommend_aesthetics or (),
             preferred_colors=explicit.preferred_colors or (),
             disliked_colors=explicit.disliked_colors or (),
+            excluded_colors=explicit.excluded_colors or (),
             preferred_materials=explicit.preferred_materials or (),
             excluded_materials=explicit.excluded_materials or (),
             preferred_fits=_str_tuple(prefs.get("preferredFits") or prefs.get("preferred_fits")),
@@ -1365,10 +1369,10 @@ def evaluate_personal_relevance(
     hard_exclusions: list[str] = []
     if cats & set(user_context.excluded_categories):
         hard_exclusions.append(f"excluded_category:{sorted(cats & set(user_context.excluded_categories))}")
-    if aesthetics & set(user_context.disliked_aesthetics):
-        hard_exclusions.append(f"disliked_aesthetic:{sorted(aesthetics & set(user_context.disliked_aesthetics))}")
-    if colors & set(user_context.disliked_colors):
-        hard_exclusions.append(f"disliked_color:{sorted(colors & set(user_context.disliked_colors))}")
+    if aesthetics & set(user_context.never_recommend_aesthetics):
+        hard_exclusions.append(f"excluded_aesthetic:{sorted(aesthetics & set(user_context.never_recommend_aesthetics))}")
+    if colors & set(user_context.excluded_colors):
+        hard_exclusions.append(f"excluded_color:{sorted(colors & set(user_context.excluded_colors))}")
     if materials & set(user_context.excluded_materials):
         hard_exclusions.append(f"excluded_material:{sorted(materials & set(user_context.excluded_materials))}")
     if terms_lower & set(user_context.personal_boundaries):

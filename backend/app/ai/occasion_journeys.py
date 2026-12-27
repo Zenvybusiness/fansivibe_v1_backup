@@ -394,6 +394,8 @@ def handle_occasion_journey(
         adaptive_support.apply_wardrobe_exclusions(
             user,
             excluded_materials=all_excluded_materials,
+            excluded_colors=auth_profile.excluded_colors,
+            excluded_item_ids=auth_profile.excluded_wardrobe_item_ids,
             disliked_colors=auth_profile.disliked_colors,
             wardrobe_items=wardrobe_items,
             generate_outfit=generate_outfit,

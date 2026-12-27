@@ -194,6 +194,9 @@ def get_for_you_recommendations(
             "never overrides permanent never_recommend_aesthetics."
         ),
     ),
+    exclude_product_ids: Optional[list[UUID]] = Query(
+        default=None, description="Request-scoped catalog item exclusions; never saved to the profile",
+    ),
     user_id: Optional[UUID] = Depends(get_optional_user_id),
     candidate_repo=Depends(get_candidate_repository),
     user_state_repo=Depends(get_user_state_repository),
@@ -246,6 +249,7 @@ def get_for_you_recommendations(
         is_guest=effective_is_guest,
         default_currency="INR",
         override_disliked_aesthetics=override_disliked_aesthetics,
+        temporary_excluded_catalog_item_ids=[str(value) for value in (exclude_product_ids or ())],
     )
 
     items: list[ProductRecommendationItemSchema] = []
@@ -379,6 +383,8 @@ def get_complete_looks(
         default=None,
         description="Anchor outfit generation to an owned wardrobe item (requires authentication)",
     ),
+    exclude_product_ids: Optional[list[UUID]] = Query(default=None, description="Request-only catalog item exclusions"),
+    exclude_wardrobe_item_ids: Optional[list[UUID]] = Query(default=None, description="Request-only owned wardrobe item exclusions"),
     allow_wardrobe: bool = Query(
         default=True,
         description="Whether to incorporate owned wardrobe items when available",
@@ -426,6 +432,8 @@ def get_complete_looks(
             limit=limit,
             allow_wardrobe=allow_wardrobe,
             include_synthetic=include_synthetic,
+            excluded_catalog_item_ids=[str(value) for value in (exclude_product_ids or ())],
+            excluded_wardrobe_item_ids=[str(value) for value in (exclude_wardrobe_item_ids or ())],
         )
     except ValueError as exc:
         err_msg = str(exc)

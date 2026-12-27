@@ -10,6 +10,7 @@ from pydantic import ValidationError
 from app.api.errors import ApiError
 from app.application.garment_extraction import _CANONICAL_COLORS, _CANONICAL_MATERIALS
 from app.application.users import UpdatePreferences
+from app.api.schemas.users import RecommendationExclusionsPatch, StylePreferencePatch
 from app.domain.ports.repositories import UserProfileRecord
 from app.domain.style_preferences import (
     FIELDS,
@@ -98,6 +99,7 @@ def test_catalog_reuses_existing_color_and_material_taxonomies():
     options = catalog()
     assert set(options["preferredColors"]) == _CANONICAL_COLORS
     assert set(options["dislikedColors"]) == _CANONICAL_COLORS
+    assert set(options["excludedColors"]) == _CANONICAL_COLORS
     assert set(options["preferredMaterials"]) == _CANONICAL_MATERIALS
     assert set(options["excludedMaterials"]) == _CANONICAL_MATERIALS
     assert "minimalist" in options["preferredAesthetics"]
@@ -110,14 +112,59 @@ def test_merge_normalizes_and_preserves_unrelated_fields():
         {"preferredColors": ["black"], "futureKey": ["kept"]},
         {
             "preferredColors": [" Navy ", "navy", "BLACK"],
+            "excludedColors": ["Olive"],
             "excludedMaterials": ["Suede"],
         },
     )
     assert merged == {
         "preferredColors": ["black", "navy"],
+        "excludedColors": ["olive"],
         "excludedMaterials": ["suede"],
         "futureKey": ["kept"],
     }
+
+
+def test_excluded_colors_are_a_distinct_supported_hard_preference():
+    patch = StylePreferencePatch(excludedColors=["olive"])
+    merged = merge_preferences({"dislikedColors": ["red"]}, patch.model_dump(exclude_unset=True))
+    assert merged["dislikedColors"] == ["red"]
+    assert merged["excludedColors"] == ["olive"]
+
+
+def test_item_exclusions_require_owned_wardrobe_and_existing_catalog_ids():
+    item_id = UUID("00000000-0000-0000-0000-000000000001")
+    wire = RecommendationExclusionsPatch.model_validate_json(
+        '{"wardrobeItemIds":["00000000-0000-0000-0000-000000000001"]}'
+    )
+    assert wire.wardrobeItemIds == [item_id]
+
+    class WardrobeIds:
+        def get_by_ids(self, *, user_id, item_ids):
+            return [object() for item in item_ids if item == item_id]
+
+    class CatalogIds:
+        def get_existing_product_ids(self, values):
+            return values
+
+    state = FakeUserState()
+    state.seed(A)
+    case = UpdatePreferences(
+        user_state=state, wardrobe_items=WardrobeIds(), catalog_items=CatalogIds(),
+    )
+    updated = case(
+        user_id=A,
+        expected_version=1,
+        recommendation_exclusions={"wardrobeItemIds": wire.wardrobeItemIds, "catalogItemIds": [item_id]},
+    )
+    assert updated.preferences["recommendation_exclusions"] == {
+        "wardrobe_item_ids": [str(item_id)], "catalog_item_ids": [str(item_id)],
+    }
+    with pytest.raises(ApiError):
+        case(
+            user_id=A,
+            expected_version=updated.version,
+            recommendation_exclusions={"wardrobeItemIds": [UUID("00000000-0000-0000-0000-000000000002")]},
+        )
 
 
 def test_empty_and_null_clear_only_the_named_collection():

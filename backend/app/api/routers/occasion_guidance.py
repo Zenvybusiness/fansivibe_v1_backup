@@ -864,6 +864,7 @@ def _execute(
                 alternatives=alt_req.alternatives,
             )
             evaluation = k13.evaluate_occasion_practical(updated_req)
+            interaction = replace(interaction, request=updated_req, evaluation=evaluation)
         else:
             initial = payload.evaluation.model_copy(update={"alternatives": payload.alternatives})
             answers = ()
@@ -881,6 +882,7 @@ def _execute(
                 eligibility=eligibility,
             )
             evaluation = k13.evaluate_occasion_practical(req)
+            interaction = k13.OccasionPracticalInteraction(req, evaluation)
     else:
         raise validation([{"field": "operation", "message": "Unsupported operation."}])
 
@@ -900,6 +902,7 @@ def _execute(
         response.headers["Access-Control-Expose-Headers"] = _HEADER
 
     projected = guidance.project(evaluation, source_context=initial.source_context, **meta)
+    projected["decision_request_context"] = k13.decision_request_context(interaction.request)
     return OccasionGuidanceResponse(**projected)
 
 
