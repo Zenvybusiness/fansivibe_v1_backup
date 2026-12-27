@@ -44,6 +44,7 @@ from app.api.routers import (
     looks,
     media,
     outfits,
+    production_visual_catalogue,
     reasoning,
     style_progress,
     trend_analysis,
@@ -280,6 +281,7 @@ app.include_router(style_progress.router)
 app.include_router(looks.router)
 app.include_router(media.router)
 app.include_router(outfits.router)
+app.include_router(production_visual_catalogue.router)
 app.include_router(reasoning.router)
 app.include_router(trend_analysis.router)
 app.include_router(trending.router)

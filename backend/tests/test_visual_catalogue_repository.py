@@ -74,22 +74,95 @@ def _fixture_repo(tmp_path: Path, rows, *, missing=False, bad_checksum=False):
     )
 
 
-def test_loads_approved_staged_records_from_validation_artifacts():
-    root = Path(__file__).resolve().parents[2]
-    repo = VisualCatalogueRepository(project_root=root)
+def _validation_artifacts_repo(tmp_path: Path) -> VisualCatalogueRepository:
+    """Build an isolated validation-artifact fixture mirroring approved/excluded records."""
+    rows = [
+        _row("8254067", "hair", quality_score=3),
+        _row("10552935", "hair", quality_score=4),
+        _row("5227800", "accessories", quality_score=5),
+        _row("188782", "accessories", quality_score=4),
+        _row("2450186", "accessories", quality_score=4),
+        _row("5227800", "footwear", quality_score=5),
+        _row("8026822", "footwear", quality_score=3),
+        _row("10195877", "footwear", quality_score=5),
+        _row("9000001", "hair", rights_review_status="rights_check_required"),
+        _row("9000002", "hair", reviewer_decision="rejected"),
+        _row("9000003", "hair", approval_basis=None, reviewer_decision=None),
+    ]
+    seed_path = tmp_path / "docs/validation/pixabay_approved_seed.json"
+    manifest_path = tmp_path / "docs/validation/pixabay_staging_assets.json"
+    seed_path.parent.mkdir(parents=True)
+    seed_path.write_text(
+        json.dumps(
+            {
+                "seed_type": "local_validation_only_approved_pixabay_records",
+                "provider": "pixabay",
+                "records": rows,
+            }
+        ),
+        encoding="utf-8",
+    )
+    staging_rows = []
+    for row in rows:
+        aid = row["pixabay_id"]
+        if aid == "10195877":
+            staging_rows.append(
+                {
+                    "pixabay_id": aid,
+                    "category": row["category"],
+                    "staging_status": "download_failed",
+                    "failure_reason": "invalid PNG signature",
+                }
+            )
+            continue
+        payload = PNG + aid.encode("utf-8")
+        relative = (
+            Path("backend/.tmp/pixabay_staging/visual_assets")
+            / "pixabay"
+            / f"{aid}.png"
+        )
+        local_path = tmp_path / relative
+        local_path.parent.mkdir(parents=True, exist_ok=True)
+        local_path.write_bytes(payload)
+        staging_rows.append(
+            {
+                "pixabay_id": aid,
+                "category": row["category"],
+                "staging_status": "downloaded",
+                "local_staging_path": relative.as_posix(),
+                "checksum_sha256": hashlib.sha256(payload).hexdigest(),
+                "content_type": "image/png",
+            }
+        )
+    manifest_path.write_text(json.dumps({"records": staging_rows}), encoding="utf-8")
+    return VisualCatalogueRepository(
+        seed_path,
+        manifest_path,
+        project_root=tmp_path,
+    )
+
+
+def test_loads_approved_staged_records_from_validation_artifacts(tmp_path):
+    repo = _validation_artifacts_repo(tmp_path)
 
     records = repo.load()
+    ids = {record.asset_id for record in records}
 
     assert repo.validation_only is True
     assert len(records) == 6
+    assert ids == {"8254067", "10552935", "5227800", "188782", "2450186", "8026822"}
+    assert "9000001" not in ids
+    assert "9000002" not in ids
+    assert "9000003" not in ids
     assert all(record.publication_status == "not_published" for record in records)
     assert all(not hasattr(record, "local_staging_path") for record in records)
     assert all(record.local_asset_ref.startswith("visual-asset://pixabay/") for record in records)
+    merged = next(record for record in records if record.asset_id == "5227800")
+    assert merged.categories == ("accessories", "footwear")
 
 
-def test_excludes_failed_asset_id_10195877():
-    root = Path(__file__).resolve().parents[2]
-    records = VisualCatalogueRepository(project_root=root).load()
+def test_excludes_failed_asset_id_10195877(tmp_path):
+    records = _validation_artifacts_repo(tmp_path).load()
 
     assert "10195877" not in {record.asset_id for record in records}
 

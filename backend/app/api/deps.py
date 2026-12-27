@@ -183,6 +183,22 @@ def get_visual_catalogue_repository():
     return VisualCatalogueRepository()
 
 
+def get_visual_catalogue_sql_repository(db: Session = Depends(get_db)):
+    """Production database-backed visual catalogue repository dependency."""
+    from app.infrastructure.db.visual_catalogue_sql import VisualCatalogueSQLRepository
+
+    return VisualCatalogueSQLRepository(db)
+
+
+def get_production_visual_storage():
+    """Production visual asset storage wrapping the configured ObjectStoragePort."""
+    from app.infrastructure.external.production_visual_asset_storage import (
+        ProductionVisualAssetStorage,
+    )
+
+    return ProductionVisualAssetStorage(get_storage_adapter())
+
+
 def require_operator_auth(
     request: Request,
     x_operator_key: str | None = Header(default=None, alias="X-Operator-Key"),
