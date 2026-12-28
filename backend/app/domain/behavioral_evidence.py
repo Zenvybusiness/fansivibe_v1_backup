@@ -10,7 +10,7 @@ from uuid import UUID
 class BehavioralEvidence:
     id: UUID
     owner_id: UUID
-    source: Literal["discovery", "feedback", "saved_look"]
+    source: Literal["discovery", "feedback", "saved_look", "wear"]
     event_type: str
     meaning: Literal["observation", "explicit_feedback"]
     observed_at: datetime
@@ -27,3 +27,5 @@ class BehavioralEvidence:
     current_product_color_id: str | None = None
     current_product_material_id: str | None = None
     rating: str | None = None
+    saved_look_id: UUID | None = None
+    item_ids: tuple[str, ...] = ()

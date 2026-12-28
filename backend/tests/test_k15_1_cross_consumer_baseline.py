@@ -45,7 +45,7 @@ def test_k15_1_corpus_baseline_reconciliation():
     index = corpus.build_index(docs)
     schemas = list((Path(corpus.__file__).resolve().parent / "schemas").glob("*.schema.json"))
 
-    assert len(schemas) == 28
+    assert len(schemas) == 29
     assert len(docs) == 489
     assert dict(Counter(d["status"] for d in docs)) == {
         "published": 66,
@@ -74,11 +74,11 @@ def test_k15_1_corpus_baseline_reconciliation():
     published_docs = [d for d in docs if d["status"] == "published"]
     assert (
         corpus.content_digest(published_docs)
-        == "ebc7d76e9810cf9ba137ed3db65872e7db2afa4aac8ea6802baeca6a6ab06bc9"
+        == "5cf27f67199357dcab759a2adb50fe59ddaa3b55b36a7c2521c9f5dc906e5c07"
     )
     assert (
         corpus.content_digest(docs)
-        == "69c81623e0ad23a0069962e56220a6f41f3151ad0319f8ea53e956e194704e09"
+        == "f36119c13072799aa9b5af732a0190f197eaf80e53c92cb6fac47e9775789e81"
     )
 
 

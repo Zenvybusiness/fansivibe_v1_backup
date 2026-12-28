@@ -251,6 +251,7 @@ def apply_wardrobe_exclusions(
     generate_outfit: Optional[object],
     user_id: Optional[object],
     excluded_colors: Sequence[str] = (),
+    excluded_item_ids: Sequence[str] = (),
 ) -> tuple[Optional[UserContext], Optional[object], Optional[object], Optional[object]]:
     """Apply explicit hard exclusions without mutating caller state."""
     if user is None or (not excluded_materials and not excluded_colors and not excluded_item_ids):

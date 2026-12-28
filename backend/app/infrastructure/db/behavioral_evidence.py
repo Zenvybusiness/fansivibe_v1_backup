@@ -13,7 +13,7 @@ from app.domain.behavioral_evidence import BehavioralEvidence
 from app.domain.learning_controls import KEY as LEARNING_KEY, LearningControls
 from app.domain.preference_suggestions import MAX_TRANSITIONS, FavoriteTransition
 from app.domain.style_preferences import catalog
-from app.infrastructure.db.models import DiscoveryEvent, FeedbackEvents, LearningSignals, Product, SavedLooks, UserState
+from app.infrastructure.db.models import DiscoveryEvent, FeedbackEvents, LearningSignals, Product, SavedLooks, UserState, WardrobeWearGroups
 
 
 def _canonical_id(value: str | None, group: str) -> str | None:
@@ -49,6 +49,66 @@ class BehavioralEvidenceReader:
                                attrs if isinstance(attrs, dict) else None, received)
             for product, kind, stamp, attrs, received in rows
         ]
+
+    def wear_observations(
+        self,
+        *,
+        owner_id: UUID,
+        controls: LearningControls,
+        since: datetime | None = None,
+        limit: int = 100,
+    ) -> list[BehavioralEvidence]:
+        """Read-only, consent- and cutoff-gated projection of actual wear groups.
+
+        DEC-061 boundary: wear is always classified as ``meaning="observation"``
+        (never ``explicit_feedback``) and is never promoted into a durable
+        explicit preference or equated with liking every garment in the outfit.
+        """
+        if not isinstance(owner_id, UUID):
+            raise ValueError("An authenticated owner UUID is required.")
+        if type(limit) is not int or not 1 <= limit <= 100:
+            raise ValueError("Evidence limit must be between 1 and 100.")
+        if not controls.enabled:
+            return []
+        filters = [WardrobeWearGroups.user_id == owner_id]
+        if since is not None:
+            filters.append(WardrobeWearGroups.worn_at >= since)
+        rows = self._session.execute(
+            select(
+                WardrobeWearGroups.id,
+                WardrobeWearGroups.user_id,
+                WardrobeWearGroups.item_ids,
+                WardrobeWearGroups.saved_look_id,
+                WardrobeWearGroups.worn_at,
+                WardrobeWearGroups.created_at,
+            )
+            .where(*filters)
+            .order_by(WardrobeWearGroups.worn_at.desc(), WardrobeWearGroups.created_at.desc(), WardrobeWearGroups.id.desc())
+            .limit(limit)
+        ).all()
+        evidence: list[BehavioralEvidence] = []
+        for group_id, user_id, item_ids, saved_look_id, worn_at, created_at in rows:
+            if not controls.allows(worn_at, created_at):
+                continue
+            normalized_items = tuple(sorted(str(item) for item in (item_ids or [])))
+            has_saved_look = saved_look_id is not None
+            evidence.append(
+                BehavioralEvidence(
+                    id=group_id,
+                    owner_id=user_id,
+                    source="wear",
+                    event_type="outfit_worn" if has_saved_look else "items_worn",
+                    meaning="observation",
+                    observed_at=worn_at,
+                    recorded_at=created_at,
+                    target_type="saved_look" if has_saved_look else "wardrobe_group",
+                    target_id=str(saved_look_id) if has_saved_look else str(group_id),
+                    target_status="resolved",
+                    saved_look_id=saved_look_id,
+                    item_ids=normalized_items,
+                )
+            )
+        return evidence
 
     def list_for_owner(self, *, owner_id: UUID, limit: int = 100) -> list[BehavioralEvidence]:
         if not isinstance(owner_id, UUID):

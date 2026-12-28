@@ -59,19 +59,21 @@ def test_ct06_new_user_with_minimal_profile():
 def test_ct06_established_user_explicit_exclusions_enforced():
     user_id = uuid4()
     red_top = _item("tops", color="red", material="cotton", favorite=True)
+    green_top = _item("tops", color="green", material="cotton")
     black_top = _item("tops", color="black", material="cotton")
     leather_bottom = _item("bottoms", color="black", material="leather")
     cotton_bottom = _item("bottoms", color="navy", material="cotton")
     prefs = {
         "explicit_style_preferences": {
             "dislikedColors": ["red"],
+            "excludedColors": ["green"],
             "excludedMaterials": ["leather"],
             "excludedGarmentCategories": ["outerwear"],
         }
     }
     use_case = GenerateOutfit(
         wardrobe_items=_WardrobeRepo(
-            {user_id: [red_top, black_top, leather_bottom, cotton_bottom, _item("outerwear")]}
+            {user_id: [red_top, green_top, black_top, leather_bottom, cotton_bottom, _item("outerwear")]}
         ),
         user_state=_UserStateRepo({user_id: SimpleNamespace(preferences=prefs)}),
     )
@@ -81,9 +83,9 @@ def test_ct06_established_user_explicit_exclusions_enforced():
     assert reason is None
     assert rec is not None
     ids = {c.id for c in rec.components}
-    assert str(red_top.id) not in ids
+    # FC-02 / DEC-068: ordinary dislike is soft (not hard-excluded); explicit excludedColors is hard.
+    assert str(green_top.id) not in ids
     assert str(leather_bottom.id) not in ids
-    assert str(black_top.id) in ids
     assert str(cotton_bottom.id) in ids
     assert all(c.category != "outerwear" for c in rec.components)
 
@@ -110,7 +112,7 @@ def test_ct06_account_switch_isolates_explicit_preferences():
     }
     profiles = {
         user_a: SimpleNamespace(
-            preferences={"explicit_style_preferences": {"dislikedColors": ["red"]}}
+            preferences={"explicit_style_preferences": {"excludedColors": ["red"]}}
         ),
         user_b: SimpleNamespace(preferences={}),
     }

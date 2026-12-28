@@ -20,6 +20,9 @@ class SavedLooksClient {
   /// Canonical base URL — single source of truth is [AppConfig.apiBaseUrl].
   static const String baseUrl = AppConfig.apiBaseUrl;
 
+  /// Platform-resolved base URL (rewrites loopback to `10.0.2.2` on Android emulator).
+  static String get _resolvedBaseUrl => AppConfig.resolvedApiBaseUrl;
+
   static const String _devTokenDefault = String.fromEnvironment(
     'FANSIVIBE_DEV_TOKEN',
     defaultValue: 'dev',
@@ -43,7 +46,7 @@ class SavedLooksClient {
   }) async {
     try {
       final uri = Uri.parse(
-        '$baseUrl/v1/looks/saved?page=$page&page_size=$pageSize&include_items=$includeItems',
+        '$_resolvedBaseUrl/v1/looks/saved?page=$page&page_size=$pageSize&include_items=$includeItems',
       );
       final epoch = AuthSession.authVersion.value;
       final sessionToken = AuthSession.token;
@@ -104,7 +107,7 @@ class SavedLooksClient {
     try {
       final response = await _client
           .delete(
-            Uri.parse('$baseUrl/v1/looks/saved/$id'),
+            Uri.parse('$_resolvedBaseUrl/v1/looks/saved/$id'),
             headers: {'Authorization': 'Bearer $_devToken'},
           )
           .timeout(_timeout);
@@ -160,6 +163,56 @@ class SavedLooksClient {
       debugPrint('Saved looks backend unreachable during advisor save: $error');
     }
     return false;
+  }
+
+  /// Persists a published visual-catalogue bookmark via `POST /v1/looks/saved`.
+  ///
+  /// Requires an authenticated user session; returns null without making a
+  /// request when logged out so unauthenticated browsing never writes with a
+  /// fallback token. Returns the created (or idempotent-replayed) [SavedLookItem]
+  /// on 200/201, or null on any failure or account switch.
+  Future<SavedLookItem?> saveVisualCatalogueItem({
+    required String assetId,
+    required String title,
+    required String sourceContext,
+    required Map<String, dynamic> snapshot,
+    required String idempotencyKey,
+  }) async {
+    if (!AuthSession.isAuthenticated) return null;
+    final token = AuthSession.token;
+    if (token == null || token.isEmpty) return null;
+    final account = AuthSession.authVersion.value;
+    try {
+      final payload = <String, dynamic>{
+        'title': title,
+        'sourceContext': sourceContext,
+        'snapshot': snapshot,
+      };
+      final response = await _client
+          .post(
+            Uri.parse('$_resolvedBaseUrl/v1/looks/saved'),
+            headers: {
+              'Content-Type': 'application/json; charset=UTF-8',
+              'Authorization': 'Bearer $token',
+              'Idempotency-Key': idempotencyKey,
+            },
+            body: jsonEncode(payload),
+          )
+          .timeout(_timeout);
+      if (account != AuthSession.authVersion.value ||
+          token != AuthSession.token) {
+        return null;
+      }
+      AuthSession.noteStatus(response.statusCode);
+      if (response.statusCode == 201 || response.statusCode == 200) {
+        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        return SavedLookItem.fromJson(decoded);
+      }
+      debugPrint('Visual catalogue save responded ${response.statusCode}');
+    } catch (error) {
+      debugPrint('Saved looks backend unreachable during visual save: $error');
+    }
+    return null;
   }
 
   void dispose() => _client.close();

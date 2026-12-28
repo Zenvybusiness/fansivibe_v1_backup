@@ -8,3 +8,4 @@
 
 export 'package:fansivibe/features/discover/data/discover_models.dart';
 export 'package:fansivibe/features/discover/data/discover_repository.dart';
+export 'package:fansivibe/features/discover/data/visual_catalogue_client.dart';

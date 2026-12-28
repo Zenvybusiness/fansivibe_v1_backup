@@ -1146,6 +1146,13 @@ class ContextBuilder:
                 else None,
                 "request_timestamp",
             ),
+            (
+                "request.answer_provenance",
+                tuple(dict(entry) for entry in resolved_req.answer_provenance)
+                if resolved_req.answer_provenance
+                else None,
+                "temporary_clarification_provenance",
+            ),
         )
         for attr_id, val, rule in task_entries:
             if val is not None:

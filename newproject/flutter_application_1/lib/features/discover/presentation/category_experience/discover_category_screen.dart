@@ -1,3 +1,4 @@
+import 'package:fansivibe/core/config/app_config.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/theme/fansivibe_radius.dart';
 import 'package:fansivibe/shared/utils/guest_mode.dart';
@@ -5,10 +6,12 @@ import 'package:flutter/material.dart';
 
 import '../../data/discover_2_catalogue.dart';
 import '../../data/discover_models.dart';
+import '../../data/visual_catalogue_client.dart';
 import '../../domain/discover_2_session.dart';
 import '../../domain/discover_category_taxonomy.dart';
 import 'discover_category_detail_screen.dart';
 import 'discover_category_visuals.dart';
+import 'visual_catalogue_section.dart';
 
 /// Category-scoped Discover 2.0 experience launched from Explore by Category
 /// (D03-R1). Preserves strict category isolation across search, filters,
@@ -25,6 +28,8 @@ class DiscoverCategoryScreen extends StatefulWidget {
     this.personalizationContext,
     this.isGuest,
     this.initialLoadState = DiscoverCategoryLoadState.ready,
+    this.visualCatalogueEnabled,
+    this.visualCatalogueClient,
   });
 
   /// All-category Trending Now results feed backed by the F02 prototype catalogue.
@@ -32,6 +37,8 @@ class DiscoverCategoryScreen extends StatefulWidget {
     super.key,
     required this.session,
     this.initialLoadState = DiscoverCategoryLoadState.ready,
+    this.visualCatalogueEnabled,
+    this.visualCatalogueClient,
   }) : entryPoint = null,
        sourceMode = DiscoveryMode.trending,
        personalizationContext = null,
@@ -50,6 +57,13 @@ class DiscoverCategoryScreen extends StatefulWidget {
   final bool? isGuest;
 
   final DiscoverCategoryLoadState initialLoadState;
+
+  /// Optional feature-flag override for the live visual-catalogue section.
+  /// Defaults to [AppConfig.visualCatalogueEnabledForBuild].
+  final bool? visualCatalogueEnabled;
+
+  /// Optional client override for testing [VisualCatalogueSection].
+  final VisualCatalogueClient? visualCatalogueClient;
 
   @override
   State<DiscoverCategoryScreen> createState() => _DiscoverCategoryScreenState();
@@ -187,6 +201,13 @@ class _DiscoverCategoryScreenState extends State<DiscoverCategoryScreen> {
                       widget.personalizationContext!.displayTraits.isNotEmpty)
                     _realContextBanner(theme),
                   const SizedBox(height: 12),
+                  if ((widget.visualCatalogueEnabled ??
+                          AppConfig.visualCatalogueEnabledForBuild) &&
+                      visualCatalogueSlugFor(session.category) != null)
+                    VisualCatalogueSection(
+                      category: session.category!,
+                      client: widget.visualCatalogueClient,
+                    ),
                   ..._content(theme),
                 ],
               ),

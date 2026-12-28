@@ -107,15 +107,19 @@ def db(migrated_db: str):
     expected_url = validate_isolated_test_url(migrated_db)
     verify_app_session_target(expected_url)
     Session: sessionmaker = make_session(migrated_db)
-    with Session() as session:
-        verify_isolated_db_connection(session.connection(), expected_url)
-        session.execute(text(_TRUNCATE))
-        session.commit()
-    yield Session
-    with Session() as session:
-        verify_isolated_db_connection(session.connection(), expected_url)
-        session.execute(text(_TRUNCATE))
-        session.commit()
+    engine = Session.kw["bind"]
+    try:
+        with Session() as session:
+            verify_isolated_db_connection(session.connection(), expected_url)
+            session.execute(text(_TRUNCATE))
+            session.commit()
+        yield Session
+        with Session() as session:
+            verify_isolated_db_connection(session.connection(), expected_url)
+            session.execute(text(_TRUNCATE))
+            session.commit()
+    finally:
+        engine.dispose()
 
 
 def make_session(url: str = DATABASE_URL) -> sessionmaker:

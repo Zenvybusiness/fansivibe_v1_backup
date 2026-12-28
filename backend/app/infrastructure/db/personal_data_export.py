@@ -95,6 +95,7 @@ def export_personal_data(session, owner: UUID, *, history_enabled: bool = False)
             "embeddedFamilies": {"user_state.preferences": [
                 "my_plans (including executions and outcomes)", "structured_goals",
                 "style_dna_details", "lifestyle", "explicit_style_preferences",
+                "recommendation_exclusions", "privacy_controls",
                 "settings", "behavioral_learning",
             ]},
             "excluded": {

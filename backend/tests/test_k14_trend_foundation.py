@@ -244,7 +244,7 @@ def test_published_corpus_digest_unchanged():
     docs = corpus.load_documents()
     published = [d for d in docs if d["status"] == "published"]
     assert corpus.content_digest(published) == (
-        "ebc7d76e9810cf9ba137ed3db65872e7db2afa4aac8ea6802baeca6a6ab06bc9"
+        "5cf27f67199357dcab759a2adb50fe59ddaa3b55b36a7c2521c9f5dc906e5c07"
     )
 
 

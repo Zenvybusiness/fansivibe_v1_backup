@@ -1,4 +1,43 @@
-﻿## AUDIT-P0-01 — Critical Backend Baseline Recovery (2026-12-27; Ready for Review)
+﻿## IMP-03 — Shared Customer Understanding / M2 Completion (2026-12-28; Ready for IMP-04)
+
+- **Scope & HEAD:** `ad1fc8ae` (IMP-01, IMP-02, IMP-01/02-V, visual catalogue, and staging edits preserved untouched). Completed M2.01–M2.10 audit/implementation without creating a competing customer model or violating DEC-061.
+- **Changes completed:**
+  - `backend/app/domain/behavioral_evidence.py`: widened `source` literal with `"wear"` and added optional `saved_look_id` and `item_ids` fields.
+  - `backend/app/infrastructure/db/behavioral_evidence.py`: added `BehavioralEvidenceReader.wear_observations(*, owner_id, controls, since=None, limit=100)` — owner-scoped, consent/cutoff-gated, read-only projection of `WardrobeWearGroups` classified strictly as `meaning="observation"` (`outfit_worn` vs `items_worn`), never `explicit_feedback` or durable preference promotion.
+  - `backend/tests/test_wear_observations_evidence.py` (new): 3 focused unit tests for disabled-learning short-circuit, owner/limit validation, cutoff filtering, and observation-only classification.
+- **Verification:** M2 10-suite baseline → **95 passed, 0 failed in 4.41s**. Post-change 10-suite regression → **81 passed, 23 skipped (DB-gated), 0 failed in 2.83s**. `compileall` PASS.
+- **Remaining/deferred:** Founder DEC-061 policy decision before any wear-to-preference suggestion/promotion; M4 decision consumption deferred to IMP-05; carry-forward B11/DEC-054 re-freeze.
+- **Report:** `IMP_03_CUSTOMER_UNDERSTANDING_COMPLETION.md`. No commit, push, or deployment.
+
+## IMP-01/02-V — Full Verification & Defect Resolution (2026-12-28; Ready for IMP-03)
+
+- **Environment:** Exact CI parity achieved on host — Python `3.12.3`, isolated disposable `postgres:16-alpine` (`PostgreSQL 16.16`, `127.0.0.1:55432/fansivibe_test`, restricted role `fansivibe_test_user`, Alembic `0001` → `0052 head`), Flutter `3.35.7` / Dart `3.9.2`. Backup of uncommitted work saved in scratch dir.
+- **Critical defect found & fixed (`backend/app/ai/adaptive_support.py:254`):** `apply_wardrobe_exclusions()` referenced `excluded_item_ids` without declaring it as a parameter, crashing `occasion_journeys.py:394` with `TypeError`. Added `excluded_item_ids: Sequence[str] = (),`; all 8 affected AI Stylist / Decision Engine / Harmonization suites passed (**172 passed, 0 failed in 2.51s**).
+- **Flutter results (100% green):** `flutter pub get` PASS; `flutter analyze --no-pub` **No issues found (11.2s)**; `flutter test --no-pub --exclude-tags integration` **2,791 passed, 4 skipped, 0 failed**; `flutter build web --no-pub` **PASS (32.1s, Wasm dry run ok)**; `flutter build apk --debug --no-pub` **PASS (20.8s)**.
+- **Backend results:** Full suite against isolated PG16 → **5,342 passed, 73 failed, 8 skipped, 326 errors** (326 setup errors from in-process `DATABASE_URL` drift inside `db_safety`; clean re-run of 10 S01–S05 DB integration suites → **166 passed, 0 failed**; `test_user_model_0041.py` 29 setup errors remain). Remaining failures are B11/DEC-054 frozen digest/schema/head assertions (not modified), pre-FC-02 soft-vs-hard assertions, 7 non-owner downgrade tests, and 3 PG connection-slot exhaustions in the mega-run (clean re-run passed).
+- **Report:** `IMP_01_02_FULL_VERIFICATION_AND_DEFECT_REPORT.md`. No commit, push, or deployment.
+
+## IMP-02 — Appearance Foundation Completion (2026-12-28; B11 Digest Root Cause Proven)
+
+- **Scope & HEAD:** `ad1fc8ae` (IMP-01 and pre-existing visual catalogue/staging edits preserved untouched). Covered S05 Wardrobe, S06 Fashion Knowledge (+ B11 digest reconciliation), S07 Visual Catalogue, and S08 Discovery Foundation.
+- **B11 corpus digest reconciliation (forensically proven):** Comparing `b2d338c5` vs archive-backed `HEAD` shows **0 of 66 published documents changed**. `content_digest` hashes `list_schemas()`; removing only `face.schema.json` (authorized DEC-054 commit `cd7621e9`, `DECISIONS.md:2140`) restores `ebc7d76e...` exactly. `"brown"` in `color.schema.json` (`466e8a61`) does not affect the digest. None of the 12 frozen assertions were modified pending explicit founder re-freeze approval.
+- **Verified boundaries:** All 7 K8–K14 guidance gates return `dormant_fail_closed`. S05 (`wardrobe_composition.py`, `today.py`) and S08 (`for_you.py`, `complete_looks.py`) enforce stable UUID item exclusions (`wardrobe_item_ids`, `catalog_item_ids`). S07 separates `/dev/validation/visual-catalogue` (metadata only) from operator-gated `/v1/visual-catalogue`. No speculative code changes or unauthorized migrations performed.
+- **Verification:** 21-suite S05–S08 pytest run → **107 passed, 218 skipped (DB-gated), 2 failed** (both `test_m14_trending.py` hitting `500 DATABASE_FAILURE` on `Bearer dev` without Postgres). `inspect_guidance_gate_dormancy()` → **7/7 dormant_fail_closed**.
+- **Remaining/deferred:** Founder B11 re-freeze approval, optional future `WardrobeItems.availability_state` migration decision, FD-DB02 (`0046`), DB/storage/Flutter runtime checks, IMP-03 wear learning, IMP-05 fit/ranking, and IMP-08 Discover UI. No commit, push, or deployment.
+- **Report:** `IMP_02_APPEARANCE_FOUNDATION_COMPLETION.md`.
+
+## IMP-01 — Customer Foundation Completion (2026-12-28; Sandbox-Authorized Backend Scope Complete)
+
+- **Scope & HEAD:** `ad1fc8ae` (pre-existing uncommitted discover/visual-catalogue/staging edits preserved untouched). Covered S01 Identity & Account, S02 Customer Profile, S03 Appearance, and S04 Intention & Context per D03-R1.1, D06-R1.2, `EXPECTED_VS_ACTUAL_PRODUCT.md`, and `FINAL_APPLICATION_IMPLEMENTATION_PLAN.md`.
+- **Changes completed:**
+  - **S04 K13 ↔ `RequestContext` contract (`backend/app/domain/services/decision_context.py`, `backend/app/domain/services/context_builder.py`):** Added validated immutable `answer_provenance` field and `RequestContext.from_k13_projection(...)` consumer constructor; wired `request.answer_provenance` into `ContextBuilder._resolve_request_context` trace output when non-empty without mutating persistent profile preferences.
+  - **S02/S23 export scope disclosure (`backend/app/infrastructure/db/personal_data_export.py`):** Added `"recommendation_exclusions"` and `"privacy_controls"` to `scope.embeddedFamilies["user_state.preferences"]`.
+  - **Tests (`backend/tests/test_k13_request_context_contract.py`):** Added 3 focused tests covering K13 answer → `RequestContext` → `ContextBuilder` round-trip, permanent exclusion preservation, empty provenance omission, and fail-closed validation.
+- **Verification:** Baseline 25-suite S01–S04/K13 run → **306 passed, 47 skipped (DB-gated), 2 failed** (both pre-existing B11 stale corpus digest `ebc7d76e...` vs `5cf27f67...`). Post-change 6-suite regression → **87 passed, 1 failed** (same stale digest). New `test_k13_request_context_contract.py` → **3 passed in 1.98s**. `compileall` PASS.
+- **Remaining/deferred:** DB-gated tests (PostgreSQL/Docker unavailable in sandbox), Flutter/device checks (SDK absent), stale B11 corpus digest, DEC-054 photo acquisition, DEC-056/062 live fit, DEC-061 wear learning consumer, and IMP-05 downstream decision-engine consumption. No commit, push, or deployment.
+- **Report:** `IMP_01_CUSTOMER_FOUNDATION_COMPLETION.md`.
+
+## AUDIT-P0-01 — Critical Backend Baseline Recovery (2026-12-27; Ready for Review)
 
 - **Original baseline:** `main @ 06651918a19a9d2bf3bfd82238005f6094fce1e0` (`0 ahead, 0 behind origin/main`).
 - **Critical defect:** Merge commit `06651918` introduced committed unresolved conflict markers in `backend/app/application/outfits.py:260-266,276-286` (`SyntaxError` breaking `app.application.outfits`, `app.ai.tools`, `app.ai.adaptive_support`, and `app.ai.interview_prep`, causing 140 pytest errors). The incoming `aeda80b9` side also re-introduced `disliked_colors` into `_filter_by_explicit_exclusions` with an undefined variable `col`.

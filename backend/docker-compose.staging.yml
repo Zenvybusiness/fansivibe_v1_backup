@@ -25,6 +25,12 @@ services:
       FANSIVIBE_OLLAMA_BASE_URL: http://ollama:11434
     expose:
       - "8000"
+    volumes:
+      - ../dev_knowledge:/dev_knowledge:ro
+      - ./.tmp/pixabay_staging:/app/.tmp/pixabay_staging:ro
+      - ./.tmp/pixabay_staging:/backend/.tmp/pixabay_staging:ro
+      - ../docs/validation:/docs/validation:ro
+      - ./scripts/import_visual_catalogue.py:/app/scripts/import_visual_catalogue.py:ro
     depends_on:
       postgres:
         condition: service_healthy

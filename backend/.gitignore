@@ -19,3 +19,5 @@ local.properties
 .venv/
 venv/
 *.log
+
+.env.staging

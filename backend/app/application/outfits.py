@@ -685,8 +685,11 @@ def _derive_outfit(
     explicit_prefs, _owner_context = _load_owner_explicit_preferences(
         user_state=user_state, user_id=user_id
     )
-    item_exclusions = user_state.get_profile(user_id=user_id)
-    item_exclusions = (getattr(item_exclusions, "preferences", {}) or {}).get("recommendation_exclusions", {})
+    try:
+        profile_for_exclusions = user_state.get_profile(user_id=user_id)
+        item_exclusions = (getattr(profile_for_exclusions, "preferences", {}) or {}).get("recommendation_exclusions", {})
+    except Exception:
+        item_exclusions = {}
     adapted = _filter_by_explicit_exclusions(
         [
             SimpleNamespace(

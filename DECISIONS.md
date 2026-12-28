@@ -2218,3 +2218,21 @@ After hard constraints, supported incompatibility holds, budget/availability, ex
 Status: **Direction approved by the founder (2026-12-27); existing signed continuation security remains required.**
 
 Ask only for materially missing information, validate and bind answers to the existing customer/session continuation, project answers into request-scoped decision context, and re-evaluate without changing stored preferences. Permanent exclusions remain in force. Existing occasion guidance remains backward compatible; no parallel conversational engine or profile mutation is authorized.
+
+## DEC-066 - B11 corpus digest re-freeze (FD-V01)
+
+Status: **Approved by the founder (2026-12-28) for IMP-01/02-V2 reconciliation.**
+
+Authorize controlled reconciliation of the 12 frozen published-corpus digest assertions from `ebc7d76e9810cf9ba137ed3db65872e7db2afa4aac8ea6802baeca6a6ab06bc9` to `5cf27f67199357dcab759a2adb50fe59ddaa3b55b36a7c2521c9f5dc906e5c07` following the proven DEC-054 `face.schema.json` addition (`cd7621e9`, zero of 66 published documents changed). Does not authorize new knowledge publication, production guidance activation, or changes to knowledge eligibility.
+
+## DEC-067 - Isolated migration verification privileges (FD-V02)
+
+Status: **Approved by the founder (2026-12-28) for disposable isolated PostgreSQL test databases only.**
+
+Authorize migration-owner privileges exclusively inside disposable isolated PostgreSQL test databases (`127.0.0.1:55432/fansivibe_test`) to execute migration upgrade/downgrade verification. The restricted application role (`fansivibe_test_user`) remains unprivileged. The FD-DB02 restriction prohibiting migration `0046` downgrade remains in effect.
+
+## DEC-068 - FC-02 preference assertion reconciliation (FD-V03)
+
+Status: **Approved by the founder (2026-12-28) for IMP-01/02-V2 reconciliation.**
+
+Authorize updating outdated test assertions that predate approved FC-02 preference semantics (ordinary dislikes are soft preferences; explicit `excludedColors`, `excludedMaterials`, `excludedGarmentCategories`, `neverRecommendAesthetics`, and stable UUID `recommendationExclusions` remain mandatory). Does not weaken tests or alter approved constraint protections.

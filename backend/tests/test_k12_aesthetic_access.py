@@ -38,7 +38,7 @@ def test_published_knowledge_and_digest_preserved(docs: list[dict], index: dict)
     assert len(published_docs) == 66
     assert (
         corpus.content_digest(published_docs)
-        == "ebc7d76e9810cf9ba137ed3db65872e7db2afa4aac8ea6802baeca6a6ab06bc9"
+        == "5cf27f67199357dcab759a2adb50fe59ddaa3b55b36a7c2521c9f5dc906e5c07"
     )
     for cid in ("classic", "minimalist", "punk", "quiet-luxury", "streetwear", "y2k"):
         identity = aesthetic_access.concept_identity(index, cid, "aesthetic")

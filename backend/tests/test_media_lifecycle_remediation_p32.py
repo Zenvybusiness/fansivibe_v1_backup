@@ -757,10 +757,18 @@ class TestWorkstream3PostgreSQLServerTimeSemantics:
 
             from alembic.config import Config
             from alembic import command
+            cls._prev_database_url = os.environ.get("DATABASE_URL")
             os.environ["DATABASE_URL"] = DISPOSABLE_PG_URL
-            cfg = Config("alembic.ini")
-            cfg.set_main_option("sqlalchemy.url", DISPOSABLE_PG_URL)
-            command.upgrade(cfg, "head")
+            try:
+                cfg = Config("alembic.ini")
+                cfg.set_main_option("sqlalchemy.url", DISPOSABLE_PG_URL)
+                command.upgrade(cfg, "head")
+            except Exception:
+                if cls._prev_database_url is None:
+                    os.environ.pop("DATABASE_URL", None)
+                else:
+                    os.environ["DATABASE_URL"] = cls._prev_database_url
+                raise
 
             cls.engine = create_engine(DISPOSABLE_PG_URL, pool_size=10, max_overflow=5)
             cls.SessionLocal = sessionmaker(bind=cls.engine)
@@ -771,6 +779,11 @@ class TestWorkstream3PostgreSQLServerTimeSemantics:
 
     @classmethod
     def teardown_class(cls):
+        if hasattr(cls, "_prev_database_url"):
+            if cls._prev_database_url is None:
+                os.environ.pop("DATABASE_URL", None)
+            else:
+                os.environ["DATABASE_URL"] = cls._prev_database_url
         if hasattr(cls, "engine"):
             cls.engine.dispose()
         if hasattr(cls, "admin_engine"):

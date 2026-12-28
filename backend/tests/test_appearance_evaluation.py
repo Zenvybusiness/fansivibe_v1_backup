@@ -298,7 +298,7 @@ def test_g1_facial_boundary_and_conflict_preservation(authoritative_corpus):
 def test_legacy_parity_and_safety_boundaries(authoritative_corpus):
     docs, idx, digest = authoritative_corpus
     assert len(docs) == 489
-    assert digest == "69c81623e0ad23a0069962e56220a6f41f3151ad0319f8ea53e956e194704e09"
+    assert digest == "f36119c13072799aa9b5af732a0190f197eaf80e53c92cb6fac47e9775789e81"
 
     ctx_res = _build_ctx(
         owner=OwnerScope.authenticated(_OWNER_A),

@@ -374,7 +374,7 @@ def test_N_O_P_Q_R_S_T_user_model_and_isolation(index):
         OWNER_B: SimpleNamespace(
             preferences={
                 "explicit_style_preferences": {
-                    "dislikedColors": ["burgundy"],
+                    "excludedColors": ["burgundy"],
                 },
             }
         ),
@@ -505,8 +505,8 @@ def test_V_existing_m14_and_d7_endpoints_preserved():
 def test_X_corpus_digest_unchanged(index):
     docs = corpus.load_documents()
     pub_docs = [d for d in docs if d.get("status") == "published"]
-    assert corpus.content_digest(pub_docs).startswith("ebc7d76e")
-    assert corpus.content_digest(docs).startswith("69c81623")
+    assert corpus.content_digest(pub_docs).startswith("5cf27f67")
+    assert corpus.content_digest(docs).startswith("f36119c1")
 
 
 def test_Z_default_test_adapter_synthetic_never_customer_eligible():

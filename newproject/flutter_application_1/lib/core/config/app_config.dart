@@ -85,6 +85,27 @@ abstract final class AppConfig {
         productionApproval: discoverCategoryProductionApproved,
       );
 
+  /// Enables the live backend visual-catalogue strip inside Discovery
+  /// categories (`hair`, `accessories`, `footwear`).
+  /// Opt-in for development/staging via `--dart-define=FANSIVIBE_VISUAL_CATALOGUE=true`.
+  static const bool visualCatalogueEnabled = bool.fromEnvironment(
+    'FANSIVIBE_VISUAL_CATALOGUE',
+    defaultValue: false,
+  );
+
+  /// Explicit production approval for the live visual catalogue (Policy C).
+  /// Missing or false never enables the integration in production.
+  static const bool visualCatalogueProductionApproved = bool.fromEnvironment(
+    'FANSIVIBE_VISUAL_CATALOGUE_PRODUCTION_APPROVED',
+    defaultValue: false,
+  );
+
+  /// Whether the live visual catalogue API integration is eligible for this build.
+  static bool get visualCatalogueEnabledForBuild => isFeatureEnabled(
+        devFlag: visualCatalogueEnabled,
+        productionApproval: visualCatalogueProductionApproved,
+      );
+
   /// Production reasoning request deadline (Phase 3AL timeout hierarchy).
   ///
   /// Ollama runs with a 60s inference limit, backend handler has a 65s deadline,

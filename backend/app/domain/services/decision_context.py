@@ -412,6 +412,48 @@ class RequestContext:
     request_styling_minutes: int | None = None
     dress_requirement_override: tuple[str, ...] | None = None
     request_timestamp: datetime | None = None
+    answer_provenance: tuple[Mapping[str, Any], ...] = ()
+
+    @classmethod
+    def from_k13_projection(
+        cls,
+        projection: Mapping[str, Any],
+        *,
+        weather: WeatherContext | None = None,
+        weather_freshness_timestamp: datetime | None = None,
+        dated_event_type: str | None = None,
+        dated_event_date: str | None = None,
+        dated_event_time: str | None = None,
+        dress_requirement_override: tuple[str, ...] | None = None,
+        request_timestamp: datetime | None = None,
+    ) -> RequestContext:
+        """Build a request-scoped RequestContext from a K13 decision_request_context projection.
+
+        Preserves temporary clarification answer provenance without mutating
+        persistent customer preferences.
+        """
+        if not isinstance(projection, Mapping):
+            raise ValueError("projection must be a mapping")
+        raw_provenance = projection.get("answer_provenance", ())
+        if raw_provenance is None:
+            raw_provenance = ()
+        if isinstance(raw_provenance, (str, bytes, Mapping)):
+            raise ValueError("answer_provenance must be a sequence of provenance mappings")
+        return cls(
+            occasion=projection.get("occasion"),
+            activity=projection.get("activity"),
+            weather=weather,
+            weather_freshness_timestamp=weather_freshness_timestamp,
+            dated_event_type=dated_event_type,
+            dated_event_date=dated_event_date,
+            dated_event_time=dated_event_time,
+            request_budget_cap=projection.get("request_budget_cap"),
+            request_budget_currency=projection.get("request_budget_currency"),
+            request_styling_minutes=projection.get("request_styling_minutes"),
+            dress_requirement_override=dress_requirement_override,
+            request_timestamp=request_timestamp,
+            answer_provenance=tuple(raw_provenance),
+        )
 
     def __post_init__(self) -> None:
         if self.occasion is not None:
@@ -473,6 +515,28 @@ class RequestContext:
                 "dress_requirement_override",
                 tuple(sorted(dict.fromkeys(normalized_dress))),
             )
+
+        if self.answer_provenance is None:
+            object.__setattr__(self, "answer_provenance", ())
+        else:
+            if isinstance(self.answer_provenance, (str, bytes, Mapping)):
+                raise ValueError("answer_provenance must be a sequence of provenance mappings")
+            normalized_prov: list[Mapping[str, Any]] = []
+            for entry in self.answer_provenance:
+                if not isinstance(entry, Mapping):
+                    raise ValueError("answer_provenance entries must be mappings")
+                question_id = entry.get("question_id")
+                source = entry.get("source")
+                if not isinstance(question_id, str) or not question_id.strip():
+                    raise ValueError("answer_provenance entries require a non-empty question_id")
+                if not isinstance(source, str) or not source.strip():
+                    raise ValueError("answer_provenance entries require a non-empty source")
+                normalized_prov.append(MappingProxyType({
+                    "question_id": question_id.strip(),
+                    "value": entry.get("value"),
+                    "source": source.strip(),
+                }))
+            object.__setattr__(self, "answer_provenance", tuple(normalized_prov))
 
 
 # ---------------------------------------------------------------------------

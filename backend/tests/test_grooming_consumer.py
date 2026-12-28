@@ -696,4 +696,4 @@ def test_authorization_fail_closed_and_dormant_gates(authoritative_corpus):
 
     # Authoritative corpus integrity
     assert len(docs) == 489
-    assert digest == "69c81623e0ad23a0069962e56220a6f41f3151ad0319f8ea53e956e194704e09"
+    assert digest == "f36119c13072799aa9b5af732a0190f197eaf80e53c92cb6fac47e9775789e81"

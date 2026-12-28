@@ -35,7 +35,7 @@ def _load(name: str) -> dict:
 
 def test_all_27_schemas_exist_and_parse():
     files = sorted(p.name for p in SCHEMA_DIR.glob("*.schema.json"))
-    assert len(files) == 28, files
+    assert len(files) == 29, files
     for name in EXPECTED_SCHEMAS:
         data = _load(name)
         assert data["$schema"].startswith("https://json-schema.org/"), name

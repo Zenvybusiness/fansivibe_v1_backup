@@ -285,8 +285,9 @@ async def _acquire_save_run_lock(
 ) -> AsyncIterator[None]:
     """Serialize concurrent save requests for the same (user_id, run_id).
 
-    Uses an in-process per-loop asyncio.Lock plus a PostgreSQL session advisory
-    lock when backed by PostgreSQL so concurrent requests cannot duplicate saves.
+    Uses an in-process per-loop asyncio.Lock plus a transaction-scoped PostgreSQL
+    advisory lock when backed by PostgreSQL so concurrent requests cannot
+    duplicate saves or leak locks across rollbacks/pooled connections.
     """
     loop_id = id(asyncio.get_running_loop())
     lock_key = (loop_id, user_id, run_id)
@@ -308,22 +309,12 @@ async def _acquire_save_run_lock(
                     if bind is not None and bind.dialect.name == "postgresql":
                         pg_lock_name = f"garment_save:{user_id}:{run_id}"
                         db.execute(
-                            text("SELECT pg_advisory_lock(hashtext(:k))"),
+                            text("SELECT pg_advisory_xact_lock(hashtext(:k))"),
                             {"k": pg_lock_name},
                         )
                 except Exception:
                     pg_lock_name = None
-            try:
-                yield
-            finally:
-                if pg_lock_name is not None and db is not None:
-                    try:
-                        db.execute(
-                            text("SELECT pg_advisory_unlock(hashtext(:k))"),
-                            {"k": pg_lock_name},
-                        )
-                    except Exception:
-                        pass
+            yield
     finally:
         with _SAVE_RUN_LOCKS_GUARD:
             cur = _SAVE_RUN_LOCKS.get(lock_key)
