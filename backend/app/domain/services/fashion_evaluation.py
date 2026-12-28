@@ -790,6 +790,24 @@ class FashionCandidateEvaluation:
 
 
 @dataclass(frozen=True)
+class FashionCandidateComparison:
+    """Non-scored M3.07 side-by-side comparison of two evaluated candidates.
+
+    Reports shared/differing dimension outcomes, eligibility, and limitations
+    without emitting a score, ranking, or winner (selection remains M4).
+    """
+
+    first_id: str
+    second_id: str
+    status: str
+    first_customer_eligible: bool | None
+    second_customer_eligible: bool | None
+    shared_dimensions: Mapping[str, str]
+    differing_dimensions: Mapping[str, tuple[str, str]]
+    limitations: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
 class FashionEvaluationResult:
     """Shared D3.1 fashion evaluation output without numerical suitability scores."""
 
@@ -799,6 +817,55 @@ class FashionEvaluationResult:
     knowledge_trace_entries: tuple[KnowledgeResolutionTraceEntry, ...]
     unresolved_policies: tuple[str, ...] = ()
     limitations: tuple[str, ...] = ()
+
+    def compare(self, first_id: str, second_id: str) -> FashionCandidateComparison:
+        by_id = {ev.candidate_id: ev for ev in self.evaluations}
+        first, second = by_id.get(first_id), by_id.get(second_id)
+        if first is None or second is None:
+            missing = tuple(
+                f"Candidate '{cid}' is absent from this evaluation result."
+                for cid, ev in ((first_id, first), (second_id, second))
+                if ev is None
+            )
+            return FashionCandidateComparison(
+                first_id=first_id,
+                second_id=second_id,
+                status="candidate_missing",
+                first_customer_eligible=first.customer_eligible if first is not None else None,
+                second_customer_eligible=second.customer_eligible if second is not None else None,
+                shared_dimensions=MappingProxyType({}),
+                differing_dimensions=MappingProxyType({}),
+                limitations=missing,
+            )
+        dims_a, dims_b = first.as_dimension_map(), second.as_dimension_map()
+        shared: dict[str, str] = {}
+        differing: dict[str, tuple[str, str]] = {}
+        for name in dims_a:
+            status_a = dims_a[name].status
+            status_b = dims_b[name].status
+            if status_a == status_b:
+                shared[name] = status_a
+            else:
+                differing[name] = (status_a, status_b)
+        combined_limits = tuple(
+            dict.fromkeys(
+                (
+                    *self.limitations,
+                    *first.evidence_and_uncertainty.reasons,
+                    *second.evidence_and_uncertainty.reasons,
+                )
+            )
+        )
+        return FashionCandidateComparison(
+            first_id=first_id,
+            second_id=second_id,
+            status="compared" if differing else "identical_dimension_statuses",
+            first_customer_eligible=first.customer_eligible,
+            second_customer_eligible=second.customer_eligible,
+            shared_dimensions=MappingProxyType(shared),
+            differing_dimensions=MappingProxyType(differing),
+            limitations=combined_limits,
+        )
 
 
 # ---------------------------------------------------------------------------

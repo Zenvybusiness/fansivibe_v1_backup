@@ -15,6 +15,7 @@ from app.application.outfits import (
     EMPTY_WARDROBE,
     MISSING_REQUIRED_CATEGORY,
     NO_LEGAL_CANDIDATE,
+    PROFILE_CONTEXT_UNAVAILABLE,
     GenerateOutfit,
 )
 from app.application.today import _utc_today
@@ -328,6 +329,28 @@ def derive_canonical_outfit_recommendation(
                 dataAvailability="full",
                 matchScore=None,
                 status="missing_required_category",
+            )
+            return [card], oi
+        elif empty_reason == PROFILE_CONTEXT_UNAVAILABLE or empty_reason == "profile_context_unavailable":
+            card = SuggestionCard(
+                kind="outfit",
+                title="Preferences Unavailable",
+                subtitle="We couldn't verify your saved preferences and exclusions right now. Please try again shortly.",
+                score=None,
+                items=[],
+                action="retry",
+            )
+            oi = OutfitIntelligence(
+                selectedItemIds=[],
+                outfitComposition=OutfitComposition(),
+                occasion=clean_occasion or "",
+                stylingRationale=card.subtitle,
+                compatibilityRationale="",
+                confidence=0.0,
+                explanation="",
+                dataAvailability="unavailable",
+                matchScore=None,
+                status="profile_context_unavailable",
             )
             return [card], oi
         else:

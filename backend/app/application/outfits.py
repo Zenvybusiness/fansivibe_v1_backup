@@ -90,6 +90,7 @@ EMPTY_WARDROBE = "empty_wardrobe"
 MISSING_REQUIRED_CATEGORY = "missing_required_category"
 NO_LEGAL_CANDIDATE = "no_legal_candidate"
 MANDATORY_OCCASION_UNSATISFIED = "mandatory_occasion_unsatisfied"
+PROFILE_CONTEXT_UNAVAILABLE = "profile_context_unavailable"
 EMPTY_OUTFIT_REASON_HEADER = "X-Outfit-Empty-Reason"
 
 _SLOT_ATTRS = {
@@ -220,6 +221,43 @@ def _preferred_occasions(*, user_state: UserStateRepository, user_id: UUID) -> l
     return [item for item in raw if isinstance(item, str)]
 
 
+def _load_owner_mandatory_constraints(*, user_state: UserStateRepository, user_id: UUID):
+    """Fail-closed load of owner mandatory exclusions and explicit style prefs.
+
+    Returns ``(ok, explicit_prefs, excluded_wardrobe_item_ids)``:
+    - If ``get_profile()`` raises or returns non-dict/non-None ``preferences``,
+      returns ``(False, None, ())`` so callers refuse to recommend without
+      verified mandatory exclusions.
+    - If ``profile`` is ``None`` (new user with no row yet), returns
+      ``(True, None, ())``.
+    - If ``allow_shared_context`` is False, returns ``explicit_prefs=None``
+      while still preserving persisted ``recommendation_exclusions``.
+    """
+    try:
+        profile = user_state.get_profile(user_id=user_id)
+    except Exception:
+        return False, None, ()
+    if profile is None:
+        return True, None, ()
+    raw_prefs = getattr(profile, "preferences", None)
+    if raw_prefs is None:
+        return True, None, ()
+    if not isinstance(raw_prefs, dict):
+        return False, None, ()
+    from app.domain.privacy_controls import PrivacyControls
+    from app.domain.style_preferences import ExplicitStylePreferences
+
+    raw_exclusions = raw_prefs.get("recommendation_exclusions")
+    item_ids = (
+        tuple(raw_exclusions.get("wardrobe_item_ids", ()) or ())
+        if isinstance(raw_exclusions, dict)
+        else ()
+    )
+    if not PrivacyControls.from_preferences(raw_prefs).allows_shared_context:
+        return True, None, item_ids
+    return True, ExplicitStylePreferences.from_preferences(raw_prefs), item_ids
+
+
 def _load_owner_explicit_preferences(*, user_state: UserStateRepository, user_id: UUID):
     """Read authoritative ExplicitStylePreferences and OwnerContext for the owner.
 
@@ -251,15 +289,15 @@ def _filter_by_explicit_exclusions(items: list, explicit, excluded_item_ids=()) 
     wear history, feedback). Disliked colors are ordinary preferences, not
     hard exclusions. ``None`` or empty tuples exclude nothing.
     """
-    if explicit is None:
+    if explicit is None and not excluded_item_ids:
         return items
     from app.domain.style_preferences import item_matches_excluded_aesthetics
 
-    excluded_categories = frozenset(explicit.excluded_garment_categories or ())
-    excluded_materials = frozenset(explicit.excluded_materials or ())
+    excluded_categories = frozenset(explicit.excluded_garment_categories or ()) if explicit is not None else frozenset()
+    excluded_materials = frozenset(explicit.excluded_materials or ()) if explicit is not None else frozenset()
     excluded_item_ids = frozenset(str(item_id) for item_id in excluded_item_ids)
-    excluded_colors = frozenset(explicit.excluded_colors or ())
-    never_recommend_aesthetics = explicit.never_recommend_aesthetics or ()
+    excluded_colors = frozenset(explicit.excluded_colors or ()) if explicit is not None else frozenset()
+    never_recommend_aesthetics = (explicit.never_recommend_aesthetics or ()) if explicit is not None else ()
     if not (excluded_categories or excluded_materials or excluded_colors or excluded_item_ids or never_recommend_aesthetics):
         return items
     kept: list = []
@@ -557,6 +595,7 @@ class GenerateOutfit:
         color_palette: object,
         seed: object = None,
         preferred_item_ids: object = None,
+        excluded_item_ids: object = None,
         weather_context: Optional[WeatherContext] = None,
         occasion_requirement: str = "preferred",
     ) -> Optional[OutfitRecommendation]:
@@ -583,6 +622,7 @@ class GenerateOutfit:
         color_palette: object,
         seed: object = None,
         preferred_item_ids: object = None,
+        excluded_item_ids: object = None,
         weather_context: Optional[WeatherContext] = None,
         allow_empty_occasion: bool = False,
         allow_empty_preferences: bool = False,
@@ -613,6 +653,7 @@ class GenerateOutfit:
             clean_palette = _validate_preference("colorPalette", color_palette)
         key = _validate_selector("seed", seed)
         preferred = _normalize_preferred_item_ids(preferred_item_ids)
+        request_excluded = _normalize_preferred_item_ids(excluded_item_ids)
         try:
             return _derive_outfit(
                 wardrobe_items=self._wardrobe_items,
@@ -624,6 +665,7 @@ class GenerateOutfit:
                 color_palette=clean_palette,
                 key=key,
                 preferred_item_ids=preferred,
+                excluded_item_ids=request_excluded,
                 feedback=self._feedback,
                 saved_looks=self._saved_looks,
                 wears=self._wears,
@@ -645,6 +687,7 @@ def _derive_outfit(
     color_palette: Optional[str],
     key: Optional[str],
     preferred_item_ids: frozenset = frozenset(),
+    excluded_item_ids: frozenset = frozenset(),
     feedback: Optional[FeedbackRepository] = None,
     saved_looks: Optional[SavedLookRepository] = None,
     wears: Optional[WearEventRepository] = None,
@@ -682,14 +725,13 @@ def _derive_outfit(
         else list(dict.fromkeys(([occasion] if occasion is not None else []) + preferences))
     )
 
-    explicit_prefs, _owner_context = _load_owner_explicit_preferences(
-        user_state=user_state, user_id=user_id
+    # Fail closed when mandatory exclusions cannot be verified (IMP-05 M4.04).
+    constraints_ok, explicit_prefs, persisted_item_exclusions = (
+        _load_owner_mandatory_constraints(user_state=user_state, user_id=user_id)
     )
-    try:
-        profile_for_exclusions = user_state.get_profile(user_id=user_id)
-        item_exclusions = (getattr(profile_for_exclusions, "preferences", {}) or {}).get("recommendation_exclusions", {})
-    except Exception:
-        item_exclusions = {}
+    if not constraints_ok:
+        return None, PROFILE_CONTEXT_UNAVAILABLE
+    combined_item_exclusions = tuple(persisted_item_exclusions) + tuple(excluded_item_ids)
     adapted = _filter_by_explicit_exclusions(
         [
             SimpleNamespace(
@@ -704,7 +746,7 @@ def _derive_outfit(
             for record in wardrobe
         ],
         explicit_prefs,
-        item_exclusions.get("wardrobe_item_ids", ()) if isinstance(item_exclusions, dict) else (),
+        combined_item_exclusions,
     )
     if not adapted:
         return None, MISSING_REQUIRED_CATEGORY

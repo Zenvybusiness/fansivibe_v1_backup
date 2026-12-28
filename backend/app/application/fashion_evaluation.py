@@ -244,6 +244,7 @@ def evaluate_fashion_candidates_internal(
         for pref_col in (
             *(explicit_prefs.preferred_colors or ()),
             *(explicit_prefs.disliked_colors or ()),
+            *(explicit_prefs.excluded_colors or ()),
         ):
             if pref_col and pref_col not in seen_color_concepts:
                 seen_color_concepts.add(pref_col)
@@ -260,6 +261,7 @@ def evaluate_fashion_candidates_internal(
         for pref_aes in (
             *(explicit_prefs.preferred_aesthetics or ()),
             *(explicit_prefs.disliked_aesthetics or ()),
+            *(explicit_prefs.never_recommend_aesthetics or ()),
         ):
             if pref_aes and pref_aes not in seen_aes_concepts:
                 seen_aes_concepts.add(pref_aes)

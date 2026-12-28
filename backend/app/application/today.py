@@ -443,13 +443,25 @@ async def _derive_today_look(
 
     try:
         raw_profile = user_state.get_profile(user_id=user_id)
-        shared_context = raw_profile is not None and PrivacyControls.from_preferences(raw_profile.preferences).allows_shared_context
-        profile = recommendation_profile(raw_profile)
-        learning = LearningControls.from_preferences(profile.preferences or {}) if profile else LearningControls()
     except Exception:
-        profile = None
-        shared_context = False
-        learning = LearningControls(enabled=False)
+        # IMP-05/IMP-07 fail-closed: never derive Today's Look when mandatory
+        # customer exclusions cannot be verified.
+        raise ApiError(
+            status_code=503,
+            code="PROFILE_CONTEXT_UNAVAILABLE",
+            message="We couldn't verify your saved preferences and exclusions right now. Please try again shortly.",
+        )
+    raw_prefs = getattr(raw_profile, "preferences", None) if raw_profile is not None else None
+    if raw_prefs is not None and not isinstance(raw_prefs, dict):
+        raise ApiError(
+            status_code=503,
+            code="PROFILE_CONTEXT_UNAVAILABLE",
+            message="We couldn't verify your saved preferences and exclusions right now. Please try again shortly.",
+        )
+    raw_prefs_dict = raw_prefs if isinstance(raw_prefs, dict) else {}
+    shared_context = raw_profile is not None and PrivacyControls.from_preferences(raw_prefs_dict).allows_shared_context
+    profile = recommendation_profile(raw_profile)
+    learning = LearningControls.from_preferences(raw_prefs_dict) if raw_profile is not None else LearningControls()
 
     event_code: Optional[str] = None
     if shared_context:
@@ -464,18 +476,34 @@ async def _derive_today_look(
         profile.preferences if profile is not None else {}
     )
     # Hard customer exclusions apply before generation, just as they do in
-    # the owned-outfit path. Keep the owner map for rendering/refinement.
+    # the owned-outfit path. Persisted item exclusions stay enforced even when
+    # allow_shared_context is False. Keep the owner map for rendering/refinement.
+    from app.domain.style_preferences import item_matches_excluded_aesthetics
+
     excluded_categories = frozenset(explicit_style.excluded_garment_categories or ())
     excluded_materials = frozenset(explicit_style.excluded_materials or ())
     excluded_colors = frozenset(explicit_style.excluded_colors or ())
-    raw_item_exclusions = profile.preferences.get("recommendation_exclusions", {}) if profile else {}
-    excluded_item_ids = frozenset(raw_item_exclusions.get("wardrobe_item_ids", ())) if isinstance(raw_item_exclusions, dict) else frozenset()
+    never_recommend_aesthetics = explicit_style.never_recommend_aesthetics or ()
+    raw_item_exclusions = raw_prefs_dict.get("recommendation_exclusions", {})
+    excluded_item_ids = (
+        frozenset(str(i) for i in raw_item_exclusions.get("wardrobe_item_ids", ()))
+        if isinstance(raw_item_exclusions, dict)
+        else frozenset()
+    )
     eligible_wardrobe = [
         record for record in wardrobe
         if str(record.category or "").strip().lower() not in excluded_categories
         and str(record.id) not in excluded_item_ids
         and not (record.material and str(record.material).strip().lower() in excluded_materials)
         and not (record.color and str(record.color).strip().lower() in excluded_colors)
+        and not (
+            never_recommend_aesthetics
+            and item_matches_excluded_aesthetics(
+                style_tags=getattr(record, "style_tags", None),
+                ffo_concepts=getattr(record, "ffo_concepts", None),
+                excluded_aesthetics=never_recommend_aesthetics,
+            )
+        )
     ]
     if not keep_ids <= {str(record.id) for record in eligible_wardrobe}:
         return None
