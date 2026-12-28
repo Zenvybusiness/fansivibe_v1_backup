@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -20,6 +21,9 @@ void main() {
   test(
     'Flutter-to-backend-to-PostgreSQL live Grooming Advisor roundtrip',
     () async {
+      final previousPlatform = debugDefaultTargetPlatformOverride;
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      addTearDown(() => debugDefaultTargetPlatformOverride = previousPlatform);
       HttpOverrides.global = null;
       SharedPreferences.setMockInitialValues({});
       LocalStorage.init(prefs: await SharedPreferences.getInstance());

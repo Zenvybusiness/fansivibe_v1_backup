@@ -23,7 +23,7 @@ def test_index_lists_27_schemas_with_headers():
     assert response.headers["X-Ffo-Version"] == "1.0"
     assert response.headers["X-Knowledge-Version"] == "1.1"
     body = response.json()
-    assert body["total"] == 28 and body["page"] == 1
+    assert body["total"] == 29 and body["page"] == 1
     names = [item["name"] for item in body["items"]]
     assert "outfit" in names and "wardrobe_item" in names
     assert all(item["title"] for item in body["items"])

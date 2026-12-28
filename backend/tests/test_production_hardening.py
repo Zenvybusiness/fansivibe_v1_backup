@@ -285,7 +285,7 @@ class TestReasoningProductionSettings:
     def test_default_reasoning_settings(self):
         settings = Settings()
         assert settings.reasoning_host == "http://localhost:11434"
-        assert settings.reasoning_model == "qwen2.5vl:3b"
+        assert settings.reasoning_model == "qwen3-vl:4b-instruct"
         assert settings.reasoning_timeout_s == 60.0
         assert settings.reasoning_temperature == 0.0
         assert settings.reasoning_max_retries == 1

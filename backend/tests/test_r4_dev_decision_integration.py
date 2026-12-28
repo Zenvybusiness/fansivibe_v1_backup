@@ -23,7 +23,7 @@ def comparison():
 def test_overlay_resolves_expanded_knowledge_without_customer_eligibility(comparison):
     auth = comparison["authoritative"]
     dev = comparison["development_overlay"]
-    assert (comparison["base_documents"], comparison["overlay_documents"], comparison["merged_documents"]) == (489, 595, 1011)
+    assert (comparison["base_documents"], comparison["overlay_documents"], comparison["merged_documents"]) == (489, 617, 1011)
     assert len(corpus.customer_canonical_index(corpus.build_index(corpus.load_documents()))["by_canonical"]) == 54
     assert comparison["customer_terms"] < 54
 
@@ -63,7 +63,7 @@ def test_production_guard_blocks_development_comparison(monkeypatch):
 
 def test_fashion_consumption_pilot_uses_shared_evaluators_and_stays_isolated():
     result = dk.run_fashion_consumption_pilot(dk.DEFAULT_ROOT)
-    assert (result["base_documents"], result["overlay_documents"], result["merged_documents"]) == (489, 595, 1011)
+    assert (result["base_documents"], result["overlay_documents"], result["merged_documents"]) == (489, 617, 1011)
     assert result["customer_boundary_unchanged"] is True
     assert result["face_queries"] == result["trend_queries"] == 0
     assert result["held_ids_present"] == []
@@ -79,7 +79,8 @@ def test_fashion_consumption_pilot_uses_shared_evaluators_and_stays_isolated():
     assert all(not candidate["customer_eligible"] for candidate in office["candidates"])
 
     for scenario in result["grooming_scenarios"]:
-        assert scenario["development"]["consumed_fields"] == []
+        # R9E-1B-C draft beard/maintenance claims are consumed in dev overlay only, with zero ranking influence.
+        assert all(".draft-draft-r9e1bc-" in field for field in scenario["development"]["consumed_fields"])
         assert scenario["development"]["score_ranking_explanation_influence"] == [False, False, False]
 
 

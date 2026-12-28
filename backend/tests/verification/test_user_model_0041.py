@@ -513,7 +513,7 @@ def test_body_review_eligibility_and_freshness(db, create_owner, monkeypatch):
             assert checked(client.get(PROFILE, headers=headers))["version"] == version
         capture = (now - timedelta(hours=24)).isoformat()
         legacy = seed_run(db, user_id, "skinBody", {"bodyType": "slim"},
-                          overrides={"capture_timestamp": capture})
+                          overrides={"capture_timestamp": capture, "analysis_timestamp": now.isoformat()})
         accepted = checked(review(client, headers, version, "skinBody", legacy, {"bodyType": None}))
         assert accepted["attributeEvidence"]["bodyType"]["observed_at"] == capture
 
@@ -775,8 +775,8 @@ def test_explicit_style_preferences_lifecycle(db, create_owner):
     a_id, a = create_owner(preferences={"dislikes": "loud prints", "max_budget": 250})
     _, b = create_owner()
     groups = {
-        "preferredAesthetics", "dislikedAesthetics",
-        "preferredColors", "dislikedColors",
+        "preferredAesthetics", "dislikedAesthetics", "neverRecommendAesthetics",
+        "preferredColors", "dislikedColors", "excludedColors",
         "preferredMaterials", "excludedMaterials",
         "preferredPatterns", "dislikedPatterns",
         "preferredGarmentCategories", "excludedGarmentCategories",

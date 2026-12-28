@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:fansivibe/core/config/app_config.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/utils/local_storage.dart';
 import 'package:fansivibe/features/profile/data/saved_looks_client.dart';
@@ -584,6 +586,97 @@ void main() {
       expect(find.text('Page One'), findsOneWidget);
       expect(find.text('Page Two'), findsOneWidget);
       expect(find.text('Load More'), findsNothing);
+    });
+  });
+
+  group('SavedLooksClient URL resolution', () {
+    test('uses 10.0.2.2 on Android emulator for getSavedLook and saveAdvisorLook', () async {
+      final previous = debugDefaultTargetPlatformOverride;
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      try {
+        final seen = <Uri>[];
+        final client = SavedLooksClient(
+          client: MockClient((req) async {
+            seen.add(req.url);
+            if (req.method == 'POST') {
+              return http.Response(jsonEncode(_wireItem(id: 's1', title: 'Saved')), 201);
+            }
+            if (req.method == 'GET' && req.url.path.endsWith('/s1')) {
+              return http.Response(jsonEncode(_wireItem(id: 's1', title: 'Saved')), 200);
+            }
+            if (req.method == 'DELETE') {
+              return http.Response('', 204);
+            }
+            return http.Response(_wirePage([_wireItem(id: 's1', title: 'Saved')]), 200);
+          }),
+        );
+        expect(
+          await client.saveAdvisorLook(
+            title: 'Saved',
+            sourceContext: 'grooming',
+            snapshot: const {'a': 1},
+            idempotencyKey: 'k1',
+          ),
+          isTrue,
+        );
+        expect((await client.getSavedLook(id: 's1'))?.id, 's1');
+        expect((await client.listSavedLooks())?.items.length, 1);
+        expect(await client.deleteSavedLook(id: 's1'), SavedLookDeleteOutcome.deleted);
+        expect(seen.length, 4);
+        for (final uri in seen) {
+          expect(uri.host, AppConfig.androidEmulatorHost);
+        }
+      } finally {
+        debugDefaultTargetPlatformOverride = previous;
+      }
+    });
+
+    test('preserves localhost on Linux and preserves non-local URLs', () async {
+      final previous = debugDefaultTargetPlatformOverride;
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      try {
+        final seen = <Uri>[];
+        final client = SavedLooksClient(
+          client: MockClient((req) async {
+            seen.add(req.url);
+            if (req.method == 'POST') {
+              return http.Response(jsonEncode(_wireItem(id: 's2', title: 'Saved')), 201);
+            }
+            return http.Response(jsonEncode(_wireItem(id: 's2', title: 'Saved')), 200);
+          }),
+        );
+        expect(
+          await client.saveAdvisorLook(
+            title: 'Saved',
+            sourceContext: 'grooming',
+            snapshot: const {'a': 1},
+            idempotencyKey: 'k2',
+          ),
+          isTrue,
+        );
+        expect((await client.getSavedLook(id: 's2'))?.id, 's2');
+        for (final uri in seen) {
+          expect(uri.host, Uri.parse(AppConfig.apiBaseUrl).host);
+        }
+        expect(
+          AppConfig.resolveApiBaseUrl(
+            baseUrl: 'https://api.fansivibe.example',
+            platform: TargetPlatform.android,
+            isWeb: false,
+          ),
+          'https://api.fansivibe.example',
+        );
+        expect(
+          AppConfig.resolveApiBaseUrl(
+            baseUrl: 'http://192.168.1.50:8000',
+            platform: TargetPlatform.android,
+            isWeb: false,
+          ),
+          'http://192.168.1.50:8000',
+        );
+      } finally {
+        debugDefaultTargetPlatformOverride = previous;
+      }
     });
   });
 }

@@ -450,8 +450,8 @@ def test_budget_zero_currency_mismatch_unknown_price_and_unavailable_product() -
         ],
     )
     by_id = {c.id: c for c in guest_res.items}
-    # Unavailable product gets 0/5 availability, 5/5 price, 5/5 no-budget -> 10.0
-    assert by_id[PROD_D].breakdown.budget_availability == 10.0
+    # DEC-058: unspecified budget contributes no affordability bonus (0/5 avail, 5/5 price, 0/5 no-budget -> 5.0)
+    assert by_id[PROD_D].breakdown.budget_availability == 5.0
     # Unknown price gets 5/5 availability, 0/5 price, 0/5 no-budget -> 5.0
     assert by_id[PROD_E].breakdown.budget_availability == 5.0
     assert "product_price" in by_id[PROD_E].breakdown.neutral_dimensions

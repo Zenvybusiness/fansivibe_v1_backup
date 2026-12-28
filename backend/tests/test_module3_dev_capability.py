@@ -60,6 +60,7 @@ def _scope(domain, sheet, kind, doc_id, record_class='term', doc_type='term'):
 
 
 DEC053_CREATE_SHAPES = (
+    ('KE5', '01_Face', 'term', 'term', 'face'),
     ('KE7', '03_Beard_Grooming', 'term', 'term', 'grooming'),
     ('KE9A', '05_Garments', 'term', 'term', 'garment'),
     ('KE9B', '06_Footwear', 'term', 'term', 'footwear'),
@@ -67,6 +68,7 @@ DEC053_CREATE_SHAPES = (
     ('KE10', '08_Outfits', 'term', 'term', 'outfit'),
     ('KE11', '09_Aesthetics', 'term', 'term', 'aesthetic'),
     ('KE12', '10_Occasions_Lifestyle', 'term', 'term', 'occasion'),
+    ('KE5', '13_Rules', 'rule', 'rule', 'face'),
     ('KE7', '13_Rules', 'rule', 'rule', 'grooming'),
     ('KE9A', '13_Rules', 'rule', 'rule', 'garment'),
     ('KE9A', '13_Rules', 'rule', 'rule', 'garment_construction'),
@@ -177,6 +179,7 @@ def test_identity_edits_stay_denied(index):
 
 
 APPROVED_CREATE_SHAPES = {
+    ('KE5', '01_Face', 'term', 'face'),
     ('KE7', '03_Beard_Grooming', 'term', 'grooming'),
     ('KE9A', '05_Garments', 'term', 'garment'),
     ('KE9B', '06_Footwear', 'term', 'footwear'),
@@ -184,6 +187,7 @@ APPROVED_CREATE_SHAPES = {
     ('KE10', '08_Outfits', 'term', 'outfit'),
     ('KE11', '09_Aesthetics', 'term', 'aesthetic'),
     ('KE12', '10_Occasions_Lifestyle', 'term', 'occasion'),
+    ('KE5', '13_Rules', 'rule', 'face'),
     ('KE7', '13_Rules', 'rule', 'grooming'),
     ('KE9A', '13_Rules', 'rule', 'garment'),
     ('KE9A', '13_Rules', 'rule', 'garment_construction'),

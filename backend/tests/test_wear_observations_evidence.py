@@ -89,3 +89,90 @@ def test_wear_observations_respects_cutoff_and_classifies_as_observation_only() 
     assert second.saved_look_id is None
     assert second.item_ids == ("item-1", "item-3")
     assert second.rating is None
+
+
+def test_wear_observations_postgresql_owner_isolation_and_cutoff(db) -> None:
+    from app.infrastructure.db.models import SavedLooks, Users, WardrobeWearGroups
+
+    owner_a = uuid4()
+    owner_b = uuid4()
+    now = datetime.now(timezone.utc)
+    cutoff = now - timedelta(days=2)
+    item_1, item_2 = uuid4(), uuid4()
+    look_id = uuid4()
+
+    with db() as session:
+        session.add_all([
+            Users(id=owner_a, auth_provider="test", auth_subject=f"m2-a-{owner_a}", display_name="Owner A"),
+            Users(id=owner_b, auth_provider="test", auth_subject=f"m2-b-{owner_b}", display_name="Owner B"),
+        ])
+        session.flush()
+        session.add(
+            SavedLooks(
+                id=look_id,
+                user_id=owner_a,
+                look_id=None,
+                title="M2 Test Look",
+                source_context="outfit",
+                idempotency_key=f"look-{uuid4()}",
+                snapshot={"selectedItemIds": [str(item_1), str(item_2)]},
+            )
+        )
+        session.flush()
+        pre_cutoff = WardrobeWearGroups(
+            id=uuid4(),
+            user_id=owner_a,
+            idempotency_key=f"pre-{uuid4()}",
+            item_ids=[str(item_1)],
+            saved_look_id=None,
+            worn_at=now - timedelta(days=5),
+            created_at=now - timedelta(days=5),
+        )
+        post_outfit = WardrobeWearGroups(
+            id=uuid4(),
+            user_id=owner_a,
+            idempotency_key=f"out-{uuid4()}",
+            item_ids=[str(item_2), str(item_1)],
+            saved_look_id=look_id,
+            worn_at=now - timedelta(hours=3),
+            created_at=now - timedelta(hours=3),
+        )
+        post_items = WardrobeWearGroups(
+            id=uuid4(),
+            user_id=owner_a,
+            idempotency_key=f"itm-{uuid4()}",
+            item_ids=[str(item_1)],
+            saved_look_id=None,
+            worn_at=now - timedelta(hours=1),
+            created_at=now - timedelta(hours=1),
+        )
+        other_owner = WardrobeWearGroups(
+            id=uuid4(),
+            user_id=owner_b,
+            idempotency_key=f"oth-{uuid4()}",
+            item_ids=[str(item_2)],
+            saved_look_id=None,
+            worn_at=now - timedelta(minutes=30),
+            created_at=now - timedelta(minutes=30),
+        )
+        session.add_all([pre_cutoff, post_outfit, post_items, other_owner])
+        session.commit()
+
+    with db() as session:
+        reader = BehavioralEvidenceReader(session)
+        assert reader.wear_observations(owner_id=owner_a, controls=LearningControls(enabled=False)) == []
+
+        rows_a = reader.wear_observations(
+            owner_id=owner_a,
+            controls=LearningControls(enabled=True, cutoff=cutoff),
+        )
+        assert [r.id for r in rows_a] == [post_items.id, post_outfit.id]
+        assert rows_a[0].event_type == "items_worn"
+        assert rows_a[0].meaning == "observation"
+        assert rows_a[1].event_type == "outfit_worn"
+        assert rows_a[1].meaning == "observation"
+        assert rows_a[1].saved_look_id == look_id
+        assert rows_a[1].item_ids == tuple(sorted([str(item_1), str(item_2)]))
+
+        rows_b = reader.wear_observations(owner_id=owner_b, controls=LearningControls())
+        assert [r.id for r in rows_b] == [other_owner.id]

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -25,6 +26,8 @@ void main() {
   testWidgets(
     'H05.5-F External HTTP Mounted Flutter E2E (J01-J15)',
     (tester) async {
+      final previousPlatform = debugDefaultTargetPlatformOverride;
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
       HttpOverrides.global = null;
       SharedPreferences.setMockInitialValues({});
       await tester.runAsync(() async {
@@ -550,6 +553,7 @@ void main() {
           await deleteAccountWithToken(u2Token);
           rawClient.close();
         });
+        debugDefaultTargetPlatformOverride = previousPlatform;
       }
     },
     skip: !_liveHttp,

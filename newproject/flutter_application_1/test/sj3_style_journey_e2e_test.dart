@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -38,7 +39,7 @@ String _formatShortRange(String startIso, String endIso) {
   if (s.month == e.month) {
     return '${months[s.month]} ${s.day}\u2013${e.day}';
   }
-  return '${months[s.month]} ${s.day}\u2013${months[e.month]} ${e.day}';
+  return '${months[s.month]} ${s.day} \u2013 ${months[e.month]} ${e.day}';
 }
 
 String _isoMonday(DateTime utcInstant) {
@@ -140,6 +141,9 @@ void main() {
     'SJ3 live backend-to-Flutter Home UI end-to-end verification',
     skip: !_runLiveE2E,
     (WidgetTester tester) async {
+      final previousPlatform = debugDefaultTargetPlatformOverride;
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      try {
       late http.Client rawClient;
       late String token1;
       late String email1;
@@ -429,6 +433,9 @@ void main() {
       await tester.ensureVisible(find.byType(ExistingUserStyleJourney));
       await tester.pump();
       expect(find.text('+$delta pts vs last week'), findsOneWidget);
+      } finally {
+        debugDefaultTargetPlatformOverride = previousPlatform;
+      }
     },
   );
 }

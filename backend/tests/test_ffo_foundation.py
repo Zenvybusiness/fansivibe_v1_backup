@@ -16,7 +16,7 @@ SCHEMA_DIR = FFO_DIR / "schemas"
 
 EXPECTED_SCHEMAS = [
     "garment", "garment_construction", "footwear", "accessory", "jewelry", "bag", "hair",
-    "grooming", "makeup", "color", "material", "textile", "pattern",
+    "face", "grooming", "makeup", "color", "material", "textile", "pattern",
     "silhouette", "fit", "aesthetic", "occasion", "climate", "culture",
     "designer", "brand", "trend", "trend_signal", "product",
     "wardrobe_item", "outfit", "user_style", "knowledge_document",
@@ -43,11 +43,17 @@ def test_all_27_schemas_exist_and_parse():
         assert data["title"], name
         assert data["type"] == "object", name
         assert data["x-ffo-version"] == "1.0", name
-        assert data.get("additionalProperties") is True, name
+        if name == "face":
+            # DEC-054 descriptive-only face terminology schema stays closed.
+            assert data.get("additionalProperties") is False, name
+        else:
+            assert data.get("additionalProperties") is True, name
 
 
 def test_provenance_mixin_present():
     for name in EXPECTED_SCHEMAS:
+        if name == "face":
+            continue
         data = _load(name)
         prov = data["properties"]["provenance"]
         assert prov["$ref"] == "#/$defs/provenance", name

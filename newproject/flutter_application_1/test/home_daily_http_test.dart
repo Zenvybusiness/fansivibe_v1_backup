@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:fansivibe/app/router/app_router.dart';
@@ -39,6 +40,8 @@ void main() {
   testWidgets(
     'isolated HTTP daily look, snapshot persistence, reload and removal',
     (tester) async {
+      final previousPlatform = debugDefaultTargetPlatformOverride;
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
       const base = AppConfig.apiBaseUrl;
       expect(base, 'http://127.0.0.1:18080');
       expect(AppConfig.adaptiveHomeEnabled, isTrue);
@@ -277,6 +280,7 @@ void main() {
           await AuthSession.clearSession();
           expect(deleted.statusCode, anyOf(200, 204));
         });
+        debugDefaultTargetPlatformOverride = previousPlatform;
       }
     },
     skip: !const bool.fromEnvironment('H05_5F_LIVE_HTTP'),

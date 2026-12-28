@@ -19,7 +19,7 @@ def test_pilot_consumes_structured_knowledge_only_in_development_overlay(pilot_r
     result = pilot_result
 
     assert result["base_documents"] == 489
-    assert result["overlay_documents"] == 605
+    assert result["overlay_documents"] == 617
     assert result["merged_documents"] == 1011
     assert result["customer_index_authoritative"] == 54
     assert result["customer_index_combined"] == 49

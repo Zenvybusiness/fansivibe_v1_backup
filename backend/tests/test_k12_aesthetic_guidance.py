@@ -523,11 +523,12 @@ def test_discovery_disliked_aesthetic_propagation_and_explicit_clear() -> None:
         }),
     )
 
-    # 1. Stored dislike reaches decision path qualitatively without arbitrary score penalty
+    # 1. Stored dislike reaches decision path with DEC-058 dev soft penalty (-10.0) without hard exclusion
     res = svc(user_id=ALICE)
     street_item = next(c for c in res.items if c.id == prod_street.id)
-    assert any("soft disliked aesthetic 'streetwear'" in r.lower() for r in street_item.breakdown.match_reasons)
-    assert street_item.score == next(c for c in res.items if c.id == prod_classic.id).score  # no invented scoring penalty
+    classic_item = next(c for c in res.items if c.id == prod_classic.id)
+    assert any("ordinary disliked aesthetic 'streetwear'" in r.lower() for r in street_item.breakdown.match_reasons)
+    assert street_item.score == classic_item.score - 10.0
 
     # 2. Explicit clear (dislikedAesthetics: []) does NOT fall back to stored dislikes
     res_cleared = svc(user_id=ALICE, preferences={"explicit_style_preferences": {"dislikedAesthetics": []}})
