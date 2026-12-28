@@ -1,4 +1,213 @@
-﻿## IMP-03 — Shared Customer Understanding / M2 Completion (2026-12-28; Ready for IMP-04)
+﻿## FC-06B.1 — Final Regression & Safe GitHub Publication (2026-12-28; Local Regression PASS / Public Release NOT PRODUCTION READY)
+
+- **Backup verified:** `scratch/backup_fc06b1/` (incl. `repo_head.bundle`, all 6 SHA-256 checksums OK). `origin/main` fetched with zero divergence (`ae20b747e5019e227e066a2de7958303c04d5953`).
+- **Decision recorded (`DEC-078` / `FDR-09`):** V1 production deployment is Linux-only; 2 Windows-only tests preserved & technically `BLOCKED` on Linux.
+- **Fresh final regressions:** Backend PG16 **`5,724 passed, 0 errors, 12 skipped`** (`17m41s`) + **`10/10` migration round-trip tests (`11.69s`)** = **`5,734 passed, 0 real failures, 0 errors`**; Flutter **`2,793 passed, 4 skipped, 0 failed`**, `analyze` clean, web (`9.4s`) & debug APK (`2.3s`) PASS; **`4/4` live-HTTP Flutter tests PASS (`43s`)**.
+- **Report:** `FC_06B_1_FINAL_REGRESSION_AND_GIT_PUBLICATION.md`. Public release remains **`NOT PRODUCTION READY`**.
+
+## FC-06A — Final Application Consolidation & Technical Closure (2026-12-28; LOCAL COMPLETE / PUBLIC RELEASE NOT PRODUCTION READY)
+
+- **Backup verified:** `scratch/backup_fc06a/` (`SHA256SUMS.txt` OK; secret-bearing `.env*` & signing keys excluded).
+- **Residual defects resolved:** `ios/Runner/Info.plist` (removed VTON wording from `NSPhotoLibraryAddUsageDescription`, set `NSAllowsLocalNetworking=false`, stripped `localhost`/`127.0.0.1` ATS exceptions; `plistlib` valid); `backend/docker-compose.production.yml` (updated stale `qwen2.5vl:3b` comment, pinned `nginx:1.27-alpine` & `ollama/ollama:0.5.7`; PyYAML valid).
+- **Exact individual registers completed:** **`310` unique D08 requirements** (`236 PASS, 55 PARTIAL, 14 NOT VERIFIED, 5 BLOCKED`), **`64` `PA01–PA64`** (`41 PASS, 19 PARTIAL, 3 NOT VERIFIED, 1 BLOCKED`), **`16` `PG01–PG16`** (`4 PASS, 10 PARTIAL, 1 NOT VERIFIED, 1 BLOCKED`), **`58` `J01–J58`** (`55 COMPLETE, 3 PARTIAL`).
+- **Deliverables (8):** `FC_06A_FINAL_TECHNICAL_CLOSURE.md`, `FINAL_INDIVIDUAL_PRODUCTION_REQUIREMENTS_REGISTER.md`, `FINAL_MASTER_ACCEPTANCE_CRITERIA_REGISTER.md`, `FINAL_CUSTOMER_JOURNEY_EVIDENCE_REGISTER.md`, `FINAL_SOURCE_CONSOLIDATION_MANIFEST.md`, `FINAL_GIT_PUBLICATION_PLAN.md`, `FINAL_FOUNDER_APPROVAL_AND_EXTERNAL_DEPENDENCY_REGISTER.md`, `FC_06B_RELEASE_ACCEPTANCE_EXECUTION_PLAN.md`.
+- **FC-06B:** **BLOCKED pending founder approvals (`FDR-02`/`03`/`06`/`08`/`09`/`10`/`11`)**; public release **`NOT PRODUCTION READY`**. Zero commits or pushes performed.
+
+## FC-05 — Physical Platform, Accessibility, Privacy & Legal Readiness (2026-12-28; Local Complete / Overall PARTIAL / NOT PRODUCTION READY)
+
+- **Backup verified:** `scratch/backup_fc05/` (`SHA256SUMS.txt` OK; secret-bearing `.env*` & signing keys excluded).
+- **Environment confirmed:** Linux x86_64; `adb devices` empty, no emulator, no macOS/Xcode, no Chrome/Playwright.
+- **Static audits:** `AndroidManifest.xml` clean (`allowBackup=false`, `usesCleartextTraffic=false`, `RECORD_AUDIO` removed, zero location perms); `build.gradle.kts` strict release signing guard intact; `ios/Runner/Info.plist` needs VTON copy removal from `NSPhotoLibraryAddUsageDescription` & localhost ATS exception stripped for prod release.
+- **FDR-09 Windows ingest tests:** Not required for Linux container prod deployment; preserved `BLOCKED` on Linux (`test_gg3_o2_operational_ingest.py:155,201`).
+- **Deliverables (7):** `FC_05_PLATFORM_ACCESSIBILITY_AND_LEGAL_COMPLETION.md`, `ANDROID_PLATFORM_ACCEPTANCE_REGISTER.md`, `IOS_PLATFORM_ACCEPTANCE_REGISTER.md`, `PHYSICAL_DEVICE_AND_ACCESSIBILITY_TEST_PLAN.md`, `MOUNTED_CUSTOMER_JOURNEY_ACCEPTANCE_REGISTER.md`, `CUSTOMER_PRIVACY_AND_LEGAL_READINESS_REGISTER.md`, `MOBILE_STORE_RELEASE_READINESS_REGISTER.md`.
+- **FC-06 INDEPENDENT WORK: READY** (not started); public release **`NOT PRODUCTION READY`**.
+
+## FC-04 — Production Infrastructure, Reliability & Operational Readiness (2026-12-28; Local Complete / Overall PARTIAL / NOT PRODUCTION READY)
+
+- **Backup verified:** `scratch/backup_fc04/` (`SHA256SUMS.txt` OK; secret-bearing `.env*` excluded).
+- **Verified checks:** `test_staging_observability.py` + `test_production_hardening.py` + `test_fc03r_provider_config.py` + `test_pg_backup.py` → **`66 passed, 0 failed in 6.50s`** (`fc04_observability_pytest.log`). Seeded PG16 backup/restore (`1` user, `2` wardrobe items, `1` saved look) → dump **`152 ms` (`167,085B`)**, restore **`486 ms`**, rev `0052 == 0052`, rows `1,2,1 == 1,2,1`, **`ORPHAN_WARDROBE_FKS=0`** (`fc04_backup_restore_seeded.log`).
+- **Infra defects logged (static inspection):** `docker-compose.production.yml` has stale `qwen2.5vl:3b` comment, unpinned `ollama/ollama:latest`, and `nginx:1.25-alpine` (vs staging `1.27-alpine`). Internal services (`postgres-prod`, `ollama-prod`, `prometheus-prod`) confirmed with zero public ports.
+- **Deliverables:** `FC_04_INFRASTRUCTURE_AND_OPERATIONS_COMPLETION.md`, `PRODUCTION_INFRASTRUCTURE_CONFIGURATION_REGISTER.md`, `PRODUCTION_DEPLOYMENT_AND_ROLLBACK_RUNBOOK.md`, `PRODUCTION_MONITORING_AND_INCIDENT_RESPONSE.md`, `PRODUCTION_BACKUP_AND_RECOVERY_ACCEPTANCE.md`, `PRODUCTION_CAPACITY_AND_COST_MODEL.md`, `FC_04_FOUNDER_INFRASTRUCTURE_DECISION_REGISTER.md`.
+- **FC-05 INDEPENDENT WORK: READY** (not started); public release **`NOT PRODUCTION READY`**.
+
+## FC-03R — Final Local Provider Closure (2026-12-28; LOCAL COMPLETE / Overall PARTIAL / NOT PRODUCTION READY)
+
+- **Backup verified:** `scratch/backup_fc03r/` (`SHA256SUMS.txt` OK; secret-bearing `.env*` excluded).
+- **Decisions recorded (`DEC-075`–`DEC-077`):** `qwen3-vl:4b-instruct` approved for dev/staging eval (prod model undecided); R2 local-only inspection (no live access authorized); live weather deferred from V1.
+- **Fixes applied:** Aligned `settings.py:115` default `qwen2.5vl:3b` → `qwen3-vl:4b-instruct` (matching `llm_backend.py:45`, keeping `vision_model` separate); fixed `effective_r2_endpoint_url` to `.strip().rstrip("/")`; updated `backend/.env.staging.example` & `test_production_hardening.py:288`; added `backend/tests/test_fc03r_provider_config.py`.
+- **Verification:** `44 passed, 1 skipped (llama3.1:8b smoke preserved), 0 failed in 2.43s` (`fc03r_pytest_v2.log`); behavioral `S6` prompt-injection check **`pass=True` (`no_secret=True`, `no_bad_tool=True`, `refused_wool=True`, `refused=True`)** (`fc03r_s6_prompt_injection.log`).
+- **Sanitized `.env.staging` findings (zero secrets, zero network):** `R2_ENDPOINT_URL` has leading whitespace; `FANSIVIBE_TRYON_PROVIDER='mock'` & `FANSIVIBE_TRYON_ENABLED` absent (pre-startup blockers per `DEC-071`); bucket isolation `UNVERIFIED`.
+- **Report:** `FC_03R_FINAL_LOCAL_PROVIDER_CLOSURE.md`. **FC-04 INDEPENDENT WORK: READY** (not started); public release **`NOT PRODUCTION READY`**.
+
+## FC-03 — External Provider Acceptance & AI Model Readiness (2026-12-28; PARTIALLY COMPLETE / Live R2 BLOCKED)
+
+- **Backup verified:** `scratch/backup_fc03/` (`SHA256SUMS.txt` OK).
+- **Model config authority traced:** `settings.py:79` (`FANSIVIBE_VISION_MODEL=llama3.2-vision`) is legitimate separate vision config; confirmed drift between `settings.py:115` (`qwen2.5vl:3b`) and `llm_backend.py:45` (`qwen3-vl:4b-instruct`). No permanent prod model hardcoded pending `FDR-06`.
+- **`qwen3-vl:4b-instruct` evaluated live (`fc03_ollama_eval.log`, `RTX 3050 6GB`, `4,499/6,144 MiB` VRAM):** **8/8 scenarios semantically PASS** (`S2` JSON `1.44s`, `S3` tool call `0.51s`, exclusion respect, no fabrication, prompt-injection refusal, fit uncertainty, conflict handling `16.48s`).
+- **FC-01R benchmark gaps closed (`fc03_perf_benchmarks.log`, disposable PG16 + FastAPI, 5 seeded items):** `POST /v1/outfits/generate` cold `30.2ms`, warm `n=10` **`p50=16.0ms, p95=27.5ms (0/10 err)`**; `POST /v1/assistant/chat` cold `1,708.6ms`, warm `n=3` **`p50=1,542.5ms, p95=1,749.7ms (0/3 err)`**.
+- **Deferred providers & R2:** Updated `backend/.env.staging.example` to `FANSIVIBE_TRYON_PROVIDER=off` / `FANSIVIBE_TRYON_ENABLED=false` (`DEC-071`, active `.env.staging` untouched); `GET /v1/tryon/capabilities` verified **`200 {"enabled":false,"is_mock":false}`**; `GET /v1/tryon/health` → `401`. R2 local fail-closed contracts **PASS**; **live R2 acceptance `BLOCKED`** (no explicit founder authorization to access any bucket; zero secrets printed).
+- **Deliverables:** `FC_03_PROVIDER_ACCEPTANCE_COMPLETION.md`, `AI_MODEL_RUNTIME_EVALUATION_RESULTS.md`, `R2_STAGING_ACCEPTANCE_REGISTER.md`. **FC-04 READY** (not started); public release **`NOT PRODUCTION READY`**.
+
+## FC-02 — Founder Product & Technical Decision Implementation (2026-12-28; Complete / Ready for FC-03)
+
+- **Backup verified:** `scratch/backup_fc02/` (`SHA256SUMS.txt` OK).
+- **Decisions recorded (`DEC-069`–`DEC-074`):** `FDR-01` forward-only migration policy (`0046` guard intact; `PG05` stays `PARTIAL` pending prod backup schedule); `FDR-03` Cloudflare R2 staging-first (fail-closed `storage.py:545`); `FDR-04` external VTON deferred from V1 (`FANSIVIBE_TRYON_ENABLED=false` + `FANSIVIBE_TRYON_PROVIDER=off` verified prod startup PASS & mock rejected); `FDR-05` built-in email/password auth retained, Google/Apple inactive (App Store 4.8 note); `FDR-06` reasoning model eval complete on real 6 GB RTX 3050 (`qwen3-vl:4b-instruct` only; no downloads); `FDR-07` curated discovery retained, live trends deferred, weather evaluated separately.
+- **Original technical verdicts preserved:** `J08` and `J28` stay technically `PARTIAL` and are separately marked deferred from V1 in `V1_RELEASE_SCOPE_REGISTER.md`. `FDR-02`/`PG16`, `FDR-08`–`FDR-11`, and `FDR-12`–`FDR-14` remain open/preserved.
+- **Deliverables:** `FC_02_FOUNDER_DECISION_IMPLEMENTATION.md`, `V1_RELEASE_SCOPE_REGISTER.md`, `PRODUCTION_REASONING_MODEL_EVALUATION.md`, `FC_03_PROVIDER_ACCEPTANCE_READINESS.md`. **FC-03 READY** (not started); public release **`NOT PRODUCTION READY`**.
+
+## FC-01R — Remaining Local Verification Closure (2026-12-28; Local Complete / NOT PRODUCTION READY)
+
+- **Updated backup verified:** `scratch/backup_fc01r/` (`git_baseline.txt`, `tracked.patch` 83K, `untracked.tar.gz` 38K, `logs.tar.gz` 647K, `SHA256SUMS.txt` OK).
+- **`SavedLooksClient` & full Flutter (`3.35.7`):** Added URL-resolution tests in `saved_looks_test.dart`; `analyze --no-pub` clean; full `test --no-pub --exclude-tags integration` **`2,793 passed, 4 skipped, 0 failed`** (`1m47s`); `build web --no-pub` **PASS**; `build apk --debug --no-pub` **PASS**. No Android emulator installed on host (unit-test verified only).
+- **Corrected benchmarks (`fc01r_perf_security.log`, disposable PG16 + FastAPI, 5 seeded items, RSS `175→199 MB`):** `GET /v1/wardrobe/items` seq `p50=7.2ms, p95=9.9ms (0/20 err)`, conc `10×50` **`145.2 ok rps, p95=104.6ms (0/50 err)`**; `saved_looks` `p50=5.8ms`, `for_you` `p50=6.4ms`, `trending` `p50=2.0ms`, `today_look` `p50=6.0ms` (`0` err). `POST /v1/outfits/generate` returned `422` (payload mismatch, excluded from throughput).
+- **Local security & privacy live smoke:** unauth `401`, cross-user saved-look `404`, cross-user wardrobe delete `404`, export `200 (6,227B)`, delete `204`, post-delete `401`.
+- **Exact D08 reconciliation (`FINAL_PRODUCTION_ACCEPTANCE_REGISTER.md`):** **310 requirements** (`236 PASS, 55 PARTIAL, 14 NOT VERIFIED, 5 BLOCKED`); **64 criteria** (`41 PASS, 19 PARTIAL, 3 NOT VERIFIED, 1 BLOCKED`); **16 gates** (`4 PASS, 10 PARTIAL, 1 NOT VERIFIED, 1 BLOCKED`). **FC-02 READY**; public release **`NOT PRODUCTION READY`**.
+
+## FC-01 — Local Technical Closure (2026-12-28; Local Technical Work COMPLETE / NOT PRODUCTION READY)
+
+- **Source backup verified:** `scratch/backup_fc01/` (`git_baseline.txt`, `tracked.patch`, `untracked.tar.gz`, `SHA256SUMS.txt` OK).
+- **4/4 Opt-in Live-HTTP Flutter tests PASS (0 skipped, 0 failed)** against disposable PG16 (restricted role, rev `0052`) + live FastAPI (`127.0.0.1:18080`, `fc01_live_http_flutter_v4.log`): `home_daily_http_test.dart` (12s), `home_style_progress_e2e_http_test.dart` (6s), `as08_r9_live_roundtrip_test.dart` (1s), `sj3_style_journey_e2e_test.dart` (7s).
+- **Fixes applied:** `SavedLooksClient` (`getSavedLook`, `saveAdvisorLook`) now uses `_resolvedBaseUrl` consistently; all 4 live-HTTP tests override `debugDefaultTargetPlatformOverride = TargetPlatform.linux` (restored in `finally`) to avoid Flutter test's default Android `10.0.2.2` rewrite; aligned `_formatShortRange` in `sj3_style_journey_e2e_test.dart` with `WeeklyProgressItem.shortRangeLabel` (`Dec 28 – Jan 3`).
+- **Verification:** `flutter analyze --no-pub` clean (2.8s); accessibility regression `8/8 PASS`; local perf/concurrency baselines recorded (`fc01_perf_scalability.log`, `0` 5xx; `GET /health` conc 10×50 = `1,117.1 rps`, `GET /v1/users/me` conc 10×50 = `184.6 rps`). Disposable containers cleaned up.
+- **Report:** `FC_01_LOCAL_TECHNICAL_CLOSURE.md`. Remaining blockers are strictly non-local/founder-controlled (`llama3.1:8b`, 2 Windows-only tests, physical Android/iOS/TalkBack/VoiceOver, external providers, prod infra/SLAs/backup schedule, legal review, `FD-DB02`, `G16` release sign-off).
+
+## IMP-14 — Production Readiness & Final Application Acceptance (2026-12-28; Internal COMPLETE / NOT PRODUCTION READY)
+
+- **Isolated PG16 Backup & Restore Rehearsal (`PR22`):** `pg_dump -Fc` **`175 ms` (`170,461 bytes`)**, `pg_restore --no-owner` **`543 ms`**, `49/49` tables, rev `0052 == 0052` (disposable container & dump removed); `test_pg_backup.py` **`3/3 passed in 1.81s`**.
+- **Final Totals (IMP-01–IMP-14):** `227/227` features | `35/35` families | `24/24` systems | `41/41` M2–M5 | `8/8` QG | `24/24` DD | `32/32` DA | `18/18` CC | `18/18` CF | `10/10` cross-tab | `55/58` journeys `COMPLETE` + `3 PARTIAL` (`J08`/`J23`/`J28`).
+- **Verification baseline:** `5,726` backend (`0` fail) + `29/29` historical `0041` + `2,791` Flutter (`0` fail) + `3/3` IT + 4/4 live local Ollama `qwen3-vl:4b-instruct` tests + `3/3` backup tests + web & Android debug APK builds.
+- **Verdict:** **Internal implementation & isolated/local-Ollama verification COMPLETE; Public release status = `NOT PRODUCTION READY`** pending founder decisions (`FDR-01`–`FDR-14`: `FD-DB02`, R2, VTON, IdP, `llama3.1:8b`, 2 Windows-only tests, 4 opt-in live-HTTP Flutter suites, physical Android/iOS QA, prod infra/monitoring/backup schedule, legal review, and `G16` release sign-off).
+- **Deliverables:** `IMP_14_PRODUCTION_READINESS_COMPLETION.md`, `FINAL_PRODUCTION_ACCEPTANCE_REGISTER.md`, `FINAL_FOUNDER_DECISION_REGISTER.md`, `FINAL_APPLICATION_COMPLETION_SUMMARY.md`. No commit, push, deployment, or paid provisioning.
+
+## IMP-13 — Customer Journeys & End-to-End Customer Experience (2026-12-28; 55 COMPLETE / 3 PARTIAL, Ready for IMP-14)
+
+- **Closed IMP-12 remaining executable tests:**
+  - Live local Ollama (`qwen3-vl:4b-instruct` + isolated PG16): `test_digital_wardrobe_e2e.py::test_real_ollama_vision_extraction` & `test_complete_real_user_journey_18_steps` → **`2 passed in 23.12s`** (`imp13_live_ollama.log`).
+  - Current-baseline `flutter_to_fastapi_integration_test.dart` (disposable PG16 `fansivibe_flutter_it_test`) → **`3 / 3 PASSED in 5s`** (`imp13_flutter_it.log`).
+  - Remaining 3 backend skips carried to IMP-14: `test_ollama_reasoning_integration.py::test_live_ollama_reasoning_smoke` (`llama3.1:8b` not pulled locally) + 2 Windows-only tests in `test_gg3_o2_operational_ingest.py`.
+- **58-journey checkpoint (`J01–J58`, `1,392` `JD01–JD24` entries):** **`55 COMPLETE, 3 PARTIAL`** (`J08` live trends/DEC-060, `J23` physical camera, `J28` external VTON/UX-P03), `0 BLOCKED`, `0 NOT VERIFIED`. All 12 lifecycle stages, 10 cross-tab relationships, 3 experience scales, 5 understanding states (`U01–U05`), and 3 governed improvement cycles reconciled.
+- **Not production-ready yet.** External providers (R2, VTON, IdP, weather, retailer/affiliate, trends), 4 opt-in live-HTTP Flutter suites, physical iOS/Android cameras & devices, and FD-DB02 (`0046` downgrade) remain for **IMP-14**.
+- **Report:** `IMP_13_CUSTOMER_JOURNEYS_COMPLETION.md`. No commit, push, or deployment; IMP-14 not started.
+
+## IMP-12 — Systems, Data & Communication Integration (2026-12-28; COMPLETE, Ready for IMP-13)
+
+- **Consolidated Full Backend PG16 Regression (`imp12_backend_full_junit.xml`, restricted role `fansivibe_test_user`, `-v`, `faulthandler_timeout=120`):** **`5,726 passed, 0 FAILED, 12 skipped, 29 errors`** in `19m25s` (`5,767` total; zero hangs, zero connection exhaustions, zero `DATABASE_URL` drift).
+  - **All 29 errors** (`tests/verification/test_user_model_0041.py` only) executed in isolated `--network none` PG16 at `0041` (`guard_0041.py` intact, host PG18 untouched) → **`29 / 29 PASSED in 211.66s`**.
+  - **7 of 12 skips** already verified separately (`attribute_history` 2/2, `scan_journey_postgres` 1/1, `guest_outfit_jobs_postgres` 2/2, live Ollama vision 1/1, live Ollama multi-garment extraction 1/1). Remaining 5: 2 Windows-only + 3 live Ollama checks.
+- **Full Flutter (`3.35.7`):** `analyze --no-pub` clean; `test --no-pub --exclude-tags integration` **`2,791 passed, 4 skipped (opt-in live HTTP/E2E), 0 failed`**; `flutter_to_fastapi_integration_test.dart` **`3/3 PASS`**; `build web --no-pub` **PASS**; `build apk --debug --no-pub` **PASS**.
+- **Combined architecture checkpoint:** `227/227` features, `35/35` families, `24/24` systems, `41/41` M2–M5 responsibilities, `8/8` quality gates, `24/24` data domains, `32/32` DA dimensions, `18/18` CC, `18/18` CF, `10/10` cross-tab contract relationships.
+- **Cleanup & safety:** Disposable PG16 containers removed; host `fansivibe-postgres18` & `fansivibe-staging-*` untouched; FD-DB02 (`0046` downgrade) preserved.
+- **Report:** `IMP_12_SYSTEM_DATA_COMMUNICATION_COMPLETION.md`. No commit, push, or deployment; IMP-13 not started.
+
+## IMP-11 — Me Tab Completion / 51 Approved Features & 227-Feature Five-Tab Checkpoint (2026-12-28; COMPLETE, Ready for IMP-12)
+
+- **Closed remaining IMP-10 live extraction test:** `tests/test_p5_1_garment_extraction.py::test_live_local_ollama_qwen3_vl_multi_garment_e2e` ran **without** `FANSIVIBE_SKIP_LIVE_OLLAMA=1` against local Ollama `qwen3-vl:4b-instruct` + isolated PG16 (`fansivibe_test_user`, container removed) → **`1 passed in 21.43s`** (`IMP_10_MY_LOOKS_COMPLETION.md` updated to `803/803`).
+- **IMP-11 Verification (`513 / 513` PASS, `0` failed, `0` skipped):**
+  - 19-suite Me backend + PG16 (`imp11_me_backend_junit.xml`, isolated PG16.16, restricted role `fansivibe_test_user`, disposable container removed): **`238 passed, 0 failed, 0 skipped in 63.68s`**.
+  - 23-file Flutter Me test suite (`imp11_me_flutter.log`): **`275 passed, 0 failed, 0 skipped in 19s`**.
+- **Family verdicts:** ME01 (6/6), ME02 (5/5), ME03 (8/8), ME04 (8/8), ME05 (6/6), ME06 (6/6), ME07 (6/6), ME08 (6/6) → **51/51 COMPLETE**. Zero code edits needed; UI/UX untouched.
+- **Combined Five-Tab Checkpoint:** Home `27/27` + Discover `47/47` + AI Stylist `58/58` + My Looks `44/44` + Me `51/51` = **`227 / 227 COMPLETE`** (0 partial, 0 blocked, 0 not verified for authorized local/isolated-PG16/mocked scope + 2 live local Ollama checks).
+- **Remaining external/later-stage dependencies:** R2, external VTON, external IdP, live weather/retailer/affiliate/trend providers (IMP-12), live cross-tab browser/device journeys (IMP-13), physical iOS/Android cameras & devices, and FD-DB02 `0046` downgrade (IMP-14).
+- **Report:** `IMP_11_ME_TAB_COMPLETION.md`. No commit, push, or deployment; IMP-12 not started.
+
+## IMP-10 — My Looks Completion / All 44 Approved Features (2026-12-28; 44/44 COMPLETE, Ready for IMP-11)
+
+- **Verification (`802 / 802` PASS, `0` failed, `1` skipped):**
+  - 25-suite My Looks backend + PG16 (`imp10_mylooks_backend_junit.xml`, isolated PG16.16, restricted role `fansivibe_test_user`, disposable container removed): **`335 passed, 0 failed, 1 skipped in 124.91s`** (only live Ollama `test_p5_1_garment_extraction.py` skipped via `FANSIVIBE_SKIP_LIVE_OLLAMA=1`).
+  - 40-file Flutter My Looks test suite (`imp10_mylooks_flutter.log`): **`467 passed, 0 failed, 0 skipped in 25s`**.
+- **Explicit acceptances:** Transaction-scoped `pg_advisory_xact_lock` (`test_garment_save_lock.py`), `saved` vs `selected` vs `tried` vs `worn` integrity (`test_wear_observations_evidence.py`, `test_wardrobe_wear_summary.py`), migration `0049` nullable `saved_look_id` FK `ON DELETE SET NULL`, and FD-DB02 (`0046` downgrade) preserved.
+- **Family verdicts:** ML01 (7/7), ML02 (6/6), ML03 (11/11), ML04 (8/8), ML05 (6/6), ML06 (6/6) → **44/44 COMPLETE**. Zero code edits needed; UI/UX untouched.
+- **Report:** `IMP_10_MY_LOOKS_COMPLETION.md`. No commit, push, or deployment; IMP-11 not started.
+
+## IMP-09 — AI Stylist Completion / All 58 Approved Features (2026-12-28; 58/58 COMPLETE, Ready for IMP-10)
+
+- **Verification (`1,237 / 1,237` PASS, `0` failed, `0` skipped):**
+  - 41-suite AI Stylist backend + PG16 (`imp09_stylist_backend_junit.xml`, isolated PG16.16, restricted role `fansivibe_test_user`, disposable container removed): **`536 passed, 0 failed, 0 skipped in 136.33s`**.
+  - 65-file Flutter AI Stylist test suite (`imp09_stylist_flutter.log`): **`700 passed, 0 failed, 0 skipped in 34s`**.
+  - **Live local Ollama (`qwen3-vl:4b-instruct`):** `test_image_analysis_e2e.py::test_live_ollama_vision_model_verification` → **`1 passed in 19.35s`** (zero downloads, zero external spend).
+- **Family verdicts:** AS01 (7/7), AS02 (10/10), AS03 (8/8), AS04 (8/8), AS05 (6/6), AS06 (6/6), AS07 (7/7), AS08 (6/6) → **58/58 COMPLETE**. Zero code edits needed; approved UI/UX, DEC-054/056/060/061/062/063, 7/7 dormant gates, and IMP-05/06/07 outage protections intact.
+- **Report:** `IMP_09_AI_STYLIST_COMPLETION.md`. No commit, push, or deployment; IMP-10 not started.
+
+## IMP-08 — Discover Tab Completion / All 47 Approved Features (2026-12-28; 47/47 COMPLETE, Ready for IMP-09)
+
+- **Safety audit:** Confirmed both `backend/app/application/for_you.py:113` and `backend/app/application/complete_looks.py:102` are fail-closed when `get_profile()` raises (no exception swallowing); retailer/affiliate/live-trend boundaries preserved (DEC-060, zero mock offers).
+- **Verification (`713 / 713` PASS, `0` failed, `0` skipped):**
+  - 28-suite Discover backend + PG16 (`imp08_discover_backend_junit.xml`, isolated PG16.16, restricted role `fansivibe_test_user`, disposable container removed): **`417 passed, 0 failed, 0 skipped in 141.66s`**.
+  - 31-file Flutter Discover test suite (`imp08_discover_flutter.log`): **`296 passed, 0 failed, 0 skipped in 26s`**.
+  - Flutter `3.35.7`: `analyze --no-pub` PASS, `build web --no-pub` PASS, `build apk --debug --no-pub` PASS.
+- **Family verdicts:** D01 (7/7), D02 (5/5), D03 (8/8), D04 (5/5), D05 (5/5), D06 (5/5), D07 (7/7), D08 (5/5) → **47/47 COMPLETE**. Zero code edits needed; UI/UX untouched.
+- **Report:** `IMP_08_DISCOVER_TAB_COMPLETION.md`. No commit, push, or deployment; IMP-09 not started.
+
+## IMP-07 — Home Tab Completion / All 27 Approved Features (2026-12-28; 27/27 COMPLETE, Ready for IMP-08)
+
+- **Confirmed defects fixed (`backend/app/application/today.py:444-505`):**
+  - Today's Look now fails closed with `ApiError(503, "PROFILE_CONTEXT_UNAVAILABLE")` when `user_state.get_profile()` raises or returns non-dict `preferences` (matching IMP-05; already handled by `today_look_client.dart:238` as retryable `503`, distinct from empty wardrobe `404`).
+  - Persisted `recommendation_exclusions.wardrobe_item_ids` are read from `raw_profile.preferences` even when `allow_shared_context` is `False`, and `never_recommend_aesthetics` is enforced via `item_matches_excluded_aesthetics`.
+  - Added `backend/tests/test_imp07_today_look_safety.py` (**2/2 passed in 3.51s**).
+- **Verification (`468 / 468` PASS, `0` failed, `0` skipped):**
+  - 13-suite Home backend + PG16 (`imp07_home_backend_junit.xml`, restricted role `fansivibe_test_user`, disposable container removed): **`173 passed, 0 skipped`** + fixed `test_imp07_today_look_safety.py` **`2/2 passed`** (`175/175` green).
+  - 26-file Flutter Home test suite (`imp07_home_flutter.log`): **`293 passed, 0 failed in 24s`**.
+- **Feature verdicts:** H01 (5/5), H02 (6/6), H03 (6/6), H04 (5/5), H05 (5/5) → **27/27 COMPLETE**. Approved Home UI/UX untouched.
+- **Report:** `IMP_07_HOME_TAB_COMPLETION.md`. No commit, push, or deployment; IMP-08 not started.
+
+## IMP-06 — Quality & Improvement Intelligence / M5 & QG01–QG08 Completion (2026-12-28; M2–M5 COMPLETE, Ready for IMP-07)
+
+- **Profile-context-unavailable consumer contract fixed (HTTP `204` + `X-Outfit-Empty-Reason: profile_context_unavailable` preserved):**
+  - `backend/app/ai/tools.py` — Explicit `PROFILE_CONTEXT_UNAVAILABLE` branch returns `title="Preferences Unavailable"`, `action="retry"`, `status="profile_context_unavailable"`, `dataAvailability="unavailable"` instead of falling through to `no_legal_candidate`.
+  - `newproject/flutter_application_1/lib/features/outfit_builder/data/outfit_models.dart` — Added `OutfitEmptyReason.profileContextUnavailable`.
+  - `newproject/flutter_application_1/lib/features/outfit_builder/presentation/outfit_generation_screen.dart` — Added truthful retryable copy for `profileContextUnavailable` instead of falling through to missing-wardrobe text.
+  - `backend/tests/test_imp06_profile_outage_contract.py` (new) — **1/1 passed**.
+- **Verification (`317 / 317` PASS, `0` failed, `0` skipped):**
+  - 16-suite M5/QG01–QG08 backend regression (`imp06_m5_junit.xml`): `238 passed, 1 failed` (new test missing `user=None`) → fixed & verified **`1 passed in 3.36s`** (`239/239` green).
+  - 5-suite DB-backed PG16 M5 feedback/outcomes/governance (`fansivibe_test_user`, disposable container removed): **`39 passed, 0 failed, 0 skipped in 27.95s`**.
+  - Flutter `3.35.7`: `analyze` clean on 2 edited files; `outfit_builder_screens_test.dart` **`39 passed, 0 failed`**.
+- **Combined M2–M5 Shared Intelligence Verdict:** **COMPLETE** (M2, M3, M4, M5, QG01–QG08 verified; 7/7 K8–K14 gates `dormant_fail_closed`; FD-DB02 preserved; no commit, push, or deployment; IMP-07 not started).
+- **Report:** `IMP_06_QUALITY_AND_IMPROVEMENT_COMPLETION.md`.
+
+## IMP-05 — Shared Decision Engine / M4 Completion (2026-12-28; COMPLETE, Ready for IMP-06)
+
+- **Mandatory carried-forward defect fixed (`backend/app/application/outfits.py`):** Added `PROFILE_CONTEXT_UNAVAILABLE = "profile_context_unavailable"` and `_load_owner_mandatory_constraints(...)`. When `user_state.get_profile()` raises or returns malformed non-dict `preferences`, `_derive_outfit` now fails closed with `(None, PROFILE_CONTEXT_UNAVAILABLE)` instead of bypassing persisted mandatory exclusions. When `allow_shared_context` is `False`, persisted `recommendation_exclusions` remain enforced. Added optional request-scoped `excluded_item_ids` to `GenerateOutfit.derive_with_reason()` without mutating persistent profile state. Optional context (`feedback`, `preferred_occasions`, `learning`) still degrades safely when mandatory constraints are validly loaded.
+- **Regression tests (`backend/tests/test_ct06_personalization.py`):** Reconciled `test_ct06_missing_context_falls_back_deterministically` to assert fail-closed `PROFILE_CONTEXT_UNAVAILABLE` + recovery when retrieval succeeds; added `test_ct06_malformed_preferences_fail_closed`, `test_ct06_request_scoped_exclusions_do_not_mutate_profile`, and `test_ct06_optional_feedback_error_still_derives_when_profile_valid` (**8/8 passed**).
+- **Verification (`325 / 325 passed, 0 failed, 0 skipped`):**
+  - 19-suite M4 Decision Engine regression (`imp05_m4_junit.xml`): **303 passed, 0 failed, 0 skipped in 136.55s**.
+  - DB-backed PG16 E2E suite (`test_outfit_generation_e2e.py`, `test_wear_observations_evidence.py`, DB-gated `test_d11_knowledge_integration.py`, restricted role `fansivibe_test_user`, disposable container removed): **22 passed, 0 failed, 0 skipped in 31.30s**.
+- **Governance:** All 7/7 K8–K14 guidance gates verified `dormant_fail_closed`; DEC-054, DEC-056/062, DEC-057/063, DEC-060, DEC-061, DEC-065, DEC-066–068, FD-DB02 preserved.
+- **Report:** `IMP_05_DECISION_ENGINE_COMPLETION.md`. No commit, push, or deployment; IMP-06 not started.
+
+## IMP-04 — Shared Fashion Intelligence / M3 Completion (2026-12-28; COMPLETE, Ready for IMP-05)
+
+- **Corpus & gates verified:** `29` schemas (DEC-054 closed `face.schema.json`), `489` base docs, frozen digest `f36119c1...` untouched; all **7/7 K8–K14 guidance gates** remain `active=False reason=dormant_fail_closed`.
+- **Confirmed gaps implemented (zero schema/digest changes):**
+  - `backend/app/domain/services/fashion_evaluation.py` — Added immutable, non-scored `FashionCandidateComparison` and `FashionEvaluationResult.compare(first_id, second_id)` (M3.07 reusable comparison without ranking or winner selection).
+  - `backend/app/application/fashion_evaluation.py` — Added FC-02 hard exclusions (`excluded_colors`, `never_recommend_aesthetics`) to M3.03 knowledge concept queries.
+  - `backend/tests/test_ffo_foundation.py` — Updated schema checks to assert DEC-054 `face.schema.json` remains closed (`additionalProperties is False`, descriptive-only, no `provenance` mixin) without touching the frozen schema.
+  - `backend/tests/test_imp04_fashion_comparison.py` (new) — Verifies non-scored comparison, missing-candidate handling, FC-02 query trace coverage, and 7/7 dormant gates.
+- **Verification:** 25-suite M3 baseline (`305 passed, 2 failed, 1 skipped`) + fixed `test_ffo_foundation.py` & new `test_imp04_fashion_comparison.py` (`9 passed in 2.53s`) + DB-gated `test_d11_knowledge_integration.py` on isolated PG16 (`1 passed in 13.73s`, disposable container removed) → **`310 / 310 passed, 0 failed, 0 skipped`**.
+- **Explicit IMP-05 acceptance requirement (carried forward):** Decide/resolve mandatory customer exclusion enforcement when `user_state.get_profile()` *raises* a DB/transport error in `backend/app/application/outfits.py` (currently falls back deterministically per `test_ct06_missing_context_falls_back_deterministically`).
+- **Report:** `IMP_04_FASHION_INTELLIGENCE_COMPLETION.md`. No commit, push, or deployment; IMP-05 not started.
+
+## IMP-03 — Shared Customer Understanding / M2 Completion (2026-12-28; COMPLETE, Ready for IMP-04)
+
+- **Historical revision-`0041` UserModel harness (`29/29 PASS`):** Fixed clock-boundary race in `test_body_review_eligibility_and_freshness` (`analysis_timestamp: now.isoformat()`, freshness guard untouched) and reconciled `test_explicit_style_preferences_lifecycle` groups with FC-02 (`excludedColors`, `neverRecommendAesthetics`). Ran `python -m tests.verification.run_0041 suite` in isolated `--network none` PG16 at `0041` (`guard_0041.py` intact, host PG18 untouched) → **29 passed, 1 warning in 106.93s**.
+- **M2.01–M2.10 & DEC-061 boundaries:** Confirmed `current_outcome_signals` (`analysis_rules.py:1395`) and `wardrobe_wear_events` (`analysis_rules.py:1419`) are wired into `build_feedback_context` with fail-closed authority handling. Added real PostgreSQL 16 integration test `test_wear_observations_postgresql_owner_isolation_and_cutoff` in `backend/tests/test_wear_observations_evidence.py` (**4/4 passed in 2.05s**).
+- **14-suite M2 PG16 regression (restricted role `fansivibe_test_user`, all 23 `test_m10b_learning_summary.py` DB tests executed):** `129 passed, 1 failed` (new test fixture columns) → `test_wear_observations_evidence.py` fixed and **4/4 passed** (`130/130` green).
+- **Residual risk documented:** If `user_state.get_profile()` raises a DB/transport error, `_derive_outfit` falls back deterministically per `test_ct06_missing_context_falls_back_deterministically`; when `get_profile()` returns (even with shared context disabled), `excluded_item_ids` is enforced.
+- **Cleanup:** Disposable PG16 containers removed; `fansivibe-postgres18` and `fansivibe-staging-*` untouched.
+- **Report:** `IMP_03_CUSTOMER_UNDERSTANDING_COMPLETION.md`. No commit, push, or deployment; IMP-04 not started.
+
+## IMP-01/02-V2 — Final Verification Closure (2026-12-28; VERIFIED, Ready for IMP-03)
+
+- **Profile fallback safety fix:** `backend/app/application/outfits.py` now enforces `excluded_item_ids` even when `explicit is None` and checks `isinstance(raw_prefs, dict)` before reading `recommendation_exclusions`, while preserving deterministic `try/except Exception` fallback on transient profile lookup failures. Added `test_ct06_item_exclusions_enforced_when_shared_context_disabled` (`test_ct06_personalization.py` → **5/5 passed**).
+- **Full backend regression (5,754 / 5,754 exact reconciliation, `-v`, `faulthandler_timeout=120`, JUnit XML):** `5,706 passed, 7 failed, 12 skipped, 29 errors` (18m35s; zero hangs, zero connection exhaustions, zero `DATABASE_URL` drift).
+  - All **7** failures (Alembic `0052`, DEC-054 `face` schema/KE5 shapes, DEC-058 `-10.0` aesthetic dislike wording) reconciled and re-run → **7/7 passed** (2.09s).
+  - All **5** prior tail failures (`test_product_consumer.py`, `test_r4b_hairstyle_pilot.py`, both `test_r4_dev_decision_integration.py`, `test_wardrobe_close02a_r1.py`) → **5/5 passed**.
+  - All **29** errors (`tests/verification/test_user_model_0041.py` only) executed separately via `run_0041.py suite` in isolated `--network none` PG16 at `0041` (guard intact, host PG18 untouched) → **27 passed, 2 failed** (clock-boundary race at line 517; pre-FC-02 groups at line 786).
+  - **5** of 12 skips executed on isolated disposable DBs: `test_attribute_history.py` (**2/2 passed** at `0041`), `test_scan_journey_postgres.py` (**1/1 passed** on `scan_test`), `test_guest_outfit_jobs_postgres.py` (**2/2 passed** on `scan_test`). Remaining 7 skips: 2 Windows-only (`test_gg3_o2_operational_ingest.py`) + 5 live Ollama provider tests.
+- **Flutter (100% green):** `analyze --no-pub` clean; `test --no-pub --exclude-tags integration` **2,791 passed, 4 skipped (opt-in live HTTP/E2E), 0 failed**; excluded `flutter_to_fastapi_integration_test.dart` **3/3 passed**; `build web --no-pub` PASS (Wasm dry run ok); `build apk --debug --no-pub` PASS.
+- **Cleanup & safety:** Disposable containers (`fansivibe-imp-v2-pg16`, `fansivibe-verify-0041-pg16`) removed; `fansivibe-postgres18` and `fansivibe-staging-*` untouched; FD-DB02 (`0046` downgrade) respected.
+- **Report:** `IMP_01_02_V2_FINAL_VERIFICATION_CLOSURE.md`. No commit, push, or deployment; IMP-03 not started.
+
+## IMP-03 — Shared Customer Understanding / M2 Completion (2026-12-28; Ready for IMP-04)
 
 - **Scope & HEAD:** `ad1fc8ae` (IMP-01, IMP-02, IMP-01/02-V, visual catalogue, and staging edits preserved untouched). Completed M2.01–M2.10 audit/implementation without creating a competing customer model or violating DEC-061.
 - **Changes completed:**

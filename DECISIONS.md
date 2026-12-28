@@ -2236,3 +2236,63 @@ Authorize migration-owner privileges exclusively inside disposable isolated Post
 Status: **Approved by the founder (2026-12-28) for IMP-01/02-V2 reconciliation.**
 
 Authorize updating outdated test assertions that predate approved FC-02 preference semantics (ordinary dislikes are soft preferences; explicit `excludedColors`, `excludedMaterials`, `excludedGarmentCategories`, `neverRecommendAesthetics`, and stable UUID `recommendationExclusions` remain mandatory). Does not weaken tests or alter approved constraint protections.
+
+## DEC-069 - Forward-only production migration policy (FDR-01)
+
+Status: **Approved by the founder (2026-12-28) for FC-02.**
+
+Adopt a forward-only production database migration policy (no `alembic downgrade` below `0047`; migration `0046` downgrade guard stays intact). Rely on pre-migration backups (`FD-P04D-01`: RPO 24h, RTO 4h, daily, 30-day retention, encrypted, monthly isolated restore verification) and forward-fix migrations. Does not mark `PG05` passed until production backup schedule is operational.
+
+## DEC-070 - Cloudflare R2 media storage target (FDR-03)
+
+Status: **Approved by the founder (2026-12-28) for FC-02 (staging-first).**
+
+Select Cloudflare R2 as the intended media storage provider, requiring isolated staging acceptance before production. Existing `create_storage_adapter()` fail-closed contract remains authoritative (fake storage forbidden in staging/production). Does not authorize account/bucket/credential creation or spending.
+
+## DEC-071 - Defer external VTON from V1 (FDR-04)
+
+Status: **Approved by the founder (2026-12-28) for FC-02.**
+
+Defer external Virtual Try-On (`UX-P03` / `J28`) from V1 release scope. Preserve existing VTON implementation and contracts; V1 staging/production must set `FANSIVIBE_TRYON_ENABLED=false` and `FANSIVIBE_TRYON_PROVIDER=off` (verified fail-closed). `J28` retains its original technical `PARTIAL` verdict alongside its separate V1 deferral record.
+
+## DEC-072 - Built-in authentication for V1 (FDR-05)
+
+Status: **Approved by the founder (2026-12-28) for FC-02.**
+
+Retain built-in email/password authentication (Argon2 + JWT + session store + rate limits) for V1. Google and Apple Sign-In remain inactive/deferred and are reviewed separately (App Store Guideline 4.8 requires Sign in with Apple only if a third-party social login such as Google is enabled). No OAuth credentials authorized.
+
+## DEC-073 - Evaluate production reasoning model before selection (FDR-06)
+
+Status: **Approved by the founder (2026-12-28) for FC-02.**
+
+Do not download `llama3.1:8b` or any alternative model before completing reasoning-model evaluation. Preserve `qwen3-vl:4b-instruct` live vision verification and preserve `test_ollama_reasoning_integration.py::test_live_ollama_reasoning_smoke` as `BLOCKED` until a target production model and equivalent acceptance contract are approved.
+
+## DEC-074 - Curated fashion discovery and separate weather evaluation (FDR-07)
+
+Status: **Approved by the founder (2026-12-28) for FC-02.**
+
+Retain accurately labeled curated fashion discovery (`DEC-060`) for V1; defer verified live trend providers (`J08` retains its original technical `PARTIAL` verdict). Evaluate live weather providers separately; keep optional `WeatherContext` fallback with zero fabricated weather.
+
+## DEC-075 - Approve qwen3-vl:4b-instruct for dev and staging evaluation (FDR-06 update)
+
+Status: **Approved by the founder (2026-12-28) for FC-03R.**
+
+Approve existing installed `qwen3-vl:4b-instruct` for development and staging evaluation. `settings.py:115` default aligned with `llm_backend.py:45`. Permanent production reasoning and vision model selection remains undecided; `test_ollama_reasoning_integration.py::test_live_ollama_reasoning_smoke` (`llama3.1:8b`) remains preserved and `BLOCKED`. No new model downloads authorized.
+
+## DEC-076 - Local-only R2 staging config inspection (FDR-03 update)
+
+Status: **Approved by the founder (2026-12-28) for FC-03R.**
+
+Authorize sanitized local inspection and isolated fail-closed contract verification of `backend/.env.staging` only. **No live Cloudflare R2 access is authorized**; bucket ownership, contents, permissions, and staging/production isolation remain `UNVERIFIED` until explicit authorization is granted.
+
+## DEC-077 - Defer live weather provider from V1 (FDR-07 update)
+
+Status: **Approved by the founder (2026-12-28) for FC-03R.**
+
+Defer live weather provider integration from V1 release scope. Preserve optional `WeatherContext` and customer-provided situational context with zero fabricated weather and no weather-only location permission prompts.
+
+## DEC-078 - Linux-only V1 production deployment scope (FDR-09)
+
+Status: **Approved by the founder (2026-12-28) for FC-06B.1.**
+
+V1 production deployment is Linux-only. Existing Windows-specific implementation, support, and platform-guarded tests (`backend/tests/test_gg3_o2_operational_ingest.py::test_registry_acl_probe_uses_path_not_literal_path` and `test_native_local_pipe_authenticates_actual_client_token`) are preserved intact. Windows-only acceptance is **not mandatory** for the approved Linux V1 production environment, while both tests retain their technical `BLOCKED` status on Linux (never falsely marked `PASS`).
