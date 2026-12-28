@@ -358,6 +358,7 @@ class OutfitEmptyReason {
   static const String noLegalCandidate = 'no_legal_candidate';
   static const String mandatoryOccasionUnsatisfied =
       'mandatory_occasion_unsatisfied';
+  static const String profileContextUnavailable = 'profile_context_unavailable';
 }
 
 /// Outcome of `POST /v1/outfits/generate`.

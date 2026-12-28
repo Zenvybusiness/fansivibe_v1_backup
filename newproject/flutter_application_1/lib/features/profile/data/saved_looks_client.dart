@@ -79,7 +79,7 @@ class SavedLooksClient {
   }) async {
     try {
       final uri = Uri.parse(
-        '$baseUrl/v1/looks/saved/$id?include_items=$includeItems',
+        '$_resolvedBaseUrl/v1/looks/saved/$id?include_items=$includeItems',
       );
       final response = await _client
           .get(uri, headers: {'Authorization': 'Bearer $_devToken'})
@@ -144,7 +144,7 @@ class SavedLooksClient {
       };
       final response = await _client
           .post(
-            Uri.parse('$baseUrl/v1/looks/saved'),
+            Uri.parse('$_resolvedBaseUrl/v1/looks/saved'),
             headers: {
               'Content-Type': 'application/json; charset=UTF-8',
               'Authorization': 'Bearer $_devToken',

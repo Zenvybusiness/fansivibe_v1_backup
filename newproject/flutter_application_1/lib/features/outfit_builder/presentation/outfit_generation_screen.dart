@@ -312,6 +312,9 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
       case OutfitEmptyReason.mandatoryOccasionUnsatisfied:
         return 'No outfit from your wardrobe meets this required occasion constraint. '
             'Add suitable pieces or adjust the occasion.';
+      case OutfitEmptyReason.profileContextUnavailable:
+        return 'We couldn\'t verify your saved preferences and exclusions right now. '
+            'Please try again shortly.';
       default:
         return 'Your wardrobe doesn\'t have the pieces for this combination yet. '
             'Add wardrobe items to unlock outfit generation.';
