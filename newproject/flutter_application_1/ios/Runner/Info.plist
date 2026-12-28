@@ -50,28 +50,11 @@
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Fansivibe requires photo library access to upload outfit and hairstyle photos.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Fansivibe saves virtual try-on results to your photo library when requested.</string>
+	<string>Fansivibe saves styling results to your photo library when requested.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsLocalNetworking</key>
-		<true/>
-		<key>NSExceptionDomains</key>
-		<dict>
-			<key>localhost</key>
-			<dict>
-				<key>NSIncludesSubdomains</key>
-				<true/>
-				<key>NSTemporaryExceptionAllowsInsecureHTTPLoads</key>
-				<true/>
-			</dict>
-			<key>127.0.0.1</key>
-			<dict>
-				<key>NSIncludesSubdomains</key>
-				<true/>
-				<key>NSTemporaryExceptionAllowsInsecureHTTPLoads</key>
-				<true/>
-			</dict>
-		</dict>
+		<false/>
 	</dict>
 </dict>
 </plist>

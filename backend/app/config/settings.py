@@ -112,7 +112,7 @@ class Settings(BaseSettings):
         default="http://localhost:11434", alias="FANSIVIBE_OLLAMA_HOST"
     )
     reasoning_model: str = Field(
-        default="qwen2.5vl:3b", alias="FANSIVIBE_OLLAMA_MODEL"
+        default="qwen3-vl:4b-instruct", alias="FANSIVIBE_OLLAMA_MODEL"
     )
     reasoning_timeout_s: float = Field(
         default=60.0, alias="FANSIVIBE_REASONING_TIMEOUT_S"
@@ -409,8 +409,8 @@ class Settings(BaseSettings):
     @property
     def effective_r2_endpoint_url(self) -> str | None:
         """Return the configured R2 endpoint URL or derive it from account ID."""
-        if self.r2_endpoint_url:
-            return self.r2_endpoint_url.rstrip("/")
+        if self.r2_endpoint_url and self.r2_endpoint_url.strip():
+            return self.r2_endpoint_url.strip().rstrip("/")
         if self.r2_account_id:
             if self.r2_account_id.startswith(("http://", "https://")):
                 from urllib.parse import urlparse

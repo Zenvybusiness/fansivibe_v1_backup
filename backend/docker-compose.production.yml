@@ -7,13 +7,13 @@
 #   - Enforces 2MB max payload, HSTS, X-Request-Id correlation, metrics protection
 # - backend-primary: Baseline production FastAPI instance (port 8000)
 # - backend-canary: Canary release FastAPI instance (port 8001)
-# - ollama-prod: Dedicated GPU node hosting qwen2.5vl:3b (port 11434)
+# - ollama-prod: Dedicated GPU node hosting approved production model (TBD per DEC-075; port 11434)
 # - postgres-prod: Managed PostgreSQL 16 cluster with connection pooling (port 5432)
 # - prometheus-prod: Operational metrics scraper monitoring GET /metrics
 
 services:
   reverse-proxy:
-    image: nginx:1.25-alpine
+    image: nginx:1.27-alpine
     container_name: fansivibe-production-proxy
     restart: always
     ports:
@@ -102,7 +102,7 @@ services:
       retries: 5
 
   ollama-prod:
-    image: ollama/ollama:latest
+    image: ollama/ollama:0.5.7
     container_name: fansivibe-ollama-prod
     restart: always
     volumes:
