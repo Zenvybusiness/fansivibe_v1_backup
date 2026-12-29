@@ -11,6 +11,7 @@ import '../../domain/discover_2_session.dart';
 import '../../domain/discover_category_taxonomy.dart';
 import 'discover_category_detail_screen.dart';
 import 'discover_category_visuals.dart';
+import '../catalogue/unified_catalogue_card_section.dart';
 import 'visual_catalogue_section.dart';
 
 /// Category-scoped Discover 2.0 experience launched from Explore by Category
@@ -207,6 +208,10 @@ class _DiscoverCategoryScreenState extends State<DiscoverCategoryScreen> {
                     VisualCatalogueSection(
                       category: session.category!,
                       client: widget.visualCatalogueClient,
+                    ),
+                  if (session.category != null)
+                    UnifiedCatalogueCardSection(
+                      category: session.category!,
                     ),
                   ..._content(theme),
                 ],

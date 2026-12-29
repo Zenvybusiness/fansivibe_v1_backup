@@ -2108,6 +2108,7 @@ class StyleChallenge(Base):
     )
 
 
+
 class StyleRealWorldAction(Base):
     """Customer-reported real-world appearance action (H05.5-D)."""
 
@@ -2177,6 +2178,7 @@ class StyleRealWorldAction(Base):
     )
 
 
+
 class StyleOutcomeRecord(Base):
     """Voluntary customer-reported outcome associated with an exact action (H05.5-D)."""
 
@@ -2242,6 +2244,7 @@ class StyleOutcomeRecord(Base):
     )
 
 
+
 class StyleRoutine(Base):
     """Customer-controlled style routine with schedule revisions (H05.5-C)."""
 
@@ -2287,6 +2290,7 @@ class StyleRoutine(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
     )
+
 
 
 class StyleRoutineCheckIn(Base):
@@ -2335,6 +2339,7 @@ class StyleRoutineCheckIn(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
     )
+
 
 
 class RateLimitBucket(Base):
@@ -2520,12 +2525,16 @@ class VisualItem(Base):
     )
 
 
+
 class VisualAssetRow(Base):
-    """Object-storage pointer and integrity metadata for a VisualItem."""
+    """Object-storage pointer and integrity metadata for a VisualItem or CatalogueEntry.
+
+    Extended in VC-03A (migration 0053) to support 1:N images per entry with
+    `asset_role`, `sort_order`, `alt_text`, and `collected_at`.
+    """
 
     __tablename__ = "visual_assets"
     __table_args__ = (
-        UniqueConstraint("visual_item_id", name="uq_visual_assets_visual_item_id"),
         UniqueConstraint("object_key", name="uq_visual_assets_object_key"),
         CheckConstraint(
             "storage_status IN ('not_stored', 'available', 'failed', 'removed')",
@@ -2533,6 +2542,7 @@ class VisualAssetRow(Base):
         ),
         CheckConstraint("byte_size >= 0", name="ck_visual_assets_byte_size_nonneg"),
         Index("ix_visual_assets_storage_status", "storage_status"),
+        Index("ix_visual_assets_catalogue_entry", "catalogue_entry_id", "sort_order"),
     )
 
     id: Mapped[UUID] = mapped_column(
@@ -2540,6 +2550,19 @@ class VisualAssetRow(Base):
     )
     visual_item_id: Mapped[UUID] = mapped_column(
         Uuid, ForeignKey("visual_items.id", ondelete="CASCADE"), nullable=False
+    )
+    catalogue_entry_id: Mapped[Optional[UUID]] = mapped_column(
+        Uuid, ForeignKey("catalogue_entries.id", ondelete="SET NULL"), nullable=True
+    )
+    asset_role: Mapped[str] = mapped_column(
+        Text, nullable=False, default="primary", server_default=text("'primary'")
+    )
+    sort_order: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    alt_text: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    collected_at: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True), nullable=True
     )
     object_key: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     thumbnail_key: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
@@ -2557,6 +2580,7 @@ class VisualAssetRow(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
     )
+
 
 
 class VisualProvenance(Base):
@@ -2586,4 +2610,223 @@ class VisualProvenance(Base):
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
+    )
+
+
+# ---------------------------------------------------------------------------
+# Unified Catalogue Architecture V1 (VC-03A, migration 0053)
+# ---------------------------------------------------------------------------
+
+
+class CatalogueImportBatch(Base):
+    """Tracks bulk workbook import batches and idempotency digests."""
+
+    __tablename__ = "catalogue_import_batches"
+
+    id: Mapped[UUID] = mapped_column(
+        Uuid, primary_key=True, default=uuid4, server_default=text("gen_random_uuid()")
+    )
+    source_filename: Mapped[str] = mapped_column(Text, nullable=False)
+    file_sha256: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    dry_run: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    status: Mapped[str] = mapped_column(Text, nullable=False, default="validated")
+    actor_id: Mapped[str] = mapped_column(Text, nullable=False)
+    report_json: Mapped[dict] = mapped_column(
+        JSON().with_variant(JSONB(), "postgresql"), nullable=False, default=dict
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+
+class CatalogueEntry(Base):
+    """Unified identity & lifecycle envelope spanning Families A-E."""
+
+    __tablename__ = "catalogue_entries"
+    __table_args__ = (
+        UniqueConstraint("collection_code", name="uq_catalogue_entries_collection_code"),
+        CheckConstraint(
+            "content_family IN ('A', 'B', 'C', 'D', 'E')",
+            name="ck_catalogue_entries_family",
+        ),
+        CheckConstraint(
+            "review_status IN ('pending_review', 'approved', 'rejected', 'rights_check_required')",
+            name="ck_catalogue_entries_review_status",
+        ),
+        CheckConstraint(
+            "publication_status IN ('not_published', 'published', 'unpublished', 'archived')",
+            name="ck_catalogue_entries_publication_status",
+        ),
+        CheckConstraint("version >= 1", name="ck_catalogue_entries_version_pos"),
+        Index(
+            "ix_catalogue_entries_filter",
+            "content_family",
+            "primary_category",
+            "publication_status",
+            "review_status",
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(
+        Uuid, primary_key=True, default=uuid4, server_default=text("gen_random_uuid()")
+    )
+    collection_code: Mapped[str] = mapped_column(Text, nullable=False)
+    content_family: Mapped[str] = mapped_column(String(1), nullable=False)
+    primary_category: Mapped[str] = mapped_column(Text, nullable=False)
+    primary_subcategory: Mapped[str] = mapped_column(Text, nullable=False)
+    secondary_tags: Mapped[list[str]] = mapped_column(
+        JSON().with_variant(JSONB(), "postgresql"), nullable=False, default=list
+    )
+    title: Mapped[str] = mapped_column(Text, nullable=False)
+    subtitle: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    short_description: Mapped[str] = mapped_column(Text, nullable=False)
+    surface_targets: Mapped[list[str]] = mapped_column(
+        JSON().with_variant(JSONB(), "postgresql"),
+        nullable=False,
+        default=lambda: ["discover"],
+    )
+    source_layer: Mapped[str] = mapped_column(
+        Text, nullable=False, default="editorial_judgment"
+    )
+    review_status: Mapped[str] = mapped_column(
+        Text, nullable=False, default="pending_review", server_default=text("'pending_review'")
+    )
+    publication_status: Mapped[str] = mapped_column(
+        Text, nullable=False, default="not_published", server_default=text("'not_published'")
+    )
+    version: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=1, server_default=text("1")
+    )
+    extension_payload: Mapped[dict] = mapped_column(
+        JSON().with_variant(JSONB(), "postgresql"), nullable=False, default=dict
+    )
+    target_product_id: Mapped[Optional[UUID]] = mapped_column(
+        Uuid, ForeignKey("products.id", ondelete="SET NULL"), nullable=True
+    )
+    target_visual_item_id: Mapped[Optional[UUID]] = mapped_column(
+        Uuid, ForeignKey("visual_items.id", ondelete="SET NULL"), nullable=True
+    )
+    target_look_code: Mapped[Optional[str]] = mapped_column(
+        Text, ForeignKey("looks.code", ondelete="SET NULL"), nullable=True
+    )
+    import_batch_id: Mapped[Optional[UUID]] = mapped_column(
+        Uuid, ForeignKey("catalogue_import_batches.id", ondelete="SET NULL"), nullable=True
+    )
+    created_by: Mapped[str] = mapped_column(Text, nullable=False)
+    updated_by: Mapped[str] = mapped_column(Text, nullable=False)
+    reviewed_by: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    reviewed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    published_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    unpublished_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
+    )
+
+
+class CatalogueKnowledgeMapping(Base):
+    """Links a CatalogueEntry to an existing M3 canonical doc_id (read-only ref)."""
+
+    __tablename__ = "catalogue_knowledge_mappings"
+    __table_args__ = (
+        UniqueConstraint(
+            "entry_id", "canonical_doc_id", name="uq_catalogue_knowledge_mapping"
+        ),
+        Index("ix_catalogue_knowledge_doc_id", "canonical_doc_id"),
+    )
+
+    id: Mapped[UUID] = mapped_column(
+        Uuid, primary_key=True, default=uuid4, server_default=text("gen_random_uuid()")
+    )
+    entry_id: Mapped[UUID] = mapped_column(
+        Uuid, ForeignKey("catalogue_entries.id", ondelete="CASCADE"), nullable=False
+    )
+    canonical_doc_id: Mapped[str] = mapped_column(Text, nullable=False)
+    mapping_role: Mapped[str] = mapped_column(Text, nullable=False, default="primary")
+    notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    created_by: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+
+class LookComponent(Base):
+    """Normalized component composition for Family C looks and hair+beard combos."""
+
+    __tablename__ = "look_components"
+    __table_args__ = (
+        UniqueConstraint(
+            "look_entry_id", "slot_name", "component_entry_id",
+            name="uq_look_components_slot_entry",
+        ),
+        Index("ix_look_components_look", "look_entry_id", "sort_order"),
+    )
+
+    id: Mapped[UUID] = mapped_column(
+        Uuid, primary_key=True, default=uuid4, server_default=text("gen_random_uuid()")
+    )
+    look_entry_id: Mapped[UUID] = mapped_column(
+        Uuid, ForeignKey("catalogue_entries.id", ondelete="CASCADE"), nullable=False
+    )
+    component_entry_id: Mapped[Optional[UUID]] = mapped_column(
+        Uuid, ForeignKey("catalogue_entries.id", ondelete="SET NULL"), nullable=True
+    )
+    slot_name: Mapped[str] = mapped_column(Text, nullable=False)
+    is_required: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    sort_order: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    placeholder_label: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+
+class CatalogueRevision(Base):
+    """Append-only revision snapshot history for a CatalogueEntry."""
+
+    __tablename__ = "catalogue_revisions"
+    __table_args__ = (
+        Index("ix_catalogue_revisions_entry", "entry_id", "version"),
+    )
+
+    id: Mapped[UUID] = mapped_column(
+        Uuid, primary_key=True, default=uuid4, server_default=text("gen_random_uuid()")
+    )
+    entry_id: Mapped[UUID] = mapped_column(
+        Uuid, ForeignKey("catalogue_entries.id", ondelete="CASCADE"), nullable=False
+    )
+    version: Mapped[int] = mapped_column(Integer, nullable=False)
+    action: Mapped[str] = mapped_column(Text, nullable=False)
+    actor_id: Mapped[str] = mapped_column(Text, nullable=False)
+    diff_summary: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    snapshot_json: Mapped[dict] = mapped_column(
+        JSON().with_variant(JSONB(), "postgresql"), nullable=False, default=dict
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+
+class CatalogueAuditEvent(Base):
+    """Accountable admin audit trail derived from authenticated operator context."""
+
+    __tablename__ = "catalogue_audit_events"
+    __table_args__ = (
+        Index("ix_catalogue_audit_created", "created_at"),
+        Index("ix_catalogue_audit_target", "target_type", "target_id"),
+    )
+
+    id: Mapped[UUID] = mapped_column(
+        Uuid, primary_key=True, default=uuid4, server_default=text("gen_random_uuid()")
+    )
+    actor_id: Mapped[str] = mapped_column(Text, nullable=False)
+    action: Mapped[str] = mapped_column(Text, nullable=False)
+    target_type: Mapped[str] = mapped_column(Text, nullable=False)
+    target_id: Mapped[str] = mapped_column(Text, nullable=False)
+    details_json: Mapped[dict] = mapped_column(
+        JSON().with_variant(JSONB(), "postgresql"), nullable=False, default=dict
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
     )

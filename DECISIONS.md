@@ -2296,3 +2296,32 @@ Defer live weather provider integration from V1 release scope. Preserve optional
 Status: **Approved by the founder (2026-12-28) for FC-06B.1.**
 
 V1 production deployment is Linux-only. Existing Windows-specific implementation, support, and platform-guarded tests (`backend/tests/test_gg3_o2_operational_ingest.py::test_registry_acl_probe_uses_path_not_literal_path` and `test_native_local_pipe_authenticates_actual_client_token`) are preserved intact. Windows-only acceptance is **not mandatory** for the approved Linux V1 production environment, while both tests retain their technical `BLOCKED` status on Linux (never falsely marked `PASS`).
+
+## DEC-079 - Unified catalogue saved-content lifecycle and rights-takedown policy (VC-03)
+
+Status: **Approved by the founder (2026-12-29) for VC-03.**
+
+Saved customer references reuse the existing `saved_looks` architecture with zero new database migration; current availability is resolved authoritatively from `catalogue_entries`, `visual_assets`, and `visual_provenance` at save and read time (never exclusively from historical snapshots):
+
+- Published, approved, and rights-cleared entries remain `available`.
+- Unpublished and archived entries retain existing owner-scoped saved references marked `availabilityStatus: "unavailable"` with `unavailableReason` and strip image/media/link fields from customer-facing responses.
+- New saves of ineligible entries are rejected (`404`).
+- New public media authorization (`/v1/catalogue/media/{id}/content`) is denied (`404`).
+- Rights-related takedowns (`review_status IN ('rights_check_required', 'rejected')` or blocked `visual_provenance.rights_status`) suppress restricted titles (`"Removed due to rights review"`), images, links, and content in customer-facing responses, including saved snapshots (`content_suppressed: true`, `unavailableReason: "rights_takedown"`).
+- Republished entries become available again only after satisfying all eligibility requirements.
+- Customers retain full ability to delete (`DELETE /v1/looks/saved/{id}`) unavailable saved references. No automatic deletion of customer save history.
+- **Signed URL limitation:** `/v1/catalogue/media/{id}/content` enforces immediate revocation. Previously issued direct presigned R2 URLs (where used by legacy `/v1/visual-catalogue`) remain usable until their short-lived TTL expires (default `900s`).
+- **VC-05 acceptance requirements:** Flutter must render unavailable and rights-removed saved-content states cleanly and consume `snapshot.look_id` / `snapshot.collection_code` identity fields.
+
+## DEC-080 - Isolated fresh-install PostgreSQL database authorization (VC-03)
+
+Status: **Approved by the founder (2026-12-29) for VC-03.**
+
+The founder explicitly authorizes creating **only** the isolated database `fansivibe_vc03_fresh_test` inside the existing container `fansivibe-vc03-postgres16` (`127.0.0.1:55433`, PostgreSQL `16.16`, restricted migration role `vc03_test`):
+
+- Pre-checks must verify exact container identity, PostgreSQL version, localhost-only port binding, absence of `fansivibe_vc03_fresh_test`, existing restricted role privileges, and no staging/production connection.
+- No additional global privileges may be granted to `vc03_test`.
+- No existing database may be modified, reset, truncated, or dropped.
+- Run uninterrupted Alembic migration from empty DB to `0053` (never ORM `create_all`).
+- Verify migration chain, final revision `0053`, catalogue tables, foreign keys, unique constraints, JSONB columns, indexes, multiple visual assets per visual item, and `saved_looks.look_id -> looks.code` FK contract.
+- Leave `fansivibe_vc03_fresh_test` intact after verification.

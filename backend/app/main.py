@@ -33,6 +33,7 @@ from app.api.deps import (
 from app.api.errors import ApiError, database_failure
 from app.api.rate_limit import ephemeral_rate_limit
 from app.api.routers import (
+    admin_catalogue,
     analysis,
     assistant,
     auth,
@@ -45,6 +46,7 @@ from app.api.routers import (
     media,
     outfits,
     production_visual_catalogue,
+    published_catalogue,
     reasoning,
     style_progress,
     trend_analysis,
@@ -282,6 +284,8 @@ app.include_router(looks.router)
 app.include_router(media.router)
 app.include_router(outfits.router)
 app.include_router(production_visual_catalogue.router)
+app.include_router(admin_catalogue.router)
+app.include_router(published_catalogue.router)
 app.include_router(reasoning.router)
 app.include_router(trend_analysis.router)
 app.include_router(trending.router)

@@ -19,7 +19,7 @@ single commit, no signal write — history (`learning_signals`) is preserved.
 from __future__ import annotations
 
 import json
-from typing import Any, Optional, Sequence
+from typing import Any, Callable, Optional, Sequence
 from uuid import UUID
 
 from app.api.errors import ApiError, conflict, not_found, validation
@@ -91,12 +91,14 @@ class SaveRecommendation:
         knowledge: KnowledgeSource,
         wardrobe_items: WardrobeItemRepository,
         activity_days: Optional[ActivityDayRepository] = None,
+        catalogue_resolver: Optional[Callable[[str], Optional[dict[str, Any]]]] = None,
     ) -> None:
         self._saved_looks = saved_looks
         self._signals = signals
         self._knowledge = knowledge
         self._wardrobe_items = wardrobe_items
         self._activity_days = activity_days
+        self._catalogue_resolver = catalogue_resolver
 
     def _validated_outfit_snapshot(
         self, *, user_id: UUID, snapshot: dict, validate_ownership: bool = True
@@ -166,7 +168,37 @@ class SaveRecommendation:
         ):
             raise validation([{"field": "snapshot", "error": "Guidance assessments cannot be saved as looks."}])
 
-        if look_id is not None and self._knowledge.lookup_hairstyle_look(look_id) is None and self._knowledge.lookup_grooming_look(look_id) is None:
+        is_catalogue_ref = isinstance(look_id, str) and look_id.startswith("catalogue:")
+        if is_catalogue_ref:
+            # Resolve unified catalogue identity strictly against published backend records.
+            # saved_looks.look_id has a FK to looks.code; mirror legacy visual-catalogue
+            # saves by storing look_id=None and persisting the canonical identity in snapshot.
+            code = look_id.removeprefix("catalogue:").strip().upper()
+            resolved = (
+                self._catalogue_resolver(code)
+                if (code and self._catalogue_resolver is not None)
+                else None
+            )
+            if resolved is None:
+                raise not_found()
+            canonical_ref = f"catalogue:{code}"
+            look_id = None
+            title = str(resolved.get("title") or title)
+            snapshot = {
+                **(snapshot if isinstance(snapshot, dict) else {}),
+                "kind": "unified_catalogue",
+                "look_id": canonical_ref,
+                "catalogue_id": str(resolved["id"]),
+                "collection_code": code,
+                "content_family": resolved.get("content_family"),
+                "primary_category": resolved.get("primary_category"),
+                "primary_subcategory": resolved.get("primary_subcategory"),
+            }
+        elif (
+            look_id is not None
+            and self._knowledge.lookup_hairstyle_look(look_id) is None
+            and self._knowledge.lookup_grooming_look(look_id) is None
+        ):
             raise not_found()
 
         if source_context in _VALIDATED_CONTEXTS:

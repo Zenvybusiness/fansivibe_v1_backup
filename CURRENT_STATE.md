@@ -1,4 +1,46 @@
-﻿## FC-06B.1 — Final Regression & Safe GitHub Publication (2026-12-28; Local Regression PASS / Public Release NOT PRODUCTION READY)
+﻿## VC-07B — Activation Package Ready; Stopped at Founder Authorization Boundary (`0` Real Entries Collected/Published, 2026-12-29)
+
+- **Startup script:** `backend/scripts/start_admin_studio.sh` (zero secrets, refuses disposable acceptance DBs, starts FastAPI `127.0.0.1:8000` + Admin Studio `127.0.0.1:4173`, clean `Ctrl+C` shutdown).
+- **Activation guide:** `docs/architecture/validation_catalogue/VC07B_FIRST_ENTRY_ACTIVATION_GUIDE.md` (persistent DB/R2 recommendation, field-by-field `FV100-001` guide, 15-slot two-founder assignment sheet, exact approvals required).
+- **Fixed config doc typo:** `MEDIA_STORAGE_PROVIDER="local"` → `"fake"` in `VC07A_OPERATIONAL_READINESS_REPORT.md` (matches `settings.py:900`).
+- **Real entries collected: `0` | Published: `0`.** Awaiting founder approvals and real `FV100-001` product/media inputs.
+
+## VC-07A — Operational Readiness Complete; Awaiting Founder Authorization for First Real Entry (2026-12-29)
+
+- **Deliverable:** `docs/architecture/validation_catalogue/VC07A_OPERATIONAL_READINESS_REPORT.md` (founder startup commands with zero secrets, 15 pilot slots mapped to templates/M3/rights/offers, First-100 allocation `A=50, B=21, C=16, D=10, E=3`, source/rights compliance matrix, two-founder concurrent workflow, and explicit founder blockers).
+- **Zero real entries collected or published yet** — awaiting founder confirmation of pilot DB/R2 target, authorized image sources, affiliate/link mode, and slot split (`founder` vs `cofounder`).
+
+## VC-06 — COMPLETE (2026-12-29; 4/4 Host Integration & PG16 Tests PASSED)
+
+- **Defects fixed (`backend/app/application/catalogue_intelligence.py`):** Wired authoritative `is_entry_customer_eligible(db, ...)` across `retrieve_published_candidates()`, `build_stylist_context_from_entry()`, `get_related_published_entries()`, and `recreate_look_against_wardrobe()`.
+- **Host verification:** **`4 passed, 0 failed, 0 skipped, 1 non-blocking warning in 6.05s`** — `test_twenty_scenarios_s01_to_s20` (**SQLite** `vc05_vc06.sqlite`), plus all 3 `test_pg_*` tests (**PostgreSQL 16.16** `fansivibe_vc03_test`).
+- **Report:** `docs/architecture/validation_catalogue/VC06_FINAL_ACCEPTANCE_REPORT.md`.
+
+## VC-05 — COMPLETE (2026-12-29; 2,806/2,806 Flutter, Builds & Brave Browser Acceptance PASSED)
+
+- **Host verification:** `flutter analyze --no-pub` **PASS**; full Flutter regression **`2,806 passed, 0 failed, 4 skipped`** (failure inventory **`0`**); web release build **PASS**; Android debug APK build **PASS** *(build check only; physical Android device acceptance remains separately unverified)*.
+- **Live Brave CDP acceptance (`node backend/scripts/vc05_brave_cdp_acceptance.mjs`):** **`PASSED`** — **14 published templates** verified over HTTP, hidden draft returned **`404`**, mobile (`430×932`) & desktop (`1440×900`) screenshots captured under `docs/architecture/validation_catalogue/vc05_browser_acceptance/`, **`0` console errors**, **`0` page errors**, clean exit.
+- **DEC-079 lifecycle & identity:** Implemented and widget-tested in `saved_looks_models.dart`, `saved_looks_screen.dart`, `saved_look_details_screen.dart`, and `vc05_saved_lifecycle_and_templates_test.dart`.
+- **Report:** `docs/architecture/validation_catalogue/VC05_FINAL_ACCEPTANCE_REPORT.md`.
+
+## VC-04 — COMPLETE (2026-12-29; Live Proxy/API & Brave CDP 13-Screen Browser Acceptance PASSED)
+
+- **Defects found & fixed (`admin_studio/`):** CSRF enforcement added to `POST /auth/logout` (`server.mjs` + `app.js`); chunked `bytesToBase64()` replacing spreading `String.fromCharCode(...)` (prevents `RangeError` on >64 KB uploads); `renderEditor` category dropdown matching both category + subcategory; removed dead duplicate `data-primary` listener in `renderDynamic`; dashboard subcategory table shows capped count (`showing 20`).
+- **Live host Brave CDP acceptance (`/usr/bin/brave-browser-stable`):** **`PASSED`** — all **13 Admin Studio screens** captured (**15 screenshots** total) under `docs/architecture/validation_catalogue/admin_studio_acceptance/`, large PNG upload **`97,453 bytes`**, media preview **`complete=true, naturalWidth=180`**, **`0` console errors**, **`0` page errors**, verified at **`1440×900` and `1280×800`**.
+- **Shutdown fix:** Updated `vc04_brave_cdp_acceptance.mjs` to close child pipes, kill spawned processes explicitly, and call `process.exit(...)` so Node exits cleanly instead of hanging after printing `PASSED`.
+- **Report:** `docs/architecture/validation_catalogue/VC04_FINAL_ACCEPTANCE_REPORT.md`.
+
+## VC-03 — COMPLETE (2026-12-29; PG16 90/90, Fresh `0053`, Live R2 HTTP & Process Restart PASSED)
+
+- **Decisions recorded (`DEC-079`, `DEC-080`):** Saved-content lifecycle policy approved (retain owner-scoped saved references with unavailable status, block new saves/public media, suppress restricted content on rights takedowns, no auto-deletion, zero new DB migration); isolated fresh-install DB `fansivibe_vc03_fresh_test` authorized inside `fansivibe-vc03-postgres16` (`127.0.0.1:55433`, PG `16.16`, role `vc03_test`).
+- **Verified acceptance evidence:**
+  - PostgreSQL 16.16 regression (incl. saved-content lifecycle, rights-takedown suppression, concurrent duplicate-save protection): **`90 passed, 0 failed, 0 skipped, 1 warning in 8.66s`**.
+  - Fresh database `fansivibe_vc03_fresh_test` migration to `0053`: **PASSED** (10 required tables, 17 listed constraints, 7 relevant JSONB columns, 21 listed indexes verified; no additional insertion test claimed on the fresh DB).
+  - Live R2 HTTP & full backend process restart (`fansivibe-media-dev`): **PASSED** — PID `1396442` → `1396580` (distinct PID `true`), original PNG SHA-256 matched, thumbnail WebP SHA-256 matched, draft/unpublished/archived denied (`true`), published access allowed (`true`).
+- **Known limits documented:** Previously issued direct presigned R2 URLs (legacy `/v1/visual-catalogue`) remain usable until TTL expiry (`900s`); `/v1/catalogue/media/{id}/content` revokes immediately. Downgrade `0053 → 0052` may fail once multiple assets share one `visual_item_id`.
+- **VC-05 acceptance requirements recorded:** Flutter unavailable/rights-removed saved-content rendering and `snapshot.look_id` / `snapshot.collection_code` identity consumption. Report: `docs/architecture/validation_catalogue/VC03_FINAL_ACCEPTANCE_REPORT.md`.
+
+## FC-06B.1 — Final Regression & Safe GitHub Publication (2026-12-28; Local Regression PASS / Public Release NOT PRODUCTION READY)
 
 - **Backup verified:** `scratch/backup_fc06b1/` (incl. `repo_head.bundle`, all 6 SHA-256 checksums OK). `origin/main` fetched with zero divergence (`ae20b747e5019e227e066a2de7958303c04d5953`).
 - **Decision recorded (`DEC-078` / `FDR-09`):** V1 production deployment is Linux-only; 2 Windows-only tests preserved & technically `BLOCKED` on Linux.
@@ -3900,3 +3942,23 @@ Implemented on isolated branch `feature/p04e-ci-staging-readiness` (worktree `/t
 - Focused affected suite: **168 passed, 1 failed**. Sole failure is the known B11 published corpus digest assertion (expected `ebc7d76e...`; actual `5cf27f67...`); expectation unchanged. Pytest cache permission warnings are environment noise.
 - Added DEC-062 through DEC-065 once each for the approved B4-B7 directions. No knowledge/archive changes, migrations, production activation, commit or push. FC-04 was not started.
 - Full report: `FC_03_PRACTICAL_DECISION_INTELLIGENCE_CLOSURE.md`.
+
+
+---
+
+## Checkpoint: VC-01 → VC-07A Unified Catalogue System (2026-12-29, HEAD `260bec1c`)
+
+- **VC-01/VC-02:** Completed 12-file architecture package under `docs/architecture/validation_catalogue/` (5 families, 15 domains, 47 subcategories totaling 1,000 target / 100 first-batch, 77 unique fields, verified M3 inventory = **1,013** merged records / 489 authoritative docs).
+- **VC-03/VC-04:** Implemented migration `0053_unified_catalogue_v1.py`, `catalogue_contract.py` (D1/D4/D5), `catalogue_service.py` (1:N media + WebP thumbnails via `ProductionVisualAssetStorage` + `LocalCatalogueObjectStorage`), `catalogue_workbook.py` (25-sheet XLSX + safe importer), `/v1/admin/catalogue/*` (HMAC replay-nonce protected), `/v1/catalogue/*`, and private zero-dependency `admin_studio/` (13 screens, CSRF, 8h session TTL).
+- **VC-05/VC-06:** Implemented `catalogue_intelligence.py` (`candidates`, `stylist-context`, `wardrobe-match`, `related`), Flutter `unified_catalogue_client.dart`, `unified_catalogue_detail_screen.dart` (14 templates), `unified_catalogue_card_section.dart` wired into `discover_category_screen.dart` with `SavedLooksClient` persistent save (`sourceContext` mapped to valid `hairstyle|grooming|outfit`).
+- **VC-07A:** Prepared `VC07A_FIRST_15_SLOTS.csv` & `VC07A_PILOT_COLLECTION_KIT.md`.
+- **Verification:** **41/41** backend regression tests passing (`pytest` 6.35s) + `node --check` OK.
+- **Host-side gates remaining (sandbox boundary):** Run migration `0053` on isolated PostgreSQL 16 (`FANSIVIBE_TEST_DATABASE_URL`), run `flutter analyze`/tests/builds (SDK not in sandbox; Android SDK found at `/home/tony/Android/Sdk`), run live browser walkthrough + 13 screenshots, and authorize staging R2 upload test.
+
+- **VC-03 Final Pass (2026-12-29):** Fixed `get_default_catalogue_visual_storage()` in `catalogue_service.py` to delegate to `get_default_storage_adapter(settings)` (`CloudflareR2StorageAdapter`) when `STORAGE_PROVIDER=r2` + `R2_BUCKET_NAME` are set; documented that `alembic/env.py` consumes `DATABASE_URL` directly (not `FANSIVIBE_TEST_DATABASE_URL`). Regression: **41 passed, 2 skipped, 1 warning (5.23s)**. Live PostgreSQL `0052 -> 0053` and live R2 test remain host-side gates (`VC03_FINAL_ACCEPTANCE_REPORT.md`).
+- **VC-03 Live R2 Acceptance (2026-12-29):** Fixed `settings.storage_provider` → `settings.media_storage_provider` bug in `catalogue_service.py`. Executed authorized live R2 test against **`fansivibe-media-dev`**: uploaded `visuals/vc03_acceptance_test/vc03-r2-4ed1974424/original.png` (157 B) + `thumbnail.webp` (66 B), verified post-restart retrieval, SHA-256 match, WebP format, and private key isolation. Only remaining VC-03 blocker: live PostgreSQL 16 migration `0052 → 0053` + 2 `test_visual_catalogue_saves.py` tests on host.
+- **VC-03 PostgreSQL Suite Ready (2026-12-29):** Added `backend/tests/test_unified_catalogue_postgresql.py` (5 families, PG constraints, concurrency, rollback, `catalogue:{collection_code}` save/unsave/isolation) and extended `backend/tests/conftest.py` `_TRUNCATE` with all VC-03A tables (`py_compile OK`). Sandbox lacks `~/.config/fansivibe/vc03-test.env` and access to `127.0.0.1:55433`; host run command recorded in `VC03_FINAL_ACCEPTANCE_REPORT.md`.
+- **VC-03 Isolation Contract Extended (2026-12-29):** Updated `backend/tests/db_safety.py` with exact allowlisted tuple `("127.0.0.1", 55433, "fansivibe_vc03_test", "vc03_test")` enforcing PG 16 + no `rolbypassrls`/elevated privileges while preserving `55432` unchanged. Safety tests: **43/43 passed (1.81s)**. Ready for Ubuntu host re-run of the 4 PostgreSQL tests.
+- **VC-03 Save Identity Fix (2026-12-29):** Host PG 16.16 regression hit **87/88 passed** (only `catalogue:PG-A1` save returned 404). Fixed root cause in `saved_looks.py` + `looks.py` by adding published-only `catalogue_resolver` for `catalogue:{collection_code}` preserving authoritative DB identity/title (`SaveRecommendation catalogue:* unit check: PASSED`). Ready for final 88/88 host PG re-run.
+- **VC-03 Save FK Fix (2026-12-29):** Root cause of HTTP 500 `DATABASE_FAILURE` identified in `models.py` (`saved_looks.look_id` FK → `looks.code`, SQLSTATE `23503`). Fixed `saved_looks.py` with zero migration by storing `look_id=None` and persisting canonical `catalogue:{code}` + authoritative metadata inside `snapshot` (matching legacy visual-catalogue saves). Ready for host single-test + 88/88 regression run.
+- **VC-03 PostgreSQL 16.16 Acceptance PASSED (2026-12-29):** Focused save test **1/1 passed (2.61s)**; full regression **88/88 passed (0 failed, 0 errors, 0 skipped, 7.56s)** including all 43 DB safety tests, 5-family PG tests, unified `catalogue:{code}` snapshot save compatibility, and both legacy save tests. Added read-only host script `backend/scripts/vc03_live_r2_http_acceptance.py` for PID restart + R2 HTTP auth check against the 2 existing objects (`fansivibe-media-dev`).

@@ -1,0 +1,80 @@
+=== VC-03 & VC-04 Consolidated Host Closure ===
+Mon Dec 28 08:27:26 PM UTC 2026
+
+--- [1/3] VC-03 Live R2 HTTP & Process-Restart Acceptance ---
+VC03 LIVE R2 HTTP + RESTART ACCEPTANCE: PASSED
+  bucket=fansivibe-media-dev
+  pid_before=1396442 pid_after=1396580 distinct_pid=True
+  orig_verified=visuals/vc03_acceptance_test/vc03-r2-4ed1974424/original.png (157 B, sha256_match=True)
+  thumb_verified=visuals/vc03_acceptance_test/vc03-r2-4ed1974424/thumbnail.webp (66 B, sha256_match=True)
+  draft_denied=True published_ok=True unpublish_denied=True archive_denied=True
+
+--- [2/3] VC-03 Remaining Fresh-Schema Checks (read-only on existing fansivibe_vc03_fresh_test) ---
+ version_num 
+-------------
+ 0053
+(1 row)
+
+                   conname                    |           conrelid           | contype |                                   pg_get_constraintdef                                   
+----------------------------------------------+------------------------------+---------+------------------------------------------------------------------------------------------
+ catalogue_entries_import_batch_id_fkey       | catalogue_entries            | f       | FOREIGN KEY (import_batch_id) REFERENCES catalogue_import_batches(id) ON DELETE SET NULL
+ catalogue_entries_target_look_code_fkey      | catalogue_entries            | f       | FOREIGN KEY (target_look_code) REFERENCES looks(code) ON DELETE SET NULL
+ catalogue_entries_target_product_id_fkey     | catalogue_entries            | f       | FOREIGN KEY (target_product_id) REFERENCES products(id) ON DELETE SET NULL
+ catalogue_entries_target_visual_item_id_fkey | catalogue_entries            | f       | FOREIGN KEY (target_visual_item_id) REFERENCES visual_items(id) ON DELETE SET NULL
+ uq_catalogue_entries_collection_code         | catalogue_entries            | u       | UNIQUE (collection_code)
+ catalogue_knowledge_mappings_entry_id_fkey   | catalogue_knowledge_mappings | f       | FOREIGN KEY (entry_id) REFERENCES catalogue_entries(id) ON DELETE CASCADE
+ uq_catalogue_knowledge_mapping               | catalogue_knowledge_mappings | u       | UNIQUE (entry_id, canonical_doc_id)
+ look_components_component_entry_id_fkey      | look_components              | f       | FOREIGN KEY (component_entry_id) REFERENCES catalogue_entries(id) ON DELETE SET NULL
+ look_components_look_entry_id_fkey           | look_components              | f       | FOREIGN KEY (look_entry_id) REFERENCES catalogue_entries(id) ON DELETE CASCADE
+ uq_look_components_slot_entry                | look_components              | u       | UNIQUE (look_entry_id, slot_name, component_entry_id)
+ saved_looks_look_id_fkey                     | saved_looks                  | f       | FOREIGN KEY (look_id) REFERENCES looks(code) ON DELETE SET NULL
+ saved_looks_source_run_id_fkey               | saved_looks                  | f       | FOREIGN KEY (source_run_id) REFERENCES analysis_runs(id) ON DELETE SET NULL
+ saved_looks_user_id_fkey                     | saved_looks                  | f       | FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+ uq_saved_looks_idempotency                   | saved_looks                  | u       | UNIQUE (user_id, idempotency_key)
+ fk_visual_assets_catalogue_entry_id          | visual_assets                | f       | FOREIGN KEY (catalogue_entry_id) REFERENCES catalogue_entries(id) ON DELETE SET NULL
+ uq_visual_assets_object_key                  | visual_assets                | u       | UNIQUE (object_key)
+ visual_assets_visual_item_id_fkey            | visual_assets                | f       | FOREIGN KEY (visual_item_id) REFERENCES visual_items(id) ON DELETE CASCADE
+(17 rows)
+
+        table_name        |    column_name    | data_type 
+--------------------------+-------------------+-----------
+ catalogue_audit_events   | details_json      | jsonb
+ catalogue_entries        | extension_payload | jsonb
+ catalogue_entries        | secondary_tags    | jsonb
+ catalogue_entries        | surface_targets   | jsonb
+ catalogue_import_batches | report_json       | jsonb
+ catalogue_revisions      | snapshot_json     | jsonb
+ saved_looks              | snapshot          | jsonb
+(7 rows)
+
+              indexname               |          tablename           
+--------------------------------------+------------------------------
+ catalogue_audit_events_pkey          | catalogue_audit_events
+ ix_catalogue_audit_created           | catalogue_audit_events
+ ix_catalogue_audit_target            | catalogue_audit_events
+ catalogue_entries_pkey               | catalogue_entries
+ ix_catalogue_entries_filter          | catalogue_entries
+ uq_catalogue_entries_collection_code | catalogue_entries
+ catalogue_knowledge_mappings_pkey    | catalogue_knowledge_mappings
+ ix_catalogue_knowledge_doc_id        | catalogue_knowledge_mappings
+ uq_catalogue_knowledge_mapping       | catalogue_knowledge_mappings
+ catalogue_revisions_pkey             | catalogue_revisions
+ ix_catalogue_revisions_entry         | catalogue_revisions
+ ix_look_components_look              | look_components
+ look_components_pkey                 | look_components
+ uq_look_components_slot_entry        | look_components
+ ix_saved_looks_user_id_created_at    | saved_looks
+ saved_looks_pkey                     | saved_looks
+ uq_saved_looks_idempotency           | saved_looks
+ ix_visual_assets_catalogue_entry     | visual_assets
+ ix_visual_assets_storage_status      | visual_assets
+ uq_visual_assets_object_key          | visual_assets
+ visual_assets_pkey                   | visual_assets
+(21 rows)
+
+
+--- [3/3] VC-04 Brave Headless CDP Acceptance (13 screens + >64KB PNG + 1280/1440px) ---
+VC04_BRAVE_CDP_FAILED: Error: Eval error: {"exceptionId":1,"text":"Uncaught","lineNumber":0,"columnNumber":49,"scriptId":"17","stackTrace":{"callFrames":[{"functionName":"","scriptId":"17","url":"","lineNumber":0,"columnNumber":49}]},"exception":{"type":"object","subtype":"error","className":"TypeError","description":"TypeError: Cannot read properties of null (reading 'click')\n    at <anonymous>:1:50","objectId":"8711749040911283763.4.2"}}
+    at CDP.eval (file:///home/tony/projects/fansivibe_v1_backup/backend/scripts/vc04_brave_cdp_acceptance.mjs:153:13)
+    at async nav (file:///home/tony/projects/fansivibe_v1_backup/backend/scripts/vc04_brave_cdp_acceptance.mjs:309:7)
+    at async main (file:///home/tony/projects/fansivibe_v1_backup/backend/scripts/vc04_brave_cdp_acceptance.mjs:351:5)

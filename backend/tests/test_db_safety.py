@@ -162,3 +162,66 @@ def test_verify_isolated_test_target_rejects_before_connect_on_unsafe_url(monkey
     with pytest.raises(UnsafeTestDatabaseError):
         verify_isolated_test_target("postgresql+psycopg://fansivibe_test_user:pw@localhost:5432/fansivibe_test")
     create_engine_mock.assert_not_called()
+
+
+def test_validate_isolated_test_url_accepts_exact_vc03_profile() -> None:
+    vc03_url = "postgresql+psycopg://vc03_test:isolated_vc03_pw@127.0.0.1:55433/fansivibe_vc03_test"
+    parsed = validate_isolated_test_url(vc03_url)
+    assert parsed.host == "127.0.0.1"
+    assert parsed.port == 55433
+    assert parsed.database == "fansivibe_vc03_test"
+    assert parsed.username == "vc03_test"
+
+
+@pytest.mark.parametrize(
+    "bad_vc03_url",
+    [
+        # Crossed tuple combinations must be rejected
+        "postgresql+psycopg://vc03_test:isolated_vc03_pw@127.0.0.1:55432/fansivibe_vc03_test",
+        "postgresql+psycopg://fansivibe_test_user:isolated_vc03_pw@127.0.0.1:55433/fansivibe_vc03_test",
+        "postgresql+psycopg://vc03_test:isolated_vc03_pw@127.0.0.1:55433/fansivibe_test",
+        "postgresql+psycopg://fansivibe_test_user:isolated_vc03_pw@127.0.0.1:55433/fansivibe_test",
+        # Remote host / staging / prod / elevated role
+        "postgresql+psycopg://vc03_test:isolated_vc03_pw@10.0.0.5:55433/fansivibe_vc03_test",
+        "postgresql+psycopg://postgres:isolated_vc03_pw@127.0.0.1:55433/fansivibe_vc03_test",
+        "postgresql+psycopg://vc03_test:isolated_vc03_pw@127.0.0.1:55433/fansivibe_staging",
+        "postgresql+psycopg://vc03_test:isolated_vc03_pw@127.0.0.1:55433/fansivibe_prod",
+    ],
+)
+def test_validate_isolated_test_url_rejects_mismatched_vc03_tuples(bad_vc03_url: str) -> None:
+    with pytest.raises(UnsafeTestDatabaseError):
+        validate_isolated_test_url(bad_vc03_url)
+
+
+def test_verify_isolated_db_connection_vc03_enforces_pg16_and_no_bypassrls() -> None:
+    vc03_url = validate_isolated_test_url(
+        "postgresql+psycopg://vc03_test:isolated_vc03_pw@127.0.0.1:55433/fansivibe_vc03_test"
+    )
+
+    def _make_conn(row):
+        c = MagicMock()
+        c.engine.url = vc03_url
+        c.connection.driver_connection.info.host = "127.0.0.1"
+        c.connection.driver_connection.info.port = 55433
+        c.connection.driver_connection.info.dbname = "fansivibe_vc03_test"
+        c.connection.driver_connection.info.user = "vc03_test"
+        c.execute.return_value.one_or_none.return_value = row
+        return c
+
+    # Valid PG 16 restricted role
+    verify_isolated_db_connection(
+        _make_conn(("fansivibe_vc03_test", "vc03_test", "vc03_owner", "127.0.0.1", 55433, False, False, False, False, False, 160016)),
+        vc03_url,
+    )
+    # Wrong PG major version rejected
+    with pytest.raises(UnsafeTestDatabaseError):
+        verify_isolated_db_connection(
+            _make_conn(("fansivibe_vc03_test", "vc03_test", "vc03_owner", "127.0.0.1", 55433, False, False, False, False, False, 150004)),
+            vc03_url,
+        )
+    # BYPASSRLS rejected
+    with pytest.raises(UnsafeTestDatabaseError):
+        verify_isolated_db_connection(
+            _make_conn(("fansivibe_vc03_test", "vc03_test", "vc03_owner", "127.0.0.1", 55433, False, False, False, False, True, 160016)),
+            vc03_url,
+        )

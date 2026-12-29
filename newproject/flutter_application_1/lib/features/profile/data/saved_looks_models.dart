@@ -22,6 +22,8 @@ class SavedLookItem {
     this.sourceRunId,
     this.items,
     this.wear,
+    this.availabilityStatus,
+    this.unavailableReason,
   });
 
   /// Backend UUID of the saved look (the DELETE path parameter).
@@ -51,6 +53,61 @@ class SavedLookItem {
 
   /// Verified linked outfit wear counts (null if backend did not supply stats).
   final SavedLookWearStats? wear;
+
+  /// Authoritative availability from backend (`available` | `unavailable`, DEC-079).
+  final String? availabilityStatus;
+
+  /// Machine-readable reason when unavailable (`unpublished`, `archived`,
+  /// `rights_takedown`, `not_found`, etc.).
+  final String? unavailableReason;
+
+  /// True when the backend marks this saved reference unavailable.
+  bool get isUnavailable =>
+      availabilityStatus == 'unavailable' ||
+      snapshot['availability_status'] == 'unavailable';
+
+  /// True when restricted content, images, and links must be suppressed (DEC-079).
+  bool get isContentSuppressed =>
+      snapshot['content_suppressed'] == true ||
+      unavailableReason == 'rights_takedown' ||
+      snapshot['unavailable_reason'] == 'rights_takedown';
+
+  /// Canonical look identifier across legacy and unified catalogue saves.
+  String? get effectiveCatalogueLookId {
+    if (lookId != null && lookId!.isNotEmpty) return lookId;
+    final snapId = snapshot['look_id'];
+    return snapId is String && snapId.isNotEmpty ? snapId : null;
+  }
+
+  /// Authoritative unified catalogue UUID carried inside the snapshot.
+  String? get catalogueId {
+    final raw = snapshot['catalogue_id'];
+    return raw is String && raw.isNotEmpty ? raw : null;
+  }
+
+  /// Authoritative unified catalogue collection code carried inside the snapshot.
+  String? get collectionCode {
+    final raw = snapshot['collection_code'];
+    return raw is String && raw.isNotEmpty ? raw : null;
+  }
+
+  /// Human-readable status copy for unavailable or rights-removed references.
+  String get unavailableMessage {
+    if (isContentSuppressed) {
+      return 'This item was removed due to a rights review. Its content and media are hidden, and you can remove it from your saved list.';
+    }
+    final reason = unavailableReason ?? snapshot['unavailable_reason'] as String?;
+    return switch (reason) {
+      'archived' =>
+        'This item has been archived and is no longer available. You can keep or remove this saved reference.',
+      'unpublished' || 'not_published' =>
+        'This item is currently unpublished and unavailable. You can keep or remove this saved reference.',
+      'not_found' =>
+        'This item is no longer in the catalogue. You can remove this saved reference.',
+      _ =>
+        'This item is currently unavailable. You can remove this saved reference.',
+    };
+  }
 
   /// `selectedItemIds` carried by outfit snapshots (canonical backend
   /// wardrobe UUID strings). Empty for non-outfit snapshots. Read-only:
@@ -89,6 +146,8 @@ class SavedLookItem {
     wear: json['wear'] != null
         ? SavedLookWearStats.fromJson(json['wear'] as Map<String, dynamic>)
         : null,
+    availabilityStatus: json['availabilityStatus'] as String?,
+    unavailableReason: json['unavailableReason'] as String?,
   );
 
   /// Serializes this item back to the backend wire shape.
@@ -102,6 +161,8 @@ class SavedLookItem {
     'createdAt': createdAt.toIso8601String(),
     if (items != null) 'items': items!.map((e) => e.toJson()).toList(),
     if (wear != null) 'wear': wear!.toJson(),
+    if (availabilityStatus != null) 'availabilityStatus': availabilityStatus,
+    if (unavailableReason != null) 'unavailableReason': unavailableReason,
   };
 
   /// Copy with modified fields.
@@ -115,6 +176,8 @@ class SavedLookItem {
     DateTime? createdAt,
     List<HydratedGarmentItem>? Function()? items,
     SavedLookWearStats? Function()? wear,
+    String? Function()? availabilityStatus,
+    String? Function()? unavailableReason,
   }) {
     return SavedLookItem(
       id: id ?? this.id,
@@ -128,6 +191,12 @@ class SavedLookItem {
       createdAt: createdAt ?? this.createdAt,
       items: items != null ? items() : this.items,
       wear: wear != null ? wear() : this.wear,
+      availabilityStatus: availabilityStatus != null
+          ? availabilityStatus()
+          : this.availabilityStatus,
+      unavailableReason: unavailableReason != null
+          ? unavailableReason()
+          : this.unavailableReason,
     );
   }
 }

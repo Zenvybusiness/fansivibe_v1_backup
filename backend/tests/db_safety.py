@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 import os
 from typing import Any
 
@@ -17,6 +18,43 @@ APPROVED_TEST_DB_OWNER = "fansivibe_test_admin"
 APPROVED_TEST_DB_HOST = "127.0.0.1"
 APPROVED_TEST_DB_PORT = 55432
 APPROVED_TEST_DB_DRIVER = "postgresql+psycopg"
+
+VC03_TEST_DB_NAME = "fansivibe_vc03_test"
+VC03_TEST_DB_ROLE = "vc03_test"
+VC03_TEST_DB_PORT = 55433
+
+
+@dataclass(frozen=True)
+class ApprovedTestProfile:
+    host: str
+    port: int
+    database: str
+    role: str
+    owner: str | None
+    require_pg16: bool = False
+    forbid_bypassrls: bool = False
+
+
+APPROVED_TEST_PROFILES: dict[tuple[str, int, str, str], ApprovedTestProfile] = {
+    (APPROVED_TEST_DB_HOST, APPROVED_TEST_DB_PORT, APPROVED_TEST_DB_NAME, APPROVED_TEST_DB_ROLE): ApprovedTestProfile(
+        host=APPROVED_TEST_DB_HOST,
+        port=APPROVED_TEST_DB_PORT,
+        database=APPROVED_TEST_DB_NAME,
+        role=APPROVED_TEST_DB_ROLE,
+        owner=APPROVED_TEST_DB_OWNER,
+        require_pg16=False,
+        forbid_bypassrls=False,
+    ),
+    (APPROVED_TEST_DB_HOST, VC03_TEST_DB_PORT, VC03_TEST_DB_NAME, VC03_TEST_DB_ROLE): ApprovedTestProfile(
+        host=APPROVED_TEST_DB_HOST,
+        port=VC03_TEST_DB_PORT,
+        database=VC03_TEST_DB_NAME,
+        role=VC03_TEST_DB_ROLE,
+        owner=None,
+        require_pg16=True,
+        forbid_bypassrls=True,
+    ),
+}
 
 
 class UnsafeTestDatabaseError(RuntimeError):
@@ -64,17 +102,15 @@ def validate_isolated_test_url(
         raise UnsafeTestDatabaseError(
             f"Refusing non-loopback or alias host {url.host!r}; expected {APPROVED_TEST_DB_HOST!r}."
         )
-    if url.port != APPROVED_TEST_DB_PORT or url.port == authoritative.port:
+    if url.port == authoritative.port or url.database == authoritative.database or url.username == authoritative.username:
         raise UnsafeTestDatabaseError(
-            f"Refusing port {url.port!r}; expected isolated port {APPROVED_TEST_DB_PORT}."
+            f"Refusing authoritative default target element ({url.username!r}@{url.host}:{url.port}/{url.database})."
         )
-    if url.database != APPROVED_TEST_DB_NAME or url.database == authoritative.database:
+    profile_key = (url.host, url.port, url.database, url.username)
+    if profile_key not in APPROVED_TEST_PROFILES:
         raise UnsafeTestDatabaseError(
-            f"Refusing database {url.database!r}; expected {APPROVED_TEST_DB_NAME!r}."
-        )
-    if url.username != APPROVED_TEST_DB_ROLE or url.username == authoritative.username:
-        raise UnsafeTestDatabaseError(
-            f"Refusing role {url.username!r}; expected restricted role {APPROVED_TEST_DB_ROLE!r}."
+            f"Refusing unapproved isolated test target {url.username!r}@{url.host}:{url.port}/{url.database}; "
+            f"expected one of {sorted(APPROVED_TEST_PROFILES.keys())}."
         )
     if not url.password or url.password == authoritative.password:
         raise UnsafeTestDatabaseError(
@@ -122,19 +158,27 @@ def verify_isolated_db_connection(connection: Any, expected_url: URL) -> None:
             "Connection engine URL does not match verified isolated test target."
         )
 
+    profile = APPROVED_TEST_PROFILES.get(
+        (expected_url.host, expected_url.port, expected_url.database, expected_url.username)
+    )
+    if profile is None:
+        raise UnsafeTestDatabaseError(
+            f"Unapproved isolated test target profile for {expected_url.username!r}@{expected_url.host}:{expected_url.port}/{expected_url.database}."
+        )
+
     raw_conn = getattr(connection, "connection", None)
     driver_conn = getattr(raw_conn, "driver_connection", None) if raw_conn is not None else None
     info = getattr(driver_conn, "info", None) if driver_conn is not None else None
     if info is not None:
-        if info.host != APPROVED_TEST_DB_HOST or int(info.port) != APPROVED_TEST_DB_PORT:
+        if info.host != profile.host or int(info.port) != profile.port:
             raise UnsafeTestDatabaseError(
                 f"Driver endpoint {info.host!r}:{info.port!r} does not match "
-                f"{APPROVED_TEST_DB_HOST}:{APPROVED_TEST_DB_PORT}."
+                f"{profile.host}:{profile.port}."
             )
-        if info.dbname != APPROVED_TEST_DB_NAME or info.user != APPROVED_TEST_DB_ROLE:
+        if info.dbname != profile.database or info.user != profile.role:
             raise UnsafeTestDatabaseError(
                 f"Driver target {info.user!r}@{info.dbname!r} does not match "
-                f"{APPROVED_TEST_DB_ROLE}@{APPROVED_TEST_DB_NAME}."
+                f"{profile.role}@{profile.database}."
             )
 
     row = connection.execute(
@@ -149,7 +193,9 @@ def verify_isolated_db_connection(connection: Any, expected_url: URL) -> None:
                 r.rolsuper,
                 r.rolcreatedb,
                 r.rolcreaterole,
-                r.rolreplication
+                r.rolreplication,
+                r.rolbypassrls,
+                current_setting('server_version_num')::int
             FROM pg_database d
             JOIN pg_roles r ON r.rolname = current_user
             WHERE d.datname = current_database()
@@ -160,38 +206,61 @@ def verify_isolated_db_connection(connection: Any, expected_url: URL) -> None:
     if row is None:
         raise UnsafeTestDatabaseError("Could not resolve current PostgreSQL role identity.")
 
-    (
-        current_db,
-        current_role,
-        db_owner,
-        server_host,
-        server_port,
-        is_super,
-        can_createdb,
-        can_createrole,
-        can_repl,
-    ) = row
+    if len(row) == 9:
+        # Backward-compat with legacy 9-tuple test fakes
+        (
+            current_db,
+            current_role,
+            db_owner,
+            server_host,
+            server_port,
+            is_super,
+            can_createdb,
+            can_createrole,
+            can_repl,
+        ) = row
+        can_bypassrls = False
+        server_version_num = None
+    else:
+        (
+            current_db,
+            current_role,
+            db_owner,
+            server_host,
+            server_port,
+            is_super,
+            can_createdb,
+            can_createrole,
+            can_repl,
+            can_bypassrls,
+            server_version_num,
+        ) = row
 
-    if current_db != APPROVED_TEST_DB_NAME or current_db != expected_url.database:
+    if current_db != profile.database or current_db != expected_url.database:
         raise UnsafeTestDatabaseError(
-            f"Connected database {current_db!r} does not match approved {APPROVED_TEST_DB_NAME!r}."
+            f"Connected database {current_db!r} does not match approved {profile.database!r}."
         )
-    if current_role != APPROVED_TEST_DB_ROLE or current_role != expected_url.username:
+    if current_role != profile.role or current_role != expected_url.username:
         raise UnsafeTestDatabaseError(
-            f"Connected role {current_role!r} does not match approved {APPROVED_TEST_DB_ROLE!r}."
+            f"Connected role {current_role!r} does not match approved {profile.role!r}."
         )
-    if db_owner != APPROVED_TEST_DB_OWNER:
+    if profile.owner is not None and db_owner != profile.owner:
         raise UnsafeTestDatabaseError(
-            f"Database owner {db_owner!r} does not match isolated admin {APPROVED_TEST_DB_OWNER!r}."
+            f"Database owner {db_owner!r} does not match isolated admin {profile.owner!r}."
         )
-    if not server_host or server_port not in {5432, APPROVED_TEST_DB_PORT}:
+    if not server_host or server_port not in {5432, profile.port}:
         raise UnsafeTestDatabaseError(
             f"Connected server endpoint {server_host!r}:{server_port!r} is not an approved TCP target."
         )
-    if any((is_super, can_createdb, can_createrole, can_repl)):
+    if profile.require_pg16:
+        if server_version_num is None or not (160000 <= int(server_version_num) < 170000):
+            raise UnsafeTestDatabaseError(
+                f"VC-03 test target requires PostgreSQL 16; got server_version_num={server_version_num!r}."
+            )
+    if any((is_super, can_createdb, can_createrole, can_repl)) or (profile.forbid_bypassrls and can_bypassrls):
         raise UnsafeTestDatabaseError(
             f"Role {current_role!r} holds forbidden elevated privileges "
-            f"(super={is_super}, createdb={can_createdb}, createrole={can_createrole}, repl={can_repl})."
+            f"(super={is_super}, createdb={can_createdb}, createrole={can_createrole}, repl={can_repl}, bypassrls={can_bypassrls})."
         )
 
 

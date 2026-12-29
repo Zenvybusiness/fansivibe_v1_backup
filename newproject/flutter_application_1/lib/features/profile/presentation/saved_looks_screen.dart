@@ -574,27 +574,46 @@ class _SavedLookCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final score = savedCompatibilityPoints(look.snapshot, look.sourceContext);
+    final unavailable = look.isUnavailable || look.isContentSuppressed;
+    final score = unavailable
+        ? null
+        : savedCompatibilityPoints(look.snapshot, look.sourceContext);
+    final displayTitle = look.isContentSuppressed
+        ? 'Removed due to rights review'
+        : (look.title.isEmpty ? 'Untitled' : look.title);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         FansiHeroCard(
-          eyebrow: _eyebrow,
+          eyebrow: unavailable ? 'UNAVAILABLE' : _eyebrow,
           image: SavedLookMosaicImage(
-            items: look.items ?? const [],
-            fallbackIcon: _icon,
-            fallbackColor: _color,
+            items: unavailable ? const [] : (look.items ?? const []),
+            fallbackIcon: look.isContentSuppressed
+                ? Icons.gpp_maybe_outlined
+                : (unavailable ? Icons.inventory_2_outlined : _icon),
+            fallbackColor: unavailable
+                ? FansivibeColors.textSecondary
+                : _color,
           ),
-          badge: score == null
-              ? null
-              : FansiBadge(
-                  score: score,
-                  label: 'Saved compatibility $score/100',
-                ),
-          title: look.title.isEmpty ? 'Untitled' : look.title,
-          subtitle: look.sourceRunId != null
+          badge: unavailable
+              ? FansiBadge(
+                  score: 0,
+                  label: look.isContentSuppressed
+                      ? 'Rights review'
+                      : 'Unavailable',
+                )
+              : (score == null
+                    ? null
+                    : FansiBadge(
+                        score: score,
+                        label: 'Saved compatibility $score/100',
+                      )),
+          title: displayTitle,
+          subtitle: !unavailable && look.sourceRunId != null
               ? 'From run ${look.sourceRunId}'
-              : null,
+              : (unavailable && look.collectionCode != null
+                    ? 'Ref ${look.collectionCode}'
+                    : null),
           onTap: () async {
             final result = await context.pushNamed(
               RouteNames.savedLookDetails,
@@ -613,8 +632,8 @@ class _SavedLookCard extends StatelessWidget {
               FansivibeSpacing.lg,
             ),
             child: Text(
-              _buildFooterText(look),
-              maxLines: 2,
+              unavailable ? look.unavailableMessage : _buildFooterText(look),
+              maxLines: unavailable ? 3 : 2,
               overflow: TextOverflow.ellipsis,
               style: FansivibeTypography.bodyMediumWithFamily.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -630,32 +649,34 @@ class _SavedLookCard extends StatelessWidget {
             onPressed: isDeleting ? null : onDelete,
           ),
         ),
-        const SizedBox(height: 4),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            if (isReacting)
-              const SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-            else ...[
-              IconButton(
-                tooltip: 'Like',
-                icon: const Icon(Icons.thumb_up_outlined, size: 20),
-                color: FansivibeColors.textSecondary,
-                onPressed: onLike,
-              ),
-              IconButton(
-                tooltip: 'Dislike',
-                icon: const Icon(Icons.thumb_down_outlined, size: 20),
-                color: FansivibeColors.textSecondary,
-                onPressed: onDislike,
-              ),
+        if (!unavailable) ...[
+          const SizedBox(height: 4),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              if (isReacting)
+                const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              else ...[
+                IconButton(
+                  tooltip: 'Like',
+                  icon: const Icon(Icons.thumb_up_outlined, size: 20),
+                  color: FansivibeColors.textSecondary,
+                  onPressed: onLike,
+                ),
+                IconButton(
+                  tooltip: 'Dislike',
+                  icon: const Icon(Icons.thumb_down_outlined, size: 20),
+                  color: FansivibeColors.textSecondary,
+                  onPressed: onDislike,
+                ),
+              ],
             ],
-          ],
-        ),
+          ),
+        ],
       ],
     );
   }

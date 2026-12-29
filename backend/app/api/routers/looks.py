@@ -66,21 +66,160 @@ from app.infrastructure.external.knowledge import CatalogKnowledgeSource
 router = APIRouter(prefix="/v1/looks", tags=["looks"])
 
 
+def _resolve_published_catalogue(db: Session, code: str) -> dict | None:
+    """Resolve a catalogue code strictly if currently approved, published, and rights-cleared."""
+    from sqlalchemy import select
+    from app.application.catalogue_service import is_entry_customer_eligible
+    from app.infrastructure.db.models import CatalogueEntry
+
+    entry = db.execute(
+        select(CatalogueEntry).where(CatalogueEntry.collection_code == code)
+    ).scalar_one_or_none()
+    if entry is None or not is_entry_customer_eligible(db, entry):
+        return None
+    return {
+        "id": str(entry.id),
+        "collection_code": entry.collection_code,
+        "content_family": entry.content_family,
+        "primary_category": entry.primary_category,
+        "primary_subcategory": entry.primary_subcategory,
+        "title": entry.title,
+    }
+
+
+_STRIPPED_UNAVAILABLE_SNAPSHOT_KEYS = frozenset(
+    {
+        "imageUrl",
+        "image_url",
+        "thumbnailUrl",
+        "thumbnail_url",
+        "url",
+        "media",
+        "offers",
+        "links",
+        "scanImageUrl",
+    }
+)
+
+
+def _catalogue_ref_from_snapshot(snapshot: dict) -> tuple[str | None, str | None] | None:
+    if not isinstance(snapshot, dict):
+        return None
+    raw_look_id = snapshot.get("look_id")
+    is_cat = (
+        snapshot.get("kind") == "unified_catalogue"
+        or (isinstance(raw_look_id, str) and raw_look_id.startswith("catalogue:"))
+    )
+    if not is_cat:
+        return None
+    cat_id = snapshot.get("catalogue_id")
+    code = snapshot.get("collection_code")
+    if not code and isinstance(raw_look_id, str) and raw_look_id.startswith("catalogue:"):
+        code = raw_look_id.removeprefix("catalogue:")
+    norm_code = str(code).strip().upper() if code else None
+    return (str(cat_id) if cat_id else None, norm_code)
+
+
 def _record_to_schema(
     record,
     items: list[HydratedGarmentItem] | None = None,
     wear: SavedLookWearStats | None = None,
+    *,
+    db: Session | None = None,
 ) -> SavedLook:
+    title = record.title
+    snapshot = project_facial_result(record.snapshot)
+    availability_status: str | None = None
+    unavailable_reason: str | None = None
+
+    ref = _catalogue_ref_from_snapshot(record.snapshot)
+    if db is not None and ref is not None:
+        from sqlalchemy import select
+        from app.application.catalogue_service import (
+            has_rights_takedown,
+            is_entry_customer_eligible,
+        )
+        from app.infrastructure.db.models import CatalogueEntry
+
+        cat_id_str, code = ref
+        entry = None
+        if cat_id_str:
+            try:
+                entry = db.get(CatalogueEntry, UUID(cat_id_str))
+            except (ValueError, TypeError):
+                entry = None
+        if entry is None and code:
+            entry = db.execute(
+                select(CatalogueEntry).where(CatalogueEntry.collection_code == code)
+            ).scalar_one_or_none()
+
+        canonical_code = entry.collection_code if entry is not None else code
+        canonical_ref = f"catalogue:{canonical_code}" if canonical_code else record.snapshot.get("look_id")
+
+        if entry is None:
+            availability_status = "unavailable"
+            unavailable_reason = "not_found"
+            snapshot = {
+                k: v
+                for k, v in snapshot.items()
+                if k not in _STRIPPED_UNAVAILABLE_SNAPSHOT_KEYS
+            }
+            snapshot["availability_status"] = "unavailable"
+            snapshot["unavailable_reason"] = "not_found"
+        elif has_rights_takedown(db, entry):
+            # Rights-related takedown: suppress restricted title, images, links and content.
+            availability_status = "unavailable"
+            unavailable_reason = "rights_takedown"
+            title = "Removed due to rights review"
+            snapshot = {
+                "kind": "unified_catalogue",
+                "look_id": canonical_ref,
+                "catalogue_id": str(entry.id),
+                "collection_code": entry.collection_code,
+                "content_family": entry.content_family,
+                "availability_status": "unavailable",
+                "unavailable_reason": "rights_takedown",
+                "content_suppressed": True,
+            }
+        elif not is_entry_customer_eligible(db, entry):
+            availability_status = "unavailable"
+            unavailable_reason = (
+                entry.publication_status
+                if entry.publication_status != "published"
+                else (
+                    entry.review_status
+                    if entry.review_status != "approved"
+                    else "media_unavailable"
+                )
+            )
+            snapshot = {
+                k: v
+                for k, v in snapshot.items()
+                if k not in _STRIPPED_UNAVAILABLE_SNAPSHOT_KEYS
+            }
+            snapshot["availability_status"] = "unavailable"
+            snapshot["unavailable_reason"] = unavailable_reason
+        else:
+            availability_status = "available"
+            snapshot = {
+                **snapshot,
+                "availability_status": "available",
+            }
+            snapshot.pop("unavailable_reason", None)
+            snapshot.pop("content_suppressed", None)
+
     return SavedLook(
         id=record.id,
         lookId=record.look_id,
-        title=record.title,
+        title=title,
         sourceContext=record.source_context,
-        snapshot=project_facial_result(record.snapshot),
+        snapshot=snapshot,
         sourceRunId=record.source_run_id,
         createdAt=record.created_at,
         items=items,
         wear=wear,
+        availabilityStatus=availability_status,
+        unavailableReason=unavailable_reason,
     )
 
 
@@ -301,6 +440,7 @@ def save_today_look(
         knowledge=CatalogKnowledgeSource(),
         wardrobe_items=WardrobeItemRepositorySQL(db),
         activity_days=ActivityDayRepositorySQL(db),
+        catalogue_resolver=lambda code: _resolve_published_catalogue(db, code),
     )
     record, created = use_case(
         user_id=user_id,
@@ -310,7 +450,7 @@ def save_today_look(
         source_context=request.sourceContext,
         idempotency_key=idempotency_key,
     )
-    return _record_to_schema(record)
+    return _record_to_schema(record, db=db)
 
 
 @router.post(
@@ -337,6 +477,7 @@ def save_look(
         knowledge=CatalogKnowledgeSource(),
         wardrobe_items=WardrobeItemRepositorySQL(db),
         activity_days=ActivityDayRepositorySQL(db),
+        catalogue_resolver=lambda code: _resolve_published_catalogue(db, code),
     )
     record, created = use_case(
         user_id=user_id,
@@ -346,7 +487,7 @@ def save_look(
         source_context=request.sourceContext,
         idempotency_key=idempotency_key,
     )
-    return _record_to_schema(record)
+    return _record_to_schema(record, db=db)
 
 
 @router.post("/saved/scan", response_model=SavedLook, status_code=201)
@@ -450,6 +591,7 @@ async def list_saved_looks(
                 item,
                 items=hydrated_map.get(item.id) if include_items else None,
                 wear=wear_map.get(item.id, zero_wear),
+                db=db,
             )
             for item in items
         ],
@@ -490,6 +632,7 @@ async def get_saved_look(
             record.id,
             SavedLookWearStats(wearCount=0, lastWornAt=None, hasRecordedWear=False),
         ),
+        db=db,
     )
     image_key = record.snapshot.get("scanImageKey")
     run_id = record.snapshot.get("scanRunId")

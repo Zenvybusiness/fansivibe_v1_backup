@@ -53,6 +53,8 @@ class SavedLook(BaseModel):
     createdAt: datetime
     items: Optional[list[HydratedGarmentItem]] = None
     wear: Optional[SavedLookWearStats] = None
+    availabilityStatus: Optional[Literal["available", "unavailable"]] = None
+    unavailableReason: Optional[str] = None
 
 
 class SavedLookList(BaseModel):

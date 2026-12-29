@@ -578,7 +578,15 @@ void main() {
         await tester.pumpAndSettle();
 
         // Open item, save it, and navigate back to landing
-        await tester.tap(find.text('Low-Profile Trainers'));
+        final trainersFinder = find.text('Low-Profile Trainers');
+        await tester.scrollUntilVisible(
+          trainersFinder,
+          200,
+          scrollable: downScrollable,
+        );
+        await tester.ensureVisible(trainersFinder);
+        await tester.pumpAndSettle();
+        await tester.tap(trainersFinder);
         await tester.pumpAndSettle();
         expect(find.byType(EntryDetail), findsOneWidget);
         await tester.tap(find.byTooltip('Save Low-Profile Trainers'));

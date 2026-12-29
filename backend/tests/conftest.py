@@ -58,7 +58,10 @@ from tests.db_safety import (
 )
 
 _TRUNCATE = (
-    "TRUNCATE rate_limit_buckets, offer_price_history, retailer_offers, product_variants, retailers, "
+    "TRUNCATE catalogue_audit_events, catalogue_revisions, look_components, "
+    "catalogue_knowledge_mappings, visual_provenance, visual_assets, visual_items, "
+    "catalogue_entries, catalogue_import_batches, "
+    "rate_limit_buckets, offer_price_history, retailer_offers, product_variants, retailers, "
     "discovery_events, "
     "media_attention_contributing_records, media_attention_observations, "
     "search_interest_observations, product_observations, "

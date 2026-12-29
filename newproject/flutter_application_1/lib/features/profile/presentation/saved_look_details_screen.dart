@@ -1269,6 +1269,78 @@ class _SavedLookDetailsScreenState extends State<SavedLookDetailsScreen> {
       );
     }
 
+    if (look.isContentSuppressed || look.isUnavailable) {
+      final safeTitle = look.isContentSuppressed
+          ? 'Removed due to rights review'
+          : (look.title.isEmpty ? 'Unavailable item' : look.title);
+      return Scaffold(
+        backgroundColor: scaffoldBg,
+        appBar: AppBar(
+          backgroundColor: scaffoldBg,
+          elevation: 0,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_rounded),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+          title: Text(
+            'UNAVAILABLE',
+            style: FansivibeTypography.labelMediumWithFamily.copyWith(
+              color: secondaryText,
+              letterSpacing: 1.2,
+            ),
+          ),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.delete_outline_rounded),
+              tooltip: 'Remove Look',
+              onPressed: _isDeleting ? null : _handleDelete,
+            ),
+          ],
+        ),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(FansivibeSpacing.xl),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  look.isContentSuppressed
+                      ? Icons.gpp_maybe_outlined
+                      : Icons.inventory_2_outlined,
+                  size: 48,
+                  color: secondaryText,
+                ),
+                const SizedBox(height: FansivibeSpacing.md),
+                Text(
+                  safeTitle,
+                  style: theme.textTheme.titleLarge?.copyWith(color: primaryText),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: FansivibeSpacing.sm),
+                Text(
+                  look.unavailableMessage,
+                  style: theme.textTheme.bodyMedium?.copyWith(color: secondaryText),
+                  textAlign: TextAlign.center,
+                ),
+                if (look.collectionCode != null) ...[
+                  const SizedBox(height: FansivibeSpacing.sm),
+                  Text(
+                    'Ref: ${look.collectionCode}',
+                    style: theme.textTheme.labelSmall?.copyWith(color: secondaryText),
+                  ),
+                ],
+                const SizedBox(height: FansivibeSpacing.lg),
+                FansiButton.tertiary(
+                  label: _isDeleting ? 'Removing…' : 'Remove from Saved',
+                  onPressed: _isDeleting ? null : _handleDelete,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
     final score = savedCompatibilityPoints(look.snapshot, look.sourceContext);
     final items = look.items ?? const [];
     final rawReasons =

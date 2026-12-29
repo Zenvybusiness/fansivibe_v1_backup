@@ -1,0 +1,263 @@
+import 'package:flutter/material.dart';
+
+import 'package:fansivibe/features/discover/data/unified_catalogue_client.dart';
+
+/// Shared data-driven detail screen rendering all 14 VC-02G templates without
+/// per-product or per-reference source code.
+class UnifiedCatalogueDetailScreen extends StatelessWidget {
+  const UnifiedCatalogueDetailScreen({
+    super.key,
+    required this.entry,
+    required this.client,
+    this.onSave,
+    this.onAskStylist,
+    this.onRecreateLook,
+    this.onOpenOffer,
+  });
+
+  final UnifiedCatalogueEntry entry;
+  final UnifiedCatalogueClient client;
+  final VoidCallback? onSave;
+  final ValueChanged<String>? onAskStylist;
+  final VoidCallback? onRecreateLook;
+  final ValueChanged<UnifiedOffer>? onOpenOffer;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final ext = entry.extensionPayload;
+    final template = entry.templateKind;
+    final swatches = (ext['app_palette_hex_swatches'] is List)
+        ? (ext['app_palette_hex_swatches'] as List).map((e) => e.toString()).toList()
+        : const <String>[];
+    final instructions = (ext['app_barber_instructions'] is List)
+        ? (ext['app_barber_instructions'] as List).map((e) => e.toString()).toList()
+        : const <String>[];
+    final steps = (ext['edu_steps'] is List)
+        ? (ext['edu_steps'] as List).map((e) => e.toString()).toList()
+        : const <String>[];
+    final doList = (ext['edu_do_list'] is List)
+        ? (ext['edu_do_list'] as List).map((e) => e.toString()).toList()
+        : const <String>[];
+    final dontList = (ext['edu_dont_list'] is List)
+        ? (ext['edu_dont_list'] as List).map((e) => e.toString()).toList()
+        : const <String>[];
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(entry.primarySubcategory),
+        actions: [
+          if (onSave != null)
+            IconButton(
+              icon: const Icon(Icons.bookmark_border),
+              onPressed: onSave,
+              tooltip: 'Save',
+            ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          if (entry.media.isNotEmpty) _Gallery(media: entry.media, client: client),
+          const SizedBox(height: 16),
+          Text(entry.title, style: theme.textTheme.headlineSmall),
+          if (entry.subtitle != null && entry.subtitle!.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(entry.subtitle!, style: theme.textTheme.labelLarge),
+          ],
+          const SizedBox(height: 8),
+          Text(entry.shortDescription, style: theme.textTheme.bodyMedium),
+
+          // Color swatches (Template 10)
+          if (swatches.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            Text('Color Palette Swatches', style: theme.textTheme.titleMedium),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: swatches.map((hex) => _ColorChip(hex: hex)).toList(),
+            ),
+          ],
+
+          // Variants (Templates 01-03, 06)
+          if (entry.variants.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            Text('Available Variants', style: theme.textTheme.titleMedium),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: entry.variants
+                  .map((v) => Chip(label: Text('${v.size ?? ''} ${v.color ?? ''}'.trim())))
+                  .toList(),
+            ),
+          ],
+
+          // Retailer offers (D4 freshness preserved)
+          if (entry.offers.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            Text('Verified Retailer Offers', style: theme.textTheme.titleMedium),
+            const SizedBox(height: 8),
+            ...entry.offers.map(
+              (o) => Card(
+                child: ListTile(
+                  title: Text(o.retailerName ?? 'Retailer'),
+                  subtitle: Text(
+                    o.freshnessWarning ?? 'Last verified price (not live stock)',
+                  ),
+                  trailing: o.price != null
+                      ? Text('${o.currency} ${o.price!.toStringAsFixed(0)}')
+                      : const Text('Unverified'),
+                  onTap: onOpenOffer != null ? () => onOpenOffer!(o) : null,
+                ),
+              ),
+            ),
+          ],
+
+          // Complete-look components (Templates 08-09)
+          if (entry.lookComponents.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            Text('Look Components', style: theme.textTheme.titleMedium),
+            const SizedBox(height: 8),
+            ...entry.lookComponents.map(
+              (c) => ListTile(
+                dense: true,
+                leading: Icon(c.isRequired ? Icons.check_circle_outline : Icons.circle_outlined),
+                title: Text(c.componentTitle ?? c.slotName),
+                subtitle: Text(c.slotName),
+              ),
+            ),
+          ],
+
+          // Barber / trimming instructions (Templates 04, 05, 09)
+          if (instructions.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            Text('Reviewed Instructions', style: theme.textTheme.titleMedium),
+            const SizedBox(height: 8),
+            ...instructions.map((line) => Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Text('• $line'),
+                )),
+          ],
+
+          // Educational steps & Do/Avoid (Templates 07, 12, 13)
+          if (steps.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            Text('Steps', style: theme.textTheme.titleMedium),
+            const SizedBox(height: 8),
+            ...steps.asMap().entries.map((e) => Text('${e.key + 1}. ${e.value}')),
+          ],
+          if (doList.isNotEmpty || dontList.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            if (doList.isNotEmpty) Text('Do: ${doList.join(" · ")}'),
+            if (dontList.isNotEmpty) Text('Avoid: ${dontList.join(" · ")}'),
+          ],
+
+          // Trend honesty guard (Template 14)
+          if (template == 'trend_observation') ...[
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Text(
+                'Editorial observation only — not verified market demand.',
+              ),
+            ),
+          ],
+
+          // POL-14 & limitations footer
+          const SizedBox(height: 20),
+          Text(
+            'General reference only. Physical fit and individual results are never guaranteed.',
+            style: theme.textTheme.bodySmall,
+          ),
+
+          const SizedBox(height: 20),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              if (onAskStylist != null)
+                FilledButton.icon(
+                  onPressed: () => onAskStylist!(
+                    'Tell me how to style ${entry.title}.',
+                  ),
+                  icon: const Icon(Icons.auto_awesome),
+                  label: const Text('Ask AI Stylist'),
+                ),
+              if (template == 'complete_outfit' && onRecreateLook != null)
+                OutlinedButton.icon(
+                  onPressed: onRecreateLook,
+                  icon: const Icon(Icons.checkroom),
+                  label: const Text('Recreate Look'),
+                ),
+              if (onSave != null)
+                OutlinedButton.icon(
+                  onPressed: onSave,
+                  icon: const Icon(Icons.bookmark_add_outlined),
+                  label: const Text('Save'),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Gallery extends StatelessWidget {
+  const _Gallery({required this.media, required this.client});
+  final List<UnifiedMediaAsset> media;
+  final UnifiedCatalogueClient client;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 260,
+      child: PageView.builder(
+        itemCount: media.length,
+        itemBuilder: (context, index) {
+          final item = media[index];
+          final rawUrl = item.url ?? item.thumbnailUrl;
+          if (rawUrl == null || rawUrl.isEmpty) {
+            return const Center(child: Icon(Icons.image_not_supported_outlined));
+          }
+          return ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Image.network(
+              client.resolveMediaUrl(rawUrl),
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) =>
+                  const Center(child: Icon(Icons.broken_image_outlined)),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _ColorChip extends StatelessWidget {
+  const _ColorChip({required this.hex});
+  final String hex;
+
+  Color _parseColor(String raw) {
+    final clean = raw.replaceAll('#', '');
+    if (clean.length == 6) {
+      return Color(int.parse('FF$clean', radix: 16));
+    }
+    return Colors.grey;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Chip(
+      avatar: CircleAvatar(backgroundColor: _parseColor(hex)),
+      label: Text(hex),
+    );
+  }
+}

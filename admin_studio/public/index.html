@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>Fansivibe Admin Studio V1</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="login-view" class="login-shell hidden">
+    <form id="login-form" class="card login-card">
+      <h1>Fansivibe Admin Studio</h1>
+      <p class="muted">Private founder workspace. Credentials remain server-side only.</p>
+      <label>Founder Actor
+        <input type="text" id="login-user" value="founder" autocomplete="username" required />
+      </label>
+      <label>Passcode
+        <input type="password" id="login-pass" autocomplete="current-password" required />
+      </label>
+      <button type="submit" class="btn primary">Sign in</button>
+      <p id="login-error" class="error-text"></p>
+    </form>
+  </div>
+
+  <div id="app-shell" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="dot"></span>
+        <span>Fansivibe Studio</span>
+      </div>
+      <nav id="nav-list"></nav>
+      <div class="sidebar-footer">
+        <div id="actor-badge" class="muted"></div>
+        <button id="logout-btn" class="btn ghost small">Sign out</button>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <h2 id="view-title">Dashboard</h2>
+        <div class="topbar-actions">
+          <button id="global-new-btn" class="btn primary">+ Add Entry</button>
+        </div>
+      </header>
+      <div id="toast" class="toast hidden"></div>
+      <section id="content-area" class="content-area"></section>
+    </main>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

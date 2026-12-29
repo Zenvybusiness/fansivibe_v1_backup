@@ -234,6 +234,16 @@ class Settings(BaseSettings):
     operator_api_key: str | None = Field(
         default=None, alias="FANSIVIBE_OPERATOR_API_KEY", repr=False
     )
+    # Unified Catalogue V1 (VC-03 / D3 & D4)
+    admin_actor_hmac_secret: str | None = Field(
+        default=None, alias="FANSIVIBE_ADMIN_ACTOR_SECRET", repr=False
+    )
+    catalogue_offer_freshness_days: int = Field(
+        default=14, alias="CATALOGUE_OFFER_FRESHNESS_DAYS"
+    )
+    catalogue_offer_freshness_recent_hours: int = Field(
+        default=24, alias="CATALOGUE_OFFER_FRESHNESS_RECENT_HOURS"
+    )
 
     # Privacy and Media Retention Policies (Phase 5D)
     tryon_retention_enabled: bool = Field(
