@@ -3,8 +3,13 @@ import 'package:go_router/go_router.dart';
 import 'package:fansivibe/features/assistant/data/assistant_client.dart';
 import 'package:fansivibe/features/auth/data/guest_data_migration.dart';
 import 'package:fansivibe/features/learning/domain/learning_service.dart';
+import 'package:fansivibe/features/onboarding/domain/onboarding_first_value_reporter.dart';
+import 'package:fansivibe/features/onboarding/domain/onboarding_journey.dart';
+import 'package:fansivibe/features/onboarding/presentation/onboarding_journey_scope.dart';
+import 'package:fansivibe/features/outfit_builder/data/outfit_builder_mock_data.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
 import 'package:fansivibe/shared/components/fansi_button.dart';
+import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 import 'package:fansivibe/shared/theme/fansivibe_radius.dart';
 import 'package:fansivibe/shared/theme/fansivibe_spacing.dart';
@@ -175,8 +180,64 @@ void _goWithGuidance(
         : 'Signed in — continue where you left off.';
     _snack(context, message);
   }
+  if (_resumeOnboardingOutfitTask(context, destination, intent)) return;
   context.go(destination);
 }
+
+bool _resumeOnboardingOutfitTask(
+  BuildContext context,
+  String destination,
+  PendingAuthIntent? intent,
+) {
+  if (intent?.action != pendingAuthOnboardingOutfitBuilder ||
+      intent?.route != pendingAuthOnboardingOutfitRoute ||
+      destination != pendingAuthOnboardingOutfitRoute ||
+      !AuthSession.isAuthenticated) {
+    return false;
+  }
+  final goal = OnboardingGoal.fromId(intent!.params['goal']);
+  if (goal == null ||
+      (goal != OnboardingGoal.dressBetter &&
+          goal != OnboardingGoal.prepareOccasion &&
+          goal != OnboardingGoal.personalStyle)) {
+    return false;
+  }
+  final controller = OnboardingJourneyScope.maybeOf(context);
+  if (controller == null || controller.startJourney() == null) return false;
+  if (!controller.advanceToGoal() ||
+      !controller.selectGoal(goal) ||
+      !controller.selectAssistance(OnboardingAssistance.guided)) {
+    controller.abandonJourney();
+    return false;
+  }
+
+  final extra = <String, String>{
+    'onboardingJourneyId': controller.journey!.id,
+    if (_allowedBuilderValue(
+          intent.params['occasion'],
+          BuilderOption.occasionOptions,
+        )
+        case final value?)
+      'occasion': value,
+    if (_allowedBuilderValue(intent.params['mood'], BuilderOption.moodOptions)
+        case final value?)
+      'mood': value,
+    if (_allowedBuilderValue(intent.params['fit'], BuilderOption.fitOptions)
+        case final value?)
+      'fit': value,
+  };
+  for (final specialOccasion in ['interview', 'wedding']) {
+    if (intent.params['occasion'] == specialOccasion) {
+      extra['occasion'] = specialOccasion;
+    }
+  }
+  OnboardingFirstValueReporter.arm(controller);
+  context.go(destination, extra: extra);
+  return true;
+}
+
+String? _allowedBuilderValue(String? value, List<BuilderOption> options) =>
+    options.any((option) => option.id == value) ? value : null;
 
 void _snack(BuildContext context, String message) {
   ScaffoldMessenger.of(context).showSnackBar(

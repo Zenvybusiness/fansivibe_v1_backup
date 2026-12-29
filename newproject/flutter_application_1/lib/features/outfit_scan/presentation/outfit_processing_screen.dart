@@ -28,6 +28,7 @@ class OutfitProcessingScreen extends StatefulWidget {
     this.guidance,
     this.stylistClient,
     this.autoOpenResult = false,
+    this.onboardingJourneyId,
   });
 
   final Uint8List? imageBytes;
@@ -39,6 +40,7 @@ class OutfitProcessingScreen extends StatefulWidget {
   final Map<String, dynamic>? guidance;
   final ScanStylistClient? stylistClient;
   final bool autoOpenResult;
+  final String? onboardingJourneyId;
 
   final String? runId;
   final OutfitScanClient? client;
@@ -270,6 +272,10 @@ class _OutfitProcessingScreenState extends State<OutfitProcessingScreen> {
     if (!mounted) return;
     context.pushReplacementNamed(
       RouteNames.scanAnalysis,
+      queryParameters: {
+        if (widget.onboardingJourneyId != null)
+          'onboardingJourneyId': widget.onboardingJourneyId!,
+      },
       extra: (
         snapshot: snapshot,
         runId: runId,
@@ -528,6 +534,11 @@ class _OutfitProcessingScreenState extends State<OutfitProcessingScreen> {
                               if (!mounted) return;
                               context.pushNamed(
                                 RouteNames.scanStylist,
+                                queryParameters: {
+                                  if (widget.onboardingJourneyId != null)
+                                    'onboardingJourneyId':
+                                        widget.onboardingJourneyId!,
+                                },
                                 extra: _resultExtra(_runStatus),
                               );
                             },

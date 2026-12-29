@@ -12,6 +12,10 @@ import 'package:fansivibe/features/learning/domain/learning_service.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
 import 'package:fansivibe/features/wardrobe/presentation/wardrobe_screen.dart';
+import 'package:fansivibe/features/onboarding/domain/onboarding_first_value_reporter.dart';
+import 'package:fansivibe/features/onboarding/domain/onboarding_journey.dart';
+import 'package:fansivibe/features/onboarding/domain/onboarding_journey_controller.dart';
+import 'package:fansivibe/features/onboarding/presentation/onboarding_journey_scope.dart';
 import 'package:fansivibe/app/router/route_names.dart';
 import 'package:fansivibe/app/router/router_shell.dart';
 import 'package:fansivibe/features/wardrobe/presentation/add_wardrobe_category_screen.dart';
@@ -144,6 +148,43 @@ void main() {
   });
 
   group('WardrobeScreen Widget Tests', () {
+    testWidgets('guest wardrobe explains why insight is unavailable', (
+      WidgetTester tester,
+    ) async {
+      await AuthSession.clearSession();
+      LocalStorage.savedLocally = true;
+      final controller = OnboardingJourneyController(
+        featureEnabled: () => true,
+      );
+      addTearDown(controller.dispose);
+      addTearDown(OnboardingFirstValueReporter.clear);
+      controller.startJourney();
+      controller.advanceToGoal();
+      controller.selectGoal(OnboardingGoal.wardrobeUse);
+      controller.selectAssistance(OnboardingAssistance.guided);
+      final journeyId = controller.journey!.id;
+      OnboardingFirstValueReporter.arm(controller);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: OnboardingJourneyScope(
+            controller: controller,
+            child: WardrobeScreen(onboardingJourneyId: journeyId),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining('Personalized wardrobe insights are not available'),
+        findsOneWidget,
+      );
+      expect(
+        controller.journey!.firstValueStatus,
+        FirstValueStatus.notDelivered,
+      );
+    });
+
     testWidgets('renders wardrobe header with title, count, and style type', (
       WidgetTester tester,
     ) async {

@@ -26,7 +26,7 @@ class LocalStorage {
   /// ----- Onboarding & Session -----
 
   static bool get onboardingComplete =>
-      _prefs?.getBool('onboarding_complete') ?? false;
+      _prefs?.get('onboarding_complete') == true;
   static set onboardingComplete(bool value) {
     _prefs?.setBool('onboarding_complete', value);
   }
@@ -58,9 +58,41 @@ class LocalStorage {
     }
   }
 
-  static bool get savedLocally => _prefs?.getBool('saved_locally') ?? false;
+  static bool get savedLocally => _prefs?.get('saved_locally') == true;
   static set savedLocally(bool value) {
     _prefs?.setBool('saved_locally', value);
+  }
+
+  /// Missing flags are a fresh install; values of the wrong type fail closed.
+  static bool get onboardingEntryStateIsValid {
+    final prefs = _prefs;
+    if (prefs == null) return false;
+    final complete = prefs.get('onboarding_complete');
+    final guest = prefs.get('saved_locally');
+    return (complete == null || complete is bool) &&
+        (guest == null || guest is bool);
+  }
+
+  static const _onboardingJourneyKey = 'onboarding_v2_journey_v1';
+
+  /// Versioned guest-only onboarding checkpoint. The journey model owns its
+  /// JSON allowlist and validation; this layer stores only the encoded value.
+  static String? get onboardingJourneyCheckpoint {
+    final value = _prefs?.get(_onboardingJourneyKey);
+    if (value != null && value is! String) {
+      _prefs?.remove(_onboardingJourneyKey);
+      return null;
+    }
+    return value is String ? value : null;
+  }
+
+  static set onboardingJourneyCheckpoint(String? value) {
+    if (_prefs == null) return;
+    if (value == null) {
+      _prefs!.remove(_onboardingJourneyKey);
+    } else {
+      _prefs!.setString(_onboardingJourneyKey, value);
+    }
   }
 
   /// Onboarding milestone flag: true once the guest photo-capture path was

@@ -34,6 +34,7 @@ class OutfitGenerationScreen extends StatefulWidget {
     this.weatherContext,
     this.eventId,
     this.eventTitle,
+    this.onboardingJourneyId,
     this.preferredItemId,
     this.stylingContext = const WardrobeStylingContext(),
     this.outfitRepository,
@@ -52,6 +53,7 @@ class OutfitGenerationScreen extends StatefulWidget {
   /// backend derive call stays prefs-only until it accepts an event).
   final String? eventId;
   final String? eventTitle;
+  final String? onboardingJourneyId;
 
   /// C-04 handoff: saved wardrobe UUID sent as the single C-03
   /// preferred item. Null/empty ≡ baseline (omitted from the wire).
@@ -231,6 +233,8 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
       context.replaceNamed(
         RouteNames.outfitRecommendation,
         extra: <String, dynamic>{
+          if (widget.onboardingJourneyId != null)
+            'onboardingJourneyId': widget.onboardingJourneyId,
           'recommendation': composition.candidates.first.snapshot,
           'candidates': composition.candidates.map((c) => c.toJson()).toList(),
           'request': <String, dynamic>{
@@ -263,6 +267,8 @@ class _OutfitGenerationScreenState extends State<OutfitGenerationScreen> {
       context.replaceNamed(
         RouteNames.outfitRecommendation,
         extra: <String, dynamic>{
+          if (widget.onboardingJourneyId != null)
+            'onboardingJourneyId': widget.onboardingJourneyId,
           'recommendation': outfit.snapshot,
           'request': <String, dynamic>{
             'occasion': widget.occasion,

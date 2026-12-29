@@ -62,6 +62,18 @@ abstract final class AppConfig {
     defaultValue: false,
   );
 
+  /// Enables the Onboarding 2.0 routing foundation in development builds.
+  /// Production remains disabled unless separately approved.
+  static const bool onboarding2Enabled = bool.fromEnvironment(
+    'FANSIVIBE_ONBOARDING_2',
+    defaultValue: false,
+  );
+
+  static const bool onboarding2ProductionApproved = bool.fromEnvironment(
+    'FANSIVIBE_ONBOARDING_2_PRODUCTION_APPROVED',
+    defaultValue: false,
+  );
+
   /// Policy C / Option A feature gate: development flags never authorize
   /// production exposure; production requires its own explicit approval define.
   static bool isFeatureEnabled({
@@ -75,15 +87,20 @@ abstract final class AppConfig {
 
   /// Whether adaptive Home is eligible for the current build.
   static bool get adaptiveHomeEnabledForBuild => isFeatureEnabled(
-        devFlag: adaptiveHomeEnabled,
-        productionApproval: adaptiveHomeProductionApproved,
-      );
+    devFlag: adaptiveHomeEnabled,
+    productionApproval: adaptiveHomeProductionApproved,
+  );
 
   /// Whether Discover Categories are eligible for the current build.
   static bool get discoverCategoryExperienceEnabledForBuild => isFeatureEnabled(
-        devFlag: discoverCategoryExperienceEnabled,
-        productionApproval: discoverCategoryProductionApproved,
-      );
+    devFlag: discoverCategoryExperienceEnabled,
+    productionApproval: discoverCategoryProductionApproved,
+  );
+
+  static bool get onboarding2EnabledForBuild => isFeatureEnabled(
+    devFlag: onboarding2Enabled,
+    productionApproval: onboarding2ProductionApproved,
+  );
 
   /// Enables the live backend visual-catalogue strip inside Discovery
   /// categories (`hair`, `accessories`, `footwear`).
@@ -102,9 +119,9 @@ abstract final class AppConfig {
 
   /// Whether the live visual catalogue API integration is eligible for this build.
   static bool get visualCatalogueEnabledForBuild => isFeatureEnabled(
-        devFlag: visualCatalogueEnabled,
-        productionApproval: visualCatalogueProductionApproved,
-      );
+    devFlag: visualCatalogueEnabled,
+    productionApproval: visualCatalogueProductionApproved,
+  );
 
   /// Production reasoning request deadline (Phase 3AL timeout hierarchy).
   ///

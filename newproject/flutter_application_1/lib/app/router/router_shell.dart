@@ -4,6 +4,10 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:fansivibe/shared/camera/camera_lifecycle_coordinator.dart';
+import 'package:fansivibe/features/onboarding/domain/onboarding_journey.dart';
+import 'package:fansivibe/features/onboarding/domain/onboarding_first_value_reporter.dart';
+import 'package:fansivibe/features/onboarding/presentation/onboarding_journey_scope.dart';
+import 'package:fansivibe/features/onboarding/presentation/widgets/onboarding_v2_shared.dart';
 import 'package:fansivibe/shared/theme/fansivibe_layout.dart';
 
 class RouterShell extends StatelessWidget {
@@ -11,8 +15,14 @@ class RouterShell extends StatelessWidget {
 
   final StatefulNavigationShell navigationShell;
 
-  void _select(int index) {
+  void _select(BuildContext context, int index) {
     final isCurrent = index == navigationShell.currentIndex;
+    final onboarding = OnboardingJourneyScope.maybeOf(context);
+    if (!isCurrent) OnboardingFirstValueReporter.clear();
+    if (!isCurrent &&
+        onboarding?.journey?.firstValueStatus == FirstValueStatus.delivered) {
+      onboarding!.completeJourney();
+    }
     if (!isCurrent) {
       FocusManager.instance.primaryFocus?.unfocus();
       CameraLifecycleCoordinator.stopAll();
@@ -22,6 +32,7 @@ class RouterShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final onboarding = OnboardingJourneyScope.maybeOf(context);
     final theme = Theme.of(context);
     final wide = MediaQuery.sizeOf(context).width >= FansivibeLayout.wideWidth;
     final nativePhone =
@@ -41,7 +52,7 @@ class RouterShell extends StatelessWidget {
                 extended: true,
                 scrollable: true,
                 selectedIndex: navigationShell.currentIndex,
-                onDestinationSelected: _select,
+                onDestinationSelected: (index) => _select(context, index),
                 destinations: [
                   for (final (label, icon, selected) in _destinations)
                     NavigationRailDestination(
@@ -53,7 +64,27 @@ class RouterShell extends StatelessWidget {
               ),
             ),
           if (wide) const VerticalDivider(width: 1),
-          Expanded(key: const ValueKey('tab-content'), child: navigationShell),
+          Expanded(
+            child: Column(
+              children: [
+                Expanded(
+                  key: const ValueKey('tab-content'),
+                  child: navigationShell,
+                ),
+                if (onboarding != null)
+                  OnboardingContinuationActions(
+                    controller: onboarding,
+                    route: switch (navigationShell.currentIndex) {
+                      0 => '/home',
+                      1 => '/discover',
+                      2 => '/stylist',
+                      3 => '/wardrobe',
+                      _ => '/profile',
+                    },
+                  ),
+              ],
+            ),
+          ),
         ],
       ),
       bottomNavigationBar: wide || keyboardVisible
@@ -70,7 +101,7 @@ class RouterShell extends StatelessWidget {
                     ? Duration.zero
                     : FansivibeLayout.feedbackDuration,
                 selectedIndex: navigationShell.currentIndex,
-                onDestinationSelected: _select,
+                onDestinationSelected: (index) => _select(context, index),
                 labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
                 destinations: [
                   for (final (label, icon, selected) in _destinations)

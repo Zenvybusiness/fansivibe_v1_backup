@@ -2,6 +2,9 @@ import 'dart:convert';
 
 import 'package:fansivibe/shared/utils/local_storage.dart';
 
+const pendingAuthOnboardingOutfitBuilder = 'onboarding_outfit_builder';
+const pendingAuthOnboardingOutfitRoute = '/stylist/build-outfit';
+
 /// Pending authenticated-action intent (guest → auth conversion).
 ///
 /// Single-slot, LocalStorage-backed mechanism — no database, no new
@@ -141,14 +144,14 @@ String resolvePostAuthDestination(PendingAuthIntent? intent) {
   }
   if (_safePostAuthRoutes.contains(candidate)) return candidate;
   // Walk up to the nearest safe parent.
-  final segments =
-      candidate.split('/').where((s) => s.isNotEmpty).toList();
+  final segments = candidate.split('/').where((s) => s.isNotEmpty).toList();
   while (segments.length > 1) {
     segments.removeLast();
     candidate = '/${segments.join('/')}';
     if (_safePostAuthRoutes.contains(candidate)) return candidate;
   }
-  if (segments.length == 1 && _safePostAuthRoutes.contains('/${segments.first}')) {
+  if (segments.length == 1 &&
+      _safePostAuthRoutes.contains('/${segments.first}')) {
     return '/${segments.first}';
   }
   return home;

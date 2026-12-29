@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:fansivibe/app/router/route_names.dart';
+import 'package:fansivibe/features/onboarding/domain/onboarding_feature_adapter.dart';
+import 'package:fansivibe/features/onboarding/domain/onboarding_first_value_reporter.dart';
 import 'package:fansivibe/features/hairstyle/domain/hairstyle_advisor_controller.dart';
 import 'package:fansivibe/features/hairstyle/domain/hairstyle_advisor_models.dart';
 import 'package:fansivibe/features/hairstyle/presentation/widgets/hairstyle_advisor_widgets.dart';
@@ -72,6 +74,17 @@ class _HairstyleDirectionScreenState extends State<HairstyleDirectionScreen>
       animation: widget.controller,
       builder: (context, _) {
         final result = widget.controller.result;
+        if (result != null && result.currentDirection != null) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) {
+              OnboardingFirstValueReporter.reportFromCurrentRoute(
+                context,
+                FirstValueEvidence.advisorResult,
+                journeyId: widget.controller.onboardingJourneyId,
+              );
+            }
+          });
+        }
         if (result == null) {
           return Scaffold(
             backgroundColor: theme.scaffoldBackgroundColor,

@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:fansivibe/app/router/app_router.dart';
 import 'package:fansivibe/app/router/auth_guard.dart';
+import 'package:fansivibe/core/config/app_config.dart';
 import 'package:fansivibe/features/onboarding/presentation/screens/entry_screen.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/theme/fansivibe_theme.dart';
@@ -26,22 +27,21 @@ Future<void> _coldStart({Map<String, Object> seed = const {}}) async {
   LocalStorage.init(prefs: await SharedPreferences.getInstance());
 }
 
-Widget _harness() {
+Widget _harness({String initialLocation = '/entry'}) {
   return MaterialApp.router(
     theme: FansivibeTheme.darkTheme,
     routerConfig: GoRouter(
-      initialLocation: '/entry',
+      initialLocation: initialLocation,
       refreshListenable: AuthSession.authVersion,
-      redirect: (context, state) {
-        final isAuthenticated = AuthSession.isAuthenticated;
-        final isGuest = !isAuthenticated && LocalStorage.savedLocally;
-        if (isGuest && state.uri.path == '/entry') return '/home';
-        return authRedirect(
-          state.uri.path,
-          isAuthenticated: isAuthenticated,
-          isGuest: isGuest,
-        );
-      },
+      redirect: (context, state) => appRouteRedirect(
+        location: state.uri.path,
+        isAuthenticated: AuthSession.isAuthenticated,
+        isGuest: !AuthSession.isAuthenticated && LocalStorage.savedLocally,
+        sessionExpired: AuthSession.sessionExpired,
+        onboardingComplete: LocalStorage.onboardingComplete,
+        localStateValid: LocalStorage.onboardingEntryStateIsValid,
+        onboarding2Enabled: AppConfig.onboarding2EnabledForBuild,
+      ),
       routes: appRoutes,
     ),
   );
@@ -60,16 +60,18 @@ void main() {
   });
 
   group('P0-3 cold start', () {
-    test('storage is initialized before first frame (main() contract)', () async {
-      await _coldStart();
-      expect(LocalStorage.isInitialized, isTrue);
-    });
+    test(
+      'storage is initialized before first frame (main() contract)',
+      () async {
+        await _coldStart();
+        expect(LocalStorage.isInitialized, isTrue);
+      },
+    );
 
-    testWidgets('returning authenticated user reaches home after restart',
-        (WidgetTester tester) async {
-      await _coldStart(
-        seed: const {'auth_token': 'returning-session-token'},
-      );
+    testWidgets('returning authenticated user reaches home after restart', (
+      WidgetTester tester,
+    ) async {
+      await _coldStart(seed: const {'auth_token': 'returning-session-token'});
       expect(AuthSession.isAuthenticated, isTrue);
 
       await tester.pumpWidget(_harness());
@@ -84,8 +86,9 @@ void main() {
       expect(find.text('Explore looks'), findsNothing);
     });
 
-    testWidgets('onboarded user without token reaches home after restart',
-        (WidgetTester tester) async {
+    testWidgets('onboarded user without token reaches home after restart', (
+      WidgetTester tester,
+    ) async {
       await _coldStart(
         seed: const {'onboarding_complete': true, 'saved_locally': true},
       );
@@ -101,8 +104,9 @@ void main() {
       expect(find.text('Explore looks'), findsNothing);
     });
 
-    testWidgets('signed-out first launch stays on entry',
-        (WidgetTester tester) async {
+    testWidgets('signed-out first launch stays on entry', (
+      WidgetTester tester,
+    ) async {
       await _coldStart();
       expect(AuthSession.isAuthenticated, isFalse);
       expect(LocalStorage.onboardingComplete, isFalse);
@@ -116,5 +120,28 @@ void main() {
       expect(find.text('Fansivibe'), findsOneWidget);
       expect(find.text('Analyze My Style'), findsOneWidget);
     });
+
+    testWidgets('direct disabled V2 route returns to the legacy entry', (
+      WidgetTester tester,
+    ) async {
+      await _coldStart();
+      await tester.pumpWidget(_harness(initialLocation: '/onboarding/v2/goal'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(EntryScreen), findsOneWidget);
+      expect(find.text('Analyze My Style'), findsOneWidget);
+    });
+
+    test(
+      'malformed local eligibility state fails closed without throwing',
+      () async {
+        await _coldStart(seed: const {'saved_locally': 'true'});
+
+        expect(LocalStorage.onboardingEntryStateIsValid, isFalse);
+        expect(LocalStorage.savedLocally, isFalse);
+        expect(LocalStorage.onboardingComplete, isFalse);
+      },
+    );
   });
 }

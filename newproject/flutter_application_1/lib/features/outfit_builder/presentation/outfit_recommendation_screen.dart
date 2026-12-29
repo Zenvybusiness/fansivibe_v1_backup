@@ -4,6 +4,8 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:fansivibe/app/router/route_names.dart';
+import 'package:fansivibe/features/onboarding/domain/onboarding_feature_adapter.dart';
+import 'package:fansivibe/features/onboarding/domain/onboarding_first_value_reporter.dart';
 import 'package:fansivibe/features/outfit_builder/data/outfit_client.dart';
 import 'package:fansivibe/features/outfit_builder/data/outfit_models.dart';
 import 'package:fansivibe/features/outfit_builder/data/outfit_repository.dart';
@@ -53,6 +55,7 @@ class OutfitRecommendationScreen extends StatefulWidget {
     this.aestheticGuidanceServiceFactory,
     this.occasionGuidanceServiceFactory,
     this.trendIntelligenceServiceFactory,
+    this.onboardingJourneyId,
     super.key,
   });
 
@@ -79,6 +82,7 @@ class OutfitRecommendationScreen extends StatefulWidget {
   final AestheticGuidanceService Function()? aestheticGuidanceServiceFactory;
   final OccasionGuidanceService Function()? occasionGuidanceServiceFactory;
   final TrendIntelligenceService Function()? trendIntelligenceServiceFactory;
+  final String? onboardingJourneyId;
 
   @override
   State<OutfitRecommendationScreen> createState() =>
@@ -134,6 +138,18 @@ class _OutfitRecommendationScreenState
       _candidates = [_rec.toCandidate()];
     }
     _selectedCandidateIndex = 0;
+    if (widget.recommendation.components.isNotEmpty &&
+        widget.recommendation.title.trim().isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          OnboardingFirstValueReporter.reportFromCurrentRoute(
+            context,
+            FirstValueEvidence.outfitRecommendation,
+            journeyId: widget.onboardingJourneyId,
+          );
+        }
+      });
+    }
   }
 
   void _onAccountChanged() {
@@ -380,6 +396,10 @@ class _OutfitRecommendationScreenState
 
   Future<void> _handleSave() async {
     if (_account != AuthSession.authVersion.value) return;
+    if (isGuestUser || !AuthSession.isAuthenticated) {
+      promptGuestSignIn(context, action: 'Sign in to save outfits.');
+      return;
+    }
     if (_saving || _regenerating || _saved) return;
     final title = _rec.title.trim();
     if (title.isEmpty || title.length > 200) {
@@ -389,10 +409,11 @@ class _OutfitRecommendationScreenState
     setState(() => _saving = true);
     // Keep handoff provenance with new saves without mutating the server
     // snapshot or rewriting historical records.
-    final context = widget.request.stylingContext;
+    final stylingContext = widget.request.stylingContext;
     final snapshot = <String, dynamic>{
       ..._rec.snapshot,
-      if (!context.isEmpty) 'stylingContext': context.toRouteExtra(),
+      if (!stylingContext.isEmpty)
+        'stylingContext': stylingContext.toRouteExtra(),
     };
     final saved = await _repository.saveOutfit(
       title: _rec.title,

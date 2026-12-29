@@ -69,6 +69,7 @@ flutter:
     - assets/images/beard/
     - assets/images/grooming/
     - assets/images/hairstyle/
+    - assets/images/onboarding/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

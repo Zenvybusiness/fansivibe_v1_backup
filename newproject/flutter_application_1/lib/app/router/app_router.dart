@@ -22,6 +22,13 @@ import 'package:fansivibe/shared/components/fansi_error_view.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 import 'package:fansivibe/features/onboarding/presentation/screens/splash_screen.dart';
 import 'package:fansivibe/features/onboarding/presentation/screens/entry_screen.dart';
+import 'package:fansivibe/features/onboarding/domain/onboarding_journey_controller.dart';
+import 'package:fansivibe/features/onboarding/domain/onboarding_journey.dart';
+import 'package:fansivibe/features/onboarding/presentation/screens/onboarding_v2_assistance_screen.dart';
+import 'package:fansivibe/features/onboarding/presentation/screens/onboarding_v2_context_screen.dart';
+import 'package:fansivibe/features/onboarding/presentation/screens/onboarding_v2_result_screen.dart';
+import 'package:fansivibe/features/onboarding/presentation/screens/onboarding_v2_goal_screen.dart';
+import 'package:fansivibe/features/onboarding/presentation/screens/onboarding_v2_welcome_screen.dart';
 import 'package:fansivibe/features/assistant/presentation/assistant_screen.dart';
 import 'package:fansivibe/features/assistant/domain/assistant_service.dart';
 import 'package:fansivibe/features/knowledge/presentation/fashion_reasoning_screen.dart';
@@ -153,6 +160,7 @@ List<RouteBase> buildAppRoutes({
   WardrobeRepository? isolatedWardrobeRepository,
   EventsRepository? isolatedEventsRepository,
 }) => [
+  ..._buildOnboarding2Routes(),
   GoRoute(
     path: '/splash',
     name: RouteNames.splash,
@@ -240,6 +248,8 @@ List<RouteBase> buildAppRoutes({
             key: ValueKey(current),
             initialDraft: current == epoch ? draft : null,
             initialImage: current == epoch ? image : null,
+            onboardingJourneyId:
+                state.uri.queryParameters['onboardingJourneyId'],
           ),
         );
       }
@@ -363,14 +373,24 @@ List<RouteBase> buildAppRoutes({
           GoRoute(
             path: '/discover',
             name: RouteNames.discover,
-            builder: (context, state) => DiscoverScreen(
-              colorGuidanceServiceFactory: isolatedColorGuidanceService,
-              garmentGuidanceServiceFactory: isolatedGarmentGuidanceService,
-              outfitGuidanceServiceFactory: isolatedOutfitGuidanceService,
-              aestheticGuidanceServiceFactory: isolatedAestheticGuidanceService,
-              occasionGuidanceServiceFactory: isolatedOccasionGuidanceService,
-              trendIntelligenceServiceFactory: isolatedTrendIntelligenceService,
-            ),
+            builder: (context, state) {
+              final onboardingExtra = state.extra is Map<String, String>
+                  ? state.extra as Map<String, String>
+                  : null;
+              return DiscoverScreen(
+                initialCategoryLabel: onboardingExtra?['initialCategoryLabel'],
+                initialStyleFilter: onboardingExtra?['initialStyleFilter'],
+                onboardingJourneyId: onboardingExtra?['onboardingJourneyId'],
+                colorGuidanceServiceFactory: isolatedColorGuidanceService,
+                garmentGuidanceServiceFactory: isolatedGarmentGuidanceService,
+                outfitGuidanceServiceFactory: isolatedOutfitGuidanceService,
+                aestheticGuidanceServiceFactory:
+                    isolatedAestheticGuidanceService,
+                occasionGuidanceServiceFactory: isolatedOccasionGuidanceService,
+                trendIntelligenceServiceFactory:
+                    isolatedTrendIntelligenceService,
+              );
+            },
             routes: [
               GoRoute(
                 path: 'look-details',
@@ -401,7 +421,10 @@ List<RouteBase> buildAppRoutes({
               GoRoute(
                 path: 'scan-outfit',
                 name: RouteNames.scanOutfit,
-                builder: (context, state) => const OutfitScanScreen(),
+                builder: (context, state) => OutfitScanScreen(
+                  onboardingJourneyId:
+                      state.uri.queryParameters['onboardingJourneyId'],
+                ),
                 routes: [
                   GoRoute(
                     path: 'processing',
@@ -427,6 +450,8 @@ List<RouteBase> buildAppRoutes({
                           answers: answers,
                           guidance: guidance,
                           autoOpenResult: autoOpenResult,
+                          onboardingJourneyId:
+                              state.uri.queryParameters['onboardingJourneyId'],
                         );
                       }
                       if (extra case (
@@ -437,6 +462,8 @@ List<RouteBase> buildAppRoutes({
                       )) {
                         return OutfitProcessingScreen(
                           imageBytes: image,
+                          onboardingJourneyId:
+                              state.uri.queryParameters['onboardingJourneyId'],
                           filename: filename,
                           requestKey: key,
                           guest: guest,
@@ -451,7 +478,11 @@ List<RouteBase> buildAppRoutes({
                           imageBytes: image,
                         );
                       }
-                      return OutfitProcessingScreen(runId: extra as String?);
+                      return OutfitProcessingScreen(
+                        runId: extra as String?,
+                        onboardingJourneyId:
+                            state.uri.queryParameters['onboardingJourneyId'],
+                      );
                     },
                     routes: [
                       GoRoute(
@@ -481,6 +512,8 @@ List<RouteBase> buildAppRoutes({
                           requestKey: requestKey,
                           filename: filename,
                           guestToken: guestToken,
+                          onboardingJourneyId:
+                              state.uri.queryParameters['onboardingJourneyId'],
                         );
                       }
                       if (state.extra case (
@@ -496,6 +529,8 @@ List<RouteBase> buildAppRoutes({
                           image: image,
                           requestKey: requestKey,
                           filename: filename,
+                          onboardingJourneyId:
+                              state.uri.queryParameters['onboardingJourneyId'],
                         );
                       }
                       final extra =
@@ -509,6 +544,8 @@ List<RouteBase> buildAppRoutes({
                         snapshot: extra.snapshot,
                         runId: extra.runId,
                         image: extra.image,
+                        onboardingJourneyId:
+                            state.uri.queryParameters['onboardingJourneyId'],
                       );
                     },
                   ),
@@ -530,6 +567,8 @@ List<RouteBase> buildAppRoutes({
                           imageBytes: image,
                           answers: answers,
                           guidance: guidance,
+                          onboardingJourneyId:
+                              state.uri.queryParameters['onboardingJourneyId'],
                         );
                       }
                       if (extra case (
@@ -541,6 +580,8 @@ List<RouteBase> buildAppRoutes({
                           analysisResult: result,
                           runId: runId,
                           imageBytes: image,
+                          onboardingJourneyId:
+                              state.uri.queryParameters['onboardingJourneyId'],
                         );
                       }
                       if (extra case (
@@ -553,7 +594,11 @@ List<RouteBase> buildAppRoutes({
                         );
                       }
                       final analysisResult = extra as Map<String, dynamic>?;
-                      return OutfitResultScreen(analysisResult: analysisResult);
+                      return OutfitResultScreen(
+                        analysisResult: analysisResult,
+                        onboardingJourneyId:
+                            state.uri.queryParameters['onboardingJourneyId'],
+                      );
                     },
                   ),
                 ],
@@ -571,6 +616,9 @@ List<RouteBase> buildAppRoutes({
                     eventId: extra?['eventId'],
                     eventTitle: extra?['eventTitle'],
                     initialOccasion: extra?['occasion'],
+                    initialMood: extra?['mood'],
+                    initialFit: extra?['fit'],
+                    onboardingJourneyId: extra?['onboardingJourneyId'],
                     preferredItemId: extra?['preferredItemId'],
                     stylingContext: WardrobeStylingContext.fromRouteExtra(
                       extra,
@@ -612,6 +660,7 @@ List<RouteBase> buildAppRoutes({
                         // only; the backend derive call stays prefs-only.
                         eventId: data['eventId'],
                         eventTitle: data['eventTitle'],
+                        onboardingJourneyId: data['onboardingJourneyId'],
                         preferredItemId: data['preferredItemId'],
                         stylingContext: WardrobeStylingContext.fromRouteExtra(
                           data,
@@ -653,6 +702,8 @@ List<RouteBase> buildAppRoutes({
                             request: OutfitGenerateRequest.fromJson(
                               Map<String, dynamic>.from(reqJson),
                             ),
+                            onboardingJourneyId:
+                                data?['onboardingJourneyId'] as String?,
                             colorGuidanceServiceFactory:
                                 isolatedColorGuidanceService,
                             garmentGuidanceServiceFactory:
@@ -1019,8 +1070,12 @@ List<RouteBase> buildAppRoutes({
               final received = WardrobeStylingContext.fromRouteExtra(
                 state.extra,
               );
+              final onboardingJourneyId = state.extra is Map
+                  ? (state.extra as Map)['onboardingJourneyId'] as String?
+                  : null;
               return WardrobeScreen(
                 initialContext: received.isEmpty ? null : received,
+                onboardingJourneyId: onboardingJourneyId,
               );
             },
             routes: [
@@ -1234,6 +1289,34 @@ List<RouteBase> buildAppRoutes({
   ),
 ];
 
+List<RouteBase> _buildOnboarding2Routes() => [
+  GoRoute(
+    path: '/onboarding/v2/welcome',
+    name: RouteNames.onboarding2Welcome,
+    builder: (context, state) => const OnboardingV2WelcomeScreen(),
+  ),
+  GoRoute(
+    path: '/onboarding/v2/goal',
+    name: RouteNames.onboarding2Goal,
+    builder: (context, state) => const OnboardingV2GoalScreen(),
+  ),
+  GoRoute(
+    path: '/onboarding/v2/assistance',
+    name: RouteNames.onboarding2Assistance,
+    builder: (context, state) => const OnboardingV2AssistanceScreen(),
+  ),
+  GoRoute(
+    path: '/onboarding/v2/context',
+    name: RouteNames.onboarding2Context,
+    builder: (context, state) => const OnboardingV2ContextScreen(),
+  ),
+  GoRoute(
+    path: '/onboarding/v2/result',
+    name: RouteNames.onboarding2Result,
+    builder: (context, state) => const OnboardingV2ResultScreen(),
+  ),
+];
+
 final GoRouter appRouter = GoRouter(
   navigatorKey: rootNavigatorKey,
   initialLocation: '/splash',
@@ -1254,11 +1337,27 @@ final GoRouter appRouter = GoRouter(
   redirect: (context, state) {
     final isAuthenticated = AuthSession.isAuthenticated;
     final isGuest = !isAuthenticated && LocalStorage.savedLocally;
-    if (isGuest && state.uri.path == '/entry') return '/home';
-    return authRedirect(
-      state.uri.path,
+    return appRouteRedirect(
+      location: state.uri.path,
       isAuthenticated: isAuthenticated,
       isGuest: isGuest,
+      sessionExpired: AuthSession.sessionExpired,
+      onboardingComplete: LocalStorage.onboardingComplete,
+      localStateValid: LocalStorage.onboardingEntryStateIsValid,
+      onboarding2Enabled: AppConfig.onboarding2EnabledForBuild,
+      onboarding2JourneyActive:
+          state.extra is OnboardingJourneyController &&
+          (state.extra as OnboardingJourneyController).canResumeJourney,
+      onboarding2ContextActive:
+          state.extra is OnboardingJourneyController &&
+          (state.extra as OnboardingJourneyController).canResumeJourney &&
+          (state.extra as OnboardingJourneyController).journey?.currentStep ==
+              OnboardingJourneyStep.context &&
+          (state.extra as OnboardingJourneyController).journey?.assistance ==
+              OnboardingAssistance.guided,
+      onboarding2ResultActive:
+          state.extra is OnboardingJourneyController &&
+          (state.extra as OnboardingJourneyController).canShowResult,
     );
   },
 );

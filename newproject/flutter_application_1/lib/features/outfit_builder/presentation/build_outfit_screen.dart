@@ -25,6 +25,9 @@ class BuildOutfitScreen extends StatefulWidget {
     this.eventId,
     this.eventTitle,
     this.initialOccasion,
+    this.initialMood,
+    this.initialFit,
+    this.onboardingJourneyId,
     this.preferredItemId,
     this.stylingContext = const WardrobeStylingContext(),
     this.userProfileRepository,
@@ -34,6 +37,9 @@ class BuildOutfitScreen extends StatefulWidget {
   final String? eventId;
   final String? eventTitle;
   final String? initialOccasion;
+  final String? initialMood;
+  final String? initialFit;
+  final String? onboardingJourneyId;
 
   /// C-04 handoff: saved wardrobe UUID carried as the single C-03
   /// anchored item. Display-neutral — the user can keep, replace, or
@@ -118,6 +124,16 @@ class _BuildOutfitScreenState extends State<BuildOutfitScreen> {
     final initial = widget.initialOccasion;
     if (initial != null && _occasionOptions.any((o) => o.id == initial)) {
       _selectedOccasion = initial;
+    }
+    final initialMood = widget.initialMood;
+    if (initialMood != null &&
+        BuilderOption.moodOptions.any((o) => o.id == initialMood)) {
+      _selectedMood = initialMood;
+    }
+    final initialFit = widget.initialFit;
+    if (initialFit != null &&
+        BuilderOption.fitOptions.any((o) => o.id == initialFit)) {
+      _selectedFit = initialFit;
     }
 
     _requiredIds = WardrobeStylingContext.fromRouteExtra({
@@ -428,6 +444,8 @@ class _BuildOutfitScreenState extends State<BuildOutfitScreen> {
           if (queryText.isNotEmpty) 'query': queryText,
           if (widget.eventId != null) 'eventId': widget.eventId!,
           if (widget.eventTitle != null) 'eventTitle': widget.eventTitle!,
+          if (widget.onboardingJourneyId != null)
+            'onboardingJourneyId': widget.onboardingJourneyId!,
         },
       );
     } finally {

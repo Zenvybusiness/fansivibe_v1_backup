@@ -39,6 +39,76 @@ import 'package:flutter/widgets.dart';
 /// away from `/sign-in` or `/create-account`.
 final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 
+enum OnboardingEntryDestination { legacyEntry, onboarding2Welcome, application }
+
+OnboardingEntryDestination resolveOnboardingEntry({
+  required bool featureEnabled,
+  required bool isAuthenticated,
+  required bool isGuest,
+  required bool sessionExpired,
+  required bool onboardingComplete,
+  required bool localStateValid,
+}) {
+  if (isAuthenticated) return OnboardingEntryDestination.application;
+  if (sessionExpired) return OnboardingEntryDestination.legacyEntry;
+  if (isGuest) return OnboardingEntryDestination.application;
+  if (!featureEnabled || onboardingComplete || !localStateValid) {
+    return OnboardingEntryDestination.legacyEntry;
+  }
+  return OnboardingEntryDestination.onboarding2Welcome;
+}
+
+String? appRouteRedirect({
+  required String location,
+  required bool isAuthenticated,
+  required bool isGuest,
+  required bool sessionExpired,
+  required bool onboardingComplete,
+  required bool localStateValid,
+  required bool onboarding2Enabled,
+  bool onboarding2JourneyActive = false,
+  bool onboarding2ContextActive = false,
+  bool onboarding2ResultActive = false,
+}) {
+  final destination = resolveOnboardingEntry(
+    featureEnabled: onboarding2Enabled,
+    isAuthenticated: isAuthenticated,
+    isGuest: isGuest,
+    sessionExpired: sessionExpired,
+    onboardingComplete: onboardingComplete,
+    localStateValid: localStateValid,
+  );
+  if (location.startsWith('/onboarding/v2')) {
+    if (destination == OnboardingEntryDestination.application) return '/home';
+    if (destination != OnboardingEntryDestination.onboarding2Welcome) {
+      return '/entry';
+    }
+    if (location == '/onboarding/v2/welcome') return null;
+    if (location == '/onboarding/v2/goal' ||
+        location == '/onboarding/v2/assistance') {
+      return onboarding2JourneyActive ? null : '/onboarding/v2/welcome';
+    }
+    if (location == '/onboarding/v2/context') {
+      return onboarding2ContextActive ? null : '/onboarding/v2/welcome';
+    }
+    if (location == '/onboarding/v2/result') {
+      return onboarding2ResultActive ? null : '/onboarding/v2/welcome';
+    }
+    return '/entry';
+  }
+  if (location == '/entry') {
+    if (destination == OnboardingEntryDestination.onboarding2Welcome) {
+      return '/onboarding/v2/welcome';
+    }
+    if (isGuest && !sessionExpired) return '/home';
+  }
+  return authRedirect(
+    location,
+    isAuthenticated: isAuthenticated,
+    isGuest: isGuest,
+  );
+}
+
 String? authRedirect(
   String location, {
   required bool isAuthenticated,

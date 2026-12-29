@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:fansivibe/app/router/app_router.dart';
 import 'package:fansivibe/app/router/auth_guard.dart';
+import 'package:fansivibe/core/config/app_config.dart';
 import 'package:go_router/go_router.dart';
 import 'package:fansivibe/features/discover/presentation/discover_screen.dart';
 import 'package:fansivibe/features/home/presentation/home_screen.dart';
@@ -32,16 +33,15 @@ Future<void> openEntry(WidgetTester tester) async {
   _entryRouter = GoRouter(
     initialLocation: '/entry',
     refreshListenable: AuthSession.authVersion,
-    redirect: (context, state) {
-      final isAuthenticated = AuthSession.isAuthenticated;
-      final isGuest = !isAuthenticated && LocalStorage.savedLocally;
-      if (isGuest && state.uri.path == '/entry') return '/home';
-      return authRedirect(
-        state.uri.path,
-        isAuthenticated: isAuthenticated,
-        isGuest: isGuest,
-      );
-    },
+    redirect: (context, state) => appRouteRedirect(
+      location: state.uri.path,
+      isAuthenticated: AuthSession.isAuthenticated,
+      isGuest: !AuthSession.isAuthenticated && LocalStorage.savedLocally,
+      sessionExpired: AuthSession.sessionExpired,
+      onboardingComplete: LocalStorage.onboardingComplete,
+      localStateValid: LocalStorage.onboardingEntryStateIsValid,
+      onboarding2Enabled: AppConfig.onboarding2EnabledForBuild,
+    ),
     routes: buildAppRoutes(adaptiveHomeEnabled: false),
   );
   await tester.pumpWidget(
@@ -105,16 +105,19 @@ void main() {
     expect(find.text("Today's Look"), findsWidgets);
   });
 
-  testWidgets('optional style choice can be skipped without a learning signal', (tester) async {
-    await openEntry(tester);
-    await tapLabel(tester, 'Choose a style');
-    expect(find.byType(VibeSelectScreen), findsOneWidget);
-    await tapLabel(tester, 'Minimalist');
-    await tapLabel(tester, 'Skip style choice');
-    expect(find.byType(DiscoverScreen), findsOneWidget);
-    expect(LocalStorage.vibe, isNull);
-    expect(LearningService.instance.signals, isEmpty);
-  });
+  testWidgets(
+    'optional style choice can be skipped without a learning signal',
+    (tester) async {
+      await openEntry(tester);
+      await tapLabel(tester, 'Choose a style');
+      expect(find.byType(VibeSelectScreen), findsOneWidget);
+      await tapLabel(tester, 'Minimalist');
+      await tapLabel(tester, 'Skip style choice');
+      expect(find.byType(DiscoverScreen), findsOneWidget);
+      expect(LocalStorage.vibe, isNull);
+      expect(LearningService.instance.signals, isEmpty);
+    },
+  );
 
   testWidgets('photo preview opens directly and can be skipped', (
     tester,
@@ -182,7 +185,9 @@ void main() {
       );
       expect(image.semanticLabel, contains('Navy overshirt'));
       final imageFinder = find.byKey(const ValueKey('wp1_city_layers_v2'));
-      await tester.runAsync(() => precacheImage(image.image, tester.element(imageFinder)));
+      await tester.runAsync(
+        () => precacheImage(image.image, tester.element(imageFinder)),
+      );
       await tester.pumpAndSettle();
       final renderImage = tester.widget<RawImage>(
         find.descendant(

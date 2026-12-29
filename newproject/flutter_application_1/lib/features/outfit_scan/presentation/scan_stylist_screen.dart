@@ -24,6 +24,7 @@ class ScanStylistScreen extends StatefulWidget {
     this.requestKey,
     this.filename,
     this.guestToken,
+    this.onboardingJourneyId,
   });
   final Map<String, dynamic> snapshot;
   final String? runId;
@@ -33,6 +34,7 @@ class ScanStylistScreen extends StatefulWidget {
   final String? requestKey;
   final String? filename;
   final String? guestToken;
+  final String? onboardingJourneyId;
 
   @override
   State<ScanStylistScreen> createState() => _ScanStylistScreenState();
@@ -266,8 +268,7 @@ class _ScanStylistScreenState extends State<ScanStylistScreen> {
         ? await _analysisClient.getAnalysisRun(runId)
         : await _analysisClient.getGuestAnalysisRun(runId, widget.guestToken!);
     if (!mounted) return;
-    if (widget.guestToken == null &&
-        AuthSession.authVersion.value != _epoch) {
+    if (widget.guestToken == null && AuthSession.authVersion.value != _epoch) {
       setState(() => _continuing = false);
       return;
     }
@@ -298,6 +299,10 @@ class _ScanStylistScreenState extends State<ScanStylistScreen> {
     setState(() => _continuing = false);
     context.pushNamed(
       RouteNames.scanProcessing,
+      queryParameters: {
+        if (widget.onboardingJourneyId != null)
+          'onboardingJourneyId': widget.onboardingJourneyId!,
+      },
       extra: (
         runId: runId,
         image: widget.image,
@@ -329,6 +334,10 @@ class _ScanStylistScreenState extends State<ScanStylistScreen> {
     if (!mounted) return;
     context.pushNamed(
       RouteNames.scanAnalysis,
+      queryParameters: {
+        if (widget.onboardingJourneyId != null)
+          'onboardingJourneyId': widget.onboardingJourneyId!,
+      },
       extra: (
         snapshot: _completedSnapshot ?? widget.snapshot,
         runId: _activeRunId,

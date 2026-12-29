@@ -22,6 +22,7 @@ class OutfitScanScreen extends StatefulWidget {
     this.client,
     this.pickImage,
     this.takePhoto,
+    this.onboardingJourneyId,
   });
 
   final OutfitScanClient? client;
@@ -33,6 +34,7 @@ class OutfitScanScreen extends StatefulWidget {
 
   /// Injectable camera capture override for testing.
   final Future<XFile?> Function()? takePhoto;
+  final String? onboardingJourneyId;
 
   static Future<XFile?> _defaultPickImage(ImageSource source) {
     return ImagePicker().pickImage(
@@ -392,6 +394,10 @@ class _OutfitScanScreenState extends State<OutfitScanScreen>
       }
       context.pushNamed(
         RouteNames.scanStylist,
+        queryParameters: {
+          if (widget.onboardingJourneyId != null)
+            'onboardingJourneyId': widget.onboardingJourneyId!,
+        },
         extra: (
           snapshot: <String, dynamic>{},
           runId: runId,
@@ -426,6 +432,10 @@ class _OutfitScanScreenState extends State<OutfitScanScreen>
     }
     context.pushNamed(
       RouteNames.scanStylist,
+      queryParameters: {
+        if (widget.onboardingJourneyId != null)
+          'onboardingJourneyId': widget.onboardingJourneyId!,
+      },
       extra: (
         snapshot: <String, dynamic>{},
         runId: runId,
@@ -451,7 +461,14 @@ class _OutfitScanScreenState extends State<OutfitScanScreen>
               'Your recent guest analysis is on this device. View it any time — sign in to save it to your profile.',
           onView: () {
             if (!mounted) return;
-            context.pushNamed(RouteNames.scanAnalysis, extra: snapshot);
+            context.pushNamed(
+              RouteNames.scanAnalysis,
+              queryParameters: {
+                if (widget.onboardingJourneyId != null)
+                  'onboardingJourneyId': widget.onboardingJourneyId!,
+              },
+              extra: snapshot,
+            );
           },
           onDismiss: () {
             clearPendingEphemeralResult();
@@ -477,7 +494,13 @@ class _OutfitScanScreenState extends State<OutfitScanScreen>
     if (_isTestMode && !isCustomTestTaker) {
       await _disposeCamera();
       if (!context.mounted) return;
-      context.pushNamed(RouteNames.scanProcessing);
+      context.pushNamed(
+        RouteNames.scanProcessing,
+        queryParameters: {
+          if (widget.onboardingJourneyId != null)
+            'onboardingJourneyId': widget.onboardingJourneyId!,
+        },
+      );
       return;
     }
 

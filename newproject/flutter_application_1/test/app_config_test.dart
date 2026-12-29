@@ -143,7 +143,64 @@ void main() {
         );
       });
 
-      test('production ignores dev flags and missing approval stays disabled', () {
+      test(
+        'production ignores dev flags and missing approval stays disabled',
+        () {
+          expect(
+            AppConfig.isFeatureEnabled(
+              devFlag: true,
+              productionApproval: false,
+              production: true,
+            ),
+            isFalse,
+          );
+          expect(
+            AppConfig.isFeatureEnabled(
+              devFlag: true,
+              productionApproval: true,
+              production: true,
+            ),
+            isTrue,
+          );
+          expect(
+            AppConfig.isFeatureEnabled(
+              devFlag: false,
+              productionApproval: true,
+              production: true,
+            ),
+            isTrue,
+          );
+        },
+      );
+
+      test(
+        'default build eligibility follows dev flags outside production',
+        () {
+          expect(AppConfig.adaptiveHomeProductionApproved, isFalse);
+          expect(AppConfig.discoverCategoryProductionApproved, isFalse);
+          expect(AppConfig.onboarding2Enabled, isFalse);
+          expect(AppConfig.onboarding2ProductionApproved, isFalse);
+          expect(AppConfig.onboarding2EnabledForBuild, isFalse);
+          expect(
+            AppConfig.adaptiveHomeEnabledForBuild,
+            AppConfig.adaptiveHomeEnabled,
+          );
+          expect(
+            AppConfig.discoverCategoryExperienceEnabledForBuild,
+            AppConfig.discoverCategoryExperienceEnabled,
+          );
+        },
+      );
+
+      test('Onboarding 2 development opt-in cannot enable production', () {
+        expect(
+          AppConfig.isFeatureEnabled(
+            devFlag: true,
+            productionApproval: false,
+            production: false,
+          ),
+          isTrue,
+        );
         expect(
           AppConfig.isFeatureEnabled(
             devFlag: true,
@@ -151,32 +208,6 @@ void main() {
             production: true,
           ),
           isFalse,
-        );
-        expect(
-          AppConfig.isFeatureEnabled(
-            devFlag: true,
-            productionApproval: true,
-            production: true,
-          ),
-          isTrue,
-        );
-        expect(
-          AppConfig.isFeatureEnabled(
-            devFlag: false,
-            productionApproval: true,
-            production: true,
-          ),
-          isTrue,
-        );
-      });
-
-      test('default build eligibility follows dev flags outside production', () {
-        expect(AppConfig.adaptiveHomeProductionApproved, isFalse);
-        expect(AppConfig.discoverCategoryProductionApproved, isFalse);
-        expect(AppConfig.adaptiveHomeEnabledForBuild, AppConfig.adaptiveHomeEnabled);
-        expect(
-          AppConfig.discoverCategoryExperienceEnabledForBuild,
-          AppConfig.discoverCategoryExperienceEnabled,
         );
       });
     });

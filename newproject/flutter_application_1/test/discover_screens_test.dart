@@ -4,9 +4,15 @@ import 'package:go_router/go_router.dart';
 
 import 'package:fansivibe/app/router/route_names.dart';
 import 'package:fansivibe/features/discover/discover.dart';
+import 'package:fansivibe/features/discover/domain/discover_category_taxonomy.dart';
 import 'package:fansivibe/features/discover/presentation/discover_screen.dart';
+import 'package:fansivibe/features/discover/presentation/category_experience/discover_category_screen.dart';
 import 'package:fansivibe/features/discover/presentation/look_details_screen.dart';
 import 'package:fansivibe/features/discover/presentation/widgets/discover_widgets.dart';
+import 'package:fansivibe/features/onboarding/domain/onboarding_first_value_reporter.dart';
+import 'package:fansivibe/features/onboarding/domain/onboarding_journey.dart';
+import 'package:fansivibe/features/onboarding/domain/onboarding_journey_controller.dart';
+import 'package:fansivibe/features/onboarding/presentation/onboarding_journey_scope.dart';
 
 LookSummary summary({
   String id = 'textured_quiff',
@@ -198,9 +204,10 @@ class ScriptedDiscoverRepository implements DiscoverRepository {
   }
 
   final List<List<DiscoveryEventItem>> recordedEvents = [];
-  DiscoveryEventsResult recordEventsFallback = const DiscoveryEventsResult.success(
-    DiscoveryEventsBatchResponse(acceptedCount: 1, events: []),
-  );
+  DiscoveryEventsResult recordEventsFallback =
+      const DiscoveryEventsResult.success(
+        DiscoveryEventsBatchResponse(acceptedCount: 1, events: []),
+      );
 
   @override
   Future<DiscoveryEventsResult> recordEvents(
@@ -231,7 +238,9 @@ class ScriptedDiscoverRepository implements DiscoverRepository {
     String surface = 'product_offers',
     int? position,
   }) {
-    return Uri.parse('http://localhost:8000/v1/discovery/offers/$offerId/redirect');
+    return Uri.parse(
+      'http://localhost:8000/v1/discovery/offers/$offerId/redirect',
+    );
   }
 }
 
@@ -250,6 +259,132 @@ Widget detailsHarness(
 
 void main() {
   group('DiscoverScreen backend states', () {
+    testWidgets(
+      'relevant Explore categories render only matching catalogue entries',
+      (WidgetTester tester) async {
+        final cases = [
+          (OnboardingGoal.hairGrooming, Category.hair, 'hairstyle'),
+          (OnboardingGoal.hairGrooming, Category.beard, 'beard'),
+          (OnboardingGoal.hairGrooming, Category.grooming, 'grooming'),
+          (OnboardingGoal.dressBetter, Category.outfits, null),
+          (OnboardingGoal.prepareOccasion, Category.fullLooks, null),
+          (OnboardingGoal.personalStyle, Category.outfits, null),
+        ];
+        for (final (goal, category, hairSubgoal) in cases) {
+          final authChanges = ValueNotifier<int>(0);
+          final controller = OnboardingJourneyController(
+            featureEnabled: () => true,
+            isGuest: () => false,
+            sessionToken: () => null,
+            authChanges: authChanges,
+          );
+          controller.startJourney();
+          controller.advanceToGoal();
+          controller.selectGoal(goal);
+          controller.selectAssistance(OnboardingAssistance.explore);
+          if (hairSubgoal != null) {
+            controller.updateAnswer('hair_subgoal', hairSubgoal);
+          }
+          OnboardingFirstValueReporter.arm(controller);
+
+          await tester.pumpWidget(
+            MaterialApp(
+              home: OnboardingJourneyScope(
+                controller: controller,
+                child: DiscoverScreen(
+                  key: ValueKey('${goal.id}-${category.name}'),
+                  repository: ScriptedDiscoverRepository(),
+                  initialCategoryLabel: category.label,
+                  onboardingJourneyId: controller.journey!.id,
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          expect(
+            find.text('Prototype fixture'),
+            findsOneWidget,
+            reason: '${goal.id}-${category.name}',
+          );
+          final grid = tester.widget<CategoryCardGrid>(
+            find.byType(CategoryCardGrid),
+          );
+          expect(
+            grid.entries,
+            isNotEmpty,
+            reason: '${goal.id}-${category.name}',
+          );
+          expect(
+            grid.entries.every((entry) => entry.category == category),
+            isTrue,
+            reason: '${goal.id}-${category.name}',
+          );
+          expect(
+            controller.journey!.firstValueClassification,
+            FirstValueClassification.exploration,
+            reason: '${goal.id}-${category.name}',
+          );
+          expect(
+            controller.journey!.firstValueStatus,
+            FirstValueStatus.delivered,
+            reason: '${goal.id}-${category.name}',
+          );
+          OnboardingFirstValueReporter.clear();
+          controller.dispose();
+          authChanges.dispose();
+        }
+      },
+    );
+
+    testWidgets(
+      'disabled category experience does not claim onboarding value',
+      (WidgetTester tester) async {
+        final authChanges = ValueNotifier<int>(0);
+        final controller = OnboardingJourneyController(
+          featureEnabled: () => true,
+          isGuest: () => false,
+          sessionToken: () => null,
+          authChanges: authChanges,
+        );
+        addTearDown(controller.dispose);
+        addTearDown(authChanges.dispose);
+        addTearDown(OnboardingFirstValueReporter.clear);
+        controller.startJourney();
+        controller.advanceToGoal();
+        controller.selectGoal(OnboardingGoal.hairGrooming);
+        controller.selectAssistance(OnboardingAssistance.explore);
+        OnboardingFirstValueReporter.arm(controller);
+
+        final repo = ScriptedDiscoverRepository()
+          ..feedQueue.add(
+            const DiscoverFeedResult.page(
+              LookFeedPage(items: [], nextCursor: null, hasMore: false),
+            ),
+          );
+        await tester.pumpWidget(
+          MaterialApp(
+            home: OnboardingJourneyScope(
+              controller: controller,
+              child: DiscoverScreen(
+                repository: repo,
+                initialCategoryLabel: Category.hair.label,
+                onboardingJourneyId: controller.journey!.id,
+                enableCategoryExperience: false,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          controller.journey!.firstValueStatus,
+          FirstValueStatus.notDelivered,
+        );
+        expect(find.byType(DiscoverCategoryScreen), findsNothing);
+      },
+    );
+
     testWidgets('shows loading then renders backend rows verbatim', (
       WidgetTester tester,
     ) async {

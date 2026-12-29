@@ -6,6 +6,8 @@ import 'package:fansivibe/features/grooming_advisor/domain/grooming_advisor_cont
 import 'package:fansivibe/features/grooming_advisor/domain/grooming_advisor_models.dart';
 import 'package:fansivibe/features/grooming_advisor/domain/grooming_visual_library.dart';
 import 'package:fansivibe/features/grooming_advisor/presentation/widgets/grooming_advisor_widgets.dart';
+import 'package:fansivibe/features/onboarding/domain/onboarding_feature_adapter.dart';
+import 'package:fansivibe/features/onboarding/domain/onboarding_first_value_reporter.dart';
 import 'package:fansivibe/shared/components/fansi_button.dart';
 import 'package:fansivibe/shared/theme/fansivibe_typography.dart';
 
@@ -88,6 +90,17 @@ class GroomingAdvisorRoutineScreen extends StatelessWidget {
       animation: controller,
       builder: (context, _) {
         final routine = controller.result;
+        if (routine != null) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (context.mounted) {
+              OnboardingFirstValueReporter.reportFromCurrentRoute(
+                context,
+                FirstValueEvidence.advisorResult,
+                journeyId: controller.onboardingJourneyId,
+              );
+            }
+          });
+        }
         return GroomingAdvisorScaffold(
           title: 'YOUR ROUTINE',
           stepIndex: 3,

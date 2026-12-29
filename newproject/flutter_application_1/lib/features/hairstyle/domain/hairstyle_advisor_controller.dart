@@ -14,6 +14,7 @@ import 'package:fansivibe/shared/utils/guest_mode.dart';
 /// across the complete Hairstyle Advisor journey.
 class HairstyleAdvisorController extends ChangeNotifier {
   HairstyleAdvisorController({
+    this.onboardingJourneyId,
     UserProfileRepository? profileRepository,
     HairstyleService? hairstyleService,
   }) : _profileRepository = profileRepository ?? UserProfileRepositoryImpl(),
@@ -24,6 +25,7 @@ class HairstyleAdvisorController extends ChangeNotifier {
   }
 
   final UserProfileRepository _profileRepository;
+  final String? onboardingJourneyId;
   final HairstyleService _hairstyleService;
 
   int _boundAuthVersion;

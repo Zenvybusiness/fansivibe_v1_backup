@@ -18,6 +18,7 @@ import 'package:fansivibe/shared/utils/guest_mode.dart';
 /// Completely independent of Grooming Advisor and Hairstyle Advisor.
 class BeardAdvisorController extends ChangeNotifier {
   BeardAdvisorController({
+    this.onboardingJourneyId,
     UserProfileRepository? profileRepository,
     SavedLooksClient? savedLooksClient,
   }) : _profileRepository = profileRepository ?? UserProfileRepositoryImpl(),
@@ -28,6 +29,7 @@ class BeardAdvisorController extends ChangeNotifier {
   }
 
   final UserProfileRepository _profileRepository;
+  final String? onboardingJourneyId;
   final SavedLooksClient _savedLooksClient;
   final Random _random = Random();
 

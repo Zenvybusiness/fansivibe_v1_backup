@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:fansivibe/app/router/route_names.dart';
 import 'package:fansivibe/features/outfit_scan/data/outfit_scan_save_client.dart';
 import 'package:fansivibe/features/outfit_scan/data/outfit_scan_client.dart';
+import 'package:fansivibe/features/onboarding/domain/onboarding_feature_adapter.dart';
+import 'package:fansivibe/features/onboarding/domain/onboarding_first_value_reporter.dart';
 import 'package:fansivibe/features/outfit_scan/presentation/outfit_analysis_screen.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
@@ -23,6 +25,7 @@ class OutfitResultScreen extends StatefulWidget {
     this.saveClient,
     this.answers = const {},
     this.guidance = const {},
+    this.onboardingJourneyId,
   });
 
   final Map<String, dynamic>? analysisResult;
@@ -31,6 +34,7 @@ class OutfitResultScreen extends StatefulWidget {
   final OutfitScanSaveClient? saveClient;
   final Map<String, String> answers;
   final Map<String, dynamic> guidance;
+  final String? onboardingJourneyId;
 
   @override
   State<OutfitResultScreen> createState() => _OutfitResultScreenState();
@@ -46,6 +50,19 @@ class _OutfitResultScreenState extends State<OutfitResultScreen> {
     super.initState();
     _epoch = AuthSession.authVersion.value;
     AuthSession.authVersion.addListener(_onAccountChanged);
+    if (_garment.isNotEmpty ||
+        widget.analysisResult?['outfitSummary'] is Map &&
+            (widget.analysisResult!['outfitSummary'] as Map).isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          OnboardingFirstValueReporter.reportFromCurrentRoute(
+            context,
+            FirstValueEvidence.scanFeedbackResult,
+            journeyId: widget.onboardingJourneyId,
+          );
+        }
+      });
+    }
   }
 
   void _onAccountChanged() {

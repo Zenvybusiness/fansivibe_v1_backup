@@ -12,6 +12,10 @@ import 'package:fansivibe/features/assistant/domain/assistant_service.dart';
 import 'package:fansivibe/features/assistant/presentation/assistant_routes.dart';
 import 'package:fansivibe/features/assistant/presentation/widgets/assistant_widgets.dart';
 import 'package:fansivibe/features/learning/domain/learning_service.dart';
+import 'package:fansivibe/features/onboarding/domain/onboarding_feature_adapter.dart';
+import 'package:fansivibe/features/onboarding/domain/onboarding_first_value_reporter.dart';
+import 'package:fansivibe/features/onboarding/presentation/onboarding_journey_scope.dart';
+import 'package:fansivibe/features/onboarding/presentation/widgets/onboarding_v2_shared.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_mock_data.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 import 'package:fansivibe/shared/theme/fansivibe_radius.dart';
@@ -33,7 +37,10 @@ class AssistantScreen extends StatefulWidget {
     this.initialDraft,
     this.initialImage,
     this.request,
+    this.onboardingJourneyId,
   });
+
+  final String? onboardingJourneyId;
 
   /// Injectable for tests; when null the screen owns its own service.
   final AssistantService? service;
@@ -59,6 +66,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
   final ScrollController _scroll = ScrollController();
   late final AssistantService _service;
   late final bool _ownsService;
+  late final int _onboardingMessageBaseline;
 
   /// Staged outfit photo (in-memory bytes only — never a temp path).
   /// Null means no attachment; cleared on send, kept on picker cancel.
@@ -75,6 +83,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
     _service =
         widget.service ??
         (AssistantService()..attachLearning(LearningService.instance));
+    _onboardingMessageBaseline = _service.messages.length;
     _service.addListener(_onServiceChanged);
     AuthSession.authVersion.addListener(_onAuthChanged);
     _input.text = widget.initialDraft ?? '';
@@ -121,6 +130,38 @@ class _AssistantScreenState extends State<AssistantScreen> {
   void _onServiceChanged() {
     if (!mounted) return;
     setState(() {});
+    if (widget.onboardingJourneyId != null &&
+        !_service.isSending &&
+        _service.messages.length > _onboardingMessageBaseline &&
+        _service.messages.isNotEmpty) {
+      final last = _service.messages.last;
+      final text = last.text.trim();
+      if (!last.isUser &&
+          !last.pending &&
+          !text.startsWith('Stylist could not complete this request') &&
+          (text.isNotEmpty ||
+              last.outfitIntelligence != null ||
+              last.cards.isNotEmpty ||
+              last.navigation != null)) {
+        final intelligence = last.outfitIntelligence;
+        final hasRecommendation =
+            !last.isOffline &&
+            intelligence?.status == 'success' &&
+            intelligence!.selectedItemIds.isNotEmpty &&
+            intelligence.explanation.trim().isNotEmpty;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            OnboardingFirstValueReporter.reportFromCurrentRoute(
+              context,
+              hasRecommendation
+                  ? FirstValueEvidence.assistantRecommendation
+                  : FirstValueEvidence.assistantReply,
+              journeyId: widget.onboardingJourneyId,
+            );
+          }
+        });
+      }
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scroll.hasClients) {
         _scroll.animateTo(
@@ -430,6 +471,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final onboarding = OnboardingJourneyScope.maybeOf(context);
     return Scaffold(
       backgroundColor: FansivibeColors.surface,
       appBar: AppBar(
@@ -523,6 +565,12 @@ class _AssistantScreenState extends State<AssistantScreen> {
           ],
         ),
       ),
+      bottomNavigationBar: onboarding == null
+          ? null
+          : OnboardingContinuationActions(
+              controller: onboarding,
+              route: '/assistant',
+            ),
     );
   }
 

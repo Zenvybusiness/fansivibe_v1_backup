@@ -9,6 +9,173 @@ import 'package:fansivibe/app/router/auth_guard.dart';
 /// `app_cold_start_test.dart` (which builds its own guard-free router
 /// from `appRoutes`, so this guard cannot break it).
 void main() {
+  group('Onboarding 2 entry eligibility', () {
+    test('fresh install enters only with explicit development activation', () {
+      expect(
+        resolveOnboardingEntry(
+          featureEnabled: false,
+          isAuthenticated: false,
+          isGuest: false,
+          sessionExpired: false,
+          onboardingComplete: false,
+          localStateValid: true,
+        ),
+        OnboardingEntryDestination.legacyEntry,
+      );
+      expect(
+        resolveOnboardingEntry(
+          featureEnabled: true,
+          isAuthenticated: false,
+          isGuest: false,
+          sessionExpired: false,
+          onboardingComplete: false,
+          localStateValid: true,
+        ),
+        OnboardingEntryDestination.onboarding2Welcome,
+      );
+    });
+
+    test(
+      'authenticated users, guests, completed and expired sessions do not restart',
+      () {
+        for (final input in [
+          (authenticated: true, guest: false, expired: false, complete: false),
+          (authenticated: false, guest: true, expired: false, complete: false),
+        ]) {
+          expect(
+            resolveOnboardingEntry(
+              featureEnabled: true,
+              isAuthenticated: input.authenticated,
+              isGuest: input.guest,
+              sessionExpired: input.expired,
+              onboardingComplete: input.complete,
+              localStateValid: true,
+            ),
+            OnboardingEntryDestination.application,
+          );
+        }
+        for (final input in [
+          (expired: true, complete: false, valid: true),
+          (expired: false, complete: true, valid: true),
+          (expired: false, complete: false, valid: false),
+        ]) {
+          expect(
+            resolveOnboardingEntry(
+              featureEnabled: true,
+              isAuthenticated: false,
+              isGuest: false,
+              sessionExpired: input.expired,
+              onboardingComplete: input.complete,
+              localStateValid: input.valid,
+            ),
+            OnboardingEntryDestination.legacyEntry,
+          );
+        }
+      },
+    );
+
+    test('direct V2 navigation is gated and incomplete steps fail safely', () {
+      String? redirect(String path, {required bool enabled}) =>
+          appRouteRedirect(
+            location: path,
+            isAuthenticated: false,
+            isGuest: false,
+            sessionExpired: false,
+            onboardingComplete: false,
+            localStateValid: true,
+            onboarding2Enabled: enabled,
+          );
+
+      expect(redirect('/entry', enabled: true), '/onboarding/v2/welcome');
+      expect(redirect('/onboarding/v2/welcome', enabled: false), '/entry');
+      expect(
+        redirect('/onboarding/v2/goal', enabled: true),
+        '/onboarding/v2/welcome',
+      );
+      expect(redirect('/onboarding/v2/context', enabled: false), '/entry');
+      expect(
+        appRouteRedirect(
+          location: '/onboarding/v2/context',
+          isAuthenticated: false,
+          isGuest: false,
+          sessionExpired: false,
+          onboardingComplete: false,
+          localStateValid: true,
+          onboarding2Enabled: true,
+          onboarding2JourneyActive: true,
+        ),
+        '/onboarding/v2/welcome',
+      );
+      expect(
+        appRouteRedirect(
+          location: '/onboarding/v2/context',
+          isAuthenticated: false,
+          isGuest: false,
+          sessionExpired: false,
+          onboardingComplete: false,
+          localStateValid: true,
+          onboarding2Enabled: true,
+          onboarding2JourneyActive: true,
+          onboarding2ContextActive: true,
+        ),
+        isNull,
+      );
+      expect(
+        redirect('/onboarding/v2/result', enabled: true),
+        '/onboarding/v2/welcome',
+      );
+
+      expect(
+        appRouteRedirect(
+          location: '/onboarding/v2/goal',
+          isAuthenticated: false,
+          isGuest: false,
+          sessionExpired: false,
+          onboardingComplete: false,
+          localStateValid: true,
+          onboarding2Enabled: true,
+          onboarding2JourneyActive: true,
+        ),
+        isNull,
+      );
+    });
+
+    test('direct V2 navigation preserves app eligibility and cannot loop', () {
+      final guestRedirect = appRouteRedirect(
+        location: '/onboarding/v2/welcome',
+        isAuthenticated: false,
+        isGuest: true,
+        sessionExpired: false,
+        onboardingComplete: false,
+        localStateValid: true,
+        onboarding2Enabled: true,
+      );
+      expect(guestRedirect, '/home');
+
+      var location = '/onboarding/v2/goal';
+      final visited = <String>{};
+      for (var i = 0; i < 4; i++) {
+        expect(
+          visited.add(location),
+          isTrue,
+          reason: 'redirect loop at $location',
+        );
+        final next = appRouteRedirect(
+          location: location,
+          isAuthenticated: false,
+          isGuest: false,
+          sessionExpired: false,
+          onboardingComplete: false,
+          localStateValid: true,
+          onboarding2Enabled: true,
+        );
+        if (next == null) break;
+        location = next;
+      }
+      expect(location, '/onboarding/v2/welcome');
+    });
+  });
+
   group('unauthenticated', () {
     test('public flows stay reachable', () {
       for (final location in [

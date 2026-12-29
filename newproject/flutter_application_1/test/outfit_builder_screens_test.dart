@@ -322,6 +322,20 @@ Widget _recommendationWith(
   );
 }
 
+Future<void> _authenticateForSave(WidgetTester tester) async {
+  await tester.runAsync(() async {
+    SharedPreferences.setMockInitialValues({
+      'fansivibe_auth_token': 'test-token',
+    });
+    LocalStorage.init(prefs: await SharedPreferences.getInstance());
+    SecureTokenStorage.resetForTest();
+    await SecureTokenStorage.init();
+    await AuthSession.saveSession('test-token');
+  });
+  addTearDown(AuthSession.resetForTest);
+  addTearDown(LocalStorage.resetForTest);
+}
+
 Future<void> _selectPref(
   WidgetTester tester,
   String cardKey,
@@ -960,6 +974,7 @@ void main() {
     testWidgets('save calls backend then shows success feedback', (
       WidgetTester tester,
     ) async {
+      await _authenticateForSave(tester);
       final wire = _wire();
       final repo = ScriptedOutfitRepository()
         ..saveHandler = () async => SavedOutfit.fromJson(_savedWire(wire));
@@ -979,9 +994,52 @@ void main() {
       expect(find.text('Wearing this look!'), findsNothing);
     });
 
+    testWidgets('guest save returns to sign in without calling save API', (
+      WidgetTester tester,
+    ) async {
+      AuthSession.resetForTest();
+      LocalStorage.resetForTest();
+      await tester.runAsync(() async {
+        SharedPreferences.setMockInitialValues({'saved_locally': true});
+        LocalStorage.init(prefs: await SharedPreferences.getInstance());
+      });
+      addTearDown(LocalStorage.resetForTest);
+      final repo = ScriptedOutfitRepository()
+        ..saveHandler = () async => SavedOutfit.fromJson(_savedWire(_wire()));
+      final router = GoRouter(
+        initialLocation: '/result',
+        routes: [
+          GoRoute(
+            path: '/result',
+            builder: (_, _) => OutfitRecommendationScreen(
+              recommendation: _rec(_wire()),
+              request: _request,
+              outfitRepository: repo,
+            ),
+          ),
+          GoRoute(
+            path: '/sign-in',
+            name: RouteNames.signIn,
+            builder: (_, _) => const Scaffold(body: Text('Sign in required')),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.byKey(const Key('btn_save_outfit')));
+      await tester.tap(find.byKey(const Key('btn_save_outfit')));
+      await tester.pumpAndSettle();
+
+      expect(repo.saveCalls, 0);
+      expect(find.text('Sign in required'), findsOneWidget);
+    });
+
     testWidgets('save pending guard ignores repeated taps', (
       WidgetTester tester,
     ) async {
+      await _authenticateForSave(tester);
       final gate = Completer<SavedOutfit?>();
       final repo = ScriptedOutfitRepository()..saveHandler = () => gate.future;
       await tester.pumpWidget(_recommendationWith(repo, _rec(_wire())));
@@ -1004,6 +1062,7 @@ void main() {
     testWidgets('failed save keeps the outfit visible with retry feedback', (
       WidgetTester tester,
     ) async {
+      await _authenticateForSave(tester);
       final repo = ScriptedOutfitRepository()..saveHandler = () async => null;
       await tester.pumpWidget(_recommendationWith(repo, _rec(_wire())));
       await tester.pumpAndSettle();

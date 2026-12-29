@@ -5,6 +5,8 @@ import 'package:fansivibe/app/router/route_names.dart';
 import 'package:fansivibe/features/beard_advisor/domain/beard_advisor_controller.dart';
 import 'package:fansivibe/features/beard_advisor/domain/beard_advisor_models.dart';
 import 'package:fansivibe/features/beard_advisor/presentation/widgets/beard_advisor_widgets.dart';
+import 'package:fansivibe/features/onboarding/domain/onboarding_feature_adapter.dart';
+import 'package:fansivibe/features/onboarding/domain/onboarding_first_value_reporter.dart';
 import 'package:fansivibe/shared/components/fansi_button.dart';
 import 'package:fansivibe/shared/components/fansi_chip.dart';
 import 'package:fansivibe/shared/theme/fansivibe_typography.dart';
@@ -27,6 +29,19 @@ class BeardDirectionScreen extends StatelessWidget {
       builder: (context, _) {
         final result = controller.result;
         final current = result?.currentDirection;
+        if (result != null &&
+            result.hasEligibleRecommendation &&
+            current != null) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (context.mounted) {
+              OnboardingFirstValueReporter.reportFromCurrentRoute(
+                context,
+                FirstValueEvidence.advisorResult,
+                journeyId: controller.onboardingJourneyId,
+              );
+            }
+          });
+        }
 
         return BeardAdvisorScaffold(
           title: 'BEARD DIRECTION',

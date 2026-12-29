@@ -2,6 +2,8 @@ import 'package:fansivibe/core/config/app_config.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/theme/fansivibe_radius.dart';
 import 'package:fansivibe/shared/utils/guest_mode.dart';
+import 'package:fansivibe/features/onboarding/domain/onboarding_feature_adapter.dart';
+import 'package:fansivibe/features/onboarding/domain/onboarding_first_value_reporter.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/discover_2_catalogue.dart';
@@ -25,6 +27,8 @@ class DiscoverCategoryScreen extends StatefulWidget {
     super.key,
     required DiscoverCategoryEntryPoint this.entryPoint,
     required this.session,
+    this.initialCategory,
+    this.onboardingJourneyId,
     this.sourceMode = DiscoveryMode.trending,
     this.personalizationContext,
     this.isGuest,
@@ -41,12 +45,16 @@ class DiscoverCategoryScreen extends StatefulWidget {
     this.visualCatalogueEnabled,
     this.visualCatalogueClient,
   }) : entryPoint = null,
+       initialCategory = null,
+       onboardingJourneyId = null,
        sourceMode = DiscoveryMode.trending,
        personalizationContext = null,
        isGuest = null;
 
   final DiscoverCategoryEntryPoint? entryPoint;
   final DiscoverySession session;
+  final Category? initialCategory;
+  final String? onboardingJourneyId;
 
   /// Explicit origin mode from Discover (`trending` or `forYou`).
   final DiscoveryMode sourceMode;
@@ -84,12 +92,18 @@ class _DiscoverCategoryScreenState extends State<DiscoverCategoryScreen> {
       session.openEntryPoint(
         point,
         sourceMode: widget.sourceMode,
-        personalizationContext: widget.sourceMode == DiscoveryMode.forYou &&
-                !_effectiveIsGuest
+        personalizationContext:
+            widget.sourceMode == DiscoveryMode.forYou && !_effectiveIsGuest
             ? widget.personalizationContext
             : null,
         isGuest: _effectiveIsGuest,
       );
+      final initialCategory = widget.initialCategory;
+      if (initialCategory != null &&
+          (initialCategory == widget.entryPoint!.canonicalCategory ||
+              widget.entryPoint!.subExperiences.contains(initialCategory))) {
+        session.switchSubExperience(initialCategory);
+      }
     } else {
       session.openTrending();
     }
@@ -181,6 +195,27 @@ class _DiscoverCategoryScreenState extends State<DiscoverCategoryScreen> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
                 children: [
+                  if (widget.onboardingJourneyId != null &&
+                      widget.initialCategory == session.category &&
+                      session.loadState == DiscoverCategoryLoadState.ready &&
+                      session.visibleResults.any(
+                        (entry) =>
+                            entry.category == widget.initialCategory &&
+                            entry.name.trim().isNotEmpty &&
+                            entry.description.trim().isNotEmpty,
+                      ))
+                    Builder(
+                      builder: (context) {
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          OnboardingFirstValueReporter.reportFromCurrentRoute(
+                            context,
+                            FirstValueEvidence.exploreUsableContent,
+                            journeyId: widget.onboardingJourneyId,
+                          );
+                        });
+                        return const SizedBox.shrink();
+                      },
+                    ),
                   _headerBlock(theme),
                   if (widget.entryPoint == null) ...[
                     const SizedBox(height: 12),
@@ -210,9 +245,7 @@ class _DiscoverCategoryScreenState extends State<DiscoverCategoryScreen> {
                       client: widget.visualCatalogueClient,
                     ),
                   if (session.category != null)
-                    UnifiedCatalogueCardSection(
-                      category: session.category!,
-                    ),
+                    UnifiedCatalogueCardSection(category: session.category!),
                   ..._content(theme),
                 ],
               ),
@@ -238,6 +271,8 @@ class _DiscoverCategoryScreenState extends State<DiscoverCategoryScreen> {
     if (point == null) {
       subtitle =
           'Editorial baseline \u00b7 Live trending demand signals are not connected yet.';
+    } else if (widget.onboardingJourneyId != null) {
+      subtitle = 'Curated inspiration · Not a personalized recommendation';
     } else if (activeCategory != null &&
         activeCategory != point.canonicalCategory) {
       subtitle =

@@ -16,6 +16,8 @@ import 'package:fansivibe/features/wardrobe/presentation/wardrobe_week_panel.dar
 import 'package:fansivibe/features/wardrobe/presentation/wardrobe_overview.dart';
 import 'package:fansivibe/features/wardrobe/presentation/outfits_tab.dart';
 import 'package:fansivibe/features/wardrobe/data/wardrobe_repository.dart';
+import 'package:fansivibe/features/onboarding/domain/onboarding_feature_adapter.dart';
+import 'package:fansivibe/features/onboarding/domain/onboarding_first_value_reporter.dart';
 import 'package:fansivibe/features/wardrobe/domain/wardrobe_styling_context.dart';
 import 'package:fansivibe/features/wardrobe/presentation/wardrobe_extraction_screen.dart';
 import 'package:fansivibe/features/wardrobe/presentation/widgets/wardrobe_widgets.dart';
@@ -50,6 +52,7 @@ class WardrobeScreen extends StatefulWidget {
     this.knowledgeRepository,
     this.initialSection = WardrobeSection.overview,
     this.initialContext,
+    this.onboardingJourneyId,
   });
 
   final WardrobeRepository? insightRepository;
@@ -60,6 +63,7 @@ class WardrobeScreen extends StatefulWidget {
   /// Null means no context was supplied; nothing is fabricated.
   final WardrobeStylingContext? initialContext;
   final WardrobeSection initialSection;
+  final String? onboardingJourneyId;
 
   @override
   State<WardrobeScreen> createState() => _WardrobeScreenState();
@@ -686,6 +690,17 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                           onItem: _openItem,
                           onAction: _openAction,
                         ),
+                        if (widget.onboardingJourneyId != null && isGuestUser)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 12),
+                            child: Text(
+                              'Your saved items stay available here. Personalized wardrobe insights are not available in guest mode.',
+                              style: FansivibeTypography.bodyMediumWithFamily
+                                  .copyWith(
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                  ),
+                            ),
+                          ),
                         if (_hasLoaded && _errorMessage != null)
                           TextButton(
                             onPressed: _loadItems,
@@ -696,6 +711,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                             'insight-${AuthSession.authVersion.value}',
                           ),
                           future: _insightFuture,
+                          onboardingJourneyId: widget.onboardingJourneyId,
                         ),
                         _WearSummarySlot(
                           key: ValueKey(
@@ -876,6 +892,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                               'insight-${AuthSession.authVersion.value}',
                             ),
                             future: _insightFuture,
+                            onboardingJourneyId: widget.onboardingJourneyId,
                           ),
                           const SizedBox(height: FansivibeSpacing.sm + 4),
                           _WearSummarySlot(
@@ -1360,9 +1377,14 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
 /// - 204 / unreachable / error: renders nothing (no fabricated advice,
 ///   no error banner breaking the list).
 class _InsightSlot extends StatelessWidget {
-  const _InsightSlot({super.key, required this.future});
+  const _InsightSlot({
+    super.key,
+    required this.future,
+    this.onboardingJourneyId,
+  });
 
   final Future<WardrobeInsightData?> future;
+  final String? onboardingJourneyId;
 
   @override
   Widget build(BuildContext context) {
@@ -1371,6 +1393,19 @@ class _InsightSlot extends StatelessWidget {
       builder: (context, snapshot) {
         final insight = snapshot.data;
         if (insight == null) return const SizedBox.shrink();
+        if (onboardingJourneyId != null &&
+            insight.title.trim().isNotEmpty &&
+            insight.insight.trim().isNotEmpty) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (context.mounted) {
+              OnboardingFirstValueReporter.reportFromCurrentRoute(
+                context,
+                FirstValueEvidence.wardrobeUsableContent,
+                journeyId: onboardingJourneyId,
+              );
+            }
+          });
+        }
         return WardrobeInsightCard(data: insight);
       },
     );

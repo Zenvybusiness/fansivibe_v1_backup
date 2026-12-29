@@ -9,6 +9,11 @@ abstract final class RouteNames {
   static const accountCreation = 'account-creation';
   static const createAccount = 'create-account';
   static const signIn = 'sign-in';
+  static const onboarding2Welcome = 'onboarding-2-welcome';
+  static const onboarding2Goal = 'onboarding-2-goal';
+  static const onboarding2Assistance = 'onboarding-2-assistance';
+  static const onboarding2Context = 'onboarding-2-context';
+  static const onboarding2Result = 'onboarding-2-result';
 
   static const home = 'home';
   static const dailyOutfit = 'daily-outfit';

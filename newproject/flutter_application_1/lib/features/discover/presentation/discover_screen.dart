@@ -59,7 +59,14 @@ class DiscoverScreen extends StatefulWidget {
     this.trendIntelligenceServiceFactory,
     this.enableCategoryExperience,
     this.isPrototypeCatalogFeed = false,
+    this.initialCategoryLabel,
+    this.initialStyleFilter,
+    this.onboardingJourneyId,
   });
+
+  final String? initialCategoryLabel;
+  final String? initialStyleFilter;
+  final String? onboardingJourneyId;
 
   /// Injectable for tests; when null the screen owns its own repository.
   final DiscoverRepository? repository;
@@ -167,7 +174,47 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     _savedLookIds = Set<String>.from(LocalStorage.savedLookIds);
     _repository = widget.repository ?? DiscoverRepositoryImpl();
     _trendIntelligenceService = widget.trendIntelligenceServiceFactory?.call();
-
+    final initialCategoryLabel = widget.initialCategoryLabel;
+    final initialCategory = Category.values
+        .where((category) => category.label == initialCategoryLabel)
+        .firstOrNull;
+    final initialEntryPoint =
+        DiscoverCategoryEntryPoint.fromLabel(initialCategoryLabel ?? '') ??
+        DiscoverCategoryEntryPoint.values
+            .where(
+              (point) =>
+                  point.canonicalCategory == initialCategory ||
+                  point.subExperiences.contains(initialCategory),
+            )
+            .firstOrNull;
+    if (widget.onboardingJourneyId != null && initialEntryPoint != null) {
+      _selectedCategory = initialEntryPoint.label;
+    }
+    if (widget.onboardingJourneyId != null &&
+        initialCategory != null &&
+        initialEntryPoint != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !_categoryExperienceEnabled) return;
+        Navigator.of(context).push<void>(
+          MaterialPageRoute<void>(
+            builder: (_) => DiscoverCategoryScreen(
+              entryPoint: initialEntryPoint,
+              session: _categorySession,
+              initialCategory: initialCategory,
+              onboardingJourneyId: widget.onboardingJourneyId,
+            ),
+          ),
+        );
+      });
+    }
+    final initialStyle = widget.initialStyleFilter;
+    if (initialStyle != null &&
+        StyleFilters.options.any((option) => option.id == initialStyle)) {
+      _selectedStyle = initialStyle;
+      _styleOptions = StyleFilters.options
+          .map((o) => o.copyWith(isSelected: o.id == initialStyle))
+          .toList();
+    }
     AuthSession.authVersion.addListener(_handleAuthVersionChanged);
 
     // If an external repository is injected (e.g. in test suites), fetch feed immediately.
