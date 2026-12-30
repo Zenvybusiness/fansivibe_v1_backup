@@ -1,0 +1,144 @@
+{
+  "format": "fansivibe-adi03a-generated-reference/1",
+  "canonical_id": "hair-french-crop",
+  "canonical_doc_id": "term-hair-french-crop",
+  "style_name": "French crop",
+  "generation": {
+    "provider": "Codex built-in image_gen",
+    "model": "not exposed by generation tool",
+    "generated_at": "2026-12-30",
+    "origin": "AI-generated illustration",
+    "prompt": "Create one square high-resolution professional technical reference sheet for Fansivibe internal appearance-catalogue review. Exactly four equal panels in a 2×2 grid, narrow plain cream gutters, no decorative borders. Top left straight-on front; top right straight-on back; bottom left true 90-degree left profile; bottom right true 90-degree right profile. Four views must show the same adult faceless mannequin and one identical haircut, head proportions, dark chestnut hair, natural strand texture, lighting and neutral cream studio backdrop. Keep the full head and neckline inside every panel.\n\nCanonical identity: French crop, FFO hair-french-crop. Construction to depict: compact, low-profile top directed forward into a clearly defined fringe. Use a controlled, softly broken fringe edge, not a blunt Caesar-like ruler edge. Sides are shorter than the top; show one conservative, blended short-side example with no exposed-skin fade. Back is kept short and simply blended into a natural nape as a neutral example because the canonical record does not fix a back transition. Keep this same construction in all four views. Texture and precise lengths are unspecified by the knowledge record; use natural, consistent strands as a visual rendering choice, not a universal requirement.\n\nDistinguishing cues: forward direction, compact top, defined fringe. Do not add a side or center part, quiff height, pompadour, long swept-back top, undercut, hard design line, disconnected sides, extreme fade, or accessories. Avoid exaggerated texture and avoid four different haircut variations. Photorealistic strand detail, believable gravity and haircut geometry. No text, logos, watermark, props or unrelated objects.",
+    "prompt_sha256": "f41f5b87a3645cd2da07a58f87b208fa8f03d7c18149031a39df85cc866d9f81"
+  },
+  "professional_sources": [
+    {
+      "title": "The French Crop: How to Get It and Style It",
+      "publisher": "CADMEN Academy",
+      "url": "https://academy.cadmen.ca/post/barber-french-crop-guide",
+      "review": "page content reviewed",
+      "evidence": "Compact top directed forward into a fringe; sides are commonly faded or tapered; fringe can be blunt or softer; styling guidance presents product as minimal/optional. Exact lengths are source examples, not canonical."
+    },
+    {
+      "title": "Textured Crop vs French Crop: What to Ask Your Barber",
+      "publisher": "EMS Barbershop",
+      "url": "https://emsbarbershop.com/textured-crop-vs-french-crop/",
+      "review": "page content reviewed",
+      "evidence": "French crop top is more evenly directed forward with a defined fringe; variation in edge/finish is acknowledged."
+    },
+    {
+      "title": "The Textured Crop Haircut: A Spec Sheet",
+      "publisher": "Jonny the Barber Tonawanda",
+      "url": "https://www.jonnythebarber.com/blog/textured-crop-haircut/",
+      "review": "page content reviewed",
+      "evidence": "Used only to distinguish the more separated/choppy textured-crop surface from the more contained French-crop construction."
+    }
+  ],
+  "reference_sheet": {
+    "key": "reference_sheet.png",
+    "format": "PNG",
+    "width": 1254,
+    "height": 1254,
+    "bytes": 2087842,
+    "sha256": "4015beb212d369e3e0b2894a1bc050ab0114e5c8ca9245af9338ca7b9fab616c"
+  },
+  "views": [
+    {
+      "view_role": "front",
+      "file": {
+        "key": "front.webp",
+        "format": "WEBP",
+        "width": 617,
+        "height": 617,
+        "bytes": 36514,
+        "sha256": "b7fd9d8bf047956b8b6f04631cce3cb5813c378afe7326d0cf408741fb9e16a3"
+      },
+      "thumbnail": {
+        "key": "thumbnails/front.webp",
+        "format": "WEBP",
+        "width": 320,
+        "height": 320,
+        "bytes": 6968,
+        "sha256": "26898f49a28f98149cdaa932af24d23b02e0427e413696d521c761fd674f7a71"
+      },
+      "pixel_sha256": "36ac40e16bc33f9cc59f180345187ff63f9b890af42f578f1d8ba396699f51af"
+    },
+    {
+      "view_role": "back",
+      "file": {
+        "key": "back.webp",
+        "format": "WEBP",
+        "width": 617,
+        "height": 617,
+        "bytes": 53594,
+        "sha256": "b54af1ff5e14a1e19132bf844e4f008c0f5d349db05c4ffedf8a5dd61c4b1408"
+      },
+      "thumbnail": {
+        "key": "thumbnails/back.webp",
+        "format": "WEBP",
+        "width": 320,
+        "height": 320,
+        "bytes": 9060,
+        "sha256": "25d6573c3bee831a490c765c599df93cc66cb96e9407483aeb13c37acc83ab78"
+      },
+      "pixel_sha256": "55eacbe713b3131f4512422ca2fb1d8ab73269b107703cfb4aa565efd8a6ecd7"
+    },
+    {
+      "view_role": "left",
+      "file": {
+        "key": "left.webp",
+        "format": "WEBP",
+        "width": 617,
+        "height": 617,
+        "bytes": 50440,
+        "sha256": "c142b891e13ca81d1837f346909571254ec80414b10eeffef28f6952065301f7"
+      },
+      "thumbnail": {
+        "key": "thumbnails/left.webp",
+        "format": "WEBP",
+        "width": 320,
+        "height": 320,
+        "bytes": 9280,
+        "sha256": "c1134cff90ca78f6a85459c17d7adb94b29ebe1e65cc4f6dfdb22935bf1ef8df"
+      },
+      "pixel_sha256": "1f77feffacc00614df8bafc48468777b60ed8ef1050de132aeac279bfae0c0d7"
+    },
+    {
+      "view_role": "right",
+      "file": {
+        "key": "right.webp",
+        "format": "WEBP",
+        "width": 617,
+        "height": 617,
+        "bytes": 50712,
+        "sha256": "263da87aeba35a1b7d6ee8251586e42dcdb095adeb46a86ab50a9003373e34a5"
+      },
+      "thumbnail": {
+        "key": "thumbnails/right.webp",
+        "format": "WEBP",
+        "width": 320,
+        "height": 320,
+        "bytes": 9212,
+        "sha256": "6feea82c0ee629152c0a0950208af3c3c7e0d6398cbf2b0c5bb2662e03c21962"
+      },
+      "pixel_sha256": "d4b712802ccd22cf3a20cff4744450cb069250694063fa96455bee7205ed8bbc"
+    }
+  ],
+  "duplicate_pixels": false,
+  "review_status": "ai_visual_inspected_candidate",
+  "professional_review_status": "unreviewed",
+  "usage_rights_status": "internal_policy_review_pending",
+  "publication_eligible": false,
+  "knowledge_status": "draft",
+  "visual_inspection": {
+    "result": "candidate passes visual consistency review",
+    "professional_review_status": "unreviewed",
+    "publication_eligible": false,
+    "limitations": [
+      "Hair texture/density and exact measurements are unspecified.",
+      "Side transition and precise back/nape treatment remain variable."
+    ]
+  },
+  "candidate_status": "superseded",
+  "superseded_by": "adi03a-hair-french-crop-v2; source originals and v1 views retained"
+}

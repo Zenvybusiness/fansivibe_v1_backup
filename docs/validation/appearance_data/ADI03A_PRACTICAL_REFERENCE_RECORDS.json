@@ -1,0 +1,179 @@
+{
+  "format": "fansivibe-adi03a-practical-data/1",
+  "records": [
+    {
+      "canonical_id": "hair-french-crop",
+      "canonical_doc_id": "term-hair-french-crop",
+      "status": "draft",
+      "description": "Compact top directed forward into a defined fringe; sides can vary independently.",
+      "construction": {
+        "top": "compact, forward",
+        "fringe": "defined, forward; blunt or softly broken edges are documented variants",
+        "side_transition": "not fixed by identity",
+        "back": "not fixed by identity"
+      },
+      "requirements": {
+        "minimum_length": "enough front/top length to form the described compact forward fringe; no numeric minimum established",
+        "texture": "not established",
+        "density": "not established"
+      },
+      "conditional_suitability": {
+        "status": "not established",
+        "reason": "No individualized suitability claim or universal face-shape rule in the supported record."
+      },
+      "practical_limitations": [
+        "No universal fringe length, fade height, or product requirement.",
+        "Sources differ on blunt versus textured fringe."
+      ],
+      "barber_instructions": [
+        "Describe the forward top/fringe first; agree separately on side transition and edge finish.",
+        "A conservative blended side treatment is only the illustrated example, not the only canonical build."
+      ],
+      "styling_and_maintenance": {
+        "supported": "CADMEN describes a small amount of clay or matte paste as optional, worked from back forward on slightly damp hair.",
+        "frequency": "not established; no trim interval added."
+      },
+      "alternatives": {
+        "status": "comparison_only",
+        "items": [
+          "Caesar",
+          "Textured crop"
+        ],
+        "note": "Existing evidence distinguishes adjacent crop constructions; these are comparisons, not personalized recommendations."
+      },
+      "evidence": [
+        {
+          "title": "The French Crop: How to Get It and Style It",
+          "publisher": "CADMEN Academy",
+          "url": "https://academy.cadmen.ca/post/barber-french-crop-guide",
+          "review": "page content reviewed",
+          "evidence": "Compact top directed forward into a fringe; sides are commonly faded or tapered; fringe can be blunt or softer; styling guidance presents product as minimal/optional. Exact lengths are source examples, not canonical."
+        },
+        {
+          "title": "Textured Crop vs French Crop: What to Ask Your Barber",
+          "publisher": "EMS Barbershop",
+          "url": "https://emsbarbershop.com/textured-crop-vs-french-crop/",
+          "review": "page content reviewed",
+          "evidence": "French crop top is more evenly directed forward with a defined fringe; variation in edge/finish is acknowledged."
+        },
+        {
+          "title": "The Textured Crop Haircut: A Spec Sheet",
+          "publisher": "Jonny the Barber Tonawanda",
+          "url": "https://www.jonnythebarber.com/blog/textured-crop-haircut/",
+          "review": "page content reviewed",
+          "evidence": "Used only to distinguish the more separated/choppy textured-crop surface from the more contained French-crop construction."
+        }
+      ]
+    },
+    {
+      "canonical_id": "hair-classic-side-part",
+      "canonical_doc_id": "term-hair-classic-side-part",
+      "status": "draft",
+      "description": "A natural side split with a longer front/top that may sit back or sweep laterally, over shorter sides and back.",
+      "construction": {
+        "top": "retained/longer front and top",
+        "fringe": "longer front swept back or to one side",
+        "sides": "shorter than top",
+        "back": "shorter than top; exact nape and taper details are separate choices"
+      },
+      "requirements": {
+        "minimum_length": "enough front length to sit back or sweep sideways; no numeric minimum established",
+        "texture": "not established",
+        "density": "not established"
+      },
+      "conditional_suitability": {
+        "status": "not established",
+        "reason": "Dry response and natural split placement vary; no universal face-shape or density claim."
+      },
+      "practical_limitations": [
+        "A part away from natural fall may need more control; dry response is individual.",
+        "A visible division does not require a shaved line."
+      ],
+      "barber_instructions": [
+        "Check the natural split on dry hair before choosing a fixed part placement.",
+        "Keep sideburn, nape and taper choices separate from the part identity."
+      ],
+      "styling_and_maintenance": {
+        "supported": "Wahl example combs the front back toward one side, following natural fall.",
+        "frequency": "not established."
+      },
+      "alternatives": {
+        "status": "not established",
+        "items": []
+      },
+      "evidence": [
+        {
+          "title": "How to Do a Side Part Haircut",
+          "publisher": "Wahl USA",
+          "url": "https://wahlusa.com/how-to/haircutting/mens-haircuts/side-part",
+          "review": "search excerpt reviewed; direct page open unavailable",
+          "evidence": "Classic example has shorter sides/back and longer front; follow natural fall for the part; comb front to sweep back and to one side. Example guard sizes are not treated as universal."
+        },
+        {
+          "title": "How To Create a Sleek and Chic Center Part",
+          "publisher": "Sam Villa",
+          "url": "https://www.samvilla.com/blogs/hair-tutorials/sleek-and-chic-center-part",
+          "review": "page content reviewed",
+          "evidence": "Used only for natural part/fall context; this is a center-part technique page, not direct side-part construction authority."
+        }
+      ]
+    },
+    {
+      "canonical_id": "grooming-short-boxed-beard",
+      "canonical_doc_id": "term-grooming-short-boxed-beard",
+      "status": "draft",
+      "description": "Short, close full coverage through cheeks, jawline and chin, with a squared outline and defined edges/neckline.",
+      "construction": {
+        "coverage": "cheeks, jawline, chin full; overall short",
+        "outline": "squared with defined edge",
+        "neckline": "defined",
+        "sideburn_to_chin": "example-specific taper"
+      },
+      "requirements": {
+        "growth": "coverage over cheek, jaw and chin regions is required by the named construction; no minimum grow-out period established",
+        "density": "individual density/coverage threshold not established",
+        "moustache": "Wahl example connects the side border to moustache; exact moustache styling not fixed by FFO profile"
+      },
+      "conditional_suitability": {
+        "status": "not established",
+        "reason": "No individualized growth/density or face-shape prescription."
+      },
+      "practical_limitations": [
+        "Length and taper vary by example.",
+        "Wahl is a commercial manufacturer source; its frequency/length suggestions are examples, not universal requirements."
+      ],
+      "barber_instructions": [
+        "Use natural growth borders as a guide and keep both sides balanced.",
+        "Wahl example: side border slopes from sideburn toward moustache; it offers a defined neckline example below the jaw. No numeric dimension copied into canonical construction."
+      ],
+      "styling_and_maintenance": {
+        "supported": "Wahl suggests border and length upkeep 2–3 times weekly in its guide; frequency depends on growth and preference.",
+        "measurement": "No universal beard length recorded; source-specific quarter-inch example is not adopted as canonical."
+      },
+      "alternatives": {
+        "status": "existing_internal_candidates",
+        "items": [
+          "grooming-classic-goatee",
+          "grooming-van-dyke-beard"
+        ],
+        "note": "Existing grooming pilot candidates only; draft, not customer-eligible."
+      },
+      "evidence": [
+        {
+          "title": "How to Achieve the Short Boxed Beard",
+          "publisher": "Wahl USA",
+          "url": "https://wahlusa.com/how-to/shaving/beard-styles-short-boxed-beard",
+          "review": "page content reviewed",
+          "evidence": "Describes short, close beard following natural shape; guides sideburn-to-moustache border, cheek cleanup, defined neckline and recurring line/length upkeep. Vendor recommendations (including frequency and example length) are source-specific, not universal."
+        },
+        {
+          "title": "Long Boxed Beard: How to Trim & Style",
+          "publisher": "Live Bearded",
+          "url": "https://livebearded.com/blogs/do-better/massive-beard-trim-long-boxed-beard-style",
+          "review": "existing FFO evidence retained; direct page open unavailable",
+          "evidence": "FFO cites squared outline / flat bottom and short example tapering from sideburns toward chin. Preserve FFO limitation that length and taper vary by example."
+        }
+      ]
+    }
+  ]
+}

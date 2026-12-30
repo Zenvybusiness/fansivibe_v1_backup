@@ -1,0 +1,91 @@
+{
+  "title": "ADI-01 Existing Data and Gap Register",
+  "baseline": {
+    "git_branch": "main",
+    "git_status": "clean at inspection",
+    "commit": "5b4f4d52",
+    "isolation": "Feature branch/worktree registration denied because .git metadata is read-only in this session; active checkout left untouched."
+  },
+  "counts": {
+    "authoritative_corpus_documents": 489,
+    "development_overlay_batches_total": 33,
+    "development_overlay_batches_active": 16,
+    "development_overlay_documents_active": 617,
+    "merged_unique_documents": 1011,
+    "overlay_statuses": [
+      "draft"
+    ],
+    "source": "backend/scripts/dev_knowledge.py verify; existing corpus and registry"
+  },
+  "architecture": {
+    "knowledge": "K1-K15/KE architecture and FFO corpus retained; 489 authoritative docs plus overlay view. Resolver and M2/M4 remain available in existing paths.",
+    "visual_contract": "backend/app/data/ffo/visual_references.py defines versioned canonical-pinned draft manifests with per-asset source evidence; no trusted release authority.",
+    "catalogue_import": "VisualCatalogueImporter accepts reviewed approved Pixabay records with local file/checksum and rights/reviewer gates; persists validation visual item fields without canonical knowledge identity.",
+    "catalogue_mapping": "Current operational-to-FFO associations are related-only and partial; no exact direct pilot mapping exists. Visual catalogue importer has no canonical knowledge identity field."
+  },
+  "consumers": {
+    "find_my_hairstyle": "Customer analysis path in backend/app/application/analysis.py calls recommend_hairstyle against operational knowledge/catalog. hairstyle_pilot.py evaluates exact FFO profiles but is internal/offline and not wired to customer endpoints.",
+    "beard_recommendation": "Customer analysis path calls recommend_grooming; grooming_pilot.py is internal/dormant.",
+    "discover": "Customer GET /v1/looks and /v1/looks/for-you use catalogue feed; look_feed_consumer.py is internal parity only. /dev/validation/visual-catalogue exposes metadata only and is not Discover appearance-reference retrieval."
+  },
+  "field_gap_register": [
+    {
+      "field": "Canonical identity and aliases",
+      "classification": "existing and reusable, except curly taper identity missing",
+      "knowledge": "14 matching identities; Buzz cut, Side part, Quiff reconcile to existing labels/IDs."
+    },
+    {
+      "field": "Construction and characteristics",
+      "classification": "existing and reusable / incomplete by record",
+      "knowledge": "Profile construction, family, construction class and variation axes available; evidence and limitations embedded in claims."
+    },
+    {
+      "field": "Hair texture, density, length",
+      "classification": "existing but incomplete",
+      "knowledge": "Some conditional qualitative requirements appear in claims; no normalized full requirement set across all pilot identities. No unsupported thresholds added."
+    },
+    {
+      "field": "Beard growth/density/region",
+      "classification": "existing but incomplete",
+      "knowledge": "Regional construction is present for beard terms; individual growth/density suitability is not established."
+    },
+    {
+      "field": "Suitability and reasons",
+      "classification": "present but not customer-eligible",
+      "knowledge": "Claims vary; most records do not assert individualized suitability. All selected terms are draft."
+    },
+    {
+      "field": "Limitations, maintenance, practical instructions",
+      "classification": "existing but incomplete",
+      "knowledge": "Claim statements/evidence/limits present, but not all operational fields populated on each term."
+    },
+    {
+      "field": "Evidence references",
+      "classification": "existing and reusable / incomplete",
+      "knowledge": "Claim evidence has source and locator where reviewed; provenance can still be limited or source-specific."
+    },
+    {
+      "field": "Lifecycle eligibility",
+      "classification": "present but not customer-eligible",
+      "knowledge": "All matched pilot terms are draft; overlay documents are draft; no promotion performed."
+    },
+    {
+      "field": "Authorized visual inventory",
+      "classification": "existing and reusable, limited",
+      "knowledge": "French crop and textured quiff each have 4-view synthetic internal concept set; publication pending and construction/professional review pending. No real photo set qualifies as a complete reusable pilot set."
+    },
+    {
+      "field": "Knowledge-to-catalogue mapping",
+      "classification": "existing but incomplete / unsupported by visual catalogue representation",
+      "knowledge": "Four operational codes have qualified related comparisons; no exact direct association exists. Visual catalogue importer schema has no canonical knowledge identity field."
+    }
+  ],
+  "missing_or_ineligible": {
+    "missing_identity": [
+      "Curly taper"
+    ],
+    "not_customer_eligible": 15,
+    "real_authorized_visual_sets_complete": 0,
+    "collection_field_enrichment": "Keep absent fields explicitly null/not assessed; no face-shape prescriptions, percentage scores or invented measurements."
+  }
+}

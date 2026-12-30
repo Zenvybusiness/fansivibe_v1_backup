@@ -1,0 +1,211 @@
+{
+  "format": "fansivibe-adi03a-generation-specs/1",
+  "records": [
+    {
+      "canonical_id": "hair-french-crop",
+      "canonical_doc_id": "term-hair-french-crop",
+      "style_name": "French crop",
+      "verified_construction": {
+        "top": "compact, directed forward",
+        "fringe": "defined forward fringe; blunt versus softly broken edge varies",
+        "sides": "transition is a separate choice; professional examples include taper/fade",
+        "back": "no exact transition specified"
+      },
+      "unknown_or_rendering_choice": {
+        "hair_texture": "not established by FFO",
+        "exact_lengths": "not established",
+        "neutral_visual_choices": "Any chosen color/texture or side/nape finish is a rendering choice, not a canonical claim."
+      },
+      "sources": [
+        {
+          "title": "The French Crop: How to Get It and Style It",
+          "publisher": "CADMEN Academy",
+          "url": "https://academy.cadmen.ca/post/barber-french-crop-guide",
+          "review": "page content reviewed",
+          "evidence": "Compact top directed forward into a fringe; sides are commonly faded or tapered; fringe can be blunt or softer; styling guidance presents product as minimal/optional. Exact lengths are source examples, not canonical."
+        },
+        {
+          "title": "Textured Crop vs French Crop: What to Ask Your Barber",
+          "publisher": "EMS Barbershop",
+          "url": "https://emsbarbershop.com/textured-crop-vs-french-crop/",
+          "review": "page content reviewed",
+          "evidence": "French crop top is more evenly directed forward with a defined fringe; variation in edge/finish is acknowledged."
+        },
+        {
+          "title": "The Textured Crop Haircut: A Spec Sheet",
+          "publisher": "Jonny the Barber Tonawanda",
+          "url": "https://www.jonnythebarber.com/blog/textured-crop-haircut/",
+          "review": "page content reviewed",
+          "evidence": "Used only to distinguish the more separated/choppy textured-crop surface from the more contained French-crop construction."
+        }
+      ],
+      "source_caveat": "Generated artwork is not source evidence or professional review.",
+      "prompt": "Create one square high-resolution professional technical reference sheet for Fansivibe internal appearance-catalogue review. Exactly four equal panels in a 2×2 grid, narrow plain cream gutters, no decorative borders. Top left straight-on front; top right straight-on back; bottom left true 90-degree left profile; bottom right true 90-degree right profile. Four views must show the same adult faceless mannequin and one identical haircut, head proportions, dark chestnut hair, natural strand texture, lighting and neutral cream studio backdrop. Keep the full head and neckline inside every panel.\n\nCanonical identity: French crop, FFO hair-french-crop. Construction to depict: compact, low-profile top directed forward into a clearly defined fringe. Use a controlled, softly broken fringe edge, not a blunt Caesar-like ruler edge. Sides are shorter than the top; show one conservative, blended short-side example with no exposed-skin fade. Back is kept short and simply blended into a natural nape as a neutral example because the canonical record does not fix a back transition. Keep this same construction in all four views. Texture and precise lengths are unspecified by the knowledge record; use natural, consistent strands as a visual rendering choice, not a universal requirement.\n\nDistinguishing cues: forward direction, compact top, defined fringe. Do not add a side or center part, quiff height, pompadour, long swept-back top, undercut, hard design line, disconnected sides, extreme fade, or accessories. Avoid exaggerated texture and avoid four different haircut variations. Photorealistic strand detail, believable gravity and haircut geometry. No text, logos, watermark, props or unrelated objects.",
+      "prompt_sha256": "f41f5b87a3645cd2da07a58f87b208fa8f03d7c18149031a39df85cc866d9f81"
+    },
+    {
+      "canonical_id": "hair-classic-side-part",
+      "canonical_doc_id": "term-hair-classic-side-part",
+      "style_name": "Classic side part",
+      "verified_construction": {
+        "top": "longer front/top, can sit back or sweep sideways",
+        "fringe": "longer front, directed back/laterally",
+        "sides": "shorter than top",
+        "back": "shorter back; nape/taper details are separate choices"
+      },
+      "unknown_or_rendering_choice": {
+        "hair_texture": "not established by FFO",
+        "exact_lengths": "not established",
+        "neutral_visual_choices": "Any chosen color/texture or side/nape finish is a rendering choice, not a canonical claim."
+      },
+      "sources": [
+        {
+          "title": "How to Do a Side Part Haircut",
+          "publisher": "Wahl USA",
+          "url": "https://wahlusa.com/how-to/haircutting/mens-haircuts/side-part",
+          "review": "search excerpt reviewed; direct page open unavailable",
+          "evidence": "Classic example has shorter sides/back and longer front; follow natural fall for the part; comb front to sweep back and to one side. Example guard sizes are not treated as universal."
+        },
+        {
+          "title": "How To Create a Sleek and Chic Center Part",
+          "publisher": "Sam Villa",
+          "url": "https://www.samvilla.com/blogs/hair-tutorials/sleek-and-chic-center-part",
+          "review": "page content reviewed",
+          "evidence": "Used only for natural part/fall context; this is a center-part technique page, not direct side-part construction authority."
+        }
+      ],
+      "source_caveat": "Generated artwork is not source evidence or professional review.",
+      "prompt": "Create one square, high-resolution technical hairstyle reference sheet: EXACTLY four equally sized panels in a 2×2 grid with narrow plain cream gutters and no border. Top-left straight front; top-right straight back; bottom-left true 90-degree left profile; bottom-right true 90-degree right profile. One identical adult faceless mannequin and identical hair construction/color/texture/head proportions/light in all views; complete head and neck; neutral cream studio.\n\nClassic side part (Fansivibe canonical hair-classic-side-part): shorter sides and back, visibly longer front/top, a clear natural side division, and the longer front swept back and laterally to one side. Make the natural part unmistakably visible from the FRONT view as a clean opening between the two directions of hair; it must not be a shaved or carved line. Keep the top low and controlled, close to the head, with no lift or pompadour volume. Side and back remain compact and shorter than the top. Natural nape, no undercut, no skin fade. Straight natural hair is a consistent illustration choice; exact texture and measurements are not specified by the knowledge record.\n\nAll four views depict the same single cut. Do not turn this into a quiff, pompadour, centre part, forward fringe or disconnected fade. Photorealistic strands, plausible natural part and fall, exact opposing 90-degree profiles, front/back orthographic views. No text, labels, logos, watermark, accessories or unrelated objects.",
+      "prompt_sha256": "62f172410423623b8e4a050d7f3cd99d6236078bb6c6bf2e3780f78f97c34004"
+    },
+    {
+      "canonical_id": "grooming-short-boxed-beard",
+      "canonical_doc_id": "term-grooming-short-boxed-beard",
+      "style_name": "Short boxed beard",
+      "verified_construction": {
+        "coverage": "full cheeks, jawline and chin; short overall length",
+        "outline": "squared, defined edges",
+        "neckline": "defined",
+        "sideburn_to_chin": "short boxed example tapers from sideburns toward chin"
+      },
+      "unknown_or_rendering_choice": {
+        "hair_texture": "individual facial-hair texture/density not established",
+        "exact_lengths": "not established",
+        "neutral_visual_choices": "Any chosen color/texture or side/nape finish is a rendering choice, not a canonical claim."
+      },
+      "sources": [
+        {
+          "title": "How to Achieve the Short Boxed Beard",
+          "publisher": "Wahl USA",
+          "url": "https://wahlusa.com/how-to/shaving/beard-styles-short-boxed-beard",
+          "review": "page content reviewed",
+          "evidence": "Describes short, close beard following natural shape; guides sideburn-to-moustache border, cheek cleanup, defined neckline and recurring line/length upkeep. Vendor recommendations (including frequency and example length) are source-specific, not universal."
+        },
+        {
+          "title": "Long Boxed Beard: How to Trim & Style",
+          "publisher": "Live Bearded",
+          "url": "https://livebearded.com/blogs/do-better/massive-beard-trim-long-boxed-beard-style",
+          "review": "existing FFO evidence retained; direct page open unavailable",
+          "evidence": "FFO cites squared outline / flat bottom and short example tapering from sideburns toward chin. Preserve FFO limitation that length and taper vary by example."
+        }
+      ],
+      "source_caveat": "Generated artwork is not source evidence or professional review.",
+      "prompt": "One square, high-resolution four-angle beard construction reference sheet, exactly four equal panels in a 2×2 grid with narrow plain cream gutters, no border. Top left straight front. Top right under-chin/neckline view looking slightly upward. Bottom left true left profile. Bottom right true right profile. The same neutral adult faceless mannequin head and neck in all four panels, same proportions, same short dark chestnut scalp hair and same beard, same soft studio light and cream background.\n\nThe mannequin is truly featureless: smooth blank matte face with no eyes, eyebrows, eyelids, nose, nostrils, lips, mouth opening, or identity cues. Beard hair is still realistically visible in the natural cheek, jaw, chin and moustache regions on the blank sculpted head; keep the moustache connected to the beard. The face surface remains blank wherever there is no beard. Do not render a human portrait.\n\nShort boxed beard, existing Fansivibe identity grooming-short-boxed-beard: continuous short close growth across both cheeks, jaw and chin; squared outline and defined edges; distinct flat horizontal lower line across the chin with squared jaw-to-chin corners; subtle sideburn-to-chin length taper; clearly defined neckline. No goatee point, no rounded or V-shaped chin, no cheek gap, no disconnected moustache, no long beard. The top-right view must reveal the under-chin neckline boundary. Keep identical construction in every angle.\n\nPhotorealistic facial-hair strands with physically plausible attachment and density, neutral mannequin surface, full beard/jaw/neck visible. No text, labels, logos, watermark, props or accessories.",
+      "prompt_sha256": "74484cf7f8c0ca79b8db1e034cd51be2dc4cc5a7b99a626a770ac42e9ed783e9"
+    }
+  ],
+  "v2_standalone_generation": {
+    "hair-french-crop": {
+      "version": "v2",
+      "method": "reference-conditioned independent single-view generation",
+      "provider": "Codex built-in image_gen",
+      "model": "not exposed by tool",
+      "generated_at": "2026-12-30",
+      "views": [
+        {
+          "view_role": "front",
+          "prompt": "Create one standalone square high-resolution technical hairstyle reference image, not a collage. Use the supplied French crop four-angle sheet only to preserve the same neutral adult faceless mannequin, head proportions, dark chestnut hair, cream studio lighting and background. Show a straight-on FRONT VIEW only. Precisely preserve a French crop: compact low-profile top directed forward into a clearly defined softly broken fringe, short sides with conservative blended transition, no exposed-skin fade, natural strand texture. Full head and neckline inside frame. Keep hair construction consistent with the reference. No face features, no text, no logo, no watermark, no props, no border. Professional neutral cream studio, realistic strand detail, physically plausible. Maximum supported square resolution.",
+          "prompt_sha256": "9c159f5c768d6592337d91e5e417546229bec313b5e72f6dfecc990cbdaefd12",
+          "reference_input": "previous accepted master reference sheet",
+          "output": "adi03a_assets/hair-french-crop/v2/originals/front.png"
+        },
+        {
+          "view_role": "left",
+          "prompt": "Create one standalone square high-resolution technical hairstyle reference image, not a collage. Use the supplied front-view as a strict reference for the exact same neutral adult faceless mannequin, head proportions, skin tone, dark chestnut hair, strand texture and cream studio light. Show TRUE 90-degree LEFT PROFILE only (nose points toward the left edge), no three-quarter view. The French crop construction must match: compact low-profile top combed forward to the fringe, short sides and a conservative blended transition with no exposed-skin fade, same length balance, no part and no quiff. Keep full head and neckline in frame. Faceless smooth mannequin. Professional neutral cream studio, realistic hair strands, plausible construction. No collage, no text, logos, watermark, accessories, props or border. Maximum supported square resolution.",
+          "prompt_sha256": "d2d2103eea5ec3ba1c0397638ae640bd4396764e0f9e9db6cd2085f2cfa2c1dc",
+          "reference_input": "v2 front image",
+          "output": "adi03a_assets/hair-french-crop/v2/originals/left.png"
+        },
+        {
+          "view_role": "right",
+          "prompt": "One standalone square photorealistic technical hairstyle reference, not a collage. Match the attached neutral adult faceless mannequin, proportions, skin tone, dark chestnut hair, soft cream studio lighting. TRUE 90-degree RIGHT PROFILE ONLY, nose points right. French crop: low compact top directed forward, defined softly broken fringe, short conservative blended sides with no skin fade, no part, no quiff. Show complete head and neckline. Realistic strands, plausible haircut geometry. No text, watermark, accessories, objects or border. Maximum supported square resolution.",
+          "prompt_sha256": "517c0ef5cab2a85bbd8ed388b3d76c3d18c160fe02be134d24d21249ff0b9622",
+          "reference_input": "v2 front image",
+          "output": "adi03a_assets/hair-french-crop/v2/originals/right.png"
+        },
+        {
+          "view_role": "back",
+          "prompt": "One standalone square photorealistic technical hairstyle reference, not a collage. Match the attached neutral adult faceless mannequin, proportions, skin tone, dark chestnut hair, soft cream studio light. STRAIGHT-ON BACK VIEW ONLY. French crop: compact low-profile top directed forward (show crown direction subtly), shorter conservative blended sides and back, natural blended nape, no exposed-skin fade, no design lines. Match the same short connected haircut and length balance. Show complete head and neckline. Faceless smooth mannequin. Realistic strands, plausible haircut geometry. No text, watermark, accessories, objects or border. Maximum supported square resolution.",
+          "prompt_sha256": "e17f6c73385d22765290162c900184fafbe903790ebd55de0eecf31ebe77a9f3",
+          "reference_input": "v2 front image",
+          "output": "adi03a_assets/hair-french-crop/v2/originals/back.png"
+        }
+      ]
+    },
+    "grooming-short-boxed-beard": {
+      "version": "v2",
+      "method": "reference-conditioned independent single-view generation",
+      "provider": "Codex built-in image_gen",
+      "model": "not exposed by tool",
+      "generated_at": "2026-12-30",
+      "views": [
+        {
+          "view_role": "front",
+          "prompt": "Use the provided prior beard reference sheet only to preserve its neutral studio look and adult mannequin identity. Generate a new standalone, square, high-resolution single-view technical reference image, not a collage. Straight-on FRONT view of one adult neutral realistic mannequin with simple matte warm-gray skin and anatomically clear nose, lips, chin, cheeks, ears, jaw, neck. Short boxed beard: short even natural-looking density across cheeks, jaw and chin, visible but clean moustache connected to beard at mouth corners, squared lower outline and corners, neat cheek line, trimmed sideburn transition, distinct natural neckline boundary below jaw. Beard is short and consistent. No exaggerated razor-sharp edges, no distortion, no hairstyle variation, no facial expression, no clothes or accessories. Show head, full neck and a little shoulder top, centered with generous cream negative space. Soft consistent neutral cream studio background and diffuse light. Photorealistic strand-level beard detail, clear silhouette and anatomy. Absolutely no text, logos, watermarks, props, panel borders, or other objects. Deliver at the maximum supported square image resolution.",
+          "prompt_sha256": "81bcba9ceded802e3be384e130b37e1964556a5805735be1af2690971ecd0a56",
+          "reference_input": "previous beard master reference sheet",
+          "output": "adi03a_assets/grooming-short-boxed-beard/v2/originals/front.png"
+        },
+        {
+          "view_role": "left",
+          "prompt": "Create one standalone square image for a technical beard catalogue. Use the provided front-view image as a strict identity and style reference: preserve the exact same adult mannequin, same facial anatomy, same short chestnut head hair, skin tone, beard color, density, length, grooming and lighting. Show a TRUE 90-degree LEFT PROFILE only, head facing toward the left side of the image, no three-quarter turn. Neutral realistic adult face with clearly visible nose profile, closed lips, chin, jawline, ear and full neck. Short boxed beard with uniform short density over cheek, jaw and chin; connected moustache; squared jaw corners and compact lower outline; clean cheek line; neat sideburn transition. Show and preserve the same natural neckline boundary below the jaw. Keep the full head, ear, jaw and entire neck inside frame. Cream studio background, diffuse neutral lighting, centered, technical photographic detail. No collage, no text, no border, no watermark, no clothes/accessories, no props. Do not change the beard between views.",
+          "prompt_sha256": "9091c9e9fe9998516ae75c92d353a1a7092415a461b7af754c629e2df9c90c6f",
+          "reference_input": "v2 front image",
+          "output": "adi03a_assets/grooming-short-boxed-beard/v2/originals/left.png"
+        },
+        {
+          "view_role": "right",
+          "prompt": "Create one standalone square image for a technical beard catalogue. Use the provided front-view image as a strict identity and style reference: preserve the exact same adult mannequin, same facial anatomy, same short chestnut head hair, skin tone, beard color, density, length, grooming and lighting. Show a TRUE 90-degree RIGHT PROFILE only, head facing toward the right side of the image, no three-quarter turn. Neutral realistic adult face with clearly visible nose profile, closed lips, chin, jawline, ear and full neck. Short boxed beard with uniform short density over cheek, jaw and chin; connected moustache; squared jaw corners and compact lower outline; clean cheek line; neat sideburn transition. Show and preserve the same natural neckline boundary below the jaw. Keep the full head, ear, jaw and entire neck inside frame. Cream studio background, diffuse neutral lighting, centered, technical photographic detail. No collage, no text, no border, no watermark, no clothes/accessories, no props. Do not change the beard between views.",
+          "prompt_sha256": "a1ef5f71f3f6847f010d6baefe62bd292c0feee8b9a9a01fe785ab8b8fcfa024",
+          "reference_input": "v2 front image",
+          "output": "adi03a_assets/grooming-short-boxed-beard/v2/originals/right.png"
+        },
+        {
+          "view_role": "neckline",
+          "prompt": "Create one standalone square technical beard catalogue image, not a collage. Use the provided front-view image as a strict identity and style reference: preserve this exact adult mannequin's skin tone, head hair, facial anatomy, beard color, density, length, grooming and neutral studio light. Show a dedicated UNDER-CHIN / NECKLINE VIEW: camera slightly below chin and angled upward enough to see the underside of the chin, complete jaw underside, upper neck, and the actual neckline boundary clearly. Keep enough lower face visible to establish connection from closed lips and moustache to chin/jaw beard. Head tilted gently upward, not extreme. Anatomically clear chin and neck. Short boxed beard, uniform close short density on chin and jaw, connected moustache, defined but naturally plausible neckline below the jaw, visibly clean-shaven neck beneath the boundary. The beard ends in a compact squared shape with squared jaw corners; do not lengthen it. Cream studio background, diffuse neutral lighting, close but complete under-chin framing with full neck boundary inside the image, photorealistic strand detail. No collage, no text, no labels, no watermark, no accessories, no props. Maintain the same exact beard across views.",
+          "prompt_sha256": "414e522a1739908cfa85b39130f37c22441fdb7f6a0c21bab31ca12761351e1d",
+          "reference_input": "v2 front image",
+          "output": "adi03a_assets/grooming-short-boxed-beard/v2/originals/neckline.png"
+        }
+      ]
+    }
+  },
+  "v2_master_sheet_generation": {
+    "grooming-short-boxed-beard": {
+      "provider": "Codex built-in image_gen",
+      "model": "not exposed by tool",
+      "generated_at": "2026-12-30",
+      "method": "reference-conditioned contact sheet generated from the four v2 standalone views",
+      "prompt": "Create a clean technical review contact sheet from the four provided images. Preserve the same adult mannequin and identical short boxed beard. Arrange exactly four equal square panels in a 2×2 grid with narrow plain cream gutters: front, back-of-head? No: use the provided images in this order: top-left straight front, top-right under-chin/neckline view, bottom-left true left profile, bottom-right true right profile. Since the supplied set has no back-of-head view, top-right must remain the dedicated under-chin view. Keep beard density, length, connected moustache, cheek line, jawline, sideburns and neckline identical. Do not invent or change the construction. Neutral cream background, consistent lighting, no labels or text, no logos, no watermark or decorative border. Preserve accurate anatomy.",
+      "prompt_sha256": "c0b0ae6db549abfbb21c864424068339cb139085973e201b2512b5746f3f7979",
+      "inputs": [
+        "adi03a_assets/grooming-short-boxed-beard/v2/originals/front.png",
+        "adi03a_assets/grooming-short-boxed-beard/v2/originals/left.png",
+        "adi03a_assets/grooming-short-boxed-beard/v2/originals/right.png",
+        "adi03a_assets/grooming-short-boxed-beard/v2/originals/neckline.png"
+      ],
+      "output": "adi03a_assets/grooming-short-boxed-beard/v2/reference_sheet.png",
+      "note": "Contact sheet is review/barber optional. Individual original images remain authoritative gallery views."
+    }
+  }
+}

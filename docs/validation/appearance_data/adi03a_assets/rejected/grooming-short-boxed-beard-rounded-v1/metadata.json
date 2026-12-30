@@ -1,0 +1,126 @@
+{
+  "format": "fansivibe-adi03a-generated-reference/1",
+  "canonical_id": "grooming-short-boxed-beard",
+  "canonical_doc_id": "term-grooming-short-boxed-beard",
+  "style_name": "Short boxed beard",
+  "generation": {
+    "provider": "Codex built-in image_gen",
+    "model": "not exposed by generation tool",
+    "generated_at": "2026-12-30",
+    "origin": "AI-generated illustration",
+    "prompt": "Generate one square high-resolution technical reference sheet for Fansivibe internal catalogue review. Exactly four equal panels, 2×2 grid, narrow plain cream gutters. Top-left straight front; top-right founder-approved under-chin/neckline angle looking slightly upward; bottom-left true 90° left profile; bottom-right true 90° right profile. Same adult faceless mannequin in all panels, same head proportions, dark chestnut short scalp hair and beard, strand texture, cream studio background and soft even lighting. Show complete beard and jaw/neck area.\n\nStyle: Short boxed beard, existing FFO identity grooming-short-boxed-beard. The silhouette MUST be visibly box-shaped: from the FRONT, a flat horizontal lower edge across the chin and distinct squared corners at both jaw-to-chin turns; from BOTH PROFILES, the lower edge follows a short, nearly level jaw base and ends at a squared chin corner, never a pointed or rounded goatee-like tip. Short, close, even continuous coverage on both cheeks, jawline and chin, a defined cheek border, and a clean defined neckline. Connected moustache with no gaps. The sideburn-to-chin length transition is subtle. Do not add any numeric length claims.\n\nThe under-chin view must clearly reveal the defined lower beard boundary against the upper neck. Keep identical construction in every angle; no variation between panels. No round chin outline, tapered point, goatee, Balbo, chin strap, disconnected moustache, cheek gaps, long beard, sharp razor-skin fade, accessories, text, logos, watermark or extra objects. Realistic plausible facial-hair strands; professional neutral neutral-toned mannequin finish.",
+    "prompt_sha256": "47414c840c42d986eab93608434c329577c4995cf9762644bf22933b5ad40bd3"
+  },
+  "professional_sources": [
+    {
+      "title": "How to Achieve the Short Boxed Beard",
+      "publisher": "Wahl USA",
+      "url": "https://wahlusa.com/how-to/shaving/beard-styles-short-boxed-beard",
+      "review": "page content reviewed",
+      "evidence": "Describes short, close beard following natural shape; guides sideburn-to-moustache border, cheek cleanup, defined neckline and recurring line/length upkeep. Vendor recommendations (including frequency and example length) are source-specific, not universal."
+    },
+    {
+      "title": "Long Boxed Beard: How to Trim & Style",
+      "publisher": "Live Bearded",
+      "url": "https://livebearded.com/blogs/do-better/massive-beard-trim-long-boxed-beard-style",
+      "review": "existing FFO evidence retained; direct page open unavailable",
+      "evidence": "FFO cites squared outline / flat bottom and short example tapering from sideburns toward chin. Preserve FFO limitation that length and taper vary by example."
+    }
+  ],
+  "reference_sheet": {
+    "key": "reference_sheet.png",
+    "format": "PNG",
+    "width": 1254,
+    "height": 1254,
+    "bytes": 2227294,
+    "sha256": "c030bb51bbca5a5a1f4985d3b8aef04dde4f027fbb24a17ce9a2590cb90b08d1"
+  },
+  "views": [
+    {
+      "view_role": "front",
+      "file": {
+        "key": "front.webp",
+        "format": "WEBP",
+        "width": 617,
+        "height": 617,
+        "bytes": 54370,
+        "sha256": "76bd79a70f6fcda48459e5ef75f2916a531712829490888815fd543cda54a27a"
+      },
+      "thumbnail": {
+        "key": "thumbnails/front.webp",
+        "format": "WEBP",
+        "width": 320,
+        "height": 320,
+        "bytes": 8674,
+        "sha256": "06a4bd9eb03e5e1cd70e7cf6bf1d74a04ab674ed45a9f22abd1b0a4a45f1cd1d"
+      },
+      "pixel_sha256": "3c54fa2ef6bf45c6f8a95cecb46716067778c5088a6857ab296c948a59d7f7cc"
+    },
+    {
+      "view_role": "neckline",
+      "file": {
+        "key": "neckline.webp",
+        "format": "WEBP",
+        "width": 617,
+        "height": 617,
+        "bytes": 58392,
+        "sha256": "4d42ea82fc240f116ce67b6862744fe308dab8bfb9dce000fd71a5f4b7fa8cae"
+      },
+      "thumbnail": {
+        "key": "thumbnails/neckline.webp",
+        "format": "WEBP",
+        "width": 320,
+        "height": 320,
+        "bytes": 9814,
+        "sha256": "94de6e6327a68ad057f91647d05abaa3beed3112069d5fc9f06be0ebdc00914f"
+      },
+      "pixel_sha256": "9fc07edff9f9dda37f2b03eff456029bfd737f6b3eb9b93bbfdeb3717da08d07"
+    },
+    {
+      "view_role": "left",
+      "file": {
+        "key": "left.webp",
+        "format": "WEBP",
+        "width": 617,
+        "height": 617,
+        "bytes": 70026,
+        "sha256": "399f6461a9a8f3a189ff7b1682c4f5f9bc1c596fede0890b1a559b6d716935cd"
+      },
+      "thumbnail": {
+        "key": "thumbnails/left.webp",
+        "format": "WEBP",
+        "width": 320,
+        "height": 320,
+        "bytes": 11334,
+        "sha256": "76bca862e624f91f0724ee5b689622d13046ae52979eeffe6950422fa65ad557"
+      },
+      "pixel_sha256": "6134c68ea210b0bc6f694d14a5ae02ef0d9a6a5e528c62b3bd6ce9531ef82fa4"
+    },
+    {
+      "view_role": "right",
+      "file": {
+        "key": "right.webp",
+        "format": "WEBP",
+        "width": 617,
+        "height": 617,
+        "bytes": 69508,
+        "sha256": "dbc0976d1eca6cfc3e3adc45249013f913d04650e35124cf57f7a6480e52e30e"
+      },
+      "thumbnail": {
+        "key": "thumbnails/right.webp",
+        "format": "WEBP",
+        "width": 320,
+        "height": 320,
+        "bytes": 11298,
+        "sha256": "98d839255edba49abe8a0a104bae2b88da7ead2ca5bb24a547312226e695e575"
+      },
+      "pixel_sha256": "37ea071c0a8387bc2b178c4019703fafc158c0547e052d4d7a07d507d45ea7d3"
+    }
+  ],
+  "duplicate_pixels": false,
+  "review_status": "pending_ai_visual_inspection",
+  "professional_review_status": "unreviewed",
+  "usage_rights_status": "internal_policy_review_pending",
+  "publication_eligible": false,
+  "knowledge_status": "draft"
+}

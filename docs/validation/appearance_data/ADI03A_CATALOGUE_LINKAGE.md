@@ -1,0 +1,7 @@
+# ADI-03A.1 catalogue and gallery linkage
+
+The shared `catalogue_knowledge_mappings` mechanism and workbook `22_Knowledge_Mappings(collection_code, canonical_doc_id, mapping_role, mapping_notes)` are reused. Current valid draft FFO targets are `term-hair-french-crop` and `term-grooming-short-boxed-beard`. Classic side part is unresolved and excluded from FFO and mapping input; see `ADI03A1_SIDE_PART_IDENTITY_RECONCILIATION.json`.
+
+The workbook `02_Category_Vocabulary` supplies prefix suggestions `FV-HAR-SH` and `FV-BRD-ST`; it does not allocate final codes. The `05_Hairstyles`, `06_Beard_Moustache`, `19_Media_Assets_Rights`, and `22_Knowledge_Mappings` sheets have headers only, so no catalogue entry exists to bind. `ADI03A_CATALOGUE_MAPPING_PREP.csv` leaves final codes blank and marks those rows pending. No code was fabricated and no importer or Admin Studio was changed.
+
+Gallery roles, order, primary selection, dimensions, thumbnail refs, provenance, eligibility and optional master sheet are prepared in `ADI03A1_CUSTOMER_GALLERY_PREP.json`. The source table already carries `asset_role`, `sort_order`, `alt_text`, storage refs, bytes and checksum, but not pixel width/height. ADI-03C needs small media metadata/API additions for machine-readable `view_role` (left, right, neckline) and pixel dimensions; the existing prototype detail page already has a swipeable ordered gallery, counter, angle caption and pagination chips.

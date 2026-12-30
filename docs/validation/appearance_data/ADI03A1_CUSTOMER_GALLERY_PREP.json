@@ -1,0 +1,354 @@
+{
+  "format": "fansivibe-adi03a1-customer-gallery-prep/1",
+  "scope": "prepared data only; no Flutter, catalogue, storage or Admin Studio changes",
+  "existing_contracts": {
+    "catalogue_media": "visual_assets supports object/thumbnail refs, asset_role, sort_order, alt_text, byte size, checksum and storage status; workbook media sheet supports role/order/ref/rights",
+    "current_role_values": [
+      "primary",
+      "front",
+      "side",
+      "back",
+      "detail",
+      "swatch",
+      "diagram"
+    ],
+    "current_discovery_detail": "prototype EntryDetail uses ordered visuals in a swipeable PageView with counter, angle caption and choice-chip pagination",
+    "visual_assets_columns": [
+      "asset_role",
+      "sort_order",
+      "alt_text",
+      "object_key",
+      "thumbnail_key",
+      "content_type",
+      "byte_size",
+      "checksum_sha256",
+      "storage_status"
+    ],
+    "missing_customer_gallery_fields": [
+      "machine-readable view_role (left/right/neckline)",
+      "pixel width and height on persisted media/API contract"
+    ]
+  },
+  "candidates": [
+    {
+      "canonical_id": "hair-french-crop",
+      "canonical_doc_id": "term-hair-french-crop",
+      "visual_set_id": "adi03a-hair-french-crop-v2",
+      "collection_code": null,
+      "collection_code_prefix_suggestion": "FV-HAR-SH",
+      "status": "draft; no catalogue entry bound",
+      "primary_view_role": "front",
+      "views": [
+        {
+          "asset_id": "adi03a-hair-french-crop-v2-front",
+          "view_role": "front",
+          "display_order": 1,
+          "is_primary": true,
+          "asset_role": "primary",
+          "caption": "Front",
+          "file": {
+            "key": "docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/front.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 70154,
+            "sha256": "915118cdc1145382f4f1a3d0b8051d8b884116c6403fe2207324202833d92bda"
+          },
+          "thumbnail": {
+            "key": "docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/thumbnails/front.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 6884,
+            "sha256": "7393ca67115f79f995a67528464d526ec5dd52979a38975f515eb7fb0e5bc0de"
+          },
+          "original": {
+            "key": "docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/originals/front.png",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 1979913,
+            "sha256": "19396cefd5c6c3524e07987ded772c668f656256b49910cf9bf7cd4f3995e439"
+          }
+        },
+        {
+          "asset_id": "adi03a-hair-french-crop-v2-left",
+          "view_role": "left",
+          "display_order": 2,
+          "is_primary": false,
+          "asset_role": "side",
+          "caption": "Left profile",
+          "file": {
+            "key": "docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/left.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 88372,
+            "sha256": "d65decc973451feb807227551e0198377343b4cea1943cf02b81cd1023b94a5a"
+          },
+          "thumbnail": {
+            "key": "docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/thumbnails/left.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 8340,
+            "sha256": "84f9f17fc6c79a9e05d0dc872ae373f83f20439aeecdde6bf47b577816573b57"
+          },
+          "original": {
+            "key": "docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/originals/left.png",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2043716,
+            "sha256": "268c76481f0e2e166961476b9c77a0c83b90158230fdd6b375133ff30f50572c"
+          }
+        },
+        {
+          "asset_id": "adi03a-hair-french-crop-v2-right",
+          "view_role": "right",
+          "display_order": 3,
+          "is_primary": false,
+          "asset_role": "side",
+          "caption": "Right profile",
+          "file": {
+            "key": "docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/right.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 90442,
+            "sha256": "42b70764ff96a6f47a85b6fad15df5a598aad002e607e968fbd8c1a4fa7d4db1"
+          },
+          "thumbnail": {
+            "key": "docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/thumbnails/right.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 8430,
+            "sha256": "8f1de18411c8fa28a11e9ae3dc02d84d6e35812bc4f5decd3ab08c81ff34edaf"
+          },
+          "original": {
+            "key": "docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/originals/right.png",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2063878,
+            "sha256": "00d55342a097797b14e1b55c9dafff6e66bf29f37297541acb4d3389026d725b"
+          }
+        },
+        {
+          "asset_id": "adi03a-hair-french-crop-v2-back",
+          "view_role": "back",
+          "display_order": 4,
+          "is_primary": false,
+          "asset_role": "back",
+          "caption": "Back",
+          "file": {
+            "key": "docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/back.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 106220,
+            "sha256": "2b766810238b238a1e51e0f014688669b5a2c7c9a6ca4002f6e137679818029a"
+          },
+          "thumbnail": {
+            "key": "docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/thumbnails/back.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 8630,
+            "sha256": "6e75abf3519e8ccc7f3fa4263c9f9dc02102bcefa059e06e963f440fc39b1fb8"
+          },
+          "original": {
+            "key": "docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/originals/back.png",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2090287,
+            "sha256": "da309b3f2d48280c70d1a423f4a971211fc18632c996a00a2643bb018527e42d"
+          }
+        }
+      ],
+      "master_reference": {
+        "key": "docs/validation/appearance_data/adi03a_assets/hair-french-crop/reference_sheet.png",
+        "usage": "optional barber/review only; never the default card image"
+      },
+      "provenance": {
+        "provider": "Codex built-in image_gen",
+        "source_type": "synthetic_illustration",
+        "professional_review": "unreviewed",
+        "rights_review": "pending internal policy review",
+        "publication_eligibility": false
+      }
+    },
+    {
+      "canonical_id": "grooming-short-boxed-beard",
+      "canonical_doc_id": "term-grooming-short-boxed-beard",
+      "visual_set_id": "adi03a-grooming-short-boxed-beard-v2",
+      "collection_code": null,
+      "collection_code_prefix_suggestion": "FV-BRD-ST",
+      "status": "draft; no catalogue entry bound",
+      "primary_view_role": "front",
+      "views": [
+        {
+          "asset_id": "adi03a-grooming-short-boxed-beard-v2-front",
+          "view_role": "front",
+          "display_order": 1,
+          "is_primary": true,
+          "asset_role": "primary",
+          "caption": "Front",
+          "file": {
+            "key": "docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/front.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 99032,
+            "sha256": "c9f9a100f4341bcdc320cec0003ea5983e169a04f6c063151428b23fca87cf11"
+          },
+          "thumbnail": {
+            "key": "docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/thumbnails/front.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 8122,
+            "sha256": "3e8055e039a33a6c33210ca122c9f35f09d6d15d45dca518db37622214ab8acf"
+          },
+          "original": {
+            "key": "docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/originals/front.png",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2156887,
+            "sha256": "2bde0105ddcecff072e9e80e12e031c0a31d6bf42e6b01099ab26be55c773438"
+          }
+        },
+        {
+          "asset_id": "adi03a-grooming-short-boxed-beard-v2-left",
+          "view_role": "left",
+          "display_order": 2,
+          "is_primary": false,
+          "asset_role": "side",
+          "caption": "Left profile",
+          "file": {
+            "key": "docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/left.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 121652,
+            "sha256": "6c2fd85c8e3b50cdf037f5e7c99fbd1ad3e808b5a8469f448d286798351429f2"
+          },
+          "thumbnail": {
+            "key": "docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/thumbnails/left.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 9784,
+            "sha256": "264f07a7c74d8a8607f8abeab3f9a0332c7a73cb1f027ad6758b6acbb73c05c4"
+          },
+          "original": {
+            "key": "docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/originals/left.png",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2255838,
+            "sha256": "0c095d086802ae54fc52c7f904042a229ae6a9ce41debd95981b6cc7ced51c8d"
+          }
+        },
+        {
+          "asset_id": "adi03a-grooming-short-boxed-beard-v2-right",
+          "view_role": "right",
+          "display_order": 3,
+          "is_primary": false,
+          "asset_role": "side",
+          "caption": "Right profile",
+          "file": {
+            "key": "docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/right.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 124112,
+            "sha256": "6439cb17de1c7ec645d769ccb3472c2b1fbab81045f09bb6b153c5f3bdd83f06"
+          },
+          "thumbnail": {
+            "key": "docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/thumbnails/right.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 9840,
+            "sha256": "bfa3d83e49e18e9ec90cd4254b3f19d14faebb3bf755cf697375d8081a92b0f9"
+          },
+          "original": {
+            "key": "docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/originals/right.png",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2274345,
+            "sha256": "da5bdb2c202a0a22dbe05c5cffafe129e7c10d0741c2dab1864581b1f28ab25c"
+          }
+        },
+        {
+          "asset_id": "adi03a-grooming-short-boxed-beard-v2-neckline",
+          "view_role": "neckline",
+          "display_order": 4,
+          "is_primary": false,
+          "asset_role": "detail",
+          "caption": "Under-chin / neckline",
+          "file": {
+            "key": "docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/neckline.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 118104,
+            "sha256": "d48f2b10551786d691938163368edb6cf2841071b86a8056ff6e833a68eb2974"
+          },
+          "thumbnail": {
+            "key": "docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/thumbnails/neckline.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 10154,
+            "sha256": "1a16352fedc0b17d6af25c2a6a446309660b9eb7a87ee409e60a0af67236bbd2"
+          },
+          "original": {
+            "key": "docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/originals/neckline.png",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2211223,
+            "sha256": "ac3b8e3cd788d86355b655415621c471061fb1b216d1290e1803c3486c91551f"
+          }
+        }
+      ],
+      "master_reference": {
+        "key": "docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/reference_sheet.png",
+        "usage": "optional barber/review only; never the default card image"
+      },
+      "provenance": {
+        "provider": "Codex built-in image_gen",
+        "source_type": "synthetic_illustration",
+        "professional_review": "unreviewed",
+        "rights_review": "pending internal policy review",
+        "publication_eligibility": false
+      }
+    }
+  ],
+  "customer_behavior_mapping": {
+    "discover_card": "select is_primary/front only",
+    "discover_detail": "one ordered view per page; counter and angle caption can use sort_order and alt_text",
+    "ai_stylist_and_find_my_hairstyle": "front or relevant side view; open complete ordered views",
+    "beard_recommendations": "front or side view; neckline detail only in full view collection",
+    "barber_guidance": "individual views plus optional master sheet"
+  },
+  "adi03c_minimum_integration": {
+    "backend": "Reuse sort_order, primary asset_role, alt_text, and object/thumbnail refs. Add a machine-readable view_role (front,left,right,back,neckline) and pixel width/height to persisted media/API metadata; current VisualAssetRow has byte size and checksum but no pixel dimensions.",
+    "role_gap": "Current asset_role supports generic side/detail but not machine-readable left, right, or neckline. Add explicit view_role values (front,left,right,back,neckline) to media metadata/API; keep primary selection as asset_role=primary and ordering as sort_order.",
+    "frontend": "Expose media rows ordered by sort_order; reuse the prototype PageView/counter/caption/pagination pattern. No new gallery component is indicated.",
+    "master_sheet": "Keep outside default customer image list; pass as optional barber/review asset."
+  },
+  "catalogue_mapping": {
+    "mechanism": "Existing catalogue_knowledge_mappings and workbook 22_Knowledge_Mappings",
+    "prefix_source": "Workbook 02_Category_Vocabulary prefix suggestions only; no allocator found and no final collection code fabricated",
+    "mapping_rows_csv": "ADI03A_CATALOGUE_MAPPING_PREP.csv",
+    "import_ready": false,
+    "blockers": [
+      "Existing collection_code/catalogue entry required",
+      "Classic side-part identity unresolved"
+    ]
+  },
+  "release": {
+    "rights_review": "pending",
+    "professional_review": "unreviewed",
+    "publication_eligible": false
+  }
+}

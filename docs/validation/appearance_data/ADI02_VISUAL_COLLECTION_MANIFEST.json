@@ -1,0 +1,445 @@
+{
+  "title": "ADI-02 Visual Collection Manifest",
+  "format": "fansivibe-adi-visual-manifest/1",
+  "record_count": 15,
+  "policy": "No invented source, creator, license, permission, URL or review status. Existing synthetic internal concepts remain non-photographic and publication-pending.",
+  "records": [
+    {
+      "record_id": "adi02-french-crop",
+      "reference_title": "French crop",
+      "category": "hairstyle",
+      "canonical_id": "hair-french-crop",
+      "target_image_count": 4,
+      "required_angles": [
+        "front",
+        "left profile",
+        "right profile",
+        "rear/nape"
+      ],
+      "visible_style_characteristics": "compact top directed forward into a fringe; show fringe edge and both side transitions",
+      "identity_verification": [
+        "All requested views depict the same person and same styling session when represented as matched set.",
+        "Reviewer confirms each defining feature in at least one view; unresolved/cropped features are logged as unknown.",
+        "Do not infer growth capacity, exact length, suitability, or maintenance from a photograph.",
+        "Photograph must not be labelled with a construction variant that the visible features do not support."
+      ],
+      "reuse": {
+        "set_id": "crop-forward-blend-01",
+        "source_type": "synthetic_illustration",
+        "creator": null,
+        "permission": "internal_only",
+        "internal_use": "granted",
+        "publication": "pending",
+        "training": "pending",
+        "views": [
+          "front",
+          "left",
+          "right",
+          "back"
+        ],
+        "limitations": [
+          "Agent visual inspection supports draft internal use. Exact physical and cross-view continuity remain unverified.",
+          "Top/fringe direction supports the selected example. The terminology overlaps with Caesar, and resting reach and growth direction are unknown.",
+          "Native 556 x 695 panels, below the 1024 x 1280 target."
+        ],
+        "note": "Synthetic illustrations; use as internal concept references only, not real photographs or professional evidence."
+      },
+      "acquisition_status": "existing_internal_concept_only; supplementary real photographs still required",
+      "source": null,
+      "creator": null,
+      "license_or_permission": null,
+      "review_status": "not_collected"
+    },
+    {
+      "record_id": "adi02-caesar",
+      "reference_title": "Caesar",
+      "category": "hairstyle",
+      "canonical_id": "hair-caesar",
+      "target_image_count": 4,
+      "required_angles": [
+        "front",
+        "left profile",
+        "right profile",
+        "rear/nape"
+      ],
+      "visible_style_characteristics": "compact forward top with a distinct straight forward fringe; keep distinction from textured crop visible",
+      "identity_verification": [
+        "All requested views depict the same person and same styling session when represented as matched set.",
+        "Reviewer confirms each defining feature in at least one view; unresolved/cropped features are logged as unknown.",
+        "Do not infer growth capacity, exact length, suitability, or maintenance from a photograph.",
+        "Photograph must not be labelled with a construction variant that the visible features do not support."
+      ],
+      "reuse": null,
+      "acquisition_status": "acquire_required",
+      "source": null,
+      "creator": null,
+      "license_or_permission": null,
+      "review_status": "not_collected"
+    },
+    {
+      "record_id": "adi02-crew-cut",
+      "reference_title": "Crew cut",
+      "category": "hairstyle",
+      "canonical_id": "hair-crew-cut",
+      "target_image_count": 4,
+      "required_angles": [
+        "front",
+        "left profile",
+        "right profile",
+        "rear/nape"
+      ],
+      "visible_style_characteristics": "short sides with retained front and front-to-crown graduation; show crown and side transition",
+      "identity_verification": [
+        "All requested views depict the same person and same styling session when represented as matched set.",
+        "Reviewer confirms each defining feature in at least one view; unresolved/cropped features are logged as unknown.",
+        "Do not infer growth capacity, exact length, suitability, or maintenance from a photograph.",
+        "Photograph must not be labelled with a construction variant that the visible features do not support."
+      ],
+      "reuse": null,
+      "acquisition_status": "acquire_required",
+      "source": null,
+      "creator": null,
+      "license_or_permission": null,
+      "review_status": "not_collected"
+    },
+    {
+      "record_id": "adi02-buzz-cut",
+      "reference_title": "Buzz cut",
+      "category": "hairstyle",
+      "canonical_id": "hair-buzz",
+      "target_image_count": 4,
+      "required_angles": [
+        "front",
+        "left profile",
+        "right profile",
+        "rear/nape"
+      ],
+      "visible_style_characteristics": "near-uniform clipped top and sides; include crown and nape to verify uniformity",
+      "identity_verification": [
+        "All requested views depict the same person and same styling session when represented as matched set.",
+        "Reviewer confirms each defining feature in at least one view; unresolved/cropped features are logged as unknown.",
+        "Do not infer growth capacity, exact length, suitability, or maintenance from a photograph.",
+        "Photograph must not be labelled with a construction variant that the visible features do not support."
+      ],
+      "reuse": null,
+      "acquisition_status": "acquire_required",
+      "source": null,
+      "creator": null,
+      "license_or_permission": null,
+      "review_status": "not_collected"
+    },
+    {
+      "record_id": "adi02-side-part",
+      "reference_title": "Side part",
+      "category": "hairstyle",
+      "canonical_id": "hair-classic-side-part",
+      "target_image_count": 4,
+      "required_angles": [
+        "front",
+        "left profile",
+        "right profile",
+        "rear/nape"
+      ],
+      "visible_style_characteristics": "visible side part, retained front swept laterally, compact sides; show natural part and both temples",
+      "identity_verification": [
+        "All requested views depict the same person and same styling session when represented as matched set.",
+        "Reviewer confirms each defining feature in at least one view; unresolved/cropped features are logged as unknown.",
+        "Do not infer growth capacity, exact length, suitability, or maintenance from a photograph.",
+        "Photograph must not be labelled with a construction variant that the visible features do not support."
+      ],
+      "reuse": null,
+      "acquisition_status": "acquire_required",
+      "source": null,
+      "creator": null,
+      "license_or_permission": null,
+      "review_status": "not_collected"
+    },
+    {
+      "record_id": "adi02-quiff",
+      "reference_title": "Quiff",
+      "category": "hairstyle",
+      "canonical_id": "hair-textured-quiff",
+      "target_image_count": 4,
+      "required_angles": [
+        "front",
+        "left profile",
+        "right profile",
+        "rear/nape"
+      ],
+      "visible_style_characteristics": "front lift and separated top swept back; show front height, side join and crown",
+      "identity_verification": [
+        "All requested views depict the same person and same styling session when represented as matched set.",
+        "Reviewer confirms each defining feature in at least one view; unresolved/cropped features are logged as unknown.",
+        "Do not infer growth capacity, exact length, suitability, or maintenance from a photograph.",
+        "Photograph must not be labelled with a construction variant that the visible features do not support."
+      ],
+      "reuse": {
+        "set_id": "tq-soft-blend-01",
+        "source_type": "synthetic_illustration",
+        "creator": null,
+        "permission": "internal_only",
+        "internal_use": "granted",
+        "publication": "pending",
+        "training": "pending",
+        "views": [
+          "front",
+          "left",
+          "right",
+          "back"
+        ],
+        "limitations": [
+          "Native 556 x 695 WebP views, below the 1024 x 1280 target.",
+          "Synthetic set generated together. Exact cross-view haircut and crown continuity are uncertain.",
+          "Sideburn and nape taper construction require qualified review.",
+          "Observations draw on K7.V3 review and K7.V4 inspection of the shared master.",
+          "Dry hold, maintenance, actual lengths and individual feasibility cannot be determined from stills."
+        ],
+        "note": "Synthetic illustrations; use as internal concept references only, not real photographs or professional evidence."
+      },
+      "acquisition_status": "existing_internal_concept_only; supplementary real photographs still required",
+      "source": null,
+      "creator": null,
+      "license_or_permission": null,
+      "review_status": "not_collected"
+    },
+    {
+      "record_id": "adi02-slick-back",
+      "reference_title": "Slick back",
+      "category": "hairstyle",
+      "canonical_id": "hair-classic-slick-back",
+      "target_image_count": 4,
+      "required_angles": [
+        "front",
+        "left profile",
+        "right profile",
+        "rear/nape"
+      ],
+      "visible_style_characteristics": "front-to-crown backward sweep with blended top; show hairline, profile and crown",
+      "identity_verification": [
+        "All requested views depict the same person and same styling session when represented as matched set.",
+        "Reviewer confirms each defining feature in at least one view; unresolved/cropped features are logged as unknown.",
+        "Do not infer growth capacity, exact length, suitability, or maintenance from a photograph.",
+        "Photograph must not be labelled with a construction variant that the visible features do not support."
+      ],
+      "reuse": null,
+      "acquisition_status": "acquire_required",
+      "source": null,
+      "creator": null,
+      "license_or_permission": null,
+      "review_status": "not_collected"
+    },
+    {
+      "record_id": "adi02-curly-taper",
+      "reference_title": "Curly taper",
+      "category": "hairstyle",
+      "canonical_id": null,
+      "target_image_count": 4,
+      "required_angles": [
+        "front",
+        "left profile",
+        "right profile",
+        "rear/nape"
+      ],
+      "visible_style_characteristics": "curly texture with tapered side transition; capture dry curl pattern and all transition boundaries. Identity not established; do not label as a canonical style until reconciled.",
+      "identity_verification": [
+        "All requested views depict the same person and same styling session when represented as matched set.",
+        "Reviewer confirms each defining feature in at least one view; unresolved/cropped features are logged as unknown.",
+        "Do not infer growth capacity, exact length, suitability, or maintenance from a photograph.",
+        "Photograph must not be labelled with a construction variant that the visible features do not support."
+      ],
+      "reuse": null,
+      "acquisition_status": "acquire_required",
+      "source": null,
+      "creator": null,
+      "license_or_permission": null,
+      "review_status": "not_collected"
+    },
+    {
+      "record_id": "adi02-curtains",
+      "reference_title": "Curtains",
+      "category": "hairstyle",
+      "canonical_id": "hair-middle-part-curtains",
+      "target_image_count": 4,
+      "required_angles": [
+        "front",
+        "left profile",
+        "right profile",
+        "rear/nape"
+      ],
+      "visible_style_characteristics": "central opening with two visible fringe panels; show panel lengths, temples and rear",
+      "identity_verification": [
+        "All requested views depict the same person and same styling session when represented as matched set.",
+        "Reviewer confirms each defining feature in at least one view; unresolved/cropped features are logged as unknown.",
+        "Do not infer growth capacity, exact length, suitability, or maintenance from a photograph.",
+        "Photograph must not be labelled with a construction variant that the visible features do not support."
+      ],
+      "reuse": null,
+      "acquisition_status": "acquire_required",
+      "source": null,
+      "creator": null,
+      "license_or_permission": null,
+      "review_status": "not_collected"
+    },
+    {
+      "record_id": "adi02-bro-flow",
+      "reference_title": "Bro flow",
+      "category": "hairstyle",
+      "canonical_id": "hair-bro-flow",
+      "target_image_count": 4,
+      "required_angles": [
+        "front",
+        "left profile",
+        "right profile",
+        "rear/nape"
+      ],
+      "visible_style_characteristics": "loose layered sideward/backward movement with retained side and rear length; show ear and collar endpoints",
+      "identity_verification": [
+        "All requested views depict the same person and same styling session when represented as matched set.",
+        "Reviewer confirms each defining feature in at least one view; unresolved/cropped features are logged as unknown.",
+        "Do not infer growth capacity, exact length, suitability, or maintenance from a photograph.",
+        "Photograph must not be labelled with a construction variant that the visible features do not support."
+      ],
+      "reuse": null,
+      "acquisition_status": "acquire_required",
+      "source": null,
+      "creator": null,
+      "license_or_permission": null,
+      "review_status": "not_collected"
+    },
+    {
+      "record_id": "adi02-light-stubble",
+      "reference_title": "Light stubble",
+      "category": "beard",
+      "canonical_id": "grooming-light-stubble",
+      "target_image_count": 5,
+      "required_angles": [
+        "front",
+        "left three-quarter",
+        "right three-quarter",
+        "left profile",
+        "right profile"
+      ],
+      "visible_style_characteristics": "short even visible stubble with natural edge; show cheek, jaw, chin and moustache region",
+      "identity_verification": [
+        "All requested views depict the same person and same styling session when represented as matched set.",
+        "Reviewer confirms each defining feature in at least one view; unresolved/cropped features are logged as unknown.",
+        "Do not infer growth capacity, exact length, suitability, or maintenance from a photograph.",
+        "Photograph must not be labelled with a construction variant that the visible features do not support."
+      ],
+      "reuse": null,
+      "acquisition_status": "acquire_required",
+      "source": null,
+      "creator": null,
+      "license_or_permission": null,
+      "review_status": "not_collected"
+    },
+    {
+      "record_id": "adi02-short-boxed-beard",
+      "reference_title": "Short boxed beard",
+      "category": "beard",
+      "canonical_id": "grooming-short-boxed-beard",
+      "target_image_count": 5,
+      "required_angles": [
+        "front",
+        "left three-quarter",
+        "right three-quarter",
+        "left profile",
+        "right profile"
+      ],
+      "visible_style_characteristics": "short full coverage with squared outline and defined neckline; show cheek and jaw edges",
+      "identity_verification": [
+        "All requested views depict the same person and same styling session when represented as matched set.",
+        "Reviewer confirms each defining feature in at least one view; unresolved/cropped features are logged as unknown.",
+        "Do not infer growth capacity, exact length, suitability, or maintenance from a photograph.",
+        "Photograph must not be labelled with a construction variant that the visible features do not support."
+      ],
+      "reuse": null,
+      "acquisition_status": "acquire_required",
+      "source": null,
+      "creator": null,
+      "license_or_permission": null,
+      "review_status": "not_collected"
+    },
+    {
+      "record_id": "adi02-full-beard",
+      "reference_title": "Full beard",
+      "category": "beard",
+      "canonical_id": "grooming-full-beard",
+      "target_image_count": 5,
+      "required_angles": [
+        "front",
+        "left three-quarter",
+        "right three-quarter",
+        "left profile",
+        "right profile"
+      ],
+      "visible_style_characteristics": "full cheek, jaw and chin coverage; show natural outline and moustache connection",
+      "identity_verification": [
+        "All requested views depict the same person and same styling session when represented as matched set.",
+        "Reviewer confirms each defining feature in at least one view; unresolved/cropped features are logged as unknown.",
+        "Do not infer growth capacity, exact length, suitability, or maintenance from a photograph.",
+        "Photograph must not be labelled with a construction variant that the visible features do not support."
+      ],
+      "reuse": null,
+      "acquisition_status": "acquire_required",
+      "source": null,
+      "creator": null,
+      "license_or_permission": null,
+      "review_status": "not_collected"
+    },
+    {
+      "record_id": "adi02-goatee",
+      "reference_title": "Goatee",
+      "category": "beard",
+      "canonical_id": "grooming-classic-goatee",
+      "target_image_count": 5,
+      "required_angles": [
+        "front",
+        "left three-quarter",
+        "right three-quarter",
+        "left profile",
+        "right profile"
+      ],
+      "visible_style_characteristics": "chin and under-lip focus with bare cheeks; show moustache state and connector boundaries",
+      "identity_verification": [
+        "All requested views depict the same person and same styling session when represented as matched set.",
+        "Reviewer confirms each defining feature in at least one view; unresolved/cropped features are logged as unknown.",
+        "Do not infer growth capacity, exact length, suitability, or maintenance from a photograph.",
+        "Photograph must not be labelled with a construction variant that the visible features do not support."
+      ],
+      "reuse": null,
+      "acquisition_status": "acquire_required",
+      "source": null,
+      "creator": null,
+      "license_or_permission": null,
+      "review_status": "not_collected"
+    },
+    {
+      "record_id": "adi02-balbo",
+      "reference_title": "Balbo",
+      "category": "beard",
+      "canonical_id": "grooming-balbo-beard",
+      "target_image_count": 5,
+      "required_angles": [
+        "front",
+        "left three-quarter",
+        "right three-quarter",
+        "left profile",
+        "right profile"
+      ],
+      "visible_style_characteristics": "chin goatee with disconnected moustache; show separation and outline from front and both three-quarter angles",
+      "identity_verification": [
+        "All requested views depict the same person and same styling session when represented as matched set.",
+        "Reviewer confirms each defining feature in at least one view; unresolved/cropped features are logged as unknown.",
+        "Do not infer growth capacity, exact length, suitability, or maintenance from a photograph.",
+        "Photograph must not be labelled with a construction variant that the visible features do not support."
+      ],
+      "reuse": null,
+      "acquisition_status": "acquire_required",
+      "source": null,
+      "creator": null,
+      "license_or_permission": null,
+      "review_status": "not_collected"
+    }
+  ]
+}

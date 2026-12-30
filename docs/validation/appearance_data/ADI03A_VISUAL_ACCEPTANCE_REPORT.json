@@ -1,0 +1,79 @@
+{
+  "format": "fansivibe-adi03a-visual-acceptance/1",
+  "result": "two FFO-linked draft candidates prepared; side-part candidate held pending canonical identity resolution",
+  "records": [
+    {
+      "canonical_id": "hair-french-crop",
+      "canonical_doc_id": "term-hair-french-crop",
+      "identity_check": "pass (draft illustration matches defining construction cues)",
+      "panel_count": 4,
+      "panel_roles": [
+        "front",
+        "back",
+        "left",
+        "right"
+      ],
+      "same_subject_and_style": "pass within generated sheet",
+      "camera_views": "pass",
+      "complete_head_or_beard_region": "pass",
+      "visible_construction": "pass with noted unknowns",
+      "obvious_generation_artifacts": "none observed in AI visual inspection",
+      "angle_pixel_duplicates": "none",
+      "individual_view_dimensions": "617x617",
+      "resolution_status": "below existing visual-reference target",
+      "professional_review": "unreviewed",
+      "usage_rights": "pending internal policy review",
+      "publication_eligibility": false,
+      "acceptance_status": "draft candidate; requires professional and policy review"
+    },
+    {
+      "canonical_id": "hair-classic-side-part",
+      "canonical_doc_id": "term-hair-classic-side-part",
+      "identity_check": "blocked: canonical ID absent from merged FFO index; no existing identity substituted",
+      "panel_count": 4,
+      "panel_roles": [
+        "front",
+        "back",
+        "left",
+        "right"
+      ],
+      "same_subject_and_style": "pass within generated sheet",
+      "camera_views": "pass",
+      "complete_head_or_beard_region": "pass",
+      "visible_construction": "pass with noted unknowns",
+      "obvious_generation_artifacts": "none observed in AI visual inspection",
+      "angle_pixel_duplicates": "none",
+      "individual_view_dimensions": "617x617",
+      "resolution_status": "below existing visual-reference target",
+      "professional_review": "unreviewed",
+      "usage_rights": "pending internal policy review",
+      "publication_eligibility": false,
+      "acceptance_status": "held outside manifest pending identity resolution"
+    },
+    {
+      "canonical_id": "grooming-short-boxed-beard",
+      "canonical_doc_id": "term-grooming-short-boxed-beard",
+      "identity_check": "pass (draft illustration matches defining construction cues)",
+      "panel_count": 4,
+      "panel_roles": [
+        "front",
+        "neckline",
+        "left",
+        "right"
+      ],
+      "same_subject_and_style": "pass within generated sheet",
+      "camera_views": "pass",
+      "complete_head_or_beard_region": "pass",
+      "visible_construction": "pass with noted unknowns",
+      "obvious_generation_artifacts": "none observed in AI visual inspection",
+      "angle_pixel_duplicates": "none",
+      "individual_view_dimensions": "617x617",
+      "resolution_status": "below existing visual-reference target",
+      "professional_review": "unreviewed",
+      "usage_rights": "pending internal policy review",
+      "publication_eligibility": false,
+      "acceptance_status": "draft candidate; requires professional and policy review"
+    }
+  ],
+  "rights_and_release": "No asset is marked professionally reviewed or publication-eligible. FFO lifecycle remains draft; provenance clearance remains pending. The classic side-part image set is retained as an unlinked preparation candidate and omitted from the validated manifest."
+}

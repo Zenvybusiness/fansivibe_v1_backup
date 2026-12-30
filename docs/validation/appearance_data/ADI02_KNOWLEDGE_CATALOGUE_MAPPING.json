@@ -1,0 +1,182 @@
+{
+  "title": "ADI-02 Knowledge Catalogue Mapping",
+  "format": "fansivibe-adi-mapping/1",
+  "records": [
+    {
+      "reference_title": "French crop",
+      "canonical_knowledge_identity": "hair-french-crop",
+      "knowledge_doc_id": "term-hair-french-crop",
+      "knowledge_revision": 1,
+      "knowledge_status": "draft",
+      "catalogue_mapping": {
+        "catalog_code": null,
+        "relation": "no_existing_exact_association"
+      }
+    },
+    {
+      "reference_title": "Caesar",
+      "canonical_knowledge_identity": "hair-caesar",
+      "knowledge_doc_id": "term-hair-caesar",
+      "knowledge_revision": 1,
+      "knowledge_status": "draft",
+      "catalogue_mapping": {
+        "catalog_code": null,
+        "relation": "no_existing_exact_association"
+      }
+    },
+    {
+      "reference_title": "Crew cut",
+      "canonical_knowledge_identity": "hair-crew-cut",
+      "knowledge_doc_id": "term-hair-crew-cut",
+      "knowledge_revision": 1,
+      "knowledge_status": "draft",
+      "catalogue_mapping": {
+        "catalog_code": null,
+        "relation": "no_existing_exact_association"
+      }
+    },
+    {
+      "reference_title": "Buzz cut",
+      "canonical_knowledge_identity": "hair-buzz",
+      "knowledge_doc_id": "term-hair-buzz",
+      "knowledge_revision": 1,
+      "knowledge_status": "draft",
+      "catalogue_mapping": {
+        "catalog_code": null,
+        "relation": "no_existing_exact_association"
+      }
+    },
+    {
+      "reference_title": "Side part",
+      "canonical_knowledge_identity": "hair-classic-side-part",
+      "knowledge_doc_id": "term-hair-classic-side-part",
+      "knowledge_revision": 1,
+      "knowledge_status": "draft",
+      "catalogue_mapping": {
+        "catalog_code": null,
+        "relation": "no_existing_exact_association"
+      }
+    },
+    {
+      "reference_title": "Quiff",
+      "canonical_knowledge_identity": "hair-textured-quiff",
+      "knowledge_doc_id": "term-hair-textured-quiff",
+      "knowledge_revision": 4,
+      "knowledge_status": "draft",
+      "catalogue_mapping": {
+        "catalog_code": "textured_quiff",
+        "relation": "related_only",
+        "reason": "Catalog copy does not establish full regional construction of the canonical hair profile."
+      }
+    },
+    {
+      "reference_title": "Slick back",
+      "canonical_knowledge_identity": "hair-classic-slick-back",
+      "knowledge_doc_id": "term-hair-classic-slick-back",
+      "knowledge_revision": 1,
+      "knowledge_status": "draft",
+      "catalogue_mapping": {
+        "catalog_code": null,
+        "relation": "no_existing_exact_association"
+      }
+    },
+    {
+      "reference_title": "Curly taper",
+      "canonical_knowledge_identity": null,
+      "knowledge_doc_id": null,
+      "knowledge_revision": null,
+      "knowledge_status": "missing_identity",
+      "catalogue_mapping": {
+        "catalog_code": null,
+        "relation": "no_existing_exact_association"
+      }
+    },
+    {
+      "reference_title": "Curtains",
+      "canonical_knowledge_identity": "hair-middle-part-curtains",
+      "knowledge_doc_id": "term-hair-middle-part-curtains",
+      "knowledge_revision": 1,
+      "knowledge_status": "draft",
+      "catalogue_mapping": {
+        "catalog_code": null,
+        "relation": "no_existing_exact_association"
+      }
+    },
+    {
+      "reference_title": "Bro flow",
+      "canonical_knowledge_identity": "hair-bro-flow",
+      "knowledge_doc_id": "term-hair-bro-flow",
+      "knowledge_revision": 1,
+      "knowledge_status": "draft",
+      "catalogue_mapping": {
+        "catalog_code": null,
+        "relation": "no_existing_exact_association"
+      }
+    },
+    {
+      "reference_title": "Light stubble",
+      "canonical_knowledge_identity": "grooming-light-stubble",
+      "knowledge_doc_id": "term-grooming-light-stubble",
+      "knowledge_revision": 1,
+      "knowledge_status": "draft",
+      "catalogue_mapping": {
+        "catalog_code": "classic_stubble",
+        "relation": "related_only",
+        "reason": "Operational code resolves to grooming-stubble; overlapping length does not establish the Light stubble variant."
+      }
+    },
+    {
+      "reference_title": "Short boxed beard",
+      "canonical_knowledge_identity": "grooming-short-boxed-beard",
+      "knowledge_doc_id": "term-grooming-short-boxed-beard",
+      "knowledge_revision": 1,
+      "knowledge_status": "draft",
+      "catalogue_mapping": {
+        "catalog_code": null,
+        "relation": "no_existing_exact_association"
+      }
+    },
+    {
+      "reference_title": "Full beard",
+      "canonical_knowledge_identity": "grooming-full-beard",
+      "knowledge_doc_id": "term-grooming-full-beard",
+      "knowledge_revision": 1,
+      "knowledge_status": "draft",
+      "catalogue_mapping": {
+        "catalog_code": "full_beard",
+        "relation": "related_only",
+        "reason": "Full-beard framing is shared; regional coverage and moustache connection remain unspecified."
+      }
+    },
+    {
+      "reference_title": "Goatee",
+      "canonical_knowledge_identity": "grooming-classic-goatee",
+      "knowledge_doc_id": "term-grooming-classic-goatee",
+      "knowledge_revision": 1,
+      "knowledge_status": "draft",
+      "catalogue_mapping": {
+        "catalog_code": "structured_goatee",
+        "relation": "related_only",
+        "reason": "Chin framing is shared; upper-lip coverage and exact perimeter are unresolved."
+      }
+    },
+    {
+      "reference_title": "Balbo",
+      "canonical_knowledge_identity": "grooming-balbo-beard",
+      "knowledge_doc_id": "term-grooming-balbo-beard",
+      "knowledge_revision": 1,
+      "knowledge_status": "draft",
+      "catalogue_mapping": {
+        "catalog_code": null,
+        "relation": "no_existing_exact_association"
+      }
+    }
+  ],
+  "integration_assessment": {
+    "prepared_dataset_compatible_with_visual_catalogue_import": false,
+    "reason": "Existing visual catalogue import contract has no canonical_id/knowledge pin or appearance construction fields. It imports reviewer-approved validation assets to visual_items; appearance editor and visual reference manifest use separate representations.",
+    "smallest_blocker": "A supported join between an imported visual item and canonical knowledge identity is absent from current visual catalogue schema/import contract. No Content Studio changes made.",
+    "manual_reentry": "Knowledge extraction is embedded in pilot dataset; visual importer cannot consume these records without the missing join. Existing identity data need not be re-entered into a new knowledge store.",
+    "existing_associations": "textured_quiff, structured_goatee, classic_stubble and full_beard are explicitly related comparisons; no exact direct association exists for the pilot labels. side_part is an operational code but has no FFO relationship in the current resolver."
+  }
+}

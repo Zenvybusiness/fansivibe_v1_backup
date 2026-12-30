@@ -1,0 +1,204 @@
+{
+  "format": "fansivibe-adi03a1-visual-acceptance/1",
+  "result": "two FFO-linked v2 gallery sets prepared; side part remains held",
+  "candidate_results": [
+    {
+      "canonical_id": "hair-french-crop",
+      "version": "v2",
+      "views": [
+        {
+          "view_role": "front",
+          "display_order": 1,
+          "primary": true,
+          "original_dimensions": [
+            1254,
+            1254
+          ],
+          "optimized_dimensions": [
+            1024,
+            1024
+          ],
+          "thumbnail_dimensions": [
+            384,
+            384
+          ],
+          "original_bytes": 1979913,
+          "webp_bytes": 70154,
+          "webp_sha256": "915118cdc1145382f4f1a3d0b8051d8b884116c6403fe2207324202833d92bda"
+        },
+        {
+          "view_role": "left",
+          "display_order": 2,
+          "primary": false,
+          "original_dimensions": [
+            1254,
+            1254
+          ],
+          "optimized_dimensions": [
+            1024,
+            1024
+          ],
+          "thumbnail_dimensions": [
+            384,
+            384
+          ],
+          "original_bytes": 2043716,
+          "webp_bytes": 88372,
+          "webp_sha256": "d65decc973451feb807227551e0198377343b4cea1943cf02b81cd1023b94a5a"
+        },
+        {
+          "view_role": "right",
+          "display_order": 3,
+          "primary": false,
+          "original_dimensions": [
+            1254,
+            1254
+          ],
+          "optimized_dimensions": [
+            1024,
+            1024
+          ],
+          "thumbnail_dimensions": [
+            384,
+            384
+          ],
+          "original_bytes": 2063878,
+          "webp_bytes": 90442,
+          "webp_sha256": "42b70764ff96a6f47a85b6fad15df5a598aad002e607e968fbd8c1a4fa7d4db1"
+        },
+        {
+          "view_role": "back",
+          "display_order": 4,
+          "primary": false,
+          "original_dimensions": [
+            1254,
+            1254
+          ],
+          "optimized_dimensions": [
+            1024,
+            1024
+          ],
+          "thumbnail_dimensions": [
+            384,
+            384
+          ],
+          "original_bytes": 2090287,
+          "webp_bytes": 106220,
+          "webp_sha256": "2b766810238b238a1e51e0f014688669b5a2c7c9a6ca4002f6e137679818029a"
+        }
+      ],
+      "all_sha256_distinct": true,
+      "master": {
+        "key": "docs/validation/appearance_data/adi03a_assets/hair-french-crop/reference_sheet.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2087842,
+        "sha256": "4015beb212d369e3e0b2894a1bc050ab0114e5c8ca9245af9338ca7b9fab616c"
+      },
+      "cross_view_identity": "visually similar mannequin, color, lighting and construction; uncertain pending professional review",
+      "review_status": "professional unreviewed; rights pending; not publication eligible"
+    },
+    {
+      "canonical_id": "grooming-short-boxed-beard",
+      "version": "v2",
+      "views": [
+        {
+          "view_role": "front",
+          "display_order": 1,
+          "primary": true,
+          "original_dimensions": [
+            1254,
+            1254
+          ],
+          "optimized_dimensions": [
+            1024,
+            1024
+          ],
+          "thumbnail_dimensions": [
+            384,
+            384
+          ],
+          "original_bytes": 2156887,
+          "webp_bytes": 99032,
+          "webp_sha256": "c9f9a100f4341bcdc320cec0003ea5983e169a04f6c063151428b23fca87cf11"
+        },
+        {
+          "view_role": "left",
+          "display_order": 2,
+          "primary": false,
+          "original_dimensions": [
+            1254,
+            1254
+          ],
+          "optimized_dimensions": [
+            1024,
+            1024
+          ],
+          "thumbnail_dimensions": [
+            384,
+            384
+          ],
+          "original_bytes": 2255838,
+          "webp_bytes": 121652,
+          "webp_sha256": "6c2fd85c8e3b50cdf037f5e7c99fbd1ad3e808b5a8469f448d286798351429f2"
+        },
+        {
+          "view_role": "right",
+          "display_order": 3,
+          "primary": false,
+          "original_dimensions": [
+            1254,
+            1254
+          ],
+          "optimized_dimensions": [
+            1024,
+            1024
+          ],
+          "thumbnail_dimensions": [
+            384,
+            384
+          ],
+          "original_bytes": 2274345,
+          "webp_bytes": 124112,
+          "webp_sha256": "6439cb17de1c7ec645d769ccb3472c2b1fbab81045f09bb6b153c5f3bdd83f06"
+        },
+        {
+          "view_role": "neckline",
+          "display_order": 4,
+          "primary": false,
+          "original_dimensions": [
+            1254,
+            1254
+          ],
+          "optimized_dimensions": [
+            1024,
+            1024
+          ],
+          "thumbnail_dimensions": [
+            384,
+            384
+          ],
+          "original_bytes": 2211223,
+          "webp_bytes": 118104,
+          "webp_sha256": "d48f2b10551786d691938163368edb6cf2841071b86a8056ff6e833a68eb2974"
+        }
+      ],
+      "all_sha256_distinct": true,
+      "master": {
+        "key": "docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/reference_sheet.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2372023,
+        "sha256": "b177f26cf3ea6d3e39911ed7a34f3f846cd3935e510f2830a4ecdb490b8e4501"
+      },
+      "cross_view_identity": "visually similar mannequin, color, lighting and construction; uncertain pending professional review",
+      "review_status": "professional unreviewed; rights pending; not publication eligible"
+    }
+  ],
+  "identity_reconciliation": "Classic side part has no exact FFO term or matching alias; Ivy League is a distinct partable crew-cut variation and not an exact identity.",
+  "versioning": "Previous v1 assets remain on disk and are marked superseded; v2 generated originals are preserved under each candidate v2/originals folder.",
+  "validation": "PNG originals, WebPs and thumbnails decode; four distinct file digests per candidate; manifest is validated by LocalVisualReferences; images are not upscaled.",
+  "release": "AI visual review only. Professional construction review and internal rights review are still required. Publication eligibility is false."
+}

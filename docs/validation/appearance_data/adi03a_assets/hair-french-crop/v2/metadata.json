@@ -1,0 +1,152 @@
+{
+  "format": "fansivibe-adi03a-generated-reference/2",
+  "canonical_id": "hair-french-crop",
+  "canonical_doc_id": "term-hair-french-crop",
+  "style_name": "French crop",
+  "version": "v2 replacement candidate",
+  "generated_at": "2026-12-30",
+  "provider": "Codex built-in image_gen",
+  "model": "not exposed by generation tool",
+  "origin": "AI-generated illustration",
+  "master": {
+    "key": "docs/validation/appearance_data/adi03a_assets/hair-french-crop/reference_sheet.png",
+    "format": "PNG",
+    "width": 1254,
+    "height": 1254,
+    "bytes": 2087842,
+    "sha256": "4015beb212d369e3e0b2894a1bc050ab0114e5c8ca9245af9338ca7b9fab616c"
+  },
+  "views": [
+    {
+      "view_role": "front",
+      "display_order": 1,
+      "is_primary": true,
+      "original": {
+        "key": "docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/originals/front.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 1979913,
+        "sha256": "19396cefd5c6c3524e07987ded772c668f656256b49910cf9bf7cd4f3995e439",
+        "format": "PNG"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/front.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 70154,
+        "sha256": "915118cdc1145382f4f1a3d0b8051d8b884116c6403fe2207324202833d92bda"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/thumbnails/front.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 6884,
+        "sha256": "7393ca67115f79f995a67528464d526ec5dd52979a38975f515eb7fb0e5bc0de"
+      },
+      "prompt_sha256": "9c159f5c768d6592337d91e5e417546229bec313b5e72f6dfecc990cbdaefd12",
+      "prompt_spec_ref": "ADI03A_GENERATION_SPECS.json:v2_standalone_generation.hair-french-crop.front"
+    },
+    {
+      "view_role": "left",
+      "display_order": 2,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/originals/left.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2043716,
+        "sha256": "268c76481f0e2e166961476b9c77a0c83b90158230fdd6b375133ff30f50572c",
+        "format": "PNG"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/left.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 88372,
+        "sha256": "d65decc973451feb807227551e0198377343b4cea1943cf02b81cd1023b94a5a"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/thumbnails/left.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 8340,
+        "sha256": "84f9f17fc6c79a9e05d0dc872ae373f83f20439aeecdde6bf47b577816573b57"
+      },
+      "prompt_sha256": "d2d2103eea5ec3ba1c0397638ae640bd4396764e0f9e9db6cd2085f2cfa2c1dc",
+      "prompt_spec_ref": "ADI03A_GENERATION_SPECS.json:v2_standalone_generation.hair-french-crop.left"
+    },
+    {
+      "view_role": "right",
+      "display_order": 3,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/originals/right.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2063878,
+        "sha256": "00d55342a097797b14e1b55c9dafff6e66bf29f37297541acb4d3389026d725b",
+        "format": "PNG"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/right.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 90442,
+        "sha256": "42b70764ff96a6f47a85b6fad15df5a598aad002e607e968fbd8c1a4fa7d4db1"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/thumbnails/right.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 8430,
+        "sha256": "8f1de18411c8fa28a11e9ae3dc02d84d6e35812bc4f5decd3ab08c81ff34edaf"
+      },
+      "prompt_sha256": "517c0ef5cab2a85bbd8ed388b3d76c3d18c160fe02be134d24d21249ff0b9622",
+      "prompt_spec_ref": "ADI03A_GENERATION_SPECS.json:v2_standalone_generation.hair-french-crop.right"
+    },
+    {
+      "view_role": "back",
+      "display_order": 4,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/originals/back.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2090287,
+        "sha256": "da309b3f2d48280c70d1a423f4a971211fc18632c996a00a2643bb018527e42d",
+        "format": "PNG"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/back.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 106220,
+        "sha256": "2b766810238b238a1e51e0f014688669b5a2c7c9a6ca4002f6e137679818029a"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/thumbnails/back.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 8630,
+        "sha256": "6e75abf3519e8ccc7f3fa4263c9f9dc02102bcefa059e06e963f440fc39b1fb8"
+      },
+      "prompt_sha256": "e17f6c73385d22765290162c900184fafbe903790ebd55de0eecf31ebe77a9f3",
+      "prompt_spec_ref": "ADI03A_GENERATION_SPECS.json:v2_standalone_generation.hair-french-crop.back"
+    }
+  ],
+  "cross_view_pixel_duplicates": false,
+  "professional_review": "unreviewed",
+  "rights_review": "pending internal policy review",
+  "publication_eligibility": false,
+  "prompt_summary_sha256": "9e7efc5f7af1295cf8955435abd222759d2ad97cba5c1522e910d31d706b71aa",
+  "prompt_summary": "Standalone reference-conditioned square generation; exact prompts and per-view prompt digests are in ADI03A_GENERATION_SPECS.json.",
+  "prompt_spec_ref": "ADI03A_GENERATION_SPECS.json:v2_standalone_generation.hair-french-crop"
+}

@@ -1,0 +1,23 @@
+{
+  "format": "fansivibe-adi03a1-side-part-identity-reconciliation/1",
+  "user_label": "Classic side part",
+  "searched": {
+    "merged_term_canonical_ids": [
+      "hair-ivy-league",
+      "hair-crew-cut",
+      "hair-classic-pompadour",
+      "hair-textured-quiff"
+    ],
+    "merged_aliases_matching_side_part": [],
+    "variant_relationships": {
+      "hair-ivy-league": {
+        "variant_of": "hair-crew-cut",
+        "note": "Partable crew variation; not an exact side-part alias."
+      }
+    },
+    "documented_construction_rule": "rule-hairstyle-classic-natural-side-part-profile"
+  },
+  "result": "unresolved; no exact supported canonical identity or alias exists in merged FFO",
+  "decision": "Preserve hold and keep generated candidate outside FFO visual manifest; do not substitute Ivy League or another related cut.",
+  "correction_to_adi02": "ADI-02 stated that Side part reconciles to an existing canonical identity; this was not supported by the merged FFO index and is superseded by this reconciliation."
+}

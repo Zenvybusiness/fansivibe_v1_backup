@@ -1,0 +1,154 @@
+{
+  "format": "fansivibe-adi03a-generated-reference/2",
+  "canonical_id": "grooming-short-boxed-beard",
+  "canonical_doc_id": "term-grooming-short-boxed-beard",
+  "style_name": "Short boxed beard",
+  "version": "v2 replacement candidate",
+  "generated_at": "2026-12-30",
+  "provider": "Codex built-in image_gen",
+  "model": "not exposed by generation tool",
+  "origin": "AI-generated illustration",
+  "master": {
+    "key": "docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/reference_sheet.png",
+    "format": "PNG",
+    "width": 1254,
+    "height": 1254,
+    "bytes": 2372023,
+    "sha256": "b177f26cf3ea6d3e39911ed7a34f3f846cd3935e510f2830a4ecdb490b8e4501"
+  },
+  "views": [
+    {
+      "view_role": "front",
+      "display_order": 1,
+      "is_primary": true,
+      "original": {
+        "key": "docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/originals/front.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2156887,
+        "sha256": "2bde0105ddcecff072e9e80e12e031c0a31d6bf42e6b01099ab26be55c773438",
+        "format": "PNG"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/front.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 99032,
+        "sha256": "c9f9a100f4341bcdc320cec0003ea5983e169a04f6c063151428b23fca87cf11"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/thumbnails/front.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 8122,
+        "sha256": "3e8055e039a33a6c33210ca122c9f35f09d6d15d45dca518db37622214ab8acf"
+      },
+      "prompt_sha256": "81bcba9ceded802e3be384e130b37e1964556a5805735be1af2690971ecd0a56",
+      "prompt_spec_ref": "ADI03A_GENERATION_SPECS.json:v2_standalone_generation.grooming-short-boxed-beard.front"
+    },
+    {
+      "view_role": "left",
+      "display_order": 2,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/originals/left.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2255838,
+        "sha256": "0c095d086802ae54fc52c7f904042a229ae6a9ce41debd95981b6cc7ced51c8d",
+        "format": "PNG"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/left.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 121652,
+        "sha256": "6c2fd85c8e3b50cdf037f5e7c99fbd1ad3e808b5a8469f448d286798351429f2"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/thumbnails/left.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 9784,
+        "sha256": "264f07a7c74d8a8607f8abeab3f9a0332c7a73cb1f027ad6758b6acbb73c05c4"
+      },
+      "prompt_sha256": "9091c9e9fe9998516ae75c92d353a1a7092415a461b7af754c629e2df9c90c6f",
+      "prompt_spec_ref": "ADI03A_GENERATION_SPECS.json:v2_standalone_generation.grooming-short-boxed-beard.left"
+    },
+    {
+      "view_role": "right",
+      "display_order": 3,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/originals/right.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2274345,
+        "sha256": "da5bdb2c202a0a22dbe05c5cffafe129e7c10d0741c2dab1864581b1f28ab25c",
+        "format": "PNG"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/right.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 124112,
+        "sha256": "6439cb17de1c7ec645d769ccb3472c2b1fbab81045f09bb6b153c5f3bdd83f06"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/thumbnails/right.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 9840,
+        "sha256": "bfa3d83e49e18e9ec90cd4254b3f19d14faebb3bf755cf697375d8081a92b0f9"
+      },
+      "prompt_sha256": "a1ef5f71f3f6847f010d6baefe62bd292c0feee8b9a9a01fe785ab8b8fcfa024",
+      "prompt_spec_ref": "ADI03A_GENERATION_SPECS.json:v2_standalone_generation.grooming-short-boxed-beard.right"
+    },
+    {
+      "view_role": "neckline",
+      "display_order": 4,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/originals/neckline.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2211223,
+        "sha256": "ac3b8e3cd788d86355b655415621c471061fb1b216d1290e1803c3486c91551f",
+        "format": "PNG"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/neckline.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 118104,
+        "sha256": "d48f2b10551786d691938163368edb6cf2841071b86a8056ff6e833a68eb2974"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/thumbnails/neckline.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 10154,
+        "sha256": "1a16352fedc0b17d6af25c2a6a446309660b9eb7a87ee409e60a0af67236bbd2"
+      },
+      "prompt_sha256": "414e522a1739908cfa85b39130f37c22441fdb7f6a0c21bab31ca12761351e1d",
+      "prompt_spec_ref": "ADI03A_GENERATION_SPECS.json:v2_standalone_generation.grooming-short-boxed-beard.neckline"
+    }
+  ],
+  "cross_view_pixel_duplicates": false,
+  "professional_review": "unreviewed",
+  "rights_review": "pending internal policy review",
+  "publication_eligibility": false,
+  "prompt_summary_sha256": "aff0ce1cafbb3936b8cab7d5973b28b92812ef5867959b287d83a2e835c18b36",
+  "prompt_summary": "Standalone reference-conditioned square generation; exact prompts and per-view prompt digests are in ADI03A_GENERATION_SPECS.json.",
+  "prompt_spec_ref": "ADI03A_GENERATION_SPECS.json:v2_standalone_generation.grooming-short-boxed-beard",
+  "master_prompt_sha256": "c0b0ae6db549abfbb21c864424068339cb139085973e201b2512b5746f3f7979",
+  "master_prompt_spec_ref": "ADI03A_GENERATION_SPECS.json:v2_master_sheet_generation.grooming-short-boxed-beard"
+}

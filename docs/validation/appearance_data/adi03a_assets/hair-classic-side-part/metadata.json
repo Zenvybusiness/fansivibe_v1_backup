@@ -1,0 +1,138 @@
+{
+  "format": "fansivibe-adi03a-generated-reference/1",
+  "canonical_id": "hair-classic-side-part",
+  "canonical_doc_id": "term-hair-classic-side-part",
+  "style_name": "Classic side part",
+  "generation": {
+    "provider": "Codex built-in image_gen",
+    "model": "not exposed by generation tool",
+    "generated_at": "2026-12-30",
+    "origin": "AI-generated illustration",
+    "prompt": "Create one square, high-resolution technical hairstyle reference sheet: EXACTLY four equally sized panels in a 2×2 grid with narrow plain cream gutters and no border. Top-left straight front; top-right straight back; bottom-left true 90-degree left profile; bottom-right true 90-degree right profile. One identical adult faceless mannequin and identical hair construction/color/texture/head proportions/light in all views; complete head and neck; neutral cream studio.\n\nClassic side part (Fansivibe canonical hair-classic-side-part): shorter sides and back, visibly longer front/top, a clear natural side division, and the longer front swept back and laterally to one side. Make the natural part unmistakably visible from the FRONT view as a clean opening between the two directions of hair; it must not be a shaved or carved line. Keep the top low and controlled, close to the head, with no lift or pompadour volume. Side and back remain compact and shorter than the top. Natural nape, no undercut, no skin fade. Straight natural hair is a consistent illustration choice; exact texture and measurements are not specified by the knowledge record.\n\nAll four views depict the same single cut. Do not turn this into a quiff, pompadour, centre part, forward fringe or disconnected fade. Photorealistic strands, plausible natural part and fall, exact opposing 90-degree profiles, front/back orthographic views. No text, labels, logos, watermark, accessories or unrelated objects.",
+    "prompt_sha256": "62f172410423623b8e4a050d7f3cd99d6236078bb6c6bf2e3780f78f97c34004"
+  },
+  "professional_sources": [
+    {
+      "title": "How to Do a Side Part Haircut",
+      "publisher": "Wahl USA",
+      "url": "https://wahlusa.com/how-to/haircutting/mens-haircuts/side-part",
+      "review": "search excerpt reviewed; direct page open unavailable",
+      "evidence": "Classic example has shorter sides/back and longer front; follow natural fall for the part; comb front to sweep back and to one side. Example guard sizes are not treated as universal."
+    },
+    {
+      "title": "How To Create a Sleek and Chic Center Part",
+      "publisher": "Sam Villa",
+      "url": "https://www.samvilla.com/blogs/hair-tutorials/sleek-and-chic-center-part",
+      "review": "page content reviewed",
+      "evidence": "Used only for natural part/fall context; this is a center-part technique page, not direct side-part construction authority."
+    }
+  ],
+  "reference_sheet": {
+    "key": "reference_sheet.png",
+    "format": "PNG",
+    "width": 1254,
+    "height": 1254,
+    "bytes": 2096757,
+    "sha256": "3c4f2803403da26bd8af8e3dd2cc18aa16765f44730fec8ccf5742e02f02d828"
+  },
+  "views": [
+    {
+      "view_role": "front",
+      "file": {
+        "key": "front.webp",
+        "format": "WEBP",
+        "width": 617,
+        "height": 617,
+        "bytes": 35474,
+        "sha256": "671718fc2a71d12c0cd4548ca94e20a84db11d5e5040a3f4de512e0cb51a495f"
+      },
+      "thumbnail": {
+        "key": "thumbnails/front.webp",
+        "format": "WEBP",
+        "width": 320,
+        "height": 320,
+        "bytes": 6268,
+        "sha256": "71de968d682b6a395f29328846aec546dcef7266d756d21c273b51be3b370f45"
+      },
+      "pixel_sha256": "c3fe3bc44d731a143920db1e29261a67b79dc26a793ccda2f07b3b4bb0dc69c1"
+    },
+    {
+      "view_role": "back",
+      "file": {
+        "key": "back.webp",
+        "format": "WEBP",
+        "width": 617,
+        "height": 617,
+        "bytes": 57912,
+        "sha256": "ee354cd66c2a6c7177a4c65c576bbafc7be84dfec7ffe0e0a61b9c134c709979"
+      },
+      "thumbnail": {
+        "key": "thumbnails/back.webp",
+        "format": "WEBP",
+        "width": 320,
+        "height": 320,
+        "bytes": 9698,
+        "sha256": "fd5360eae07e5d970e132622b3810138aa93cebbed7622a19c1f726b3520739e"
+      },
+      "pixel_sha256": "6e8ebac8cf28157f357d0c5ea3dacc5b769464fc181379ccf881f21c807093ad"
+    },
+    {
+      "view_role": "left",
+      "file": {
+        "key": "left.webp",
+        "format": "WEBP",
+        "width": 617,
+        "height": 617,
+        "bytes": 49498,
+        "sha256": "ca47ce6736d1f613032472872e8066476d81d74a8b294488c9f2236bf1a343a5"
+      },
+      "thumbnail": {
+        "key": "thumbnails/left.webp",
+        "format": "WEBP",
+        "width": 320,
+        "height": 320,
+        "bytes": 8862,
+        "sha256": "2425c2b5a038f9aab37df5e57a56e7436e8e59622380a41f2b9c2fb38548ceb4"
+      },
+      "pixel_sha256": "4a09f485cbfc8c1f2a0d8232e923c62a65eb835aee413fbbcc783bd0b6fefbd2"
+    },
+    {
+      "view_role": "right",
+      "file": {
+        "key": "right.webp",
+        "format": "WEBP",
+        "width": 617,
+        "height": 617,
+        "bytes": 52766,
+        "sha256": "4f49e4ccc828fabfb351b199f3a5ed283a1c14d5d80f01460b846da59e3f1d17"
+      },
+      "thumbnail": {
+        "key": "thumbnails/right.webp",
+        "format": "WEBP",
+        "width": 320,
+        "height": 320,
+        "bytes": 9258,
+        "sha256": "7d2ea6d934425b91c7a7c73a927b2854ca174d521008b751efa34cf0a84fe76e"
+      },
+      "pixel_sha256": "cc8e9b31e31db865e71953b3fdba768c936cd935d0e0f287e6030780d22b99dd"
+    }
+  ],
+  "duplicate_pixels": false,
+  "review_status": "ai_visual_inspected_candidate",
+  "professional_review_status": "unreviewed",
+  "usage_rights_status": "internal_policy_review_pending",
+  "publication_eligible": false,
+  "knowledge_status": "draft",
+  "visual_inspection": {
+    "result": "candidate passes visual consistency review",
+    "professional_review_status": "unreviewed",
+    "publication_eligible": false,
+    "limitations": [
+      "Hair texture/density and exact measurements are unspecified.",
+      "Exact sideburn and nape taper are separate choices."
+    ]
+  },
+  "candidate_status": "held_unresolved_identity",
+  "manifest_inclusion": false,
+  "hold_reason": "No exact supported FFO term or alias; ADI-03A.1 reconciliation report."
+}

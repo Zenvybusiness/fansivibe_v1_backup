@@ -1,0 +1,137 @@
+{
+  "format": "fansivibe-adi03a-generated-reference/1",
+  "canonical_id": "grooming-short-boxed-beard",
+  "canonical_doc_id": "term-grooming-short-boxed-beard",
+  "style_name": "Short boxed beard",
+  "generation": {
+    "provider": "Codex built-in image_gen",
+    "model": "not exposed by generation tool",
+    "generated_at": "2026-12-30",
+    "origin": "AI-generated illustration",
+    "prompt": "One square, high-resolution four-angle beard construction reference sheet, exactly four equal panels in a 2×2 grid with narrow plain cream gutters, no border. Top left straight front. Top right under-chin/neckline view looking slightly upward. Bottom left true left profile. Bottom right true right profile. The same neutral adult faceless mannequin head and neck in all four panels, same proportions, same short dark chestnut scalp hair and same beard, same soft studio light and cream background.\n\nThe mannequin is truly featureless: smooth blank matte face with no eyes, eyebrows, eyelids, nose, nostrils, lips, mouth opening, or identity cues. Beard hair is still realistically visible in the natural cheek, jaw, chin and moustache regions on the blank sculpted head; keep the moustache connected to the beard. The face surface remains blank wherever there is no beard. Do not render a human portrait.\n\nShort boxed beard, existing Fansivibe identity grooming-short-boxed-beard: continuous short close growth across both cheeks, jaw and chin; squared outline and defined edges; distinct flat horizontal lower line across the chin with squared jaw-to-chin corners; subtle sideburn-to-chin length taper; clearly defined neckline. No goatee point, no rounded or V-shaped chin, no cheek gap, no disconnected moustache, no long beard. The top-right view must reveal the under-chin neckline boundary. Keep identical construction in every angle.\n\nPhotorealistic facial-hair strands with physically plausible attachment and density, neutral mannequin surface, full beard/jaw/neck visible. No text, labels, logos, watermark, props or accessories.",
+    "prompt_sha256": "74484cf7f8c0ca79b8db1e034cd51be2dc4cc5a7b99a626a770ac42e9ed783e9"
+  },
+  "professional_sources": [
+    {
+      "title": "How to Achieve the Short Boxed Beard",
+      "publisher": "Wahl USA",
+      "url": "https://wahlusa.com/how-to/shaving/beard-styles-short-boxed-beard",
+      "review": "page content reviewed",
+      "evidence": "Describes short, close beard following natural shape; guides sideburn-to-moustache border, cheek cleanup, defined neckline and recurring line/length upkeep. Vendor recommendations (including frequency and example length) are source-specific, not universal."
+    },
+    {
+      "title": "Long Boxed Beard: How to Trim & Style",
+      "publisher": "Live Bearded",
+      "url": "https://livebearded.com/blogs/do-better/massive-beard-trim-long-boxed-beard-style",
+      "review": "existing FFO evidence retained; direct page open unavailable",
+      "evidence": "FFO cites squared outline / flat bottom and short example tapering from sideburns toward chin. Preserve FFO limitation that length and taper vary by example."
+    }
+  ],
+  "reference_sheet": {
+    "key": "reference_sheet.png",
+    "format": "PNG",
+    "width": 1254,
+    "height": 1254,
+    "bytes": 2139824,
+    "sha256": "3400363a158bcbbd889dbd2c0971b5997f6c500245921bc0bebb403ee58a7864"
+  },
+  "views": [
+    {
+      "view_role": "front",
+      "file": {
+        "key": "front.webp",
+        "format": "WEBP",
+        "width": 617,
+        "height": 617,
+        "bytes": 43860,
+        "sha256": "8be9fec998a5683826eb2f7491bbbca23020e982981b287a731905cecfc846f6"
+      },
+      "thumbnail": {
+        "key": "thumbnails/front.webp",
+        "format": "WEBP",
+        "width": 320,
+        "height": 320,
+        "bytes": 7842,
+        "sha256": "721637270d14d449df56fcaa371450a8c8fa645f89b9777db224d007f2babe94"
+      },
+      "pixel_sha256": "8bf7b82bf0c5f61ec08dfb620a051209d99cbf5d7c173dcc02f171d8b1567382"
+    },
+    {
+      "view_role": "neckline",
+      "file": {
+        "key": "neckline.webp",
+        "format": "WEBP",
+        "width": 617,
+        "height": 617,
+        "bytes": 47956,
+        "sha256": "c74068587ac5a363c9001a5da5957da3667266738dfe1fe2fd869eeac1f3ad2f"
+      },
+      "thumbnail": {
+        "key": "thumbnails/neckline.webp",
+        "format": "WEBP",
+        "width": 320,
+        "height": 320,
+        "bytes": 8376,
+        "sha256": "2a10cd75c99b50ae69c89e8addea6a9b487c17a551cf22f3755618d39197b342"
+      },
+      "pixel_sha256": "5c6d0f9c613ca8787199d2bc0e15e756db8b4cc48814d1bd9fd480e7837e8329"
+    },
+    {
+      "view_role": "left",
+      "file": {
+        "key": "left.webp",
+        "format": "WEBP",
+        "width": 617,
+        "height": 617,
+        "bytes": 61332,
+        "sha256": "108bfbe780ffd8711c6fd08b6b392af79a79d0a55b4996557768355d260d5b5b"
+      },
+      "thumbnail": {
+        "key": "thumbnails/left.webp",
+        "format": "WEBP",
+        "width": 320,
+        "height": 320,
+        "bytes": 10220,
+        "sha256": "b973735bcd066f7b6ce93e28cc0c982f1ac337dfda1999e5a2f654ed862f155f"
+      },
+      "pixel_sha256": "8a08a8b4ee8d231dc6d3aa590d8a8126d6e1235c3c47f7c66e86cd5de9878eea"
+    },
+    {
+      "view_role": "right",
+      "file": {
+        "key": "right.webp",
+        "format": "WEBP",
+        "width": 617,
+        "height": 617,
+        "bytes": 61040,
+        "sha256": "d5e01ee1fd8aede26ecb85f7eaadbd913af0eaaee44ba64c3f68ab1f395c406a"
+      },
+      "thumbnail": {
+        "key": "thumbnails/right.webp",
+        "format": "WEBP",
+        "width": 320,
+        "height": 320,
+        "bytes": 10404,
+        "sha256": "6b32f71714d474c14b614a340fa36da99769961b23aa07a8792b4a8aff9a06d6"
+      },
+      "pixel_sha256": "6919a332772537befb5fac5b0337d3e419921ec2c12958c453d8e2a62a517f25"
+    }
+  ],
+  "duplicate_pixels": false,
+  "review_status": "ai_visual_inspected_candidate",
+  "professional_review_status": "unreviewed",
+  "usage_rights_status": "internal_policy_review_pending",
+  "publication_eligible": false,
+  "knowledge_status": "draft",
+  "visual_inspection": {
+    "result": "candidate passes visual consistency review",
+    "professional_review_status": "unreviewed",
+    "publication_eligible": false,
+    "limitations": [
+      "Individual growth pattern and density thresholds are unspecified.",
+      "Exact moustache styling and a universal trim length are unspecified."
+    ]
+  },
+  "candidate_status": "superseded",
+  "superseded_by": "adi03a-grooming-short-boxed-beard-v2; source originals and v1 views retained"
+}
