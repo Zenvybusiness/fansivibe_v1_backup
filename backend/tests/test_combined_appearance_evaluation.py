@@ -357,10 +357,7 @@ def test_cross_domain_boundaries_maintenance_and_non_medical_scope(authoritative
         r for r in real_res.cross_domain_relationships if r.relationship_type == "hair_beard_harmony"
     ]
     assert len(hb_rels) == 1
-    assert hb_rels[0].dimension_evaluation.status in (
-        INELIGIBLE_KNOWLEDGE,
-        UNSUPPORTED_KNOWLEDGE,
-    )
+    assert hb_rels[0].dimension_evaluation.status == INELIGIBLE_KNOWLEDGE
     assert hb_rels[0].customer_eligible is False
 
     # Maintenance never summed across hairstyle & beard

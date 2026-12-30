@@ -54,6 +54,7 @@ from app.infrastructure.external.local_visual_asset_storage import (
 )
 
 DEFAULT_MAX_VISUAL_BYTES = 15 * 1024 * 1024
+APPEARANCE_VIEW_ROLES = frozenset({"front", "left", "right", "back", "neckline"})
 
 
 class CatalogueError(Exception):
@@ -209,7 +210,7 @@ def validate_entry_payload(
             ).scalar_one_or_none()
             if prov is None:
                 errors.append({"field": "media_rights", "message": f"Missing provenance record for asset {asset.id}."})
-            elif prov.rights_status.lower() in BLOCKED_RIGHTS_STATUSES or not prov.license_label or not prov.source_page_url:
+            elif prov.rights_status.strip().lower() != "approved_for_public" or not prov.license_label or not prov.source_page_url:
                 errors.append(
                     {
                         "field": "media_rights",
@@ -325,7 +326,7 @@ def is_entry_customer_eligible(db: Session, entry: CatalogueEntry) -> bool:
                 VisualProvenance.visual_item_id == asset.visual_item_id
             )
         ).scalar_one_or_none()
-        if prov is None or (prov.rights_status or "").strip().lower() in BLOCKED_RIGHTS_STATUSES:
+        if prov is None or (prov.rights_status or "").strip().lower() != "approved_for_public":
             return False
     return True
 
@@ -352,7 +353,7 @@ def serialize_entry_detail(
         if customer_view and (
             a.storage_status != "available"
             or prov is None
-            or (prov.rights_status or "").strip().lower() in BLOCKED_RIGHTS_STATUSES
+            or (prov.rights_status or "").strip().lower() != "approved_for_public"
         ):
             continue
         media.append(
@@ -360,7 +361,10 @@ def serialize_entry_detail(
                 "id": str(a.id),
                 "visual_item_id": str(a.visual_item_id),
                 "asset_role": a.asset_role,
+                "view_role": a.view_role,
                 "sort_order": a.sort_order,
+                "pixel_width": a.pixel_width,
+                "pixel_height": a.pixel_height,
                 "alt_text": a.alt_text,
                 "object_key": a.object_key if not customer_view else None,
                 "thumbnail_key": a.thumbnail_key if not customer_view else None,
@@ -1033,7 +1037,7 @@ async def get_media_content(
         prov = db.execute(
             select(VisualProvenance).where(VisualProvenance.visual_item_id == asset.visual_item_id)
         ).scalar_one_or_none()
-        if prov is None or prov.rights_status.lower() in BLOCKED_RIGHTS_STATUSES:
+        if prov is None or prov.rights_status.strip().lower() != "approved_for_public":
             raise CatalogueError("Media asset rights not approved.", status_code=404, code="NOT_FOUND")
 
     key = asset.thumbnail_key if (variant == "thumbnail" and asset.thumbnail_key) else asset.object_key
@@ -1063,6 +1067,7 @@ async def attach_media_asset(
     license_source_url: str,
     attribution_text: str,
     rights_status: str,
+    view_role: Optional[str] = None,
     rights_notes: Optional[str] = None,
     actor_id: str,
     storage: Any = None,
@@ -1073,11 +1078,19 @@ async def attach_media_asset(
         raise CatalogueError("Catalogue entry not found.", status_code=404, code="NOT_FOUND")
     if asset_role not in ASSET_ROLES:
         raise CatalogueError(f"Invalid asset_role: {asset_role}.", status_code=422, code="VALIDATION_ERROR")
+    if view_role is not None and view_role not in APPEARANCE_VIEW_ROLES:
+        raise CatalogueError(f"Invalid view_role: {view_role}.", status_code=422, code="VALIDATION_ERROR")
     if not data or len(data) > DEFAULT_MAX_VISUAL_BYTES:
         raise CatalogueError("Image must be non-empty and <= 15 MB.", status_code=422, code="INVALID_MEDIA")
     detected_ct = _signature_content_type(data)
     if detected_ct is None or detected_ct != content_type.strip().lower():
         raise CatalogueError("Unsupported or mismatched image content type/signature.", status_code=422, code="INVALID_MEDIA")
+    try:
+        with Image.open(io.BytesIO(data)) as image:
+            pixel_width, pixel_height = image.size
+            image.verify()
+    except Exception as exc:
+        raise CatalogueError("Image content is corrupt or unsupported.", status_code=422, code="INVALID_MEDIA") from exc
 
     checksum = hashlib.sha256(data).hexdigest()
     now = _utc_now()
@@ -1154,6 +1167,9 @@ async def attach_media_asset(
         asset_role=asset_role,
         sort_order=sort_order,
         alt_text=alt_text,
+        view_role=view_role,
+        pixel_width=pixel_width,
+        pixel_height=pixel_height,
         collected_at=now,
         object_key=object_key,
         thumbnail_key=thumbnail_key,

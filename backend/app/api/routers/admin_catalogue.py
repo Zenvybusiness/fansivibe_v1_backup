@@ -564,6 +564,7 @@ async def attach_media_endpoint(
             asset_role=str(payload.get("asset_role") or "primary"),
             sort_order=int(payload.get("sort_order") or 0),
             alt_text=payload.get("alt_text"),
+            view_role=payload.get("view_role"),
             provider=str(payload.get("provider") or ""),
             source_page_url=str(payload.get("source_page_url") or ""),
             license_label=str(payload.get("license_label") or ""),
@@ -576,6 +577,9 @@ async def attach_media_endpoint(
         return {
             "id": str(asset.id),
             "asset_role": asset.asset_role,
+            "view_role": asset.view_role,
+            "pixel_width": asset.pixel_width,
+            "pixel_height": asset.pixel_height,
             "checksum_sha256": asset.checksum_sha256,
             "storage_status": asset.storage_status,
             "object_key": asset.object_key,

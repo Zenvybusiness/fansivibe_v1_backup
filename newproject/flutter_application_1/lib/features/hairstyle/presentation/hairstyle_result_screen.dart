@@ -12,6 +12,7 @@ import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 import 'package:fansivibe/shared/theme/fansivibe_radius.dart';
 import 'package:fansivibe/shared/analytics/analytics_service.dart';
 import 'package:fansivibe/shared/utils/guest_mode.dart';
+import 'package:fansivibe/shared/appearance/appearance_reference_gallery.dart';
 
 class HairstyleResultScreen extends StatefulWidget {
   const HairstyleResultScreen({super.key, this.result, this.service});
@@ -482,6 +483,8 @@ class _HairstyleResultScreenState extends State<HairstyleResultScreen> {
           recommendation: top,
           onTap: () => _openDetails(context, top),
         ),
+        const SizedBox(height: 12),
+        AppearanceReferenceGallery(reference: top.appearanceReference),
       ],
     );
   }

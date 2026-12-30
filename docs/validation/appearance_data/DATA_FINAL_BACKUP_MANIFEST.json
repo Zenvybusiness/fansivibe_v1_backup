@@ -1,0 +1,1039 @@
+{
+  "artifact": "DATA_FINAL_BACKUP_MANIFEST",
+  "version": "1.0",
+  "backup_location": "C:\\Users\\user\\.codex\\visualizations\\2026\\12\\30\\01a2c530-f513-7802-b05b-57be3ae7afd1\\DATA_FINAL_BACKUP_5b4b697_20261231",
+  "source_worktree": "C:\\Users\\user\\.codex\\worktrees\\adi-appearance-data\\fansivibe_v1_backup",
+  "git_baseline": {
+    "branch": "codex/adi-appearance-data",
+    "head": "5b4b697ea372bc57e3d2b18e1fc2d60c45157f0f",
+    "status_captured": [
+      " M backend/app/api/routers/admin_catalogue.py",
+      " M backend/app/api/routers/analysis.py",
+      " M backend/app/api/routers/published_catalogue.py",
+      " M backend/app/application/catalogue_service.py",
+      " M backend/app/application/combined_appearance_evaluation.py",
+      " M backend/app/application/garment_intelligence.py",
+      " M backend/app/application/grooming_evaluation.py",
+      " M backend/app/application/hairstyle_evaluation.py",
+      " M backend/app/infrastructure/db/models.py",
+      " M backend/tests/test_combined_appearance_evaluation.py",
+      " M backend/tests/test_garment_intelligence.py",
+      " M backend/tests/test_unified_catalogue_v1.py",
+      " M docs/validation/appearance_data/ADI_CHECKPOINT.md",
+      " M newproject/flutter_application_1/lib/features/discover/data/unified_catalogue_client.dart",
+      " M newproject/flutter_application_1/lib/features/discover/presentation/catalogue/unified_catalogue_detail_screen.dart",
+      " M newproject/flutter_application_1/lib/features/grooming/data/grooming_models.dart",
+      " M newproject/flutter_application_1/lib/features/grooming/presentation/grooming_result_screen.dart",
+      " M newproject/flutter_application_1/lib/features/hairstyle/data/hairstyle_mock_data.dart",
+      " M newproject/flutter_application_1/lib/features/hairstyle/presentation/hairstyle_result_screen.dart",
+      "?? backend/alembic/versions/0054_appearance_asset_roles.py",
+      "?? backend/app/application/appearance_references.py",
+      "?? backend/tests/test_adi04a_practical_retrieval.py",
+      "?? docs/validation/appearance_data/DATA_FINAL_READINESS.md",
+      "?? docs/validation/appearance_data/DATA_FINAL_REMAINING_BLOCKERS.md",
+      "?? docs/validation/appearance_data/adi04a/ADI04A1_DECISION_EFFECT_RESULTS.json",
+      "?? docs/validation/appearance_data/adi04a/ADI04A1_PRACTICAL_RULE_APPLICABILITY.json",
+      "?? docs/validation/appearance_data/adi04a/ADI04A1_PRIORITY_KNOWLEDGE_REVIEW_PACKAGE.json",
+      "?? docs/validation/appearance_data/adi04a/ADI04A_BASELINE_RESULTS.json",
+      "?? docs/validation/appearance_data/adi04a/ADI04A_BEFORE_AFTER_RESULTS.json",
+      "?? docs/validation/appearance_data/adi04a/ADI04A_DECISION_SCENARIOS.json",
+      "?? docs/validation/appearance_data/adi04a/ADI04A_GAP_REGISTER.json",
+      "?? docs/validation/appearance_data/adi04a/ADI04A_PRACTICAL_KNOWLEDGE_ENRICHMENT.json",
+      "?? docs/validation/appearance_data/adi04b/ADI04B_CANDIDATE_REQUIREMENTS.json",
+      "?? docs/validation/appearance_data/adi04b/ADI04B_COMBINED_APPEARANCE_SCENARIOS.json",
+      "?? docs/validation/appearance_data/adi04b/ADI04B_DECISION_RESULTS.json",
+      "?? docs/validation/appearance_data/adi04b/ADI04B_GAP_REGISTER.json",
+      "?? docs/validation/appearance_data/adi04b/ADI04B_PRIORITY_KNOWLEDGE_REVIEW_REQUIREMENTS.json",
+      "?? docs/validation/appearance_data/adi04c/ADI04C_ACTUAL_DATA_GAPS.json",
+      "?? docs/validation/appearance_data/adi04c/ADI04C_CANDIDATE_REQUIREMENTS.json",
+      "?? docs/validation/appearance_data/adi04c/ADI04C_DECISION_SCENARIOS_AND_RESULTS.json",
+      "?? docs/validation/appearance_data/adi04c/ADI04C_PRACTICAL_FASHION_COVERAGE.json",
+      "?? docs/validation/appearance_data/adi04c/ADI04_CONSOLIDATED_PRIORITY_REVIEW_PACKAGE.json",
+      "?? docs/validation/appearance_data/adi04d/ADI04D_CANDIDATE_DATA_REQUIREMENTS.json",
+      "?? docs/validation/appearance_data/adi04d/ADI04D_FINAL_DECISION_ACCEPTANCE.json",
+      "?? docs/validation/appearance_data/adi04d/ADI04D_FINAL_PRIORITY_APPROVAL_QUEUE.json",
+      "?? docs/validation/appearance_data/adi04d/ADI04D_GOVERNED_ACTIVATION_PLAN.json",
+      "?? docs/validation/appearance_data/adi04d/ADI04D_UNIFIED_INTELLIGENCE_READINESS.json",
+      "?? docs/validation/appearance_data/adi04d/ADI04_FINAL_REMAINING_BLOCKERS.json",
+      "?? docs/validation/appearance_data/da01/DA01_FRENCH_CROP_CANDIDATE_REQUIREMENTS.json",
+      "?? docs/validation/appearance_data/da01/DA01_GOVERNED_RELEASE_CHECKLIST.md",
+      "?? docs/validation/appearance_data/da01/DA01_PROFESSIONAL_REVIEW_PACKAGE.md",
+      "?? docs/validation/appearance_data/da01/DA01_SELECTED_LAUNCH_RULES.json",
+      "?? docs/validation/appearance_data/da01/DA01_SHORT_BOXED_BEARD_CANDIDATE_REQUIREMENTS.json",
+      "?? docs/validation/appearance_data/da03a/DA03A_CONTEXTUAL_DATA_REQUIREMENTS.md",
+      "?? docs/validation/appearance_data/da03a/DA03A_PRACTICAL_DATA_CONTRACT.md",
+      "?? docs/validation/appearance_data/da03a/DA03A_RESOLVED_GAPS_AND_BLOCKERS.md",
+      "?? docs/validation/appearance_data/da03a/DA03A_SHARED_COMMERCIAL_ATTRIBUTE_REQUIREMENTS.md",
+      "?? docs/validation/appearance_data/da03b/DA03B_ALTERNATIVE_SCENARIOS_AND_RESULTS.md",
+      "?? docs/validation/appearance_data/da03b/DA03B_RESOLVED_GAPS_AND_BLOCKERS.md",
+      "?? docs/validation/appearance_data/da03b/DA03B_SUPPORTED_ALTERNATIVE_CONTRACT.md",
+      "?? docs/validation/appearance_data/da04a/DA04A_CONTINUOUS_COLLECTION_PROCEDURE.md",
+      "?? docs/validation/appearance_data/da04a/DA04A_EXACT_REMAINING_BLOCKERS.md",
+      "?? docs/validation/appearance_data/da04a/DA04A_INITIAL_TREND_OBSERVATIONS.json",
+      "?? docs/validation/appearance_data/da04a/DA04A_SOURCE_AND_CANONICAL_MAPPING.json",
+      "?? docs/validation/appearance_data/da04a/DA04A_TREND_VALIDATION_RESULTS.md",
+      "?? docs/validation/appearance_data/da04b/DA04B_ACTUAL_DECISION_CONSUMPTION.md",
+      "?? docs/validation/appearance_data/da04b/DA04B_CUSTOMER_SIGNAL_CONTRACT.md",
+      "?? docs/validation/appearance_data/da04b/DA04B_LEARNING_SCENARIOS_AND_RESULTS.md",
+      "?? docs/validation/appearance_data/da04b/DA04B_RESOLVED_GAPS_AND_BLOCKERS.md",
+      "?? newproject/flutter_application_1/lib/shared/appearance/appearance_reference_gallery.dart",
+      "?? newproject/flutter_application_1/test/appearance_reference_gallery_test.dart"
+    ],
+    "tracked_diff_paths": [
+      "backend/app/api/routers/admin_catalogue.py",
+      "backend/app/api/routers/analysis.py",
+      "backend/app/api/routers/published_catalogue.py",
+      "backend/app/application/catalogue_service.py",
+      "backend/app/application/combined_appearance_evaluation.py",
+      "backend/app/application/garment_intelligence.py",
+      "backend/app/application/grooming_evaluation.py",
+      "backend/app/application/hairstyle_evaluation.py",
+      "backend/app/infrastructure/db/models.py",
+      "backend/tests/test_combined_appearance_evaluation.py",
+      "backend/tests/test_garment_intelligence.py",
+      "backend/tests/test_unified_catalogue_v1.py",
+      "docs/validation/appearance_data/ADI_CHECKPOINT.md",
+      "newproject/flutter_application_1/lib/features/discover/data/unified_catalogue_client.dart",
+      "newproject/flutter_application_1/lib/features/discover/presentation/catalogue/unified_catalogue_detail_screen.dart",
+      "newproject/flutter_application_1/lib/features/grooming/data/grooming_models.dart",
+      "newproject/flutter_application_1/lib/features/grooming/presentation/grooming_result_screen.dart",
+      "newproject/flutter_application_1/lib/features/hairstyle/data/hairstyle_mock_data.dart",
+      "newproject/flutter_application_1/lib/features/hairstyle/presentation/hairstyle_result_screen.dart"
+    ],
+    "untracked_paths": [
+      "backend/alembic/versions/0054_appearance_asset_roles.py",
+      "backend/app/application/appearance_references.py",
+      "backend/tests/test_adi04a_practical_retrieval.py",
+      "docs/validation/appearance_data/DATA_FINAL_READINESS.md",
+      "docs/validation/appearance_data/DATA_FINAL_REMAINING_BLOCKERS.md",
+      "docs/validation/appearance_data/adi04a/ADI04A1_DECISION_EFFECT_RESULTS.json",
+      "docs/validation/appearance_data/adi04a/ADI04A1_PRACTICAL_RULE_APPLICABILITY.json",
+      "docs/validation/appearance_data/adi04a/ADI04A1_PRIORITY_KNOWLEDGE_REVIEW_PACKAGE.json",
+      "docs/validation/appearance_data/adi04a/ADI04A_BASELINE_RESULTS.json",
+      "docs/validation/appearance_data/adi04a/ADI04A_BEFORE_AFTER_RESULTS.json",
+      "docs/validation/appearance_data/adi04a/ADI04A_DECISION_SCENARIOS.json",
+      "docs/validation/appearance_data/adi04a/ADI04A_GAP_REGISTER.json",
+      "docs/validation/appearance_data/adi04a/ADI04A_PRACTICAL_KNOWLEDGE_ENRICHMENT.json",
+      "docs/validation/appearance_data/adi04b/ADI04B_CANDIDATE_REQUIREMENTS.json",
+      "docs/validation/appearance_data/adi04b/ADI04B_COMBINED_APPEARANCE_SCENARIOS.json",
+      "docs/validation/appearance_data/adi04b/ADI04B_DECISION_RESULTS.json",
+      "docs/validation/appearance_data/adi04b/ADI04B_GAP_REGISTER.json",
+      "docs/validation/appearance_data/adi04b/ADI04B_PRIORITY_KNOWLEDGE_REVIEW_REQUIREMENTS.json",
+      "docs/validation/appearance_data/adi04c/ADI04C_ACTUAL_DATA_GAPS.json",
+      "docs/validation/appearance_data/adi04c/ADI04C_CANDIDATE_REQUIREMENTS.json",
+      "docs/validation/appearance_data/adi04c/ADI04C_DECISION_SCENARIOS_AND_RESULTS.json",
+      "docs/validation/appearance_data/adi04c/ADI04C_PRACTICAL_FASHION_COVERAGE.json",
+      "docs/validation/appearance_data/adi04c/ADI04_CONSOLIDATED_PRIORITY_REVIEW_PACKAGE.json",
+      "docs/validation/appearance_data/adi04d/ADI04D_CANDIDATE_DATA_REQUIREMENTS.json",
+      "docs/validation/appearance_data/adi04d/ADI04D_FINAL_DECISION_ACCEPTANCE.json",
+      "docs/validation/appearance_data/adi04d/ADI04D_FINAL_PRIORITY_APPROVAL_QUEUE.json",
+      "docs/validation/appearance_data/adi04d/ADI04D_GOVERNED_ACTIVATION_PLAN.json",
+      "docs/validation/appearance_data/adi04d/ADI04D_UNIFIED_INTELLIGENCE_READINESS.json",
+      "docs/validation/appearance_data/adi04d/ADI04_FINAL_REMAINING_BLOCKERS.json",
+      "docs/validation/appearance_data/da01/DA01_FRENCH_CROP_CANDIDATE_REQUIREMENTS.json",
+      "docs/validation/appearance_data/da01/DA01_GOVERNED_RELEASE_CHECKLIST.md",
+      "docs/validation/appearance_data/da01/DA01_PROFESSIONAL_REVIEW_PACKAGE.md",
+      "docs/validation/appearance_data/da01/DA01_SELECTED_LAUNCH_RULES.json",
+      "docs/validation/appearance_data/da01/DA01_SHORT_BOXED_BEARD_CANDIDATE_REQUIREMENTS.json",
+      "docs/validation/appearance_data/da03a/DA03A_CONTEXTUAL_DATA_REQUIREMENTS.md",
+      "docs/validation/appearance_data/da03a/DA03A_PRACTICAL_DATA_CONTRACT.md",
+      "docs/validation/appearance_data/da03a/DA03A_RESOLVED_GAPS_AND_BLOCKERS.md",
+      "docs/validation/appearance_data/da03a/DA03A_SHARED_COMMERCIAL_ATTRIBUTE_REQUIREMENTS.md",
+      "docs/validation/appearance_data/da03b/DA03B_ALTERNATIVE_SCENARIOS_AND_RESULTS.md",
+      "docs/validation/appearance_data/da03b/DA03B_RESOLVED_GAPS_AND_BLOCKERS.md",
+      "docs/validation/appearance_data/da03b/DA03B_SUPPORTED_ALTERNATIVE_CONTRACT.md",
+      "docs/validation/appearance_data/da04a/DA04A_CONTINUOUS_COLLECTION_PROCEDURE.md",
+      "docs/validation/appearance_data/da04a/DA04A_EXACT_REMAINING_BLOCKERS.md",
+      "docs/validation/appearance_data/da04a/DA04A_INITIAL_TREND_OBSERVATIONS.json",
+      "docs/validation/appearance_data/da04a/DA04A_SOURCE_AND_CANONICAL_MAPPING.json",
+      "docs/validation/appearance_data/da04a/DA04A_TREND_VALIDATION_RESULTS.md",
+      "docs/validation/appearance_data/da04b/DA04B_ACTUAL_DECISION_CONSUMPTION.md",
+      "docs/validation/appearance_data/da04b/DA04B_CUSTOMER_SIGNAL_CONTRACT.md",
+      "docs/validation/appearance_data/da04b/DA04B_LEARNING_SCENARIOS_AND_RESULTS.md",
+      "docs/validation/appearance_data/da04b/DA04B_RESOLVED_GAPS_AND_BLOCKERS.md",
+      "newproject/flutter_application_1/lib/shared/appearance/appearance_reference_gallery.dart",
+      "newproject/flutter_application_1/test/appearance_reference_gallery_test.dart"
+    ],
+    "tracked_worktree_patch": "git-working-tree.patch",
+    "branch_bundle": {
+      "path": "git-baseline.bundle",
+      "ref": "refs/heads/codex/adi-appearance-data",
+      "verified": true
+    },
+    "post_manifest_status": [
+      " M backend/app/api/routers/admin_catalogue.py",
+      " M backend/app/api/routers/analysis.py",
+      " M backend/app/api/routers/published_catalogue.py",
+      " M backend/app/application/catalogue_service.py",
+      " M backend/app/application/combined_appearance_evaluation.py",
+      " M backend/app/application/garment_intelligence.py",
+      " M backend/app/application/grooming_evaluation.py",
+      " M backend/app/application/hairstyle_evaluation.py",
+      " M backend/app/infrastructure/db/models.py",
+      " M backend/tests/test_combined_appearance_evaluation.py",
+      " M backend/tests/test_garment_intelligence.py",
+      " M backend/tests/test_unified_catalogue_v1.py",
+      " M docs/validation/appearance_data/ADI_CHECKPOINT.md",
+      " M newproject/flutter_application_1/lib/features/discover/data/unified_catalogue_client.dart",
+      " M newproject/flutter_application_1/lib/features/discover/presentation/catalogue/unified_catalogue_detail_screen.dart",
+      " M newproject/flutter_application_1/lib/features/grooming/data/grooming_models.dart",
+      " M newproject/flutter_application_1/lib/features/grooming/presentation/grooming_result_screen.dart",
+      " M newproject/flutter_application_1/lib/features/hairstyle/data/hairstyle_mock_data.dart",
+      " M newproject/flutter_application_1/lib/features/hairstyle/presentation/hairstyle_result_screen.dart",
+      "?? backend/alembic/versions/0054_appearance_asset_roles.py",
+      "?? backend/app/application/appearance_references.py",
+      "?? backend/tests/test_adi04a_practical_retrieval.py",
+      "?? docs/validation/appearance_data/DATA_FINAL_BACKUP_MANIFEST.json",
+      "?? docs/validation/appearance_data/DATA_FINAL_READINESS.md",
+      "?? docs/validation/appearance_data/DATA_FINAL_REMAINING_BLOCKERS.md",
+      "?? docs/validation/appearance_data/adi04a/ADI04A1_DECISION_EFFECT_RESULTS.json",
+      "?? docs/validation/appearance_data/adi04a/ADI04A1_PRACTICAL_RULE_APPLICABILITY.json",
+      "?? docs/validation/appearance_data/adi04a/ADI04A1_PRIORITY_KNOWLEDGE_REVIEW_PACKAGE.json",
+      "?? docs/validation/appearance_data/adi04a/ADI04A_BASELINE_RESULTS.json",
+      "?? docs/validation/appearance_data/adi04a/ADI04A_BEFORE_AFTER_RESULTS.json",
+      "?? docs/validation/appearance_data/adi04a/ADI04A_DECISION_SCENARIOS.json",
+      "?? docs/validation/appearance_data/adi04a/ADI04A_GAP_REGISTER.json",
+      "?? docs/validation/appearance_data/adi04a/ADI04A_PRACTICAL_KNOWLEDGE_ENRICHMENT.json",
+      "?? docs/validation/appearance_data/adi04b/ADI04B_CANDIDATE_REQUIREMENTS.json",
+      "?? docs/validation/appearance_data/adi04b/ADI04B_COMBINED_APPEARANCE_SCENARIOS.json",
+      "?? docs/validation/appearance_data/adi04b/ADI04B_DECISION_RESULTS.json",
+      "?? docs/validation/appearance_data/adi04b/ADI04B_GAP_REGISTER.json",
+      "?? docs/validation/appearance_data/adi04b/ADI04B_PRIORITY_KNOWLEDGE_REVIEW_REQUIREMENTS.json",
+      "?? docs/validation/appearance_data/adi04c/ADI04C_ACTUAL_DATA_GAPS.json",
+      "?? docs/validation/appearance_data/adi04c/ADI04C_CANDIDATE_REQUIREMENTS.json",
+      "?? docs/validation/appearance_data/adi04c/ADI04C_DECISION_SCENARIOS_AND_RESULTS.json",
+      "?? docs/validation/appearance_data/adi04c/ADI04C_PRACTICAL_FASHION_COVERAGE.json",
+      "?? docs/validation/appearance_data/adi04c/ADI04_CONSOLIDATED_PRIORITY_REVIEW_PACKAGE.json",
+      "?? docs/validation/appearance_data/adi04d/ADI04D_CANDIDATE_DATA_REQUIREMENTS.json",
+      "?? docs/validation/appearance_data/adi04d/ADI04D_FINAL_DECISION_ACCEPTANCE.json",
+      "?? docs/validation/appearance_data/adi04d/ADI04D_FINAL_PRIORITY_APPROVAL_QUEUE.json",
+      "?? docs/validation/appearance_data/adi04d/ADI04D_GOVERNED_ACTIVATION_PLAN.json",
+      "?? docs/validation/appearance_data/adi04d/ADI04D_UNIFIED_INTELLIGENCE_READINESS.json",
+      "?? docs/validation/appearance_data/adi04d/ADI04_FINAL_REMAINING_BLOCKERS.json",
+      "?? docs/validation/appearance_data/da01/DA01_FRENCH_CROP_CANDIDATE_REQUIREMENTS.json",
+      "?? docs/validation/appearance_data/da01/DA01_GOVERNED_RELEASE_CHECKLIST.md",
+      "?? docs/validation/appearance_data/da01/DA01_PROFESSIONAL_REVIEW_PACKAGE.md",
+      "?? docs/validation/appearance_data/da01/DA01_SELECTED_LAUNCH_RULES.json",
+      "?? docs/validation/appearance_data/da01/DA01_SHORT_BOXED_BEARD_CANDIDATE_REQUIREMENTS.json",
+      "?? docs/validation/appearance_data/da03a/DA03A_CONTEXTUAL_DATA_REQUIREMENTS.md",
+      "?? docs/validation/appearance_data/da03a/DA03A_PRACTICAL_DATA_CONTRACT.md",
+      "?? docs/validation/appearance_data/da03a/DA03A_RESOLVED_GAPS_AND_BLOCKERS.md",
+      "?? docs/validation/appearance_data/da03a/DA03A_SHARED_COMMERCIAL_ATTRIBUTE_REQUIREMENTS.md",
+      "?? docs/validation/appearance_data/da03b/DA03B_ALTERNATIVE_SCENARIOS_AND_RESULTS.md",
+      "?? docs/validation/appearance_data/da03b/DA03B_RESOLVED_GAPS_AND_BLOCKERS.md",
+      "?? docs/validation/appearance_data/da03b/DA03B_SUPPORTED_ALTERNATIVE_CONTRACT.md",
+      "?? docs/validation/appearance_data/da04a/DA04A_CONTINUOUS_COLLECTION_PROCEDURE.md",
+      "?? docs/validation/appearance_data/da04a/DA04A_EXACT_REMAINING_BLOCKERS.md",
+      "?? docs/validation/appearance_data/da04a/DA04A_INITIAL_TREND_OBSERVATIONS.json",
+      "?? docs/validation/appearance_data/da04a/DA04A_SOURCE_AND_CANONICAL_MAPPING.json",
+      "?? docs/validation/appearance_data/da04a/DA04A_TREND_VALIDATION_RESULTS.md",
+      "?? docs/validation/appearance_data/da04b/DA04B_ACTUAL_DECISION_CONSUMPTION.md",
+      "?? docs/validation/appearance_data/da04b/DA04B_CUSTOMER_SIGNAL_CONTRACT.md",
+      "?? docs/validation/appearance_data/da04b/DA04B_LEARNING_SCENARIOS_AND_RESULTS.md",
+      "?? docs/validation/appearance_data/da04b/DA04B_RESOLVED_GAPS_AND_BLOCKERS.md",
+      "?? newproject/flutter_application_1/lib/shared/appearance/appearance_reference_gallery.dart",
+      "?? newproject/flutter_application_1/test/appearance_reference_gallery_test.dart"
+    ],
+    "post_manifest_tracked_modified_count": 19,
+    "post_manifest_untracked_count": 53
+  },
+  "scope": {
+    "tracked_delta_files": 19,
+    "untracked_files": 52,
+    "snapshot_file_count": 151,
+    "appearance_asset_file_count": 67,
+    "appearance_assets_included": "docs/validation/appearance_data/adi03a_assets/**",
+    "additional_included": [
+      "docs/validation/appearance_data/**",
+      "backend/scripts/adi03a_appearance_visual_manifest.json"
+    ],
+    "excluded_sensitive_paths": [],
+    "manifest_self_inclusion": "This deliverable is kept in the worktree and excluded from its own backup file list to avoid a recursive checksum. All pre-manifest worktree state is in the external snapshot.",
+    "manifest_copy": {
+      "path": "DATA_FINAL_BACKUP_MANIFEST.json",
+      "copied_byte_for_byte": true,
+      "self_checksum_excluded": true
+    }
+  },
+  "verification": {
+    "all_snapshot_files_readable": true,
+    "all_snapshot_files_match_source_sha256": true,
+    "all_appearance_data_json_parsed": 45,
+    "required_french_crop_and_short_boxed_beard_v2_views_present": 8,
+    "git_bundle_verified": true,
+    "git_diff_check": "verified separately after final edits",
+    "production_activation_or_approval": "none performed or fabricated"
+  },
+  "backup_files": [
+    {
+      "path": "git-baseline.bundle",
+      "size_bytes": 346857726,
+      "sha256": "f1e4df8f61d0d3f0abf0b6a598d8e3c7a1e31b20252764273844a759397d7e41"
+    },
+    {
+      "path": "git-baseline.json",
+      "size_bytes": 12253,
+      "sha256": "0faab1385b8a1e3f3d4994363b96e008432bc9f5c34d929b0a8e6ec731b56383"
+    },
+    {
+      "path": "git-working-tree.patch",
+      "size_bytes": 84877,
+      "sha256": "7f53c2ad6cff5126d3351103a84af6533e8a94b08f4d0fe56e2b58eed26eae6d"
+    },
+    {
+      "path": "worktree_snapshot/backend/alembic/versions/0054_appearance_asset_roles.py",
+      "size_bytes": 1077,
+      "sha256": "c3f658a0768bcf61ec83268af01915db93f9774d09080094b2e0db37d84c31ec"
+    },
+    {
+      "path": "worktree_snapshot/backend/app/api/routers/admin_catalogue.py",
+      "size_bytes": 22676,
+      "sha256": "1400a9583087338c50695b3ae20492c4d324c95cdfe857b448e94ff0685b1c19"
+    },
+    {
+      "path": "worktree_snapshot/backend/app/api/routers/analysis.py",
+      "size_bytes": 28543,
+      "sha256": "ff9db13c65b2d0854c530cb0ea78f047c0d96dcb72a60573564be1f38da2dc50"
+    },
+    {
+      "path": "worktree_snapshot/backend/app/api/routers/published_catalogue.py",
+      "size_bytes": 9439,
+      "sha256": "459f0776ea42e113dd4ada7fb17c4f4754759ead688a88a13ad14576a05636ed"
+    },
+    {
+      "path": "worktree_snapshot/backend/app/application/appearance_references.py",
+      "size_bytes": 6096,
+      "sha256": "13fa1ded35119f94cc530b9916b455b28ecffb31d5c82ad6578b44c57837eff6"
+    },
+    {
+      "path": "worktree_snapshot/backend/app/application/catalogue_service.py",
+      "size_bytes": 51457,
+      "sha256": "64ced27c3615448d934841354a3cf96e89defcc5b8b648ade7b5344de674fd1c"
+    },
+    {
+      "path": "worktree_snapshot/backend/app/application/combined_appearance_evaluation.py",
+      "size_bytes": 9206,
+      "sha256": "992f722fda721f71353199608108c2ef373bee4038730b49866d8d28358c050b"
+    },
+    {
+      "path": "worktree_snapshot/backend/app/application/garment_intelligence.py",
+      "size_bytes": 86126,
+      "sha256": "4ebc8646ccda35c044ae73537352bfff5d5c40d0ac721b0330903409f84f1ce3"
+    },
+    {
+      "path": "worktree_snapshot/backend/app/application/grooming_evaluation.py",
+      "size_bytes": 5286,
+      "sha256": "970dd4a3942936d0f1fb0569d718a5de4712d049ba0bab5f017ecac6875e79ab"
+    },
+    {
+      "path": "worktree_snapshot/backend/app/application/hairstyle_evaluation.py",
+      "size_bytes": 5015,
+      "sha256": "c4116d20d50b876d9aad3bb63548cbdd33ceb6913febacc12dc750a68f6333a3"
+    },
+    {
+      "path": "worktree_snapshot/backend/app/infrastructure/db/models.py",
+      "size_bytes": 126534,
+      "sha256": "dd30c962e612ac32a32d117cc46a1e7adeb099bd56b3a7899968943f505db557"
+    },
+    {
+      "path": "worktree_snapshot/backend/scripts/adi03a_appearance_visual_manifest.json",
+      "size_bytes": 19373,
+      "sha256": "5ebc5513c3eabda566afaffee18981c2fcdc00b5b53e673fc38182e8d1c7df16"
+    },
+    {
+      "path": "worktree_snapshot/backend/tests/test_adi04a_practical_retrieval.py",
+      "size_bytes": 3807,
+      "sha256": "fb26ac6d8e45f46c8e55ad5168902618d1e2282b08d4ff7d5571584018416283"
+    },
+    {
+      "path": "worktree_snapshot/backend/tests/test_combined_appearance_evaluation.py",
+      "size_bytes": 34996,
+      "sha256": "83f280b677d1a29168daafe2b6ad61abf3ca2e170c4bca56907e534c08f4e764"
+    },
+    {
+      "path": "worktree_snapshot/backend/tests/test_garment_intelligence.py",
+      "size_bytes": 20799,
+      "sha256": "c323bbf614fcd7f7afc5648122e87b57e90d11de737e9d12ed242b8f96ed8f1c"
+    },
+    {
+      "path": "worktree_snapshot/backend/tests/test_unified_catalogue_v1.py",
+      "size_bytes": 50396,
+      "sha256": "231515bdbb4001ca210eaa751595781a618bc873b2db9fb1930da059ce888d2a"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/ADI01_EXISTING_DATA_AND_GAP_REGISTER.json",
+      "size_bytes": 5285,
+      "sha256": "e5d42dae283643875dddabd50847025da5ce8e13959162aa1d7f0ed7b91211e8"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/ADI02_KNOWLEDGE_CATALOGUE_MAPPING.json",
+      "size_bytes": 7038,
+      "sha256": "6ee9455dfeb452720682bf56e5cdf1a4b95e8e6bffc1f272ccbae61723fc033a"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/ADI02_PILOT_15_APPEARANCE_DATASET.json",
+      "size_bytes": 86041,
+      "sha256": "e926eeef5066361a573af79d1b6c710ea98056b699d9f78d1e118fc04dd3d27a"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/ADI02_VISUAL_COLLECTION_MANIFEST.json",
+      "size_bytes": 19984,
+      "sha256": "1293b6c377acc9ce6a8d9a57b80d9571a30411678460267bbeaf9280c1e5b903"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/ADI03A1_CUSTOMER_GALLERY_PREP.json",
+      "size_bytes": 15211,
+      "sha256": "e3159b988967f31082956157e22313df182420abfbe409dcd52bc4ebc46cb06e"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/ADI03A1_SIDE_PART_IDENTITY_RECONCILIATION.json",
+      "size_bytes": 1049,
+      "sha256": "ce33f693947c9c761ad2b1b768eacd85c71754513036ff3a3cf26a51165b9d6c"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/ADI03A1_VISUAL_ACCEPTANCE_REPORT.json",
+      "size_bytes": 6558,
+      "sha256": "78a8b0712bce54b04f270f5204b0a918253449b9ee64d52ff8a45b043969cb87"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/front.webp",
+      "size_bytes": 43860,
+      "sha256": "8be9fec998a5683826eb2f7491bbbca23020e982981b287a731905cecfc846f6"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/left.webp",
+      "size_bytes": 61332,
+      "sha256": "108bfbe780ffd8711c6fd08b6b392af79a79d0a55b4996557768355d260d5b5b"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/metadata.json",
+      "size_bytes": 6710,
+      "sha256": "68333cb1c5411f7379078521b9eb52234ec5f4750152e94d916896c9f63e1754"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/neckline.webp",
+      "size_bytes": 47956,
+      "sha256": "c74068587ac5a363c9001a5da5957da3667266738dfe1fe2fd869eeac1f3ad2f"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/reference_sheet.png",
+      "size_bytes": 2139824,
+      "sha256": "3400363a158bcbbd889dbd2c0971b5997f6c500245921bc0bebb403ee58a7864"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/right.webp",
+      "size_bytes": 61040,
+      "sha256": "d5e01ee1fd8aede26ecb85f7eaadbd913af0eaaee44ba64c3f68ab1f395c406a"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/thumbnails/front.webp",
+      "size_bytes": 7842,
+      "sha256": "721637270d14d449df56fcaa371450a8c8fa645f89b9777db224d007f2babe94"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/thumbnails/left.webp",
+      "size_bytes": 10220,
+      "sha256": "b973735bcd066f7b6ce93e28cc0c982f1ac337dfda1999e5a2f654ed862f155f"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/thumbnails/neckline.webp",
+      "size_bytes": 8376,
+      "sha256": "2a10cd75c99b50ae69c89e8addea6a9b487c17a551cf22f3755618d39197b342"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/thumbnails/right.webp",
+      "size_bytes": 10404,
+      "sha256": "6b32f71714d474c14b614a340fa36da99769961b23aa07a8792b4a8aff9a06d6"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/front.webp",
+      "size_bytes": 99032,
+      "sha256": "c9f9a100f4341bcdc320cec0003ea5983e169a04f6c063151428b23fca87cf11"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/left.webp",
+      "size_bytes": 121652,
+      "sha256": "6c2fd85c8e3b50cdf037f5e7c99fbd1ad3e808b5a8469f448d286798351429f2"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/metadata.json",
+      "size_bytes": 6654,
+      "sha256": "667813790ff8d11c43efb2ad84cc643ff6fbefadd4d0be319cffb35613ba36f8"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/neckline.webp",
+      "size_bytes": 118104,
+      "sha256": "d48f2b10551786d691938163368edb6cf2841071b86a8056ff6e833a68eb2974"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/originals/front.png",
+      "size_bytes": 2156887,
+      "sha256": "2bde0105ddcecff072e9e80e12e031c0a31d6bf42e6b01099ab26be55c773438"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/originals/left.png",
+      "size_bytes": 2255838,
+      "sha256": "0c095d086802ae54fc52c7f904042a229ae6a9ce41debd95981b6cc7ced51c8d"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/originals/neckline.png",
+      "size_bytes": 2211223,
+      "sha256": "ac3b8e3cd788d86355b655415621c471061fb1b216d1290e1803c3486c91551f"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/originals/right.png",
+      "size_bytes": 2274345,
+      "sha256": "da5bdb2c202a0a22dbe05c5cffafe129e7c10d0741c2dab1864581b1f28ab25c"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/reference_sheet.png",
+      "size_bytes": 2372023,
+      "sha256": "b177f26cf3ea6d3e39911ed7a34f3f846cd3935e510f2830a4ecdb490b8e4501"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/right.webp",
+      "size_bytes": 124112,
+      "sha256": "6439cb17de1c7ec645d769ccb3472c2b1fbab81045f09bb6b153c5f3bdd83f06"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/thumbnails/front.webp",
+      "size_bytes": 8122,
+      "sha256": "3e8055e039a33a6c33210ca122c9f35f09d6d15d45dca518db37622214ab8acf"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/thumbnails/left.webp",
+      "size_bytes": 9784,
+      "sha256": "264f07a7c74d8a8607f8abeab3f9a0332c7a73cb1f027ad6758b6acbb73c05c4"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/thumbnails/neckline.webp",
+      "size_bytes": 10154,
+      "sha256": "1a16352fedc0b17d6af25c2a6a446309660b9eb7a87ee409e60a0af67236bbd2"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/thumbnails/right.webp",
+      "size_bytes": 9840,
+      "sha256": "bfa3d83e49e18e9ec90cd4254b3f19d14faebb3bf755cf697375d8081a92b0f9"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/hair-classic-side-part/back.webp",
+      "size_bytes": 57912,
+      "sha256": "ee354cd66c2a6c7177a4c65c576bbafc7be84dfec7ffe0e0a61b9c134c709979"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/hair-classic-side-part/front.webp",
+      "size_bytes": 35474,
+      "sha256": "671718fc2a71d12c0cd4548ca94e20a84db11d5e5040a3f4de512e0cb51a495f"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/hair-classic-side-part/left.webp",
+      "size_bytes": 49498,
+      "sha256": "ca47ce6736d1f613032472872e8066476d81d74a8b294488c9f2236bf1a343a5"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/hair-classic-side-part/metadata.json",
+      "size_bytes": 6404,
+      "sha256": "9b515454b94d5297e4e91d22da2b623ed7023122c76cce7a0c80994db3bacb76"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/hair-classic-side-part/reference_sheet.png",
+      "size_bytes": 2096757,
+      "sha256": "3c4f2803403da26bd8af8e3dd2cc18aa16765f44730fec8ccf5742e02f02d828"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/hair-classic-side-part/right.webp",
+      "size_bytes": 52766,
+      "sha256": "4f49e4ccc828fabfb351b199f3a5ed283a1c14d5d80f01460b846da59e3f1d17"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/hair-classic-side-part/thumbnails/back.webp",
+      "size_bytes": 9698,
+      "sha256": "fd5360eae07e5d970e132622b3810138aa93cebbed7622a19c1f726b3520739e"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/hair-classic-side-part/thumbnails/front.webp",
+      "size_bytes": 6268,
+      "sha256": "71de968d682b6a395f29328846aec546dcef7266d756d21c273b51be3b370f45"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/hair-classic-side-part/thumbnails/left.webp",
+      "size_bytes": 8862,
+      "sha256": "2425c2b5a038f9aab37df5e57a56e7436e8e59622380a41f2b9c2fb38548ceb4"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/hair-classic-side-part/thumbnails/right.webp",
+      "size_bytes": 9258,
+      "sha256": "7d2ea6d934425b91c7a7c73a927b2854ca174d521008b751efa34cf0a84fe76e"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/hair-french-crop/back.webp",
+      "size_bytes": 53594,
+      "sha256": "b54af1ff5e14a1e19132bf844e4f008c0f5d349db05c4ffedf8a5dd61c4b1408"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/hair-french-crop/front.webp",
+      "size_bytes": 36514,
+      "sha256": "b7fd9d8bf047956b8b6f04631cce3cb5813c378afe7326d0cf408741fb9e16a3"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/hair-french-crop/left.webp",
+      "size_bytes": 50440,
+      "sha256": "c142b891e13ca81d1837f346909571254ec80414b10eeffef28f6952065301f7"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/hair-french-crop/metadata.json",
+      "size_bytes": 6977,
+      "sha256": "b3775df95ab997c8f52733eeb119a5e8f83a8bd086ee560c07a3dafce4ac4225"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/hair-french-crop/reference_sheet.png",
+      "size_bytes": 2087842,
+      "sha256": "4015beb212d369e3e0b2894a1bc050ab0114e5c8ca9245af9338ca7b9fab616c"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/hair-french-crop/right.webp",
+      "size_bytes": 50712,
+      "sha256": "263da87aeba35a1b7d6ee8251586e42dcdb095adeb46a86ab50a9003373e34a5"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/hair-french-crop/thumbnails/back.webp",
+      "size_bytes": 9060,
+      "sha256": "25d6573c3bee831a490c765c599df93cc66cb96e9407483aeb13c37acc83ab78"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/hair-french-crop/thumbnails/front.webp",
+      "size_bytes": 6968,
+      "sha256": "26898f49a28f98149cdaa932af24d23b02e0427e413696d521c761fd674f7a71"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/hair-french-crop/thumbnails/left.webp",
+      "size_bytes": 9280,
+      "sha256": "c1134cff90ca78f6a85459c17d7adb94b29ebe1e65cc4f6dfdb22935bf1ef8df"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/hair-french-crop/thumbnails/right.webp",
+      "size_bytes": 9212,
+      "sha256": "6feea82c0ee629152c0a0950208af3c3c7e0d6398cbf2b0c5bb2662e03c21962"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/back.webp",
+      "size_bytes": 106220,
+      "sha256": "2b766810238b238a1e51e0f014688669b5a2c7c9a6ca4002f6e137679818029a"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/front.webp",
+      "size_bytes": 70154,
+      "sha256": "915118cdc1145382f4f1a3d0b8051d8b884116c6403fe2207324202833d92bda"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/left.webp",
+      "size_bytes": 88372,
+      "sha256": "d65decc973451feb807227551e0198377343b4cea1943cf02b81cd1023b94a5a"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/metadata.json",
+      "size_bytes": 6212,
+      "sha256": "599787152d77132e339ffe3860ee9ffbdbfe77ad18139a5da9101324999d7aa0"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/originals/back.png",
+      "size_bytes": 2090287,
+      "sha256": "da309b3f2d48280c70d1a423f4a971211fc18632c996a00a2643bb018527e42d"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/originals/front.png",
+      "size_bytes": 1979913,
+      "sha256": "19396cefd5c6c3524e07987ded772c668f656256b49910cf9bf7cd4f3995e439"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/originals/left.png",
+      "size_bytes": 2043716,
+      "sha256": "268c76481f0e2e166961476b9c77a0c83b90158230fdd6b375133ff30f50572c"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/originals/right.png",
+      "size_bytes": 2063878,
+      "sha256": "00d55342a097797b14e1b55c9dafff6e66bf29f37297541acb4d3389026d725b"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/right.webp",
+      "size_bytes": 90442,
+      "sha256": "42b70764ff96a6f47a85b6fad15df5a598aad002e607e968fbd8c1a4fa7d4db1"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/thumbnails/back.webp",
+      "size_bytes": 8630,
+      "sha256": "6e75abf3519e8ccc7f3fa4263c9f9dc02102bcefa059e06e963f440fc39b1fb8"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/thumbnails/front.webp",
+      "size_bytes": 6884,
+      "sha256": "7393ca67115f79f995a67528464d526ec5dd52979a38975f515eb7fb0e5bc0de"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/thumbnails/left.webp",
+      "size_bytes": 8340,
+      "sha256": "84f9f17fc6c79a9e05d0dc872ae373f83f20439aeecdde6bf47b577816573b57"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/thumbnails/right.webp",
+      "size_bytes": 8430,
+      "sha256": "8f1de18411c8fa28a11e9ae3dc02d84d6e35812bc4f5decd3ab08c81ff34edaf"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/rejected/grooming-short-boxed-beard-rounded-v1/front.webp",
+      "size_bytes": 54370,
+      "sha256": "76bd79a70f6fcda48459e5ef75f2916a531712829490888815fd543cda54a27a"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/rejected/grooming-short-boxed-beard-rounded-v1/left.webp",
+      "size_bytes": 70026,
+      "sha256": "399f6461a9a8f3a189ff7b1682c4f5f9bc1c596fede0890b1a559b6d716935cd"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/rejected/grooming-short-boxed-beard-rounded-v1/metadata.json",
+      "size_bytes": 6220,
+      "sha256": "3c46563dabc8182aee9a6eb9ec99b9c6b1203bf4e62fac222a79fa4afae87bad"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/rejected/grooming-short-boxed-beard-rounded-v1/neckline.webp",
+      "size_bytes": 58392,
+      "sha256": "4d42ea82fc240f116ce67b6862744fe308dab8bfb9dce000fd71a5f4b7fa8cae"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/rejected/grooming-short-boxed-beard-rounded-v1/reference_sheet.png",
+      "size_bytes": 2227294,
+      "sha256": "c030bb51bbca5a5a1f4985d3b8aef04dde4f027fbb24a17ce9a2590cb90b08d1"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/rejected/grooming-short-boxed-beard-rounded-v1/right.webp",
+      "size_bytes": 69508,
+      "sha256": "dbc0976d1eca6cfc3e3adc45249013f913d04650e35124cf57f7a6480e52e30e"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/rejected/grooming-short-boxed-beard-rounded-v1/thumbnails/front.webp",
+      "size_bytes": 8674,
+      "sha256": "06a4bd9eb03e5e1cd70e7cf6bf1d74a04ab674ed45a9f22abd1b0a4a45f1cd1d"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/rejected/grooming-short-boxed-beard-rounded-v1/thumbnails/left.webp",
+      "size_bytes": 11334,
+      "sha256": "76bca862e624f91f0724ee5b689622d13046ae52979eeffe6950422fa65ad557"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/rejected/grooming-short-boxed-beard-rounded-v1/thumbnails/neckline.webp",
+      "size_bytes": 9814,
+      "sha256": "94de6e6327a68ad057f91647d05abaa3beed3112069d5fc9f06be0ebdc00914f"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi03a_assets/rejected/grooming-short-boxed-beard-rounded-v1/thumbnails/right.webp",
+      "size_bytes": 11298,
+      "sha256": "98d839255edba49abe8a0a104bae2b88da7ead2ca5bb24a547312226e695e575"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/ADI03A_CATALOGUE_LINKAGE.md",
+      "size_bytes": 1449,
+      "sha256": "aa03805f8c16e3f1dc14899cc830a5e1fd093295abb0957ae6706fa32174d5f6"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/ADI03A_CATALOGUE_MAPPING_PREP.csv",
+      "size_bytes": 582,
+      "sha256": "51578a37e613e5be5314a85220a82b2c63d35949c37f6825d3b51d1ce79db37d"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/ADI03A_GENERATION_SPECS.json",
+      "size_bytes": 23392,
+      "sha256": "c1bbe3b2494beda581a5334791eeb54deb4e1ce94c20f3c8d8ba06201441b192"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/ADI03A_PRACTICAL_REFERENCE_RECORDS.json",
+      "size_bytes": 9184,
+      "sha256": "69eac0a4bb98e4c875d2eca237f963c458fbd45898ca6cb090cccd5eec2f1869"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/ADI03A_VISUAL_ACCEPTANCE_REPORT.json",
+      "size_bytes": 3529,
+      "sha256": "dbd73c09a383c50bcc47146aa90a6cb4c1e5dd2d09b0fa235e8a023f68400b2a"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi04a/ADI04A1_DECISION_EFFECT_RESULTS.json",
+      "size_bytes": 3231,
+      "sha256": "6ee2f851e4ef6a091883cb7e3b371abeec53818b20dccde1279b32593aecd96b"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi04a/ADI04A1_PRACTICAL_RULE_APPLICABILITY.json",
+      "size_bytes": 61770,
+      "sha256": "d6a81412bedf0beaf04784d39b15dbc09177c5ae9d63125b97feab61b01b3c64"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi04a/ADI04A1_PRIORITY_KNOWLEDGE_REVIEW_PACKAGE.json",
+      "size_bytes": 48484,
+      "sha256": "a2b43ff55f8a51ea0591b543ac1c0a4ec459af7d659c1e4b8133886f83c1645b"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi04a/ADI04A_BASELINE_RESULTS.json",
+      "size_bytes": 200405,
+      "sha256": "957f65aad2e85ac6079e861cf7ca4cca4c7c4e3b83aecc23a204ac409cde78db"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi04a/ADI04A_BEFORE_AFTER_RESULTS.json",
+      "size_bytes": 469616,
+      "sha256": "8b391172fe2b5713892a7acd781863d5953966ae6d8188fe780290100e515323"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi04a/ADI04A_DECISION_SCENARIOS.json",
+      "size_bytes": 12853,
+      "sha256": "ac7870cc57836364d73b61a35749e28993fb76e01d04d596bee9aba20cdf672d"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi04a/ADI04A_GAP_REGISTER.json",
+      "size_bytes": 1566,
+      "sha256": "dd3042aeaf25df9db3dc18f0d70725d827be73d9f9aa3619bd17bb333cbba85b"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi04a/ADI04A_PRACTICAL_KNOWLEDGE_ENRICHMENT.json",
+      "size_bytes": 75891,
+      "sha256": "b9281fb3db79ec3744c107ba4ae6292b254c0ae55b86d3cfc810cc3f7c8ea47e"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi04b/ADI04B_CANDIDATE_REQUIREMENTS.json",
+      "size_bytes": 8496,
+      "sha256": "7c8b6e1982801efd50d7c245ee94bf461c79db12cc69fcfeb6676f0c3a2a4230"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi04b/ADI04B_COMBINED_APPEARANCE_SCENARIOS.json",
+      "size_bytes": 53420,
+      "sha256": "c0eb10552b960abacc35d2c8ff2c06655f724d842a7fcbe0d1cec295da5e9655"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi04b/ADI04B_DECISION_RESULTS.json",
+      "size_bytes": 1636,
+      "sha256": "f0141cee0cd44179c844162ab7c731b9a4c9a8b3d05afe6765fa4980639dacf7"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi04b/ADI04B_GAP_REGISTER.json",
+      "size_bytes": 1308,
+      "sha256": "0500a9b2245c20bc487bd6465334f22780530bccc3424ae4f2b4709e8d4e81bb"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi04b/ADI04B_PRIORITY_KNOWLEDGE_REVIEW_REQUIREMENTS.json",
+      "size_bytes": 50071,
+      "sha256": "238a3d8a0ca03d94ebdf7cddd645027fb4265c04c1452838ae4e38b1529172c9"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi04c/ADI04_CONSOLIDATED_PRIORITY_REVIEW_PACKAGE.json",
+      "size_bytes": 86802,
+      "sha256": "153cce271759132eae57c30fe40fcf69f08e3728d61b5fb07e56bfae8da6e356"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi04c/ADI04C_ACTUAL_DATA_GAPS.json",
+      "size_bytes": 8954,
+      "sha256": "8a6d32a3b0189e769c2d1197472e968bc3ed55ca362257b1abf1e07ef2469f98"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi04c/ADI04C_CANDIDATE_REQUIREMENTS.json",
+      "size_bytes": 2806,
+      "sha256": "01ad5cb15e0e0b1a057ede6f39773c5dae71d8599d963c8c11416e29857293d2"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi04c/ADI04C_DECISION_SCENARIOS_AND_RESULTS.json",
+      "size_bytes": 38301,
+      "sha256": "231f8765f1da874ac37eb225b394e493e66094118878fecbd85de27f89226df6"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi04c/ADI04C_PRACTICAL_FASHION_COVERAGE.json",
+      "size_bytes": 5000,
+      "sha256": "fe81dd08af098167062e8c924672f51177f2ad9a9147fe78fd0b1ca8bfaca20f"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi04d/ADI04_FINAL_REMAINING_BLOCKERS.json",
+      "size_bytes": 2119,
+      "sha256": "8c1732be38381a0102974fb4eb9d2e2a90935d108ccaa1df3175515fe7636e70"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi04d/ADI04D_CANDIDATE_DATA_REQUIREMENTS.json",
+      "size_bytes": 13020,
+      "sha256": "85d64b3aded02d03328ef7f85e0e71f745c89e27531e652f5c82ab43a24e5f26"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi04d/ADI04D_FINAL_DECISION_ACCEPTANCE.json",
+      "size_bytes": 2223,
+      "sha256": "a6881dd9e3bf9ce41dc4d062e17a1e426f77955a5801c394df90d0fc2214546d"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi04d/ADI04D_FINAL_PRIORITY_APPROVAL_QUEUE.json",
+      "size_bytes": 90481,
+      "sha256": "1615df80adb60917b944de65037089bba0cc41b145ed6273bf15a386e766895f"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi04d/ADI04D_GOVERNED_ACTIVATION_PLAN.json",
+      "size_bytes": 2766,
+      "sha256": "6989c82f8cb473c81717d8dfe76e04febf8c4d61266d19d546a17fcdda15c023"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/adi04d/ADI04D_UNIFIED_INTELLIGENCE_READINESS.json",
+      "size_bytes": 4240,
+      "sha256": "5a3a1b539f7fe85d45298ab461e53621bc8477709cd6b816ebe94faff6bf4607"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/ADI_CHECKPOINT.md",
+      "size_bytes": 31662,
+      "sha256": "ce36ce2a2739da4b1b8b4e1825da5c1a1eb9629ce797bef5b2acaadb9068aceb"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/da01/DA01_FRENCH_CROP_CANDIDATE_REQUIREMENTS.json",
+      "size_bytes": 10095,
+      "sha256": "77dc28e13f02bf539ab2b12565616bcc628c5d03d1b28ed86f2bb4f7cfaede96"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/da01/DA01_GOVERNED_RELEASE_CHECKLIST.md",
+      "size_bytes": 4993,
+      "sha256": "267a938429c72cc8dc68d9631acd40321b1fdb77f5ff0c0d6036fdcedfa7776d"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/da01/DA01_PROFESSIONAL_REVIEW_PACKAGE.md",
+      "size_bytes": 4529,
+      "sha256": "15136abecbcab28e515657cda13e5faf30abe21b19bcc75396bf6e4aa950f734"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/da01/DA01_SELECTED_LAUNCH_RULES.json",
+      "size_bytes": 128004,
+      "sha256": "cc2e541dc83021ff0cd2909089675e4dc47db204d06ab60fe4d521e858057046"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/da01/DA01_SHORT_BOXED_BEARD_CANDIDATE_REQUIREMENTS.json",
+      "size_bytes": 9753,
+      "sha256": "9428d4aba9037fc3145e7678441422b0201c836bd6cdd44d0367f08630e348b3"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/da03a/DA03A_CONTEXTUAL_DATA_REQUIREMENTS.md",
+      "size_bytes": 3255,
+      "sha256": "ab0d4c02a1ada95557b8a10b499412ef36c05f9f944b44cb55882cb3aa624ca2"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/da03a/DA03A_PRACTICAL_DATA_CONTRACT.md",
+      "size_bytes": 9115,
+      "sha256": "1f53065c1f94801506919fb9f213f03f70a30f0ebd0dc4e7e53992aaf34e969f"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/da03a/DA03A_RESOLVED_GAPS_AND_BLOCKERS.md",
+      "size_bytes": 2360,
+      "sha256": "64a17d4cb4b96c11137254e83070b24829520628c059f39658c584f958d9d441"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/da03a/DA03A_SHARED_COMMERCIAL_ATTRIBUTE_REQUIREMENTS.md",
+      "size_bytes": 5068,
+      "sha256": "0e3c1ef1026d9735932009f6c1bc3fefc9cc3a5cfc7c9b3d2027817e598ea65d"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/da03b/DA03B_ALTERNATIVE_SCENARIOS_AND_RESULTS.md",
+      "size_bytes": 4826,
+      "sha256": "ef8b5495168cd4b068c1096f6011077aece1477c370ceb1e4d02adcf13287992"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/da03b/DA03B_RESOLVED_GAPS_AND_BLOCKERS.md",
+      "size_bytes": 2113,
+      "sha256": "8af716224f70ca4fbd2802bebad3cd25ac2266659cde7edae98ddbb476acdbf9"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/da03b/DA03B_SUPPORTED_ALTERNATIVE_CONTRACT.md",
+      "size_bytes": 5806,
+      "sha256": "777aadc47d0e975f56c26857aaa2a188a597dfbe279c310b361b0a99d394ea4f"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/da04a/DA04A_CONTINUOUS_COLLECTION_PROCEDURE.md",
+      "size_bytes": 2724,
+      "sha256": "c1817865b45330fa743ffcbf9eafab42ab26642f9c3cedc8ca50aca20c479ef8"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/da04a/DA04A_EXACT_REMAINING_BLOCKERS.md",
+      "size_bytes": 2005,
+      "sha256": "329b0805b0fc03c243c228a2f3843f199a65715c0e494b36f84f04e3ebd2ab58"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/da04a/DA04A_INITIAL_TREND_OBSERVATIONS.json",
+      "size_bytes": 24758,
+      "sha256": "b4c67d282cbf51d76256600022c54db281b53d69a1149fbeb238a6e1e791ba16"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/da04a/DA04A_SOURCE_AND_CANONICAL_MAPPING.json",
+      "size_bytes": 9341,
+      "sha256": "69e0bf55d9a030834ecf68fa4f589fcad1a7dd966827b3b7846d08d7b6317f8e"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/da04a/DA04A_TREND_VALIDATION_RESULTS.md",
+      "size_bytes": 3331,
+      "sha256": "35413f25ee09ead2a425a7c470467ac1367dc94cef41142ca346d613df65af55"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/da04b/DA04B_ACTUAL_DECISION_CONSUMPTION.md",
+      "size_bytes": 3185,
+      "sha256": "f1502598389b9d4f611e3f30b4c281790020f2849f910e2adfcc495fff8cf311"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/da04b/DA04B_CUSTOMER_SIGNAL_CONTRACT.md",
+      "size_bytes": 4415,
+      "sha256": "88ce89771586db355c09c59474d02da2738dbf4fa8e4e1a7251dd2a3af6cf9ba"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/da04b/DA04B_LEARNING_SCENARIOS_AND_RESULTS.md",
+      "size_bytes": 4114,
+      "sha256": "4ce7913f1e01526f1e08eb459a388b38a5bfc22d33bef257b724ce4ad3c3f281"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/da04b/DA04B_RESOLVED_GAPS_AND_BLOCKERS.md",
+      "size_bytes": 2563,
+      "sha256": "508ede7442ddc365b9363ce49eed42174edc166ec228e5e852b14df8f7881978"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/DATA_FINAL_READINESS.md",
+      "size_bytes": 5004,
+      "sha256": "163554e52f84277d87128bd14cebf32b8e23d156382f6166e63867892b480be6"
+    },
+    {
+      "path": "worktree_snapshot/docs/validation/appearance_data/DATA_FINAL_REMAINING_BLOCKERS.md",
+      "size_bytes": 2564,
+      "sha256": "5adfea745b2f6ab0c5e2f2ed96257b770e4aaa09943492a9cba0ead882f4bfec"
+    },
+    {
+      "path": "worktree_snapshot/newproject/flutter_application_1/lib/features/discover/data/unified_catalogue_client.dart",
+      "size_bytes": 16039,
+      "sha256": "362a31951068ceeb120d0dd2f25ec2560a067321478b19d66a087af84ea278c1"
+    },
+    {
+      "path": "worktree_snapshot/newproject/flutter_application_1/lib/features/discover/presentation/catalogue/unified_catalogue_detail_screen.dart",
+      "size_bytes": 10977,
+      "sha256": "ddd0cef8e8e9c7cdcf1c411c9a1e7cb8205b05ad09d8b4c9a43984ee02b8d97e"
+    },
+    {
+      "path": "worktree_snapshot/newproject/flutter_application_1/lib/features/grooming/data/grooming_models.dart",
+      "size_bytes": 16158,
+      "sha256": "0da158aa2babe569d55b9abb5ddce18008e687b424cb7e3fb31b1169030a1d65"
+    },
+    {
+      "path": "worktree_snapshot/newproject/flutter_application_1/lib/features/grooming/presentation/grooming_result_screen.dart",
+      "size_bytes": 22981,
+      "sha256": "673abb5a3399ab62beb75b3d220ddfb6b90a58264ad8ac03ae427a4e57c8b714"
+    },
+    {
+      "path": "worktree_snapshot/newproject/flutter_application_1/lib/features/hairstyle/data/hairstyle_mock_data.dart",
+      "size_bytes": 10545,
+      "sha256": "be95076047dced5db8d67b063fbf95e83eaac44625a45205fe34f60cf1a9bb9f"
+    },
+    {
+      "path": "worktree_snapshot/newproject/flutter_application_1/lib/features/hairstyle/presentation/hairstyle_result_screen.dart",
+      "size_bytes": 22180,
+      "sha256": "754d2299642d37e66c3fe65174faa5e602e7f33df3ac0f2fff2e6a63b63db447"
+    },
+    {
+      "path": "worktree_snapshot/newproject/flutter_application_1/lib/shared/appearance/appearance_reference_gallery.dart",
+      "size_bytes": 2591,
+      "sha256": "c49afea3c45d6f072cb59075451921024f2ab459a64aea2ac669addbe596fef9"
+    },
+    {
+      "path": "worktree_snapshot/newproject/flutter_application_1/test/appearance_reference_gallery_test.dart",
+      "size_bytes": 3758,
+      "sha256": "e3f46a1e3980049b830d27c8289d90966d9cf20cb3906d5320b239c9a5d092a2"
+    }
+  ]
+}

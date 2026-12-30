@@ -1,0 +1,41 @@
+{
+  "summary": {
+    "scenario_count": 30,
+    "retrieval_improved": 30,
+    "dimension_outcomes_changed": 0,
+    "internal_reason_notes_changed": 15,
+    "ranking_changed": 0
+  },
+  "gaps": [
+    {
+      "class": "retrieval_problem",
+      "status": "corrected_for_isolated_development_inspection",
+      "detail": "D2.3/D2.4 composition omitted existing practical rules from their internal inspection query sets."
+    },
+    {
+      "class": "existing_knowledge_not_eligible",
+      "status": "blocked_for_customer_use",
+      "detail": "All 13 selected practical rules are draft and remain non-customer-eligible."
+    },
+    {
+      "class": "decision_evaluation_problem",
+      "status": "open",
+      "detail": "Retrieval-only rules do not change candidate feasibility dimension statuses; existing beard draft guidance adds internal diagnostic reason notes in applicable scenarios but does not alter candidate order. Customer-facing explanation use is unavailable and remains unverified."
+    },
+    {
+      "class": "missing_user_attribute",
+      "status": "open_when_profile_is_unknown",
+      "detail": "Unobserved hair length/texture and beard growth/coverage still require clarification or remain unknown."
+    },
+    {
+      "class": "evidence_or_approval",
+      "status": "open",
+      "detail": "Draft evidence and claims require the existing approval process before production use."
+    }
+  ],
+  "checks": {
+    "customer_boundary": true,
+    "drafts_promoted": false,
+    "new_knowledge_claims": false
+  }
+}

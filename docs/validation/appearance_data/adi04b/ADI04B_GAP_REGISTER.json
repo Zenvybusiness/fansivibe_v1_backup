@@ -1,0 +1,15 @@
+{
+  "gaps": [
+    "Approve the relationship rule and its source/effect scope through existing FFO governance.",
+    "Provide reviewed candidate-specific requirements for the eight pilot IDs; no supported exact lengths, density thresholds or time demand were found in the active candidate contracts.",
+    "Define a governed alternative-selection contract and validated combination-maintenance semantics before proposing cross-domain alternatives or aggregate effort."
+  ],
+  "classification": {
+    "correctly_unchanged": "Real relationship effects blocked by draft eligibility; candidate order and alternatives remain unchanged.",
+    "appropriately_improved": "Requested relationship rule is now resolved and reported as ineligible rather than missing/unsupported.",
+    "explanation_only": "No customer-facing explanation path exists for these internal D2 evaluators.",
+    "blocked_by_missing_information": "Unknown texture/length, beard growth/coverage, and unsupported regional measurements remain unknown.",
+    "blocked_by_knowledge_eligibility": "Relationship and practical rule records remain draft.",
+    "unsupported_by_representation": "Candidate-specific approved requirements, relationship formula, cross-domain maintenance and alternative selection are not represented."
+  }
+}

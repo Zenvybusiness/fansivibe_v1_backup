@@ -961,8 +961,8 @@ def _physical_fit(
                     continue
                 if (
                     garment_value.unit.casefold() != body_value.unit.casefold()
-                    or garment_value.definition != "circumference"
-                    or body_value.definition != "circumference"
+                    or garment_value.definition != body_value.definition
+                    or garment_value.definition not in {"circumference", "length"}
                 ):
                     findings.append(GarmentFinding(
                         "size_fit", "evidence_insufficient",

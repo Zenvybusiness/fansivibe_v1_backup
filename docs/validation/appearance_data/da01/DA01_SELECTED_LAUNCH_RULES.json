@@ -1,0 +1,2483 @@
+{
+  "artifact": "DA01_SELECTED_LAUNCH_RULES",
+  "version": 1,
+  "status": "review_preparation_only",
+  "source_queue": "../adi04d/ADI04D_FINAL_PRIORITY_APPROVAL_QUEUE.json",
+  "scope": [
+    "French Crop / hair-french-crop",
+    "Short Boxed Beard / grooming-short-boxed-beard"
+  ],
+  "selected_from_27": [
+    {
+      "canonical_rule_id": "rule-grooming-beard-construction",
+      "version": 1,
+      "document_status": "draft",
+      "queue_priority": "P1",
+      "priority_class": "launch-critical feasibility",
+      "review_category": "descriptive construction",
+      "decision_role": "explanation",
+      "launch_scope": "Describe boxed/full-beard construction; no personalized suitability or fixed length.",
+      "applicability": {
+        "family": "Full-beard grooming",
+        "scope": "Coverage, outline, length and edge construction"
+      },
+      "exact_claims": [
+        {
+          "claim_id": "full-beard-family",
+          "claim_type": "construction",
+          "statement": "A full beard is the full-coverage beard form; reviewed references allow natural, rounded, squared and long variations rather than one fixed outline.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://www.beards.org/full_beard.php",
+              "locator": "about the full beard; growing a full beard"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/beard-styles",
+              "locator": "SHORT ROUNDED BEARD; POWER BEARD; YEARDS, TWEARDS, AND TERMINAL BEARDS"
+            }
+          ],
+          "support": "supported"
+        },
+        {
+          "claim_id": "boxed-beard-construction",
+          "claim_type": "construction",
+          "statement": "A boxed or squared beard keeps a flat horizontal bottom and squared corners. A long boxed example specifies roughly 3-6 months of growth and 2-4 inches before shaping, while a short boxed example tapers from sideburns to chin.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://livebearded.com/blogs/do-better/massive-beard-trim-long-boxed-beard-style",
+              "locator": "How Long Does It Take To Grow a Boxed Beard?; Boxed or Square Beard Style"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/beard-styles",
+              "locator": "SHORT BOXED BEARD"
+            }
+          ],
+          "support": "supported",
+          "limitations": [
+            "Length and taper vary by example."
+          ]
+        },
+        {
+          "claim_id": "natural-full-beard-construction",
+          "claim_type": "construction",
+          "statement": "A natural full beard keeps the cheek line natural and lets the beard grow without shaping a squared or pointed outline; length and texture remain variable.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://www.beards.org/full_beard.php",
+              "locator": "growing a full beard"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/beard-styles",
+              "locator": "POWER BEARD"
+            }
+          ],
+          "support": "supported"
+        },
+        {
+          "claim_id": "rounded-beard-construction",
+          "claim_type": "construction",
+          "statement": "A rounded beard keeps a uniform length and follows the natural curve of the face, producing a rounded lower outline rather than squared corners.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/beard-styles",
+              "locator": "SHORT ROUNDED BEARD"
+            }
+          ],
+          "support": "limited",
+          "limitations": [
+            "Single reference; rounded describes the outline, not a fixed length."
+          ]
+        },
+        {
+          "claim_id": "squared-beard-construction",
+          "claim_type": "construction",
+          "statement": "A squared beard is a boxed outline with a flat bottom and sharp corners, distinct from a ducktail's inward taper to a point.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://livebearded.com/blogs/do-better/massive-beard-trim-long-boxed-beard-style",
+              "locator": "Boxed or Square Beard Style; Pro Tip: Boxed vs. Ducktail"
+            }
+          ],
+          "support": "limited",
+          "limitations": [
+            "Single reference; corner sharpness varies."
+          ]
+        },
+        {
+          "claim_id": "ducktail-beard-construction",
+          "claim_type": "construction",
+          "statement": "A ducktail beard tapers inward toward a sharp or rounded V-shaped point at the chin, unlike a boxed beard's horizontal baseline.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://livebearded.com/blogs/do-better/massive-beard-trim-long-boxed-beard-style",
+              "locator": "Pro Tip: Boxed vs. Ducktail"
+            }
+          ],
+          "support": "limited",
+          "limitations": [
+            "Single reference; the point may be sharp or rounded."
+          ]
+        },
+        {
+          "claim_id": "verdi-beard-construction",
+          "claim_type": "construction",
+          "statement": "A Verdi beard combines a rounded, roughly 3-4 inch beard with a waxed handlebar moustache whose ends hang over the beard in a loose curl; the moustache may be kept separate.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/beard-styles",
+              "locator": "VERDI"
+            }
+          ],
+          "support": "limited",
+          "limitations": [
+            "Single reference; length varies."
+          ]
+        },
+        {
+          "claim_id": "garibaldi-beard-construction",
+          "claim_type": "construction",
+          "statement": "A Garibaldi beard is a round version of the full beard, with a wide rounded bottom, fuller length below the chin and a connected moustache; reviewed references describe it as broad and rounded rather than pointed.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://www.gillette.co.uk/blog/facial-hair-styles/garibaldi-beard/",
+              "locator": "The Garibaldi Beard; How to Care for Your Garibaldi Beard"
+            }
+          ],
+          "support": "limited",
+          "limitations": [
+            "Single full-text reference; the source gives 15-20 cm as its length range."
+          ]
+        },
+        {
+          "claim_id": "bandholz-beard-construction",
+          "claim_type": "construction",
+          "statement": "A Bandholz beard is a long natural full beard grown without trimming or shaping into a defined outline; one reference defines it as a yeard left to grow naturally.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/beard-styles",
+              "locator": "BANDHOLZ BEARD"
+            }
+          ],
+          "support": "limited"
+        },
+        {
+          "claim_id": "chin-curtain-construction",
+          "claim_type": "construction",
+          "statement": "A chin curtain is a full beard with the moustache shaved; optionally the cheek line is lowered to form a uniform strip running ear to ear.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://www.beards.org/chin_curtain.php",
+              "locator": "about the chin curtain; growing a chin curtain"
+            }
+          ],
+          "support": "limited"
+        },
+        {
+          "claim_id": "chin-strap-construction",
+          "claim_type": "construction",
+          "statement": "A chin strap is a narrow band of jawline hair connecting the sideburns, with the cheeks, neck and usually the moustache shaved bare.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://beardedcolonel.co.uk/beard-styles/chin-strap/",
+              "locator": "At a glance; What a chin strap is"
+            }
+          ],
+          "support": "limited",
+          "limitations": [
+            "Single reference; band depth varies."
+          ]
+        }
+      ],
+      "claim_support_counts": {
+        "supported": 3,
+        "limited": 8,
+        "unknown": 0
+      },
+      "confidence": null,
+      "limitations": [
+        "Length and taper vary by example.",
+        "Single reference; rounded describes the outline, not a fixed length.",
+        "Single reference; corner sharpness varies.",
+        "Single reference; the point may be sharp or rounded.",
+        "Single reference; length varies.",
+        "Single full-text reference; the source gives 15-20 cm as its length range.",
+        "Single reference; band depth varies.",
+        "No universal line, length, time, growth prediction, medical inference, or personalized suitability claim."
+      ],
+      "fallback": "Unknown or unobserved data stays unknown. Explanatory claims are not hard constraints. Only an explicit customer boundary or verified construction-specific contradiction can block this exact current version.",
+      "review_status": "pending qualified K4 review; no receipt asserted",
+      "ranking_readiness": "not rankable as currently drafted"
+    },
+    {
+      "canonical_rule_id": "rule-grooming-growth-requirements",
+      "version": 2,
+      "document_status": "draft",
+      "queue_priority": "P1",
+      "priority_class": "launch-critical feasibility",
+      "review_category": "conditional feasibility",
+      "decision_role": "conditional feasibility",
+      "launch_scope": "Check only observed required regions/current length; no future growth prediction.",
+      "applicability": {
+        "scope": "Regional physical compatibility for beard, moustache, sideburn, mutton-chop, stubble, clean-shaven and soul-patch constructions",
+        "families": [
+          "clean_shaven",
+          "stubble",
+          "goatee",
+          "full_beard",
+          "moustache",
+          "sideburns",
+          "mutton_chops",
+          "soul_patch"
+        ],
+        "comparison": "Compare required, optional and cleared regions against observed hair in each region; use the applicable construction-specific requirement where it differs from a family description."
+      },
+      "exact_claims": [
+        {
+          "claim_id": "clean-shaven-regional-requirement",
+          "claim_type": "physical_requirement",
+          "statement": "Clean shaven requires no visible facial hair in any region. It is a current appearance produced by cutting hair at skin level, not evidence that beard growth is absent or impossible.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://beardedcolonel.co.uk/beard-styles/clean-shaven/",
+              "locator": "What it is; How long a clean shave lasts"
+            },
+            {
+              "kind": "external",
+              "reference": "https://au.braun.com/en-au/male-grooming/face-shaving-tips/get-close-shave",
+              "locator": "Steps 5-6"
+            },
+            {
+              "kind": "local",
+              "doc_id": "rule-grooming-stubble-construction"
+            }
+          ],
+          "support": "supported",
+          "limitations": [
+            "A clean-shaven image shows the current surface, not the capacity to grow hair in any region."
+          ],
+          "applicability": {
+            "scope": "current visible facial hair and clean-shaven appearance",
+            "conditions": {
+              "visible_hair": "No visible facial hair currently; do not treat the surface as growth capacity."
+            }
+          }
+        },
+        {
+          "claim_id": "stubble-regional-requirement",
+          "claim_type": "physical_requirement",
+          "statement": "Stubble requires visible short facial hair in any distribution; full regional coverage is not required, and a patchy distribution can still be stubble. Light, designer or medium, and heavy labels describe approximate maintained lengths with overlapping ranges.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/patchy-beard",
+              "locator": "How to Fix a Patchy Beard; Grow to Embrace Your Patchy Beard"
+            },
+            {
+              "kind": "external",
+              "reference": "https://bookofbarbering.com/stubble-beard",
+              "locator": "Stubble beard length and trimming guidance"
+            },
+            {
+              "kind": "local",
+              "doc_id": "rule-grooming-stubble-construction"
+            }
+          ],
+          "support": "supported",
+          "limitations": [
+            "The reviewed sources overlap and guard labels vary; the labels do not establish exact millimetres.",
+            "Visible short hair still needs enough local growth to be present."
+          ],
+          "applicability": {
+            "scope": "visible short facial hair maintained at a short length",
+            "conditions": {
+              "coverage": "Any distribution; patchiness is allowed.",
+              "length": "Approximate short ranges overlap."
+            }
+          }
+        },
+        {
+          "claim_id": "goatee-regional-requirement",
+          "claim_type": "physical_requirement",
+          "statement": "Goatee-family constructions require visible chin or jawline coverage. Upper-lip hair is optional for a classic goatee but required for goatee-with-moustache, circle beard, Van Dyke and anchor forms; a circle beard requires a closed mouth-corner connection, a Van Dyke requires separation, and extended, anchor and chin-strap forms add jawline or sideburn-connected extension. Cheeks are generally kept clear.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/goatee-styles",
+              "locator": "What is a goatee; Circle Beard; Anchor Beard; Disconnected Goatee"
+            },
+            {
+              "kind": "external",
+              "reference": "https://beardedcolonel.co.uk/beard-styles/goatee/",
+              "locator": "What a goatee actually is; The variations; Joined or separate: the moustache decision"
+            },
+            {
+              "kind": "local",
+              "doc_id": "rule-grooming-goatee-construction"
+            }
+          ],
+          "support": "limited",
+          "limitations": [
+            "The classic-goatee label does not settle upper-lip coverage by itself.",
+            "Anchor sources disagree on whether the moustache connects; the outline remains the defining feature.",
+            "Petite goatee is a small chin patch with optional moustache coverage."
+          ],
+          "applicability": {
+            "scope": "goatee-family construction across chin, moustache, jawline and sideburn regions",
+            "conditions": {
+              "family": "The label alone does not settle moustache coverage or connection.",
+              "regions": "Compare each required, optional and cleared region."
+            }
+          }
+        },
+        {
+          "claim_id": "full-beard-regional-requirement",
+          "claim_type": "physical_requirement",
+          "statement": "A usual full-beard construction requires visible hair across the cheeks, jawline and chin, with a connected moustache. A chin curtain keeps lower-face coverage but clears the moustache. Natural, rounded, squared, ducktail, Garibaldi, Bandholz and long boxed variations change outline or length, not the required lower-face regions.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://www.beards.org/full_beard.php",
+              "locator": "about the full beard; growing a full beard"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/beard-styles",
+              "locator": "SHORT ROUNDED BEARD; POWER BEARD; YEARDS, TWEARDS, AND TERMINAL BEARDS"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.beards.org/chin_curtain.php",
+              "locator": "about the chin curtain; growing a chin curtain"
+            },
+            {
+              "kind": "local",
+              "doc_id": "rule-grooming-beard-construction"
+            }
+          ],
+          "support": "limited",
+          "limitations": [
+            "Chin curtain is an explicit moustache exception.",
+            "The required regions describe construction, not uniform density or a fixed length.",
+            "The moustache connection is a construction choice; a deliberate gap changes the style."
+          ],
+          "applicability": {
+            "scope": "usual full-beard construction and its outline or length variations",
+            "conditions": {
+              "moustache": "Connected except in a chin curtain; a deliberate gap changes the style.",
+              "coverage": "Cheeks, jawline and chin are required lower-face regions."
+            }
+          }
+        },
+        {
+          "claim_id": "moustache-regional-requirement",
+          "claim_type": "physical_requirement",
+          "statement": "Moustache-only constructions require visible upper-lip hair and keep the chin clear. A horseshoe adds two vertical cheek strips extending toward the jawline; chevron, pencil, handlebar, English and walrus variants differ in length and styling rather than requiring chin coverage.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/mustache-styles",
+              "locator": "THE CHEVRON MUSTACHE; THE PENCIL MUSTACHE; THE HORSESHOE MUSTACHE; THE WALRUS MUSTACHE"
+            },
+            {
+              "kind": "local",
+              "doc_id": "rule-grooming-moustache-construction"
+            }
+          ],
+          "support": "limited",
+          "limitations": [
+            "Handlebar and walrus forms need more usable length than a short chevron or pencil moustache.",
+            "The reviewed labels do not establish one exact length for every wearer."
+          ],
+          "applicability": {
+            "scope": "moustache-only constructions; for combined styles use the selected construction",
+            "conditions": {
+              "chin": "Kept clear for moustache-only constructions; use the selected construction requirements when combining a moustache with other regions.",
+              "length": "Long ends require usable length."
+            }
+          }
+        },
+        {
+          "claim_id": "sideburns-and-mutton-chops-regional-requirement",
+          "claim_type": "physical_requirement",
+          "statement": "Sideburn constructions require visible hair strips in front of the ears; extended sideburns may continue toward the jaw. Mutton chops add wide cheek and jawline coverage while clearing the chin and moustache. Friendly mutton chops keep the moustache connected and the chin clear.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/mutton-chops",
+              "locator": "What the heck are mutton chops?; Don’t forget about the friendly mutton chops"
+            },
+            {
+              "kind": "external",
+              "reference": "https://beardedcolonel.co.uk/beard-styles/sideburns",
+              "locator": "Sideburn styles"
+            },
+            {
+              "kind": "local",
+              "doc_id": "rule-grooming-sideburns-and-mutton-chops-construction"
+            }
+          ],
+          "support": "supported",
+          "limitations": [
+            "Extended-sideburn endpoints overlap in the reviewed sources.",
+            "Mutton chops are more than long sideburns because they add cheek and jawline width."
+          ],
+          "applicability": {
+            "scope": "sideburn, extended-sideburn, mutton-chop and friendly-mutton-chop constructions",
+            "conditions": {
+              "regions": "Sideburns require a strip in front of the ear. Both mutton-chop constructions retain cheek and jawline hair and clear the chin.",
+              "moustache": "Regular mutton chops clear the upper lip. Friendly mutton chops retain a connected moustache."
+            }
+          }
+        },
+        {
+          "claim_id": "soul-patch-regional-requirement",
+          "claim_type": "physical_requirement",
+          "statement": "A soul patch requires hair confined to the area immediately below the middle of the lower lip; the cheeks, jawline, chin and moustache are not required and are usually kept clear.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://www.beards.org/soul_patch.php",
+              "locator": "about the soul patch; growing a soul patch"
+            },
+            {
+              "kind": "local",
+              "doc_id": "rule-grooming-goatee-construction"
+            }
+          ],
+          "support": "limited",
+          "limitations": [
+            "Size is set by preference and growth pattern."
+          ],
+          "applicability": {
+            "scope": "under-lip soul patch construction",
+            "conditions": {
+              "regions": "The patch is required; cheeks, jawline, chin and moustache are kept clear."
+            }
+          }
+        },
+        {
+          "claim_id": "connection-is-a-construction-choice",
+          "claim_type": "construction",
+          "statement": "A mouth-corner or sideburn connection can be produced by letting hair grow together or by shaving a deliberate gap. A visible gap does not by itself distinguish locally absent growth from grooming.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/goatee-styles",
+              "locator": "Circle Beard; Disconnected Goatee"
+            },
+            {
+              "kind": "external",
+              "reference": "https://beardedcolonel.co.uk/beard-styles/sideburns",
+              "locator": "Sideburns with a beard"
+            },
+            {
+              "kind": "local",
+              "doc_id": "rule-grooming-terminology-boundaries"
+            }
+          ],
+          "support": "supported",
+          "limitations": [
+            "The cause of a gap remains unresolved without observing regrowth or a stated grooming history."
+          ],
+          "applicability": {
+            "scope": "visible mouth-corner and sideburn connections",
+            "conditions": {
+              "observation": "Compare with a grooming history or regrowth; a visible gap alone is unresolved."
+            }
+          }
+        },
+        {
+          "claim_id": "edge-is-a-construction-choice",
+          "claim_type": "construction",
+          "statement": "A natural cheek or neck edge and a defined edge are grooming choices. Neither creates coverage that is absent, and a defined edge does not establish density in the region behind it.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/shape-beard",
+              "locator": "Trimming the Cheek Line; Trimming Your Jawline; Remember Sideburns & Lip Edges"
+            },
+            {
+              "kind": "local",
+              "doc_id": "rule-beard-edge-boundaries"
+            }
+          ],
+          "support": "supported",
+          "limitations": [
+            "Uneven growth can make a continuous edge infeasible on one or both sides."
+          ],
+          "applicability": {
+            "scope": "cheek, jaw and neck boundaries",
+            "conditions": {
+              "styling_variable": "Defined versus natural edge.",
+              "comparison": "Compare similar length and account for uneven growth."
+            }
+          }
+        },
+        {
+          "claim_id": "length-and-direction-compatibility",
+          "claim_type": "conditional_compatibility",
+          "statement": "Forming a named outline requires enough usable length in the relevant regions and a growth direction or resting pattern that can be arranged into that outline. A coarse coverage category alone establishes neither the available length nor the achievable arrangement.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://academy.cadmen.ca/post/barber-beard-styles-face-shape",
+              "locator": "Frequently Asked Questions: How long does a beard need to be before it can be styled?"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/patchy-beard",
+              "locator": "How to Make Your Patchy Beard Look Thicker: Get a pro beard trim; Brush it"
+            }
+          ],
+          "support": "limited",
+          "limitations": [
+            "The reviewed professional guide gives practical staging examples, not universal length thresholds.",
+            "Direction and density can change the amount of usable length needed.",
+            "Where the region or its length is unknown, the achievable outline remains unassessed."
+          ],
+          "applicability": {
+            "scope": "usable length and arrangement for a named outline",
+            "conditions": {
+              "observation": "Requires observed length and growth direction in the relevant regions."
+            }
+          }
+        }
+      ],
+      "claim_support_counts": {
+        "supported": 5,
+        "limited": 5,
+        "unknown": 0
+      },
+      "confidence": null,
+      "limitations": [
+        "A clean-shaven image shows the current surface, not the capacity to grow hair in any region.",
+        "The reviewed sources overlap and guard labels vary; the labels do not establish exact millimetres.",
+        "Visible short hair still needs enough local growth to be present.",
+        "The classic-goatee label does not settle upper-lip coverage by itself.",
+        "Anchor sources disagree on whether the moustache connects; the outline remains the defining feature.",
+        "Petite goatee is a small chin patch with optional moustache coverage.",
+        "Chin curtain is an explicit moustache exception.",
+        "The required regions describe construction, not uniform density or a fixed length.",
+        "The moustache connection is a construction choice; a deliberate gap changes the style.",
+        "Handlebar and walrus forms need more usable length than a short chevron or pencil moustache.",
+        "The reviewed labels do not establish one exact length for every wearer.",
+        "Extended-sideburn endpoints overlap in the reviewed sources.",
+        "Mutton chops are more than long sideburns because they add cheek and jawline width.",
+        "Size is set by preference and growth pattern.",
+        "The cause of a gap remains unresolved without observing regrowth or a stated grooming history.",
+        "Uneven growth can make a continuous edge infeasible on one or both sides.",
+        "The reviewed professional guide gives practical staging examples, not universal length thresholds.",
+        "Direction and density can change the amount of usable length needed.",
+        "Where the region or its length is unknown, the achievable outline remains unassessed."
+      ],
+      "fallback": "Unknown or unobserved data stays unknown. Explanatory claims are not hard constraints. Only an explicit customer boundary or verified construction-specific contradiction can block this exact current version.",
+      "review_status": "pending qualified K4 review; no receipt asserted",
+      "ranking_readiness": "not rankable as currently drafted"
+    },
+    {
+      "canonical_rule_id": "rule-grooming-growth-uncertainty",
+      "version": 1,
+      "document_status": "draft",
+      "queue_priority": "P1",
+      "priority_class": "launch-critical feasibility",
+      "review_category": "uncertainty handling",
+      "decision_role": "unknown-preserving fallback",
+      "launch_scope": "Keep coarse, conflicting or unobserved growth unresolved; not a rejection rule.",
+      "applicability": {
+        "scope": "Unknown, conflicting, coarse or recently changed facial-hair observations",
+        "comparison": "Compare the available observations with the construction requirements and leave any regional capacity or arrangement that is not observed as unresolved."
+      },
+      "exact_claims": [
+        {
+          "claim_id": "coverage-pattern-is-coarse",
+          "claim_type": "practical_guidance",
+          "statement": "A coarse coverage pattern such as patchy, cheeks-less-dense, chin-less-dense or moustache-less-dense is a relative description, not a measured regional density. It does not establish whether a region can support a named construction or how much length is available there.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/patchy-beard",
+              "locator": "Give Your Patchy Beard Time to Grow; What to Do If Time Doesn't Fix Your Patchy Beard"
+            },
+            {
+              "kind": "external",
+              "reference": "https://academy.cadmen.ca/post/barber-beard-styles-face-shape",
+              "locator": "Frequently Asked Questions: How do barbers shape a beard to suit a face?"
+            }
+          ],
+          "support": "limited",
+          "limitations": [
+            "The sources describe visible patchiness and growth patterns, not a validated regional-density measurement.",
+            "A specific construction may still require local observation of the relevant regions."
+          ],
+          "applicability": {
+            "scope": "coarse current-appearance coverage patterns",
+            "conditions": {
+              "use": "Treat the pattern as relative, not measured density; require regional observation."
+            }
+          }
+        },
+        {
+          "claim_id": "clean-shaven-does-not-prove-capacity",
+          "claim_type": "practical_guidance",
+          "statement": "A clean-shaven or recently shaved area shows no current visible hair but does not show whether hair can grow there. Capacity in that region remains unresolved until regrowth is observed or a grooming history is available.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://beardedcolonel.co.uk/beard-styles/clean-shaven/",
+              "locator": "What it is; How long a clean shave lasts"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/patchy-beard",
+              "locator": "Give Your Patchy Beard Time to Grow; What to Do If Time Doesn't Fix Your Patchy Beard"
+            }
+          ],
+          "support": "supported",
+          "limitations": [
+            "Regrowth timing and visibility vary with growth rate, hair-to-skin contrast and grooming."
+          ],
+          "applicability": {
+            "scope": "clean-shaven or recently shaved appearance",
+            "conditions": {
+              "regrowth": "Needs regrowth observation or a grooming history."
+            }
+          }
+        },
+        {
+          "claim_id": "growth-time-is-not-a-guarantee",
+          "claim_type": "practical_guidance",
+          "statement": "Visible coverage can change as hair is left to grow. Beardbrand recommends allowing 90 to 120 days before judging a patchy beard and describes 25 to 35 as the usual age of most abundant growth; this is a commercial guideline, not a guarantee that a region will fill in.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/patchy-beard",
+              "locator": "Give Your Patchy Beard Time to Grow"
+            }
+          ],
+          "support": "limited",
+          "limitations": [
+            "Growth rate, age and coverage vary; the source does not establish a universal assessment period.",
+            "Elapsed time does not establish that an absent region will produce hair."
+          ],
+          "applicability": {
+            "scope": "change in visible coverage over time",
+            "conditions": {
+              "source": "Commercial guideline, not a guarantee; individual variation applies."
+            }
+          }
+        },
+        {
+          "claim_id": "visible-fullness-is-not-density",
+          "claim_type": "observable_characteristic",
+          "statement": "Visible fullness can increase with length, brushing, product, or directing longer hair over a thinner area even when follicle density does not change. Density, coverage, length and visible fullness therefore remain separate observations.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/patchy-beard",
+              "locator": "How to Make Your Patchy Beard Look Thicker: Get a pro beard trim; Brush it; Hit it with some Sea Salt Spray"
+            }
+          ],
+          "support": "supported",
+          "limitations": [
+            "The source describes visible styling tactics, not a change in follicle count or growth capacity.",
+            "The result depends on usable length, direction and the amount of surrounding hair."
+          ],
+          "applicability": {
+            "scope": "visible fullness produced by length or grooming",
+            "conditions": {
+              "comparison": "Keep density and coverage separate; usable length is required."
+            }
+          }
+        },
+        {
+          "claim_id": "conflicting-coverage-stays-unresolved",
+          "claim_type": "practical_guidance",
+          "statement": "When coverage observations conflict, or when a coarse pattern is paired with a more specific regional observation, the region remains unresolved. Do not select the more specific or more favorable description as fact without an observable basis.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/patchy-beard",
+              "locator": "What to Do If Time Doesn't Fix Your Patchy Beard"
+            },
+            {
+              "kind": "local",
+              "doc_id": "rule-beard-volume-placement"
+            },
+            {
+              "kind": "local",
+              "doc_id": "rule-beard-edge-boundaries"
+            }
+          ],
+          "support": "limited",
+          "limitations": [
+            "The existing K6 rules keep unknown coverage and feasible outlines unassessed; neither supplies a conflict-resolution rule.",
+            "A new observation in the relevant region can resolve the uncertainty."
+          ],
+          "applicability": {
+            "scope": "conflicting or coarse coverage observations",
+            "conditions": {
+              "resolution": "A new regional observation is required; do not default to the specific or favourable value."
+            }
+          }
+        },
+        {
+          "claim_id": "patchiness-is-not-a-diagnosis",
+          "claim_type": "practical_guidance",
+          "statement": "Patchy or uneven facial hair is not a diagnosis. Beardbrand attributes much of the variation to genetics and reports uncertainty about topical growth products and minoxidil; no medical condition or treatment outcome should be inferred from appearance alone.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/patchy-beard",
+              "locator": "How to Fix a Patchy Beard; Be Wary of Patchy Beard Scams; Does minoxidil work for beard growth?"
+            }
+          ],
+          "support": "supported",
+          "limitations": [
+            "The source is a commercial grooming guide, not medical advice or a clinical study.",
+            "Any medical question remains outside this knowledge scope."
+          ],
+          "applicability": {
+            "scope": "appearance-based inference about patchy facial hair",
+            "conditions": {
+              "boundary": "No medical diagnosis, treatment promise or product-efficacy claim."
+            }
+          }
+        }
+      ],
+      "claim_support_counts": {
+        "supported": 3,
+        "limited": 3,
+        "unknown": 0
+      },
+      "confidence": null,
+      "limitations": [
+        "The sources describe visible patchiness and growth patterns, not a validated regional-density measurement.",
+        "A specific construction may still require local observation of the relevant regions.",
+        "Regrowth timing and visibility vary with growth rate, hair-to-skin contrast and grooming.",
+        "Growth rate, age and coverage vary; the source does not establish a universal assessment period.",
+        "Elapsed time does not establish that an absent region will produce hair.",
+        "The source describes visible styling tactics, not a change in follicle count or growth capacity.",
+        "The result depends on usable length, direction and the amount of surrounding hair.",
+        "The existing K6 rules keep unknown coverage and feasible outlines unassessed; neither supplies a conflict-resolution rule.",
+        "A new observation in the relevant region can resolve the uncertainty.",
+        "The source is a commercial grooming guide, not medical advice or a clinical study.",
+        "Any medical question remains outside this knowledge scope."
+      ],
+      "fallback": "Unknown or unobserved data stays unknown. Explanatory claims are not hard constraints. Only an explicit customer boundary or verified construction-specific contradiction can block this exact current version.",
+      "review_status": "pending qualified K4 review; no receipt asserted",
+      "ranking_readiness": "not rankable as currently drafted"
+    },
+    {
+      "canonical_rule_id": "rule-grooming-maintenance-practicality",
+      "version": 1,
+      "document_status": "draft",
+      "queue_priority": "P2",
+      "priority_class": "important practical explanations",
+      "review_category": "preference and practical constraint handling",
+      "decision_role": "customer preference / conditional practicality",
+      "launch_scope": "Compare customer-stated time, tools, budget and restrictions with known tasks; infer no candidate minutes.",
+      "applicability": {
+        "scope": "Time, cost, workplace, skin-comfort and professional-service constraints around facial-hair maintenance",
+        "families": [
+          "clean_shaven",
+          "stubble",
+          "goatee",
+          "full_beard",
+          "moustache",
+          "sideburns",
+          "mutton_chops",
+          "soul_patch"
+        ],
+        "assessment": "Read the customer's daily styling minutes, weekly maintenance minutes, budget, appearance boundaries and practical restrictions. Treat explicit zero values as known constraints and do not infer missing values."
+      },
+      "exact_claims": [
+        {
+          "claim_id": "maintenance-frequency-is-customer-specific",
+          "claim_type": "practical_guidance",
+          "statement": "Maintenance frequency depends on growth rate, current length, desired outline and how much unevenness the customer accepts. The reviewed sources give different example intervals, so no single washing, line-up or trim schedule is universal.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://bookofbarbering.com/how-trim-a-beard",
+              "locator": "Step 4: Start Trimming; maintenance guidance"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.gq.com/story/how-to-trim-your-beard",
+              "locator": "How to Maintain Your Beard Shape"
+            },
+            {
+              "kind": "external",
+              "reference": "https://slman.com/grooming/everything-you-need-know-about-beards",
+              "locator": "How straightforward is beard maintenance?"
+            }
+          ],
+          "support": "limited",
+          "applicability": {
+            "scope": "planning how often maintenance is needed",
+            "conditions": {
+              "basis": "Use the customer's growth, length, outline and time rather than a source's example interval."
+            }
+          },
+          "limitations": [
+            "The sources are experience-based rather than measured schedules.",
+            "Growth rate and tolerance for unevenness are not established by the grooming sources."
+          ]
+        },
+        {
+          "claim_id": "daily-and-weekly-time-are-separate",
+          "claim_type": "practical_guidance",
+          "statement": "Daily styling time and weekly maintenance time describe different work. A zero in one field does not imply zero in the other, and neither should be filled in from a source average.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://www.artofmanliness.com/style/grooming/beard-grooming-products-routine/",
+              "locator": "Determining Your Best Beard Care Routine"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.gq.com/story/how-to-trim-your-beard",
+              "locator": "opening paragraphs; How to Maintain Your Beard Shape"
+            },
+            {
+              "kind": "local",
+              "doc_id": "rule-grooming-maintenance-routine"
+            }
+          ],
+          "support": "supported",
+          "applicability": {
+            "scope": "estimating daily versus periodic maintenance",
+            "conditions": {
+              "fields": "Keep daily styling and weekly maintenance as separate quantities."
+            }
+          },
+          "limitations": [
+            "The sources do not provide a conversion between daily and weekly time.",
+            "A customer may perform maintenance outside the reported routine, so zero remains a reported constraint rather than proof of no grooming."
+          ]
+        },
+        {
+          "claim_id": "professional-service-is-a-tradeoff",
+          "claim_type": "practical_guidance",
+          "statement": "A professional barber can establish an outline, handle difficult lines and demonstrate maintenance, but service involves cost, travel and less direct control than home trimming. Professional help is an option, not a requirement.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://www.gq.com/story/how-to-trim-your-beard",
+              "locator": "opening paragraphs; Step 3: Define Your Beard's Edges"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.beards.org/grooming.php",
+              "locator": "Trimming; professional guidance"
+            },
+            {
+              "kind": "external",
+              "reference": "https://slman.com/grooming/everything-you-need-know-about-beards",
+              "locator": "How straightforward is beard maintenance?"
+            }
+          ],
+          "support": "supported",
+          "applicability": {
+            "scope": "choosing professional versus home maintenance",
+            "conditions": {
+              "tradeoff": "Compare the customer's time, budget, skill and desired outline rather than treating professional service as mandatory."
+            }
+          },
+          "limitations": [
+            "The sources do not establish uniform service quality or availability.",
+            "A customer with a major or irreversible shape change may still choose professional help."
+          ]
+        },
+        {
+          "claim_id": "service-price-requires-local-quote",
+          "claim_type": "market_observation",
+          "statement": "A source example add-on price is not a local price. Service cost, currency, taxes and availability vary by market, so a current local quote or the customer's own budget is required before treating a service as affordable.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://academy.cadmen.ca/post/barber-beard-line-up",
+              "locator": "service pricing discussion"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.gq.com/story/how-to-trim-your-beard",
+              "locator": "opening paragraphs"
+            }
+          ],
+          "support": "unknown",
+          "applicability": {
+            "scope": "estimating professional-service cost",
+            "conditions": {
+              "price": "Use a current local quote or the customer's stated budget; do not reuse a source example as a local price."
+            }
+          },
+          "limitations": [
+            "The reviewed sources do not establish prices, currencies, taxes or availability in the customer's market.",
+            "The knowledge base does not define an affordability threshold."
+          ]
+        },
+        {
+          "claim_id": "workplace-acceptance-is-context-specific",
+          "claim_type": "practical_guidance",
+          "statement": "Workplace and food-service grooming expectations vary. A neat outline may be acceptable in one context and a beard may be restricted in another, so the customer must verify the applicable policy rather than relying on a general style rule.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://slman.com/grooming/everything-you-need-know-about-beards",
+              "locator": "workplace and professional-context guidance"
+            }
+          ],
+          "support": "limited",
+          "applicability": {
+            "scope": "workplace or professional appearance constraints",
+            "conditions": {
+              "context": "Use the customer's stated workplace policy or context; do not assume universal acceptance or restriction."
+            }
+          },
+          "limitations": [
+            "Only one reviewed source directly addresses workplace context.",
+            "The knowledge base does not establish legal, safety or employer-specific requirements."
+          ]
+        },
+        {
+          "claim_id": "sensitive-skin-gentle-and-test",
+          "claim_type": "practical_guidance",
+          "statement": "For sensitive skin, prefer gentle, fragrance-free products, avoid known irritants and patch-test a new product before using it broadly. Stop using a product that causes persistent irritation and seek qualified help when needed.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://www.aad.org/public/everyday-care/skin-care-secrets/face/healthy-beard",
+              "locator": "Dr. Rossi's three-step skin care plan"
+            },
+            {
+              "kind": "external",
+              "reference": "https://slman.com/grooming/everything-you-need-know-about-beards",
+              "locator": "sensitive-skin and product guidance"
+            }
+          ],
+          "support": "limited",
+          "applicability": {
+            "scope": "product selection and skin comfort during grooming",
+            "conditions": {
+              "skin": "Use gentle products and test a small area first when sensitivity is reported."
+            }
+          },
+          "limitations": [
+            "This is grooming guidance, not medical diagnosis or treatment.",
+            "Persistent irritation, rash, infection or a suspected skin condition requires qualified medical or dermatological assessment."
+          ]
+        },
+        {
+          "claim_id": "zero-budget-is-known-zero",
+          "claim_type": "practical_guidance",
+          "statement": "An explicit zero budget is a known constraint, not missing data. It excludes new product or tool purchases and paid services unless the customer already has access to them; do not assume a free option exists.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://www.gq.com/story/how-to-trim-your-beard",
+              "locator": "opening paragraphs"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.artofmanliness.com/style/grooming/beard-grooming-products-routine/",
+              "locator": "A Quick Rundown on Products"
+            },
+            {
+              "kind": "local",
+              "doc_id": "rule-grooming-maintenance-routine"
+            }
+          ],
+          "support": "supported",
+          "applicability": {
+            "scope": "budget-constrained maintenance choices",
+            "conditions": {
+              "budget": "Treat zero as known zero and use only existing tools, products or unpaid options."
+            }
+          },
+          "limitations": [
+            "The customer may have access to shared or gift tools that are not recorded.",
+            "The knowledge base does not establish that any particular style is free."
+          ]
+        },
+        {
+          "claim_id": "stop-before-over-trimming",
+          "claim_type": "practical_guidance",
+          "statement": "When the outline is already close, stop rather than repeatedly correcting small differences. Over-trimming removes coverage and can make the result look worse; allow regrowth or seek professional correction if needed.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://bookofbarbering.com/how-trim-a-beard",
+              "locator": "Step 4: Start Trimming; Step 5: Define the Neckline"
+            },
+            {
+              "kind": "external",
+              "reference": "https://academy.cadmen.ca/post/how-to-do-beard-lineup",
+              "locator": "step-by-step lineup guidance"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.gq.com/story/how-to-trim-your-beard",
+              "locator": "Step 2: Trim Your Beard"
+            }
+          ],
+          "support": "supported",
+          "applicability": {
+            "scope": "finishing a home trim or line-up",
+            "conditions": {
+              "result": "Stop when the outline is close; do not chase perfect symmetry with repeated cutting."
+            }
+          },
+          "limitations": [
+            "The sources do not define a universal tolerance for asymmetry.",
+            "A significantly uneven result may require professional correction rather than more home cutting."
+          ]
+        }
+      ],
+      "claim_support_counts": {
+        "supported": 4,
+        "limited": 3,
+        "unknown": 1
+      },
+      "confidence": null,
+      "limitations": [
+        "The sources are experience-based rather than measured schedules.",
+        "Growth rate and tolerance for unevenness are not established by the grooming sources.",
+        "The sources do not provide a conversion between daily and weekly time.",
+        "A customer may perform maintenance outside the reported routine, so zero remains a reported constraint rather than proof of no grooming.",
+        "The sources do not establish uniform service quality or availability.",
+        "A customer with a major or irreversible shape change may still choose professional help.",
+        "The reviewed sources do not establish prices, currencies, taxes or availability in the customer's market.",
+        "The knowledge base does not define an affordability threshold.",
+        "Only one reviewed source directly addresses workplace context.",
+        "The knowledge base does not establish legal, safety or employer-specific requirements.",
+        "This is grooming guidance, not medical diagnosis or treatment.",
+        "Persistent irritation, rash, infection or a suspected skin condition requires qualified medical or dermatological assessment.",
+        "The customer may have access to shared or gift tools that are not recorded.",
+        "The knowledge base does not establish that any particular style is free.",
+        "The sources do not define a universal tolerance for asymmetry.",
+        "A significantly uneven result may require professional correction rather than more home cutting."
+      ],
+      "fallback": "Unknown or unobserved data stays unknown. Explanatory claims are not hard constraints. Only an explicit customer boundary or verified construction-specific contradiction can block this exact current version.",
+      "review_status": "pending qualified K4 review; no receipt asserted",
+      "ranking_readiness": "not rankable as currently drafted"
+    },
+    {
+      "canonical_rule_id": "rule-grooming-maintenance-routine",
+      "version": 1,
+      "document_status": "draft",
+      "queue_priority": "P2",
+      "priority_class": "important practical explanations",
+      "review_category": "practical instruction",
+      "decision_role": "explanation",
+      "launch_scope": "Explain care/trim preparation as conditional tasks; no universal schedule.",
+      "applicability": {
+        "scope": "Routine care for the current facial-hair surface and the skin beneath it",
+        "families": [
+          "clean_shaven",
+          "stubble",
+          "goatee",
+          "full_beard",
+          "moustache",
+          "sideburns",
+          "mutton_chops",
+          "soul_patch"
+        ],
+        "assessment": "Observe current length, hair texture, skin comfort, environment, available tools, daily styling minutes and weekly maintenance minutes. Clean shaven still has a skin-care surface but no beard hair to comb or condition."
+      },
+      "exact_claims": [
+        {
+          "claim_id": "maintenance-routine-is-customer-specific",
+          "claim_type": "practical_guidance",
+          "statement": "Beards and the skin beneath them differ, so cleansing, detangling, conditioning and trimming should follow the observed hair, skin comfort, environment and available time. A routine that works for one beard is not a universal schedule for another.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://www.beards.org/grooming.php",
+              "locator": "opening guidance; Keeping a beard clean"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.artofmanliness.com/style/grooming/beard-grooming-products-routine/",
+              "locator": "Determining Your Best Beard Care Routine"
+            }
+          ],
+          "support": "supported",
+          "applicability": {
+            "scope": "routine selection for any current facial-hair surface",
+            "conditions": {
+              "inputs": "Current length, texture, skin comfort, environment and available time."
+            }
+          },
+          "limitations": [
+            "The sources are grooming guides, not controlled comparisons of routines.",
+            "A product or routine still needs individual trial and may need to change with season, length or skin comfort."
+          ]
+        },
+        {
+          "claim_id": "cleanse-gentle-and-rinse",
+          "claim_type": "practical_guidance",
+          "statement": "Wash the face and any beard hair with a gentle cleanser suited to the skin, massage it through the hair and skin, rinse thoroughly and pat dry. Harsh or poorly rinsed products can leave dryness, flaking or irritation.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://www.aad.org/public/everyday-care/skin-care-secrets/face/healthy-beard",
+              "locator": "Dr. Rossi's three-step skin care plan: Wash your face and beard every day"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.beards.org/grooming.php",
+              "locator": "Keeping a beard clean"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.artofmanliness.com/style/grooming/beard-grooming-products-routine/",
+              "locator": "Washing"
+            }
+          ],
+          "support": "supported",
+          "applicability": {
+            "scope": "cleansing the face, beard, moustache and sideburns",
+            "conditions": {
+              "product": "Use a gentle cleanser appropriate to the customer's skin type and rinse thoroughly."
+            }
+          },
+          "limitations": [
+            "Cleansing frequency is not universal; dry, oily, sensitive or acne-prone skin may need different products or advice.",
+            "Persistent irritation, rash or a suspected skin condition is outside this knowledge scope."
+          ]
+        },
+        {
+          "claim_id": "detangle-before-trim",
+          "claim_type": "construction",
+          "statement": "Comb or brush facial hair in its natural growth direction before trimming so the true length and stray hairs are visible. Work in consistent zones and check both sides before cutting further.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://bookofbarbering.com/how-trim-a-beard",
+              "locator": "2. Comb it out the way it grows"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.beards.org/grooming.php",
+              "locator": "Keeping a beard clean"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.gq.com/story/how-to-trim-your-beard",
+              "locator": "Step 1: Beard Prep"
+            }
+          ],
+          "support": "supported",
+          "applicability": {
+            "scope": "visible beard, moustache or sideburn hair with enough length to comb",
+            "conditions": {
+              "preparation": "Detangle in the natural growth direction and work in repeatable zones."
+            }
+          },
+          "limitations": [
+            "Very short stubble may not need combing before every maintenance pass.",
+            "Tangles or shedding that do not resolve with normal combing require separate assessment."
+          ]
+        },
+        {
+          "claim_id": "conditioning-softens-not-grows",
+          "claim_type": "practical_guidance",
+          "statement": "Beard oil, balm or conditioner can soften hair and skin, add shine, reduce visible flyaways and provide some shaping control. These products do not establish new follicle growth or guarantee a fuller beard.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://www.aad.org/public/everyday-care/skin-care-secrets/face/healthy-beard",
+              "locator": "Dr. Rossi's three-step skin care plan: Moisturize; Groom"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.artofmanliness.com/style/grooming/beard-grooming-products-routine/",
+              "locator": "A Quick Rundown on Products: Beard oil; Beard balm; Beard growth oils/supplements"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.beards.org/grooming.php",
+              "locator": "Keeping a beard clean"
+            }
+          ],
+          "support": "supported",
+          "applicability": {
+            "scope": "conditioning and light shaping of existing facial hair",
+            "conditions": {
+              "product": "Match the product to skin type and the amount of shaping control needed."
+            }
+          },
+          "limitations": [
+            "Product formulas, scents, skin sensitivity and desired finish vary; a patch test or small trial may be needed.",
+            "A growth product or supplement claim is not established by these grooming sources."
+          ]
+        },
+        {
+          "claim_id": "maintenance-time-is-customer-specific",
+          "claim_type": "practical_guidance",
+          "statement": "The reviewed sources describe routines ranging from a quick comb to daily washing, conditioning, line work and periodic trims. They do not establish universal minutes, a universal washing frequency or one maintenance interval for every beard.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://slman.com/grooming/everything-you-need-know-about-beards",
+              "locator": "How straightforward is beard maintenance?"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.gq.com/story/how-to-trim-your-beard",
+              "locator": "How to Maintain Your Beard Shape"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.artofmanliness.com/style/grooming/beard-grooming-products-routine/",
+              "locator": "Washing; Trimming"
+            }
+          ],
+          "support": "limited",
+          "applicability": {
+            "scope": "estimating routine work from customer-reported time",
+            "conditions": {
+              "inputs": "Use the customer's actual routine, length, growth and desired finish rather than a source average."
+            }
+          },
+          "limitations": [
+            "The sources offer experience-based examples, not measured time requirements.",
+            "Daily styling time and weekly maintenance time describe different tasks and should not be combined without an explicit basis."
+          ]
+        },
+        {
+          "claim_id": "zero-maintenance-is-known-zero",
+          "claim_type": "practical_guidance",
+          "statement": "An explicit zero for daily styling or weekly maintenance is a known customer constraint, not missing data. It does not make a style maintenance-free; compare whether the selected style and finish can fit that constraint.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://www.gq.com/story/how-to-trim-your-beard",
+              "locator": "opening paragraphs; How to Maintain Your Beard Shape"
+            },
+            {
+              "kind": "external",
+              "reference": "https://slman.com/grooming/everything-you-need-know-about-beards",
+              "locator": "How straightforward is beard maintenance?"
+            },
+            {
+              "kind": "local",
+              "doc_id": "rule-grooming-growth-uncertainty"
+            }
+          ],
+          "support": "supported",
+          "applicability": {
+            "scope": "explicit zero time available for grooming",
+            "conditions": {
+              "meaning": "Treat zero as known zero, not unknown; keep style feasibility conditional."
+            }
+          },
+          "limitations": [
+            "Zero recorded time does not prove that no grooming occurs outside the recorded routine.",
+            "The knowledge base does not establish a genuinely maintenance-free beard style."
+          ]
+        }
+      ],
+      "claim_support_counts": {
+        "supported": 5,
+        "limited": 1,
+        "unknown": 0
+      },
+      "confidence": null,
+      "limitations": [
+        "The sources are grooming guides, not controlled comparisons of routines.",
+        "A product or routine still needs individual trial and may need to change with season, length or skin comfort.",
+        "Cleansing frequency is not universal; dry, oily, sensitive or acne-prone skin may need different products or advice.",
+        "Persistent irritation, rash or a suspected skin condition is outside this knowledge scope.",
+        "Very short stubble may not need combing before every maintenance pass.",
+        "Tangles or shedding that do not resolve with normal combing require separate assessment.",
+        "Product formulas, scents, skin sensitivity and desired finish vary; a patch test or small trial may be needed.",
+        "A growth product or supplement claim is not established by these grooming sources.",
+        "The sources offer experience-based examples, not measured time requirements.",
+        "Daily styling time and weekly maintenance time describe different tasks and should not be combined without an explicit basis.",
+        "Zero recorded time does not prove that no grooming occurs outside the recorded routine.",
+        "The knowledge base does not establish a genuinely maintenance-free beard style.",
+        "No universal line, length, time, growth prediction, medical inference, or personalized suitability claim."
+      ],
+      "fallback": "Unknown or unobserved data stays unknown. Explanatory claims are not hard constraints. Only an explicit customer boundary or verified construction-specific contradiction can block this exact current version.",
+      "review_status": "pending qualified K4 review; no receipt asserted",
+      "ranking_readiness": "not rankable as currently drafted"
+    },
+    {
+      "canonical_rule_id": "rule-grooming-trim-technique-and-tools",
+      "version": 1,
+      "document_status": "draft",
+      "queue_priority": "P2",
+      "priority_class": "important practical explanations",
+      "review_category": "practical instruction",
+      "decision_role": "explanation",
+      "launch_scope": "Explain conservative trim sequence and tool-task fit; no brand/guard translation.",
+      "applicability": {
+        "scope": "Home or professional trimming technique for existing facial hair",
+        "families": [
+          "clean_shaven",
+          "stubble",
+          "goatee",
+          "full_beard",
+          "moustache",
+          "sideburns",
+          "mutton_chops",
+          "soul_patch"
+        ],
+        "assessment": "Identify the current hair regions, the desired outline and length, the tools actually available and whether the customer is shaping at home or with a professional. Clean shaven uses shaving technique but no beard-length guard."
+      },
+      "exact_claims": [
+        {
+          "claim_id": "start-longer-and-step-down",
+          "claim_type": "practical_guidance",
+          "statement": "Begin with a longer guard or attachment than the intended final length, check the result, then step down one length at a time and re-check. Cutting shorter is immediate and cannot be undone by combing or product.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://churchcalifornia.com/blogs/notes-observations/the-diy-beard-trim-professional-instruction-from-church-barber",
+              "locator": "Start With A Longer Guard"
+            },
+            {
+              "kind": "external",
+              "reference": "https://bookofbarbering.com/how-trim-a-beard",
+              "locator": "Step 3: Pick Your Length"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.gq.com/story/how-to-trim-your-beard",
+              "locator": "Step 2: Trim Your Beard"
+            }
+          ],
+          "support": "supported",
+          "applicability": {
+            "scope": "length reduction with clippers, trimmers or scissors",
+            "conditions": {
+              "starting_length": "Start longer than the intended final length and check before reducing further."
+            }
+          },
+          "limitations": [
+            "Tool guard increments differ, so the number of intermediate steps varies by tool.",
+            "A major shape change may be safer with a professional who can establish the outline first."
+          ]
+        },
+        {
+          "claim_id": "dry-hair-length-check",
+          "claim_type": "practical_guidance",
+          "statement": "Check facial-hair length when the hair is dry. Wet hair can hang lower and appear longer, then dry shorter, so the final length and outline should be verified dry.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://bookofbarbering.com/how-trim-a-beard",
+              "locator": "Step 2: Make Sure Your Beard Is Completely Dry"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.beards.org/grooming.php",
+              "locator": "Trimming"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.artofmanliness.com/style/grooming/beard-grooming-products-routine/",
+              "locator": "Trimming"
+            }
+          ],
+          "support": "supported",
+          "applicability": {
+            "scope": "checking length and outline before and after trimming",
+            "conditions": {
+              "hair_state": "Use dry hair for the final length check."
+            }
+          },
+          "limitations": [
+            "Some sources describe damp preparation for washing or detangling; that does not replace a dry length check.",
+            "Very short stubble gives less visible length change but still benefits from a consistent check."
+          ]
+        },
+        {
+          "claim_id": "guard-numbers-are-tool-specific",
+          "claim_type": "practical_guidance",
+          "statement": "Guard numbers and millimetre markings are not directly comparable across brands and tool models. Use the markings and instructions for the tool in hand instead of translating a guard number from another tool.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://bookofbarbering.com/how-trim-a-beard",
+              "locator": "Step 3: Pick Your Length"
+            }
+          ],
+          "support": "limited",
+          "applicability": {
+            "scope": "selecting a guard or attachment for a specific clipper or trimmer",
+            "conditions": {
+              "tool": "Use the actual tool's own length chart and instructions."
+            }
+          },
+          "limitations": [
+            "Only one reviewed source directly states the cross-brand mismatch.",
+            "Worn, modified or incorrectly seated guards can produce a different result even on the same tool."
+          ]
+        },
+        {
+          "claim_id": "work-in-zones-and-check-symmetry",
+          "claim_type": "construction",
+          "statement": "Trim in consistent zones and compare both sides against a central reference before continuing. Stop and re-check after each pass rather than chasing a small asymmetry with repeated cutting.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://bookofbarbering.com/how-trim-a-beard",
+              "locator": "Step 4: Start Trimming; Step 5: Define the Neckline; Step 6: Define the Cheek Line"
+            },
+            {
+              "kind": "external",
+              "reference": "https://academy.cadmen.ca/post/how-to-do-beard-lineup",
+              "locator": "step-by-step lineup guidance"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.gq.com/story/how-to-trim-your-beard",
+              "locator": "Step 2: Trim Your Beard; Step 3: Define Your Beard's Edges"
+            }
+          ],
+          "support": "supported",
+          "applicability": {
+            "scope": "shaping length and outlines on both sides of the face",
+            "conditions": {
+              "method": "Use repeatable zones and compare both sides before removing more hair."
+            }
+          },
+          "limitations": [
+            "Natural growth direction and facial asymmetry can make a perfectly mirrored result inappropriate.",
+            "The customer's explicit preservation boundaries take priority over a source's preferred outline."
+          ]
+        },
+        {
+          "claim_id": "neckline-landmark-not-universal",
+          "claim_type": "practical_guidance",
+          "statement": "A common starting reference for the neckline is about one to two finger widths above the Adam's apple, but the exact height depends on neck shape, beard length and the desired outline. Keep the head level, create a controlled curve and choose conservatively because a higher line removes coverage that takes time to regrow.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://academy.cadmen.ca/post/how-to-do-beard-lineup",
+              "locator": "neckline section"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.gq.com/story/how-to-trim-your-beard",
+              "locator": "Step 3: Define Your Beard's Edges"
+            },
+            {
+              "kind": "external",
+              "reference": "https://bookofbarbering.com/how-trim-a-beard",
+              "locator": "Step 5: Define the Neckline"
+            },
+            {
+              "kind": "external",
+              "reference": "https://churchcalifornia.com/blogs/notes-observations/the-diy-beard-trim-professional-instruction-from-church-barber",
+              "locator": "Neckline guidance"
+            }
+          ],
+          "support": "supported",
+          "applicability": {
+            "scope": "defining or maintaining a neckline on a beard, goatee or extended facial-hair style",
+            "conditions": {
+              "head_position": "Keep the head level so the line is not distorted by tilting."
+            }
+          },
+          "limitations": [
+            "The finger-width reference is a starting landmark, not a universal measurement.",
+            "Too high a line can remove under-chin coverage; too low a line can look unmaintained.",
+            "The final line should follow the customer's preferred outline and preservation boundaries."
+          ]
+        },
+        {
+          "claim_id": "cheek-line-natural-default",
+          "claim_type": "practical_guidance",
+          "statement": "Use the natural cheek line as the default unless the customer explicitly wants a higher or more defined line. Removing hair above the natural line can take weeks to regrow, so define conservatively and check both sides.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://academy.cadmen.ca/post/how-to-do-beard-lineup",
+              "locator": "cheek line section"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.gq.com/story/how-to-trim-your-beard",
+              "locator": "Step 3: Define Your Beard's Edges"
+            },
+            {
+              "kind": "external",
+              "reference": "https://bookofbarbering.com/how-trim-a-beard",
+              "locator": "Step 6: Define the Cheek Line"
+            },
+            {
+              "kind": "external",
+              "reference": "https://churchcalifornia.com/blogs/notes-observations/the-diy-beard-trim-professional-instruction-from-church-barber",
+              "locator": "Natural cheek line guidance"
+            }
+          ],
+          "support": "supported",
+          "applicability": {
+            "scope": "defining or maintaining a cheek line",
+            "conditions": {
+              "default": "Prefer the natural line unless the customer requests a defined or higher line."
+            }
+          },
+          "limitations": [
+            "Natural cheek lines vary widely and are not a symmetry standard.",
+            "A very high or artificial line may conflict with the customer's stated boundaries or workplace context."
+          ]
+        },
+        {
+          "claim_id": "moustache-lip-line-trim",
+          "claim_type": "construction",
+          "statement": "Comb the moustache downward, relax the mouth and trim only the hairs that cross the lip line. Avoid cutting into the top or main body of the moustache, and check the result with the mouth relaxed and closed.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://churchcalifornia.com/blogs/notes-observations/the-diy-beard-trim-professional-instruction-from-church-barber",
+              "locator": "Moustache guidance"
+            },
+            {
+              "kind": "external",
+              "reference": "https://bookofbarbering.com/how-trim-a-beard",
+              "locator": "Step 7: Trim the Mustache"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.gq.com/story/how-to-trim-your-beard",
+              "locator": "Step 4: Trim Your Mustache"
+            },
+            {
+              "kind": "external",
+              "reference": "https://academy.cadmen.ca/post/how-to-do-beard-lineup",
+              "locator": "moustache line section"
+            }
+          ],
+          "support": "supported",
+          "applicability": {
+            "scope": "moustache or moustache portion of a beard, goatee or other style",
+            "conditions": {
+              "mouth_state": "Check the lip line with the mouth relaxed and closed."
+            }
+          },
+          "limitations": [
+            "Lip interference and preferred moustache length are customer-specific.",
+            "Scissors or a detail trimmer require care near the lip; a professional is an option if the customer is unsure."
+          ]
+        },
+        {
+          "claim_id": "sideburn-blend-technique",
+          "claim_type": "construction",
+          "statement": "Blend sideburns into the surrounding scalp hair and beard rather than leaving an isolated block or notch. Work from longer to shorter and keep the transition gradual.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://churchcalifornia.com/blogs/notes-observations/the-diy-beard-trim-professional-instruction-from-church-barber",
+              "locator": "sideburn guidance"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.gq.com/story/how-to-trim-your-beard",
+              "locator": "Step 2: Trim Your Beard; sideburn guidance"
+            },
+            {
+              "kind": "external",
+              "reference": "https://slman.com/grooming/everything-you-need-know-about-beards",
+              "locator": "sideburn guidance"
+            }
+          ],
+          "support": "supported",
+          "applicability": {
+            "scope": "sideburns connected to scalp hair or a beard",
+            "conditions": {
+              "transition": "Keep a gradual length transition between scalp hair, sideburn and beard."
+            }
+          },
+          "limitations": [
+            "A very short scalp fade may require a different blending approach or professional help.",
+            "The customer may explicitly prefer a separated sideburn shape."
+          ]
+        },
+        {
+          "claim_id": "tool-task-mapping",
+          "claim_type": "practical_guidance",
+          "statement": "Match the tool to the task: clippers for bulk length, detail trimmers for lines and short edges, a razor for clean skin, scissors for stray hairs and moustache detail, and a comb or brush for preparation and direction. No specific brand is required.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://bookofbarbering.com/how-trim-a-beard",
+              "locator": "Step 3: Pick Your Length; Step 4: Start Trimming; Step 7: Trim the Mustache"
+            },
+            {
+              "kind": "external",
+              "reference": "https://churchcalifornia.com/blogs/notes-observations/the-diy-beard-trim-professional-instruction-from-church-barber",
+              "locator": "tool and lineup guidance"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.gq.com/story/how-to-trim-your-beard",
+              "locator": "Step 2: Trim Your Beard; Step 3: Define Your Beard's Edges"
+            }
+          ],
+          "support": "supported",
+          "applicability": {
+            "scope": "choosing a tool for length, outline, clean-skin or detail work",
+            "conditions": {
+              "tools": "Use only tools the customer actually has or can access."
+            }
+          },
+          "limitations": [
+            "The sources describe common tool roles, not a required product list.",
+            "Tool availability and skill are separate constraints; unknown availability is not evidence of no tools."
+          ]
+        },
+        {
+          "claim_id": "clean-and-seat-tools",
+          "claim_type": "practical_guidance",
+          "statement": "Clean and maintain clippers and trimmers according to their instructions, seat guards correctly and replace dull or damaged blades. A poorly seated guard, dirty blade or dull cutter can pull hair or produce an uneven result.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://bookofbarbering.com/how-trim-a-beard",
+              "locator": "Step 3: Pick Your Length; tool preparation guidance"
+            }
+          ],
+          "support": "limited",
+          "applicability": {
+            "scope": "home trimming equipment",
+            "conditions": {
+              "equipment": "Follow the tool manufacturer's cleaning, oiling and blade-replacement instructions."
+            }
+          },
+          "limitations": [
+            "Only one reviewed source directly covers equipment care.",
+            "This knowledge base does not establish a universal cleaning interval or repair procedure."
+          ]
+        }
+      ],
+      "claim_support_counts": {
+        "supported": 8,
+        "limited": 2,
+        "unknown": 0
+      },
+      "confidence": null,
+      "limitations": [
+        "Tool guard increments differ, so the number of intermediate steps varies by tool.",
+        "A major shape change may be safer with a professional who can establish the outline first.",
+        "Some sources describe damp preparation for washing or detangling; that does not replace a dry length check.",
+        "Very short stubble gives less visible length change but still benefits from a consistent check.",
+        "Only one reviewed source directly states the cross-brand mismatch.",
+        "Worn, modified or incorrectly seated guards can produce a different result even on the same tool.",
+        "Natural growth direction and facial asymmetry can make a perfectly mirrored result inappropriate.",
+        "The customer's explicit preservation boundaries take priority over a source's preferred outline.",
+        "The finger-width reference is a starting landmark, not a universal measurement.",
+        "Too high a line can remove under-chin coverage; too low a line can look unmaintained.",
+        "The final line should follow the customer's preferred outline and preservation boundaries.",
+        "Natural cheek lines vary widely and are not a symmetry standard.",
+        "A very high or artificial line may conflict with the customer's stated boundaries or workplace context.",
+        "Lip interference and preferred moustache length are customer-specific.",
+        "Scissors or a detail trimmer require care near the lip; a professional is an option if the customer is unsure.",
+        "A very short scalp fade may require a different blending approach or professional help.",
+        "The customer may explicitly prefer a separated sideburn shape.",
+        "The sources describe common tool roles, not a required product list.",
+        "Tool availability and skill are separate constraints; unknown availability is not evidence of no tools.",
+        "Only one reviewed source directly covers equipment care.",
+        "This knowledge base does not establish a universal cleaning interval or repair procedure."
+      ],
+      "fallback": "Unknown or unobserved data stays unknown. Explanatory claims are not hard constraints. Only an explicit customer boundary or verified construction-specific contradiction can block this exact current version.",
+      "review_status": "pending qualified K4 review; no receipt asserted",
+      "ranking_readiness": "not rankable as currently drafted"
+    },
+    {
+      "canonical_rule_id": "rule-grooming-constrained-alternatives",
+      "version": 1,
+      "document_status": "draft",
+      "queue_priority": "P1",
+      "priority_class": "launch-critical recommendation guidance",
+      "review_category": "alternative selection",
+      "decision_role": "recommendation with customer confirmation",
+      "launch_scope": "Compare only alternatives preserving explicit goals/boundaries; disclose coverage and upkeep changes.",
+      "applicability": {
+        "scope": "Constrained facial-hair choices involving time, budget, tools, skin comfort, coverage or workplace context",
+        "families": [
+          "clean_shaven",
+          "stubble",
+          "goatee",
+          "full_beard",
+          "moustache",
+          "sideburns",
+          "mutton_chops",
+          "soul_patch"
+        ],
+        "assessment": "Identify the customer's actual constraints and the features that must be preserved. Compare alternatives against both, and distinguish an unknown constraint from an explicit no-access or zero constraint."
+      },
+      "exact_claims": [
+        {
+          "claim_id": "alternative-must-preserve-goal-and-boundary",
+          "claim_type": "conditional_compatibility",
+          "statement": "A lower-maintenance or lower-cost alternative is compatible only when it still preserves the customer's desired outcome and explicit appearance boundaries. If it changes a preserved feature, present the tradeoff rather than calling it an equivalent option.",
+          "evidence": [
+            {
+              "kind": "local",
+              "doc_id": "rule-grooming-transformations"
+            },
+            {
+              "kind": "local",
+              "doc_id": "rule-grooming-maintenance-practicality"
+            },
+            {
+              "kind": "local",
+              "doc_id": "rule-beard-edge-boundaries"
+            }
+          ],
+          "support": "supported",
+          "applicability": {
+            "scope": "any alternative proposed under a practical constraint",
+            "conditions": {
+              "compatibility": "Preserve the stated goal and appearance boundaries; otherwise state the tradeoff."
+            }
+          },
+          "limitations": [
+            "The knowledge base does not define every customer boundary.",
+            "An alternative may be acceptable after the customer explicitly revises the goal."
+          ]
+        },
+        {
+          "claim_id": "shorter-is-not-automatically-lower-upkeep",
+          "claim_type": "conditional_compatibility",
+          "statement": "A shorter style is not automatically lower maintenance. Stubble and short beards can need frequent line work, while a longer beard may need less frequent bulk trimming but more washing, combing and drying. Compare the actual tasks and intervals rather than equating short with low effort.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://bookofbarbering.com/how-trim-a-beard",
+              "locator": "Step 3: Pick Your Length; maintenance guidance"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.gq.com/story/how-to-trim-your-beard",
+              "locator": "opening paragraphs; How to Maintain Your Beard Shape"
+            },
+            {
+              "kind": "external",
+              "reference": "https://slman.com/grooming/everything-you-need-know-about-beards",
+              "locator": "How straightforward is beard maintenance?"
+            },
+            {
+              "kind": "local",
+              "doc_id": "rule-grooming-maintenance-practicality"
+            }
+          ],
+          "support": "supported",
+          "applicability": {
+            "scope": "comparing styles by required maintenance",
+            "conditions": {
+              "comparison": "Compare the specific daily and weekly tasks, not length alone."
+            }
+          },
+          "limitations": [
+            "The sources do not provide measured time for each style.",
+            "Individual tolerance for an uneven outline changes how often maintenance is needed."
+          ]
+        },
+        {
+          "claim_id": "lower-upkeep-may-change-coverage",
+          "claim_type": "conditional_compatibility",
+          "statement": "A lower-upkeep option may reduce length, width or outline work, but it can also expose patchiness or remove coverage the customer wanted. Treat the visual coverage change as a tradeoff rather than claiming the alternative preserves the original look.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://academy.cadmen.ca/post/how-to-do-beard-lineup",
+              "locator": "cheek-line and neckline guidance"
+            },
+            {
+              "kind": "external",
+              "reference": "https://bookofbarbering.com/how-trim-a-beard",
+              "locator": "Step 3: Pick Your Length"
+            },
+            {
+              "kind": "local",
+              "doc_id": "rule-grooming-growth-uncertainty"
+            },
+            {
+              "kind": "local",
+              "doc_id": "rule-grooming-facial-visual-effects"
+            }
+          ],
+          "support": "limited",
+          "applicability": {
+            "scope": "alternatives that reduce length or narrow the visible outline",
+            "conditions": {
+              "coverage": "Check whether the smaller visible area still meets the customer's coverage goal."
+            }
+          },
+          "limitations": [
+            "The sources describe general visual effects, not an individual's appearance.",
+            "Patchy coverage may need assessment rather than a styling promise."
+          ]
+        },
+        {
+          "claim_id": "unknown-tools-not-no-tools",
+          "claim_type": "practical_guidance",
+          "statement": "Unknown tool availability is not the same as having no tools. Do not recommend a home trim as if a clipper or trimmer is available, and do not tell the customer to buy one when tool access is unknown; ask for clarification or offer an option that does not assume purchase.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://www.gq.com/story/how-to-trim-your-beard",
+              "locator": "Step 1: Beard Prep; Step 2: Trim Your Beard"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.beards.org/grooming.php",
+              "locator": "Trimming"
+            },
+            {
+              "kind": "local",
+              "doc_id": "rule-grooming-trim-technique-and-tools"
+            }
+          ],
+          "support": "supported",
+          "applicability": {
+            "scope": "recommendations conditioned on tool access",
+            "conditions": {
+              "tool_state": "Distinguish unknown availability from known no-access."
+            }
+          },
+          "limitations": [
+            "The knowledge base cannot confirm what the customer owns.",
+            "A recommendation that assumes a tool remains conditional until the customer confirms access."
+          ]
+        },
+        {
+          "claim_id": "zero-budget-excludes-new-purchases",
+          "claim_type": "conditional_compatibility",
+          "statement": "With an explicit zero budget, exclude new tool, product and paid-service purchases unless the customer already has access to them. Use only existing resources or a no-purchase option, and do not describe a paid service as free.",
+          "evidence": [
+            {
+              "kind": "local",
+              "doc_id": "rule-grooming-maintenance-practicality"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.gq.com/story/how-to-trim-your-beard",
+              "locator": "opening paragraphs"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.artofmanliness.com/style/grooming/beard-grooming-products-routine/",
+              "locator": "A Quick Rundown on Products"
+            }
+          ],
+          "support": "supported",
+          "applicability": {
+            "scope": "zero-budget alternatives",
+            "conditions": {
+              "purchases": "Exclude new purchases and paid services unless already funded or owned."
+            }
+          },
+          "limitations": [
+            "The customer may have unrecorded access to shared tools or a gift service.",
+            "The knowledge base does not establish that any particular style has zero ongoing cost."
+          ]
+        },
+        {
+          "claim_id": "patchy-alternatives-do-not-invent-fullness",
+          "claim_type": "conditional_compatibility",
+          "statement": "An alternative for patchy coverage must work with the customer's existing hair distribution. Do not claim that a product, routine or styling trick will create new fullness where coverage is absent; choose a shape that uses existing coverage or state that a fuller result is not established.",
+          "evidence": [
+            {
+              "kind": "local",
+              "doc_id": "rule-grooming-growth-uncertainty"
+            },
+            {
+              "kind": "local",
+              "doc_id": "rule-grooming-growth-requirements"
+            },
+            {
+              "kind": "local",
+              "doc_id": "rule-grooming-facial-visual-effects"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.aad.org/public/everyday-care/skin-care-secrets/face/healthy-beard",
+              "locator": "How do I grow a healthy beard?"
+            }
+          ],
+          "support": "supported",
+          "applicability": {
+            "scope": "alternatives for uneven or patchy facial-hair coverage",
+            "conditions": {
+              "coverage": "Use the existing hair distribution; do not promise new growth."
+            }
+          },
+          "limitations": [
+            "The sources do not establish a treatment for absent coverage or a guaranteed density increase.",
+            "Persistent patchiness may warrant professional or medical assessment."
+          ]
+        },
+        {
+          "claim_id": "professional-help-when-tools-or-skill-unknown",
+          "claim_type": "practical_guidance",
+          "statement": "When the customer lacks the tools, skill or confidence for a desired change, professional help is a valid alternative. A professional can establish the shape and demonstrate maintenance, but the option remains subject to cost, availability and the customer's agreement.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://www.gq.com/story/how-to-trim-your-beard",
+              "locator": "opening paragraphs; Step 3: Define Your Beard's Edges"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.beards.org/grooming.php",
+              "locator": "Trimming"
+            },
+            {
+              "kind": "external",
+              "reference": "https://slman.com/grooming/everything-you-need-know-about-beards",
+              "locator": "How straightforward is beard maintenance?"
+            }
+          ],
+          "support": "supported",
+          "applicability": {
+            "scope": "alternatives where home tool access or skill is insufficient",
+            "conditions": {
+              "service": "Offer professional help as conditional on cost, availability and consent."
+            }
+          },
+          "limitations": [
+            "The knowledge base does not establish local service prices or availability.",
+            "Professional help is not required for every trim and may not fit a zero budget."
+          ]
+        }
+      ],
+      "claim_support_counts": {
+        "supported": 6,
+        "limited": 1,
+        "unknown": 0
+      },
+      "confidence": null,
+      "limitations": [
+        "The knowledge base does not define every customer boundary.",
+        "An alternative may be acceptable after the customer explicitly revises the goal.",
+        "The sources do not provide measured time for each style.",
+        "Individual tolerance for an uneven outline changes how often maintenance is needed.",
+        "The sources describe general visual effects, not an individual's appearance.",
+        "Patchy coverage may need assessment rather than a styling promise.",
+        "The knowledge base cannot confirm what the customer owns.",
+        "A recommendation that assumes a tool remains conditional until the customer confirms access.",
+        "The customer may have unrecorded access to shared tools or a gift service.",
+        "The knowledge base does not establish that any particular style has zero ongoing cost.",
+        "The sources do not establish a treatment for absent coverage or a guaranteed density increase.",
+        "Persistent patchiness may warrant professional or medical assessment.",
+        "The knowledge base does not establish local service prices or availability.",
+        "Professional help is not required for every trim and may not fit a zero budget."
+      ],
+      "fallback": "Unknown or unobserved data stays unknown. Explanatory claims are not hard constraints. Only an explicit customer boundary or verified construction-specific contradiction can block this exact current version.",
+      "review_status": "pending qualified K4 review; no receipt asserted",
+      "ranking_readiness": "not rankable as currently drafted"
+    },
+    {
+      "canonical_rule_id": "rule-hairstyle-natural-texture-dry-shape",
+      "version": 1,
+      "document_status": "draft",
+      "queue_priority": "P1",
+      "priority_class": "launch-critical feasibility",
+      "review_category": "conditional feasibility",
+      "decision_role": "conditional feasibility",
+      "launch_scope": "For wave/curl contraction, compare the outline on released dry hair; no universal texture/length threshold.",
+      "applicability": {
+        "family": "Natural texture styles",
+        "hairstyle": "Wavy, curly and coily hair in natural dry fall",
+        "assessment": "Compare the same section in its dry resting state and when damp or stretched, avoiding a fixed shrinkage assumption."
+      },
+      "exact_claims": [
+        {
+          "claim_id": "natural-texture-dry-shape",
+          "claim_type": "construction",
+          "statement": "Dry resting length and outline can differ from damp or tensioned length when the wave or curl contracts. Check the intended perimeter and layer endpoints on released dry hair to assess the construction.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://www.samvilla.com/blogs/hair-tutorials/how-to-cut-style-and-maintain-curly-hair",
+              "locator": "Consultation, pattern/density/shrinkage and dry shape checks"
+            }
+          ],
+          "support": "supported",
+          "applicability": {
+            "scope": "Wavy, curly and coily hair in natural dry fall construction examples",
+            "conditions": {
+              "family": "Natural texture styles",
+              "hairstyle": "Wavy, curly and coily hair in natural dry fall",
+              "assessment": "Compare the same section in its dry resting state and when damp or stretched, avoiding a fixed shrinkage assumption."
+            }
+          },
+          "limitations": [
+            "Texture describes the hair, while the perimeter, layering and finish describe the style.",
+            "Curl pattern, density and shrinkage can vary across one head. The source does not give a universal length allowance or a single correct cutting method across textures."
+          ],
+          "uncertainty": "If dry fall cannot be observed, the resting length and silhouette remain unassessed."
+        }
+      ],
+      "claim_support_counts": {
+        "supported": 1,
+        "limited": 0,
+        "unknown": 0
+      },
+      "confidence": null,
+      "limitations": [
+        "Texture describes the hair, while the perimeter, layering and finish describe the style.",
+        "Curl pattern, density and shrinkage can vary across one head. The source does not give a universal length allowance or a single correct cutting method across textures."
+      ],
+      "fallback": "Unknown or unobserved data stays unknown. Explanatory claims are not hard constraints. Only an explicit customer boundary or verified construction-specific contradiction can block this exact current version.",
+      "review_status": "pending qualified K4 review; no receipt asserted",
+      "ranking_readiness": "potentially rankable only after all approval/data/release conditions"
+    },
+    {
+      "canonical_rule_id": "rule-hairstyle-feasibility-drying-tools-and-heat-budget",
+      "version": 1,
+      "document_status": "draft",
+      "queue_priority": "P1",
+      "priority_class": "launch-critical feasibility",
+      "review_category": "practical routine comparison",
+      "decision_role": "explanation / conditional practicality",
+      "launch_scope": "Compare natural fall with stated tools/heat routine; no safety guarantee or candidate-specific time.",
+      "applicability": {
+        "topic": "Styling and routine care",
+        "hairstyle": "Natural texture, directed lift and sweep, fringe, bobs and layers",
+        "assessment": "Compare the intended dry finish, available drying conditions, tools and wearer-reported fragility or processing history."
+      },
+      "exact_claims": [
+        {
+          "claim_id": "drying-tools-and-heat-budget",
+          "claim_type": "practical_guidance",
+          "statement": "Air drying can preserve an acceptable resting shape with fewer heated steps. A diffuser can support a curl arrangement and directed dryer airflow with a comb or brush can set a different direction. A heat-protection product is a separate step in some heated routines. Compare the least manipulation and heat that achieve the requested finish, and reduce hot-tool contact if it is used.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://www.aad.org/public/diseases/hair-loss/hair-care/styling",
+              "locator": "How to style hair without damage, air drying, brushing, long-lasting hold and hot tools"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.aad.org/public/diseases/hair-loss/insider/stop-damage",
+              "locator": "Sections 1–8, gentle cleansing, swimming, detangling, hot tools and extensions"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.samvilla.com/blogs/hair-tutorials/how-to-cut-style-and-maintain-curly-hair",
+              "locator": "What to Do Before You Pick Up Your Shears and Cutting Techniques That Preserve Curl Pattern"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.samvilla.com/blogs/hair-tutorials/how-to-blow-dry-bangs-with-a-cowlick",
+              "locator": "Tools Required and step-by-step directions"
+            }
+          ],
+          "support": "limited",
+          "applicability": {
+            "scope": "Internal cross-family draft guidance for Natural texture, directed lift and sweep, fringe, bobs and layers",
+            "conditions": {
+              "topic": "Styling and routine care",
+              "hairstyle": "Natural texture, directed lift and sweep, fringe, bobs and layers",
+              "assessment": "Compare the intended dry finish, available drying conditions, tools and wearer-reported fragility or processing history."
+            }
+          },
+          "limitations": [
+            "A heat-protection label does not establish a safe temperature or eliminate risk. Fragility or prior processing calls for qualified assessment before additional heat or strong manipulation. Actual drying time and response vary.",
+            "Source usage assessment for publication is pending. The cited material supports original internal drafting."
+          ],
+          "uncertainty": "Apply only where the starting observations and wearer constraints are established. Comparative effort and individual outcomes are uncertain."
+        }
+      ],
+      "claim_support_counts": {
+        "supported": 0,
+        "limited": 1,
+        "unknown": 0
+      },
+      "confidence": null,
+      "limitations": [
+        "A heat-protection label does not establish a safe temperature or eliminate risk. Fragility or prior processing calls for qualified assessment before additional heat or strong manipulation. Actual drying time and response vary.",
+        "Source usage assessment for publication is pending. The cited material supports original internal drafting."
+      ],
+      "fallback": "Unknown or unobserved data stays unknown. Explanatory claims are not hard constraints. Only an explicit customer boundary or verified construction-specific contradiction can block this exact current version.",
+      "review_status": "pending qualified K4 review; no receipt asserted",
+      "ranking_readiness": "not rankable as currently drafted"
+    },
+    {
+      "canonical_rule_id": "rule-hairstyle-feasibility-daily-direction-reset-and-lift",
+      "version": 1,
+      "document_status": "draft",
+      "queue_priority": "P2",
+      "priority_class": "important practical explanations",
+      "review_category": "practical direction instruction",
+      "decision_role": "explanation",
+      "launch_scope": "Compare local reset with natural fall; actual growth/cowlick remains customer-specific.",
+      "applicability": {
+        "topic": "Daily preparation",
+        "hairstyle": "Crop, lifted, parted, swept and pixie arrangements",
+        "assessment": "Check original part, front growth direction, crown whorl, side and nape fall, and the dry front or top reach before selecting a refresh technique."
+      },
+      "exact_claims": [
+        {
+          "claim_id": "daily-direction-reset-and-lift",
+          "claim_type": "practical_guidance",
+          "statement": "Compare a finger reset along natural fall with rewetting and combing or brushing the regions that must change direction. Keep the work local if only the fringe or part needs resetting. A larger raised sweep can require sectioning, directed airflow and hold. If the front is too short to reach, compare local lift or a softer sweep following growth rather than trying to force the full direction.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://www.samvilla.com/blogs/hair-tutorials/blow-drying-techniques",
+              "locator": "How to Blow Dry Bangs with a Cowlick and How to Round Brush Your Hair Away from Your Face"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.samvilla.com/blogs/hair-tutorials/double-identity-side-sweeping-fringe-and-chunky-textured-fringe-2-ways-to-cut-bangs",
+              "locator": "Side-Sweeping Fringe and What About Cowlicks"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.samvilla.com/blogs/hair-tutorials/rock-haircut-refresh",
+              "locator": "Written fringe, face-frame and finish steps"
+            }
+          ],
+          "support": "limited",
+          "applicability": {
+            "scope": "Internal cross-family draft guidance for Crop, lifted, parted, swept and pixie arrangements",
+            "conditions": {
+              "topic": "Daily preparation",
+              "hairstyle": "Crop, lifted, parted, swept and pixie arrangements",
+              "assessment": "Check original part, front growth direction, crown whorl, side and nape fall, and the dry front or top reach before selecting a refresh technique."
+            }
+          },
+          "limitations": [
+            "A directional set is temporary. This comparison does not establish which technique lasts longer, how much heat is needed or how long the routine takes. Distinguish a chosen style from growth at the root.",
+            "Source usage assessment for publication is pending. The cited material supports original internal drafting."
+          ],
+          "uncertainty": "Apply only where the starting observations and wearer constraints are established. Comparative effort and individual outcomes are uncertain."
+        }
+      ],
+      "claim_support_counts": {
+        "supported": 0,
+        "limited": 1,
+        "unknown": 0
+      },
+      "confidence": null,
+      "limitations": [
+        "A directional set is temporary. This comparison does not establish which technique lasts longer, how much heat is needed or how long the routine takes. Distinguish a chosen style from growth at the root.",
+        "Source usage assessment for publication is pending. The cited material supports original internal drafting.",
+        "Professional example or care guidance only. No universal length, guard, maintenance interval, density requirement, face suitability or customer eligibility."
+      ],
+      "fallback": "Unknown or unobserved data stays unknown. Explanatory claims are not hard constraints. Only an explicit customer boundary or verified construction-specific contradiction can block this exact current version.",
+      "review_status": "pending qualified K4 review; no receipt asserted",
+      "ranking_readiness": "not rankable as currently drafted"
+    }
+  ],
+  "required_existing_supporting_documents_outside_queue": [
+    {
+      "canonical_rule_id": "rule-hairstyle-french-crop-caesar-differentiation",
+      "version": 1,
+      "status": "draft",
+      "reason": "Essential claim referenced by term-hair-french-crop; distinguishes adjacent crop constructions.",
+      "claims": [
+        {
+          "claim_id": "french-crop-caesar-differentiation",
+          "claim_type": "construction",
+          "statement": "CADMEN's French crop example keeps a compact top directed into a defined forward fringe. Its textured crop description emphasizes separated surface lengths. Wahl's Caesar example also ends in a straight forward fringe, so a blunt edge alone cannot distinguish Caesar from French crop.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://academy.cadmen.ca/blogs/b/barber-french-crop-guide",
+              "locator": "The Defining Feature: The Fringe; The Sides; FAQ on French crop versus textured crop"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.clipandchill.com/textured-crop-guide",
+              "locator": "What a Textured Crop Is, shared naming in practice"
+            },
+            {
+              "kind": "external",
+              "reference": "https://wahlusa.com/media/wahl-home-haircutting.pdf",
+              "locator": "Caesar Cut, printed pp. 17–20, including the final straight fringe"
+            }
+          ],
+          "support": "supported",
+          "applicability": {
+            "scope": "French crop, textured crop and Caesar examples construction and dry assessment",
+            "conditions": {
+              "family": "Crop styles",
+              "hairstyle": "French crop, textured crop and Caesar examples",
+              "region": "Forward top and fringe, temple and side transition",
+              "assessment": "Compare forehead edge, top surface and lower side lengths independently on released dry hair."
+            }
+          },
+          "limitations": [
+            "A defined fringe can be blunt or softly broken, and a textured crop can still be worn forward. Ask for top texture, dry fringe line and side transition instead of assuming exact equivalence or exclusion.",
+            "Taper, fade placement and shortest side length are independent of the name. Do not impose a universal top length or brow clearance."
+          ],
+          "uncertainty": "Professional usage varies. Use the source examples as constructions rather than rigid definitions."
+        }
+      ],
+      "confidence": null,
+      "review_pending": true
+    },
+    {
+      "canonical_rule_id": "rule-hairstyle-crop-fringe-length-edge-feasibility",
+      "version": 1,
+      "status": "draft",
+      "reason": "Existing candidate term references this for fringe/edge interpretation; not a numeric threshold.",
+      "claims": [
+        {
+          "claim_id": "crop-fringe-length-edge-feasibility",
+          "claim_type": "styling_tendency",
+          "statement": "A shorter resting fringe leaves more room above the brows, while a longer resting fringe can approach them. At the same apparent length, a blunt edge reads as a more continuous line and a textured edge can separate into visible ends.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://www.clipandchill.com/textured-crop-guide",
+              "locator": "Fringe Length: The Most Important Decision; Blunt Fringe vs Textured Fringe"
+            },
+            {
+              "kind": "external",
+              "reference": "https://academy.cadmen.ca/blogs/b/barber-french-crop-guide",
+              "locator": "Styling at Home and FAQ on styling forward with fingers"
+            },
+            {
+              "kind": "external",
+              "reference": "https://www.samvilla.com/blogs/hair-tutorials/how-to-cut-style-and-maintain-curly-hair",
+              "locator": "Consultation and dry curl assessment"
+            }
+          ],
+          "support": "limited",
+          "applicability": {
+            "scope": "Shorter or longer crop fringe, with blunt or broken edge construction and dry assessment",
+            "conditions": {
+              "family": "Crop styles",
+              "hairstyle": "Shorter or longer crop fringe, with blunt or broken edge",
+              "region": "Front hairline, forehead edge and brow approach",
+              "assessment": "Observe the fringe along its natural dry direction without tension, including any cowlick or shrinkage."
+            }
+          },
+          "limitations": [
+            "Dry length and edge texture are separate choices. Dense sections, curl contraction and a forward hairline whorl can interrupt the target line. Thin coverage may show through a highly separated edge.",
+            "When natural fall already goes forward, compare a finger-set, softly finished edge before requiring heat or firm hold. A longer retained fringe can be assessed dry before an irreversible shorter cut."
+          ],
+          "uncertainty": "The sources offer practice guidance. They establish no universal length, maintenance interval or suitability for a texture."
+        }
+      ],
+      "confidence": null,
+      "review_pending": true
+    },
+    {
+      "canonical_rule_id": "rule-grooming-goatee-construction",
+      "version": 1,
+      "status": "draft",
+      "reason": "Required to describe Classic Goatee/Van Dyke alternatives if offered.",
+      "claims": [
+        {
+          "claim_id": "classic-goatee-construction",
+          "claim_type": "construction",
+          "statement": "A goatee is chin hair with the cheeks shaved bare. One reference defines the standard form as chin and soul-patch hair without a moustache, while another treats the moustache as optional or joined; the label alone does not settle upper-lip coverage.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/goatee-styles",
+              "locator": "What is a goatee; Goatee section"
+            },
+            {
+              "kind": "external",
+              "reference": "https://beardedcolonel.co.uk/beard-styles/goatee/",
+              "locator": "What a goatee actually is; The variations"
+            }
+          ],
+          "support": "supported",
+          "limitations": [
+            "Moustache inclusion varies by source and shop usage."
+          ]
+        },
+        {
+          "claim_id": "circle-beard-construction",
+          "claim_type": "construction",
+          "statement": "A circle beard connects the moustache and chin hair around the mouth to form a closed ring; it is commonly mislabeled a Van Dyke.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/goatee-styles",
+              "locator": "Circle Beard section"
+            },
+            {
+              "kind": "external",
+              "reference": "https://beardedcolonel.co.uk/beard-styles/goatee/",
+              "locator": "Goatee, Van Dyke and circle beard"
+            }
+          ],
+          "support": "supported"
+        },
+        {
+          "claim_id": "extended-goatee-construction",
+          "claim_type": "construction",
+          "statement": "An extended goatee is a goatee-and-moustache form widened along the jawline with the upper cheeks bare. The extension stops between the jaw corner and below the ear and is bounded by a low cheek line.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://www.beards.org/extended_goatee.php",
+              "locator": "about the extended goatee and mustache; growing an extended goatee"
+            },
+            {
+              "kind": "external",
+              "reference": "https://beardedcolonel.co.uk/beard-styles/extended-goatee/",
+              "locator": "What separates it from the rest of the family; Cutting it"
+            }
+          ],
+          "support": "supported",
+          "limitations": [
+            "Extension length varies; some sources call it a tailback or Hollywoodian."
+          ]
+        },
+        {
+          "claim_id": "van-dyke-construction",
+          "claim_type": "construction",
+          "statement": "A Van Dyke combines a chin beard with a moustache kept separate at the mouth corners, producing a T-like rather than closed-ring outline; a handlebar moustache is common.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/goatee-styles",
+              "locator": "Goatee vs Van Dyke; Van Dyke Goatee section"
+            },
+            {
+              "kind": "external",
+              "reference": "https://beardedcolonel.co.uk/beard-styles/goatee/",
+              "locator": "Goatee, Van Dyke and circle beard"
+            }
+          ],
+          "support": "supported"
+        },
+        {
+          "claim_id": "balbo-construction",
+          "claim_type": "construction",
+          "statement": "A Balbo is a goatee-and-moustache variation with the goatee shaped like an inverted T and the moustache disconnected; one reference also allows omitting the moustache.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://www.beards.org/balbo.php",
+              "locator": "about the balbo"
+            }
+          ],
+          "support": "limited",
+          "limitations": [
+            "Only one reference was reviewed; connection and width vary in common usage."
+          ],
+          "uncertainty": "The Balbo label is not used consistently across sources."
+        },
+        {
+          "claim_id": "anchor-construction",
+          "claim_type": "construction",
+          "statement": "An anchor beard combines a moustache, soul patch and chin goatee with jawline extensions wider than the moustache, producing an anchor-like outline; one reference describes the moustache as disconnected from the chin.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/goatee-styles",
+              "locator": "Anchor Beard section"
+            },
+            {
+              "kind": "external",
+              "reference": "https://beardedcolonel.co.uk/beard-styles/goatee/",
+              "locator": "The Iron Man question"
+            }
+          ],
+          "support": "supported",
+          "limitations": [
+            "Sources disagree on whether the moustache connects; the outline, not connection, defines the anchor."
+          ]
+        },
+        {
+          "claim_id": "goatee-with-moustache-family",
+          "claim_type": "construction",
+          "statement": "A goatee with moustache combines chin hair and upper-lip hair; the mouth-corner connection separates a closed circle beard from a disconnected goatee-with-moustache.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://www.beardbrand.com/blogs/urbanbeardsman/goatee-styles",
+              "locator": "What is a goatee; Circle Beard; Disconnected Goatee"
+            },
+            {
+              "kind": "external",
+              "reference": "https://beardedcolonel.co.uk/beard-styles/goatee/",
+              "locator": "Joined or separate: the moustache decision"
+            }
+          ],
+          "support": "supported"
+        },
+        {
+          "claim_id": "petite-goatee-construction",
+          "claim_type": "construction",
+          "statement": "A petite goatee is a small, tightly trimmed chin patch, usually with an optional moustache, kept about 2-3 cm wide and above the jawline; it is also called a chin puff.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://beardedcolonel.co.uk/beard-styles/petite-goatee/",
+              "locator": "At a glance; What it is; Cutting it"
+            }
+          ],
+          "support": "limited",
+          "limitations": [
+            "Single reference; size ranges are approximate and the moustache is optional."
+          ]
+        },
+        {
+          "claim_id": "soul-patch-construction",
+          "claim_type": "construction",
+          "statement": "A soul patch is hair confined to the small area immediately below the middle of the lower lip.",
+          "evidence": [
+            {
+              "kind": "external",
+              "reference": "https://www.beards.org/soul_patch.php",
+              "locator": "about the soul patch; growing a soul patch"
+            }
+          ],
+          "support": "limited",
+          "limitations": [
+            "Size is set by preference and growth pattern."
+          ]
+        }
+      ],
+      "confidence": null,
+      "review_pending": true
+    }
+  ],
+  "classification": {
+    "descriptive_guidance": "Construction descriptions do not decide personal suitability.",
+    "practical_instructions": "Explain technique/routine; not hard constraints.",
+    "conditional_feasibility": "Use only known relevant observations; missing data remains unknown.",
+    "hard_constraints": "No new hard constraints. Preserve explicit customer exclusions; require verified current construction contradiction before blocking this exact version.",
+    "preference_handling": "Fringe edge, sides/back transition, moustache treatment, outline and routine are choices unless reviewer approves an essential construction property.",
+    "alternative_selection": "Preserve explicit goal/boundary; disclose changed cheek coverage or construction; require customer confirmation."
+  },
+  "excluded": [
+    {
+      "id": "rule-general-grooming-combined-appearance",
+      "reason": "Unsupported combined effects excluded by founder direction."
+    },
+    {
+      "id": "rel-k11-bottom-footwear-pairs-with",
+      "reason": "Unsupported relationship excluded; current queue has no evidence or claim."
+    },
+    {
+      "id": "K9-K13 non-grooming rules",
+      "reason": "Not needed for these two appearance references; gates remain unchanged."
+    }
+  ],
+  "lifecycle_warning": "Production trust anchor is unconfigured. Existing is_rankable requires every rule claim to be supported; selected documents containing limited/unknown claims cannot rank as written. A content narrowing/revision requires a new version and review. Explanation-purpose receipt diagnostics prevent ranking. No receipt/trust/activation is prepared.",
+  "activation_authorized": false
+}

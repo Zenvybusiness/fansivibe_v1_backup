@@ -48,6 +48,11 @@ DEFAULT_D24_GROOMING_QUERIES: tuple[KnowledgeQuery, ...] = (
 _D24_PRACTICAL_RULE_IDS = (
     "rule-grooming-beard-construction",
     "rule-grooming-maintenance-routine",
+    "rule-grooming-growth-requirements",
+    "rule-grooming-growth-uncertainty",
+    "rule-grooming-constrained-alternatives",
+    "rule-grooming-maintenance-practicality",
+    "rule-grooming-trim-technique-and-tools",
 )
 
 

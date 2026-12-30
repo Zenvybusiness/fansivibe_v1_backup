@@ -1,0 +1,10 @@
+# DA-04A Exact Remaining Blockers
+
+- **No authorized live trend provider:** credentials, data license/terms, provider contract and ingestion adapter for search-interest/media/adoption data are absent. The reported Myntra metrics are secondhand, lack raw data and exact comparison bounds, and cannot qualify as direct K14 demand inputs.
+- **No continuous runtime ingestion for this collection:** the 15 observations are manual KE13-compatible staging records. K14's runtime input contract exists, but there is no approved path that ingests this editorial/forecast mix as eligible demand observations. D5/D6 accepts product-level catalog facts and does not represent these claims.
+- **Insufficient current evidence:** collected material includes stale or aging source publications, forecasts and editorial statements. None qualifies as a fresh, direct observation under current signal freshness windows. A more recent publication date alone would not supply the missing observation timestamp or measured signal.
+- **Canonical coverage gaps:** 20 of 36 terms are unresolved and one is related-only. Compound clothing, color, regional footwear, hair and grooming terms cannot be safely mapped to existing identities by approximation. Canonical additions require their own evidence and governance.
+- **Customer retrieval is incomplete:** Discover Trending uses catalog activity rather than the staged trend records; no supported trend-guidance integration was found for AI Stylist or Home. K14.3 remains unavailable without its existing provider/release dependencies.
+- **Governance is pending:** these records have not had required professional/evidence review, FFO approval, qualifying receipts or trusted release configuration. They remain collection-only and customer-ineligible.
+
+No implementation change is justified by these blockers. Resolve them through authorized source access, evidence review, identity governance and existing FFO release controls before any application integration or activation.

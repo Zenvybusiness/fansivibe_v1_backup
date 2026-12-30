@@ -44,6 +44,15 @@ DEFAULT_D23_HAIRSTYLE_QUERIES: tuple[KnowledgeQuery, ...] = (
     ),
 )
 
+_D23_PRACTICAL_RULE_IDS = (
+    "rule-hairstyle-natural-texture-dry-shape",
+    "rule-hairstyle-natural-wave-curl-drying-arrangement",
+    "rule-hairstyle-feasibility-drying-tools-and-heat-budget",
+    "rule-hairstyle-feasibility-daily-direction-reset-and-lift",
+    "rule-hairstyle-lifted-style-dry-hold-check",
+    "rule-hairstyle-feasibility-texture-aware-cleansing-and-refresh",
+)
+
 
 def evaluate_hairstyle_intelligence_internal(
     context_result: ContextBuildResult,
@@ -68,6 +77,10 @@ def evaluate_hairstyle_intelligence_internal(
 ) -> HairstyleIntelligenceResult:
     """Internal-only application entry point for D2.3 Hairstyle Intelligence."""
     source = operational_source if operational_source is not None else CatalogKnowledgeSource()
+    if isolated_inspection and usage_purpose == "internal_inspection":
+        queries = (*queries, *(KnowledgeQuery(domain="hair", rule_id=rule_id,
+                                               usage_purpose="internal_inspection")
+                               for rule_id in _D23_PRACTICAL_RULE_IDS))
     combined_input = resolve_domain_knowledge(
         context_result,
         decision_task=decision_task,

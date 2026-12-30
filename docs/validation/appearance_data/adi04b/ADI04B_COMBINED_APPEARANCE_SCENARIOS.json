@@ -1,0 +1,1337 @@
+{
+  "scenario_count": 20,
+  "profile_groups": [
+    {
+      "profile_group": "C01_both_feasible",
+      "profile": {
+        "hair_texture": "straight",
+        "hair_density": "medium",
+        "hair_length_cm": 10,
+        "hair_length_category": "long",
+        "beard_present": true,
+        "beard_density": "dense",
+        "beard_coverage_pattern": "even",
+        "beard_length_cm": 4,
+        "beard_length_category": "medium"
+      },
+      "goal": "Both constructions appear locally feasible",
+      "hair_candidates": [
+        "textured_quiff",
+        "classic_pompadour"
+      ],
+      "beard_candidates": [
+        "full_beard",
+        "classic_stubble"
+      ],
+      "evaluated_pairs": 4,
+      "legacy_candidate_order_hair": [
+        "textured_quiff",
+        "classic_pompadour"
+      ],
+      "legacy_candidate_order_beard": [
+        "classic_stubble",
+        "full_beard"
+      ]
+    },
+    {
+      "profile_group": "C02_coverage_limit",
+      "profile": {
+        "hair_texture": "wavy",
+        "hair_density": "medium",
+        "hair_length_cm": 8,
+        "hair_length_category": "medium",
+        "beard_present": true,
+        "beard_density": "sparse",
+        "beard_coverage_pattern": "chin_only",
+        "beard_length_cm": 2,
+        "beard_length_category": "short"
+      },
+      "goal": "Use natural hair; beard should respect chin-only coverage",
+      "hair_candidates": [
+        "side_part",
+        "brushed_up_undercut"
+      ],
+      "beard_candidates": [
+        "structured_goatee",
+        "goatee_with_mustache"
+      ],
+      "evaluated_pairs": 4,
+      "legacy_candidate_order_hair": [
+        "side_part",
+        "brushed_up_undercut"
+      ],
+      "legacy_candidate_order_beard": [
+        "structured_goatee",
+        "goatee_with_mustache"
+      ]
+    },
+    {
+      "profile_group": "C03_insufficient_length_and_growth",
+      "profile": {
+        "hair_texture": "straight",
+        "hair_density": "medium",
+        "hair_length_cm": 3,
+        "hair_length_category": "short",
+        "beard_present": true,
+        "beard_density": "sparse",
+        "beard_coverage_pattern": "cheeks_less_dense",
+        "beard_length_cm": 0.8,
+        "beard_length_category": "short"
+      },
+      "goal": "Longer hair and fuller beard goal",
+      "hair_candidates": [
+        "textured_quiff",
+        "classic_pompadour"
+      ],
+      "beard_candidates": [
+        "full_beard",
+        "structured_goatee"
+      ],
+      "evaluated_pairs": 4,
+      "legacy_candidate_order_hair": [
+        "textured_quiff",
+        "classic_pompadour"
+      ],
+      "legacy_candidate_order_beard": [
+        "structured_goatee",
+        "full_beard"
+      ]
+    },
+    {
+      "profile_group": "C04_maintenance_conflict",
+      "profile": {
+        "hair_texture": "straight",
+        "hair_density": "dense",
+        "hair_length_cm": 9,
+        "hair_length_category": "long",
+        "beard_present": true,
+        "beard_density": "medium",
+        "beard_coverage_pattern": "even",
+        "beard_length_cm": 3,
+        "beard_length_category": "medium"
+      },
+      "goal": "Low daily maintenance",
+      "hair_candidates": [
+        "classic_pompadour",
+        "brushed_up_undercut"
+      ],
+      "beard_candidates": [
+        "classic_stubble",
+        "goatee_with_mustache"
+      ],
+      "evaluated_pairs": 4,
+      "legacy_candidate_order_hair": [
+        "classic_pompadour",
+        "brushed_up_undercut"
+      ],
+      "legacy_candidate_order_beard": [
+        "classic_stubble",
+        "goatee_with_mustache"
+      ]
+    },
+    {
+      "profile_group": "C05_missing_attributes",
+      "profile": {},
+      "goal": "Suggest a coordinated look without assuming unknown texture or beard growth",
+      "hair_candidates": [
+        "textured_quiff",
+        "side_part"
+      ],
+      "beard_candidates": [
+        "full_beard",
+        "structured_goatee"
+      ],
+      "evaluated_pairs": 4,
+      "legacy_candidate_order_hair": [
+        "textured_quiff",
+        "side_part"
+      ],
+      "legacy_candidate_order_beard": [
+        "structured_goatee",
+        "full_beard"
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "scenario_id": "C01_both_feasible__textured_quiff__full_beard",
+      "profile_group": "C01_both_feasible",
+      "synthetic_profile": {
+        "hair_texture": "straight",
+        "hair_density": "medium",
+        "hair_length_cm": 10,
+        "hair_length_category": "long",
+        "beard_present": true,
+        "beard_density": "dense",
+        "beard_coverage_pattern": "even",
+        "beard_length_cm": 4,
+        "beard_length_category": "medium"
+      },
+      "goal": "Both constructions appear locally feasible",
+      "daily_minutes": 8,
+      "hairstyle_candidate": "textured_quiff",
+      "beard_candidate": "full_beard",
+      "hair_feasibility": {
+        "operational_face_shape_compatibility": "unknown",
+        "detailed_facial_relationship": "policy_blocked",
+        "texture_feasibility": "unknown",
+        "density_and_volume_feasibility": "supported_feasible",
+        "length_construction_feasibility": "supported_feasible",
+        "hairline_and_growth_feasibility": "policy_blocked",
+        "transformation_feasibility": "unknown",
+        "maintenance_feasibility": "supported_feasible",
+        "preference_alignment": "not_evaluated",
+        "evidence_and_uncertainty": "conditional_feasibility"
+      },
+      "beard_feasibility": {
+        "operational_face_shape_compatibility": "unknown",
+        "detailed_facial_relationship": "policy_blocked",
+        "current_beard_state": "supported_feasible",
+        "density_feasibility": "supported_feasible",
+        "coverage_and_connectedness_feasibility": "supported_feasible",
+        "length_and_construction_feasibility": "supported_feasible",
+        "growth_related_feasibility": "policy_blocked",
+        "transformation_feasibility": "supported_feasible",
+        "maintenance_feasibility": "supported_feasible",
+        "explicit_preference_alignment": "supported_compatible",
+        "general_grooming_applicability": "not_evaluated",
+        "evidence_and_uncertainty": "ineligible_knowledge"
+      },
+      "relationship_status": "ineligible_knowledge",
+      "relationship_reason": [
+        "hair_beard_combined_rule_is_draft_or_ineligible"
+      ],
+      "relationship_eligibility": false,
+      "fixture_is_synthetic": false,
+      "candidate_order": {
+        "hair": [
+          "textured_quiff",
+          "classic_pompadour"
+        ],
+        "beard": [
+          "classic_stubble",
+          "full_beard"
+        ]
+      }
+    },
+    {
+      "scenario_id": "C01_both_feasible__textured_quiff__classic_stubble",
+      "profile_group": "C01_both_feasible",
+      "synthetic_profile": {
+        "hair_texture": "straight",
+        "hair_density": "medium",
+        "hair_length_cm": 10,
+        "hair_length_category": "long",
+        "beard_present": true,
+        "beard_density": "dense",
+        "beard_coverage_pattern": "even",
+        "beard_length_cm": 4,
+        "beard_length_category": "medium"
+      },
+      "goal": "Both constructions appear locally feasible",
+      "daily_minutes": 8,
+      "hairstyle_candidate": "textured_quiff",
+      "beard_candidate": "classic_stubble",
+      "hair_feasibility": {
+        "operational_face_shape_compatibility": "unknown",
+        "detailed_facial_relationship": "policy_blocked",
+        "texture_feasibility": "unknown",
+        "density_and_volume_feasibility": "supported_feasible",
+        "length_construction_feasibility": "supported_feasible",
+        "hairline_and_growth_feasibility": "policy_blocked",
+        "transformation_feasibility": "unknown",
+        "maintenance_feasibility": "supported_feasible",
+        "preference_alignment": "not_evaluated",
+        "evidence_and_uncertainty": "conditional_feasibility"
+      },
+      "beard_feasibility": {
+        "operational_face_shape_compatibility": "unknown",
+        "detailed_facial_relationship": "policy_blocked",
+        "current_beard_state": "supported_feasible",
+        "density_feasibility": "supported_feasible",
+        "coverage_and_connectedness_feasibility": "supported_feasible",
+        "length_and_construction_feasibility": "supported_feasible",
+        "growth_related_feasibility": "policy_blocked",
+        "transformation_feasibility": "supported_feasible",
+        "maintenance_feasibility": "supported_feasible",
+        "explicit_preference_alignment": "not_evaluated",
+        "general_grooming_applicability": "not_evaluated",
+        "evidence_and_uncertainty": "ineligible_knowledge"
+      },
+      "relationship_status": "ineligible_knowledge",
+      "relationship_reason": [
+        "hair_beard_combined_rule_is_draft_or_ineligible"
+      ],
+      "relationship_eligibility": false,
+      "fixture_is_synthetic": false,
+      "candidate_order": {
+        "hair": [
+          "textured_quiff",
+          "classic_pompadour"
+        ],
+        "beard": [
+          "classic_stubble",
+          "full_beard"
+        ]
+      }
+    },
+    {
+      "scenario_id": "C01_both_feasible__classic_pompadour__full_beard",
+      "profile_group": "C01_both_feasible",
+      "synthetic_profile": {
+        "hair_texture": "straight",
+        "hair_density": "medium",
+        "hair_length_cm": 10,
+        "hair_length_category": "long",
+        "beard_present": true,
+        "beard_density": "dense",
+        "beard_coverage_pattern": "even",
+        "beard_length_cm": 4,
+        "beard_length_category": "medium"
+      },
+      "goal": "Both constructions appear locally feasible",
+      "daily_minutes": 8,
+      "hairstyle_candidate": "classic_pompadour",
+      "beard_candidate": "full_beard",
+      "hair_feasibility": {
+        "operational_face_shape_compatibility": "unknown",
+        "detailed_facial_relationship": "policy_blocked",
+        "texture_feasibility": "unknown",
+        "density_and_volume_feasibility": "supported_feasible",
+        "length_construction_feasibility": "supported_feasible",
+        "hairline_and_growth_feasibility": "policy_blocked",
+        "transformation_feasibility": "unknown",
+        "maintenance_feasibility": "supported_feasible",
+        "preference_alignment": "not_evaluated",
+        "evidence_and_uncertainty": "conditional_feasibility"
+      },
+      "beard_feasibility": {
+        "operational_face_shape_compatibility": "unknown",
+        "detailed_facial_relationship": "policy_blocked",
+        "current_beard_state": "supported_feasible",
+        "density_feasibility": "supported_feasible",
+        "coverage_and_connectedness_feasibility": "supported_feasible",
+        "length_and_construction_feasibility": "supported_feasible",
+        "growth_related_feasibility": "policy_blocked",
+        "transformation_feasibility": "supported_feasible",
+        "maintenance_feasibility": "supported_feasible",
+        "explicit_preference_alignment": "supported_compatible",
+        "general_grooming_applicability": "not_evaluated",
+        "evidence_and_uncertainty": "ineligible_knowledge"
+      },
+      "relationship_status": "ineligible_knowledge",
+      "relationship_reason": [
+        "hair_beard_combined_rule_is_draft_or_ineligible"
+      ],
+      "relationship_eligibility": false,
+      "fixture_is_synthetic": false,
+      "candidate_order": {
+        "hair": [
+          "textured_quiff",
+          "classic_pompadour"
+        ],
+        "beard": [
+          "classic_stubble",
+          "full_beard"
+        ]
+      }
+    },
+    {
+      "scenario_id": "C01_both_feasible__classic_pompadour__classic_stubble",
+      "profile_group": "C01_both_feasible",
+      "synthetic_profile": {
+        "hair_texture": "straight",
+        "hair_density": "medium",
+        "hair_length_cm": 10,
+        "hair_length_category": "long",
+        "beard_present": true,
+        "beard_density": "dense",
+        "beard_coverage_pattern": "even",
+        "beard_length_cm": 4,
+        "beard_length_category": "medium"
+      },
+      "goal": "Both constructions appear locally feasible",
+      "daily_minutes": 8,
+      "hairstyle_candidate": "classic_pompadour",
+      "beard_candidate": "classic_stubble",
+      "hair_feasibility": {
+        "operational_face_shape_compatibility": "unknown",
+        "detailed_facial_relationship": "policy_blocked",
+        "texture_feasibility": "unknown",
+        "density_and_volume_feasibility": "supported_feasible",
+        "length_construction_feasibility": "supported_feasible",
+        "hairline_and_growth_feasibility": "policy_blocked",
+        "transformation_feasibility": "unknown",
+        "maintenance_feasibility": "supported_feasible",
+        "preference_alignment": "not_evaluated",
+        "evidence_and_uncertainty": "conditional_feasibility"
+      },
+      "beard_feasibility": {
+        "operational_face_shape_compatibility": "unknown",
+        "detailed_facial_relationship": "policy_blocked",
+        "current_beard_state": "supported_feasible",
+        "density_feasibility": "supported_feasible",
+        "coverage_and_connectedness_feasibility": "supported_feasible",
+        "length_and_construction_feasibility": "supported_feasible",
+        "growth_related_feasibility": "policy_blocked",
+        "transformation_feasibility": "supported_feasible",
+        "maintenance_feasibility": "supported_feasible",
+        "explicit_preference_alignment": "not_evaluated",
+        "general_grooming_applicability": "not_evaluated",
+        "evidence_and_uncertainty": "ineligible_knowledge"
+      },
+      "relationship_status": "ineligible_knowledge",
+      "relationship_reason": [
+        "hair_beard_combined_rule_is_draft_or_ineligible"
+      ],
+      "relationship_eligibility": false,
+      "fixture_is_synthetic": false,
+      "candidate_order": {
+        "hair": [
+          "textured_quiff",
+          "classic_pompadour"
+        ],
+        "beard": [
+          "classic_stubble",
+          "full_beard"
+        ]
+      }
+    },
+    {
+      "scenario_id": "C02_coverage_limit__side_part__structured_goatee",
+      "profile_group": "C02_coverage_limit",
+      "synthetic_profile": {
+        "hair_texture": "wavy",
+        "hair_density": "medium",
+        "hair_length_cm": 8,
+        "hair_length_category": "medium",
+        "beard_present": true,
+        "beard_density": "sparse",
+        "beard_coverage_pattern": "chin_only",
+        "beard_length_cm": 2,
+        "beard_length_category": "short"
+      },
+      "goal": "Use natural hair; beard should respect chin-only coverage",
+      "daily_minutes": 6,
+      "hairstyle_candidate": "side_part",
+      "beard_candidate": "structured_goatee",
+      "hair_feasibility": {
+        "operational_face_shape_compatibility": "unknown",
+        "detailed_facial_relationship": "policy_blocked",
+        "texture_feasibility": "unknown",
+        "density_and_volume_feasibility": "supported_feasible",
+        "length_construction_feasibility": "supported_feasible",
+        "hairline_and_growth_feasibility": "policy_blocked",
+        "transformation_feasibility": "unknown",
+        "maintenance_feasibility": "supported_feasible",
+        "preference_alignment": "not_evaluated",
+        "evidence_and_uncertainty": "conditional_feasibility"
+      },
+      "beard_feasibility": {
+        "operational_face_shape_compatibility": "unknown",
+        "detailed_facial_relationship": "policy_blocked",
+        "current_beard_state": "supported_feasible",
+        "density_feasibility": "supported_constraint",
+        "coverage_and_connectedness_feasibility": "unknown",
+        "length_and_construction_feasibility": "supported_feasible",
+        "growth_related_feasibility": "policy_blocked",
+        "transformation_feasibility": "conditional_feasibility",
+        "maintenance_feasibility": "supported_feasible",
+        "explicit_preference_alignment": "supported_compatible",
+        "general_grooming_applicability": "not_evaluated",
+        "evidence_and_uncertainty": "ineligible_knowledge"
+      },
+      "relationship_status": "ineligible_knowledge",
+      "relationship_reason": [
+        "hair_beard_combined_rule_is_draft_or_ineligible"
+      ],
+      "relationship_eligibility": false,
+      "fixture_is_synthetic": false,
+      "candidate_order": {
+        "hair": [
+          "side_part",
+          "brushed_up_undercut"
+        ],
+        "beard": [
+          "structured_goatee",
+          "goatee_with_mustache"
+        ]
+      }
+    },
+    {
+      "scenario_id": "C02_coverage_limit__side_part__goatee_with_mustache",
+      "profile_group": "C02_coverage_limit",
+      "synthetic_profile": {
+        "hair_texture": "wavy",
+        "hair_density": "medium",
+        "hair_length_cm": 8,
+        "hair_length_category": "medium",
+        "beard_present": true,
+        "beard_density": "sparse",
+        "beard_coverage_pattern": "chin_only",
+        "beard_length_cm": 2,
+        "beard_length_category": "short"
+      },
+      "goal": "Use natural hair; beard should respect chin-only coverage",
+      "daily_minutes": 6,
+      "hairstyle_candidate": "side_part",
+      "beard_candidate": "goatee_with_mustache",
+      "hair_feasibility": {
+        "operational_face_shape_compatibility": "unknown",
+        "detailed_facial_relationship": "policy_blocked",
+        "texture_feasibility": "unknown",
+        "density_and_volume_feasibility": "supported_feasible",
+        "length_construction_feasibility": "supported_feasible",
+        "hairline_and_growth_feasibility": "policy_blocked",
+        "transformation_feasibility": "unknown",
+        "maintenance_feasibility": "supported_feasible",
+        "preference_alignment": "not_evaluated",
+        "evidence_and_uncertainty": "conditional_feasibility"
+      },
+      "beard_feasibility": {
+        "operational_face_shape_compatibility": "unknown",
+        "detailed_facial_relationship": "policy_blocked",
+        "current_beard_state": "supported_feasible",
+        "density_feasibility": "supported_constraint",
+        "coverage_and_connectedness_feasibility": "unknown",
+        "length_and_construction_feasibility": "supported_feasible",
+        "growth_related_feasibility": "policy_blocked",
+        "transformation_feasibility": "conditional_feasibility",
+        "maintenance_feasibility": "supported_feasible",
+        "explicit_preference_alignment": "not_evaluated",
+        "general_grooming_applicability": "not_evaluated",
+        "evidence_and_uncertainty": "ineligible_knowledge"
+      },
+      "relationship_status": "ineligible_knowledge",
+      "relationship_reason": [
+        "hair_beard_combined_rule_is_draft_or_ineligible"
+      ],
+      "relationship_eligibility": false,
+      "fixture_is_synthetic": false,
+      "candidate_order": {
+        "hair": [
+          "side_part",
+          "brushed_up_undercut"
+        ],
+        "beard": [
+          "structured_goatee",
+          "goatee_with_mustache"
+        ]
+      }
+    },
+    {
+      "scenario_id": "C02_coverage_limit__brushed_up_undercut__structured_goatee",
+      "profile_group": "C02_coverage_limit",
+      "synthetic_profile": {
+        "hair_texture": "wavy",
+        "hair_density": "medium",
+        "hair_length_cm": 8,
+        "hair_length_category": "medium",
+        "beard_present": true,
+        "beard_density": "sparse",
+        "beard_coverage_pattern": "chin_only",
+        "beard_length_cm": 2,
+        "beard_length_category": "short"
+      },
+      "goal": "Use natural hair; beard should respect chin-only coverage",
+      "daily_minutes": 6,
+      "hairstyle_candidate": "brushed_up_undercut",
+      "beard_candidate": "structured_goatee",
+      "hair_feasibility": {
+        "operational_face_shape_compatibility": "unknown",
+        "detailed_facial_relationship": "policy_blocked",
+        "texture_feasibility": "unknown",
+        "density_and_volume_feasibility": "supported_feasible",
+        "length_construction_feasibility": "supported_feasible",
+        "hairline_and_growth_feasibility": "policy_blocked",
+        "transformation_feasibility": "unknown",
+        "maintenance_feasibility": "supported_feasible",
+        "preference_alignment": "not_evaluated",
+        "evidence_and_uncertainty": "conditional_feasibility"
+      },
+      "beard_feasibility": {
+        "operational_face_shape_compatibility": "unknown",
+        "detailed_facial_relationship": "policy_blocked",
+        "current_beard_state": "supported_feasible",
+        "density_feasibility": "supported_constraint",
+        "coverage_and_connectedness_feasibility": "unknown",
+        "length_and_construction_feasibility": "supported_feasible",
+        "growth_related_feasibility": "policy_blocked",
+        "transformation_feasibility": "conditional_feasibility",
+        "maintenance_feasibility": "supported_feasible",
+        "explicit_preference_alignment": "supported_compatible",
+        "general_grooming_applicability": "not_evaluated",
+        "evidence_and_uncertainty": "ineligible_knowledge"
+      },
+      "relationship_status": "ineligible_knowledge",
+      "relationship_reason": [
+        "hair_beard_combined_rule_is_draft_or_ineligible"
+      ],
+      "relationship_eligibility": false,
+      "fixture_is_synthetic": false,
+      "candidate_order": {
+        "hair": [
+          "side_part",
+          "brushed_up_undercut"
+        ],
+        "beard": [
+          "structured_goatee",
+          "goatee_with_mustache"
+        ]
+      }
+    },
+    {
+      "scenario_id": "C02_coverage_limit__brushed_up_undercut__goatee_with_mustache",
+      "profile_group": "C02_coverage_limit",
+      "synthetic_profile": {
+        "hair_texture": "wavy",
+        "hair_density": "medium",
+        "hair_length_cm": 8,
+        "hair_length_category": "medium",
+        "beard_present": true,
+        "beard_density": "sparse",
+        "beard_coverage_pattern": "chin_only",
+        "beard_length_cm": 2,
+        "beard_length_category": "short"
+      },
+      "goal": "Use natural hair; beard should respect chin-only coverage",
+      "daily_minutes": 6,
+      "hairstyle_candidate": "brushed_up_undercut",
+      "beard_candidate": "goatee_with_mustache",
+      "hair_feasibility": {
+        "operational_face_shape_compatibility": "unknown",
+        "detailed_facial_relationship": "policy_blocked",
+        "texture_feasibility": "unknown",
+        "density_and_volume_feasibility": "supported_feasible",
+        "length_construction_feasibility": "supported_feasible",
+        "hairline_and_growth_feasibility": "policy_blocked",
+        "transformation_feasibility": "unknown",
+        "maintenance_feasibility": "supported_feasible",
+        "preference_alignment": "not_evaluated",
+        "evidence_and_uncertainty": "conditional_feasibility"
+      },
+      "beard_feasibility": {
+        "operational_face_shape_compatibility": "unknown",
+        "detailed_facial_relationship": "policy_blocked",
+        "current_beard_state": "supported_feasible",
+        "density_feasibility": "supported_constraint",
+        "coverage_and_connectedness_feasibility": "unknown",
+        "length_and_construction_feasibility": "supported_feasible",
+        "growth_related_feasibility": "policy_blocked",
+        "transformation_feasibility": "conditional_feasibility",
+        "maintenance_feasibility": "supported_feasible",
+        "explicit_preference_alignment": "not_evaluated",
+        "general_grooming_applicability": "not_evaluated",
+        "evidence_and_uncertainty": "ineligible_knowledge"
+      },
+      "relationship_status": "ineligible_knowledge",
+      "relationship_reason": [
+        "hair_beard_combined_rule_is_draft_or_ineligible"
+      ],
+      "relationship_eligibility": false,
+      "fixture_is_synthetic": false,
+      "candidate_order": {
+        "hair": [
+          "side_part",
+          "brushed_up_undercut"
+        ],
+        "beard": [
+          "structured_goatee",
+          "goatee_with_mustache"
+        ]
+      }
+    },
+    {
+      "scenario_id": "C03_insufficient_length_and_growth__textured_quiff__full_beard",
+      "profile_group": "C03_insufficient_length_and_growth",
+      "synthetic_profile": {
+        "hair_texture": "straight",
+        "hair_density": "medium",
+        "hair_length_cm": 3,
+        "hair_length_category": "short",
+        "beard_present": true,
+        "beard_density": "sparse",
+        "beard_coverage_pattern": "cheeks_less_dense",
+        "beard_length_cm": 0.8,
+        "beard_length_category": "short"
+      },
+      "goal": "Longer hair and fuller beard goal",
+      "daily_minutes": 5,
+      "hairstyle_candidate": "textured_quiff",
+      "beard_candidate": "full_beard",
+      "hair_feasibility": {
+        "operational_face_shape_compatibility": "unknown",
+        "detailed_facial_relationship": "policy_blocked",
+        "texture_feasibility": "unknown",
+        "density_and_volume_feasibility": "supported_feasible",
+        "length_construction_feasibility": "supported_constraint",
+        "hairline_and_growth_feasibility": "policy_blocked",
+        "transformation_feasibility": "unknown",
+        "maintenance_feasibility": "supported_feasible",
+        "preference_alignment": "not_evaluated",
+        "evidence_and_uncertainty": "conditional_feasibility"
+      },
+      "beard_feasibility": {
+        "operational_face_shape_compatibility": "unknown",
+        "detailed_facial_relationship": "policy_blocked",
+        "current_beard_state": "supported_feasible",
+        "density_feasibility": "supported_constraint",
+        "coverage_and_connectedness_feasibility": "supported_constraint",
+        "length_and_construction_feasibility": "supported_constraint",
+        "growth_related_feasibility": "policy_blocked",
+        "transformation_feasibility": "conditional_feasibility",
+        "maintenance_feasibility": "supported_feasible",
+        "explicit_preference_alignment": "supported_compatible",
+        "general_grooming_applicability": "not_evaluated",
+        "evidence_and_uncertainty": "ineligible_knowledge"
+      },
+      "relationship_status": "ineligible_knowledge",
+      "relationship_reason": [
+        "hair_beard_combined_rule_is_draft_or_ineligible"
+      ],
+      "relationship_eligibility": false,
+      "fixture_is_synthetic": false,
+      "candidate_order": {
+        "hair": [
+          "textured_quiff",
+          "classic_pompadour"
+        ],
+        "beard": [
+          "structured_goatee",
+          "full_beard"
+        ]
+      }
+    },
+    {
+      "scenario_id": "C03_insufficient_length_and_growth__textured_quiff__structured_goatee",
+      "profile_group": "C03_insufficient_length_and_growth",
+      "synthetic_profile": {
+        "hair_texture": "straight",
+        "hair_density": "medium",
+        "hair_length_cm": 3,
+        "hair_length_category": "short",
+        "beard_present": true,
+        "beard_density": "sparse",
+        "beard_coverage_pattern": "cheeks_less_dense",
+        "beard_length_cm": 0.8,
+        "beard_length_category": "short"
+      },
+      "goal": "Longer hair and fuller beard goal",
+      "daily_minutes": 5,
+      "hairstyle_candidate": "textured_quiff",
+      "beard_candidate": "structured_goatee",
+      "hair_feasibility": {
+        "operational_face_shape_compatibility": "unknown",
+        "detailed_facial_relationship": "policy_blocked",
+        "texture_feasibility": "unknown",
+        "density_and_volume_feasibility": "supported_feasible",
+        "length_construction_feasibility": "supported_constraint",
+        "hairline_and_growth_feasibility": "policy_blocked",
+        "transformation_feasibility": "unknown",
+        "maintenance_feasibility": "supported_feasible",
+        "preference_alignment": "not_evaluated",
+        "evidence_and_uncertainty": "conditional_feasibility"
+      },
+      "beard_feasibility": {
+        "operational_face_shape_compatibility": "unknown",
+        "detailed_facial_relationship": "policy_blocked",
+        "current_beard_state": "supported_feasible",
+        "density_feasibility": "supported_constraint",
+        "coverage_and_connectedness_feasibility": "supported_constraint",
+        "length_and_construction_feasibility": "supported_constraint",
+        "growth_related_feasibility": "policy_blocked",
+        "transformation_feasibility": "conditional_feasibility",
+        "maintenance_feasibility": "supported_feasible",
+        "explicit_preference_alignment": "not_evaluated",
+        "general_grooming_applicability": "not_evaluated",
+        "evidence_and_uncertainty": "ineligible_knowledge"
+      },
+      "relationship_status": "ineligible_knowledge",
+      "relationship_reason": [
+        "hair_beard_combined_rule_is_draft_or_ineligible"
+      ],
+      "relationship_eligibility": false,
+      "fixture_is_synthetic": false,
+      "candidate_order": {
+        "hair": [
+          "textured_quiff",
+          "classic_pompadour"
+        ],
+        "beard": [
+          "structured_goatee",
+          "full_beard"
+        ]
+      }
+    },
+    {
+      "scenario_id": "C03_insufficient_length_and_growth__classic_pompadour__full_beard",
+      "profile_group": "C03_insufficient_length_and_growth",
+      "synthetic_profile": {
+        "hair_texture": "straight",
+        "hair_density": "medium",
+        "hair_length_cm": 3,
+        "hair_length_category": "short",
+        "beard_present": true,
+        "beard_density": "sparse",
+        "beard_coverage_pattern": "cheeks_less_dense",
+        "beard_length_cm": 0.8,
+        "beard_length_category": "short"
+      },
+      "goal": "Longer hair and fuller beard goal",
+      "daily_minutes": 5,
+      "hairstyle_candidate": "classic_pompadour",
+      "beard_candidate": "full_beard",
+      "hair_feasibility": {
+        "operational_face_shape_compatibility": "unknown",
+        "detailed_facial_relationship": "policy_blocked",
+        "texture_feasibility": "unknown",
+        "density_and_volume_feasibility": "supported_feasible",
+        "length_construction_feasibility": "supported_constraint",
+        "hairline_and_growth_feasibility": "policy_blocked",
+        "transformation_feasibility": "unknown",
+        "maintenance_feasibility": "supported_feasible",
+        "preference_alignment": "not_evaluated",
+        "evidence_and_uncertainty": "conditional_feasibility"
+      },
+      "beard_feasibility": {
+        "operational_face_shape_compatibility": "unknown",
+        "detailed_facial_relationship": "policy_blocked",
+        "current_beard_state": "supported_feasible",
+        "density_feasibility": "supported_constraint",
+        "coverage_and_connectedness_feasibility": "supported_constraint",
+        "length_and_construction_feasibility": "supported_constraint",
+        "growth_related_feasibility": "policy_blocked",
+        "transformation_feasibility": "conditional_feasibility",
+        "maintenance_feasibility": "supported_feasible",
+        "explicit_preference_alignment": "supported_compatible",
+        "general_grooming_applicability": "not_evaluated",
+        "evidence_and_uncertainty": "ineligible_knowledge"
+      },
+      "relationship_status": "ineligible_knowledge",
+      "relationship_reason": [
+        "hair_beard_combined_rule_is_draft_or_ineligible"
+      ],
+      "relationship_eligibility": false,
+      "fixture_is_synthetic": false,
+      "candidate_order": {
+        "hair": [
+          "textured_quiff",
+          "classic_pompadour"
+        ],
+        "beard": [
+          "structured_goatee",
+          "full_beard"
+        ]
+      }
+    },
+    {
+      "scenario_id": "C03_insufficient_length_and_growth__classic_pompadour__structured_goatee",
+      "profile_group": "C03_insufficient_length_and_growth",
+      "synthetic_profile": {
+        "hair_texture": "straight",
+        "hair_density": "medium",
+        "hair_length_cm": 3,
+        "hair_length_category": "short",
+        "beard_present": true,
+        "beard_density": "sparse",
+        "beard_coverage_pattern": "cheeks_less_dense",
+        "beard_length_cm": 0.8,
+        "beard_length_category": "short"
+      },
+      "goal": "Longer hair and fuller beard goal",
+      "daily_minutes": 5,
+      "hairstyle_candidate": "classic_pompadour",
+      "beard_candidate": "structured_goatee",
+      "hair_feasibility": {
+        "operational_face_shape_compatibility": "unknown",
+        "detailed_facial_relationship": "policy_blocked",
+        "texture_feasibility": "unknown",
+        "density_and_volume_feasibility": "supported_feasible",
+        "length_construction_feasibility": "supported_constraint",
+        "hairline_and_growth_feasibility": "policy_blocked",
+        "transformation_feasibility": "unknown",
+        "maintenance_feasibility": "supported_feasible",
+        "preference_alignment": "not_evaluated",
+        "evidence_and_uncertainty": "conditional_feasibility"
+      },
+      "beard_feasibility": {
+        "operational_face_shape_compatibility": "unknown",
+        "detailed_facial_relationship": "policy_blocked",
+        "current_beard_state": "supported_feasible",
+        "density_feasibility": "supported_constraint",
+        "coverage_and_connectedness_feasibility": "supported_constraint",
+        "length_and_construction_feasibility": "supported_constraint",
+        "growth_related_feasibility": "policy_blocked",
+        "transformation_feasibility": "conditional_feasibility",
+        "maintenance_feasibility": "supported_feasible",
+        "explicit_preference_alignment": "not_evaluated",
+        "general_grooming_applicability": "not_evaluated",
+        "evidence_and_uncertainty": "ineligible_knowledge"
+      },
+      "relationship_status": "ineligible_knowledge",
+      "relationship_reason": [
+        "hair_beard_combined_rule_is_draft_or_ineligible"
+      ],
+      "relationship_eligibility": false,
+      "fixture_is_synthetic": false,
+      "candidate_order": {
+        "hair": [
+          "textured_quiff",
+          "classic_pompadour"
+        ],
+        "beard": [
+          "structured_goatee",
+          "full_beard"
+        ]
+      }
+    },
+    {
+      "scenario_id": "C04_maintenance_conflict__classic_pompadour__classic_stubble",
+      "profile_group": "C04_maintenance_conflict",
+      "synthetic_profile": {
+        "hair_texture": "straight",
+        "hair_density": "dense",
+        "hair_length_cm": 9,
+        "hair_length_category": "long",
+        "beard_present": true,
+        "beard_density": "medium",
+        "beard_coverage_pattern": "even",
+        "beard_length_cm": 3,
+        "beard_length_category": "medium"
+      },
+      "goal": "Low daily maintenance",
+      "daily_minutes": 2,
+      "hairstyle_candidate": "classic_pompadour",
+      "beard_candidate": "classic_stubble",
+      "hair_feasibility": {
+        "operational_face_shape_compatibility": "unknown",
+        "detailed_facial_relationship": "policy_blocked",
+        "texture_feasibility": "unknown",
+        "density_and_volume_feasibility": "supported_feasible",
+        "length_construction_feasibility": "supported_feasible",
+        "hairline_and_growth_feasibility": "policy_blocked",
+        "transformation_feasibility": "unknown",
+        "maintenance_feasibility": "supported_constraint",
+        "preference_alignment": "not_evaluated",
+        "evidence_and_uncertainty": "conditional_feasibility"
+      },
+      "beard_feasibility": {
+        "operational_face_shape_compatibility": "unknown",
+        "detailed_facial_relationship": "policy_blocked",
+        "current_beard_state": "supported_feasible",
+        "density_feasibility": "supported_feasible",
+        "coverage_and_connectedness_feasibility": "supported_feasible",
+        "length_and_construction_feasibility": "supported_feasible",
+        "growth_related_feasibility": "policy_blocked",
+        "transformation_feasibility": "supported_feasible",
+        "maintenance_feasibility": "supported_constraint",
+        "explicit_preference_alignment": "supported_compatible",
+        "general_grooming_applicability": "not_evaluated",
+        "evidence_and_uncertainty": "ineligible_knowledge"
+      },
+      "relationship_status": "ineligible_knowledge",
+      "relationship_reason": [
+        "hair_beard_combined_rule_is_draft_or_ineligible"
+      ],
+      "relationship_eligibility": false,
+      "fixture_is_synthetic": false,
+      "candidate_order": {
+        "hair": [
+          "classic_pompadour",
+          "brushed_up_undercut"
+        ],
+        "beard": [
+          "classic_stubble",
+          "goatee_with_mustache"
+        ]
+      }
+    },
+    {
+      "scenario_id": "C04_maintenance_conflict__classic_pompadour__goatee_with_mustache",
+      "profile_group": "C04_maintenance_conflict",
+      "synthetic_profile": {
+        "hair_texture": "straight",
+        "hair_density": "dense",
+        "hair_length_cm": 9,
+        "hair_length_category": "long",
+        "beard_present": true,
+        "beard_density": "medium",
+        "beard_coverage_pattern": "even",
+        "beard_length_cm": 3,
+        "beard_length_category": "medium"
+      },
+      "goal": "Low daily maintenance",
+      "daily_minutes": 2,
+      "hairstyle_candidate": "classic_pompadour",
+      "beard_candidate": "goatee_with_mustache",
+      "hair_feasibility": {
+        "operational_face_shape_compatibility": "unknown",
+        "detailed_facial_relationship": "policy_blocked",
+        "texture_feasibility": "unknown",
+        "density_and_volume_feasibility": "supported_feasible",
+        "length_construction_feasibility": "supported_feasible",
+        "hairline_and_growth_feasibility": "policy_blocked",
+        "transformation_feasibility": "unknown",
+        "maintenance_feasibility": "supported_constraint",
+        "preference_alignment": "not_evaluated",
+        "evidence_and_uncertainty": "conditional_feasibility"
+      },
+      "beard_feasibility": {
+        "operational_face_shape_compatibility": "unknown",
+        "detailed_facial_relationship": "policy_blocked",
+        "current_beard_state": "supported_feasible",
+        "density_feasibility": "supported_feasible",
+        "coverage_and_connectedness_feasibility": "supported_feasible",
+        "length_and_construction_feasibility": "supported_feasible",
+        "growth_related_feasibility": "policy_blocked",
+        "transformation_feasibility": "supported_feasible",
+        "maintenance_feasibility": "supported_constraint",
+        "explicit_preference_alignment": "not_evaluated",
+        "general_grooming_applicability": "not_evaluated",
+        "evidence_and_uncertainty": "ineligible_knowledge"
+      },
+      "relationship_status": "ineligible_knowledge",
+      "relationship_reason": [
+        "hair_beard_combined_rule_is_draft_or_ineligible"
+      ],
+      "relationship_eligibility": false,
+      "fixture_is_synthetic": false,
+      "candidate_order": {
+        "hair": [
+          "classic_pompadour",
+          "brushed_up_undercut"
+        ],
+        "beard": [
+          "classic_stubble",
+          "goatee_with_mustache"
+        ]
+      }
+    },
+    {
+      "scenario_id": "C04_maintenance_conflict__brushed_up_undercut__classic_stubble",
+      "profile_group": "C04_maintenance_conflict",
+      "synthetic_profile": {
+        "hair_texture": "straight",
+        "hair_density": "dense",
+        "hair_length_cm": 9,
+        "hair_length_category": "long",
+        "beard_present": true,
+        "beard_density": "medium",
+        "beard_coverage_pattern": "even",
+        "beard_length_cm": 3,
+        "beard_length_category": "medium"
+      },
+      "goal": "Low daily maintenance",
+      "daily_minutes": 2,
+      "hairstyle_candidate": "brushed_up_undercut",
+      "beard_candidate": "classic_stubble",
+      "hair_feasibility": {
+        "operational_face_shape_compatibility": "unknown",
+        "detailed_facial_relationship": "policy_blocked",
+        "texture_feasibility": "unknown",
+        "density_and_volume_feasibility": "supported_feasible",
+        "length_construction_feasibility": "supported_feasible",
+        "hairline_and_growth_feasibility": "policy_blocked",
+        "transformation_feasibility": "unknown",
+        "maintenance_feasibility": "supported_constraint",
+        "preference_alignment": "not_evaluated",
+        "evidence_and_uncertainty": "conditional_feasibility"
+      },
+      "beard_feasibility": {
+        "operational_face_shape_compatibility": "unknown",
+        "detailed_facial_relationship": "policy_blocked",
+        "current_beard_state": "supported_feasible",
+        "density_feasibility": "supported_feasible",
+        "coverage_and_connectedness_feasibility": "supported_feasible",
+        "length_and_construction_feasibility": "supported_feasible",
+        "growth_related_feasibility": "policy_blocked",
+        "transformation_feasibility": "supported_feasible",
+        "maintenance_feasibility": "supported_constraint",
+        "explicit_preference_alignment": "supported_compatible",
+        "general_grooming_applicability": "not_evaluated",
+        "evidence_and_uncertainty": "ineligible_knowledge"
+      },
+      "relationship_status": "ineligible_knowledge",
+      "relationship_reason": [
+        "hair_beard_combined_rule_is_draft_or_ineligible"
+      ],
+      "relationship_eligibility": false,
+      "fixture_is_synthetic": false,
+      "candidate_order": {
+        "hair": [
+          "classic_pompadour",
+          "brushed_up_undercut"
+        ],
+        "beard": [
+          "classic_stubble",
+          "goatee_with_mustache"
+        ]
+      }
+    },
+    {
+      "scenario_id": "C04_maintenance_conflict__brushed_up_undercut__goatee_with_mustache",
+      "profile_group": "C04_maintenance_conflict",
+      "synthetic_profile": {
+        "hair_texture": "straight",
+        "hair_density": "dense",
+        "hair_length_cm": 9,
+        "hair_length_category": "long",
+        "beard_present": true,
+        "beard_density": "medium",
+        "beard_coverage_pattern": "even",
+        "beard_length_cm": 3,
+        "beard_length_category": "medium"
+      },
+      "goal": "Low daily maintenance",
+      "daily_minutes": 2,
+      "hairstyle_candidate": "brushed_up_undercut",
+      "beard_candidate": "goatee_with_mustache",
+      "hair_feasibility": {
+        "operational_face_shape_compatibility": "unknown",
+        "detailed_facial_relationship": "policy_blocked",
+        "texture_feasibility": "unknown",
+        "density_and_volume_feasibility": "supported_feasible",
+        "length_construction_feasibility": "supported_feasible",
+        "hairline_and_growth_feasibility": "policy_blocked",
+        "transformation_feasibility": "unknown",
+        "maintenance_feasibility": "supported_constraint",
+        "preference_alignment": "not_evaluated",
+        "evidence_and_uncertainty": "conditional_feasibility"
+      },
+      "beard_feasibility": {
+        "operational_face_shape_compatibility": "unknown",
+        "detailed_facial_relationship": "policy_blocked",
+        "current_beard_state": "supported_feasible",
+        "density_feasibility": "supported_feasible",
+        "coverage_and_connectedness_feasibility": "supported_feasible",
+        "length_and_construction_feasibility": "supported_feasible",
+        "growth_related_feasibility": "policy_blocked",
+        "transformation_feasibility": "supported_feasible",
+        "maintenance_feasibility": "supported_constraint",
+        "explicit_preference_alignment": "not_evaluated",
+        "general_grooming_applicability": "not_evaluated",
+        "evidence_and_uncertainty": "ineligible_knowledge"
+      },
+      "relationship_status": "ineligible_knowledge",
+      "relationship_reason": [
+        "hair_beard_combined_rule_is_draft_or_ineligible"
+      ],
+      "relationship_eligibility": false,
+      "fixture_is_synthetic": false,
+      "candidate_order": {
+        "hair": [
+          "classic_pompadour",
+          "brushed_up_undercut"
+        ],
+        "beard": [
+          "classic_stubble",
+          "goatee_with_mustache"
+        ]
+      }
+    },
+    {
+      "scenario_id": "C05_missing_attributes__textured_quiff__full_beard",
+      "profile_group": "C05_missing_attributes",
+      "synthetic_profile": {},
+      "goal": "Suggest a coordinated look without assuming unknown texture or beard growth",
+      "daily_minutes": null,
+      "hairstyle_candidate": "textured_quiff",
+      "beard_candidate": "full_beard",
+      "hair_feasibility": {
+        "operational_face_shape_compatibility": "unknown",
+        "detailed_facial_relationship": "policy_blocked",
+        "texture_feasibility": "unknown",
+        "density_and_volume_feasibility": "unknown",
+        "length_construction_feasibility": "unknown",
+        "hairline_and_growth_feasibility": "policy_blocked",
+        "transformation_feasibility": "unknown",
+        "maintenance_feasibility": "unknown",
+        "preference_alignment": "not_evaluated",
+        "evidence_and_uncertainty": "unknown"
+      },
+      "beard_feasibility": {
+        "operational_face_shape_compatibility": "unknown",
+        "detailed_facial_relationship": "policy_blocked",
+        "current_beard_state": "unknown",
+        "density_feasibility": "unknown",
+        "coverage_and_connectedness_feasibility": "unknown",
+        "length_and_construction_feasibility": "unknown",
+        "growth_related_feasibility": "policy_blocked",
+        "transformation_feasibility": "unknown",
+        "maintenance_feasibility": "unknown",
+        "explicit_preference_alignment": "supported_compatible",
+        "general_grooming_applicability": "not_evaluated",
+        "evidence_and_uncertainty": "ineligible_knowledge"
+      },
+      "relationship_status": "ineligible_knowledge",
+      "relationship_reason": [
+        "hair_beard_combined_rule_is_draft_or_ineligible"
+      ],
+      "relationship_eligibility": false,
+      "fixture_is_synthetic": false,
+      "candidate_order": {
+        "hair": [
+          "textured_quiff",
+          "side_part"
+        ],
+        "beard": [
+          "structured_goatee",
+          "full_beard"
+        ]
+      }
+    },
+    {
+      "scenario_id": "C05_missing_attributes__textured_quiff__structured_goatee",
+      "profile_group": "C05_missing_attributes",
+      "synthetic_profile": {},
+      "goal": "Suggest a coordinated look without assuming unknown texture or beard growth",
+      "daily_minutes": null,
+      "hairstyle_candidate": "textured_quiff",
+      "beard_candidate": "structured_goatee",
+      "hair_feasibility": {
+        "operational_face_shape_compatibility": "unknown",
+        "detailed_facial_relationship": "policy_blocked",
+        "texture_feasibility": "unknown",
+        "density_and_volume_feasibility": "unknown",
+        "length_construction_feasibility": "unknown",
+        "hairline_and_growth_feasibility": "policy_blocked",
+        "transformation_feasibility": "unknown",
+        "maintenance_feasibility": "unknown",
+        "preference_alignment": "not_evaluated",
+        "evidence_and_uncertainty": "unknown"
+      },
+      "beard_feasibility": {
+        "operational_face_shape_compatibility": "unknown",
+        "detailed_facial_relationship": "policy_blocked",
+        "current_beard_state": "unknown",
+        "density_feasibility": "unknown",
+        "coverage_and_connectedness_feasibility": "unknown",
+        "length_and_construction_feasibility": "unknown",
+        "growth_related_feasibility": "policy_blocked",
+        "transformation_feasibility": "unknown",
+        "maintenance_feasibility": "unknown",
+        "explicit_preference_alignment": "not_evaluated",
+        "general_grooming_applicability": "not_evaluated",
+        "evidence_and_uncertainty": "ineligible_knowledge"
+      },
+      "relationship_status": "ineligible_knowledge",
+      "relationship_reason": [
+        "hair_beard_combined_rule_is_draft_or_ineligible"
+      ],
+      "relationship_eligibility": false,
+      "fixture_is_synthetic": false,
+      "candidate_order": {
+        "hair": [
+          "textured_quiff",
+          "side_part"
+        ],
+        "beard": [
+          "structured_goatee",
+          "full_beard"
+        ]
+      }
+    },
+    {
+      "scenario_id": "C05_missing_attributes__side_part__full_beard",
+      "profile_group": "C05_missing_attributes",
+      "synthetic_profile": {},
+      "goal": "Suggest a coordinated look without assuming unknown texture or beard growth",
+      "daily_minutes": null,
+      "hairstyle_candidate": "side_part",
+      "beard_candidate": "full_beard",
+      "hair_feasibility": {
+        "operational_face_shape_compatibility": "unknown",
+        "detailed_facial_relationship": "policy_blocked",
+        "texture_feasibility": "unknown",
+        "density_and_volume_feasibility": "unknown",
+        "length_construction_feasibility": "unknown",
+        "hairline_and_growth_feasibility": "policy_blocked",
+        "transformation_feasibility": "unknown",
+        "maintenance_feasibility": "unknown",
+        "preference_alignment": "not_evaluated",
+        "evidence_and_uncertainty": "unknown"
+      },
+      "beard_feasibility": {
+        "operational_face_shape_compatibility": "unknown",
+        "detailed_facial_relationship": "policy_blocked",
+        "current_beard_state": "unknown",
+        "density_feasibility": "unknown",
+        "coverage_and_connectedness_feasibility": "unknown",
+        "length_and_construction_feasibility": "unknown",
+        "growth_related_feasibility": "policy_blocked",
+        "transformation_feasibility": "unknown",
+        "maintenance_feasibility": "unknown",
+        "explicit_preference_alignment": "supported_compatible",
+        "general_grooming_applicability": "not_evaluated",
+        "evidence_and_uncertainty": "ineligible_knowledge"
+      },
+      "relationship_status": "ineligible_knowledge",
+      "relationship_reason": [
+        "hair_beard_combined_rule_is_draft_or_ineligible"
+      ],
+      "relationship_eligibility": false,
+      "fixture_is_synthetic": false,
+      "candidate_order": {
+        "hair": [
+          "textured_quiff",
+          "side_part"
+        ],
+        "beard": [
+          "structured_goatee",
+          "full_beard"
+        ]
+      }
+    },
+    {
+      "scenario_id": "C05_missing_attributes__side_part__structured_goatee",
+      "profile_group": "C05_missing_attributes",
+      "synthetic_profile": {},
+      "goal": "Suggest a coordinated look without assuming unknown texture or beard growth",
+      "daily_minutes": null,
+      "hairstyle_candidate": "side_part",
+      "beard_candidate": "structured_goatee",
+      "hair_feasibility": {
+        "operational_face_shape_compatibility": "unknown",
+        "detailed_facial_relationship": "policy_blocked",
+        "texture_feasibility": "unknown",
+        "density_and_volume_feasibility": "unknown",
+        "length_construction_feasibility": "unknown",
+        "hairline_and_growth_feasibility": "policy_blocked",
+        "transformation_feasibility": "unknown",
+        "maintenance_feasibility": "unknown",
+        "preference_alignment": "not_evaluated",
+        "evidence_and_uncertainty": "unknown"
+      },
+      "beard_feasibility": {
+        "operational_face_shape_compatibility": "unknown",
+        "detailed_facial_relationship": "policy_blocked",
+        "current_beard_state": "unknown",
+        "density_feasibility": "unknown",
+        "coverage_and_connectedness_feasibility": "unknown",
+        "length_and_construction_feasibility": "unknown",
+        "growth_related_feasibility": "policy_blocked",
+        "transformation_feasibility": "unknown",
+        "maintenance_feasibility": "unknown",
+        "explicit_preference_alignment": "not_evaluated",
+        "general_grooming_applicability": "not_evaluated",
+        "evidence_and_uncertainty": "ineligible_knowledge"
+      },
+      "relationship_status": "ineligible_knowledge",
+      "relationship_reason": [
+        "hair_beard_combined_rule_is_draft_or_ineligible"
+      ],
+      "relationship_eligibility": false,
+      "fixture_is_synthetic": false,
+      "candidate_order": {
+        "hair": [
+          "textured_quiff",
+          "side_part"
+        ],
+        "beard": [
+          "structured_goatee",
+          "full_beard"
+        ]
+      }
+    }
+  ]
+}

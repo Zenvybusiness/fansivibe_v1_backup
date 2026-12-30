@@ -1,0 +1,51 @@
+{
+  "artifact": "ADI04D_FINAL_DECISION_ACCEPTANCE",
+  "decision": "internal assessment closed; customer release not accepted",
+  "evidence_reused": [
+    {
+      "source": "adi04a/ADI04A_DECISION_SCENARIOS.json",
+      "result": "30 synthetic grooming scenarios"
+    },
+    {
+      "source": "adi04b/ADI04B_COMBINED_APPEARANCE_SCENARIOS.json",
+      "result": "20 synthetic hair/beard pairs; draft relation ineligible"
+    },
+    {
+      "source": "adi04c/ADI04C_DECISION_SCENARIOS_AND_RESULTS.json",
+      "result": "30 fashion evaluations, knowledge consumed 22/30, eligible 0/30"
+    }
+  ],
+  "additional_decision_cases": [
+    {
+      "case": "explicit no_leather constraint",
+      "observed": "Chelsea practical_suitability=supported_incompatible; customer_eligible=false",
+      "accepted": "explicit contradiction preserved"
+    },
+    {
+      "case": "loafer without verified material/fit",
+      "observed": "practical_suitability=unknown; physical_feasibility=unknown; customer_eligible=false",
+      "accepted": "does not infer compatibility or claim alternative"
+    },
+    {
+      "case": "shirt without matching body/garment measures",
+      "observed": "physical_feasibility=unknown; customer_eligible=false",
+      "accepted": "does not infer fit from label"
+    },
+    {
+      "case": "fixture-driven slot alternative",
+      "observed": "existing tests cover reevaluated slot alternatives and explicit activity conflict removal",
+      "accepted": "fixture only; no catalogue availability claim"
+    }
+  ],
+  "executed_checks": [
+    {
+      "command": "python -m pytest -q tests/test_recommendation_intelligence.py::test_retrieval_budget_and_reevaluated_slot_alternatives tests/test_recommendation_intelligence.py::test_explicit_activity_conflict_removes_component_before_assembly",
+      "result": "2 passed"
+    }
+  ],
+  "release_acceptance": {
+    "accepted": false,
+    "reason": "K8-K13 dormant; 0/30 D3.1 candidates eligible; 27 rules have no asserted qualifying receipts; candidate facts and Flutter acceptance pending"
+  },
+  "boundary": "No product catalogue or inventory was created; fixtures do not establish real candidate availability."
+}

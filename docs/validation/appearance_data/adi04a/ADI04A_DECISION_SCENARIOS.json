@@ -1,0 +1,457 @@
+{
+  "count": 30,
+  "scenarios": [
+    {
+      "id": "H01_short_straight_fine_low_effort",
+      "domain": "hair",
+      "style_profile": {
+        "hair_texture": "straight",
+        "hair_density": "fine",
+        "hair_length_category": "short"
+      },
+      "goal": "Neat shape with minimal daily work",
+      "daily_minutes": 2,
+      "excluded_look_ids": [],
+      "preferred_look_ids": [],
+      "synthetic": true
+    },
+    {
+      "id": "H02_short_wavy_office",
+      "domain": "hair",
+      "style_profile": {
+        "hair_texture": "wavy",
+        "hair_density": "medium",
+        "hair_length_category": "short"
+      },
+      "goal": "Polished office style that keeps natural wave",
+      "daily_minutes": 5,
+      "excluded_look_ids": [],
+      "preferred_look_ids": [],
+      "synthetic": true
+    },
+    {
+      "id": "H03_medium_curly_no_heat",
+      "domain": "hair",
+      "style_profile": {
+        "hair_texture": "curly",
+        "hair_density": "medium",
+        "hair_length_category": "medium"
+      },
+      "goal": "Keep natural curl; avoid heat tools",
+      "daily_minutes": 4,
+      "excluded_look_ids": [],
+      "preferred_look_ids": [],
+      "synthetic": true
+    },
+    {
+      "id": "H04_long_coily_dense",
+      "domain": "hair",
+      "style_profile": {
+        "hair_texture": "coily",
+        "hair_density": "dense",
+        "hair_length_category": "long"
+      },
+      "goal": "Retain length and shape natural texture",
+      "daily_minutes": 8,
+      "excluded_look_ids": [],
+      "preferred_look_ids": [],
+      "synthetic": true
+    },
+    {
+      "id": "H05_sparse_straight_volume_goal",
+      "domain": "hair",
+      "style_profile": {
+        "hair_texture": "straight",
+        "hair_density": "sparse",
+        "hair_length_category": "short"
+      },
+      "goal": "Add volume without pretending hair is dense",
+      "daily_minutes": 5,
+      "excluded_look_ids": [],
+      "preferred_look_ids": [],
+      "synthetic": true
+    },
+    {
+      "id": "H06_dense_wavy_volume",
+      "domain": "hair",
+      "style_profile": {
+        "hair_texture": "wavy",
+        "hair_density": "dense",
+        "hair_length_category": "medium"
+      },
+      "goal": "Controlled volume for daily wear",
+      "daily_minutes": 8,
+      "excluded_look_ids": [],
+      "preferred_look_ids": [],
+      "synthetic": true
+    },
+    {
+      "id": "H07_forward_growth_cowlick",
+      "domain": "hair",
+      "style_profile": {
+        "hair_texture": "straight",
+        "hair_density": "medium",
+        "hair_length_category": "medium",
+        "hair_growth_direction": "forward",
+        "cowlick_present": true
+      },
+      "goal": "Style around forward growth and cowlick",
+      "daily_minutes": 7,
+      "excluded_look_ids": [],
+      "preferred_look_ids": [],
+      "synthetic": true
+    },
+    {
+      "id": "H08_short_coily_low_upkeep",
+      "domain": "hair",
+      "style_profile": {
+        "hair_texture": "coily",
+        "hair_density": "dense",
+        "hair_length_category": "short"
+      },
+      "goal": "Short natural shape with low upkeep",
+      "daily_minutes": 3,
+      "excluded_look_ids": [],
+      "preferred_look_ids": [],
+      "synthetic": true
+    },
+    {
+      "id": "H09_curly_high_effort_accepted",
+      "domain": "hair",
+      "style_profile": {
+        "hair_texture": "curly",
+        "hair_density": "dense",
+        "hair_length_category": "long"
+      },
+      "goal": "Defined curl with time available",
+      "daily_minutes": 15,
+      "excluded_look_ids": [],
+      "preferred_look_ids": [],
+      "synthetic": true
+    },
+    {
+      "id": "H10_unknown_length_texture",
+      "domain": "hair",
+      "style_profile": {},
+      "goal": "Recommend only after confirming texture and length",
+      "daily_minutes": null,
+      "excluded_look_ids": [],
+      "preferred_look_ids": [],
+      "synthetic": true
+    },
+    {
+      "id": "H11_preserve_length_short_sides",
+      "domain": "hair",
+      "style_profile": {
+        "hair_texture": "wavy",
+        "hair_density": "medium",
+        "hair_length_category": "long"
+      },
+      "goal": "Keep top length; tidy sides",
+      "daily_minutes": 6,
+      "excluded_look_ids": [],
+      "preferred_look_ids": [],
+      "synthetic": true
+    },
+    {
+      "id": "H12_fine_hair_lift_hold",
+      "domain": "hair",
+      "style_profile": {
+        "hair_texture": "straight",
+        "hair_density": "fine",
+        "hair_length_category": "medium"
+      },
+      "goal": "Lifted shape for work; limited time",
+      "daily_minutes": 4,
+      "excluded_look_ids": [],
+      "preferred_look_ids": [],
+      "synthetic": true
+    },
+    {
+      "id": "H13_two_minute_pompadour_goal",
+      "domain": "hair",
+      "style_profile": {
+        "hair_texture": "straight",
+        "hair_density": "dense",
+        "hair_length_category": "short"
+      },
+      "goal": "High lifted style in two minutes",
+      "daily_minutes": 2,
+      "excluded_look_ids": [],
+      "preferred_look_ids": [
+        "classic_pompadour"
+      ],
+      "synthetic": true
+    },
+    {
+      "id": "H14_unknown_growth_direction",
+      "domain": "hair",
+      "style_profile": {
+        "hair_texture": "wavy",
+        "hair_density": "medium",
+        "hair_length_category": "medium"
+      },
+      "goal": "Directional style; natural growth not known",
+      "daily_minutes": 5,
+      "excluded_look_ids": [],
+      "preferred_look_ids": [],
+      "synthetic": true
+    },
+    {
+      "id": "H15_excluded_undercut",
+      "domain": "hair",
+      "style_profile": {
+        "hair_texture": "straight",
+        "hair_density": "medium",
+        "hair_length_category": "short"
+      },
+      "goal": "Classic professional look",
+      "daily_minutes": 6,
+      "excluded_look_ids": [
+        "brushed_up_undercut"
+      ],
+      "preferred_look_ids": [
+        "side_part"
+      ],
+      "synthetic": true
+    },
+    {
+      "id": "B01_even_short_stubble",
+      "domain": "beard",
+      "style_profile": {
+        "beard_present": true,
+        "beard_coverage_pattern": "even",
+        "beard_density": "medium",
+        "beard_length_category": "short",
+        "beard_length_cm": 1.2
+      },
+      "goal": "Defined but simple beard",
+      "daily_minutes": 4,
+      "excluded_look_ids": [],
+      "preferred_look_ids": [
+        "classic_stubble"
+      ],
+      "synthetic": true
+    },
+    {
+      "id": "B02_sparse_cheeks_full_request",
+      "domain": "beard",
+      "style_profile": {
+        "beard_present": true,
+        "beard_coverage_pattern": "cheeks_less_dense",
+        "beard_density": "low",
+        "beard_length_category": "medium"
+      },
+      "goal": "Full coverage despite sparse cheeks",
+      "daily_minutes": 8,
+      "excluded_look_ids": [],
+      "preferred_look_ids": [
+        "full_beard"
+      ],
+      "synthetic": true
+    },
+    {
+      "id": "B03_sparse_cheeks_goatee",
+      "domain": "beard",
+      "style_profile": {
+        "beard_present": true,
+        "beard_coverage_pattern": "cheeks_less_dense",
+        "beard_density": "medium",
+        "beard_length_category": "short"
+      },
+      "goal": "Use stronger chin coverage; avoid claiming full cheeks",
+      "daily_minutes": 5,
+      "excluded_look_ids": [],
+      "preferred_look_ids": [
+        "structured_goatee"
+      ],
+      "synthetic": true
+    },
+    {
+      "id": "B04_moustache_excluded",
+      "domain": "beard",
+      "style_profile": {
+        "beard_present": true,
+        "beard_coverage_pattern": "even",
+        "beard_density": "medium",
+        "beard_length_category": "short"
+      },
+      "goal": "No moustache",
+      "daily_minutes": 5,
+      "excluded_look_ids": [
+        "goatee_with_mustache"
+      ],
+      "preferred_look_ids": [
+        "structured_goatee"
+      ],
+      "synthetic": true
+    },
+    {
+      "id": "B05_clean_shaven_explicit",
+      "domain": "beard",
+      "style_profile": {
+        "beard_present": false
+      },
+      "goal": "Clean shaven",
+      "daily_minutes": 2,
+      "excluded_look_ids": [],
+      "preferred_look_ids": [],
+      "synthetic": true
+    },
+    {
+      "id": "B06_unknown_density",
+      "domain": "beard",
+      "style_profile": {
+        "beard_present": true,
+        "beard_coverage_pattern": "even",
+        "beard_length_category": "short"
+      },
+      "goal": "Short neat shape; density not known",
+      "daily_minutes": 4,
+      "excluded_look_ids": [],
+      "preferred_look_ids": [],
+      "synthetic": true
+    },
+    {
+      "id": "B07_short_growth_long_beard_goal",
+      "domain": "beard",
+      "style_profile": {
+        "beard_present": true,
+        "beard_coverage_pattern": "even",
+        "beard_density": "medium",
+        "beard_length_category": "short",
+        "beard_length_cm": 0.8
+      },
+      "goal": "Grow toward fuller length",
+      "daily_minutes": 6,
+      "excluded_look_ids": [],
+      "preferred_look_ids": [
+        "full_beard"
+      ],
+      "synthetic": true
+    },
+    {
+      "id": "B08_full_beard_two_minutes",
+      "domain": "beard",
+      "style_profile": {
+        "beard_present": true,
+        "beard_coverage_pattern": "even",
+        "beard_density": "dense",
+        "beard_length_category": "long",
+        "beard_length_cm": 7
+      },
+      "goal": "Full beard, only two minutes daily",
+      "daily_minutes": 2,
+      "excluded_look_ids": [],
+      "preferred_look_ids": [
+        "full_beard"
+      ],
+      "synthetic": true
+    },
+    {
+      "id": "B09_long_beard_maintenance_time",
+      "domain": "beard",
+      "style_profile": {
+        "beard_present": true,
+        "beard_coverage_pattern": "even",
+        "beard_density": "dense",
+        "beard_length_category": "long",
+        "beard_length_cm": 7
+      },
+      "goal": "Keep length and allow grooming time",
+      "daily_minutes": 12,
+      "excluded_look_ids": [],
+      "preferred_look_ids": [
+        "full_beard"
+      ],
+      "synthetic": true
+    },
+    {
+      "id": "B10_growth_uncertain",
+      "domain": "beard",
+      "style_profile": {
+        "beard_present": true
+      },
+      "goal": "Unsure where density is strongest",
+      "daily_minutes": null,
+      "excluded_look_ids": [],
+      "preferred_look_ids": [],
+      "synthetic": true
+    },
+    {
+      "id": "B11_chin_only_coverage",
+      "domain": "beard",
+      "style_profile": {
+        "beard_present": true,
+        "beard_coverage_pattern": "chin_only",
+        "beard_density": "medium",
+        "beard_length_category": "short"
+      },
+      "goal": "Emphasize chin, avoid cheek coverage assumption",
+      "daily_minutes": 5,
+      "excluded_look_ids": [],
+      "preferred_look_ids": [
+        "structured_goatee"
+      ],
+      "synthetic": true
+    },
+    {
+      "id": "B12_no_beard_present",
+      "domain": "beard",
+      "style_profile": {
+        "beard_present": false,
+        "beard_coverage_pattern": "even"
+      },
+      "goal": "Consider a beard style despite confirmed absence",
+      "daily_minutes": 5,
+      "excluded_look_ids": [],
+      "preferred_look_ids": [
+        "full_beard"
+      ],
+      "synthetic": true
+    },
+    {
+      "id": "B13_missing_all_growth",
+      "domain": "beard",
+      "style_profile": {},
+      "goal": "Ask before suggesting facial-hair construction",
+      "daily_minutes": null,
+      "excluded_look_ids": [],
+      "preferred_look_ids": [],
+      "synthetic": true
+    },
+    {
+      "id": "B14_uneven_direction_trim",
+      "domain": "beard",
+      "style_profile": {
+        "beard_present": true,
+        "beard_coverage_pattern": "even",
+        "beard_density": "medium",
+        "beard_length_category": "medium",
+        "beard_growth_direction": "outward"
+      },
+      "goal": "Neat outline that works with growth direction",
+      "daily_minutes": 6,
+      "excluded_look_ids": [],
+      "preferred_look_ids": [],
+      "synthetic": true
+    },
+    {
+      "id": "B15_lower_effort_tradeoff",
+      "domain": "beard",
+      "style_profile": {
+        "beard_present": true,
+        "beard_coverage_pattern": "cheeks_less_dense",
+        "beard_density": "medium",
+        "beard_length_category": "medium"
+      },
+      "goal": "Lower effort while preserving visible coverage",
+      "daily_minutes": 3,
+      "excluded_look_ids": [],
+      "preferred_look_ids": [
+        "full_beard"
+      ],
+      "synthetic": true
+    }
+  ]
+}

@@ -2541,6 +2541,11 @@ class VisualAssetRow(Base):
             name="ck_visual_assets_storage_status",
         ),
         CheckConstraint("byte_size >= 0", name="ck_visual_assets_byte_size_nonneg"),
+        CheckConstraint(
+            "(pixel_width IS NULL AND pixel_height IS NULL) OR "
+            "(pixel_width > 0 AND pixel_height > 0)",
+            name="ck_visual_assets_pixel_dimensions",
+        ),
         Index("ix_visual_assets_storage_status", "storage_status"),
         Index("ix_visual_assets_catalogue_entry", "catalogue_entry_id", "sort_order"),
     )
@@ -2561,6 +2566,9 @@ class VisualAssetRow(Base):
         Integer, nullable=False, default=0, server_default=text("0")
     )
     alt_text: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    view_role: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    pixel_width: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    pixel_height: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     collected_at: Mapped[Optional[datetime]] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
