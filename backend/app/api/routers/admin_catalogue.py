@@ -34,19 +34,36 @@ from app.application.catalogue_service import (
     add_offer,
     add_variant,
     archive_entry,
+    assign_media_variant,
     attach_media_asset,
     create_draft_entry,
     get_dashboard_analytics,
     get_media_content,
     publish_entry,
     record_review_outcome,
+    remove_media_asset,
     serialize_entry_detail,
     set_look_components,
     set_primary_media_asset,
     submit_for_review,
+    submit_unified_entry,
+    suggest_collection_code,
     unpublish_entry,
     update_entry,
     validate_entry_payload,
+)
+from app.application.acquisition_service import (
+    export_collection_package,
+    import_collection_package,
+)
+from app.application.match_candidates import (
+    MatchReviewError,
+    get_match_candidate_detail,
+    list_match_candidates,
+    review_match_candidate,
+)
+from app.domain.services.source_acquisition import (
+    list_source_capabilities,
 )
 from app.application.catalogue_workbook import (
     generate_xlsx_bytes,
@@ -150,6 +167,29 @@ def get_catalogue_schema() -> dict[str, Any]:
     }
 
 
+@router.get("/meta/next-code")
+def get_next_collection_code(
+    category: Optional[str] = Query(default=None),
+    subcategory: Optional[str] = Query(default=None),
+    db: Session = Depends(get_db),
+) -> dict[str, str]:
+    """Suggest the next unique collection code for a category."""
+    return {"collection_code": suggest_collection_code(db, category=category, subcategory=subcategory)}
+
+
+@router.post("/entries/submit")
+async def submit_unified_entry_endpoint(
+    payload: dict[str, Any] = Body(...),
+    actor_id: str = Depends(_resolve_verified_actor),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """Unified CS-04 submission endpoint (draft or governed submit & publish)."""
+    try:
+        return await submit_unified_entry(db, payload=payload, actor_id=actor_id)
+    except CatalogueError as exc:
+        raise _handle_catalogue_error(exc)
+
+
 @router.get("/analytics")
 def get_admin_analytics(db: Session = Depends(get_db)) -> dict[str, Any]:
     return get_dashboard_analytics(db)
@@ -209,6 +249,89 @@ def search_knowledge_entities(
         if len(results) >= limit:
             break
     return {"total_indexed": len(idx), "items": results}
+
+
+@router.get("/acquisition/sources")
+def get_acquisition_sources() -> dict[str, Any]:
+    """Fail-closed source capability and permission registry (WP03-A)."""
+    return {"sources": list_source_capabilities()}
+
+
+@router.post("/acquisition/package/import")
+def import_acquisition_package_endpoint(
+    payload: dict[str, Any] = Body(...),
+    dry_run: bool = Query(default=True),
+    actor_id: str = Depends(_resolve_verified_actor),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """Validate/import a v1.0 JSON collection package as drafts only (WP03-F)."""
+    try:
+        return import_collection_package(db, package=payload, dry_run=dry_run, actor_id=actor_id)
+    except CatalogueError as exc:
+        raise _handle_catalogue_error(exc)
+
+
+@router.get("/acquisition/package/export/{entry_id}")
+def export_acquisition_package_endpoint(
+    entry_id: UUID,
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """Export an existing CatalogueEntry as a v1.0 JSON collection package (WP03-F)."""
+    try:
+        return export_collection_package(db, entry_id=entry_id)
+    except CatalogueError as exc:
+        raise _handle_catalogue_error(exc)
+
+
+@router.get("/match-candidates")
+def list_match_candidates_endpoint(
+    review_status: Optional[str] = Query(default=None),
+    match_status: Optional[str] = Query(default=None),
+    q: Optional[str] = Query(default=None),
+    limit: int = Query(default=50, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """List uncertain cross-retailer match candidates for founder review (WP-04)."""
+    return list_match_candidates(
+        db, review_status=review_status, match_status=match_status, q=q, limit=limit, offset=offset
+    )
+
+
+@router.get("/match-candidates/{candidate_id}")
+def get_match_candidate_endpoint(
+    candidate_id: UUID,
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    try:
+        return get_match_candidate_detail(db, candidate_id=candidate_id)
+    except MatchReviewError as exc:
+        raise ApiError(status_code=exc.status_code, code=exc.code, message=exc.message)
+
+
+@router.post("/match-candidates/{candidate_id}/review")
+def review_match_candidate_endpoint(
+    candidate_id: UUID,
+    payload: dict[str, Any] = Body(...),
+    actor_id: str = Depends(_resolve_verified_actor),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """Governed founder review decision with hard-conflict & stale-review guards (WP-04)."""
+    try:
+        review_match_candidate(
+            db,
+            candidate_id=candidate_id,
+            decision=str(payload.get("decision") or "").strip(),
+            reviewer_id=actor_id,
+            notes=payload.get("notes"),
+        )
+        return get_match_candidate_detail(db, candidate_id=candidate_id)
+    except MatchReviewError as exc:
+        raise ApiError(status_code=exc.status_code, code=exc.code, message=exc.message)
+    except LookupError as exc:
+        raise ApiError(status_code=404, code="NOT_FOUND", message=str(exc))
+    except ValueError as exc:
+        raise ApiError(status_code=409, code="CANDIDATE_ALREADY_REVIEWED", message=str(exc))
 
 
 @router.get("/workbook/template")
@@ -505,6 +628,32 @@ def add_offer_endpoint(
         raise _handle_catalogue_error(exc)
 
 
+@router.post("/entries/{entry_id}/offers/{offer_id}/verify-amazon")
+def verify_amazon_offer_endpoint(
+    entry_id: UUID,
+    offer_id: UUID,
+    payload: dict[str, Any] = Body(...),
+    actor_id: str = Depends(_resolve_verified_actor),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    from app.application.catalogue_service import verify_and_save_amazon_offer
+
+    try:
+        return verify_and_save_amazon_offer(
+            db,
+            entry_id=entry_id,
+            offer_id=offer_id,
+            affiliate_url=payload.get("affiliate_url"),
+            founder_confirmed=bool(payload.get("founder_confirmed")),
+            actor_id=actor_id,
+            expected_tag=payload.get("expected_tag"),
+            expected_variant_asin=payload.get("expected_variant_asin"),
+            expanded_destination_url=payload.get("expanded_destination_url"),
+        )
+    except CatalogueError as exc:
+        raise _handle_catalogue_error(exc)
+
+
 @router.post("/entries/{entry_id}/knowledge-mappings", status_code=201)
 def add_knowledge_mapping_endpoint(
     entry_id: UUID,
@@ -556,6 +705,7 @@ async def attach_media_endpoint(
     try:
         raw_b64 = str(payload.get("content_base64") or "")
         data = base64.b64decode(raw_b64)
+        raw_vid = payload.get("variant_id")
         asset = await attach_media_asset(
             db,
             entry_id=entry_id,
@@ -564,6 +714,7 @@ async def attach_media_endpoint(
             asset_role=str(payload.get("asset_role") or "primary"),
             sort_order=int(payload.get("sort_order") or 0),
             alt_text=payload.get("alt_text"),
+            variant_id=UUID(str(raw_vid)) if raw_vid else None,
             provider=str(payload.get("provider") or ""),
             source_page_url=str(payload.get("source_page_url") or ""),
             license_label=str(payload.get("license_label") or ""),
@@ -618,6 +769,47 @@ async def set_primary_media_endpoint(
         assets = await set_primary_media_asset(
             db, entry_id=entry_id, asset_id=asset_id, actor_id=actor_id
         )
+        return {
+            "media": [
+                {"id": str(a.id), "asset_role": a.asset_role, "sort_order": a.sort_order}
+                for a in assets
+            ]
+        }
+    except CatalogueError as exc:
+        raise _handle_catalogue_error(exc)
+
+
+@router.patch("/entries/{entry_id}/media/{asset_id}/variant")
+def assign_media_variant_endpoint(
+    entry_id: UUID,
+    asset_id: UUID,
+    payload: dict[str, Any] = Body(...),
+    actor_id: str = Depends(_resolve_verified_actor),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    try:
+        raw_vid = payload.get("variant_id")
+        asset = assign_media_variant(
+            db,
+            entry_id=entry_id,
+            asset_id=asset_id,
+            variant_id=UUID(str(raw_vid)) if raw_vid else None,
+            actor_id=actor_id,
+        )
+        return {"id": str(asset.id), "variant_id": str(asset.variant_id) if asset.variant_id else None}
+    except CatalogueError as exc:
+        raise _handle_catalogue_error(exc)
+
+
+@router.delete("/entries/{entry_id}/media/{asset_id}")
+def remove_media_endpoint(
+    entry_id: UUID,
+    asset_id: UUID,
+    actor_id: str = Depends(_resolve_verified_actor),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    try:
+        assets = remove_media_asset(db, entry_id=entry_id, asset_id=asset_id, actor_id=actor_id)
         return {
             "media": [
                 {"id": str(a.id), "asset_role": a.asset_role, "sort_order": a.sort_order}

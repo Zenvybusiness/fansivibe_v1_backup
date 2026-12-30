@@ -18,7 +18,7 @@ import 'package:fansivibe/shared/auth/auth_session.dart';
 class StyleJourneyClient {
   StyleJourneyClient({http.Client? client}) : _client = client ?? http.Client();
 
-  static const String baseUrl = AppConfig.apiBaseUrl;
+  static String get baseUrl => AppConfig.resolvedApiBaseUrl;
 
   static const String _devTokenDefault = String.fromEnvironment(
     'FANSIVIBE_DEV_TOKEN',

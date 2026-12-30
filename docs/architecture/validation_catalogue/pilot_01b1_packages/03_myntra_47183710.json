@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0",
+  "source_id": "research_package",
+  "items": [
+    {
+      "source_product_id": "MYN-47183710",
+      "collection_code": "FV-CLO-SH-MYN-001",
+      "content_family": "A",
+      "primary_category": "Clothing",
+      "primary_subcategory": "Shirts",
+      "title": "WROGN Men Checked Casual Shirt",
+      "subtitle": "Myntra style ID 47183710 (search-indexed metadata; live page unverified)",
+      "short_description": "Collected from permitted public search-indexed metadata for Myntra style ID 47183710 on 2026-12-29. Direct HTTP/2 fetch returned CDN INTERNAL_ERROR. Search summary lists: Brand WROGN, Checked pattern, Regular fit, 100% Cotton (Oxford weave), Spread collar, Long sleeves, approximate price ~INR 1200. Exact current price, MRP, color, full size matrix, seller, availability, and image URLs require founder verification.",
+      "secondary_tags": [
+        "checked",
+        "casual"
+      ],
+      "brand": "WROGN",
+      "article_id": "47183710",
+      "gtin": "",
+      "specifications": {
+        "material": "100% Cotton (Oxford weave — search-indexed, pending live verification)",
+        "fit": "Regular Fit (search-indexed, pending live verification)",
+        "pattern": "Checked",
+        "collar": "Spread Collar (search-indexed, pending live verification)",
+        "sleeve": "Long Sleeves (search-indexed, pending live verification)"
+      },
+      "variants": [
+        { "color": "", "size": "40", "sku": "MYN-47183710-40" }
+      ],
+      "offers": [
+        {
+          "retailer_slug": "myntra",
+          "product_url": "https://www.myntra.com/shirts/wrogn/wrogn-men-checked-casual-shirt/47183710/buy",
+          "price": null,
+          "currency": "INR",
+          "in_stock": null,
+          "last_checked_at": "2026-12-29T19:10:38Z"
+        }
+      ],
+      "visual_refs": [],
+      "knowledge_mapping_candidates": [
+        "term-oxford-shirt"
+      ],
+      "notes": "PARTIAL / LIVE FETCH BLOCKED: Direct curl returned HTTP/2 stream INTERNAL_ERROR (err 2); no evasion/bypass attempted. Price left null (search snippet said 'around INR 1,200' which is not an exact live checkout price). Color, MRP, seller, full size matrix, stock status, and image URLs require founder verification. Candidate for FV-CLO-SH-001 only if founder confirms Oxford weave on the live Myntra page. Zero images downloaded or written to R2."
+    }
+  ]
+}

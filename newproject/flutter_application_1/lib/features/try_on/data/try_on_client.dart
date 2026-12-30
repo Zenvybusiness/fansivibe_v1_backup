@@ -17,9 +17,9 @@ import 'package:fansivibe/shared/auth/auth_session.dart';
 class TryOnClient {
   TryOnClient({http.Client? client, String? baseUrl})
       : _client = client ?? http.Client(),
-        _baseUrl = baseUrl ?? AppConfig.apiBaseUrl;
+        _baseUrl = AppConfig.resolveApiBaseUrl(baseUrl: baseUrl);
 
-  static const String baseUrl = AppConfig.apiBaseUrl;
+  static String get baseUrl => AppConfig.resolvedApiBaseUrl;
 
   final String _baseUrl;
 

@@ -1,11 +1,11 @@
 """API tests for the preferences sync chain (P1-2 hardening).
 
 The Flutter preferences screen syncs mapped occasion codes through the
-frozen `PATCH /v1/users/me` (endpoint #06, `UpdatePreferences`, JSONB
-merge — no code change in this task). These tests prove the exact server
-contract the sync relies on: auth, validation, replace persistence,
-round-trip reads, R36 append-interop (event creation preserves UI-synced
-values), and consumption by today's-look derivation (pref-only occasion).
+frozen `PATCH /v1/users/me` (endpoint #06, `UpdatePreferences`). These tests
+prove the approved additive contract: auth, canonical-code validation,
+append-only persistence, round-trip reads, R36 append-interop (event
+creation preserves UI-synced values), and consumption by today's-look
+derivation (pref-only occasion).
 
 DB-backed — runs when PostgreSQL is reachable, skips otherwise
 (see `tests/conftest.py`; each test starts truncated-clean).
@@ -112,12 +112,20 @@ def test_patch_persists_and_round_trips():
     assert _prefs() == ["casual"]
 
 
-def test_patch_replaces_and_empty_clears():
+def test_patch_appends_and_empty_or_null_never_clears():
     assert _patch(["casual"]).status_code == 200
     assert _patch(["formal", "business"]).status_code == 200
-    assert _prefs() == ["formal", "business"]
+    assert _prefs() == ["casual", "formal", "business"]
     assert _patch([]).status_code == 200
-    assert _prefs() == []
+    assert _prefs() == ["casual", "formal", "business"]
+    assert _patch(None).status_code == 200
+    assert _prefs() == ["casual", "formal", "business"]
+
+
+def test_patch_rejects_noncanonical_occasion_codes():
+    response = _patch(["smart_casual"])
+    assert response.status_code == 422
+    assert _error(response)["code"] == "VALIDATION_ERROR"
 
 
 def test_r36_append_preserves_synced_value():

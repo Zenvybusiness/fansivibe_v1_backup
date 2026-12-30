@@ -1,42 +1,74 @@
 /**
- * Fansivibe Admin Studio V1 — All 13 screens (VC-04A).
- * Pure ESM, zero build step, server-side cookie auth (zero browser secrets).
+ * Fansivibe Content Studio — Reference-Matched Frontend (CS-UI-01).
+ * Connects 100% to existing FastAPI endpoints, unified submission engine,
+ * PostgreSQL (0053), R2 storage adapter, auth cookie & CSRF protection.
  */
 
-const SCREENS = [
-  { id: "dashboard", label: "1. Dashboard" },
-  { id: "library", label: "2. Catalogue Library" },
-  { id: "editor", label: "3. Create / Edit Entry" },
-  { id: "dynamic", label: "4. Dynamic Form Fields" },
-  { id: "media", label: "5. Media & Rights" },
-  { id: "variants", label: "6. Product Variants" },
-  { id: "offers", label: "7. Retailer Offers" },
-  { id: "knowledge", label: "8. Knowledge Mapper" },
-  { id: "looks", label: "9. Look Composer" },
-  { id: "import", label: "10. Bulk Import" },
-  { id: "review", label: "11. Review & Publish" },
-  { id: "preview", label: "12. Customer Preview" },
-  { id: "revisions", label: "13. Revisions & Audit" },
+const CONTENT_TYPES = [
+  { key: "Products", mode: "product", desc: "Clothing, sneakers, accessories and grooming" },
+  { key: "Hairstyles", mode: "hairstyle", desc: "Images, suitability and barber guidance" },
+  { key: "Beard Styles", mode: "beard", desc: "Growth, proportions and maintenance" },
+  { key: "Complete Outfits", mode: "outfit", desc: "Outfit combinations and styling" },
+  { key: "Style Guides", mode: "guide", desc: "Practical guidance and principles" },
+  { key: "Trends", mode: "trend", desc: "Dated evidence and style references" },
+];
+
+const NAV_ITEMS = [
+  "Dashboard",
+  "Products",
+  "Hairstyles",
+  "Beard Styles",
+  "Complete Outfits",
+  "Style Guides",
+  "Trends",
+  "All Content",
+  "Drafts",
+  "Bulk Import",
+  "Discover Preview",
+  "Advanced Management",
+];
+
+const RETAILERS = [
+  { slug: "amazon", label: "Amazon" },
+  { slug: "flipkart", label: "Flipkart" },
+  { slug: "myntra", label: "Myntra" },
+  { slug: "meesho", label: "Meesho" },
+  { slug: "ajio", label: "AJIO" },
+  { slug: "official-brand", label: "Official brand" },
+  { slug: "other", label: "Other" },
+];
+
+const ASSET_ROLES = ["primary", "front", "side", "back", "detail", "swatch", "diagram"];
+
+const ADV_TABS = [
+  { id: "matches", label: "Match Review Queue" },
+  { id: "review", label: "Review & Publish" },
+  { id: "revisions", label: "Revisions & Audit" },
 ];
 
 const state = {
-  screen: "dashboard",
+  view: "Dashboard",
+  backView: "Dashboard",
+  advTab: "matches",
   actor: null,
   csrfToken: null,
   schema: { categories: [], fields: [], families: ["A", "B", "C", "D", "E"] },
   entries: [],
-  selectedId: null,
   selectedEntry: null,
-  filters: { family: "", publication_status: "", q: "" },
+  searchQuery: "",
+  studio: null,
+  detail: null,
 };
 
 const $ = (id) => document.getElementById(id);
+const esc = (x) => String(x ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 function toast(msg, isErr = false) {
   const el = $("toast");
+  if (!el) return;
   el.textContent = msg;
   el.className = `toast${isErr ? " err" : ""}`;
-  setTimeout(() => el.classList.add("hidden"), 4000);
+  setTimeout(() => el.classList.add("hidden"), 4500);
 }
 
 async function api(path, opts = {}) {
@@ -57,8 +89,10 @@ async function api(path, opts = {}) {
   const ct = res.headers.get("content-type") || "";
   const data = ct.includes("application/json") ? await res.json() : await res.text();
   if (!res.ok) {
-    const msg = typeof data === "object" ? (data.message || data.error || JSON.stringify(data)) : data;
-    throw new Error(msg);
+    const rawMsg = typeof data === "object" && data !== null
+      ? (data.message || data.detail?.message || data.error?.message || (typeof data.detail === "string" ? data.detail : null) || (typeof data.error === "string" ? data.error : null) || JSON.stringify(data))
+      : String(data);
+    throw new Error(typeof rawMsg === "string" ? rawMsg : JSON.stringify(rawMsg));
   }
   return data;
 }
@@ -76,207 +110,6 @@ function showApp(actor, csrfToken) {
   $("app-shell").classList.remove("hidden");
 }
 
-function esc(s) {
-  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-}
-
-function renderNav() {
-  const nav = $("nav-list");
-  nav.innerHTML = SCREENS.map(
-    (s) => `<button class="nav-item ${state.screen === s.id ? "active" : ""}" data-screen="${s.id}">${esc(s.label)}</button>`
-  ).join("");
-  nav.querySelectorAll("button").forEach((b) =>
-    b.addEventListener("click", () => {
-      state.screen = b.dataset.screen;
-      render();
-    })
-  );
-}
-
-async function loadEntries() {
-  const params = new URLSearchParams();
-  if (state.filters.family) params.set("family", state.filters.family);
-  if (state.filters.publication_status) params.set("publication_status", state.filters.publication_status);
-  if (state.filters.q) params.set("q", state.filters.q);
-  const res = await api(`/entries?${params.toString()}`);
-  state.entries = res.items || [];
-  if (state.selectedId) {
-    state.selectedEntry = state.entries.find((e) => e.id === state.selectedId) || state.selectedEntry;
-  }
-}
-
-async function selectEntry(id) {
-  state.selectedId = id;
-  state.selectedEntry = await api(`/entries/${id}`);
-}
-
-function requireSelectedHtml() {
-  if (!state.selectedEntry) {
-    return `<div class="card"><p class="muted">Select an entry from Catalogue Library first.</p></div>`;
-  }
-  return null;
-}
-
-async function renderDashboard(el) {
-  const data = await api("/analytics");
-  el.innerHTML = `
-    <div class="grid-4">
-      <div class="card"><div class="muted">Total Entries</div><div class="stat-val">${data.total_entries}</div><div class="muted">Final target: ${data.target_final}</div></div>
-      <div class="card"><div class="muted">First-100 Target</div><div class="stat-val">${data.total_entries} / ${data.target_first_100}</div></div>
-      <div class="card"><div class="muted">Published</div><div class="stat-val">${data.by_publication_status?.published || 0}</div></div>
-      <div class="card"><div class="muted">Audit Events</div><div class="stat-val">${data.audit_events_count}</div></div>
-    </div>
-    <div class="card">
-      <h3>Progress by Content Family</h3>
-      <div class="row">${Object.entries(data.by_family).map(([f, c]) => `<span class="badge">Family ${esc(f)}: ${c}</span>`).join("")}</div>
-    </div>
-    <div class="card">
-      <h3>Subcategory Collection Progress (${data.subcategory_progress.length} subcategories, showing ${Math.min(20, data.subcategory_progress.length)})</h3>
-      <table><thead><tr><th>Domain</th><th>Subcategory</th><th>Family</th><th>Collected</th><th>First 100</th><th>Final</th></tr></thead>
-      <tbody>${data.subcategory_progress.slice(0, 20).map((r) => `<tr><td>${esc(r.domain)}</td><td>${esc(r.primary_subcategory)}</td><td>${esc(r.content_family)}</td><td>${r.collected_count}</td><td>${r.first_100_target}</td><td>${r.proposed_target}</td></tr>`).join("")}</tbody></table>
-    </div>`;
-}
-
-async function renderLibrary(el) {
-  await loadEntries();
-  el.innerHTML = `
-    <div class="card row">
-      <input id="f-q" placeholder="Search title or code..." value="${esc(state.filters.q)}" />
-      <select id="f-fam"><option value="">All families</option>${["A", "B", "C", "D", "E"].map((f) => `<option value="${f}" ${state.filters.family === f ? "selected" : ""}>Family ${f}</option>`).join("")}</select>
-      <select id="f-pub"><option value="">All statuses</option>${["not_published", "published", "unpublished", "archived"].map((s) => `<option value="${s}" ${state.filters.publication_status === s ? "selected" : ""}>${s}</option>`).join("")}</select>
-      <button id="f-apply" class="btn primary">Filter</button>
-    </div>
-    <div class="card">
-      <table><thead><tr><th>Code</th><th>Title</th><th>Family</th><th>Category</th><th>Review</th><th>Publish</th><th>Ver</th><th>Actions</th></tr></thead>
-      <tbody>${state.entries.length ? state.entries.map((e) => `
-        <tr>
-          <td><strong>${esc(e.collection_code)}</strong></td>
-          <td>${esc(e.title)}</td>
-          <td>${esc(e.content_family)}</td>
-          <td>${esc(e.primary_category)} / ${esc(e.primary_subcategory)}</td>
-          <td><span class="badge ${esc(e.review_status)}">${esc(e.review_status)}</span></td>
-          <td><span class="badge ${esc(e.publication_status)}">${esc(e.publication_status)}</span></td>
-          <td>v${e.version}</td>
-          <td><button class="btn small" data-open="${e.id}">Open</button></td>
-        </tr>`).join("") : `<tr><td colspan="8" class="muted">No entries yet. Click "+ Add Entry" or run Bulk Import.</td></tr>`}
-      </tbody></table>
-    </div>`;
-  $("f-apply").addEventListener("click", () => {
-    state.filters.q = $("f-q").value;
-    state.filters.family = $("f-fam").value;
-    state.filters.publication_status = $("f-pub").value;
-    render();
-  });
-  el.querySelectorAll("[data-open]").forEach((b) =>
-    b.addEventListener("click", async () => {
-      await selectEntry(b.dataset.open);
-      state.screen = "editor";
-      render();
-    })
-  );
-}
-
-function renderEditor(el) {
-  const e = state.selectedEntry;
-  const catOpts = state.schema.categories.map((c) => `<option value="${esc(c.primary_category)}|${esc(c.primary_subcategory)}|${c.content_family}" ${e && e.primary_category === c.primary_category && e.primary_subcategory === c.primary_subcategory ? "selected" : ""}>[${c.content_family}] ${esc(c.primary_category)} — ${esc(c.primary_subcategory)}</option>`).join("");
-  el.innerHTML = `
-    <form id="entry-form" class="card" style="display:flex;flex-direction:column;gap:12px;">
-      <div class="row" style="justify-content:space-between;">
-        <h3>${e ? `Editing ${esc(e.collection_code)} (v${e.version})` : "Create New Draft Entry"}</h3>
-        ${e ? `<button type="button" id="btn-validate" class="btn">Validate</button>` : ""}
-      </div>
-      <div class="grid-2">
-        <label>Collection Code <input id="e-code" value="${esc(e?.collection_code || "")}" ${e ? "disabled" : "required"} placeholder="FV-CLO-SH-001" /></label>
-        <label>Family / Category / Subcategory <select id="e-cat">${catOpts}</select></label>
-      </div>
-      <label>Title <input id="e-title" value="${esc(e?.title || "")}" required /></label>
-      <label>Subtitle <input id="e-sub" value="${esc(e?.subtitle || "")}" /></label>
-      <label>Short Description <textarea id="e-desc" required>${esc(e?.short_description || "")}</textarea></label>
-      <div class="grid-2">
-        <label>Secondary Tags (comma-separated) <input id="e-tags" value="${esc((e?.secondary_tags || []).join(", "))}" /></label>
-        <label>Evidence Source Layer
-          <select id="e-layer">${["verified_fact", "visual_observation", "general_knowledge", "editorial_judgment"].map((l) => `<option value="${l}" ${e?.source_layer === l ? "selected" : ""}>${l}</option>`).join("")}</select>
-        </label>
-      </div>
-      <div class="row">
-        <button type="submit" class="btn primary">${e ? "Save Draft Changes" : "Create Draft"}</button>
-        ${e ? `<button type="button" id="btn-new" class="btn">Start Fresh Draft</button>` : ""}
-      </div>
-    </form>`;
-  $("entry-form").addEventListener("submit", async (ev) => {
-    ev.preventDefault();
-    const [primary_category, primary_subcategory, content_family] = $("e-cat").value.split("|");
-    const payload = {
-      collection_code: $("e-code").value.trim().toUpperCase(),
-      content_family,
-      primary_category,
-      primary_subcategory,
-      title: $("e-title").value.trim(),
-      subtitle: $("e-sub").value.trim() || null,
-      short_description: $("e-desc").value.trim(),
-      secondary_tags: $("e-tags").value.split(",").map((s) => s.trim()).filter(Boolean),
-      source_layer: $("e-layer").value,
-    };
-    try {
-      if (e) {
-        payload.expected_version = e.version;
-        state.selectedEntry = await api(`/entries/${e.id}`, { method: "PATCH", body: JSON.stringify(payload) });
-        toast("Draft updated.");
-      } else {
-        state.selectedEntry = await api("/entries", { method: "POST", body: JSON.stringify(payload) });
-        state.selectedId = state.selectedEntry.id;
-        toast("Draft created.");
-      }
-      render();
-    } catch (err) { toast(err.message, true); }
-  });
-  if (e) {
-    $("btn-new").addEventListener("click", () => { state.selectedId = null; state.selectedEntry = null; render(); });
-    $("btn-validate").addEventListener("click", async () => {
-      const r = await api(`/entries/${e.id}/validate?for_publish=true`, { method: "POST" });
-      toast(r.valid ? "Valid for publishing!" : `Issues: ${r.errors.map((x) => x.message).join("; ")}`, !r.valid);
-    });
-  }
-}
-
-function renderDynamic(el) {
-  const miss = requireSelectedHtml(); if (miss) { el.innerHTML = miss; return; }
-  const e = state.selectedEntry;
-  const fields = state.schema.fields.filter((f) => f.applies_to_family === e.content_family && !f.field_id.startsWith("off_") && !f.field_id.startsWith("var_"));
-  const ext = e.extension_payload || {};
-  el.innerHTML = `
-    <form id="dyn-form" class="card" style="display:flex;flex-direction:column;gap:12px;">
-      <h3>Family ${esc(e.content_family)} Attributes — ${esc(e.collection_code)}</h3>
-      <p class="muted">Explicitly leave unknown values blank; never fabricate measurements, prices, or personal verdicts.</p>
-      <div class="grid-2">${fields.map((f) => `
-        <label>${esc(f.display_name)} <span class="muted">(${esc(f.evidence_layer)})</span>
-          <input data-fid="${esc(f.field_id)}" value="${esc(Array.isArray(ext[f.field_id]) ? ext[f.field_id].join(", ") : (ext[f.field_id] ?? ""))}" placeholder="${esc(f.allowed_values || "unknown / blank")}" />
-        </label>`).join("")}
-      </div>
-      <button type="submit" class="btn primary">Save Category Attributes</button>
-    </form>`;
-  $("dyn-form").addEventListener("submit", async (ev) => {
-    ev.preventDefault();
-    const extPayload = {};
-    ev.target.querySelectorAll("[data-fid]").forEach((inp) => {
-      const k = inp.dataset.fid;
-      const v = inp.value.trim();
-      if (!v) return;
-      extPayload[k] = ["prod_materials", "prod_colors", "prod_seasonality", "app_texture_compat", "app_palette_hex_swatches", "look_climate_suitability", "trd_source_citations", "edu_do_list", "edu_dont_list", "app_barber_instructions"].includes(k)
-        ? v.split(",").map((x) => x.trim()).filter(Boolean)
-        : v;
-    });
-    try {
-      state.selectedEntry = await api(`/entries/${e.id}`, {
-        method: "PATCH",
-        body: JSON.stringify({ expected_version: e.version, extension_payload: extPayload }),
-      });
-      toast("Category attributes saved.");
-      render();
-    } catch (err) { toast(err.message, true); }
-  });
-}
-
 function bytesToBase64(buf) {
   const bytes = new Uint8Array(buf);
   const chunk = 0x8000;
@@ -287,179 +120,930 @@ function bytesToBase64(buf) {
   return btoa(binary);
 }
 
-function renderMedia(el) {
-  const miss = requireSelectedHtml(); if (miss) { el.innerHTML = miss; return; }
-  const e = state.selectedEntry;
-  el.innerHTML = `
-    <div class="card">
-      <h3>Attached Media (${e.media.length}) — ${esc(e.collection_code)}</h3>
-      <table><thead><tr><th>Preview</th><th>Role</th><th>Type</th><th>SHA-256</th><th>Rights</th><th>Action</th></tr></thead>
-      <tbody>${e.media.map((m) => `<tr><td><img src="${esc(m.preview_url || "")}" alt="${esc(m.alt_text || m.asset_role)}" style="width:48px;height:48px;object-fit:cover;border-radius:6px;border:1px solid var(--line);" /></td><td>${esc(m.asset_role)}</td><td>${esc(m.content_type)}</td><td><code>${esc(m.checksum_sha256.slice(0, 12))}…</code></td><td><span class="badge ${esc(m.provenance?.rights_status || "")}">${esc(m.provenance?.rights_status || "missing")}</span></td><td>${m.asset_role === "primary" ? `<span class="badge approved">Primary</span>` : `<button class="btn small" data-primary="${m.id}">Set Primary</button>`}</td></tr>`).join("") || `<tr><td colspan="6" class="muted">No images attached yet.</td></tr>`}</tbody></table>
-    </div>
-    <form id="media-form" class="card" style="display:flex;flex-direction:column;gap:10px;">
-      <h3>Attach Authorized Image (Isolated Test/R2 Contract)</h3>
-      <div class="grid-2">
-        <label>Image File (JPEG/PNG/WebP, max 15 MB) <input type="file" id="m-file" accept="image/jpeg,image/png,image/webp" required /></label>
-        <label>Asset Role <select id="m-role"><option>primary</option><option>front</option><option>side</option><option>back</option><option>detail</option><option>swatch</option><option>diagram</option></select></label>
-        <label>Provider <input id="m-prov" value="founder_original" required /></label>
-        <label>Rights Status <select id="m-rights"><option value="approved_for_public">approved_for_public</option><option value="rights_check_required">rights_check_required</option><option value="rejected">rejected</option></select></label>
-        <label>Source URL <input id="m-url" value="https://example.invalid/source" required /></label>
-        <label>License Label <input id="m-lic" value="Founder Original" required /></label>
-        <label>License URL <input id="m-lurl" value="https://example.invalid/license" required /></label>
-        <label>Attribution <input id="m-attr" value="Founder test asset" /></label>
-      </div>
-      <button type="submit" class="btn primary">Upload & Record Provenance</button>
-    </form>`;
-  $("media-form").addEventListener("submit", async (ev) => {
-    ev.preventDefault();
-    const file = $("m-file").files[0];
-    if (!file) return;
-    const buf = await file.arrayBuffer();
-    const b64 = bytesToBase64(buf);
+function modeForEntry(e) {
+  if (!e) return "product";
+  const cat = (e.primary_category || "").toLowerCase();
+  const sub = (e.primary_subcategory || "").toLowerCase();
+  if (e.content_family === "A") return "product";
+  if (e.content_family === "C") return "outfit";
+  if (e.content_family === "E") return "trend";
+  if (cat.includes("hairstyle")) return "hairstyle";
+  if (cat.includes("beard") && !sub.includes("routine") && !sub.includes("product")) return "beard";
+  return "guide";
+}
+
+function typeLabelForMode(mode) {
+  return CONTENT_TYPES.find((t) => t.mode === mode)?.key || "Products";
+}
+
+function modeForType(typeKey) {
+  return CONTENT_TYPES.find((t) => t.key === typeKey)?.mode || "product";
+}
+
+function categoriesForMode(mode) {
+  const cats = state.schema.categories || [];
+  if (mode === "product") return cats.filter((c) => c.content_family === "A");
+  if (mode === "hairstyle") return cats.filter((c) => c.content_family === "B" && c.primary_category.toLowerCase().includes("hair"));
+  if (mode === "beard") return cats.filter((c) => c.content_family === "B" && c.primary_category.toLowerCase().includes("beard"));
+  if (mode === "outfit") return cats.filter((c) => c.content_family === "C");
+  if (mode === "trend") return cats.filter((c) => c.content_family === "E");
+  if (mode === "guide") return cats.filter((c) => c.content_family === "D" || (c.content_family === "B" && !c.primary_category.toLowerCase().includes("hair") && !c.primary_category.toLowerCase().includes("beard")));
+  return cats;
+}
+
+function statusLabel(e) {
+  if (e.publication_status === "published") return "Published";
+  if (e.review_status === "pending_review") return "Pending review";
+  if (e.review_status === "rights_check_required") return "Rights check";
+  if (e.publication_status === "unpublished") return "Unpublished";
+  if (e.publication_status === "archived") return "Archived";
+  return "Draft";
+}
+
+function statusClass(e) {
+  if (e.publication_status === "published") return "published";
+  if (e.review_status === "pending_review") return "pending_review";
+  if (e.review_status === "rights_check_required" || e.review_status === "rejected") return "rights_check_required";
+  return "";
+}
+
+async function loadEntries() {
+  const res = await api("/entries?limit=200");
+  state.entries = res.items || [];
+}
+
+function filterEntriesForView(view) {
+  if (view === "Discover Preview") return state.entries.filter((e) => e.publication_status === "published");
+  if (view === "Drafts") return state.entries.filter((e) => e.publication_status !== "published");
+  if (view === "All Content") return state.entries;
+  const mode = modeForType(view);
+  return state.entries.filter((e) => modeForEntry(e) === mode);
+}
+
+async function openStudio(mode, existing = null) {
+  const allowedCats = categoriesForMode(mode);
+  const firstCat = existing
+    ? { primary_category: existing.primary_category, primary_subcategory: existing.primary_subcategory, content_family: existing.content_family }
+    : (allowedCats[0] || state.schema.categories[0] || { primary_category: "Clothing", primary_subcategory: "Shirts", content_family: "A" });
+
+  let suggestedCode = existing?.collection_code || "";
+  if (!suggestedCode) {
     try {
-      await api(`/entries/${e.id}/media`, {
-        method: "POST",
-        body: JSON.stringify({
-          content_base64: b64,
-          content_type: file.type,
-          asset_role: $("m-role").value,
-          sort_order: e.media.length,
-          provider: $("m-prov").value,
-          rights_status: $("m-rights").value,
-          source_page_url: $("m-url").value,
-          license_label: $("m-lic").value,
-          license_source_url: $("m-lurl").value,
-          attribution_text: $("m-attr").value,
-        }),
-      });
-      await selectEntry(e.id);
-      toast("Image attached.");
+      const r = await api(`/meta/next-code?category=${encodeURIComponent(firstCat.primary_category)}&subcategory=${encodeURIComponent(firstCat.primary_subcategory)}`);
+      suggestedCode = r.collection_code || "";
+    } catch { /* ignore */ }
+  }
+
+  const ext = { ...(existing?.extension_payload || {}) };
+  state.studio = {
+    mode,
+    entry_id: existing?.id || null,
+    expected_version: existing?.version ?? null,
+    publication_status: existing?.publication_status || "not_published",
+    review_status: existing?.review_status || "draft",
+    collection_code: suggestedCode,
+    content_family: firstCat.content_family,
+    primary_category: firstCat.primary_category,
+    primary_subcategory: firstCat.primary_subcategory,
+    title: existing?.title || "",
+    subtitle: existing?.subtitle || "",
+    short_description: existing?.short_description || "",
+    secondary_tags: (existing?.secondary_tags || []).join(", "),
+    source_layer: existing?.source_layer || "verified_fact",
+    brand: ext.prod_brand || "",
+    sku: ext.prod_model_code || "",
+    extension_payload: ext,
+    suits: ext.cs_who_it_suits || ext.app_suitable_face_shapes || "",
+    why: ext.cs_why_it_suits || "",
+    limitations: ext.cs_limitations || "",
+    guidance: ext.cs_practical_guidance || "",
+    media: (existing?.media || []).map((m, idx) => ({
+      persisted: true,
+      asset_id: m.id,
+      preview_url: m.preview_url || `/api/media/${m.id}/content?variant=thumbnail`,
+      full_url: `/api/media/${m.id}/content?variant=original`,
+      asset_role: m.asset_role || (idx === 0 ? "primary" : "detail"),
+      variant_id: m.variant_id || null,
+      variant_client_id: "",
+      sort_order: m.sort_order ?? idx,
+      alt_text: m.alt_text || "",
+      content_type: m.content_type || "image/png",
+      provider: m.provenance?.provider || "founder_original",
+      rights_status: m.provenance?.rights_status || "approved_for_public",
+      source_page_url: m.provenance?.source_page_url || "",
+      license_label: m.provenance?.license_label || "Founder Original",
+      license_source_url: m.provenance?.license_source_url || "",
+      attribution_text: m.provenance?.attribution_text || "",
+    })),
+    source_evidence: existing?.media?.[0]?.provenance?.source_page_url || "",
+    rights_confirmed: existing?.media?.length ? existing.media.every((m) => m.provenance?.rights_status === "approved_for_public") : false,
+    provider: existing?.media?.[0]?.provenance?.provider || "founder_original",
+    license_label: existing?.media?.[0]?.provenance?.license_label || "Founder Original",
+    license_url: existing?.media?.[0]?.provenance?.license_source_url || "",
+    attribution_text: existing?.media?.[0]?.provenance?.attribution_text || "",
+    variants: (existing?.variants || []).map((v, idx) => ({
+      client_id: String(idx),
+      id: v.id,
+      color: v.color || "",
+      size: v.size || "",
+      sku: v.sku || "",
+      persisted: true,
+    })),
+    offers: (existing?.offers || []).map((o) => ({
+      id: o.id,
+      retailer_slug: o.retailer_slug || "amazon",
+      price: o.price ?? "",
+      product_url: o.product_url || "",
+      affiliate_url: o.affiliate_url || "",
+      expanded_destination_url: o.expanded_destination_url || "",
+      affiliate_verification_status: o.affiliate_verification_status || "MISSING_AFFILIATE_LINK",
+      affiliate_verification_reason: o.affiliate_verification_reason || "",
+      founder_confirmed: Boolean(o.founder_confirmed),
+      customer_eligible: Boolean(o.customer_eligible),
+      variant_client_id: "",
+      in_stock: o.in_stock === false ? "Out of stock" : o.in_stock === true ? "In stock" : "Unknown",
+      last_checked_at: (o.last_checked_at || "").slice(0, 10) || new Date().toISOString().slice(0, 10),
+      freshness_status: o.freshness_status || "unverified",
+      persisted: true,
+    })),
+    knowledge_mappings: (existing?.knowledge_mappings || []).map((m) => ({
+      canonical_doc_id: m.canonical_doc_id,
+      label: m.label || m.canonical_doc_id,
+      mapping_role: m.mapping_role || "primary",
+      effective_status: m.effective_status || "published",
+    })),
+    look_components: (existing?.look_components || []).map((c) => ({
+      slot_name: c.slot_name || "",
+      component_collection_code: c.component_collection_code || "",
+      is_required: c.is_required !== false,
+    })),
+    lastResult: null,
+    submitting: false,
+  };
+  state.view = "Editor";
+  await render();
+}
+
+function renderNav() {
+  const activeNav = state.view === "Editor"
+    ? typeLabelForMode(state.studio?.mode || "product")
+    : (state.view === "Detail" ? state.backView : state.view);
+  const nav = $("nav-list");
+  nav.innerHTML = NAV_ITEMS.map((n) => `<button type="button" class="${activeNav === n ? "active" : ""}" data-nav="${esc(n)}">${esc(n)}</button>`).join("");
+  nav.querySelectorAll("button").forEach((b) =>
+    b.addEventListener("click", () => {
+      state.view = b.dataset.nav;
+      state.searchQuery = "";
       render();
-    } catch (err) { toast(err.message, true); }
-  });
-  el.querySelectorAll("[data-primary]").forEach((b) =>
-    b.addEventListener("click", async () => {
-      try {
-        await api(`/entries/${e.id}/media/${b.dataset.primary}/primary`, { method: "PATCH" });
-        await selectEntry(e.id);
-        toast("Primary image updated.");
-        render();
-      } catch (err) { toast(err.message, true); }
     })
   );
 }
 
-function renderVariants(el) {
-  const miss = requireSelectedHtml(); if (miss) { el.innerHTML = miss; return; }
-  const e = state.selectedEntry;
+async function renderDashboard(el) {
+  const data = await api("/analytics");
+  const total = data.total_entries ?? 0;
+  const published = data.published_count ?? data.by_publication_status?.published ?? 0;
+  const drafts = data.draft_count ?? Math.max(0, total - published);
   el.innerHTML = `
-    <div class="card"><h3>Variants (${e.variants.length})</h3>
-    <table><thead><tr><th>SKU</th><th>GTIN</th><th>Size</th><th>Color</th></tr></thead>
-    <tbody>${e.variants.map((v) => `<tr><td>${esc(v.sku)}</td><td>${esc(v.gtin)}</td><td>${esc(v.size)}</td><td>${esc(v.color)}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">No variants yet.</td></tr>`}</tbody></table></div>
-    <form id="var-form" class="card grid-2">
-      <label>SKU <input id="v-sku" /></label><label>GTIN <input id="v-gtin" /></label>
-      <label>Size <input id="v-size" required /></label><label>Color <input id="v-color" required /></label>
-      <button type="submit" class="btn primary">Add Variant</button>
-    </form>`;
-  $("var-form").addEventListener("submit", async (ev) => {
-    ev.preventDefault();
-    try {
-      await api(`/entries/${e.id}/variants`, { method: "POST", body: JSON.stringify({ sku: $("v-sku").value || null, gtin: $("v-gtin").value || null, size: $("v-size").value, color: $("v-color").value }) });
-      await selectEntry(e.id); toast("Variant added."); render();
-    } catch (err) { toast(err.message, true); }
-  });
-}
-
-function renderOffers(el) {
-  const miss = requireSelectedHtml(); if (miss) { el.innerHTML = miss; return; }
-  const e = state.selectedEntry;
-  el.innerHTML = `
-    <div class="card"><h3>Retailer Offers (${e.offers.length}) — D4 14-Day Freshness TTL</h3>
-    <table><thead><tr><th>Retailer</th><th>Price</th><th>Freshness</th><th>Warning</th></tr></thead>
-    <tbody>${e.offers.map((o) => `<tr><td>${esc(o.retailer_name || o.retailer_slug)}</td><td>${o.price != null ? `${o.currency} ${o.price}` : "Unverified"}</td><td><span class="badge ${esc(o.freshness_status)}">${esc(o.freshness_status)}</span></td><td class="muted">${esc(o.freshness_warning || "Verified")}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">No offers yet.</td></tr>`}</tbody></table></div>
-    <form id="off-form" class="card grid-2">
-      <label>Retailer Slug <input id="o-slug" required placeholder="example-store" /></label>
-      <label>Product URL <input id="o-url" required placeholder="https://example.invalid/item" /></label>
-      <label>Price (INR) <input id="o-price" type="number" step="0.01" /></label>
-      <label>Last Checked (ISO UTC) <input id="o-ts" value="${new Date().toISOString()}" /></label>
-      <button type="submit" class="btn primary">Add Offer</button>
-    </form>`;
-  $("off-form").addEventListener("submit", async (ev) => {
-    ev.preventDefault();
-    try {
-      await api(`/entries/${e.id}/offers`, { method: "POST", body: JSON.stringify({ retailer_slug: $("o-slug").value, product_url: $("o-url").value, price: $("o-price").value ? Number($("o-price").value) : null, currency: "INR", in_stock: true, last_checked_at: $("o-ts").value || null }) });
-      await selectEntry(e.id); toast("Offer added."); render();
-    } catch (err) { toast(err.message, true); }
-  });
-}
-
-async function renderKnowledge(el) {
-  const miss = requireSelectedHtml(); if (miss) { el.innerHTML = miss; return; }
-  const e = state.selectedEntry;
-  el.innerHTML = `
-    <div class="card"><h3>Mapped M3 Entities (${e.knowledge_mappings.length}) — D1 Preserved</h3>
-    <table><thead><tr><th>doc_id</th><th>Label</th><th>Status</th><th>Customer Eligible</th></tr></thead>
-    <tbody>${e.knowledge_mappings.map((m) => `<tr><td><code>${esc(m.canonical_doc_id)}</code></td><td>${esc(m.label)}</td><td><span class="badge ${esc(m.effective_status)}">${esc(m.effective_status)}</span></td><td>${m.customer_eligible ? "YES" : "NO (withheld)"}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">No M3 mappings yet.</td></tr>`}</tbody></table></div>
-    <div class="card">
-      <div class="row"><input id="k-q" placeholder="Search M3 doc_id (e.g. oxford)" /><button id="k-search" class="btn primary">Search M3</button></div>
-      <div id="k-results" style="margin-top:12px;"></div>
-    </div>`;
-  $("k-search").addEventListener("click", async () => {
-    const r = await api(`/knowledge/search?q=${encodeURIComponent($("k-q").value)}`);
-    $("k-results").innerHTML = `<table><thead><tr><th>doc_id</th><th>Kind</th><th>Effective</th><th>Eligible</th><th></th></tr></thead><tbody>${r.items.map((i) => `<tr><td><code>${esc(i.doc_id)}</code></td><td>${esc(i.entity_kind || i.doc_type)}</td><td><span class="badge ${esc(i.effective_status)}">${esc(i.effective_status)}</span></td><td>${i.customer_eligible ? "YES" : "NO"}</td><td><button class="btn small" data-map="${esc(i.doc_id)}">Link</button></td></tr>`).join("")}</tbody></table>`;
-    $("k-results").querySelectorAll("[data-map]").forEach((b) =>
-      b.addEventListener("click", async () => {
-        try {
-          await api(`/entries/${e.id}/knowledge-mappings`, { method: "POST", body: JSON.stringify({ canonical_doc_id: b.dataset.map, mapping_role: "primary" }) });
-          await selectEntry(e.id); toast(`Linked ${b.dataset.map}`); render();
-        } catch (err) { toast(err.message, true); }
-      })
-    );
-  });
-}
-
-function renderLooks(el) {
-  const miss = requireSelectedHtml(); if (miss) { el.innerHTML = miss; return; }
-  const e = state.selectedEntry;
-  el.innerHTML = `
-    <div class="card"><h3>Look Components (${e.look_components.length}) — Family C</h3>
-    <table><thead><tr><th>Slot</th><th>Component</th><th>Required</th></tr></thead>
-    <tbody>${e.look_components.map((c) => `<tr><td>${esc(c.slot_name)}</td><td>${esc(c.component_collection_code || c.placeholder_label)}</td><td>${c.is_required ? "Yes" : "Optional"}</td></tr>`).join("") || `<tr><td colspan="3" class="muted">No components configured.</td></tr>`}</tbody></table></div>
-    <form id="look-form" class="card" style="display:flex;flex-direction:column;gap:10px;">
-      <label>Components JSON (slot_name, component_collection_code, is_required)
-        <textarea id="l-json">${esc(JSON.stringify(e.look_components.length ? e.look_components : [{ slot_name: "top", component_collection_code: "", is_required: true }, { slot_name: "bottom", component_collection_code: "", is_required: true }], null, 2))}</textarea>
-      </label>
-      <button type="submit" class="btn primary">Save Look Composition</button>
-    </form>`;
-  $("look-form").addEventListener("submit", async (ev) => {
-    ev.preventDefault();
-    try {
-      const comps = JSON.parse($("l-json").value);
-      await api(`/entries/${e.id}/look-components`, { method: "PUT", body: JSON.stringify({ components: comps }) });
-      await selectEntry(e.id); toast("Look components saved."); render();
-    } catch (err) { toast(err.message, true); }
-  });
-}
-
-function renderImport(el) {
-  el.innerHTML = `
-    <div class="card row" style="justify-content:space-between;">
-      <div><strong>Master Collection Workbook (25 Sheets)</strong><div class="muted">All imported rows enter as pending_review / not_published drafts. Formulas rejected.</div></div>
-      <a class="btn" href="/api/workbook/template">Download XLSX Template</a>
+    <h1>Content Studio</h1>
+    <p class="muted" style="margin-bottom:16px;">Collect once. Publish everywhere relevant.</p>
+    <div class="three">
+      <div class="panel" style="margin-bottom:0;"><small>Total content</small><div class="stat">${total}</div></div>
+      <div class="panel" style="margin-bottom:0;"><small>Published</small><div class="stat">${published}</div></div>
+      <div class="panel" style="margin-bottom:0;"><small>Drafts</small><div class="stat">${drafts}</div></div>
     </div>
-    <form id="imp-form" class="card row">
-      <input type="file" id="imp-file" accept=".xlsx" required />
-      <button type="button" id="imp-dry" class="btn">Dry-Run Validate</button>
-      <button type="button" id="imp-run" class="btn primary">Confirm Import</button>
-    </form>
-    <div id="imp-result" class="card hidden"></div>`;
+    <h2>Create new content</h2>
+    <div class="grid">
+      ${CONTENT_TYPES.map((t) => `
+        <div class="panel" style="margin-bottom:0;">
+          <h2 style="margin-bottom:6px;">${esc(t.key)}</h2>
+          <p class="muted" style="margin-bottom:12px;">${esc(t.desc)}</p>
+          <button type="button" class="primary" data-create="${esc(t.mode)}">+ Create</button>
+        </div>`).join("")}
+    </div>`;
+  el.querySelectorAll("[data-create]").forEach((b) => b.addEventListener("click", () => openStudio(b.dataset.create)));
+}
+
+async function renderLibrary(el, view) {
+  await loadEntries();
+  const isType = CONTENT_TYPES.some((t) => t.key === view);
+  const mode = isType ? modeForType(view) : "product";
+  const items = filterEntriesForView(view);
+  el.innerHTML = `
+    <div class="top">
+      <h1>${esc(view)}</h1>
+      ${isType ? `<button type="button" class="primary" id="lib-add">+ Add new</button>` : ""}
+    </div>
+    <input id="lib-search" placeholder="Search content" value="${esc(state.searchQuery)}" />
+    <div class="cards" id="lib-cards">
+      ${items.map((e) => {
+        const imgUrl = e.media?.[0]?.preview_url || (e.media?.[0]?.id ? `/api/media/${e.media[0].id}/content?variant=thumbnail` : "");
+        return `
+          <div class="entry" data-id="${esc(e.id)}" data-search="${esc(`${e.title} ${e.collection_code} ${e.primary_category} ${e.primary_subcategory}`.toLowerCase())}">
+            ${imgUrl ? `<img src="${esc(imgUrl)}" alt="${esc(e.title)}" />` : `<div class="entry-placeholder">No image</div>`}
+            <small>${esc(e.primary_category)} — ${esc(e.primary_subcategory)}</small>
+            <h3 style="margin:0;">${esc(e.title || "Untitled draft")}</h3>
+            <div class="between">
+              <span class="pill ${statusClass(e)}">${esc(statusLabel(e))}</span>
+              ${view !== "Discover Preview" ? `<button type="button" class="small" data-prev="${esc(e.id)}">Preview</button>` : ""}
+            </div>
+          </div>`;
+      }).join("")}
+    </div>
+    ${items.length ? "" : `<p class="muted">No content here yet. Create an entry from Dashboard.</p>`}`;
+
+  if ($("lib-add")) $("lib-add").addEventListener("click", () => openStudio(mode));
+  $("lib-search").addEventListener("input", (ev) => {
+    const q = ev.target.value.toLowerCase();
+    state.searchQuery = ev.target.value;
+    el.querySelectorAll(".entry").forEach((card) => {
+      card.hidden = !card.dataset.search.includes(q);
+    });
+  });
+  el.querySelectorAll("[data-prev]").forEach((b) =>
+    b.addEventListener("click", async (ev) => {
+      ev.stopPropagation();
+      const full = await api(`/entries/${b.dataset.prev}`);
+      openDetailFromEntry(full, view);
+    })
+  );
+  el.querySelectorAll(".entry").forEach((card) =>
+    card.addEventListener("click", async () => {
+      const full = await api(`/entries/${card.dataset.id}`);
+      state.selectedEntry = full;
+      if (view === "Discover Preview") openDetailFromEntry(full, view);
+      else await openStudio(modeForEntry(full), full);
+    })
+  );
+}
+
+function collectStudio() {
+  const s = state.studio;
+  if (!s) return;
+  document.querySelectorAll("[data-field]").forEach((el) => {
+    const k = el.dataset.field;
+    if (k === "category") {
+      const [primary_category, primary_subcategory, content_family] = el.value.split("|");
+      s.primary_category = primary_category;
+      s.primary_subcategory = primary_subcategory;
+      s.content_family = content_family;
+    } else if (k === "rights_confirmed") {
+      s.rights_confirmed = el.checked;
+    } else {
+      s[k] = el.value;
+    }
+  });
+  document.querySelectorAll("[data-spec]").forEach((el) => {
+    const k = el.dataset.spec;
+    const v = el.value.trim();
+    if (!v) delete s.extension_payload[k];
+    else {
+      s.extension_payload[k] = ["prod_materials", "prod_colors", "prod_seasonality", "app_texture_compat", "app_palette_hex_swatches", "look_climate_suitability", "trd_source_citations", "edu_do_list", "edu_dont_list", "app_barber_instructions"].includes(k)
+        ? v.split(",").map((x) => x.trim()).filter(Boolean)
+        : v;
+    }
+  });
+  if (s.brand) s.extension_payload.prod_brand = s.brand;
+  if (s.sku) s.extension_payload.prod_model_code = s.sku;
+  if (s.suits) s.extension_payload.cs_who_it_suits = s.suits; else delete s.extension_payload.cs_who_it_suits;
+  if (s.why) s.extension_payload.cs_why_it_suits = s.why; else delete s.extension_payload.cs_why_it_suits;
+  if (s.limitations) s.extension_payload.cs_limitations = s.limitations; else delete s.extension_payload.cs_limitations;
+  if (s.guidance) s.extension_payload.cs_practical_guidance = s.guidance; else delete s.extension_payload.cs_practical_guidance;
+}
+
+function studioToDetailSnapshot() {
+  const s = state.studio;
+  const specs = {};
+  for (const f of state.schema.fields || []) {
+    if (f.applies_to_family !== s.content_family || f.field_id.startsWith("off_") || f.field_id.startsWith("var_")) continue;
+    const v = s.extension_payload[f.field_id];
+    if (v !== undefined && v !== null && String(v).trim() !== "") {
+      specs[f.display_name] = Array.isArray(v) ? v.join(", ") : String(v);
+    }
+  }
+  return {
+    isPreview: true,
+    published: s.publication_status === "published",
+    code: s.collection_code,
+    mode: s.mode,
+    category: `${s.primary_category} — ${s.primary_subcategory}`,
+    title: s.title || "Untitled draft",
+    subtitle: s.subtitle || "",
+    description: s.short_description || "No description entered yet.",
+    images: s.media.map((m) => ({ src: m.full_url || m.preview_url || m.data_url || "", role: m.asset_role, variant_id: m.variant_id || m.variant_client_id || null })),
+    specs,
+    variants: s.variants.map((v, i) => ({ id: v.client_id || String(i), color: v.color, size: v.size, sku: v.sku })),
+    offers: s.offers.filter((o) => o.product_url).map((o) => ({
+      retailer: RETAILERS.find((r) => r.slug === o.retailer_slug)?.label || o.retailer_slug,
+      price: o.price,
+      url: o.product_url,
+      variant: o.variant_client_id || "",
+      stock: o.in_stock,
+      date: o.last_checked_at,
+      freshness: o.freshness_status || "fresh",
+    })),
+    suits: s.suits,
+    why: s.why,
+    guidance: s.guidance,
+    limitations: s.limitations,
+  };
+}
+
+function openDetailFromEntry(e, backView) {
+  const ext = e.extension_payload || {};
+  const specs = {};
+  for (const f of state.schema.fields || []) {
+    if (f.applies_to_family !== e.content_family || f.field_id.startsWith("off_") || f.field_id.startsWith("var_")) continue;
+    const v = ext[f.field_id];
+    if (v !== undefined && v !== null && String(v).trim() !== "") {
+      specs[f.display_name] = Array.isArray(v) ? v.join(", ") : String(v);
+    }
+  }
+  state.detail = {
+    isPreview: e.publication_status !== "published",
+    published: e.publication_status === "published",
+    code: e.collection_code,
+    mode: modeForEntry(e),
+    category: `${e.primary_category} — ${e.primary_subcategory}`,
+    title: e.title || "Untitled",
+    subtitle: e.subtitle || "",
+    description: e.short_description || "",
+    images: (e.media || []).map((m) => ({ src: `/api/media/${m.id}/content?variant=original`, role: m.asset_role, variant_id: m.variant_id || null })),
+    specs,
+    variants: (e.variants || []).map((v, i) => ({ id: v.id || String(i), color: v.color || "", size: v.size || "", sku: v.sku || "" })),
+    offers: (e.offers || []).map((o) => ({
+      retailer: o.retailer_name || o.retailer_slug,
+      price: o.price,
+      url: o.product_url,
+      variant: o.variant_id || "",
+      stock: o.in_stock === false ? "Out of stock" : o.in_stock === true ? "In stock" : "Unknown",
+      date: (o.last_checked_at || "").slice(0, 10),
+      freshness: o.freshness_status || "unverified",
+    })),
+    suits: ext.cs_who_it_suits || ext.app_suitable_face_shapes || "",
+    why: ext.cs_why_it_suits || "",
+    guidance: ext.cs_practical_guidance || "",
+    limitations: ext.cs_limitations || "",
+  };
+  state.backView = backView;
+  state.view = "Detail";
+  render();
+}
+
+function renderEditor(el) {
+  const s = state.studio;
+  if (!s) { state.view = "Dashboard"; return renderDashboard(el); }
+  const isProduct = s.mode === "product";
+  const isOutfit = s.mode === "outfit";
+  const studioTitle = s.mode === "product" ? "Product Studio" : `${typeLabelForMode(s.mode)} Studio`;
+  const cats = categoriesForMode(s.mode);
+  const catOpts = cats.map((c) => `<option value="${esc(c.primary_category)}|${esc(c.primary_subcategory)}|${c.content_family}" ${s.primary_category === c.primary_category && s.primary_subcategory === c.primary_subcategory ? "selected" : ""}>${esc(c.primary_category)} — ${esc(c.primary_subcategory)}</option>`).join("");
+  const specFields = (state.schema.fields || []).filter((f) => f.applies_to_family === s.content_family && !f.field_id.startsWith("off_") && !f.field_id.startsWith("var_") && f.field_id !== "prod_brand" && f.field_id !== "prod_model_code");
+  const curPill = s.publication_status === "published" ? "Published" : s.review_status === "pending_review" ? "Pending review" : "Draft";
+
+  const banner = s.lastResult ? (() => {
+    const r = s.lastResult;
+    if (r.status === "published") return `<div class="notice ok"><strong>Published:</strong> ${esc(r.message)}</div>`;
+    if (r.status === "pending_review") return `<div class="notice warn"><strong>Awaiting approval:</strong> ${esc(r.message)}</div>`;
+    if (r.status === "incomplete") {
+      const errs = [...(r.validation_errors || []).map((x) => x.message), ...(r.failed_media || []).map((x) => `Image: ${x.error}`), ...(r.offer_errors || []).map((x) => `Offer: ${x.error}`)];
+      return `<div class="notice err"><strong>${esc(r.message)}</strong><ul style="margin:6px 0 0 18px;">${errs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
+    }
+    return `<div class="notice ok">${esc(r.message)}</div>`;
+  })() : "";
+
+  el.innerHTML = `
+    <div class="top">
+      <div>
+        <h1>${esc(studioTitle)}</h1>
+        <small>${esc(s.collection_code)} · One complete content editor</small>
+      </div>
+      <div class="row">
+        <span class="pill ${s.publication_status === "published" ? "published" : s.review_status === "pending_review" ? "pending_review" : ""}">${esc(curPill)}</span>
+        <button type="button" id="ed-back">Back to library</button>
+      </div>
+    </div>
+    ${banner}
+
+    <section class="panel">
+      <div class="step">01 — IDENTITY</div>
+      <h2>Basic information</h2>
+      <div class="field"><label>Category and subcategory</label><select data-field="category">${catOpts}</select></div>
+      <div class="grid">
+        <div class="field"><label>Content name</label><input data-field="title" value="${esc(s.title)}" placeholder="Enter verified title" /></div>
+        <div class="field"><label>Subtitle</label><input data-field="subtitle" value="${esc(s.subtitle)}" placeholder="Concise factual subtitle" /></div>
+        ${isProduct ? `
+          <div class="field"><label>Brand</label><input data-field="brand" value="${esc(s.brand)}" placeholder="Brand name" /></div>
+          <div class="field"><label>Model / SKU</label><input data-field="sku" value="${esc(s.sku)}" placeholder="Manufacturer or model ID" /></div>` : ""}
+      </div>
+      <div class="field"><label>Complete description</label><textarea data-field="short_description" placeholder="Factual description. Leave unknown specs blank; do not claim guaranteed individual suitability.">${esc(s.short_description)}</textarea></div>
+      <div class="field"><label>Tags</label><input data-field="secondary_tags" value="${esc(s.secondary_tags)}" placeholder="${s.mode === "hairstyle" ? "short, textured, low-maintenance" : s.mode === "beard" ? "stubble, short, sharp-neckline" : "smart-casual, cotton, breathable"}" /></div>
+    </section>
+
+    <section class="panel">
+      <div class="step">02 — VISUAL CONTENT</div>
+      <h2>Image gallery</h2>
+      <div class="upload" id="ed-dropzone">
+        <strong>Upload multiple images</strong>
+        <p class="muted" style="margin:4px 0;">Primary, front, side, back and detail views</p>
+        <input id="ed-files" type="file" multiple accept="image/jpeg,image/png,image/webp" />
+      </div>
+      <div class="gallery">
+        ${s.media.map((im, i) => `
+          <div class="asset ${i === 0 || im.asset_role === "primary" ? "is-primary" : ""}">
+            <img src="${esc(im.preview_url || im.data_url || "")}" alt="${esc(im.alt_text || im.asset_role)}" />
+            <div class="between" style="margin:6px 0;">
+              <small>${i === 0 || im.asset_role === "primary" ? "Primary" : "Additional"}</small>
+              <select style="width:auto;padding:3px 6px;font-size:11px;" data-mrole="${i}">${ASSET_ROLES.map((r) => `<option value="${r}" ${im.asset_role === r ? "selected" : ""}>${r}</option>`).join("")}</select>
+            </div>
+            ${isProduct && s.variants.length ? `
+              <select style="width:100%;padding:4px 6px;font-size:11px;margin-bottom:6px;" data-mvar="${i}">
+                <option value="">Shared product gallery</option>
+                ${s.variants.map((v, vi) => {
+                  const val = im.persisted ? (v.id || "") : (v.client_id || String(vi));
+                  const cur = im.persisted ? (im.variant_id || "") : (im.variant_client_id || "");
+                  return `<option value="${esc(val)}" ${cur === val && val !== "" ? "selected" : ""}>${esc([v.color, v.size].filter(Boolean).join(" · ") || v.sku || `Variant ${vi + 1}`)}</option>`;
+                }).join("")}
+              </select>` : ""}
+            <div class="row">
+              ${i !== 0 ? `<button type="button" class="small" data-mprim="${i}">Set primary</button>` : ""}
+              <button type="button" class="small" data-mrem="${i}">Remove</button>
+            </div>
+          </div>`).join("")}
+      </div>
+      <div class="field"><label>Image source / permission evidence</label><textarea data-field="source_evidence" placeholder="https://... source page URL or studio ownership note">${esc(s.source_evidence)}</textarea></div>
+      <label class="check"><input type="checkbox" data-field="rights_confirmed" ${s.rights_confirmed ? "checked" : ""} /> I have appropriate usage rights.</label>
+      <details>
+        <summary>Optional license &amp; attribution details</summary>
+        <div class="grid" style="margin-top:8px;">
+          <div class="field"><label>Provider</label><input data-field="provider" value="${esc(s.provider)}" /></div>
+          <div class="field"><label>License label</label><input data-field="license_label" value="${esc(s.license_label)}" /></div>
+          <div class="field"><label>License URL</label><input data-field="license_url" value="${esc(s.license_url)}" placeholder="https://..." /></div>
+          <div class="field"><label>Attribution</label><input data-field="attribution_text" value="${esc(s.attribution_text)}" /></div>
+        </div>
+      </details>
+    </section>
+
+    <section class="panel">
+      <div class="step">03 — STRUCTURED DETAILS</div>
+      <h2>Category-specific specifications</h2>
+      <div class="grid">
+        ${specFields.map((f) => `
+          <div class="field">
+            <label>${esc(f.display_name)}</label>
+            <input data-spec="${esc(f.field_id)}" value="${esc(Array.isArray(s.extension_payload[f.field_id]) ? s.extension_payload[f.field_id].join(", ") : (s.extension_payload[f.field_id] ?? ""))}" placeholder="${esc(f.allowed_values || "Leave blank if unknown")}" />
+          </div>`).join("")}
+      </div>
+      ${isOutfit ? `
+        <h3 style="margin-top:12px;">Look components</h3>
+        <button type="button" id="add-comp" class="small" style="margin-bottom:8px;">+ Component</button>
+        ${s.look_components.map((c, i) => `
+          <div class="offer"><div class="grid">
+            <div class="field"><label>Slot</label><input data-lc="${i}:slot_name" value="${esc(c.slot_name)}" placeholder="top / bottom / shoes" /></div>
+            <div class="field"><label>Collection code</label><input data-lc="${i}:component_collection_code" value="${esc(c.component_collection_code)}" placeholder="FV-CLO-SH-001" /></div>
+          </div><button type="button" class="small" data-lcrem="${i}">Remove</button></div>`).join("")}` : ""}
+    </section>
+
+    ${isProduct ? `
+      <section class="panel">
+        <div class="step">04 — VARIANTS</div>
+        <h2>Colors and sizes</h2>
+        <button type="button" id="add-var">+ Variant</button>
+        ${s.variants.map((v, i) => `
+          <div class="offer">
+            <div class="grid">
+              <div class="field"><label>Color / option</label><input data-v="${i}:color" value="${esc(v.color)}" placeholder="Light blue" /></div>
+              <div class="field"><label>Size / quantity</label><input data-v="${i}:size" value="${esc(v.size)}" placeholder="M" /></div>
+              <div class="field"><label>Variant identifier</label><input data-v="${i}:sku" value="${esc(v.sku)}" placeholder="SKU-M" /></div>
+            </div>
+            <button type="button" class="small" data-vrem="${i}" ${v.persisted ? "disabled" : ""}>Remove</button>
+          </div>`).join("")}
+      </section>
+
+      <section class="panel">
+        <div class="step">05 — COMMERCE</div>
+        <h2>Retailer buying links</h2>
+        <button type="button" id="add-off">+ Retailer</button>
+        ${s.offers.map((o, i) => `
+          <div class="offer">
+            <div class="grid">
+              <div class="field"><label>Retailer</label><select data-o="${i}:retailer_slug">${RETAILERS.map((r) => `<option value="${r.slug}" ${o.retailer_slug === r.slug ? "selected" : ""}>${r.label}</option>`).join("")}</select></div>
+              <div class="field"><label>Price in INR</label><input data-o="${i}:price" type="number" step="0.01" value="${esc(o.price)}" placeholder="1299" /></div>
+            </div>
+            <div class="field"><label>Exact HTTPS buying link</label><input data-o="${i}:product_url" value="${esc(o.product_url)}" placeholder="https://..." /></div>
+            ${o.retailer_slug === "amazon" || o.retailer_slug === "amazon_in" ? `
+              <div class="field" style="margin-top:8px;padding:10px;border:1px solid #d7e0ea;border-radius:8px;background:#f8fafc;">
+                <div class="between" style="margin-bottom:6px;">
+                  <strong>Amazon Manual Affiliate Verification</strong>
+                  <span class="chip">${esc(o.affiliate_verification_status || "MISSING_AFFILIATE_LINK")}</span>
+                </div>
+                ${o.product_url ? `<div style="margin-bottom:6px;"><a href="${esc(o.product_url)}" target="_blank" rel="noopener noreferrer">Open Original Product ↗</a></div>` : ""}
+                <label>Amazon Affiliate URL (from SiteStripe)</label>
+                <input data-o="${i}:affiliate_url" value="${esc(o.affiliate_url || "")}" placeholder="https://www.amazon.in/dp/ASIN?tag=yourtag-21" />
+                <label style="margin-top:6px;">Expanded Destination URL (required only for shortened amzn.to / amzn.in links)</label>
+                <input data-o="${i}:expanded_destination_url" value="${esc(o.expanded_destination_url || "")}" placeholder="https://www.amazon.in/dp/ASIN?tag=yourtag-21" />
+                <label style="display:flex;gap:6px;align-items:center;margin-top:6px;font-weight:400;">
+                  <input type="checkbox" data-o-check="${i}:founder_confirmed" ${o.founder_confirmed ? "checked" : ""} />
+                  Founder verified matching Amazon product &amp; variant
+                </label>
+                ${o.affiliate_verification_reason ? `<div class="muted" style="font-size:12px;margin-top:4px;">${esc(o.affiliate_verification_reason)}</div>` : ""}
+                <div id="amz-err-${i}" class="error-text" style="margin-top:4px;"></div>
+                ${o.persisted && s.entry_id ? `<button type="button" class="small primary" data-amz-verify="${i}" style="margin-top:6px;">Verify &amp; Save</button>` : `<small class="muted">Save draft first to run server-side verification.</small>`}
+              </div>` : ""}
+            <div class="grid">
+              <div class="field"><label>Matching variant</label><select data-o="${i}:variant_client_id"><option value="">All / default</option>${s.variants.map((v, vi) => `<option value="${esc(v.client_id || vi)}" ${o.variant_client_id === String(v.client_id || vi) ? "selected" : ""}>${esc(v.sku || `${v.color} ${v.size}`.trim() || `Variant ${vi + 1}`)}</option>`).join("")}</select></div>
+              <div class="field"><label>Availability</label><select data-o="${i}:in_stock">${["In stock", "Out of stock", "Unknown"].map((x) => `<option ${o.in_stock === x ? "selected" : ""}>${x}</option>`).join("")}</select></div>
+              <div class="field"><label>Verified date</label><input data-o="${i}:last_checked_at" type="date" value="${esc(o.last_checked_at)}" /></div>
+            </div>
+            <button type="button" class="small" data-orem="${i}" ${o.persisted ? "disabled" : ""}>Remove</button>
+          </div>`).join("")}
+      </section>` : ""}
+
+    <section class="panel">
+      <div class="step">06 — FASHION INTELLIGENCE</div>
+      <h2>Suitability and practical guidance</h2>
+      <div class="field"><label>Who it may suit</label><textarea data-field="suits" placeholder="General suitability only; never guarantee individual results.">${esc(s.suits)}</textarea></div>
+      <div class="field"><label>Why it may suit</label><textarea data-field="why">${esc(s.why)}</textarea></div>
+      <div class="field"><label>Limitations / alternatives</label><textarea data-field="limitations">${esc(s.limitations)}</textarea></div>
+      <div class="field"><label>Styling or maintenance guidance</label><textarea data-field="guidance">${esc(s.guidance)}</textarea></div>
+      <details>
+        <summary>Knowledge reference links (${s.knowledge_mappings.length})</summary>
+        <div class="chip-row" style="margin-top:8px;">
+          ${s.knowledge_mappings.map((m, idx) => `<span class="chip">${esc(m.canonical_doc_id)} <button type="button" data-kmrem="${idx}">×</button></span>`).join("") || `<span class="muted">None linked yet.</span>`}
+        </div>
+        <div class="row">
+          <input id="ed-kq" placeholder="Search knowledge (e.g. oxford, textured crop)" style="flex:1;" />
+          <button type="button" id="ed-ksearch" class="small">Search</button>
+        </div>
+        <div id="ed-kresults" style="margin-top:8px;"></div>
+      </details>
+    </section>
+
+    <div class="sticky">
+      <div class="row">
+        <button type="button" id="ed-draft" ${s.submitting ? "disabled" : ""}>Save draft</button>
+        <button type="button" id="ed-preview" ${s.submitting ? "disabled" : ""}>Preview</button>
+      </div>
+      <div class="row">
+        <button type="button" id="ed-review" ${s.submitting ? "disabled" : ""}>Submit for review</button>
+        <button type="button" id="ed-publish" class="primary" ${s.submitting ? "disabled" : ""}>${s.submitting ? "Submitting..." : "Submit & Publish"}</button>
+      </div>
+    </div>`;
+
+  $("ed-back").addEventListener("click", () => { state.view = typeLabelForMode(s.mode); render(); });
+  el.querySelector('[data-field="category"]').addEventListener("change", () => { collectStudio(); renderEditor(el); });
+
+  const handleFiles = async (files) => {
+    collectStudio();
+    for (const f of Array.from(files || [])) {
+      if (!["image/jpeg", "image/png", "image/webp"].includes(f.type)) { toast(`Unsupported type: ${f.name}`, true); continue; }
+      if (f.size > 15 * 1024 * 1024) { toast(`Too large (>15 MB): ${f.name}`, true); continue; }
+      const buf = await f.arrayBuffer();
+      const b64 = bytesToBase64(buf);
+      const url = URL.createObjectURL(f);
+      s.media.push({
+        persisted: false,
+        filename: f.name,
+        content_type: f.type,
+        content_base64: b64,
+        data_url: url,
+        full_url: url,
+        asset_role: s.media.length === 0 ? "primary" : "detail",
+        sort_order: s.media.length,
+        alt_text: s.title || f.name,
+      });
+    }
+    renderEditor(el);
+  };
+  const dz = $("ed-dropzone");
+  $("ed-files").addEventListener("change", (ev) => handleFiles(ev.target.files));
+  dz.addEventListener("dragover", (ev) => { ev.preventDefault(); dz.classList.add("dragover"); });
+  dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+  dz.addEventListener("drop", (ev) => { ev.preventDefault(); dz.classList.remove("dragover"); handleFiles(ev.dataTransfer.files); });
+
+  el.querySelectorAll("[data-mrole]").forEach((sel) => sel.addEventListener("change", () => { s.media[Number(sel.dataset.mrole)].asset_role = sel.value; }));
+  el.querySelectorAll("[data-mvar]").forEach((sel) => sel.addEventListener("change", async () => {
+    const idx = Number(sel.dataset.mvar);
+    const item = s.media[idx];
+    const val = sel.value || null;
+    if (item.persisted && s.entry_id) {
+      try {
+        await api(`/entries/${s.entry_id}/media/${item.asset_id}/variant`, { method: "PATCH", body: JSON.stringify({ variant_id: val }) });
+        item.variant_id = val;
+        toast(val ? "Image linked to variant." : "Image moved to shared gallery.");
+      } catch (err) { toast(err.message, true); }
+      return;
+    }
+    item.variant_client_id = val || "";
+  }));
+  el.querySelectorAll("[data-mprim]").forEach((b) => b.addEventListener("click", async () => {
+    collectStudio();
+    const idx = Number(b.dataset.mprim);
+    const item = s.media[idx];
+    if (item.persisted && s.entry_id) {
+      await api(`/entries/${s.entry_id}/media/${item.asset_id}/primary`, { method: "PATCH" });
+      const fresh = await api(`/entries/${s.entry_id}`);
+      await openStudio(s.mode, fresh);
+      return;
+    }
+    const [moved] = s.media.splice(idx, 1);
+    s.media.unshift(moved);
+    s.media.forEach((m, i) => { m.asset_role = i === 0 ? "primary" : (m.asset_role === "primary" ? "detail" : m.asset_role); m.sort_order = i; });
+    renderEditor(el);
+  }));
+  el.querySelectorAll("[data-mrem]").forEach((b) => b.addEventListener("click", async () => {
+    collectStudio();
+    const idx = Number(b.dataset.mrem);
+    const item = s.media[idx];
+    if (item.persisted && s.entry_id) {
+      await api(`/entries/${s.entry_id}/media/${item.asset_id}`, { method: "DELETE" });
+      const fresh = await api(`/entries/${s.entry_id}`);
+      await openStudio(s.mode, fresh);
+      return;
+    }
+    s.media.splice(idx, 1);
+    renderEditor(el);
+  }));
+
+  if ($("add-var")) $("add-var").addEventListener("click", () => { collectStudio(); s.variants.push({ client_id: String(Date.now()), color: "", size: "", sku: "", persisted: false }); renderEditor(el); });
+  el.querySelectorAll("[data-v]").forEach((inp) => inp.addEventListener("input", () => { const [i, k] = inp.dataset.v.split(":"); s.variants[Number(i)][k] = inp.value; }));
+  el.querySelectorAll("[data-vrem]").forEach((b) => b.addEventListener("click", () => { s.variants.splice(Number(b.dataset.vrem), 1); renderEditor(el); }));
+
+  if ($("add-off")) $("add-off").addEventListener("click", () => { collectStudio(); s.offers.push({ retailer_slug: "amazon", price: "", product_url: "", variant_client_id: "", in_stock: "In stock", last_checked_at: new Date().toISOString().slice(0, 10), persisted: false }); renderEditor(el); });
+  el.querySelectorAll("[data-o]").forEach((inp) => inp.addEventListener("input", () => {
+    const [i, k] = inp.dataset.o.split(":");
+    const row = s.offers[Number(i)];
+    row[k] = inp.value;
+    if (k === "affiliate_url" || k === "product_url" || k === "expanded_destination_url") {
+      row.founder_confirmed = false;
+      row.customer_eligible = false;
+      row.affiliate_verification_status = "PENDING_REVERIFICATION";
+      const cbEl = el.querySelector(`input[data-o-check="${i}:founder_confirmed"]`);
+      if (cbEl) cbEl.checked = false;
+      const chipEl = el.querySelector(`button[data-amz-verify="${i}"]`)?.closest(".field")?.querySelector(".chip");
+      if (chipEl) chipEl.textContent = "PENDING_REVERIFICATION";
+    }
+  }));
+  el.querySelectorAll("[data-o-check]").forEach((cb) => cb.addEventListener("change", () => {
+    const [i, k] = cb.dataset.oCheck.split(":");
+    s.offers[Number(i)][k] = cb.checked;
+  }));
+  el.querySelectorAll("[data-amz-verify]").forEach((btn) => btn.addEventListener("click", async () => {
+    const i = Number(btn.dataset.amzVerify);
+    const o = s.offers[i];
+    const errEl = $(`amz-err-${i}`);
+    if (errEl) errEl.textContent = "";
+    try {
+      const updated = await api(`/entries/${s.entry_id}/offers/${o.id}/verify-amazon`, {
+        method: "POST",
+        body: JSON.stringify({
+          affiliate_url: o.affiliate_url || "",
+          expanded_destination_url: o.expanded_destination_url || null,
+          founder_confirmed: Boolean(o.founder_confirmed),
+        }),
+      });
+      Object.assign(o, {
+        affiliate_url: updated.affiliate_url || "",
+        expanded_destination_url: updated.expanded_destination_url || "",
+        affiliate_verification_status: updated.affiliate_verification_status,
+        affiliate_verification_reason: updated.affiliate_verification_reason,
+        founder_confirmed: Boolean(updated.founder_confirmed),
+        customer_eligible: Boolean(updated.customer_eligible),
+      });
+      toast("Amazon affiliate link verified and saved.");
+      renderEditor(el);
+    } catch (err) {
+      const msg = typeof err?.detail?.message === "string"
+        ? err.detail.message
+        : typeof err?.message === "string"
+          ? err.message
+          : typeof err?.detail === "string"
+            ? err.detail
+            : JSON.stringify(err?.detail || err?.message || "Verification failed.");
+      if (errEl) errEl.textContent = msg;
+    }
+  }));
+  el.querySelectorAll("[data-orem]").forEach((b) => b.addEventListener("click", () => { s.offers.splice(Number(b.dataset.orem), 1); renderEditor(el); }));
+
+  if ($("add-comp")) $("add-comp").addEventListener("click", () => { collectStudio(); s.look_components.push({ slot_name: "", component_collection_code: "", is_required: true }); renderEditor(el); });
+  el.querySelectorAll("[data-lc]").forEach((inp) => inp.addEventListener("input", () => { const [i, k] = inp.dataset.lc.split(":"); s.look_components[Number(i)][k] = inp.value; }));
+  el.querySelectorAll("[data-lcrem]").forEach((b) => b.addEventListener("click", () => { s.look_components.splice(Number(b.dataset.lcrem), 1); renderEditor(el); }));
+
+  el.querySelectorAll("[data-kmrem]").forEach((b) => b.addEventListener("click", () => { collectStudio(); s.knowledge_mappings.splice(Number(b.dataset.kmrem), 1); renderEditor(el); }));
+  $("ed-ksearch").addEventListener("click", async () => {
+    const r = await api(`/knowledge/search?q=${encodeURIComponent($("ed-kq").value)}`);
+    $("ed-kresults").innerHTML = r.items.map((i) => `<div class="between" style="padding:5px 0;border-bottom:1px solid #edf0f4;"><span><strong>${esc(i.doc_id)}</strong> <small>${esc(i.effective_status)}</small></span><button type="button" class="small" data-klink="${esc(i.doc_id)}" data-klabel="${esc(i.label)}">Link</button></div>`).join("") || `<small class="muted">No matching references.</small>`;
+    $("ed-kresults").querySelectorAll("[data-klink]").forEach((b) => b.addEventListener("click", () => {
+      collectStudio();
+      if (!s.knowledge_mappings.some((m) => m.canonical_doc_id === b.dataset.klink)) {
+        s.knowledge_mappings.push({ canonical_doc_id: b.dataset.klink, label: b.dataset.klabel, mapping_role: "primary" });
+      }
+      renderEditor(el);
+    }));
+  });
+
+  $("ed-preview").addEventListener("click", () => {
+    collectStudio();
+    state.detail = studioToDetailSnapshot();
+    state.backView = "Editor";
+    state.view = "Detail";
+    render();
+  });
+
+  const submit = async (action, approveAndPublish) => {
+    collectStudio();
+    if (!s.title || !s.short_description) { toast("Content name and description are required.", true); return; }
+    s.submitting = true;
+    renderEditor(el);
+    const rightsStatus = s.rights_confirmed ? "approved_for_public" : "rights_check_required";
+    const srcUrl = s.source_evidence.startsWith("http") ? s.source_evidence : "https://example.invalid/source";
+    const licUrl = s.license_url.startsWith("http") ? s.license_url : srcUrl;
+    const payload = {
+      entry_id: s.entry_id,
+      expected_version: s.expected_version,
+      collection_code: s.collection_code || undefined,
+      content_family: s.content_family,
+      primary_category: s.primary_category,
+      primary_subcategory: s.primary_subcategory,
+      title: s.title,
+      subtitle: s.subtitle || null,
+      short_description: s.short_description,
+      secondary_tags: s.secondary_tags.split(",").map((x) => x.trim()).filter(Boolean),
+      source_layer: s.source_layer,
+      extension_payload: s.extension_payload,
+      variants: s.variants.filter((v) => !v.persisted && (v.color || v.size || v.sku)).map((v) => ({ client_id: v.client_id, color: v.color, size: v.size, sku: v.sku || null })),
+      offers: s.offers.filter((o) => !o.persisted && o.product_url).map((o) => ({
+        retailer_slug: o.retailer_slug,
+        product_url: o.product_url,
+        price: o.price !== "" ? Number(o.price) : null,
+        currency: "INR",
+        in_stock: o.in_stock === "In stock" ? true : o.in_stock === "Out of stock" ? false : null,
+        last_checked_at: o.last_checked_at ? `${o.last_checked_at}T00:00:00Z` : null,
+        variant_client_id: o.variant_client_id || null,
+      })),
+      knowledge_mappings: s.knowledge_mappings.map((m) => ({ canonical_doc_id: m.canonical_doc_id, mapping_role: m.mapping_role })),
+      look_components: isOutfit ? s.look_components.filter((c) => c.slot_name) : undefined,
+      media: s.media.map((m) => m.persisted ? { asset_id: m.asset_id } : {
+        filename: m.filename,
+        content_type: m.content_type,
+        content_base64: m.content_base64,
+        asset_role: m.asset_role,
+        sort_order: m.sort_order,
+        alt_text: m.alt_text,
+        variant_client_id: m.variant_client_id || null,
+        provider: s.provider || "founder_original",
+        rights_status: rightsStatus,
+        source_page_url: srcUrl,
+        license_label: s.license_label || "Founder Original",
+        license_source_url: licUrl,
+        attribution_text: s.attribution_text || s.source_evidence || "",
+      }),
+      action,
+      approve_and_publish: approveAndPublish,
+    };
+    try {
+      const res = await api("/entries/submit", { method: "POST", body: JSON.stringify(payload) });
+      state.selectedEntry = res.entry;
+      await openStudio(s.mode, res.entry);
+      state.studio.lastResult = res;
+      toast(res.message, res.status === "incomplete");
+      renderEditor(el);
+    } catch (err) {
+      s.submitting = false;
+      toast(err.message, true);
+      renderEditor(el);
+    }
+  };
+  $("ed-draft").addEventListener("click", () => submit("draft", false));
+  $("ed-review").addEventListener("click", () => submit("submit_publish", false));
+  $("ed-publish").addEventListener("click", () => submit("submit_publish", true));
+}
+
+function renderDetail(el) {
+  const det = state.detail;
+  if (!det) { state.view = "Dashboard"; return renderDashboard(el); }
+  const renderOffers = (variantId = "") => {
+    const filtered = det.offers
+      .filter((o) => !variantId || o.variant === variantId)
+      .sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
+    if (!filtered.length) return `<p class="muted">No matching offers</p>`;
+    return filtered.map((o) => `
+      <div class="offer">
+        <div class="between">
+          <strong>${esc(o.retailer)}</strong>
+          <strong>${o.price !== "" && o.price !== null ? `₹${esc(o.price)}` : "Unverified"}</strong>
+        </div>
+        <div class="between" style="margin-top:6px;">
+          <small class="muted">${esc(o.stock)} · ${esc(o.date || "Undated")}</small>
+          <span class="pill ${esc(o.freshness)}">${esc(o.freshness)}</span>
+        </div>
+        ${o.url ? `<div style="margin-top:6px;"><a href="${esc(o.url)}" target="_blank" rel="noopener noreferrer" style="font-size:12px;color:#233e58;">Open retailer link ↗</a></div>` : ""}
+      </div>`).join("");
+  };
+
+  el.innerHTML = `
+    <div class="detail">
+      <div class="between" style="margin-bottom:12px;">
+        <button type="button" id="det-back">← Back</button>
+        <span class="pill ${det.published ? "published" : "pending_review"}">${det.published ? "Published" : "Preview — not published"}</span>
+      </div>
+      <div class="panel">
+        ${det.images.length ? `<img id="det-hero" class="hero" src="${esc(det.images[0].src)}" alt="${esc(det.title)}" />` : `<div class="entry-placeholder" style="height:280px;">No image added yet</div>`}
+        ${det.images.length > 1 ? `<div class="gallery">${det.images.map((im, i) => `<div class="asset" style="cursor:pointer;padding:6px;" data-thumb="${i}"><img src="${esc(im.src)}" style="height:90px;" /></div>`).join("")}</div>` : ""}
+      </div>
+      <div class="panel">
+        <small>${esc(det.category)}</small>
+        <h1 style="margin-top:4px;">${esc(det.title)}</h1>
+        ${det.subtitle ? `<p class="muted">${esc(det.subtitle)}</p>` : ""}
+        <p>${esc(det.description)}</p>
+        ${Object.keys(det.specs).length ? `<h2>Complete information</h2>${Object.entries(det.specs).map(([k, v]) => `<div class="spec"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`).join("")}` : ""}
+      </div>
+      ${det.mode === "product" ? `
+        <div class="panel">
+          <h2>Available variants</h2>
+          <select id="det-var"><option value="">All variants</option>${det.variants.map((v) => `<option value="${esc(v.id)}">${esc([v.color, v.size].filter(Boolean).join(" · ") || v.sku || "Variant")}</option>`).join("")}</select>
+          <h2 style="margin-top:16px;">Compare retailer offers</h2>
+          <div id="det-offers">${renderOffers()}</div>
+        </div>` : ""}
+      ${(det.suits || det.why || det.guidance || det.limitations) ? `
+        <div class="panel">
+          ${det.suits ? `<h2>Who it may suit</h2><p>${esc(det.suits)}</p>` : ""}
+          ${det.why ? `<h2>Why it may suit</h2><p>${esc(det.why)}</p>` : ""}
+          ${det.guidance ? `<h2>Practical guidance</h2><p>${esc(det.guidance)}</p>` : ""}
+          ${det.limitations ? `<h2>Considerations</h2><p>${esc(det.limitations)}</p>` : ""}
+        </div>` : ""}
+    </div>`;
+
+  $("det-back").addEventListener("click", () => { state.view = state.backView || "Dashboard"; render(); });
+  el.querySelectorAll("[data-thumb]").forEach((t) => t.addEventListener("click", () => {
+    const hero = $("det-hero");
+    if (hero) hero.src = det.images[Number(t.dataset.thumb)].src;
+  }));
+  if ($("det-var")) $("det-var").addEventListener("change", (ev) => {
+    const vid = ev.target.value;
+    $("det-offers").innerHTML = renderOffers(vid);
+    const exactImgs = vid ? det.images.filter((im) => im.variant_id === vid) : [];
+    const showImgs = exactImgs.length ? exactImgs : det.images.filter((im) => !im.variant_id);
+    const hero = $("det-hero");
+    if (hero && showImgs.length) hero.src = showImgs[0].src;
+  });
+}
+
+async function renderImport(el) {
+  let sources = [];
+  try {
+    const sr = await api("/acquisition/sources");
+    sources = sr.sources || [];
+  } catch { /* keep UI usable */ }
+  el.innerHTML = `
+    <div class="top">
+      <div><h1>Bulk Import &amp; Acquisition</h1><p class="muted" style="margin:0;">Approved JSON collection packages (v1.0) and Master Workbook (.xlsx). All entries land safely as drafts.</p></div>
+      <a href="/api/workbook/template"><button type="button">Download XLSX Template</button></a>
+    </div>
+    <section class="panel">
+      <div class="step">SOURCE CAPABILITY STATUS (FAIL-CLOSED)</div>
+      <table><thead><tr><th>Source</th><th>Status</th><th>Modes</th><th>Blocker / Policy</th></tr></thead>
+      <tbody>${sources.map((s) => `<tr><td><strong>${esc(s.display_name)}</strong></td><td><span class="pill ${s.authorized ? "published" : "rights_check_required"}">${esc(s.status)}</span></td><td><small>${esc((s.supported_modes || []).join(", "))}</small></td><td><small>${esc(s.blocker_reason || s.image_usage_policy)}</small></td></tr>`).join("")}</tbody></table>
+    </section>
+    <section class="panel">
+      <div class="step">JSON COLLECTION PACKAGE (V1.0)</div>
+      <h2>Validate &amp; import as draft</h2>
+      <div class="field"><label>Collection package JSON</label><textarea id="pkg-json" placeholder='{"schema_version":"1.0","source_id":"research_package","items":[...]}' style="min-height:110px;font-family:monospace;font-size:12px;"></textarea></div>
+      <div class="row">
+        <button type="button" id="pkg-dry">Dry-Run Validate</button>
+        <button type="button" id="pkg-run" class="primary">Import as Drafts</button>
+      </div>
+      <div id="pkg-result" class="notice hidden" style="margin-top:12px;"></div>
+    </section>
+    <section class="panel">
+      <div class="step">MASTER WORKBOOK (.XLSX)</div>
+      <div class="row">
+        <input type="file" id="imp-file" accept=".xlsx" style="max-width:340px;" />
+        <button type="button" id="imp-dry">Dry-Run Validate</button>
+        <button type="button" id="imp-run" class="primary">Confirm Import</button>
+      </div>
+      <div id="imp-result" class="panel hidden" style="margin-top:12px;"></div>
+    </section>`;
+  const runPkg = async (dry) => {
+    let payload;
+    try { payload = JSON.parse($("pkg-json").value || ""); } catch { toast("Invalid JSON package.", true); return; }
+    try {
+      const r = await api(`/acquisition/package/import?dry_run=${dry}`, { method: "POST", body: JSON.stringify(payload) });
+      const box = $("pkg-result");
+      box.className = `notice ${r.status === "rejected" ? "err" : "ok"}`;
+      box.innerHTML = `<strong>${esc(r.status)}</strong> (${r.results?.length || 0} item(s))<pre style="font-size:11px;overflow:auto;margin:6px 0 0;">${esc(JSON.stringify(r, null, 2))}</pre>`;
+      toast(dry ? "Package dry-run completed." : "Package processed as drafts.");
+    } catch (err) { toast(err.message, true); }
+  };
+  $("pkg-dry").addEventListener("click", () => runPkg(true));
+  $("pkg-run").addEventListener("click", () => runPkg(false));
   const run = async (dry) => {
     const f = $("imp-file").files[0]; if (!f) { toast("Choose an .xlsx file.", true); return; }
     const fd = new FormData(); fd.append("file", f);
     try {
       const r = await api(`/workbook/import?dry_run=${dry}`, { method: "POST", body: fd });
       const box = $("imp-result"); box.classList.remove("hidden");
-      box.innerHTML = `<h3>${dry ? "Dry-Run Result" : "Import Result"} — ${esc(r.status)}</h3><pre>${esc(JSON.stringify(r, null, 2))}</pre>`;
+      box.innerHTML = `<h3>${dry ? "Dry-Run Result" : "Import Result"}</h3><pre style="font-size:11px;overflow:auto;">${esc(JSON.stringify(r, null, 2))}</pre>`;
       toast(dry ? "Dry-run completed." : "Workbook imported as drafts.");
     } catch (err) { toast(err.message, true); }
   };
@@ -467,103 +1051,119 @@ function renderImport(el) {
   $("imp-run").addEventListener("click", () => run(false));
 }
 
-function renderReview(el) {
-  const miss = requireSelectedHtml(); if (miss) { el.innerHTML = miss; return; }
+async function renderAdvanced(el) {
   const e = state.selectedEntry;
   el.innerHTML = `
-    <div class="card" style="display:flex;flex-direction:column;gap:12px;">
-      <h3>Review & Publishing — ${esc(e.collection_code)}</h3>
-      <div class="row">
-        <span>Review: <span class="badge ${esc(e.review_status)}">${esc(e.review_status)}</span></span>
-        <span>Publish: <span class="badge ${esc(e.publication_status)}">${esc(e.publication_status)}</span></span>
-        <span>Version: v${e.version}</span>
+    <h1>Advanced Management</h1>
+    <p class="muted" style="margin-bottom:14px;">Review lifecycle, unpublishing, archiving, revisions and audit history.</p>
+    <div class="tabs">${ADV_TABS.map((t) => `<button type="button" class="tab-btn ${state.advTab === t.id ? "active" : ""}" data-tab="${t.id}">${esc(t.label)}</button>`).join("")}</div>
+    <div id="adv-body"></div>`;
+  el.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => { state.advTab = b.dataset.tab; renderAdvanced(el); }));
+  const body = $("adv-body");
+  if (state.advTab === "matches") {
+    const data = await api("/match-candidates");
+    const counts = data.counts || {};
+    const items = data.items || [];
+    body.innerHTML = `
+      <div class="three" style="margin:0 0 14px;">
+        <div class="panel" style="margin:0;"><small>Pending review</small><div class="stat">${counts.pending_review || 0}</div></div>
+        <div class="panel" style="margin:0;"><small>Approved</small><div class="stat">${(counts.approved_exact || 0) + (counts.approved_similar || 0)}</div></div>
+        <div class="panel" style="margin:0;"><small>Rejected</small><div class="stat">${counts.rejected || 0}</div></div>
+      </div>
+      <div id="mr-list">
+        ${items.length ? items.map((c) => {
+          const cand = c.normalized_fields?.candidate || {};
+          const targ = c.canonical_product || {};
+          const blocked = Boolean(c.has_hard_conflicts);
+          return `
+            <div class="panel">
+              <div class="between" style="margin-bottom:10px;">
+                <strong>${esc(c.source_name)}:${esc(c.source_product_id)}</strong>
+                <div class="row">
+                  <span class="pill">${esc(c.match_status)} · ${(Number(c.similarity_score || 0) * 100).toFixed(0)}%</span>
+                  <span class="pill ${c.review_status === "approved_exact" || c.review_status === "approved_similar" ? "published" : c.review_status === "rejected" ? "rights_check_required" : "pending_review"}">${esc(c.review_status)}</span>
+                </div>
+              </div>
+              <div class="grid">
+                <div class="offer" style="margin:0;"><small>Incoming</small><div><strong>${esc(cand.original_title || c.source_product_id)}</strong></div><small>${esc(cand.original_brand || "Unknown brand")} · ${esc(cand.color || "—")} · ${esc(cand.size || "—")}</small></div>
+                <div class="offer" style="margin:0;"><small>Existing canonical</small><div><strong>${esc(targ.title || c.candidate_product_id)}</strong></div><small>${esc(targ.brand || "Unknown brand")} · ${esc(targ.category || "—")}</small></div>
+              </div>
+              ${blocked ? `<div class="notice err" style="margin-top:10px;"><strong>Hard conflict:</strong> ${esc(c.conflict_reasons.join(", "))} — Exact approval blocked until evidence is corrected.</div>` : ""}
+              ${c.review_status === "pending_review" ? `
+                <div class="field" style="margin-top:10px;"><label>Review notes</label><input data-mrnotes="${esc(c.id)}" placeholder="Optional governance notes" /></div>
+                <div class="row">
+                  <button type="button" class="ok" data-mrdec="approved_exact:${esc(c.id)}" ${blocked ? "disabled" : ""}>Approve Exact</button>
+                  <button type="button" data-mrdec="approved_similar:${esc(c.id)}">Keep Separate / Similar</button>
+                  <button type="button" class="danger" data-mrdec="rejected:${esc(c.id)}">Reject Match</button>
+                </div>` : `<p class="muted" style="margin:8px 0 0;">Reviewed by <strong>${esc(c.reviewer_id || "—")}</strong> at ${esc((c.reviewed_at || "").slice(0, 16).replace("T", " "))}</p>`}
+            </div>`;
+        }).join("") : `<div class="panel"><p class="muted" style="margin:0;">No match candidates pending review.</p></div>`}
+      </div>`;
+    body.querySelectorAll("[data-mrdec]").forEach((btn) =>
+      btn.addEventListener("click", async () => {
+        const [decision, id] = btn.dataset.mrdec.split(":");
+        const notesEl = body.querySelector(`[data-mrnotes="${id}"]`);
+        try {
+          await api(`/match-candidates/${id}/review`, { method: "POST", body: JSON.stringify({ decision, notes: notesEl?.value || "" }) });
+          toast(`Decision recorded: ${decision}`);
+          renderAdvanced(el);
+        } catch (err) { toast(err.message, true); }
+      })
+    );
+    return;
+  }
+  if (state.advTab === "revisions") {
+    const audit = await api("/audit-events?limit=30");
+    const revs = e ? await api(`/entries/${e.id}/revisions`) : { items: [] };
+    body.innerHTML = `
+      <div class="panel"><h2>Revision history ${e ? `— ${esc(e.collection_code)}` : ""}</h2><table><thead><tr><th>Ver</th><th>Action</th><th>Actor</th><th>Summary</th><th>At</th></tr></thead><tbody>${revs.items.map((r) => `<tr><td>v${r.version}</td><td>${esc(r.action)}</td><td>${esc(r.actor_id)}</td><td>${esc(r.diff_summary)}</td><td class="muted">${esc((r.created_at || "").slice(0, 16).replace("T", " "))}</td></tr>`).join("") || `<tr><td colspan="5" class="muted">Select an entry first.</td></tr>`}</tbody></table></div>
+      <div class="panel"><h2>Recent audit events</h2><table><thead><tr><th>Actor</th><th>Action</th><th>Target</th><th>At</th></tr></thead><tbody>${audit.items.map((a) => `<tr><td>${esc(a.actor_id)}</td><td>${esc(a.action)}</td><td><code>${esc(a.target_id.slice(0, 8))}…</code></td><td class="muted">${esc((a.created_at || "").slice(0, 16).replace("T", " "))}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">No events yet.</td></tr>`}</tbody></table></div>`;
+    return;
+  }
+  if (!e) {
+    body.innerHTML = `<div class="panel"><p class="muted" style="margin:0;">Select an entry from any content library first to manage review, unpublish or archive actions.</p></div>`;
+    return;
+  }
+  body.innerHTML = `
+    <div class="panel">
+      <div class="between" style="margin-bottom:12px;">
+        <strong>${esc(e.collection_code)} — ${esc(e.title)}</strong>
+        <span class="pill ${statusClass(e)}">${esc(statusLabel(e))}</span>
       </div>
       <div class="row">
-        <button class="btn ok" id="rv-approve">Approve</button>
-        <button class="btn" id="rv-rights">Flag Rights Check</button>
-        <button class="btn danger" id="rv-reject">Reject</button>
-      </div>
-      <div class="row">
-        <button class="btn primary" id="rv-pub">Publish Entry</button>
-        <button class="btn" id="rv-unpub">Unpublish</button>
-        <button class="btn danger" id="rv-arch">Archive</button>
+        <button type="button" class="ok" id="rv-app">Approve</button>
+        <button type="button" id="rv-rights">Flag Rights Check</button>
+        <button type="button" class="danger" id="rv-rej">Reject</button>
+        <button type="button" class="primary" id="rv-pub">Publish</button>
+        <button type="button" id="rv-unpub">Unpublish</button>
+        <button type="button" class="danger" id="rv-arch">Archive</button>
       </div>
     </div>`;
-  const act = async (path, body, confirmMsg) => {
-    if (confirmMsg && !confirm(confirmMsg)) return;
-    try {
-      state.selectedEntry = await api(`/entries/${e.id}${path}`, { method: "POST", body: JSON.stringify(body || {}) });
-      toast(`Action ${path} succeeded.`);
-      render();
-    } catch (err) { toast(err.message, true); }
+  const act = async (path, payload, msg) => {
+    if (msg && !confirm(msg)) return;
+    try { state.selectedEntry = await api(`/entries/${e.id}${path}`, { method: "POST", body: JSON.stringify(payload || {}) }); toast(`Action succeeded.`); renderAdvanced(el); }
+    catch (err) { toast(err.message, true); }
   };
-  $("rv-approve").addEventListener("click", () => act("/review", { decision: "approved", notes: "Approved in Admin Studio" }));
+  $("rv-app").addEventListener("click", () => act("/review", { decision: "approved", notes: "Approved" }));
   $("rv-rights").addEventListener("click", () => act("/review", { decision: "rights_check_required", notes: "Rights review requested" }));
-  $("rv-reject").addEventListener("click", () => act("/review", { decision: "rejected", notes: "Rejected in review" }));
+  $("rv-rej").addEventListener("click", () => act("/review", { decision: "rejected", notes: "Rejected" }));
   $("rv-pub").addEventListener("click", () => act("/publish"));
-  $("rv-unpub").addEventListener("click", () => act("/unpublish", { reason: "Manual unpublish" }, "Unpublish this entry from live customer reads?"));
+  $("rv-unpub").addEventListener("click", () => act("/unpublish", { reason: "Manual unpublish" }, "Unpublish this entry?"));
   $("rv-arch").addEventListener("click", () => act("/archive", { reason: "Archived" }, "Archive this entry?"));
-}
-
-async function renderPreview(el) {
-  const miss = requireSelectedHtml(); if (miss) { el.innerHTML = miss; return; }
-  const p = await api(`/entries/${state.selectedEntry.id}/preview`);
-  const swatches = p.extension_payload?.app_palette_hex_swatches || [];
-  el.innerHTML = `
-    <div class="grid-2">
-      <div class="card">
-        <h3>Discover Card Preview</h3>
-        <div class="preview-card">
-          <div class="preview-img">${p.media.length ? `<img src="/api/media/${esc(p.media[0].id)}/content?variant=thumbnail" alt="${esc(p.title)}" style="width:100%;height:100%;object-fit:cover;" />` : "No image"}</div>
-          <div class="preview-body">
-            <strong>${esc(p.title)}</strong>
-            <span class="muted">${esc(p.subtitle || `${p.primary_category} · ${p.primary_subcategory}`)}</span>
-            <span style="font-size:12px;">${esc(p.short_description)}</span>
-            ${swatches.length ? `<div class="swatch-row">${swatches.map((h) => `<span class="swatch" style="background:${esc(h)}" title="${esc(h)}"></span>`).join("")}</div>` : ""}
-          </div>
-        </div>
-      </div>
-      <div class="card">
-        <h3>Customer-Safe JSON (D1 & D4 Filtered)</h3>
-        <pre style="max-height:360px;overflow:auto;font-size:11px;">${esc(JSON.stringify(p, null, 2))}</pre>
-      </div>
-    </div>`;
-}
-
-async function renderRevisions(el) {
-  const audit = await api("/audit-events?limit=30");
-  let revs = { items: [] };
-  if (state.selectedEntry) revs = await api(`/entries/${state.selectedEntry.id}/revisions`);
-  el.innerHTML = `
-    <div class="card"><h3>Revision History ${state.selectedEntry ? `— ${esc(state.selectedEntry.collection_code)}` : "(select an entry)"}</h3>
-    <table><thead><tr><th>Version</th><th>Action</th><th>Actor</th><th>Summary</th><th>At</th></tr></thead>
-    <tbody>${revs.items.map((r) => `<tr><td>v${r.version}</td><td>${esc(r.action)}</td><td>${esc(r.actor_id)}</td><td>${esc(r.diff_summary)}</td><td class="muted">${esc(r.created_at)}</td></tr>`).join("") || `<tr><td colspan="5" class="muted">No revisions to show.</td></tr>`}</tbody></table></div>
-    <div class="card"><h3>Recent Admin Audit Events</h3>
-    <table><thead><tr><th>Actor</th><th>Action</th><th>Target</th><th>At</th></tr></thead>
-    <tbody>${audit.items.map((a) => `<tr><td>${esc(a.actor_id)}</td><td>${esc(a.action)}</td><td><code>${esc(a.target_id.slice(0, 8))}…</code></td><td class="muted">${esc(a.created_at)}</td></tr>`).join("")}</tbody></table></div>`;
 }
 
 async function render() {
   renderNav();
-  const s = SCREENS.find((x) => x.id === state.screen);
-  $("view-title").textContent = s ? s.label : "Dashboard";
   const el = $("content-area");
   try {
-    if (state.screen === "dashboard") await renderDashboard(el);
-    else if (state.screen === "library") await renderLibrary(el);
-    else if (state.screen === "editor") renderEditor(el);
-    else if (state.screen === "dynamic") renderDynamic(el);
-    else if (state.screen === "media") renderMedia(el);
-    else if (state.screen === "variants") renderVariants(el);
-    else if (state.screen === "offers") renderOffers(el);
-    else if (state.screen === "knowledge") await renderKnowledge(el);
-    else if (state.screen === "looks") renderLooks(el);
-    else if (state.screen === "import") renderImport(el);
-    else if (state.screen === "review") renderReview(el);
-    else if (state.screen === "preview") await renderPreview(el);
-    else if (state.screen === "revisions") await renderRevisions(el);
+    if (state.view === "Dashboard") await renderDashboard(el);
+    else if (state.view === "Editor") renderEditor(el);
+    else if (state.view === "Detail") renderDetail(el);
+    else if (state.view === "Bulk Import") await renderImport(el);
+    else if (state.view === "Advanced Management") await renderAdvanced(el);
+    else await renderLibrary(el, state.view);
   } catch (err) {
-    el.innerHTML = `<div class="card"><p class="error-text">${esc(err.message)}</p></div>`;
+    el.innerHTML = `<div class="panel"><p class="error-text">${esc(err.message)}</p></div>`;
   }
 }
 
@@ -583,19 +1183,9 @@ $("login-form").addEventListener("submit", async (ev) => {
 });
 
 $("logout-btn").addEventListener("click", async () => {
-  await fetch("/auth/logout", {
-    method: "POST",
-    headers: state.csrfToken ? { "X-CSRF-Token": state.csrfToken } : {},
-  });
+  await fetch("/auth/logout", { method: "POST", headers: state.csrfToken ? { "X-CSRF-Token": state.csrfToken } : {} });
   state.csrfToken = null;
   showLogin();
-});
-
-$("global-new-btn").addEventListener("click", () => {
-  state.selectedId = null;
-  state.selectedEntry = null;
-  state.screen = "editor";
-  render();
 });
 
 (async () => {

@@ -196,7 +196,7 @@ class _StyleProgressScreenState extends State<StyleProgressScreen> {
         for (final domain in growth.domains)
           _row(
             domain.title,
-            '${domain.state.replaceAll('_', ' ')} Â· ${domain.evidence}',
+            '${domain.state.replaceAll('_', ' ')} · ${domain.evidence}',
           ),
         const SizedBox(height: 16),
         Text('Achievements', style: FansivibeTypography.titleLarge),
@@ -208,8 +208,8 @@ class _StyleProgressScreenState extends State<StyleProgressScreen> {
                 ? (achievement.achievedDateKnown &&
                           achievement.achievedAt != null
                       ? 'Earned ${achievement.achievedAt!.split('T').first}'
-                      : 'Earned Â· date not established')
-                : 'Not yet Â· ${achievement.reconciliation}',
+                      : 'Earned · date not established')
+                : 'Not yet · ${achievement.reconciliation}',
             icon: achievement.qualified
                 ? Icons.emoji_events
                 : Icons.emoji_events_outlined,
@@ -220,7 +220,7 @@ class _StyleProgressScreenState extends State<StyleProgressScreen> {
         Text('This period', style: FansivibeTypography.titleLarge),
         const SizedBox(height: 4),
         Text(
-          '${review.periodLabel} Â· ${review.dataStatus}',
+          '${review.periodLabel} · ${review.dataStatus}',
           style: FansivibeTypography.bodyMedium,
         ),
         for (final metric in review.metrics)

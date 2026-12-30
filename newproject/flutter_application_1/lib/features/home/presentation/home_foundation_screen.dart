@@ -709,12 +709,19 @@ class _EditorialHero extends StatelessWidget {
         children: [
           AspectRatio(
             aspectRatio: 1.62,
-            child: Image.asset(
-              hero.imageAsset,
-              fit: BoxFit.cover,
-              excludeFromSemantics: true,
-              errorBuilder: (_, _, _) =>
-                  ColoredBox(color: theme.colorScheme.surfaceContainerHigh),
+            child: RepaintBoundary(
+              child: Image.asset(
+                hero.imageAsset,
+                fit: BoxFit.cover,
+                excludeFromSemantics: true,
+                cacheWidth:
+                    (MediaQuery.sizeOf(context).width *
+                            (MediaQuery.maybeDevicePixelRatioOf(context) ?? 2.0))
+                        .round()
+                        .clamp(1, 1280),
+                errorBuilder: (_, _, _) =>
+                    ColoredBox(color: theme.colorScheme.surfaceContainerHigh),
+              ),
             ),
           ),
           Padding(

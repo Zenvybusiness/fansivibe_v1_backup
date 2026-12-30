@@ -60,6 +60,17 @@ class AtelierImage extends StatelessWidget {
     final isNetwork =
         resolvedPath.startsWith('http://') ||
         resolvedPath.startsWith('https://');
+    final dpr = MediaQuery.maybeDevicePixelRatioOf(context) ?? 2.0;
+    final screenW = MediaQuery.maybeSizeOf(context)?.width;
+    final int? targetCacheWidth = width != null && width!.isFinite && width! > 0
+        ? (width! * dpr).round().clamp(1, 1440)
+        : (height == null && screenW != null && screenW > 0
+              ? (screenW * dpr).round().clamp(1, 1080)
+              : null);
+    final int? targetCacheHeight =
+        height != null && height!.isFinite && height! > 0
+        ? (height! * dpr).round().clamp(1, 1440)
+        : null;
 
     if (isNetwork) {
       return Image.network(
@@ -68,6 +79,8 @@ class AtelierImage extends StatelessWidget {
         alignment: alignment,
         width: width,
         height: height,
+        cacheWidth: targetCacheWidth,
+        cacheHeight: targetCacheHeight,
         errorBuilder: buildFallback,
       );
     }
@@ -78,6 +91,8 @@ class AtelierImage extends StatelessWidget {
       alignment: alignment,
       width: width,
       height: height,
+      cacheWidth: targetCacheWidth,
+      cacheHeight: targetCacheHeight,
       errorBuilder: buildFallback,
     );
   }

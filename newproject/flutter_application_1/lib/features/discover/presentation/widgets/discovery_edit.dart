@@ -172,6 +172,14 @@ class _DiscoveryEditState extends State<DiscoveryEdit> {
                       fit: BoxFit.cover,
                       alignment: Alignment.topCenter,
                       semanticLabel: card.semanticLabel,
+                      cacheWidth:
+                          (width *
+                                  (MediaQuery.maybeDevicePixelRatioOf(
+                                        context,
+                                      ) ??
+                                      2.0))
+                              .round()
+                              .clamp(1, 960),
                       errorBuilder: (_, _, _) => Container(
                         color: FansivibeColors.surfaceContainerHigh,
                         alignment: Alignment.center,
@@ -450,15 +458,23 @@ class _EditSheetState extends State<_EditSheet> {
     String label, {
     double height = 220,
   }) => LayoutBuilder(
-    builder: (context, constraints) => Image.asset(
-      'assets/images/wp4_${id}_${constraints.maxWidth >= 400 ? 640 : 320}.webp',
-      height: height,
-      width: constraints.maxWidth,
-      fit: BoxFit.contain,
-      semanticLabel: label,
-      errorBuilder: (_, _, _) =>
-          SizedBox(height: 64, child: Center(child: Text(label))),
-    ),
+    builder: (context, constraints) {
+      final dpr = MediaQuery.maybeDevicePixelRatioOf(context) ?? 2.0;
+      final decodeWidth = constraints.maxWidth.isFinite &&
+              constraints.maxWidth > 0
+          ? (constraints.maxWidth * dpr).round().clamp(1, 960)
+          : 640;
+      return Image.asset(
+        'assets/images/wp4_${id}_${constraints.maxWidth >= 400 ? 640 : 320}.webp',
+        height: height,
+        width: constraints.maxWidth,
+        cacheWidth: decodeWidth,
+        fit: BoxFit.contain,
+        semanticLabel: label,
+        errorBuilder: (_, _, _) =>
+            SizedBox(height: 64, child: Center(child: Text(label))),
+      );
+    },
   );
 
   void _syncBattleContract(StyleBattle pair, BattleChoice choice) {

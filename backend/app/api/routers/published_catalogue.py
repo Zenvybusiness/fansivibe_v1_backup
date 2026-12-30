@@ -66,13 +66,13 @@ def list_published_catalogue(
                 CatalogueEntry.short_description.ilike(like),
             )
         )
-    rows = [
-        r
-        for r in db.execute(
-            stmt.order_by(CatalogueEntry.published_at.desc()).limit(limit).offset(offset)
-        ).scalars().all()
-        if is_entry_customer_eligible(db, r)
-    ]
+    # Filter eligibility before slicing so pages do not shrink when
+    # ineligible rows precede eligible entries.
+    all_rows = db.execute(
+        stmt.order_by(CatalogueEntry.published_at.desc())
+    ).scalars().all()
+    eligible_rows = [r for r in all_rows if is_entry_customer_eligible(db, r)]
+    rows = eligible_rows[offset : offset + limit]
     settings = get_settings()
     return {
         "items": [
@@ -86,6 +86,8 @@ def list_published_catalogue(
             for r in rows
         ],
         "count": len(rows),
+        "limit": limit,
+        "offset": offset,
     }
 
 

@@ -1,4 +1,144 @@
-﻿## VC-07B — Activation Package Ready; Stopped at Founder Authorization Boundary (`0` Real Entries Collected/Published, 2026-12-29)
+﻿## AFC-03B — Amazon-First Zero-API Autonomous Discovery Feasibility (`BLOCKED` Autonomous / `PASS` Audit, 2026-12-31)
+
+- **Founder priority:** Amazon India (`amazon.in`) initial commercial retailer; Admitad/Myntra/Flipkart/AJIO deferred (multi-retailer `SOURCE_REGISTRY` preserved intact).
+- **Controlled campaign (`PLAN-EAE24D02F94C`, Men's Oxford shirts, INR 500–1,500, target 5, 0 founder URLs):** `5/5` tasks returned **`SOURCE_BLOCKED`** (`NO_AUTHORIZED_SOURCE`); 3 grounded public `site:amazon.in` searches returned **`0` direct `amazon.in/dp/` URLs / `0` verified ASINs**. Zero fabricated products, prices, or availability.
+- **Verified:** External backup verified (`/tmp/fansivibe_afc03b_backup_20261231/SHA256SUMS.txt` OK); `pytest` `AFC-02..05` + `AFC-03A` → **`36 passed in 2.47s`**. Zero code changes, zero migrations, zero DB/R2 writes.
+- **Verdicts:** Autonomous zero-API Amazon discovery **`BLOCKED`** · Assisted Amazon workflow (`AFC-03A`/`03A.2` SiteStripe) **`READY`** · Eligible for live autonomous `AFC-04` **`NO`** · `AFC-06` **`NOT STARTED`**.
+- **Deliverables:** `docs/architecture/autonomous_collector/AFC03B_{AMAZON_ZERO_API_FEASIBILITY_REPORT,AMAZON_SOURCE_PERMISSION_MATRIX,REAL_DISCOVERY_EVIDENCE,AMAZON_FIRST_OPERATING_CONTRACT,FINAL_ACCEPTANCE_REPORT}.*`.
+
+## AFC-03A.2 — Isolated Brave CDP & Flutter Offer Gate Acceptance (`PASS`, 2026-12-30)
+
+- **Real defects caught & fixed:** (1) `unified_catalogue_client.dart` read raw `product_url` instead of backend-gated `buy_url` (now returns `null` when `customer_eligible == false`, `flutter analyze` clean `0.6s`); (2) `app.js` `api()` unwrapped nested error objects (was `[object Object]`); (3) `verify-amazon` call missing `JSON.stringify(...)`; (4) live checkbox & status-chip DOM invalidation on edit.
+- **Verified (`afc03a2_amazon_cdp.mjs`, isolated ports `18097`/`14197`/`19237`, disposable PG16 `fansivibe_afc03a2_cdp_test` dropped):** **`AFC03A2_CDP_PASSED=true`**, **`CONSOLE_ERRORS=0`**, **`PAGE_ERRORS=0`**, **`OPEN_ORIGINAL_SAFE=true`**, **5 screenshots** saved under `docs/architecture/autonomous_collector/afc03a2_cdp_acceptance/`. Live `127.0.0.1:4173` & `fansivibe_catalogue_dev` untouched.
+- **Pending external:** Admitad India registration (`https://www.admitad.com/`) + live founder-provided Amazon SiteStripe link test. `AFC-06` **`NOT STARTED`**.
+
+## AFC-03A.1 — Manual Amazon Affiliate Workflow Wired End-to-End (PG16 `PASS`, CDP Pending, 2026-12-30)
+
+- **Wired production call sites (zero migrations):** `catalogue_service.py` (`_serialize_offer`, `serialize_entry_detail`, `validate_entry_payload`, `verify_and_save_amazon_offer`), `admin_catalogue.py` (`POST /entries/{entry_id}/offers/{offer_id}/verify-amazon`), and `admin_studio/public/app.js` (`05 — COMMERCE` Amazon controls, `DEC-082` preserved). Verification invalidates immediately on edit of `product_url`, `affiliate_url`, or `variant_id`.
+- **Verified:** `node --check` + `py_compile` **`PASS`**; pytest **`57 passed, 1 warning in 6.24s`**; disposable PG16 `fansivibe_afc03a1_test` (dropped) **`AFC03A1_PG16_ALL=PASSED`**.
+- **Pending:** Brave CDP screenshots (isolated port) & live Admitad/Amazon account checks. `AFC-06` **`NOT STARTED`**. Report: `docs/architecture/autonomous_collector/AFC03A1_WORKFLOW_ACCEPTANCE_REPORT.md`.
+
+## AFC-03A — Non-Amazon Autonomous Discovery + Manual Amazon Affiliate Strategy (`DEC-084`, 2026-12-30)
+
+- **Decision recorded (`DEC-084`):** Do **not** wait for Amazon **Creators API** (10 sales/30d). Use **Admitad India** / authorized feeds for autonomous discovery (`AFC-03`–`05`); founder manually verifies & pastes Amazon SiteStripe affiliate links (`affiliate_verification.py`, **zero new migrations** — reuses `retailers.affiliate_network`, `affiliate_url_template`, `retailer_offers.affiliate_url`).
+- **Verified:** `test_afc03a_amazon_affiliate.py` + `AFC-02..05` + `WP-01..04` passing (see `AFC03A_FINAL_ACCEPTANCE_REPORT.md`).
+- **Remaining blocker:** Admitad India publisher registration / D2C brand MOU (no longer blocked on Amazon API!). `AFC-06` **`NOT STARTED`**.
+
+## AFC-01–05 — `DEC-083` Approved; Stopped at Source Enrollment Gate (2026-12-30)
+
+- **Founder approvals recorded (`DEC-083`):** All seven `AFC-D1`–`AFC-D7` **`APPROVED`** in `DECISIONS.md` and `AFC01_FOUNDER_DECISIONS.md` (Mode 2 default, Mode 3 disabled, `qwen3-vl:4b-instruct` pinned, PG-backed jobs, unified `AFC-02..13`, Control Center inside Advanced Management, migration `0055` deferred to `AFC-10`).
+- **Source investigation (2026-12-30 live docs):** Amazon PA-API 5.0 → **Creators API (OAuth 2.0)** requires **10 qualifying sales / 30 days**; Flipkart direct signup restricted; **#1 recommended primary = Admitad India** (Myntra/AJIO/Flipkart CSV/XML feeds, ₹0) + **direct D2C Indian brands** (cleanest R2 image rights); fallback = **Cuelinks API v3**.
+- **Legacy regression gap closed:** Fixed `test_visual_catalogue_db.py` SQLite FK stub (`product_variants` + `catalogue_entries`); **`16 passed, 2 skipped, 1 warning in 2.29s`** (plus prior `52 passed, 1 warning in 5.81s`).
+- **Verdicts:** `AFC-01` **`PASS`** · `AFC-02` **`PASS`** · `AFC-03` `BLOCKED` (source enrollment) · `AFC-04` `BLOCKED` (live URLs + real screenshots) · `AFC-05` `PARTIAL — LIVE BLOCKED` (`0` live R2 writes) · `AFC-06` **`NOT STARTED`**.
+- **Report:** `docs/architecture/autonomous_collector/AFC01_05_FOUNDER_APPROVAL_AND_ACTIVATION_REPORT.md`.
+
+## AFC-01–05 Operational Completion — Rights Gap Fixed; Stopped Before `AFC-06` (2026-12-30)
+
+- **AFC-05 defect fixed (`visual_acquisition.py`):** `validate_visual_rights()` now requires non-empty rights evidence (`rights_evidence_ref`/`license_label`/`attribution_text`, never bare Booleans) and separates local processing (`require_r2_upload=False`) from live R2 eligibility (`r2_upload_eligible` stays `False` unless explicitly authorized).
+- **Verified:** `pytest` across `AFC-02..05` + `WP-01..04` + `test_unified_catalogue_v1` + `test_vc07b1_combined_studio` → **`52 passed, 1 warning in 5.81s`**.
+- **Verdicts:** `AFC-01` `AWAITING FOUNDER` · `AFC-02` **`PASS`** · `AFC-03` `BLOCKED` (`0` external keys) · `AFC-04` `BLOCKED` (needs live URLs + 2–3 real screenshots) · `AFC-05` `PARTIAL — LIVE BLOCKED` (`0` live R2 writes) · `AFC-06` **`NOT STARTED`**.
+- **Report:** `docs/architecture/autonomous_collector/AFC01_05_OPERATIONAL_COMPLETION_REPORT.md`.
+
+## AFC Mandatory Gate — `AFC-05` PAUSED Pending `AFC-01..04` Live Blockers (2026-12-30)
+
+- **Gate verdicts:** `AFC-01` (`AWAITING FOUNDER APPROVAL` on `AFC-D1`–`AFC-D7`), `AFC-02` (**`PASS`** — `12/12` + PG16 `PG16_COVERAGE_TEST=PASSED`), `AFC-03` (`INCOMPLETE — BLOCKED`, `0` affiliate/search/retailer keys in `backend/.env` or `catalogue-pilot.env`), `AFC-04` (`INCOMPLETE — BLOCKED`, synthetic OCR `9/9` `13.62s`, real screenshots not yet supplied), **`AFC-05` (`PAUSED` — do not advance)**.
+- **Consolidated gate report:** `docs/architecture/autonomous_collector/AFC01_TO_04_CONSOLIDATED_GATE_REPORT.md`. Stopped at exact external founder dependencies (`AFC-D1`–`AFC-D7`, ≥1 authorized live source, 2–3 real screenshots).
+
+## AFC-05 — Autonomous Visual Acquisition & Processing Engine (`PAUSED` / infra tested, 2026-12-30)
+
+- **Added (`visual_acquisition.py`, zero migrations):** Fail-closed rights gate (`approved_for_public` + `allow_r2_upload=True`), magic/MIME/10 MB/25 MP decompression guards, Pillow metadata-stripped WebP thumbnails, SHA-256 + aHash dedup, deterministic role & primary selection (excludes `size_chart`/`lifestyle`), WP-02 variant ownership validation, isolated local storage (`visuals/{source_id}/{asset_id}/original|thumbnail.{ext}`), and AFC-06 `visual_package` handoff (`live_r2_written=False`, `auto_publish_allowed=False`).
+- **Verified:** `pytest` across `AFC-02..05` + `WP-01..04` → **`39 passed in 3.00s`** (incl. synthetic connected `AFC-02 → AFC-03 → AFC-04 → AFC-05` 5-shirt pipeline and `RIGHTS_BLOCKED` rejection).
+- **Blocked:** Real authorized commercial photos & live R2 acceptance remain blocked pending `AFC-D1` and founder R2 approval. Persistent `fansivibe_catalogue_dev` untouched (`0054`, `0` entries). Report: `docs/architecture/autonomous_collector/AFC05_FINAL_ACCEPTANCE_REPORT.md`. Stopped before AFC-06.
+
+## AFC-04 — Product Acquisition, Evidence & Local Vision Engine (`PARTIAL — LIVE ACQUISITION BLOCKED`, 2026-12-30)
+
+- **Added (`product_acquisition.py`, `screenshot_product_extractor.py`, zero migrations):** Deterministic JSON-LD, structured feed, and formula-safe supplier CSV extractors; INR currency parser; DNS/SSRF guard; conflict-preserving `field_evidence` merger; WP-03 JSON v1.0 output; AFC-05 `visual_handoff` (`allow_r2_upload=False`); pinned local Ollama `qwen3-vl:4b-instruct` extractor (`num_ctx=4096`, `num_predict=512`, quote-grounded hallucination guard, `internal_evidence_only`).
+- **Verified:** `pytest` across `AFC-02..04` + `WP-01..04` → **`34 passed in 2.87s`** (incl. synthetic end-to-end `AFC-02 → AFC-03 → AFC-04` 5-shirt pipeline). Live local Ollama synthetic PNG benchmark → **`9/9` fields exact, `0` hallucinations, `13.62s` cold load**.
+- **Not verified / Blocked:** Real retailer screenshot OCR `NOT TESTED`; live external acquisition `BLOCKED` (`AFC-D1` pending). Persistent `fansivibe_catalogue_dev` untouched (`0054`, `0` entries). Report: `docs/architecture/autonomous_collector/AFC04_FINAL_ACCEPTANCE_REPORT.md`. Stopped before AFC-05.
+
+## AFC-03 — Autonomous Product Discovery Engine (`PARTIAL — LIVE DISCOVERY BLOCKED`, 2026-12-30)
+
+- **Added (`product_discovery.py`, zero migrations):** Deterministic query generator, safe HTTPS/SSRF URL canonicalizer + tracking-param strip, `LocalCatalogueDiscoveryAdapter`, category/budget filters (preserves unknown prices), URL/listing-ID dedup, WP-01 no-merge cross-retailer hints, source-failure fallback, and AFC-04 `acquisition_tasks` contract (`is_verified_spec=False`, `is_published=False`, `auto_publish_allowed=False`).
+- **Real AFC-02 PG16 bug caught & fixed (`collection_planner.py`):** Fixed `details_json` → `extension_payload` and `product_id` → `target_product_id`. Verified on disposable PG16 `fansivibe_afc02_cov_test` (`PG16_COVERAGE_TEST=PASSED`, DB dropped).
+- **Verified:** `pytest tests/test_afc03_product_discovery.py tests/test_afc02_collection_planner.py` **`18 passed in 2.36s`**.
+- **Blocked:** Zero authorized live external discovery sources enrolled (`AFC-D1` pending), so live discovery returns **`SOURCE_BLOCKED`**. Report: `docs/architecture/autonomous_collector/AFC03_FINAL_ACCEPTANCE_REPORT.md`. Stopped before AFC-04.
+
+## AFC-02 — Autonomous Collection Planning Engine (`PASS`, Discovery `SOURCE_BLOCKED`, 2026-12-30)
+
+- **Added (`collection_planner.py`, zero migrations):** Reuses `valid_category_pairs()` (`47` pairs), `load_knowledge_eligibility_index()` (`1,013` M3 docs, surfaces overlay drift), and WP-03 `SOURCE_REGISTRY`. Keeps `published` / `draft` / `unavailable` coverage strictly separate; emits deterministic slots + AFC-03 `discovery_tasks` (`is_discovered_product=False`, `auto_publish_enabled=False`, reports `SOURCE_BLOCKED` with zero fake products).
+- **Verified:** `pytest tests/test_afc02_collection_planner.py` **`12 passed in 2.33s`**; emitted `docs/architecture/autonomous_collector/example_five_shirt_campaign.json` (`5` slots, `5` tasks).
+- **Docs:** `AC01_*` (8 docs), `AFC01_*` (14 docs), `AFC02_*` (3 docs + example JSON). `AFC-D1`–`AFC-D7` remain `PENDING FOUNDER`. Persistent `fansivibe_catalogue_dev` untouched (`0054`, `0` entries). Stopped before AFC-03.
+
+## BHI-PILOT-01B — Pilot DB Migrated to `0054`; Stopped at First-Product Input & R2 Gate (`0` Entries, 2026-12-30)
+
+- **`fansivibe_catalogue_dev` upgraded `0053 -> 0054 (head)`:** Backup checksum verified; `VARIANT_ID_COL=1`, `VARIANT_ID_IDX=1`, `PMC_TABLE=1`, `PMC_UQ_IDX=1`, `APP_ROLE_FLAGS=false,false,false,false,false`, `APP_PMC_SELECT/INSERT/UPDATE=true`, `entries=0`.
+- **`start_admin_studio.sh`:** Default `EXPECTED_ALEMBIC_VERSION` updated `0053` → `0054`. Existing pre-WP-03/04 `uvicorn` (`pid=1975182`) / Studio (`pid=1975183`) session still running (restart with `bash backend/scripts/start_admin_studio.sh` to expose `/acquisition/*` & `/match-candidates`).
+- **R2 read-only verified:** `fansivibe-media-dev`, `R2_WRITES_PERFORMED=0`. Waiting for founder-supplied real `FV-CLO-SH-001` facts, authorized image files, and explicit R2 upload approval.
+- **Report:** `docs/architecture/validation_catalogue/BHI_PILOT_01B_ACTIVATION_REPORT.md`.
+
+## BHI-PILOT-01A — Real Product Pilot Readiness (`READY FOR FOUNDER APPROVAL GATE`, 2026-12-30)
+
+- **Worktree backup:** Saved outside Git with verified `SHA256SUMS.txt` (`2.2M`).
+- **WP-04 PG16 gaps closed (`fansivibe_wp04_pg_test` at `0054`, dropped):** `DEDUP=PASS`, `HARD_CONFLICT_BLOCKED=PASS`, `CONCURRENT: ok=1 rejected=1`, `SOURCEMAP_UNIQUE_AND_AUDIT=PASS`.
+- **Pilot DB verified read-only:** `fansivibe_catalogue_dev` remains at **`0053`**, **`0` entries**. Fresh `pg_dump -Fc` (`202K`, `0600`, `sha256sum -c` OK) restored cleanly into disposable `fansivibe_pilot_restore_check` (`0053`, `0` entries, dropped).
+- **5 API-free JSON v1.0 pilot templates validated:** `docs/architecture/validation_catalogue/pilot_01_templates/` (`01_oxford_shirt.json`..`05_grooming_product.json`).
+- **Deliverables:** `BHI_PILOT_01A_READINESS_REPORT.md`, `BHI_PILOT_01_COLLECTION_GUIDE.md`, `BHI_PILOT_01_CUSTOMER_ACCEPTANCE_CHECKLIST.md`. **Stopped at founder gate** before applying migration `0054` or writing real assets to R2.
+
+## WP-04 — Founder Match Review Queue & Identity Governance (`PASS`, 2026-12-30)
+
+- **Backend (`match_candidates.py`, `admin_catalogue.py`):** Added `GET /match-candidates` (counts + filters), `GET /match-candidates/{id}` (audit history), `POST /match-candidates/{id}/review` (blocks `approved_exact` on hard conflicts with `409 HARD_CONFLICT_BLOCKED`, rejects stale re-review with `409`, idempotently links `ProductSourceMap` without deleting/merging or auto-publishing, records `CatalogueAuditEvent`).
+- **Content Studio (`DEC-082` preserved):** Added **Match Review Queue** tab inside **Advanced Management** with side-by-side comparison, disabled `Approve Exact` on hard conflicts, notes, and persisted reviewer attribution.
+- **Verified:** `pytest` WP-04/WP-03/WP-01 **`8 passed`**; `wp04_studio_cdp.mjs` **`PASSED`** (`CONFLICT_DISABLED_BUTTONS=1`, `0` console/page errors, 2 screenshots in `wp04_acceptance/`). Pilot DB `fansivibe_catalogue_dev` untouched (`0053`, `0` entries), zero live R2 writes. Report: `docs/architecture/validation_catalogue/WP04_FINAL_ACCEPTANCE_REPORT.md`.
+
+## WP-03 — Unified Retailer Acquisition & Collection Engine (Infra `PASS` / Live Retailers `BLOCKED`, 2026-12-30)
+
+- **Core (`source_acquisition.py`, `acquisition_service.py`, `admin_catalogue.py`):** Fail-closed Source Capability Registry (`founder_studio` & `research_package` enabled; all 7 external source types blocked/not configured), SSRF/HTTPS/domain validator, JSON v1.0 Collection Package validator + dry-run/idempotent draft-only importer + exporter, wired to WP-01 `fashion_matching.py` & `product_match_candidates` (no auto-publish, no auto-download of restricted images, unrelated `CONFLICT < 0.45` suppressed).
+- **Quarantine safety fix (`catalogue_service.py`):** `assign_media_variant()` refuses to clear `storage_status='removed'` when `VisualProvenance.rights_status` is blocked.
+- **Content Studio (`DEC-082` preserved):** Source Capability Status table + JSON v1.0 Package Import added inside **Bulk Import**.
+- **Verified:** `test_wp03_acquisition.py` **`4/4 PASS`**; existing 16 catalogue/matching tests **`16/16 PASS`**; `wp03_studio_cdp.mjs` **`PASSED`** (`0` console/page errors, `wp03_acceptance/01_acquisition_bulk_import.png`). Pilot DB `fansivibe_catalogue_dev` untouched (`0053`, `0` entries), zero live R2 writes.
+- **Deliverables:** `WP03_ACQUISITION_ARCHITECTURE.md`, `WP03_SOURCE_CAPABILITY_REGISTER.md`, `WP03_COLLECTION_PACKAGE_CONTRACT.md`, `WP03_RETAILER_READINESS_REPORT.md`, `WP03_FINAL_ACCEPTANCE_REPORT.md`.
+
+## WP-02 / WP-02V — Visual & Variant Intelligence Accepted (`PARTIAL` — CanvasKit Click-Through `NOT TESTED`, 2026-12-30)
+
+- **Variant deletion safety defect fixed (`catalogue_service.py`):** Added `delete_product_variant()` quarantining exclusive images (`storage_status='removed'`, `variant_id=None`, audit logged) so deleted variants never leak into shared/other-color galleries (`WP02V_DELETE_QUARANTINE_NO_LEAK=PASS`, `ELIGIBLE_AFTER_DELETE=False`, `WP02V_FOUNDER_REASSIGN_RESTORES=PASS` on disposable PG16 `0054`).
+- **Content Studio Brave CDP:** `wp02v_studio_cdp.mjs` **`PASSED`** (`VARIANT_DROPDOWN_COUNT=4`, `HAIRSTYLE_VARIANT_DROPDOWNS=0`, `0` console/page errors, 2 screenshots in `wp02v_acceptance/`).
+- **Flutter Web:** `flutter build web --no-pub` **`PASS (34.7s, Wasm dry run succeeded)`**; analyze clean; `14/14` widget tests passed. Deep CanvasKit click-through documented as manual procedure (`NOT TESTED`).
+- **Roadmap reconciled:** `WP-01` identity/matching, `WP-02` visual/variants, `WP-03` adapters, `WP-04` review queue, `WP-05` offer refresh, `WP-06` comparison, `WP-07` affiliates. Pilot DB `fansivibe_catalogue_dev` untouched (`0053`, `0` entries). Report: `docs/architecture/validation_catalogue/WP02_FINAL_ACCEPTANCE_REPORT.md`.
+
+## WP-02 — Exact Product Visual & Variant Intelligence (`PARTIAL` — Backend PG16, Content Studio & Flutter Tests `PASS`, 2026-12-29)
+
+- **Reused migration `0054`** (`visual_assets.variant_id`, zero new migrations). Enforced strict cross-product variant ownership (`422 INVALID_VARIANT_OWNERSHIP`), deterministic `shared_media` / `variant_galleries` contract (never leaks another variant's exclusive images), and `PATCH /v1/admin/catalogue/entries/{id}/media/{asset_id}/variant`.
+- **Content Studio & Flutter Discover:** Added variant selector per image in `02 — VISUAL CONTENT` (Products only) + variant-aware preview filtering; added `UnifiedMediaAsset.variantId`, `UnifiedOffer.variantId`, `mediaForVariant()`, and interactive `ChoiceChip` variant selection in `UnifiedCatalogueDetailScreen`.
+- **Verified:** PG16 disposable `fansivibe_wp02_test` (`0054`, dropped) **`WP02_PG16_ALL=PASSED`** (6/6); backend pytest **`16 passed`**; Flutter analyze **`No issues found`**; Flutter tests **`14 passed`**.
+- **Not run in this turn:** Content Studio variant-dropdown CDP screenshot & Flutter Web CanvasKit click-through. Persistent pilot DB `fansivibe_catalogue_dev` remains at **`0053`** (`0` entries), zero live R2 writes. Report: `docs/architecture/validation_catalogue/WP02_FINAL_ACCEPTANCE_REPORT.md`.
+
+## VC-07B.1 / CS-UI-01 — FOUNDER-APPROVED & CS-06 FINAL ACCEPTANCE COMPLETE (`0` Real Entries, 2026-12-29)
+
+- **CS-UI-01 (Founder Approved, `DEC-082`):** Corrected Combined Content Studio matches `docs/design/combined_content_studio/fansivibe_combined_content_studio_prototype.html` (`#142337` navy sidebar, crisp white `Fansivibe.`, `#344b65` active nav, `#233e58` primary, `#f5f6f9` workspace, 3 real-count stat cards + 6 creation cards, image-first libraries, 6-panel studios `01`–`06`, live unsaved customer-style preview).
+- **CS-06 A (Admin Studio Brave CDP Workflow — `PASS`):** `cs06_admin_workflow_cdp.mjs` verified product with **3 images, 2 variants, 3 retailer offers**, save/reopen draft, **primary image change**, preview, publish, edit without duplicate, plus **Hairstyle & Beard** references with `0` offers (`PUBLISHED_COUNT=3`, `CONSOLE_ERRORS=0`, `PAGE_ERRORS=0`).
+- **CS-06 B (PostgreSQL 16 Reliability — `PASS` 7/7):** `cs06_pg16_reliability.py` on isolated `fansivibe_vc03_test` (PG `16.16`, rev `0053`): persistence (`3/2/3`), duplicate `409`, idempotent retry (`dedup=3`), optimistic concurrency `409`, restart persistence, unpublish & rights takedown, partial failure recovery.
+- **CS-06 C (Flutter Discover Web — `PARTIAL`):** `vc05_brave_cdp_acceptance.mjs` **PASS** (built Flutter Web + 14 published templates + `DRAFT-HIDDEN 404`, `0` console/page errors); deep CanvasKit UI click-through on individual generated product cards/chips remains covered by VC-05 widget tests rather than browser canvas clicks.
+- **CS-06 D (Responsive):** `1440×900` + `390×844` (CS-UI-01) and **`1280×800`** (`cs06_final_acceptance/`) captured & verified clean.
+- **CS-06 E (Pilot Operational Readiness — `PASS`):** `fansivibe_catalogue_dev` (`fansivibe_catalogue_app`, `0053`, **`0` entries**, `(False,False,False,False,False)`), R2 `fansivibe-media-dev` (`r2`, zero writes), `founder`-only local access (`127.0.0.1:4173`), backup verified (`206,056B`, `0600`).
+- **Report:** `docs/architecture/validation_catalogue/VC07B1_FINAL_ACCEPTANCE_REPORT.md`. **Awaiting founder authorization before uploading real images or publishing `FV100-001`.**
+
+## VC-07B.1 — Combined Content Studio IMPLEMENTED & VERIFIED (Isolated Fixtures, 2026-12-29)
+
+- **Backend (`catalogue_service.py`, `admin_catalogue.py`):** Added unified idempotent `POST /v1/admin/catalogue/entries/submit` (`draft` / `submit_publish` / governed `pending_review` / `incomplete` partial-failure recovery), `GET /v1/admin/catalogue/meta/next-code`, `DELETE /v1/admin/catalogue/entries/{id}/media/{asset_id}` (detaches safely without deleting cloud objects), and enriched `get_dashboard_analytics` with real DB counts (`published_count`, `draft_count`, `pending_validation_count`, `media_rights_issues_count`, `stale_offers_count`, `recent_activity`).
+- **Admin Studio (`admin_studio/public/app.js`, `styles.css`):** Replaced 13-screen fragmented nav with 11-item content-oriented workspace (`Dashboard`, `Products`, `Hairstyles`, `Beard Styles`, `Complete Outfits`, `Style Guides`, `Trends`, `All Content`, `Drafts`, `Bulk Import`, `Advanced Management`), unified single-page **Product Studio**, dedicated **Hairstyle Studio** & **Beard Studio**, multi-image drag-and-drop gallery with primary/order/role/remove/provenance, inline variants & manual HTTPS retailer offers, look components, read-only M3 search, customer preview modal, and sticky **Save Draft / Submit for Review / Submit & Publish** bar.
+- **Verification:** `py_compile` + `node --check` **PASS**; `test_vc07b1_combined_studio.py` **`3/3 PASS`**; `test_unified_catalogue_v1.py` **`10/10 PASS`**; Brave CDP acceptance (`vc07b1_brave_cdp_acceptance.mjs`) **`PASSED`** (**6 screenshots**, `PUBLISHED_API_COUNT=1`, `media=2`, `variants=2`, `offers=1`, `0` console/page errors). Pilot DB `fansivibe_catalogue_dev` untouched (`0053`, **`0` entries**). Zero live R2 writes.
+- **Deliverables:** `VC07B1_COMBINED_CONTENT_STUDIO_PLAN.md`, `VC07B1_FINAL_ACCEPTANCE_REPORT.md`, screenshots under `docs/architecture/validation_catalogue/vc07b1_acceptance/`. Decision recorded as **`DEC-081`**.
+
+## VC-07B — Persistent Catalogue Environment ACTIVATED (`0` Real Entries Collected/Published, 2026-12-29)
+
+- **Dedicated PostgreSQL 16 DB:** `fansivibe_catalogue_dev` inside existing `fansivibe-vc03-postgres16` (`127.0.0.1:55433`, PG `16.16`), migrated cleanly from empty to **`0053 (head)`**. Separate `fansivibe_catalogue_migrator` (owner) and least-privilege `fansivibe_catalogue_app` (`NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS`, `CREATE TABLE` denied, disposable DB access denied).
+- **Cloudflare R2:** Read-only check **PASS** on `fansivibe-media-dev` (`MEDIA_STORAGE_PROVIDER=r2`, `R2_REGION=auto`, `0` objects under `visuals/catalogue_pilot/`). No synthetic uploads; existing objects untouched. Actual adapter key format confirmed: `visuals/{provider}/{provider_asset_id}/original|thumbnail.{ext}`.
+- **Secret config:** `~/.config/fansivibe/catalogue-pilot.env` (`0600`, dir `0700`, outside Git) + separate `catalogue-pilot-migrator.env` (`0600`). Local-only bindings (`127.0.0.1:8000` / `127.0.0.1:4173`), `ADMIN_STUDIO_ACTORS=founder`.
+- **Hardened startup & live acceptance:** `backend/scripts/start_admin_studio.sh` verified across two consecutive start/restart cycles (`SO_REUSEADDR` port check, DB/Alembic/role preflight, secure logs under `~/.local/state/fansivibe/logs/`, premature-exit diagnostics, `LOGIN=200`, `CSRF` `403/200`, `SCHEMA_CATS=47`, `ENTRIES=0`, clean port release).
+- **Backup verified:** `pg_dump -Fc` + `pg_restore --list` + SHA-256 sidecar at `~/.local/share/fansivibe/backups/catalogue/fansivibe_catalogue_dev_20261229T154946Z.dump` (`206,056B`, `0600`).
+- **Report:** `docs/architecture/validation_catalogue/VC07B_OPERATIONAL_ACTIVATION_REPORT.md`. **Real entries collected: `0` | Published: `0`.** Ready for founder browser login & first real entry (`FV100-001`).
+
+## VC-07B — Activation Package Ready; Stopped at Founder Authorization Boundary (`0` Real Entries Collected/Published, 2026-12-29)
 
 - **Startup script:** `backend/scripts/start_admin_studio.sh` (zero secrets, refuses disposable acceptance DBs, starts FastAPI `127.0.0.1:8000` + Admin Studio `127.0.0.1:4173`, clean `Ctrl+C` shutdown).
 - **Activation guide:** `docs/architecture/validation_catalogue/VC07B_FIRST_ENTRY_ACTIVATION_GUIDE.md` (persistent DB/R2 recommendation, field-by-field `FV100-001` guide, 15-slot two-founder assignment sheet, exact approvals required).

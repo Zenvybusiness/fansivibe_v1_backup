@@ -225,6 +225,12 @@ class EstablishedProfileHero extends StatelessWidget {
                   child: Image.asset(
                     'assets/images/profile_avatar.png',
                     fit: BoxFit.cover,
+                    cacheWidth:
+                        (88 *
+                                (MediaQuery.maybeDevicePixelRatioOf(context) ??
+                                    2.0))
+                            .round()
+                            .clamp(1, 512),
                     errorBuilder: (context, error, stackTrace) {
                       return Center(
                         child: Text(
@@ -1239,6 +1245,7 @@ class EstablishedCuratedWardrobe extends StatelessWidget {
                   Image.asset(
                     assetImage,
                     fit: BoxFit.cover,
+                    cacheWidth: 640,
                     errorBuilder: (_, __, ___) => Container(
                       color: _AtelierColors.surfaceStandard,
                       child: const Center(
@@ -1549,6 +1556,7 @@ class EstablishedSavedLooks extends StatelessWidget {
                     Image.asset(
                       imageAsset,
                       fit: BoxFit.cover,
+                      cacheWidth: 640,
                       errorBuilder: (_, __, ___) => Container(
                         color: _AtelierColors.surfaceStandard,
                         child: const Icon(
@@ -1745,6 +1753,7 @@ class EstablishedCuratedWishlist extends StatelessWidget {
               child: Image.asset(
                 imageAsset,
                 fit: BoxFit.cover,
+                cacheWidth: 180,
                 errorBuilder: (_, __, ___) => Container(
                   color: _AtelierColors.surfaceStandard,
                   child: const Icon(

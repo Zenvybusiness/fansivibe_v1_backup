@@ -175,16 +175,24 @@ abstract final class AppConfig {
   ///
   /// The optional parameters exist so tests can exercise the mapping
   /// without running on a device.
+  /// Preserves `localhost`/`127.0.0.1` on physical Android devices connected via `adb reverse`.
+  static const bool useAdbReverse = bool.fromEnvironment(
+    'USE_ADB_REVERSE',
+    defaultValue: false,
+  );
+
   static String resolveApiBaseUrl({
     String? baseUrl,
     TargetPlatform? platform,
     bool? isWeb,
+    bool? adbReverse,
   }) {
     final String url = baseUrl ?? apiBaseUrl;
     final bool web = isWeb ?? kIsWeb;
     if (web) return url;
     final TargetPlatform current = platform ?? defaultTargetPlatform;
     if (current != TargetPlatform.android) return url;
+    if (adbReverse ?? useAdbReverse) return url;
     if (!isLocalhostUrl(url)) return url;
     final Uri? uri = Uri.tryParse(url);
     if (uri == null || !uri.hasAuthority) return url;

@@ -2543,6 +2543,7 @@ class VisualAssetRow(Base):
         CheckConstraint("byte_size >= 0", name="ck_visual_assets_byte_size_nonneg"),
         Index("ix_visual_assets_storage_status", "storage_status"),
         Index("ix_visual_assets_catalogue_entry", "catalogue_entry_id", "sort_order"),
+        Index("ix_visual_assets_variant", "variant_id"),
     )
 
     id: Mapped[UUID] = mapped_column(
@@ -2553,6 +2554,9 @@ class VisualAssetRow(Base):
     )
     catalogue_entry_id: Mapped[Optional[UUID]] = mapped_column(
         Uuid, ForeignKey("catalogue_entries.id", ondelete="SET NULL"), nullable=True
+    )
+    variant_id: Mapped[Optional[UUID]] = mapped_column(
+        Uuid, ForeignKey("product_variants.id", ondelete="SET NULL"), nullable=True
     )
     asset_role: Mapped[str] = mapped_column(
         Text, nullable=False, default="primary", server_default=text("'primary'")
@@ -2829,4 +2833,60 @@ class CatalogueAuditEvent(Base):
     )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+
+class ProductMatchCandidate(Base):
+    """Uncertain cross-retailer product match awaiting founder review (BHI-04 / WP-01)."""
+
+    __tablename__ = "product_match_candidates"
+    __table_args__ = (
+        CheckConstraint(
+            "match_status IN ('EXACT_MATCH','POSSIBLE_MATCH','SIMILAR_PRODUCT','NO_MATCH','CONFLICT')",
+            name="ck_pmc_match_status",
+        ),
+        CheckConstraint(
+            "review_status IN ('pending_review','approved_exact','approved_similar','rejected')",
+            name="ck_pmc_review_status",
+        ),
+        CheckConstraint(
+            "similarity_score >= 0 AND similarity_score <= 1",
+            name="ck_pmc_similarity_range",
+        ),
+        Index("ix_pmc_review_status", "review_status", "created_at"),
+        Index("ix_pmc_candidate_product", "candidate_product_id"),
+    )
+
+    id: Mapped[UUID] = mapped_column(
+        Uuid, primary_key=True, default=uuid4, server_default=text("gen_random_uuid()")
+    )
+    source_name: Mapped[str] = mapped_column(Text, nullable=False)
+    source_product_id: Mapped[str] = mapped_column(Text, nullable=False)
+    candidate_product_id: Mapped[UUID] = mapped_column(
+        Uuid, ForeignKey("products.id", ondelete="CASCADE"), nullable=False
+    )
+    candidate_variant_id: Mapped[Optional[UUID]] = mapped_column(
+        Uuid, ForeignKey("product_variants.id", ondelete="SET NULL"), nullable=True
+    )
+    match_status: Mapped[str] = mapped_column(Text, nullable=False)
+    similarity_score: Mapped[float] = mapped_column(Numeric(5, 4), nullable=False)
+    evidence_json: Mapped[dict] = mapped_column(
+        JSON().with_variant(JSONB(), "postgresql"), nullable=False, default=dict
+    )
+    normalized_fields_json: Mapped[dict] = mapped_column(
+        JSON().with_variant(JSONB(), "postgresql"), nullable=False, default=dict
+    )
+    conflict_reasons_json: Mapped[list] = mapped_column(
+        JSON().with_variant(JSONB(), "postgresql"), nullable=False, default=list
+    )
+    review_status: Mapped[str] = mapped_column(
+        Text, nullable=False, default="pending_review", server_default=text("'pending_review'")
+    )
+    reviewer_id: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    reviewed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
     )

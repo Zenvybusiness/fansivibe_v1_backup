@@ -17,8 +17,8 @@ import 'package:fansivibe/shared/auth/auth_session.dart';
 class UserProfileClient {
   UserProfileClient({http.Client? client}) : _client = client ?? http.Client();
 
-  /// Canonical base URL from [AppConfig.apiBaseUrl].
-  static const String baseUrl = AppConfig.apiBaseUrl;
+  /// Canonical platform-resolved base URL.
+  static String get baseUrl => AppConfig.resolvedApiBaseUrl;
 
   static const String _devTokenDefault = String.fromEnvironment(
     'FANSIVIBE_DEV_TOKEN',
@@ -313,7 +313,7 @@ class UserProfileClient {
     final account = AuthSession.authVersion.value;
     final token = AuthSession.token;
     if (token == null || token.isEmpty) return null;
-    const path = '$baseUrl/v1/users/me/preference-suggestions';
+    final path = '$baseUrl/v1/users/me/preference-suggestions';
     final headers = {
       'Authorization': 'Bearer $token',
       'Accept': 'application/json',

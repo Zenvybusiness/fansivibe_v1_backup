@@ -257,8 +257,10 @@ class _MyLooksScreenState extends State<MyLooksScreen> {
                           title: 'Tried looks',
                           subtitle:
                               'Confirmed real-world execution is recorded in Style Progress.',
-                          action: 'Open Home',
-                          onAction: () => context.goNamed(RouteNames.home),
+                          action: 'Open Style Progress',
+                          onAction: () => context.pushNamed(
+                            RouteNames.profileStyleProgress,
+                          ),
                         ),
                         const SizedBox(height: FansivibeSpacing.lg),
                         _collection(

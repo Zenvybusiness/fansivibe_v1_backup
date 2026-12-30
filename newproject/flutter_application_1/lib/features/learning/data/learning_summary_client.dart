@@ -19,8 +19,8 @@ class LearningSummaryClient {
   LearningSummaryClient({http.Client? client})
     : _client = client ?? http.Client();
 
-  /// Canonical base URL — single source of truth is [AppConfig.apiBaseUrl].
-  static const String baseUrl = AppConfig.apiBaseUrl;
+  /// Canonical platform-resolved base URL.
+  static String get baseUrl => AppConfig.resolvedApiBaseUrl;
 
   static const String _devTokenDefault = String.fromEnvironment(
     'FANSIVIBE_DEV_TOKEN',

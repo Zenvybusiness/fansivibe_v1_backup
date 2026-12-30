@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "source_id": "research_package",
+  "items": [
+    {
+      "source_product_id": "FV-CLO-TR-001",
+      "collection_code": "FV-CLO-TR-001",
+      "content_family": "A",
+      "primary_category": "Clothing",
+      "primary_subcategory": "Trousers and chinos",
+      "title": "REPLACE_WITH_VERIFIED_CHINOS_TITLE",
+      "subtitle": "",
+      "short_description": "REPLACE_WITH_FACTUAL_VERIFIED_DESCRIPTION_NO_INVENTED_CLAIMS",
+      "secondary_tags": [],
+      "brand": "",
+      "article_id": "",
+      "gtin": "",
+      "specifications": {
+        "material": "",
+        "fit": "",
+        "pattern": "",
+        "color": ""
+      },
+      "variants": [
+        {
+          "color": "",
+          "size": "",
+          "sku": ""
+        }
+      ],
+      "offers": [
+        {
+          "retailer_slug": "",
+          "product_url": "",
+          "price": null,
+          "currency": "INR",
+          "in_stock": null,
+          "last_checked_at": ""
+        }
+      ],
+      "visual_refs": [
+        {
+          "source_url": "",
+          "asset_role": "primary",
+          "rights_status": "rights_check_required",
+          "attribution_text": ""
+        }
+      ],
+      "knowledge_mapping_candidates": [
+        "garment:chinos"
+      ],
+      "notes": "Blank template ONLY. Do NOT import until replaced with real verified data."
+    }
+  ]
+}

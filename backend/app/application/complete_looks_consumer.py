@@ -189,6 +189,14 @@ def evaluate_complete_looks_internal(
                 break
             w_page += 1
 
+    effective_max_budget = (
+        max_budget if max_budget is not None else ctx.request.request_budget_cap
+    )
+    effective_budget_currency = (
+        budget_currency
+        if budget_currency is not None
+        else (ctx.request.request_budget_currency if max_budget is None else None)
+    )
     catalog_by_slot: dict[str, list[tuple[Any, Any]]] = {}
     for slot_def in effective_slots:
         catalog_criteria = ProductFilterCriteria(
@@ -196,7 +204,11 @@ def evaluate_complete_looks_internal(
             in_stock_only=True,
             include_synthetic=include_synthetic,
             has_price=True,
-            currency="INR" if max_budget is not None else None,
+            currency=(
+                effective_budget_currency or "INR"
+                if effective_max_budget is not None
+                else None
+            ),
         )
         catalog_result = candidate_retrieval(
             criteria=catalog_criteria,

@@ -18,6 +18,7 @@ class _FailingUnifiedCatalogueClient extends UnifiedCatalogueClient {
     String? subcategory,
     String? query,
     int limit = 20,
+    int offset = 0,
     bool forceRefresh = false,
   }) async {
     return const UnifiedCatalogueResult.failure(

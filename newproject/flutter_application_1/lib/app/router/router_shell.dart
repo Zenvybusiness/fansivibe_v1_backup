@@ -69,7 +69,7 @@ class RouterShell extends StatelessWidget {
               children: [
                 Expanded(
                   key: const ValueKey('tab-content'),
-                  child: navigationShell,
+                  child: RepaintBoundary(child: navigationShell),
                 ),
                 if (onboarding != null)
                   OnboardingContinuationActions(

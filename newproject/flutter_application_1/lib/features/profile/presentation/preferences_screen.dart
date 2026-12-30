@@ -1048,45 +1048,8 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     _detailsRevision++;
 
     if (value == _selectedOccasion) {
-      final previousOccasion = _selectedOccasion;
-      if (isGuestUser || !AuthSession.isAuthenticated) {
-        _learningService.replacePreferredOccasions(const []);
-        setState(() {
-          _selectedOccasion = null;
-          _preferences = _buildPreferences();
-          _isError = false;
-          _statusMessage = 'Cleared occasion focus (this device only)';
-        });
-        return;
-      }
-
-      setState(() {
-        _syncing = true;
-        _selectedOccasion = null;
-        _preferences = _buildPreferences();
-        _isError = false;
-        _statusMessage = 'Clearing occasion focus…';
-      });
-      final authVersion = AuthSession.authVersion.value;
-      final cleared =
-          (await _userProfileRepo.updatePreferredOccasions(const [])) != null;
-      if (!mounted || authVersion != AuthSession.authVersion.value) return;
-      if (cleared) {
-        _learningService.replacePreferredOccasions(const []);
-        setState(() {
-          _syncing = false;
-          _isError = false;
-          _statusMessage = 'Cleared occasion focus';
-        });
-      } else {
-        setState(() {
-          _syncing = false;
-          _selectedOccasion = previousOccasion;
-          _preferences = _buildPreferences();
-          _isError = true;
-          _statusMessage = 'Could not clear occasion focus.';
-        });
-      }
+      // Preferred occasions are additive on the backend and cannot be cleared
+      // by toggling the selected choice.
       return;
     }
 
@@ -1132,6 +1095,13 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     final authVersion = AuthSession.authVersion.value;
     final result = await _client.syncPreferredOccasion(code: code);
     if (!mounted || authVersion != AuthSession.authVersion.value) return;
+
+    if (result == PreferenceSyncResult.synced ||
+        result == PreferenceSyncResult.alreadySynced) {
+      final profile = await _userProfileRepo.fetchProfile(forceRefresh: true);
+      if (!mounted || authVersion != AuthSession.authVersion.value) return;
+      if (profile != null) UserSession.notifyProfileChanged();
+    }
 
     switch (result) {
       case PreferenceSyncResult.synced:

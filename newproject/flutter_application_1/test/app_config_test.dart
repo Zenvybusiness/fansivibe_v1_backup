@@ -231,8 +231,9 @@ void main() {
       for (final entry in clients.entries) {
         expect(
           entry.value,
-          AppConfig.apiBaseUrl,
-          reason: '${entry.key}.baseUrl must equal AppConfig.apiBaseUrl',
+          AppConfig.resolvedApiBaseUrl,
+          reason:
+              '${entry.key}.baseUrl must equal AppConfig.resolvedApiBaseUrl',
         );
       }
       final resolvedClients = <String, String>{
@@ -251,19 +252,72 @@ void main() {
       }
     });
 
-    test('FA-G05 four clients resolve Android emulator loopback', () {
+    test('FA-G05 API clients follow the selected Android connection mode', () {
       final previous = debugDefaultTargetPlatformOverride;
       addTearDown(() => debugDefaultTargetPlatformOverride = previous);
       debugDefaultTargetPlatformOverride = TargetPlatform.android;
       final expected = AppConfig.resolveApiBaseUrl(
         platform: TargetPlatform.android,
         isWeb: false,
+        adbReverse: AppConfig.useAdbReverse,
       );
-      expect(expected, contains(AppConfig.androidEmulatorHost));
+      expect(
+        expected,
+        AppConfig.useAdbReverse
+            ? AppConfig.apiBaseUrl
+            : contains(AppConfig.androidEmulatorHost),
+      );
       expect(TodayLookClient.baseUrl, expected);
       expect(StyleProgressClient.baseUrl, expected);
       expect(DiscoverClient.baseUrl, expected);
       expect(TrendingClient.baseUrl, expected);
+    });
+
+    test('API URL resolution covers emulator, reverse, desktop, web and HTTPS', () {
+      const loopback = 'http://127.0.0.1:8000';
+      expect(
+        AppConfig.resolveApiBaseUrl(
+          baseUrl: loopback,
+          platform: TargetPlatform.android,
+          isWeb: false,
+          adbReverse: false,
+        ),
+        'http://10.0.2.2:8000',
+      );
+      expect(
+        AppConfig.resolveApiBaseUrl(
+          baseUrl: loopback,
+          platform: TargetPlatform.android,
+          isWeb: false,
+          adbReverse: true,
+        ),
+        loopback,
+      );
+      expect(
+        AppConfig.resolveApiBaseUrl(
+          baseUrl: loopback,
+          platform: TargetPlatform.linux,
+          isWeb: false,
+        ),
+        loopback,
+      );
+      expect(
+        AppConfig.resolveApiBaseUrl(
+          baseUrl: loopback,
+          platform: TargetPlatform.android,
+          isWeb: true,
+        ),
+        loopback,
+      );
+      const production = 'https://api.fansivibe.example';
+      expect(
+        AppConfig.resolveApiBaseUrl(
+          baseUrl: production,
+          platform: TargetPlatform.android,
+          isWeb: false,
+        ),
+        production,
+      );
     });
 
     test(

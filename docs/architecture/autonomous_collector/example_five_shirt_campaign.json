@@ -1,0 +1,589 @@
+{
+  "schema_version": "1.0",
+  "plan_id": "PLAN-00C0D2B3A070",
+  "status": "SOURCE_BLOCKED",
+  "auto_publish_enabled": false,
+  "objective": {
+    "name": "Five Men's Shirts Autonomous Pilot",
+    "target_count": 5,
+    "categories": [
+      [
+        "Clothing",
+        "Shirts"
+      ]
+    ],
+    "budget_min_inr": null,
+    "budget_max_inr": null,
+    "styles": [
+      "smart_casual",
+      "formal",
+      "casual"
+    ],
+    "occasions": [
+      "office",
+      "smart_casual",
+      "weekend"
+    ],
+    "colors": [
+      "white",
+      "light_blue",
+      "navy",
+      "beige",
+      "olive"
+    ],
+    "fits": [
+      "regular",
+      "slim"
+    ],
+    "market": "IN",
+    "approved_source_ids": [],
+    "knowledge_doc_ids": [
+      "term-oxford-shirt"
+    ],
+    "required_fields": [
+      "brand",
+      "title",
+      "primary_category",
+      "primary_subcategory",
+      "short_description",
+      "material",
+      "fit",
+      "color"
+    ],
+    "require_approved_primary_image": true,
+    "require_https_offer": true,
+    "max_offer_age_days": 14,
+    "max_attempts_per_task": 3,
+    "existing_slot_keys": []
+  },
+  "source_capabilities": {
+    "enabled_autonomous_sources": [],
+    "assisted_fallback_sources": [
+      "founder_studio",
+      "research_package"
+    ],
+    "blocked_sources": [
+      "amazon_in",
+      "flipkart"
+    ],
+    "unconfigured_sources": [
+      "ajio",
+      "authorized_supplier",
+      "brand_website",
+      "meesho",
+      "myntra"
+    ],
+    "autonomous_discovery_ready": false
+  },
+  "knowledge_drift_doc_ids": [
+    "term-oxford-shirt"
+  ],
+  "coverage_snapshot": null,
+  "category_distribution": {
+    "Clothing / Shirts": 5
+  },
+  "budget_distribution": {
+    "budget": 2,
+    "mid_range": 2,
+    "premium": 1
+  },
+  "skipped_duplicate_slots": [],
+  "slots": [
+    {
+      "slot_id": "SLOT-AEC0D8E597",
+      "dedup_key": "clothing|shirts|smart_casual|white|regular|budget",
+      "primary_category": "Clothing",
+      "primary_subcategory": "Shirts",
+      "style": "smart_casual",
+      "occasion": "office",
+      "color": "white",
+      "fit": "regular",
+      "budget_segment": "budget",
+      "budget_min_inr": 0,
+      "budget_max_inr": 999,
+      "market": "IN",
+      "currency": "INR",
+      "required_fields": [
+        "brand",
+        "title",
+        "primary_category",
+        "primary_subcategory",
+        "short_description",
+        "material",
+        "fit",
+        "color"
+      ],
+      "knowledge_doc_ids": [
+        "term-oxford-shirt"
+      ],
+      "visual_requirements": {
+        "require_approved_primary_image": true,
+        "rights_status_required": "approved_for_public",
+        "allow_unlicensed_rehosting": false
+      },
+      "offer_requirements": {
+        "require_https_offer": true,
+        "currency": "INR",
+        "max_offer_age_days": 14
+      },
+      "auto_publish_allowed": false
+    },
+    {
+      "slot_id": "SLOT-CB8C5A6A37",
+      "dedup_key": "clothing|shirts|formal|light_blue|slim|mid_range",
+      "primary_category": "Clothing",
+      "primary_subcategory": "Shirts",
+      "style": "formal",
+      "occasion": "smart_casual",
+      "color": "light_blue",
+      "fit": "slim",
+      "budget_segment": "mid_range",
+      "budget_min_inr": 1000,
+      "budget_max_inr": 2499,
+      "market": "IN",
+      "currency": "INR",
+      "required_fields": [
+        "brand",
+        "title",
+        "primary_category",
+        "primary_subcategory",
+        "short_description",
+        "material",
+        "fit",
+        "color"
+      ],
+      "knowledge_doc_ids": [
+        "term-oxford-shirt"
+      ],
+      "visual_requirements": {
+        "require_approved_primary_image": true,
+        "rights_status_required": "approved_for_public",
+        "allow_unlicensed_rehosting": false
+      },
+      "offer_requirements": {
+        "require_https_offer": true,
+        "currency": "INR",
+        "max_offer_age_days": 14
+      },
+      "auto_publish_allowed": false
+    },
+    {
+      "slot_id": "SLOT-7266EFA867",
+      "dedup_key": "clothing|shirts|casual|navy|regular|premium",
+      "primary_category": "Clothing",
+      "primary_subcategory": "Shirts",
+      "style": "casual",
+      "occasion": "weekend",
+      "color": "navy",
+      "fit": "regular",
+      "budget_segment": "premium",
+      "budget_min_inr": 2500,
+      "budget_max_inr": null,
+      "market": "IN",
+      "currency": "INR",
+      "required_fields": [
+        "brand",
+        "title",
+        "primary_category",
+        "primary_subcategory",
+        "short_description",
+        "material",
+        "fit",
+        "color"
+      ],
+      "knowledge_doc_ids": [
+        "term-oxford-shirt"
+      ],
+      "visual_requirements": {
+        "require_approved_primary_image": true,
+        "rights_status_required": "approved_for_public",
+        "allow_unlicensed_rehosting": false
+      },
+      "offer_requirements": {
+        "require_https_offer": true,
+        "currency": "INR",
+        "max_offer_age_days": 14
+      },
+      "auto_publish_allowed": false
+    },
+    {
+      "slot_id": "SLOT-2129D27FAC",
+      "dedup_key": "clothing|shirts|smart_casual|beige|slim|budget",
+      "primary_category": "Clothing",
+      "primary_subcategory": "Shirts",
+      "style": "smart_casual",
+      "occasion": "office",
+      "color": "beige",
+      "fit": "slim",
+      "budget_segment": "budget",
+      "budget_min_inr": 0,
+      "budget_max_inr": 999,
+      "market": "IN",
+      "currency": "INR",
+      "required_fields": [
+        "brand",
+        "title",
+        "primary_category",
+        "primary_subcategory",
+        "short_description",
+        "material",
+        "fit",
+        "color"
+      ],
+      "knowledge_doc_ids": [
+        "term-oxford-shirt"
+      ],
+      "visual_requirements": {
+        "require_approved_primary_image": true,
+        "rights_status_required": "approved_for_public",
+        "allow_unlicensed_rehosting": false
+      },
+      "offer_requirements": {
+        "require_https_offer": true,
+        "currency": "INR",
+        "max_offer_age_days": 14
+      },
+      "auto_publish_allowed": false
+    },
+    {
+      "slot_id": "SLOT-ABFFE12E5D",
+      "dedup_key": "clothing|shirts|formal|olive|regular|mid_range",
+      "primary_category": "Clothing",
+      "primary_subcategory": "Shirts",
+      "style": "formal",
+      "occasion": "smart_casual",
+      "color": "olive",
+      "fit": "regular",
+      "budget_segment": "mid_range",
+      "budget_min_inr": 1000,
+      "budget_max_inr": 2499,
+      "market": "IN",
+      "currency": "INR",
+      "required_fields": [
+        "brand",
+        "title",
+        "primary_category",
+        "primary_subcategory",
+        "short_description",
+        "material",
+        "fit",
+        "color"
+      ],
+      "knowledge_doc_ids": [
+        "term-oxford-shirt"
+      ],
+      "visual_requirements": {
+        "require_approved_primary_image": true,
+        "rights_status_required": "approved_for_public",
+        "allow_unlicensed_rehosting": false
+      },
+      "offer_requirements": {
+        "require_https_offer": true,
+        "currency": "INR",
+        "max_offer_age_days": 14
+      },
+      "auto_publish_allowed": false
+    }
+  ],
+  "discovery_tasks": [
+    {
+      "schema_version": "1.0",
+      "task_id": "TASK-5E93846B6A",
+      "slot_id": "SLOT-AEC0D8E597",
+      "primary_category": "Clothing",
+      "primary_subcategory": "Shirts",
+      "research_query": "men white regular fit smart casual shirts under INR 999 IN",
+      "is_discovered_product": false,
+      "search_constraints": {
+        "market": "IN",
+        "currency": "INR",
+        "budget_min_inr": 0,
+        "budget_max_inr": 999,
+        "style": "smart_casual",
+        "occasion": "office",
+        "color": "white",
+        "fit": "regular"
+      },
+      "source_status": "SOURCE_BLOCKED",
+      "approved_autonomous_sources": [],
+      "assisted_fallback_sources": [
+        "founder_studio",
+        "research_package"
+      ],
+      "source_authorization_required": true,
+      "required_product_facts": [
+        "brand",
+        "title",
+        "primary_category",
+        "primary_subcategory",
+        "short_description",
+        "material",
+        "fit",
+        "color"
+      ],
+      "identity_evidence_requirements": [
+        "brand",
+        "source_product_id",
+        "article_id_or_gtin_when_available"
+      ],
+      "image_rights_requirements": [
+        "approved_for_public",
+        "per_asset_provenance"
+      ],
+      "buying_link_requirements": [
+        "https_only",
+        "product_specific_url",
+        "utc_last_checked_at"
+      ],
+      "limits": {
+        "max_attempts": 3,
+        "max_candidates_per_task": 5
+      },
+      "completion_conditions": [
+        "permitted_source_accessed_or_blocked_recorded",
+        "json_v1_package_validated",
+        "no_auto_publish"
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "task_id": "TASK-DED4996842",
+      "slot_id": "SLOT-CB8C5A6A37",
+      "primary_category": "Clothing",
+      "primary_subcategory": "Shirts",
+      "research_query": "men light blue slim fit formal shirts INR 1000-2499 IN",
+      "is_discovered_product": false,
+      "search_constraints": {
+        "market": "IN",
+        "currency": "INR",
+        "budget_min_inr": 1000,
+        "budget_max_inr": 2499,
+        "style": "formal",
+        "occasion": "smart_casual",
+        "color": "light_blue",
+        "fit": "slim"
+      },
+      "source_status": "SOURCE_BLOCKED",
+      "approved_autonomous_sources": [],
+      "assisted_fallback_sources": [
+        "founder_studio",
+        "research_package"
+      ],
+      "source_authorization_required": true,
+      "required_product_facts": [
+        "brand",
+        "title",
+        "primary_category",
+        "primary_subcategory",
+        "short_description",
+        "material",
+        "fit",
+        "color"
+      ],
+      "identity_evidence_requirements": [
+        "brand",
+        "source_product_id",
+        "article_id_or_gtin_when_available"
+      ],
+      "image_rights_requirements": [
+        "approved_for_public",
+        "per_asset_provenance"
+      ],
+      "buying_link_requirements": [
+        "https_only",
+        "product_specific_url",
+        "utc_last_checked_at"
+      ],
+      "limits": {
+        "max_attempts": 3,
+        "max_candidates_per_task": 5
+      },
+      "completion_conditions": [
+        "permitted_source_accessed_or_blocked_recorded",
+        "json_v1_package_validated",
+        "no_auto_publish"
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "task_id": "TASK-F2BB4F9A83",
+      "slot_id": "SLOT-7266EFA867",
+      "primary_category": "Clothing",
+      "primary_subcategory": "Shirts",
+      "research_query": "men navy regular fit casual shirts from INR 2500 IN",
+      "is_discovered_product": false,
+      "search_constraints": {
+        "market": "IN",
+        "currency": "INR",
+        "budget_min_inr": 2500,
+        "budget_max_inr": null,
+        "style": "casual",
+        "occasion": "weekend",
+        "color": "navy",
+        "fit": "regular"
+      },
+      "source_status": "SOURCE_BLOCKED",
+      "approved_autonomous_sources": [],
+      "assisted_fallback_sources": [
+        "founder_studio",
+        "research_package"
+      ],
+      "source_authorization_required": true,
+      "required_product_facts": [
+        "brand",
+        "title",
+        "primary_category",
+        "primary_subcategory",
+        "short_description",
+        "material",
+        "fit",
+        "color"
+      ],
+      "identity_evidence_requirements": [
+        "brand",
+        "source_product_id",
+        "article_id_or_gtin_when_available"
+      ],
+      "image_rights_requirements": [
+        "approved_for_public",
+        "per_asset_provenance"
+      ],
+      "buying_link_requirements": [
+        "https_only",
+        "product_specific_url",
+        "utc_last_checked_at"
+      ],
+      "limits": {
+        "max_attempts": 3,
+        "max_candidates_per_task": 5
+      },
+      "completion_conditions": [
+        "permitted_source_accessed_or_blocked_recorded",
+        "json_v1_package_validated",
+        "no_auto_publish"
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "task_id": "TASK-AEB6703260",
+      "slot_id": "SLOT-2129D27FAC",
+      "primary_category": "Clothing",
+      "primary_subcategory": "Shirts",
+      "research_query": "men beige slim fit smart casual shirts under INR 999 IN",
+      "is_discovered_product": false,
+      "search_constraints": {
+        "market": "IN",
+        "currency": "INR",
+        "budget_min_inr": 0,
+        "budget_max_inr": 999,
+        "style": "smart_casual",
+        "occasion": "office",
+        "color": "beige",
+        "fit": "slim"
+      },
+      "source_status": "SOURCE_BLOCKED",
+      "approved_autonomous_sources": [],
+      "assisted_fallback_sources": [
+        "founder_studio",
+        "research_package"
+      ],
+      "source_authorization_required": true,
+      "required_product_facts": [
+        "brand",
+        "title",
+        "primary_category",
+        "primary_subcategory",
+        "short_description",
+        "material",
+        "fit",
+        "color"
+      ],
+      "identity_evidence_requirements": [
+        "brand",
+        "source_product_id",
+        "article_id_or_gtin_when_available"
+      ],
+      "image_rights_requirements": [
+        "approved_for_public",
+        "per_asset_provenance"
+      ],
+      "buying_link_requirements": [
+        "https_only",
+        "product_specific_url",
+        "utc_last_checked_at"
+      ],
+      "limits": {
+        "max_attempts": 3,
+        "max_candidates_per_task": 5
+      },
+      "completion_conditions": [
+        "permitted_source_accessed_or_blocked_recorded",
+        "json_v1_package_validated",
+        "no_auto_publish"
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "task_id": "TASK-45DFF53953",
+      "slot_id": "SLOT-ABFFE12E5D",
+      "primary_category": "Clothing",
+      "primary_subcategory": "Shirts",
+      "research_query": "men olive regular fit formal shirts INR 1000-2499 IN",
+      "is_discovered_product": false,
+      "search_constraints": {
+        "market": "IN",
+        "currency": "INR",
+        "budget_min_inr": 1000,
+        "budget_max_inr": 2499,
+        "style": "formal",
+        "occasion": "smart_casual",
+        "color": "olive",
+        "fit": "regular"
+      },
+      "source_status": "SOURCE_BLOCKED",
+      "approved_autonomous_sources": [],
+      "assisted_fallback_sources": [
+        "founder_studio",
+        "research_package"
+      ],
+      "source_authorization_required": true,
+      "required_product_facts": [
+        "brand",
+        "title",
+        "primary_category",
+        "primary_subcategory",
+        "short_description",
+        "material",
+        "fit",
+        "color"
+      ],
+      "identity_evidence_requirements": [
+        "brand",
+        "source_product_id",
+        "article_id_or_gtin_when_available"
+      ],
+      "image_rights_requirements": [
+        "approved_for_public",
+        "per_asset_provenance"
+      ],
+      "buying_link_requirements": [
+        "https_only",
+        "product_specific_url",
+        "utc_last_checked_at"
+      ],
+      "limits": {
+        "max_attempts": 3,
+        "max_candidates_per_task": 5
+      },
+      "completion_conditions": [
+        "permitted_source_accessed_or_blocked_recorded",
+        "json_v1_package_validated",
+        "no_auto_publish"
+      ]
+    }
+  ],
+  "completion_criteria": [
+    "Every slot resolved via authorized source OR recorded explicitly as SOURCE_BLOCKED",
+    "All generated records land strictly as not_published drafts pending founder approval"
+  ]
+}

@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 
+import 'package:fansivibe/app/router/route_names.dart';
 import 'package:fansivibe/features/discover/data/unified_catalogue_client.dart';
 import 'package:fansivibe/features/discover/domain/discover_category_taxonomy.dart';
 import 'package:fansivibe/features/discover/presentation/catalogue/unified_catalogue_detail_screen.dart';
 import 'package:fansivibe/features/profile/data/saved_looks_client.dart';
+import 'package:fansivibe/features/wardrobe/domain/wardrobe_styling_context.dart';
 import 'package:fansivibe/shared/theme/fansivibe_radius.dart';
 
 /// Maps every Discover [Category] to its unified catalogue `primary_category`
@@ -181,10 +185,47 @@ class _UnifiedCatalogueCardSectionState
           borderRadius: FansivibeRadius.smdBorder,
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
-              builder: (_) => UnifiedCatalogueDetailScreen(
+              builder: (detailContext) => UnifiedCatalogueDetailScreen(
                 entry: entry,
                 client: _client,
                 onSave: () => _saveEntry(entry),
+                onAskStylist: (prompt) => detailContext.pushNamed(
+                  RouteNames.assistant,
+                  extra: {
+                    'initialQuery':
+                        '$prompt (reference catalogue:${entry.collectionCode}).',
+                  },
+                ),
+                onRecreateLook: () => detailContext.pushNamed(
+                  RouteNames.wardrobe,
+                  extra: WardrobeStylingContext(
+                    referenceId: 'catalogue:${entry.collectionCode}',
+                    referenceSource: 'discovery',
+                    returnDestination: RouteNames.discover,
+                  ).toRouteExtra(),
+                ),
+                onOpenOffer: (offer) async {
+                  final rawUrl = offer.productUrl?.trim();
+                  final uri = rawUrl == null ? null : Uri.tryParse(rawUrl);
+                  if (uri == null || uri.scheme != 'https') {
+                    if (!detailContext.mounted) return;
+                    ScaffoldMessenger.of(detailContext).showSnackBar(
+                      const SnackBar(
+                        content: Text('No verified HTTPS link is available.'),
+                      ),
+                    );
+                    return;
+                  }
+                  await Clipboard.setData(ClipboardData(text: rawUrl!));
+                  if (!detailContext.mounted) return;
+                  ScaffoldMessenger.of(detailContext).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        'Copied verified link for ${offer.retailerName ?? 'retailer'}',
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
           ),

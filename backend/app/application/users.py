@@ -13,6 +13,7 @@ from typing import Any, Literal, Optional
 from uuid import UUID, uuid4
 
 from app.api.errors import conflict, not_found, validation
+from app.data.catalog import KNOWLEDGE_OCCASIONS
 from app.domain.attribute_history import (
     AttributeEventKind,
     AttributeHistoryEvidence,
@@ -396,7 +397,7 @@ class UpdatePreferences:
 
         if preferred_occasions is not UNSET:
             if preferred_occasions is None:
-                preferences_patch["preferred_occasions"] = []
+                pass
             elif not isinstance(preferred_occasions, list) or any(
                 not isinstance(item, str) for item in preferred_occasions
             ):
@@ -413,7 +414,33 @@ class UpdatePreferences:
                         {"field": "preferredOccasions", "error": "must not contain blank selections"}
                     )
                 else:
-                    preferences_patch["preferred_occasions"] = list(dict.fromkeys(occasions))
+                    allowed_occasions = {item["code"] for item in KNOWLEDGE_OCCASIONS}
+                    unknown = [item for item in occasions if item not in allowed_occasions]
+                    if unknown:
+                        errors.append({
+                            "field": "preferredOccasions",
+                            "error": "contains an unsupported occasion code",
+                        })
+                    elif occasions:
+                        get_locked_profile = getattr(
+                            self._user_state, "get_profile_for_update", None,
+                        )
+                        current = (
+                            get_locked_profile(user_id=user_id)
+                            if callable(get_locked_profile)
+                            else self._user_state.get_profile(user_id=user_id)
+                        )
+                        if current is None:
+                            raise not_found()
+                        existing = current.preferences.get("preferred_occasions", [])
+                        existing = (
+                            [item for item in existing if isinstance(item, str)]
+                            if isinstance(existing, list)
+                            else []
+                        )
+                        merged = list(dict.fromkeys([*existing, *occasions]))
+                        if merged != existing:
+                            preferences_patch["preferred_occasions"] = merged
 
         if style_type is not UNSET:
             apply_style("style_type", style_type, "styleType")

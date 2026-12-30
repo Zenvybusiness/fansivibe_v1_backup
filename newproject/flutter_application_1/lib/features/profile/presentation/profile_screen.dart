@@ -138,15 +138,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (!isGuestUser) {
-      _loadSavedLooks();
-      _loadWardrobeData();
-    }
-  }
-
   /// Hydrates the authoritative user profile from backend endpoint
   /// `GET /v1/users/me` with local cache fallback and retry capability.
   Future<void> _loadProfile({bool refresh = false}) async {

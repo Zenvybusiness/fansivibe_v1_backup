@@ -11,6 +11,10 @@ import 'shared/utils/local_storage.dart';
 void main() {
   runZonedGuarded(() async {
     WidgetsFlutterBinding.ensureInitialized();
+    // Bound decoded bitmap memory on entry-level mobile GPUs (default is 100 MiB / 1000 entries).
+    final imageCache = PaintingBinding.instance.imageCache;
+    imageCache.maximumSize = 80;
+    imageCache.maximumSizeBytes = 48 << 20;
     GlobalErrorHandler.initialize();
     final prefs = await SharedPreferences.getInstance();
     LocalStorage.init(prefs: prefs);

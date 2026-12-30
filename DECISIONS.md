@@ -2325,3 +2325,56 @@ The founder explicitly authorizes creating **only** the isolated database `fansi
 - Run uninterrupted Alembic migration from empty DB to `0053` (never ORM `create_all`).
 - Verify migration chain, final revision `0053`, catalogue tables, foreign keys, unique constraints, JSONB columns, indexes, multiple visual assets per visual item, and `saved_looks.look_id -> looks.code` FK contract.
 - Leave `fansivibe_vc03_fresh_test` intact after verification.
+
+## DEC-081 - Combined Content Studio (VC-07B.1)
+
+Status: **Approved by the founder (2026-12-29).**
+
+- Consolidate the fragmented 13-screen Admin Studio workflow into an 11-item content-oriented workspace (`Dashboard`, `Products`, `Hairstyles`, `Beard Styles`, `Complete Outfits`, `Style Guides`, `Trends`, `All Content`, `Drafts`, `Bulk Import`, `Advanced Management`).
+- Provide one unified **Product Studio** (identity, multi-image gallery & provenance, dynamic category specs, variants, manual HTTPS retailer offers, read-only M3 links, Save Draft / Preview / Submit & Publish) and dedicated **Hairstyle Studio** / **Beard Studio** (noncommercial; no retailer offers required).
+- Route submissions through the existing FastAPI catalogue service, PostgreSQL schema (`0053`), and Cloudflare R2 adapter via an idempotent `POST /v1/admin/catalogue/entries/submit` endpoint that preserves review governance, SHA-256 media dedup, and partial-failure safety (incomplete entries are never published).
+- Preserve all existing technical management tools under **Advanced Management**. Do not create a parallel catalogue DB, alter M3/M4 contracts, enable scraping, or introduce unauthorized affiliate credentials.
+
+## DEC-082 - CS-UI-01 Founder Approval & CS-06 Final Acceptance (VC-07B.1)
+
+Status: **Approved by the founder (2026-12-29).**
+
+- The corrected Combined Content Studio UI (`admin_studio/public/`) matching `docs/design/combined_content_studio/fansivibe_combined_content_studio_prototype.html` is **founder-approved**.
+- Preserve the approved visual design, 12-item navigation, 6-panel creation studios (`01 — IDENTITY` through `06 — FASHION INTELLIGENCE`), image-first content libraries, and live customer-style preview. Do not initiate another redesign.
+- CS-06 functional acceptance passed across Admin Studio Brave CDP workflow, isolated PostgreSQL 16 reliability (`fansivibe_vc03_test`, `0053`), `1280x800` / `1440x900` / `390x844` responsive checks, Flutter Web mount + 14-template API verification, and pilot environment readiness (`fansivibe_catalogue_dev`, `0` entries, zero live R2 writes).
+- Real catalogue collection (`FV100-001`) and live R2 media uploads require separate explicit founder authorization with verified product facts and authorized assets.
+
+
+---
+
+## DEC-083 — AFC-01 Architecture Decisions Approved (`AFC-D1` through `AFC-D7`, 2026-12-30)
+
+- **Date:** 2026-12-30
+- **Status:** `APPROVED` (Architecture gate PASS; individual source authorization remains `PENDING`; live operational acceptance remains `BLOCKED` until real-source verification.)
+- **Note on chronology:** AFC-02 through AFC-05 infrastructure was implemented before formal founder approval; this record formally ratifies the seven AFC-01 decisions without authorizing unapproved external source access, live R2 writes, migrations, or auto-publication.
+
+| ID | Decision | Approved Conditions |
+|---|---|---|
+| **AFC-D1** | **Multi-source acquisition strategy** | `APPROVED`. Supports authorized affiliate/partner feeds, direct brand/supplier catalogues, and permitted zero-key discovery (prefer zero-fixed-cost). Does **not** authorize individual sources, retailer access, or image redistribution. |
+| **AFC-D2** | **Publication operating mode** | `APPROVED`. **Mode 2** default (autonomous → draft → founder approve); **Mode 1** assisted fallback; **Mode 3** auto-publish remains `DISABLED` until AFC-12 PASS + separate authorization. |
+| **AFC-D3** | **Local AI vision (`qwen3-vl:4b-instruct`)** | `APPROVED`. Sequential 1-image inference, initial `num_ctx=4096`, bounded output tokens, timeouts, strict JSON validation, evidence-grounded extraction, unknown-field preservation, graceful fallback. **No new model downloads.** |
+| **AFC-D4** | **Persistent orchestration** | `APPROVED`. PostgreSQL-backed `acquisition_campaigns` / `acquisition_jobs`. **No Redis, Celery, or microservices** without demonstrated need + approval. |
+| **AFC-D5** | **Unified roadmap** | `APPROVED`. Adopt `AFC-02`–`AFC-13`, absorbing `AC-02`–`AC-06` and `WP-05`–`WP-07`. Preserve `WP-01`–`WP-04`; zero duplicate engines. |
+| **AFC-D6** | **Control Center placement** | `APPROVED`. Inside existing **Advanced Management**. Preserve `DEC-082` Combined Content Studio design, sidebar, and studios. |
+| **AFC-D7** | **Migration `0055` timing** | `APPROVED`. Defer until **AFC-10**; keep `fansivibe_catalogue_dev` at migration **`0054`**. |
+
+
+---
+
+## DEC-084 — Initial Commercial Operating Strategy: Non-Amazon Discovery + Manual Amazon Affiliate Verification (2026-12-30)
+
+- **Date:** 2026-12-30
+- **Status:** `APPROVED` (preserves all seven `DEC-083` decisions; does **not** mark individual source enrollment as approved).
+- **Strategy:**
+  - Do **not** wait for Amazon **Creators API** eligibility (10 qualifying sales / 30 days) to run autonomous collection.
+  - Use **Admitad India** and other authorized sources for autonomous product discovery and acquisition (`AFC-03`–`05`).
+  - For **Amazon retailer offers**, the founder opens the original product page, verifies product/variant identity, generates an affiliate link via Amazon Associates SiteStripe, and pastes it into the existing product draft.
+  - Unverified Amazon offers are excluded from customer-facing buying links; products with other valid non-Amazon offers remain publishable. When Amazon is the sole commercial offer, verified link confirmation is required before commercial publication.
+  - Non-Amazon retailers retain authorized standard HTTPS buying links (or approved affiliate links where available) with no Amazon-specific verification required.
+  - Mode 2 founder publication approval preserved; Mode 3 auto-publish stays `DISABLED`.
+  - **Zero new migrations required** (reuses `retailers.affiliate_network`, `retailers.affiliate_url_template`, `retailer_offers.affiliate_url`, `catalogue_audit_events`).

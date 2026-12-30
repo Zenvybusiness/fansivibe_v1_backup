@@ -17,8 +17,8 @@ import 'package:fansivibe/shared/auth/auth_session.dart';
 class SavedLooksClient {
   SavedLooksClient({http.Client? client}) : _client = client ?? http.Client();
 
-  /// Canonical base URL — single source of truth is [AppConfig.apiBaseUrl].
-  static const String baseUrl = AppConfig.apiBaseUrl;
+  /// Canonical platform-resolved base URL.
+  static String get baseUrl => AppConfig.resolvedApiBaseUrl;
 
   /// Platform-resolved base URL (rewrites loopback to `10.0.2.2` on Android emulator).
   static String get _resolvedBaseUrl => AppConfig.resolvedApiBaseUrl;
@@ -184,6 +184,7 @@ class SavedLooksClient {
     final account = AuthSession.authVersion.value;
     try {
       final payload = <String, dynamic>{
+        if (assetId.startsWith('catalogue:')) 'lookId': assetId,
         'title': title,
         'sourceContext': sourceContext,
         'snapshot': snapshot,

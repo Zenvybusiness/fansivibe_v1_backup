@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:fansivibe/core/config/app_config.dart';
 import 'package:fansivibe/shared/utils/local_storage.dart';
 
 /// Secure persistence for the auth session token (21.2, H2).
@@ -42,14 +43,17 @@ class SecureTokenStorage {
   /// platform failures leave the cache empty and the `LocalStorage`
   /// fallback path active.
   static Future<void> init({FlutterSecureStorage? secure}) async {
-    _secure = secure ?? const FlutterSecureStorage();
+    final activeSecure = _secure = secure ?? const FlutterSecureStorage();
     String? secured;
     try {
-      secured = await _secure!.read(key: _tokenKey);
+      secured = await activeSecure.read(key: _tokenKey);
     } catch (error) {
-      debugPrint('Secure token storage unavailable; using app storage.');
+      debugPrint('Secure token storage unavailable.');
       _initialized = false;
       _cachedToken = null;
+      if (AppConfig.isProduction) {
+        LocalStorage.authToken = null;
+      }
       return;
     }
     _initialized = true;
@@ -59,7 +63,24 @@ class SecureTokenStorage {
       LocalStorage.authToken = null;
       return;
     }
-    await migrateIfNeeded();
+    // Avoid a redundant second secure-storage read on every guest cold start.
+    await _migrateLegacyToken(activeSecure);
+  }
+
+  static Future<void> _migrateLegacyToken(FlutterSecureStorage secure) async {
+    final legacy = LocalStorage.authToken;
+    if (legacy == null || legacy.isEmpty) {
+      _cachedToken = null;
+      return;
+    }
+    try {
+      await secure.write(key: _tokenKey, value: legacy);
+      LocalStorage.authToken = null;
+      _cachedToken = legacy;
+    } catch (_) {
+      // Stay on the legacy path; retry on next launch.
+      _cachedToken = null;
+    }
   }
 
   /// Moves a legacy preferences token into secure storage (once).
@@ -92,17 +113,18 @@ class SecureTokenStorage {
 
   /// Synchronous token read for [AuthSession].
   ///
-  /// Warmed cache wins; otherwise the legacy preferences value (unit
-  /// tests and pre-init callers). Never throws.
+  /// Warmed cache wins. In production builds plaintext `LocalStorage.authToken`
+  /// is never read; in dev/test builds uninitialized callers may fall back.
   static String? get currentToken {
-    if (_initialized) return _cachedToken;
+    if (_initialized || AppConfig.isProduction) return _cachedToken;
     return LocalStorage.authToken;
   }
 
-  /// Persists [token]; prefers secure storage, falls back to preferences.
+  /// Persists [token]; prefers secure storage.
   ///
   /// On secure success the preferences copy is removed (no duplication).
-  /// Never throws, never logs the token.
+  /// In production builds a secure-storage failure keeps the token in memory
+  /// for the current session only — never written to plaintext preferences.
   static Future<void> writeToken(String token) async {
     _cachedToken = token;
     final secure = _secure;
@@ -112,8 +134,18 @@ class SecureTokenStorage {
         LocalStorage.authToken = null;
         return;
       } catch (_) {
-        // Fall through to the legacy path below.
+        // Never persist credentials in plaintext preferences in production.
+        if (AppConfig.isProduction) {
+          LocalStorage.authToken = null;
+          debugPrint('Secure token storage write failed; token kept in memory only.');
+          return;
+        }
       }
+    }
+    if (AppConfig.isProduction) {
+      LocalStorage.authToken = null;
+      debugPrint('Secure token storage uninitialized; token kept in memory only.');
+      return;
     }
     LocalStorage.authToken = token;
   }

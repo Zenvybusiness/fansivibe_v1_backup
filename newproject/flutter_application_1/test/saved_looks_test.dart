@@ -590,7 +590,7 @@ void main() {
   });
 
   group('SavedLooksClient URL resolution', () {
-    test('uses 10.0.2.2 on Android emulator for getSavedLook and saveAdvisorLook', () async {
+    test('uses the configured Android API connection mode for saved looks', () async {
       final previous = debugDefaultTargetPlatformOverride;
       debugDefaultTargetPlatformOverride = TargetPlatform.android;
       try {
@@ -624,7 +624,12 @@ void main() {
         expect(await client.deleteSavedLook(id: 's1'), SavedLookDeleteOutcome.deleted);
         expect(seen.length, 4);
         for (final uri in seen) {
-          expect(uri.host, AppConfig.androidEmulatorHost);
+          expect(
+            uri.host,
+            AppConfig.useAdbReverse
+                ? Uri.parse(AppConfig.apiBaseUrl).host
+                : AppConfig.androidEmulatorHost,
+          );
         }
       } finally {
         debugDefaultTargetPlatformOverride = previous;

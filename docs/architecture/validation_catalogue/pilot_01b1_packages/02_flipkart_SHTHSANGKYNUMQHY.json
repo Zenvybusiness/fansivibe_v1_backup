@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0",
+  "source_id": "research_package",
+  "items": [
+    {
+      "source_product_id": "FK-SHTHSANGKYNUMQHY",
+      "collection_code": "FV-CLO-SH-FK-001",
+      "content_family": "A",
+      "primary_category": "Clothing",
+      "primary_subcategory": "Shirts",
+      "title": "Screwed Men Striped Formal Beige Shirt",
+      "subtitle": "Sand Beige striped formal shirt (Flipkart listing SHTHSANGKYNUMQHY)",
+      "short_description": "Verified from Flipkart schema.org/Product JSON-LD and SSR HTML on 2026-12-29T19:10:38Z. Brand: Screwed. Color: Sand Beige. Seller: US Pitchers. Price: INR 398 (MRP INR 1299). Embedded page description mentions 'Crafted in Oxford fabric', but exact fiber composition percentage, fit, collar, and sleeve specs require founder confirmation before publishing.",
+      "secondary_tags": [
+        "striped",
+        "formal",
+        "sand-beige"
+      ],
+      "brand": "Screwed",
+      "article_id": "SHTHSANGKYNUMQHY",
+      "gtin": "",
+      "specifications": {
+        "color": "Sand Beige",
+        "pattern": "Striped",
+        "occasion": "Formal",
+        "seller": "US Pitchers",
+        "mrp_inr": 1299,
+        "shipping_inr": 0,
+        "return_policy": "10 days free return (IN)",
+        "fabric_note": "Embedded description snippet mentions 'Crafted in Oxford fabric'; exact fiber composition % unverified."
+      },
+      "variants": [
+        { "color": "Sand Beige", "size": "M", "sku": "SHTHSANGKYNUMQHY-M" },
+        { "color": "Sand Beige", "size": "L", "sku": "SHTHSANGKYNUMQHY-L" },
+        { "color": "Sand Beige", "size": "XL", "sku": "SHTHSANGKYNUMQHY-XL" },
+        { "color": "Sand Beige", "size": "2XL", "sku": "SHTHSANGKYNUMQHY-2XL" }
+      ],
+      "offers": [
+        {
+          "retailer_slug": "flipkart",
+          "product_url": "https://www.flipkart.com/screwed-men-striped-formal-beige-shirt/p/itmd26a7e9296499?pid=SHTHSANGKYNUMQHY",
+          "price": 398,
+          "currency": "INR",
+          "in_stock": true,
+          "last_checked_at": "2026-12-29T19:10:38Z"
+        }
+      ],
+      "visual_refs": [
+        {
+          "source_url": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/shirt/f/v/k/xl-scr-oxf-strp-screwed-original-imahsang8pg7d7yg.jpeg?q=70",
+          "asset_role": "primary",
+          "rights_status": "rights_check_required",
+          "attribution_text": "Flipkart CDN reference only (do not download/rehost without written permission)"
+        },
+        {
+          "source_url": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/shirt/7/2/h/xl-scr-oxf-strp-screwed-original-imahsangbxh77p7u.jpeg?q=70",
+          "asset_role": "detail",
+          "rights_status": "rights_check_required",
+          "attribution_text": "Flipkart CDN reference only (do not download/rehost without written permission)"
+        },
+        {
+          "source_url": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/shirt/h/n/2/xl-scr-oxf-strp-screwed-original-imahsangprvgghju.jpeg?q=70",
+          "asset_role": "detail",
+          "rights_status": "rights_check_required",
+          "attribution_text": "Flipkart CDN reference only (do not download/rehost without written permission)"
+        },
+        {
+          "source_url": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/shirt/q/f/m/xl-scr-oxf-strp-screwed-original-imahsang5uvcj7mu.jpeg?q=70",
+          "asset_role": "detail",
+          "rights_status": "rights_check_required",
+          "attribution_text": "Flipkart CDN reference only (do not download/rehost without written permission)"
+        },
+        {
+          "source_url": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/shirt/c/q/v/xl-scr-oxf-strp-screwed-original-imahsang3brby8mx.jpeg?q=70",
+          "asset_role": "detail",
+          "rights_status": "rights_check_required",
+          "attribution_text": "Flipkart CDN reference only (do not download/rehost without written permission)"
+        }
+      ],
+      "knowledge_mapping_candidates": [
+        "term-oxford-shirt"
+      ],
+      "notes": "Most complete live verification (HTTP 200 JSON-LD + SSR HTML). Observed rating: 3.5/5 (4 ratings, 1 review). Prior note of Fit='Slim' and Collar='Spread' not confirmed in JSON-LD and requires founder screenshot confirmation. Exact fiber composition % and sleeve length unverified. Do NOT assign to FV-CLO-SH-001 Oxford slot until founder confirms Oxford weave/composition. Zero images downloaded or written to R2."
+    }
+  ]
+}

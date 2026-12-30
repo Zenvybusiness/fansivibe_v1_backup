@@ -16,7 +16,7 @@ class WardrobeCompositionClient {
     if (token == null || token.isEmpty) return null;
     final client = http.Client();
     try {
-      final uri = Uri.parse('${AppConfig.apiBaseUrl}/v1/$path');
+      final uri = Uri.parse('${AppConfig.resolvedApiBaseUrl}/v1/$path');
       final headers = {
         'Authorization': 'Bearer $token',
         'Content-Type': 'application/json',

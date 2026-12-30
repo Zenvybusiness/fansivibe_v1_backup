@@ -14,6 +14,7 @@ class UnifiedMediaAsset {
     required this.assetRole,
     required this.sortOrder,
     required this.contentType,
+    this.variantId,
     this.altText,
     this.url,
     this.thumbnailUrl,
@@ -27,6 +28,7 @@ class UnifiedMediaAsset {
       assetRole: (json['asset_role'] ?? 'primary').toString(),
       sortOrder: (json['sort_order'] as num?)?.toInt() ?? 0,
       contentType: (json['content_type'] ?? '').toString(),
+      variantId: json['variant_id'] as String?,
       altText: json['alt_text'] as String?,
       url: json['url'] as String?,
       thumbnailUrl: json['thumbnail_url'] as String?,
@@ -40,6 +42,7 @@ class UnifiedMediaAsset {
   final String assetRole;
   final int sortOrder;
   final String contentType;
+  final String? variantId;
   final String? altText;
   final String? url;
   final String? thumbnailUrl;
@@ -70,6 +73,7 @@ class UnifiedVariant {
 class UnifiedOffer {
   const UnifiedOffer({
     required this.id,
+    this.variantId,
     this.retailerName,
     this.productUrl,
     this.price,
@@ -83,8 +87,11 @@ class UnifiedOffer {
 
   factory UnifiedOffer.fromJson(Map<String, dynamic> json) => UnifiedOffer(
         id: (json['id'] ?? '').toString(),
+        variantId: json['variant_id'] as String?,
         retailerName: (json['retailer_name'] ?? json['retailer_slug']) as String?,
-        productUrl: json['product_url'] as String?,
+        productUrl: (json['customer_eligible'] == false)
+            ? null
+            : (json['buy_url'] as String? ?? json['product_url'] as String?),
         price: (json['price'] as num?)?.toDouble(),
         originalPrice: (json['original_price'] as num?)?.toDouble(),
         currency: (json['currency'] ?? 'INR').toString(),
@@ -95,6 +102,7 @@ class UnifiedOffer {
       );
 
   final String id;
+  final String? variantId;
   final String? retailerName;
   final String? productUrl;
   final double? price;
@@ -239,6 +247,19 @@ class UnifiedCatalogueEntry {
 
   UnifiedMediaAsset? get primaryMedia => media.isNotEmpty ? media.first : null;
 
+  /// Deterministic variant-aware gallery: returns only the selected variant's
+  /// images when present, falling back to shared product images (variantId == null).
+  /// Never exposes another variant's exclusive images.
+  List<UnifiedMediaAsset> mediaForVariant(String? variantId) {
+    if (variantId == null || variantId.isEmpty) {
+      final shared = media.where((m) => m.variantId == null).toList(growable: false);
+      return shared.isNotEmpty ? shared : media;
+    }
+    final exact = media.where((m) => m.variantId == variantId).toList(growable: false);
+    if (exact.isNotEmpty) return exact;
+    return media.where((m) => m.variantId == null).toList(growable: false);
+  }
+
   /// Resolves one of the 14 VC-02G template identifiers without per-product code.
   String get templateKind {
     switch (primarySubcategory) {
@@ -307,7 +328,8 @@ class UnifiedCatalogueClient {
     String? baseUrl,
     this.cacheTtl = const Duration(minutes: 2),
   })  : _client = httpClient ?? http.Client(),
-        _baseUrl = (baseUrl ?? AppConfig.apiBaseUrl).replaceAll(RegExp(r'/$'), '');
+        _baseUrl = (baseUrl ?? AppConfig.resolvedApiBaseUrl)
+            .replaceAll(RegExp(r'/$'), '');
 
   final http.Client _client;
   final String _baseUrl;
@@ -332,9 +354,11 @@ class UnifiedCatalogueClient {
     String? subcategory,
     String? query,
     int limit = 20,
+    int offset = 0,
     bool forceRefresh = false,
   }) async {
     final params = <String, String>{'limit': limit.toString()};
+    if (offset > 0) params['offset'] = offset.toString();
     if (family != null && family.isNotEmpty) params['family'] = family;
     if (category != null && category.isNotEmpty) params['category'] = category;
     if (subcategory != null && subcategory.isNotEmpty) {
@@ -431,11 +455,16 @@ class UnifiedCatalogueClient {
     if (!AuthSession.isAuthenticated || token == null || token.isEmpty) {
       return null;
     }
+    final epoch = AuthSession.authVersion.value;
     try {
       final uri = Uri.parse('$_baseUrl/v1/catalogue/$idOrCode/wardrobe-match');
       final resp = await _client
           .get(uri, headers: {'Authorization': 'Bearer $token'})
           .timeout(const Duration(seconds: 12));
+      if (epoch != AuthSession.authVersion.value || token != AuthSession.token) {
+        return null;
+      }
+      AuthSession.noteStatus(resp.statusCode);
       if (resp.statusCode == 200) {
         return jsonDecode(resp.body) as Map<String, dynamic>;
       }

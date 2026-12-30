@@ -1,0 +1,131 @@
+{
+  "schema_version": "1.0",
+  "stage": "AFC-03B",
+  "recorded_at_utc": "2026-12-30T19:19:00Z",
+  "campaign": {
+    "name": "AFC-03B Amazon India Oxford Shirts Feasibility",
+    "category": "Clothing / Shirts (Men's Oxford shirts)",
+    "retailer": "amazon_in",
+    "budget_min_inr": 500,
+    "budget_max_inr": 1500,
+    "target_candidates": 5,
+    "founder_supplied_urls": 0,
+    "auto_publish_enabled": false
+  },
+  "planner_output": {
+    "plan_id": "PLAN-EAE24D02F94C",
+    "plan_status": "SOURCE_BLOCKED",
+    "slot_count": 5,
+    "task_count": 5,
+    "source_capabilities": {
+      "enabled_autonomous_sources": [],
+      "assisted_fallback_sources": [],
+      "blocked_sources": ["amazon_in"],
+      "unconfigured_sources": [],
+      "autonomous_discovery_ready": false
+    }
+  },
+  "queries_generated": {
+    "TASK-920C73FB30": [
+      "men white regular fit smart casual shirts INR 500-1500 IN",
+      "men smart casual shirts IN",
+      "men shirts IN"
+    ],
+    "TASK-A94BD12970": [
+      "men light blue slim fit casual shirts INR 500-1500 IN",
+      "men casual shirts IN",
+      "men shirts IN"
+    ],
+    "TASK-E02BA69746": [
+      "men navy regular fit smart casual shirts INR 500-1500 IN",
+      "men smart casual shirts IN",
+      "men shirts IN"
+    ],
+    "TASK-EAE70995E0": [
+      "men beige slim fit casual shirts INR 500-1500 IN",
+      "men casual shirts IN",
+      "men shirts IN"
+    ],
+    "TASK-84B6B9BBA7": [
+      "men olive regular fit smart casual shirts INR 500-1500 IN",
+      "men smart casual shirts IN",
+      "men shirts IN"
+    ]
+  },
+  "permitted_methods_tested": [
+    {
+      "method": "AFC-03 run_discovery_task (fail-closed registry, adapters=[])",
+      "status": "SOURCE_BLOCKED",
+      "error_code": "NO_AUTHORIZED_SOURCE",
+      "candidates_returned": 0,
+      "verified_asins": 0
+    },
+    {
+      "method": "Public grounded web search (site:amazon.in/dp \"oxford shirt\" men cotton INR)",
+      "status": "EMPTY_DIRECT_LISTINGS",
+      "candidates_returned": 0,
+      "verified_asins": 0,
+      "note": "No direct amazon.in/dp/... product URLs or verified ASINs returned."
+    },
+    {
+      "method": "Public grounded web search (\"men's oxford shirt\" site:amazon.in \"B0\")",
+      "status": "EMPTY_DIRECT_LISTINGS",
+      "candidates_returned": 0,
+      "verified_asins": 0,
+      "note": "Returned brand-level references only (Levi's, ABFRL), zero Amazon India product URLs or ASINs."
+    },
+    {
+      "method": "Public grounded web search (site:amazon.in \"men\" \"oxford\" \"button down\" shirt cotton)",
+      "status": "EMPTY_DIRECT_LISTINGS",
+      "candidates_returned": 0,
+      "verified_asins": 0,
+      "note": "Returned search guidance only, zero direct product listings."
+    }
+  ],
+  "discovery_results_by_task": [
+    {
+      "task_id": "TASK-920C73FB30",
+      "slot_id": "SLOT-65AE467764",
+      "status": "SOURCE_BLOCKED",
+      "candidates": 0,
+      "auto_publish_allowed": false
+    },
+    {
+      "task_id": "TASK-A94BD12970",
+      "slot_id": "SLOT-3069E60497",
+      "status": "SOURCE_BLOCKED",
+      "candidates": 0,
+      "auto_publish_allowed": false
+    },
+    {
+      "task_id": "TASK-E02BA69746",
+      "slot_id": "SLOT-6C19C9BF47",
+      "status": "SOURCE_BLOCKED",
+      "candidates": 0,
+      "auto_publish_allowed": false
+    },
+    {
+      "task_id": "TASK-EAE70995E0",
+      "slot_id": "SLOT-35087A3736",
+      "status": "SOURCE_BLOCKED",
+      "candidates": 0,
+      "auto_publish_allowed": false
+    },
+    {
+      "task_id": "TASK-84B6B9BBA7",
+      "slot_id": "SLOT-2FCCF0905E",
+      "status": "SOURCE_BLOCKED",
+      "candidates": 0,
+      "auto_publish_allowed": false
+    }
+  ],
+  "candidates": [],
+  "summary": {
+    "real_candidates_discovered_without_founder_urls": 0,
+    "verified_asins": 0,
+    "duplicates_detected": 0,
+    "evidence_completeness": "0/5 slots filled (0 fabricated)",
+    "eligible_for_afc04_live_acquisition": false,
+    "verdict": "BLOCKED"
+  }
+}

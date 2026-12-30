@@ -100,20 +100,36 @@ class _CuratedOutfitCardState extends State<CuratedOutfitCard> {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final wide = constraints.maxWidth >= 640;
-            final picture = Image.asset(
-              'assets/images/${outfit.image}_${wide ? 768 : 480}.webp',
-              key: ValueKey(outfit.image),
-              semanticLabel: outfit.pieces,
-              fit: widget.compact ? BoxFit.cover : BoxFit.contain,
-              alignment: widget.compact ? Alignment.topCenter : Alignment.center,
-              width: widget.compact && !wide ? constraints.maxWidth : null,
-              height: wide
-                  ? 440
-                  : widget.compact
-                      ? (constraints.maxWidth * .60).clamp(148, 245).toDouble()
-                      : (constraints.maxWidth * 0.94).clamp(200, 330).toDouble(),
-              errorBuilder: (context, error, stackTrace) =>
-                  const SizedBox.shrink(),
+            final dpr = MediaQuery.maybeDevicePixelRatioOf(context) ?? 2.0;
+            final decodeWidth = constraints.maxWidth.isFinite &&
+                    constraints.maxWidth > 0
+                ? ((wide ? constraints.maxWidth * 0.6 : constraints.maxWidth) *
+                        dpr)
+                    .round()
+                    .clamp(1, 1280)
+                : 768;
+            final picture = RepaintBoundary(
+              child: Image.asset(
+                'assets/images/${outfit.image}_${wide ? 768 : 480}.webp',
+                key: ValueKey(outfit.image),
+                semanticLabel: outfit.pieces,
+                fit: widget.compact ? BoxFit.cover : BoxFit.contain,
+                alignment:
+                    widget.compact ? Alignment.topCenter : Alignment.center,
+                cacheWidth: decodeWidth,
+                width: widget.compact && !wide ? constraints.maxWidth : null,
+                height: wide
+                    ? 440
+                    : widget.compact
+                        ? (constraints.maxWidth * .60)
+                            .clamp(148, 245)
+                            .toDouble()
+                        : (constraints.maxWidth * 0.94)
+                            .clamp(200, 330)
+                            .toDouble(),
+                errorBuilder: (context, error, stackTrace) =>
+                    const SizedBox.shrink(),
+              ),
             );
             if (wide) {
               return Row(

@@ -17,8 +17,8 @@ import 'package:fansivibe/shared/auth/auth_session.dart';
 class AssistantClient {
   AssistantClient({http.Client? client}) : _client = client ?? http.Client();
 
-  /// Canonical base URL — single source of truth is [AppConfig.apiBaseUrl].
-  static const String baseUrl = AppConfig.apiBaseUrl;
+  /// Canonical platform-resolved base URL.
+  static String get baseUrl => AppConfig.resolvedApiBaseUrl;
 
   final http.Client _client;
   static const Duration _timeout = Duration(seconds: 12);

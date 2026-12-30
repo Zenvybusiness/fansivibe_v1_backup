@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "source_id": "research_package",
+  "items": [
+    {
+      "source_product_id": "AMZ-B0GQRCK5K2",
+      "collection_code": "FV-CLO-SH-AMZ-001",
+      "content_family": "A",
+      "primary_category": "Clothing",
+      "primary_subcategory": "Shirts",
+      "title": "UNVERIFIED Amazon India Shirt Listing (ASIN B0GQRCK5K2)",
+      "subtitle": "",
+      "short_description": "Research package placeholder only. Direct permitted fetch returned HTTP 503 (automated-access/robot gate) and web search returned no product attributes. Do not import until founder supplies verified screenshots or authorized product data.",
+      "secondary_tags": [],
+      "brand": "",
+      "article_id": "",
+      "gtin": "",
+      "specifications": {},
+      "variants": [],
+      "offers": [
+        {
+          "retailer_slug": "amazon_in",
+          "product_url": "https://www.amazon.in/dp/B0GQRCK5K2",
+          "price": null,
+          "currency": "INR",
+          "in_stock": null,
+          "last_checked_at": "2026-12-29T19:10:38Z"
+        }
+      ],
+      "visual_refs": [],
+      "knowledge_mapping_candidates": [],
+      "notes": "INCOMPLETE / BLOCKED: Direct HTTP GET returned 503 with robot/CAPTCHA gate (title 'Amazon.in', 3793 bytes). No bypass attempted. Exact product title, brand, fabric, fit, collar, sleeves, color, sizes, MRP, price, seller, availability, and image references remain unverified. FV-CLO-SH-001 Oxford slot is NOT claimed by this item."
+    }
+  ]
+}

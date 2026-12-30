@@ -20,8 +20,8 @@ class GroomingClient {
     : _client = client ?? http.Client(),
       _pollInterval = pollInterval ?? const Duration(milliseconds: 600);
 
-  /// Canonical base URL — single source of truth is [AppConfig.apiBaseUrl].
-  static const String baseUrl = AppConfig.apiBaseUrl;
+  /// Canonical platform-resolved base URL.
+  static String get baseUrl => AppConfig.resolvedApiBaseUrl;
 
   static const String _devTokenDefault = String.fromEnvironment(
     'FANSIVIBE_DEV_TOKEN',

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
 import 'package:fansivibe/features/discover/data/unified_catalogue_client.dart';
+import 'package:fansivibe/shared/auth/auth_session.dart';
 
 /// Shared data-driven detail screen rendering all 14 VC-02G templates without
 /// per-product or per-reference source code.
-class UnifiedCatalogueDetailScreen extends StatelessWidget {
+class UnifiedCatalogueDetailScreen extends StatefulWidget {
   const UnifiedCatalogueDetailScreen({
     super.key,
     required this.entry,
@@ -23,7 +24,86 @@ class UnifiedCatalogueDetailScreen extends StatelessWidget {
   final ValueChanged<UnifiedOffer>? onOpenOffer;
 
   @override
+  State<UnifiedCatalogueDetailScreen> createState() =>
+      _UnifiedCatalogueDetailScreenState();
+}
+
+class _UnifiedCatalogueDetailScreenState
+    extends State<UnifiedCatalogueDetailScreen> {
+  String? _selectedVariantId;
+  Map<String, dynamic>? _wardrobeMatch;
+  bool _loadingWardrobeMatch = false;
+
+  @override
+  void initState() {
+    super.initState();
+    AuthSession.authVersion.addListener(_onAuthChanged);
+    _loadWardrobeMatch();
+  }
+
+  @override
+  void didUpdateWidget(covariant UnifiedCatalogueDetailScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.entry.collectionCode != widget.entry.collectionCode ||
+        oldWidget.entry.contentFamily != widget.entry.contentFamily) {
+      _loadWardrobeMatch();
+    }
+  }
+
+  @override
+  void dispose() {
+    AuthSession.authVersion.removeListener(_onAuthChanged);
+    super.dispose();
+  }
+
+  void _onAuthChanged() {
+    if (!mounted) return;
+    setState(() {
+      _wardrobeMatch = null;
+      _loadingWardrobeMatch = false;
+    });
+    _loadWardrobeMatch();
+  }
+
+  Future<void> _loadWardrobeMatch() async {
+    if (widget.entry.contentFamily != 'C' || !AuthSession.isAuthenticated) {
+      if (mounted && (_wardrobeMatch != null || _loadingWardrobeMatch)) {
+        setState(() {
+          _wardrobeMatch = null;
+          _loadingWardrobeMatch = false;
+        });
+      }
+      return;
+    }
+    final epoch = AuthSession.authVersion.value;
+    final code = widget.entry.collectionCode;
+    setState(() => _loadingWardrobeMatch = true);
+    final match = await widget.client.getWardrobeMatch(code);
+    if (!mounted ||
+        epoch != AuthSession.authVersion.value ||
+        code != widget.entry.collectionCode) {
+      return;
+    }
+    setState(() {
+      _wardrobeMatch = match;
+      _loadingWardrobeMatch = false;
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final entry = widget.entry;
+    final client = widget.client;
+    final onSave = widget.onSave;
+    final onAskStylist = widget.onAskStylist;
+    final onRecreateLook = widget.onRecreateLook;
+    final onOpenOffer = widget.onOpenOffer;
+    final activeMedia = entry.mediaForVariant(_selectedVariantId);
+    final activeOffers = _selectedVariantId == null
+        ? entry.offers
+        : entry.offers
+            .where((o) => o.variantId == null || o.variantId == _selectedVariantId)
+            .toList(growable: false);
     final theme = Theme.of(context);
     final ext = entry.extensionPayload;
     final template = entry.templateKind;
@@ -58,7 +138,7 @@ class UnifiedCatalogueDetailScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          if (entry.media.isNotEmpty) _Gallery(media: entry.media, client: client),
+          if (activeMedia.isNotEmpty) _Gallery(media: activeMedia, client: client),
           const SizedBox(height: 16),
           Text(entry.title, style: theme.textTheme.headlineSmall),
           if (entry.subtitle != null && entry.subtitle!.isNotEmpty) ...[
@@ -80,7 +160,7 @@ class UnifiedCatalogueDetailScreen extends StatelessWidget {
             ),
           ],
 
-          // Variants (Templates 01-03, 06)
+          // Variants (Templates 01-03, 06) — interactive selection filters gallery & offers
           if (entry.variants.isNotEmpty) ...[
             const SizedBox(height: 16),
             Text('Available Variants', style: theme.textTheme.titleMedium),
@@ -88,18 +168,27 @@ class UnifiedCatalogueDetailScreen extends StatelessWidget {
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: entry.variants
-                  .map((v) => Chip(label: Text('${v.size ?? ''} ${v.color ?? ''}'.trim())))
-                  .toList(),
+              children: entry.variants.map((v) {
+                final selected = _selectedVariantId == v.id;
+                return ChoiceChip(
+                  label: Text('${v.size ?? ''} ${v.color ?? ''}'.trim()),
+                  selected: selected,
+                  onSelected: (_) {
+                    setState(() {
+                      _selectedVariantId = selected ? null : v.id;
+                    });
+                  },
+                );
+              }).toList(),
             ),
           ],
 
           // Retailer offers (D4 freshness preserved)
-          if (entry.offers.isNotEmpty) ...[
+          if (activeOffers.isNotEmpty) ...[
             const SizedBox(height: 16),
             Text('Verified Retailer Offers', style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
-            ...entry.offers.map(
+            ...activeOffers.map(
               (o) => Card(
                 child: ListTile(
                   title: Text(o.retailerName ?? 'Retailer'),
@@ -109,7 +198,7 @@ class UnifiedCatalogueDetailScreen extends StatelessWidget {
                   trailing: o.price != null
                       ? Text('${o.currency} ${o.price!.toStringAsFixed(0)}')
                       : const Text('Unverified'),
-                  onTap: onOpenOffer != null ? () => onOpenOffer!(o) : null,
+                  onTap: onOpenOffer != null ? () => onOpenOffer(o) : null,
                 ),
               ),
             ),
@@ -128,6 +217,15 @@ class UnifiedCatalogueDetailScreen extends StatelessWidget {
                 subtitle: Text(c.slotName),
               ),
             ),
+          ],
+
+          // Owner-scoped wardrobe match for Family C complete looks
+          if (entry.contentFamily == 'C' && _loadingWardrobeMatch) ...[
+            const SizedBox(height: 12),
+            const LinearProgressIndicator(),
+          ] else if (entry.contentFamily == 'C' && _wardrobeMatch != null) ...[
+            const SizedBox(height: 12),
+            _WardrobeMatchSection(match: _wardrobeMatch!),
           ],
 
           // Barber / trimming instructions (Templates 04, 05, 09)
@@ -183,7 +281,7 @@ class UnifiedCatalogueDetailScreen extends StatelessWidget {
             children: [
               if (onAskStylist != null)
                 FilledButton.icon(
-                  onPressed: () => onAskStylist!(
+                  onPressed: () => onAskStylist(
                     'Tell me how to style ${entry.title}.',
                   ),
                   icon: const Icon(Icons.auto_awesome),
@@ -236,6 +334,56 @@ class _Gallery extends StatelessWidget {
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+class _WardrobeMatchSection extends StatelessWidget {
+  const _WardrobeMatchSection({required this.match});
+  final Map<String, dynamic> match;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final ownedCount = match['owned_count'] as int? ?? 0;
+    final missingCount = match['missing_count'] as int? ?? 0;
+    final rawSlots = match['slots'];
+    final slots = rawSlots is List
+        ? rawSlots.whereType<Map<String, dynamic>>().toList(growable: false)
+        : const <Map<String, dynamic>>[];
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Wardrobe Match ($ownedCount owned · $missingCount missing)',
+              style: theme.textTheme.titleSmall,
+            ),
+            if (slots.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              ...slots.map((slot) {
+                final owned = slot['status'] == 'owned';
+                final matched = slot['matched_wardrobe_item'];
+                final matchedName = matched is Map<String, dynamic>
+                    ? matched['name'] as String?
+                    : null;
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Text(
+                    owned
+                        ? '• ${slot['slot_name']}: ${matchedName ?? 'In your wardrobe'}'
+                        : '• ${slot['slot_name']}: Not in wardrobe',
+                    style: theme.textTheme.bodySmall,
+                  ),
+                );
+              }),
+            ],
+          ],
+        ),
       ),
     );
   }

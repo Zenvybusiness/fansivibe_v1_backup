@@ -91,10 +91,10 @@ class GarmentClient {
   GarmentClient({http.Client? client, Duration? pollInterval, String? baseUrl})
     : _client = client ?? http.Client(),
       _pollInterval = pollInterval ?? const Duration(seconds: 1),
-      _baseUrl = baseUrl ?? AppConfig.apiBaseUrl;
+      _baseUrl = AppConfig.resolveApiBaseUrl(baseUrl: baseUrl);
 
-  /// Canonical base URL — single source of truth is [AppConfig.apiBaseUrl].
-  static const String baseUrl = AppConfig.apiBaseUrl;
+  /// Canonical platform-resolved base URL.
+  static String get baseUrl => AppConfig.resolvedApiBaseUrl;
 
   final String _baseUrl;
 

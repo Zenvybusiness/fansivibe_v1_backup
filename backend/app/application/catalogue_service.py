@@ -254,7 +254,45 @@ def validate_entry_payload(
                 errors.append(
                     {"field": "canonical_doc_ids", "message": f"Unknown M3 doc_id: {m.canonical_doc_id}."}
                 )
+
+    # AFC-03A: Amazon manual affiliate gate on publish (blocks only when ZERO eligible commercial offers remain)
+    if for_publish and entry.content_family == "A" and entry.target_product_id is not None:
+        o_rows = db.execute(
+            select(RetailerOffer, Retailer)
+            .join(Retailer, Retailer.id == RetailerOffer.retailer_id)
+            .where(RetailerOffer.product_id == entry.target_product_id)
+        ).all()
+        if o_rows:
+            ver_map = (
+                (entry.extension_payload or {}).get("amazon_affiliate_verifications")
+                if isinstance(entry.extension_payload, dict)
+                else None
+            ) or {}
+            serialized_for_gate = [
+                _serialize_offer(
+                    off,
+                    ret,
+                    amazon_verification=ver_map.get(str(off.id)),
+                )
+                for off, ret in o_rows
+                if off.is_active
+            ]
+            if serialized_for_gate and not any(s["customer_eligible"] for s in serialized_for_gate):
+                errors.append({
+                    "field": "offers",
+                    "message": "No customer-eligible buying offer remains (verify Amazon affiliate link or add an authorized non-Amazon offer).",
+                })
     return errors
+
+
+def _amazon_ver_valid(offer: RetailerOffer, rec: Optional[dict[str, Any]]) -> bool:
+    if not isinstance(rec, dict) or not rec.get("founder_confirmed"):
+        return False
+    return (
+        rec.get("product_url") == offer.product_url
+        and rec.get("affiliate_url") == offer.affiliate_url
+        and (rec.get("variant_id") or None) == (str(offer.variant_id) if offer.variant_id else None)
+    )
 
 
 def _serialize_offer(
@@ -263,13 +301,41 @@ def _serialize_offer(
     *,
     recent_hours: int = 24,
     max_days: int = 14,
+    amazon_verification: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
+    from app.domain.services.affiliate_verification import (
+        is_amazon_url,
+        verify_amazon_affiliate_link,
+    )
+
     freshness = classify_offer_freshness(
         price=offer.price,
         last_checked_at=offer.last_checked_at,
         recent_hours=recent_hours,
         max_days=max_days,
     )
+    slug = (retailer.slug if retailer else "").strip().lower()
+    is_amz = slug in ("amazon_in", "amazon") or is_amazon_url(offer.product_url or "")
+    if is_amz:
+        valid_rec = _amazon_ver_valid(offer, amazon_verification)
+        check = verify_amazon_affiliate_link(
+            original_product_url=offer.product_url or "",
+            affiliate_url=offer.affiliate_url,
+            expected_tag=(amazon_verification or {}).get("expected_tag") if isinstance(amazon_verification, dict) else None,
+            expected_variant_asin=(amazon_verification or {}).get("expected_variant_asin") if isinstance(amazon_verification, dict) else None,
+            expanded_destination_url=(amazon_verification or {}).get("expanded_destination_url") if isinstance(amazon_verification, dict) else None,
+            founder_confirmed=valid_rec,
+        )
+        ver_status = check["status"]
+        ver_reason = check["reason"]
+        cust_eligible = bool(check["customer_eligible"])
+        buy_url = offer.affiliate_url if cust_eligible else None
+    else:
+        ver_status = "STANDARD_HTTPS"
+        ver_reason = "Non-Amazon authorized buying link."
+        cust_eligible = bool(offer.product_url and str(offer.product_url).startswith("https://"))
+        buy_url = (offer.affiliate_url or offer.product_url) if cust_eligible else None
+
     return {
         "id": str(offer.id),
         "product_id": str(offer.product_id),
@@ -279,6 +345,13 @@ def _serialize_offer(
         "retailer_name": retailer.name if retailer else None,
         "product_url": offer.product_url,
         "affiliate_url": offer.affiliate_url,
+        "buy_url": buy_url,
+        "is_amazon": is_amz,
+        "affiliate_verification_status": ver_status,
+        "affiliate_verification_reason": ver_reason,
+        "customer_eligible": cust_eligible,
+        "expanded_destination_url": (amazon_verification or {}).get("expanded_destination_url") if isinstance(amazon_verification, dict) else None,
+        "founder_confirmed": bool(_amazon_ver_valid(offer, amazon_verification)) if is_amz else False,
         "price": float(offer.price) if offer.price is not None else None,
         "original_price": float(offer.original_price) if offer.original_price is not None else None,
         "currency": offer.currency,
@@ -359,6 +432,7 @@ def serialize_entry_detail(
             {
                 "id": str(a.id),
                 "visual_item_id": str(a.visual_item_id),
+                "variant_id": str(a.variant_id) if a.variant_id else None,
                 "asset_role": a.asset_role,
                 "sort_order": a.sort_order,
                 "alt_text": a.alt_text,
@@ -412,9 +486,24 @@ def serialize_entry_detail(
             .join(Retailer, Retailer.id == RetailerOffer.retailer_id)
             .where(RetailerOffer.product_id == entry.target_product_id)
         ).all()
+        ver_map = (
+            (entry.extension_payload or {}).get("amazon_affiliate_verifications")
+            if isinstance(entry.extension_payload, dict)
+            else None
+        ) or {}
         for off, ret in o_rows:
-            ser = _serialize_offer(off, ret, recent_hours=recent_hours, max_days=max_days)
-            if customer_view and (not off.is_active or ser["freshness_status"] in ("stale", "unverified")):
+            ser = _serialize_offer(
+                off,
+                ret,
+                recent_hours=recent_hours,
+                max_days=max_days,
+                amazon_verification=ver_map.get(str(off.id)),
+            )
+            if customer_view and (
+                not off.is_active
+                or ser["freshness_status"] in ("stale", "unverified")
+                or not ser["customer_eligible"]
+            ):
                 continue
             offers.append(ser)
 
@@ -465,6 +554,14 @@ def serialize_entry_detail(
             }
         )
 
+    # WP-02: deterministic variant-aware gallery projection (never mixes other variants)
+    shared_media = [m for m in media if m["variant_id"] is None]
+    variant_galleries: dict[str, list[dict[str, Any]]] = {}
+    for v in variants:
+        vid = v["id"]
+        own = [m for m in media if m["variant_id"] == vid]
+        variant_galleries[vid] = own if own else shared_media
+
     return {
         **_snapshot_entry(entry),
         "target_product_id": str(entry.target_product_id) if entry.target_product_id else None,
@@ -479,6 +576,8 @@ def serialize_entry_detail(
         "created_at": entry.created_at.isoformat() if entry.created_at else None,
         "updated_at": entry.updated_at.isoformat() if entry.updated_at else None,
         "media": media,
+        "shared_media": shared_media,
+        "variant_galleries": variant_galleries,
         "variants": variants,
         "offers": offers,
         "knowledge_mappings": knowledge_mappings,
@@ -852,6 +951,82 @@ def add_offer(
     return offer
 
 
+def verify_and_save_amazon_offer(
+    db: Session,
+    *,
+    entry_id: UUID,
+    offer_id: UUID,
+    affiliate_url: Optional[str],
+    founder_confirmed: bool,
+    actor_id: str,
+    expected_tag: Optional[str] = None,
+    expected_variant_asin: Optional[str] = None,
+    expanded_destination_url: Optional[str] = None,
+) -> dict[str, Any]:
+    """Server-side Amazon manual affiliate verification & persistence (zero new migrations)."""
+    from app.domain.services.affiliate_verification import verify_amazon_affiliate_link
+
+    entry = db.get(CatalogueEntry, entry_id)
+    if entry is None or entry.target_product_id is None:
+        raise CatalogueError("Catalogue entry not found.", status_code=404, code="NOT_FOUND")
+    offer = db.get(RetailerOffer, offer_id)
+    if offer is None or offer.product_id != entry.target_product_id:
+        raise CatalogueError("Offer does not belong to this entry.", status_code=404, code="NOT_FOUND")
+    retailer = db.get(Retailer, offer.retailer_id)
+
+    check = verify_amazon_affiliate_link(
+        original_product_url=offer.product_url or "",
+        affiliate_url=affiliate_url,
+        expected_tag=expected_tag,
+        expected_variant_asin=expected_variant_asin,
+        expanded_destination_url=expanded_destination_url,
+        founder_confirmed=founder_confirmed,
+    )
+    if not check["customer_eligible"]:
+        raise CatalogueError(
+            check["reason"],
+            status_code=422,
+            code=check["status"],
+            details=check,
+        )
+
+    now = _utc_now()
+    offer.affiliate_url = str(affiliate_url).strip()
+    offer.updated_at = now
+
+    payload = dict(entry.extension_payload) if isinstance(entry.extension_payload, dict) else {}
+    ver_map = dict(payload.get("amazon_affiliate_verifications") or {})
+    rec = {
+        "product_url": offer.product_url,
+        "affiliate_url": offer.affiliate_url,
+        "variant_id": str(offer.variant_id) if offer.variant_id else None,
+        "expected_tag": expected_tag,
+        "expected_variant_asin": expected_variant_asin,
+        "expanded_destination_url": expanded_destination_url,
+        "founder_confirmed": True,
+        "verified_by": actor_id,
+        "verified_at": now.isoformat(),
+        "status": check["status"],
+    }
+    ver_map[str(offer.id)] = rec
+    payload["amazon_affiliate_verifications"] = ver_map
+    entry.extension_payload = payload
+    entry.updated_by = actor_id
+    entry.updated_at = now
+
+    _record_audit(
+        db,
+        actor_id=actor_id,
+        action="verify_amazon_affiliate",
+        target_type="retailer_offer",
+        target_id=str(offer.id),
+        details={"entry_id": str(entry.id), "status": check["status"], "asin": check["affiliate_asin"]},
+    )
+    db.commit()
+    db.refresh(offer)
+    return _serialize_offer(offer, retailer, amazon_verification=rec)
+
+
 def add_knowledge_mapping(
     db: Session,
     *,
@@ -1057,6 +1232,7 @@ async def attach_media_asset(
     asset_role: str = "primary",
     sort_order: int = 0,
     alt_text: Optional[str] = None,
+    variant_id: Optional[UUID] = None,
     provider: str,
     source_page_url: str,
     license_label: str,
@@ -1073,6 +1249,14 @@ async def attach_media_asset(
         raise CatalogueError("Catalogue entry not found.", status_code=404, code="NOT_FOUND")
     if asset_role not in ASSET_ROLES:
         raise CatalogueError(f"Invalid asset_role: {asset_role}.", status_code=422, code="VALIDATION_ERROR")
+    if variant_id is not None:
+        var_row = db.get(ProductVariant, variant_id)
+        if var_row is None or entry.target_product_id is None or var_row.product_id != entry.target_product_id:
+            raise CatalogueError(
+                "Variant does not belong to this canonical product.",
+                status_code=422,
+                code="INVALID_VARIANT_OWNERSHIP",
+            )
     if not data or len(data) > DEFAULT_MAX_VISUAL_BYTES:
         raise CatalogueError("Image must be non-empty and <= 15 MB.", status_code=422, code="INVALID_MEDIA")
     detected_ct = _signature_content_type(data)
@@ -1151,6 +1335,7 @@ async def attach_media_asset(
         id=uuid4(),
         visual_item_id=vi.id,
         catalogue_entry_id=entry.id,
+        variant_id=variant_id,
         asset_role=asset_role,
         sort_order=sort_order,
         alt_text=alt_text,
@@ -1187,17 +1372,440 @@ async def attach_media_asset(
     return asset
 
 
+def assign_media_variant(
+    db: Session,
+    *,
+    entry_id: UUID,
+    asset_id: UUID,
+    variant_id: Optional[UUID],
+    actor_id: str,
+) -> VisualAssetRow:
+    """Associate a visual asset with a product variant (or None for shared gallery)."""
+    entry = db.get(CatalogueEntry, entry_id)
+    if entry is None:
+        raise CatalogueError("Catalogue entry not found.", status_code=404, code="NOT_FOUND")
+    asset = db.get(VisualAssetRow, asset_id)
+    if asset is None or asset.catalogue_entry_id != entry_id:
+        raise CatalogueError("Media asset not found for this entry.", status_code=404, code="NOT_FOUND")
+    if variant_id is not None:
+        var_row = db.get(ProductVariant, variant_id)
+        if var_row is None or entry.target_product_id is None or var_row.product_id != entry.target_product_id:
+            raise CatalogueError(
+                "Variant does not belong to this canonical product.",
+                status_code=422,
+                code="INVALID_VARIANT_OWNERSHIP",
+            )
+    asset.variant_id = variant_id
+    # Explicit founder reassignment clears variant-delete quarantine ONLY if rights are valid
+    if asset.storage_status == "removed" and asset.object_key:
+        prov = db.execute(
+            select(VisualProvenance).where(VisualProvenance.visual_item_id == asset.visual_item_id)
+        ).scalar_one_or_none()
+        if prov is not None and (prov.rights_status or "").strip().lower() not in BLOCKED_RIGHTS_STATUSES:
+            asset.storage_status = "available"
+    _record_audit(
+        db,
+        actor_id=actor_id,
+        action="assign_media_variant",
+        target_type="catalogue_entry",
+        target_id=str(entry.id),
+        details={"asset_id": str(asset_id), "variant_id": str(variant_id) if variant_id else None},
+    )
+    db.commit()
+    db.refresh(asset)
+    return asset
+
+
+def delete_product_variant(
+    db: Session,
+    *,
+    entry_id: UUID,
+    variant_id: UUID,
+    actor_id: str,
+) -> int:
+    """Safely delete a variant without promoting its exclusive images into shared images.
+
+    Any media exclusively assigned to this variant is quarantined (`storage_status='removed'`,
+    `variant_id=None`) so it is excluded from customer galleries until the founder explicitly
+    reassigns it. Returns the count of quarantined images.
+    """
+    entry = db.get(CatalogueEntry, entry_id)
+    if entry is None:
+        raise CatalogueError("Catalogue entry not found.", status_code=404, code="NOT_FOUND")
+    var_row = db.get(ProductVariant, variant_id)
+    if var_row is None or entry.target_product_id is None or var_row.product_id != entry.target_product_id:
+        raise CatalogueError("Variant not found for this product.", status_code=404, code="NOT_FOUND")
+    assets = db.execute(
+        select(VisualAssetRow).where(VisualAssetRow.variant_id == variant_id)
+    ).scalars().all()
+    for a in assets:
+        a.variant_id = None
+        a.storage_status = "removed"
+    quarantined = len(assets)
+    db.delete(var_row)
+    _record_audit(
+        db,
+        actor_id=actor_id,
+        action="delete_variant_quarantine_media",
+        target_type="catalogue_entry",
+        target_id=str(entry.id),
+        details={"variant_id": str(variant_id), "quarantined_assets": quarantined},
+    )
+    db.commit()
+    return quarantined
+
+
+def remove_media_asset(
+    db: Session,
+    *,
+    entry_id: UUID,
+    asset_id: UUID,
+    actor_id: str,
+) -> list[VisualAssetRow]:
+    """Detach a media asset from an entry without deleting cloud objects."""
+    entry = db.get(CatalogueEntry, entry_id)
+    if entry is None:
+        raise CatalogueError("Catalogue entry not found.", status_code=404, code="NOT_FOUND")
+    asset = db.get(VisualAssetRow, asset_id)
+    if asset is None or asset.catalogue_entry_id != entry_id:
+        raise CatalogueError("Media asset not found for this entry.", status_code=404, code="NOT_FOUND")
+    was_primary = asset.asset_role == "primary"
+    asset.catalogue_entry_id = None
+    db.flush()
+    remaining = db.execute(
+        select(VisualAssetRow)
+        .where(VisualAssetRow.catalogue_entry_id == entry_id)
+        .order_by(VisualAssetRow.sort_order.asc(), VisualAssetRow.created_at.asc())
+    ).scalars().all()
+    if was_primary and remaining:
+        remaining[0].asset_role = "primary"
+        remaining[0].sort_order = 0
+    for idx, item in enumerate(remaining):
+        item.sort_order = idx
+    _record_audit(
+        db,
+        actor_id=actor_id,
+        action="detach_media",
+        target_type="catalogue_entry",
+        target_id=str(entry.id),
+        details={"asset_id": str(asset_id)},
+    )
+    db.commit()
+    return remaining
+
+
+def suggest_collection_code(
+    db: Session,
+    *,
+    prefix: str = "FV",
+    category: Optional[str] = None,
+    subcategory: Optional[str] = None,
+) -> str:
+    """Suggest the next unique collection code for a category."""
+    cat_tok = "".join(ch for ch in (category or "GEN").upper() if ch.isalnum())[:3] or "GEN"
+    sub_tok = "".join(ch for ch in (subcategory or "IT").upper() if ch.isalnum())[:2] or "IT"
+    base = f"{prefix.upper()}-{cat_tok}-{sub_tok}-"
+    existing = db.execute(
+        select(CatalogueEntry.collection_code).where(
+            CatalogueEntry.collection_code.like(f"{base}%")
+        )
+    ).scalars().all()
+    max_n = 0
+    for code in existing:
+        tail = code[len(base):]
+        if tail.isdigit():
+            max_n = max(max_n, int(tail))
+    return f"{base}{max_n + 1:03d}"
+
+
+async def submit_unified_entry(
+    db: Session,
+    *,
+    payload: dict[str, Any],
+    actor_id: str,
+    storage: Any = None,
+) -> dict[str, Any]:
+    """Idempotent unified submission engine (CS-04).
+
+    Handles draft creation/update, staged media upload with SHA-256 dedup,
+    variants, manual retailer offers, knowledge mappings, look components,
+    validation, and governed publication without exposing incomplete entries.
+    """
+    import base64
+
+    action = str(payload.get("action") or "draft").strip().lower()
+    if action not in ("draft", "submit_publish"):
+        raise CatalogueError("Invalid submission action.", status_code=422, code="VALIDATION_ERROR")
+    approve_and_publish = bool(payload.get("approve_and_publish", False))
+
+    raw_entry_id = payload.get("entry_id")
+    expected_version = payload.get("expected_version")
+    collection_code = str(payload.get("collection_code") or "").strip().upper()
+    if not collection_code and not raw_entry_id:
+        collection_code = suggest_collection_code(
+            db,
+            category=payload.get("primary_category"),
+            subcategory=payload.get("primary_subcategory"),
+        )
+
+    # 1. Establish or update canonical entry (with duplicate protection)
+    if raw_entry_id:
+        entry = update_entry(
+            db,
+            entry_id=UUID(str(raw_entry_id)),
+            payload=payload,
+            actor_id=actor_id,
+            expected_version=int(expected_version) if expected_version is not None else None,
+        )
+    else:
+        existing = db.execute(
+            select(CatalogueEntry).where(CatalogueEntry.collection_code == collection_code)
+        ).scalar_one_or_none()
+        if existing is not None:
+            raise CatalogueError(
+                f"Entry with collection code '{collection_code}' already exists.",
+                status_code=409,
+                code="DUPLICATE_ENTRY",
+                details={"existing_entry_id": str(existing.id), "collection_code": collection_code},
+            )
+        create_payload = dict(payload)
+        create_payload["collection_code"] = collection_code
+        entry = create_draft_entry(db, payload=create_payload, actor_id=actor_id)
+
+    # 2. Associate variants (skipping identical SKU / size+color duplicates)
+    existing_variants = db.execute(
+        select(ProductVariant).where(ProductVariant.product_id == entry.target_product_id)
+    ).scalars().all() if entry.target_product_id else []
+    seen_var_keys = {
+        ((v.sku or "").strip().lower(), (v.size or "").strip().lower(), (v.color or "").strip().lower())
+        for v in existing_variants
+    }
+    variant_ids: dict[str, str] = {}
+    for v_idx, v in enumerate(payload.get("variants") or []):
+        if not isinstance(v, dict):
+            continue
+        size = str(v.get("size") or "").strip()
+        color = str(v.get("color") or "").strip()
+        sku = (str(v.get("sku") or "").strip() or None)
+        if not size and not color and not sku:
+            continue
+        vk = ((sku or "").lower(), size.lower(), color.lower())
+        if vk in seen_var_keys:
+            continue
+        try:
+            created_v = add_variant(db, entry_id=entry.id, payload=v, actor_id=actor_id)
+            seen_var_keys.add(vk)
+            variant_ids[str(v.get("client_id") or v_idx)] = str(created_v.id)
+        except CatalogueError:
+            pass
+
+    # 3. Associate retailer offers (skipping exact retailer+URL duplicates)
+    existing_offers = db.execute(
+        select(RetailerOffer).where(RetailerOffer.product_id == entry.target_product_id)
+    ).scalars().all() if entry.target_product_id else []
+    seen_offer_urls = {
+        (str(o.product_url or "").strip().lower()) for o in existing_offers
+    }
+    offer_errors: list[dict[str, str]] = []
+    for o in payload.get("offers") or []:
+        if not isinstance(o, dict):
+            continue
+        purl = str(o.get("product_url") or "").strip()
+        slug = str(o.get("retailer_slug") or "").strip()
+        if not purl or not slug:
+            continue
+        if purl.lower() in seen_offer_urls:
+            continue
+        offer_payload = dict(o)
+        # Resolve client variant ref if provided
+        client_var = offer_payload.pop("variant_client_id", None)
+        if client_var is not None and str(client_var) in variant_ids:
+            offer_payload["variant_id"] = variant_ids[str(client_var)]
+        try:
+            add_offer(db, entry_id=entry.id, payload=offer_payload, actor_id=actor_id)
+            seen_offer_urls.add(purl.lower())
+        except CatalogueError as exc:
+            offer_errors.append({"retailer_slug": slug, "product_url": purl, "error": exc.message})
+
+    # 4. Associate knowledge mappings (skipping duplicates)
+    existing_km = {
+        km.canonical_doc_id
+        for km in db.execute(
+            select(CatalogueKnowledgeMapping).where(CatalogueKnowledgeMapping.entry_id == entry.id)
+        ).scalars().all()
+    }
+    for km in payload.get("knowledge_mappings") or []:
+        doc_id = (km.get("canonical_doc_id") if isinstance(km, dict) else str(km or "")).strip()
+        if not doc_id or doc_id in existing_km:
+            continue
+        try:
+            add_knowledge_mapping(
+                db,
+                entry_id=entry.id,
+                canonical_doc_id=doc_id,
+                mapping_role=(km.get("mapping_role") if isinstance(km, dict) else "primary") or "primary",
+                notes=km.get("notes") if isinstance(km, dict) else None,
+                actor_id=actor_id,
+            )
+            existing_km.add(doc_id)
+        except CatalogueError:
+            pass
+
+    # 5. Look components (Family C)
+    if payload.get("look_components") is not None and entry.content_family == "C":
+        comps = [c for c in (payload.get("look_components") or []) if isinstance(c, dict)]
+        if comps:
+            try:
+                set_look_components(db, entry_id=entry.id, components=comps, actor_id=actor_id)
+            except CatalogueError:
+                pass
+
+    # 6. Staged media uploads (SHA-256 dedup skips already-attached duplicates safely)
+    uploaded_asset_ids: list[str] = []
+    skipped_duplicate_media: list[str] = []
+    failed_media: list[dict[str, Any]] = []
+    for idx, m in enumerate(payload.get("media") or []):
+        if not isinstance(m, dict):
+            continue
+        if m.get("asset_id") and not m.get("content_base64"):
+            uploaded_asset_ids.append(str(m["asset_id"]))
+            continue
+        raw_b64 = str(m.get("content_base64") or "").strip()
+        if not raw_b64:
+            continue
+        try:
+            data = base64.b64decode(raw_b64)
+            resolved_vid: Optional[UUID] = None
+            raw_m_vid = m.get("variant_id")
+            if raw_m_vid:
+                resolved_vid = UUID(str(raw_m_vid))
+            elif m.get("variant_client_id") is not None and str(m.get("variant_client_id")) in variant_ids:
+                resolved_vid = UUID(variant_ids[str(m.get("variant_client_id"))])
+            asset = await attach_media_asset(
+                db,
+                entry_id=entry.id,
+                data=data,
+                content_type=str(m.get("content_type") or ""),
+                asset_role=str(m.get("asset_role") or ("primary" if idx == 0 else "detail")),
+                sort_order=int(m.get("sort_order", idx)),
+                alt_text=m.get("alt_text"),
+                variant_id=resolved_vid,
+                provider=str(m.get("provider") or "founder_original"),
+                source_page_url=str(m.get("source_page_url") or ""),
+                license_label=str(m.get("license_label") or ""),
+                license_source_url=str(m.get("license_source_url") or ""),
+                attribution_text=str(m.get("attribution_text") or ""),
+                rights_status=str(m.get("rights_status") or "rights_check_required"),
+                rights_notes=m.get("rights_notes"),
+                actor_id=actor_id,
+                storage=storage,
+            )
+            uploaded_asset_ids.append(str(asset.id))
+        except CatalogueError as exc:
+            if exc.code == "DUPLICATE_MEDIA" and exc.details and exc.details.get("existing_asset_id"):
+                existing_aid = str(exc.details["existing_asset_id"])
+                uploaded_asset_ids.append(existing_aid)
+                skipped_duplicate_media.append(existing_aid)
+            else:
+                failed_media.append({
+                    "index": idx,
+                    "filename": m.get("filename"),
+                    "code": exc.code,
+                    "error": exc.message,
+                })
+        except Exception as exc:
+            failed_media.append({
+                "index": idx,
+                "filename": m.get("filename"),
+                "code": "INVALID_MEDIA",
+                "error": str(exc),
+            })
+
+    db.refresh(entry)
+    validation_errors = validate_entry_payload(db, entry, for_publish=(action == "submit_publish"))
+
+    outcome_status = "draft"
+    outcome_message = "Draft saved."
+    if action == "submit_publish":
+        if failed_media or offer_errors or validation_errors:
+            outcome_status = "incomplete"
+            outcome_message = "Saved safely as draft. Fix the reported issues before publishing."
+        elif entry.review_status == "approved":
+            entry = publish_entry(db, entry_id=entry.id, actor_id=actor_id)
+            outcome_status = "published"
+            outcome_message = f"{entry.collection_code} published to Discover."
+        elif approve_and_publish:
+            entry = record_review_outcome(
+                db,
+                entry_id=entry.id,
+                decision="approved",
+                notes="Approved via Combined Content Studio Submit & Publish",
+                actor_id=actor_id,
+            )
+            entry = publish_entry(db, entry_id=entry.id, actor_id=actor_id)
+            outcome_status = "published"
+            outcome_message = f"{entry.collection_code} approved and published to Discover."
+        else:
+            entry = submit_for_review(db, entry_id=entry.id, actor_id=actor_id)
+            outcome_status = "pending_review"
+            outcome_message = f"{entry.collection_code} submitted and awaiting approval before public release."
+
+    return {
+        "status": outcome_status,
+        "message": outcome_message,
+        "entry": serialize_entry_detail(db, entry, customer_view=False),
+        "uploaded_asset_ids": uploaded_asset_ids,
+        "skipped_duplicate_media": skipped_duplicate_media,
+        "failed_media": failed_media,
+        "offer_errors": offer_errors,
+        "validation_errors": validation_errors,
+    }
+
+
 def get_dashboard_analytics(db: Session) -> dict[str, Any]:
     entries = db.execute(select(CatalogueEntry)).scalars().all()
     by_family: dict[str, int] = {f: 0 for f in CONTENT_FAMILIES}
     by_pub: dict[str, int] = {}
     by_review: dict[str, int] = {}
     by_subcat: dict[str, int] = {}
+    draft_count = 0
+    pending_validation_count = 0
+    media_rights_issues_count = 0
     for e in entries:
         by_family[e.content_family] = by_family.get(e.content_family, 0) + 1
         by_pub[e.publication_status] = by_pub.get(e.publication_status, 0) + 1
         by_review[e.review_status] = by_review.get(e.review_status, 0) + 1
         by_subcat[e.primary_subcategory] = by_subcat.get(e.primary_subcategory, 0) + 1
+        if e.publication_status == "not_published":
+            draft_count += 1
+        if e.review_status in ("pending_review", "rejected"):
+            pending_validation_count += 1
+        if e.review_status == "rights_check_required" or has_rights_takedown(db, e):
+            media_rights_issues_count += 1
+
+    # Count stale/expired offers using authoritative 14-day freshness policy
+    all_offers = db.execute(select(RetailerOffer)).scalars().all()
+    stale_offers_count = 0
+    for o in all_offers:
+        info = classify_offer_freshness(price=o.price, last_checked_at=o.last_checked_at)
+        if info.get("freshness_status") in ("stale", "unverified"):
+            stale_offers_count += 1
+
+    recent_rows = db.execute(
+        select(CatalogueAuditEvent)
+        .order_by(CatalogueAuditEvent.created_at.desc())
+        .limit(10)
+    ).scalars().all()
+    recent_activity = [
+        {
+            "id": str(r.id),
+            "actor_id": r.actor_id,
+            "action": r.action,
+            "target_id": r.target_id,
+            "created_at": r.created_at.isoformat() if r.created_at else None,
+        }
+        for r in recent_rows
+    ]
 
     inv = load_category_inventory()
     targets = [
@@ -1216,12 +1824,18 @@ def get_dashboard_analytics(db: Session) -> dict[str, Any]:
     total_audit_events = db.execute(select(func.count(CatalogueAuditEvent.id))).scalar() or 0
     return {
         "total_entries": len(entries),
+        "published_count": by_pub.get("published", 0),
+        "draft_count": draft_count,
+        "pending_validation_count": pending_validation_count,
+        "media_rights_issues_count": media_rights_issues_count,
+        "stale_offers_count": stale_offers_count,
         "target_final": sum(r["proposed_target"] for r in inv),
         "target_first_100": sum(r["first_100_target"] for r in inv),
         "by_family": by_family,
         "by_publication_status": by_pub,
         "by_review_status": by_review,
         "subcategory_progress": targets,
+        "recent_activity": recent_activity,
         "customer_events_count": int(total_discovery_events),
         "feedback_events_count": int(total_feedback_events),
         "audit_events_count": int(total_audit_events),

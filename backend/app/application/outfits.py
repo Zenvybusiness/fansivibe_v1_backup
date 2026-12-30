@@ -1162,6 +1162,7 @@ class SwapOutfitSlot:
             saved_looks=self._saved_looks,
             wears=self._wears,
             learning=learning,
+            profiles=self._user_state,
         )
         items_by_id = {
             str(item.id): SimpleNamespace(

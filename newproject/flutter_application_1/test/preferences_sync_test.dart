@@ -10,6 +10,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fansivibe/features/assistant/data/assistant_client.dart';
 import 'package:fansivibe/features/assistant/data/models.dart';
 import 'package:fansivibe/features/learning/domain/learning_service.dart';
+import 'package:fansivibe/features/profile/data/user_profile_models.dart';
+import 'package:fansivibe/features/profile/data/user_profile_repository.dart';
 import 'package:fansivibe/features/profile/presentation/preferences_screen.dart';
 import 'package:fansivibe/shared/auth/auth_session.dart';
 import 'package:fansivibe/shared/utils/local_storage.dart';
@@ -44,6 +46,16 @@ class ScriptedPreferencesBackend {
   }
 
   AssistantClient client() => AssistantClient(client: MockClient(handle));
+}
+
+class _TrackingProfileRepository extends UserProfileRepositoryImpl {
+  int forcedRefreshes = 0;
+
+  @override
+  Future<UserProfile?> fetchProfile({bool forceRefresh = false}) async {
+    if (forceRefresh) forcedRefreshes++;
+    return null;
+  }
 }
 
 void main() {
@@ -205,9 +217,15 @@ void main() {
       LearningService.instance.resetForTest();
     });
 
-    Widget harness(AssistantClient client) => MaterialApp(
+    Widget harness(
+      AssistantClient client, {
+      UserProfileRepository? repository,
+    }) => MaterialApp(
       theme: ThemeData.dark(),
-      home: PreferencesScreen(preferencesClient: client),
+      home: PreferencesScreen(
+        preferencesClient: client,
+        userProfileRepository: repository,
+      ),
     );
 
     bool isChipSelected(WidgetTester tester, String label) {
@@ -240,6 +258,43 @@ void main() {
       );
       // Local behavior preserved alongside the sync.
       expect(LearningService.instance.preferredOccasions, contains('Formal'));
+    });
+
+    testWidgets('tapping the selected occasion does not clear it', (
+      WidgetTester tester,
+    ) async {
+      final backend = ScriptedPreferencesBackend();
+      await tester.pumpWidget(harness(backend.client()));
+      await tester.pumpAndSettle();
+
+      final chip = find.text('Casual');
+      await tester.ensureVisible(chip);
+      await tester.tap(chip);
+      await tester.pumpAndSettle();
+      await tester.tap(chip);
+      await tester.pumpAndSettle();
+
+      expect(backend.patchRequests, hasLength(1));
+      expect(isChipSelected(tester, 'Casual'), isTrue);
+    });
+
+    testWidgets('confirmed sync refreshes the shared profile cache', (
+      WidgetTester tester,
+    ) async {
+      final backend = ScriptedPreferencesBackend();
+      final repository = _TrackingProfileRepository();
+      await tester.pumpWidget(
+        harness(backend.client(), repository: repository),
+      );
+      await tester.pumpAndSettle();
+
+      final chip = find.text('Casual');
+      await tester.ensureVisible(chip);
+      await tester.tap(chip);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Synced: Casual'), findsOneWidget);
+      expect(repository.forcedRefreshes, 1);
     });
 
     testWidgets('unmappable tap stays local with zero PATCH', (

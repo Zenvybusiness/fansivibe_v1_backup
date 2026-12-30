@@ -24,6 +24,12 @@ def db_session():
         cursor.execute("PRAGMA foreign_keys=ON")
         cursor.close()
 
+    from sqlalchemy import Column, MetaData, Table, Uuid
+    stub_meta = MetaData()
+    Table("product_variants", stub_meta, Column("id", Uuid, primary_key=True))
+    Table("catalogue_entries", stub_meta, Column("id", Uuid, primary_key=True))
+    stub_meta.create_all(engine)
+
     Base.metadata.create_all(
         engine,
         tables=[

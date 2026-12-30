@@ -4,46 +4,40 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex,nofollow" />
-  <title>Fansivibe Admin Studio V1</title>
+  <title>Fansivibe Content Studio</title>
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
   <div id="login-view" class="login-shell hidden">
-    <form id="login-form" class="card login-card">
-      <h1>Fansivibe Admin Studio</h1>
-      <p class="muted">Private founder workspace. Credentials remain server-side only.</p>
-      <label>Founder Actor
+    <form id="login-form" class="panel login-card">
+      <h2 class="login-brand">Fansivibe.</h2>
+      <p class="muted" style="margin:0;">Private Content Studio. Sign in to manage your catalogue.</p>
+      <div class="field">
+        <label for="login-user">Workspace actor</label>
         <input type="text" id="login-user" value="founder" autocomplete="username" required />
-      </label>
-      <label>Passcode
+      </div>
+      <div class="field">
+        <label for="login-pass">Passcode</label>
         <input type="password" id="login-pass" autocomplete="current-password" required />
-      </label>
-      <button type="submit" class="btn primary">Sign in</button>
+      </div>
+      <button type="submit" class="primary" style="width:100%;">Sign in</button>
       <p id="login-error" class="error-text"></p>
     </form>
   </div>
 
   <div id="app-shell" class="app-shell hidden">
     <aside class="sidebar">
-      <div class="brand">
-        <span class="dot"></span>
-        <span>Fansivibe Studio</span>
-      </div>
+      <h2 class="brand-title">Fansivibe.</h2>
+      <small class="nav-kicker">WORKSPACE</small>
       <nav id="nav-list"></nav>
       <div class="sidebar-footer">
-        <div id="actor-badge" class="muted"></div>
-        <button id="logout-btn" class="btn ghost small">Sign out</button>
+        <span id="actor-badge" class="actor-name"></span>
+        <button id="logout-btn" class="sidebar-logout" type="button">Sign out</button>
       </div>
     </aside>
     <main class="main">
-      <header class="topbar">
-        <h2 id="view-title">Dashboard</h2>
-        <div class="topbar-actions">
-          <button id="global-new-btn" class="btn primary">+ Add Entry</button>
-        </div>
-      </header>
       <div id="toast" class="toast hidden"></div>
-      <section id="content-area" class="content-area"></section>
+      <section id="content-area"></section>
     </main>
   </div>
 
