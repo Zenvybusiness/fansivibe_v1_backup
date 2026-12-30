@@ -101,6 +101,18 @@ def evaluate_combined_appearance_internal(
 
     bundles = dict(receipt_bundles or {})
     queries_map = dict(domain_queries or {})
+    if request.grooming_requested and request.hair_beard_queries:
+        grooming_queries = tuple(queries_map.get("grooming") or DEFAULT_D24_GROOMING_QUERIES)
+        known_rule_ids = {query.rule_id for query in grooming_queries}
+        relationship_queries = tuple(
+            KnowledgeQuery(domain="grooming", rule_id=rule_id)
+            for rule_id in dict.fromkeys(
+                query.rule_id for query in request.hair_beard_queries if query.rule_id
+            )
+            if rule_id not in known_rule_ids
+        )
+        if relationship_queries:
+            queries_map["grooming"] = (*grooming_queries, *relationship_queries)
     domain_inputs: dict[str, CombinedDecisionInput] = {}
 
     def _resolve(domain_key: str, ffo_domain: str, default_queries: Sequence[KnowledgeQuery]) -> None:

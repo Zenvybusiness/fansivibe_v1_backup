@@ -1,0 +1,1040 @@
+{
+  "scenario_count": 30,
+  "customer_context_count": 5,
+  "scenarios": [
+    {
+      "scenario_id": "F01_office_no_leather",
+      "synthetic_customer_context": {
+        "preferences": {
+          "explicit_style_preferences": {
+            "preferredColors": [
+              "blue"
+            ],
+            "preferredAesthetics": [
+              "classic"
+            ]
+          },
+          "practical_restrictions": "no_leather",
+          "preferredOccasions": [
+            "office"
+          ]
+        },
+        "occasion": "office",
+        "activity": "walking",
+        "weather": "not supplied"
+      },
+      "candidate_ids": [
+        "F01_office_no_leather-color",
+        "F01_office_no_leather-garment",
+        "F01_office_no_leather-footwear",
+        "F01_office_no_leather-accessory",
+        "F01_office_no_leather-aesthetic",
+        "F01_office_no_leather-occasion"
+      ]
+    },
+    {
+      "scenario_id": "F02_commute_comfort",
+      "synthetic_customer_context": {
+        "preferences": {
+          "explicit_style_preferences": {
+            "preferredColors": [
+              "green"
+            ],
+            "preferredAesthetics": [
+              "minimalist"
+            ]
+          },
+          "preferredMaterials": [
+            "cotton"
+          ],
+          "preferredOccasions": [
+            "casual"
+          ]
+        },
+        "occasion": "casual",
+        "activity": "commuting",
+        "weather": "not supplied"
+      },
+      "candidate_ids": [
+        "F02_commute_comfort-color",
+        "F02_commute_comfort-garment",
+        "F02_commute_comfort-footwear",
+        "F02_commute_comfort-accessory",
+        "F02_commute_comfort-aesthetic",
+        "F02_commute_comfort-occasion"
+      ]
+    },
+    {
+      "scenario_id": "F03_formal_event",
+      "synthetic_customer_context": {
+        "preferences": {
+          "explicit_style_preferences": {
+            "preferredColors": [
+              "burgundy"
+            ],
+            "preferredAesthetics": [
+              "classic"
+            ]
+          },
+          "preferredOccasions": [
+            "formal"
+          ]
+        },
+        "occasion": "formal",
+        "activity": null,
+        "weather": "not supplied"
+      },
+      "candidate_ids": [
+        "F03_formal_event-color",
+        "F03_formal_event-garment",
+        "F03_formal_event-footwear",
+        "F03_formal_event-accessory",
+        "F03_formal_event-aesthetic",
+        "F03_formal_event-occasion"
+      ]
+    },
+    {
+      "scenario_id": "F04_low_maintenance_daily",
+      "synthetic_customer_context": {
+        "preferences": {
+          "explicit_style_preferences": {
+            "preferredColors": [
+              "neutral"
+            ],
+            "preferredAesthetics": [
+              "minimalist"
+            ]
+          },
+          "maintenance_preference": "low",
+          "practical_restrictions": "avoid_delicate_care"
+        },
+        "occasion": "everyday",
+        "activity": "walking",
+        "weather": "not supplied"
+      },
+      "candidate_ids": [
+        "F04_low_maintenance_daily-color",
+        "F04_low_maintenance_daily-garment",
+        "F04_low_maintenance_daily-footwear",
+        "F04_low_maintenance_daily-accessory",
+        "F04_low_maintenance_daily-aesthetic",
+        "F04_low_maintenance_daily-occasion"
+      ]
+    },
+    {
+      "scenario_id": "F05_missing_fit_and_occasion",
+      "synthetic_customer_context": {
+        "preferences": {},
+        "occasion": null,
+        "activity": null,
+        "weather": "not supplied"
+      },
+      "candidate_ids": [
+        "F05_missing_fit_and_occasion-color",
+        "F05_missing_fit_and_occasion-garment",
+        "F05_missing_fit_and_occasion-footwear",
+        "F05_missing_fit_and_occasion-accessory",
+        "F05_missing_fit_and_occasion-aesthetic",
+        "F05_missing_fit_and_occasion-occasion"
+      ]
+    }
+  ],
+  "results": [
+    {
+      "scenario_id": "F01_office_no_leather",
+      "candidate_id": "F01_office_no_leather-color",
+      "domain": "color_palette",
+      "dimensions": {
+        "aesthetic_compatibility": "unknown",
+        "physical_feasibility": "not_evaluated",
+        "personal_preference_alignment": "supported_compatible",
+        "practical_suitability": "unknown",
+        "evidence_and_uncertainty": "information_available",
+        "knowledge_eligibility": "supported_constraint"
+      },
+      "customer_eligible": false,
+      "knowledge_consumed": [
+        "term-navy"
+      ],
+      "missing_or_uncertain": [
+        "personal:request.occasion",
+        "personal:request.weather",
+        "personal:request.request_budget_cap",
+        "personal:preferences.explicit_style_preferences.materials",
+        "personal:preferences.preferred_fits",
+        "personal:lifestyle.clothing_sizes_and_body_evaluation"
+      ],
+      "blockers": [
+        "dormant_production_guidance_gate"
+      ]
+    },
+    {
+      "scenario_id": "F01_office_no_leather",
+      "candidate_id": "F01_office_no_leather-garment",
+      "domain": "garment",
+      "dimensions": {
+        "aesthetic_compatibility": "unknown",
+        "physical_feasibility": "unknown",
+        "personal_preference_alignment": "unknown",
+        "practical_suitability": "unknown",
+        "evidence_and_uncertainty": "information_available",
+        "knowledge_eligibility": "supported_constraint"
+      },
+      "customer_eligible": false,
+      "knowledge_consumed": [
+        "term-oxford-shirt",
+        "term-cotton",
+        "term-slim-fit"
+      ],
+      "missing_or_uncertain": [
+        "personal:lifestyle.clothing_sizes",
+        "personal:body_evaluation",
+        "personal:relevant_explicit_preferences",
+        "personal:request.occasion",
+        "personal:request.weather",
+        "personal:request.request_budget_cap",
+        "personal:preferences.explicit_style_preferences.materials",
+        "personal:preferences.preferred_fits",
+        "personal:lifestyle.clothing_sizes_and_body_evaluation"
+      ],
+      "blockers": [
+        "dormant_production_guidance_gate"
+      ]
+    },
+    {
+      "scenario_id": "F01_office_no_leather",
+      "candidate_id": "F01_office_no_leather-footwear",
+      "domain": "footwear",
+      "dimensions": {
+        "aesthetic_compatibility": "supported_compatible",
+        "physical_feasibility": "unknown",
+        "personal_preference_alignment": "unknown",
+        "practical_suitability": "supported_incompatible",
+        "evidence_and_uncertainty": "information_available",
+        "knowledge_eligibility": "supported_constraint",
+        "request_occasion_suitability": "supported_feasible"
+      },
+      "customer_eligible": false,
+      "knowledge_consumed": [
+        "term-chelsea-boots",
+        "term-leather"
+      ],
+      "missing_or_uncertain": [
+        "personal:lifestyle.clothing_sizes.footwear",
+        "personal:relevant_explicit_preferences",
+        "personal:preferences.explicit_style_preferences.materials",
+        "personal:preferences.preferred_fits",
+        "personal:lifestyle.clothing_sizes_and_body_evaluation",
+        "candidate:footwear_dimensions"
+      ],
+      "blockers": [
+        "dormant_production_guidance_gate"
+      ]
+    },
+    {
+      "scenario_id": "F01_office_no_leather",
+      "candidate_id": "F01_office_no_leather-accessory",
+      "domain": "accessory",
+      "dimensions": {
+        "aesthetic_compatibility": "unknown",
+        "physical_feasibility": "unsupported_knowledge",
+        "personal_preference_alignment": "unknown",
+        "practical_suitability": "supported_incompatible",
+        "evidence_and_uncertainty": "information_available",
+        "knowledge_eligibility": "supported_constraint"
+      },
+      "customer_eligible": false,
+      "knowledge_consumed": [
+        "term-leather-belt",
+        "term-leather"
+      ],
+      "missing_or_uncertain": [
+        "personal:relevant_explicit_preferences",
+        "personal:preferences.explicit_style_preferences.materials",
+        "personal:preferences.preferred_fits",
+        "personal:lifestyle.clothing_sizes_and_body_evaluation",
+        "candidate:size_or_dimensions",
+        "candidate:construction"
+      ],
+      "blockers": [
+        "m4_8_accessory_construction_unrepresentable_in_schema",
+        "POL-14",
+        "dormant_production_guidance_gate"
+      ]
+    },
+    {
+      "scenario_id": "F01_office_no_leather",
+      "candidate_id": "F01_office_no_leather-aesthetic",
+      "domain": "aesthetic",
+      "dimensions": {
+        "aesthetic_compatibility": "unknown",
+        "physical_feasibility": "not_evaluated",
+        "personal_preference_alignment": "supported_compatible",
+        "practical_suitability": "unknown",
+        "evidence_and_uncertainty": "information_available",
+        "knowledge_eligibility": "supported_constraint"
+      },
+      "customer_eligible": false,
+      "knowledge_consumed": [],
+      "missing_or_uncertain": [
+        "personal:request.occasion",
+        "personal:request.weather",
+        "personal:request.request_budget_cap",
+        "personal:preferences.explicit_style_preferences.materials",
+        "personal:preferences.preferred_fits",
+        "personal:lifestyle.clothing_sizes_and_body_evaluation"
+      ],
+      "blockers": [
+        "dormant_production_guidance_gate"
+      ]
+    },
+    {
+      "scenario_id": "F01_office_no_leather",
+      "candidate_id": "F01_office_no_leather-occasion",
+      "domain": "outfit",
+      "dimensions": {
+        "aesthetic_compatibility": "supported_compatible",
+        "physical_feasibility": "unknown",
+        "personal_preference_alignment": "supported_compatible",
+        "practical_suitability": "unknown",
+        "evidence_and_uncertainty": "information_available",
+        "knowledge_eligibility": "ineligible_knowledge"
+      },
+      "customer_eligible": false,
+      "knowledge_consumed": [
+        "rule-fitted-wide-balanced"
+      ],
+      "missing_or_uncertain": [
+        "personal:lifestyle.clothing_sizes",
+        "personal:body_evaluation",
+        "personal:preferences.explicit_style_preferences.materials",
+        "personal:preferences.preferred_fits",
+        "personal:lifestyle.clothing_sizes_and_body_evaluation",
+        "candidate:material"
+      ],
+      "blockers": [
+        "concept_unresolved",
+        "missing_trusted_gate"
+      ]
+    },
+    {
+      "scenario_id": "F02_commute_comfort",
+      "candidate_id": "F02_commute_comfort-color",
+      "domain": "color_palette",
+      "dimensions": {
+        "aesthetic_compatibility": "unknown",
+        "physical_feasibility": "not_evaluated",
+        "personal_preference_alignment": "supported_compatible",
+        "practical_suitability": "unknown",
+        "evidence_and_uncertainty": "information_available",
+        "knowledge_eligibility": "supported_constraint"
+      },
+      "customer_eligible": false,
+      "knowledge_consumed": [
+        "term-olive"
+      ],
+      "missing_or_uncertain": [
+        "personal:request.occasion",
+        "personal:request.weather",
+        "personal:request.request_budget_cap",
+        "personal:preferences.explicit_style_preferences.materials",
+        "personal:preferences.preferred_fits",
+        "personal:lifestyle.clothing_sizes_and_body_evaluation"
+      ],
+      "blockers": [
+        "dormant_production_guidance_gate"
+      ]
+    },
+    {
+      "scenario_id": "F02_commute_comfort",
+      "candidate_id": "F02_commute_comfort-garment",
+      "domain": "garment",
+      "dimensions": {
+        "aesthetic_compatibility": "unknown",
+        "physical_feasibility": "unknown",
+        "personal_preference_alignment": "unknown",
+        "practical_suitability": "unknown",
+        "evidence_and_uncertainty": "information_available",
+        "knowledge_eligibility": "ineligible_knowledge"
+      },
+      "customer_eligible": false,
+      "knowledge_consumed": [
+        "term-cotton"
+      ],
+      "missing_or_uncertain": [
+        "personal:lifestyle.clothing_sizes",
+        "personal:body_evaluation",
+        "personal:relevant_explicit_preferences",
+        "personal:request.occasion",
+        "personal:request.weather",
+        "personal:request.request_budget_cap",
+        "personal:preferences.explicit_style_preferences.materials",
+        "personal:preferences.preferred_fits",
+        "personal:lifestyle.clothing_sizes_and_body_evaluation"
+      ],
+      "blockers": [
+        "concept_unresolved",
+        "missing_trusted_gate"
+      ]
+    },
+    {
+      "scenario_id": "F02_commute_comfort",
+      "candidate_id": "F02_commute_comfort-footwear",
+      "domain": "footwear",
+      "dimensions": {
+        "aesthetic_compatibility": "supported_compatible",
+        "physical_feasibility": "unknown",
+        "personal_preference_alignment": "unknown",
+        "practical_suitability": "supported_feasible",
+        "evidence_and_uncertainty": "information_available",
+        "knowledge_eligibility": "supported_constraint",
+        "request_occasion_suitability": "supported_feasible"
+      },
+      "customer_eligible": false,
+      "knowledge_consumed": [
+        "term-loafers"
+      ],
+      "missing_or_uncertain": [
+        "personal:lifestyle.clothing_sizes.footwear",
+        "personal:relevant_explicit_preferences",
+        "personal:preferences.explicit_style_preferences.materials",
+        "personal:preferences.preferred_fits",
+        "personal:lifestyle.clothing_sizes_and_body_evaluation",
+        "candidate:footwear_dimensions"
+      ],
+      "blockers": [
+        "dormant_production_guidance_gate"
+      ]
+    },
+    {
+      "scenario_id": "F02_commute_comfort",
+      "candidate_id": "F02_commute_comfort-accessory",
+      "domain": "accessory",
+      "dimensions": {
+        "aesthetic_compatibility": "supported_compatible",
+        "physical_feasibility": "unsupported_knowledge",
+        "personal_preference_alignment": "unknown",
+        "practical_suitability": "unknown",
+        "evidence_and_uncertainty": "information_available",
+        "knowledge_eligibility": "ineligible_knowledge"
+      },
+      "customer_eligible": false,
+      "knowledge_consumed": [
+        "term-canvas-tote"
+      ],
+      "missing_or_uncertain": [
+        "personal:relevant_explicit_preferences",
+        "personal:preferences.explicit_style_preferences.materials",
+        "personal:preferences.preferred_fits",
+        "personal:lifestyle.clothing_sizes_and_body_evaluation",
+        "candidate:size_or_dimensions",
+        "candidate:construction",
+        "candidate:functional_characteristics"
+      ],
+      "blockers": [
+        "m4_8_accessory_construction_unrepresentable_in_schema",
+        "POL-14",
+        "draft_not_eligible",
+        "missing_trusted_gate"
+      ]
+    },
+    {
+      "scenario_id": "F02_commute_comfort",
+      "candidate_id": "F02_commute_comfort-aesthetic",
+      "domain": "aesthetic",
+      "dimensions": {
+        "aesthetic_compatibility": "unknown",
+        "physical_feasibility": "not_evaluated",
+        "personal_preference_alignment": "supported_compatible",
+        "practical_suitability": "unknown",
+        "evidence_and_uncertainty": "information_available",
+        "knowledge_eligibility": "supported_constraint"
+      },
+      "customer_eligible": false,
+      "knowledge_consumed": [],
+      "missing_or_uncertain": [
+        "personal:request.occasion",
+        "personal:request.weather",
+        "personal:request.request_budget_cap",
+        "personal:preferences.explicit_style_preferences.materials",
+        "personal:preferences.preferred_fits",
+        "personal:lifestyle.clothing_sizes_and_body_evaluation"
+      ],
+      "blockers": [
+        "dormant_production_guidance_gate"
+      ]
+    },
+    {
+      "scenario_id": "F02_commute_comfort",
+      "candidate_id": "F02_commute_comfort-occasion",
+      "domain": "outfit",
+      "dimensions": {
+        "aesthetic_compatibility": "supported_compatible",
+        "physical_feasibility": "unknown",
+        "personal_preference_alignment": "supported_compatible",
+        "practical_suitability": "supported_feasible",
+        "evidence_and_uncertainty": "information_available",
+        "knowledge_eligibility": "ineligible_knowledge"
+      },
+      "customer_eligible": false,
+      "knowledge_consumed": [
+        "rule-fitted-wide-balanced"
+      ],
+      "missing_or_uncertain": [
+        "personal:lifestyle.clothing_sizes",
+        "personal:body_evaluation",
+        "personal:preferences.explicit_style_preferences.materials",
+        "personal:preferences.preferred_fits",
+        "personal:lifestyle.clothing_sizes_and_body_evaluation"
+      ],
+      "blockers": [
+        "concept_unresolved",
+        "missing_trusted_gate"
+      ]
+    },
+    {
+      "scenario_id": "F03_formal_event",
+      "candidate_id": "F03_formal_event-color",
+      "domain": "color_palette",
+      "dimensions": {
+        "aesthetic_compatibility": "unknown",
+        "physical_feasibility": "not_evaluated",
+        "personal_preference_alignment": "supported_compatible",
+        "practical_suitability": "unknown",
+        "evidence_and_uncertainty": "information_available",
+        "knowledge_eligibility": "supported_constraint"
+      },
+      "customer_eligible": false,
+      "knowledge_consumed": [
+        "term-burgundy"
+      ],
+      "missing_or_uncertain": [
+        "personal:request.occasion",
+        "personal:request.weather",
+        "personal:request.request_budget_cap",
+        "personal:preferences.explicit_style_preferences.materials",
+        "personal:preferences.preferred_fits",
+        "personal:lifestyle.clothing_sizes_and_body_evaluation"
+      ],
+      "blockers": [
+        "dormant_production_guidance_gate"
+      ]
+    },
+    {
+      "scenario_id": "F03_formal_event",
+      "candidate_id": "F03_formal_event-garment",
+      "domain": "garment",
+      "dimensions": {
+        "aesthetic_compatibility": "unknown",
+        "physical_feasibility": "unknown",
+        "personal_preference_alignment": "unknown",
+        "practical_suitability": "unknown",
+        "evidence_and_uncertainty": "information_available",
+        "knowledge_eligibility": "unknown"
+      },
+      "customer_eligible": false,
+      "knowledge_consumed": [],
+      "missing_or_uncertain": [
+        "personal:lifestyle.clothing_sizes",
+        "personal:body_evaluation",
+        "personal:relevant_explicit_preferences",
+        "personal:request.occasion",
+        "personal:request.weather",
+        "personal:request.request_budget_cap",
+        "personal:preferences.explicit_style_preferences.materials",
+        "personal:preferences.preferred_fits",
+        "personal:lifestyle.clothing_sizes_and_body_evaluation",
+        "candidate:knowledge_items"
+      ],
+      "blockers": []
+    },
+    {
+      "scenario_id": "F03_formal_event",
+      "candidate_id": "F03_formal_event-footwear",
+      "domain": "footwear",
+      "dimensions": {
+        "aesthetic_compatibility": "ineligible_knowledge",
+        "physical_feasibility": "unknown",
+        "personal_preference_alignment": "unknown",
+        "practical_suitability": "supported_feasible",
+        "evidence_and_uncertainty": "information_available",
+        "knowledge_eligibility": "unknown",
+        "request_occasion_suitability": "supported_feasible"
+      },
+      "customer_eligible": false,
+      "knowledge_consumed": [
+        "term-leather"
+      ],
+      "missing_or_uncertain": [
+        "personal:lifestyle.clothing_sizes.footwear",
+        "personal:relevant_explicit_preferences",
+        "personal:preferences.explicit_style_preferences.materials",
+        "personal:preferences.preferred_fits",
+        "personal:lifestyle.clothing_sizes_and_body_evaluation",
+        "candidate:footwear_dimensions",
+        "candidate:knowledge_items"
+      ],
+      "blockers": [
+        "concept_unresolved"
+      ]
+    },
+    {
+      "scenario_id": "F03_formal_event",
+      "candidate_id": "F03_formal_event-accessory",
+      "domain": "accessory",
+      "dimensions": {
+        "aesthetic_compatibility": "unknown",
+        "physical_feasibility": "unsupported_knowledge",
+        "personal_preference_alignment": "unknown",
+        "practical_suitability": "unknown",
+        "evidence_and_uncertainty": "information_available",
+        "knowledge_eligibility": "supported_constraint"
+      },
+      "customer_eligible": false,
+      "knowledge_consumed": [
+        "term-leather-belt",
+        "term-leather"
+      ],
+      "missing_or_uncertain": [
+        "personal:relevant_explicit_preferences",
+        "personal:preferences.explicit_style_preferences.materials",
+        "personal:preferences.preferred_fits",
+        "personal:lifestyle.clothing_sizes_and_body_evaluation",
+        "candidate:size_or_dimensions",
+        "candidate:construction",
+        "candidate:functional_characteristics"
+      ],
+      "blockers": [
+        "m4_8_accessory_construction_unrepresentable_in_schema",
+        "POL-14",
+        "dormant_production_guidance_gate"
+      ]
+    },
+    {
+      "scenario_id": "F03_formal_event",
+      "candidate_id": "F03_formal_event-aesthetic",
+      "domain": "aesthetic",
+      "dimensions": {
+        "aesthetic_compatibility": "unknown",
+        "physical_feasibility": "not_evaluated",
+        "personal_preference_alignment": "supported_compatible",
+        "practical_suitability": "unknown",
+        "evidence_and_uncertainty": "information_available",
+        "knowledge_eligibility": "supported_constraint"
+      },
+      "customer_eligible": false,
+      "knowledge_consumed": [],
+      "missing_or_uncertain": [
+        "personal:request.occasion",
+        "personal:request.weather",
+        "personal:request.request_budget_cap",
+        "personal:preferences.explicit_style_preferences.materials",
+        "personal:preferences.preferred_fits",
+        "personal:lifestyle.clothing_sizes_and_body_evaluation"
+      ],
+      "blockers": [
+        "dormant_production_guidance_gate"
+      ]
+    },
+    {
+      "scenario_id": "F03_formal_event",
+      "candidate_id": "F03_formal_event-occasion",
+      "domain": "outfit",
+      "dimensions": {
+        "aesthetic_compatibility": "supported_compatible",
+        "physical_feasibility": "unknown",
+        "personal_preference_alignment": "supported_compatible",
+        "practical_suitability": "supported_feasible",
+        "evidence_and_uncertainty": "information_available",
+        "knowledge_eligibility": "supported_constraint"
+      },
+      "customer_eligible": false,
+      "knowledge_consumed": [
+        "rule-fitted-wide-balanced",
+        "term-burgundy"
+      ],
+      "missing_or_uncertain": [
+        "personal:lifestyle.clothing_sizes",
+        "personal:body_evaluation",
+        "personal:preferences.explicit_style_preferences.materials",
+        "personal:preferences.preferred_fits",
+        "personal:lifestyle.clothing_sizes_and_body_evaluation"
+      ],
+      "blockers": [
+        "dormant_production_guidance_gate"
+      ]
+    },
+    {
+      "scenario_id": "F04_low_maintenance_daily",
+      "candidate_id": "F04_low_maintenance_daily-color",
+      "domain": "color_palette",
+      "dimensions": {
+        "aesthetic_compatibility": "unknown",
+        "physical_feasibility": "not_evaluated",
+        "personal_preference_alignment": "supported_compatible",
+        "practical_suitability": "unknown",
+        "evidence_and_uncertainty": "information_available",
+        "knowledge_eligibility": "supported_constraint"
+      },
+      "customer_eligible": false,
+      "knowledge_consumed": [
+        "term-beige"
+      ],
+      "missing_or_uncertain": [
+        "personal:request.occasion",
+        "personal:request.weather",
+        "personal:request.request_budget_cap",
+        "personal:preferences.explicit_style_preferences.materials",
+        "personal:preferences.preferred_fits",
+        "personal:lifestyle.clothing_sizes_and_body_evaluation"
+      ],
+      "blockers": [
+        "dormant_production_guidance_gate"
+      ]
+    },
+    {
+      "scenario_id": "F04_low_maintenance_daily",
+      "candidate_id": "F04_low_maintenance_daily-garment",
+      "domain": "garment",
+      "dimensions": {
+        "aesthetic_compatibility": "unknown",
+        "physical_feasibility": "unknown",
+        "personal_preference_alignment": "unknown",
+        "practical_suitability": "unknown",
+        "evidence_and_uncertainty": "information_available",
+        "knowledge_eligibility": "supported_constraint"
+      },
+      "customer_eligible": false,
+      "knowledge_consumed": [
+        "term-dark-denim-jeans"
+      ],
+      "missing_or_uncertain": [
+        "personal:lifestyle.clothing_sizes",
+        "personal:body_evaluation",
+        "personal:relevant_explicit_preferences",
+        "personal:request.occasion",
+        "personal:request.weather",
+        "personal:request.request_budget_cap",
+        "personal:preferences.explicit_style_preferences.materials",
+        "personal:preferences.preferred_fits",
+        "personal:lifestyle.clothing_sizes_and_body_evaluation"
+      ],
+      "blockers": [
+        "dormant_production_guidance_gate"
+      ]
+    },
+    {
+      "scenario_id": "F04_low_maintenance_daily",
+      "candidate_id": "F04_low_maintenance_daily-footwear",
+      "domain": "footwear",
+      "dimensions": {
+        "aesthetic_compatibility": "ineligible_knowledge",
+        "physical_feasibility": "unknown",
+        "personal_preference_alignment": "unknown",
+        "practical_suitability": "supported_feasible",
+        "evidence_and_uncertainty": "information_available",
+        "knowledge_eligibility": "unknown",
+        "request_occasion_suitability": "supported_feasible"
+      },
+      "customer_eligible": false,
+      "knowledge_consumed": [],
+      "missing_or_uncertain": [
+        "personal:lifestyle.clothing_sizes.footwear",
+        "personal:relevant_explicit_preferences",
+        "personal:preferences.explicit_style_preferences.materials",
+        "personal:preferences.preferred_fits",
+        "personal:lifestyle.clothing_sizes_and_body_evaluation",
+        "candidate:footwear_dimensions",
+        "candidate:knowledge_items"
+      ],
+      "blockers": [
+        "concept_unresolved"
+      ]
+    },
+    {
+      "scenario_id": "F04_low_maintenance_daily",
+      "candidate_id": "F04_low_maintenance_daily-accessory",
+      "domain": "accessory",
+      "dimensions": {
+        "aesthetic_compatibility": "unknown",
+        "physical_feasibility": "unsupported_knowledge",
+        "personal_preference_alignment": "unknown",
+        "practical_suitability": "unknown",
+        "evidence_and_uncertainty": "information_available",
+        "knowledge_eligibility": "ineligible_knowledge"
+      },
+      "customer_eligible": false,
+      "knowledge_consumed": [
+        "term-canvas-tote"
+      ],
+      "missing_or_uncertain": [
+        "personal:relevant_explicit_preferences",
+        "personal:preferences.explicit_style_preferences.materials",
+        "personal:preferences.preferred_fits",
+        "personal:lifestyle.clothing_sizes_and_body_evaluation",
+        "candidate:size_or_dimensions",
+        "candidate:construction",
+        "candidate:functional_characteristics"
+      ],
+      "blockers": [
+        "m4_8_accessory_construction_unrepresentable_in_schema",
+        "POL-14",
+        "draft_not_eligible",
+        "missing_trusted_gate"
+      ]
+    },
+    {
+      "scenario_id": "F04_low_maintenance_daily",
+      "candidate_id": "F04_low_maintenance_daily-aesthetic",
+      "domain": "aesthetic",
+      "dimensions": {
+        "aesthetic_compatibility": "unknown",
+        "physical_feasibility": "not_evaluated",
+        "personal_preference_alignment": "supported_compatible",
+        "practical_suitability": "unknown",
+        "evidence_and_uncertainty": "information_available",
+        "knowledge_eligibility": "supported_constraint"
+      },
+      "customer_eligible": false,
+      "knowledge_consumed": [],
+      "missing_or_uncertain": [
+        "personal:request.occasion",
+        "personal:request.weather",
+        "personal:request.request_budget_cap",
+        "personal:preferences.explicit_style_preferences.materials",
+        "personal:preferences.preferred_fits",
+        "personal:lifestyle.clothing_sizes_and_body_evaluation"
+      ],
+      "blockers": [
+        "dormant_production_guidance_gate"
+      ]
+    },
+    {
+      "scenario_id": "F04_low_maintenance_daily",
+      "candidate_id": "F04_low_maintenance_daily-occasion",
+      "domain": "outfit",
+      "dimensions": {
+        "aesthetic_compatibility": "supported_compatible",
+        "physical_feasibility": "unknown",
+        "personal_preference_alignment": "supported_compatible",
+        "practical_suitability": "supported_feasible",
+        "evidence_and_uncertainty": "information_available",
+        "knowledge_eligibility": "supported_constraint"
+      },
+      "customer_eligible": false,
+      "knowledge_consumed": [
+        "rule-fitted-wide-balanced",
+        "term-beige"
+      ],
+      "missing_or_uncertain": [
+        "personal:lifestyle.clothing_sizes",
+        "personal:body_evaluation",
+        "personal:preferences.explicit_style_preferences.materials",
+        "personal:preferences.preferred_fits",
+        "personal:lifestyle.clothing_sizes_and_body_evaluation"
+      ],
+      "blockers": [
+        "dormant_production_guidance_gate"
+      ]
+    },
+    {
+      "scenario_id": "F05_missing_fit_and_occasion",
+      "candidate_id": "F05_missing_fit_and_occasion-color",
+      "domain": "color_palette",
+      "dimensions": {
+        "aesthetic_compatibility": "unknown",
+        "physical_feasibility": "not_evaluated",
+        "personal_preference_alignment": "unknown",
+        "practical_suitability": "unknown",
+        "evidence_and_uncertainty": "information_available",
+        "knowledge_eligibility": "supported_constraint"
+      },
+      "customer_eligible": false,
+      "knowledge_consumed": [],
+      "missing_or_uncertain": [
+        "personal:relevant_explicit_preferences",
+        "personal:request.occasion",
+        "personal:request.weather",
+        "personal:request.request_budget_cap",
+        "personal:preferences.explicit_style_preferences.colors",
+        "personal:preferences.explicit_style_preferences.materials",
+        "personal:preferences.explicit_style_preferences.aesthetics",
+        "personal:preferences.preferred_fits",
+        "personal:request.occasion_or_preferred_occasions",
+        "personal:lifestyle.clothing_sizes_and_body_evaluation"
+      ],
+      "blockers": [
+        "dormant_production_guidance_gate"
+      ]
+    },
+    {
+      "scenario_id": "F05_missing_fit_and_occasion",
+      "candidate_id": "F05_missing_fit_and_occasion-garment",
+      "domain": "garment",
+      "dimensions": {
+        "aesthetic_compatibility": "unknown",
+        "physical_feasibility": "unknown",
+        "personal_preference_alignment": "unknown",
+        "practical_suitability": "unknown",
+        "evidence_and_uncertainty": "information_available",
+        "knowledge_eligibility": "supported_constraint"
+      },
+      "customer_eligible": false,
+      "knowledge_consumed": [
+        "term-oxford-shirt",
+        "term-cotton",
+        "term-slim-fit"
+      ],
+      "missing_or_uncertain": [
+        "personal:lifestyle.clothing_sizes",
+        "personal:body_evaluation",
+        "personal:relevant_explicit_preferences",
+        "personal:request.occasion",
+        "personal:request.weather",
+        "personal:request.request_budget_cap",
+        "personal:preferences.explicit_style_preferences.colors",
+        "personal:preferences.explicit_style_preferences.materials",
+        "personal:preferences.explicit_style_preferences.aesthetics",
+        "personal:preferences.preferred_fits",
+        "personal:request.occasion_or_preferred_occasions",
+        "personal:lifestyle.clothing_sizes_and_body_evaluation"
+      ],
+      "blockers": [
+        "dormant_production_guidance_gate"
+      ]
+    },
+    {
+      "scenario_id": "F05_missing_fit_and_occasion",
+      "candidate_id": "F05_missing_fit_and_occasion-footwear",
+      "domain": "footwear",
+      "dimensions": {
+        "aesthetic_compatibility": "unknown",
+        "physical_feasibility": "unknown",
+        "personal_preference_alignment": "unknown",
+        "practical_suitability": "unknown",
+        "evidence_and_uncertainty": "information_available",
+        "knowledge_eligibility": "supported_constraint"
+      },
+      "customer_eligible": false,
+      "knowledge_consumed": [
+        "term-chelsea-boots",
+        "term-leather"
+      ],
+      "missing_or_uncertain": [
+        "personal:lifestyle.clothing_sizes.footwear",
+        "personal:relevant_explicit_preferences",
+        "personal:request.occasion",
+        "personal:request.request_budget_cap",
+        "personal:preferences.explicit_style_preferences.colors",
+        "personal:preferences.explicit_style_preferences.materials",
+        "personal:preferences.explicit_style_preferences.aesthetics",
+        "personal:preferences.preferred_fits",
+        "personal:request.occasion_or_preferred_occasions",
+        "personal:lifestyle.clothing_sizes_and_body_evaluation",
+        "candidate:footwear_dimensions"
+      ],
+      "blockers": [
+        "dormant_production_guidance_gate"
+      ]
+    },
+    {
+      "scenario_id": "F05_missing_fit_and_occasion",
+      "candidate_id": "F05_missing_fit_and_occasion-accessory",
+      "domain": "accessory",
+      "dimensions": {
+        "aesthetic_compatibility": "unknown",
+        "physical_feasibility": "unsupported_knowledge",
+        "personal_preference_alignment": "unknown",
+        "practical_suitability": "unknown",
+        "evidence_and_uncertainty": "information_available",
+        "knowledge_eligibility": "supported_constraint"
+      },
+      "customer_eligible": false,
+      "knowledge_consumed": [
+        "term-leather-belt",
+        "term-leather"
+      ],
+      "missing_or_uncertain": [
+        "personal:relevant_explicit_preferences",
+        "personal:preferences.explicit_style_preferences.colors",
+        "personal:preferences.explicit_style_preferences.materials",
+        "personal:preferences.explicit_style_preferences.aesthetics",
+        "personal:preferences.preferred_fits",
+        "personal:request.occasion_or_preferred_occasions",
+        "personal:lifestyle.clothing_sizes_and_body_evaluation",
+        "candidate:size_or_dimensions",
+        "candidate:construction",
+        "candidate:functional_characteristics"
+      ],
+      "blockers": [
+        "m4_8_accessory_construction_unrepresentable_in_schema",
+        "POL-14",
+        "dormant_production_guidance_gate"
+      ]
+    },
+    {
+      "scenario_id": "F05_missing_fit_and_occasion",
+      "candidate_id": "F05_missing_fit_and_occasion-aesthetic",
+      "domain": "aesthetic",
+      "dimensions": {
+        "aesthetic_compatibility": "unknown",
+        "physical_feasibility": "not_evaluated",
+        "personal_preference_alignment": "unknown",
+        "practical_suitability": "unknown",
+        "evidence_and_uncertainty": "information_available",
+        "knowledge_eligibility": "supported_constraint"
+      },
+      "customer_eligible": false,
+      "knowledge_consumed": [],
+      "missing_or_uncertain": [
+        "personal:relevant_explicit_preferences",
+        "personal:request.occasion",
+        "personal:request.weather",
+        "personal:request.request_budget_cap",
+        "personal:preferences.explicit_style_preferences.colors",
+        "personal:preferences.explicit_style_preferences.materials",
+        "personal:preferences.explicit_style_preferences.aesthetics",
+        "personal:preferences.preferred_fits",
+        "personal:request.occasion_or_preferred_occasions",
+        "personal:lifestyle.clothing_sizes_and_body_evaluation"
+      ],
+      "blockers": [
+        "dormant_production_guidance_gate"
+      ]
+    },
+    {
+      "scenario_id": "F05_missing_fit_and_occasion",
+      "candidate_id": "F05_missing_fit_and_occasion-occasion",
+      "domain": "outfit",
+      "dimensions": {
+        "aesthetic_compatibility": "supported_compatible",
+        "physical_feasibility": "unknown",
+        "personal_preference_alignment": "unknown",
+        "practical_suitability": "unknown",
+        "evidence_and_uncertainty": "information_available",
+        "knowledge_eligibility": "supported_constraint"
+      },
+      "customer_eligible": false,
+      "knowledge_consumed": [
+        "rule-fitted-wide-balanced"
+      ],
+      "missing_or_uncertain": [
+        "personal:lifestyle.clothing_sizes",
+        "personal:body_evaluation",
+        "personal:relevant_explicit_preferences",
+        "personal:request.occasion",
+        "personal:request.weather",
+        "personal:request.request_budget_cap",
+        "personal:preferences.explicit_style_preferences.colors",
+        "personal:preferences.explicit_style_preferences.materials",
+        "personal:preferences.explicit_style_preferences.aesthetics",
+        "personal:preferences.preferred_fits",
+        "personal:request.occasion_or_preferred_occasions",
+        "personal:lifestyle.clothing_sizes_and_body_evaluation"
+      ],
+      "blockers": [
+        "dormant_production_guidance_gate"
+      ]
+    }
+  ]
+}

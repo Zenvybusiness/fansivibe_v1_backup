@@ -1,0 +1,61 @@
+{
+  "artifact": "ADI04_FINAL_REMAINING_BLOCKERS",
+  "customer_release_blocked": true,
+  "items": [
+    {
+      "id": "B1",
+      "category": "governance and approval",
+      "blocker": "27 rules lack completed FFO review/qualifying approval receipts",
+      "owner": "authorized FFO governance and subject-matter reviewers"
+    },
+    {
+      "id": "B2",
+      "category": "candidate data",
+      "blocker": "approved candidate-specific facts incomplete across grooming and fashion domains",
+      "owner": "domain data owners and reviewers"
+    },
+    {
+      "id": "B3",
+      "category": "representation",
+      "blocker": "accessory physical construction semantics blocked by M4-8/POL-14",
+      "owner": "shared knowledge/schema governance"
+    },
+    {
+      "id": "B4",
+      "category": "combined appearance",
+      "blocker": "no approved relationship or combined maintenance rule",
+      "owner": "grooming domain reviewers"
+    },
+    {
+      "id": "B5",
+      "category": "recommendation alternatives",
+      "blocker": "D3.1 evaluates but does not rank/generate alternatives; real alternatives need eligible pools and existing recommendation path",
+      "owner": "recommendation and candidate-pool owners"
+    },
+    {
+      "id": "B6",
+      "category": "production activation",
+      "blocker": "K8-K13 unset and fail closed; verified bundle, approvals and explicit wiring required",
+      "owner": "authorized governance and runtime owners"
+    },
+    {
+      "id": "B7",
+      "category": "customer acceptance",
+      "blocker": "ADI-03D.1 Flutter/browser journey acceptance pending",
+      "owner": "Flutter/product implementation owner"
+    }
+  ],
+  "completed_scope": [
+    "ADI-04A through ADI-04D evidence consolidation",
+    "27-rule queue",
+    "candidate data requirements",
+    "governed activation plan",
+    "synthetic technical acceptance"
+  ],
+  "not_performed": [
+    "Flutter/browser implementation",
+    "commercial catalogue/product collection",
+    "publication or draft promotion",
+    "production gate activation"
+  ]
+}

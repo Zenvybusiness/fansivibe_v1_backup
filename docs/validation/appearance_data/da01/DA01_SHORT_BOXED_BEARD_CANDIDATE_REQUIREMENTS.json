@@ -1,0 +1,210 @@
+{
+  "artifact": "DA01_SHORT_BOXED_BEARD_CANDIDATE_REQUIREMENTS",
+  "version": 1,
+  "candidate": {
+    "canonical_id": "grooming-short-boxed-beard",
+    "canonical_doc_id": "term-grooming-short-boxed-beard",
+    "version": 1,
+    "status": "draft",
+    "current_ffo_profile": {
+      "style": "Short boxed beard",
+      "name": "Short boxed beard",
+      "catalog_batch": "grooming-k8a1",
+      "catalog_classification": "independent",
+      "profile": {
+        "family": "full_beard",
+        "construction_class": "styled",
+        "construction": {
+          "regions": {
+            "overall": {
+              "coverage": "full",
+              "length": "short"
+            },
+            "cheeks": {
+              "coverage": "full",
+              "length": "short"
+            },
+            "jawline": {
+              "coverage": "full",
+              "length": "short"
+            },
+            "chin": {
+              "coverage": "full",
+              "length": "short"
+            },
+            "neckline": {
+              "edge": "defined"
+            }
+          },
+          "outline": "squared",
+          "edge": "defined"
+        },
+        "variation_axes": [
+          "length",
+          "outline",
+          "edge"
+        ],
+        "claim_references": [
+          {
+            "doc_id": "rule-grooming-beard-construction",
+            "revision": 1,
+            "claim_id": "boxed-beard-construction",
+            "role": "construction",
+            "essential": true
+          },
+          {
+            "doc_id": "rule-grooming-beard-construction",
+            "revision": 1,
+            "claim_id": "full-beard-family",
+            "role": "construction",
+            "essential": false
+          }
+        ]
+      },
+      "construction_notes": "Short boxed reference tapers from sideburns to chin."
+    }
+  },
+  "facts": [
+    {
+      "field": "construction",
+      "claim": "Short close full coverage through cheeks, jawline and chin, squared/boxed outline and defined edges/neckline; sideburn-to-chin taper is example-specific.",
+      "support": "FFO term v1 and boxed/full-beard claims; Wahl short-boxed guide; Live Bearded boxed example",
+      "conditions": "Review front, both sides and neckline. Reviewer must decide whether moustache connection is invariant or one pictured variant.",
+      "limitations": "Live Bearded example is long beard and supports box geometry only. No universal length, corner angle or taper."
+    },
+    {
+      "field": "regional_growth",
+      "claim": "This candidate uses visible cheek, jaw and chin coverage; no individual density threshold or minimum grow-out period is established.",
+      "support": "FFO term; FFO growth requirements v2 (limited full-beard claim); Wahl natural-border guide",
+      "conditions": "Use observed current coverage, connection, length and direction only; distinguish absence from unobserved/recently shaved.",
+      "limitations": "No density measurement, growth forecast, medical inference or automatic rejection from coarse ‘patchy’ label."
+    },
+    {
+      "field": "outline_and_edges",
+      "claim": "Start from natural growth borders; define cheek/side border and neckline; compare both sides.",
+      "support": "Wahl guide; Live Bearded boxed example; FFO trim-technique v1 (mostly supported)",
+      "conditions": "Customer states preferred line; barber confirms it on wearer.",
+      "limitations": "Source-specific neckline distances and upkeep frequencies are examples, not constants."
+    },
+    {
+      "field": "maintenance",
+      "claim": "Task categories include combing with growth, checking dry shape, and refreshing chosen borders/length.",
+      "support": "Wahl; FFO maintenance routine and practicality rules v1",
+      "conditions": "Compare with customer-reported time, comfort and actual tools.",
+      "limitations": "No duration or universal schedule. Wahl’s frequency is an example only."
+    },
+    {
+      "field": "barber_and_trimming_instructions",
+      "claim": "Use natural borders, work conservatively, compare both sides and check dry result; use tool-specific instructions.",
+      "support": "Wahl; FFO trim-technique v1",
+      "conditions": "Customer confirms tool access or agrees to professional service.",
+      "limitations": "No translated guards, exact height or assumed home-trim access; stop when change exceeds confidence."
+    },
+    {
+      "field": "alternatives",
+      "claim": "Existing candidates are Classic Goatee and Van Dyke. Both clear cheeks; goatee focuses chin/under-lip with moustache-label ambiguity; Van Dyke uses pointed chin beard and disconnected moustache.",
+      "support": "Existing FFO term docs v1 and goatee rule v1; Beardbrand/Wahl",
+      "conditions": "Only compare after customer accepts possible cheek-coverage change.",
+      "limitations": "Not equivalent replacements; candidate terms and rule remain draft; no automatic recommendation."
+    }
+  ],
+  "customer_fields": [
+    "current coverage by cheek, jaw, chin, moustache, sideburn and neck (unknown allowed)",
+    "regional length/direction and connection (no density threshold)",
+    "line/neckline preferences",
+    "daily and weekly time separately, explicit zero preserved",
+    "actual tools/service access, budget, skin comfort/work restrictions only when relevant",
+    "goal/boundaries alternatives must preserve"
+  ],
+  "decision_roles": {
+    "hard_constraints": "None generic. Confirmed absence in a required region can make this exact present full-coverage construction conditionally unavailable; no future-growth or customer-suitability inference.",
+    "conditional_feasibility": "Observed regional coverage/usable length/direction; missing/coarse values unknown.",
+    "preference": "outline, moustache treatment, length and edge choices after professional review.",
+    "instruction": "Trim/maintenance explanation only, not rank."
+  },
+  "source_index": [
+    {
+      "id": "S1",
+      "title": "The French Crop: How to Get It and Style It",
+      "publisher": "CADMEN Academy",
+      "url": "https://academy.cadmen.ca/blogs/b/barber-french-crop-guide",
+      "verification": "opened; forward fringe, variants and styling reviewed",
+      "limitation": "Source measurements/trim interval are examples only."
+    },
+    {
+      "id": "S2",
+      "title": "Textured Crop vs French Crop: What to Ask Your Barber",
+      "publisher": "EMS Barbershop",
+      "url": "https://emsbarbershop.com/textured-crop-vs-french-crop/",
+      "verification": "opened; fringe, cowlick and curl notes reviewed",
+      "limitation": "No personalized suitability inference."
+    },
+    {
+      "id": "S3",
+      "title": "French Crop Haircut: Styles & How to Ask",
+      "publisher": "Jonny the Barber Williamsville",
+      "url": "https://www.jonnythebarber.com/blog/french-crop-haircut/",
+      "verification": "opened; barber guide reviewed",
+      "limitation": "Face-shape claims excluded."
+    },
+    {
+      "id": "S4",
+      "title": "How to Achieve the Short Boxed Beard",
+      "publisher": "Wahl USA",
+      "url": "https://wahlusa.com/how-to/shaving/beard-styles-short-boxed-beard",
+      "verification": "opened; construction and trim steps reviewed",
+      "limitation": "Length and 2–3 times/week upkeep are vendor examples, not candidate requirements."
+    },
+    {
+      "id": "S5",
+      "title": "Long Boxed Beard: How to Trim & Style",
+      "publisher": "Live Bearded",
+      "url": "https://livebearded.com/blogs/do-better/massive-beard-trim-long-boxed-beard-style",
+      "verification": "opened; boxed line example reviewed",
+      "limitation": "Long-beard example; no length or growth interval transferred to short candidate."
+    },
+    {
+      "id": "S6",
+      "title": "The Definitive Guide to Goatee Styles",
+      "publisher": "Beardbrand",
+      "url": "https://www.beardbrand.com/blogs/urbanbeardsman/goatee-styles",
+      "verification": "opened; goatee/Van Dyke distinction reviewed",
+      "limitation": "No aesthetic suitability claim."
+    },
+    {
+      "id": "S7",
+      "title": "How to Trim a Van Dyke Beard Goatee",
+      "publisher": "Wahl USA",
+      "url": "https://wahlusa.com/how-to/beard-mustache-trimming/goatee-styles/van-dyke-beard",
+      "verification": "opened; construction reviewed",
+      "limitation": "No growth-time or personal suitability claim."
+    },
+    {
+      "id": "S8",
+      "title": "The Textured Crop Haircut: A Spec Sheet",
+      "publisher": "Jonny the Barber Tonawanda",
+      "url": "https://www.jonnythebarber.com/blog/textured-crop-haircut/",
+      "verification": "existing ADI03A reference record",
+      "limitation": "Used only to distinguish separated texture from contained forward construction."
+    },
+    {
+      "id": "S9",
+      "title": "Curly hair cut/style/maintenance guidance",
+      "publisher": "Sam Villa",
+      "url": "https://www.samvilla.com/blogs/hair-tutorials/how-to-cut-style-and-maintain-curly-hair",
+      "verification": "existing FFO evidence reference",
+      "limitation": "Used for dry curl assessment, not a universal technique."
+    },
+    {
+      "id": "S10",
+      "title": "Hair care: styling without damage",
+      "publisher": "American Academy of Dermatology",
+      "url": "https://www.aad.org/public/diseases/hair-loss/hair-care/styling",
+      "verification": "existing FFO evidence reference",
+      "limitation": "General care only; no exact candidate routine/time."
+    }
+  ],
+  "professional_review": "pending",
+  "confidence": null,
+  "approval": "not issued"
+}

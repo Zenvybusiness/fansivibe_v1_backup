@@ -74,6 +74,7 @@ class HairstyleRecommendation {
     required this.bestFor,
     this.icon = Icons.face_rounded,
     this.advisorSnapshot,
+    this.appearanceReference,
   });
 
   final String id;
@@ -86,6 +87,7 @@ class HairstyleRecommendation {
   final String bestFor;
   final IconData icon;
   final Map<String, dynamic>? advisorSnapshot;
+  final Map<String, dynamic>? appearanceReference;
 
   factory HairstyleRecommendation.fromJson(Map<String, dynamic> json) =>
       HairstyleRecommendation(
@@ -99,6 +101,8 @@ class HairstyleRecommendation {
         stylingTips: json['stylingTips'] as String? ?? '',
         maintenance: json['maintenance'] as String? ?? '',
         bestFor: json['bestFor'] as String? ?? '',
+        appearanceReference:
+            json['appearance_reference'] as Map<String, dynamic>?,
       );
 
   Map<String, dynamic> toJson() => {
@@ -111,6 +115,8 @@ class HairstyleRecommendation {
     'maintenance': maintenance,
     'bestFor': bestFor,
     if (advisorSnapshot != null) ...advisorSnapshot!,
+    if (appearanceReference != null)
+      'appearance_reference': appearanceReference,
   };
 }
 

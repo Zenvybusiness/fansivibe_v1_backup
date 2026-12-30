@@ -15,6 +15,9 @@ class UnifiedMediaAsset {
     required this.sortOrder,
     required this.contentType,
     this.variantId,
+    this.viewRole,
+    this.pixelWidth,
+    this.pixelHeight,
     this.altText,
     this.url,
     this.thumbnailUrl,
@@ -29,6 +32,9 @@ class UnifiedMediaAsset {
       sortOrder: (json['sort_order'] as num?)?.toInt() ?? 0,
       contentType: (json['content_type'] ?? '').toString(),
       variantId: json['variant_id'] as String?,
+      viewRole: json['view_role'] as String?,
+      pixelWidth: (json['pixel_width'] as num?)?.toInt(),
+      pixelHeight: (json['pixel_height'] as num?)?.toInt(),
       altText: json['alt_text'] as String?,
       url: json['url'] as String?,
       thumbnailUrl: json['thumbnail_url'] as String?,
@@ -43,6 +49,9 @@ class UnifiedMediaAsset {
   final int sortOrder;
   final String contentType;
   final String? variantId;
+  final String? viewRole;
+  final int? pixelWidth;
+  final int? pixelHeight;
   final String? altText;
   final String? url;
   final String? thumbnailUrl;
@@ -50,19 +59,14 @@ class UnifiedMediaAsset {
 }
 
 class UnifiedVariant {
-  const UnifiedVariant({
-    required this.id,
-    this.sku,
-    this.size,
-    this.color,
-  });
+  const UnifiedVariant({required this.id, this.sku, this.size, this.color});
 
   factory UnifiedVariant.fromJson(Map<String, dynamic> json) => UnifiedVariant(
-        id: (json['id'] ?? '').toString(),
-        sku: json['sku'] as String?,
-        size: json['size'] as String?,
-        color: json['color'] as String?,
-      );
+    id: (json['id'] ?? '').toString(),
+    sku: json['sku'] as String?,
+    size: json['size'] as String?,
+    color: json['color'] as String?,
+  );
 
   final String id;
   final String? sku;
@@ -86,20 +90,20 @@ class UnifiedOffer {
   });
 
   factory UnifiedOffer.fromJson(Map<String, dynamic> json) => UnifiedOffer(
-        id: (json['id'] ?? '').toString(),
-        variantId: json['variant_id'] as String?,
-        retailerName: (json['retailer_name'] ?? json['retailer_slug']) as String?,
-        productUrl: (json['customer_eligible'] == false)
-            ? null
-            : (json['buy_url'] as String? ?? json['product_url'] as String?),
-        price: (json['price'] as num?)?.toDouble(),
-        originalPrice: (json['original_price'] as num?)?.toDouble(),
-        currency: (json['currency'] ?? 'INR').toString(),
-        inStock: json['in_stock'] == true,
-        freshnessStatus: (json['freshness_status'] ?? 'unverified').toString(),
-        freshnessWarning: json['freshness_warning'] as String?,
-        includeInPriceComparison: json['include_in_price_comparison'] == true,
-      );
+    id: (json['id'] ?? '').toString(),
+    variantId: json['variant_id'] as String?,
+    retailerName: (json['retailer_name'] ?? json['retailer_slug']) as String?,
+    productUrl: (json['customer_eligible'] == false)
+        ? null
+        : (json['buy_url'] as String? ?? json['product_url'] as String?),
+    price: (json['price'] as num?)?.toDouble(),
+    originalPrice: (json['original_price'] as num?)?.toDouble(),
+    currency: (json['currency'] ?? 'INR').toString(),
+    inStock: json['in_stock'] == true,
+    freshnessStatus: (json['freshness_status'] ?? 'unverified').toString(),
+    freshnessWarning: json['freshness_warning'] as String?,
+    includeInPriceComparison: json['include_in_price_comparison'] == true,
+  );
 
   final String id;
   final String? variantId;
@@ -194,35 +198,47 @@ class UnifiedCatalogueEntry {
       subtitle: json['subtitle'] as String?,
       shortDescription: (json['short_description'] ?? '').toString(),
       secondaryTags: (json['secondary_tags'] is List)
-          ? (json['secondary_tags'] as List).map((e) => e.toString()).toList(growable: false)
+          ? (json['secondary_tags'] as List)
+                .map((e) => e.toString())
+                .toList(growable: false)
           : const <String>[],
-      extensionPayload:
-          ext is Map<String, dynamic> ? ext : const <String, dynamic>{},
+      extensionPayload: ext is Map<String, dynamic>
+          ? ext
+          : const <String, dynamic>{},
       media: (json['media'] is List)
-          ? (json['media'] as List)
-              .map((m) => UnifiedMediaAsset.fromJson(m as Map<String, dynamic>))
-              .toList(growable: false)
+          ? ((json['media'] as List)
+                .map(
+                  (m) => UnifiedMediaAsset.fromJson(m as Map<String, dynamic>),
+                )
+                .toList()
+              ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder)))
           : const <UnifiedMediaAsset>[],
       variants: (json['variants'] is List)
           ? (json['variants'] as List)
-              .map((v) => UnifiedVariant.fromJson(v as Map<String, dynamic>))
-              .toList(growable: false)
+                .map((v) => UnifiedVariant.fromJson(v as Map<String, dynamic>))
+                .toList(growable: false)
           : const <UnifiedVariant>[],
       offers: (json['offers'] is List)
           ? (json['offers'] as List)
-              .map((o) => UnifiedOffer.fromJson(o as Map<String, dynamic>))
-              .toList(growable: false)
+                .map((o) => UnifiedOffer.fromJson(o as Map<String, dynamic>))
+                .toList(growable: false)
           : const <UnifiedOffer>[],
       lookComponents: (json['look_components'] is List)
           ? (json['look_components'] as List)
-              .map((c) => UnifiedLookComponent.fromJson(c as Map<String, dynamic>))
-              .toList(growable: false)
+                .map(
+                  (c) =>
+                      UnifiedLookComponent.fromJson(c as Map<String, dynamic>),
+                )
+                .toList(growable: false)
           : const <UnifiedLookComponent>[],
       knowledgeMappings: (json['knowledge_mappings'] is List)
           ? (json['knowledge_mappings'] as List)
-              .map((k) => UnifiedKnowledgeRef.fromJson(k as Map<String, dynamic>))
-              .where((k) => k.customerEligible)
-              .toList(growable: false)
+                .map(
+                  (k) =>
+                      UnifiedKnowledgeRef.fromJson(k as Map<String, dynamic>),
+                )
+                .where((k) => k.customerEligible)
+                .toList(growable: false)
           : const <UnifiedKnowledgeRef>[],
       demandSignalAvailable: json['demand_signal_available'] == true,
     );
@@ -252,10 +268,14 @@ class UnifiedCatalogueEntry {
   /// Never exposes another variant's exclusive images.
   List<UnifiedMediaAsset> mediaForVariant(String? variantId) {
     if (variantId == null || variantId.isEmpty) {
-      final shared = media.where((m) => m.variantId == null).toList(growable: false);
+      final shared = media
+          .where((m) => m.variantId == null)
+          .toList(growable: false);
       return shared.isNotEmpty ? shared : media;
     }
-    final exact = media.where((m) => m.variantId == variantId).toList(growable: false);
+    final exact = media
+        .where((m) => m.variantId == variantId)
+        .toList(growable: false);
     if (exact.isNotEmpty) return exact;
     return media.where((m) => m.variantId == null).toList(growable: false);
   }
@@ -308,7 +328,7 @@ class UnifiedCatalogueResult<T> {
   const UnifiedCatalogueResult._({this.data, this.failure});
   const UnifiedCatalogueResult.success(T data) : this._(data: data);
   const UnifiedCatalogueResult.failure(UnifiedCatalogueFailure failure)
-      : this._(failure: failure);
+    : this._(failure: failure);
 
   final T? data;
   final UnifiedCatalogueFailure? failure;
@@ -327,9 +347,11 @@ class UnifiedCatalogueClient {
     http.Client? httpClient,
     String? baseUrl,
     this.cacheTtl = const Duration(minutes: 2),
-  })  : _client = httpClient ?? http.Client(),
-        _baseUrl = (baseUrl ?? AppConfig.resolvedApiBaseUrl)
-            .replaceAll(RegExp(r'/$'), '');
+  }) : _client = httpClient ?? http.Client(),
+       _baseUrl = (baseUrl ?? AppConfig.resolvedApiBaseUrl).replaceAll(
+         RegExp(r'/$'),
+         '',
+       );
 
   final http.Client _client;
   final String _baseUrl;
@@ -376,19 +398,24 @@ class UnifiedCatalogueClient {
     }
 
     try {
-      final uri = Uri.parse('$_baseUrl/v1/catalogue')
-          .replace(queryParameters: params);
+      final uri = Uri.parse(
+        '$_baseUrl/v1/catalogue',
+      ).replace(queryParameters: params);
       final resp = await _client.get(uri).timeout(const Duration(seconds: 12));
       if (resp.statusCode == 200) {
         final decoded = jsonDecode(resp.body) as Map<String, dynamic>;
         final rawItems = (decoded['items'] as List?) ?? const [];
         final items = rawItems
-            .map((e) => UnifiedCatalogueEntry.fromJson(e as Map<String, dynamic>))
+            .map(
+              (e) => UnifiedCatalogueEntry.fromJson(e as Map<String, dynamic>),
+            )
             .toList(growable: false);
         _listCache[cacheKey] = _CacheEntry(items, DateTime.now());
         return UnifiedCatalogueResult.success(items);
       }
-      return const UnifiedCatalogueResult.failure(UnifiedCatalogueFailure.unknown);
+      return const UnifiedCatalogueResult.failure(
+        UnifiedCatalogueFailure.unknown,
+      );
     } on Exception catch (e) {
       debugPrint('UnifiedCatalogueClient.listEntries error: $e');
       return const UnifiedCatalogueResult.failure(
@@ -415,7 +442,9 @@ class UnifiedCatalogueClient {
           UnifiedCatalogueFailure.notFound,
         );
       }
-      return const UnifiedCatalogueResult.failure(UnifiedCatalogueFailure.unknown);
+      return const UnifiedCatalogueResult.failure(
+        UnifiedCatalogueFailure.unknown,
+      );
     } on Exception {
       return const UnifiedCatalogueResult.failure(
         UnifiedCatalogueFailure.networkError,
@@ -461,7 +490,8 @@ class UnifiedCatalogueClient {
       final resp = await _client
           .get(uri, headers: {'Authorization': 'Bearer $token'})
           .timeout(const Duration(seconds: 12));
-      if (epoch != AuthSession.authVersion.value || token != AuthSession.token) {
+      if (epoch != AuthSession.authVersion.value ||
+          token != AuthSession.token) {
         return null;
       }
       AuthSession.noteStatus(resp.statusCode);

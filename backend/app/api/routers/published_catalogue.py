@@ -32,10 +32,27 @@ from app.application.catalogue_service import (
     is_entry_customer_eligible,
     serialize_entry_detail,
 )
+from app.application.appearance_references import get_customer_appearance_reference
 from app.config.settings import get_settings
 from app.infrastructure.db.models import CatalogueEntry
 
 router = APIRouter(prefix="/v1/catalogue", tags=["catalogue"])
+
+
+@router.get("/appearance/{canonical_id}")
+def get_published_appearance_reference(
+    canonical_id: str,
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """Resolve one exact FFO identity to its eligible ordered reference gallery."""
+    reference = get_customer_appearance_reference(db, canonical_id)
+    if reference is None:
+        raise ApiError(
+            status_code=404,
+            code="NOT_FOUND",
+            message="Eligible appearance reference not found.",
+        )
+    return reference
 
 
 @router.get("")

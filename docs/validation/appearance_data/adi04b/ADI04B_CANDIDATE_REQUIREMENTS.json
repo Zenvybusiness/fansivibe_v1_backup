@@ -1,0 +1,173 @@
+{
+  "candidate_count": 8,
+  "requirements": [
+    {
+      "candidate_id": "textured_quiff",
+      "domain": "hair",
+      "construction_rule_refs": [
+        "rule-hairstyle-natural-texture-dry-shape",
+        "rule-hairstyle-feasibility-drying-tools-and-heat-budget"
+      ],
+      "candidate_requirement_fields_needed": [
+        "texture_compatibility",
+        "density_or_volume_mapping",
+        "current_and_regional_length_requirements",
+        "natural_growth_direction_or_cowlick",
+        "daily_or_weekly_maintenance_demand"
+      ],
+      "approved_values_available": false,
+      "status": "internal_review_required",
+      "classification": "requirements become conditional or hard feasibility only when claim scope is explicit and evidence is approved; goals/time preferences remain preferences unless a candidate demand and customer limit are both known.",
+      "thresholds": "none invented; current exact/regional requirements remain unknown until sourced and reviewed."
+    },
+    {
+      "candidate_id": "classic_pompadour",
+      "domain": "hair",
+      "construction_rule_refs": [
+        "rule-hairstyle-natural-texture-dry-shape",
+        "rule-hairstyle-lifted-style-dry-hold-check",
+        "rule-hairstyle-feasibility-drying-tools-and-heat-budget"
+      ],
+      "candidate_requirement_fields_needed": [
+        "texture_compatibility",
+        "density_or_volume_mapping",
+        "current_and_regional_length_requirements",
+        "natural_growth_direction_or_cowlick",
+        "daily_or_weekly_maintenance_demand"
+      ],
+      "approved_values_available": false,
+      "status": "internal_review_required",
+      "classification": "requirements become conditional or hard feasibility only when claim scope is explicit and evidence is approved; goals/time preferences remain preferences unless a candidate demand and customer limit are both known.",
+      "thresholds": "none invented; current exact/regional requirements remain unknown until sourced and reviewed."
+    },
+    {
+      "candidate_id": "side_part",
+      "domain": "hair",
+      "construction_rule_refs": [
+        "rule-hairstyle-natural-texture-dry-shape",
+        "rule-hairstyle-feasibility-daily-direction-reset-and-lift"
+      ],
+      "candidate_requirement_fields_needed": [
+        "texture_compatibility",
+        "density_or_volume_mapping",
+        "current_and_regional_length_requirements",
+        "natural_growth_direction_or_cowlick",
+        "daily_or_weekly_maintenance_demand"
+      ],
+      "approved_values_available": false,
+      "status": "internal_review_required",
+      "classification": "requirements become conditional or hard feasibility only when claim scope is explicit and evidence is approved; goals/time preferences remain preferences unless a candidate demand and customer limit are both known.",
+      "thresholds": "none invented; current exact/regional requirements remain unknown until sourced and reviewed."
+    },
+    {
+      "candidate_id": "brushed_up_undercut",
+      "domain": "hair",
+      "construction_rule_refs": [
+        "rule-hairstyle-natural-texture-dry-shape",
+        "rule-hairstyle-feasibility-daily-direction-reset-and-lift"
+      ],
+      "candidate_requirement_fields_needed": [
+        "texture_compatibility",
+        "density_or_volume_mapping",
+        "current_and_regional_length_requirements",
+        "natural_growth_direction_or_cowlick",
+        "daily_or_weekly_maintenance_demand"
+      ],
+      "approved_values_available": false,
+      "status": "internal_review_required",
+      "classification": "requirements become conditional or hard feasibility only when claim scope is explicit and evidence is approved; goals/time preferences remain preferences unless a candidate demand and customer limit are both known.",
+      "thresholds": "none invented; current exact/regional requirements remain unknown until sourced and reviewed."
+    },
+    {
+      "candidate_id": "structured_goatee",
+      "domain": "beard",
+      "construction_rule_refs": [
+        "rule-grooming-beard-construction",
+        "rule-grooming-growth-requirements",
+        "rule-grooming-growth-uncertainty"
+      ],
+      "candidate_requirement_fields_needed": [
+        "required_growth_regions",
+        "coverage_and_connectedness",
+        "regional_density",
+        "current_and_regional_length_requirements",
+        "growth_direction",
+        "daily_or_weekly_maintenance_demand"
+      ],
+      "approved_values_available": false,
+      "status": "internal_review_required",
+      "classification": "requirements become conditional or hard feasibility only when claim scope is explicit and evidence is approved; goals/time preferences remain preferences unless a candidate demand and customer limit are both known.",
+      "thresholds": "none invented; current exact/regional requirements remain unknown until sourced and reviewed."
+    },
+    {
+      "candidate_id": "classic_stubble",
+      "domain": "beard",
+      "construction_rule_refs": [
+        "rule-grooming-growth-requirements",
+        "rule-grooming-maintenance-practicality",
+        "rule-grooming-trim-technique-and-tools"
+      ],
+      "candidate_requirement_fields_needed": [
+        "required_growth_regions",
+        "coverage_and_connectedness",
+        "regional_density",
+        "current_and_regional_length_requirements",
+        "growth_direction",
+        "daily_or_weekly_maintenance_demand"
+      ],
+      "approved_values_available": false,
+      "status": "internal_review_required",
+      "classification": "requirements become conditional or hard feasibility only when claim scope is explicit and evidence is approved; goals/time preferences remain preferences unless a candidate demand and customer limit are both known.",
+      "thresholds": "none invented; current exact/regional requirements remain unknown until sourced and reviewed."
+    },
+    {
+      "candidate_id": "full_beard",
+      "domain": "beard",
+      "construction_rule_refs": [
+        "rule-grooming-beard-construction",
+        "rule-grooming-growth-requirements",
+        "rule-grooming-growth-uncertainty",
+        "rule-grooming-maintenance-practicality"
+      ],
+      "candidate_requirement_fields_needed": [
+        "required_growth_regions",
+        "coverage_and_connectedness",
+        "regional_density",
+        "current_and_regional_length_requirements",
+        "growth_direction",
+        "daily_or_weekly_maintenance_demand"
+      ],
+      "approved_values_available": false,
+      "status": "internal_review_required",
+      "classification": "requirements become conditional or hard feasibility only when claim scope is explicit and evidence is approved; goals/time preferences remain preferences unless a candidate demand and customer limit are both known.",
+      "thresholds": "none invented; current exact/regional requirements remain unknown until sourced and reviewed."
+    },
+    {
+      "candidate_id": "goatee_with_mustache",
+      "domain": "beard",
+      "construction_rule_refs": [
+        "rule-grooming-beard-construction",
+        "rule-grooming-growth-requirements",
+        "rule-grooming-maintenance-practicality"
+      ],
+      "candidate_requirement_fields_needed": [
+        "required_growth_regions",
+        "coverage_and_connectedness",
+        "regional_density",
+        "current_and_regional_length_requirements",
+        "growth_direction",
+        "daily_or_weekly_maintenance_demand"
+      ],
+      "approved_values_available": false,
+      "status": "internal_review_required",
+      "classification": "requirements become conditional or hard feasibility only when claim scope is explicit and evidence is approved; goals/time preferences remain preferences unless a candidate demand and customer limit are both known.",
+      "thresholds": "none invented; current exact/regional requirements remain unknown until sourced and reviewed."
+    }
+  ],
+  "combination_requirements": {
+    "relationship_rule_id": "rule-general-grooming-combined-appearance",
+    "current_status": "draft",
+    "supported_scope": "Compare one local grooming change at a time; defer broader effects when evidence is missing.",
+    "not_supported": "No executable hairstyle/beard compatibility formula, no universal face-shape prescription, and no maintenance-minute aggregation."
+  }
+}

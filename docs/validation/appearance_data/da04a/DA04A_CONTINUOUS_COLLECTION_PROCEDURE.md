@@ -1,0 +1,13 @@
+# DA-04A Continuous Collection Procedure
+
+1. **Collect source evidence.** Use authorized public reports or contracted/provider data. Save the canonical source URL, publisher, publication date, actual observation period, retrieval date, audience and geography as separate facts. Never scrape restricted sources or treat retrieval time as observation time.
+2. **Classify the evidence.** Record the exact supported statement and whether it is a measured search signal, observed adoption, catalog activity, editorial report, forecast, interview or personal sighting. Preserve the source's comparison window and units. Leave unsupported details unknown; do not convert editorial language into demand.
+3. **Stage in the existing KE13 collection-only format.** Add stable observation ID, source, canonical subject term, domain, observation period, geography, audience, evidence type, direction only when explicit, seasonal context, freshness note, limitations and eligibility. Keep the record unapproved and customer-ineligible.
+4. **Resolve canonical identity.** Call `app.data.ffo.trend_access.resolve_trend_subject` for each term. Keep exact/alias mappings as equivalent identities; retain related mappings as context only; leave ambiguous/unresolved terms unresolved. Do not create aliases or identities in this workflow.
+5. **Validate input semantics.** For any authorized runtime observation, use existing `TrendObservationInput` fields and signal kinds. Set `observed_at` to the observation timestamp, `retrieved_at` to collection time, and preserve period, interval, unit, geography, source identifier and synthetic status. Do not send editorial/forecast records as search-interest or adoption signals. D5 product observations remain a separate catalog-evidence path.
+6. **Apply existing checks.** Validate source traceability, date ordering, supported signal kind, nonempty provenance, canonical mapping, duplicate key and missing-data statuses. Apply the existing per-signal freshness policy based on observation time; do not refresh old observations by recollecting them.
+7. **Review and release through existing FFO governance.** Professional/evidence review, eligible knowledge requirements, required receipts and trusted release configuration must be completed by authorized owners before customer use. Collection alone never changes production eligibility.
+
+## Current constraint
+
+Manual staging is reusable without application source changes. Continuous automated collection is not currently available: no authorized search/media provider credentials and license, provider adapter, or approved source contract were identified. Do not add an adapter or alter retrieval until those inputs and governance are present.

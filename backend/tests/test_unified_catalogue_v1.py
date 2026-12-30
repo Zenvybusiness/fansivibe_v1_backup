@@ -170,6 +170,252 @@ def test_d1_authoritative_knowledge_eligibility():
     assert all(not e.customer_eligible for e in dev_only)
 
 
+def test_adi03c_pilot_assets_persist_locally_and_stay_hidden(isolated_client, tmp_path):
+    """The two real pilot sets persist through the production storage wrapper without publication."""
+    import asyncio
+    from pathlib import Path
+
+    from app.application.catalogue_service import attach_media_asset, get_media_content
+    from app.application.appearance_references import get_customer_appearance_reference
+    from app.infrastructure.external.local_catalogue_storage import LocalCatalogueObjectStorage
+    from app.infrastructure.external.production_visual_asset_storage import ProductionVisualAssetStorage
+
+    _client, SessionLocal = isolated_client
+    root = Path(__file__).resolve().parents[2]
+    asset_root = root / "docs/validation/appearance_data/adi03a_assets"
+    storage = ProductionVisualAssetStorage(LocalCatalogueObjectStorage(tmp_path / "pilot-media"))
+    views_by_style = {
+        "hair-french-crop": ("hair-french-crop", ("front", "left", "right", "back")),
+        "grooming-short-boxed-beard": (
+            "grooming-short-boxed-beard", ("front", "left", "right", "neckline")
+        ),
+    }
+    with SessionLocal() as db:
+        entries = {}
+        for canonical, (folder, views) in views_by_style.items():
+            entry = CatalogueEntry(
+                id=__import__("uuid").uuid4(),
+                collection_code=f"TEST-ONLY-{canonical.upper()}",
+                content_family="D", primary_category="Appearance",
+                primary_subcategory="Practical styling guides", secondary_tags=[],
+                title=f"Test fixture {canonical}", short_description="Isolated pilot fixture",
+                surface_targets=["discover"], source_layer="editorial_judgment",
+                review_status="rights_check_required", publication_status="not_published",
+                version=1, extension_payload={"app_barber_instructions": "test fixture only"},
+                created_by="adi03c-test", updated_by="adi03c-test",
+                created_at=datetime.now(timezone.utc), updated_at=datetime.now(timezone.utc),
+            )
+            db.add(entry)
+            db.flush()
+            entries[canonical] = entry
+            db.add(CatalogueKnowledgeMapping(
+                entry_id=entry.id, canonical_doc_id=f"term-{canonical}",
+                mapping_role="primary", created_by="adi03c-test", created_at=datetime.now(timezone.utc),
+            ))
+            for order, view in enumerate(views):
+                image = (asset_root / folder / "v2" / "originals" / f"{view}.png").read_bytes()
+                asset = asyncio.run(attach_media_asset(
+                    db, entry_id=entry.id, data=image, content_type="image/png",
+                    asset_role="primary" if order == 0 else "detail", sort_order=order,
+                    view_role=view, alt_text=f"{canonical} {view} view",
+                    provider="codex_builtin_image_gen", source_page_url="internal://generated",
+                    license_label="Generated; rights review pending", license_source_url="internal://pending",
+                    attribution_text="Generated candidate; not cleared for publication",
+                    rights_status="rights_check_required", actor_id="adi03c-test", storage=storage,
+                ))
+                if order == 0:
+                    assert asset.asset_role == "primary"
+                if order == 1:
+                    with pytest.raises(Exception) as duplicate:
+                        asyncio.run(attach_media_asset(
+                            db, entry_id=entry.id, data=image, content_type="image/png",
+                            asset_role="detail", sort_order=order, view_role=view,
+                            provider="codex_builtin_image_gen", source_page_url="internal://generated",
+                            license_label="Generated; rights review pending", license_source_url="internal://pending",
+                            attribution_text="Generated candidate; not cleared for publication",
+                            rights_status="rights_check_required", actor_id="adi03c-test", storage=storage,
+                        ))
+                    assert getattr(duplicate.value, "code", None) == "DUPLICATE_MEDIA"
+        db.commit()
+        ids = {key: value.id for key, value in entries.items()}
+        assert get_customer_appearance_reference(db, "hair-french-crop") is None
+
+    # Reopen the same SQLite DB and local store to verify durable associations and bytes.
+    with SessionLocal() as db:
+        for canonical, (folder, views) in views_by_style.items():
+            entry = db.get(CatalogueEntry, ids[canonical])
+            assets = db.execute(
+                __import__("sqlalchemy").select(VisualAssetRow)
+                .where(VisualAssetRow.catalogue_entry_id == entry.id)
+                .order_by(VisualAssetRow.sort_order)
+            ).scalars().all()
+            assert [asset.view_role for asset in assets] == list(views)
+            assert [asset.asset_role for asset in assets] == ["primary", "detail", "detail", "detail"]
+            assert all(asset.pixel_width == 1254 and asset.pixel_height == 1254 for asset in assets)
+            data, content_type = asyncio.run(get_media_content(
+                db, asset_id=assets[0].id, customer_only=False, storage=storage,
+            ))
+            assert data.startswith(bytes((137,)) + b"PNG") and content_type == "image/png"
+
+
+def test_adi03c_synthetic_eligible_reference_serializes_and_expands_without_code_changes(isolated_client, tmp_path, monkeypatch):
+    """Test-only fixtures prove retrieval and ingestion-based expansion without promoting pilot knowledge."""
+    import asyncio
+    import io
+    from pathlib import Path
+    from types import SimpleNamespace
+    from uuid import uuid4
+
+    from PIL import Image
+
+    from app.application import appearance_references
+    from app.application.catalogue_service import attach_media_asset, create_draft_entry
+    from app.infrastructure.external.local_catalogue_storage import LocalCatalogueObjectStorage
+    from app.infrastructure.external.production_visual_asset_storage import ProductionVisualAssetStorage
+
+    client, SessionLocal = isolated_client
+    test_doc = "test-only-adi03c-french-crop"
+    canonical_id = "test-only-french-crop"
+    extra_doc = "test-only-adi03d-textured-quiff"
+    extra_canonical = "test-only-textured-quiff"
+    monkeypatch.setattr(appearance_references.corpus, "load_documents", lambda: [])
+    monkeypatch.setattr(appearance_references.corpus, "build_index", lambda _docs: {
+        "by_canonical": {
+            ("term", canonical_id): {"entity_kind": "hair", "doc_id": test_doc},
+            ("term", extra_canonical): {"entity_kind": "hair", "doc_id": extra_doc},
+        }
+    })
+    eligibility = {
+        test_doc: SimpleNamespace(customer_eligible=True, label="Test-only term", effective_status="published"),
+        extra_doc: SimpleNamespace(customer_eligible=True, label="Test-only expansion", effective_status="published"),
+    }
+    monkeypatch.setattr(appearance_references, "load_knowledge_eligibility_index", lambda: eligibility)
+    storage = ProductionVisualAssetStorage(LocalCatalogueObjectStorage(tmp_path / "eligible-media"))
+    with SessionLocal() as db:
+        entry = CatalogueEntry(
+            id=uuid4(), collection_code="TEST-ONLY-ELIGIBLE-HAIR", content_family="D",
+            primary_category="Appearance", primary_subcategory="Practical styling guides",
+            secondary_tags=[], title="Test French Crop", short_description="Synthetic acceptance fixture",
+            surface_targets=["discover", "stylist"], source_layer="editorial_judgment",
+            review_status="approved", publication_status="published", version=1,
+            extension_payload={"app_barber_instructions": "Test fixture instruction"},
+            target_look_code="TEST-ONLY-M4-LOOK", created_by="adi03c-test", updated_by="adi03c-test",
+            created_at=datetime.now(timezone.utc), updated_at=datetime.now(timezone.utc),
+        )
+        db.add(entry)
+        db.flush()
+        db.execute(text("INSERT INTO looks(code) VALUES ('TEST-ONLY-M4-LOOK')"))
+        db.add(CatalogueKnowledgeMapping(
+            entry_id=entry.id, canonical_doc_id=test_doc, mapping_role="primary", created_by="adi03c-test",
+            created_at=datetime.now(timezone.utc),
+        ))
+        for order, view in enumerate(("front", "left", "right", "back")):
+            stream = io.BytesIO()
+            Image.new("RGB", (8, 8), color=(order * 40, 80, 120)).save(stream, format="PNG")
+            asyncio.run(attach_media_asset(
+                db, entry_id=entry.id, data=stream.getvalue(), content_type="image/png",
+                asset_role="primary" if order == 0 else "detail", sort_order=order,
+                view_role=view, provider="adi03c-test", source_page_url="test://fixture",
+                license_label="Test-only fixture", license_source_url="test://fixture",
+                attribution_text="Synthetic test image", rights_status="approved_for_public",
+                actor_id="adi03c-test", storage=storage,
+            ))
+        db.commit()
+        entry_id = str(entry.id)
+        result = appearance_references.get_customer_appearance_reference(db, canonical_id)
+        assert result is not None
+        assert [item["view_role"] for item in result["gallery"]] == ["front", "left", "right", "back"]
+        assert result["primary_image"]["asset_role"] == "primary"
+        assert result["practical_information"]["barber_instructions"] == "Test fixture instruction"
+        assert db.get(CatalogueEntry, entry.id).target_look_code == "TEST-ONLY-M4-LOOK"
+        assert db.execute(text("SELECT count(*) FROM catalogue_entries WHERE target_look_code='TEST-ONLY-M4-LOOK' AND review_status='approved' AND publication_status='published'")).scalar_one() == 1
+        assert appearance_references.get_customer_appearance_reference_for_recommendation(
+            db, "TEST-ONLY-M4-LOOK"
+        )["catalogue_entry_id"] == entry_id
+        assert appearance_references.get_customer_appearance_reference_for_recommendation(
+            db, "related-name-only"
+        ) is None
+        mapping = db.execute(
+            __import__("sqlalchemy").select(CatalogueKnowledgeMapping).where(
+                CatalogueKnowledgeMapping.entry_id == entry.id
+            )
+        ).scalar_one()
+        mapping.mapping_role = "related"
+        db.flush()
+        assert appearance_references.get_customer_appearance_reference(db, canonical_id) is None
+        mapping.mapping_role = "primary"
+        db.flush()
+        eligibility[test_doc].customer_eligible = False
+        assert appearance_references.get_customer_appearance_reference(db, canonical_id) is None
+        eligibility[test_doc].customer_eligible = True
+        front = db.execute(
+            __import__("sqlalchemy").select(VisualAssetRow).where(
+                VisualAssetRow.catalogue_entry_id == entry.id,
+                VisualAssetRow.sort_order == 0,
+            )
+        ).scalar_one()
+        front.view_role = None
+        db.flush()
+        assert appearance_references.get_customer_appearance_reference(db, canonical_id) is None
+        front.view_role = "front"
+        front.storage_status = "removed"
+        db.flush()
+        assert appearance_references.get_customer_appearance_reference(db, canonical_id) is None
+        front.storage_status = "available"
+        db.flush()
+
+        added = create_draft_entry(
+            db,
+            payload={
+                "collection_code": "TEST-ONLY-ADI03D-QUIFF",
+                "content_family": "D",
+                "primary_category": "Hairstyles",
+                "primary_subcategory": "Short",
+                "title": "Synthetic Textured Quiff",
+                "short_description": "Test-only incremental fixture",
+                "extension_payload": {"app_barber_instructions": "Synthetic test instruction"},
+            },
+            actor_id="adi03d-test",
+        )
+        added.review_status = "approved"
+        added.publication_status = "published"
+        db.add(CatalogueKnowledgeMapping(
+            entry_id=added.id, canonical_doc_id=extra_doc, mapping_role="primary",
+            created_by="adi03d-test", created_at=datetime.now(timezone.utc),
+        ))
+        for order, view in enumerate(("front", "left", "right", "back")):
+            stream = io.BytesIO()
+            Image.new("RGB", (8, 8), color=(20, order * 50, 90)).save(stream, format="PNG")
+            asyncio.run(attach_media_asset(
+                db, entry_id=added.id, data=stream.getvalue(), content_type="image/png",
+                asset_role="primary" if order == 0 else "detail", sort_order=order,
+                view_role=view, provider="adi03d-test", source_page_url="test://fixture",
+                license_label="Test-only fixture", license_source_url="test://fixture",
+                attribution_text="Synthetic test image", rights_status="approved_for_public",
+                actor_id="adi03d-test", storage=storage,
+            ))
+        db.commit()
+        expansion = appearance_references.get_customer_appearance_reference(db, extra_canonical)
+        assert expansion is not None
+        assert expansion["name"] == "Synthetic Textured Quiff"
+        assert [item["view_role"] for item in expansion["gallery"]] == ["front", "left", "right", "back"]
+        from app.application.catalogue_service import CatalogueError, get_media_content
+        storage._storage._resolve(front.object_key).unlink()
+        with pytest.raises(CatalogueError) as unavailable:
+            asyncio.run(get_media_content(
+                db, asset_id=front.id, customer_only=True, storage=storage,
+            ))
+        assert unavailable.value.status_code == 404
+
+    response = client.get(f"/v1/catalogue/appearance/{canonical_id}")
+    assert response.status_code == 200
+    assert [media["view_role"] for media in response.json()["gallery"]] == ["front", "left", "right", "back"]
+    expanded = client.get(f"/v1/catalogue/appearance/{extra_canonical}")
+    assert expanded.status_code == 200
+    assert expanded.json()["name"] == "Synthetic Textured Quiff"
+    assert client.get("/v1/catalogue/appearance/unresolved-style").status_code == 404
+
+
 def test_d4_offer_freshness_ttl():
     now = datetime(2026, 12, 29, 0, 0, tzinfo=timezone.utc)
     assert classify_offer_freshness(price=1200, last_checked_at=now - timedelta(hours=2), now=now)["freshness_status"] == "fresh"

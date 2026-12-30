@@ -1,0 +1,227 @@
+{
+  "artifact": "DA01_FRENCH_CROP_CANDIDATE_REQUIREMENTS",
+  "version": 1,
+  "candidate": {
+    "canonical_id": "hair-french-crop",
+    "canonical_doc_id": "term-hair-french-crop",
+    "version": 1,
+    "status": "draft",
+    "current_ffo_profile": {
+      "style": "French crop",
+      "name": "French crop",
+      "profile": {
+        "family": "crop",
+        "construction_class": "cut",
+        "construction": {
+          "regions": {
+            "fringe": {
+              "direction": "forward",
+              "arrangement": "defined_fringe"
+            },
+            "top": {
+              "length": "compact",
+              "direction": "forward"
+            },
+            "sides": {
+              "transition": null
+            }
+          }
+        },
+        "variation_axes": [
+          "regional_length",
+          "fringe_direction",
+          "perimeter",
+          "transition"
+        ],
+        "claim_references": [
+          {
+            "doc_id": "rule-hairstyle-french-crop-caesar-differentiation",
+            "revision": 1,
+            "claim_id": "french-crop-caesar-differentiation",
+            "role": "construction",
+            "essential": true
+          },
+          {
+            "doc_id": "rule-hairstyle-crop-fringe-length-edge-feasibility",
+            "revision": 1,
+            "claim_id": "crop-fringe-length-edge-feasibility",
+            "role": "feasibility",
+            "essential": false
+          },
+          {
+            "doc_id": "rule-hair-fringe-brow-coverage",
+            "revision": 1,
+            "claim_id": "hair-fringe-brow-coverage",
+            "role": "visual_effect",
+            "essential": false
+          },
+          {
+            "doc_id": "rule-hairstyle-feasibility-outline-transition-and-top-upkeep",
+            "revision": 1,
+            "claim_id": "outline-transition-and-top-upkeep",
+            "role": "maintenance",
+            "essential": false
+          },
+          {
+            "doc_id": "rule-hairstyle-transformation-crop-to-quiff-to-backward-lift",
+            "revision": 1,
+            "claim_id": "crop-to-quiff-to-backward-lift",
+            "role": "transformation",
+            "essential": false
+          },
+          {
+            "doc_id": "rule-hairstyle-feasibility-daily-direction-reset-and-lift",
+            "revision": 1,
+            "claim_id": "daily-direction-reset-and-lift",
+            "role": "styling",
+            "essential": false
+          }
+        ]
+      }
+    }
+  },
+  "facts": [
+    {
+      "field": "construction",
+      "claim": "Compact top directed forward into defined forward fringe. Blunt and softly broken edges are variants. Sides are shorter in common examples; side transition and back/nape are not fixed by identity.",
+      "support": "FFO term v1; CADMEN; EMS",
+      "conditions": "Describe the exact view and agree edge/side/back separately.",
+      "limitations": "No numeric length, texture/density requirement, fade height or universal finish."
+    },
+    {
+      "field": "texture_and_natural_direction",
+      "claim": "Identity does not prescribe texture. Front natural fall/cowlick can change how a forward fringe sits; waves/curls may contract when dry, so inspect released dry shape.",
+      "support": "EMS; Jonny the Barber; FFO rule-hairstyle-natural-texture-dry-shape v1 (supported)",
+      "conditions": "Observe/report regional texture, direction and dry fall where relevant.",
+      "limitations": "Not a suitability rule; strong cowlick means barber consultation, not automatic exclusion."
+    },
+    {
+      "field": "length",
+      "claim": "Enough usable front/top length is needed to form the intended forward fringe; exact minimum unknown.",
+      "support": "FFO term v1; CADMEN/EMS; dry-shape rule",
+      "conditions": "Compare current front reach and requested fringe on dry/resting hair.",
+      "limitations": "Published inch/cm examples are source-specific; no threshold adopted."
+    },
+    {
+      "field": "maintenance",
+      "claim": "A forward direction may need a local reset; light product and damp-to-forward styling are optional examples.",
+      "support": "CADMEN/EMS; FFO direction and heat rules (limited explanatory claims)",
+      "conditions": "Only when customer asks and reports available tools/routine.",
+      "limitations": "No universal minutes, product requirement, wash schedule, heat setting or trim interval."
+    },
+    {
+      "field": "barber_instructions",
+      "claim": "Describe compact top/fringe forward; state preferred blunt/soft edge; choose side transition and back/nape separately; inspect natural direction and dry curl fall.",
+      "support": "CADMEN/EMS; existing FFO term",
+      "conditions": "Views are one conservative example, not a universal prescription.",
+      "limitations": "Do not infer clipper guards or exact measurements from image."
+    },
+    {
+      "field": "alternatives",
+      "claim": "Caesar and textured crop are comparisons: textured crop has more separated/choppy surface; French Crop foregrounds a contained defined forward fringe. Caesar may also have a forward fringe, so blunt edge alone is not a distinction.",
+      "support": "FFO rule-hairstyle-french-crop-caesar-differentiation v1; CADMEN/EMS/Wahl",
+      "conditions": "Only compare if customer asks to explore another construction.",
+      "limitations": "Not an automatic personalized substitute; individual suitability/upkeep not established."
+    }
+  ],
+  "customer_fields": [
+    "observed/reported current front/top reach; no forced numeric threshold",
+    "regional texture/pattern (unknown allowed)",
+    "natural front fall/cowlick (unknown allowed)",
+    "dry curl/wave shape if relevant",
+    "edge/side/back preferences",
+    "tools/heat/routine only if styling advice requested",
+    "explicit constraints/exclusions"
+  ],
+  "decision_roles": {
+    "hard_constraints": "None newly added; only explicit exclusion or verified present construction contradiction.",
+    "conditional_feasibility": "Usable front/top reach; unknown direction/texture is deferred, not rejected.",
+    "preference": "Fringe edge and sides/back transition.",
+    "instruction": "Styling explanation only; never an eligibility proxy."
+  },
+  "source_index": [
+    {
+      "id": "S1",
+      "title": "The French Crop: How to Get It and Style It",
+      "publisher": "CADMEN Academy",
+      "url": "https://academy.cadmen.ca/blogs/b/barber-french-crop-guide",
+      "verification": "opened; forward fringe, variants and styling reviewed",
+      "limitation": "Source measurements/trim interval are examples only."
+    },
+    {
+      "id": "S2",
+      "title": "Textured Crop vs French Crop: What to Ask Your Barber",
+      "publisher": "EMS Barbershop",
+      "url": "https://emsbarbershop.com/textured-crop-vs-french-crop/",
+      "verification": "opened; fringe, cowlick and curl notes reviewed",
+      "limitation": "No personalized suitability inference."
+    },
+    {
+      "id": "S3",
+      "title": "French Crop Haircut: Styles & How to Ask",
+      "publisher": "Jonny the Barber Williamsville",
+      "url": "https://www.jonnythebarber.com/blog/french-crop-haircut/",
+      "verification": "opened; barber guide reviewed",
+      "limitation": "Face-shape claims excluded."
+    },
+    {
+      "id": "S4",
+      "title": "How to Achieve the Short Boxed Beard",
+      "publisher": "Wahl USA",
+      "url": "https://wahlusa.com/how-to/shaving/beard-styles-short-boxed-beard",
+      "verification": "opened; construction and trim steps reviewed",
+      "limitation": "Length and 2–3 times/week upkeep are vendor examples, not candidate requirements."
+    },
+    {
+      "id": "S5",
+      "title": "Long Boxed Beard: How to Trim & Style",
+      "publisher": "Live Bearded",
+      "url": "https://livebearded.com/blogs/do-better/massive-beard-trim-long-boxed-beard-style",
+      "verification": "opened; boxed line example reviewed",
+      "limitation": "Long-beard example; no length or growth interval transferred to short candidate."
+    },
+    {
+      "id": "S6",
+      "title": "The Definitive Guide to Goatee Styles",
+      "publisher": "Beardbrand",
+      "url": "https://www.beardbrand.com/blogs/urbanbeardsman/goatee-styles",
+      "verification": "opened; goatee/Van Dyke distinction reviewed",
+      "limitation": "No aesthetic suitability claim."
+    },
+    {
+      "id": "S7",
+      "title": "How to Trim a Van Dyke Beard Goatee",
+      "publisher": "Wahl USA",
+      "url": "https://wahlusa.com/how-to/beard-mustache-trimming/goatee-styles/van-dyke-beard",
+      "verification": "opened; construction reviewed",
+      "limitation": "No growth-time or personal suitability claim."
+    },
+    {
+      "id": "S8",
+      "title": "The Textured Crop Haircut: A Spec Sheet",
+      "publisher": "Jonny the Barber Tonawanda",
+      "url": "https://www.jonnythebarber.com/blog/textured-crop-haircut/",
+      "verification": "existing ADI03A reference record",
+      "limitation": "Used only to distinguish separated texture from contained forward construction."
+    },
+    {
+      "id": "S9",
+      "title": "Curly hair cut/style/maintenance guidance",
+      "publisher": "Sam Villa",
+      "url": "https://www.samvilla.com/blogs/hair-tutorials/how-to-cut-style-and-maintain-curly-hair",
+      "verification": "existing FFO evidence reference",
+      "limitation": "Used for dry curl assessment, not a universal technique."
+    },
+    {
+      "id": "S10",
+      "title": "Hair care: styling without damage",
+      "publisher": "American Academy of Dermatology",
+      "url": "https://www.aad.org/public/diseases/hair-loss/hair-care/styling",
+      "verification": "existing FFO evidence reference",
+      "limitation": "General care only; no exact candidate routine/time."
+    }
+  ],
+  "professional_review": "pending",
+  "confidence": null,
+  "approval": "not issued"
+}

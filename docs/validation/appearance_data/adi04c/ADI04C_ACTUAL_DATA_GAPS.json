@@ -1,0 +1,276 @@
+{
+  "domain_gaps": [
+    {
+      "domain": "color",
+      "candidate_evaluations": 5,
+      "consumed_knowledge": 4,
+      "customer_eligible": 0,
+      "common_unknowns": [
+        "personal:lifestyle.clothing_sizes_and_body_evaluation",
+        "personal:preferences.explicit_style_preferences.aesthetics",
+        "personal:preferences.explicit_style_preferences.colors",
+        "personal:preferences.explicit_style_preferences.materials",
+        "personal:preferences.preferred_fits",
+        "personal:relevant_explicit_preferences",
+        "personal:request.occasion",
+        "personal:request.occasion_or_preferred_occasions",
+        "personal:request.request_budget_cap",
+        "personal:request.weather"
+      ],
+      "exact_blockers": [
+        "dormant_production_guidance_gate"
+      ],
+      "statuses": {
+        "aesthetic_compatibility": [
+          "unknown"
+        ],
+        "physical_feasibility": [
+          "not_evaluated"
+        ],
+        "personal_preference_alignment": [
+          "supported_compatible",
+          "unknown"
+        ],
+        "practical_suitability": [
+          "unknown"
+        ],
+        "knowledge_eligibility": [
+          "supported_constraint"
+        ]
+      }
+    },
+    {
+      "domain": "garment",
+      "candidate_evaluations": 5,
+      "consumed_knowledge": 4,
+      "customer_eligible": 0,
+      "common_unknowns": [
+        "candidate:knowledge_items",
+        "personal:body_evaluation",
+        "personal:lifestyle.clothing_sizes",
+        "personal:lifestyle.clothing_sizes_and_body_evaluation",
+        "personal:preferences.explicit_style_preferences.aesthetics",
+        "personal:preferences.explicit_style_preferences.colors",
+        "personal:preferences.explicit_style_preferences.materials",
+        "personal:preferences.preferred_fits",
+        "personal:relevant_explicit_preferences",
+        "personal:request.occasion",
+        "personal:request.occasion_or_preferred_occasions",
+        "personal:request.request_budget_cap",
+        "personal:request.weather"
+      ],
+      "exact_blockers": [
+        "concept_unresolved",
+        "dormant_production_guidance_gate",
+        "missing_trusted_gate"
+      ],
+      "statuses": {
+        "aesthetic_compatibility": [
+          "unknown"
+        ],
+        "physical_feasibility": [
+          "unknown"
+        ],
+        "personal_preference_alignment": [
+          "unknown"
+        ],
+        "practical_suitability": [
+          "unknown"
+        ],
+        "knowledge_eligibility": [
+          "ineligible_knowledge",
+          "supported_constraint",
+          "unknown"
+        ]
+      }
+    },
+    {
+      "domain": "footwear",
+      "candidate_evaluations": 5,
+      "consumed_knowledge": 4,
+      "customer_eligible": 0,
+      "common_unknowns": [
+        "candidate:footwear_dimensions",
+        "candidate:knowledge_items",
+        "personal:lifestyle.clothing_sizes.footwear",
+        "personal:lifestyle.clothing_sizes_and_body_evaluation",
+        "personal:preferences.explicit_style_preferences.aesthetics",
+        "personal:preferences.explicit_style_preferences.colors",
+        "personal:preferences.explicit_style_preferences.materials",
+        "personal:preferences.preferred_fits",
+        "personal:relevant_explicit_preferences",
+        "personal:request.occasion",
+        "personal:request.occasion_or_preferred_occasions",
+        "personal:request.request_budget_cap"
+      ],
+      "exact_blockers": [
+        "concept_unresolved",
+        "dormant_production_guidance_gate"
+      ],
+      "statuses": {
+        "aesthetic_compatibility": [
+          "ineligible_knowledge",
+          "supported_compatible",
+          "unknown"
+        ],
+        "physical_feasibility": [
+          "unknown"
+        ],
+        "personal_preference_alignment": [
+          "unknown"
+        ],
+        "practical_suitability": [
+          "supported_feasible",
+          "supported_incompatible",
+          "unknown"
+        ],
+        "knowledge_eligibility": [
+          "supported_constraint",
+          "unknown"
+        ]
+      }
+    },
+    {
+      "domain": "accessory",
+      "candidate_evaluations": 5,
+      "consumed_knowledge": 5,
+      "customer_eligible": 0,
+      "common_unknowns": [
+        "candidate:construction",
+        "candidate:functional_characteristics",
+        "candidate:size_or_dimensions",
+        "personal:lifestyle.clothing_sizes_and_body_evaluation",
+        "personal:preferences.explicit_style_preferences.aesthetics",
+        "personal:preferences.explicit_style_preferences.colors",
+        "personal:preferences.explicit_style_preferences.materials",
+        "personal:preferences.preferred_fits",
+        "personal:relevant_explicit_preferences",
+        "personal:request.occasion_or_preferred_occasions"
+      ],
+      "exact_blockers": [
+        "POL-14",
+        "dormant_production_guidance_gate",
+        "draft_not_eligible",
+        "m4_8_accessory_construction_unrepresentable_in_schema",
+        "missing_trusted_gate"
+      ],
+      "statuses": {
+        "aesthetic_compatibility": [
+          "supported_compatible",
+          "unknown"
+        ],
+        "physical_feasibility": [
+          "unsupported_knowledge"
+        ],
+        "personal_preference_alignment": [
+          "unknown"
+        ],
+        "practical_suitability": [
+          "supported_incompatible",
+          "unknown"
+        ],
+        "knowledge_eligibility": [
+          "ineligible_knowledge",
+          "supported_constraint"
+        ]
+      }
+    },
+    {
+      "domain": "aesthetic",
+      "candidate_evaluations": 5,
+      "consumed_knowledge": 0,
+      "customer_eligible": 0,
+      "common_unknowns": [
+        "personal:lifestyle.clothing_sizes_and_body_evaluation",
+        "personal:preferences.explicit_style_preferences.aesthetics",
+        "personal:preferences.explicit_style_preferences.colors",
+        "personal:preferences.explicit_style_preferences.materials",
+        "personal:preferences.preferred_fits",
+        "personal:relevant_explicit_preferences",
+        "personal:request.occasion",
+        "personal:request.occasion_or_preferred_occasions",
+        "personal:request.request_budget_cap",
+        "personal:request.weather"
+      ],
+      "exact_blockers": [
+        "dormant_production_guidance_gate"
+      ],
+      "statuses": {
+        "aesthetic_compatibility": [
+          "unknown"
+        ],
+        "physical_feasibility": [
+          "not_evaluated"
+        ],
+        "personal_preference_alignment": [
+          "supported_compatible",
+          "unknown"
+        ],
+        "practical_suitability": [
+          "unknown"
+        ],
+        "knowledge_eligibility": [
+          "supported_constraint"
+        ]
+      }
+    },
+    {
+      "domain": "occasion_lifestyle",
+      "candidate_evaluations": 5,
+      "consumed_knowledge": 5,
+      "customer_eligible": 0,
+      "common_unknowns": [
+        "candidate:material",
+        "personal:body_evaluation",
+        "personal:lifestyle.clothing_sizes",
+        "personal:lifestyle.clothing_sizes_and_body_evaluation",
+        "personal:preferences.explicit_style_preferences.aesthetics",
+        "personal:preferences.explicit_style_preferences.colors",
+        "personal:preferences.explicit_style_preferences.materials",
+        "personal:preferences.preferred_fits",
+        "personal:relevant_explicit_preferences",
+        "personal:request.occasion",
+        "personal:request.occasion_or_preferred_occasions",
+        "personal:request.request_budget_cap",
+        "personal:request.weather"
+      ],
+      "exact_blockers": [
+        "concept_unresolved",
+        "dormant_production_guidance_gate",
+        "missing_trusted_gate"
+      ],
+      "statuses": {
+        "aesthetic_compatibility": [
+          "supported_compatible"
+        ],
+        "physical_feasibility": [
+          "unknown"
+        ],
+        "personal_preference_alignment": [
+          "supported_compatible",
+          "unknown"
+        ],
+        "practical_suitability": [
+          "supported_feasible",
+          "unknown"
+        ],
+        "knowledge_eligibility": [
+          "ineligible_knowledge",
+          "supported_constraint"
+        ]
+      }
+    }
+  ],
+  "aggregate": {
+    "evaluated": 30,
+    "customer_eligible": 0,
+    "knowledge_consumed": 22
+  },
+  "classification": [
+    "Missing customer measurements/weather/wardrobe data",
+    "Missing candidate-specific size and construction data",
+    "Draft K9-K12 guidance remains ineligible",
+    "Accessory physical construction blocked by existing representation/policy",
+    "No shared output ranks alternatives or produces complete looks"
+  ]
+}

@@ -183,6 +183,21 @@ def test_compatible_circumference_is_descriptive_only():
     assert "not proof of suitable fit" in statement
 
 
+def test_compatible_length_measurements_are_descriptive_only():
+    context = garment.GarmentUserContext(measurements=(
+        _measurement("inseam", 80, kind="body", definition="length", confirmed=True),
+    ))
+    result = _evaluate(garment.GarmentRequest(
+        items=(_item(measurements=(
+            _measurement("inseam", 82, definition="length"),
+        )),),
+        physical_fit_requested=True,
+    ), context)
+    statement = " ".join(f.statement for f in result.dimensions["size_fit"].findings)
+    assert "2.0 cm" in statement
+    assert "not proof of suitable fit" in statement
+
+
 def test_flat_width_and_body_circumference_are_not_compared():
     context = garment.GarmentUserContext(measurements=(
         _measurement("waist", 80, kind="body", confirmed=True),

@@ -1,0 +1,95 @@
+{
+  "artifact": "ADI04D_UNIFIED_INTELLIGENCE_READINESS",
+  "technical_readiness": "PARTIAL_INTERNAL_ONLY",
+  "customer_readiness": "NOT_READY",
+  "production_activation_authorized": false,
+  "evidence_summary": {
+    "ADI04A": "30 synthetic grooming scenarios",
+    "ADI04B": "20 synthetic combined-appearance pairs across 5 profiles; draft relationship rule correctly ineligible",
+    "ADI04C": "30 synthetic evaluations across 6 fashion domains; knowledge consumed 22/30; customer eligible 0/30",
+    "ADI04D": "2 existing recommendation alternative tests passed; no-leather/unknown-fit decisions documented"
+  },
+  "domains": [
+    {
+      "domain": "hairstyle",
+      "gate": "K8 grooming admission",
+      "capability": "hair feasibility",
+      "evidence": "30 synthetic grooming scenarios; 8 candidate contracts",
+      "customer_ready": false,
+      "blocker": "candidate construction/texture/length/density/growth/maintenance values lack approved mappings"
+    },
+    {
+      "domain": "beard",
+      "gate": "K8 grooming admission",
+      "capability": "beard feasibility",
+      "evidence": "ADI04A and ADI04B evidence",
+      "customer_ready": false,
+      "blocker": "regional coverage, connectedness, density, length, direction and maintenance are not approved facts"
+    },
+    {
+      "domain": "combined_appearance",
+      "gate": "K8 grooming admission",
+      "capability": "relationship retrieval and evaluation",
+      "evidence": "20 synthetic pairs; draft relationship rule retrieved but ineligible",
+      "customer_ready": false,
+      "blocker": "no approved relationship/maintenance formula; independent components cannot imply compatibility"
+    },
+    {
+      "domain": "color",
+      "gate": "K9 color guidance",
+      "capability": "color and palette interpretation",
+      "evidence": "30 D3.1 evaluations and color counterfactual",
+      "customer_ready": false,
+      "blocker": "published terms can align preference; palette relationship rules remain draft"
+    },
+    {
+      "domain": "garment_fit",
+      "gate": "K10 garment guidance",
+      "capability": "garment/body fit and practical feasibility",
+      "evidence": "D3.1 scenarios and fit rule review",
+      "customer_ready": false,
+      "blocker": "matching body/garment measures, ease and label context absent; fit remains unknown"
+    },
+    {
+      "domain": "footwear",
+      "gate": "K10 footwear domain",
+      "capability": "footwear fit/practical suitability",
+      "evidence": "D3.1 scenarios and footwear acceptance tests",
+      "customer_ready": false,
+      "blocker": "verified material, brand size, dimensions, comfort/support and activity evidence needed"
+    },
+    {
+      "domain": "accessory",
+      "gate": "K10 accessory domain",
+      "capability": "accessory practical and physical constraints",
+      "evidence": "D3.1 scenarios and accessory draft-isolation test",
+      "customer_ready": false,
+      "blocker": "physical construction semantics blocked by M4-8/POL-14"
+    },
+    {
+      "domain": "aesthetic",
+      "gate": "K12 aesthetic guidance",
+      "capability": "preference alignment and coherence",
+      "evidence": "D3.1 scenarios and K12 draft review",
+      "customer_ready": false,
+      "blocker": "explicit preference and component characteristics needed; no score; relationship rules draft"
+    },
+    {
+      "domain": "occasion_lifestyle",
+      "gate": "K11 outfit / K13 occasion guidance",
+      "capability": "contextual outfit and occasion evaluation",
+      "evidence": "D3.1 scenarios and occasion tests",
+      "customer_ready": false,
+      "blocker": "explicit occasion/activity required; fresh weather only when supplied"
+    }
+  ],
+  "global_blockers": [
+    "K8-K13 production providers remain unset/dormant and fail closed",
+    "27 reviewed rules have no qualifying approval receipt asserted",
+    "candidate-specific approved factual mappings are incomplete",
+    "Flutter/browser/ADI-03D.1 customer acceptance remains pending"
+  ],
+  "non_scope": [
+    "No Flutter implementation, catalogue data, product collection, publication, draft promotion, or gate activation performed."
+  ]
+}

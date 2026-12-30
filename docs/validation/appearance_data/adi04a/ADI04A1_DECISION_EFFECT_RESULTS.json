@@ -1,0 +1,48 @@
+{
+  "scenario_count": 30,
+  "prior_run_summary": {
+    "scenario_count": 30,
+    "retrieval_improved": 30,
+    "dimension_outcomes_changed": 0,
+    "internal_reason_notes_changed": 15,
+    "ranking_changed": 0
+  },
+  "mechanism_verification": {
+    "existing_tests": [
+      "test_hairstyle_evaluation.py::test_synthetic_construction_maintenance_transformation_and_preferences",
+      "test_grooming_evaluation.py::test_synthetic_density_coverage_length_growth_and_maintenance",
+      "test_r9e1bc_beard_grooming_intelligence.py::test_draft_rules_do_not_enter_nonisolated_evaluation"
+    ],
+    "scope": "SyntheticHairstyleConstraintSpec and SyntheticGroomingConstraintSpec validate mechanics only; they are not claims about FFO candidates and are never customer eligible.",
+    "verified_mechanics": [
+      "Unsupported texture and insufficient hair length can be represented as synthetic constraints.",
+      "Unknown regional hair lengths and unsupported volume mappings remain unknown/unsupported rather than receiving invented measurements.",
+      "Synthetic beard density, coverage, length, growth direction and maintenance demand can produce feasible/constraint/unknown outcomes.",
+      "Existing ordinary evaluator test preserves nonisolated exclusion of draft grooming rules."
+    ]
+  },
+  "classified_results": {
+    "correctly_unchanged": "All 30 candidate orders and feasibility dimension statuses remain unchanged when practical rules are merely retrieved.",
+    "internal_explanation_only": "15 beard scenarios receive existing conditional internal diagnostic notes; trace flags show no score/ranking/explanation influence. This is not customer-facing explanation validation.",
+    "blocked_by_knowledge_eligibility": "All 13 relevant practical rules are draft; production cannot consume them.",
+    "blocked_by_missing_information": [
+      "H10_unknown_length_texture",
+      "H14_unknown_growth_direction",
+      "B06_unknown_density",
+      "B10_growth_uncertain",
+      "B13_missing_all_growth"
+    ],
+    "unsupported_by_existing_representation": [
+      "D2.3 does not bind these practical rule claims to candidate-specific structured length/texture/density/maintenance requirements.",
+      "D2.4 synthetic constraint specs prove mechanics, but actual practical rules do not supply approved candidate-specific thresholds.",
+      "Alternative candidate selection is not connected to rule-grooming-constrained-alternatives."
+    ],
+    "technical_correction": "No additional source change is justified: isolated retrieval was corrected in ADI-04A; applying draft rule semantics to customer decisions would bypass eligibility. Keep the actual decision effect blocked until approved rule-to-candidate requirements and alternative contract are available."
+  },
+  "remaining_blockers": [
+    "Approval receipts and subject-matter review for all promoted practical claims.",
+    "Approved candidate-specific construction/maintenance requirements where a hard feasibility decision is intended.",
+    "A governed alternative-selection contract that preserves customer goals and boundaries.",
+    "Confirmed customer attributes where scenarios remain unknown."
+  ]
+}

@@ -11,6 +11,7 @@ import 'package:fansivibe/shared/components/fansi_error_view.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 import 'package:fansivibe/shared/theme/fansivibe_radius.dart';
 import 'package:fansivibe/shared/utils/guest_mode.dart';
+import 'package:fansivibe/shared/appearance/appearance_reference_gallery.dart';
 
 class GroomingResultScreen extends StatefulWidget {
   const GroomingResultScreen({
@@ -398,6 +399,8 @@ class _GroomingResultScreenState extends State<GroomingResultScreen> {
           recommendation: top,
           onTap: () => _openDetails(context, top),
         ),
+        const SizedBox(height: 12),
+        AppearanceReferenceGallery(reference: top.appearanceReference),
       ],
     );
   }

@@ -1,0 +1,61 @@
+{
+  "candidate_requirements": [
+    {
+      "domain": "color_palette",
+      "requirements": [
+        "Canonical candidate colors and color-family semantics",
+        "Explicit preferred/disliked colors",
+        "For palette rules: colors/roles to compare and requested palette",
+        "Conditional guidance with no universal ratios or good/bad table"
+      ],
+      "data_status": "Terms are published; palette relationship/vocabulary rules remain draft."
+    },
+    {
+      "domain": "garment",
+      "requirements": [
+        "Canonical garment identity, category, material, fit and silhouette",
+        "Body and garment measurements on matching points, units and basis",
+        "Ease allowance and verified size-label context for physical fit"
+      ],
+      "data_status": "Candidate fields exist; no measurements were supplied in these scenarios. Body-to-garment rule remains draft."
+    },
+    {
+      "domain": "footwear",
+      "requirements": [
+        "Canonical footwear identity and verified construction/material",
+        "Brand-specific size label and foot/footwear dimensions for fit",
+        "Verified comfort/support/safety features and actual activity evidence"
+      ],
+      "data_status": "Canonical footwear terms are published; fit and comfort are unknown unless explicitly verified. No size conversion."
+    },
+    {
+      "domain": "accessory",
+      "requirements": [
+        "Canonical accessory identity, family, use case, dimensions and capacity",
+        "Verified material/finish and any functional attributes",
+        "Supported physical fit/construction semantics"
+      ],
+      "data_status": "Identity/use-case terms can resolve; physical accessory construction is not represented and remains blocked by M4-8/POL-14."
+    },
+    {
+      "domain": "aesthetic",
+      "requirements": [
+        "Canonical aesthetic identity and explicit customer preference",
+        "Component-level visual characteristics for outfit interpretation",
+        "Contextual formality and intentional contrast if applying K12 rules"
+      ],
+      "data_status": "Preference alignment works; several K12 relationship rules are draft. No numerical aesthetic score."
+    },
+    {
+      "domain": "occasion_lifestyle",
+      "requirements": [
+        "Request occasion/activity and candidate occasion/formality",
+        "Fresh, explicit weather only if weather-sensitive suitability is requested",
+        "Known budget/currency and practical restrictions when used"
+      ],
+      "data_status": "Occasion/activity evaluation exists; missing request fields remain unknown. No live weather or candidate availability was supplied."
+    }
+  ],
+  "thresholds_or_guarantees_added": false,
+  "commercial_records_added": false
+}

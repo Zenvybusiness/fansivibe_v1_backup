@@ -54,6 +54,7 @@ from app.application.analysis import (
     GetAnalysisRun,
     ListAnalysisRuns,
 )
+from app.application.appearance_references import get_customer_appearance_reference_for_recommendation
 from app.application.garment_extraction import (
     CleanupExtractionAssets,
     MAX_CROP_BYTES,
@@ -253,7 +254,20 @@ def get_analysis_run(
     """Read one run (owner-only; foreign/missing run → 404, OW-1)."""
     use_case = GetAnalysisRun(runs=AnalysisRunRepositorySQL(db))
     record = use_case(user_id=user_id, run_id=run_id)
-    return _run_record_to_schema(record)
+    response = _run_record_to_schema(record)
+    result = response.result
+    recommendations = result.get("recommendations") if result else None
+    if record.run_type in ("hairstyle", "grooming") and isinstance(recommendations, dict):
+        items = [recommendations.get("top"), *recommendations.get("alternatives", ())]
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            reference = get_customer_appearance_reference_for_recommendation(
+                db, str(item.get("id") or "")
+            )
+            if reference is not None:
+                item["appearance_reference"] = reference
+    return response
 
 
 @router.get(

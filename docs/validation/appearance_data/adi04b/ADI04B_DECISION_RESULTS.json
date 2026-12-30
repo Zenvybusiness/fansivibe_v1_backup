@@ -1,0 +1,18 @@
+{
+  "profile_groups": 5,
+  "pair_scenarios_executed": 20,
+  "relationship_status_counts": {
+    "ineligible_knowledge": 20
+  },
+  "relationship_effect": "All requested real pair evaluations retrieve the existing relationship rule and remain ineligible because its FFO record is draft. It does not influence candidate ranking or alternative selection.",
+  "independent_feasibility": "Per-domain D2.3/D2.4 status outcomes were executed with explicitly synthetic constraint fixtures. Supported constraints, feasible states and unknown states are preserved; fixtures are not customer eligible and do not validate a real candidate requirement.",
+  "maintenance": "Combined daily maintenance remains unsupported; no summation or overlap is inferred.",
+  "alternatives": "No relationship-driven alternative selection exists. Existing domain candidate orders are retained.",
+  "uncertainty": "Missing profile fields remain unknown; no face-shape or future-growth assumptions are added.",
+  "customer_eligibility": "No draft is promoted. Real relationship results are ineligible; synthetic fixture relationships remain isolated test-only.",
+  "remaining_blockers": [
+    "Approve the relationship rule and its source/effect scope through existing FFO governance.",
+    "Provide reviewed candidate-specific requirements for the eight pilot IDs; no supported exact lengths, density thresholds or time demand were found in the active candidate contracts.",
+    "Define a governed alternative-selection contract and validated combination-maintenance semantics before proposing cross-domain alternatives or aggregate effort."
+  ]
+}

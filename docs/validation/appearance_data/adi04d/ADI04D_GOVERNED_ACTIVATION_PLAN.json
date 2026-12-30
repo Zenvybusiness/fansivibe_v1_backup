@@ -1,0 +1,83 @@
+{
+  "artifact": "ADI04D_GOVERNED_ACTIVATION_PLAN",
+  "state": "plan only; no activation authorized or performed",
+  "gate_state_snapshot": [
+    {
+      "gate": "K8",
+      "provider": "get_grooming_admission",
+      "configured": false,
+      "state": "dormant_fail_closed"
+    },
+    {
+      "gate": "K9",
+      "provider": "get_color_guidance_gate",
+      "configured": false,
+      "state": "dormant_fail_closed"
+    },
+    {
+      "gate": "K10",
+      "provider": "get_garment_guidance_gate",
+      "configured": false,
+      "state": "dormant_fail_closed"
+    },
+    {
+      "gate": "K11",
+      "provider": "get_outfit_guidance_gate",
+      "configured": false,
+      "state": "dormant_fail_closed"
+    },
+    {
+      "gate": "K12",
+      "provider": "get_aesthetic_guidance_gate",
+      "configured": false,
+      "state": "dormant_fail_closed"
+    },
+    {
+      "gate": "K13",
+      "provider": "get_occasion_guidance_gate",
+      "configured": false,
+      "state": "dormant_fail_closed"
+    }
+  ],
+  "runtime_contract": {
+    "failure_behavior": "knowledge_unavailable / HTTP 503 when required provider absent",
+    "verified_bundle_required": true,
+    "test_only_bundle_accepted_by_default": false,
+    "nonempty_approvals_required": true,
+    "explicit_gate_factory_required": true
+  },
+  "sequence": [
+    {
+      "step": 1,
+      "action": "domain owners supply sourced candidate facts matching requirements",
+      "exit": "unknowns remain unknown; no synthetic production values"
+    },
+    {
+      "step": 2,
+      "action": "route all intended rules through existing FFO review",
+      "exit": "scope and claims reviewed; qualifying receipt issued"
+    },
+    {
+      "step": 3,
+      "action": "authorized owner packages approved rules in trusted verified receipt bundle",
+      "exit": "bundle is non-test, trusted, verified and has required approvals"
+    },
+    {
+      "step": 4,
+      "action": "authorized runtime owner wires approved providers through existing explicit gate factory",
+      "exit": "deployment approval and rollback path recorded"
+    },
+    {
+      "step": 5,
+      "action": "run domain acceptance and fail-closed checks",
+      "exit": "missing provider yields knowledge_unavailable; ineligible knowledge never yields eligibility"
+    },
+    {
+      "step": 6,
+      "action": "complete ADI-03D.1 Flutter/browser journey acceptance",
+      "exit": "customer explanations and alternatives use only evaluated eligible facts"
+    }
+  ],
+  "activation_authority": "Existing FFO governance and authorized runtime owners; this plan is not a receipt or authorization.",
+  "excluded_gate": "K14 trend evaluation is outside assessed scope."
+}

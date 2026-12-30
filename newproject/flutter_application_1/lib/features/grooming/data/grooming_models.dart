@@ -91,6 +91,7 @@ class GroomingRecommendation {
     this.cheekLine,
     this.eyewearFrame,
     this.eyewearRecommendation,
+    this.appearanceReference,
   });
 
   factory GroomingRecommendation.fromBackend(Map<String, dynamic> json) =>
@@ -110,6 +111,8 @@ class GroomingRecommendation {
         cheekLine: json['cheekLine'] as String?,
         eyewearFrame: json['eyewearFrame'] as String?,
         eyewearRecommendation: json['eyewearRecommendation'] as String?,
+        appearanceReference:
+            json['appearance_reference'] as Map<String, dynamic>?,
       );
 
   GroomingRecommendation.toMock(GroomingRecommendation mock)
@@ -127,6 +130,7 @@ class GroomingRecommendation {
         cheekLine: mock.cheekLine,
         eyewearFrame: mock.eyewearFrame,
         eyewearRecommendation: mock.eyewearRecommendation,
+        appearanceReference: mock.appearanceReference,
       );
 
   factory GroomingRecommendation.fromMock(GroomingRecommendation mock) =>
@@ -144,6 +148,7 @@ class GroomingRecommendation {
         cheekLine: mock.cheekLine,
         eyewearFrame: mock.eyewearFrame,
         eyewearRecommendation: mock.eyewearRecommendation,
+        appearanceReference: mock.appearanceReference,
       );
 
   final String id;
@@ -159,6 +164,7 @@ class GroomingRecommendation {
   final String? cheekLine;
   final String? eyewearFrame;
   final String? eyewearRecommendation;
+  final Map<String, dynamic>? appearanceReference;
 }
 
 class GroomingAnalysisResult {

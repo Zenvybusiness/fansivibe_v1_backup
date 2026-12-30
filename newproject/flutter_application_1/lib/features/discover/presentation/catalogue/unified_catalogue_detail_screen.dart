@@ -102,16 +102,22 @@ class _UnifiedCatalogueDetailScreenState
     final activeOffers = _selectedVariantId == null
         ? entry.offers
         : entry.offers
-            .where((o) => o.variantId == null || o.variantId == _selectedVariantId)
-            .toList(growable: false);
+              .where(
+                (o) => o.variantId == null || o.variantId == _selectedVariantId,
+              )
+              .toList(growable: false);
     final theme = Theme.of(context);
     final ext = entry.extensionPayload;
     final template = entry.templateKind;
     final swatches = (ext['app_palette_hex_swatches'] is List)
-        ? (ext['app_palette_hex_swatches'] as List).map((e) => e.toString()).toList()
+        ? (ext['app_palette_hex_swatches'] as List)
+              .map((e) => e.toString())
+              .toList()
         : const <String>[];
     final instructions = (ext['app_barber_instructions'] is List)
-        ? (ext['app_barber_instructions'] as List).map((e) => e.toString()).toList()
+        ? (ext['app_barber_instructions'] as List)
+              .map((e) => e.toString())
+              .toList()
         : const <String>[];
     final steps = (ext['edu_steps'] is List)
         ? (ext['edu_steps'] as List).map((e) => e.toString()).toList()
@@ -138,7 +144,8 @@ class _UnifiedCatalogueDetailScreenState
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          if (activeMedia.isNotEmpty) _Gallery(media: activeMedia, client: client),
+          if (activeMedia.isNotEmpty)
+            _Gallery(media: activeMedia, client: client),
           const SizedBox(height: 16),
           Text(entry.title, style: theme.textTheme.headlineSmall),
           if (entry.subtitle != null && entry.subtitle!.isNotEmpty) ...[
@@ -186,14 +193,18 @@ class _UnifiedCatalogueDetailScreenState
           // Retailer offers (D4 freshness preserved)
           if (activeOffers.isNotEmpty) ...[
             const SizedBox(height: 16),
-            Text('Verified Retailer Offers', style: theme.textTheme.titleMedium),
+            Text(
+              'Verified Retailer Offers',
+              style: theme.textTheme.titleMedium,
+            ),
             const SizedBox(height: 8),
             ...activeOffers.map(
               (o) => Card(
                 child: ListTile(
                   title: Text(o.retailerName ?? 'Retailer'),
                   subtitle: Text(
-                    o.freshnessWarning ?? 'Last verified price (not live stock)',
+                    o.freshnessWarning ??
+                        'Last verified price (not live stock)',
                   ),
                   trailing: o.price != null
                       ? Text('${o.currency} ${o.price!.toStringAsFixed(0)}')
@@ -212,7 +223,11 @@ class _UnifiedCatalogueDetailScreenState
             ...entry.lookComponents.map(
               (c) => ListTile(
                 dense: true,
-                leading: Icon(c.isRequired ? Icons.check_circle_outline : Icons.circle_outlined),
+                leading: Icon(
+                  c.isRequired
+                      ? Icons.check_circle_outline
+                      : Icons.circle_outlined,
+                ),
                 title: Text(c.componentTitle ?? c.slotName),
                 subtitle: Text(c.slotName),
               ),
@@ -233,10 +248,12 @@ class _UnifiedCatalogueDetailScreenState
             const SizedBox(height: 16),
             Text('Reviewed Instructions', style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
-            ...instructions.map((line) => Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: Text('• $line'),
-                )),
+            ...instructions.map(
+              (line) => Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text('• $line'),
+              ),
+            ),
           ],
 
           // Educational steps & Do/Avoid (Templates 07, 12, 13)
@@ -244,7 +261,9 @@ class _UnifiedCatalogueDetailScreenState
             const SizedBox(height: 16),
             Text('Steps', style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
-            ...steps.asMap().entries.map((e) => Text('${e.key + 1}. ${e.value}')),
+            ...steps.asMap().entries.map(
+              (e) => Text('${e.key + 1}. ${e.value}'),
+            ),
           ],
           if (doList.isNotEmpty || dontList.isNotEmpty) ...[
             const SizedBox(height: 12),
@@ -281,9 +300,8 @@ class _UnifiedCatalogueDetailScreenState
             children: [
               if (onAskStylist != null)
                 FilledButton.icon(
-                  onPressed: () => onAskStylist(
-                    'Tell me how to style ${entry.title}.',
-                  ),
+                  onPressed: () =>
+                      onAskStylist('Tell me how to style ${entry.title}.'),
                   icon: const Icon(Icons.auto_awesome),
                   label: const Text('Ask AI Stylist'),
                 ),
@@ -307,34 +325,60 @@ class _UnifiedCatalogueDetailScreenState
   }
 }
 
-class _Gallery extends StatelessWidget {
+class _Gallery extends StatefulWidget {
   const _Gallery({required this.media, required this.client});
   final List<UnifiedMediaAsset> media;
   final UnifiedCatalogueClient client;
 
   @override
+  State<_Gallery> createState() => _GalleryState();
+}
+
+class _GalleryState extends State<_Gallery> {
+  int _index = 0;
+
+  @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 260,
-      child: PageView.builder(
-        itemCount: media.length,
-        itemBuilder: (context, index) {
-          final item = media[index];
-          final rawUrl = item.url ?? item.thumbnailUrl;
-          if (rawUrl == null || rawUrl.isEmpty) {
-            return const Center(child: Icon(Icons.image_not_supported_outlined));
-          }
-          return ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: Image.network(
-              client.resolveMediaUrl(rawUrl),
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) =>
-                  const Center(child: Icon(Icons.broken_image_outlined)),
+    final activeIndex = widget.media.isEmpty
+        ? 0
+        : _index.clamp(0, widget.media.length - 1).toInt();
+    return Column(
+      children: [
+        SizedBox(
+          height: 260,
+          child: PageView.builder(
+            itemCount: widget.media.length,
+            onPageChanged: (index) => setState(() => _index = index),
+            itemBuilder: (context, index) {
+              final item = widget.media[index];
+              final rawUrl = item.url ?? item.thumbnailUrl;
+              if (rawUrl == null || rawUrl.isEmpty) {
+                return const Center(
+                  child: Icon(Icons.image_not_supported_outlined),
+                );
+              }
+              return ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Image.network(
+                  widget.client.resolveMediaUrl(rawUrl),
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) =>
+                      const Center(child: Icon(Icons.broken_image_outlined)),
+                ),
+              );
+            },
+          ),
+        ),
+        if (widget.media.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              '${widget.media[activeIndex].viewRole ?? 'Image'} · ${activeIndex + 1}/${widget.media.length}',
+              semanticsLabel:
+                  'Gallery image ${activeIndex + 1} of ${widget.media.length}, ${widget.media[activeIndex].viewRole ?? 'view'}',
             ),
-          );
-        },
-      ),
+          ),
+      ],
     );
   }
 }
