@@ -21,10 +21,7 @@ abstract class AuthRepository {
   });
 
   /// Signs in (O-3 `POST /v1/auth/login`).
-  Future<AuthResult> login({
-    required String email,
-    required String password,
-  });
+  Future<AuthResult> login({required String email, required String password});
 
   /// Exchanges a social provider token (O-2 `POST /v1/auth/social`).
   ///
@@ -41,14 +38,19 @@ abstract class AuthRepository {
 
   /// True only when the persisted session still authenticates.
   Future<bool> validateSession();
+
+  Future<AuthStatus> requestPasswordReset({required String email});
+  Future<AuthStatus> resetPassword({
+    required String token,
+    required String password,
+  });
 }
 
 /// Backend implementation of [AuthRepository].
 class AuthRepositoryImpl implements AuthRepository {
   /// Creates an [AuthRepositoryImpl] with an optional client for
   /// testing. Without a client, uses the default [AuthClient].
-  AuthRepositoryImpl({AuthClient? client})
-    : _client = client ?? AuthClient();
+  AuthRepositoryImpl({AuthClient? client}) : _client = client ?? AuthClient();
 
   final AuthClient _client;
 
@@ -70,10 +72,7 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<AuthResult> login({
-    required String email,
-    required String password,
-  }) {
+  Future<AuthResult> login({required String email, required String password}) {
     return _client.login(email: email, password: password);
   }
 
@@ -93,4 +92,14 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<bool> validateSession() => _client.validateSession();
+
+  @override
+  Future<AuthStatus> requestPasswordReset({required String email}) =>
+      _client.requestPasswordReset(email: email);
+
+  @override
+  Future<AuthStatus> resetPassword({
+    required String token,
+    required String password,
+  }) => _client.resetPassword(token: token, password: password);
 }

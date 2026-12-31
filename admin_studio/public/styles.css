@@ -184,6 +184,7 @@ textarea { min-height: 78px; resize: vertical; }
   font-size: 12px;
 }
 .entry { cursor: pointer; display: flex; flex-direction: column; gap: 6px; transition: border-color 0.15s; }
+.entry[hidden] { display: none !important; }
 .entry:hover { border-color: #233e58; }
 
 .sticky {

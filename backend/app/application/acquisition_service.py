@@ -337,3 +337,302 @@ def export_collection_package(db: Session, *, entry_id: UUID) -> dict[str, Any]:
             }
         ],
     }
+
+
+def prepare_assisted_amazon_draft(
+    *,
+    original_product_url: str,
+    asin: str,
+    product_info: Optional[dict[str, Any]] = None,
+    screenshot_bytes: Optional[bytes] = None,
+    screenshot_ocr_fn: Optional[Any] = None,
+    authorized_images: Optional[list[dict[str, Any]]] = None,
+    affiliate_short_link: Optional[str] = None,
+    expanded_destination_url: Optional[str] = None,
+    founder_confirmed: bool = False,
+    expected_variant_asin: Optional[str] = None,
+    db: Optional[Session] = None,
+    queue_uncertain_matches: bool = False,
+    actor_id: str = "founder",
+) -> dict[str, Any]:
+    """AFC-03C.1 — Prepare a single structured Amazon draft from permitted inputs (never auto-publishes).
+
+    Reuses `screenshot_product_extractor` (qwen3-vl:4b-instruct, num_ctx=4096, num_predict=512),
+    `visual_acquisition.validate_visual_rights`, `affiliate_verification.verify_amazon_affiliate_link`,
+    and `get_settings()`. Unknown attributes remain None. Zero DB or R2 writes.
+    """
+    from app.ai.screenshot_product_extractor import (
+        DEFAULT_MAX_TOKENS,
+        DEFAULT_NUM_CTX,
+        extract_product_from_screenshot,
+    )
+    from app.config.settings import get_settings
+    from app.domain.services.affiliate_verification import (
+        extract_amazon_asin,
+        verify_amazon_affiliate_link,
+    )
+    from app.domain.services.visual_acquisition import validate_visual_rights
+
+    clean_asin = str(asin or "").strip().upper()
+    url_asin = extract_amazon_asin(original_product_url)
+    if url_asin and clean_asin and url_asin != clean_asin:
+        raise CatalogueError(
+            f"Provided ASIN '{clean_asin}' does not match URL ASIN '{url_asin}'.",
+            status_code=422,
+            code="ASIN_MISMATCH",
+        )
+
+    ocr_fields: dict[str, Any] = {}
+    ocr_meta: dict[str, Any] = {"used": False}
+    if screenshot_bytes is not None:
+        ocr_fn = screenshot_ocr_fn or extract_product_from_screenshot
+        ocr_res = ocr_fn(
+            screenshot_bytes,
+            num_ctx=DEFAULT_NUM_CTX,
+            max_tokens=DEFAULT_MAX_TOKENS,
+        )
+        if isinstance(ocr_res, dict):
+            ocr_fields = dict(ocr_res.get("fields") or {})
+            ocr_meta = {
+                "used": True,
+                "model": ocr_res.get("model"),
+                "num_ctx": ocr_res.get("num_ctx", DEFAULT_NUM_CTX),
+                "max_tokens": ocr_res.get("max_tokens", DEFAULT_MAX_TOKENS),
+                "verification_status": "unverified_ocr",
+                "internal_evidence_only": True,
+            }
+
+    info = dict(product_info or {})
+    def _pick(key: str) -> Any:
+        val = info.get(key)
+        if val not in (None, ""):
+            return val
+        return ocr_fields.get(key) or None
+
+    accepted_images: list[dict[str, Any]] = []
+    rejected_images: list[dict[str, Any]] = []
+    for img in authorized_images or []:
+        ok, reason = validate_visual_rights(img, require_r2_upload=False)
+        if ok:
+            accepted_images.append({
+                "source_url": img.get("source_url"),
+                "variant_id": img.get("variant_id"),
+                "asset_role": img.get("asset_role") or "hero",
+                "rights_status": img.get("rights_status"),
+                "rights_evidence_ref": img.get("rights_evidence_ref"),
+                "r2_upload_eligible": False,  # Live R2 writes remain disabled.
+            })
+        else:
+            rejected_images.append({"source_url": img.get("source_url"), "reason": reason})
+
+    settings = get_settings()
+    server_tag = (settings.amazon_associate_tag or "").strip() or None
+    mobile_app_approved = bool(
+        settings.amazon_mobile_app_approved
+        and (settings.amazon_mobile_app_approval_evidence_ref or "").strip()
+    )
+    aff_check = verify_amazon_affiliate_link(
+        original_product_url=original_product_url,
+        affiliate_url=affiliate_short_link,
+        expected_tag=server_tag,
+        require_server_tag=True,
+        expected_variant_asin=expected_variant_asin or clean_asin or None,
+        expanded_destination_url=expanded_destination_url,
+        founder_confirmed=founder_confirmed,
+        independent_destination_verified=False,
+        mobile_app_approved=mobile_app_approved,
+    )
+
+    resolved_asin = clean_asin or url_asin
+    identity_resolution: dict[str, Any] = {
+        "evaluated": False,
+        "status": "NOT_EVALUATED",
+        "matched_product_id": None,
+        "auto_merge_allowed": False,
+        "review_queued": False,
+    }
+    if db is not None and resolved_asin:
+        eval_item = {
+            "source_product_id": resolved_asin,
+            "title": _pick("title") or "",
+            "brand": _pick("brand"),
+            "primary_category": info.get("primary_category") or "Clothing",
+            "primary_subcategory": info.get("primary_subcategory") or "Shirts",
+            "gtin": info.get("gtin"),
+            "article_id": info.get("article_id"),
+            "material": _pick("material"),
+            "color": _pick("color"),
+            "size": info.get("size"),
+        }
+        match_status, matched_pid, match_meta = _evaluate_against_existing_products(
+            db, source_id="amazon_in", item=eval_item
+        )
+        review_queued = False
+        if (
+            queue_uncertain_matches
+            and match_status in (POSSIBLE_MATCH, CONFLICT)
+            and matched_pid is not None
+        ):
+            ev = match_meta.get("evaluation")
+            if ev is not None:
+                record_match_candidate(
+                    db,
+                    source_name="amazon_in",
+                    source_product_id=resolved_asin,
+                    candidate_product_id=matched_pid,
+                    evaluation=ev,
+                )
+                review_queued = True
+        identity_resolution = {
+            "evaluated": True,
+            "status": match_status,
+            "matched_product_id": str(matched_pid) if matched_pid else None,
+            "auto_merge_allowed": match_status == EXACT_MATCH and bool(matched_pid),
+            "review_queued": review_queued,
+            "reason": match_meta.get("reason"),
+            "conflict_reasons": match_meta.get("conflict_reasons") or [],
+        }
+
+    from app.application.catalogue_intelligence import (
+        assess_product_quality_and_content,
+        enrich_product_fashion_intelligence,
+    )
+
+    verified_subset = {k: v for k, v in info.items() if v not in (None, "")}
+    unverified_subset = (
+        {k: v for k, v in ocr_fields.items() if v not in (None, "")}
+        if ocr_meta.get("used")
+        else {}
+    )
+    fashion_enrichment = enrich_product_fashion_intelligence(
+        primary_category=str(info.get("primary_category") or "Clothing"),
+        primary_subcategory=str(info.get("primary_subcategory") or "Shirts"),
+        verified_facts=verified_subset,
+        unverified_observations=unverified_subset,
+    )
+    quality_and_content = assess_product_quality_and_content(
+        enrichment=fashion_enrichment,
+        identity_resolution=identity_resolution,
+        affiliate_verification=aff_check,
+        accepted_images_count=len(accepted_images),
+        rejected_images_count=len(rejected_images),
+        source_governance={
+            "source_program_id": "amazon_in_associates",
+            "ad_space_authorized": mobile_app_approved,
+            "permitted_traffic_types": ["approved_mobile_app_only"],
+            "image_modification_restrictions": "no_amazon_image_rehosting",
+            "data_retention_policy": "no_amazon_price_history",
+            "takedown_required": False,
+        },
+    )
+
+    return {
+        "schema_version": COLLECTION_PACKAGE_SCHEMA_VERSION,
+        "source_id": "amazon_in_assisted",
+        "publication_status": "not_published",
+        "auto_publish_allowed": False,
+        "asin": resolved_asin,
+        "original_product_url": original_product_url,
+        "identity_resolution": identity_resolution,
+        "fashion_enrichment": fashion_enrichment,
+        "quality_and_content": quality_and_content,
+        "draft": {
+            "title": _pick("title"),
+            "brand": _pick("brand"),
+            "color": _pick("color"),
+            "material": _pick("material"),
+            "fit": _pick("fit"),
+            "pattern": _pick("pattern"),
+            "price": _pick("price"),
+            "currency": _pick("currency"),
+            "unknown_fields_preserved": True,
+        },
+        "ocr_evidence": ocr_meta,
+        "images": {"accepted": accepted_images, "rejected": rejected_images},
+        "affiliate_verification": aff_check,
+        "customer_buy_url": affiliate_short_link if aff_check["customer_eligible"] else None,
+        "price_history_allowed": False,
+    }
+
+
+def process_assisted_amazon_batch(
+    items: list[dict[str, Any]],
+    *,
+    screenshot_ocr_fn: Optional[Any] = None,
+    db: Optional[Session] = None,
+    queue_uncertain_matches: bool = False,
+    actor_id: str = "founder",
+) -> dict[str, Any]:
+    """AFC-03E — Sequential, fault-isolated batch wrapper over `prepare_assisted_amazon_draft()`.
+
+    Zero new migrations, zero DB/R2 writes, zero auto-publish. Per-item failures and duplicates
+    never corrupt or abort other items in the batch.
+    """
+    import base64
+
+    from app.domain.services.affiliate_verification import extract_amazon_asin
+
+    results: list[dict[str, Any]] = []
+    seen_keys: set[str] = set()
+    counts = {"prepared": 0, "duplicate": 0, "failed": 0}
+
+    for idx, raw in enumerate(items):
+        if not isinstance(raw, dict):
+            counts["failed"] += 1
+            results.append({"index": idx, "status": "failed", "error": "Item must be an object."})
+            continue
+        orig_url = str(raw.get("original_product_url") or "").strip()
+        asin = str(raw.get("asin") or extract_amazon_asin(orig_url) or "").strip().upper()
+        dedup_key = asin or orig_url.lower()
+        if not dedup_key:
+            counts["failed"] += 1
+            results.append({"index": idx, "status": "failed", "error": "Missing original_product_url and ASIN."})
+            continue
+        if dedup_key in seen_keys:
+            counts["duplicate"] += 1
+            results.append({"index": idx, "asin": asin or None, "status": "duplicate", "error": "Duplicate item skipped."})
+            continue
+        seen_keys.add(dedup_key)
+
+        screenshot_bytes = None
+        if raw.get("screenshot_b64"):
+            try:
+                screenshot_bytes = base64.b64decode(str(raw["screenshot_b64"]), validate=True)
+            except Exception:
+                counts["failed"] += 1
+                results.append({"index": idx, "asin": asin or None, "status": "failed", "error": "Invalid base64 screenshot."})
+                continue
+
+        try:
+            draft_res = prepare_assisted_amazon_draft(
+                original_product_url=orig_url,
+                asin=asin,
+                product_info=raw.get("product_info") if isinstance(raw.get("product_info"), dict) else None,
+                screenshot_bytes=screenshot_bytes,
+                screenshot_ocr_fn=screenshot_ocr_fn,
+                authorized_images=raw.get("authorized_images") if isinstance(raw.get("authorized_images"), list) else None,
+                affiliate_short_link=raw.get("affiliate_short_link"),
+                expanded_destination_url=raw.get("expanded_destination_url"),
+                founder_confirmed=bool(raw.get("founder_confirmed")),
+                expected_variant_asin=raw.get("expected_variant_asin"),
+                db=db,
+                queue_uncertain_matches=queue_uncertain_matches,
+                actor_id=actor_id,
+            )
+            counts["prepared"] += 1
+            results.append({"index": idx, "asin": draft_res.get("asin"), "status": "prepared", "result": draft_res})
+        except CatalogueError as exc:
+            counts["failed"] += 1
+            results.append({"index": idx, "asin": asin or None, "status": "failed", "code": exc.code, "error": exc.message})
+        except Exception as exc:
+            counts["failed"] += 1
+            results.append({"index": idx, "asin": asin or None, "status": "failed", "error": str(exc)})
+
+    return {
+        "mode": "sequential_assisted_batch",
+        "auto_publish_allowed": False,
+        "price_history_allowed": False,
+        "counts": counts,
+        "total": len(items),
+        "results": results,
+    }

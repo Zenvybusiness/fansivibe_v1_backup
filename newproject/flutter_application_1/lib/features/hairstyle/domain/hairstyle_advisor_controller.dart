@@ -727,6 +727,7 @@ class HairstyleAdvisorController extends ChangeNotifier {
       final savedRemotely = await _hairstyleService.saveLook(
         recommendation: rec,
         title: option.entry.name,
+        resolveLookIdFromRecommendation: false,
       );
 
       if (savedRemotely) {

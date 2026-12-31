@@ -33,6 +33,9 @@ enum AuthStatus {
 
   /// Signed out and the session cleared.
   signedOut,
+
+  passwordResetSent,
+  passwordReset,
 }
 
 /// An authenticated session issued by the backend (#02/#04).

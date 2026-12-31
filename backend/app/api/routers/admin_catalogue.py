@@ -366,13 +366,46 @@ async def import_workbook(
         raise _handle_catalogue_error(exc)
 
 
+async def _hydrate_media_signed_urls(
+    items: list[dict[str, Any]],
+    *,
+    expires_in_s: int = 300,
+) -> None:
+    """Attach short-lived presigned R2 GET URLs for admin previews without persisting them."""
+    from app.application.catalogue_service import get_default_catalogue_visual_storage
+
+    try:
+        storage = get_default_catalogue_visual_storage()
+        adapter = getattr(storage, "_storage", None)
+        if adapter is None or not hasattr(adapter, "generate_presigned_get_url"):
+            return
+    except Exception:
+        return
+    for entry in items:
+        for m in entry.get("media") or []:
+            key = m.get("thumbnail_key") or m.get("object_key")
+            if not key or m.get("storage_status") != "available":
+                continue
+            try:
+                url = await adapter.generate_presigned_get_url(key=key, expires_in_s=expires_in_s)
+                if isinstance(url, str) and url.startswith(("https://", "http://")):
+                    m["signed_url"] = url
+                    m["preview_url"] = url
+                    m["signed_url_expires_in_s"] = expires_in_s
+            except Exception:
+                # Leave authenticated /api/media/{id}/content fallback intact.
+                continue
+
+
 @router.get("/entries")
-def list_entries(
+async def list_entries(
     family: Optional[str] = Query(default=None),
     category: Optional[str] = Query(default=None),
     subcategory: Optional[str] = Query(default=None),
     review_status: Optional[str] = Query(default=None),
     publication_status: Optional[str] = Query(default=None),
+    visual_assessment_status: Optional[str] = Query(default=None),
+    include_signed_urls: bool = Query(default=False),
     q: Optional[str] = Query(default=None),
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
@@ -402,20 +435,31 @@ def list_entries(
     rows = db.execute(
         stmt.order_by(CatalogueEntry.updated_at.desc()).limit(limit).offset(offset)
     ).scalars().all()
-    settings = get_settings()
-    return {
-        "items": [
-            serialize_entry_detail(
-                db,
-                r,
-                customer_view=False,
-                recent_hours=settings.catalogue_offer_freshness_recent_hours,
-                max_days=settings.catalogue_offer_freshness_days,
-            )
+    if visual_assessment_status:
+        want = visual_assessment_status.strip().lower()
+        rows = [
+            r
             for r in rows
-        ],
-        "count": len(rows),
-    }
+            if str(
+                ((r.extension_payload or {}).get("_visual_assessment") or {}).get("status")
+                or "missing"
+            ).lower()
+            == want
+        ]
+    settings = get_settings()
+    items = [
+        serialize_entry_detail(
+            db,
+            r,
+            customer_view=False,
+            recent_hours=settings.catalogue_offer_freshness_recent_hours,
+            max_days=settings.catalogue_offer_freshness_days,
+        )
+        for r in rows
+    ]
+    if include_signed_urls and items:
+        await _hydrate_media_signed_urls(items, expires_in_s=300)
+    return {"items": items, "count": len(items)}
 
 
 @router.post("/entries", status_code=201)
@@ -432,21 +476,26 @@ def create_entry_endpoint(
 
 
 @router.get("/entries/{entry_id}")
-def get_entry_endpoint(
+async def get_entry_endpoint(
     entry_id: UUID,
+    include_signed_urls: bool = Query(default=True),
+    _actor: str = Depends(_resolve_verified_actor),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     entry = db.get(CatalogueEntry, entry_id)
     if entry is None:
         raise ApiError(status_code=404, code="NOT_FOUND", message="Catalogue entry not found.")
     settings = get_settings()
-    return serialize_entry_detail(
+    detail = serialize_entry_detail(
         db,
         entry,
         customer_view=False,
         recent_hours=settings.catalogue_offer_freshness_recent_hours,
         max_days=settings.catalogue_offer_freshness_days,
     )
+    if include_signed_urls:
+        await _hydrate_media_signed_urls([detail], expires_in_s=300)
+    return detail
 
 
 @router.patch("/entries/{entry_id}")
@@ -628,6 +677,251 @@ def add_offer_endpoint(
         raise _handle_catalogue_error(exc)
 
 
+@router.post("/assisted-amazon-draft")
+def prepare_assisted_amazon_draft_endpoint(
+    payload: dict[str, Any] = Body(...),
+    actor_id: str = Depends(_resolve_verified_actor),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """AFC-03C.2 — Prepare a draft from founder-supplied Amazon evidence (zero DB/R2 writes, never publishes)."""
+    import base64
+    from app.application.acquisition_service import prepare_assisted_amazon_draft
+
+    screenshot_bytes = None
+    raw_b64 = payload.get("screenshot_b64")
+    if raw_b64:
+        try:
+            screenshot_bytes = base64.b64decode(str(raw_b64), validate=True)
+        except Exception:
+            raise _handle_catalogue_error(
+                CatalogueError("Invalid base64 screenshot payload.", status_code=422, code="INVALID_SCREENSHOT")
+            )
+    try:
+        res = prepare_assisted_amazon_draft(
+            original_product_url=str(payload.get("original_product_url") or ""),
+            asin=str(payload.get("asin") or ""),
+            product_info=payload.get("product_info") if isinstance(payload.get("product_info"), dict) else None,
+            screenshot_bytes=screenshot_bytes,
+            authorized_images=payload.get("authorized_images") if isinstance(payload.get("authorized_images"), list) else None,
+            affiliate_short_link=payload.get("affiliate_short_link"),
+            expanded_destination_url=payload.get("expanded_destination_url"),
+            founder_confirmed=bool(payload.get("founder_confirmed")),
+            expected_variant_asin=payload.get("expected_variant_asin"),
+            db=db,
+            queue_uncertain_matches=False,  # Read-only lookup by default; zero unsolicited writes.
+            actor_id=actor_id,
+        )
+        res["requested_by"] = actor_id
+        return res
+    except CatalogueError as exc:
+        raise _handle_catalogue_error(exc)
+
+
+@router.post("/assisted-amazon-batch")
+def process_assisted_amazon_batch_endpoint(
+    payload: dict[str, Any] = Body(...),
+    actor_id: str = Depends(_resolve_verified_actor),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """AFC-03E / AFC-06 — Sequential batch assisted Amazon draft preparation with read-only identity check."""
+    from app.application.acquisition_service import process_assisted_amazon_batch
+
+    items = payload.get("items")
+    if not isinstance(items, list):
+        raise _handle_catalogue_error(
+            CatalogueError("'items' must be a list of product evidence objects.", status_code=422, code="VALIDATION_ERROR")
+        )
+    res = process_assisted_amazon_batch(items, db=db, queue_uncertain_matches=False, actor_id=actor_id)
+    res["requested_by"] = actor_id
+    return res
+
+
+@router.get("/campaigns")
+def list_campaigns_endpoint(
+    actor_id: str = Depends(_resolve_verified_actor),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    from app.application.orchestration_service import list_campaigns_with_counts
+
+    return {"items": list_campaigns_with_counts(db), "requested_by": actor_id}
+
+
+@router.post("/campaigns", status_code=201)
+def create_campaign_endpoint(
+    payload: dict[str, Any] = Body(...),
+    actor_id: str = Depends(_resolve_verified_actor),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    from app.application.orchestration_service import create_campaign, enqueue_job, serialize_campaign
+
+    src_id = str(payload.get("source_id") or "amazon_in_assisted")
+    try:
+        c = create_campaign(
+            db,
+            campaign_code=str(payload.get("campaign_code") or "").strip(),
+            primary_category=str(payload.get("primary_category") or "Clothing"),
+            primary_subcategory=payload.get("primary_subcategory"),
+            target_quantity=int(payload.get("target_quantity") or 1),
+            source_id=src_id,
+            source_authorization_ref=payload.get("source_authorization_ref"),
+            budget_min=payload.get("budget_min"),
+            budget_max=payload.get("budget_max"),
+            content_family=str(payload.get("content_family") or ("B" if src_id == "wikimedia_commons" else "A")),
+            automation_mode=str(payload.get("automation_mode") or "mode_2"),
+            constraints=payload.get("constraints") if isinstance(payload.get("constraints"), dict) else None,
+            priority=int(payload.get("priority") or 100),
+            actor_id=actor_id,
+        )
+        job_counts: dict[str, int] = {}
+        if src_id == "wikimedia_commons" and payload.get("auto_enqueue", True):
+            job, _ = enqueue_job(
+                db,
+                campaign_id=c.id,
+                idempotency_key=f"{c.campaign_code}:discover:{c.primary_category}:{c.primary_subcategory or 'default'}",
+                source_id=src_id,
+                payload={
+                    "primary_category": c.primary_category,
+                    "primary_subcategory": c.primary_subcategory or "",
+                    "wiki_category": payload.get("wiki_category") or "",
+                    "target_limit": c.target_quantity,
+                },
+            )
+            job_counts[job.status] = 1
+        return serialize_campaign(c, job_counts)
+    except (ValueError, CatalogueError) as exc:
+        raise _handle_catalogue_error(CatalogueError(str(exc), status_code=422, code="VALIDATION_ERROR"))
+
+
+@router.post("/campaigns/{campaign_id}/pause")
+def pause_campaign_endpoint(
+    campaign_id: UUID,
+    actor_id: str = Depends(_resolve_verified_actor),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    from app.application.orchestration_service import pause_campaign, serialize_campaign
+
+    try:
+        return serialize_campaign(pause_campaign(db, campaign_id=campaign_id))
+    except LookupError as exc:
+        raise _handle_catalogue_error(CatalogueError(str(exc), status_code=404, code="NOT_FOUND"))
+
+
+@router.post("/campaigns/{campaign_id}/resume")
+def resume_campaign_endpoint(
+    campaign_id: UUID,
+    actor_id: str = Depends(_resolve_verified_actor),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    from app.application.orchestration_service import resume_campaign, serialize_campaign
+
+    try:
+        return serialize_campaign(resume_campaign(db, campaign_id=campaign_id))
+    except LookupError as exc:
+        raise _handle_catalogue_error(CatalogueError(str(exc), status_code=404, code="NOT_FOUND"))
+    except ValueError as exc:
+        raise _handle_catalogue_error(CatalogueError(str(exc), status_code=422, code="INVALID_STATE"))
+
+
+@router.post("/jobs/{job_id}/cancel")
+def cancel_job_endpoint(
+    job_id: UUID,
+    actor_id: str = Depends(_resolve_verified_actor),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    from app.application.orchestration_service import cancel_job, serialize_job
+
+    try:
+        return serialize_job(cancel_job(db, job_id=job_id))
+    except LookupError as exc:
+        raise _handle_catalogue_error(CatalogueError(str(exc), status_code=404, code="NOT_FOUND"))
+
+
+@router.post("/jobs/{job_id}/retry")
+def retry_job_endpoint(
+    job_id: UUID,
+    actor_id: str = Depends(_resolve_verified_actor),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    from app.application.orchestration_service import retry_job, serialize_job
+
+    try:
+        return serialize_job(retry_job(db, job_id=job_id))
+    except LookupError as exc:
+        raise _handle_catalogue_error(CatalogueError(str(exc), status_code=404, code="NOT_FOUND"))
+    except ValueError as exc:
+        raise _handle_catalogue_error(CatalogueError(str(exc), status_code=422, code="INVALID_STATE"))
+
+
+@router.get("/campaigns/{campaign_id}")
+def get_campaign_detail_endpoint(
+    campaign_id: UUID,
+    actor_id: str = Depends(_resolve_verified_actor),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    from app.application.orchestration_service import get_campaign_detail
+
+    try:
+        return get_campaign_detail(db, campaign_id=campaign_id)
+    except LookupError as exc:
+        raise _handle_catalogue_error(CatalogueError(str(exc), status_code=404, code="NOT_FOUND"))
+
+
+@router.post("/campaigns/{campaign_id}/jobs", status_code=201)
+def enqueue_campaign_job_endpoint(
+    campaign_id: UUID,
+    payload: dict[str, Any] = Body(...),
+    actor_id: str = Depends(_resolve_verified_actor),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    from app.application.orchestration_service import enqueue_job, serialize_job
+
+    try:
+        job, created = enqueue_job(
+            db,
+            campaign_id=campaign_id,
+            idempotency_key=str(payload.get("idempotency_key") or "").strip(),
+            source_id=str(payload.get("source_id") or "amazon_in_assisted"),
+            source_product_id=payload.get("source_product_id"),
+            payload=payload.get("payload") if isinstance(payload.get("payload"), dict) else payload,
+            max_attempts=int(payload.get("max_attempts") or 3),
+        )
+        return {"job": serialize_job(job), "created": created}
+    except LookupError as exc:
+        raise _handle_catalogue_error(CatalogueError(str(exc), status_code=404, code="NOT_FOUND"))
+
+
+@router.post("/campaigns/{campaign_id}/run-next")
+def run_next_campaign_job_endpoint(
+    campaign_id: UUID,
+    actor_id: str = Depends(_resolve_verified_actor),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    from app.application.orchestration_service import execute_next_job
+
+    res = execute_next_job(db, worker_id=actor_id)
+    return {"executed": res is not None, "result": res}
+
+
+@router.post("/sources/{source_id}/revoke-and-delete")
+def revoke_and_delete_source_endpoint(
+    source_id: str,
+    payload: dict[str, Any] = Body(...),
+    actor_id: str = Depends(_resolve_verified_actor),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """AFC-11G — Immediate withdrawal + source-specific deletion (requires explicit confirm=true)."""
+    from app.application.orchestration_service import revoke_and_delete_source_data
+
+    if payload.get("confirm") is not True:
+        raise _handle_catalogue_error(
+            CatalogueError("Explicit confirm=true required for source revocation and deletion.", status_code=422, code="CONFIRMATION_REQUIRED")
+        )
+    try:
+        return revoke_and_delete_source_data(db, source_id=source_id, actor_id=actor_id)
+    except ValueError as exc:
+        raise _handle_catalogue_error(CatalogueError(str(exc), status_code=422, code="VALIDATION_ERROR"))
+
+
 @router.post("/entries/{entry_id}/offers/{offer_id}/verify-amazon")
 def verify_amazon_offer_endpoint(
     entry_id: UUID,
@@ -646,9 +940,9 @@ def verify_amazon_offer_endpoint(
             affiliate_url=payload.get("affiliate_url"),
             founder_confirmed=bool(payload.get("founder_confirmed")),
             actor_id=actor_id,
-            expected_tag=payload.get("expected_tag"),
             expected_variant_asin=payload.get("expected_variant_asin"),
             expanded_destination_url=payload.get("expanded_destination_url"),
+            client_expected_tag=payload.get("expected_tag"),
         )
     except CatalogueError as exc:
         raise _handle_catalogue_error(exc)
@@ -743,10 +1037,41 @@ async def attach_media_endpoint(
         raise ApiError(status_code=422, code="INVALID_MEDIA", message=f"Media upload failed: {exc}")
 
 
+@router.get("/media/{asset_id}/signed-url")
+async def get_admin_media_signed_url(
+    asset_id: UUID,
+    variant: str = Query(default="original"),
+    _actor: str = Depends(_resolve_verified_actor),
+    db: Session = Depends(get_db),
+) -> Response:
+    from app.application.catalogue_service import get_default_catalogue_visual_storage
+    from app.infrastructure.db.models import VisualAssetRow
+
+    asset = db.get(VisualAssetRow, asset_id)
+    if asset is None or asset.storage_status != "available":
+        raise ApiError(status_code=404, code="NOT_FOUND", message="Media asset not found.")
+    key = asset.thumbnail_key if (variant == "thumbnail" and asset.thumbnail_key) else asset.object_key
+    if not key:
+        raise ApiError(status_code=404, code="NOT_FOUND", message="Media object key missing.")
+    try:
+        storage = get_default_catalogue_visual_storage()
+        url = await storage.get_signed_url(key, expires_in_s=300)
+    except Exception as exc:
+        raise ApiError(status_code=404, code="NOT_FOUND", message=f"Signed URL unavailable: {exc}")
+    import json as _json
+
+    return Response(
+        content=_json.dumps({"asset_id": str(asset.id), "url": url, "expires_in_s": 300}),
+        media_type="application/json",
+        headers={"Cache-Control": "private, no-store"},
+    )
+
+
 @router.get("/media/{asset_id}/content")
 async def get_admin_media_content(
     asset_id: UUID,
     variant: str = Query(default="original"),
+    _actor: str = Depends(_resolve_verified_actor),
     db: Session = Depends(get_db),
 ) -> Response:
     try:

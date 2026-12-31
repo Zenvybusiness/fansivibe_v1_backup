@@ -16,8 +16,9 @@ import 'package:fansivibe/shared/utils/local_storage.dart';
 class FakeAuthRepository implements AuthRepository {
   AuthResult nextRegister = const AuthResult.failure(AuthStatus.networkError);
   AuthResult nextLogin = const AuthResult.failure(AuthStatus.networkError);
-  AuthResult nextSocial =
-      const AuthResult.failure(AuthStatus.providerUnavailable);
+  AuthResult nextSocial = const AuthResult.failure(
+    AuthStatus.providerUnavailable,
+  );
   AuthStatus nextLogout = AuthStatus.signedOut;
 
   int registerCalls = 0;
@@ -71,6 +72,16 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   Future<bool> validateSession() async => AuthSession.isAuthenticated;
+
+  @override
+  Future<AuthStatus> requestPasswordReset({required String email}) async =>
+      AuthStatus.passwordResetSent;
+
+  @override
+  Future<AuthStatus> resetPassword({
+    required String token,
+    required String password,
+  }) async => AuthStatus.passwordReset;
 }
 
 Future<void> _initPrefs() async {
@@ -103,8 +114,9 @@ void main() {
   });
 
   group('AccountCreationScreen real auth', () {
-    testWidgets('register success persists the session and goes home',
-        (WidgetTester tester) async {
+    testWidgets('register success persists the session and goes home', (
+      WidgetTester tester,
+    ) async {
       final fake = FakeAuthRepository()
         ..nextRegister = const AuthResult.authenticated(displayName: 'Alex');
       await tester.pumpWidget(
@@ -138,11 +150,11 @@ void main() {
       expect(find.byType(NavigationBar), findsOneWidget);
     });
 
-    testWidgets('register failure keeps the form and reports truthfully',
-        (WidgetTester tester) async {
+    testWidgets('register failure keeps the form and reports truthfully', (
+      WidgetTester tester,
+    ) async {
       final fake = FakeAuthRepository()
-        ..nextRegister =
-            const AuthResult.failure(AuthStatus.emailTaken);
+        ..nextRegister = const AuthResult.failure(AuthStatus.emailTaken);
       await tester.pumpWidget(
         _routerHarness(AccountCreationScreen(authRepository: fake)),
       );
@@ -173,8 +185,9 @@ void main() {
       expect(find.byType(NavigationBar), findsNothing);
     });
 
-    testWidgets('blank confirm password does not bypass mismatch check',
-        (WidgetTester tester) async {
+    testWidgets('blank confirm password does not bypass mismatch check', (
+      WidgetTester tester,
+    ) async {
       final fake = FakeAuthRepository();
       await tester.pumpWidget(
         _routerHarness(AccountCreationScreen(authRepository: fake)),
@@ -298,14 +311,12 @@ void main() {
   });
 
   group('Auth redirect contract', () {
-    testWidgets('no dev-token leakage: sessionless screens send no token',
-        (WidgetTester tester) async {
+    testWidgets('no dev-token leakage: sessionless screens send no token', (
+      WidgetTester tester,
+    ) async {
       expect(AuthSession.token, isNull);
       expect(AuthSession.isAuthenticated, isFalse);
-      expect(
-        AuthSession.effectiveToken('dev'),
-        'dev',
-      );
+      expect(AuthSession.effectiveToken('dev'), 'dev');
       await AuthSession.saveSession('user-token');
       expect(AuthSession.effectiveToken('dev'), 'user-token');
     });

@@ -468,7 +468,8 @@ def handle(
             )
         elif it == intent.INTENT_GROOMING:
             text = (
-                f"The {cards[0].title} suits you best ({cards[0].score}% match). "
+                f"The highest-scored grooming option is {cards[0].title} "
+                f"({cards[0].score}% match). "
                 + (cards[0].subtitle or "")
             )
         elif it == intent.INTENT_WARDROBE:
@@ -726,8 +727,16 @@ def handle(
             outfitIntelligence=outfit_intel,
         )
 
+    # Hairstyle and grooming text is already tied to scored, catalog-backed
+    # cards. Letting the general model rewrite it has produced unsupported
+    # appearance claims, so keep those recommendations rules-based.
+    if reply.intent in (intent.INTENT_HAIRSTYLE, intent.INTENT_GROOMING):
+        llm_provenance = llm_backend.LlmProvenanceState(
+            status="fallback", reason="structured_recommendation"
+        )
+
     # --- Optional LLM enrichment (server-side, never changes structure) ----
-    if not already_enriched:
+    elif not already_enriched:
         if llm_backend.is_available() and reply.text:
             provenance_state = llm_backend.LlmProvenanceState()
             reply.text = llm_backend.enrich_reply(

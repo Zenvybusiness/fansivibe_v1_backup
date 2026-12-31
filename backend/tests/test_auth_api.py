@@ -96,6 +96,29 @@ def test_register_returns_201_auth_response(db):
     assert me.json()["displayName"] == "Alex"
 
 
+def test_password_reset_is_single_use_and_revokes_sessions(db, monkeypatch):
+    import app.api.routers.auth as auth_router
+
+    registered = _register("reset-user@example.com")
+    assert registered.status_code == 201
+    sent: dict[str, str] = {}
+    monkeypatch.setattr(auth_router, "_send_reset_email", lambda settings, email, token: sent.update(email=email, token=token))
+    settings = get_settings()
+    monkeypatch.setattr(settings, "password_reset_smtp_host", "smtp.test")
+    monkeypatch.setattr(settings, "password_reset_from_email", "noreply@test.invalid")
+
+    requested = client.post("/v1/auth/password-reset/request", json={"email": "reset-user@example.com"})
+    assert requested.status_code == 202
+    assert "reset instructions" in requested.json()["message"]
+    changed = client.post("/v1/auth/password-reset/confirm", json={"token": sent["token"], "newPassword": "NewPassw0rd2"})
+    assert changed.status_code == 204
+    assert client.get("/v1/users/me", headers=_auth(registered.json()["accessToken"])).status_code == 401
+    assert _login("reset-user@example.com").status_code == 401
+    assert _login("reset-user@example.com", "NewPassw0rd2").status_code == 200
+    reused = client.post("/v1/auth/password-reset/confirm", json={"token": sent["token"], "newPassword": "AnotherPass3"})
+    assert reused.status_code == 400
+
+
 def test_register_requires_idempotency_key(db):
     resp = client.post(
         "/v1/auth/register",

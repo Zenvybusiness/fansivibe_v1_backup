@@ -33,27 +33,30 @@ class _CapturingClient extends http.BaseClient {
 
 void main() {
   group('HairstyleClient.submitHairstyleAnalysis', () {
-    test('returns run id on 202 for the profile-only pass (no reference field)', () async {
-      final client = HairstyleClient(
-        client: MockClient((request) async {
-          expect(request.url.path, '/v1/analysis/hairstyle');
-          expect(request.headers['Authorization'], 'Bearer dev');
-          expect(
-            request.headers['Content-Type'],
-            contains('multipart/form-data'),
-          );
-          // Phase 28: no face-profile reference exists — profile-only pass
-          // sends no faceProfileRef field.
-          expect(request.body, isNot(contains('faceProfileRef')));
-          expect(request.body, isNot(contains('face_profile_ref')));
-          return http.Response('{"run_id": "run-123"}', 202);
-        }),
-      );
+    test(
+      'returns run id on 202 for the profile-only pass (no reference field)',
+      () async {
+        final client = HairstyleClient(
+          client: MockClient((request) async {
+            expect(request.url.path, '/v1/analysis/hairstyle');
+            expect(request.headers['Authorization'], 'Bearer dev');
+            expect(
+              request.headers['Content-Type'],
+              contains('multipart/form-data'),
+            );
+            // Phase 28: no face-profile reference exists — profile-only pass
+            // sends no faceProfileRef field.
+            expect(request.body, isNot(contains('faceProfileRef')));
+            expect(request.body, isNot(contains('face_profile_ref')));
+            return http.Response('{"run_id": "run-123"}', 202);
+          }),
+        );
 
-      final runId = await client.submitHairstyleAnalysis();
+        final runId = await client.submitHairstyleAnalysis();
 
-      expect(runId, 'run-123');
-    });
+        expect(runId, 'run-123');
+      },
+    );
 
     test('returns null when the backend rejects', () async {
       final client = HairstyleClient(
@@ -307,6 +310,26 @@ void main() {
         title: 'Textured Quiff',
         snapshot: const {'name': 'Textured Quiff'},
         idempotencyKey: 'key-123',
+      );
+
+      expect(ok, isTrue);
+    });
+
+    test('saves local advisor snapshots without a backend look id', () async {
+      final client = HairstyleClient(
+        client: MockClient((request) async {
+          final payload = jsonDecode(request.body) as Map<String, dynamic>;
+          expect(payload['lookId'], isNull);
+          expect(payload['sourceContext'], 'hairstyle');
+          return http.Response('{"id":"saved-2"}', 201);
+        }),
+      );
+
+      final ok = await client.saveLook(
+        lookId: null,
+        title: 'Textured Crop',
+        snapshot: const {'name': 'Textured Crop'},
+        idempotencyKey: 'key-local-advisor',
       );
 
       expect(ok, isTrue);

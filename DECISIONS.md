@@ -2378,3 +2378,14 @@ Status: **Approved by the founder (2026-12-29).**
   - Non-Amazon retailers retain authorized standard HTTPS buying links (or approved affiliate links where available) with no Amazon-specific verification required.
   - Mode 2 founder publication approval preserved; Mode 3 auto-publish stays `DISABLED`.
   - **Zero new migrations required** (reuses `retailers.affiliate_network`, `retailers.affiliate_url_template`, `retailer_offers.affiliate_url`, `catalogue_audit_events`).
+
+
+---
+
+## DEC-085 — Migration `0055_acquisition_orchestration` Approved for Implementation & Disposable PG16 Testing (2026-12-31)
+
+- **Date:** 2026-12-31
+- **Status:** `APPROVED` (repository implementation and disposable PostgreSQL 16 testing ONLY; does **not** authorize applying `0055` to `fansivibe_catalogue_dev`, staging, or production).
+- **Scope:** Adds `acquisition_campaigns` and `acquisition_jobs` tables (`0054b_appearance_asset_roles` -> `0055_acquisition_orchestration`, shortened to fit `alembic_version.version_num` `VARCHAR(32)`), ORM models, `orchestration_service.py` with atomic `FOR UPDATE SKIP LOCKED` + lease-token fencing (`populate_existing=True`), Mode 2 default (`mode_3` excluded from CHECK), and Control Center **Campaigns** controls inside existing `DEC-082` Studio -> Advanced Management -> Collection Center.
+- **No Redis, Celery, or new microservices.**
+- **Rollback warning:** `downgrade()` drops both tables and is destructive for any stored campaign/job rows.

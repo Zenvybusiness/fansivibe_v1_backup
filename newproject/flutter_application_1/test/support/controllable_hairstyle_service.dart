@@ -104,6 +104,7 @@ class StubSaveHairstyleService extends HairstyleService {
   Future<bool> saveLook({
     required HairstyleRecommendation recommendation,
     required String title,
+    bool resolveLookIdFromRecommendation = true,
   }) async {
     saveCalls++;
     savedLookIds.add(recommendation.id);

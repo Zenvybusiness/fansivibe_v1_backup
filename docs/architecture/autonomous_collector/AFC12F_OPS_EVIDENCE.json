@@ -1,0 +1,201 @@
+{
+  "elapsed_s": 35.43,
+  "campaign_code": "AFC12F-OPS-30",
+  "target_total": 30,
+  "collected_count": 30,
+  "visual_items_count": 30,
+  "visual_assets_downloaded": 30,
+  "visual_storage_total_bytes": 37571151,
+  "category_counts": {
+    "Clothing / Shirts": 6,
+    "Footwear / Loafers": 5,
+    "Accessories / Watches": 5,
+    "Complete outfits / Office and interview": 5,
+    "Hairstyles / Short": 3,
+    "Beard and grooming / Beard styles": 4,
+    "Appearance education and trends / Practical styling guides": 2
+  },
+  "job_results": [
+    {
+      "job_id": "b9950b20-7c10-4048-a3b7-2382a0f53fed",
+      "status": "awaiting_founder_review",
+      "source_id": "wikimedia_commons",
+      "wiki_category": "Category:Dress shirts",
+      "primary_category": "Clothing",
+      "primary_subcategory": "Shirts",
+      "discovered": 18,
+      "accepted_count": 6,
+      "rejected_count": 0,
+      "duplicate_count": 0,
+      "accepted_codes": [
+        "WM-221007",
+        "WM-11560217",
+        "WM-15502264",
+        "WM-17621494",
+        "WM-38289084",
+        "WM-38289085"
+      ]
+    },
+    {
+      "job_id": "5f12bb7b-c4c2-4db5-9f4e-e7ad504f098a",
+      "status": "awaiting_founder_review",
+      "source_id": "wikimedia_commons",
+      "wiki_category": "Category:Loafers",
+      "primary_category": "Footwear",
+      "primary_subcategory": "Loafers",
+      "discovered": 15,
+      "accepted_count": 5,
+      "rejected_count": 0,
+      "duplicate_count": 0,
+      "accepted_codes": [
+        "WM-7703356",
+        "WM-38974755",
+        "WM-38974976",
+        "WM-43231772",
+        "WM-54162381"
+      ]
+    },
+    {
+      "job_id": "a7050972-0513-4e1b-9563-57793b8afe19",
+      "status": "awaiting_founder_review",
+      "source_id": "wikimedia_commons",
+      "wiki_category": "Category:Wristwatches",
+      "primary_category": "Accessories",
+      "primary_subcategory": "Watches",
+      "discovered": 15,
+      "accepted_count": 5,
+      "rejected_count": 2,
+      "duplicate_count": 0,
+      "accepted_codes": [
+        "WM-20770380",
+        "WM-35186003",
+        "WM-46091856",
+        "WM-76305041",
+        "WM-77766647"
+      ]
+    },
+    {
+      "job_id": "64ea4c6e-9c83-4357-9d89-4fdc220a6521",
+      "status": "awaiting_founder_review",
+      "source_id": "wikimedia_commons",
+      "wiki_category": "Category:Men in suits",
+      "primary_category": "Complete outfits",
+      "primary_subcategory": "Office and interview",
+      "discovered": 11,
+      "accepted_count": 5,
+      "rejected_count": 0,
+      "duplicate_count": 0,
+      "accepted_codes": [
+        "WM-205751064",
+        "WM-205751091",
+        "WM-205752892",
+        "WM-205752894",
+        "WM-205752905"
+      ]
+    },
+    {
+      "job_id": "f7019c1f-671a-483b-9873-e2d83317cd92",
+      "status": "awaiting_founder_review",
+      "source_id": "wikimedia_commons",
+      "wiki_category": "Category:Short hair",
+      "primary_category": "Hairstyles",
+      "primary_subcategory": "Short",
+      "discovered": 7,
+      "accepted_count": 3,
+      "rejected_count": 1,
+      "duplicate_count": 0,
+      "accepted_codes": [
+        "WM-11430926",
+        "WM-57742824",
+        "WM-109726875"
+      ]
+    },
+    {
+      "job_id": "ad192252-2219-4dd6-9d7c-66a966be6099",
+      "status": "awaiting_founder_review",
+      "source_id": "wikimedia_commons",
+      "wiki_category": "Category:Full beards",
+      "primary_category": "Beard and grooming",
+      "primary_subcategory": "Beard styles",
+      "discovered": 12,
+      "accepted_count": 4,
+      "rejected_count": 0,
+      "duplicate_count": 0,
+      "accepted_codes": [
+        "WM-970495",
+        "WM-1391748",
+        "WM-2766717",
+        "WM-3913540"
+      ]
+    },
+    {
+      "job_id": "34287cac-f345-4fc9-b2a6-53115615aef8",
+      "status": "awaiting_founder_review",
+      "source_id": "wikimedia_commons",
+      "wiki_category": "Category:Plain weave",
+      "primary_category": "Appearance education and trends",
+      "primary_subcategory": "Practical styling guides",
+      "discovered": 12,
+      "accepted_count": 2,
+      "rejected_count": 0,
+      "duplicate_count": 0,
+      "accepted_codes": [
+        "WM-1772838",
+        "WM-3224443"
+      ]
+    }
+  ],
+  "dedup_rerun": {
+    "before_count": 31,
+    "after_count": 31,
+    "duplicate_count": 6
+  },
+  "interrupted_job_recovered": true,
+  "qwen_ollama_available": true,
+  "qwen_visual_assessments": [
+    {
+      "label": "suit",
+      "collection_code": "WM-205751064",
+      "declared": "Complete outfits / Office and interview",
+      "latency_s": 0.84,
+      "response": "{\"relevant\": false, \"category_accurate\": false, \"clarity\": \"fair\", \"note\": \"Outdoor scene, not office or interview attire\"}"
+    },
+    {
+      "label": "weave",
+      "collection_code": "WM-1772838",
+      "declared": "Appearance education and trends / Practical styling guides",
+      "latency_s": 0.9,
+      "response": "{\"relevant\": true, \"category_accurate\": true, \"clarity\": \"good\", \"note\": \"Textured fabric close-up for styling reference.\"}"
+    },
+    {
+      "label": "beard",
+      "collection_code": "WM-970495",
+      "declared": "Beard and grooming / Beard styles",
+      "latency_s": 0.81,
+      "response": "{\"relevant\": true, \"category_accurate\": true, \"clarity\": \"good\", \"note\": \"Full, textured beard style clearly visible\"}"
+    }
+  ],
+  "controlled_published_codes": [
+    "WM-205751064",
+    "WM-970495"
+  ],
+  "draft_leaks": [],
+  "stylist_context_status": 200,
+  "revoke_result": {
+    "source_id": "wikimedia_commons",
+    "status": "revoked_and_deleted",
+    "campaigns_cancelled": 1,
+    "jobs_cancelled": 8,
+    "entries_withdrawn": 30,
+    "visual_items_withdrawn": 30,
+    "visual_assets_removed": 30,
+    "source_maps_deleted": 0,
+    "observations_deleted": 0,
+    "offers_deleted": 0,
+    "other_retailers_preserved": true,
+    "wardrobe_and_m3_preserved": true
+  },
+  "revoked_api_status": 404,
+  "independent_flipkart_api_status": 200,
+  "remaining_local_files_after_revoke": 0
+}

@@ -283,7 +283,7 @@ class HairstyleClient {
   ///
   /// Returns true when the save succeeded.
   Future<bool> saveLook({
-    required String lookId,
+    required String? lookId,
     required String title,
     required Map<String, dynamic> snapshot,
     required String idempotencyKey,

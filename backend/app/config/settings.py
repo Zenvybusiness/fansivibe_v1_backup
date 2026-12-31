@@ -70,6 +70,12 @@ class Settings(BaseSettings):
     auth_expires_in_s: int = Field(
         default=3600, alias="FANSIVIBE_AUTH_EXPIRES_IN_S"
     )
+    password_reset_smtp_host: str | None = Field(default=None, alias="FANSIVIBE_PASSWORD_RESET_SMTP_HOST")
+    password_reset_smtp_port: int = Field(default=587, alias="FANSIVIBE_PASSWORD_RESET_SMTP_PORT")
+    password_reset_smtp_user: str | None = Field(default=None, alias="FANSIVIBE_PASSWORD_RESET_SMTP_USER")
+    password_reset_smtp_password: str | None = Field(default=None, alias="FANSIVIBE_PASSWORD_RESET_SMTP_PASSWORD")
+    password_reset_from_email: str | None = Field(default=None, alias="FANSIVIBE_PASSWORD_RESET_FROM_EMAIL")
+    password_reset_url: str = Field(default="fansivibe://app/reset-password", alias="FANSIVIBE_PASSWORD_RESET_URL")
 
     # AI Vision / Ollama configuration
     vision_host: str = Field(
@@ -283,9 +289,15 @@ class Settings(BaseSettings):
         default=None, alias="PIXABAY_API_KEY", repr=False
     )
 
-    # Amazon PA-API 5.0 and Rainforest API configuration (DISCOVERY-10B-4)
+    # Amazon Associates / PA-API 5.0 and Rainforest API configuration (DISCOVERY-10B-4, AFC-03C.1)
     amazon_associate_tag: str | None = Field(
         default=None, alias="AMAZON_ASSOCIATE_TAG", repr=False
+    )
+    amazon_mobile_app_approved: bool = Field(
+        default=False, alias="AMAZON_MOBILE_APP_APPROVED"
+    )
+    amazon_mobile_app_approval_evidence_ref: str | None = Field(
+        default=None, alias="AMAZON_MOBILE_APP_APPROVAL_EVIDENCE_REF"
     )
     amazon_paapi_access_key: str | None = Field(
         default=None, alias="AMAZON_PAAPI_ACCESS_KEY", repr=False

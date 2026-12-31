@@ -33,6 +33,7 @@ android {
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.fansivibe.fansivibe"
+        manifestPlaceholders["appName"] = "fansivibe"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -84,6 +85,10 @@ android {
     }
 
     buildTypes {
+        debug {
+            applicationIdSuffix = ".test"
+            manifestPlaceholders["appName"] = "Fansivibe Test"
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true

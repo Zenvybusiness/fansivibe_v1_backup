@@ -244,6 +244,14 @@ def test_explanations_never_invent_unknown_facts():
         assert "zodiac" not in " ".join(explanation.reasons).lower()
 
 
+def test_explanations_disclose_when_catalog_does_not_list_the_face_shape():
+    result = recommend_grooming(KNOWLEDGE, _profile(faceShape="Round"))
+    assert result.top.id == "structured_goatee"  # preserve existing score/rank contract
+    assert result.top.matchScore == 0.92
+    assert "The catalogue does not list this look for a round face shape." in result.top.reasons
+    assert not any("oval face shapes" in reason.lower() for reason in result.top.reasons)
+
+
 # --- insufficient user data --------------------------------------------------
 
 

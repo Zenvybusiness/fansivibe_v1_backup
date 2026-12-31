@@ -34,6 +34,15 @@ class SocialSignInRequest(BaseModel):
     providerToken: Any
 
 
+class PasswordResetRequest(BaseModel):
+    email: Any
+
+
+class PasswordResetConfirmRequest(BaseModel):
+    token: str
+    newPassword: str
+
+
 class AuthResponse(BaseModel):
     accessToken: str
     tokenType: Literal["bearer"] = "bearer"

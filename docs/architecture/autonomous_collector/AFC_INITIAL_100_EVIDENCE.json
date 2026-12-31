@@ -1,0 +1,68 @@
+{
+  "campaign_code": "FANSIVIBE-INITIAL-100",
+  "campaign_id": "958c2441-2337-4094-bacf-e56082e08d25",
+  "campaign_status": "queued",
+  "target_total_passed": 100,
+  "entries_count": 132,
+  "visual_items_count": 132,
+  "visual_assets_count": 132,
+  "visual_provenance_count": 132,
+  "total_storage_bytes": 198391448,
+  "total_storage_mb": 189.2,
+  "r2_prefixes": {
+    "visuals/wikimedia_commons": 132
+  },
+  "by_category_total": {
+    "Clothing": 28,
+    "Hairstyles": 30,
+    "Complete outfits": 23,
+    "Beard and grooming": 12,
+    "Footwear": 15,
+    "Accessories": 17,
+    "Appearance education and trends": 7
+  },
+  "by_category_passed": {
+    "Clothing": 26,
+    "Hairstyles": 24,
+    "Complete outfits": 14,
+    "Beard and grooming": 10,
+    "Footwear": 12,
+    "Accessories": 10,
+    "Appearance education and trends": 5
+  },
+  "by_subcategory": {
+    "Clothing / Shirts": 8,
+    "Hairstyles / Curly and wavy": 19,
+    "Clothing / Jackets and blazers": 12,
+    "Clothing / Trousers and chinos": 8,
+    "Hairstyles / Short": 6,
+    "Hairstyles / Long": 5,
+    "Complete outfits / Office and interview": 10,
+    "Complete outfits / Streetwear": 13,
+    "Beard and grooming / Beard styles": 6,
+    "Footwear / Loafers": 4,
+    "Footwear / Boots": 3,
+    "Accessories / Watches": 7,
+    "Accessories / Caps and other accessories": 3,
+    "Appearance education and trends / Practical styling guides": 5,
+    "Appearance education and trends / Fashion aesthetics": 2,
+    "Accessories / Eyewear": 2,
+    "Beard and grooming / Moustache styles": 6,
+    "Footwear / Sneakers": 8,
+    "Accessories / Belts": 5
+  },
+  "by_review_status": {
+    "pending_review": 132
+  },
+  "by_publication_status": {
+    "not_published": 132
+  },
+  "by_visual_assessment": {
+    "passed": 101,
+    "rejected_irrelevant": 25,
+    "uncertain_needs_review": 6
+  },
+  "campaign_job_counts": {
+    "awaiting_founder_review": 34
+  }
+}

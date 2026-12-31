@@ -60,10 +60,7 @@ class _SignInScreenState extends State<SignInScreen>
       vsync: this,
       duration: const Duration(milliseconds: 700),
     );
-    _fadeAnim = CurvedAnimation(
-      parent: _animController,
-      curve: Curves.easeOut,
-    );
+    _fadeAnim = CurvedAnimation(parent: _animController, curve: Curves.easeOut);
     _animController.forward();
   }
 
@@ -132,10 +129,7 @@ class _SignInScreenState extends State<SignInScreen>
       _authError = null;
     });
 
-    final result = await _auth.login(
-      email: email,
-      password: password,
-    );
+    final result = await _auth.login(email: email, password: password);
 
     if (result.isAuthenticated) {
       if (mounted) {
@@ -194,75 +188,28 @@ class _SignInScreenState extends State<SignInScreen>
     }
   }
 
-  void _onForgotPassword() {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: FansivibeColors.surfaceContainerLow,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(FansivibeRadius.md),
-        ),
-      ),
-      builder: (sheetContext) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: FansivibeColors.primary.withValues(alpha: 0.15),
-                        borderRadius: FansivibeRadius.smBorder,
-                      ),
-                      child: const Icon(
-                        Icons.lock_reset_rounded,
-                        color: FansivibeColors.primary,
-                        size: 22,
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Text(
-                      'Reset Your Password',
-                      style: FansivibeTypography.titleLargeWithFamily.copyWith(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                        color: FansivibeColors.onSurface,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'Password recovery is managed securely through your registered email. If you need assistance recovering your account, reach out to our concierge support team.',
-                  style: FansivibeTypography.bodyMediumWithFamily.copyWith(
-                    color: FansivibeColors.secondary,
-                    height: 1.5,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  'support@fansivibe.com',
-                  style: FansivibeTypography.bodyMediumWithFamily.copyWith(
-                    color: FansivibeColors.primary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 24),
-                FansiButton.primary(
-                  label: 'Understood',
-                  onPressed: () => Navigator.of(sheetContext).pop(),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
+  Future<void> _onForgotPassword() async {
+    final email = _emailController.text.trim();
+    if (email.isEmpty || !email.contains('@')) {
+      setState(() => _authError = 'Enter your account email first.');
+      return;
+    }
+    setState(() => _submitting = true);
+    final result = await _auth.requestPasswordReset(email: email);
+    if (!mounted) return;
+    setState(() => _submitting = false);
+    final message = switch (result) {
+      AuthStatus.passwordResetSent =>
+        'If an account exists for this email, reset instructions are on the way.',
+      AuthStatus.providerUnavailable =>
+        'Password recovery email is not configured yet. Please try again later.',
+      AuthStatus.rateLimited =>
+        'Too many requests. Wait a moment and try again.',
+      _ => 'Could not request a reset. Check your connection and try again.',
+    };
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -298,7 +245,9 @@ class _SignInScreenState extends State<SignInScreen>
                 child: ConstrainedBox(
                   constraints: BoxConstraints(maxWidth: contentMaxWidth),
                   child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: horizontalPadding,
+                    ),
                     child: FadeTransition(
                       opacity: MediaQuery.disableAnimationsOf(context)
                           ? const AlwaysStoppedAnimation(1.0)
@@ -312,7 +261,10 @@ class _SignInScreenState extends State<SignInScreen>
                           _buildTitleSection(),
                           const SizedBox(height: 32),
                           if (_authError != null)
-                            Semantics(liveRegion: true, child: _buildErrorMessage()),
+                            Semantics(
+                              liveRegion: true,
+                              child: _buildErrorMessage(),
+                            ),
                           if (_showEmailForm) ...[
                             _buildEmailSignInForm(),
                             const SizedBox(height: 16),
@@ -413,7 +365,11 @@ class _SignInScreenState extends State<SignInScreen>
         const SizedBox(height: 14),
         _SocialAuthButton(
           label: 'Continue with Apple',
-          icon: const Icon(Icons.apple, size: 22, color: FansivibeColors.onSurface),
+          icon: const Icon(
+            Icons.apple,
+            size: 22,
+            color: FansivibeColors.onSurface,
+          ),
           onPressed: _submitting ? null : () => _onSocialSignIn('apple'),
         ),
         const SizedBox(height: 14),
@@ -427,7 +383,9 @@ class _SignInScreenState extends State<SignInScreen>
           onPressed: _onToggleEmailForm,
           isHighlighted: _showEmailForm,
           trailing: Icon(
-            _showEmailForm ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
+            _showEmailForm
+                ? Icons.keyboard_arrow_up_rounded
+                : Icons.keyboard_arrow_down_rounded,
             color: FansivibeColors.secondary,
             size: 20,
           ),
@@ -443,7 +401,10 @@ class _SignInScreenState extends State<SignInScreen>
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        border: Border.all(color: FansivibeColors.onSurface.withValues(alpha: 0.5), width: 1.2),
+        border: Border.all(
+          color: FansivibeColors.onSurface.withValues(alpha: 0.5),
+          width: 1.2,
+        ),
       ),
       child: const Text(
         'G',
@@ -508,11 +469,14 @@ class _SignInScreenState extends State<SignInScreen>
               suffixIcon: IconButton(
                 tooltip: _obscurePassword ? 'Show password' : 'Hide password',
                 icon: Icon(
-                  _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                  _obscurePassword
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
                   size: 20,
                   color: FansivibeColors.secondary,
                 ),
-                onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                onPressed: () =>
+                    setState(() => _obscurePassword = !_obscurePassword),
               ),
             ),
           ),
@@ -586,7 +550,7 @@ class _SignInScreenState extends State<SignInScreen>
 
   Widget _buildCreateAccountSwitchFooter() {
     return Column(
-       children: [
+      children: [
         Wrap(
           alignment: WrapAlignment.center,
           crossAxisAlignment: WrapCrossAlignment.center,

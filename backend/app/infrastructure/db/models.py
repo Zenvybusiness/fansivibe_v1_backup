@@ -125,6 +125,18 @@ class UserSession(Base):
     revoked_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
+class PasswordResetToken(Base):
+    __tablename__ = "password_reset_tokens"
+    __table_args__ = (Index("ix_password_reset_tokens_user_expires", "user_id", "expires_at"),)
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, server_default=text("gen_random_uuid()"))
+    user_id: Mapped[UUID] = mapped_column(Uuid, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    token_digest: Mapped[str] = mapped_column(Text, nullable=False, unique=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    used_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+
+
 class UserState(Base):
     __tablename__ = "user_state"
     __table_args__ = (
@@ -2526,6 +2538,8 @@ class VisualItem(Base):
 
 
 
+
+
 class VisualAssetRow(Base):
     """Object-storage pointer and integrity metadata for a VisualItem or CatalogueEntry.
 
@@ -2595,6 +2609,8 @@ class VisualAssetRow(Base):
 
 
 
+
+
 class VisualProvenance(Base):
     """Source attribution, licensing, and rights-review record for a VisualItem."""
 
@@ -2623,6 +2639,8 @@ class VisualProvenance(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
     )
+
+
 
 
 # ---------------------------------------------------------------------------
@@ -2736,6 +2754,8 @@ class CatalogueEntry(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
     )
+
+
 
 
 class CatalogueKnowledgeMapping(Base):
@@ -2892,6 +2912,106 @@ class ProductMatchCandidate(Base):
     )
     reviewer_id: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     reviewed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
+    )
+
+
+
+
+class AcquisitionCampaign(Base):
+    """AFC-10.1 / DEC-085 — Persistent PostgreSQL-backed collection campaign."""
+
+    __tablename__ = "acquisition_campaigns"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('pending','queued','running','paused','awaiting_source_authorization',"
+            "'completed','failed','cancelled','blocked')",
+            name="ck_acq_campaigns_status",
+        ),
+        CheckConstraint("target_quantity > 0", name="ck_acq_campaigns_target_qty_pos"),
+        CheckConstraint("automation_mode IN ('mode_1','mode_2')", name="ck_acq_campaigns_mode"),
+        Index("ix_acq_campaigns_status_prio", "status", "priority", "created_at"),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, server_default=text("gen_random_uuid()"))
+    campaign_code: Mapped[str] = mapped_column(Text, nullable=False, unique=True)
+    status: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'pending'"))
+    content_family: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'A'"))
+    primary_category: Mapped[str] = mapped_column(Text, nullable=False)
+    primary_subcategory: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    target_quantity: Mapped[int] = mapped_column(Integer, nullable=False)
+    budget_min: Mapped[Optional[float]] = mapped_column(Numeric(12, 2), nullable=True)
+    budget_max: Mapped[Optional[float]] = mapped_column(Numeric(12, 2), nullable=True)
+    source_id: Mapped[str] = mapped_column(Text, nullable=False)
+    source_authorization_ref: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    automation_mode: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'mode_2'"))
+    constraints_json: Mapped[dict] = mapped_column(
+        JSON().with_variant(JSONB(), "postgresql"), nullable=False, default=dict
+    )
+    priority: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("100"))
+    created_by: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
+    )
+
+
+class AcquisitionJob(Base):
+    """AFC-10.1 / DEC-085 — Persistent per-item acquisition job with worker lease fencing."""
+
+    __tablename__ = "acquisition_jobs"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('pending','queued','running','paused','retry_scheduled',"
+            "'awaiting_evidence','awaiting_source_authorization','awaiting_founder_review',"
+            "'completed','failed','cancelled','blocked')",
+            name="ck_acq_jobs_status",
+        ),
+        CheckConstraint(
+            "checkpoint_stage IN ('planned','acquired','visual_checked','identity_resolved',"
+            "'enriched','quality_assessed','draft_saved','reviewed')",
+            name="ck_acq_jobs_checkpoint",
+        ),
+        CheckConstraint("attempt_count >= 0", name="ck_acq_jobs_attempt_nonneg"),
+        CheckConstraint("max_attempts >= 1", name="ck_acq_jobs_max_attempt_pos"),
+        CheckConstraint(
+            "last_error_summary IS NULL OR char_length(last_error_summary) <= 2000",
+            name="ck_acq_jobs_err_len",
+        ),
+        Index("ix_acq_jobs_campaign_status", "campaign_id", "status"),
+        Index("ix_acq_jobs_claimable", "status", "next_retry_at", "lease_expires_at"),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, server_default=text("gen_random_uuid()"))
+    campaign_id: Mapped[UUID] = mapped_column(
+        Uuid, ForeignKey("acquisition_campaigns.id", ondelete="CASCADE"), nullable=False
+    )
+    idempotency_key: Mapped[str] = mapped_column(Text, nullable=False, unique=True)
+    source_id: Mapped[str] = mapped_column(Text, nullable=False)
+    source_product_id: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    status: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'pending'"))
+    checkpoint_stage: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'planned'"))
+    attempt_count: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
+    max_attempts: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("3"))
+    next_retry_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    is_permanent_failure: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
+    last_error_code: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    last_error_summary: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    lease_owner: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    lease_token: Mapped[Optional[UUID]] = mapped_column(Uuid, nullable=True)
+    lease_expires_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    catalogue_entry_id: Mapped[Optional[UUID]] = mapped_column(
+        Uuid, ForeignKey("catalogue_entries.id", ondelete="SET NULL"), nullable=True
+    )
+    payload_json: Mapped[dict] = mapped_column(
+        JSON().with_variant(JSONB(), "postgresql"), nullable=False, default=dict
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )

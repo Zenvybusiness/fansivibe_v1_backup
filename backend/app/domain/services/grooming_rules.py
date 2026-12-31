@@ -20,6 +20,7 @@ The LLM (when wired) may only rewrite *wording* — never structure or scores
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from typing import Optional
 
@@ -50,6 +51,9 @@ _GROOMING_BOOSTS: dict[str, dict[str, float]] = {
 # ---------------------------------------------------------------------------
 
 _FACE_SHAPE_ALIASES: dict[str, str] = {"rectangle": "rectangular"}
+_KNOWN_FACE_SHAPES = frozenset(
+    {"oval", "round", "square", "rectangular", "heart", "diamond", "oblong"}
+)
 
 _APPEARANCE_SIGNALS: tuple[str, ...] = ("faceShape", "skinTone", "bodyType", "styleType")
 
@@ -241,6 +245,16 @@ def build_grooming_explanations(
     for candidate in ranked:
         face_reason = _face_match_reason(candidate, face)
         reasons = list(candidate.look.reasons)
+        if face in _KNOWN_FACE_SHAPES:
+            reasons = [
+                reason for reason in reasons
+                if not _reason_mentions_other_face(reason, face)
+            ]
+        if face in _KNOWN_FACE_SHAPES and not _catalog_lists_face(candidate.look.bestFor, face):
+            reasons.insert(
+                0,
+                f"The catalogue does not list this look for a {face} face shape.",
+            )
         if face_reason and face_reason not in reasons:
             reasons = [face_reason] + reasons
         explanations.append(
@@ -252,6 +266,31 @@ def build_grooming_explanations(
             )
         )
     return explanations
+
+
+def _reason_mentions_other_face(reason: str, face_shape: str) -> bool:
+    mentioned = {
+        value.lower()
+        for value in re.findall(
+            r"\b(?:oval|round|square|rectangular|rectangle|heart|diamond|oblong)\b",
+            reason,
+            flags=re.IGNORECASE,
+        )
+    }
+    current = {face_shape, "rectangle" if face_shape == "rectangular" else face_shape}
+    return bool(mentioned - current)
+
+
+def _catalog_lists_face(best_for: str, face_shape: str) -> bool:
+    """Read only explicit face-shape names from the approved catalog field."""
+    return face_shape in {
+        value.lower()
+        for value in re.findall(
+            r"\b(?:oval|round|square|rectangular|rectangle|heart|diamond|oblong)\b",
+            best_for,
+            flags=re.IGNORECASE,
+        )
+    }
 
 
 def _face_match_reason(candidate: ScoredCandidate, face_shape: str | None) -> str | None:

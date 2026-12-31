@@ -1,5 +1,6 @@
 import 'package:fansivibe/features/outfit_scan/presentation/scan_restore_screen.dart';
 import 'package:fansivibe/features/outfit_scan/presentation/scan_stylist_screen.dart';
+import 'package:fansivibe/features/auth/presentation/screens/reset_password_screen.dart';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -232,6 +233,12 @@ List<RouteBase> buildAppRoutes({
     name: RouteNames.signIn,
     builder: (context, state) =>
         const SignInScreen(initialShowEmailForm: true, compactEntry: true),
+  ),
+  GoRoute(
+    path: '/reset-password',
+    name: RouteNames.resetPassword,
+    builder: (context, state) =>
+        ResetPasswordScreen(token: state.uri.queryParameters['token'] ?? ''),
   ),
   GoRoute(
     path: '/assistant',

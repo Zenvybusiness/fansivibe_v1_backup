@@ -108,6 +108,7 @@ class _CapturingHairstyleService extends HairstyleService {
   Future<bool> saveLook({
     required HairstyleRecommendation recommendation,
     required String title,
+    bool resolveLookIdFromRecommendation = true,
   }) async {
     savedRecommendations.add(recommendation);
     savedTitles.add(title);

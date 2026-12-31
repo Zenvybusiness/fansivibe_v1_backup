@@ -186,6 +186,7 @@ class _FakeHairstyleService extends HairstyleService {
   Future<bool> saveLook({
     required HairstyleRecommendation recommendation,
     required String title,
+    bool resolveLookIdFromRecommendation = true,
   }) async {
     savedTitles.add(title);
     return true;

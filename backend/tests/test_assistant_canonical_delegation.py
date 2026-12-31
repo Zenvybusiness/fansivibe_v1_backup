@@ -251,9 +251,9 @@ def test_grooming_preserves_canonical_face_match_reasons():
     cards_oval = tools.recommend_grooming(UserContext(face=FaceData(faceShape="oval")))
     assert "Strongest match for your oval face shape (+0.06 face-shape fit)." in cards_oval[0].subtitle
 
-    # For round face, Structured Goatee has 0 boost, so it uses the clean non-conflicting reason
+    # For round face, the catalogue mismatch is disclosed; conflicting oval claims are removed.
     cards_round = tools.recommend_grooming(UserContext(face=FaceData(faceShape="round")))
-    assert "Clean geometric shape reads intentional and polished" in cards_round[0].subtitle
+    assert "catalogue does not list this look for a round face shape" in cards_round[0].subtitle
     # Alternative Classic Stubble DOES have round face boost (+0.04)
     assert "Strongest match for your round face shape (+0.04 face-shape fit)." in cards_round[1].subtitle
 
@@ -350,8 +350,32 @@ def test_conversational_engine_turn_grooming_uses_canonical_data():
     assert reply.cards[0].score == 98
 
     # Conversational text contains dynamic 98% match and grounded reason
-    assert "Structured Goatee suits you best (98% match)" in reply.text
+    assert "highest-scored grooming option is Structured Goatee (98% match)" in reply.text
     assert "Strongest match for your oval face shape (+0.06 face-shape fit)." in reply.text
+
+
+def test_hairstyle_reply_skips_llm_rewrite_to_preserve_evidence(monkeypatch):
+    monkeypatch.setattr(llm_backend, "is_available", lambda: True)
+
+    def unexpected_rewrite(*args, **kwargs):
+        raise AssertionError("structured hairstyle text must stay rules-based")
+
+    monkeypatch.setattr(llm_backend, "enrich_reply", unexpected_rewrite)
+    reply = engine.handle(AssistantRequest(
+        messages=[ChatMessage(role="user", content="best hairstyle for me")],
+        user=UserContext(face=FaceData(faceShape="round")),
+    ))
+    assert reply.cards[0].title == "Classic Pompadour"
+    assert "Strongest match for your round face shape" in reply.text
+    assert reply.llmProvenance.status == "fallback"
+    assert reply.llmProvenance.reason == "structured_recommendation"
+
+    grooming = engine.handle(AssistantRequest(
+        messages=[ChatMessage(role="user", content="beard style for me")],
+        user=UserContext(face=FaceData(faceShape="round")),
+    ))
+    assert grooming.intent == "grooming"
+    assert "catalogue does not list this look for a round face shape" in grooming.text
 
 
 def test_conversational_engine_turn_unmeasured_face_honest():

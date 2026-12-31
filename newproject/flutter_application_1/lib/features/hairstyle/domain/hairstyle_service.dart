@@ -507,10 +507,11 @@ class HairstyleService extends ChangeNotifier {
   Future<bool> saveLook({
     required HairstyleRecommendation recommendation,
     required String title,
+    bool resolveLookIdFromRecommendation = true,
   }) {
     final snapshot = recommendation.toJson();
     final signature = jsonEncode({
-      'lookId': recommendation.id,
+      'lookId': resolveLookIdFromRecommendation ? recommendation.id : null,
       'title': title,
       'snapshot': snapshot,
     });
@@ -533,6 +534,7 @@ class HairstyleService extends ChangeNotifier {
       snapshot: snapshot,
       signature: signature,
       idempotencyKey: idempotencyKey,
+      resolveLookIdFromRecommendation: resolveLookIdFromRecommendation,
     );
     _inFlightSaves[signature] = future;
     return future;
@@ -544,10 +546,11 @@ class HairstyleService extends ChangeNotifier {
     required Map<String, dynamic> snapshot,
     required String signature,
     required String idempotencyKey,
+    required bool resolveLookIdFromRecommendation,
   }) async {
     try {
       final ok = await _client.saveLook(
-        lookId: recommendation.id,
+        lookId: resolveLookIdFromRecommendation ? recommendation.id : null,
         title: title,
         snapshot: snapshot,
         idempotencyKey: idempotencyKey,

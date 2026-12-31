@@ -28,8 +28,8 @@ import 'package:fansivibe/shared/utils/local_storage.dart';
 /// logs credentials or tokens.
 class AuthClient {
   AuthClient({http.Client? client, String? baseUrl})
-      : _client = client ?? http.Client(),
-        _baseUrl = AppConfig.resolveApiBaseUrl(baseUrl: baseUrl);
+    : _client = client ?? http.Client(),
+      _baseUrl = AppConfig.resolveApiBaseUrl(baseUrl: baseUrl);
 
   /// Canonical platform-resolved base URL.
   static String get baseUrl => AppConfig.resolvedApiBaseUrl;
@@ -96,6 +96,41 @@ class AuthClient {
     } catch (error) {
       debugPrint('Auth backend unreachable during login: $error');
       return const AuthResult.failure(AuthStatus.networkError);
+    }
+  }
+
+  Future<AuthStatus> requestPasswordReset({required String email}) async {
+    try {
+      final response = await _client
+          .post(
+            Uri.parse('$_baseUrl/v1/auth/password-reset/request'),
+            headers: _jsonHeaders,
+            body: jsonEncode({'email': email}),
+          )
+          .timeout(_timeout);
+      if (response.statusCode == 202) return AuthStatus.passwordResetSent;
+      return _failureFor(response.statusCode);
+    } catch (_) {
+      return AuthStatus.networkError;
+    }
+  }
+
+  Future<AuthStatus> resetPassword({
+    required String token,
+    required String password,
+  }) async {
+    try {
+      final response = await _client
+          .post(
+            Uri.parse('$_baseUrl/v1/auth/password-reset/confirm'),
+            headers: _jsonHeaders,
+            body: jsonEncode({'token': token, 'newPassword': password}),
+          )
+          .timeout(_timeout);
+      if (response.statusCode == 204) return AuthStatus.passwordReset;
+      return _failureFor(response.statusCode);
+    } catch (_) {
+      return AuthStatus.networkError;
     }
   }
 

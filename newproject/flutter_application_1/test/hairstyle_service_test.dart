@@ -21,7 +21,7 @@ class _FakeHairstyleClient extends HairstyleClient {
   int submitCalls = 0;
   int saveCalls = 0;
   int listCalls = 0;
-  final List<String> savedLookIds = [];
+  final List<String?> savedLookIds = [];
   final List<String> savedTitles = [];
   Uint8List? lastImageBytes;
 
@@ -49,7 +49,7 @@ class _FakeHairstyleClient extends HairstyleClient {
 
   @override
   Future<bool> saveLook({
-    required String lookId,
+    required String? lookId,
     required String title,
     required Map<String, dynamic> snapshot,
     required String idempotencyKey,
@@ -528,6 +528,24 @@ void main() {
       expect(client.savedTitles, ['Textured Quiff']);
       expect(learning.recorded.single.type, 'look_saved');
     });
+
+    test(
+      'saves a local advisor snapshot without a catalogue look id',
+      () async {
+        final client = _FakeHairstyleClient();
+        final service = HairstyleService(client: client);
+        addTearDown(service.dispose);
+
+        final ok = await service.saveLook(
+          recommendation: HairstyleAnalysisResult.mock.topRecommendation,
+          title: 'Textured Crop',
+          resolveLookIdFromRecommendation: false,
+        );
+
+        expect(ok, isTrue);
+        expect(client.savedLookIds, [null]);
+      },
+    );
 
     test('does not record a signal when the save fails', () async {
       final client = _FakeHairstyleClient()..saveResult = false;

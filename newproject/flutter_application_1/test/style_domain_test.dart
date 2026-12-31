@@ -140,6 +140,38 @@ const _domainCards = {
 
 void main() {
   group('Style DNA domain pages', () {
+    testWidgets('skin tone review matches its normalized saved value', (
+      tester,
+    ) async {
+      await _setup(authenticated: true);
+      final repo = UserProfileRepositoryImpl(
+        client: UserProfileClient(
+          client: MockClient((request) async {
+            return http.Response(
+              jsonEncode({
+                ..._profileJson(),
+                'styleProfile': {
+                  ..._profileJson()['styleProfile'],
+                  'skinTone': 'w02',
+                },
+              }),
+              200,
+            );
+          }),
+        ),
+      );
+      await tester.pumpWidget(
+        _wrap(StyleDomainScreen(domain: StyleDomain.colour, repository: repo)),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Review / correct').first);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Confirm'), findsOneWidget);
+      expect(find.text('W02 · Warm 02'), findsWidgets);
+    });
+
     testWidgets('every domain renders its approved characteristics', (
       tester,
     ) async {
@@ -351,7 +383,15 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(sent, {'hairCondition': 'Dry ends'});
-      expect(find.text('Hair condition saved.'), findsOneWidget, reason: tester.widgetList<Text>(find.byType(Text)).map((t) => t.data).whereType<String>().join(' | '));
+      expect(
+        find.text('Hair condition saved.'),
+        findsOneWidget,
+        reason: tester
+            .widgetList<Text>(find.byType(Text))
+            .map((t) => t.data)
+            .whereType<String>()
+            .join(' | '),
+      );
       expect(find.text('Dry ends'), findsWidgets);
     });
 
@@ -374,7 +414,15 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Removed by you'), findsOneWidget, reason: tester.widgetList<Text>(find.byType(Text)).map((t) => t.data).whereType<String>().join(' | '));
+      expect(
+        find.text('Removed by you'),
+        findsOneWidget,
+        reason: tester
+            .widgetList<Text>(find.byType(Text))
+            .map((t) => t.data)
+            .whereType<String>()
+            .join(' | '),
+      );
       expect(find.text('Removed'), findsOneWidget);
       expect(find.text('Not assessed'), findsWidgets);
     });
@@ -384,8 +432,7 @@ void main() {
       final repo = UserProfileRepositoryImpl(
         client: UserProfileClient(
           client: MockClient(
-            (request) async =>
-                http.Response(jsonEncode(_profileJson()), 200),
+            (request) async => http.Response(jsonEncode(_profileJson()), 200),
           ),
         ),
       );
@@ -411,8 +458,7 @@ void main() {
       final repo = UserProfileRepositoryImpl(
         client: UserProfileClient(
           client: MockClient(
-            (request) async =>
-                http.Response(jsonEncode(_profileJson()), 200),
+            (request) async => http.Response(jsonEncode(_profileJson()), 200),
           ),
         ),
       );

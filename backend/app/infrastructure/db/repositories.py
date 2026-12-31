@@ -2960,6 +2960,12 @@ class DiscoveryRepositorySQL:
             currency_val = product.currency
             avail_val = bool(product.availability) if product.availability is not None else True
             url_val = product.product_url if product.product_url else None
+            retailer_row = self._session.get(Retailer, retailer_id)
+            from app.domain.services.affiliate_verification import is_amazon_retailer
+            skip_price_history = is_amazon_retailer(
+                retailer_row.slug if retailer_row is not None else None,
+                url_val,
+            )
             offer = RetailerOffer(
                 product_id=product_id,
                 retailer_id=retailer_id,
@@ -2976,16 +2982,17 @@ class DiscoveryRepositorySQL:
             )
             self._session.add(offer)
             self._session.flush()
-            self._session.add(
-                OfferPriceHistory(
-                    offer_id=offer.id,
-                    price=price_val,
-                    currency=currency_val,
-                    availability=avail_val,
-                    observed_at=product.observed_at or func.now(),
-                    raw_source_record_id=raw_id,
+            if not skip_price_history:
+                self._session.add(
+                    OfferPriceHistory(
+                        offer_id=offer.id,
+                        price=price_val,
+                        currency=currency_val,
+                        availability=avail_val,
+                        observed_at=product.observed_at or func.now(),
+                        raw_source_record_id=raw_id,
+                    )
                 )
-            )
         else:
             new_price = float(product.price)
             price_changed = float(offer.price) != new_price or offer.currency != product.currency
@@ -3006,7 +3013,13 @@ class DiscoveryRepositorySQL:
             if variant_id is not None:
                 offer.variant_id = variant_id
 
-            if price_changed or avail_changed:
+            retailer_row = self._session.get(Retailer, retailer_id)
+            from app.domain.services.affiliate_verification import is_amazon_retailer
+            skip_price_history = is_amazon_retailer(
+                retailer_row.slug if retailer_row is not None else None,
+                offer.product_url,
+            )
+            if (price_changed or avail_changed) and not skip_price_history:
                 self._session.add(
                     OfferPriceHistory(
                         offer_id=offer.id,

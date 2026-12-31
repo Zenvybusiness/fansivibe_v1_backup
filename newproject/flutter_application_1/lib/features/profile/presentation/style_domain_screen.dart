@@ -224,7 +224,10 @@ class _StyleDomainScreenState extends State<StyleDomainScreen> {
       return;
     }
     final current = profile.styleProfile.scalarValue(attribute.name);
-    final entries = options.entries.where((e) => e.value != null).toList();
+    final entries = options.entries
+        .where((e) => e.value != null)
+        .map((e) => MapEntry(e.key, attribute.normalize(e.value!)))
+        .toList();
     var selected = entries.any((e) => e.value == current) ? current : null;
     final picked = await showDialog<String>(
       context: context,
@@ -618,11 +621,31 @@ class _StyleDomainScreenState extends State<StyleDomainScreen> {
         ],
       ),
       for (final card in [
-        ('beard-length', Icons.straighten_rounded, 'Current length', 'beardLengthCategory'),
-        ('beard-coverage', Icons.grid_on_rounded, 'Coverage', 'beardCoveragePattern'),
+        (
+          'beard-length',
+          Icons.straighten_rounded,
+          'Current length',
+          'beardLengthCategory',
+        ),
+        (
+          'beard-coverage',
+          Icons.grid_on_rounded,
+          'Coverage',
+          'beardCoveragePattern',
+        ),
         ('beard-density', Icons.grain_rounded, 'Density', 'beardDensity'),
-        ('beard-growth-direction', Icons.trending_up_rounded, 'Growth direction', 'beardGrowthDirection'),
-        ('beard-style', Icons.content_cut_rounded, 'Current beard style', 'currentBeardStyleId'),
+        (
+          'beard-growth-direction',
+          Icons.trending_up_rounded,
+          'Growth direction',
+          'beardGrowthDirection',
+        ),
+        (
+          'beard-style',
+          Icons.content_cut_rounded,
+          'Current beard style',
+          'currentBeardStyleId',
+        ),
         ('beard-colour', Icons.palette_outlined, 'Beard colour', 'beardColor'),
       ])
         ProfileCharacteristicCard(
@@ -695,8 +718,7 @@ class _StyleDomainScreenState extends State<StyleDomainScreen> {
         actions: [
           _action(
             'Preferences',
-            onPressed: () =>
-                context.pushNamed(RouteNames.profilePreferences),
+            onPressed: () => context.pushNamed(RouteNames.profilePreferences),
           ),
         ],
       ),
@@ -774,7 +796,8 @@ class _StyleDomainScreenState extends State<StyleDomainScreen> {
         id: 'measurements',
         icon: Icons.square_foot_rounded,
         title: 'Existing body measurements',
-        value: '$savedMeasurements of ${UserStyleProfile.measurementFields.length} saved',
+        value:
+            '$savedMeasurements of ${UserStyleProfile.measurementFields.length} saved',
       ),
       _bodyCard(
         id: 'clothing-sizes',
@@ -837,17 +860,18 @@ class _StyleDomainScreenState extends State<StyleDomainScreen> {
       ),
     );
     if (result == null || !mounted) return;
-    await _persistDetail('weightKg', 'Weight', result.remove ? null : result.kg);
+    await _persistDetail(
+      'weightKg',
+      'Weight',
+      result.remove ? null : result.kg,
+    );
   }
 
   List<Widget> _groomingCards() {
     final goals = [
       ...?(_profile?.structuredGoals.where(
-        (goal) => const {
-          'hair',
-          'beard',
-          'skin_appearance',
-        }.contains(goal.category),
+        (goal) =>
+            const {'hair', 'beard', 'skin_appearance'}.contains(goal.category),
       )),
     ];
     final restrictions = [
@@ -874,11 +898,12 @@ class _StyleDomainScreenState extends State<StyleDomainScreen> {
         id: 'skin-concerns',
         icon: Icons.face_retouching_natural_outlined,
         title: 'Cosmetic skin concerns',
-        value: [
-          _value('skinSurfaceAppearance'),
-          _value('skinVisibleTexture'),
-          _value('skinToneEvenness'),
-        ].whereType<String>().isEmpty
+        value:
+            [
+              _value('skinSurfaceAppearance'),
+              _value('skinVisibleTexture'),
+              _value('skinToneEvenness'),
+            ].whereType<String>().isEmpty
             ? null
             : [
                 _value('skinSurfaceAppearance'),
@@ -926,8 +951,7 @@ class _StyleDomainScreenState extends State<StyleDomainScreen> {
         actions: [
           _action(
             'Edit preferences',
-            onPressed: () =>
-                context.pushNamed(RouteNames.profilePreferences),
+            onPressed: () => context.pushNamed(RouteNames.profilePreferences),
           ),
         ],
       ),
@@ -937,13 +961,14 @@ class _StyleDomainScreenState extends State<StyleDomainScreen> {
         title: 'Grooming goals',
         value: goals.isEmpty
             ? (_preference('appearanceGoals') as String?)
-            : goals.map((g) => '${humanizeProfileKey(g.category)}: ${g.outcome}').join(' · '),
+            : goals
+                  .map((g) => '${humanizeProfileKey(g.category)}: ${g.outcome}')
+                  .join(' · '),
         status: 'Customer-authored',
         actions: [
           _action(
             'Edit goals',
-            onPressed: () =>
-                context.pushNamed(RouteNames.profilePreferences),
+            onPressed: () => context.pushNamed(RouteNames.profilePreferences),
           ),
         ],
       ),
@@ -956,8 +981,7 @@ class _StyleDomainScreenState extends State<StyleDomainScreen> {
         actions: [
           _action(
             'Edit preferences',
-            onPressed: () =>
-                context.pushNamed(RouteNames.profilePreferences),
+            onPressed: () => context.pushNamed(RouteNames.profilePreferences),
           ),
         ],
       ),
@@ -990,9 +1014,7 @@ class _StyleDomainScreenState extends State<StyleDomainScreen> {
             title: 'On this device',
             value: 'Sign in to sync your details and back them up.',
             status: 'Guest',
-            actions: [
-              _action('Sign in', onPressed: _signInNotice),
-            ],
+            actions: [_action('Sign in', onPressed: _signInNotice)],
           ),
         ],
         if (_message != null) ...[
@@ -1058,7 +1080,9 @@ class _DetailEditDialogState extends State<_DetailEditDialog> {
       content: TextField(
         controller: _controller,
         maxLength: 500,
-        decoration: const InputDecoration(hintText: 'Describe in your own words'),
+        decoration: const InputDecoration(
+          hintText: 'Describe in your own words',
+        ),
       ),
       actions: [
         TextButton(
@@ -1067,8 +1091,7 @@ class _DetailEditDialogState extends State<_DetailEditDialog> {
         ),
         if (widget.canRemove)
           TextButton(
-            onPressed: () =>
-                Navigator.pop(context, (remove: true, text: null)),
+            onPressed: () => Navigator.pop(context, (remove: true, text: null)),
             child: const Text('Remove'),
           ),
         FilledButton(
@@ -1119,7 +1142,10 @@ class _WeightDialogState extends State<_WeightDialog> {
       setState(() => _error = 'Weight must be between 20 and 400 kg.');
       return;
     }
-    Navigator.pop(context, (remove: false, kg: double.parse(kg.toStringAsFixed(2))));
+    Navigator.pop(context, (
+      remove: false,
+      kg: double.parse(kg.toStringAsFixed(2)),
+    ));
   }
 
   @override

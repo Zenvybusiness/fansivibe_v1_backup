@@ -56,3 +56,17 @@ def test_enrichment_failure_degrades_to_rules(monkeypatch):
     result = _result()
     enriched = enrich_hairstyle_result(result)
     assert enriched.top == result.top
+
+
+def test_general_reply_prompt_forbids_new_profile_facts(monkeypatch):
+    captured = {}
+    monkeypatch.setattr(llm_backend, "get_active_model", lambda: "test-model")
+
+    def inference(messages, model, **kwargs):
+        captured["system"] = messages[0]["content"]
+        return "Reworded base."
+
+    monkeypatch.setattr(llm_backend, "_execute_chat_inference", inference)
+    assert llm_backend.enrich_reply("general", "Base reply.", "Context.") == "Reworded base."
+    assert "do not infer appearance, gender, personality" in captured["system"]
+    assert "Preserve baseReply when it does not answer the request." in captured["system"]

@@ -304,8 +304,9 @@ def _serialize_offer(
     max_days: int = 14,
     amazon_verification: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
+    from app.config.settings import get_settings
     from app.domain.services.affiliate_verification import (
-        is_amazon_url,
+        is_amazon_retailer,
         verify_amazon_affiliate_link,
     )
 
@@ -316,25 +317,37 @@ def _serialize_offer(
         max_days=max_days,
     )
     slug = (retailer.slug if retailer else "").strip().lower()
-    is_amz = slug in ("amazon_in", "amazon") or is_amazon_url(offer.product_url or "")
+    is_amz = is_amazon_retailer(slug, offer.product_url)
+    settings = get_settings()
+    server_tag = (settings.amazon_associate_tag or "").strip() or None
+    mobile_app_approved = bool(
+        settings.amazon_mobile_app_approved
+        and (settings.amazon_mobile_app_approval_evidence_ref or "").strip()
+    )
     if is_amz:
         valid_rec = _amazon_ver_valid(offer, amazon_verification)
+        rec = amazon_verification if isinstance(amazon_verification, dict) else {}
         check = verify_amazon_affiliate_link(
             original_product_url=offer.product_url or "",
             affiliate_url=offer.affiliate_url,
-            expected_tag=(amazon_verification or {}).get("expected_tag") if isinstance(amazon_verification, dict) else None,
-            expected_variant_asin=(amazon_verification or {}).get("expected_variant_asin") if isinstance(amazon_verification, dict) else None,
-            expanded_destination_url=(amazon_verification or {}).get("expanded_destination_url") if isinstance(amazon_verification, dict) else None,
+            expected_tag=server_tag,
+            require_server_tag=True,
+            expected_variant_asin=rec.get("expected_variant_asin"),
+            expanded_destination_url=rec.get("expanded_destination_url"),
             founder_confirmed=valid_rec,
+            independent_destination_verified=bool(rec.get("independent_destination_verified")),
+            mobile_app_approved=mobile_app_approved,
         )
         ver_status = check["status"]
         ver_reason = check["reason"]
         cust_eligible = bool(check["customer_eligible"])
+        dest_ver_level = check["destination_verification_level"]
         buy_url = offer.affiliate_url if cust_eligible else None
     else:
         ver_status = "STANDARD_HTTPS"
         ver_reason = "Non-Amazon authorized buying link."
         cust_eligible = bool(offer.product_url and str(offer.product_url).startswith("https://"))
+        dest_ver_level = "direct_url"
         buy_url = (offer.affiliate_url or offer.product_url) if cust_eligible else None
 
     return {
@@ -351,6 +364,8 @@ def _serialize_offer(
         "affiliate_verification_status": ver_status,
         "affiliate_verification_reason": ver_reason,
         "customer_eligible": cust_eligible,
+        "destination_verification_level": dest_ver_level,
+        "mobile_app_approved": mobile_app_approved if is_amz else None,
         "expanded_destination_url": (amazon_verification or {}).get("expanded_destination_url") if isinstance(amazon_verification, dict) else None,
         "founder_confirmed": bool(_amazon_ver_valid(offer, amazon_verification)) if is_amz else False,
         "price": float(offer.price) if offer.price is not None else None,
@@ -384,9 +399,37 @@ def has_rights_takedown(db: Session, entry: CatalogueEntry) -> bool:
     return any((rs or "").strip().lower() in BLOCKED_RIGHTS_STATUSES for rs in provs)
 
 
+def _is_provenance_public_eligible(prov: Optional[VisualProvenance]) -> bool:
+    if prov is None:
+        return False
+    status = (prov.rights_status or "").strip().lower()
+    if status == "approved_for_public":
+        return True
+    if status == "approved_for_public_attribution_required":
+        return bool((prov.attribution_text or "").strip() and (prov.license_label or "").strip())
+    return False
+
+
+def _is_visual_eligibility_satisfied(entry: CatalogueEntry) -> bool:
+    """Mandatory visual assessment gate for autonomous references (never bypassed if GPU unavailable)."""
+    ext = entry.extension_payload if isinstance(entry.extension_payload, dict) else {}
+    requires_gate = (
+        ext.get("source_id") == "wikimedia_commons"
+        or ext.get("requires_visual_eligibility") is True
+    )
+    if not requires_gate:
+        return True
+    va = ext.get("_visual_assessment")
+    if not isinstance(va, dict):
+        return False
+    return va.get("status") == "passed"
+
+
 def is_entry_customer_eligible(db: Session, entry: CatalogueEntry) -> bool:
     """Authoritative eligibility check for customer read, media, and new saves."""
     if entry.review_status != "approved" or entry.publication_status != "published":
+        return False
+    if not _is_visual_eligibility_satisfied(entry):
         return False
     assets = db.execute(
         select(VisualAssetRow).where(VisualAssetRow.catalogue_entry_id == entry.id)
@@ -399,7 +442,7 @@ def is_entry_customer_eligible(db: Session, entry: CatalogueEntry) -> bool:
                 VisualProvenance.visual_item_id == asset.visual_item_id
             )
         ).scalar_one_or_none()
-        if prov is None or (prov.rights_status or "").strip().lower() != "approved_for_public":
+        if not _is_provenance_public_eligible(prov):
             return False
     return True
 
@@ -425,8 +468,7 @@ def serialize_entry_detail(
         ).scalar_one_or_none()
         if customer_view and (
             a.storage_status != "available"
-            or prov is None
-            or (prov.rights_status or "").strip().lower() != "approved_for_public"
+            or not _is_provenance_public_eligible(prov)
         ):
             continue
         media.append(
@@ -566,8 +608,23 @@ def serialize_entry_detail(
         own = [m for m in media if m["variant_id"] == vid]
         variant_galleries[vid] = own if own else shared_media
 
+    snap = _snapshot_entry(entry)
+    if customer_view and isinstance(snap.get("extension_payload"), dict):
+        internal_keys = {
+            "amazon_affiliate_verifications",
+            "ocr_evidence",
+            "acquired_visual_refs",
+            "unverified_observations",
+            "admin_notes",
+        }
+        snap["extension_payload"] = {
+            k: v
+            for k, v in snap["extension_payload"].items()
+            if k not in internal_keys and not str(k).startswith("_")
+        }
+
     return {
-        **_snapshot_entry(entry),
+        **snap,
         "target_product_id": str(entry.target_product_id) if entry.target_product_id else None,
         "target_visual_item_id": str(entry.target_visual_item_id) if entry.target_visual_item_id else None,
         "target_look_code": entry.target_look_code,
@@ -586,6 +643,17 @@ def serialize_entry_detail(
         "offers": offers,
         "knowledge_mappings": knowledge_mappings,
         "look_components": look_components,
+        **(
+            {
+                "visual_assessment": (
+                    entry.extension_payload.get("_visual_assessment")
+                    if isinstance(entry.extension_payload, dict)
+                    else None
+                )
+            }
+            if not customer_view
+            else {}
+        ),
         "personalized_suitability": None,  # Never manually entered; computed by M4 runtime
         "demand_signal_available": False,  # Preserves DEMAND_SIGNAL_AVAILABLE = False
     }
@@ -787,6 +855,12 @@ def publish_entry(db: Session, *, entry_id: UUID, actor_id: str) -> CatalogueEnt
             status_code=409,
             code="INVALID_LIFECYCLE_TRANSITION",
         )
+    if not _is_visual_eligibility_satisfied(entry):
+        raise CatalogueError(
+            "Mandatory visual assessment has not passed; publication blocked (GPU unavailability cannot bypass this gate).",
+            status_code=422,
+            code="VISUAL_ELIGIBILITY_REQUIRED",
+        )
     errs = validate_entry_payload(db, entry, for_publish=True)
     if errs:
         raise CatalogueError(
@@ -938,7 +1012,9 @@ def add_offer(
     )
     db.add(offer)
     db.flush()
-    if price is not None:
+    from app.domain.services.affiliate_verification import is_amazon_retailer
+
+    if price is not None and not is_amazon_retailer(slug, offer.product_url):
         db.add(
             OfferPriceHistory(
                 id=uuid4(),
@@ -964,10 +1040,13 @@ def verify_and_save_amazon_offer(
     founder_confirmed: bool,
     actor_id: str,
     expected_tag: Optional[str] = None,
+    client_expected_tag: Optional[str] = None,
     expected_variant_asin: Optional[str] = None,
     expanded_destination_url: Optional[str] = None,
+    independent_destination_verified: bool = False,
 ) -> dict[str, Any]:
-    """Server-side Amazon manual affiliate verification & persistence (zero new migrations)."""
+    """Server-side Amazon affiliate verification & persistence (zero new migrations)."""
+    from app.config.settings import get_settings
     from app.domain.services.affiliate_verification import verify_amazon_affiliate_link
 
     entry = db.get(CatalogueEntry, entry_id)
@@ -978,15 +1057,34 @@ def verify_and_save_amazon_offer(
         raise CatalogueError("Offer does not belong to this entry.", status_code=404, code="NOT_FOUND")
     retailer = db.get(Retailer, offer.retailer_id)
 
+    settings = get_settings()
+    authoritative_tag = (settings.amazon_associate_tag or "").strip() or None
+    if expected_tag is not None and not authoritative_tag:
+        authoritative_tag = None  # Never let caller override missing server config.
+    if client_expected_tag and authoritative_tag and client_expected_tag.strip().lower() != authoritative_tag.lower():
+        raise CatalogueError(
+            "Client-supplied tracking ID does not match server configuration.",
+            status_code=422,
+            code="TAG_MISMATCH",
+        )
+    mobile_app_approved = bool(
+        settings.amazon_mobile_app_approved
+        and (settings.amazon_mobile_app_approval_evidence_ref or "").strip()
+    )
+
     check = verify_amazon_affiliate_link(
         original_product_url=offer.product_url or "",
         affiliate_url=affiliate_url,
-        expected_tag=expected_tag,
+        expected_tag=authoritative_tag,
+        require_server_tag=True,
         expected_variant_asin=expected_variant_asin,
         expanded_destination_url=expanded_destination_url,
         founder_confirmed=founder_confirmed,
+        independent_destination_verified=independent_destination_verified,
+        mobile_app_approved=mobile_app_approved,
     )
-    if not check["customer_eligible"]:
+    allowed_draft_statuses = {"FOUNDER_ATTESTED_UNVERIFIED_DESTINATION", "CHANNEL_NOT_APPROVED"}
+    if not check["customer_eligible"] and check["status"] not in allowed_draft_statuses:
         raise CatalogueError(
             check["reason"],
             status_code=422,
@@ -1004,10 +1102,13 @@ def verify_and_save_amazon_offer(
         "product_url": offer.product_url,
         "affiliate_url": offer.affiliate_url,
         "variant_id": str(offer.variant_id) if offer.variant_id else None,
-        "expected_tag": expected_tag,
+        "expected_tag": authoritative_tag,
         "expected_variant_asin": expected_variant_asin,
         "expanded_destination_url": expanded_destination_url,
         "founder_confirmed": True,
+        "independent_destination_verified": bool(independent_destination_verified),
+        "destination_verification_level": check["destination_verification_level"],
+        "mobile_app_approved": mobile_app_approved,
         "verified_by": actor_id,
         "verified_at": now.isoformat(),
         "status": check["status"],
@@ -1024,7 +1125,7 @@ def verify_and_save_amazon_offer(
         action="verify_amazon_affiliate",
         target_type="retailer_offer",
         target_id=str(offer.id),
-        details={"entry_id": str(entry.id), "status": check["status"], "asin": check["affiliate_asin"]},
+        details={"entry_id": str(entry.id), "status": check["status"], "asin": check["affiliate_asin"], "destination_verification_level": check["destination_verification_level"]},
     )
     db.commit()
     db.refresh(offer)
@@ -1207,12 +1308,13 @@ async def get_media_content(
             entry is None
             or entry.review_status != "approved"
             or entry.publication_status != "published"
+            or not _is_visual_eligibility_satisfied(entry)
         ):
             raise CatalogueError("Media asset not published.", status_code=404, code="NOT_FOUND")
         prov = db.execute(
             select(VisualProvenance).where(VisualProvenance.visual_item_id == asset.visual_item_id)
         ).scalar_one_or_none()
-        if prov is None or prov.rights_status.strip().lower() != "approved_for_public":
+        if not _is_provenance_public_eligible(prov):
             raise CatalogueError("Media asset rights not approved.", status_code=404, code="NOT_FOUND")
 
     key = asset.thumbnail_key if (variant == "thumbnail" and asset.thumbnail_key) else asset.object_key
