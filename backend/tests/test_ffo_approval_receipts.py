@@ -220,7 +220,7 @@ def test_d_malformed_receipt_fails_closed():
 # E. Unsupported receipt version
 def test_e_unsupported_receipt_version_fails_closed():
     docs, rule = _corpus_and_rule()
-    bundle = _signed_bundle([_raw_receipt(docs, rule, schema_version=3)])
+    bundle = _signed_bundle([_raw_receipt(docs, rule, schema_version=4)])
     res = verify_receipt_bundle_data(bundle, documents=docs, trust_anchor=_trust_anchor(), now=_NOW)
     assert res.bundle_status == "unsupported_receipt_version"
     assert res.approvals == {}

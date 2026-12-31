@@ -27,7 +27,7 @@ from typing import Any, Literal
 from app.data.ffo import corpus
 
 SUPPORTED_BUNDLE_FORMAT_VERSIONS = (1,)
-SUPPORTED_RECEIPT_SCHEMA_VERSIONS = (1, 2)
+SUPPORTED_RECEIPT_SCHEMA_VERSIONS = (1, 2, 3)
 VALID_RECEIPT_STATES = ("active", "withdrawn")
 VALID_PURPOSES = ("ranking", "explanation", "conditional_guidance")
 
@@ -47,12 +47,22 @@ class ClaimReviewBinding:
 
 
 @dataclass(frozen=True)
+class DocumentReviewBinding:
+    """Authorized non-professional content review for descriptive documents."""
+
+    reviewer: str
+    reviewed_at: str
+    approval_event: str
+
+
+@dataclass(frozen=True)
 class ReviewDecision:
     """Qualified review decision over the full rule content."""
 
     decision: Literal["approved"]
     digest: str
     claims: tuple[ClaimReviewBinding, ...]
+    document: DocumentReviewBinding | None = None
 
 
 @dataclass(frozen=True)
@@ -118,6 +128,15 @@ class ApprovalReceipt:
 
 
 @dataclass(frozen=True)
+class DocumentApproval:
+    """Content-bound document approval used for descriptive explanation only."""
+
+    review_digest: str
+    usage_digest: str
+    release_digest: str
+
+
+@dataclass(frozen=True)
 class TrustAnchor:
     """Explicit trust configuration for receipt bundle verification.
 
@@ -154,7 +173,7 @@ class ReceiptBundleResult:
 
     bundle_status: str
     bundle_digest: str | None
-    approvals: dict[str, corpus.QualitativeRuleApproval]
+    approvals: dict[str, corpus.QualitativeRuleApproval | DocumentApproval]
     diagnostics: tuple[ReceiptDiagnostic, ...]
     receipt_purposes: dict[str, Purpose] = field(default_factory=dict)
     is_trusted: bool = False
@@ -220,6 +239,61 @@ def receipt_snapshot_digest(receipts: list[dict[str, Any]] | tuple[dict[str, Any
         list(receipts), sort_keys=True, separators=(",", ":"), ensure_ascii=False
     )
     return sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def descriptive_document_dependencies(doc: dict, index: dict) -> tuple[dict, ...] | None:
+    """Return published canonical term dependencies for supported descriptive docs."""
+    if doc.get("doc_type") == "term":
+        return ()
+    if doc.get("doc_type") == "alias":
+        target = index["by_canonical"].get(("term", doc.get("canonical_id")))
+        if (
+            target is None
+            or not corpus.is_published(target)
+            or doc.get("entity_kind") not in (None, target.get("entity_kind"))
+        ):
+            return None
+        return (target,)
+    if doc.get("doc_type") == "relationship":
+        targets = tuple(
+            index["by_canonical"].get(("term", doc.get(endpoint)))
+            for endpoint in ("subject", "object")
+        )
+        if any(target is None or not corpus.is_published(target) for target in targets):
+            return None
+        if targets[0]["doc_id"] == targets[1]["doc_id"]:
+            return None
+        return tuple(sorted(targets, key=lambda item: item["doc_id"]))
+    return None
+
+
+def descriptive_document_digest(doc: dict, index: dict, *, release: bool = False) -> str:
+    """Bind a descriptive receipt to one document and its canonical dependencies."""
+    dependencies = descriptive_document_dependencies(doc, index)
+    if dependencies is None:
+        raise ValueError("unsupported_descriptive_document_dependencies")
+    document = dict(doc)
+    if not release:
+        document.pop("status", None)
+        document.pop("published_at", None)
+    snapshot = {
+        "purpose": "ffo-descriptive-release/1" if release else "ffo-descriptive-review/1",
+        "document": document,
+        "dependencies": [dict(item) for item in dependencies],
+    }
+    canonical = json.dumps(snapshot, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def descriptive_document_sources(doc: dict, dependencies: tuple[dict, ...]) -> set[tuple[str, str, str | None]] | None:
+    """Expected exact provenance and canonical dependency source bindings."""
+    provenance_source = (doc.get("provenance") or {}).get("source")
+    if not _is_non_empty_str(provenance_source):
+        return None
+    return {
+        ("external", provenance_source, None),
+        *(("local", dependency["doc_id"], None) for dependency in dependencies),
+    }
 
 
 def _parse_receipt(raw: Any) -> tuple[ApprovalReceipt | None, str | None]:
@@ -306,16 +380,19 @@ def _parse_receipt(raw: Any) -> tuple[ApprovalReceipt | None, str | None]:
     if not isinstance(raw_review, dict) or not isinstance(raw_usage, dict):
         return None, "malformed_receipt"
 
+    raw_claims = raw_review.get("claims")
+    raw_document_review = raw_review.get("document")
     if (
         raw_review.get("decision") != "approved"
         or not _is_sha256_hex(raw_review.get("digest"))
-        or not isinstance(raw_review.get("claims"), list)
-        or not raw_review["claims"]
+        or not isinstance(raw_claims, list)
+        or (schema_version < 3 and not raw_claims)
+        or (schema_version == 3 and (bool(raw_claims) == (raw_document_review is not None)))
     ):
         return None, "malformed_receipt"
 
     claims: list[ClaimReviewBinding] = []
-    for raw_claim in raw_review["claims"]:
+    for raw_claim in raw_claims:
         if not isinstance(raw_claim, dict):
             return None, "malformed_receipt"
         cid = raw_claim.get("claim_id")
@@ -339,6 +416,25 @@ def _parse_receipt(raw: Any) -> tuple[ApprovalReceipt | None, str | None]:
                 qualification_ref=qual_ref,
                 approval_event=event,
             )
+        )
+
+    document_review: DocumentReviewBinding | None = None
+    if raw_document_review is not None:
+        if schema_version != 3 or not isinstance(raw_document_review, dict):
+            return None, "malformed_receipt"
+        reviewer = raw_document_review.get("reviewer")
+        reviewed_at = raw_document_review.get("reviewed_at")
+        approval_event = raw_document_review.get("approval_event")
+        if (
+            not _is_non_empty_str(reviewer)
+            or _parse_iso_timestamp(reviewed_at) is None
+            or not _is_non_empty_str(approval_event)
+        ):
+            return None, "malformed_receipt"
+        document_review = DocumentReviewBinding(
+            reviewer=reviewer,
+            reviewed_at=reviewed_at,
+            approval_event=approval_event,
         )
 
     if (
@@ -370,6 +466,7 @@ def _parse_receipt(raw: Any) -> tuple[ApprovalReceipt | None, str | None]:
         decision="approved",
         digest=raw_review["digest"],
         claims=tuple(claims),
+        document=document_review,
     )
     usage = UsageDecision(
         decision="approved",
@@ -455,10 +552,11 @@ def _evaluate_receipt(
     receipt: ApprovalReceipt,
     *,
     docs_by_id: dict[str, dict],
+    corpus_index: dict,
     corpus_digest_value: str | None,
     trust_anchor: TrustAnchor,
     now: datetime,
-) -> tuple[corpus.QualitativeRuleApproval | None, ReceiptDiagnostic]:
+) -> tuple[corpus.QualitativeRuleApproval | DocumentApproval | None, ReceiptDiagnostic]:
     """Verify one parsed receipt against trust anchor and live corpus snapshot."""
     rid = receipt.receipt_id
     doc_id = receipt.doc_id
@@ -484,6 +582,8 @@ def _evaluate_receipt(
 
     # Trust-chain authority checks (reviewers, usage approver, release authorizer).
     reviewers = {c.k4_reviewer for c in receipt.review.claims}
+    if receipt.review.document is not None:
+        reviewers.add(receipt.review.document.reviewer)
     if not reviewers <= trust_anchor.trusted_reviewers:
         return None, ReceiptDiagnostic(
             rid, doc_id, version, "rejected", "untrusted_authority"
@@ -496,6 +596,8 @@ def _evaluate_receipt(
         events = {c.approval_event for c in receipt.review.claims} | {
             receipt.usage.approval_event
         }
+        if receipt.review.document is not None:
+            events.add(receipt.review.document.approval_event)
         if receipt.release is not None:
             events.add(receipt.release.approval_event)
         if not events <= trust_anchor.allowed_events:
@@ -547,6 +649,54 @@ def _evaluate_receipt(
     if corpus.stale_claim_review_ids(doc):
         return None, ReceiptDiagnostic(
             rid, doc_id, version, "rejected", "stale_review"
+        )
+
+    if receipt.review.document is not None:
+        if (
+            receipt.schema_version != 3
+            or doc.get("doc_type") not in ("term", "alias", "relationship")
+            or receipt.purpose != "explanation"
+        ):
+            return None, ReceiptDiagnostic(
+                rid, doc_id, version, "rejected", "unsupported_usage"
+            )
+        if receipt.corpus_digest is None or receipt.corpus_digest != corpus_digest_value:
+            return None, ReceiptDiagnostic(
+                rid, doc_id, version, "rejected", "content_mismatch"
+            )
+        dependencies = descriptive_document_dependencies(doc, corpus_index)
+        expected_sources = (
+            descriptive_document_sources(doc, dependencies)
+            if dependencies is not None else None
+        )
+        receipt_sources = {
+            (source.kind, source.reference, source.locator)
+            for source in receipt.usage.sources
+        }
+        if expected_sources is None or receipt_sources != expected_sources:
+            return None, ReceiptDiagnostic(
+                rid, doc_id, version, "rejected", "unsupported_usage"
+            )
+        expected_review_digest = descriptive_document_digest(doc, corpus_index, release=False)
+        expected_release_digest = descriptive_document_digest(doc, corpus_index, release=True)
+        if (
+            receipt.review.digest != expected_review_digest
+            or receipt.usage.digest != expected_review_digest
+            or receipt.release.digest != expected_release_digest
+        ):
+            return None, ReceiptDiagnostic(
+                rid, doc_id, version, "rejected", "content_mismatch"
+            )
+        approval = DocumentApproval(
+            review_digest=receipt.review.digest,
+            usage_digest=receipt.usage.digest,
+            release_digest=receipt.release.digest,
+        )
+        return approval, ReceiptDiagnostic(rid, doc_id, version, "verified", "verified")
+
+    if doc.get("doc_type") != "rule":
+        return None, ReceiptDiagnostic(
+            rid, doc_id, version, "rejected", "unsupported_document_review"
         )
 
     doc_claims = {c["claim_id"]: c for c in doc.get("claims", ()) if "claim_id" in c}
@@ -714,6 +864,7 @@ def verify_receipt_bundle_data(
         approval, diag = _evaluate_receipt(
             receipt,
             docs_by_id=docs_by_id,
+            corpus_index=index,
             corpus_digest_value=c_digest,
             trust_anchor=trust_anchor,
             now=check_now,
@@ -722,6 +873,35 @@ def verify_receipt_bundle_data(
         if approval is not None:
             approvals[receipt.doc_id] = approval
             receipt_purposes[receipt.doc_id] = receipt.purpose
+
+    for position, receipt in enumerate(parsed_receipts):
+        doc = docs_by_id.get(receipt.doc_id)
+        if (
+            doc is None
+            or diagnostics[position].status != "verified"
+            or receipt.version != doc.get("version")
+            or not isinstance(approvals.get(receipt.doc_id), DocumentApproval)
+        ):
+            continue
+        if doc.get("doc_type") not in ("alias", "relationship"):
+            continue
+        dependencies = descriptive_document_dependencies(doc, index)
+        if dependencies is not None and all(
+            dependency["doc_id"] in approvals
+            and receipt_purposes.get(dependency["doc_id"]) == "explanation"
+            for dependency in dependencies
+        ):
+            continue
+        approvals.pop(receipt.doc_id, None)
+        receipt_purposes.pop(receipt.doc_id, None)
+        reason = (
+            "canonical_target_not_approved"
+            if doc.get("doc_type") == "alias"
+            else "relationship_endpoint_not_approved"
+        )
+        diagnostics[position] = ReceiptDiagnostic(
+            receipt.receipt_id, receipt.doc_id, receipt.version, "rejected", reason
+        )
 
     return ReceiptBundleResult(
         bundle_status="verified",

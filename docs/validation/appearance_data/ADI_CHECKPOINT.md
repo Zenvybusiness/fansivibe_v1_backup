@@ -328,3 +328,43 @@ Human and governed release dependencies remain: qualified claim/candidate profes
 ### Commit preparation (not authorization)
 
 The approved staging set is limited to the 12 tracked files: `backend/app/ai/engine.py`, `backend/app/application/catalogue_service.py`, `backend/app/main.py`, `backend/app/models/schemas.py`, `backend/tests/test_unified_catalogue_v1.py`, `backend/tests/test_vc05_vc06_integration.py`, this checkpoint, and the five listed Flutter handoff files. External reviewer files remain outside Git. Commit message: `Consolidate governed catalogue and Assistant reference handoff`. The commit and push outcome is recorded in Git history and the DATA-FINAL.1 closeout report. Version-control authorization does not authorize deployment, knowledge activation, appearance publication, customer-facing M4 activation or live R2 writes.
+
+## DATA-FINAL.2 integrated customer journey acceptance
+
+Founder reported local and live `origin/main` manually verified at `0a57a5d7f780a140370f9779683a8903c987b798`. Local `main` and cached `origin/main` matched that HEAD; the working tree was clean before this checkpoint entry. No remote command was repeated.
+
+### Executed backend acceptance
+
+Ran the isolated existing backend selection:
+
+`python -m pytest backend/tests/test_unified_catalogue_v1.py backend/tests/test_vc05_vc06_integration.py backend/tests/test_authenticated_assistant_authority.py backend/tests/test_ai_stylist_e2e.py backend/tests/test_as03_r1_security_reliability.py backend/tests/test_as03_r2_guest_auth_contract.py backend/tests/test_multi_retailer_offers.py backend/tests/test_product_offers_api.py backend/tests/test_product_consumer.py -q -p no:cacheprovider`
+
+Result: **70 passed, 20 skipped in 161.09s**. This includes synthetic catalogue identity/target-look behavior, published structured Assistant reference resolution, authenticated owner isolation, eligible M3 label use, fabricated client-fact rejection, unknown appearance fields, draft/stale identity rejection, and selected product/offer/consumer contracts. This is backend `TestClient` and isolated test-fixture evidence, not a mounted Flutter customer journey, real catalogue visual upload/retrieval traversal, commercial live-offer check or browser acceptance. Disposable test media created in `backend/.tmp` was removed; working tree returned clean. `git diff --check` passed after cleanup.
+
+No authorized isolated PostgreSQL target was available in this Windows environment: `FANSIVIBE_TEST_DATABASE_URL` and `DATABASE_URL` were unset; `psql`, Docker and PostgreSQL utilities were unavailable; no local listener was found on the checked PostgreSQL ports. Therefore PostgreSQL concurrent allocation, real transaction advisory lock behavior, database-backed target identity protection and concurrent unique-code collision acceptance remain unverified. Sequential test-fixture code allocation and target-look persistence tests passed as part of the backend suite; this is not concurrency acceptance.
+
+### Flutter and browser boundary
+
+`flutter.bat` exists at `D:\flut\flutter\bin\flutter.bat`, but `flutter --version` produced no output after waiting and was interrupted once. No Flutter test, build, navigation journey or browser run was started after that blocked SDK check. No screenshots were captured. The prior eight full Flutter failures remain unresolved and unclassified in this environment: missing `Tristate`, six entry-screen image-width expectations, and a live-backend integration test. No browser acceptance is claimed.
+
+### Remaining acceptance and governance
+
+Actual end-to-end Content Studio → stored visual assets → Discover four-view navigation → Flutter structured Assistant handoff was not executed. The backend synthetic exact-identity request path passed; gallery loading/fallback/navigation, client serialization at runtime, authenticated browser guidance and real product/outfit handoff remain pending. Selected product, retailer-offer and product-consumer backend tests passed, but no live retailer, affiliate or availability provider was queried. Commercial measurement conversion and actual variant facts remain commercial-owner dependencies; real eligible hairstyle/beard alternative pools remain absent.
+
+No actual draft candidate was published; no real customer data, production database, live R2 or production service was used. Professional construction review, image usage-rights clearance and disclosure approval, purpose-specific FFO receipts, production trust authorization, candidate/catalogue publication, customer-facing M4 authorization, eight Flutter failures, full backend/Flutter regressions and DQ-FINAL unified production acceptance remain open. No source correction was indicated by the executed backend evidence; only this checkpoint was updated. No commit or push was made for DATA-FINAL.2.
+
+## DQ-03 / DA-02 final content and receipt closure
+
+DQ-03 verified 1,011 merged development records (941 draft, 61 published, 9 reviewed) and 489 authoritative base records (66 published, 414 draft, 9 reviewed). The published base contains 54 terms, 10 aliases, one relationship and one qualitative rule. Under the inspected production trust state, Resolver customer eligibility remains zero and reports `missing_trusted_gate`. French Crop and Short Boxed Beard remain draft candidates; published lifecycle state alone is not customer authorization.
+
+DA-02 implemented backward-compatible receipt schema v3 for claim-less term, alias and relationship descriptive approvals, using the existing `ApprovalReceipt`, `TrustAnchor`, attestor, verifier, Resolver, bundle attestation and publication boundaries. Descriptive receipts authorize explanation only. Term decisions bind document/version, provenance, source, purpose and corpus. Alias decisions also require the exact alias mapping and an approved published canonical target. Relationship decisions require approved published endpoint terms. Existing qualitative rule receipt behavior remains on v1/v2 and is unchanged. The CLI refuses test-only trust and writes only an externally located, verifier-accepted bundle; no production trust, key, receipt, approval or publication was created.
+
+Focused technical acceptance passed: **84 tests** across receipt authoring, receipt verification, Knowledge Resolver and FFO retrieval. Command:
+
+`python -m pytest backend/tests/test_ffo_receipt_authoring.py backend/tests/test_ffo_approval_receipts.py backend/tests/test_knowledge_resolver.py backend/tests/test_ffo_retrieval.py -q -p no:cacheprovider`
+
+The first receipt-authoring selection passed 55 tests; the extended v3 selection passed 84. These are isolated synthetic approvals and do not establish customer eligibility or genuine professional review.
+
+Remaining DA-02 release prerequisites: actual authorized review and usage decisions, separate release authorization, trust-owner provisioned production configuration and signing material, and verified receipts. Appearance construction judgments, visual rights/disclosure review and catalogue publication remain pending for the two draft candidates. No ranking, suitability or M4 authorization follows from descriptive terminology approval.
+
+Ubuntu integrated acceptance remains outstanding: full backend regression; authorized isolated PostgreSQL catalogue allocation and persistence checks; Flutter structured handoff and four-view gallery runtime; authenticated browser guidance and integrated Discover/Assistant customer journey. The Windows-generated `newproject/flutter_application_1/pubspec.lock` remains separately uncommitted pending compatibility confirmation with the Ubuntu Flutter environment. No production activation or publication is claimed.

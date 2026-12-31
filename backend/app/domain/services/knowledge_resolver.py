@@ -439,6 +439,75 @@ def _bundle_is_usable(
     return True, None
 
 
+def _descriptive_receipt_status(
+    doc: dict[str, Any], *, auth: TrustedKnowledgeAuthorization,
+    requested_purpose: str,
+) -> tuple[bool, str]:
+    """Require an exact explanation receipt for one descriptive FFO document."""
+    bundle = auth.receipt_bundle
+    assert bundle is not None
+    matching = [item for item in bundle.diagnostics if item.doc_id == doc["doc_id"]]
+    current = [item for item in matching if item.version == doc.get("version")]
+    for item in current:
+        if item.status in ("withdrawn", "expired", "rejected"):
+            return False, f"receipt_{item.reason}"
+    if matching and not current:
+        return False, "receipt_version_mismatch"
+    if doc["doc_id"] not in bundle.approvals:
+        return False, "no_approval_receipt_for_document"
+    if bundle.receipt_purposes.get(doc["doc_id"]) != requested_purpose:
+        return False, "receipt_purpose_mismatch"
+    return True, "verified"
+
+
+def _descriptive_eligibility(
+    doc: dict[str, Any], index: Mapping[str, Any], *, requested_purpose: str,
+    auth: TrustedKnowledgeAuthorization | None, snapshot_digest: str | None,
+    alias_doc_id: str | None = None,
+) -> EligibilityOutcome:
+    bundle_ok, bundle_reason = _bundle_is_usable(
+        auth, snapshot_digest=snapshot_digest, requested_purpose=requested_purpose
+    )
+    if not bundle_ok:
+        reason = bundle_reason or "missing_trusted_gate"
+        return EligibilityOutcome(
+            requested_purpose=requested_purpose, eligible=False,
+            customer_eligible=False, rankable=False, explanation_eligible=False,
+            internal_inspection_allowed=True, gate_active=False, receipt_verified=False,
+            reason=reason, restrictions=("descriptive_document_requires_exact_receipt",),
+        )
+    assert auth is not None and auth.receipt_bundle is not None
+    if requested_purpose != "explanation":
+        return EligibilityOutcome(
+            requested_purpose=requested_purpose, eligible=False,
+            customer_eligible=False, rankable=False, explanation_eligible=False,
+            internal_inspection_allowed=True, gate_active=False, receipt_verified=False,
+            reason="unsupported_usage", restrictions=("descriptive_receipts_are_explanation_only",),
+        )
+    approved, reason = _descriptive_receipt_status(
+        doc, auth=auth, requested_purpose=requested_purpose
+    )
+    if approved and alias_doc_id is not None:
+        alias_doc = index["by_id"].get(alias_doc_id)
+        if alias_doc is None or alias_doc.get("doc_type") != "alias":
+            approved, reason = False, "alias_identity_not_found"
+        else:
+            approved, reason = _descriptive_receipt_status(
+                alias_doc, auth=auth, requested_purpose=requested_purpose
+            )
+    test_only = auth.receipt_bundle.test_only
+    customer_eligible = bool(approved and not test_only)
+    return EligibilityOutcome(
+        requested_purpose=requested_purpose, eligible=approved,
+        customer_eligible=customer_eligible, rankable=False,
+        explanation_eligible=customer_eligible, internal_inspection_allowed=True,
+        gate_active=approved, receipt_verified=approved,
+        reason="verified_descriptive_explanation" if approved else reason,
+        restrictions=(("test_only_isolated_trust",) if approved and test_only else ())
+        if approved else ("descriptive_document_requires_exact_receipt",),
+    )
+
+
 def _evaluate_doc_eligibility(
     doc: dict[str, Any],
     index: Mapping[str, Any],
@@ -447,6 +516,7 @@ def _evaluate_doc_eligibility(
     auth: TrustedKnowledgeAuthorization | None,
     snapshot_digest: str | None,
     evaluation_time: datetime | None,
+    alias_doc_id: str | None = None,
 ) -> EligibilityOutcome:
     """Enforce DEC-032 / K15.3 / KP3.1R lifecycle and purpose-specific eligibility."""
     status = doc.get("status")
@@ -550,6 +620,12 @@ def _evaluate_doc_eligibility(
             receipt_verified=False,
             reason="document_version_mismatch",
             restrictions=("document_version_mismatch",),
+        )
+
+    if doc.get("doc_type") in ("term", "alias", "relationship"):
+        return _descriptive_eligibility(
+            doc, index, requested_purpose=requested_purpose, auth=auth,
+            snapshot_digest=snapshot_digest, alias_doc_id=alias_doc_id,
         )
 
     # Numeric terms/docs without qualitative rule gates:
@@ -773,6 +849,10 @@ def _extract_claims(
 def _extract_relationships(
     index: Mapping[str, Any],
     canonical_id: str,
+    *,
+    requested_purpose: str,
+    auth: TrustedKnowledgeAuthorization | None,
+    snapshot_digest: str | None,
 ) -> tuple[RelationshipReferenceRecord, ...]:
     """Bounded direct relationship lookup (no unrestricted graph traversal)."""
     terms = index["by_canonical"]
@@ -789,6 +869,27 @@ def _extract_relationships(
         other_term = terms.get(("term", other_id))
         subj_resolved = ("term", subj) in terms
         obj_resolved = ("term", obj) in terms
+        relationship_eligible = False
+        if (
+            requested_purpose == "explanation"
+            and auth is not None
+            and auth.receipt_bundle is not None
+            and not auth.receipt_bundle.test_only
+            and _bundle_is_usable(auth, snapshot_digest=snapshot_digest,
+                                  requested_purpose=requested_purpose)[0]
+        ):
+            endpoints = (terms.get(("term", subj)), terms.get(("term", obj)))
+            relationship_eligible = (
+                all(endpoint is not None for endpoint in endpoints)
+                and _descriptive_receipt_status(
+                    doc, auth=auth, requested_purpose=requested_purpose
+                )[0]
+                and all(
+                    endpoint["doc_id"] in auth.receipt_bundle.approvals
+                    and auth.receipt_bundle.receipt_purposes.get(endpoint["doc_id"]) == "explanation"
+                    for endpoint in endpoints if endpoint is not None
+                )
+            )
         records.append(
             RelationshipReferenceRecord(
                 doc_id=doc["doc_id"],
@@ -802,7 +903,7 @@ def _extract_relationships(
                 related_id=other_id,
                 related_entity_kind=other_term.get("entity_kind") if other_term else None,
                 endpoints_resolved=subj_resolved and obj_resolved,
-                customer_eligible=corpus.is_customer_evidence(doc, index),
+                customer_eligible=relationship_eligible,
             )
         )
     return tuple(records)
@@ -1244,11 +1345,16 @@ def _resolve_single_query(
     canonical_id = scoped_res.canonical_ids[0]
     term_doc = corpus_index["by_canonical"][("term", canonical_id)]
     doc_status = term_doc.get("status")
-    alias_used = (
-        concept_val
-        if scoped_res.kind not in ("exact", "equivalent")
+    alias_matches = corpus.alias_documents_for_concept(
+        corpus_index, concept_val, canonical_id, entity_kind=term_doc["entity_kind"]
+    )
+    alias_doc_id = (
+        alias_matches[0]["doc_id"] if len(alias_matches) == 1
+        else "__ambiguous_alias__" if len(alias_matches) > 1
+        else "__missing_alias_document__" if scoped_res.kind not in ("exact", "equivalent")
         else None
     )
+    alias_used = concept_val if alias_doc_id is not None else None
     if doc_status == "deprecated":
         res_status = "deprecated"
         res_kind = "deprecated"
@@ -1272,9 +1378,13 @@ def _resolve_single_query(
         auth=authorization,
         snapshot_digest=snapshot_digest,
         evaluation_time=evaluation_time,
+        alias_doc_id=alias_doc_id,
     )
     attrs = _bounded_term_attributes(term_doc, domain)
-    rels = _extract_relationships(corpus_index, canonical_id) if query.include_relationships else ()
+    rels = _extract_relationships(
+        corpus_index, canonical_id, requested_purpose=query.usage_purpose,
+        auth=authorization, snapshot_digest=snapshot_digest,
+    ) if query.include_relationships else ()
     rules = _extract_rules_for_domain(corpus_index, domain, subject=query.subject)
     claims = _extract_claims(term_doc, corpus_index) if query.include_claims else ()
 

@@ -184,6 +184,24 @@ def resolve_concept(
     return ConceptResolution(value, kind, candidates)
 
 
+def alias_documents_for_concept(
+    index: dict, value: object, canonical_id: str, *, entity_kind: str,
+) -> tuple[dict, ...]:
+    """Return exact stored alias documents matching one resolved canonical identity."""
+    if not isinstance(value, str) or not (key := _label_key(value)):
+        return ()
+    target = index["by_canonical"].get(("term", canonical_id))
+    if target is None or target.get("entity_kind") != entity_kind:
+        return ()
+    return tuple(
+        doc for doc in index["by_id"].values()
+        if doc.get("doc_type") == "alias"
+        and doc.get("canonical_id") == canonical_id
+        and doc.get("entity_kind") in (None, entity_kind)
+        and _label_key(doc.get("alias", "")) == key
+    )
+
+
 def concept_relationship(index: dict, source: str, target: str) -> str | None:
     """Describe a direct relationship from a local source to a local target."""
     terms = index["by_canonical"]
