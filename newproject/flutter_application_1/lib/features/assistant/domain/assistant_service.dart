@@ -42,6 +42,7 @@ class AssistantService extends ChangeNotifier {
 
   bool _disposed = false;
   int _generation = 0;
+  String? _catalogueReferenceCode;
 
   /// Retry chip value for a failed image analysis (see [sendWithImage]).
   /// Intercepted in [selectClarification] — never sent to the backend.
@@ -134,9 +135,22 @@ class AssistantService extends ChangeNotifier {
     await _sendText(request.text, request);
   }
 
-  Future<void> send(String text) => _sendText(text, null);
+  Future<void> send(String text, {String? catalogueReferenceCode}) {
+    if (catalogueReferenceCode != null) {
+      _catalogueReferenceCode = catalogueReferenceCode;
+    }
+    return _sendText(
+      text,
+      null,
+      catalogueReferenceCode: _catalogueReferenceCode,
+    );
+  }
 
-  Future<void> _sendText(String text, StylistRequest? request) async {
+  Future<void> _sendText(
+    String text,
+    StylistRequest? request, {
+    String? catalogueReferenceCode,
+  }) async {
     final trimmed = text.trim();
     if (trimmed.isEmpty || _isSending) return;
     final sentWithSession = AuthSession.isAuthenticated;
@@ -158,6 +172,7 @@ class AssistantService extends ChangeNotifier {
 
     final reply = await _client.chat(
       history: _messages.where((m) => !m.pending).toList(),
+      catalogueReferenceCode: catalogueReferenceCode,
       context: request == null
           ? _buildContext(forServer: true)
           : AssistantUserContext(
@@ -167,6 +182,15 @@ class AssistantService extends ChangeNotifier {
     );
 
     if (_disposed) return;
+    if (catalogueReferenceCode != null && reply == null) {
+      _messages.last = const AssistantMessage(
+        role: 'assistant',
+        text: 'This reference is unavailable or could not be verified. Please reopen it from Discover.',
+      );
+      _isSending = false;
+      _safeNotify();
+      return;
+    }
     if (request != null) {
       if (generation != _generation ||
           request.epoch != AuthSession.authVersion.value) {
@@ -515,6 +539,7 @@ class AssistantService extends ChangeNotifier {
 
   void _resetAccountContext() {
     _generation++;
+    _catalogueReferenceCode = null;
     _failed = null;
     _activeHomeRequest = null;
     _messages.clear();

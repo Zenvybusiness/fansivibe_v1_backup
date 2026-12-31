@@ -625,6 +625,30 @@ async def assistant_chat(
     if authorization and authorization.strip():
         user_id = get_current_user_id(authorization, db)
 
+    reference_context = None
+    if request.catalogueReferenceCode is not None:
+        if request.homeTask is not None:
+            raise ApiError(
+                status_code=422,
+                code="INVALID_REFERENCE_CONTEXT",
+                message="Catalogue references cannot be combined with explicit Home tasks.",
+            )
+        question = next(
+            (message.content for message in reversed(request.messages) if message.role == "user"),
+            "",
+        )
+        reference_context = published_catalogue.resolve_stylist_context(
+            request.catalogueReferenceCode,
+            payload={"question": question},
+            db=db,
+        )
+        if reference_context.get("collection_code") != request.catalogueReferenceCode:
+            raise ApiError(
+                status_code=404,
+                code="NOT_FOUND",
+                message="Published catalogue reference not found.",
+            )
+
     if request.homeTask:
         if user_id is None:
             raise errors.authentication_error()
@@ -637,7 +661,11 @@ async def assistant_chat(
 
     if user_id is None:
         # Guest request: zero DB access, preserve client context, zero persistence
-        return engine.handle(request, preferred_occasions=client_occasions)
+        return engine.handle(
+            request,
+            preferred_occasions=client_occasions,
+            catalogue_reference_context=reference_context,
+        )
 
     # Authenticated user: load authoritative data from PostgreSQL
     user_state_repo = UserStateRepositorySQL(db)
@@ -726,6 +754,7 @@ async def assistant_chat(
     auth_request = AssistantRequest(
         messages=request.messages,
         user=auth_context,
+        catalogueReferenceCode=request.catalogueReferenceCode,
     )
 
     generate_outfit = GenerateOutfit(
@@ -761,6 +790,7 @@ async def assistant_chat(
         user_state=user_state_repo,
         events=events_repo,
         weather_context=weather_context,
+        catalogue_reference_context=reference_context,
     )
 
 

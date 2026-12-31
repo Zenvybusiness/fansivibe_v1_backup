@@ -34,6 +34,7 @@ class AssistantScreen extends StatefulWidget {
     this.service,
     this.pickImage,
     this.initialQuery,
+    this.initialCatalogueReferenceCode,
     this.initialDraft,
     this.initialImage,
     this.request,
@@ -51,6 +52,7 @@ class AssistantScreen extends StatefulWidget {
 
   /// Optional initial query (e.g. from the AI Stylist quick ask bar).
   final String? initialQuery;
+  final String? initialCatalogueReferenceCode;
 
   /// An editable handoff draft. Only explicit Send submits it.
   final String? initialDraft;
@@ -110,7 +112,10 @@ class _AssistantScreenState extends State<AssistantScreen> {
         widget.initialQuery!.trim().isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
-          _service.send(widget.initialQuery!.trim());
+          _service.send(
+            widget.initialQuery!.trim(),
+            catalogueReferenceCode: widget.initialCatalogueReferenceCode,
+          );
         }
       });
     }

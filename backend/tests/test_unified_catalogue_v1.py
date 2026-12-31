@@ -427,6 +427,60 @@ def test_d4_offer_freshness_ttl():
     assert unv["freshness_status"] == "unverified" and unv["include_in_price_comparison"] is False
 
 
+def test_content_studio_allocates_stable_unique_collection_codes(isolated_client):
+    import asyncio
+    from app.application.catalogue_service import submit_unified_entry
+
+    _, SessionLocal = isolated_client
+    payload = {
+        "content_family": "D",
+        "primary_category": "Hairstyles",
+        "primary_subcategory": "Short",
+        "title": "Synthetic appearance reference",
+        "short_description": "Isolated allocation test",
+    }
+    with SessionLocal() as db:
+        first = asyncio.run(submit_unified_entry(db, payload=payload, actor_id="allocation-test"))
+        second = asyncio.run(submit_unified_entry(db, payload=payload, actor_id="allocation-test"))
+        assert first["entry"]["collection_code"] == "FV-HAI-SH-001"
+        assert second["entry"]["collection_code"] == "FV-HAI-SH-002"
+        assert first["entry"]["collection_code"] != second["entry"]["collection_code"]
+
+
+def test_target_look_code_persists_exactly_and_rejects_invalid_or_published_reassignment(isolated_client):
+    from app.application.catalogue_service import CatalogueError, create_draft_entry, update_entry
+
+    _, SessionLocal = isolated_client
+    with SessionLocal() as db:
+        db.execute(text("INSERT INTO looks(code) VALUES ('LOOK-Exact-Ref'), ('LOOK-Other-Ref')"))
+        db.commit()
+        payload = {
+            "collection_code": "TEST-LOOK-EXACT-PERSIST",
+            "content_family": "D",
+            "primary_category": "Hairstyles",
+            "primary_subcategory": "Short",
+            "title": "Exact identity test",
+            "short_description": "Draft reference identity",
+            "target_look_code": "LOOK-Exact-Ref",
+        }
+        with pytest.raises(CatalogueError, match="existing look"):
+            create_draft_entry(
+                db,
+                payload={**payload, "collection_code": "TEST-LOOK-INVALID", "target_look_code": "LOOK-Approximate"},
+                actor_id="look-test",
+            )
+        entry = create_draft_entry(db, payload=payload, actor_id="look-test")
+        assert entry.target_look_code == "LOOK-Exact-Ref"
+        entry = update_entry(db, entry_id=entry.id, payload={"title": "Unrelated edit"}, actor_id="look-test")
+        assert entry.target_look_code == "LOOK-Exact-Ref"
+        with pytest.raises(CatalogueError, match="existing look"):
+            update_entry(db, entry_id=entry.id, payload={"target_look_code": "LOOK-Approximate"}, actor_id="look-test")
+        entry.publication_status = "published"
+        db.commit()
+        with pytest.raises(CatalogueError, match="cannot be reassigned"):
+            update_entry(db, entry_id=entry.id, payload={"target_look_code": "LOOK-Other-Ref"}, actor_id="look-test")
+
+
 def test_d3_auth_and_actor_signature(isolated_client):
     client, _ = isolated_client
     assert client.get("/v1/admin/catalogue/entries").status_code == 401

@@ -270,3 +270,137 @@ def test_twenty_scenarios_s01_to_s20(env):
     # S09: Unpublish removes from active customer retrieval
     assert client.post(f"/v1/admin/catalogue/entries/{s01_id}/unpublish", headers=_h(), json={"reason": "S09"}).status_code == 200
     assert client.get("/v1/catalogue/S01-CLO").status_code == 404
+
+
+def test_assistant_structured_appearance_reference_is_server_resolved_and_owner_scoped(env, monkeypatch):
+    from types import SimpleNamespace
+
+    from app import main as main_module
+    from app.application import catalogue_intelligence, catalogue_service
+    from app.application.catalogue_service import create_draft_entry
+    from app.domain.ports.repositories import UserProfileRecord
+
+    client, SessionLocal, _ = env
+    hair_doc = "synthetic-dq04b-french-crop"
+    beard_doc = "synthetic-dq04b-short-boxed-beard"
+    draft_doc = "synthetic-dq04b-unapproved-conditional"
+    monkeypatch.setattr(
+        catalogue_intelligence,
+        "load_knowledge_eligibility_index",
+        lambda: {
+            hair_doc: SimpleNamespace(
+                doc_id=hair_doc, customer_eligible=True, label="Synthetic crop construction",
+                entity_kind="hair", source_layer="synthetic_test", effective_status="synthetic_eligible",
+            ),
+            beard_doc: SimpleNamespace(
+                doc_id=beard_doc, customer_eligible=True, label="Synthetic beard construction",
+                entity_kind="grooming", source_layer="synthetic_test", effective_status="synthetic_eligible",
+            ),
+            draft_doc: SimpleNamespace(
+                doc_id=draft_doc, customer_eligible=False, label="Unapproved conditional claim",
+                entity_kind="hair", source_layer="synthetic_test", effective_status="draft",
+            ),
+        },
+    )
+    monkeypatch.setattr(
+        catalogue_service,
+        "load_knowledge_eligibility_index",
+        lambda: {
+            hair_doc: SimpleNamespace(doc_id=hair_doc, customer_eligible=True, label="Synthetic crop construction", effective_status="synthetic_eligible", source_layer="synthetic_test"),
+            beard_doc: SimpleNamespace(doc_id=beard_doc, customer_eligible=True, label="Synthetic beard construction", effective_status="synthetic_eligible", source_layer="synthetic_test"),
+            draft_doc: SimpleNamespace(doc_id=draft_doc, customer_eligible=False, label="Unapproved conditional claim", effective_status="draft", source_layer="synthetic_test"),
+        },
+    )
+    hair_code = "TEST-DQ04B-FRENCH-CROP"
+    beard_code = "TEST-DQ04B-SHORT-BOXED-BEARD"
+    _create_and_publish(
+        client, hair_code, "D", "Hairstyles", "Short", "French Crop",
+        "Synthetic eligible hairstyle reference.",
+        {"app_barber_instructions": "Keep the crop construction as recorded."},
+        map_doc=hair_doc,
+    )
+    hair_entry_id = client.get(f"/v1/catalogue/{hair_code}").json()["id"]
+    assert client.post(
+        f"/v1/admin/catalogue/entries/{hair_entry_id}/knowledge-mappings",
+        headers=_h(),
+        json={"canonical_doc_id": draft_doc},
+    ).status_code == 201
+    _create_and_publish(
+        client, beard_code, "D", "Beard and grooming", "Beard styles", "Short Boxed Beard",
+        "Synthetic eligible beard reference.",
+        {"app_barber_instructions": "Keep the beard construction as recorded."},
+        map_doc=beard_doc,
+    )
+    owner_a, owner_b = uuid4(), uuid4()
+    profiles = {
+        owner_a: UserProfileRecord(owner_a, "Owner A", {"hair_type": "straight", "hair_density": "high"}, {}, {}, {}, 1),
+        owner_b: UserProfileRecord(owner_b, "Owner B", {"hair_type": "curly", "hair_density": "low"}, {}, {}, {}, 1),
+    }
+    monkeypatch.setattr(
+        main_module, "get_current_user_id",
+        lambda authorization, _db: owner_a if authorization == "Bearer owner-a" else owner_b,
+    )
+    monkeypatch.setattr(
+        main_module.UserStateRepositorySQL,
+        "get_profile",
+        lambda _self, *, user_id: profiles[user_id],
+    )
+    monkeypatch.setattr(main_module, "_load_authoritative_wardrobe", lambda *args, **kwargs: [])
+    monkeypatch.setattr(main_module, "_load_authoritative_saved_looks", lambda *args, **kwargs: ([], []))
+
+    request = {
+        "messages": [{"role": "user", "content": "Does this suit me?"}],
+        "catalogueReferenceCode": hair_code,
+        "eligible_attributes": {"app_barber_instructions": "FABRICATED CLIENT ATTRIBUTE"},
+        "user": {"face": {"hairType": "fabricated guest value", "hairDensity": "fabricated"}},
+    }
+    response_a = client.post("/v1/assistant/chat", headers={"Authorization": "Bearer owner-a"}, json=request)
+    response_b = client.post("/v1/assistant/chat", headers={"Authorization": "Bearer owner-b"}, json=request)
+    assert response_a.status_code == response_b.status_code == 200
+    body_a, body_b = response_a.json(), response_b.json()
+    assert body_a["cards"][0]["referenceId"] == hair_code
+    assert body_b["cards"][0]["referenceId"] == hair_code
+    assert "hair type: straight" in body_a["text"] and "hair type: curly" not in body_a["text"]
+    assert "hair type: curly" in body_b["text"] and "hair type: straight" not in body_b["text"]
+    assert "FABRICATED CLIENT ATTRIBUTE" not in body_a["text"]
+    assert "fabricated guest value" not in body_a["text"]
+    assert "cannot determine suitability" in body_a["text"]
+    assert "Synthetic crop construction" in body_a["text"]
+    assert "Unapproved conditional claim" not in body_a["text"]
+    assert body_a["cards"][0]["score"] is None
+
+    descriptive = client.post(
+        "/v1/assistant/chat",
+        headers={"Authorization": "Bearer owner-a"},
+        json={"messages": [{"role": "user", "content": "Describe this reference."}], "catalogueReferenceCode": beard_code},
+    )
+    assert descriptive.status_code == 200
+    assert descriptive.json()["cards"][0]["referenceId"] == beard_code
+    assert "Synthetic beard construction" in descriptive.json()["text"]
+    assert "personalized suitability decision" in descriptive.json()["text"]
+    beard_suitability = client.post(
+        "/v1/assistant/chat",
+        headers={"Authorization": "Bearer owner-a"},
+        json={"messages": [{"role": "user", "content": "Would this work for me?"}], "catalogueReferenceCode": beard_code},
+    )
+    assert beard_suitability.status_code == 200
+    assert beard_suitability.json()["cards"][0]["referenceId"] == beard_code
+    assert "beard coverage, regional growth and growth capacity" in beard_suitability.json()["text"]
+
+    with SessionLocal() as db:
+        draft = create_draft_entry(
+            db,
+            payload={
+                "collection_code": "TEST-DQ04B-DRAFT-HAIR", "content_family": "D",
+                "primary_category": "Hairstyles", "primary_subcategory": "Short",
+                "title": "Draft Crop", "short_description": "Not public",
+            },
+            actor_id="dq04b-test",
+        )
+        draft_code = draft.collection_code
+    for code in ("TEST-DQ04B-STALE", draft_code):
+        rejected = client.post(
+            "/v1/assistant/chat",
+            json={"messages": [{"role": "user", "content": "Describe this."}], "catalogueReferenceCode": code},
+        )
+        assert rejected.status_code == 404

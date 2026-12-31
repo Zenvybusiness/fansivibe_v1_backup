@@ -76,6 +76,20 @@ class _UnifiedCatalogueCardSectionState
     return 'outfit';
   }
 
+  Future<void> _askStylist(
+    BuildContext context,
+    UnifiedCatalogueEntry entry,
+    String question,
+  ) async {
+    context.pushNamed(
+      RouteNames.assistant,
+      extra: {
+        'initialQuery': question,
+        'catalogueReferenceCode': entry.collectionCode,
+      },
+    );
+  }
+
   Future<void> _saveEntry(UnifiedCatalogueEntry entry) async {
     final saved = await _savedClient.saveVisualCatalogueItem(
       assetId: 'catalogue:${entry.collectionCode}',
@@ -189,13 +203,8 @@ class _UnifiedCatalogueCardSectionState
                 entry: entry,
                 client: _client,
                 onSave: () => _saveEntry(entry),
-                onAskStylist: (prompt) => detailContext.pushNamed(
-                  RouteNames.assistant,
-                  extra: {
-                    'initialQuery':
-                        '$prompt (reference catalogue:${entry.collectionCode}).',
-                  },
-                ),
+                onAskStylist: (prompt) =>
+                    _askStylist(detailContext, entry, prompt),
                 onRecreateLook: () => detailContext.pushNamed(
                   RouteNames.wardrobe,
                   extra: WardrobeStylingContext(

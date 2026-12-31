@@ -130,6 +130,80 @@ def _context_summary(user: UserContext | None, *, include_inventory: bool = True
     return "\n".join(lines)
 
 
+def _selected_appearance_reference_reply(
+    reference: dict,
+    user: UserContext | None,
+    question: str,
+    *,
+    authenticated: bool,
+) -> AssistantReply | None:
+    category = str(reference.get("primary_category") or "").lower()
+    if category not in {"hairstyles", "beard and grooming"}:
+        return None
+    code = str(reference["collection_code"])
+    title = str(reference["title"])
+    facts = [str(reference.get("short_description") or "").strip()]
+    attributes = reference.get("eligible_attributes")
+    if isinstance(attributes, dict):
+        facts.extend(
+            f"{key.removeprefix('app_').replace('_', ' ')}: {value}"
+            for key, value in attributes.items()
+            if key.startswith("app_") and isinstance(value, (str, int, float)) and str(value).strip()
+        )
+    linked = reference.get("eligible_knowledge")
+    labels = [
+        str(item["label"])
+        for item in linked or []
+        if isinstance(item, dict) and isinstance(item.get("label"), str)
+    ]
+    summary = "; ".join(fact for fact in facts if fact)
+    text = f"Verified published reference: {title} ({code})."
+    if summary:
+        text += f" {summary}."
+    if labels:
+        text += " Eligible knowledge references: " + ", ".join(labels) + "."
+
+    lower_question = question.lower()
+    asks_suitability = any(
+        phrase in lower_question
+        for phrase in (
+            "suit me", "suits me", "suitable for me", "work for me",
+            "good for me", "look on me",
+        )
+    )
+    if asks_suitability:
+        face = user.face if user else None
+        if category == "hairstyles":
+            observed = [
+                f"hair type: {face.hairType}" if face and face.hairType else None,
+                f"hair density: {face.hairDensity}" if face and face.hairDensity else None,
+            ]
+            missing = "hair length, natural growth direction and cowlick behavior"
+        else:
+            observed = []
+            missing = "beard coverage, regional growth and growth capacity"
+        known = "; ".join(item for item in observed if item) or "no relevant appearance observations"
+        source = "your saved profile" if authenticated else "the guest profile you supplied"
+        text += (
+            f" {source} records {known}. It does not record {missing}. "
+            "This Assistant path has no approved personalized appearance evaluator, "
+            "so it cannot determine suitability."
+        )
+    else:
+        text += " This is descriptive reference information, not a personalized suitability decision."
+
+    return AssistantReply(
+        intent="appearance_reference",
+        text=text,
+        cards=[SuggestionCard(
+            kind="appearance_reference",
+            title=title,
+            subtitle=summary or "Verified published appearance reference",
+            referenceId=code,
+        )],
+    )
+
+
 def _cards_from(
     intents: List[str],
     user: UserContext | None,
@@ -216,6 +290,7 @@ def handle(
     mood: Optional[str] = None,
     seed: Optional[str] = None,
     weather_context: Optional[WeatherContext | str] = None,
+    catalogue_reference_context: Optional[dict] = None,
 ) -> AssistantReply:
     """Handle one assistant turn with multi-turn conversation and weather context."""
     messages = request.messages
@@ -233,6 +308,15 @@ def handle(
 
     last = messages[-1].content
     user_text = last if messages[-1].role == "user" else ""
+    if catalogue_reference_context is not None:
+        reference_reply = _selected_appearance_reference_reply(
+            catalogue_reference_context,
+            user,
+            user_text,
+            authenticated=user_id is not None,
+        )
+        if reference_reply is not None:
+            return reference_reply
     it = intent.classify(user_text)
     occasion = intent.detect_occasion(user_text)
 

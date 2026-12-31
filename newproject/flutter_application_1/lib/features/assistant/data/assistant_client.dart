@@ -58,6 +58,7 @@ class AssistantClient {
   Future<AssistantReply?> chat({
     required List<AssistantMessage> history,
     required AssistantUserContext context,
+    String? catalogueReferenceCode,
   }) async {
     final account = AuthSession.authVersion.value;
     try {
@@ -65,6 +66,8 @@ class AssistantClient {
         'messages': history
             .map((m) => {'role': m.role, 'content': m.text})
             .toList(),
+        if (catalogueReferenceCode != null)
+          'catalogueReferenceCode': catalogueReferenceCode,
         if (context.homeTask == null) 'user': context.toJson(),
         if (context.homeTask != null) 'homeTask': context.homeTask,
         if (context.homeOccasion != null) 'homeOccasion': context.homeOccasion,

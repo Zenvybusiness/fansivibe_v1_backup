@@ -294,7 +294,11 @@ List<RouteBase> buildAppRoutes({
       final query =
           extra?['initialQuery'] as String? ??
           state.uri.queryParameters['query'];
-      return AssistantScreen(initialQuery: query);
+      return AssistantScreen(
+        initialQuery: query,
+        initialCatalogueReferenceCode:
+            extra?['catalogueReferenceCode'] as String?,
+      );
     },
   ),
   GoRoute(

@@ -69,6 +69,7 @@ class AssistantRequest(BaseModel):
     homeOccasion: Optional[Literal["casual", "office", "business", "date", "party", "travel", "formal", "today"]] = None
     messages: List[ChatMessage] = Field(default_factory=list, max_length=50)
     user: Optional[UserContext] = None
+    catalogueReferenceCode: Optional[str] = Field(default=None, min_length=1, max_length=64)
 
 
 class SuggestionCard(BaseModel):

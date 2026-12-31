@@ -20,7 +20,8 @@ from uuid import UUID, uuid4
 
 from PIL import Image, ImageOps
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.domain.catalogue_contract import (
@@ -40,6 +41,7 @@ from app.infrastructure.db.models import (
     DiscoveryEvent,
     FeedbackEvents,
     LookComponent,
+    Looks,
     OfferPriceHistory,
     Product,
     ProductVariant,
@@ -75,6 +77,24 @@ class CatalogueError(Exception):
 
 def _utc_now() -> datetime:
     return datetime.now(timezone.utc)
+
+
+def _validate_target_look_code(db: Session, value: Any) -> Optional[str]:
+    if value is None:
+        return None
+    if not isinstance(value, str) or not value or value != value.strip():
+        raise CatalogueError(
+            "target_look_code must be an exact existing look code.",
+            status_code=422,
+            code="INVALID_TARGET_LOOK_CODE",
+        )
+    if db.execute(select(Looks.code).where(Looks.code == value)).scalar_one_or_none() is None:
+        raise CatalogueError(
+            "target_look_code does not identify an existing look.",
+            status_code=422,
+            code="INVALID_TARGET_LOOK_CODE",
+        )
+    return value
 
 
 def _record_audit(
@@ -691,6 +711,8 @@ def create_draft_entry(
             code="VALIDATION_ERROR",
         )
 
+    target_look_code = _validate_target_look_code(db, payload.get("target_look_code"))
+
     now = _utc_now()
     ext = dict(payload.get("extension_payload") or {})
     product_id: Optional[UUID] = None
@@ -731,6 +753,7 @@ def create_draft_entry(
         version=1,
         extension_payload=ext,
         target_product_id=product_id,
+        target_look_code=target_look_code,
         import_batch_id=import_batch_id,
         created_by=actor_id,
         updated_by=actor_id,
@@ -738,7 +761,18 @@ def create_draft_entry(
         updated_at=now,
     )
     db.add(entry)
-    db.flush()
+    try:
+        db.flush()
+    except IntegrityError as exc:
+        db.rollback()
+        message = str(exc.orig).lower()
+        if "uq_catalogue_entries_collection_code" in message or "catalogue_entries.collection_code" in message:
+            raise CatalogueError(
+                f"Collection code '{code}' already exists.",
+                status_code=409,
+                code="DUPLICATE_COLLECTION_CODE",
+            ) from exc
+        raise
     _record_revision(db, entry=entry, actor_id=actor_id, action="create_draft", diff_summary="Initial draft created")
     _record_audit(db, actor_id=actor_id, action="create_draft", target_type="catalogue_entry", target_id=str(entry.id), details={"collection_code": code})
     db.commit()
@@ -759,7 +793,21 @@ def update_entry(
         raise CatalogueError("Catalogue entry not found.", status_code=404, code="NOT_FOUND")
     _check_concurrency(entry, expected_version)
 
-    changed: list[str] = []
+    if "target_look_code" in payload:
+        target_look_code = _validate_target_look_code(db, payload["target_look_code"])
+        if (
+            entry.publication_status in {"published", "archived"}
+            or entry.published_at is not None
+        ) and target_look_code != entry.target_look_code:
+            raise CatalogueError("Published target_look_code cannot be reassigned.", status_code=409, code="PUBLISHED_LOOK_IDENTITY_IMMUTABLE")
+        if target_look_code != entry.target_look_code:
+            entry.target_look_code = target_look_code
+            changed = ["target_look_code"]
+        else:
+            changed = []
+    else:
+        changed = []
+
     for field in ("title", "subtitle", "short_description", "source_layer", "primary_category", "primary_subcategory"):
         if field in payload and payload[field] != getattr(entry, field):
             setattr(entry, field, payload[field])
@@ -1623,11 +1671,17 @@ def suggest_collection_code(
     prefix: str = "FV",
     category: Optional[str] = None,
     subcategory: Optional[str] = None,
+    acquire_lock: bool = False,
 ) -> str:
     """Suggest the next unique collection code for a category."""
     cat_tok = "".join(ch for ch in (category or "GEN").upper() if ch.isalnum())[:3] or "GEN"
     sub_tok = "".join(ch for ch in (subcategory or "IT").upper() if ch.isalnum())[:2] or "IT"
     base = f"{prefix.upper()}-{cat_tok}-{sub_tok}-"
+    if acquire_lock and db.get_bind().dialect.name == "postgresql":
+        db.execute(
+            text("SELECT pg_advisory_xact_lock(hashtextextended(:lock_key, 0))"),
+            {"lock_key": f"fansivibe:catalogue:{base}"},
+        )
     existing = db.execute(
         select(CatalogueEntry.collection_code).where(
             CatalogueEntry.collection_code.like(f"{base}%")
@@ -1669,6 +1723,7 @@ async def submit_unified_entry(
             db,
             category=payload.get("primary_category"),
             subcategory=payload.get("primary_subcategory"),
+            acquire_lock=True,
         )
 
     # 1. Establish or update canonical entry (with duplicate protection)
