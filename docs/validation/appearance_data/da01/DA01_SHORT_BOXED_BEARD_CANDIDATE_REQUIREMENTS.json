@@ -67,10 +67,10 @@
   "facts": [
     {
       "field": "construction",
-      "claim": "Short close full coverage through cheeks, jawline and chin, squared/boxed outline and defined edges/neckline; sideburn-to-chin taper is example-specific.",
-      "support": "FFO term v1 and boxed/full-beard claims; Wahl short-boxed guide; Live Bearded boxed example",
-      "conditions": "Review front, both sides and neckline. Reviewer must decide whether moustache connection is invariant or one pictured variant.",
-      "limitations": "Live Bearded example is long beard and supports box geometry only. No universal length, corner angle or taper."
+      "claim": "This candidate reference depicts short close coverage across cheeks, jawline and chin with a squared/boxed outline and defined edges/neckline. Record visible regional coverage separately; sideburn-to-chin taper and moustache connection remain example-specific until reviewed.",
+      "support": "FFO term v1 and boxed/full-beard claims; Wahl short-boxed guide; Live Bearded boxed example; FFO rule-grooming-beard-construction v1#draft-dq01-short-boxed-natural-boundaries (limited)",
+      "conditions": "Review front, both profiles and neckline. Compare visible cheek, jaw, chin, moustache, sideburn and neck regions; ask the wearer about the intended edge before trimming.",
+      "limitations": "A view may hide or fail to establish regional growth. No universal density, length, corner angle, taper, moustache connection or future-growth requirement."
     },
     {
       "field": "regional_growth",
@@ -102,10 +102,10 @@
     },
     {
       "field": "alternatives",
-      "claim": "Existing candidates are Classic Goatee and Van Dyke. Both clear cheeks; goatee focuses chin/under-lip with moustache-label ambiguity; Van Dyke uses pointed chin beard and disconnected moustache.",
+      "claim": "Classic Goatee, Circle Beard and Van Dyke are distinct cheek-clearing alternatives to this full-cheek reference. Goatee naming varies on moustache inclusion; Circle Beard connects moustache and chin hair around the mouth; Van Dyke keeps moustache and pointed chin beard disconnected. Confirm cheek coverage and mouth-corner connection explicitly before presenting an alternative.",
       "support": "Existing FFO term docs v1 and goatee rule v1; Beardbrand/Wahl",
-      "conditions": "Only compare after customer accepts possible cheek-coverage change.",
-      "limitations": "Not equivalent replacements; candidate terms and rule remain draft; no automatic recommendation."
+      "conditions": "Only compare after customer accepts the change from cheek coverage and confirms the desired moustache/chin connection.",
+      "limitations": "Style labels vary, especially Goatee. Not equivalent replacements; candidate terms and rule remain draft; label alone does not establish suitability or ranking."
     }
   ],
   "customer_fields": [

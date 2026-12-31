@@ -15,6 +15,7 @@ from uuid import UUID, uuid4
 
 from app.api.errors import ApiError, ai_failure, conflict, not_found, validation
 from app.application.enrichment import enrich_hairstyle_result
+from app.application.knowledge_resolution import resolve_conditional_guidance
 from app.application.facial_profile import FacialProfileService
 from app.application.garment_extraction import (
     GarmentImageValidationError,
@@ -57,6 +58,7 @@ from app.domain.ports.repositories import (
     UserStateRepository,
 )
 from app.domain.services.analysis_rules import build_context, recommend_hairstyle, knowledge_provenance
+from app.domain.services.context_builder import ContextBuilder
 from app.domain.services.grooming_rules import recommend_grooming
 from app.domain.services.image_suitability import (
     SuitabilityDomain,
@@ -1704,10 +1706,14 @@ class EphemeralHairstyleAnalysis:
         knowledge: KnowledgeSource,
         appearance_port: AppearanceAnalysisPort,
         enrich: Optional[Callable[[HairstyleResult], HairstyleResult]] = None,
+        conditional_bundle=None,
+        conditional_documents: list[dict] | None = None,
     ) -> None:
         self._knowledge = knowledge
         self._appearance_port = appearance_port
         self._enrich = enrich or enrich_hairstyle_result
+        self._conditional_bundle = conditional_bundle
+        self._conditional_documents = conditional_documents
 
     def __call__(self, *, image: any) -> dict:
         content, normalized = validate_and_normalize_upload(image)
@@ -1742,6 +1748,32 @@ class EphemeralHairstyleAnalysis:
         except Exception:
             raise ai_failure()
         snapshot = result.to_snapshot()
+        if self._conditional_bundle is not None:
+            claims = resolve_conditional_guidance(
+                ContextBuilder.build(legacy_appearance=appearance_profile),
+                domain="hair",
+                rule_ids=(
+                    "rule-hairstyle-french-crop-caesar-differentiation",
+                    "rule-hairstyle-natural-texture-dry-shape",
+                    "rule-hairstyle-crop-fringe-length-edge-feasibility",
+                ),
+                receipt_bundle=self._conditional_bundle,
+                corpus_documents=self._conditional_documents,
+                allow_test_only=self._conditional_bundle.test_only,
+            )
+            if claims:
+                snapshot["appearanceGuidance"] = {
+                    "purpose": "conditional_guidance",
+                    "customerEligible": not self._conditional_bundle.test_only,
+                    "claims": claims,
+                    "unknownInformation": [
+                        "relaxed_dry_fall",
+                        "natural_front_direction",
+                        "front_cowlick_behavior",
+                        "curl_pattern_and_shrinkage",
+                        "desired_fringe_length_and_edge",
+                    ],
+                }
         _include_image_observations(snapshot, appearance_profile)
         try:
             fp = FacialProfileService().analyze_ephemeral(

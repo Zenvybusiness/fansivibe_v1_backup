@@ -60,7 +60,10 @@ def _guest_context(metadata: KnowledgeMetadataSnapshot | None = None):
     )
 
 
-def _synthetic_rule_and_bundle(*, state: str = "active", purpose: str = "ranking", expires_at: str | None = None):
+def _synthetic_rule_and_bundle(
+    *, state: str = "active", purpose: str = "ranking", expires_at: str | None = None,
+    claim_support: str = "supported", schema_version: int = 1,
+):
     source = next(doc for doc in corpus.load_documents() if doc["doc_id"] == "term-denim")
     source = deepcopy(source)
     source["provenance"]["confidence"] = 0
@@ -81,7 +84,7 @@ def _synthetic_rule_and_bundle(*, state: str = "active", purpose: str = "ranking
                 "claim_id": "fold",
                 "claim_type": "observable_characteristic",
                 "statement": "Visible denim fold",
-                "support": "supported",
+                "support": claim_support,
                 "evidence": [
                     {"kind": "local", "doc_id": "term-denim"},
                     {
@@ -120,7 +123,7 @@ def _synthetic_rule_and_bundle(*, state: str = "active", purpose: str = "ranking
     )
     receipt = {
         "receipt_id": "rcpt-d13-1",
-        "schema_version": 1,
+        "schema_version": schema_version,
         "doc_id": "rule-synthetic-d13-denim",
         "version": 2,
         "purpose": purpose,
@@ -449,6 +452,83 @@ def test_receipt_eligibility_happy_path_and_fail_closed_cases():
     )
     assert wrong_purpose.knowledge_result.items[0].eligibility.eligible is False
     assert wrong_purpose.knowledge_result.items[0].eligibility.reason == "usage_purpose_mismatch"
+
+    # A ranking receipt cannot be reused with a matching explanation request.
+    ranking_as_explanation = resolve_domain_knowledge(
+        ctx,
+        decision_task="garment_eval",
+        domain="garment",
+        queries=(KnowledgeQuery(domain="garment", rule_id="rule-synthetic-d13-denim", usage_purpose="explanation"),),
+        corpus_documents=docs,
+        receipt_bundle=valid_bundle,
+        allow_test_only=True,
+        usage_purpose="explanation",
+    )
+    assert ranking_as_explanation.knowledge_result.items[0].eligibility.reason == "receipt_purpose_mismatch"
+
+    # An explanation receipt grants explanation only and does not become rankable.
+    explanation_docs, _, _, explanation_bundle = _synthetic_rule_and_bundle(
+        state="active", purpose="explanation", claim_support="limited"
+    )
+    explanation = resolve_domain_knowledge(
+        ctx,
+        decision_task="garment_eval",
+        domain="garment",
+        queries=(KnowledgeQuery(domain="garment", rule_id="rule-synthetic-d13-denim", usage_purpose="explanation"),),
+        corpus_documents=explanation_docs,
+        receipt_bundle=explanation_bundle,
+        allow_test_only=True,
+        usage_purpose="explanation",
+    )
+    explanation_eligibility = explanation.knowledge_result.items[0].eligibility
+    assert explanation_eligibility.eligible is True
+    assert explanation_eligibility.rankable is False
+    assert explanation_eligibility.explanation_eligible is False  # test-only trust never grants customer use
+
+    explanation_as_ranking = resolve_domain_knowledge(
+        ctx,
+        decision_task="garment_eval",
+        domain="garment",
+        queries=q,
+        corpus_documents=explanation_docs,
+        receipt_bundle=explanation_bundle,
+        allow_test_only=True,
+        usage_purpose="ranking",
+    )
+    assert explanation_as_ranking.knowledge_result.items[0].eligibility.reason == "receipt_purpose_mismatch"
+
+    # Conditional receipts are separate, non-customer-eligible evaluator inputs.
+    conditional_docs, _, _, conditional_bundle = _synthetic_rule_and_bundle(
+        state="active", purpose="conditional_guidance", claim_support="limited", schema_version=2
+    )
+    conditional = resolve_domain_knowledge(
+        ctx,
+        decision_task="grooming_guidance",
+        domain="grooming",
+        queries=(KnowledgeQuery(domain="grooming", rule_id="rule-synthetic-d13-denim", usage_purpose="conditional_guidance"),),
+        corpus_documents=conditional_docs,
+        receipt_bundle=conditional_bundle,
+        allow_test_only=True,
+        usage_purpose="conditional_guidance",
+    )
+    conditional_eligibility = conditional.knowledge_result.items[0].eligibility
+    assert conditional_eligibility.eligible is True
+    assert conditional_eligibility.customer_eligible is False
+    assert conditional_eligibility.conditional_guidance_eligible is True
+    assert conditional_eligibility.rankable is False
+    assert conditional_eligibility.explanation_eligible is False
+
+    conditional_as_explanation = resolve_domain_knowledge(
+        ctx,
+        decision_task="grooming_guidance",
+        domain="grooming",
+        queries=(KnowledgeQuery(domain="grooming", rule_id="rule-synthetic-d13-denim", usage_purpose="explanation"),),
+        corpus_documents=conditional_docs,
+        receipt_bundle=conditional_bundle,
+        allow_test_only=True,
+        usage_purpose="explanation",
+    )
+    assert conditional_as_explanation.knowledge_result.items[0].eligibility.reason == "receipt_purpose_mismatch"
 
     # 4. Snapshot digest mismatch
     bad_digest = resolve_domain_knowledge(

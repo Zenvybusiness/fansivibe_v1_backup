@@ -14,6 +14,7 @@ precedent); the knowledge source is the real frozen catalog.
 from __future__ import annotations
 
 import uuid
+from copy import deepcopy
 
 import pytest
 from fastapi.testclient import TestClient
@@ -29,6 +30,8 @@ from app.application.analysis import (
 from app.config.settings import clear_settings_cache
 from app.domain.value_objects import AppearanceProfile, GarmentProfile
 from app.infrastructure.external.knowledge import CatalogKnowledgeSource
+from app.data.ffo import corpus
+from app.data.ffo.approval_receipts import TrustAnchor, sign_bundle_for_tests, verify_receipt_bundle_data
 
 EPH_HAIR = "/v1/analysis/hairstyle/ephemeral"
 EPH_OUTFIT = "/v1/analysis/outfit/ephemeral"
@@ -171,10 +174,105 @@ def test_hairstyle_ephemeral_returns_snapshot_without_bearer(monkeypatch):
     body = resp.json()
     assert body["appearance"]["faceShape"] == "oval"
     assert body["recommendations"]["top"]["id"]
+    assert "appearanceGuidance" not in body  # default DI provider is disabled
     assert "run_id" not in body
     assert "user_id" not in body
     # Transient correlation id names no persisted run.
     uuid.UUID(body["appearance"]["sourceRunId"])
+
+
+def _synthetic_conditional_bundle():
+    docs = deepcopy(corpus.load_documents())
+    rule_ids = (
+        "rule-hairstyle-french-crop-caesar-differentiation",
+        "rule-hairstyle-natural-texture-dry-shape",
+        "rule-hairstyle-crop-fringe-length-edge-feasibility",
+    )
+    rules = [doc for doc in docs if doc["doc_id"] in rule_ids]
+    assert len(rules) == len(rule_ids)
+    for doc in rules:
+        doc["status"] = "published"  # isolated approved-equivalent fixture only
+        doc["published_at"] = "2026-12-31T00:00:00Z"
+        for claim in doc["claims"]:
+            claim["review"] = {
+                "reviewer": "reviewer-a", "document_version": doc["version"],
+                "reviewed_at": "2026-12-31T00:00:00Z",
+            }
+    by_id = {doc["doc_id"]: doc for doc in docs}
+    receipts = []
+    for rule in rules:
+        digest = corpus.qualitative_rule_digest(rule, by_id, release=False)
+        receipt = {
+            "receipt_id": f"synthetic-{rule['doc_id']}", "schema_version": 2,
+            "doc_id": rule["doc_id"], "version": rule["version"],
+            "purpose": "conditional_guidance", "state": "active",
+            "corpus_digest": corpus.content_digest(docs),
+            "review": {
+                "decision": "approved", "digest": digest,
+                "claims": [{
+                    "claim_id": claim["claim_id"], "k4_reviewer": "reviewer-a",
+                    "reviewed_at": "2026-12-31T00:00:00Z",
+                    "qualification_ref": "synthetic-k4", "approval_event": "synthetic-review",
+                } for claim in rule["claims"]],
+            },
+            "usage": {
+                "decision": "approved", "digest": digest, "actor": "usage-approver-b",
+                "decided_at": "2026-12-31T00:00:00Z", "scope": "Synthetic conditional explanation fixture",
+                "usage_purpose": "conditional_guidance",
+                "sources": sorted({
+                    (ref["kind"], ref["doc_id"] if ref["kind"] == "local" else ref["reference"], ref.get("locator"))
+                    for claim in rule["claims"] for ref in claim.get("evidence", ())
+                }),
+                "approval_event": "synthetic-usage",
+            },
+            "release": {
+                "decision": "authorized",
+                "digest": corpus.qualitative_rule_digest(rule, by_id, release=True),
+                "actor": "release-owner-c", "decided_at": "2026-12-31T00:00:00Z",
+                "approval_event": "synthetic-release",
+            },
+        }
+        receipt["usage"]["sources"] = [
+            {"kind": kind, "reference": ref, "locator": locator}
+            for kind, ref, locator in receipt["usage"]["sources"]
+        ]
+        receipts.append(receipt)
+    secret = b"isolated-synthetic-conditional-guidance-only"
+    anchor = TrustAnchor(
+        authority_id="synthetic-authority", trusted_reviewers=frozenset({"reviewer-a"}),
+        trusted_usage_approvers=frozenset({"usage-approver-b"}),
+        trusted_release_authorizers=frozenset({"release-owner-c"}),
+        hmac_secret=secret, require_hmac=True, test_only=True,
+    )
+    raw = {"format_version": 1, "bundle_id": "synthetic-conditional", "receipts": receipts}
+    bundle = verify_receipt_bundle_data(
+        sign_bundle_for_tests(raw, authority_id=anchor.authority_id, hmac_secret=secret),
+        documents=docs, trust_anchor=anchor,
+    )
+    assert len(bundle.approvals) == len(rule_ids), bundle.diagnostics
+    return bundle, docs
+
+
+def test_hairstyle_conditional_response_isolated_from_recommendations(monkeypatch):
+    from app.main import app
+
+    client = _client(monkeypatch)
+    baseline = _post_image(client, EPH_HAIR).json()
+    bundle, docs = _synthetic_conditional_bundle()
+    app.dependency_overrides[analysis_router.get_hairstyle_conditional_bundle] = lambda: bundle
+    app.dependency_overrides[analysis_router.get_hairstyle_conditional_documents] = lambda: docs
+    try:
+        governed = _post_image(client, EPH_HAIR)
+        assert governed.status_code == 200, governed.text
+        body = governed.json()
+        assert body["recommendations"] == baseline["recommendations"]
+        assert body["appearanceGuidance"]["purpose"] == "conditional_guidance"
+        assert body["appearanceGuidance"]["customerEligible"] is False
+        assert body["appearanceGuidance"]["claims"]
+        assert "natural_front_direction" in body["appearanceGuidance"]["unknownInformation"]
+    finally:
+        app.dependency_overrides.pop(analysis_router.get_hairstyle_conditional_bundle, None)
+        app.dependency_overrides.pop(analysis_router.get_hairstyle_conditional_documents, None)
 
 
 @pytest.mark.parametrize("endpoint", [EPH_HAIR, EPH_OUTFIT])
@@ -567,7 +665,10 @@ def test_hairstyle_use_case_writes_nothing_by_construction():
     # No repository/session port exists on the constructor or call: the
     # use case is incapable of database writes by construction.
     params = inspect.signature(EphemeralHairstyleAnalysis.__init__).parameters
-    assert set(params) == {"self", "knowledge", "appearance_port", "enrich"}
+    assert set(params) == {
+        "self", "knowledge", "appearance_port", "enrich",
+        "conditional_bundle", "conditional_documents",
+    }
     call_params = inspect.signature(EphemeralHairstyleAnalysis.__call__).parameters
     assert set(call_params) == {"self", "image"}
     use_case = EphemeralHairstyleAnalysis(

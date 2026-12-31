@@ -40,6 +40,29 @@ Files are 1024×1024 WebP; original PNGs are 1254×1254. The neckline view was r
 7. Are any source-derived statements about density, measurements, grow-out duration, routine time or personal suitability too strong?
 8. Are generated-image disclosure, permission and intended use clear enough for the proposed customer-facing context?
 
+## Focused professional benchmark preparation
+
+These five cases reuse the existing appearance assets and synthetic inputs. They are review inputs only; no expected professional answers or accuracy score are supplied.
+
+| Case | Existing input | Review focus |
+|---|---|---|
+| 1. Construction identification | French Crop v2 and Short Boxed Beard v2 views above | Identify the depicted construction and whether all views agree; note boundaries that are unclear. |
+| 2. Conditional fringe feasibility | `ADI04A_DECISION_SCENARIOS.json`, `H07_forward_growth_cowlick` | Assess what the reported forward direction/cowlick permits or leaves unresolved; explain the relaxed dry-fall and fringe-edge check. |
+| 3. Constraints and missing information | `backend/scripts/hairstyle_short_crops_fixture.json` | Separate confirmed curl preference from estimated texture; preserve zero styling time and excluded very-short sides; identify what front reach/fall remains unknown. |
+| 4. Regional beard observations and alternatives | `backend/scripts/grooming_pilot_fixture.json` | Check visible regional coverage, protected moustache and chin-focus goal; describe whether an alternative changes cheek or mouth-corner construction. |
+| 5. Protected-region substitution | `DA03B_ALTERNATIVE_SCENARIOS_AND_RESULTS.md`, scenario 3 | Assess whether the proposed beard alternative preserves the protected region; record why it passes, is conditional, or is withheld. |
+
+Complete one review record per case:
+
+- Reviewer name, qualification/registration and review date: **pending**
+- Observed construction and evidence: **pending reviewer input**
+- Missing or unobservable customer/candidate facts: **pending reviewer input**
+- Descriptive explanation and any conditional feasibility judgment: **pending reviewer input**
+- Explicit constraints preserved and alternative trade-offs explained: **pending reviewer input**
+- Limitations, disagreement and recommended claim correction: **pending reviewer input**
+
+These records do not authorize ranking, approval receipts or release. Unknown data must remain unknown; the reviewer supplies all professional judgments.
+
 ## Evidence and use rights
 
 The candidate JSONs list the source URLs and what each supports. The Codex image-generation provenance is `synthetic_illustration`; creator is unset; permission is `unknown`; internal use, publication and training are `pending`. Images are illustration only, never professional evidence. Before any use beyond internal review, the existing FFO usage decision must assess the tool/source terms for the exact scope (internal review, customer display, publication and/or training). Do not infer permission from the manifest. Customer-visible use must disclose AI generation. No training permission is presumed.

@@ -17,9 +17,12 @@ from app.api.rate_limit import ephemeral_rate_limit
 from app.application.grooming_customer import EligibleGroomingInteraction, EligibleGroomingResponse
 from app.application.grooming_eligible import GroomingAdmission, general_scope
 from app.application.grooming_interaction import GroomingSelection
+from app.application.knowledge_resolution import resolve_conditional_guidance
 from app.application.grooming_pilot import _CONSTRUCTIONS
 from app.config.settings import get_settings
+from app.data.ffo.approval_receipts import ReceiptBundleResult
 from app.data.ffo.grooming_access import _CROSS_REGION, _GENERAL, _REGIONAL_OBJECTIVES
+from app.domain.services.context_builder import ContextBuilder
 from app.domain.ports.repositories import UserStateRepository
 from app.infrastructure.db.repositories import UserStateRepositorySQL
 from app.infrastructure.db.session import get_db
@@ -115,6 +118,49 @@ def get_grooming_admission() -> GroomingAdmission | None:
     return None
 
 
+def get_conditional_grooming_bundle() -> ReceiptBundleResult | None:
+    """No production FFO trust configuration is installed."""
+    return None
+
+
+def get_conditional_grooming_documents() -> list[dict] | None:
+    """Use the authoritative FFO corpus unless an isolated test supplies a snapshot."""
+    return None
+
+
+def _conditional_explanations(payload, bundle, documents):
+    initial = payload if isinstance(payload, InitialGuidance) else payload.initial
+    selection = initial.selection
+    if initial.journey != "beard" or "grooming-short-boxed-beard" not in selection.profiles:
+        return (), ()
+    rules = [
+        "rule-grooming-beard-construction",
+        "rule-grooming-growth-requirements",
+        "rule-grooming-growth-uncertainty",
+    ]
+    context = selection.context
+    if context.activities or context.requested_activity is not None:
+        rules.extend(("rule-grooming-maintenance-routine", "rule-grooming-trim-technique-and-tools"))
+    if context.cadence is not None or context.weekly_maintenance_minutes is not None:
+        rules.append("rule-grooming-maintenance-practicality")
+    claims = resolve_conditional_guidance(
+        ContextBuilder.build(),
+        domain="grooming",
+        rule_ids=tuple(dict.fromkeys(rules)),
+        receipt_bundle=bundle,
+        corpus_documents=documents,
+        allow_test_only=bundle.test_only,
+    )
+    unknown = []
+    for region in ("cheeks", "jawline", "chin", "neckline"):
+        observation = context.regions.get(region)
+        if observation is None or observation.coverage is None:
+            unknown.append(f"{region}.coverage")
+    if not context.regions:
+        unknown.append("regional_growth_direction")
+    return claims, tuple(unknown)
+
+
 def get_grooming_owner_repository(db: Session = Depends(get_db)) -> UserStateRepository:
     return UserStateRepositorySQL(db)
 
@@ -138,11 +184,23 @@ def _evaluate(
     response: Response,
     admission: GroomingAdmission | None,
     *,
+    conditional_bundle: ReceiptBundleResult | None = None,
+    conditional_documents: list[dict] | None = None,
     owner_id: UUID | None = None,
     owners: UserStateRepository | None = None,
 ) -> EligibleGroomingResponse:
     response.headers["Cache-Control"] = "no-store"
     if admission is None:
+        if conditional_bundle is not None:
+            claims, unknown = _conditional_explanations(payload, conditional_bundle, conditional_documents)
+            if claims:
+                return EligibleGroomingResponse(
+                    authorization="synthetic_only" if conditional_bundle.test_only else "verified_ffo_receipt",
+                    customer_eligible=not conditional_bundle.test_only,
+                    status="explanation_only",
+                    conditional_guidance=claims,
+                    unknown_information=unknown,
+                )
         response.status_code = 503
         return EligibleGroomingResponse(status="knowledge_unavailable")
 
@@ -190,6 +248,13 @@ def _evaluate(
             key, algorithm="HS256",
         )
         response.headers["Access-Control-Expose-Headers"] = _HEADER
+    if conditional_bundle is not None:
+        claims, unknown = _conditional_explanations(payload, conditional_bundle, conditional_documents)
+        if claims:
+            result = result.model_copy(update={
+                "conditional_guidance": claims,
+                "unknown_information": unknown,
+            })
     return result
 
 
@@ -210,8 +275,11 @@ def guest_guidance(
     response: Response,
     _: None = Depends(ephemeral_rate_limit),
     admission: GroomingAdmission | None = Depends(get_grooming_admission),
+    conditional_bundle: ReceiptBundleResult | None = Depends(get_conditional_grooming_bundle),
+    conditional_documents: list[dict] | None = Depends(get_conditional_grooming_documents),
 ) -> EligibleGroomingResponse:
-    return _respond(payload, response, admission)
+    return _respond(payload, response, admission, conditional_bundle=conditional_bundle,
+                    conditional_documents=conditional_documents)
 
 
 @router.post("", response_model=EligibleGroomingResponse,
@@ -222,5 +290,8 @@ def owner_guidance(
     owner_id: UUID = Depends(get_current_user_id),
     owners: UserStateRepository = Depends(get_grooming_owner_repository),
     admission: GroomingAdmission | None = Depends(get_grooming_admission),
+    conditional_bundle: ReceiptBundleResult | None = Depends(get_conditional_grooming_bundle),
+    conditional_documents: list[dict] | None = Depends(get_conditional_grooming_documents),
 ) -> EligibleGroomingResponse:
-    return _respond(payload, response, admission, owner_id=owner_id, owners=owners)
+    return _respond(payload, response, admission, conditional_bundle=conditional_bundle,
+                    conditional_documents=conditional_documents, owner_id=owner_id, owners=owners)

@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import hmac
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from hashlib import sha256
 from pathlib import Path
@@ -27,11 +27,11 @@ from typing import Any, Literal
 from app.data.ffo import corpus
 
 SUPPORTED_BUNDLE_FORMAT_VERSIONS = (1,)
-SUPPORTED_RECEIPT_SCHEMA_VERSIONS = (1,)
+SUPPORTED_RECEIPT_SCHEMA_VERSIONS = (1, 2)
 VALID_RECEIPT_STATES = ("active", "withdrawn")
-VALID_PURPOSES = ("ranking", "explanation")
+VALID_PURPOSES = ("ranking", "explanation", "conditional_guidance")
 
-Purpose = Literal["ranking", "explanation"]
+Purpose = Literal["ranking", "explanation", "conditional_guidance"]
 ReceiptState = Literal["active", "withdrawn"]
 
 
@@ -156,6 +156,7 @@ class ReceiptBundleResult:
     bundle_digest: str | None
     approvals: dict[str, corpus.QualitativeRuleApproval]
     diagnostics: tuple[ReceiptDiagnostic, ...]
+    receipt_purposes: dict[str, Purpose] = field(default_factory=dict)
     is_trusted: bool = False
     test_only: bool = False
 
@@ -249,6 +250,8 @@ def _parse_receipt(raw: Any) -> tuple[ApprovalReceipt | None, str | None]:
     purpose = raw.get("purpose")
     if purpose not in VALID_PURPOSES:
         return None, "malformed_receipt"
+    if schema_version == 1 and purpose == "conditional_guidance":
+        return None, "unsupported_receipt_purpose_for_version"
 
     state = raw.get("state")
     if state not in VALID_RECEIPT_STATES:
@@ -378,6 +381,8 @@ def _parse_receipt(raw: Any) -> tuple[ApprovalReceipt | None, str | None]:
         sources=tuple(sources),
         approval_event=raw_usage["approval_event"],
     )
+    if schema_version == 1 and usage.usage_purpose == "conditional_guidance":
+        return None, "unsupported_receipt_purpose_for_version"
 
     release: ReleaseDecision | None = None
     raw_release = raw.get("release")
@@ -498,11 +503,6 @@ def _evaluate_receipt(
                 rid, doc_id, version, "rejected", "untrusted_authority"
             )
 
-    if receipt.purpose != "ranking":
-        return None, ReceiptDiagnostic(
-            rid, doc_id, version, "rejected", "explanation_only_cannot_rank"
-        )
-
     if receipt.release is None:
         return None, ReceiptDiagnostic(
             rid, doc_id, version, "rejected", "missing_release_authorization"
@@ -593,7 +593,11 @@ def _evaluate_receipt(
         usage_digest=receipt.usage.digest,
         release_digest=receipt.release.digest,
     )
-    if not corpus.is_rankable(doc, docs_by_id, {doc_id: approval}):
+    if not corpus.qualitative_rule_reviewed(doc, docs_by_id, approval):
+        return None, ReceiptDiagnostic(
+            rid, doc_id, version, "rejected", "lifecycle_ineligible"
+        )
+    if receipt.purpose == "ranking" and not corpus.is_rankable(doc, docs_by_id, {doc_id: approval}):
         return None, ReceiptDiagnostic(
             rid, doc_id, version, "rejected", "lifecycle_ineligible"
         )
@@ -704,6 +708,7 @@ def verify_receipt_bundle_data(
     check_now = now if now is not None else datetime.now(timezone.utc)
 
     approvals: dict[str, corpus.QualitativeRuleApproval] = {}
+    receipt_purposes: dict[str, Purpose] = {}
     diagnostics: list[ReceiptDiagnostic] = []
     for receipt in parsed_receipts:
         approval, diag = _evaluate_receipt(
@@ -716,12 +721,14 @@ def verify_receipt_bundle_data(
         diagnostics.append(diag)
         if approval is not None:
             approvals[receipt.doc_id] = approval
+            receipt_purposes[receipt.doc_id] = receipt.purpose
 
     return ReceiptBundleResult(
         bundle_status="verified",
         bundle_digest=receipt_snapshot_digest(raw_receipts),
         approvals=approvals,
         diagnostics=tuple(diagnostics),
+        receipt_purposes=receipt_purposes,
         is_trusted=True,
         test_only=trust_anchor.test_only,
     )

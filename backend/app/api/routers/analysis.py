@@ -55,6 +55,7 @@ from app.application.analysis import (
     ListAnalysisRuns,
 )
 from app.application.appearance_references import get_customer_appearance_reference_for_recommendation
+from app.data.ffo.approval_receipts import ReceiptBundleResult
 from app.application.garment_extraction import (
     CleanupExtractionAssets,
     MAX_CROP_BYTES,
@@ -89,6 +90,16 @@ router.include_router(color_guidance_router)
 router.include_router(garment_guidance_router)
 router.include_router(outfit_guidance_router)
 router.include_router(scan_stylist_router)
+
+
+def get_hairstyle_conditional_bundle() -> ReceiptBundleResult | None:
+    """No production FFO trust configuration is installed."""
+    return None
+
+
+def get_hairstyle_conditional_documents() -> list[dict] | None:
+    """Use the authoritative FFO corpus unless an isolated test supplies a snapshot."""
+    return None
 from app.api.routers.guest_outfit_jobs import router as guest_outfit_jobs_router
 router.include_router(guest_outfit_jobs_router)
 router.include_router(aesthetic_guidance_router)
@@ -596,6 +607,8 @@ async def cleanup_garment_extraction_assets(
 def create_hairstyle_ephemeral(
     image: UploadFile = File(...),
     _: None = Depends(ephemeral_rate_limit),
+    conditional_bundle: ReceiptBundleResult | None = Depends(get_hairstyle_conditional_bundle),
+    conditional_documents: list[dict] | None = Depends(get_hairstyle_conditional_documents),
 ) -> dict:
     """Synchronous stateless guest hairstyle analysis (D-01 STEP 1, image pass).
 
@@ -618,6 +631,8 @@ def create_hairstyle_ephemeral(
     use_case = EphemeralHairstyleAnalysis(
         knowledge=CatalogKnowledgeSource(),
         appearance_port=OllamaVisionAppearanceAdapter(),
+        conditional_bundle=conditional_bundle,
+        conditional_documents=conditional_documents,
     )
     return use_case(image=image)
 

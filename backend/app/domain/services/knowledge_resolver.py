@@ -266,6 +266,7 @@ class ClaimReferenceRecord:
     reviewed: bool
     review_document_version: int | None
     review_stale: bool
+    applicability: Mapping[str, Any] = field(default_factory=lambda: MappingProxyType({}))
     evidence: tuple[EvidenceReferenceRecord, ...] = ()
     limitations: tuple[str, ...] = ()
     usage_restrictions: tuple[str, ...] = ()
@@ -285,6 +286,7 @@ class EligibilityOutcome:
     receipt_verified: bool
     reason: str
     restrictions: tuple[str, ...] = ()
+    conditional_guidance_eligible: bool = False
 
 
 @dataclass(frozen=True)
@@ -644,7 +646,22 @@ def _evaluate_doc_eligibility(
             restrictions=("missing_document_approval_receipt",),
         )
 
-    if not corpus.is_rankable(doc, by_id, {doc_id: approval}):
+    if bundle.receipt_purposes.get(doc_id) != requested_purpose:
+        return EligibilityOutcome(
+            requested_purpose=requested_purpose,
+            eligible=False,
+            customer_eligible=False,
+            rankable=False,
+            explanation_eligible=False,
+            internal_inspection_allowed=False,
+            gate_active=False,
+            receipt_verified=False,
+            reason="receipt_purpose_mismatch",
+            restrictions=("receipt_usage_purpose_mismatch",),
+        )
+
+    rankable = requested_purpose == "ranking" and corpus.is_rankable(doc, by_id, {doc_id: approval})
+    if requested_purpose == "ranking" and not rankable:
         return EligibilityOutcome(
             requested_purpose=requested_purpose,
             eligible=False,
@@ -661,14 +678,15 @@ def _evaluate_doc_eligibility(
     return EligibilityOutcome(
         requested_purpose=requested_purpose,
         eligible=True,
-        customer_eligible=not bundle.test_only,
-        rankable=True,
+        customer_eligible=(requested_purpose != "conditional_guidance" and not bundle.test_only),
+        rankable=rankable,
         explanation_eligible=(requested_purpose == "explanation") and not bundle.test_only,
         internal_inspection_allowed=True,
         gate_active=True,
         receipt_verified=True,
         reason="verified_receipt_and_gate",
         restrictions=("test_only_isolated_trust",) if bundle.test_only else (),
+        conditional_guidance_eligible=requested_purpose == "conditional_guidance",
     )
 
 
@@ -743,6 +761,7 @@ def _extract_claims(
                 reviewed=reviewed,
                 review_document_version=review_ver,
                 review_stale=review_stale,
+                applicability=_freeze_value(claim.get("applicability") or {}),
                 evidence=tuple(ev_records),
                 limitations=tuple(str(x) for x in (claim.get("limitations") or ())),
                 usage_restrictions=tuple(restrictions),

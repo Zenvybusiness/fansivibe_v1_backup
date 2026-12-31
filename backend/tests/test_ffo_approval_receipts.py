@@ -220,7 +220,7 @@ def test_d_malformed_receipt_fails_closed():
 # E. Unsupported receipt version
 def test_e_unsupported_receipt_version_fails_closed():
     docs, rule = _corpus_and_rule()
-    bundle = _signed_bundle([_raw_receipt(docs, rule, schema_version=2)])
+    bundle = _signed_bundle([_raw_receipt(docs, rule, schema_version=3)])
     res = verify_receipt_bundle_data(bundle, documents=docs, trust_anchor=_trust_anchor(), now=_NOW)
     assert res.bundle_status == "unsupported_receipt_version"
     assert res.approvals == {}
@@ -471,16 +471,38 @@ def test_u_stale_claim_review_prevents_approval():
     assert res.diagnostics[0].reason == "stale_review"
 
 
-# V. Explanation-only approval cannot authorize ranking
-def test_v_explanation_only_cannot_authorize_ranking():
+# V. Explanation-only approval is verified as explanation, never as ranking
+def test_v_explanation_only_receipt_keeps_its_usage_purpose():
     docs, rule = _corpus_and_rule()
     rcpt = _raw_receipt(docs, rule, purpose="explanation")
     rcpt["usage"]["usage_purpose"] = "explanation"
     res = verify_receipt_bundle_data(
         _signed_bundle([rcpt]), documents=docs, trust_anchor=_trust_anchor(), now=_NOW
     )
-    assert res.approvals == {}
-    assert res.diagnostics[0].reason == "explanation_only_cannot_rank"
+    assert set(res.approvals) == {rule["doc_id"]}
+    assert res.receipt_purposes == {rule["doc_id"]: "explanation"}
+    assert res.diagnostics[0].status == "verified"
+
+
+def test_conditional_guidance_requires_schema_v2_and_keeps_claim_non_rankable():
+    docs, rule = _corpus_and_rule()
+    rule["claims"][0]["support"] = "limited"
+    by_id = corpus.build_index(docs)["by_id"]
+    rcpt = _raw_receipt(docs, rule, schema_version=2, purpose="conditional_guidance")
+    rcpt["usage"]["usage_purpose"] = "conditional_guidance"
+    result = verify_receipt_bundle_data(
+        _signed_bundle([rcpt]), documents=docs, trust_anchor=_trust_anchor(), now=_NOW
+    )
+    assert result.bundle_status == "verified"
+    assert result.receipt_purposes == {rule["doc_id"]: "conditional_guidance"}
+    assert not corpus.is_rankable(rule, by_id, result.approvals)
+
+    v1 = _raw_receipt(docs, rule, purpose="conditional_guidance")
+    v1["usage"]["usage_purpose"] = "conditional_guidance"
+    rejected = verify_receipt_bundle_data(
+        _signed_bundle([v1]), documents=docs, trust_anchor=_trust_anchor(), now=_NOW
+    )
+    assert rejected.bundle_status == "unsupported_receipt_purpose_for_version"
 
 
 # W. Usage approval cannot substitute for release authorization

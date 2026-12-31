@@ -90,10 +90,10 @@
     },
     {
       "field": "texture_and_natural_direction",
-      "claim": "Identity does not prescribe texture. Front natural fall/cowlick can change how a forward fringe sits; waves/curls may contract when dry, so inspect released dry shape.",
-      "support": "EMS; Jonny the Barber; FFO rule-hairstyle-natural-texture-dry-shape v1 (supported)",
-      "conditions": "Observe/report regional texture, direction and dry fall where relevant.",
-      "limitations": "Not a suitability rule; strong cowlick means barber consultation, not automatic exclusion."
+      "claim": "Identity does not prescribe texture. Before fixing a forward fringe edge, inspect relaxed dry fall and note local front growth direction or a cowlick; waves and curls may contract when released. If front reach or natural fall is not observable, keep feasibility unresolved and review the desired edge with a barber.",
+      "support": "FFO rule-hairstyle-crop-fringe-length-edge-feasibility v1#draft-dq01-crop-front-direction-dry-fall (limited); FFO rule-hairstyle-natural-texture-dry-shape v1 (supported); CADMEN Academy; Sam Villa",
+      "conditions": "Observe/report regional texture, front direction/cowlick, usable reach and relaxed dry fall where relevant; compare the actual edge requested by the customer.",
+      "limitations": "Conditional explanatory guidance only. No universal length, texture/density requirement, automatic exclusion, or personalized suitability conclusion. Unknown observations remain unknown."
     },
     {
       "field": "length",
@@ -219,6 +219,14 @@
       "url": "https://www.aad.org/public/diseases/hair-loss/hair-care/styling",
       "verification": "existing FFO evidence reference",
       "limitation": "General care only; no exact candidate routine/time."
+    },
+    {
+      "id": "S11",
+      "title": "How to Cut Around a Cowlick",
+      "publisher": "CADMEN Academy",
+      "url": "https://academy.cadmen.ca/blogs/b/barber-cowlick",
+      "verification": "reviewed for local front growth direction/cowlick effects on fringe lay",
+      "limitation": "Professional technique example; does not establish universal exclusion or required length."
     }
   ],
   "professional_review": "pending",

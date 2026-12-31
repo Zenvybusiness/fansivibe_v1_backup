@@ -89,3 +89,73 @@ def resolve_domain_knowledge(
         evaluation_time=evaluation_time,
     )
     return KnowledgeResolver.build_combined_input(context_result, knowledge_result)
+
+
+def resolve_conditional_guidance(
+    context_result: ContextBuildResult,
+    *,
+    domain: str,
+    rule_ids: Sequence[str],
+    candidate_ids: Sequence[str] = (),
+    receipt_bundle: ReceiptBundleResult | None,
+    corpus_documents: list[dict[str, Any]] | None = None,
+    allow_test_only: bool = False,
+    evaluation_time: datetime | None = None,
+) -> tuple[dict[str, Any], ...]:
+    """Return only exact-purpose conditional claims for explanation channels.
+
+    This projection is intentionally separate from candidate evaluators. It
+    carries no score, constraint, feasibility, or alternative fields.
+    """
+    docs = corpus_documents if corpus_documents is not None else corpus.load_documents()
+    combined = resolve_domain_knowledge(
+        context_result,
+        decision_task=f"{domain}_conditional_explanation",
+        domain=domain,
+        queries=tuple(
+            KnowledgeQuery(domain=domain, rule_id=rule_id,
+                           usage_purpose="conditional_guidance",
+                           include_relationships=False)
+            for rule_id in rule_ids
+        ) + tuple(
+            KnowledgeQuery(domain=domain, concept=candidate_id,
+                           usage_purpose="conditional_guidance",
+                           include_relationships=False)
+            for candidate_id in candidate_ids
+        ),
+        corpus_documents=docs,
+        receipt_bundle=receipt_bundle,
+        allow_test_only=allow_test_only,
+        expected_corpus_digest=corpus.content_digest(docs),
+        usage_purpose="conditional_guidance",
+        evaluation_time=evaluation_time,
+    )
+    claims = []
+    items = combined.knowledge_result.items
+    if any(
+        item.doc_type != "term" or not item.eligibility.eligible
+        for candidate_id in candidate_ids
+        for item in items if item.identity.canonical_id == candidate_id
+    ) or any(
+        not any(item.identity.canonical_id == candidate_id and item.eligibility.eligible for item in items)
+        for candidate_id in candidate_ids
+    ):
+        return ()
+    for item in items:
+        if not item.eligibility.conditional_guidance_eligible:
+            continue
+        for claim in item.claims:
+            if claim.support not in ("supported", "limited"):
+                continue
+            applicability = dict(claim.applicability)
+            claims.append({
+                "doc_id": claim.doc_id,
+                "version": claim.document_version,
+                "claim_id": claim.claim_id,
+                "statement": claim.statement,
+                "support": claim.support,
+                "conditions": dict(applicability.get("conditions") or {}),
+                "limitations": claim.limitations,
+                "receipt_purpose": "conditional_guidance",
+            })
+    return tuple(claims)

@@ -367,7 +367,8 @@
       "imported_at": "2026-12-26T16:14:48.691434+00:00",
       "archive": "r9e1bc-fixture-002-85b3da8fd0cb1208f3818aa5d04c1543fc8d3a57e0eb4e69964448ceb9f52a18.zip",
       "archive_sha256": "e6b0c3fcdbdc5d00824e2df10c27e7bbac60913cf24277200a0b5f4648229974",
-      "archive_entries": 5
+      "archive_entries": 5,
+      "superseded_by": "0eccaadad0aa4aa3bcba3c057cca188d46f9555c029a7099151f21a9fceac0e8"
     },
     {
       "batch_id": "a93299d238490bdb864575e4e864f228187dc1ae013e9442116724eade273c1a",
@@ -412,6 +413,20 @@
       "archive": "r9e2bc-ke9c-2f56f7f0186380637ba75e7ab876ee36ec26fb17fd7426e7a28a95090c91541e.zip",
       "archive_sha256": "b76ae3c194782a7f613471db9ad21dbbf03e43f0b794e8d82d2762df28251aa2",
       "archive_entries": 4
+    },
+    {
+      "batch_id": "0eccaadad0aa4aa3bcba3c057cca188d46f9555c029a7099151f21a9fceac0e8",
+      "source": "C:\\Users\\user\\AppData\\Local\\Temp\\fansivibe_dq01_b0qaakmr\\0eccaadad0aa4aa3bcba3c057cca188d46f9555c029a7099151f21a9fceac0e8",
+      "records": 3,
+      "base_manifest_digest": "58b1e6fb070ffc2830038985ac44b84099ab328a32d2975b6bd7330cb0e0cbb2",
+      "manifest_sha256": "023abef6afa51dec06e8a5812472533ba5875a8f8341806c19aed0f04aff41cc",
+      "imported_at": "2026-12-30T20:41:14.700247+00:00",
+      "archive": "dq-01-appearance-evidence-update-0eccaadad0aa4aa3bcba3c057cca188d46f9555c029a7099151f21a9fceac0e8.zip",
+      "archive_sha256": "5df2c7df7dad6d3bf70d0f3f75ce9d739da6517197190e53737b57aafed1856e",
+      "archive_entries": 6,
+      "supersedes": [
+        "85b3da8fd0cb1208f3818aa5d04c1543fc8d3a57e0eb4e69964448ceb9f52a18"
+      ]
     }
   ],
   "authoritative_archive": "authoritative-corpus-ca75648d8ed6.zip",

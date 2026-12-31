@@ -454,14 +454,19 @@ def filter_excluded_candidates(
     never_recommend_aesthetics: Sequence[str],
     excluded_colors: Sequence[str] = (),
     excluded_catalog_item_ids: Sequence[str] = (),
+    excluded_materials: Sequence[str] = (),
 ) -> list[tuple[CatalogProductRecord, ProductFfoBridgeResult]]:
-    """Remove candidates matching permanent never-recommend aesthetic exclusions.
+    """Remove candidates matching explicit hard exclusions before ranking.
 
-    Applied strictly BEFORE scoring/ranking so excluded items cannot re-enter
-    via diversity reranking or fallback logic. Candidates with missing aesthetic
-    metadata are kept conservatively without claiming a known match.
+    Material exclusions match only exact/equivalent FFO material identities;
+    unknown and approximate product mappings are retained conservatively.
     """
-    if not never_recommend_aesthetics and not excluded_colors and not excluded_catalog_item_ids:
+    excluded_material_ids = {
+        _normalize_color_value(material)
+        for material in excluded_materials
+        if isinstance(material, str) and material.strip()
+    }
+    if not never_recommend_aesthetics and not excluded_colors and not excluded_catalog_item_ids and not excluded_material_ids:
         return list(candidates)
     excluded_item_ids = {str(item_id) for item_id in excluded_catalog_item_ids}
     return [
@@ -475,6 +480,7 @@ def filter_excluded_candidates(
         and str((product.attributes or {}).get("color") or "").strip().lower()
         not in {str(color).strip().lower() for color in excluded_colors}
         and str(product.id) not in excluded_item_ids
+        and not (excluded_material_ids & _exact_bridge_ids(bridge, ("material", "textile")))
     ]
 
 
@@ -775,6 +781,7 @@ def rank_personalized_candidates(
         candidates, context.preferences.never_recommend_aesthetics,
         context.preferences.excluded_colors,
         context.preferences.excluded_catalog_item_ids,
+        context.preferences.excluded_materials,
     )
     scored: list[RankedCandidate] = []
     for product, bridge in eligible_candidates:

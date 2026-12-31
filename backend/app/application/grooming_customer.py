@@ -360,7 +360,7 @@ def evaluate_request(
 AssessmentStatus = Literal[
     "guidance", "conditional_guidance", "partial_guidance", "needs_information",
     "unavailable_prerequisite", "preservation_conflict", "physical_incompatibility",
-    "comfort_hold", "unsupported_action", "action_withheld", "knowledge_unavailable",
+    "comfort_hold", "unsupported_action", "action_withheld", "knowledge_unavailable", "explanation_only",
     "processing_failure",
 ]
 
@@ -445,11 +445,13 @@ class GroomingAssessment(_Model):
 
 class EligibleGroomingResponse(_Model):
     contract_version: Literal["k8r4.v1"] = "k8r4.v1"
-    authorization: Literal["synthetic_only"] = "synthetic_only"
-    customer_eligible: Literal[False] = False
+    authorization: Literal["synthetic_only", "verified_ffo_receipt"] = "synthetic_only"
+    customer_eligible: bool = False
     status: AssessmentStatus
     assessments: tuple[GroomingAssessment, ...] = ()
     questions: tuple[ScopedQuestion, ...] = ()
+    conditional_guidance: tuple[dict, ...] = ()
+    unknown_information: tuple[str, ...] = ()
 
 
 _KIND = {

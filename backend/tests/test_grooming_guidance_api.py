@@ -15,6 +15,7 @@ from app.api.routers import grooming_guidance as guidance
 from app.api.routers.analysis import _run_record_to_schema
 from app.application.grooming_eligible import GroomingAdmission
 from app.application.grooming_pilot import COMFORT, REVERSIBLE
+from app.data.ffo.approval_receipts import ReceiptBundleResult
 from app.data.ffo.eligibility import Withdrawals
 from app.domain.ports.repositories import AnalysisRunRecord
 from app.infrastructure.db.session import get_db
@@ -87,6 +88,31 @@ def test_default_disabled_for_both_routes_and_no_profile_reads(isolated, monkeyp
         assert response.json()["assessments"] == [] and response.json()["customer_eligible"] is False
         assert "Grooming-Continuation" not in response.headers
     assert state["reads"] == []
+
+
+def test_conditional_sidecar_does_not_change_k8_assessment(isolated, monkeypatch):
+    client, _, _ = isolated
+    payload = initial(journey="beard", profiles=["grooming-short-boxed-beard"], regions={})
+    baseline = client.post(GUEST, json=payload)
+    assert baseline.status_code == 200
+    bundle = ReceiptBundleResult(
+        bundle_status="verified", bundle_digest="synthetic", approvals={}, diagnostics=(),
+        is_trusted=True, test_only=True,
+    )
+    monkeypatch.setitem(app.dependency_overrides, guidance.get_conditional_grooming_bundle, lambda: bundle)
+    monkeypatch.setitem(app.dependency_overrides, guidance.get_conditional_grooming_documents, lambda: [])
+    monkeypatch.setattr(guidance, "resolve_conditional_guidance", lambda *args, **kwargs: ({
+        "claim_id": "synthetic-beard-guidance", "receipt_purpose": "conditional_guidance",
+        "support": "limited", "conditions": {"coverage": "observed"},
+        "limitations": ("Synthetic fixture only",),
+    },))
+    governed = client.post(GUEST, json=payload)
+    assert governed.status_code == 200
+    body = governed.json()
+    assert body["status"] == baseline.json()["status"]
+    assert body["assessments"] == baseline.json()["assessments"]
+    assert body["authorization"] == "synthetic_only" and body["customer_eligible"] is False
+    assert body["conditional_guidance"][0]["receipt_purpose"] == "conditional_guidance"
 
 
 @pytest.mark.parametrize("bad", [
