@@ -11,7 +11,9 @@ import pytest
 
 from app.application.fashion_evaluation import evaluate_fashion_candidates_internal
 from app.application.knowledge_gates import inspect_guidance_gate_dormancy
-from app.data.ffo.approval_receipts import ReceiptBundleResult
+from app.data.ffo import corpus as ffo_corpus
+from app.data.ffo.approval_receipt_authoring import attest_approval_bundle
+from app.data.ffo.approval_receipts import ReceiptBundleResult, verify_receipt_bundle_data
 from app.data.ffo.corpus import build_index, load_documents
 from app.domain.learning_controls import LearningControls
 from app.domain.ports.repositories import CatalogProductRecord, WardrobeItemRecord
@@ -96,6 +98,25 @@ def _sample_wardrobe_item(
     )
 
 
+def _isolated_material_explanation_evidence(doc_ids: set[str]):
+    """Build exact-record synthetic explanation evidence for internal material tests."""
+    from tests.test_ffo_receipt_authoring import _anchor, _descriptive_decisions
+
+    docs = ffo_corpus.load_documents()
+    anchor = _anchor()
+    signed = attest_approval_bundle(
+        _descriptive_decisions(docs, doc_ids),
+        documents=docs,
+        trust_anchor=anchor,
+        allow_test_only=True,
+    )
+    bundle = verify_receipt_bundle_data(signed, documents=docs, trust_anchor=anchor)
+    assert bundle.test_only is True
+    assert set(bundle.receipt_purposes) == doc_ids
+    assert set(bundle.receipt_purposes.values()) == {"explanation"}
+    return docs, bundle, ffo_corpus.content_digest(docs)
+
+
 def test_material_evaluation_pure_domain_ast_boundary():
     """Verify material_evaluation.py obeys BA-3 pure-domain import boundaries."""
     path = _REPO_ROOT / "backend" / "app" / "domain" / "services" / "material_evaluation.py"
@@ -138,7 +159,19 @@ def test_canonical_material_identity_and_fiber_vs_fabric_distinction():
             construction=("woven",),
         ),
     ]
-    res = evaluate_fashion_candidates_internal(ctx, cands)
+    docs, bundle, digest = _isolated_material_explanation_evidence(
+        {"term-cotton", "term-denim", REL_DENIM_MADE_FROM_COTTON_ID}
+    )
+    res = evaluate_fashion_candidates_internal(
+        ctx,
+        cands,
+        corpus_documents=docs,
+        receipt_bundles_by_domain={"garment": bundle},
+        allow_test_only=True,
+        isolated_inspection=True,
+        expected_corpus_digest=digest,
+        usage_purpose="explanation",
+    )
     cotton_eval = res.evaluations[0].material_evaluation
     denim_eval = res.evaluations[1].material_evaluation
     assert cotton_eval is not None and denim_eval is not None
@@ -154,6 +187,12 @@ def test_canonical_material_identity_and_fiber_vs_fabric_distinction():
     assert "cotton" in denim_eval.identities[0].made_from_targets
     assert REL_DENIM_MADE_FROM_COTTON_ID in denim_eval.consumed_rules
     assert cotton_eval.identities[0].canonical_id != denim_eval.identities[0].canonical_id
+    assert all(
+        not entry.eligible or entry.eligibility_result == "verified_descriptive_explanation"
+        for entry in res.knowledge_trace_entries
+    )
+    assert res.evaluations[0].customer_eligible is False
+    assert res.evaluations[1].customer_eligible is False
 
 
 def test_composition_states_partial_and_unknown_restrictions():
@@ -195,7 +234,19 @@ def test_composition_states_partial_and_unknown_restrictions():
         source_kind="ffo_concept",
         inferred_materials=("cotton",),
     )
-    res = evaluate_fashion_candidates_internal(ctx, [partial_prod, pure_prod, denim_prod, inferred_cand])
+    docs, bundle, digest = _isolated_material_explanation_evidence(
+        {"term-cotton", "term-denim", REL_DENIM_MADE_FROM_COTTON_ID}
+    )
+    res = evaluate_fashion_candidates_internal(
+        ctx,
+        [partial_prod, pure_prod, denim_prod, inferred_cand],
+        corpus_documents=docs,
+        receipt_bundles_by_domain={"garment": bundle},
+        allow_test_only=True,
+        isolated_inspection=True,
+        expected_corpus_digest=digest,
+        usage_purpose="explanation",
+    )
 
     ev_partial, ev_pure, ev_denim, ev_inferred = res.evaluations
     assert ev_partial.material_evaluation is not None
@@ -213,6 +264,10 @@ def test_composition_states_partial_and_unknown_restrictions():
     assert "cotton" not in ev_denim.material_evaluation.composition_state.verified_tokens
     assert ev_denim.material_evaluation.material_practical_suitability.status == UNKNOWN
     assert ev_denim.material_evaluation.personal_material_preference_alignment.status == UNKNOWN
+    assert all(
+        not entry.eligible or entry.eligibility_result == "verified_descriptive_explanation"
+        for entry in res.knowledge_trace_entries
+    )
 
     assert ev_inferred.material_evaluation is not None
     assert ev_inferred.material_evaluation.composition_state.composition_state == "inferred_material"
@@ -234,7 +289,19 @@ def test_published_material_characteristics_and_counterfactuals():
         source_kind="ffo_concept",
         canonical_id="tweed",
     )
-    res = evaluate_fashion_candidates_internal(ctx, [chiffon, tweed])
+    docs, bundle, digest = _isolated_material_explanation_evidence(
+        {"term-chiffon", "term-tweed"}
+    )
+    res = evaluate_fashion_candidates_internal(
+        ctx,
+        [chiffon, tweed],
+        corpus_documents=docs,
+        receipt_bundles_by_domain={"garment": bundle},
+        allow_test_only=True,
+        isolated_inspection=True,
+        expected_corpus_digest=digest,
+        usage_purpose="explanation",
+    )
     ev_chiffon, ev_tweed = res.evaluations
 
     assert ev_chiffon.material_evaluation is not None
@@ -242,10 +309,20 @@ def test_published_material_characteristics_and_counterfactuals():
     assert ev_chiffon.material_evaluation.identities[0].characteristics.get("drape") == "flowing"
     assert ev_chiffon.material_evaluation.identities[0].characteristics.get("weight") == "light"
     assert "term-chiffon.drape" in ev_chiffon.material_evaluation.material_characteristics_and_construction.consumed_knowledge_fields
+    assert ev_chiffon.material_evaluation.material_practical_suitability.status not in (
+        SUPPORTED_FEASIBLE,
+        SUPPORTED_INCOMPATIBLE,
+    )
+    assert ev_chiffon.material_evaluation.customer_eligible is False
 
     assert ev_tweed.material_evaluation is not None
     assert ev_tweed.material_evaluation.identities[0].characteristics.get("warmth") == "high"
     assert ev_tweed.material_evaluation.identities[0].characteristics.get("texture") == "textured wool"
+    assert ev_tweed.material_evaluation.customer_eligible is False
+    assert all(
+        not entry.eligible or entry.eligibility_result == "verified_descriptive_explanation"
+        for entry in res.knowledge_trace_entries
+    )
 
     # Counterfactual: evaluate without resolved chiffon doc -> characteristics become UNKNOWN
     res_cf = evaluate_material_candidate(

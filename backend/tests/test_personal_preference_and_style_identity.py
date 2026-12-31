@@ -16,6 +16,9 @@ from app.application.knowledge_gates import inspect_guidance_gate_dormancy
 from app.application.knowledge_resolution import resolve_domain_knowledge
 from app.application.personalization_evaluation import evaluate_personalization_internal
 from app.data.ffo.corpus import load_documents
+from app.data.ffo import corpus as ffo_corpus
+from app.data.ffo.approval_receipt_authoring import attest_approval_bundle
+from app.data.ffo.approval_receipts import verify_receipt_bundle_data
 from app.domain.learning_controls import LearningControls
 from app.domain.ports.repositories import SavedLookRecord, WardrobeItemRecord
 from app.domain.services.appearance_evaluation import (
@@ -98,6 +101,47 @@ def _resolve_knowledge(ctx, domain: str, queries: list[KnowledgeQuery]):
     ).knowledge_result
 
 
+def _resolve_isolated_explanation_knowledge(
+    ctx, domain: str, queries: list[KnowledgeQuery], doc_ids: set[str]
+):
+    """Use exact-purpose synthetic receipts for internal semantic test evidence only."""
+    from tests.test_ffo_receipt_authoring import _anchor, _descriptive_decisions
+
+    docs = ffo_corpus.load_documents()
+    anchor = _anchor()
+    signed = attest_approval_bundle(
+        _descriptive_decisions(docs, doc_ids),
+        documents=docs,
+        trust_anchor=anchor,
+        allow_test_only=True,
+    )
+    bundle = verify_receipt_bundle_data(signed, documents=docs, trust_anchor=anchor)
+    assert bundle.test_only is True
+    assert set(bundle.receipt_purposes) == doc_ids
+    assert set(bundle.receipt_purposes.values()) == {"explanation"}
+    return resolve_domain_knowledge(
+        ctx,
+        decision_task=f"d4_3_test:{domain}:isolated_explanation",
+        domain=domain,
+        queries=[
+            KnowledgeQuery(
+                domain=q.domain,
+                entity_kind=q.entity_kind,
+                concept=q.concept,
+                usage_purpose="explanation",
+            )
+            for q in queries
+        ],
+        corpus_documents=docs,
+        receipt_bundle=bundle,
+        allow_test_only=True,
+        isolated_inspection=True,
+        expected_corpus_digest=ffo_corpus.content_digest(docs),
+        usage_purpose="explanation",
+        operational_source=CatalogKnowledgeSource(),
+    ).knowledge_result
+
+
 def test_d43_pure_domain_ast_boundary():
     """Verify personalization_evaluation.py and D3 modules remain pure-domain."""
     forbidden_prefixes = (
@@ -127,7 +171,7 @@ def test_d43_pure_domain_ast_boundary():
 def test_d43_exact_equivalent_and_broad_semantic_preference_alignment():
     """Verify exact, equivalent alias, broad color-family, and knowledge counterfactuals."""
     base_ctx = _build_ctx()
-    color_k = _resolve_knowledge(
+    color_k = _resolve_isolated_explanation_knowledge(
         base_ctx,
         "color",
         [
@@ -136,7 +180,11 @@ def test_d43_exact_equivalent_and_broad_semantic_preference_alignment():
             KnowledgeQuery(domain="color", entity_kind="color", concept="burgundy"),
             KnowledgeQuery(domain="color", entity_kind="color", concept="blue"),
         ],
+        {"alias-wine", "term-burgundy", "term-navy"},
     )
+    assert color_k.test_only_authorization is True
+    assert all(not item.eligibility.customer_eligible for item in color_k.items)
+    assert all(not item.eligibility.rankable for item in color_k.items)
 
     # 1. Exact color match
     ctx_exact = _build_ctx(
@@ -236,7 +284,7 @@ def test_d43_exact_equivalent_and_broad_semantic_preference_alignment():
 def test_d43_style_identity_vs_aesthetic_compatibility_and_non_inference():
     """Verify style identity, aesthetic aliases, non-inference from single signal, & no scores."""
     base_ctx = _build_ctx()
-    aes_k = _resolve_knowledge(
+    aes_k = _resolve_isolated_explanation_knowledge(
         base_ctx,
         "aesthetic",
         [
@@ -247,7 +295,18 @@ def test_d43_style_identity_vs_aesthetic_compatibility_and_non_inference():
             KnowledgeQuery(domain="aesthetic", entity_kind="aesthetic", concept="y2k"),
             KnowledgeQuery(domain="aesthetic", entity_kind="aesthetic", concept="y2k-fashion"),
         ],
+        {
+            "term-quiet-luxury",
+            "alias-quiet-luxury-style",
+            "term-minimalist",
+            "term-streetwear",
+            "term-y2k",
+            "alias-y2k-fashion",
+        },
     )
+    assert aes_k.test_only_authorization is True
+    assert all(not item.eligibility.customer_eligible for item in aes_k.items)
+    assert all(not item.eligibility.rankable for item in aes_k.items)
 
     # 1. Alias resolution (quiet-luxury-style -> quiet-luxury) + single saved look non-inference
     ctx = _build_ctx(
