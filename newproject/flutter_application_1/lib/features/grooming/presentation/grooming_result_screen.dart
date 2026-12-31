@@ -12,6 +12,7 @@ import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 import 'package:fansivibe/shared/theme/fansivibe_radius.dart';
 import 'package:fansivibe/shared/utils/guest_mode.dart';
 import 'package:fansivibe/shared/appearance/appearance_reference_gallery.dart';
+import 'package:fansivibe/shared/appearance/conditional_guidance.dart';
 
 class GroomingResultScreen extends StatefulWidget {
   const GroomingResultScreen({
@@ -165,6 +166,13 @@ class _GroomingResultScreenState extends State<GroomingResultScreen> {
                         _buildSpecifications(context, resultThis),
 
                         const SizedBox(height: 24),
+
+                        if (resultThis.conditionalGuidance != null) ...[
+                          ConditionalGuidanceSection(
+                            guidance: resultThis.conditionalGuidance,
+                          ),
+                          const SizedBox(height: 24),
+                        ],
 
                         _buildAlternativesSection(context, resultThis),
 

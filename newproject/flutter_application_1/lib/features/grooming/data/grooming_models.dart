@@ -1,3 +1,4 @@
+import 'package:fansivibe/shared/appearance/conditional_guidance.dart';
 import 'package:fansivibe/shared/appearance/photo_evidence.dart';
 
 class AnalysisRun {
@@ -176,9 +177,11 @@ class GroomingAnalysisResult {
     required this.topRecommendation,
     required this.alternatives,
     this.hasPhotoLimitations = false,
+    this.conditionalGuidance,
   });
 
   final bool hasPhotoLimitations;
+  final ConditionalGuidance? conditionalGuidance;
 
   factory GroomingAnalysisResult.fromRunResult(
     GroomingRun? run, {
@@ -202,6 +205,9 @@ class GroomingAnalysisResult {
     final beardColor = requestBeardColor ?? '';
     return GroomingAnalysisResult(
       hasPhotoLimitations: hasPhotoLimitations,
+      conditionalGuidance: res == null
+          ? null
+          : ConditionalGuidance.fromGroomingResponse(res),
       faceShape: faceShape.isNotEmpty ? faceShape : (requestFaceShape ?? ''),
       beardStyle: beardStyle.isNotEmpty
           ? beardStyle
@@ -228,6 +234,7 @@ class GroomingAnalysisResult {
   factory GroomingAnalysisResult.fromBackend(Map<String, dynamic> json) =>
       GroomingAnalysisResult(
         hasPhotoLimitations: _limitedGroomingEvidence(json),
+        conditionalGuidance: ConditionalGuidance.fromGroomingResponse(json),
         faceShape: json['appearance']['faceShape'] as String? ?? '',
         beardStyle: json['topRecommendation']['id'] as String? ?? '',
         beardDensity: '',
@@ -248,6 +255,7 @@ class GroomingAnalysisResult {
   factory GroomingAnalysisResult.fromMock(GroomingAnalysisResult mock) =>
       GroomingAnalysisResult(
         hasPhotoLimitations: mock.hasPhotoLimitations,
+        conditionalGuidance: mock.conditionalGuidance,
         faceShape: mock.faceShape,
         beardStyle: mock.topRecommendation.id,
         beardDensity: '',
@@ -281,6 +289,7 @@ class GroomingAnalysisResult {
         : (requestBeardStyle ?? '');
     return GroomingAnalysisResult(
       hasPhotoLimitations: _limitedGroomingEvidence(snapshot),
+      conditionalGuidance: ConditionalGuidance.fromGroomingResponse(snapshot),
       faceShape: appearance['faceShape'] as String? ?? '',
       beardStyle: beardStyle,
       beardDensity: requestBeardDensity ?? '',

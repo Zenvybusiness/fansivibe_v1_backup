@@ -1,3 +1,5 @@
+import 'package:fansivibe/shared/appearance/conditional_guidance.dart';
+
 /// The opt-in grooming guidance contract. Legacy scored models are separate.
 enum GuidanceJourney { beard, grooming, composed, supporting }
 
@@ -43,6 +45,7 @@ enum GuidanceStatus {
   comfortHold('comfort_hold', 'Paused for comfort'),
   unsupportedAction('unsupported_action', 'Action unsupported'),
   actionWithheld('action_withheld', 'Action withheld'),
+  explanationOnly('explanation_only', 'Explanation only'),
   unavailable('knowledge_unavailable', 'Guidance unavailable'),
   failure('processing_failure', 'Guidance could not be loaded');
 
@@ -154,7 +157,8 @@ class GroomingGuidanceResult {
   GroomingGuidanceResult.fromJson(Map<String, dynamic> json)
     : status = GuidanceStatus.parse(json['status']),
       assessments = _items(json['assessments'], GuidanceAssessment.fromJson),
-      questions = _items(json['questions'], GuidanceQuestion.fromJson) {
+      questions = _items(json['questions'], GuidanceQuestion.fromJson),
+      conditionalGuidance = ConditionalGuidance.fromGroomingResponse(json) {
     if (json['contract_version'] != 'k8r4.v1' ||
         json['authorization'] != 'synthetic_only' ||
         json['customer_eligible'] != false ||
@@ -166,6 +170,7 @@ class GroomingGuidanceResult {
   final GuidanceStatus status;
   final List<GuidanceAssessment> assessments;
   final List<GuidanceQuestion> questions;
+  final ConditionalGuidance? conditionalGuidance;
 }
 
 List<T> _items<T>(Object? value, T Function(Map<String, dynamic>) parse) =>

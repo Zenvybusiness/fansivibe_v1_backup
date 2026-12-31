@@ -1,3 +1,4 @@
+import 'package:fansivibe/shared/appearance/conditional_guidance.dart';
 import 'package:fansivibe/shared/appearance/photo_evidence.dart';
 import 'package:flutter/material.dart';
 
@@ -132,6 +133,7 @@ class HairstyleAnalysisResult {
     this.reviewRunId,
     this.hairBeardObservations,
     this.hasPhotoLimitations = false,
+    this.conditionalGuidance,
   });
 
   final String faceShape;
@@ -148,6 +150,7 @@ class HairstyleAnalysisResult {
   final String? reviewRunId;
   final Object? hairBeardObservations;
   final bool hasPhotoLimitations;
+  final ConditionalGuidance? conditionalGuidance;
 
   factory HairstyleAnalysisResult.fromRunResult(
     Map<String, dynamic> result, {
@@ -184,6 +187,7 @@ class HairstyleAnalysisResult {
         'facial_landmarks',
         'facial_symmetry',
       }),
+      conditionalGuidance: ConditionalGuidance.fromHairstyleResult(result),
     );
   }
 

@@ -13,6 +13,7 @@ import 'package:fansivibe/shared/theme/fansivibe_radius.dart';
 import 'package:fansivibe/shared/analytics/analytics_service.dart';
 import 'package:fansivibe/shared/utils/guest_mode.dart';
 import 'package:fansivibe/shared/appearance/appearance_reference_gallery.dart';
+import 'package:fansivibe/shared/appearance/conditional_guidance.dart';
 
 class HairstyleResultScreen extends StatefulWidget {
   const HairstyleResultScreen({super.key, this.result, this.service});
@@ -152,6 +153,13 @@ class _HairstyleResultScreenState extends State<HairstyleResultScreen> {
 
                         _buildTopRecommendation(context, resolved),
                         const SizedBox(height: 24),
+
+                        if (resolved.conditionalGuidance != null) ...[
+                          ConditionalGuidanceSection(
+                            guidance: resolved.conditionalGuidance,
+                          ),
+                          const SizedBox(height: 24),
+                        ],
 
                         _buildAlternativesSection(context, resolved),
                         const SizedBox(height: 24),

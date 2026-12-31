@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:fansivibe/app/router/route_names.dart';
 import 'package:fansivibe/features/grooming/data/grooming_guidance_models.dart';
 import 'package:fansivibe/features/grooming/data/grooming_service.dart';
+import 'package:fansivibe/shared/appearance/conditional_guidance.dart';
 import 'package:fansivibe/shared/components/fansi_button.dart';
 import 'package:fansivibe/shared/theme/fansivibe_colors.dart';
 import 'package:fansivibe/shared/theme/fansivibe_radius.dart';
@@ -105,6 +106,10 @@ class GroomingGuidanceResultBody extends StatelessWidget {
                         extra: (service: service, assessment: item),
                       ),
               ),
+              const SizedBox(height: 12),
+            ],
+            if (result.conditionalGuidance != null) ...[
+              ConditionalGuidanceSection(guidance: result.conditionalGuidance),
               const SizedBox(height: 12),
             ],
           ],
